@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/dracula",
     "uniqueFrames": 112,
-    "creature": "dracula",
-    "legacy": {
-      "path": "spritesheets/characters/dracula.png",
-      "layout": "lpc"
-    }
+    "creature": "dracula"
   }
 }

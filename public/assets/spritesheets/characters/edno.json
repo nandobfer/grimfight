@@ -3018,10 +3018,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/edno",
     "uniqueFrames": 84,
-    "creature": "edno",
-    "legacy": {
-      "path": "spritesheets/characters/edno.svg",
-      "layout": "svg"
-    }
+    "creature": "edno"
   }
 }

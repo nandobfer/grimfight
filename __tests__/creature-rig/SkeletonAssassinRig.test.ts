@@ -4,7 +4,6 @@ import { expect, it } from "vitest"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { SKELETON_RIG, skeletonBoneParts } from "../../assets-src/creatures/skeleton/skeletonFamily"
 import { SKELETON_CLIPS } from "../../assets-src/creatures/skeleton/skeleton.skin"
-import { LPC_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
 const entry = CREATURE_RIGS.find(row => row.name === "skeleton_assassin")!
 const { skin, poses } = entry
@@ -26,7 +25,7 @@ it("keeps the family skeleton and the full kit, with weapon trails at impact and
                 expect(slots, frame.pose).toEqual(expect.arrayContaining(["coat", "hood", "boot-l", "boot-r", "blade"]))
                 expect(visible.find(part => part.id.endsWith("-blade"))?.bone).toBe("weapon")
                 if (frame.impact && (clip.action === "attacking1" || clip.action === "attacking2")) {
-                    expect(tick).toBe(LPC_SPRITESHEET_IMPACT_FRAMES[clip.action])
+                    expect(tick).toBe(5)
                     expect(slots).toContain(clip.action === "attacking1" ? "flash" : "cut")
                     expect(clip.frames.slice(0, clip.frames.indexOf(frame)).some(f => (f.hold ?? 1) >= 2)).toBe(true)
                 } else if (!frame.pose.endsWith("follow")) {

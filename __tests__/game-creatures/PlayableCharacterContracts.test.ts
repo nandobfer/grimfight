@@ -14,7 +14,7 @@ type CharacterContract = {
 
 /** Intermediate `Character` subclasses shared by several playable classes (src/game/creature/character). */
 const intermediateClasses: Record<string, string> = {
-    LpcSpellcasterCharacter: "LpcSpellcasterCharacter.ts",
+    AlternatingAttackCharacter: "AlternatingAttackCharacter.ts",
 }
 const characterDir = join(process.cwd(), "src/game/creature/character")
 
@@ -51,8 +51,8 @@ const helperFiles = new Set([
 const characterContracts: CharacterContract[] = [
     { file: "Antonio.ts", className: "Antonio", registryName: "antonio" },
     { file: "Archer.ts", className: "Archer", registryName: "laherce" },
-    { file: "Arthas.ts", className: "Arthas", registryName: "arthas" },
-    { file: "Banguela.ts", className: "Banguela", registryName: "banguela", baseClass: "LpcSpellcasterCharacter" },
+    { file: "Arthas.ts", className: "Arthas", registryName: "arthas", baseClass: "AlternatingAttackCharacter" },
+    { file: "Banguela.ts", className: "Banguela", registryName: "banguela", baseClass: "AlternatingAttackCharacter" },
     { file: "Barbarian.ts", className: "Barbarian", registryName: "grok" },
     { file: "Chichi.ts", className: "Chichi", registryName: "chichi" },
     { file: "Clover.ts", className: "Clover", registryName: "clover" },
@@ -63,16 +63,16 @@ const characterContracts: CharacterContract[] = [
     { file: "Iago.ts", className: "Iago", registryName: "iago" },
     { file: "Fandral.ts", className: "Fandral", registryName: "fandral" },
     { file: "Frank.ts", className: "Frank", registryName: "frank" },
-    { file: "Freud.ts", className: "Freud", registryName: "freud" },
+    { file: "Freud.ts", className: "Freud", registryName: "freud", baseClass: "AlternatingAttackCharacter" },
     { file: "Jacrost.ts", className: "Jacrost", registryName: "jacrost" },
-    { file: "Lalatina.ts", className: "Lalatina", registryName: "lalatina" },
+    { file: "Lalatina.ts", className: "Lalatina", registryName: "lalatina", baseClass: "AlternatingAttackCharacter" },
     { file: "Lizwan.ts", className: "Lizwan", registryName: "lizwan" },
     { file: "Lucio.ts", className: "Lucio", registryName: "lucio" },
-    { file: "Mage.ts", className: "Mage", registryName: "megumin", baseClass: "LpcSpellcasterCharacter" },
+    { file: "Mage.ts", className: "Mage", registryName: "megumin", baseClass: "AlternatingAttackCharacter" },
     { file: "Maricuri.ts", className: "Maricuri", registryName: "maricuri" },
     { file: "Melisandre.ts", className: "Melisandre", registryName: "melisandre" },
     { file: "Maximus.ts", className: "Knight", registryName: "maximus", docHeading: "Knight" },
-    { file: "Melo.ts", className: "Melo", registryName: "melo", baseClass: "LpcSpellcasterCharacter" },
+    { file: "Melo.ts", className: "Melo", registryName: "melo", baseClass: "AlternatingAttackCharacter" },
     { file: "Mordred.ts", className: "Rogue", registryName: "mordred", docHeading: "Rogue" },
     { file: "Nala.ts", className: "Nala", registryName: "nala" },
     { file: "Necromancer.ts", className: "Necromancer", registryName: "zairon" },
@@ -86,7 +86,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Silvia.ts", className: "Silvia", registryName: "silvia" },
     { file: "Sorita.ts", className: "Sorita", registryName: "sorita" },
     { file: "Sorcerer.ts", className: "Sorcerer", registryName: "jadis" },
-    { file: "Statikk.ts", className: "Statikk", registryName: "statikk" },
+    { file: "Statikk.ts", className: "Statikk", registryName: "statikk", baseClass: "AlternatingAttackCharacter" },
     { file: "Vania.ts", className: "Vania", registryName: "vania" },
     { file: "Ymir.ts", className: "Ymir", registryName: "ymir" },
     { file: "Yue.ts", className: "Yue", registryName: "yue" },

@@ -1,6 +1,5 @@
 import { apply, solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
 import type { ClipDef, PartDef, Pose, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
-import { LPC_SHOOT_ATTACK_ROWS, lpcSpritesheetFrameRate } from "../../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { aimWeapon, reachArm } from "../rig/bowHold.ts"
 import { armedRig } from "../rig/humanoid.ts"
 import { layerPoses, plantFeet, WALK_FRAMES } from "../rig/poses.ts"
@@ -60,8 +59,7 @@ for (const [key, pose] of Object.entries(ARCHER_POSES)) {
     ARCHER_POSES[key] = hold(body, key.startsWith("cast_") ? 0.65 : 0.06 * swing, 3 * swing)
 }
 
-function shot(action: keyof typeof LPC_SHOOT_ATTACK_ROWS): ClipDef {
-    const row = LPC_SHOOT_ATTACK_ROWS[action]
+function shot(action: "attacking1" | "attacking2"): ClipDef {
     const tilted = action === "attacking2"
     function draw(lift: number, state: Draw, lean: number, recoil = 0, snap = false): Pose {
         const body = plantFeet(skeleton({
@@ -82,7 +80,7 @@ function shot(action: keyof typeof LPC_SHOOT_ATTACK_ROWS): ClipDef {
     for (const [stage, pose] of Object.entries(stages)) ARCHER_POSES[`${action}_${stage}`] = pose
     return {
         action,
-        frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow),
+        frameRate: 14,
         frames: [
             { pose: "idle_0" }, { pose: `${action}_raise`, hold: 2 }, { pose: `${action}_nock`, hold: 2 },
             { pose: `${action}_aim`, hold: 3 }, { pose: `${action}_release`, impact: true },

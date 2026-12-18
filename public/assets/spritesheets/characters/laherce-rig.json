@@ -3158,22 +3158,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/laherce",
     "uniqueFrames": 124,
-    "creature": "laherce",
-    "legacy": {
-      "path": "spritesheets/characters/laherce.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 208,
-          "usedFramesPerRow": 13,
-          "impactFrame": 9
-        },
-        "attacking2": {
-          "startingFrame": 208,
-          "usedFramesPerRow": 13,
-          "impactFrame": 9
-        }
-      }
-    }
+    "creature": "laherce"
   }
 }

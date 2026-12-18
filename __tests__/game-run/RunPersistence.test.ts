@@ -24,60 +24,6 @@ function recordingStorage(initial: Record<string, string> = {}) {
 
 afterEach(() => setRunStorageWritesSuspended(false))
 
-describe("RunPersistence.persist (save confirmed before a page reload)", () => {
-    it("confirms a transition that reached the storage, journaled as one commit", () => {
-        const { data, persistence } = recordingStorage()
-
-        const saved = persistence.persist(() => {
-            persistence.request("characters", () => "c")
-            persistence.request("progress", () => "p")
-        })
-
-        expect(saved).toBe(true)
-        expect(data.get("characters")).toBe("c")
-        expect(data.get("progress")).toBe("p")
-    })
-
-    it("reports false when the run can't be written: the changes stay only in memory", () => {
-        const { storage } = recordingStorage({ progress: "old" })
-        const failing = { ...storage, setItem: quota }
-        const persistence = new RunPersistence(() => failing)
-
-        expect(persistence.persist(() => persistence.request("progress", () => "new"))).toBe(false)
-        expect(persistence.hasUnsavedChanges).toBe(true)
-        expect(persistence.persist(() => persistence.request("characters", () => "c"))).toBe(false)
-    })
-
-    it("reports false while an earlier failed transition is still kept only in memory", () => {
-        const { storage, data } = recordingStorage()
-        let full = true
-        const failing = { ...storage, setItem: (key: string, value: string) => (full ? quota() : storage.setItem(key, value)) }
-        const persistence = new RunPersistence(() => failing)
-        persistence.request("bench", () => "b")
-        expect(persistence.hasUnsavedChanges).toBe(true)
-
-        full = false
-        expect(persistence.persist(() => persistence.request("progress", () => "p"))).toBe(true)
-        // the earlier transition went with this commit
-        expect(data.get("bench")).toBe("b")
-        expect(persistence.hasUnsavedChanges).toBe(false)
-    })
-
-    it("reports false when the save can't be built or run writes are suspended", () => {
-        const { persistence } = recordingStorage()
-        expect(
-            persistence.persist(() =>
-                persistence.request("progress", () => {
-                    throw new Error("broken state")
-                })
-            )
-        ).toBe(false)
-
-        setRunStorageWritesSuspended(true)
-        expect(persistence.persist(() => persistence.request("progress", () => "p"))).toBe(false)
-    })
-})
-
 describe("RunPersistence", () => {
     it("writes a request at once outside a batch", () => {
         const { writes, persistence } = recordingStorage()

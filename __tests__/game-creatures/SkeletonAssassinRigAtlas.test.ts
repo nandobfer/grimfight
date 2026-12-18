@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => {
@@ -14,9 +15,6 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { scaledMonsterBaseScale } from "../../src/game/creature/CreatureProfile"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { LPC_SPRITESHEET_IMPACT_FRAMES, lpcSpritesheetAnimation } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
 import { createCombatArena } from "../support/combatArena"
@@ -25,21 +23,19 @@ import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 void Game
 const name = "skeleton_assassin"
 const original = CreatureVisualRegistry.get(name)!
-const modes = rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"]
 afterEach(() => {
     vi.restoreAllMocks()
     CreatureVisualRegistry.register(name, original)
 })
 
-describe.each(modes)("Skeleton Assassin: %s", mode => {
+describe("Skeleton Assassin: atlas", () => {
     function setup() {
-        if (mode === "legacy" && rigAtlasMigration(name)) CreatureVisualRegistry.register(name, migratedCreatureVisual(name, new Set([name])))
         const arena = createCombatArena()
         const unit = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 0, 0)
         const anims = arena.scene.anims as unknown as FakeAnimationManager
-        expect(anims.exists(`${name}-casting-down`)).toBe(mode === "atlas")
+        expect(anims.exists(`${name}-casting-down`)).toBe(true)
         expect(CreatureVisualRegistry.get(name)?.textureKey).toBe(name)
-        if (mode === "atlas") expect(CreatureVisualRegistry.get(name)?.initialFrame).toBe("idle_down_0")
+        expect(CreatureVisualRegistry.get(name)?.initialFrame).toBe("idle_down_0")
         return { ...arena, unit, anims }
     }
 
@@ -89,9 +85,9 @@ describe.each(modes)("Skeleton Assassin: %s", mode => {
             const key = arena.lastPlay(unit)!
             const action = key.includes("attacking1") ? "attacking1" : "attacking2"
             sequence.push([action, RNG.pick(loot)])
-            for (let index = 1; index <= lpcSpritesheetAnimation(action).usedFramesPerRow; index++) {
+            for (let index = 1; index <= (action === "attacking1" ? 8 : 6); index++) {
                 unit.emit("animationupdate", { key }, { index })
-                expect(hit).toHaveBeenCalledTimes(i + Number(index >= LPC_SPRITESHEET_IMPACT_FRAMES[action]))
+                expect(hit).toHaveBeenCalledTimes(i + Number(index >= 5))
             }
             unit.emit("animationcomplete")
         }

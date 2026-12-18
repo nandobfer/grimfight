@@ -120,6 +120,6 @@ O relatório de rede confirma um PNG por forma e as leituras do JSON pelo loader
 ## Reprodução
 
 1. `pnpm atlas:creatures --check` valida os artefatos e `pnpm test` valida metadados, carregamento, combate com ambos os visuais e impacto por textura. Ao omitir o JSON da onça no cache de teste, o teste de combate falhou explicitamente; restaurar a entrega fez o caso passar.
-2. [`run-in-docker.sh`](run-in-docker.sh) executa [`helyna-check.mjs`](helyna-check.mjs) com Chromium pela imagem Playwright. Os argumentos de montagem estão no cabeçalho do script. `GF_ONLY=combat` repete somente o combate e a reversão.
+2. [`run-in-docker.sh`](run-in-docker.sh.txt) executa [`helyna-check.mjs`](helyna-check.mjs.txt) com Chromium pela imagem Playwright. Os argumentos de montagem estão no cabeçalho do script. `GF_ONLY=combat` repete somente o combate e a reversão.
 3. Sem a entrada da Helyna em `RIG_ATLAS_MIGRATIONS` (reversão definitiva), `HelynaWithoutMigration.test.ts` prova que o registro carrega, que o retrato volta ao legado e que as duas transformações usam as folhas LPC.
 4. Para revisar arte fora do jogo, `pnpm atlas:creatures --check --sheet /tmp/opencode/helyna` gera as folhas a 1× e 4× e a comparação dos avatares.

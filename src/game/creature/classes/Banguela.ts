@@ -4,11 +4,11 @@ import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { Lifetime } from "../../tools/Lifetime"
 import { resolveBanguelaOrbTarget } from "./BanguelaOrbs"
-import { LpcSpellcasterCharacter } from "../character/LpcSpellcasterCharacter"
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-export class Banguela extends LpcSpellcasterCharacter {
+export class Banguela extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 1,
         baseAttackRange: 3,

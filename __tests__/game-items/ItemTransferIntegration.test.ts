@@ -1,3 +1,4 @@
+import { registerFixtureVisual } from "../support/fixtureVisual"
 // Exercises the real equipment and persistence adapters (Item drag handlers,
 // Creature/Character equip code, Character DTOs and the Game phase transition)
 // with Phaser replaced by inert doubles. Expectations are derived from fresh
@@ -235,6 +236,7 @@ function createWorld() {
 
     let nextCell = 1
     const spawn = (name: string, ...itemKeys: string[]) => {
+        registerFixtureVisual(name)
         const character = new Character(scene, name, name)
         ;(character as unknown as { team: typeof team }).team = team
         character.refreshStats()
@@ -247,6 +249,7 @@ function createWorld() {
 
     /** A character that never takes part in the scenario, used to derive expected stats. */
     const reference = (...itemKeys: string[]) => {
+        registerFixtureVisual("reference")
         const character = new Character(scene, "reference", `reference-${Math.random()}`)
         ;(character as unknown as { team: typeof team }).team = { ...team, saveCurrentCharacters: () => undefined }
         character.refreshStats()
@@ -257,6 +260,7 @@ function createWorld() {
     /** Rebuilds the characters from the last saved DTOs, like a page reload. */
     const reload = () =>
         savedCharacters.map((dto) => {
+            registerFixtureVisual(dto.name)
             const character = new Character(scene, dto.name, dto.id)
             ;(character as unknown as { team: typeof team }).team = { ...team, saveCurrentCharacters: () => undefined }
             character.loadFromDto(dto)

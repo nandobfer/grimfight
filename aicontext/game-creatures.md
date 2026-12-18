@@ -3,7 +3,7 @@
 ## Features
 
 ### Antonio
-Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa spritesheet SVG e portrait WebP próprios.
+Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
 
 Passiva: cada ataque básico injeta ovos de formiga no alvo atingido. Acertos críticos injetam mais ovos, de acordo com o multiplicador de crítico arredondado para baixo. Os ovos persistem no alvo até serem consumidos, até o alvo morrer ou ser destruído, até Antonio resetar stats ou até Antonio ser destruído. Enquanto existirem, Antonio desenha com `Graphics` ovos verdes grudados em cada alvo afetado.
 
@@ -28,14 +28,14 @@ Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via
 
 Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
 
-O visual do Banguela é o atlas exportado do rig de criaturas, com o visual LPC antigo disponível pela reversão do menu de debug. No atlas ele é um dragãozinho sempre voando: paira no repouso, voa ao se deslocar e ataca e canaliza no ar, com a sombra no chão sob ele. Com o atlas ele alterna, por unidade e sem usar o gerador aleatório do jogo, entre os dois ataques padrão (uma cuspida rápida de bola de fogo e uma cuspida mais forte depois de bater as asas); com a folha LPC ele volta a tocar o ataque único e o canal do contrato de conjurador compartilhado com Megumin e Jadis (`LpcSpellcasterLayout`). Nos dois visuais o ataque dura o mesmo tempo, acerta no mesmo momento da animação e o `Fireball` sai da posição do Banguela.
+Banguela voa em todas as ações, com sombra no chão. Alterna os ataques por unidade sem consumir RNG de gameplay.
 
 ### Barbarian
 Barbarian é um personagem jogável registrado como `grok`. Ele não usa mana para conjurar e opera com uma passiva de berserker que escala velocidade e attack speed conforme sua vida muda.
 
 `refreshStats` guarda os valores base usados pela passiva e `update` recalcula os atributos enquanto o personagem está ativo. O efeito visual de tint indica o estado de vida conforme a regra atual da classe.
 
-Visual: Grok usa o atlas exportado do rig (`characters/grok-rig.{png,json}`, portrait `grok-rig.webp`), registrado por `rigAtlasVisualOrDefault("grok")`; a folha LPC `characters/grok.png` e o retrato `portraits/grok.webp` continuam para a reversão pelo menu de debug ou pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`. A classe não muda com o visual: a escolha entre as duas variantes de ataque continua a herdada (o mesmo sorteio com os dois visuais) e o tint do Berserker é aplicado ao sprite do atlas como era ao da folha LPC.
+Grok mantém a escolha herdada de ataques e o tint de Berserker sobre o atlas.
 
 ### Chichi
 Chichi é um personagem jogável registrado como `chichi`. Sua habilidade cria um clone temporário que herda estado de combate do mestre, é adicionado aos minions do time e muda o comportamento de ataque conforme a posição inicial do personagem.
@@ -51,7 +51,7 @@ Ao conjurar `Dark Cleave`, Clover mantém o alvo atual ou retargeta pelo fluxo p
 
 `DarkCleave` estende `Projectile` e verifica a área percorrida entre frames, encerrando na primeira parede e impedindo dano além dela. O projétil limpa timers, colliders e listeners ao bater em parede, mudar de rodada, Clover morrer ou ser destruído, ou ocorrer shutdown da cena. Um timer de segurança limpa disparos que escapem da arena. A fórmula pura de dano e helpers de geometria ficam em `src/game/creature/classes/CloverDarkCleave.ts` para permitir testes sem carregar Phaser.
 
-O visual de Clover é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `clover.svg`. Com qualquer um dos dois visuais, ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. A conjuração toca o clipe de casting pelo nome com taxa própria e sem repetição, então dura na tela o mesmo nos dois visuais (mesma contagem de quadros). O `Dark Cleave` sai do mesmo ponto do peito nos dois visuais.
+O visual de Clover é o atlas exportado do rig de criaturas. Ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. A conjuração toca o clipe de casting pelo nome com taxa própria e sem repetição, então dura na tela o mesmo (mesma contagem de quadros). O `Dark Cleave` sai do mesmo ponto do peito.
 
 ### Dracula
 Dracula é um personagem jogável registrado como `dracula`. Ele possui lifesteal passivo, observa a morte do alvo atual e ganha benefício de sustain/ofensivo quando esse alvo morre.
@@ -90,14 +90,14 @@ A habilidade calcula uma linha curta de células centrada no alvo e perpendicula
 
 Se o alvo atual de Fandral ficar inválido no momento do cast, ele tenta retargetar para outro inimigo ativo. Quando o novo alvo está fora de alcance, Fandral salta para perto dele com tween e então executa o corte normalmente. Se não houver nenhum alvo válido, o cast aborta sem emitir gatilhos de cast nem reembolsar mana cheia, evitando reentrância de traits e saltos repetidos.
 
-O visual de Fandral é o atlas do rig quadrúpede de criaturas (`docs/creature-rig.md`, "Fandral on the quadruped rig"). Ele é o felino negro do Druida das Chamas, no mesmo rig, na mesma biblioteca de poses e na mesma anatomia da onça da Helyna: pelagem negra da folha SVG com brilho azulado no dorso, runa de brasa no flanco, olhos de fogo, garras em brasa, e chamas na crista, na juba, nas orelhas, na ponta da cauda e nas quatro patas. As chamas são animadas: cada uma tem três fases e cada quadro de cada animação acende uma fase diferente da anterior, então elas tremulam também parado. Os ataques, a caminhada e o casting mantêm a contagem de quadros e o quadro de impacto da folha SVG; o repouso mantém a duração do loop em mais quadros: patada de garras de fogo no primeiro ataque, mordida de fogo no segundo e rugido com anel de fogo no casting. O portrait sai do mesmo rig (`portraits/fandral-rig.webp`). A silhueta é nova de propósito (felino grande em pé no lugar do gato sentado): o gato de `fandral.svg` continua em `public/` para a prévia lado a lado e para a reversão. O interruptor "visual anterior" do menu de debug volta sprite e portrait para `fandral.svg` e `portraits/fandral.webp`. Remover a entrada de `RIG_ATLAS_MIGRATIONS` faz o registro voltar para a folha SVG sem outra edição. O Flame Slash e seu FX não dependem do visual.
+Fandral usa a anatomia da onça da Helyna com chamas que alternam por pose de forma determinística. Flame Slash e seu FX são independentes da animação.
 
 ### Freud
 Freud é um personagem jogável registrado como `freud`. Ele não usa mana para conjurar e possui duas passivas: uma de retarget corpo a corpo quando inimigos entram em alcance adjacente, e outra de dano sombrio adicional em críticos.
 
 Ao entrar em combate, Freud observa movimento dos inimigos para tentar retarget imediato. Ao sair de combate, fazer refresh ou destruir o personagem, remove todos os observers registrados. Em críticos, `SoulKnife` aplica o dano normal e, se o alvo continuar ativo, aplica dano sombrio adicional e concede escudo baseado no dano efetivamente causado.
 
-Visual: Freud usa o atlas do rig de criaturas (`characters/freud-rig`, portrait `freud-rig.webp`). O visual LPC anterior continua disponível pelo menu de debug e pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`: a classe só sobrescreve o getter `legacyAttackSheet` (`FREUD_ATTACK_SHEET`, com uma linha por ataque em `rows`), e `Character` extrai as duas variantes de ataque das linhas próprias da folha de ataque grande, com o impacto de cada linha e a troca de origem e corpo Arcade. Nos dois visuais a variante de ataque alterna por unidade, sem consumir o gerador de gameplay, e o `SoulKnife` nasce na posição de Freud no quadro de impacto. No atlas, Freud fica de mãos vazias: os dois ataques conjuram a adaga psíquica na mão e a soltam no quadro de impacto, sem arma nem rastro de corte.
+Freud alterna ataques ampliados por unidade sem consumir RNG de gameplay. Cada variante lança SoulKnife no próprio impacto.
 
 ### Lalatina
 Lalatina é uma personagem jogável registrada como `lalatina`. Ela arremessa `HolyShield` no alvo atual e aplica um voto adicional conforme sua posição inicial.
@@ -129,10 +129,10 @@ Ao conjurar `Serpent Volley`, Nala cria cobras venenosas desenhadas com `Graphic
 
 Ao colidir, cada cobra causa dano venenoso direto e aplica um `Dot` poison. Tanto o impacto quanto o dano ao longo do tempo escalam com AD e AP atuais de Nala para preservar sua identidade híbrida. Cobras, gráficos, hitboxes, overlaps, timers e listeners de update/gamestate limpam ao acertar, expirar, sair de combate, resetar stats ou destruir Nala. As fórmulas puras da habilidade ficam em `src/game/creature/classes/NalaSerpents.ts` para permitir testes sem carregar Phaser.
 
-O visual de Nala vem do atlas do rig de criaturas (`characters/nala.{png,json}`, portrait `portraits/nala-rig.webp`), escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro (`rigAtlasVisualOrSvg`) cai no SVG sem lançar erro. A troca de visual não altera saves. Ela alterna os dois tiros do atlas (carregado e inclinado) por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a `Arrow` sai no quadro de impacto do visual ativo e as cobras do Serpent Volley saem da posição dela. A conjuração toca o clipe `casting` uma vez, com a taxa própria da classe: o clipe do atlas mantém a mesma quantidade de quadros da linha do SVG, então a conjuração dura o mesmo nos dois visuais.
+O visual de Nala vem do atlas do rig de criaturas (`characters/nala.{png,json}`, portrait `portraits/nala-rig.webp`). Ela alterna os dois tiros do atlas (carregado e inclinado) por unidade (`attackVariantAt`), sem consumir o gerador de gameplay; a `Arrow` sai no quadro de impacto do visual ativo e as cobras do Serpent Volley saem da posição dela. A conjuração toca o clipe `casting` uma vez, com a taxa própria da classe: o clipe do atlas mantém a mesma quantidade de quadros da linha do SVG, então a conjuração dura o mesmo.
 
 ### Maricuri
-Maricuri é uma personagem jogável registrada como `maricuri`, ligada às traits `Poisoner` e `Sorcerer`. A alquimista usa o atlas do rig e o portrait do repouso frontal. `rigAtlasVisualOrSvg` e `characterPortraitPath` restauram juntos a folha SVG e o retrato originais pelo menu de debug ou na ausência da migração. Os frascos na mão e os brilhos do rig fazem parte da pose: a classe lança o frasco pequeno no impacto do ataque e o grande na entrada da conjuração, inclusive no recast.
+Maricuri é uma personagem jogável registrada como `maricuri`, ligada às traits `Poisoner` e `Sorcerer`. A alquimista usa o atlas do rig e o portrait do repouso frontal. Os frascos na mão e os brilhos do rig fazem parte da pose: a classe lança o frasco pequeno no impacto do ataque e o grande na entrada da conjuração, inclusive no recast.
 
 Cada ataque lança um frasquinho alquímico desenhado com `Graphics`, seguindo o mesmo mecanismo da habilidade em escala menor: ele voa até um ponto aleatório ao redor do alvo, pulsa por uma janela de telegraph e então detona, liberando uma pequena nuvem de veneno. A nuvem aplica periodicamente novas instâncias de `Dot` poison aos inimigos dentro do raio, creditadas à fonte de ataque básico, e o ataque credita o fluxo de on-hit do dono. O ataque básico não causa dano direto; toda a pressão vem do veneno ao longo do tempo. Cada aplicação empilha uma instância independente de veneno, como em outros personagens de veneno.
 
@@ -143,7 +143,7 @@ Um recast concedido por trait de feitiçaria usa o mesmo fluxo com um multiplica
 ### Mage
 Mage é uma personagem jogável registrada como `megumin`. Ela usa `Fireball` no ataque básico e sua habilidade causa explosão de fogo no alvo atual.
 
-`castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `LpcSpellcasterCharacter`, compartilhada com Melo.
+`castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `AlternatingAttackCharacter`, compartilhada com Melo.
 
 ### Knight
 Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria um escudo mágico em si mesmo e trava mana enquanto o escudo existir.
@@ -153,7 +153,7 @@ Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria 
 ### Melo
 Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ataque básico e sua habilidade cura aliados priorizando os que têm menor proporção de vida.
 
-`castAbility` ordena aliados pela fração de vida, cura os alvos selecionados com o cálculo padrão e cria `HolyHeal` na posição de cada aliado curado para feedback visual. `refreshStats` inicializa mana conforme a regra atual do personagem. Estende `LpcSpellcasterCharacter`: com a folha LPC toca o único ataque da linha de spellcast; com o atlas do rig alterna as duas variantes de ataque sem consumir o gerador aleatório de gameplay.
+`castAbility` ordena aliados pela fração de vida, cura os alvos selecionados com o cálculo padrão e cria `HolyHeal` na posição de cada aliado curado para feedback visual. `refreshStats` inicializa mana conforme a regra atual do personagem. Estende `AlternatingAttackCharacter` para alternar ataques por unidade.
 
 ### Melisandre
 Melisandre é uma personagem jogável registrada como `melisandre`, ligada às identidades de suporte, cleric e incendiary. Ela usa `Fireball` no ataque básico à distância e começa o combate com mana inicial pelo fluxo padrão de ganho de mana.
@@ -165,7 +165,7 @@ Jacrost é um personagem jogável registrado como `jacrost`, ligado às identida
 
 Sua habilidade `Geada Protetora` cria uma rajada visual de névoa, neve e vento atravessando o board. No meio da animação, aliados ativos recebem escudo calculado pelo fluxo padrão de dano do caster para preservar AP atual, variação e crítico, enquanto inimigos ativos recebem `Freeze` temporário. O FX deve limpar graphic, tween e listeners ao completar, ao ser interrompido por mudança de estado ou quando Jacrost deixa o combate.
 
-O visual de Jacrost vem do atlas do rig de criaturas, escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro cai no SVG sem lançar erro. A troca de visual não altera saves. Ele alterna os dois ataques padrão do atlas por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a `Snowball` sai no quadro de impacto que o visual ativo declara.
+O visual de Jacrost vem do atlas do rig de criaturas. Ele alterna os dois ataques padrão do atlas por unidade (`attackVariantAt`), sem consumir o gerador de gameplay; a `Snowball` sai no quadro de impacto que o visual ativo declara.
 
 ### Rogue
 Rogue é um personagem jogável registrado como `mordred`. Sua habilidade remove temporariamente o personagem da lista de alvos inimigos, escolhe o inimigo mais distante, teleporta para uma posição em torno dele e aplica dano normal imediato.
@@ -175,7 +175,7 @@ A habilidade cria fumaça de teleporte antes e depois do deslocamento, agenda cl
 ### Necromancer
 Necromancer é um personagem jogável registrado como `zairon`. Ele usa ataque básico sombrio à distância e sua habilidade invoca um esqueleto aliado via `Summon`.
 
-Zairon usa um atlas e um portrait gerados do mesmo rig; a reversão no menu de debug recupera o sprite LPC e o retrato anterior. Os dois visuais usam as variantes padrão de ataque: no atlas, o impacto vem dos metadados do clipe; no LPC, das animações padrão da criatura.
+Zairon usa o impacto declarado no clipe e invoca esqueletos pelo registro de monstros.
 
 O summon recebe atributos derivados do estado atual do necromancer e é integrado ao time como minion. Se houver trait `Deatheater` ativa, a trait é aplicada ao esqueleto recém-invocado. A função de mapeamento de escala deve retornar valores finitos para entradas válidas.
 
@@ -184,7 +184,7 @@ Reno é um personagem jogável registrado como `reno`. Ele não usa mana para co
 
 `scaleAdFromAs` recalcula o dano convertido a partir do attack speed atual, `update` detecta mudanças nesse atributo e `refreshStats` reseta a conversão e o contador de ataques. Periodicamente, seu ataque transforma o projétil em um disparo especial com dano frio adicional.
 
-O visual do Reno usa o atlas do rig de criaturas. O atlas `characters/reno-rig.{png,json}` substitui a folha LPC `reno.png`, e o portrait `portraits/reno-rig.webp` sai do mesmo rig. A folha e o portrait antigos continuam no projeto para a comparação e para voltar ao visual antigo. A identidade segue as linhas de caminhada e estocada da folha: cabelo prateado espetado, regata branco-azulada, luvas de gelo. Ele carrega um arco longo de gelo, quase da altura dele, em todas as ações e direções e no portrait (o idle da folha antiga já mostrava um arco). Na folha antiga, a classe toca um único soco (`attacking`, contrato em `LegacyClassAttacks.ts`). Com o atlas, ela alterna os dois ataques padrão, ambos tiros com o arco: um tiro carregado e um tiro rápido inclinado que lança uma rajada de estilhaços. A alternância é por ataque e não usa o sorteio de jogo, então trocar o visual não muda a sequência de sorteios da run. Os dois soltam a flecha no mesmo momento do soco antigo, e o projétil do Frozen Fingers sai do ponto de soltura do arco (`RenoBowShot.ts`). Na folha antiga, sem arco, ele sai da origem do sprite, como antes. O portrait sai da primeira pose de idle na vista de frente. A ação `casting` existe no atlas (halo de gelo), embora a classe não conjure (ver `creature-visual-assets.md`).
+Reno mantém o arco de gelo em todas as ações e no retrato. Cada disparo usa o ponto de soltura da variante correspondente.
 
 ### Rokmora
 Rokmora é um personagem jogável registrado como `rokmora`, com os traits `Druid` e `Colossi`. Ele usa os atributos base de Lalatina para vida, ataque, velocidade e cadência, mas não usa mana para conjurar e opera como personagem de habilidade passiva.
@@ -198,7 +198,7 @@ As fórmulas puras da passiva ficam em `src/game/creature/classes/RokmoraConstel
 ### Robilton
 Robilton é um personagem jogável registrado como `robilton`, ligado às identidades de arqueiro arcano e atacante veloz. Ele usa ataque básico à distância com projétil desenhado em `Graphics`, participa das traits `Arcanist` e `Swift`.
 
-O visual de Robilton vem do atlas do rig de criaturas (`characters/robilton.{png,json}`), escrito ao lado do SVG legado, que continua em `public/` com o portrait antigo para a reversão. O menu de debug volta o sprite e o portrait ao SVG; remover a entrada de `RIG_ATLAS_MIGRATIONS` reverte de vez, porque o registro (`rigAtlasVisualOrSvg`) cai no SVG sem lançar erro. A troca de visual não altera saves. Ele alterna os dois ataques padrão por unidade (`attackVariantAt`) com qualquer visual, sem consumir o gerador de gameplay; a flecha de gravidade sai da posição dele no quadro de impacto do ataque escolhido. A canalização da Estrela de Nêutrons toca explicitamente o clipe `casting` na direção atual, em laço, com a taxa calculada pela quantidade de quadros do clipe que está tocando (`robiltonCastingFrameRate`), de modo que um laço dure a canalização inteira com o atlas ou com o SVG.
+O visual de Robilton vem do atlas do rig de criaturas (`characters/robilton.{png,json}`). Ele alterna os dois ataques padrão por unidade (`attackVariantAt`), sem consumir o gerador de gameplay; a flecha de gravidade sai da posição dele no quadro de impacto do ataque escolhido. A canalização da Estrela de Nêutrons toca explicitamente o clipe `casting` na direção atual, em laço, com a taxa calculada pela quantidade de quadros do clipe que está tocando (`robiltonCastingFrameRate`), de modo que um laço dure a canalização inteira com o atlas ou com o SVG.
 
 Cada ataque aplica um Orbe de Gravidade ao alvo atingido. Os orbes não possuem limite máximo de stacks e são renderizados por um `Graphics` persistente como esferas roxas orbitando cada inimigo afetado. O estado dos orbes é limpo quando o alvo morre ou é destruído, quando Robilton reseta, quando a rodada sai de combate ou quando Robilton é destruído.
 
@@ -207,7 +207,7 @@ A habilidade `Estrela de Nêutrons` canaliza uma estrela roxa crescente por uma 
 Todos os efeitos de Robilton são desenhados com `Phaser.GameObjects.Graphics`. Projéteis, hitboxes, tweens, timers e listeners de update/gamestate devem limpar explicitamente ao terminar, mudar a rodada, resetar stats ou destruir o personagem. As fórmulas puras de tempo de conjuração, dano, raio e força ficam em `src/game/creature/classes/RobiltonNeutronStar.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Saulo
-Saulo é um personagem jogável registrado como `saulo`, ligado às identidades de veneno, resistência colossal e suporte clerical. Ele usa spritesheet SVG e portrait WebP próprios, nunca executa ataques básicos e transforma movimento em fonte principal de pressão no combate.
+Saulo é um personagem jogável registrado como `saulo`, ligado às identidades de veneno, resistência colossal e suporte clerical. Ele usa atlas e portrait do rig, nunca executa ataques básicos e transforma movimento em fonte principal de pressão no combate.
 
 Durante combate, Saulo mira sempre o inimigo válido mais distante. Quando alcança distância corpo a corpo, atravessa a célula do alvo até a borda oposta antes de trocar novamente para o inimigo mais distante. Se restar apenas um alvo válido, ele patrulha entre bordas opostas da célula desse alvo para atravessá-lo repetidamente e cobrir a área com veneno.
 
@@ -230,7 +230,7 @@ Ao conjurar, Silvia lança duas correntes roxas desenhadas com `Graphics` em tra
 
 As fórmulas puras da passiva, dano e geometria ficam em `src/game/creature/classes/SilviaChains.ts` para manter a regra testável sem instanciar Phaser.
 
-O visual de Silvia é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `silvia.svg`. Com qualquer um dos dois visuais, ela alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. As correntes saem dos pontos de mão declarados em `SilviaChains.ts`, os mesmos nos dois visuais; no atlas, as poses de conjuração põem os punhos sobre esses pontos. A conjuração toca o laço de `casting` na taxa da própria classe, e o clipe do atlas tem o mesmo número de quadros da linha do SVG, mantendo a cadência.
+O visual de Silvia é o atlas exportado do rig de criaturas. Ela alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. As correntes saem dos pontos de mão declarados em `SilviaChains.ts`,  no atlas, as poses de conjuração põem os punhos sobre esses pontos. A conjuração toca o laço de `casting` na taxa da própria classe, e o clipe do atlas tem o mesmo número de quadros da linha do SVG, mantendo a cadência.
 
 ### Ragnaros
 Ragnaros é um personagem jogável registrado como `ragnaros`, ligado a fogo, arcano e resistência colossal. Ele usa habilidade passiva, mantém mana travada para não conjurar pelo fluxo padrão e preserva mana máxima apenas como integração com efeitos que leem esse atributo.
@@ -241,14 +241,14 @@ O cone e o efeito constante de lava derretendo são desenhados com `Graphics`. O
 
 As fórmulas e a geometria pura da passiva ficam em `src/game/creature/classes/RagnarosLavaRetaliation.ts` para manter a regra testável sem instanciar Phaser.
 
-O visual de Ragnaros é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `ragnaros.svg`. Com qualquer um dos dois visuais, ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. Os FX da passiva continuam desenhados pela classe, com a mesma origem no peito nos dois visuais.
+O visual de Ragnaros é o atlas exportado do rig de criaturas. Ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. Os FX da passiva continuam desenhados pela classe, com a mesma origem no peito.
 
 ### Rukia
 Rukia é uma personagem jogável registrada como `rukia`. Ela aplica dano frio passivo após ataques e sua habilidade executa uma cadeia de dashes atacando inimigos escolhidos pelo sistema de RNG.
 
 Durante a habilidade, Rukia trava mana, se move por tween entre alvos, aplica dano normal e frio por ataque e retorna ao alvo original quando a cadeia termina ou é interrompida. A mudança de `gamestate` deve parar a cadeia e acionar cleanup do estado de casting/mana.
 
-O visual de Rukia é o atlas exportado do rig (`characters/rukia-rig.{png,json}`), registrado por `rigAtlasVisualOrDefault("rukia")`; a folha LPC `characters/rukia.png` e o retrato `portraits/rukia.webp` continuam para a reversão pelo menu de debug ou pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`. A habilidade não toca animação de casting: os dashes mantêm a animação corrente e só movem o sprite, sem mudar textura, origem ou corpo.
+Rukia mantém a animação corrente durante os dashes, sem mudar textura, origem ou corpo.
 
 ### Sorcerer
 Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` no ataque básico e canaliza `Blizzard` no alvo atual.
@@ -260,7 +260,7 @@ Statikk é um personagem jogável registrado como `statikk`. Ele não usa mana p
 
 Quando o ataque configurado da sequência é alcançado, cria `LightningBolt`, dispara no alvo atual e reseta o contador. `refreshStats` também reseta o contador para não carregar progresso entre rounds.
 
-Visual: Statikk usa o atlas do rig de criaturas (`characters/statikk-rig`, portrait `statikk-rig.webp`). O visual LPC anterior continua disponível pelo menu de debug e pela remoção da entrada em `RIG_ATLAS_MIGRATIONS`: a classe só sobrescreve o getter `legacyAttackSheet` (`STATIKK_ATTACK_SHEET`, com uma linha por ataque em `rows`), e `Character` extrai as duas variantes de ataque das linhas próprias da folha de ataque grande, com o impacto de cada linha e a troca de origem e corpo Arcade. A folha de ataque não é mais carregada pelo `Preloader`; só o visual legado a baixa. Nos dois visuais a variante de ataque alterna por unidade, sem consumir o gerador de gameplay, e o `LightningBolt` nasce na posição de Statikk no quadro de impacto do ataque que completa a sequência. No atlas, Statikk carrega a espada dourada em todos os clipes, e os dois ataques deixam arcos de corte dourados que passam do quadro, dentro das margens de desenho.
+Statikk alterna por unidade os dois golpes ampliados, sem consumir RNG. Guinsoo’s Rage segue o impacto da variante em curso.
 
 ### Vania
 Vania é uma personagem jogável registrada como `vania`. Ela não usa mana para conjurar e conta ataques para periodicamente transformar seu projétil em `Silver Bolt`.
@@ -278,7 +278,7 @@ Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e
 A habilidade `Fire Ray` escolhe um inimigo ativo e alvejável aleatório, define esse inimigo como alvo atual da Yue para manter traits acionadas por cast alinhadas ao mesmo alvo, desenha uma linha de fogo reta até ele e aplica dano de fogo ao final da animação. O dano passa pelo cálculo padrão de dano/crit do `Creature`. O raio é apenas visual, sem colisão física, e cria uma luz laranja pulsante equivalente ao perfil visual do `Fireball` enquanto cresce.
 
 ### Rodolfo
-Rodolfo é um personagem jogável registrado como `rodolfo`, ligado às identidades de feitiçaria e destino. Ele usa spritesheet SVG e portrait WebP próprios e atua como caster de longo alcance, com ataque básico de projétil de água e participação na trait `Sorcerer`.
+Rodolfo é um personagem jogável registrado como `rodolfo`, ligado às identidades de feitiçaria e destino. Ele usa atlas e portrait do rig e atua como caster de longo alcance, com ataque básico de projétil de água e participação na trait `Sorcerer`.
 
 Ao conjurar, Rodolfo rola o destino e libera um de quatro feitiços, cada um com alvo, área, dano e nome próprios no damage chart: uma esfera de água no alvo atual com respingo, uma broca de terra que atravessa inimigos em linha, um relâmpago encadeado que liga vários inimigos e, raramente, uma bola de fogo nuclear em área. O resultado é resolvido por uma rolagem única por cast, escalada pelo multiplicador de recast de feitiçaria, e o alvo é retargetado quando o alvo atual fica inválido. A descrição da habilidade apresenta a chance, o nome e o dano de cada feitiço.
 
@@ -289,7 +289,7 @@ A trait `Destiny` faz Rodolfo rolar o destino múltiplas vezes e manter o maior 
 A esfera de água e a broca são projéteis próprios desenhados com `Graphics`, e o relâmpago encadeado e o nuclear são efeitos desenhados com `Graphics`. Projéteis, efeitos, luzes, tweens, timers, colliders e listeners de `gamestate` limpam ao terminar, ao mudar a rodada, ao resetar stats ou ao destruir Rodolfo. As fórmulas puras do destino ficam em `src/game/creature/classes/RodolfoDestiny.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Sorita
-Sorita é uma personagem jogável registrada como `sorita`, ligada às identidades de assassina e destino. Ela usa spritesheet SVG e portrait WebP próprios, luta corpo a corpo com uma adaga e carrega vários dados como elemento icônico.
+Sorita é uma personagem jogável registrada como `sorita`, ligada às identidades de assassina e destino. Ela usa atlas e portrait do rig, luta corpo a corpo com uma adaga e carrega vários dados como elemento icônico.
 
 Sua habilidade ativa rola um dado de seis lados pelo fluxo de destino da criatura e golpeia imediatamente o alvo atual, causando dano físico proporcional ao dano de ataque e ao valor rolado, com um piso de dano de ataque mesmo no menor resultado. A face máxima transforma o golpe em crítico garantido e em dano verdadeiro. Se o alvo atual estiver inválido, ela retargeta para o inimigo válido mais próximo; sem alvo válido, o cast aborta sem publicar gatilhos de conjuração. Ao conjurar, o resultado aparece como um dado isométrico desenhado com `Graphics` em um ponto aleatório ao redor de Sorita, com os pips da face sorteada no topo e o número em destaque ao lado; a face crítica recebe destaque dourado com estrela. O efeito entra no grupo de FX por rodada e limpa tweens, `Graphics`, texto e listeners ao terminar, ao mudar o estado da rodada ou ao destruir Sorita.
 
@@ -298,7 +298,7 @@ Sua passiva observa as mortes de criaturas de encontro do time oposto enquanto S
 As fórmulas puras do dado carregado, da tabela de drops, dos pips e do filtro de alvo ficam em `src/game/creature/classes/SoritaDice.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Iago
-Iago é um personagem jogável registrado como `iago`, ligado às identidades de atacante e destino. Ele usa portrait WebP próprio, luta corpo a corpo com uma katana e canaliza vento como elemento icônico. Seu visual é um dos pilotos do rig de criaturas: o atlas `iago.{png,json}` vem do rig humanoide com um osso de arma na mão. Os ataques transferem o peso do corpo: um corte horizontal com antecipação alta e uma estocada com passo à frente. O SVG anterior continua disponível para a comparação e para voltar ao visual antigo pelo menu de debug (ver `creature-visual-assets.md`).
+Iago é um personagem jogável registrado como `iago`, ligado às identidades de atacante e destino. Ele usa portrait WebP próprio, luta corpo a corpo com uma katana e canaliza vento como elemento icônico. Seu visual é um dos pilotos do rig de criaturas: o atlas `iago.{png,json}` vem do rig humanoide com um osso de arma na mão. Os ataques transferem o peso do corpo: um corte horizontal com antecipação alta e uma estocada com passo à frente.
 
 Sua habilidade é composta por duas passivas, sem cast ativo e com mana travada. A primeira faz sua chance de crítico ser guiada pelo destino: o fluxo de rolagem do destino é aplicado ao próprio teste de crítico, de modo que a chance efetiva corresponde à probabilidade de ao menos uma das rolagens do destino acertar, crescendo conforme a trait `Destiny` fornece mais rolagens. A segunda faz cada ataque básico rolar um dado de vinte lados pelo mesmo fluxo de destino; a face máxima libera um furacão de vento em linha reta na direção do alvo, causando dano a todos os inimigos que ele cruza, escalado por dano de ataque e poder de habilidade. Assim como o crítico, a chance de disparar o furacão cresce conforme a trait `Destiny` fornece mais rolagens.
 
@@ -307,7 +307,7 @@ O furacão é desenhado inteiramente com `Graphics`, avança em linha reta a par
 As fórmulas puras do dado, do gatilho do furacão, do dano escalado e da chance efetiva de crítico ficam em `src/game/creature/classes/IagoDice.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Edno
-Edno é um personagem jogável registrado como `edno`, ligado às identidades de destino e resistência colossal. Ele usa spritesheet SVG e portrait WebP próprios, luta corpo a corpo com um escudo lendário e atua como tanque de linha de frente.
+Edno é um personagem jogável registrado como `edno`, ligado às identidades de destino e resistência colossal. Ele usa atlas e portrait do rig, luta corpo a corpo com um escudo lendário e atua como tanque de linha de frente.
 
 Ao conjurar, Edno ergue uma égide espectral e rola um dado de destino de poucas faces. Cada ponto sorteado conjura um escudo espectral largo e fino à sua frente, empilhado um na frente do outro, e concede a Edno um escudo temporário proporcional ao valor sorteado e à própria vida máxima. A trait `Destiny` aplica sua rolagem de múltiplas tentativas ao mesmo dado, tornando faces altas mais prováveis conforme a composição.
 

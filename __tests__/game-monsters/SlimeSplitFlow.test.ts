@@ -1,3 +1,4 @@
+import { registerFixtureVisual } from "../support/fixtureVisual"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // Real Slime, Monster, Creature, EnemyTeam, items and augments run here. Only the Phaser
@@ -41,7 +42,6 @@ import { permissive } from "../support/phaserRuntimeStub"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { committedAtlasJson } from "../support/creatureWorld"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
 import { scaledMonsterBaseScale, type CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
@@ -50,6 +50,7 @@ class Striker extends Monster {
     static override readonly profile: CreatureProfileOverrides = { baseMaxHealth: 1_000_000 }
 
     constructor(scene: Game) {
+        registerFixtureVisual("striker")
         super(scene, "striker")
     }
 }
@@ -174,11 +175,7 @@ function trackSplitFx(scene: Game) {
     return { active, sprite, graphics, tweens }
 }
 
-describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
-    beforeEach(() => {
-        CreatureVisualRegistry.register("slime", migratedCreatureVisual("slime", new Set(mode === "atlas" ? [] : ["slime"])))
-        return () => CreatureVisualRegistry.register("slime", original)
-    })
+describe("Slime split limit", () => {
 
     it("heals with a following ring and keeps the pending attack at the generation limit", () => {
         const arena = createArena()

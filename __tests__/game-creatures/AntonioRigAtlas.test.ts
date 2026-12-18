@@ -1,3 +1,6 @@
+import { standardImpacts, shortIdleClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -5,7 +8,6 @@ import sharp from "sharp"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import { opaqueCorners, portraitPoseName } from "../../scripts/creature-rig/portrait"
 
-// GRI-81: Antonio on his rig atlas and back on his legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -29,19 +31,9 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Antonio } from "../../src/game/creature/classes/Antonio"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, RIG_ATLAS_MIGRATIONS, rigAtlasMigration, rigAtlasPaths, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { ANTONIO_POSES, ANTONIO_SKIN } from "../../assets-src/creatures/antonio/antonio.skin"
 import { createCombatArena } from "../support/combatArena"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -53,21 +45,21 @@ const attacks = ["attacking1", "attacking2"] as const
 const loops = ["idle", "walking", "casting"] as const
 const views = ["front", "back", "side"] as const
 const registered = CreatureVisualRegistry.get("antonio")!
-const fixture = { name: "antonio", kind: "character", legacy: "svg" } as const
+const fixture = creatureRig("antonio")
 function publicFile(path: string): string {
     return join(process.cwd(), "public/assets", path)
 }
 
 function antonioAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(fixture).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(fixture.atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildAntonio(scene: Game, id = `antonio-${Math.random()}`): Antonio {
     return CharacterRegistry.create("antonio", scene, id) as Antonio
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof shortIdleClips)[number]["key"]) {
+    return shortIdleClips.find((animation) => animation.key === key)!
 }
 
 /** Ticks of a clip, holds expanded, as the game plays them. */
@@ -82,42 +74,17 @@ afterEach(() => {
 })
 
 it("registers the sprite and portrait selected by the installed catalog", () => {
-    const migration = rigAtlasMigration("antonio")
-    if (migration) expect(migration).toEqual(fixture)
-    expect(registered).toBeInstanceOf(migration ? JsonAtlasCreatureVisualDefinition : SvgSpritesheetCreatureVisualDefinition)
     expect(registered.textureKey).toBe("antonio")
-    expect(characterPortraitPath("antonio", new Set())).toBe(migration ? "portraits/antonio-rig.webp" : "portraits/antonio.webp")
+    expect(characterPortraitPath("antonio")).toBe("portraits/antonio-rig.webp")
 })
 
 // The scene's preload and the real visual/portrait resolvers share this isolated Vitest module.
-function installAtlasFixture() {
-    const catalog = RIG_ATLAS_MIGRATIONS as RigAtlasMigration[]
-    const original = catalog.slice()
-    catalog.splice(0, catalog.length, ...original.filter(({ name }) => name !== fixture.name), fixture)
-    CreatureVisualRegistry.register("antonio", migratedCreatureVisual("antonio", new Set()))
-    return () => {
-        catalog.splice(0, catalog.length, ...original)
-    }
-}
 
 describe("Antonio on the rig atlas (GRI-81)", () => {
-    beforeEach(installAtlasFixture)
-
-    it("writes the atlas next to his legacy SVG sheet, which stays for the reversal", () => {
-        const paths = rigAtlasPaths(fixture)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/antonio.png",
-            atlasPath: "spritesheets/characters/antonio.json",
-            legacyPath: "spritesheets/characters/antonio.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
-    })
-
     it("names his creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = antonioAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("antonio")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/antonio.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -133,21 +100,21 @@ describe("Antonio on the rig atlas (GRI-81)", () => {
         for (const action of attacks) {
             for (const direction of directions) {
                 const frames = atlas.animations![`${action}_${direction}`]
-                expect(frames, `${action}_${direction}`).toHaveLength(svgRow(action).usedFramesPerRow)
+                expect(frames, `${action}_${direction}`).toHaveLength(referenceClip(action).frameCount)
             }
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, svgRow(action).usedFramesPerRow)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, referenceClip(action).frameCount)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             for (const direction of directions) {
                 const key = `${action}_${direction}` as const
                 const frames = atlas.animations![key]!
                 const rate = atlas.clips![key]?.frameRate ?? 0
-                expect(frames, key).toHaveLength(svgRow(action).usedFramesPerRow)
-                expect(frames.length / rate, key).toBeCloseTo(svgSpritesheetCycleSeconds(action))
+                expect(frames, key).toHaveLength(referenceClip(action).frameCount)
+                expect(frames.length / rate, key).toBeCloseTo(RIG_TIMING.standard.cycles[action])
             }
         }
-        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(svgRow("casting").usedFramesPerRow)
+        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(referenceClip("casting").frameCount)
     })
 
     it("plays every action from the atlas, with the impact frames the atlas declares", () => {
@@ -175,7 +142,7 @@ describe("Antonio on the rig atlas (GRI-81)", () => {
 
     it("keeps the entire silhouette above ground with clearance for every claw and bite", async () => {
         const atlas = antonioAtlas()
-        const { data, info } = await sharp(publicFile(rigAtlasPaths(fixture).texturePath)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        const { data, info } = await sharp(publicFile(fixture.texturePath)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
         expect(atlas.meta?.origin).toEqual({ x: 0.5, y: 0.75 })
         expect(atlas.meta?.feet).toEqual({ x: 32, y: 56 })
         for (const [name, { frame, spriteSourceSize }] of Object.entries(atlas.frames)) {
@@ -208,7 +175,7 @@ describe("Antonio on the rig atlas (GRI-81)", () => {
         }
         for (const action of attacks) {
             const keys = clipTicks(action)
-            const impact = SVG_SPRITESHEET_IMPACT_FRAMES[action] - 1
+            const impact = standardImpacts[action] - 1
             const effect = action === "attacking1" ? "slash" : "sparks"
             expect(keys.slice(1, impact).length).toBeGreaterThanOrEqual(2)
             for (const key of keys.slice(1, impact)) {
@@ -219,19 +186,17 @@ describe("Antonio on the rig atlas (GRI-81)", () => {
         }
     })
 
-    it("uses the first idle pose and restores the legacy portrait with the debug switch", async () => {
+    it("uses the first idle pose and the rig portrait", async () => {
         expect(portraitPoseName(ANTONIO_SKIN, ANTONIO_POSES)).toBe(clipTicks("idle")[0])
-        const path = characterPortraitPath("antonio", new Set())
+        const path = characterPortraitPath("antonio")
         expect(path).toBe("portraits/antonio-rig.webp")
-        expect(characterPortraitPath("antonio", new Set(["antonio"]))).toBe("portraits/antonio.webp")
         const { data, info } = await sharp(publicFile(path)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
         expect([info.width, info.height]).toEqual([64, 64])
         expect(opaqueCorners(data, info.width)).toEqual([])
         expect(data.includes(Buffer.from([6, 10, 8, 255]))).toBe(true)
     })
 
-    it.each([false, true])("plays the directional bite and hatches eggs immediately (legacy: %s)", legacy => {
-        CreatureVisualRegistry.register("antonio", migratedCreatureVisual("antonio", new Set(legacy ? ["antonio"] : [])))
+    it("plays the directional bite and hatches eggs immediately", () => {
         const arena = createCombatArena()
         const unit = arena.addPlayer(buildAntonio(arena.scene))
         const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene))
@@ -248,9 +213,8 @@ describe("Antonio on the rig atlas (GRI-81)", () => {
         }
     })
 
-    it("preserves weighted strike choices and interleaved loot rolls with both visuals", () => {
-        const sequence = (legacy: boolean) => {
-            CreatureVisualRegistry.register("antonio", migratedCreatureVisual("antonio", new Set(legacy ? ["antonio"] : [])))
+    it("preserves weighted strike choices and interleaved loot rolls across runs", () => {
+        const sequence = () => {
             const unit = buildAntonio(createCreatureScene().scene)
             let seed = 81
             const next = () => seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -261,6 +225,6 @@ describe("Antonio on the rig atlas (GRI-81)", () => {
             pick.mockRestore()
             return result
         }
-        expect(sequence(false)).toEqual(sequence(true))
+        expect(sequence()).toEqual(sequence())
     })
 })

@@ -9,9 +9,6 @@ Monstros podem receber itens gerados pelo encounter. Ao equipar, o item perde ha
 
 FX criados por monstros, como glow, partículas, smoke e timers auxiliares, devem ser limpos em `clearFX` e também quando o monstro é destruído. `reset` reaplica augments inimigos para manter o estado de round consistente.
 
-### RagnarokMonster
-`RagnarokMonster` é uma base visual para monstros que usam spritesheets com pares de direção. Ele adapta extração de animações e ajusta o flip visual conforme a direção de movimento calculada pela criatura.
-
 ### EnemyTeam
 `EnemyTeam` é o grupo de monstros do encounter atual. Ao resetar, ele reposiciona monstros no tabuleiro conforme `preferredPosition` e reposiciona itens já equipados.
 
@@ -20,7 +17,7 @@ Ao receber augment, o time inimigo aplica `onPick` no próprio grupo e emite eve
 ### MonsterRegistry
 `MonsterRegistry` centraliza criação e listagem dos monstros disponíveis para encounters e summons. `create` instancia pela chave registrada, `entries` fornece os construtores, `definitions`/`normalDefinitions`/`definition` expõem `MonsterDefinition` (perfil estático, stats base e CR em cache, sem construir o monstro) e `getBaseStats` retorna uma cópia dos stats de referência para o sistema de CR.
 
-O registry também conecta cada monstro ao `CreatureVisualRegistry`. Por padrão, monstros usam `spritesheets/monsters/<name>.png`; quando um SVG gerado por IA existir, o registro do monstro pode receber `SvgSpritesheetCreatureVisualDefinition.monster(name)` para carregar `spritesheets/monsters/<name>.svg` sem criar um registry visual separado.
+O registry registra o atlas de cada espécie no `CreatureVisualRegistry`, inclusive para chefes e invocações.
 
 ### Encounters
 `generateEncounter` primeiro planeja o encontro com `planEncounter` (`src/game/tools/EncounterPlan.ts`), só com as definições de monstro e o RNG determinístico por floor: escolha de boss, quantidade, divisão do CR alvo, pesos, diversidade, ajuste do último e descarte do menor acontecem sem construir monstros. Depois instancia apenas os monstros finais, repete neles os passos de escala planejados (ou `makeBoss` no floor de boss) e equipa itens conforme CR com o mesmo RNG, então o mesmo floor e seed geram o mesmo encontro.
@@ -35,10 +32,10 @@ O registry também conecta cada monstro ao `CreatureVisualRegistry`. Por padrão
 
 A lista ponderada de esqueletos serve como fonte para summons que invocam variantes esqueléticas. A habilidade preserva o fluxo padrão de casting e usa o cálculo de dano da criatura.
 
-O visual do skeleton usa o atlas do rig de criaturas. O atlas `monsters/skeleton-rig.{png,json}` substitui a folha LPC `skeleton.png`, que continua no projeto para a comparação e para voltar ao visual antigo. O esqueleto é leve e chacoalhante: postura ereta, passo curto e seco, uma estocada com o braço e um golpe de garra por cima. Os ataques mantêm o momento de impacto da folha LPC. A ação `casting` existe no atlas (poeira de osso), embora a habilidade não toque essa animação. O Slam continua sendo um tween de escala sobre o mesmo sprite, mas cresce sobre os pés: enquanto o tween roda, a criatura move a origem para que a linha dos pés do atlas fique parada e compensa o deslocamento do corpo, então posição, hitbox e momento do dano não mudam (`FeetAnchor`, `Creature.anchorScaleOnFeet`). O visual LPC, que não declara a linha dos pés, continua escalando em torno da origem. O esqueleto guarda os tweens do Slam em andamento e os para ao ser destruído (por exemplo na limpeza do floor), o que devolve origem e corpo ao repouso antes de o sprite sair, sem callbacks depois disso. Os esqueletos invocados (por Zairon, com tint, e pelo Skeleton Necromancer) e os chefes usam o mesmo atlas, sem textura nem animação nova. As variantes da família mantêm suas folhas LPC até serem migradas.
+O visual do skeleton usa o atlas do rig de criaturas. O atlas `monsters/skeleton-rig.{png,json}` é compartilhado por todas as instâncias. O esqueleto é leve e chacoalhante: postura ereta, passo curto e seco, uma estocada com o braço e um golpe de garra por cima. Os ataques mantêm o momento de impacto. A ação `casting` existe no atlas (poeira de osso), embora a habilidade não toque essa animação. O Slam continua sendo um tween de escala sobre o mesmo sprite, mas cresce sobre os pés: enquanto o tween roda, a criatura move a origem para que a linha dos pés do atlas fique parada e compensa o deslocamento do corpo, então posição, hitbox e momento do dano não mudam (`FeetAnchor`, `Creature.anchorScaleOnFeet`). O esqueleto guarda os tweens do Slam em andamento e os para ao ser destruído (por exemplo na limpeza do floor), o que devolve origem e corpo ao repouso antes de o sprite sair, sem callbacks depois disso. Os esqueletos invocados (por Zairon, com tint, e pelo Skeleton Necromancer) e os chefes usam o mesmo atlas, sem textura nem animação nova. Cada variante da família tem seu próprio atlas.
 
 ### Slime
-`Slime` é um monstro frontal com atlas do rig gelatinoso e reversão para `SlimeProceduralVisual`. Ao dividir, Ooze Bloom reproduz `casting` na direção atual. O volume que cresceu derrete sobre a linha dos pés durante o splash, enquanto as metades já existem. Na cura sem divisão, um brilho acompanha a unidade sem interromper o ataque em curso. Divisão por dano só produz o splash. O reset e a destruição descartam os efeitos; os clones compartilham texturas e animações.
+`Slime` é um monstro frontal com atlas do rig gelatinoso. Ao dividir, Ooze Bloom reproduz `casting` na direção atual. O volume que cresceu derrete sobre a linha dos pés durante o splash, enquanto as metades já existem. Na cura sem divisão, um brilho acompanha a unidade sem interromper o ataque em curso. Divisão por dano só produz o splash. O reset e a destruição descartam os efeitos; os clones compartilham texturas e animações.
 
 Sua passiva divide o slime quando ele cruza o limite de vida definido pela regra da criatura sem morrer. A vida atual vira a nova vida máxima das duas metades, ambas reduzem o tamanho visual, e o slime deixa de dividir ao atingir o tamanho mínimo. A divisão chama `removeFromEnemyTarget` para permitir que os inimigos redistribuam alvo entre as metades. A nova metade sempre nasce como o slime azul original, herda os stats base de encontro do pai (já escalonados por mini-boss/boss, sem herdar a flag de boss, a aura nem o CR), recebe cópias independentes dos itens do original e passa pelo mesmo pipeline de stats do pai (`refreshStats`: base, itens, augments e auras) antes de receber a vida e o tamanho da divisão.
 
@@ -66,10 +63,10 @@ Ao conjurar, o monstro atualiza seu alvo para o inimigo escolhido e libera o est
 
 O summon recebe atributos derivados do estado atual do caster e é integrado ao fluxo normal de minions do time.
 
-O Necromancer alterna os gestos de ataque por instância nos dois visuais, sem consumir sorteios de gameplay. `Skeleton.extractSkeletonSpellcast("variants")` associa as duas ações à mesma linha LPC; no atlas o impacto de `Deathbolt` vem do JSON. O casting do rig serve à prévia e não atrasa a invocação nem o círculo mágico de `Summon`.
+O Necromancer alterna os ataques por instância, sem consumir RNG. O impacto de `Deathbolt` vem do JSON. A invocação e o círculo mágico não aguardam a animação.
 
 ### SkeletonDrainer
-`SkeletonDrainer` alterna os gestos de `Deathbolt` por instância no atlas e usa o ataque único de `Skeleton.extractSkeletonSpellcast` no LPC. Life Drain inicia `VitalDrainChannel` e o `Dot` sombrio imediatamente. Se já houver um ataque em curso, só a troca de pose espera o fim desse ataque. A canalização mantém os pés parados, usa `casting` na direção do alvo (repouso no LPC) e libera os bloqueios quando termina o último dreno. O visual das invocações e dos chefes vem do mesmo registro; remover a migração restaura a folha LPC.
+`SkeletonDrainer` alterna os gestos de `Deathbolt` por instância no atlas. Life Drain inicia `VitalDrainChannel` e o `Dot` sombrio imediatamente. Se já houver um ataque em curso, só a troca de pose espera o fim desse ataque. A canalização mantém os pés parados, usa `casting` na direção do alvo e libera os bloqueios quando termina o último dreno. O visual das invocações e dos chefes vem do mesmo registro.
 
 A cada tick do status, a habilidade cura o aliado de menor vida do time do caster e cria feedback visual de alma. Ao expirar, o status destrói o FX de drain, encerra channeling e libera casting.
 
@@ -79,7 +76,7 @@ A cada tick do status, a habilidade cura o aliado de menor vida do time do caste
 Quando o pumpkin explode, a habilidade busca inimigos dentro da área visual de explosão, aplica dano fire pelo cálculo padrão e usa o nome da habilidade como fonte.
 
 ### SkeletonCryomancer
-O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. No LPC, `Skeleton.extractSkeletonSpellcast` registra a mesma linha de ataque para Cryomancer, Drainer, Pyromancer e Necromancer. O clipe de conjuração só existe no atlas e não condiciona os disparos de Frost Barrage. As invocações usam o visual registrado pelo `MonsterRegistry`.
+O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. O clipe de conjuração só existe no atlas e não condiciona os disparos de Frost Barrage. As invocações usam o visual registrado pelo `MonsterRegistry`.
 
 `SkeletonCryomancer` é uma variante de gelo da família de esqueletos. Seu ataque básico usa `IceShard`, e sua habilidade cria shards ao redor do caster que são disparados contra o alvo atual.
 
@@ -90,7 +87,7 @@ Cada shard configura `onHit`, aplica dano cold pelo cálculo padrão e destrói 
 
 A habilidade mantém o fluxo de casting local e não cria objetos auxiliares persistentes.
 
-O visual do zombie é o primeiro monstro do rig de criaturas. O atlas `monsters/zombie-rig.{png,json}` substitui a folha LPC `zombie.png`, que continua no projeto para a comparação e para voltar ao visual antigo. O corpo é curvado, com braços longos estendidos à frente, um passo arrastado e ataques pesados. Os ataques mantêm o momento de impacto da folha LPC. A ação `casting` existe no atlas (dreno venenoso), embora a habilidade não toque essa animação (ver `creature-visual-assets.md`).
+O visual do zombie é o primeiro monstro do rig de criaturas. O atlas `monsters/zombie-rig.{png,json}` é compartilhado por todas as instâncias. O corpo é curvado, com braços longos estendidos à frente, um passo arrastado e ataques pesados. Os ataques mantêm o momento de impacto. A ação `casting` existe no atlas (dreno venenoso), embora a habilidade não toque essa animação (ver `creature-visual-assets.md`).
 
 ### Demonic
 `Demonic` é um caster de backline. Seu ataque básico usa `Fireball`, e sua habilidade agenda disparos de fireballs contra alvos do time do jogador.

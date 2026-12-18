@@ -2594,22 +2594,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/reno",
     "uniqueFrames": 92,
-    "creature": "reno",
-    "legacy": {
-      "path": "spritesheets/characters/reno.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 52,
-          "usedFramesPerRow": 8,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 52,
-          "usedFramesPerRow": 8,
-          "impactFrame": 6
-        }
-      }
-    }
+    "creature": "reno"
   }
 }

@@ -1,12 +1,11 @@
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import { SoulKnife } from "../../objects/Projectile/SoulKnife"
 import { Game, GameState } from "../../scenes/Game"
-import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { FREUD_ATTACK_SHEET, type LegacyAttackSheet } from "../visual/LegacyAttackSheets"
 
-export class Freud extends Character {
+export class Freud extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.9,
         baseAttackDamage: 15,
@@ -36,11 +35,6 @@ export class Freud extends Character {
 Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Math.round(
             sheet.abilityPower * 0.5
         )} (50% AP)] de dano mágico adicional com crítico garantido. Freud recebe um escudo equivalente ao dano adicional causado.`
-    }
-
-    /** Legacy visual: two rows of the large `freud_attacking` sheet (the rig atlas plays `attacking1`/`attacking2`). */
-    protected override get legacyAttackSheet(): LegacyAttackSheet {
-        return FREUD_ATTACK_SHEET
     }
 
     override landAttack() {

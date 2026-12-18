@@ -3,7 +3,6 @@ import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { FRANK_ATTACK_ROW } from "./FrankAttack"
 import { attackVariantAt } from "../AttackVariant"
 
 export class Frank extends Character {
@@ -28,19 +27,6 @@ export class Frank extends Character {
 
     static override describeAbility(sheet: CharacterSheet): string {
         return `Every [primary.main:3rd attack] drains [info.main:${Math.round(sheet.abilityPower * 0.4)} (40% AP)] health from the target.`
-    }
-
-    /**
-     * Legacy LPC sheet only (the rig atlas brings its own two strikes and impact frames): both
-     * attacks play the thrust row, so Frank picks `attacking1`/`attacking2` like the others with
-     * either visual.
-     */
-    override extractAttackingAnimation() {
-        const row = FRANK_ATTACK_ROW
-        for (const key of ["attacking1", "attacking2"] as const) {
-            this.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
-            this.setAttackAnimationImpactFrame(key, row.impactFrame)
-        }
     }
 
     /**

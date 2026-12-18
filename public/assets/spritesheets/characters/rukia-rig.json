@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/rukia",
     "uniqueFrames": 108,
-    "creature": "rukia",
-    "legacy": {
-      "path": "spritesheets/characters/rukia.png",
-      "layout": "lpc"
-    }
+    "creature": "rukia"
   }
 }

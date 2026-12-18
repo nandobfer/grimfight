@@ -9,7 +9,6 @@ import { DebugItems } from "./DebugItems"
 import { DebugSpeed } from "./DebugSpeed"
 import { debugMenuVersionLabel } from "./debugMenuVersion"
 import { DebugPerformance } from "./DebugPerformance"
-import { DebugCreatureVisuals } from "./DebugCreatureVisuals"
 import { useCrowdScenarioState, useSoakRunnerState } from "./usePerformanceTools"
 
 interface DebugMenuProps {
@@ -72,7 +71,6 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
                             <DebugItems game={game} closeMenu={closeMenu} />
                         </Box>
                         <DebugPerformance game={game} />
-                        <DebugCreatureVisuals game={game} debugSessionRunning={soakRunning} />
                         <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
                             {debugMenuVersionLabel}
                         </Typography>

@@ -57,8 +57,6 @@ export class RunPersistence {
     private readonly queued = new Map<RunDataKey, RunValueProducer>()
     /** Keys of transitions whose write failed: written together with the next commit. */
     private unsaved = new Map<RunDataKey, RunValueProducer>()
-    /** Whether the last commit reached the storage (written, or journaled for recovery). */
-    private lastCommitWritten = true
 
     constructor(private readonly storage: () => StorageLike = () => localStorage) {}
 
@@ -102,19 +100,6 @@ export class RunPersistence {
         this.depth -= 1
         if (this.depth === 0) this.flush()
         return result
-    }
-
-    /**
-     * Runs `transition` as one batch and confirms that the whole run is in the storage afterwards:
-     * false when the commit could not be built or written, when writes are suspended, or when an
-     * earlier failed transition is still kept only in memory. Callers that are about to drop the
-     * in-memory run (a page reload) must not continue on false.
-     */
-    persist(transition: () => void): boolean {
-        if (this.depth > 0 || this.hydrating) return false
-        this.lastCommitWritten = true
-        this.batch(transition)
-        return this.lastCommitWritten && !this.hasUnsavedChanges && !areRunStorageWritesSuspended()
     }
 
     /** Loads saved data without persisting partial state; repairs are written once at the end. */
@@ -267,7 +252,6 @@ export class RunPersistence {
             }
         } catch (error) {
             console.error("Error building the save; the previous save is kept:", error)
-            this.lastCommitWritten = false
             return
         }
 
@@ -281,11 +265,9 @@ export class RunPersistence {
             } catch (error) {
                 console.error(`Error saving ${key}; the previous save is kept and it is retried with the next save:`, error)
                 this.unsaved = merged
-                this.lastCommitWritten = false
                 return
             }
             this.unsaved = new Map()
-            this.lastCommitWritten = true
             return
         }
 
@@ -295,12 +277,10 @@ export class RunPersistence {
         } catch (error) {
             console.error("Error saving the run; the previous save is kept and it is retried with the next save:", error)
             this.unsaved = merged
-            this.lastCommitWritten = false
             return
         }
         // journaled: from here every read sees the whole commit
         this.unsaved = new Map()
-        this.lastCommitWritten = true
         this.applyJournal(journal)
     }
 

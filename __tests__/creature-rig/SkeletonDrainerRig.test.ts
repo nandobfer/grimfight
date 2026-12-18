@@ -1,3 +1,5 @@
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { expect, it } from "vitest"
@@ -5,30 +7,24 @@ import { DRAINER_POSES, DRAINER_SKIN } from "../../assets-src/creatures/skeleton
 import { SKELETON_RIG, VIEW_PREFIX } from "../../assets-src/creatures/skeleton/skeletonFamily"
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { clipCycleSeconds, expandClip } from "../../scripts/creature-rig/clips"
-import { lpcTimingReference } from "../../scripts/creature-rig/reference"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { lpcSpritesheetFrameRate } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-const paths = rigAtlasPaths({ name: DRAINER_SKIN.name, kind: "monster", legacy: "lpc" })
+const paths = creatureRig(DRAINER_SKIN.name)
 const png = `public/assets/${paths.texturePath}`
 const json = `public/assets/${paths.atlasPath}`
 const atlas: CreatureAtlasJson = JSON.parse(readFileSync(json, "utf8"))
 
 it("preserves the one spellcast row, its two charged releases and the family loop durations", () => {
-    const timing = lpcTimingReference(LPC_SPELLCASTER_ATTACK_ROWS)
-    expect(atlas.meta.legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
-    expect(atlas.meta.legacy.casting).toBeUndefined()
+    const timing = RIG_TIMING.skeletonCast
     const charges = []
     for (const clip of DRAINER_SKIN.clips) {
         const expanded = expandClip(clip)
         const action = clip.action
         if (action === "attacking1" || action === "attacking2") {
-            const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
-            expect(expanded.sequence).toHaveLength(row.usedFramesPerRow)
-            expect(clip.frameRate).toBe(lpcSpritesheetFrameRate(row.usedFramesPerRow))
+            const row = ({ frameCount: 6, impactFrame: 6 })
+            expect(expanded.sequence).toHaveLength(row.frameCount)
+            expect(clip.frameRate).toBe((row.frameCount + 1))
             expect(expanded.impactFrame).toBe(row.impactFrame)
             const windup = expanded.sequence.slice(0, row.impactFrame - 1).map(i => DRAINER_POSES[expanded.poses[i]])
             const release = DRAINER_POSES[expanded.poses[expanded.sequence[row.impactFrame - 1]]]

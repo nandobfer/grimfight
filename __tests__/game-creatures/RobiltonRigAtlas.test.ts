@@ -1,8 +1,10 @@
+import { standardImpacts, standardClips, impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-75: Robilton on his rig atlas and back on his legacy SVG sheet, built for real on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -28,20 +30,9 @@ import { calculateRobiltonCastDuration, robiltonCastingFrameRate } from "../../s
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasClipFrameRate, getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import {
-    SVG_SPRITESHEET_ANIMATIONS,
-    SVG_SPRITESHEET_IMPACT_FRAMES,
-    SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-    impactFraction,
-    svgSpritesheetCycleSeconds,
-    svgSpritesheetImpactFraction,
-} from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { ROBILTON_KIT, ROBILTON_POSES, ROBILTON_SKIN, robiltonShotTip } from "../../assets-src/creatures/robilton/robilton.skin"
 import { createCombatArena } from "../support/combatArena"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -60,15 +51,15 @@ function publicFile(path: string): string {
 }
 
 function robiltonAtlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(publicFile(rigAtlasPaths(rigAtlasMigration("robilton")!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(publicFile(creatureRig("robilton").atlasPath), "utf8")) as JsonAtlasData
 }
 
 function buildRobilton(scene: Game, id = `robilton-${Math.random()}`): Robilton {
     return CharacterRegistry.create("robilton", scene, id) as Robilton
 }
 
-function svgRow(key: (typeof SVG_SPRITESHEET_ANIMATIONS)[number]["key"]) {
-    return SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === key)!
+function referenceClip(key: (typeof standardClips)[number]["key"]) {
+    return standardClips.find((animation) => animation.key === key)!
 }
 
 /** Ticks of a clip, holds expanded, as the game plays them. */
@@ -93,7 +84,7 @@ function castNeutronStar(castingFrames?: number) {
     const play = vi.spyOn(robilton, "play").mockReturnValue(robilton)
     const anims = arena.scene.anims as unknown as FakeAnimationManager
     if (castingFrames !== undefined) {
-        // A visual whose casting clip has another frame count than the legacy row.
+        // A visual whose casting clip has another frame count than the reference clip.
         const get = anims.get.bind(anims)
         vi.spyOn(anims, "get").mockImplementation((key: string) =>
             key.includes("-casting-") ? ({ ...get(key), frames: Array.from({ length: castingFrames }, (_, index) => ({ index })) } as ReturnType<typeof get>) : get(key)
@@ -109,24 +100,10 @@ afterEach(() => {
 })
 
 describe("Robilton on the rig atlas (GRI-75)", () => {
-    it("is registered with the atlas written next to his legacy SVG sheet, which stays for the reversal", () => {
-        expect(rigAtlasMigration("robilton")).toEqual({ name: "robilton", kind: "character", legacy: "svg" })
-        expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(registered.textureKey).toBe("robilton")
-        const paths = rigAtlasPaths(rigAtlasMigration("robilton")!)
-        expect(paths).toEqual({
-            texturePath: "spritesheets/characters/robilton.png",
-            atlasPath: "spritesheets/characters/robilton.json",
-            legacyPath: "spritesheets/characters/robilton.svg",
-        })
-        for (const path of Object.values(paths)) expect(existsSync(publicFile(path)), path).toBe(true)
-    })
-
     it("names his creature and the SVG it replaced, with 64x64 source frames for every action and direction", () => {
         const atlas = robiltonAtlas()
-        const meta = atlas.meta as { creature?: string; legacy?: { path?: string; layout?: string } }
+        const meta = atlas.meta as { creature?: string }
         expect(meta.creature).toBe("robilton")
-        expect(meta.legacy).toMatchObject({ path: "spritesheets/characters/robilton.svg", layout: "svg" })
         for (const action of [...loops, ...attacks]) {
             for (const direction of directions) {
                 const frames = atlas.animations?.[`${action}_${direction}`]
@@ -136,22 +113,22 @@ describe("Robilton on the rig atlas (GRI-75)", () => {
         }
     })
 
-    it("keeps the SVG timing: each attack has the legacy frame count and impact frame, each loop its length within one tick", () => {
+    it("keeps the SVG timing: each attack has the expected frame count and impact frame, each loop its length within one tick", () => {
         const atlas = robiltonAtlas()
         const impacts = getJsonAtlasImpactFrames(atlas)
         for (const action of attacks) {
             const frames = atlas.animations![`${action}_down`]
-            expect(frames, action).toHaveLength(svgRow(action).usedFramesPerRow)
-            expect(impacts.get(action), action).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(svgSpritesheetImpactFraction(action))
+            expect(frames, action).toHaveLength(referenceClip(action).frameCount)
+            expect(impacts.get(action), action).toBe(standardImpacts[action])
+            expect(impactFraction(impacts.get(action)!, frames.length)).toBeCloseTo(RIG_TIMING.standard.impactFractions[action])
         }
         for (const action of loops) {
             const frames = atlas.animations![`${action}_down`]
             const rate = getJsonAtlasClipFrameRate(atlas, `${action}_down`, 0)
-            expect(Math.abs(frames.length / rate - svgSpritesheetCycleSeconds(action)), action).toBeLessThanOrEqual(1 / rate + 1e-9)
+            expect(Math.abs(frames.length / rate - RIG_TIMING.standard.cycles[action]), action).toBeLessThanOrEqual(1 / rate + 1e-9)
         }
-        // The channel loop keeps exactly the frame count of the legacy casting row.
-        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(svgRow("casting").usedFramesPerRow)
+        // The channel loop keeps exactly the frame count of the casting contract.
+        for (const direction of directions) expect(atlas.animations![`casting_${direction}`], direction).toHaveLength(referenceClip("casting").frameCount)
     })
 
     it("plays every action from the atlas, with the impact frames the atlas declares", () => {
@@ -220,8 +197,8 @@ describe("Robilton on the rig atlas (GRI-75)", () => {
             robilton.startAttack()
             const action = attackVariantAt(attack)
             expect(played.key).toContain(action)
-            expect(played.impact).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-            for (frame = 1; frame <= svgRow(action).usedFramesPerRow; frame++) robilton.emit("animationupdate", { key: played.key }, { index: frame })
+            expect(played.impact).toBe(standardImpacts[action])
+            for (frame = 1; frame <= referenceClip(action).frameCount; frame++) robilton.emit("animationupdate", { key: played.key }, { index: frame })
             robilton.emit("animationcomplete")
             expect(landedOn, `attack ${attack}`).toEqual([played.impact])
         }
@@ -240,11 +217,9 @@ describe("Robilton on the rig atlas (GRI-75)", () => {
         expect(robilton.casting).toBe(true)
     })
 
-    it("shows the rig portrait while he plays his atlas, and the legacy portrait with the legacy visual", () => {
-        expect(characterPortraitPath("robilton", new Set())).toBe("portraits/robilton-rig.webp")
-        expect(characterPortraitPath("robilton", new Set(["robilton"]))).toBe("portraits/robilton.webp")
+    it("shows the rig portrait while he plays his atlas", () => {
+        expect(characterPortraitPath("robilton")).toBe("portraits/robilton-rig.webp")
         expect(existsSync(publicFile("portraits/robilton-rig.webp"))).toBe(true)
-        expect(existsSync(publicFile("portraits/robilton.webp"))).toBe(true)
     })
 })
 
@@ -252,13 +227,13 @@ describe("Robilton's channel rate", () => {
     it("makes one loop of any frame count last the cast duration", () => {
         for (const speed of [0.5, 1, 2]) {
             const duration = calculateRobiltonCastDuration(speed)
-            for (const frames of [svgRow("casting").usedFramesPerRow, 4, 12]) {
+            for (const frames of [referenceClip("casting").frameCount, 4, 12]) {
                 expect((frames / robiltonCastingFrameRate(frames, duration)) * 1000).toBeCloseTo(duration)
             }
         }
     })
 
-    it("follows the frame count of the clip that actually plays, not the legacy row's", () => {
+    it("follows the frame count of the clip that actually plays, not the reference clip's", () => {
         for (const frames of [4, 12]) {
             const { robilton, play } = castNeutronStar(frames)
             const config = play.mock.calls[0][0] as Phaser.Types.Animations.PlayAnimationConfig
@@ -307,8 +282,8 @@ describe("Robilton's rig skin", () => {
     it("releases the shot on the impact tick of each attack, after at least two ticks of draw", () => {
         for (const action of attacks) {
             const ticks = clipTicks(action)
-            const impactTick = SVG_SPRITESHEET_IMPACT_FRAMES[action] - 1
-            expect(ticks, action).toHaveLength(svgRow(action).usedFramesPerRow)
+            const impactTick = standardImpacts[action] - 1
+            expect(ticks, action).toHaveLength(referenceClip(action).frameCount)
             expect(ROBILTON_POSES[ticks[impactTick]].effects?.shot, `${action} impact`).toBeGreaterThan(0)
             for (const tick of ticks.slice(0, impactTick)) expect(ROBILTON_POSES[tick].effects?.shot ?? 0, `${action} ${tick}`).toBe(0)
             // Anticipation: the arrow is nocked in at least the two ticks before the impact.
@@ -319,7 +294,7 @@ describe("Robilton's rig skin", () => {
         }
     })
 
-    it("grows the charge small, medium, large and back in the channel loop, as the legacy casting row", () => {
+    it("grows the charge small, medium, large and back in the channel loop, as the casting contract", () => {
         const sizes = clipTicks("casting").map((pose) => {
             const effects = ROBILTON_POSES[pose].effects ?? {}
             return effects.chargeLarge ? 3 : effects.chargeMedium ? 2 : effects.chargeSmall ? 1 : 0
@@ -342,49 +317,5 @@ describe("Robilton's rig skin", () => {
     it("exports his portrait from the first idle pose in the front view", () => {
         const firstIdle = ROBILTON_SKIN.clips.find((clip) => clip.action === "idle")!.frames[0].pose
         expect(ROBILTON_SKIN.portrait?.pose ?? firstIdle).toBe(firstIdle)
-    })
-})
-
-describe("Robilton back on his legacy SVG sheet (debug menu)", () => {
-    it("plays the SVG rows with their impact frames, under the same keys", () => {
-        const legacy = migratedCreatureVisual("robilton", new Set(["robilton"]))
-        expect(legacy).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(legacy.textureKey).toBe("robilton")
-        CreatureVisualRegistry.register("robilton", legacy)
-
-        const { scene, anims } = createCreatureScene()
-        const robilton = buildRobilton(scene)
-        for (const action of attacks) expect(robilton.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
-        for (const action of [...loops, ...attacks]) {
-            const row = svgRow(action)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey("robilton", action, direction)).frames
-                const start = row.startingFrame + column * SVG_SPRITESHEET_TOTAL_FRAMES_PER_ROW
-                expect(frames.map((frame) => frame.textureFrame), `${action}_${direction}`).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => start + index))
-            }
-        }
-    })
-
-    it("the channel loop lasts the same with the SVG casting row", () => {
-        CreatureVisualRegistry.register("robilton", migratedCreatureVisual("robilton", new Set(["robilton"])))
-        const { robilton, play, anims } = castNeutronStar()
-        const key = creatureAnimationKey("robilton", "casting", robilton.facing)
-        const frames = anims.get(key).frames.length
-        expect(frames).toBe(svgRow("casting").usedFramesPerRow)
-        const config = play.mock.calls[0][0] as Phaser.Types.Animations.PlayAnimationConfig
-        expect((frames / config.frameRate!) * 1000).toBeCloseTo(calculateRobiltonCastDuration(robilton.getAttackingSpeed()))
-    })
-
-    it("a saved Robilton comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = buildRobilton(scene)
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("robilton", migratedCreatureVisual("robilton", new Set(["robilton"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("robilton", reloaded, dto.id) as Robilton
-        withLegacy.loadFromDto(dto)
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

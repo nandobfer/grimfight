@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/rokmora",
     "uniqueFrames": 108,
-    "creature": "rokmora",
-    "legacy": {
-      "path": "spritesheets/characters/rokmora.svg",
-      "layout": "svg"
-    }
+    "creature": "rokmora"
   }
 }
