@@ -260,7 +260,7 @@ Sorcerer é uma personagem jogável registrada como `jadis`. Ela usa `IceShard` 
 ### Statikk
 Statikk é um personagem jogável registrado como `statikk`. Ele não usa mana para conjurar e conta ataques para periodicamente disparar uma corrente elétrica.
 
-Quando o ataque configurado da sequência é alcançado, cria `LightningBolt`, dispara no alvo atual e reseta o contador. `refreshStats` também reseta o contador para não carregar progresso entre rounds.
+No impacto do ataque configurado, Statikk resolve o básico antes de chamar `ChainLightning.strike`. Se o básico eliminar o alvo, a cadeia começa pelo adversário válido mais próximo da posição capturada antes do golpe. O disparo e `refreshStats` reiniciam o contador. A descarga instantânea não interage com paredes, interceptação nem atração de projéteis.
 
 Statikk alterna por unidade os dois golpes ampliados, sem consumir RNG. Guinsoo’s Rage segue o impacto da variante em curso.
 
@@ -284,7 +284,7 @@ Rodolfo é um personagem jogável registrado como `rodolfo`, ligado às identida
 
 Ao conjurar, Rodolfo rola o destino e libera um de quatro feitiços, cada um com alvo, área, dano e nome próprios no damage chart: uma esfera de água no alvo atual com respingo, uma broca de terra que atravessa inimigos em linha, um relâmpago encadeado que liga vários inimigos e, raramente, uma bola de fogo nuclear em área. O resultado é resolvido por uma rolagem única por cast, escalada pelo multiplicador de recast de feitiçaria, e o alvo é retargetado quando o alvo atual fica inválido. A descrição da habilidade apresenta a chance, o nome e o dano de cada feitiço.
 
-O relâmpago encadeado desenha a cadeia inteira de uma vez, ligando o conjurador e todos os alvos escolhidos ao mesmo tempo, em vez de mover um projétil de um inimigo para o outro. Os alvos são escolhidos do mais próximo ao mais distante a partir do alvo inicial, sem repetir, e cada salto sucessivo causa menos dano. A cadeia é limitada a um número fixo de inimigos.
+Rodolfo e Statikk compartilham `systems/ChainLightning`, com fonte, limite e dano definidos por personagem. A partir do alvo inicial, cada elo escolhe o adversário ativo e alvejável mais próximo do anterior, incluindo invocações e sem repetir. A sequência e as posições são capturadas antes do primeiro dano elétrico. Todos os contatos são resolvidos imediatamente, com redução progressiva e crítico individual. A resolução pula unidades desativadas e para se o combate terminar. `ChainLightningFx` liga as posições de uma vez, com pulsos do atlas e traço dinâmico. A dissipação independe da sobrevivência do conjurador e termina no descarte da rodada.
 
 A trait `Destiny` faz Rodolfo rolar o destino múltiplas vezes e manter o maior valor, tornando resultados raros mais prováveis conforme a composição. A contagem de rolagens é fornecida pela trait, exposta pelo personagem e limpa no reset de stats e no cleanup, sem acumular entre rounds.
 

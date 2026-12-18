@@ -1,0 +1,445 @@
+{
+  "frames": {
+    "chainlightning-0": {
+      "frame": {
+        "x": 2,
+        "y": 254,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-1": {
+      "frame": {
+        "x": 2,
+        "y": 310,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-3": {
+      "frame": {
+        "x": 2,
+        "y": 422,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-4": {
+      "frame": {
+        "x": 2,
+        "y": 114,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-5": {
+      "frame": {
+        "x": 2,
+        "y": 394,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-6": {
+      "frame": {
+        "x": 2,
+        "y": 366,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-7": {
+      "frame": {
+        "x": 2,
+        "y": 86,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-8": {
+      "frame": {
+        "x": 2,
+        "y": 170,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-9": {
+      "frame": {
+        "x": 2,
+        "y": 450,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-10": {
+      "frame": {
+        "x": 2,
+        "y": 338,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-11": {
+      "frame": {
+        "x": 2,
+        "y": 198,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-12": {
+      "frame": {
+        "x": 2,
+        "y": 30,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-13": {
+      "frame": {
+        "x": 2,
+        "y": 478,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-14": {
+      "frame": {
+        "x": 2,
+        "y": 282,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-15": {
+      "frame": {
+        "x": 2,
+        "y": 506,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-16": {
+      "frame": {
+        "x": 2,
+        "y": 58,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-17": {
+      "frame": {
+        "x": 2,
+        "y": 226,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "chainlightning-18": {
+      "frame": {
+        "x": 2,
+        "y": 142,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "chainlightning-0",
+      "chainlightning-1",
+      "chainlightning-2",
+      "chainlightning-3",
+      "chainlightning-4",
+      "chainlightning-5",
+      "chainlightning-6",
+      "chainlightning-7",
+      "chainlightning-8",
+      "chainlightning-9",
+      "chainlightning-10",
+      "chainlightning-11",
+      "chainlightning-12",
+      "chainlightning-13",
+      "chainlightning-14",
+      "chainlightning-15",
+      "chainlightning-16",
+      "chainlightning-17",
+      "chainlightning-18"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 50,
+      "count": 19,
+      "loop": false,
+      "phases": [
+        [
+          "connect",
+          0
+        ],
+        [
+          "fade",
+          0.66
+        ]
+      ],
+      "duration": 380
+    }
+  },
+  "meta": {
+    "id": "chainlightning",
+    "version": 1,
+    "seed": 113,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 30,
+      "h": 534
+    },
+    "logical": {
+      "w": 32,
+      "h": 32
+    },
+    "uniqueFrames": 19
+  }
+}

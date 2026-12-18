@@ -20,7 +20,21 @@
       "json": 10682,
       "w": 907,
       "h": 553
+    },
+    "chainlightning": {
+      "rgba": 64080,
+      "png": 22633,
+      "json": 7554,
+      "w": 30,
+      "h": 534
+    },
+    "lightninghit": {
+      "rgba": 60544,
+      "png": 15605,
+      "json": 4025,
+      "w": 176,
+      "h": 86
     }
   },
-  "includingTorch": 5885044
+  "includingTorch": 6009668
 }
