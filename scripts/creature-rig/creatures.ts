@@ -46,6 +46,7 @@ import { SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creature
 import { NALA_POSES, NALA_RIG, NALA_SKIN } from "../../assets-src/creatures/nala/nala.skin.ts"
 import { MARICURI_POSES, MARICURI_RIG, MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin.ts"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin.ts"
+import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
 import { SORITA_POSES, SORITA_RIG, SORITA_SKIN } from "../../assets-src/creatures/sorita/sorita.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -718,6 +719,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...characterPaths("edno"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "lucio",
+        kind: "character",
+        rig: LUCIO_RIG,
+        skin: LUCIO_SKIN,
+        poses: LUCIO_POSES,
+        skinDir: "assets-src/creatures/lucio",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/lucio.{png,json}` next to `lucio.svg` (GRI-79).
+        ...characterPaths("lucio"),
         initialFrame: INITIAL_FRAME,
     },
     {

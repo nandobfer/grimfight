@@ -1,0 +1,225 @@
+{
+  "url": "http://127.0.0.1:7179/",
+  "checkedAt": "2026-12-18T04:42:51.033Z",
+  "browser": "chromium 159.0.8154.6",
+  "atlas": {
+    "hud": [
+      {
+        "src": "assets/portraits/freud-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/zairon-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/robilton-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio-rig.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/melisandre-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/melo-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/jadis-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "legacy": {
+    "choice": "[\"lucio\"]",
+    "hud": [
+      {
+        "src": "assets/portraits/freud-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/yue-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/zairon-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/dranho-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/robilton-rig.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/silvia.webp",
+        "size": 30,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio.webp",
+        "size": 30,
+        "loaded": true
+      }
+    ],
+    "history": [
+      {
+        "src": "assets/portraits/melisandre-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/frank-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/melo-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/jadis-rig.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/edno.webp",
+        "size": 40,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/lucio.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/iago-rig.webp",
+        "size": 48,
+        "loaded": true
+      },
+      {
+        "src": "assets/portraits/rodolfo.webp",
+        "size": 48,
+        "loaded": true
+      }
+    ]
+  },
+  "restored": [
+    {
+      "src": "assets/portraits/freud-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/yue-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/zairon-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/dranho-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/robilton-rig.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/silvia.webp",
+      "size": 30,
+      "loaded": true
+    },
+    {
+      "src": "assets/portraits/lucio-rig.webp",
+      "size": 30,
+      "loaded": true
+    }
+  ],
+  "requested": {
+    "portraits/dranho-rig.webp": 200,
+    "portraits/edno.webp": 304,
+    "portraits/frank-rig.webp": 304,
+    "portraits/freud-rig.webp": 200,
+    "portraits/iago-rig.webp": 200,
+    "portraits/jacrost-rig.webp": 200,
+    "portraits/jadis-rig.webp": 304,
+    "portraits/lucio-rig.webp": 200,
+    "portraits/lucio.webp": 200,
+    "portraits/melisandre-rig.webp": 304,
+    "portraits/melo-rig.webp": 304,
+    "portraits/robilton-rig.webp": 200,
+    "portraits/rodolfo.webp": 200,
+    "portraits/saulo.webp": 200,
+    "portraits/silvia.webp": 200,
+    "portraits/yue-rig.webp": 200,
+    "portraits/zairon-rig.webp": 200
+  },
+  "problems": []
+}
