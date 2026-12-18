@@ -1,0 +1,1510 @@
+{
+  "canvas": {
+    "rodolfo": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 4,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 24,
+      "remaining": 0
+    },
+    "statikk": {
+      "events": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125
+        ]
+      ],
+      "instant": 0,
+      "shots": 1,
+      "lights": 4,
+      "peak": 3,
+      "lines": [],
+      "widths": [],
+      "nodes": 0,
+      "end": 3,
+      "hitEnd": 52,
+      "remaining": 0
+    },
+    "isolated": {
+      "events": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ]
+      ],
+      "instant": 0,
+      "shots": 1,
+      "lights": 4,
+      "peak": 1,
+      "lines": [],
+      "widths": [],
+      "nodes": 0,
+      "end": 3,
+      "hitEnd": 24,
+      "remaining": 0
+    },
+    "compact": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 4,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            304,
+            316
+          ]
+        ],
+        [
+          "304,316",
+          [
+            338,
+            316
+          ]
+        ],
+        [
+          "338,316",
+          [
+            338,
+            282
+          ]
+        ],
+        [
+          "338,282",
+          [
+            304,
+            282
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 24,
+      "remaining": 0
+    },
+    "soloRod": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ]
+      ],
+      "instant": 1,
+      "shots": 0,
+      "lights": 4,
+      "peak": 1,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 24,
+      "remaining": 0
+    },
+    "combat": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125
+        ]
+      ],
+      "instant": 5,
+      "shots": 1,
+      "lights": 4,
+      "peak": 6,
+      "lines": [
+        [
+          "390,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "end": 24,
+      "hitEnd": 52,
+      "remaining": 0
+    },
+    "unlit": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125
+        ]
+      ],
+      "instant": 5,
+      "shots": 1,
+      "lights": 4,
+      "peak": 6,
+      "lines": [
+        [
+          "390,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "end": 24,
+      "hitEnd": 52,
+      "remaining": 0
+    },
+    "fast": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 4,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 7,
+      "end": 13,
+      "remaining": 0
+    },
+    "switch": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 4,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 10,
+      "end": 15,
+      "remaining": 0
+    },
+    "fade": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 4,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 21,
+      "remaining": 0
+    }
+  },
+  "webgl": {
+    "rodolfo": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 10,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 24,
+      "remaining": 0
+    },
+    "statikk": {
+      "events": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125
+        ]
+      ],
+      "instant": 0,
+      "shots": 1,
+      "lights": 5,
+      "peak": 3,
+      "lines": [],
+      "widths": [],
+      "nodes": 0,
+      "end": 3,
+      "hitEnd": 52,
+      "remaining": 0
+    },
+    "isolated": {
+      "events": [
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ]
+      ],
+      "instant": 0,
+      "shots": 1,
+      "lights": 5,
+      "peak": 1,
+      "lines": [],
+      "widths": [],
+      "nodes": 0,
+      "end": 3,
+      "hitEnd": 24,
+      "remaining": 0
+    },
+    "compact": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 10,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            304,
+            316
+          ]
+        ],
+        [
+          "304,316",
+          [
+            338,
+            316
+          ]
+        ],
+        [
+          "338,316",
+          [
+            338,
+            282
+          ]
+        ],
+        [
+          "338,282",
+          [
+            304,
+            282
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 24,
+      "remaining": 0
+    },
+    "soloRod": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ]
+      ],
+      "instant": 1,
+      "shots": 0,
+      "lights": 6,
+      "peak": 1,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 24,
+      "remaining": 0
+    },
+    "combat": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125
+        ]
+      ],
+      "instant": 5,
+      "shots": 1,
+      "lights": 13,
+      "peak": 6,
+      "lines": [
+        [
+          "390,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "end": 24,
+      "hitEnd": 52,
+      "remaining": 0
+    },
+    "unlit": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ],
+        [
+          10,
+          "Guinsoo's Rage",
+          0,
+          50
+        ],
+        [
+          17,
+          "Guinsoo's Rage",
+          4,
+          25
+        ],
+        [
+          27,
+          "Guinsoo's Rage",
+          1,
+          12.5
+        ],
+        [
+          33,
+          "Guinsoo's Rage",
+          2,
+          6.25
+        ],
+        [
+          38,
+          "Guinsoo's Rage",
+          3,
+          3.125
+        ]
+      ],
+      "instant": 5,
+      "shots": 1,
+      "lights": 4,
+      "peak": 6,
+      "lines": [
+        [
+          "390,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "end": 24,
+      "hitEnd": 52,
+      "remaining": 0
+    },
+    "fast": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 10,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 7,
+      "end": 13,
+      "remaining": 0
+    },
+    "switch": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 10,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 10,
+      "end": 15,
+      "remaining": 0
+    },
+    "fade": {
+      "events": [
+        [
+          0,
+          "Chain Lightning",
+          0,
+          150
+        ],
+        [
+          0,
+          "Chain Lightning",
+          1,
+          75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          2,
+          37.5
+        ],
+        [
+          0,
+          "Chain Lightning",
+          3,
+          18.75
+        ],
+        [
+          0,
+          "Chain Lightning",
+          4,
+          9.375
+        ]
+      ],
+      "instant": 5,
+      "shots": 0,
+      "lights": 10,
+      "peak": 5,
+      "lines": [
+        [
+          "270,490",
+          [
+            270,
+            316
+          ]
+        ],
+        [
+          "270,316",
+          [
+            330,
+            208
+          ]
+        ],
+        [
+          "330,208",
+          [
+            450,
+            208
+          ]
+        ],
+        [
+          "450,208",
+          [
+            520,
+            316
+          ]
+        ],
+        [
+          "520,316",
+          [
+            400,
+            366
+          ]
+        ]
+      ],
+      "widths": [
+        7,
+        3,
+        1.2,
+        2
+      ],
+      "nodes": 0,
+      "hitEnd": 14,
+      "end": 21,
+      "remaining": 0
+    }
+  }
+}

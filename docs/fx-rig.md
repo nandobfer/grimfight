@@ -12,6 +12,12 @@
 6. Configure o corpo após a escala visual. `applyCombatBounds` em `CombatGeometry` converte limites do mundo para medidas locais incluindo a origem do sprite. A Explosion usa `ExplosionDamageWindow` em `preUpdate` com tempo de combate; libera overlaps antes de terminar a fumaça, ou oculta o sprite se a arte terminar primeiro. Interrupção e fim da rodada liberam ambos. Para efeitos com dois pontos móveis mantenha o posicionamento no jogo e pré-renderize apenas as partes independentes da trajetória.
 7. Rode `pnpm atlas:fx --check`, os testes de `__tests__/fx-rig` e `__tests__/game-fx` e confira em movimento, na arena e sem luzes. Veja [evidências dos pilotos](evidence/gri-107/README.md).
 
+## Eletricidade: cadeia e contato
+
+`ChainLightningFx` recebe as posições congeladas de `ChainLightning`. O canal aditivo do Rodolfo liga todos os pontos no primeiro desenho. Só a geometria de dois pontos é dinâmica: traço em três camadas, subdivisões por distância e oscilação perpendicular determinística. O mesmo buffer de pontos serve a todas as camadas e quadros. O contador de progresso acompanha a velocidade dos tweens da cena.
+
+O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle` vincula os sprites ao Graphics em `perRoundFx`, inclusive na interrupção. O atlas `lightninghit` é o contato independente emitido por `Game.onHitFx`. Ambos usam `assets-src/fx/parts/lightning.ts`. Compare os dois personagens na [referência da GRI-113 v2](evidence/gri-113/v2/README.md).
+
 ## Gelo
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).
