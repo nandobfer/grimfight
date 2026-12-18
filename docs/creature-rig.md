@@ -574,6 +574,26 @@ and leaves one recovery tick. Only the atlas alternates gestures, per unit. `cas
 but does not gate Explosive Pumpkin. Remove just `skeleton_pyromancer` from `RIG_ATLAS_MIGRATIONS`
 to restore the LPC sheet and the family's single `attacking` action.
 
+### Skeleton Drainer (GRI-43)
+
+| Source | Path |
+|---|---|
+| Skin, poses, black hood, violet mantle and soul effects | `assets-src/creatures/skeleton_drainer/skeleton_drainer.skin.ts`, `parts/{robes,souls}.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_drainer-rig.{png,json}` |
+| Comparison, timings and combat | [GRI-43](evidence/gri-43/README.md) |
+
+The Drainer wears the full spellcast outfit even in the incomplete LPC idle views. It shares
+`Skeleton.extractSkeletonSpellcast` and `LPC_SPELLCASTER_ATTACK_ROWS` with the Cryomancer.
+The two-handed release and one-handed sweep alternate per unit. Both launch Deathbolt from
+the sprite origin on the last tick. `SkeletonDrainer.preUpdate` preserves the release on entry,
+even after a long update. A later update in the second half of that same tick draws the opening
+recovery pose without advancing or extending the animation. If that update crosses directly
+into Life Drain, recovery covers just the first draw of the running casting loop. This also works for a single
+shot followed by casting. Life Drain starts immediately; only the pose
+waits for a pending shot. Reacquiring a target does not interrupt that shot or turn the
+channel away from its original victim. The atlas loops `casting`; the LPC falls back to idle. Removing
+the Drainer migration alone restores the original sheet via `rigAtlasVisualOrDefault`.
+
 ## Ymir, the frost giant (GRI-64)
 
 `assets-src/creatures/ymir/` draws Ymir as the primordial frost giant. The identity diverges on

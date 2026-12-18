@@ -403,7 +403,7 @@ describe("preview manifest creature grouping", () => {
         expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
-    it.each(["skeleton_cryomancer", "skeleton_pyromancer"])("compares both %s attacks to spellcast without inventing an LPC casting loop", name => {
+    it.each(["skeleton_cryomancer", "skeleton_pyromancer", "skeleton_drainer"])("compares both %s attacks to spellcast without inventing an LPC casting loop", name => {
         const plugin = assetPreviewManifest()
         const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
         const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))

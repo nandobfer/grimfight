@@ -1,0 +1,22 @@
+{
+  "browser": "159.0.8154.6",
+  "sequence": [
+    {
+      "clip": "skeleton_drainer-attacking1-right",
+      "index": 6,
+      "drawn": "attacking1_right_4"
+    },
+    {
+      "clip": "skeleton_drainer-casting-right",
+      "index": 1,
+      "drawn": "attacking1_right_0"
+    },
+    {
+      "clip": "skeleton_drainer-casting-right",
+      "index": 1,
+      "drawn": "casting_right_0"
+    }
+  ],
+  "shots": 1,
+  "damage": 22.737229272080754
+}

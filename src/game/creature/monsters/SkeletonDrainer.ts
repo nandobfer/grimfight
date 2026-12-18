@@ -1,10 +1,10 @@
-// src/game/characters/monsters/Skeleton.ts
-
 import { SoulParticles } from "../../fx/SoulParticles"
 import { VitalDrainChannel } from "../../fx/VitalDrainChannel"
 import { Deathbolt } from "../../objects/Projectile/Deathbolt"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
+import { attackVariantAt } from "../AttackVariant"
+import { creatureAnimationKey } from "../visual/CreatureAnimationLibrary"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
@@ -23,12 +23,45 @@ export class SkeletonDrainer extends Skeleton {
         this.preferredPosition = "back"
     }
 
+    private attacksPlayed = 0
+    private drains = 0
+
+    override makeBoss(targetCR: number) {
+        super.makeBoss(targetCR)
+        if (this.visualFeetRow !== undefined) this.hud?.placeAbove(this.displayOriginY * this.baseScale)
+    }
+
     override getAttackingAnimation(): string {
-        return "attacking"
+        if (this.scene.anims.exists(creatureAnimationKey(this.getAnimationTextureName(), "attacking", this.facing))) return "attacking"
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override extractAttackingAnimation() {
         this.extractSkeletonSpellcast()
+    }
+
+    private coveredCastingFrame?: Phaser.Animations.AnimationFrame
+
+    override preUpdate(time: number, delta: number) {
+        const state = this.anims
+        const previous = state.currentFrame
+        // Only a release already drawn on the previous update can need recovery.
+        const recovery = this.attacking && this.visualFeetRow !== undefined && previous?.isLast && this.frame === previous.frame
+            ? state.currentAnim?.frames[0].textureFrame : undefined
+        super.preUpdate(time, delta)
+
+        if (this.coveredCastingFrame) {
+            if (state.currentFrame === this.coveredCastingFrame) this.setFrame(state.currentFrame.textureFrame, false, false)
+            this.coveredCastingFrame = undefined
+        }
+        if (recovery === undefined || !state.isPlaying || !state.currentFrame) return
+        if (state.currentFrame === previous) {
+            if (state.accumulator >= state.nextTick / 2) this.setFrame(recovery, false, false)
+        } else if (this.drains && state.currentAnim?.key === creatureAnimationKey(this.getAnimationTextureName(), "casting", this.facing)) {
+            // The attack ended before recovery could render. Let casting run underneath for one draw.
+            this.coveredCastingFrame = state.currentFrame
+            this.setFrame(recovery, false, false)
+        }
     }
 
     override landAttack(target = this.target) {
@@ -37,12 +70,45 @@ export class SkeletonDrainer extends Skeleton {
         new Deathbolt(this.scene, this.x, this.y, this).fire(target)
     }
 
+    private detachDrainPose = () => {
+        this.off("animationcomplete", this.playDrainPose)
+        this.off("animationstop", this.playDrainPose)
+        this.off("destroy", this.detachDrainPose)
+    }
+
+    override newTarget() {
+        if (!this.drains) return super.newTarget()
+        // Reacquire for the next attack without turning away from the drain or playing idle.
+        this.target = this.getClosestEnemy()
+    }
+
+    private playDrainPose = () => {
+        this.detachDrainPose()
+        if (!this.active || !this.drains) return
+        const key = creatureAnimationKey(this.getAnimationTextureName(), "casting", this.facing)
+        if (this.scene.anims.exists(key)) this.play(key, true)
+        else {
+            if (import.meta.env.DEV) console.debug("Skeleton Drainer: LPC has no casting loop; using idle")
+            this.idle()
+        }
+    }
+
     override castAbility(): void {
         if (!this.target || !this.active) return
 
         this.casting = true
 
         this.startChanneling()
+        this.stopMoving()
+        if (++this.drains === 1) {
+            this.updateFacingDirection()
+            // Damage starts immediately. Let a pending Deathbolt reach its last frame before switching poses.
+            if (this.attacking) {
+                this.once("animationcomplete", this.playDrainPose)
+                this.once("animationstop", this.playDrainPose)
+                this.once("destroy", this.detachDrainPose)
+            } else this.playDrainPose()
+        }
         const lifeDrain = new VitalDrainChannel(this.target, this)
 
         new Dot({
@@ -55,8 +121,11 @@ export class SkeletonDrainer extends Skeleton {
             user: this,
             onExpire: () => {
                 lifeDrain.destroy(true)
+                if (--this.drains > 0) return
+                this.detachDrainPose()
                 this.stopChanneling()
                 this.casting = false
+                if (this.active && !this.attacking) this.idle()
             },
             onTick: (damage) => {
                 const lowestHealth = this.team.getLowestHealth()
