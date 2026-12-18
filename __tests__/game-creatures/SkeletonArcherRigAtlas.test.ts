@@ -105,6 +105,8 @@ describe("Skeleton Archer: atlas", () => {
                     if (piercing) archer.castAbility()
                     else archer.landAttack()
                     const arrow = fire.mock.contexts.at(-1) as Arrow
+                    expect(arrow.sprite).toBe("fx-arrow")
+                    expect(arrow.body.sourceWidth * arrow.scaleX).toBeCloseTo(piercing ? 0.6 : 0.2)
                     expect([arrow.startX, arrow.startY]).toEqual([archer.x, archer.y])
                     expect(fire).toHaveBeenLastCalledWith(target)
                     expect(image).not.toHaveBeenCalled()

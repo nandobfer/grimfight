@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { EffectVisualRegistry, fireVisuals, lightningVisuals, poisonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EffectVisualRegistry, arrowVisual, fireVisuals, lightningVisuals, poisonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -94,7 +94,7 @@ it("preloads each poison atlas once through the scene, never the retired sheets"
     for (const path of ["particles/poison.png", "particles/poison_attack.png"]) expect(requests().flat()).not.toContain(path)
 })
 
-it.each([fireVisuals, poisonVisuals, lightningVisuals].flatMap(family => Object.values(family)))("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
         texture = { customData, has: (name: string) => name in customData.frames }

@@ -1,15 +1,24 @@
-// src/objects/Arrow.ts
-import { Creature } from "../../creature/Creature"
-import { Game } from "../../scenes/Game"
+import type { Creature } from "../../creature/Creature"
+import type { Game } from "../../scenes/Game"
+import { configureArrow, type ArrowVariant } from "../../fx/ArrowCombatGeometry"
+import { arrowVisual } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
 export class Arrow extends Projectile {
-    constructor(scene: Game, x: number, y: number, owner: Creature) {
-        super(scene, x, y, owner, "arrow", "normal") // <-- ensure 'arrow' texture is preloaded
-        // this.toggleFlipX()
-        this.setScale(0.05, 0.05)
-        this.resetPipeline()
-        this.setTint(0xffffff)
-        this.setOrigin(0, 0.5)
+    constructor(scene: Game, x: number, y: number, owner: Creature, variant: ArrowVariant = "basic") {
+        super(scene, x, y, owner, arrowVisual.textureKey, "normal", { autoPlayVisual: true, flipX: false })
+        configureArrow(this, variant)
+    }
+
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        const velocity = this.body?.velocity
+        if (velocity && (velocity.x || velocity.y)) this.setRotation(Math.atan2(velocity.y, velocity.x))
+    }
+
+    protected override stickInWall() {
+        this.anims.stop()
+        this.setFrame(arrowVisual.firstFrame)
+        super.stickInWall()
     }
 }

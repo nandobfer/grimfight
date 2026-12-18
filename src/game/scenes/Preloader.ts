@@ -63,6 +63,7 @@ export class Preloader extends Scene {
 
     loadParticles() {
         this.load.image("blood", "particles/blood.png")
+        // SoulKnife still uses the static image. Arrow loads fx-arrow via EffectVisualRegistry.
         this.load.image("arrow", "particles/arrow.webp")
         this.load.spritesheet("ice1", "particles/ice1.png", { frameWidth: 192 })
         this.load.spritesheet("poison_magic", "particles/poison_magic.png", { frameWidth: 64 })
