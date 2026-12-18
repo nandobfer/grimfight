@@ -1,0 +1,63 @@
+{
+  "preview-saulo-1x": {
+    "canvas": "672x746",
+    "parts": 1,
+    "files": [
+      "preview-saulo-1x.webp",
+      "preview-saulo-1x-saulo.webp"
+    ],
+    "contentRightPx": 671,
+    "sauloCellsDrawn": "20/20"
+  },
+  "preview-saulo-2x": {
+    "canvas": "1184x1016",
+    "parts": 1,
+    "files": [
+      "preview-saulo-2x.webp",
+      "preview-saulo-2x-saulo.webp"
+    ],
+    "contentRightPx": 1183,
+    "sauloCellsDrawn": "20/20"
+  },
+  "preview-saulo-4x": {
+    "canvas": "2208x1656",
+    "parts": 1,
+    "files": [
+      "preview-saulo-4x.webp",
+      "preview-saulo-4x-saulo.webp"
+    ],
+    "contentRightPx": 2207,
+    "sauloCellsDrawn": "20/20"
+  },
+  "preview-saulo-stepped": {
+    "canvas": "1184x1016",
+    "parts": 1,
+    "files": [
+      "preview-saulo-stepped.webp",
+      "preview-saulo-stepped-saulo.webp"
+    ],
+    "contentRightPx": 1183,
+    "sauloCellsDrawn": "20/20"
+  },
+  "preview-saulo-impact": {
+    "canvas": "1184x1016",
+    "parts": 1,
+    "files": [
+      "preview-saulo-impact.webp",
+      "preview-saulo-impact-saulo.webp"
+    ],
+    "contentRightPx": 1183,
+    "sauloCellsDrawn": "20/20"
+  },
+  "preview-pilotos-1x": {
+    "canvas": "30816x1386",
+    "parts": 8,
+    "files": [
+      "preview-pilotos-1x-1.webp",
+      "preview-pilotos-1x-2.webp",
+      "preview-pilotos-1x-saulo.webp"
+    ],
+    "contentRightPx": 30815,
+    "sauloCellsDrawn": "20/20"
+  }
+}
