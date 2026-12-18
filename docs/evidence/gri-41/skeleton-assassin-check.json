@@ -250,6 +250,11 @@
       "after": {
         "textures": 1,
         "animations": 16
+      },
+      "bars": {
+        "health": 116.28,
+        "mana": 121.28,
+        "top": 80.61686286135165
       }
     },
     "atlas": {
@@ -369,6 +374,11 @@
         "textures": 1,
         "animations": 20
       },
+      "bars": {
+        "health": 74.61686286135165,
+        "mana": 79.61686286135165,
+        "top": 80.61686286135165
+      },
       "dash": {
         "start": {
           "x": 537.5999999999999,
@@ -382,14 +392,62 @@
           {
             "x": 367.68609374999994,
             "y": 535.6766015625001,
-            "ability": "Shadow Strike"
+            "ability": "Shadow Strike",
+            "dealt": 53.17744084432755
           }
         ],
         "target": "iago",
+        "near": "zairon",
+        "fx": [
+          {
+            "x": 312.52,
+            "y": 535.96,
+            "emitted": 6,
+            "live": 6
+          }
+        ],
+        "before": {
+          "health": 380,
+          "nearHealth": 325,
+          "fx": 0,
+          "texts": [],
+          "x": 312.52,
+          "y": 535.96
+        },
         "middle": {
-          "x": 415.0270491108307,
-          "y": 454.9008181328605,
+          "health": 380,
+          "nearHealth": 325,
+          "fx": 0,
+          "texts": [],
+          "x": 312.52,
+          "y": 535.96,
+          "attacker": {
+            "x": 428.4917771456329,
+            "y": 431.9265467564518
+          },
           "hits": 0
+        },
+        "preHit": {
+          "health": 380,
+          "nearHealth": 325,
+          "fx": 0,
+          "texts": [],
+          "x": 312.52,
+          "y": 535.96
+        },
+        "after": {
+          "health": 326.8225591556725,
+          "nearHealth": 325,
+          "fx": 1,
+          "texts": [
+            {
+              "text": "53",
+              "x": 310.52,
+              "y": 517.96
+            }
+          ],
+          "x": 312.52,
+          "y": 535.96
         },
         "errorPx": 0.3284841064137876
       },
@@ -423,16 +481,6 @@
           [
             4,
             4,
-            "attacking2_left_0"
-          ],
-          [
-            4,
-            4,
-            "attacking2_left_0"
-          ],
-          [
-            4,
-            4,
             "attacking2_left_1"
           ],
           [
@@ -589,6 +637,16 @@
             3,
             3,
             "attacking2_left_3"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
+          ],
+          [
+            3,
+            3,
+            "attacking2_left_4"
           ],
           [
             3,
@@ -667,67 +725,147 @@
   ],
   "measuredAt": "2026-12-18T13:53:07.896Z",
   "legacyBefore": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"c2426ffd-7742-4ae3-b44e-beaf58c0b9ff\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"0a55fe74-53bf-433a-b998-1817cce9d46f\",\"name\":\"ragnaros\",\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.\\n\\nPassiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:40 (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.\\n\\nCada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"0a55fe74-53bf-433a-b998-1817cce9d46f\",\"name\":\"ragnaros\",\"abilityDescription\":\"Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.\\n\\nPassiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:40 (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.\\n\\nCada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"03d9a196-81c5-4070-b296-fd423bc06252\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"ef9ec091-40eb-4236-bb51-d54e572c43b6\",\"name\":\"melo\",\"abilityDescription\":\"Heals the 3 allies with the lowest health for [info.main:50 (100% AP)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"41f1d47d-0883-498c-8530-34e3810676b2\",\"name\":\"rukia\",\"abilityDescription\":\"Passive: Attacks deal [info.main:5] additional damage.\\n\\nQuickly dashes attacking a random enemy [warning.main:5 times], dealing [error.main:15 (100%AD)] + [info.main:5 (10% AP)] with each attack.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5800a30f-f85b-4cd8-9400-572c072fab45\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"843b46b1-68eb-4d60-9f60-3e7ec59ddb6b\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
     "floor": 1,
     "gold": 1,
     "lives": 10,
     "team": [
-      "7eee3e43-2b30-4c6b-828c-7f140a0af766"
-    ],
-    "store": [
-      "690be3d3-1cb6-416f-9065-5f21212c7521",
-      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
-      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
-      "e1591df2-064a-4290-93dd-c64349e7a0f3",
-      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+      {
+        "name": "ragnaros",
+        "id": "0a55fe74-53bf-433a-b998-1817cce9d46f",
+        "level": 1,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      }
     ]
   },
   "legacy": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"c2426ffd-7742-4ae3-b44e-beaf58c0b9ff\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"0a55fe74-53bf-433a-b998-1817cce9d46f\",\"name\":\"ragnaros\",\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.\\n\\nPassiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:40 (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.\\n\\nCada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"0a55fe74-53bf-433a-b998-1817cce9d46f\",\"name\":\"ragnaros\",\"abilityDescription\":\"Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.\\n\\nPassiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:40 (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.\\n\\nCada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"03d9a196-81c5-4070-b296-fd423bc06252\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"ef9ec091-40eb-4236-bb51-d54e572c43b6\",\"name\":\"melo\",\"abilityDescription\":\"Heals the 3 allies with the lowest health for [info.main:50 (100% AP)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"41f1d47d-0883-498c-8530-34e3810676b2\",\"name\":\"rukia\",\"abilityDescription\":\"Passive: Attacks deal [info.main:5] additional damage.\\n\\nQuickly dashes attacking a random enemy [warning.main:5 times], dealing [error.main:15 (100%AD)] + [info.main:5 (10% AP)] with each attack.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5800a30f-f85b-4cd8-9400-572c072fab45\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"843b46b1-68eb-4d60-9f60-3e7ec59ddb6b\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
     "floor": 1,
     "gold": 1,
     "lives": 10,
     "team": [
-      "7eee3e43-2b30-4c6b-828c-7f140a0af766"
-    ],
-    "store": [
-      "690be3d3-1cb6-416f-9065-5f21212c7521",
-      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
-      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
-      "e1591df2-064a-4290-93dd-c64349e7a0f3",
-      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+      {
+        "name": "ragnaros",
+        "id": "0a55fe74-53bf-433a-b998-1817cce9d46f",
+        "level": 1,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      }
     ]
   },
   "atlasBefore": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"c2426ffd-7742-4ae3-b44e-beaf58c0b9ff\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"probe0\",\"name\":\"arthas\",\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:103 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:59 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:48 (75% AD)] [info.main: (30% AP)] damage to each one.\"},{\"id\":\"probe1\",\"name\":\"zairon\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\"},{\"id\":\"probe2\",\"name\":\"iago\",\"level\":1,\"boardX\":453.47999999999996,\"boardY\":535.96,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"probe0\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:103 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:59 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:48 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]},{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"probe1\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},{\"level\":1,\"boardX\":453.47999999999996,\"boardY\":535.96,\"id\":\"probe2\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"03d9a196-81c5-4070-b296-fd423bc06252\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"ef9ec091-40eb-4236-bb51-d54e572c43b6\",\"name\":\"melo\",\"abilityDescription\":\"Heals the 3 allies with the lowest health for [info.main:50 (100% AP)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"41f1d47d-0883-498c-8530-34e3810676b2\",\"name\":\"rukia\",\"abilityDescription\":\"Passive: Attacks deal [info.main:5] additional damage.\\n\\nQuickly dashes attacking a random enemy [warning.main:5 times], dealing [error.main:15 (100%AD)] + [info.main:5 (10% AP)] with each attack.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5800a30f-f85b-4cd8-9400-572c072fab45\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"843b46b1-68eb-4d60-9f60-3e7ec59ddb6b\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
     "floor": 1,
     "gold": 1,
     "lives": 10,
     "team": [
-      "probe0",
-      "probe1",
-      "probe2"
-    ],
-    "store": [
-      "690be3d3-1cb6-416f-9065-5f21212c7521",
-      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
-      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
-      "e1591df2-064a-4290-93dd-c64349e7a0f3",
-      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+      {
+        "name": "arthas",
+        "id": "probe0",
+        "level": 1,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      },
+      {
+        "name": "zairon",
+        "id": "probe1",
+        "level": 1,
+        "boardX": 383,
+        "boardY": 535.96,
+        "items": [],
+        "x": 383,
+        "y": 535.96
+      },
+      {
+        "name": "iago",
+        "id": "probe2",
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 535.96,
+        "items": [],
+        "x": 453.47999999999996,
+        "y": 535.96
+      }
     ]
   },
   "atlas": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"c2426ffd-7742-4ae3-b44e-beaf58c0b9ff\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"probe0\",\"name\":\"arthas\",\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"items\":[\"sword\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:103 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:59 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:48 (75% AD)] [info.main: (30% AP)] damage to each one.\"},{\"id\":\"probe1\",\"name\":\"zairon\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\"},{\"id\":\"probe2\",\"name\":\"iago\",\"level\":1,\"boardX\":453.47999999999996,\"boardY\":535.96,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"probe0\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:103 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:59 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:48 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]},{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"probe1\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},{\"level\":1,\"boardX\":453.47999999999996,\"boardY\":535.96,\"id\":\"probe2\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"03d9a196-81c5-4070-b296-fd423bc06252\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"ef9ec091-40eb-4236-bb51-d54e572c43b6\",\"name\":\"melo\",\"abilityDescription\":\"Heals the 3 allies with the lowest health for [info.main:50 (100% AP)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"41f1d47d-0883-498c-8530-34e3810676b2\",\"name\":\"rukia\",\"abilityDescription\":\"Passive: Attacks deal [info.main:5] additional damage.\\n\\nQuickly dashes attacking a random enemy [warning.main:5 times], dealing [error.main:15 (100%AD)] + [info.main:5 (10% AP)] with each attack.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"5800a30f-f85b-4cd8-9400-572c072fab45\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"843b46b1-68eb-4d60-9f60-3e7ec59ddb6b\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
     "floor": 1,
     "gold": 1,
     "lives": 10,
     "team": [
-      "probe0",
-      "probe1",
-      "probe2"
-    ],
-    "store": [
-      "690be3d3-1cb6-416f-9065-5f21212c7521",
-      "7457613b-7523-47b5-b6c4-ebd4eb408b0b",
-      "673e73cb-ad7e-4dad-8192-7a9f2af639c0",
-      "e1591df2-064a-4290-93dd-c64349e7a0f3",
-      "591ea3b5-d3d9-4eb4-9800-a01c89495e9b"
+      {
+        "name": "arthas",
+        "id": "probe0",
+        "level": 1,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      },
+      {
+        "name": "zairon",
+        "id": "probe1",
+        "level": 1,
+        "boardX": 383,
+        "boardY": 535.96,
+        "items": [],
+        "x": 383,
+        "y": 535.96
+      },
+      {
+        "name": "iago",
+        "id": "probe2",
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 535.96,
+        "items": [],
+        "x": 453.47999999999996,
+        "y": 535.96
+      }
     ]
   }
 }

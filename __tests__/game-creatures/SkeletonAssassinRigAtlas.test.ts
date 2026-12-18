@@ -54,15 +54,21 @@ describe.each(modes)("Skeleton Assassin: %s", mode => {
         const endpoint = { x: 350, y: 0 }
         vi.spyOn(far, "randomPointAround").mockReturnValue(endpoint)
         const miss = vi.spyOn(near, "takeDamage")
-        const hit = vi.spyOn(far, "takeDamage").mockReturnValue(0)
+        const hit = vi.spyOn(far, "takeDamage")
+        const fx = vi.spyOn(scene, "onHitFx")
+        const initial = far.health
         unit.castAbility()
         expect(unit.target).toBe(far)
         expect(hit).not.toHaveBeenCalled()
+        expect(far.health).toBe(initial)
+        expect(fx).not.toHaveBeenCalled()
         const tween = tweens[tweens.length - 1].config
         expect(tween).toMatchObject(endpoint)
         Object.assign(unit, endpoint)
         ;(tween.onComplete as () => void)()
         expect(hit).toHaveBeenCalledExactlyOnceWith(expect.any(Number), unit, "normal", expect.any(Boolean), true, "Shadow Strike")
+        expect(far.health).toBeLessThan(initial)
+        expect(fx).toHaveBeenCalledExactlyOnceWith("normal", far.x, far.y, far)
         expect(miss).not.toHaveBeenCalled()
         expect(unit.target).toBe(far)
     })

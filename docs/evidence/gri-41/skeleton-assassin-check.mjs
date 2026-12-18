@@ -110,20 +110,43 @@ async function ready(label) {
 async function reversal() {
     const snapshot = () => page.evaluate(() => {
         const s = window.scene41
-        return { floor:s.floor, gold:s.playerGold, lives:s.playerLives, team:s.playerTeam.getChildren().map(c=>c.id), store:JSON.parse(localStorage.store).map(slot=>slot?.character?.id), bench:localStorage.bench }
+        const keys = ['progress','characters','bench','store','runjournal']
+        const stored = Object.fromEntries(keys.map(key => [key,localStorage.getItem(key)]))
+        const team = s.playerTeam.getChildren().map(c => {
+            const {name,id,level,boardX,boardY,items} = c.getDto()
+            return {name,id,level,boardX,boardY,items,x:c.x,y:c.y}
+        })
+        return { stored, floor:s.floor, gold:s.playerGold, lives:s.playerLives, team }
     })
     for (const mode of ['legacy','atlas']) {
+        await page.evaluate(async () => {
+            const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+            const s = window.scene41
+            const team = s.playerTeam.getChildren()
+            team.forEach((c,i) => {
+                const {x,y} = s.grid.cellToCenter(1+i,4)
+                c.boardX=x; c.boardY=y; c.teleportTo(x,y)
+            })
+            team[0].equipItem(ItemRegistry.create('sword',s))
+            if (!s.saveRunBeforeReload()) throw Error('Failed to persist equipped roster')
+        })
         report[mode+'Before'] = await snapshot()
+        const {stored,team} = report[mode+'Before']
+        assert.ok(stored.characters && stored.progress && stored.store)
+        assert.ok(team[0].items.includes('sword') && team[0].boardX>0 && team[0].boardY>0)
         await button('Open debug menu')
         await page.getByLabel('skeleton_assassin (LPC)', {exact:true}).click()
         await Promise.all([page.waitForEvent('load'), button('aplicar e recarregar')])
         await ready('Continuar')
         report[mode] = await snapshot()
+        assert.deepEqual(report[mode].team,team)
+        for (const key of Object.keys(stored)) assert.equal(report[mode].stored[key],stored[key],`${mode}: ${key} changed`)
         assert.deepEqual(report[mode], report[mode+'Before'])
         assert.deepEqual(await page.evaluate(name => [name,'skeleton'].map(n => window.game41.textures.get(n).has('idle_down_0')),name), [mode==='atlas',true])
         if (mode === 'legacy') await combat(mode)
     }
     await combat('atlas')
+    for (const key of ['scale','origin','body']) assert.deepEqual(report.battle.atlas.boss[key], report.battle.legacy.boss[key])
 }
 
 async function combat(mode) {
@@ -171,8 +194,19 @@ async function combat(mode) {
     }
     assert.ok(data.boss.scale>data.initial.scale)
     await capture('reversal-'+mode)
+    data.bars = await page.evaluate(() => {
+        const {boss} = window.probe41
+        const bottom = bar => bar.bg.y + bar.height + bar.borderWidth
+        return {health:bottom(boss.hud.healthBar),mana:bottom(boss.hud.resourceBar),top:boss.getTopCenter().y}
+    })
+    if (mode==='atlas') assert.ok(Math.max(data.bars.health,data.bars.mana) < data.bars.top)
+    await page.evaluate(() => {
+        const {boss} = window.probe41
+        window.scene41.cameras.main.setZoom(2).centerOn(boss.x,boss.y)
+    })
+    await capture(mode==='legacy'?'boss-legacy':'boss')
     if (mode==='legacy') return
-    for (const [key,file] of [['boss','boss'],['zairon','summons-zairon'],['necro','summons-necromancer']]) {
+    for (const [key,file] of [['zairon','summons-zairon'],['necro','summons-necromancer']]) {
         await page.evaluate(key => { window.scene41.cameras.main.setZoom(2).centerOn(window.probe41[key].x,window.probe41[key].y) },key)
         await capture(file)
     }
@@ -193,14 +227,34 @@ async function combat(mode) {
         const target = unit.getFartestEnemy()
         const end = {x:target.x+55,y:target.y}
         const pos = () => ({x:unit.x,y:unit.y})
-        const dash = window.probe41.dash = {start:pos(),end,hits:[],target:target.name}
+        const near = unit.getClosestEnemy()
+        const pool = s.particleBursts
+        const burst = pool.burst
+        const dash = window.probe41.dash = {start:pos(),end,hits:[],target:target.name,near:near.name,fx:[]}
+        pool.burst = function(style,x,y,count) {
+            const emitted = burst.call(this,style,x,y,count)
+            if (style==='blood') {
+                const particles=this.emitters.get(style)?.alive ?? []
+                dash.fx.push({x,y,emitted,live:particles.filter(p=>Math.hypot(p.x-target.x,p.y-target.y)<4).length})
+            }
+            return emitted
+        }
+        const sample = window.probe41.sample = () => ({
+            health:target.health,nearHealth:near.health,fx:dash.fx.length,
+            texts:s.children.list.filter(c=>c.visible && c.front && c.back).map(c=>({text:c.front.text,x:c.x,y:c.y})),
+            x:target.x,y:target.y,
+        })
+        dash.before=sample()
         const original = target.randomPointAround
-        window.probe41.restore = () => {target.randomPointAround = original; target.takeDamage = damage}
+        window.probe41.restore = () => {target.randomPointAround = original; target.takeDamage = damage;pool.burst=burst}
         const damage = target.takeDamage.bind(target)
         target.randomPointAround = () => end
         target.takeDamage = (...args) => {
-            dash.hits.push({ ...pos(), ability:args[5] })
-            return damage(...args)
+            dash.preHit=sample()
+            const dealt=damage(...args)
+            dash.hits.push({ ...pos(), ability:args[5],dealt })
+            dash.after=sample()
+            return dealt
         }
     })
     await capture('shadow-strike-start')
@@ -217,7 +271,7 @@ async function combat(mode) {
             }
             const fraction=(unit.y-dash.start.y)/(dash.end.y-dash.start.y)
             if(!middle && fraction>.25 && fraction<.85) {
-                dash.middle={x:unit.x,y:unit.y,hits:dash.hits.length}
+                dash.middle={...window.probe41.sample(),attacker:{x:unit.x,y:unit.y},hits:dash.hits.length}
                 middle=game.canvas.toDataURL()
             }
         }
@@ -229,6 +283,23 @@ async function combat(mode) {
     data.dash = shots.dash
     assert.equal(data.dash.hits.length,1)
     const [hit] = data.dash.hits
+    const {before,middle,preHit,after,fx,target,near}=data.dash
+    assert.equal(target,'iago')
+    assert.notEqual(near,target)
+    for (const state of [before,middle,preHit]) {
+        assert.equal(state.health,before.health)
+        assert.equal(state.nearHealth,before.nearHealth)
+        assert.equal(state.fx,0)
+        assert.deepEqual(state.texts,[])
+    }
+    assert.equal(after.nearHealth,before.nearHealth)
+    assert.ok(hit.dealt>0 && after.health<before.health)
+    assert.equal(after.texts.length,1)
+    const [label]=after.texts
+    assert.equal(label.text.trim(),String(Math.round(hit.dealt)))
+    assert.ok(Math.abs(label.x-after.x)<=2 && label.y===after.y-18)
+    assert.equal(fx.length,1)
+    assert.ok(fx[0].emitted>0 && fx[0].live>0 && fx[0].x===after.x && fx[0].y===after.y)
     assert.equal(hit.ability,'Shadow Strike')
     // Expo.easeOut ends at 1 - 2^-10, leaving a subpixel remainder.
     data.dash.errorPx = Math.hypot(hit.x-data.dash.end.x,hit.y-data.dash.end.y)
@@ -259,9 +330,14 @@ async function combat(mode) {
 }
 
 try {
-    await preview()
+    const review = process.env.GF_ONLY==='review'
+    if (review) {
+        const previous = JSON.parse(readFileSync(out('skeleton-assassin-check.json'),'utf8'))
+        for (const key of ['preview','load','measuredAt']) report[key]=previous[key]
+    } else await preview()
     await page.goto('/'); await ready('Nova Masmorra')
-    await loads(); await reversal()
+    if (!review) await loads()
+    await reversal()
     assert.deepEqual(report.errors, [])
 } finally {
     writeFileSync(out('skeleton-assassin-check.json'), JSON.stringify(report,null,2)+'\n')

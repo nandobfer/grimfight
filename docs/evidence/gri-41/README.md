@@ -16,6 +16,8 @@ pnpm test
 ```
 
 `record-load.mjs` confere as medianas e os hashes da coleta antes de alimentar a tabela da GRI-36.
+Para repetir somente a revisão de HUD, combate e reversão, use `GF_ONLY=review sh docs/evidence/gri-41/run-in-docker.sh`.
+Esse modo conserva as prévias e a coleta de carga dos mesmos arquivos de atlas.
 O exportador refaz o inventário. Para inspecionar as folhas sem depender do navegador, acrescente
 `--only skeleton_assassin --sheet /tmp/opencode/skeleton_assassin` ao comando de exportação.
 
@@ -50,12 +52,18 @@ passada curta e duas trajetórias: estocada com brilho na ponta e corte com arco
   O preload pede sua folha LPC e mantém o atlas do Skeleton. Para reverter em definitivo, remova
   a linha de `skeleton_assassin` em `RIG_ATLAS_MIGRATIONS`. O catálogo de exportação é independente.
 - No navegador, a troca [atlas](reversal-atlas.webp) ↔ [LPC](reversal-legacy.webp) pelo debug compara
-  a run imediatamente antes e depois de cada recarga. A segunda inclui o time montado pela sonda.
+  `progress`, `characters`, `bench`, `store` e `runjournal` byte a byte antes e depois de cada recarga.
+  Em ambas as direções a equipe volta com os mesmos IDs, níveis, itens (incluindo uma espada),
+  posições confirmadas e coordenadas em cena. A segunda inclui o time montado pela sonda.
   A seleção de [Zairon](summons-zairon.webp) e do [Necromancer](summons-necromancer.webp) foi forçada
   somente durante as invocações. A textura é única nas duas versões, inclusive para o [chefe](boss.webp).
-  Na ampliação do chefe, as barras de altura fixa se sobrepõem à região do capuz e dos olhos.
+  Comparação com o [chefe LPC](boss-legacy.webp) no mesmo enquadramento a 2×: escala, origem e corpo
+  coincidem. No atlas a borda inferior da mana fica acima do quadro lógico, com o capuz e os olhos
+  livres também a 1× no combate misto.
 - Shadow Strike contra Iago: [início](shadow-strike-start.webp), [avanço](shadow-strike-dash.webp)
-  sem dano, [chegada](shadow-strike-hit.webp) com uma única aplicação. A sonda suspende as demais
+  sem dano, [chegada](shadow-strike-hit.webp) com uma única aplicação. A vida de Iago só caiu na chegada,
+  com um único número de dano e uma emissão de sangue com partículas vivas junto ao alvo. A vida de
+  Zairon, o inimigo próximo, permaneceu igual. A sonda suspende as demais
   decisões durante o avanço, controla `randomPointAround` e desacelera os tweens para capturar o
   movimento. O resíduo de 0,33 px no destino é compatível com `Expo.easeOut`. Com as atualizações
   retomadas, o [combate misto](combat-mixed.webp) manteve o corpo 64×64, a profundidade da linha e
