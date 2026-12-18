@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Shadow and Clover's pose effects (clover.svg): the dark slash of the strikes (on fxHand, centered on its joint so each strike turns it along its swing) and the red ground crack where the casting plants the greatsword (on the shadow bone, on the ground line of each view). -->
+  <g id="cl-shadow"><ellipse cx="32" cy="56" rx="15" ry="4.5" fill="#000000" opacity="0.27" /></g>
+
+  <g id="cl-dark-slash">
+    <path d="M-15 3 Q-1 -8 16 -2" fill="none" stroke="#5f1111" stroke-width="4.2" stroke-linecap="round" opacity="0.85" />
+    <path d="M-12 3.6 Q0 -5.4 13.6 -1" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
+    <path d="M-8 1.4 Q0 -4.4 9.6 -1.8" fill="none" stroke="#ff8b8b" stroke-width="0.6" stroke-linecap="round" opacity="0.8" />
+  </g>
+  <g id="cl-ground-crack">
+    <ellipse cx="0" cy="0" rx="9" ry="3" fill="#b91c1c" opacity="0.22" />
+    <path d="M-12 1 L-4 -2 L0 2 L5 -2 L13 1.6" fill="none" stroke="#5f1111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+    <path d="M-4 -2 L-6 -4.6 M5 -2 L7.6 -4" fill="none" stroke="#5f1111" stroke-width="1.4" stroke-linecap="round" opacity="0.85" />
+    <path d="M-8 0 L-4 -1.4 L0 1.2 L4 -1.2" fill="none" stroke="#ef4444" stroke-width="0.7" stroke-linecap="round" opacity="0.85" />
+  </g>
+
+  <g id="f-shadow"><use href="#cl-shadow" /></g>
+  <g id="b-shadow"><use href="#cl-shadow" /></g>
+  <g id="s-shadow"><use href="#cl-shadow" /></g>
+
+  <!-- The slash sits on the fxHand joint of each view: in front of the chest (front), beyond the head (back), ahead of the body (side). -->
+  <g id="f-slash"><use href="#cl-dark-slash" transform="translate(32 45)" /></g>
+  <g id="b-slash"><use href="#cl-dark-slash" transform="translate(32 17)" /></g>
+  <g id="s-slash"><use href="#cl-dark-slash" transform="translate(20 35)" /></g>
+
+  <!-- The crack opens on the ground where the blade is planted: in front of the feet (front), behind them on screen (back), ahead of them (side). -->
+  <g id="f-crack"><use href="#cl-ground-crack" transform="translate(40 53.4)" /></g>
+  <g id="b-crack"><use href="#cl-ground-crack" transform="translate(40 50.6) scale(0.85)" /></g>
+  <g id="s-crack"><use href="#cl-ground-crack" transform="translate(16 53.4) scale(0.8 1)" /></g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Back view (facing up). Reuses the front limb art; the bare back shows the shoulder blades and the spine, and the dark red hair covers the back of the head, as in clover.svg. The greatsword stays in the R hand, behind the body. -->
+  <g id="b-foot-l"><use href="#cl-f-foot" /></g>
+  <g id="b-foot-r"><use href="#cl-f-foot" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-shin-l"><use href="#cl-f-shin" /></g>
+  <g id="b-shin-r"><use href="#cl-f-shin" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-thigh-l"><use href="#cl-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#cl-f-thigh" transform="translate(64 0) scale(-1 1)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M22.8 39.4 L41.2 39.4 L42.2 46 L21.8 46 Z" fill="url(#cl-pants-far)" />
+    <path d="M32 41.4 L32 45.8" stroke="#4b4b5d" stroke-width="0.7" opacity="0.7" />
+    <path d="M22.6 39.2 Q32 41.2 41.4 39.2 L41.6 40.8 Q32 42.8 22.4 40.8 Z" fill="#14141c" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M21.4 28 Q32 23.4 42.6 28 L41.6 39 Q32 43 22.4 39 Z" fill="url(#cl-skin-back)" />
+    <path d="M25 31.4 Q28.6 29 31 31.6 M39 31.4 Q35.4 29 33 31.6 M32 29 L32 40" fill="none" stroke="#6f3528" stroke-width="1.1" stroke-linecap="round" opacity="0.85" />
+    <path d="M25 37.4 Q32 41.6 39 37.4" fill="none" stroke="#6f3528" stroke-width="1" stroke-linecap="round" opacity="0.7" />
+    <path d="M24.6 29.6 Q27.6 27.6 30.4 27.8" fill="none" stroke="#d69a67" stroke-width="0.7" opacity="0.7" stroke-linecap="round" />
+  </g>
+
+  <g id="b-upperarm-l"><use href="#cl-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#cl-f-forearm" /></g>
+  <g id="b-hand-l"><use href="#cl-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#cl-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#cl-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#cl-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-sword"><use href="#cl-greatsword" transform="translate(46 42)" /></g>
+
+  <g id="b-head">
+    <circle cx="32" cy="20.2" r="7.6" fill="url(#cl-skin-back)" />
+  </g>
+  <g id="b-hair">
+    <path d="M24.2 22 Q23.6 12.6 31.4 11.8 Q39.8 11.6 39.8 21.4 Q36.6 23.8 32 23.4 Q27.4 23.8 24.2 22 Z" fill="url(#cl-hair)" />
+    <path d="M26.6 15 Q32 11.8 37.4 15.6 M28 19.6 Q32 18.4 36 20" fill="none" stroke="#8b1e1e" stroke-width="1" stroke-linecap="round" opacity="0.9" />
+  </g>
+</svg>

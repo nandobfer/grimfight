@@ -40,6 +40,7 @@ import { STATIKK_POSES, STATIKK_RIG, STATIKK_SKIN } from "../../assets-src/creat
 import { ROBILTON_POSES, ROBILTON_RIG, ROBILTON_SKIN } from "../../assets-src/creatures/robilton/robilton.skin.ts"
 import { MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN } from "../../assets-src/creatures/melisandre/melisandre.skin.ts"
 import { GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok/grok.skin.ts"
+import { CLOVER_POSES, CLOVER_RIG, CLOVER_SKIN } from "../../assets-src/creatures/clover/clover.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -635,6 +636,20 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Standard LPC rows: the atlas is `characters/grok-rig.*`; the LPC `characters/grok.png` stays for the reversal (GRI-54).
         ...characterPaths("grok", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "clover",
+        kind: "character",
+        rig: CLOVER_RIG,
+        skin: CLOVER_SKIN,
+        poses: CLOVER_POSES,
+        skinDir: "assets-src/creatures/clover",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/clover.{png,json}` next to `clover.svg` (GRI-77). The
+        // greatsword is scaled so every swing stays inside the frame: no draw margins.
+        ...characterPaths("clover"),
         initialFrame: INITIAL_FRAME,
     },
 ]
