@@ -52,10 +52,15 @@ export class SkeletonDrainer extends Skeleton {
         this.off("destroy", this.detachDrainPose)
     }
 
+    override newTarget() {
+        if (!this.drains) return super.newTarget()
+        // Reacquire for the next attack without turning away from the drain or playing idle.
+        this.target = this.getClosestEnemy()
+    }
+
     private playDrainPose = () => {
         this.detachDrainPose()
         if (!this.active || !this.drains) return
-        this.updateFacingDirection()
         const key = creatureAnimationKey(this.getAnimationTextureName(), "casting", this.facing)
         if (this.scene.anims.exists(key)) this.play(key, true)
         else {
@@ -72,6 +77,7 @@ export class SkeletonDrainer extends Skeleton {
         this.startChanneling()
         this.stopMoving()
         if (++this.drains === 1) {
+            this.updateFacingDirection()
             // Damage starts immediately. Let a pending Deathbolt reach its last frame before switching poses.
             if (this.attacking) {
                 this.once("animationcomplete", this.playDrainPose)

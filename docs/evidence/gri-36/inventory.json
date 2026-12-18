@@ -1512,25 +1512,25 @@
       },
       "after": {
         "visual": "spritesheets/monsters/skeleton_drainer-rig.png",
-        "page": "616x387x4",
-        "rgbaBytes": 953568,
-        "rgbaKiB": 931.2,
-        "fileBytes": 268480,
-        "pngBytes": 222258,
+        "page": "1032x223x4",
+        "rgbaBytes": 920544,
+        "rgbaKiB": 899,
+        "fileBytes": 239534,
+        "pngBytes": 193326,
         "playedFrames": 128,
         "namedFrames": 112,
-        "uniqueFrames": 104
+        "uniqueFrames": 100
       },
-      "rgbaRatio": 0.083,
+      "rgbaRatio": 0.08,
       "loadTime": {
-        "legacyMedianMs": 1894.5,
-        "atlasMedianMs": 3331.8,
+        "legacyMedianMs": 1582.2,
+        "atlasMedianMs": 1588.5,
         "runs": 7,
         "evidence": "docs/evidence/gri-43/check.json#load",
-        "measuredAt": "2026-12-18T15:10:29.950Z",
+        "measuredAt": "2026-12-18T15:51:30.960Z",
         "atlasSha256": {
-          "png": "56bc8fc0a9cc24adca9e1d5988f83058c9a357a1239c022a88886607ee2eacdc",
-          "json": "96bbf61f91c0df1ee7c38b687b7e8d8a56b8e98ac4fdfed638b161d77cbe9259"
+          "png": "8cc45881f3ac649b8d2e9f18afb1ae199c8b8566035aa32871614c536bc4f80a",
+          "json": "f65f114fdc473be80ebd2b4c9ae4aaea56a28f5e4dfedae1bc3d6e7e7ac61723"
         }
       }
     }

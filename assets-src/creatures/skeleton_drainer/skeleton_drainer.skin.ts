@@ -48,6 +48,15 @@ for (const [key, pose] of Object.entries(DRAINER_POSES)) {
     }
 }
 
+// Both releases lead with the same hand. Ease it back halfway on the next cycle's
+// first tick, before resting on tick two, even when the two attacks alternate.
+DRAINER_POSES.recover = plantFeet(skeleton({
+    views: {
+        front: frontArms(34, -12), back: frontArms(34, -12),
+        side: { ...sideArms(45, 18, 6, 8), torso: { rot: -6 }, head: { rot: 2 } },
+    },
+}))
+
 // A two-handed invocation like the LPC row and a sweeping, one-handed throw.
 function attack(action: "attacking1" | "attacking2"): ClipDef {
     const sweep = action === "attacking2"
@@ -69,10 +78,10 @@ function attack(action: "attacking1" | "attacking2"): ClipDef {
     return {
         action, frameRate: lpcSpritesheetFrameRate(LPC_SPELLCASTER_ATTACK.usedFramesPerRow),
         frames: [
-            { pose: "idle_0" }, stage("draw", 28, 38, 4, 0.45),
+            { pose: "recover" }, { pose: "idle_0" },
             stage("charge", sweep ? 137 : 94, 26, 10, 1, 2),
             stage("gather", sweep ? 102 : 65, 15, 3, 1),
-            stage("release", sweep ? -20 : 10, -24, -12, 0),
+            stage("release", sweep ? 86 : 68, -16, -12, 0),
         ],
     }
 }

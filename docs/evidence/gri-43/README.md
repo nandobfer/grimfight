@@ -8,18 +8,24 @@ O Drainer usa o corpo, o crânio, os loops e o contorno da família Skeleton. O 
 2. `pnpm dev-nolog --host 127.0.0.1 --port 7143 --strictPort`. Em `/preview/creature-skeleton_drainer`, alinhe no início, alterne [1x](preview-1x.png) e [2x](preview-2x.png), avance quatro quadros e volte um ([canalização](preview-casting.png)). Em [Ir ao impacto](preview-impact.png), ambas as variantes chegam a 6/6 em todas as direções. O LPC repete a mesma linha e indica “sem animação” na conjuração. Em `/preview/creature-pilotos`, confira a [coluna única entre Cryomancer e Slime](preview-pilotos.png).
 3. Execute `pnpm exec node docs/evidence/gri-43/check.mjs` na raiz, com Chromium e Playwright 1.65.1 acessíveis via `NODE_PATH` (nesta coleta, imagem `mcr.microsoft.com/playwright:v1.65.1-noble`, rede do host). `GF_URL` permite mudar a porta. `REUSE_LOAD=1` reaproveita somente a medição do mesmo navegador e arquivos com SHA-256 idêntico. Para atualizar as medições, copie `check.json#inventory` para `creatures.skeleton_drainer` em `../gri-36/load-times.json`, regenere o inventário completo e extraia a linha do Drainer com `jsonBytes = fileBytes - pngBytes`.
 
+## Revisão 1
+
+- **Perda de mira:** `removeFromEnemyTarget` mantém a vítima viva. No próximo `update`, o Drainer seleciona o novo alvo sem reproduzir `idle` nem virar a canalização. Os quatro casos (atlas e LPC, com e sem disparo pendente) falharam antes da correção e passaram depois. A mesma instância do efeito continua na vítima original.
+- **Recuperação:** [1x](recovery-1x.png) e [2x](recovery-2x.png) são recortes da prévia pausada. Cada par de linhas mostra as duas variantes, nas quatro direções. De cima para baixo: soltura em 6/6, braço a meio caminho em 1/6, repouso em 2/6. A transição funciona também entre ataques alternados. Os ticks seguintes concentram a energia para o próximo disparo.
+- **Impacto real:** antes da cena mista, o script monta um [combate isolado](combat-damage.png) em `fighting`. Suspende a IA, mantém física e dano ativos e espera a colisão do Deathbolt com a única vítima. Avança dois pulsos pelo `Dot.update`. Para cada golpe, compara a perda de vida com o dano e verifica o novo número visível, cor, valor e posição no alvo. Confere a cura do aliado ferido e as extremidades dos traços do feixe entre a vítima e o Drainer. Os dados estão em `check.json#damage`.
+
 ## Custo observado
 
 | Métrica | LPC | Atlas |
 |---|---:|---:|
-| Página | 832 × 3456 | 616 × 387 |
-| RGBA (KiB) | 11.232 | 931,2 |
-| PNG (bytes) | 191.230 | 222.258 |
-| JSON (bytes) | — | 46.222 |
-| Total (bytes) | 191.230 | 268.480 |
-| Mediana local (ms) | 1.894,5 | 3.331,8 |
+| Página | 832 × 3456 | 1032 × 223 |
+| RGBA (KiB) | 11.232 | 899 |
+| PNG (bytes) | 191.230 | 193.326 |
+| JSON (bytes) | — | 46.208 |
+| Total (bytes) | 191.230 | 239.534 |
+| Mediana local (ms) | 1.582,2 | 1.588,5 |
 
-[Inventário](inventory.json) e [amostras](check.json). O atlas reduz a página RGBA em 91,7% e aumenta o download em 77.250 bytes, dentro do orçamento de 300.000. O LPC usa 68 quadros sem contar a linha repetida; o atlas reproduz 128 ticks, com 112 nomes e 104 recortes únicos. Foram sete cargas alternadas por visual, do preload ao evento `complete`, usando cenas e URLs novas no mesmo Chromium 159.0.8154.6, Linux, WebGL via ANGLE/SwiftShader. A mediana piorou neste servidor compartilhado; a dispersão foi alta e a renderização por software não representa o custo em GPU desktop. FPS e carga em GPU real seguem pendentes.
+[Inventário](inventory.json) e [amostras](check.json). O atlas reduz a página RGBA em 92% e aumenta o download em 48.304 bytes, dentro do orçamento de 300.000. O LPC usa 68 quadros sem contar a linha repetida; o atlas reproduz 128 ticks, com 112 nomes e 100 recortes únicos. Foram sete cargas alternadas por visual, do preload ao evento `complete`, usando cenas e URLs novas no mesmo Chromium 159.0.8154.6, Linux, WebGL via ANGLE/SwiftShader. FPS e carga em GPU real seguem pendentes.
 
 ## Combate e reversão
 

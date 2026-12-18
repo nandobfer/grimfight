@@ -68,6 +68,33 @@ async function preview() {
             }
         }
         await capture('preview-impact')
+        for (const zoom of [2,1]) {
+            if (zoom === 1) { await button('1x (escala real)'); await wait(1); await button('Ir ao impacto') }
+            const shots = []
+            for (const index of [6,1,2]) {
+                if (index !== 6) await button('Próximo quadro')
+                const poses = (await frames()).filter(s => s.key.includes('atlas-skeleton_drainer-attacking'))
+                assert.equal(poses.length,8)
+                assert.ok(poses.every(s => s.index === index && s.paused))
+                const url = await page.evaluate(() => new Promise(resolve => game43.events.once('postrender', () => {
+                    const canvas = document.createElement('canvas')
+                    const sprites = scene43.children.list.filter(s => s.anims?.currentAnim?.key.includes('atlas-skeleton_drainer-attacking'))
+                    const size = sprites[0].displayWidth
+                    canvas.width = size * 4; canvas.height = size * 2
+                    const ctx = canvas.getContext('2d')
+                    for (const sprite of sprites) {
+                        const [,action,dir] = sprite.anims.currentAnim.key.match(/attacking([12])-(\w+)$/)
+                        const x = ['up','left','down','right'].indexOf(dir)*size
+                        ctx.drawImage(game43.canvas,sprite.x-sprite.displayOriginX*sprite.scaleX,sprite.y-sprite.displayOriginY*sprite.scaleY,size,size,x,(action-1)*size,size,size)
+                    }
+                    resolve(canvas.toDataURL())
+                })))
+                shots.push(Buffer.from(url.split(',')[1],'base64'))
+            }
+            const {width,height} = await sharp(shots[0]).metadata()
+            await sharp({create:{width,height:height*3,channels:4,background:'#101018'}})
+                .composite(shots.map((input,i)=>({input,left:0,top:i*height}))).png().toFile(out(`recovery-${zoom}x.png`).pathname)
+        }
     }
 }
 
@@ -131,6 +158,80 @@ async function reversal() {
     }
     assert.equal(result.legacy.page, 832)
     assert.equal(result.legacy.skeleton, result.atlas.skeleton)
+}
+
+// No damage overrides: hold only the AI, let the Arcade overlap deliver the shot.
+async function isolated() {
+    await page.evaluate(async name => {
+        const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
+        const { MonsterRegistry } = await import('/src/game/creature/monsters/MonsterRegistry.ts')
+        const s = scene43
+        for (const team of [s.playerTeam,s.enemyTeam]) for (const unit of [...team.getChildren()]) team.remove(unit,true,true)
+        for (const [unit,team] of [[MonsterRegistry.create(name,s),s.enemyTeam],[MonsterRegistry.create('skeleton',s),s.enemyTeam],[CharacterRegistry.create('dranho',s,'victim'),s.playerTeam]]) {
+            team.add(unit); unit.refreshStats(); unit.update = () => {}
+        }
+        s.requestStartRound()
+    },name)
+    await page.waitForFunction(() => scene43.state === 'fighting')
+    result.damage = await page.evaluate(async () => {
+        const { VitalDrainChannel } = await import('/src/game/fx/VitalDrainChannel.ts')
+        const s = scene43, [caster,ally] = s.enemyTeam.getChildren(), [target] = s.playerTeam.getChildren()
+        caster.body.reset(300,390); target.body.reset(480,390); ally.body.reset(240,480)
+        caster.target = target; ally.health = 1
+        const frame = () => new Promise(resolve => game43.events.once('postrender', resolve))
+        const visible = c => c.active && c.visible && c.alpha > 0 && c.scaleX !== 0 && c.scaleY !== 0
+        const numbers = () => s.children.list.filter(c => c.front && visible(c) && visible(c.front))
+        const hits = []
+        let previous, health, drain, launch
+        const before = () => { previous = new Set(numbers()); health = target.health }
+        const record = (victim, amount, type, source) => {
+            const fresh = numbers().filter(c => !previous.has(c) && c.front.tintTopLeft === 0x6600aa)
+            hits.push({ victim: victim === target, amount, type, source, health, remaining: target.health,
+                time: drain?.totalTimePassed, target:[target.x,target.y], numbers:fresh.map(c => [c.front.text,c.x,c.y]) })
+        }
+        caster.on('dealt-damage',record)
+        before(); caster.startAttack()
+        for (let i=0; i<300 && !hits.length; i++) {
+            await frame()
+            const bolt = s.projectiles.getChildren().find(p => p.active && p.owner === caster)
+            if (bolt && !launch) launch = [bolt.texture.key,caster.anims.currentFrame.index]
+        }
+        if (hits.length !== 1) throw Error(`Deathbolt hits: ${hits.length}`)
+        caster.startCastingAbility()
+        drain = [...target.statusEffects].find(e => e.user === caster)
+        const beam = s.children.list.find(c => c instanceof VitalDrainChannel && c.target === target && visible(c))
+        const paths = [], move = beam.moveTo, line = beam.lineTo
+        beam.moveTo = function(x,y) { paths.push({start:[x,y]}); return move.call(this,x,y) }
+        beam.lineTo = function(x,y) { paths.at(-1).end = [x,y]; return line.call(this,x,y) }
+        beam.updateBeamPosition()
+        beam.moveTo = move; beam.lineTo = line
+        const healing = []
+        for (const delta of [1,drain.tickRate]) {
+            before(); const injured = ally.health
+            drain.update(delta)
+            healing.push(ally.health-injured)
+        }
+        caster.off('dealt-damage',record)
+        return { launch,hits,healing,tickRate:drain.tickRate,paths, caster:[caster.x,caster.y] }
+    })
+    const {launch,hits,healing,tickRate,paths,caster} = result.damage
+    console.log('damage',launch,hits,healing)
+    assert.deepEqual(launch,['deathbolt',6]); assert.equal(hits.length,3)
+    for (const hit of hits) {
+        assert.ok(hit.victim && hit.type === 'dark' && hit.amount > 0)
+        assert.ok(Math.abs(hit.health-hit.remaining-hit.amount)<1e-6)
+        assert.equal(hit.numbers.length,1)
+        const [[text,x,y]] = hit.numbers
+        assert.equal(text,String(Math.round(hit.amount)))
+        assert.ok(Math.abs(x-hit.target[0])<=2 && y===hit.target[1]-18)
+    }
+    assert.deepEqual(hits.slice(1).map(h=>h.time),[0,tickRate])
+    assert.ok(healing.every(gain=>gain>0)); assert.ok(paths.length>0)
+    for (const path of paths) {
+        assert.deepEqual(path.start,[hits[1].target[0],hits[1].target[1]-16])
+        assert.deepEqual(path.end,[caster[0],caster[1]-18])
+    }
+    await capture('combat-damage')
 }
 
 async function battle() {
@@ -214,6 +315,8 @@ try {
         }
         Object.assign(result, { load: previous.load, renderer: previous.renderer, inventory: previous.inventory })
     } else await loads()
+    await isolated()
+    await page.goto('/'); await button('Nova Masmorra'); await ready()
     await reversal(); await battle(); await preview()
     assert.deepEqual(result.errors, [])
     writeFileSync(out('check.json'), JSON.stringify(result,null,2) + '\n')

@@ -81,6 +81,48 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         }
     })
 
+    it.each([false, true])("keeps the original live drain when aim is lost (pending shot: %s)", pending => {
+        const { caster, target, addPlayer, scene, lastPlay, playAnimation, overlaps } = setup()
+        const other = addPlayer(new Necromancer(scene, "replacement"), 100, 140)
+        if (pending) caster.startAttack()
+        caster.startCastingAbility()
+        const drain = [...target.statusEffects].find(effect => effect instanceof Dot)!
+        const play = vi.spyOn(caster, "play")
+        target.removeFromEnemyTarget(drain.duration)
+        expect(caster.target).toBeUndefined()
+        caster.update(1, 1)
+        expect(caster.target).toBe(other)
+        expect(play).not.toHaveBeenCalled()
+        if (pending) {
+            playAnimation(caster)
+            expect(overlaps.some(o => o.projectile instanceof Deathbolt && o.projectile.owner === caster)).toBe(true)
+        }
+        expect(lastPlay(caster)).toBe(loop)
+        expect(target.active).toBe(true)
+        expect([...target.statusEffects]).toEqual([drain])
+        expect(other.statusEffects.size).toBe(0)
+        const before = target.health
+        drain.update(1)
+        expect(target.health).toBeLessThan(before)
+        expect(lastPlay(caster)).toBe(loop)
+        drain.expire()
+        expect(caster.casting).toBe(false)
+    })
+
+    it("delivers Deathbolt through its overlap and removes health only on contact", () => {
+        const { caster, target, playAnimation, resolveProjectiles, overlaps } = setup()
+        const before = target.health
+        caster.startAttack()
+        playAnimation(caster)
+        expect(overlaps.some(o => o.projectile instanceof Deathbolt && o.projectile.owner === caster)).toBe(true)
+        expect(target.health).toBe(before)
+        resolveProjectiles()
+        expect(target.health).toBeLessThan(before)
+        const after = target.health
+        resolveProjectiles()
+        expect(target.health).toBe(after)
+    })
+
     it("plays the directional loop until the last drain expires and heals the weakest ally", () => {
         const { caster, target, lastPlay, addEnemy, scene } = setup()
         const ally = addEnemy(MonsterRegistry.create("skeleton", scene))
@@ -95,7 +137,10 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Life 
         caster.castAbility()
         const effects = [...target.statusEffects].filter(effect => effect instanceof Dot)
         expect(effects).toHaveLength(2)
+        const before = target.health, injured = ally.health
         effects[0].update(1)
+        expect(target.health).toBeLessThan(before)
+        expect(ally.health).toBeGreaterThan(injured)
         expect(damage).toHaveBeenCalledOnce()
         expect(heal).toHaveBeenCalledWith(damage.mock.calls[0][0])
         effects[0].expire()

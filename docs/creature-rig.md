@@ -529,8 +529,10 @@ Remove only the Cryomancer migration to restore its sheet through `rigAtlasVisua
 The Drainer wears the full spellcast outfit even in the incomplete LPC idle views. It shares
 `Skeleton.extractSkeletonSpellcast` and `LPC_SPELLCASTER_ATTACK_ROWS` with the Cryomancer.
 The two-handed release and one-handed sweep alternate per unit. Both launch Deathbolt from
-the sprite origin on the last tick. Life Drain starts immediately; only the pose waits for a
-pending shot. The atlas loops `casting` while draining; the LPC falls back to idle. Removing
+the sprite origin on the last tick. Both start the next cycle by lowering the extended arm
+halfway, then returning to rest before charging. Life Drain starts immediately; only the pose
+waits for a pending shot. Reacquiring a target does not interrupt that shot or turn the
+channel away from its original victim. The atlas loops `casting`; the LPC falls back to idle. Removing
 the Drainer migration alone restores the original sheet via `rigAtlasVisualOrDefault`.
 
 ## Ymir, the frost giant (GRI-64)

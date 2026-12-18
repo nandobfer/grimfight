@@ -31,6 +31,13 @@ it("preserves the one spellcast row, its two charged releases and the family loo
             expect(clip.frameRate).toBe(lpcSpritesheetFrameRate(row.usedFramesPerRow))
             expect(expanded.impactFrame).toBe(row.impactFrame)
             const windup = expanded.sequence.slice(0, row.impactFrame - 1).map(i => DRAINER_POSES[expanded.poses[i]])
+            const release = DRAINER_POSES[expanded.poses[expanded.sequence[row.impactFrame - 1]]]
+            expect(windup[1]).toBe(DRAINER_POSES.idle_0)
+            for (const view of ["front", "back", "side"] as const) {
+                const arm = (pose: typeof release) => pose.views?.[view]?.upperArmL?.rot ?? 0
+                expect(arm(windup[0])).toBeLessThan(arm(release))
+                expect(arm(windup[0])).toBeGreaterThan(arm(windup[1]))
+            }
             const charged = windup.filter(pose => pose.effects?.leftSoul === 1)
             expect(charged.length).toBeGreaterThanOrEqual(2)
             charges.push(charged[0].views)
