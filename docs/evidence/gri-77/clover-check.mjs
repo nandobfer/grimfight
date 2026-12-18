@@ -62,6 +62,8 @@ function damageMarkProblems(label, row) {
 
 /** Pixels the blade travels in one 60 FPS step (`CLOVER_DARK_CLEAVE_SPEED`, 620 px/s), rounded up. */
 const BLADE_STEP = 11
+/** Canvas pixels the blade must draw on the hit frame (a fraction of its crescent, at any canvas scale). */
+const BLADE_MIN_PIXELS = 50
 /** `CLOVER_DARK_CLEAVE_HIT_RADIUS`: how far from the target's hit point (14 px above it) the blade cuts. */
 const BLADE_HIT_RADIUS = 26
 
@@ -500,6 +502,9 @@ async function checkCast() {
  * damage text are recorded on the target, and the blade sprite at that moment (`cleave-hit`). Nothing on Clover is stubbed.
  */
 async function checkCleaveHit() {
+    // Mutation probe (review round 3): GF_MUTATE=hide-blade-after-hit hides the blade right after the
+    // target's damage row returns, as a broken DarkCleave.onHit would. The check must then fail.
+    await page.evaluate((mutate) => (window.gri77MutateHideBlade = mutate), process.env.GF_MUTATE === "hide-blade-after-hit")
     const exit = await page.evaluate(async () => {
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
         const game = window.gri77Game
@@ -566,6 +571,7 @@ async function checkCleaveHit() {
                     }
                 }
             }
+            if (window.gri77MutateHideBlade && source === unit && state.cleave) state.cleave.setVisible(false)
             return result
         }
         state.restore.push(() => (target.takeDamage = realTakeDamage))
@@ -611,12 +617,68 @@ async function checkCleaveHit() {
         return state.hit
     })
     await canvasShot("cleave-hit")
+    const rendered = hit ? await bladeOnHitFrame() : undefined
     await page.evaluate(() => {
         const scene = window.gri77Game.scene.getScene("Game")
         for (const restore of window.gri77CleaveHit.restore) restore()
         scene.scene.resume()
     })
-    return { exit, hit }
+    return { exit, hit: hit && { ...hit, rendered } }
+}
+
+/**
+ * The blade's contribution to the rendered frame of the first hit (review round 3): with the scene paused
+ * on that frame, the canvas is read twice, as the game draws it and with the blade sprite hidden; every
+ * pixel that differs is drawn by the blade. Counted inside the blade's own bounds and inside the target's
+ * bounds (the impact region). A blade hidden or removed by the hit itself draws nothing, so both counts
+ * are zero. The canvas is copied inside `postrender`, before WebGL discards its drawing buffer.
+ */
+async function bladeOnHitFrame() {
+    return page.evaluate(async () => {
+        const game = window.gri77Game
+        const scene = game.scene.getScene("Game")
+        const { cleave, target } = window.gri77CleaveHit
+        const camera = scene.cameras.main
+        const ratioX = game.canvas.width / game.scale.width
+        const ratioY = game.canvas.height / game.scale.height
+        const toCanvas = (bounds, pad = 2) => {
+            const left = Math.max(0, Math.floor(((bounds.x - camera.worldView.x) * camera.zoom - pad) * ratioX))
+            const top = Math.max(0, Math.floor(((bounds.y - camera.worldView.y) * camera.zoom - pad) * ratioY))
+            const right = Math.min(game.canvas.width, Math.ceil(((bounds.right - camera.worldView.x) * camera.zoom + pad) * ratioX))
+            const bottom = Math.min(game.canvas.height, Math.ceil(((bounds.bottom - camera.worldView.y) * camera.zoom + pad) * ratioY))
+            return { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) }
+        }
+        const bladeRegion = toCanvas(cleave.getBounds())
+        const targetRegion = toCanvas(target.getBounds())
+        const grab = () =>
+            new Promise((resolve) => {
+                game.events.once("postrender", () => {
+                    const copy = document.createElement("canvas")
+                    copy.width = game.canvas.width
+                    copy.height = game.canvas.height
+                    const context = copy.getContext("2d")
+                    context.drawImage(game.canvas, 0, 0)
+                    resolve(context.getImageData(0, 0, copy.width, copy.height).data)
+                })
+            })
+        const drawn = await grab()
+        const wasVisible = cleave.visible
+        cleave.setVisible(false)
+        const hidden = await grab()
+        cleave.setVisible(wasVisible)
+        const differing = (region) => {
+            let count = 0
+            for (let y = region.top; y < region.top + region.height; y++) {
+                for (let x = region.left; x < region.left + region.width; x++) {
+                    const index = (y * game.canvas.width + x) * 4
+                    const delta = Math.abs(drawn[index] - hidden[index]) + Math.abs(drawn[index + 1] - hidden[index + 1]) + Math.abs(drawn[index + 2] - hidden[index + 2])
+                    if (delta > 24) count++
+                }
+            }
+            return count
+        }
+        return { visibleOnFrame: wasVisible, bladeRegion, targetRegion, bladePixels: differing(bladeRegion), targetPixels: differing(targetRegion) }
+    })
 }
 
 async function captureHistory(mode) {
@@ -727,6 +789,10 @@ try {
     assert(cleaveHit.hit.healthAfter < cleaveHit.hit.healthBefore, JSON.stringify(cleaveHit.hit))
     assert.equal(cleaveHit.hit.label, "Dark Cleave")
     for (const problem of [...damageMarkProblems("Dark Cleave hit", cleaveHit.hit), ...bladeProblems("Dark Cleave hit", cleaveHit.hit.blade)]) evidence.problems.push(problem)
+    // The blade on the rendered frame of the hit: it draws pixels of its own, and some on the target.
+    const rendered = cleaveHit.hit.rendered
+    if (!(rendered?.bladePixels >= BLADE_MIN_PIXELS)) evidence.problems.push(`Dark Cleave hit: the blade draws ${rendered?.bladePixels} pixels on the hit frame ${JSON.stringify(rendered)}`)
+    if (!(rendered?.targetPixels > 0)) evidence.problems.push(`Dark Cleave hit: the blade draws nothing over the target on the hit frame ${JSON.stringify(rendered)}`)
 
     console.log("Reversal")
     await page.reload()

@@ -66,15 +66,15 @@
   "load": {
     "atlas": {
       "samples": [
-        98,
-        66,
-        36,
-        80,
-        115,
-        6,
-        93
+        9,
+        200,
+        195,
+        208,
+        178,
+        109,
+        112
       ],
-      "medianMs": 80,
+      "medianMs": 178,
       "pages": [
         {
           "width": 928,
@@ -84,15 +84,15 @@
     },
     "legacy": {
       "samples": [
-        76,
-        93,
-        87,
-        231,
-        211,
-        160,
-        241
+        251,
+        142,
+        416,
+        198,
+        297,
+        185,
+        272
       ],
-      "medianMs": 160,
+      "medianMs": 251,
       "pages": [
         {
           "width": 576,
@@ -105,15 +105,15 @@
     {
       "creature": "clover",
       "visual": "legacy",
-      "medianMs": 160,
+      "medianMs": 251,
       "samples": [
-        76,
-        93,
-        87,
-        231,
-        211,
-        160,
-        241
+        251,
+        142,
+        416,
+        198,
+        297,
+        185,
+        272
       ],
       "files": {
         "spritesheets/characters/clover.svg": "61ed5cb2ffe6d09d9657064c5b02101ae9a0c16baeac8df8212225d0779fd984"
@@ -122,15 +122,15 @@
     {
       "creature": "clover",
       "visual": "atlas",
-      "medianMs": 80,
+      "medianMs": 178,
       "samples": [
-        98,
-        66,
-        36,
-        80,
-        115,
-        6,
-        93
+        9,
+        200,
+        195,
+        208,
+        178,
+        109,
+        112
       ],
       "files": {
         "spritesheets/characters/clover.png": "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685",
@@ -180,18 +180,18 @@
   },
   "fight": {
     "state": "fighting",
-    "elapsedMs": 5150,
+    "elapsedMs": 5167,
     "cleaves": [
       {
-        "at": 5150,
+        "at": 5167,
         "dx": 0,
         "dy": -18,
         "animation": "clover-casting-up"
       }
     ],
     "depth": {
-      "samples": 309,
-      "gridRow": 309,
+      "samples": 310,
+      "gridRow": 310,
       "offGrid": 0,
       "rows": [
         3,
@@ -199,12 +199,6 @@
       ],
       "rowChanges": 1,
       "confirmedAfterChange": [
-        {
-          "step": 20,
-          "from": 4,
-          "row": 3,
-          "depth": 3
-        },
         {
           "step": 21,
           "from": 4,
@@ -225,6 +219,12 @@
         },
         {
           "step": 24,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 25,
           "from": 4,
           "row": 3,
           "depth": 3
@@ -290,13 +290,13 @@
       },
       "label": "Dark Cleave",
       "type": "dark",
-      "damage": 77,
+      "damage": 60,
       "healthBefore": 10000000,
-      "healthAfter": 9999923,
+      "healthAfter": 9999940,
       "texts": [
         {
-          "text": "77",
-          "x": 383,
+          "text": "60",
+          "x": 382,
           "y": 234.1
         }
       ],
@@ -315,6 +315,23 @@
       "cleaveAt": {
         "x": 396,
         "y": 251
+      },
+      "rendered": {
+        "visibleOnFrame": true,
+        "bladeRegion": {
+          "left": 352,
+          "top": 218,
+          "width": 87,
+          "height": 72
+        },
+        "targetRegion": {
+          "left": 350,
+          "top": 202,
+          "width": 68,
+          "height": 69
+        },
+        "bladePixels": 933,
+        "targetPixels": 792
       }
     }
   },

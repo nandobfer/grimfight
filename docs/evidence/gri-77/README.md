@@ -117,6 +117,14 @@ skeleton (atlases) and a slime (legacy).
   the blade itself. As the hit lands, the `clover-dark-cleave` sprite is active, visible, opaque, at full
   scale, on the scene's display list and 17 px from the target's hit point (within the cleave's hit
   radius plus one step of travel).
+- **The blade on the rendered hit frame (review round 3):** with the scene paused on the frame of the
+  first hit, the canvas is read twice in the same frame, as the game draws it and with the blade sprite
+  hidden; every differing pixel is the blade's. It draws 933 canvas pixels inside its own bounds and 792
+  inside the skeleton's bounds (the check asks for at least 50 and more than 0). Mutation probe:
+  `GF_MUTATE=hide-blade-after-hit` hides the blade right after the target's damage row returns, as a
+  broken `DarkCleave.onHit` would. The run fails with 0 pixels in both regions while the state read
+  during the damage row still says `visible: true`
+  (`clover-check-mutation-hidden-blade.json`).
 - **Depth (review round 1):** every step of the mixed fight on the grid is drawn at the depth of
   Clover's grid row (310 of 310 samples, the crossing step accepting the row he left). He crosses from
   row 4 to row 3, and five whole steps after the crossing are drawn at the new row's depth.
@@ -128,7 +136,7 @@ skeleton (atlases) and a slime (legacy).
 | Texture (RGBA) | 576x1280 = 2,880 KiB | 928x221 = 801 KiB (0.28x) |
 | Frames | 128 played | 128 played, 128 named, 84 unique |
 | Download | 45 KB (SVG) | 228 KB (PNG 176 KB + JSON 52 KB) |
-| Load (median of 7, probe scene) | 160 ms | 80 ms |
+| Load (median of 7, probe scene) | 251 ms | 178 ms |
 
 The download is within the ~300 KB budget. The load time is measured on a software renderer against
 the dev server, so only the comparison between the two visuals is meaningful.
@@ -163,5 +171,6 @@ pnpm atlas:creatures --only clover --sheet /tmp/opencode/clover   # sheets and p
 pnpm atlas:creatures && pnpm atlas:creatures --check
 docker run --rm --ipc=host -v "$PWD":/work -v <dir with node_modules/playwright 1.65.1>:/pw -v <out>:/out \
   mcr.microsoft.com/playwright:v1.65.1-noble sh /work/docs/evidence/gri-77/run-in-docker.sh
+# mutation probe (must fail): add -e GF_MUTATE=hide-blade-after-hit to the docker run above
 pnpm test
 ```
