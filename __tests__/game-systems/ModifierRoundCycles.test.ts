@@ -115,6 +115,8 @@ function createGame(scene: FakeScene, team: ReturnType<typeof createTeam>) {
         enemyTeam: { reset: () => undefined },
         playerTeam: team,
     })
+    // Equipped items read the same phase as Game, including idle during resetFloor.
+    Object.defineProperty(scene, "state", { get: () => game.state })
     return game
 }
 

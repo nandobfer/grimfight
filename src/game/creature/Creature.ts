@@ -26,6 +26,7 @@ import { CreatureEquipment } from "./components/CreatureEquipment"
 import { CreatureStatus } from "./components/CreatureStatus"
 import { CreatureTargeting } from "./components/CreatureTargeting"
 import { CreatureCombat, type HealingPlot } from "./components/CreatureCombat"
+import type { DamageOrigin } from "./components/CreatureDamage"
 import { CreatureAnimator } from "./components/CreatureAnimator"
 import { CreatureHud } from "./components/CreatureHud"
 import { CreatureGlow } from "./components/CreatureGlow"
@@ -33,6 +34,8 @@ import { deathPose, facingFromAngle, oppositeDirection, type Direction } from ".
 
 export type { Direction } from "./components/CreatureFacing"
 export type CreatureResourceType = "mana" | "rage" | "energy"
+export type DamageEvents = boolean | "received-only"
+export type CastPositions = Map<Creature, { x: number; y: number }>
 
 export type AttributeStatus =
     | "health"
@@ -484,13 +487,27 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     startCastingAbility() {
+        const positions = this.captureCastPositions()
         this.mana = 0
         this.hud?.showResource(this.mana, this.maxMana)
 
         const didCast = this.castAbility()
         if (didCast === false) return
 
+        this.publishCast(positions)
+    }
+
+    // Only registered observers need a snapshot. Keep it local to this attempt, even for nested casts.
+    private captureCastPositions(): CastPositions | null {
+        if (!this.scene.events.listenerCount("capture-cast-positions")) return null
+        const positions: CastPositions = new Map([[this, { x: this.x, y: this.y }]])
+        this.scene.events.emit("capture-cast-positions", positions)
+        return positions
+    }
+
+    protected publishCast(positions = this.captureCastPositions()): void {
         this.emit("cast")
+        this.scene.events.emit("creature-cast", this, positions)
     }
 
     castAbility(rawMultiplier = 1): boolean | void {
@@ -950,8 +967,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return false
     }
 
-    takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
-        return this.combat.takeDamage(damage, attacker, type, crit, emit, source)
+    takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {
+        return this.combat.takeDamage(damage, attacker, type, crit, emit, source, origin)
     }
 
     onNormalHit() {
@@ -970,6 +987,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     revive() {
         this.health = 1
         this.active = true
+        this.emit("revived")
         this.markMovedOutsidePhysics()
         this.heal(1)
         this.updateDepth()

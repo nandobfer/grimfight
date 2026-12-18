@@ -36,6 +36,7 @@ import { BattleTimer } from "../../src/game/systems/BattleTimer"
 import { RunProgression, type RunProgressionHost } from "../../src/game/systems/Run/RunProgression"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { Bramblevest } from "../../src/game/systems/Items/completed/Bramblevest"
+import { Titanresolve } from "../../src/game/systems/Items/completed/Titanresolve"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { PowerfulAugment } from "../../src/game/systems/Augment/PowerfulAugment"
 import { permissive } from "../support/phaserRuntimeStub"
@@ -349,6 +350,49 @@ describe("Slime split limit", () => {
         expect(root.active).toBe(true)
     })
 
+    it("Titan grows the original Slime from its post-split size and removes only that growth", () => {
+        const arena = createArena()
+        const item = new Titanresolve(arena.scene)
+        const root = arena.addSlime(slime => slime.equipItem(item, true))
+        const originalScale = root.baseScale
+        crossAndSettle(arena, root)
+        const splitScale = root.baseScale
+        expect(splitScale).toBeLessThan(originalScale)
+        expect(item.stacks).toBe(1)
+        for (let i = 1; i < 24; i++) root.takeDamage(1, arena.striker, "true")
+        expect(root.scale).toBeCloseTo(splitScale)
+        root.takeDamage(1, arena.striker, "true")
+        expect(item.stacks).toBe(25)
+        expect(root.scale).toBeCloseTo(splitScale * 1.5)
+        root.baseScale = originalScale
+        root.detachItem(item)
+        expect(root.scale).toBeCloseTo(splitScale)
+    })
+
+    it("keeps Titan growth on the original when hit 25 itself splits the Slime", () => {
+        const arena = createArena()
+        const item = new Titanresolve(arena.scene)
+        const root = arena.addSlime(slime => slime.equipItem(item, true))
+        const originalScale = root.baseScale
+        for (let i = 0; i < 24; i++) root.takeDamage(1, arena.striker, "true")
+        expect(item.stacks).toBe(24)
+        expect(root.scale).toBeCloseTo(originalScale)
+
+        arena.crossThreshold(root)
+        expect(item.stacks).toBe(25)
+        expect(root.baseScale).toBeLessThan(originalScale)
+        expect(root.scale).toBeCloseTo(root.baseScale * 1.5)
+        const [clone] = arena.clones()
+        expect(clone.scale).toBeCloseTo(clone.baseScale)
+
+        arena.settle()
+        root.takeDamage(1, arena.striker, "true")
+        expect(root.scale).toBeCloseTo(root.baseScale * 1.5)
+        root.detachItem(item)
+        expect(root.scale).toBeCloseTo(root.baseScale)
+        expect(root.listenerCount("scale-rebuilt")).toBe(0)
+    })
+
     it("splits by damage respect the same lineage limit", () => {
         const arena = createArena()
         // a large Slime, so only the generation limit (not the size floor) can stop it
@@ -443,7 +487,8 @@ describe("Slime split limit", () => {
         arena.striker.health = 1
         const delayedCall = vi.spyOn(arena.scene.time, "delayedCall")
 
-        arena.crossThreshold(slime)
+        slime.health = slime.maxHealth * slimeSplitHealthThreshold + 1
+        arena.striker.onAttackLand("true", slime, 2)
 
         expect(arena.striker.active).toBe(false)
         expect(arena.scene.state).toBe("idle")

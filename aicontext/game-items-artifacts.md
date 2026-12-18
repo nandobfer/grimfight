@@ -20,7 +20,8 @@ Modificam substancialmente o fluxo após o impacto do ataque.
 
 ### Gatilhos de Abate ou Limiares Letais (`kill` / `dealt-damage`)
 Artefatos que modificam a letalidade.
-*   **GoldCollector:** Se o dano aplicar contra o alvo deixar sua vitalidade restante abaixo do threshold estrito do item, executa imediatamente a unidade; cada execução provê ouro adicional ao jogador.
+*   **GoldCollector:** Concede AD fixo e bônus aditivos à chance e ao multiplicador de dano crítico. Se o dano do portador deixar o inimigo no limiar de execução ou abaixo dele após armadura e escudo, causa dano verdadeiro igual à vida restante, sem reemitir `dealt-damage`. O escopo do item renova o ouvinte ao recalcular atributos e o remove ao desequipar.
+    Na fronteira, `CreatureDamage` compara os valores decimais do golpe sem arredondar a vida restante. O último argumento de `dealt-damage` traz a vida anterior, o dano de entrada, o tipo, a armadura, a penetração e o escudo usados na resolução.
 *   **ProwlersClaw:** Aumenta o AD em percentual e o multiplicador de dano crítico. A cada abate, o portador avança até o inimigo alvejável com menor fração de vida restante, incluindo invocações. Os avanços são enfileirados por portador. Se o alvo se deslocar, a Garra corrige o percurso e só aplica o golpe físico com efeitos de contato se chegar perto dele. O golpe usa o AD atual e pode gerar outro avanço por abate. A morte do alvo cancela o movimento e o golpe sem redirecionamento.
 *   **SeekersArmGuard:** Ao participar do abatimento de oponentes, adquire permanentemente frações de proteção vital ao longo da runa atual.
 

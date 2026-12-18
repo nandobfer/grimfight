@@ -1,7 +1,6 @@
 import { Creature } from "../Creature"
 import { feetLineOffset } from "../visual/FeetAnchor"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
-import { DamageType } from "../../ui/DamageNumbers"
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
@@ -63,11 +62,11 @@ export class Slime extends Monster {
         return this.isSplitting
     }
 
-    override takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit = true, source = "Attack") {
+    override takeDamage(...args: Parameters<Creature["takeDamage"]>) {
         if (this.isInvulnerable) return 0
 
         const wasAboveSplitThreshold = this.health > this.maxHealth * slimeSplitHealthThreshold
-        const result = super.takeDamage(damage, attacker, type, crit, emit, source)
+        const result = super.takeDamage(...args)
 
         if (this.active && wasAboveSplitThreshold && this.health > 0 && this.health <= this.maxHealth * slimeSplitHealthThreshold) {
             const decision = this.evaluateSplit(this.baseScale)
@@ -239,6 +238,7 @@ export class Slime extends Monster {
         this.body.enable = true
         this.body.stop()
         this.setScale(splitScale)
+        this.emit("scale-rebuilt")
         this.updateHealthUi()
         this.items.forEach((item) => item.syncPosition(this))
     }

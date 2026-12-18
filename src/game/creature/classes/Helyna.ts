@@ -62,6 +62,7 @@ const humanRegrowthSource = "Regrowth"
 const humanRejuvenationSource = "Rejuvenation"
 const bearAbilitySource = "Regeneração Frenética"
 const HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER = 0.75
+const HELYNA_BEAR_ARMOR = 10
 
 export class Helyna extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -80,7 +81,6 @@ export class Helyna extends Character {
     private baseFormAttackSpeed = 0
     private baseFormCriticalChance = 0
     private baseFormAttackRange = 0
-    private baseFormArmor = 0
     private rakeCooldownMs = 0
 
     druidForm: HelynaForm = "human"
@@ -183,11 +183,19 @@ ${human}`
         return true
     }
 
+    private changeForm(form: HelynaForm) {
+        if (this.druidForm === form) return
+        // Only the bear bonus belongs to the form. Keep armor earned during combat.
+        if (this.druidForm === "bear") this.armor -= HELYNA_BEAR_ARMOR
+        if (form === "bear") this.armor += HELYNA_BEAR_ARMOR
+        this.druidForm = form
+    }
+
     private shapeshift(form: HelynaForm, multiplier: number) {
         if (form === "human") return
 
         this.clearTransformationTimer()
-        this.druidForm = form
+        this.changeForm(form)
         new FxSprite(this.scene, this.x, this.y, "fog", this.scale / 2)
 
         if (form === "bear") {
@@ -217,7 +225,7 @@ ${human}`
 
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
         this.clearTransformationTimer()
-        this.druidForm = "human"
+        this.changeForm("human")
         this.setFormTexture(this.name)
         this.setScale(this.baseFormScale)
         this.maxHealth = this.baseFormMaxHealth
@@ -227,7 +235,6 @@ ${human}`
         this.speed = this.baseFormSpeed
         this.critChance = this.baseFormCriticalChance
         this.attackRange = this.baseFormAttackRange
-        this.armor = this.baseFormArmor
         this.rage = 0
         this.energy = this.maxEnergy
         this.mana = 0
@@ -322,7 +329,6 @@ ${human}`
         this.health = this.maxHealth * healthRate
         this.setScale(this.baseFormScale * 1.5)
         this.attackDamage = calculateHelynaBearAttackDamage(this.baseFormAD, this.abilityPower)
-        this.armor = this.baseFormArmor + 10
         this.maxRage = HELYNA_RAGE_MAX
         this.rage = 0
         this.setResourceType("rage")
@@ -393,7 +399,7 @@ ${human}`
 
         for (const target of targets) {
             const { value, crit } = this.calculateDamage(this.attackDamage)
-            target.takeDamage(value, this, "normal", crit, true, "Bear Cleave")
+            target.takeDamage(value, this, "normal", crit, true, "Bear Cleave", "basic-attack")
             this.onHit(target)
         }
     }
@@ -589,7 +595,6 @@ ${human}`
         this.baseFormCriticalChance = this.critChance
         this.baseFormScale = this.scale
         this.baseFormAttackRange = this.attackRange
-        this.baseFormArmor = this.armor
         this.maxRage = HELYNA_RAGE_MAX
         this.rage = 0
         this.maxEnergy = HELYNA_ENERGY_MAX

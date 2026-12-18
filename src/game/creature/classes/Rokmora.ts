@@ -132,9 +132,9 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         })
     }
 
-    override takeDamage(damage: number, attacker: Creature, type: Parameters<Creature["takeDamage"]>[2], crit = false, emit = true, source = "Attack") {
-        const incomingDamage = Math.max(0, damage)
-        const damageTaken = super.takeDamage(damage, attacker, type, crit, emit, source)
+    override takeDamage(...args: Parameters<Creature["takeDamage"]>) {
+        const incomingDamage = Math.max(0, args[0])
+        const damageTaken = super.takeDamage(...args)
 
         if (this.active && this.activeConstellation === "dragon" && incomingDamage > 0) {
             const shield = calculateRokmoraDragonShield(incomingDamage, this.armor)

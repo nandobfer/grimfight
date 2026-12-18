@@ -3,11 +3,17 @@ import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
+const BRAMBLE_VEST_HEALTH_RATIO = 0.02
+
 export class Bramblevest extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "bramblevest",
         name: "Bramble Vest",
-        descriptionLines: ["+5% max health", "+15% armor", "Passive: When hit, deals damage equals to (10 + floor) to attacker."],
+        descriptionLines: [
+            "+5% max health",
+            "+15 armor",
+            `Passive: When hit by a basic attack, deal physical damage equal to ${BRAMBLE_VEST_HEALTH_RATIO * 100}% of the attacker's max health back to them.`,
+        ],
     }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
@@ -21,12 +27,9 @@ export class Bramblevest extends Item {
 
         const scope = this.modifierScope(creature)
 
-        const dealThorns = (damage: number, attacker: Creature) => {
-            const thornsDamage = creature.calculateDamage(10 + this.scene.floor)
-            attacker.takeDamage(Math.max(thornsDamage.value, attacker.maxHealth * 0.02), creature, "normal", thornsDamage.crit, false, this.name)
-        }
-
-
-        scope.on(creature, "damage-taken", dealThorns)
+        scope.on(creature, "basic-attack-taken", (_damage: number, attacker: Creature) => {
+            const thornsDamage = attacker.maxHealth * BRAMBLE_VEST_HEALTH_RATIO
+            attacker.takeDamage(thornsDamage, creature, "normal", false, false, this.name)
+        })
     }
 }

@@ -47,6 +47,8 @@ As fórmulas puras do mesmo módulo são a fonte única usada pela instância vi
 
 `refreshStats` roda um passe único pelo `CreatureAttributes`: um pedido de refresh durante outro passe é ignorado (`isRefreshing`) e o flag é limpo mesmo se uma camada falhar. O passe executa reset e reaplica itens, augments e auras; `Character` usa o mesmo passe e acrescenta as traits.
 
+Após um passe bem-sucedido, com `isRefreshing` já desativado, a criatura emite `stats-rebuilt`. Modificadores que preservam progresso de combate usam `scope.once` nesse evento para restaurar os bônus depois de todas as camadas. Fora do refresh a aplicação é imediata.
+
 ### Modifiers
 Itens são reaplicados por `item.reapply`, que remove a aplicação anterior (cleanup e escopo) antes de aplicar de novo.
 
@@ -82,6 +84,8 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 
 `calculateDamage` aplica crítico e variação de dano conforme a configuração atual da criatura. `onAttackLand` consome os bônus armados, resolve dano contra o alvo e chama `onHit`. `onHit` concede mana ao alvo e ao atacante e emite o evento de pós-ataque.
 
+Somente o impacto principal de um ataque básico recebe a origem `basic-attack` em `takeDamage`, inclusive em ataques personalizados e na colisão de projéteis. A origem independe do elemento e do nome no gráfico. Os overrides a repassam ao componente de combate. Após `damage-taken`, o portador recebe `basic-attack-taken` com dano final e agressor, inclusive se a armadura bloquear ou o escudo absorver o golpe. Golpes letais, dano silencioso e tentativas fora de combate não emitem essa reação. Bônus, habilidades e dano periódico não herdam a origem do ataque.
+
 ### Damage Healing And Shield
 `takeDamage` resolve armor, true damage, block, shield (`CreatureDamage`), dano em vida, damage text, hit FX, lifesteal, morte e eventos de dano. Quando shield é consumido completamente, emite `shield-broken`.
 
@@ -94,7 +98,7 @@ Entre batalhas (estado `idle`), `takeDamage`, `heal` e `gainShield` ignoram a ch
 ### Mana And Casting
 `gainMana` respeita `manaLocked`, atualiza UI e inicia conjuração quando a mana chega ao máximo e a criatura pode castar. `regenMana` converte delta de update em ganho de mana (helper puro `calculateResourceRegen`) e não roda durante casting.
 
-`startCastingAbility` zera mana, atualiza UI, chama `castAbility` e só emite o evento de cast quando a habilidade não aborta explicitamente. Subclasses implementam a habilidade concreta sobrescrevendo `castAbility` e podem sinalizar abortos sem publicar gatilhos de traits.
+`startCastingAbility` captura as posições do conjurador e dos observadores de `capture-cast-positions` antes de gastar mana e executar `castAbility`. A captura é local à tentativa e descartada se a habilidade retorna `false`. `publishCast` emite primeiro `cast` na criatura e depois `creature-cast` na cena, passando o conjurador e as posições iniciais. A retaliação de Ragnaros usa o mesmo método. Cada conjuração confirmada é publicada uma vez; impactos, projéteis e repetições que chamam diretamente `castAbility` não publicam outra conjuração. Itens observam os eventos pelo escopo do modificador, renovado ao reaplicar e liberado ao desequipar ou destruir o portador.
 
 ### Resource Modes
 Mana é o recurso padrão de toda criatura. Criaturas específicas podem trocar temporariamente para modos alternativos de recurso, como rage ou energy, substituindo a cor e o preenchimento da barra interna sem alterar o contrato padrão das demais unidades.

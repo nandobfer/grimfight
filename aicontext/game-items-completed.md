@@ -14,7 +14,7 @@ Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Giantslayer:** Formado por Arco e Capa, concede armadura e velocidade de ataque. O dano do portador ignora parte da armadura atual do alvo, sem beneficiar aliados. Cópias acumulam os atributos básicos, mas não a penetração.
 *   **Handofjustice:** Fornece um misto de dano, poder de habilidade e roubo de vida.
 *   **Infinityedge:** Aumenta dano e chance de acerto crítico.
-*   **Ionicspark:** Reduz a resistência mágica de inimigos próximos via aura e causa dano quando conjuram habilidades.
+*   **Ionicspark:** Concede poder de habilidade e armadura fixa. Cada cópia equipada escuta `creature-cast` pelo `modifierScope` e, em combate com o portador vivo, causa dano mágico elétrico ao próprio conjurador inimigo com base na vida máxima dele. O alcance inclusivo usa as posições de ambos no início da conjuração, antes de deslocamentos da habilidade, em unidades do tabuleiro. A ativação ocorre por conjuração, independentemente dos alvos ou projéteis. `takeDamage` atribui o dano ao portador no modo `received-only`, que permite reações a `damage-taken` sem disparar gatilhos de dano causado.
 *   **Jeweledgauntlet:** Permite que habilidades causem acerto crítico e aumenta poder mágico.
 *   **Lastwhisper:** Reduz armadura de inimigos ao aplicar dano físico.
 *   **Quicksilver:** Fornece imunidade a controles de grupo no começo do combate.
@@ -30,15 +30,15 @@ Estes itens escutam os ataques do portador e disparam efeitos adicionais na fina
 *   **Nashor:** Quando o portador ataca, recebe bônus ou engatilha um efeito específico de velocidade temporária.
 *   **Voidstaff:** Rouba mana do alvo atacado e concede ao atacante, atrasando os casts do inimigo.
 
-### Reativos à Tomada de Dano (`damage-taken`)
+### Reativos ao dano e a ataques básicos recebidos
 Escutam o recebimento de dano para engatilhar sobrevivência ou retaliação. Requerem cleanup do evento.
 *   **Bloodthirster:** Quando a vida cai abaixo de um limiar crítico pela primeira vez, gera um grande escudo protetor. Além disso, concede roubo de vida passivamente.
-*   **Bramblevest:** Reflete dano mágico de volta ao agressor sempre que o usuário recebe ataques diretos, além de prover armadura massiva.
+*   **Bramblevest:** Concede vida máxima e armadura. Cada cópia escuta `basic-attack-taken` no escopo do portador e devolve ao agressor dano físico proporcional à vida máxima atual dele. Os espinhos não variam por andar, rolagem ou crítico e não emitem eventos de dano que possam provocar outro reflexo. Habilidades, pulsos periódicos e efeitos adicionais do golpe não ativam o colete.
 *   **Nightedge:** Ao cruzar um limite crítico de vida inferior, limpa foca de inimigos (agro) e concede um breve instante de invisibilidade ou intocabilidade.
 *   **Steadfastheart:** Bloqueia acertos críticos inimigos ou concede redução maciça de dano quando o agressor atende aos critérios do item.
 *   **Sterak:** Concede dano de ataque e vida máxima; quando a vida cai até um limiar pela primeira vez no combate, recebe um escudo proporcional à vida máxima.
 *   **Sunfire:** Aplica uma penalidade de debuff de queimadura (Dot) aos inimigos que estão atacando ou em volta do portador.
-*   **Titanresolve:** Cada vez que recebe dano ou ataca, acumula bônus defensivos e ofensivos até um limite, que ao ser alcançado expande a resistência.
+*   **Titanresolve:** Concede velocidade de ataque e armadura fixas. Cada evento de dano recebido acumula armadura fracionária e bônus sobre AD e AP base. O impacto que completa os acúmulos aumenta o tamanho do portador e encerra a escuta de dano. Cada cópia preserva seu progresso em recálculos do mesmo combate e o reinicia na troca de portador ou batalha.
 
 ### Reativos a Causar Dano (`dealt-damage`)
 Itens ativados pelo evento de dano finalizado do portador.
@@ -60,7 +60,7 @@ Embora todos os itens chamem cleanup no destroy, estes focam em acúmulos progre
 Listeners e timers passam pelo escopo de recursos do item no portador (`Item.modifierScope`, chave `item:<id>` em `Creature.resourceScopes`, o mesmo modelo de `Trait.modifierScope`): como itens e traits são reaplicados a cada recálculo de atributos (troca de casa, reset do time, equipar), o escopo renovado descarta os registros anteriores em vez de empilhá-los. Desequipar (`removeFrom`) e destruir o portador liberam o escopo; não há gancho de `destroy` por item.
 
 Escudos de limiar de vida (Sterak, Bloodthirster) usam `armHealthThresholdTrigger` (`src/game/systems/Items/HealthThresholdTrigger.ts`) sobre o escopo do item: o primeiro `damage-taken` que deixa o portador no limiar ou abaixo dele dispara o efeito uma única vez e remove o próprio listener. Golpes seguintes no mesmo combate não disparam de novo. O consumo fica registrado por cópia do item, por portador e por batalha (`Item.battleCharge`, identidade da batalha = `RoundFlow.startedRounds`): um recálculo de atributos no meio da mesma batalha (time recalculado, aura perdida) rearma o listener, mas não devolve a carga gasta. A batalha seguinte, iniciada pela preparação, libera uma nova ativação; cada cópia do item tem a sua carga. Vale igual para personagens e monstros. Os valores de limiar e de escudo ficam em constantes nomeadas na classe de cada item.
-*   **Archangelstaff:** Ao longo da passagem de tempo contínua no combate, o poder de habilidade do portador escala infinitamente.
+*   **Archangelstaff:** Aumenta o poder de habilidade e a regeneração de mana com base nos atributos base do portador. Cada cópia acumula poder de habilidade por intervalo completo de combate com o portador vivo, antes da regeneração de mana do quadro. O recálculo de atributos preserva o progresso parcial e restaura o bônus após as demais camadas. A morte suspende o bônus e a contagem. O evento `revived` restaura os acúmulos imediatamente, antes dos impactos do mesmo quadro, sem contar o tempo morto. A destruição, a remoção do item ou o fim da batalha encerram a passiva e removem sua contribuição temporária.
 *   **Dragonclaw:** Proporciona defesa mágica gigantesca e periodicamente regenera parcela do dano sofrido ou vida máxima.
 *   **Spiritvisage:** Aumenta passivamente toda cura recebida e adiciona regeneração de vida contínua a cada segundo.
 

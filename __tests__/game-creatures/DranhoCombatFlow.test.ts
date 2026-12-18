@@ -284,21 +284,23 @@ describe("Dranho combat flow when the channel target is lost (real game classes)
         expect(arena.dranho.attackLocked).toBe(true)
     })
 
-    it("Dranho dying from Bramble Vest thorns triggered by his own channel tick removes the beam and the locks", () => {
+    it("Dranho damages a Bramble Vest holder without triggering thorns on channel ticks", () => {
         const arena = createScene()
         const thorny = arena.addEnemy(new TestMonster(arena.scene, 100_000))
         thorny.equipItem(new Bramblevest(arena.scene), true)
         thorny.refreshStats()
         arena.dranho.health = 1
+        const retaliation = vi.spyOn(arena.dranho, "takeDamage")
 
         arena.frame(0)
-        expect(() => arena.frame(DRANHO_CHANNEL_TICK_MS)).not.toThrow()
-        arena.flushTimers()
-
-        expect(arena.dranho.active).toBe(false)
-        expect(arena.scene.state).toBe("idle")
-        expect(arena.outcomes).toEqual(["player-defeated"])
-        expectChannelReleased(arena)
+        for (let tick = 0; tick < 2; tick++) {
+            const before = thorny.health
+            arena.frame(DRANHO_CHANNEL_TICK_MS)
+            expect(thorny.health).toBeLessThan(before)
+            expect(retaliation).not.toHaveBeenCalled()
+            expect(arena.dranho.active).toBe(true)
+            expect(arena.scene.state).toBe("fighting")
+        }
     })
 
     it("Dranho killed by an enemy while channeling removes the beam at once, even though dead units stop updating", () => {
