@@ -1,0 +1,440 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "nala": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 760,
+      "nala": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-nala",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        220,
+        80,
+        122,
+        298,
+        116,
+        88,
+        282
+      ],
+      "medianMs": 122,
+      "pages": [
+        {
+          "width": 1090,
+          "height": 160
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        304,
+        317,
+        392,
+        334,
+        355,
+        243,
+        310
+      ],
+      "medianMs": 317,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "nala",
+      "visual": "legacy",
+      "medianMs": 317,
+      "samples": [
+        304,
+        317,
+        392,
+        334,
+        355,
+        243,
+        310
+      ],
+      "files": {
+        "spritesheets/characters/nala.svg": "f07883018ae4fa7465ac775cbd7f8dd5d7d89a41669e152827fb9bb8882d044d"
+      }
+    },
+    {
+      "creature": "nala",
+      "visual": "atlas",
+      "medianMs": 122,
+      "samples": [
+        220,
+        80,
+        122,
+        298,
+        116,
+        88,
+        282
+      ],
+      "files": {
+        "spritesheets/characters/nala.png": "55c7b7374154d0863efb19b1f528797ced19278afe98113b2397ac02ca2e51b2",
+        "spritesheets/characters/nala.json": "574acebdad1285d88d3f0d0de51ec9697daa1017d865c7ecf0c480035cee5e95"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 1090,
+      "height": 160
+    }
+  },
+  "cast": {
+    "atlas": {
+      "state": "idle",
+      "key": "nala-casting-down",
+      "frameRate": 14,
+      "repeat": 0,
+      "frames": 7,
+      "durationMs": 500,
+      "expectedMs": 500
+    },
+    "legacy": {
+      "state": "idle",
+      "key": "nala-casting-down",
+      "frameRate": 14,
+      "repeat": 0,
+      "frames": 7,
+      "durationMs": 500,
+      "expectedMs": 500
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 967,
+        "expectedMs": 952
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 967,
+        "expectedMs": 952
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 7900,
+    "volleys": [
+      {
+        "at": 3467,
+        "target": "skeleton",
+        "from": {
+          "x": 383,
+          "y": 535.96
+        },
+        "frame": "attacking2_up_3",
+        "serpents": [
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          }
+        ],
+        "playConfig": {
+          "frameRate": 14,
+          "repeat": 0
+        },
+        "casting": {
+          "key": "nala-casting-up",
+          "start": 3466.6666666666574,
+          "frames": 7,
+          "interrupted": true,
+          "shownMs": 17,
+          "interruptedBy": "nala-attacking1-up",
+          "expectedMs": 500
+        }
+      },
+      {
+        "at": 7900,
+        "target": "skeleton",
+        "from": {
+          "x": 383,
+          "y": 535.96
+        },
+        "frame": "attacking1_up_4",
+        "serpents": [
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          },
+          {
+            "dx": 0,
+            "dy": -12
+          }
+        ],
+        "playConfig": {
+          "frameRate": 14,
+          "repeat": 0
+        },
+        "casting": {
+          "key": "nala-casting-up",
+          "start": 7900.000000000055,
+          "frames": 7,
+          "expectedMs": 500,
+          "open": true
+        }
+      }
+    ],
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "strayArrows": [],
+    "arrowHits": 9,
+    "arrowDamage": 193,
+    "rows": [
+      4
+    ],
+    "depthMismatches": [],
+    "summary": {
+      "attacking1": {
+        "completed": 4,
+        "interrupted": 1
+      },
+      "attacking2": {
+        "completed": 3,
+        "interrupted": 1
+      }
+    },
+    "volleyCount": 2
+  },
+  "isolated": {
+    "crossing": {
+      "from": {
+        "col": 2,
+        "row": 4
+      },
+      "target": {
+        "col": 4,
+        "row": 0
+      },
+      "steps": [
+        {
+          "row": 4,
+          "enteredAt": 0,
+          "depthOnEntry": 4,
+          "depth": 4
+        },
+        {
+          "row": 3,
+          "enteredAt": 22,
+          "depthOnEntry": 4,
+          "depth": 3
+        },
+        {
+          "row": 2,
+          "enteredAt": 67,
+          "depthOnEntry": 3,
+          "depth": 2
+        },
+        {
+          "row": 1,
+          "enteredAt": 112,
+          "depthOnEntry": 2,
+          "depth": 1
+        }
+      ],
+      "mismatches": [],
+      "rows": [
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    "volley": {
+      "serpents": [
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        },
+        {
+          "dx": 0,
+          "dy": -12
+        }
+      ],
+      "expectedSerpents": 5,
+      "expectedRise": 12,
+      "healthBefore": 750,
+      "healthAfter": 705,
+      "dealt": 14,
+      "type": "poison",
+      "damageNumbers": 4,
+      "venomDot": true,
+      "splashes": 3,
+      "splashOffset": {
+        "dx": -39,
+        "dy": 20,
+        "outsideBody": 8.6
+      },
+      "graphicsAfterCast": 3
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/nala-rig.webp",
+      "complete": true,
+      "naturalWidth": 64,
+      "naturalHeight": 64,
+      "renderedWidth": 48,
+      "renderedHeight": 48,
+      "sha256": "4de5e287991b7f98c9831e9d1739ac3cb0d11459bd4e72aea9277f30e2f891f6"
+    },
+    "legacy": {
+      "src": "assets/portraits/nala.webp",
+      "complete": true,
+      "naturalWidth": 64,
+      "naturalHeight": 64,
+      "renderedWidth": 48,
+      "renderedHeight": 48,
+      "sha256": "6f01dc81a3d9c80a83bf646ef90f464b07b2c9daea7916ba47ad92f12663a1c1"
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "1090x160",
+      "legacy": "576x1280",
+      "back": "1090x160"
+    },
+    "legacyChoice": {
+      "legacy": "[\"nala\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

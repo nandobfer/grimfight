@@ -3,9 +3,10 @@ import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
 import { combatDelta } from "../../systems/CombatClock"
 import { EventBus } from "../../tools/EventBus"
+import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
-import { NALA_SERPENT_COUNT, NALA_SERPENT_DOT_AD_RATIO_PER_TICK, NALA_SERPENT_DOT_AP_RATIO_PER_TICK, NALA_SERPENT_DOT_DURATION_MS, NALA_SERPENT_DOT_TICK_RATE_MS, NALA_SERPENT_DURATION_MS, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_IMPACT_AD_RATIO, NALA_SERPENT_IMPACT_AP_RATIO, calculateNalaSerpentDotTickDamage, calculateNalaSerpentDotTotalRawDamage, calculateNalaSerpentImpactDamage } from './NalaSerpents';
+import { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE, NALA_SERPENT_DOT_AD_RATIO_PER_TICK, NALA_SERPENT_DOT_AP_RATIO_PER_TICK, NALA_SERPENT_DOT_DURATION_MS, NALA_SERPENT_DOT_TICK_RATE_MS, NALA_SERPENT_DURATION_MS, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_IMPACT_AD_RATIO, NALA_SERPENT_IMPACT_AP_RATIO, calculateNalaSerpentDotTickDamage, calculateNalaSerpentDotTotalRawDamage, calculateNalaSerpentImpactDamage } from './NalaSerpents';
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -263,6 +264,8 @@ export class Nala extends Character {
     }
 
     private readonly serpentCleanups = new Set<() => void>()
+    /** Attacks Nala played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "nala", id)
@@ -280,6 +283,14 @@ export class Nala extends Character {
         )}% AD] + [info.main:${Math.round(
             NALA_SERPENT_IMPACT_AP_RATIO * 100
         )}% AP]) and applies [info.main:${dotDamage} poison damage] over time ([error.main:${dotAdRatio}% AD] + [info.main:${dotApRatio}% AP]).`
+    }
+
+    /**
+     * Alternates her two shots (charged, canted) per unit, with the atlas and with the legacy SVG alike,
+     * without drawing from the shared gameplay generator (GRI-80).
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     override landAttack(): void {
@@ -300,7 +311,7 @@ export class Nala extends Character {
         for (let index = 0; index < NALA_SERPENT_COUNT; index++) {
             const angle = baseAngle + Phaser.Math.FloatBetween(-0.9, 0.9)
             let cleanup = () => {}
-            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - 12, angle, multiplier, () => {
+            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - NALA_SERPENT_SPAWN_RISE, angle, multiplier, () => {
                 this.serpentCleanups.delete(cleanup)
             })
             cleanup = () => {
