@@ -16,8 +16,10 @@ migration criteria in `docs/evidence/gri-36/README.md`.
 | Inventory and load times | `docs/evidence/gri-36/inventory.json` (row `lucio`, with `loadTime`), `docs/evidence/gri-36/load-times.json` (entry `lucio`) |
 | Evidence scripts | `lucio-check.mjs` (`lucio-check.json`), `portraits-check.mjs` (`portraits-check.json`), `run-in-docker.sh` |
 
-Every number below comes from `lucio-check.json` and `portraits-check.json`, collected in one container
-run of `run-in-docker.sh` with `GF_COST_SECONDS=45` (review round 1). Results: `ok: true` with 0 problems, and
+`lucio-check.json` retains the preview and atlas load measurements from review round 1. Review round 2
+repeats the affected sections and `portraits-check.json` with `GF_ONLY=battle,cost GF_COST_SECONDS=45`,
+then refreshes `battle` alone after synchronizing the tween clock. The JSON records each collection time.
+Results: `ok: true` with 0 problems, and
 "portraits check passed".
 
 The run happened on the branch with GRI-77 (Clover) and GRI-90 (Arthas with Frostmourne) integrated.
@@ -122,11 +124,16 @@ Chromium, SwiftShader), on the Vite dev server of this branch.
 | Roster | Lucio ×2, Dranho, Iago and Arthas (atlas), Silvia (SVG), against skeletons and a zombie (atlas), an Armored Skeleton (LPC) and a Slime (procedural) |
 | Created unit | texture `lucio` (706x299 atlas page), frame `idle_down_0`, sprite 64x64, origin 0.5, 0.75, body `64x64@0,0` |
 | Repeated units | 1 texture and 20 animation definitions; more Lucios add nothing |
-| Fight (10.2 s of game time, stepped at 60 FPS) | body always `64x64@0,0`; drawn at the depth of its grid row in 40 of 40 samples (`battle-lucio.webp`, taken while fighting, with atlas and legacy units on screen) |
+| Fight (13 s of game time, stepped at 60 FPS) | body always `64x64@0,0`; drawn at the depth of its grid row in 52 of 52 samples (`battle-lucio.webp`, taken while fighting, with atlas and legacy units on screen) |
 | Attacks (one Lucio and Iago against an isolated skeleton, in `fighting`; nothing on Lucio replaced) | `attacking2, attacking1, attacking2, attacking1`; each lands on its configured impact frame (4 and 5) and fires exactly one poison bubble. Read after the real launch: the bubble is in flight, its start point and position are (x, y − 16) of Lucio, and its body velocity points at the angle it was aimed (±1°) |
 | Poison Nova | cast in `fighting`; its 12 bubbles leave together on the cast step. Read after the real `fireAtAngle`: each is in flight from (x, y − 16), its velocity points at its own launch angle (±1°), and the 12 directions are evenly spaced around the full circle (every 30°). `lucio-casting-<facing>` is played by name with `frameRate: 14`, `repeat: 0` |
-| Poison Nova on a target (`battle.attacks.novaHit`: Lucio alone, attacks switched off, one skeleton straight above him) | the bubble launched at 270° (straight up) hits the skeleton in `fighting` (step 48). The hit happens with the bubble at (383, 402.5) and the skeleton at (383, 376.5). It spawns the splash at the point of impact, and the bubble is gone. Then each Poison Nova poison pulse on the skeleton (steps 49 and 108) takes health (18, then 34) and shows one damage text with that value ("18", then "35", the rounding of the damage) at the skeleton's x and 18 px above it, and one poison hit FX on the skeleton, at its position. No other damage from Lucio |
+| Poison Nova on a target (`battle.attacks.novaHit`: Lucio alone, basic attacks off, one skeleton) | The 270° bubble hits at (383, 455) on step 27 and disappears. The first splash drawing on step 29 has its ring at (383, 455), alpha 56 at impact and 12 drops. A second bubble hits on step 30. The poison pulses on steps 28 and 31 remove 20 and 18 health, with matching damage text and one animated PoisonHit each at the skeleton's position. |
 | Casting on screen, atlas vs SVG (same stepped fight with each visual) | identical: 7 frames at 71.43 ms per frame (a 500 ms clip) with both. In both, the class's next attack replaces it on the step after the cast (`lucio-casting-up` → `lucio-attacking2-up`) |
+
+The probe advances the splash tween and replays the first drawing from the new Graphics buffer on a
+transparent canvas. It checks a painted impact pixel, the ring center and the world coordinates of all
+12 green drops (without counting shadows or highlights). Each pulse must return a playing, visible
+`PoisonHit` in the scene with the poison texture at the skeleton's coordinates.
 
 `castAbility` clears `casting` right after launching the bubbles, so the next attack replaces the casting
 clip at once. This happens with the legacy SVG as well. The migration keeps that behavior and does not
@@ -151,12 +158,11 @@ The download grows from a 38 KB SVG to a 264 KB atlas, while the texture memory 
 
 | Visual | Contiguous frames | Median step | p95 step | Frame interval |
 | --- | --- | --- | --- | --- |
-| Atlas | 246 | 1.2 ms | 3.6 ms | about 183 ms |
-| SVG | 220 | 1.1 ms | 3.9 ms | about 201 ms |
+| Atlas | 256 | 1.1 ms | 1.9 ms | 179 ms |
+| SVG | 267 | 1.1 ms | 1.8 ms | 177 ms |
 
 The software renderer runs at about 5 frames per second, so this is not a valid frame-time comparison.
-A sample with fewer than 60 contiguous frames (a loaded host) is recorded in `openProblems`, not as a
-failure; this run had none.
+A longest segment below 60 contiguous frames fails the run and produces no median or p95.
 The GRI-36 criterion 7 (measure on a desktop browser with a GPU) stays **open**.
 
 ## 5. Reversal through the debug menu
@@ -180,10 +186,10 @@ The script saves a run with Lucio, Iago and Dranho, switches Lucio alone to the 
 
 ## 6. Portrait
 
-Exported from the rig's first idle pose (`idle_0`, front view) with `skin.portrait.crop`, a 32 px square
-at 16,6 centered on the head. It frames head, shoulders and chest: the hood with its purple rim, the
-skull, the collar edge, the shoulders with the sleeves and the chest down to y = 38, past halfway from the
-shoulders to the waist (review round 1; `LucioRig.test.ts` checks the framing against the rig). The
+Exported from the rig's first idle pose (`idle_0`, front view) with `skin.portrait.crop`, a 34 px square
+at 15,3 centered on the head. Four fully transparent rows separate the hood outline from the top edge
+of the 64 px WebP. The crop ends at y = 37, past halfway from the shoulders to the waist.
+`LucioRig.test.ts` checks chest coverage, top clearance and the four corners of the rendered portrait. The
 staff passes along the right edge, and the four corners stay transparent for the round avatar.
 
 The file is a 64x64 lossless WebP with a transparent background and a 1 px contour.

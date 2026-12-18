@@ -32,7 +32,7 @@ const LOAD_RUNS = Number(process.env.GF_LOAD_RUNS ?? 7)
 const COST_SECONDS = Number(process.env.GF_COST_SECONDS ?? 20)
 const COPIES = Number(process.env.GF_COPIES ?? 6)
 /** Minimum frames of one contiguous reference segment for a cost sample to count. */
-const MIN_COST_FRAMES = Number(process.env.GF_MIN_COST_FRAMES ?? 60)
+const MIN_COST_FRAMES = 60
 /** Arcade body of every creature at base scale: the full 64x64 frame, no offset. */
 const EXPECTED_BODY = "64x64@0,0"
 /** Committed public assets of the checkout (mounted at /work in Docker), to compare with the served bytes. */
@@ -95,8 +95,6 @@ const round = (value, digits = 2) => (value == null ? null : Math.round(value * 
 const browser = await chromium.launch({ executablePath: process.env.GF_CHROME || undefined, args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] })
 const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
 const problems = []
-/** Recorded, not blocking: measurements the headless renderer cannot settle (the battle cost). */
-const openProblems = []
 const evidence = {
     url: URL,
     checkedAt: new Date().toISOString(),
@@ -605,10 +603,13 @@ async function novaHitCheck(page) {
         lucio.body.reset(scene.scale.width * 0.5, scene.scale.height * 0.7)
         // Straight above Lucio's bubble start point: the line of the nova bubble launched at -90°.
         target.body.reset(lucio.x, lucio.y - 16 - 200)
+        // Disable basic shots before the first live frame, including while Playwright starts the fight.
+        lucio.landAttack = () => undefined
     })
     await startFight(page)
     const result = await page.evaluate(async () => {
         const { PoisonBubble } = await import("/src/game/objects/Projectile/PoisonBubble.ts")
+        const { PoisonHit } = await import("/src/game/fx/PoisonHit.ts")
         const game = window.__gri79Game
         const scene = game.scene.getScene("Game")
         const lucio = scene.playerTeam.getChildren().find((creature) => creature.name === "lucio")
@@ -616,8 +617,6 @@ async function novaHitCheck(page) {
         lucio.takeDamage = () => 0
         target.maxHealth = 1e7
         target.health = 1e7
-        // Lucio casts and does not attack: every poison on the skeleton comes from the nova.
-        lucio.landAttack = () => undefined
         lucio.mana = lucio.maxMana
         const round = (point) => (point ? { x: Math.round(point.x * 10) / 10, y: Math.round(point.y * 10) / 10 } : point)
         let step = 0
@@ -625,6 +624,38 @@ async function novaHitCheck(page) {
         const realOnHit = PoisonBubble.prototype.onHit
         const bubbles = []
         const hits = []
+        const pending = new Map()
+        // headlessStep advances the tween but skips rendering. Replay the actual Graphics buffer on
+        // a transparent canvas and inspect filled green drops (excluding their shadows and glints).
+        function readSplash(graphic, at) {
+            if (!graphic.active || !graphic.visible || !graphic.commandBuffer.length) return null
+            const canvas = document.createElement("canvas")
+            canvas.width = scene.scale.width
+            canvas.height = scene.scale.height
+            const ctx = canvas.getContext("2d", { willReadFrequently: true })
+            const drops = []
+            let ring, circle
+            ctx.arc = function (x, y, radius, ...args) {
+                CanvasRenderingContext2D.prototype.arc.call(this, x, y, radius, ...args)
+                const center = this.getTransform().transformPoint({ x, y })
+                // generateTexture scrolls its camera to the Graphics object's origin.
+                circle = round({ x: center.x + graphic.x, y: center.y + graphic.y })
+            }
+            ctx.stroke = function () {
+                CanvasRenderingContext2D.prototype.stroke.call(this)
+                if (circle) ring = circle
+                circle = null
+            }
+            ctx.fill = function () {
+                CanvasRenderingContext2D.prototype.fill.call(this)
+                if (circle && this.fillStyle.startsWith("rgba(102, 255, 153, ")) drops.push(circle)
+                circle = null
+            }
+            graphic.generateTexture(canvas)
+            const alpha = ctx.getImageData(Math.round(at.x - graphic.x), Math.round(at.y - graphic.y), 1, 1).data[3]
+            // The initial buffer contains only default styles until the tween's first update.
+            return ring || drops.length || alpha ? { step, ring, drops, alpha } : null
+        }
         PoisonBubble.prototype.fireAtAngle = function (angle, ...rest) {
             const result = realFireAtAngle.call(this, angle, ...rest)
             if (this.owner === lucio) bubbles.push({ object: this, step, aimDeg: Math.round((angle * 180) / Math.PI * 10) / 10, from: round({ x: this.startX, y: this.startY }), lucioAt: round(lucio) })
@@ -638,6 +669,7 @@ async function novaHitCheck(page) {
             const splash = scene.children.list.filter((child) => child.type === "Graphics" && !graphicsBefore.has(child) && child.active)
             const bubble = bubbles.find((entry) => entry.object === this)
             hits.push({ step, state: scene.state, victim: victim?.name ?? null, onTarget: victim === target, bubbleAt: at, victimAt: round(victim), aimDeg: bubble?.aimDeg ?? null, from: bubble?.from ?? null, splashGraphics: splash.length, splashDepth: splash[0]?.depth ?? null, destroyedAfter: !this.active })
+            if (splash.length === 1) pending.set(splash[0], hits.at(-1))
             return result
         }
         // Damage text and hit FX of each damage row on the skeleton (pooled containers placed with
@@ -655,8 +687,11 @@ async function novaHitCheck(page) {
             return result
         }
         scene.onHitFx = function (type, x, y, owner, ...rest) {
-            if (capturing) capturing.fx.push({ type, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, owner: owner?.name ?? null, onVictim: owner === capturing.victim })
-            return realOnHitFx.call(this, type, x, y, owner, ...rest)
+            const fx = realOnHitFx.call(this, type, x, y, owner, ...rest)
+            if (capturing && fx instanceof PoisonHit && scene.children.exists(fx) && fx.active && fx.visible && fx.alpha > 0 && fx.texture.key === "poison" && fx.anims.isPlaying) {
+                capturing.fx.push({ type: fx.texture.key, ...round(fx), owner: owner?.name ?? null, onVictim: owner === capturing.victim })
+            }
+            return fx
         }
         const pulses = []
         const realTakeDamage = target.takeDamage
@@ -676,19 +711,31 @@ async function novaHitCheck(page) {
             return result
         }
         const realDateNow = Date.now
+        // A previous stepped fight can leave the tween timeline ahead of wall time. Rebase its
+        // wall-clock origin, keeping elapsed tween time and the next scheduled frame intact.
+        const syncTweens = (now) => {
+            scene.tweens.prevTime = now
+            scene.tweens.startTime = now - scene.tweens.time * 1000
+        }
         let clock = realDateNow()
+        syncTweens(clock)
         Date.now = () => clock
         game.loop.sleep()
         let time = performance.now()
         try {
-            while (step < 60 * 20 && scene.state === "fighting" && (!hits.some((hit) => hit.onTarget) || pulses.length < 2)) {
+            while (step < 60 * 20 && scene.state === "fighting" && (!hits.some((hit) => hit.onTarget) || pulses.length < 2 || pending.size)) {
                 time += 1000 / 60
                 clock += 1000 / 60
                 step += 1
                 game.headlessStep(time, 1000 / 60)
+                for (const [graphic, hit] of pending) {
+                    hit.splash = readSplash(graphic, hit.bubbleAt)
+                    if (hit.splash || !graphic.active) pending.delete(graphic)
+                }
             }
         } finally {
             Date.now = realDateNow
+            syncTweens(realDateNow())
             game.loop.wake()
             PoisonBubble.prototype.fireAtAngle = realFireAtAngle
             PoisonBubble.prototype.onHit = realOnHit
@@ -711,7 +758,12 @@ async function novaHitCheck(page) {
         if (hit.aimDeg === null || angleGap(hit.aimDeg, -90) > ANGLE_TOLERANCE_DEG) problems.push(`nova hit: the hitting bubble was launched at ${hit.aimDeg}°, the skeleton is at -90°`)
         // Impact point: the bubble stands on the skeleton (its hitbox and the bubble's overlap there).
         if (Math.hypot(hit.bubbleAt.x - hit.victimAt.x, hit.bubbleAt.y - hit.victimAt.y) > 64) problems.push(`nova hit: bubble at ${JSON.stringify(hit.bubbleAt)}, skeleton at ${JSON.stringify(hit.victimAt)}`)
-        if (hit.splashGraphics < 1) problems.push("nova hit: no splash drawn at the point of impact")
+        const distance = (point) => Math.hypot(point.x - hit.bubbleAt.x, point.y - hit.bubbleAt.y)
+        const splash = hit.splash
+        if (splash && splash.step > hit.step + 3) problems.push(`nova hit: splash delayed from step ${hit.step} to ${splash.step}`)
+        if (!splash?.ring || !splash.alpha || distance(splash.ring) > MARK_TOLERANCE) problems.push(`nova hit: no visible ring centered on impact ${JSON.stringify(hit)}`)
+        // Maximum travel plus wobble, at the bubble's visual scale.
+        if (splash?.drops.length !== 12 || splash.drops.some((drop) => distance(drop) > (24 + 3) * 3)) problems.push(`nova hit: expected 12 drops around impact ${JSON.stringify(hit)}`)
         if (!hit.destroyedAfter) problems.push("nova hit: the bubble kept flying after the hit")
     }
     const poison = result.pulses.filter((pulse) => pulse.label === result.abilityName && pulse.type === "poison")
@@ -994,7 +1046,11 @@ async function battleChecks() {
     log("battle", "fight")
     await startFight(page)
     // Combat capture: a real frame while the round is still being fought, with atlas and legacy units on the field.
-    await sleep(2500)
+    // Capture the first live frame before the skeletons can die outside the stepped observation.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => {
+        window.__gri79Game.loop.sleep()
+        resolve()
+    })))
     // Which visual each unit on screen actually plays: the definition the registry holds for it (an atlas
     // or a legacy sheet) and the frame it shows (atlas frames are named, legacy frames are indexed).
     const onScreen = () =>
@@ -1205,11 +1261,9 @@ async function measureCost(page, pilot, label) {
     // A long sample can leave the round still resolving: the debug menu only works back in idle.
     await page.waitForFunction(() => window.__gri79Game.scene.getScene("Game").state === "idle", null, { timeout: 300000 }).catch(() => problems.push(`cost ${pilot.name} (${label}): the round did not go back to idle`))
     await sleep(1500)
-    // The headless software renderer (and the load of the host) decides how many frames a sample gets:
-    // too short a sample is recorded as an open problem, as in GRI-72; criterion 7 of GRI-36 (a desktop
-    // browser with a GPU) stays open either way.
     if (sample.measuredFrames < MIN_COST_FRAMES) {
-        openProblems.push(`cost ${pilot.name} (${label}): the longest contiguous reference segment has ${sample.measuredFrames} frames, at least ${MIN_COST_FRAMES} needed (${sample.segments} segments, ${sample.totalFrames} frames)`)
+        problems.push(`cost ${pilot.name} (${label}): the longest contiguous reference segment has ${sample.measuredFrames} frames, at least ${MIN_COST_FRAMES} needed (${sample.segments} segments, ${sample.totalFrames} frames)`)
+        return { measuredFrames: sample.measuredFrames, totalFrames: sample.totalFrames }
     }
     return {
         condition: `state === "fighting" and the whole roster (${players.join(", ")} vs ${enemies.join(", ")}) alive, Lucio's poison bubbles not fired; metrics over the longest contiguous segment`,
@@ -1306,7 +1360,6 @@ try {
 }
 
 evidence.problems = problems
-evidence.openProblems = openProblems
 evidence.ok = problems.length === 0
 writeFileSync(join(OUT, "lucio-check.json"), `${JSON.stringify(evidence, null, 2)}\n`)
 log("ok", evidence.ok, "problems", problems.length)

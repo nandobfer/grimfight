@@ -6,7 +6,8 @@ import { HUMANOID_FEET, proportionedHumanoidRig, armedRig } from "../../assets-s
 import { chainRotation, STAFF_CHAINS } from "../../assets-src/creatures/rig/staff"
 import { clipCycleSeconds, clipImpactFraction, clipProblems, expandClip, LOOP_ACTIONS, RIG_ACTIONS, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { declaredIds, extractSvgContent, visibleParts } from "../../scripts/creature-rig/compose"
-import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
+import { CREATURE_RIGS, RIG_SUPERSAMPLE } from "../../scripts/creature-rig/creatures"
+import { opaqueCorners, PORTRAIT_SIZE, renderRigPortrait, silhouetteTop } from "../../scripts/creature-rig/portrait"
 import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { rootContact } from "../../scripts/creature-rig/skeleton"
 import type { RigView } from "../../scripts/creature-rig/types"
@@ -40,13 +41,16 @@ describe("Lucio rig sources", () => {
         expect(entry.drawMargins).toBeUndefined()
     })
 
-    it("frames head, shoulders and chest in the portrait, centered on the head of the first idle pose", () => {
+    it("frames the complete hood, shoulders and chest in the front idle portrait", async () => {
         expect(LUCIO_SKIN.portrait?.pose).toBeUndefined()
         const crop = LUCIO_SKIN.portrait!.crop!
         const joints = LUCIO_RIG.joints.front
         // Below the shoulders, past the middle of the chest (halfway from the shoulders to the pelvis).
         expect(crop.y + crop.size).toBeGreaterThanOrEqual((joints.upperArmL.y + joints.pelvis.y) / 2)
-        expect(crop.y).toBeLessThan(joints.head.y)
+        const { pixels, pose } = await renderRigPortrait(LUCIO_RIG, LUCIO_SKIN, defs, LUCIO_POSES, RIG_SUPERSAMPLE)
+        expect(pose).toBe("idle_0")
+        expect(silhouetteTop(pixels, PORTRAIT_SIZE, PORTRAIT_SIZE, 1)).toBeGreaterThan(0)
+        expect(opaqueCorners(pixels, PORTRAIT_SIZE)).toEqual([])
         expect(crop.x + crop.size / 2).toBeCloseTo(joints.head.x, 0)
     })
 

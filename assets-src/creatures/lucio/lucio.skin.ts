@@ -359,5 +359,5 @@ export const LUCIO_SKIN: SkinDef = {
     clips: LUCIO_CLIPS,
     // Head, shoulders and chest down to the purple sash, centered on the face (crop of idle_0, front view);
     // the staff passes along the right edge and the four corners stay clear for the round avatar.
-    portrait: { crop: { x: 16, y: 6, size: 32 } },
+    portrait: { crop: { x: 15, y: 3, size: 34 } },
 }
