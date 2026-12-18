@@ -18,6 +18,13 @@ function hit(holder: Holder, ratio: number) {
 }
 
 describe("isAtOrBelowHealthRatio", () => {
+    it("allows roundoff only when explicitly requested", () => {
+        const above = THRESHOLD + Number.EPSILON
+        expect(isAtOrBelowHealthRatio(above, 1, THRESHOLD)).toBe(false)
+        expect(isAtOrBelowHealthRatio(above, 1, THRESHOLD, Number.EPSILON)).toBe(true)
+        expect(isAtOrBelowHealthRatio(above + Number.EPSILON, 1, THRESHOLD, Number.EPSILON)).toBe(false)
+    })
+
     it("compares the health ratio inclusively", () => {
         expect(isAtOrBelowHealthRatio(100, 100, THRESHOLD)).toBe(false)
         expect(isAtOrBelowHealthRatio(100 * THRESHOLD, 100, THRESHOLD)).toBe(true)
