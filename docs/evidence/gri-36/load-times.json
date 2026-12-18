@@ -264,6 +264,17 @@
         "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
         "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
       }
+    },
+    "skeleton_pyromancer": {
+      "legacyMedianMs": 2000,
+      "atlasMedianMs": 1786.4,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-44/skeleton-pyromancer-check.json#load",
+      "measuredAt": "2026-12-18T15:20:19.648Z",
+      "atlasSha256": {
+        "png": "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646",
+        "json": "a281b41cf8356bfb34c30a0eea4291404a85869fa8914edc66baeb6da4c47bd5"
+      }
     }
   }
 }

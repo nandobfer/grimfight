@@ -1497,6 +1497,42 @@
           "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
         }
       }
+    },
+    {
+      "creature": "skeleton_pyromancer",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/skeleton_pyromancer.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 197616,
+        "frames": 68
+      },
+      "after": {
+        "visual": "spritesheets/monsters/skeleton_pyromancer-rig.png",
+        "page": "1021x266x4",
+        "rgbaBytes": 1086344,
+        "rgbaKiB": 1060.9,
+        "fileBytes": 293010,
+        "pngBytes": 228507,
+        "playedFrames": 176,
+        "namedFrames": 160,
+        "uniqueFrames": 128
+      },
+      "rgbaRatio": 0.094,
+      "loadTime": {
+        "legacyMedianMs": 2000,
+        "atlasMedianMs": 1786.4,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-44/skeleton-pyromancer-check.json#load",
+        "measuredAt": "2026-12-18T15:20:19.648Z",
+        "atlasSha256": {
+          "png": "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646",
+          "json": "a281b41cf8356bfb34c30a0eea4291404a85869fa8914edc66baeb6da4c47bd5"
+        }
+      }
     }
   ]
 }

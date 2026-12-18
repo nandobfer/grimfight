@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="s-horns">
+    <path fill="url(#horn)" stroke="#48111e" stroke-width=".8" d="M35 17Q43 19 47 11Q46 21 36 22Q34 21 35 17Z"/>
+    <path fill="#ffb435" d="M36 18Q42 19 45 15Q42 20 36 19Z"/><path fill="#701621" d="M39 17L40 21L41 21Z"/>
+    <path stroke="#ff6416" stroke-width="1.4" d="M26 23L28 23.5"/>
+  </g>
+  <g id="s-mantle"><path fill="url(#red)" d="M24 31Q30 34 39 30L40 46L26 47Z"/><path fill="#861023" d="M25 35L35 40L26 38ZM37 34L39 45L34 46Z"/></g>
+  <g id="s-robe"><use href="#robe" transform="translate(7 0) scale(.8 1)"/></g>
+  <g id="s-boot-l"><use href="#shoe" transform="translate(1 0)"/></g>
+  <g id="s-boot-r"><use href="#shoe" transform="translate(6 0)"/></g>
+  <g id="s-sleeve-l"><path fill="url(#coal)" d="M26 38Q26 29 31 29Q35 30 33 39Z"/></g>
+  <g id="s-sleeve-r"><use href="#s-sleeve-l" transform="translate(5 0)"/></g>
+  <g id="s-cuff-l"><path fill="url(#coal)" d="M27 36L32 37L32 43H26Z"/><path stroke="#735051" d="M26 42H32"/></g>
+  <g id="s-cuff-r"><use href="#s-cuff-l" transform="translate(6 0)"/></g>
+</svg>
