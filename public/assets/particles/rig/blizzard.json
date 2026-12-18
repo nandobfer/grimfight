@@ -1,0 +1,147 @@
+{
+  "frames": {
+    "blizzard-0": {
+      "frame": {
+        "x": 2,
+        "y": 1184,
+        "w": 392,
+        "h": 392
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 392,
+        "h": 392
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blizzard-1": {
+      "frame": {
+        "x": 2,
+        "y": 1578,
+        "w": 392,
+        "h": 392
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 392,
+        "h": 392
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blizzard-2": {
+      "frame": {
+        "x": 2,
+        "y": 790,
+        "w": 392,
+        "h": 392
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 392,
+        "h": 392
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blizzard-3": {
+      "frame": {
+        "x": 2,
+        "y": 396,
+        "w": 392,
+        "h": 392
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 392,
+        "h": 392
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blizzard-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 392,
+        "h": 392
+      },
+      "sourceSize": {
+        "w": 416,
+        "h": 416
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 392,
+        "h": 392
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "blizzard-0",
+      "blizzard-1",
+      "blizzard-2",
+      "blizzard-3",
+      "blizzard-4"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 5,
+      "fps": 15,
+      "loop": true,
+      "phases": [
+        [
+          "squall",
+          0
+        ]
+      ],
+      "duration": 333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "blizzard",
+    "version": 1,
+    "seed": 312,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 396,
+      "h": 1972
+    },
+    "logical": {
+      "w": 208,
+      "h": 208
+    },
+    "uniqueFrames": 5
+  }
+}

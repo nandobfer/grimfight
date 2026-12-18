@@ -1,24 +1,19 @@
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
 import { FxSprite } from "./FxSprite"
+import { iceVisuals } from "./visual/EffectVisualRegistry"
 
 export class Frozen extends FxSprite {
-    target: Creature
+    declare target: Creature
+    private readonly atlasScale: number
 
     constructor(scene: Game, x: number, y: number, target: Creature) {
-        super(scene, x, y - 15, "frozen", 0.8)
-        this.target = target
-
-        const targetWidth = target.displayWidth * target.scaleX
-        const targetHeight = target.displayHeight * target.scaleY
-        const iceBlockWidth = this.width // Original ice block texture width
-        const iceBlockHeight = this.height // Original ice block texture height
-
-        // Calculate scale factors for width and height
-        const scaleX = targetWidth / iceBlockWidth
-        const scaleY = targetHeight / iceBlockHeight
-
-        this.setScale(scaleX * 1.15, scaleY * 1.25)
+        super(scene, x, y - 15, iceVisuals.frozen.textureKey, 1, target)
+        this.atlasScale = this.scaleX
+        this.syncTarget()
+        // Arcade and forced moves can finish after preUpdate without emitting move.
+        scene.events.on("postupdate", this.syncTarget, this)
+        this.lifecycle.addDisposer(() => scene.events.off("postupdate", this.syncTarget, this))
 
         this.addLightEffect({
             color: 0x66ddff,
@@ -27,7 +22,19 @@ export class Frozen extends FxSprite {
             duration: 300,
         })
 
-        this.setDepth(this.target.depth + 2)
+    }
+
+    override followCharacter(target: Creature) {
+        this.setPosition(target.x, target.y - 15)
+        this.light?.setPosition(this.x, this.y)
+    }
+
+    private syncTarget() {
+        const target = this.target
+        this.followCharacter(target)
+        // Both rigs use a 64px logical frame. Ignore attack-specific draw margins.
+        this.setScale(this.atlasScale * target.scaleX ** 2 * 1.15, this.atlasScale * target.scaleY ** 2 * 1.25)
+        if (this.depth !== target.depth + 2) this.setDepth(target.depth + 2)
     }
 
     override onAnimationComplete(): void {}

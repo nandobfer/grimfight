@@ -1,0 +1,243 @@
+{
+  "frames": {
+    "frozen-0": {
+      "frame": {
+        "x": 2,
+        "y": 802,
+        "w": 96,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 84,
+        "w": 96,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-1": {
+      "frame": {
+        "x": 2,
+        "y": 302,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-2": {
+      "frame": {
+        "x": 2,
+        "y": 202,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-3": {
+      "frame": {
+        "x": 2,
+        "y": 402,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-4": {
+      "frame": {
+        "x": 2,
+        "y": 102,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-6": {
+      "frame": {
+        "x": 2,
+        "y": 702,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-7": {
+      "frame": {
+        "x": 2,
+        "y": 502,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "frozen-8": {
+      "frame": {
+        "x": 2,
+        "y": 602,
+        "w": 96,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 96,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "frozen-0",
+      "frozen-1",
+      "frozen-2",
+      "frozen-3",
+      "frozen-4",
+      "frozen-5",
+      "frozen-6",
+      "frozen-7",
+      "frozen-8"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 9,
+      "fps": 15,
+      "loop": false,
+      "phases": [
+        [
+          "root",
+          0
+        ],
+        [
+          "rise",
+          0.1111111111111111
+        ],
+        [
+          "lock",
+          0.5555555555555556
+        ],
+        [
+          "hold",
+          0.8888888888888888
+        ]
+      ],
+      "duration": 600
+    }
+  },
+  "meta": {
+    "id": "frozen",
+    "version": 1,
+    "seed": 412,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 100,
+      "h": 828
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 9
+  }
+}
