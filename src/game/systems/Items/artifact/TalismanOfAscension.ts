@@ -4,7 +4,7 @@ import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 import { combatNow } from "../../CombatClock"
-import { ASCENSION_DELAY_MS, ASCENSION_MULTIPLIER, ASCENSION_SCALE, TALISMAN_PERCENT, ascensionBonus, initialBonus, proportionalHealth } from "./TalismanOfAscensionRules"
+import { ASCENSION_DELAY_MS, ASCENSION_MULTIPLIER, ASCENSION_SCALE, TALISMAN_PERCENT, ascensionBonus, initialBonus, proportionalHealth } from "../TalismanOfAscensionRules"
 
 const stats = ["attackDamage", "abilityPower", "maxHealth", "attackSpeed", "critChance"] as const
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ascensionBonus, initialBonus, proportionalHealth } from "../../src/game/systems/Items/artifact/TalismanOfAscensionRules"
+import { ascensionBonus, initialBonus, proportionalHealth } from "../../src/game/systems/Items/TalismanOfAscensionRules"
 
 describe("Talisman Of Ascension", () => {
     it.each([

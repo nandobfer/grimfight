@@ -24,7 +24,7 @@ import { HELYNA_TRANSFORMATION_DURATION_MS } from "../../src/game/creature/class
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
-import { ASCENSION_SCALE } from "../../src/game/systems/Items/artifact/TalismanOfAscensionRules"
+import { ASCENSION_SCALE } from "../../src/game/systems/Items/TalismanOfAscensionRules"
 import { createCombatArena } from "../support/combatArena"
 
 void Game
