@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest"
-import { CLOVER_CLIPS, CLOVER_CRACK_EFFECT, CLOVER_KIT, CLOVER_POSES, CLOVER_RIG, CLOVER_SKIN, CLOVER_SLASH_EFFECT } from "../../assets-src/creatures/clover/clover.skin"
+import {
+    CLOVER_CLIPS,
+    CLOVER_CRACK_EFFECT,
+    CLOVER_KIT,
+    CLOVER_POSES,
+    CLOVER_RIG,
+    CLOVER_SKIN,
+    CLOVER_SLASH_EFFECT,
+    CLOVER_SWORD_GRIP,
+    CLOVER_SWORD_TIP,
+} from "../../assets-src/creatures/clover/clover.skin"
+import { apply, partMatrix, solveSkeleton } from "../../scripts/creature-rig/skeleton"
+import { CLOVER_DARK_CLEAVE_ORIGIN_LIFT, distancePointToSegment } from "../../src/game/creature/classes/CloverDarkCleave"
 import { CAST_FRAMES } from "../../assets-src/creatures/rig/poses"
 import { expandClip } from "../../scripts/creature-rig/clips"
 import { visibleParts } from "../../scripts/creature-rig/compose"
@@ -94,6 +106,20 @@ describe("Clover's pose effects follow clover.svg", () => {
                 expect(effect(pose, CLOVER_SLASH_EFFECT), `${action} ${pose}`).toBe(0)
             }
         }
+    })
+
+    // Clover launches Dark Cleave as the casting starts: on its first tick, facing up or down, the blade
+    // he holds crosses the point the projectile leaves from (his chest), so it never appears beside him.
+    it.each(["front", "back"] as const)("%s: the first casting tick holds the blade over the Dark Cleave origin", (view) => {
+        const entry = CREATURE_RIGS.find((rig) => rig.name === "clover")!
+        const origin = { x: entry.origin.x * CLOVER_RIG.frameSize, y: entry.origin.y * CLOVER_RIG.frameSize - CLOVER_DARK_CLEAVE_ORIGIN_LIFT }
+        const [first] = ticks("casting")
+        const matrix = partMatrix(CLOVER_RIG, solveSkeleton(CLOVER_RIG, CLOVER_POSES[first], view), view, "weapon")
+        const grip = CLOVER_SWORD_GRIP[view]
+        const hilt = apply(matrix, grip)
+        const tip = apply(matrix, { x: grip.x + CLOVER_SWORD_TIP.x, y: grip.y + CLOVER_SWORD_TIP.y })
+        // Within half the blade's width (about 4 px at the grip).
+        expect(distancePointToSegment(origin, hilt, tip)).toBeLessThanOrEqual(4)
     })
 
     it("the crack is ground art (fx on the shadow bone) and the slash rides the strike point", () => {

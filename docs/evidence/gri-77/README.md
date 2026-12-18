@@ -44,10 +44,17 @@ The raw data comes from:
 - **Sword hand:** the `R` hand, on screen right in the front and back views as in the legacy sheet,
   and the far hand in profile, drawn over the body (the legacy profile draws the blade in front).
 - **Feet pivot:** (32, 56), the shared pivot, which is the shadow center of `clover.svg`.
-- **Portrait (D3):** the default idle crop put the broad shoulders and hands in the bottom corners
-  (the exporter refuses painted corners), so the skin sets a portrait pose (`skin.portrait.pose =
-  "portrait"`): both arms drawn in and the greatsword upright beside the face, with the same parts and
-  palette as the atlas. The crop is the computed one (31 px at 17, 9).
+- **Portrait (D3, review round 1):** the first `idle` pose (`idle_0`) in the front view, as the task
+  asks, with no portrait pose of its own. The default crop puts the broad shoulders, the hands and the
+  greatsword in the corners (the exporter refuses painted corners), so the skin sets
+  `skin.portrait.crop = { x: 12, y: 9, size: 38 }`: head, shoulders and chest, the blade beside him,
+  with the four corners transparent.
+- **Casting launch frame (review round 1):** `Clover.castAbility` launches Dark Cleave as the casting
+  starts, from his chest (`CLOVER_DARK_CLEAVE_ORIGIN_LIFT` above his feet). The first casting tick holds
+  the greatsword upright in front of him, centered, in the front and back views (as the `cast-ready`
+  frames of `clover.svg`), so the blade crosses the point the projectile leaves from.
+  `CloverRig.test.ts` measures the posed blade against that point in both views (checked by mutation:
+  the previous side hold turns it red). The launch moment and the casting length are unchanged.
 
 ### Clip contract (frames of clover.svg kept tick by tick)
 
@@ -78,7 +85,7 @@ The raw data comes from:
 | View | Compared animations (legacy + atlas) | Attack sprites on their impact frame after "Ir ao impacto" |
 | --- | --- | --- |
 | clover | 20 + 20 | 16/16 (legacy 5/8 and 4/6, atlas 5/8 and 4/6) |
-| pilotos | 0 + 640 (32 atlases, Clover: 20) | captured after "Ir ao impacto" (`preview-pilotos-impact.webp`) |
+| pilotos | 0 + 740 (37 atlases, Clover: 20) | captured after "Ir ao impacto" (`preview-pilotos-impact.webp`) |
 
 "Alinhar no início" pauses every sprite on frame 1, and "Próximo quadro" moves them.
 
@@ -100,15 +107,24 @@ skeleton (atlases) and a slime (legacy).
   (the chest), while the casting clip plays.
 - **Casting duration:** one cast from idle on a fixed 60 FPS clock, with each visual: 7 frames, 500 ms
   casting (30 steps) and the blade at (0, -18) with the atlas **and** with `clover.svg`.
+- **Dark Cleave in a real round (review round 1):** one Clover against one isolated skeleton straight
+  above him, nothing on Clover stubbed. `cleave-exit.webp` is the paused frame the blade leaves on:
+  `casting_up_0` (frame 1 of `clover-casting-up`), the blade at (0, -18) from his sprite, where the
+  greatsword is held. The round then runs to the first hit (`cleave-hit.webp`, 25 steps later): the
+  skeleton loses health, with exactly one damage text with the health it lost, at its position, and
+  exactly one hit FX on it, at its coordinates.
+- **Depth (review round 1):** every step of the mixed fight on the grid is drawn at the depth of
+  Clover's grid row (310 of 310 samples, the crossing step accepting the row he left). He crosses from
+  row 4 to row 3, and five whole steps after the crossing are drawn at the new row's depth.
 
 ## 3. Memory, frames, download and load time
 
 | | clover.svg | Atlas |
 | --- | --- | --- |
-| Texture (RGBA) | 576x1280 = 2,880 KiB | 469x438 = 802 KiB (0.28x) |
+| Texture (RGBA) | 576x1280 = 2,880 KiB | 928x221 = 801 KiB (0.28x) |
 | Frames | 128 played | 128 played, 128 named, 84 unique |
-| Download | 45 KB (SVG) | 236 KB (PNG 184 KB + JSON 52 KB) |
-| Load (median of 7, probe scene) | 614 ms | 339 ms |
+| Download | 45 KB (SVG) | 228 KB (PNG 176 KB + JSON 52 KB) |
+| Load (median of 7, probe scene) | 210 ms | 104 ms |
 
 The download is within the ~300 KB budget. The load time is measured on a software renderer against
 the dev server, so only the comparison between the two visuals is meaningful.
@@ -117,9 +133,9 @@ the dev server, so only the comparison between the two visuals is meaningful.
 
 `reversal-atlas.webp`, `reversal-legacy.webp`. The debug menu switch "clover (SVG)" reloads with
 `clover.svg` (texture 576x1280), and the run continues: same team DTOs, floor, gold, lives, bench and
-store. Switching back restores the atlas (469x438) and clears the choice. Removing the entry from
+store. Switching back clears the choice. Removing the entry from
 `RIG_ATLAS_MIGRATIONS` reverts for good with no other edit, and every other migrated character
-keeps its atlas (`CloverMigrationRemoval.test.ts`).
+keeps its atlas (`CloverMigrationRemoval.test.ts`). The switch back restores the atlas (928x221).
 
 ## 5. Portrait: old × new at the UI sizes
 

@@ -38,6 +38,29 @@ await page.addInitScript(() => {
 /** Clover's Arcade body against her sprite: no offset and the 64x64 frame (offset x, offset y, source size). */
 const EXPECTED_CLOVER_BODY = "0.00,0.00,64x64"
 
+/** `showDamageText` places the number at the victim's x (±2 px jitter) and 18 px above it (as in GRI-74). */
+const DAMAGE_TEXT_JITTER = 2
+const DAMAGE_TEXT_LIFT = 18
+const MARK_TOLERANCE = 0.5
+
+/**
+ * Problems of the marks of one damage row: exactly one damage text with the health it took (rounded) on
+ * the creature that took it, and exactly one hit FX on that same creature, at its position.
+ */
+function damageMarkProblems(label, row) {
+    const problems = []
+    const lost = row.healthBefore - row.healthAfter
+    if (row.texts.length !== 1) problems.push(`${label}: ${row.texts.length} damage texts ${JSON.stringify(row.texts)}`)
+    for (const text of row.texts) {
+        if (!(Math.abs(Number(text.text) - lost) <= 1)) problems.push(`${label}: damage text "${text.text}", ${row.target} lost ${lost}`)
+        if (Math.abs(text.x - row.victimAt.x) > DAMAGE_TEXT_JITTER + MARK_TOLERANCE || Math.abs(text.y - (row.victimAt.y - DAMAGE_TEXT_LIFT)) > MARK_TOLERANCE) problems.push(`${label}: damage text at ${JSON.stringify(text)}, ${row.target} at ${JSON.stringify(row.victimAt)}`)
+    }
+    const fx = row.fx.filter((entry) => entry.onVictim)
+    if (fx.length !== 1 || row.fx.length !== 1) problems.push(`${label}: hit FX ${JSON.stringify(row.fx)}, expected one on ${row.target}`)
+    for (const entry of fx) if (Math.abs(entry.x - row.victimAt.x) > MARK_TOLERANCE || Math.abs(entry.y - row.victimAt.y) > MARK_TOLERANCE) problems.push(`${label}: hit FX at ${JSON.stringify(entry)}, ${row.target} at ${JSON.stringify(row.victimAt)}`)
+    return problems
+}
+
 const shot = (name) => page.screenshot({ path: join(out, `${name}.png`) })
 const canvasShot = async (name) => {
     // Copy the canvas right after Phaser draws it, before WebGL discards its drawing buffer.
@@ -350,13 +373,39 @@ async function checkMixedFight() {
             scene.requestStartRound()
             const completedVariants = () => new Set(attacks.filter((attack) => attack.status === "completed").map((attack) => attack.variant))
             const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
-            for (let step = 0; step < 60 * 60 && (completedVariants().size < 2 || cleaves.length < 1) && scene.state === "fighting"; step++) {
+            // Depth against the grid row at every step, as the GRI-54 check does for Grok: the row at the
+            // end of the step, or the one Clover started it on while crossing a row boundary (`updateDepth`
+            // runs during the step). Row 0 is a real row; only a point off the grid keeps the last depth
+            // and is counted apart. The crossing step alone cannot prove the new depth, so the fight runs
+            // until a later step starts and ends on the new row with that row's depth.
+            const depth = { samples: 0, gridRow: 0, offGrid: 0, rows: new Set(), rowChanges: 0, confirmedAfterChange: [], mismatches: [] }
+            let lastRow
+            let leftRow
+            for (let step = 0; step < 60 * 60 && (completedVariants().size < 2 || cleaves.length < 1 || depth.confirmedAfterChange.length < 1) && scene.state === "fighting"; step++) {
                 for (const creature of units) if (creature.active) creature.health = creature.maxHealth
+                const rowBefore = scene.grid.worldToCell(unit.x, unit.y)?.row
                 time += tick
                 elapsed += tick
                 game.headlessStep(time, tick)
                 resolvePending()
                 if (!unit.active || !unit.body) break
+                const row = scene.grid.worldToCell(unit.x, unit.y)?.row
+                if (row === undefined) depth.offGrid += 1
+                else {
+                    depth.samples += 1
+                    depth.rows.add(row)
+                    if (lastRow !== undefined && row !== lastRow) {
+                        depth.rowChanges += 1
+                        leftRow = lastRow
+                    }
+                    lastRow = row
+                    const crossing = rowBefore !== undefined && rowBefore !== row
+                    if (unit.depth === row || (crossing && unit.depth === rowBefore)) depth.gridRow += 1
+                    else depth.mismatches.push({ step, row, rowBefore, depth: unit.depth, y: Math.round(unit.y) })
+                    if (leftRow !== undefined && rowBefore === row && row !== leftRow && unit.depth === row && depth.confirmedAfterChange.length < 5) {
+                        depth.confirmedAfterChange.push({ step, from: leftRow, row, depth: unit.depth })
+                    }
+                }
                 const scale = unit.scaleX
                 bodyRelative.add(`${(Math.round((unit.body.x - (unit.x - unit.displayOriginX * scale)) * 100) / 100 + 0).toFixed(2)},${(Math.round((unit.body.y - (unit.y - unit.displayOriginY * scale)) * 100) / 100 + 0).toFixed(2)},${unit.originX},${unit.originY}`)
                 bodySizes.add(`${unit.body.sourceWidth}x${unit.body.sourceHeight}`)
@@ -367,6 +416,7 @@ async function checkMixedFight() {
                 elapsedMs: Math.round(elapsed),
                 attacks: attacks.map(({ target, ...attack }) => ({ ...attack, target: target?.name })),
                 cleaves,
+                depth: { ...depth, rows: [...depth.rows].sort((a, b) => a - b), mismatches: depth.mismatches.slice(0, 10) },
                 bodyRelative: [...bodyRelative],
                 bodySizes: [...bodySizes],
             }
@@ -423,6 +473,122 @@ async function checkCast() {
             game.loop.wake()
         }
     })
+}
+
+/**
+ * Dark Cleave in a real round against one isolated target straight above him (facing up): Clover starts
+ * with full mana and is never damaged, the target has a large health pool. The frame the blade leaves on
+ * is captured paused (`cleave-exit`), then the round runs to the blade's first hit, whose health loss,
+ * damage text and hit FX are recorded on the target (`cleave-hit`). Nothing on Clover is stubbed.
+ */
+async function checkCleaveHit() {
+    const exit = await page.evaluate(async () => {
+        const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
+        const game = window.gri77Game
+        const scene = game.scene.getScene("Game")
+        const players = scene.playerTeam
+        const enemies = scene.enemyTeam
+        const unit = window.gri77Clover
+        for (const team of [players, enemies]) for (const other of [...team.getChildren()]) if (other !== unit) team.remove(other, true, true)
+        const { width, height } = scene.scale
+        unit.body.reset(width * 0.5, height * 0.7)
+        unit.updateDepth()
+        const target = MonsterRegistry.create("skeleton", scene)
+        enemies.add(target)
+        target.refreshStats()
+        target.body.reset(width * 0.5, height * 0.3)
+        target.updateDepth()
+        target.maxHealth = 1e7
+        target.health = 1e7
+        unit.takeDamage = () => 0
+        const tick = 1000 / 60
+        const state = { unit, target, tick, step: 0, exit: undefined, hit: undefined, capturing: undefined, pending: [] }
+        window.gri77CleaveHit = state
+        // Damage text (pooled containers placed with `setPosition` by `showDamageText`) and hit FX
+        // (`scene.onHitFx`), recorded while the target's damage row runs.
+        const probe = scene.add.container(0, 0)
+        const containerProto = Object.getPrototypeOf(probe)
+        probe.destroy()
+        state.restore = []
+        const realSetPosition = containerProto.setPosition
+        containerProto.setPosition = function (x, y, ...rest) {
+            const result = realSetPosition.call(this, x, y, ...rest)
+            const front = this.list?.at?.(-1)
+            if (state.capturing && front && typeof front.text === "string") state.capturing.texts.push({ text: front.text, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 })
+            return result
+        }
+        state.restore.push(() => (containerProto.setPosition = realSetPosition))
+        const realOnHitFx = scene.onHitFx
+        scene.onHitFx = function (type, x, y, owner, ...rest) {
+            if (state.capturing) state.capturing.fx.push({ type, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, owner: owner?.name ?? null, onVictim: owner === state.capturing.victim })
+            return realOnHitFx.call(this, type, x, y, owner, ...rest)
+        }
+        state.restore.push(() => (scene.onHitFx = realOnHitFx))
+        const realTakeDamage = target.takeDamage
+        target.takeDamage = function (damage, source, type, crit, emit, label, ...rest) {
+            const before = this.health
+            const at = { x: Math.round(this.x * 10) / 10, y: Math.round(this.y * 10) / 10 }
+            const seen = (state.capturing = { victim: this, texts: [], fx: [] })
+            let result
+            try {
+                result = realTakeDamage.call(this, damage, source, type, crit, emit, label, ...rest)
+            } finally {
+                state.capturing = undefined
+            }
+            if (source === unit && label === "Dark Cleave" && !state.hit) {
+                state.hit = { step: state.step, target: this.name, victimAt: at, label, type, damage: Math.round(damage), healthBefore: Math.round(before), healthAfter: Math.round(this.health), texts: seen.texts, fx: seen.fx }
+            }
+            return result
+        }
+        state.restore.push(() => (target.takeDamage = realTakeDamage))
+        const realAdd = scene.projectiles.add
+        scene.projectiles.add = function (projectile, ...rest) {
+            if (projectile.texture?.key === "clover-dark-cleave") state.pending.push({ projectile, x: projectile.x, y: projectile.y })
+            return realAdd.call(this, projectile, ...rest)
+        }
+        state.restore.push(() => (scene.projectiles.add = realAdd))
+        game.loop.sleep()
+        let time = performance.now()
+        scene.requestStartRound()
+        for (; state.step < 60 * 20 && !state.exit && scene.state === "fighting"; state.step++) {
+            unit.mana = unit.maxMana
+            time += tick
+            game.headlessStep(time, tick)
+            const created = state.pending.splice(0).find(({ projectile }) => projectile.owner === unit)
+            if (created) {
+                state.cleave = created.projectile
+                state.exit = { step: state.step, dx: Math.round(created.x - unit.x), dy: Math.round(created.y - unit.y), animation: unit.anims.currentAnim?.key, frameIndex: unit.anims.currentFrame?.index, frame: unit.frame.name, facing: unit.facing }
+            }
+        }
+        // Hold the exit frame on screen: the scene stops updating but keeps rendering for the capture.
+        scene.scene.pause()
+        game.loop.wake()
+        return state.exit
+    })
+    await canvasShot("cleave-exit")
+    const hit = await page.evaluate(() => {
+        const game = window.gri77Game
+        const scene = game.scene.getScene("Game")
+        const state = window.gri77CleaveHit
+        game.loop.sleep()
+        scene.scene.resume()
+        let time = performance.now()
+        for (; state.step < 60 * 20 && !state.hit && scene.state === "fighting"; state.step++) {
+            time += state.tick
+            game.headlessStep(time, state.tick)
+        }
+        if (state.hit) state.hit.cleaveAt = state.cleave ? { x: Math.round(state.cleave.x), y: Math.round(state.cleave.y) } : null
+        scene.scene.pause()
+        game.loop.wake()
+        return state.hit
+    })
+    await canvasShot("cleave-hit")
+    await page.evaluate(() => {
+        const scene = window.gri77Game.scene.getScene("Game")
+        for (const restore of window.gri77CleaveHit.restore) restore()
+        scene.scene.resume()
+    })
+    return { exit, hit }
 }
 
 async function captureHistory(mode) {
@@ -513,7 +679,25 @@ try {
     // Every step of the fight: no body offset against the sprite, origin on the feet and the 64x64 body.
     assert.deepEqual(fight.bodyRelative, ["0.00,0.00,0.5,0.75"], `body moved relative to the sprite: ${JSON.stringify(fight.bodyRelative)}`)
     assert.deepEqual(fight.bodySizes, [EXPECTED_CLOVER_BODY.split(",")[2]])
+    // Every step on the grid: drawn at the depth of his grid row, across at least one row change.
+    assert(fight.depth.samples > 0, "no depth sample in the fight")
+    assert(fight.depth.rowChanges >= 1 && fight.depth.rows.length >= 2, `Clover never changed rows: ${JSON.stringify(fight.depth.rows)}`)
+    // After the crossing, a whole step on the new row drawn at that row's depth (not the row he left).
+    assert(fight.depth.confirmedAfterChange.length >= 1, "no step after the row change confirms the depth of the new row")
+    for (const sample of fight.depth.confirmedAfterChange) assert(sample.depth === sample.row && sample.row !== sample.from, `bad confirmation: ${JSON.stringify(sample)}`)
+    assert.equal(fight.depth.gridRow, fight.depth.samples, `drawn off his grid row: ${JSON.stringify(fight.depth.mismatches)}`)
     evidence.cast = { atlas: await checkCast() }
+    evidence.cleaveHit = await checkCleaveHit()
+    const { cleaveHit } = evidence
+    // The frame the blade leaves on: the first casting frame, facing the target above him, blade at his chest.
+    assert.equal(cleaveHit.exit.animation, "clover-casting-up", JSON.stringify(cleaveHit.exit))
+    assert.equal(cleaveHit.exit.frameIndex, 1, JSON.stringify(cleaveHit.exit))
+    assert.deepEqual([cleaveHit.exit.dx, cleaveHit.exit.dy], [0, -18], JSON.stringify(cleaveHit.exit))
+    // Its first hit: the isolated target loses health, with one damage text and one hit FX on it.
+    assert(cleaveHit.hit, "the Dark Cleave never hit the isolated target")
+    assert(cleaveHit.hit.healthAfter < cleaveHit.hit.healthBefore, JSON.stringify(cleaveHit.hit))
+    assert.equal(cleaveHit.hit.label, "Dark Cleave")
+    for (const problem of damageMarkProblems("Dark Cleave hit", cleaveHit.hit)) evidence.problems.push(problem)
 
     console.log("Reversal")
     await page.reload()

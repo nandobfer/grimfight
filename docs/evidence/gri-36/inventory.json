@@ -1079,25 +1079,25 @@
       },
       "after": {
         "visual": "spritesheets/characters/clover.png",
-        "page": "469x438x4",
-        "rgbaBytes": 821688,
-        "rgbaKiB": 802.4,
-        "fileBytes": 236154,
-        "pngBytes": 184513,
+        "page": "928x221x4",
+        "rgbaBytes": 820352,
+        "rgbaKiB": 801.1,
+        "fileBytes": 227892,
+        "pngBytes": 176271,
         "playedFrames": 128,
         "namedFrames": 128,
         "uniqueFrames": 84
       },
-      "rgbaRatio": 0.279,
+      "rgbaRatio": 0.278,
       "loadTime": {
-        "legacyMedianMs": 614,
-        "atlasMedianMs": 339,
+        "legacyMedianMs": 210,
+        "atlasMedianMs": 104,
         "runs": 7,
         "evidence": "docs/evidence/gri-77/clover-check.json#loadRows",
-        "measuredAt": "2026-12-18T00:30:38.000Z",
+        "measuredAt": "2026-12-18T00:50:04.000Z",
         "atlasSha256": {
-          "png": "ebbd6570aa21a78bb15b325ead9f888ff92fa972e1750c99014a0138aee0ebe5",
-          "json": "3c979d5ac5b54def4114b2174b6406e635bdac58be3f4ab5be8002310845a23a"
+          "png": "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685",
+          "json": "098fe7b68f5b74b8af4e3a4e642e42ac1402df7642b9d865c73320daca361640"
         }
       }
     }

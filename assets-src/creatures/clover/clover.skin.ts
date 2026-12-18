@@ -23,7 +23,7 @@
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { DEFAULT_WALK_STYLE, layerPoses, plantFeet, walkPose, type WalkStyle } from "../rig/poses.ts"
-import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+import type { BonePoseMap, ClipDef, PartDef, Point, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 
 /** Broad shoulders and slightly longer arms; the greatsword is held in the `R` hand. */
 export const CLOVER_RIG = armedRig(proportionedHumanoidRig("humanoid-clover", { shoulder: 1.5, arm: 0.5 }), "handR")
@@ -32,6 +32,11 @@ const VIEW_PREFIX: Record<RigView, string> = { front: "f", back: "b", side: "s" 
 
 /** Equipment and body every frame keeps (his kit), by part name without the view prefix. */
 export const CLOVER_KIT = ["sword", "head", "hair", "torso", "upperarm-l", "upperarm-r", "pelvis", "thigh-l", "thigh-r"] as const
+
+/** Grip of the greatsword in the rest pose of each view (where `parts/*.svg` place `cl-greatsword`). */
+export const CLOVER_SWORD_GRIP: Readonly<Record<RigView, Point>> = { front: { x: 46, y: 42 }, back: { x: 46, y: 42 }, side: { x: 35, y: 42 } }
+/** Blade tip relative to the grip, unposed (the legacy shapes scaled by `cl-greatsword`). */
+export const CLOVER_SWORD_TIP: Point = { x: 0, y: -31.9 }
 
 /** Pose effects: the dark slash of the strikes and the ground crack of the channel. */
 export const CLOVER_SLASH_EFFECT = "slash"
@@ -251,14 +256,14 @@ const poses: Record<string, Pose> = {
     cast_raise: {
         bones: { torso: { y: -0.6 } },
         views: {
-            ...frontBack({ ...freeArm(110, 20), ...blade(-4, -54, 0), torso: { rot: 1 } }),
+            ...frontBack({ ...freeArm(110, 20), ...blade(60, 15, 0), torso: { rot: 1 } }),
             side: { ...freeArm(140, 20), ...blade(70, 0, -32, 0.88), torso: { rot: 3 } },
         },
     },
     cast_raise_high: {
         bones: { torso: { y: -1 } },
         views: {
-            ...frontBack({ ...freeArm(124, 24), ...blade(-12, -62, 0), torso: { rot: 1 }, head: { y: -0.4 } }),
+            ...frontBack({ ...freeArm(124, 24), ...blade(100, -65, 0), torso: { rot: 1 }, head: { y: -0.4 } }),
             side: { ...freeArm(150, 20), ...blade(76, 4, -26, 0.86), torso: { rot: 4 } },
         },
     },
@@ -279,14 +284,6 @@ const poses: Record<string, Pose> = {
         },
         effects: crack(1),
     },
-}
-
-/**
- * Portrait pose (front view only): both arms drawn in, so the broad shoulders and hands stay inside the
- * round avatar, and the greatsword raised upright beside his face.
- */
-poses.portrait = {
-    views: { front: { ...freeArm(-18, -20), ...blade(22, 30, -6) } },
 }
 
 poses.cast_plant_hold = layerPoses(poses.cast_plant, { bones: { torso: { y: -0.4 } }, effects: crack(0.6) })
@@ -395,6 +392,7 @@ export const CLOVER_SKIN: SkinDef = {
         vein: "#b91c1c",
     },
     clips: CLOVER_CLIPS,
-    // GRI-77: the broad shoulders and hands paint the bottom corners of the default crop.
-    portrait: { pose: "portrait" },
+    // GRI-77: the first idle pose, as every rig portrait; the default crop reaches the broad shoulders,
+    // the hands and the greatsword in its corners, so the square is drawn in on the head and chest.
+    portrait: { crop: { x: 12, y: 9, size: 38 } },
 }

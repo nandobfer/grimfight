@@ -20,7 +20,7 @@
       }
     },
     "pilots": {
-      "sprites": 640,
+      "sprites": 740,
       "clover": 20,
       "textures": [
         "preview-compare-atlas-arthas",
@@ -32,8 +32,10 @@
         "preview-compare-atlas-dranho",
         "preview-compare-atlas-druid_bear",
         "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
         "preview-compare-atlas-frank",
         "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
         "preview-compare-atlas-helyna",
         "preview-compare-atlas-iago",
         "preview-compare-atlas-jacrost",
@@ -43,13 +45,16 @@
         "preview-compare-atlas-lizwan",
         "preview-compare-atlas-maximus",
         "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
         "preview-compare-atlas-melo",
         "preview-compare-atlas-mordred",
         "preview-compare-atlas-ragnaros",
         "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
         "preview-compare-atlas-rokmora",
         "preview-compare-atlas-rukia",
         "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
         "preview-compare-atlas-vania",
         "preview-compare-atlas-ymir",
         "preview-compare-atlas-yue",
@@ -61,33 +66,33 @@
   "load": {
     "atlas": {
       "samples": [
-        590,
-        329,
-        301,
-        510,
-        89,
-        358,
-        339
+        104,
+        185,
+        142,
+        66,
+        79,
+        111,
+        10
       ],
-      "medianMs": 339,
+      "medianMs": 104,
       "pages": [
         {
-          "width": 469,
-          "height": 438
+          "width": 928,
+          "height": 221
         }
       ]
     },
     "legacy": {
       "samples": [
-        383,
-        510,
-        873,
-        411,
-        883,
-        801,
-        614
+        187,
+        207,
+        188,
+        217,
+        281,
+        215,
+        210
       ],
-      "medianMs": 614,
+      "medianMs": 210,
       "pages": [
         {
           "width": 576,
@@ -100,15 +105,15 @@
     {
       "creature": "clover",
       "visual": "legacy",
-      "medianMs": 614,
+      "medianMs": 210,
       "samples": [
-        383,
-        510,
-        873,
-        411,
-        883,
-        801,
-        614
+        187,
+        207,
+        188,
+        217,
+        281,
+        215,
+        210
       ],
       "files": {
         "spritesheets/characters/clover.svg": "61ed5cb2ffe6d09d9657064c5b02101ae9a0c16baeac8df8212225d0779fd984"
@@ -117,19 +122,19 @@
     {
       "creature": "clover",
       "visual": "atlas",
-      "medianMs": 339,
+      "medianMs": 104,
       "samples": [
-        590,
-        329,
-        301,
-        510,
-        89,
-        358,
-        339
+        104,
+        185,
+        142,
+        66,
+        79,
+        111,
+        10
       ],
       "files": {
-        "spritesheets/characters/clover.png": "ebbd6570aa21a78bb15b325ead9f888ff92fa972e1750c99014a0138aee0ebe5",
-        "spritesheets/characters/clover.json": "3c979d5ac5b54def4114b2174b6406e635bdac58be3f4ab5be8002310845a23a"
+        "spritesheets/characters/clover.png": "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685",
+        "spritesheets/characters/clover.json": "098fe7b68f5b74b8af4e3a4e642e42ac1402df7642b9d865c73320daca361640"
       }
     }
   ],
@@ -140,8 +145,8 @@
     ],
     "frame": "idle_down_0",
     "texture": {
-      "width": 469,
-      "height": 438
+      "width": 928,
+      "height": 221
     }
   },
   "attacks": {
@@ -184,6 +189,49 @@
         "animation": "clover-casting-up"
       }
     ],
+    "depth": {
+      "samples": 310,
+      "gridRow": 310,
+      "offGrid": 0,
+      "rows": [
+        3,
+        4
+      ],
+      "rowChanges": 1,
+      "confirmedAfterChange": [
+        {
+          "step": 21,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 22,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 23,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 24,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        },
+        {
+          "step": 25,
+          "from": 4,
+          "row": 3,
+          "depth": 3
+        }
+      ],
+      "mismatches": []
+    },
     "bodyRelative": [
       "0.00,0.00,0.5,0.75"
     ],
@@ -223,6 +271,50 @@
       }
     }
   },
+  "cleaveHit": {
+    "exit": {
+      "step": 0,
+      "dx": 0,
+      "dy": -18,
+      "animation": "clover-casting-up",
+      "frameIndex": 1,
+      "frame": "casting_up_0",
+      "facing": "up"
+    },
+    "hit": {
+      "step": 25,
+      "target": "skeleton",
+      "victimAt": {
+        "x": 384,
+        "y": 251.2
+      },
+      "label": "Dark Cleave",
+      "type": "dark",
+      "damage": 62,
+      "healthBefore": 10000000,
+      "healthAfter": 9999938,
+      "texts": [
+        {
+          "text": "62",
+          "x": 386,
+          "y": 233.2
+        }
+      ],
+      "fx": [
+        {
+          "type": "dark",
+          "x": 384,
+          "y": 251.2,
+          "owner": "skeleton",
+          "onVictim": true
+        }
+      ],
+      "cleaveAt": {
+        "x": 372,
+        "y": 251
+      }
+    }
+  },
   "portrait": {
     "atlas": {
       "src": "assets/portraits/clover-rig.webp",
@@ -235,9 +327,9 @@
   },
   "reversal": {
     "textures": {
-      "before": "469x438",
+      "before": "928x221",
       "legacy": "576x1280",
-      "back": "469x438"
+      "back": "928x221"
     },
     "legacyChoice": {
       "legacy": "[\"clover\"]",
