@@ -1,0 +1,776 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "skeleton_assassin": {
+      "count": 36,
+      "hits": [
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-legacy-skeleton_assassin-attacking2-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    },
+    "pilotos": {
+      "count": 20,
+      "hits": [
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking1-right",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-up",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-left",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-down",
+          "index": 5,
+          "paused": true
+        },
+        {
+          "key": "preview-compare-atlas-skeleton_assassin-attacking2-right",
+          "index": 5,
+          "paused": true
+        }
+      ]
+    }
+  },
+  "battle": {
+    "legacy": {
+      "before": {
+        "textures": 1,
+        "animations": 16
+      },
+      "initial": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": 312,
+        "scale": 1,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "summons": [
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": 312,
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        }
+      ],
+      "boss": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": 312,
+        "scale": 1.6804820237218405,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "textures": 1,
+        "animations": 16
+      },
+      "bars": {
+        "health": 116.28,
+        "mana": 121.28,
+        "top": 80.61686286135165
+      }
+    },
+    "atlas": {
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "initial": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": "idle_down_0",
+        "scale": 1,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "summons": [
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "zairon",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.7,
+          "tint": 6702506,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        },
+        {
+          "by": "skeleton_necromancer",
+          "name": "skeleton_assassin",
+          "texture": "skeleton_assassin",
+          "frame": "idle_down_0",
+          "scale": 0.4,
+          "tint": 16777215,
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "body": [
+            64,
+            64,
+            0,
+            0
+          ]
+        }
+      ],
+      "boss": {
+        "name": "skeleton_assassin",
+        "texture": "skeleton_assassin",
+        "frame": "idle_down_0",
+        "scale": 1.6804820237218405,
+        "tint": 16777215,
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "body": [
+          64,
+          64,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "bars": {
+        "health": 74.61686286135165,
+        "mana": 79.61686286135165,
+        "top": 80.61686286135165
+      },
+      "dash": {
+        "start": {
+          "x": 537.5999999999999,
+          "y": 245.76
+        },
+        "end": {
+          "x": 367.52,
+          "y": 535.96
+        },
+        "hits": [
+          {
+            "x": 367.68609374999994,
+            "y": 535.6766015625001,
+            "ability": "Shadow Strike",
+            "dealt": 41.646536088895786
+          }
+        ],
+        "target": "iago",
+        "near": "zairon",
+        "fx": [
+          {
+            "x": 312.52,
+            "y": 535.96,
+            "emitted": 6,
+            "live": 6
+          }
+        ],
+        "before": {
+          "health": 380,
+          "nearHealth": 325,
+          "fx": 0,
+          "texts": [],
+          "x": 312.52,
+          "y": 535.96
+        },
+        "middle": {
+          "health": 380,
+          "nearHealth": 325,
+          "fx": 0,
+          "texts": [],
+          "x": 312.52,
+          "y": 535.96,
+          "attacker": {
+            "x": 427.65236067210395,
+            "y": 433.35880604983197
+          },
+          "hits": 0
+        },
+        "preHit": {
+          "health": 380,
+          "nearHealth": 325,
+          "fx": 0,
+          "texts": [],
+          "x": 312.52,
+          "y": 535.96
+        },
+        "after": {
+          "health": 338.3534639111042,
+          "nearHealth": 325,
+          "fx": 1,
+          "texts": [
+            {
+              "text": "42",
+              "x": 312.52,
+              "y": 517.96
+            }
+          ],
+          "x": 312.52,
+          "y": 535.96
+        },
+        "errorPx": 0.3284841064137876
+      },
+      "combat": {
+        "frames": [
+          [
+            4,
+            4,
+            "attacking2_left_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_3"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_4"
+          ],
+          [
+            4,
+            4,
+            "attacking2_left_4"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_1"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_1"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_2"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_3"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_4"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_5"
+          ],
+          [
+            4,
+            4,
+            "attacking1_right_5"
+          ],
+          [
+            4,
+            4,
+            "attacking2_right_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_right_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_right_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_right_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_right_3"
+          ],
+          [
+            4,
+            4,
+            "idle_right_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_1"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_2"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_3"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_4"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_4"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_0"
+          ],
+          [
+            4,
+            4,
+            "attacking2_down_1"
+          ]
+        ],
+        "resources": {
+          "textures": 1,
+          "animations": 20
+        }
+      }
+    }
+  },
+  "load": [
+    {
+      "creature": "skeleton_assassin",
+      "visual": "legacy",
+      "samples": [
+        93.5,
+        26.4,
+        86.8,
+        163.2,
+        202.9,
+        165.8,
+        178
+      ],
+      "medianMs": 163.2,
+      "files": {
+        "spritesheets/monsters/skeleton_assassin.png": "f9f7d3ad94d29357bff5fca2b60bdbafcb4b6b58fbbd967504745bb30dc15c8d"
+      }
+    },
+    {
+      "creature": "skeleton_assassin",
+      "visual": "atlas",
+      "samples": [
+        39.7,
+        234.5,
+        191.8,
+        244.1,
+        226.7,
+        229,
+        53.2
+      ],
+      "medianMs": 226.7,
+      "files": {
+        "spritesheets/monsters/skeleton_assassin-rig.png": "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3",
+        "spritesheets/monsters/skeleton_assassin-rig.json": "748c00968b36df2e9c20cea3eacee118a4bc247b11063a9071e9246d386e9706"
+      }
+    }
+  ],
+  "measuredAt": "2026-12-18T13:53:07.896Z",
+  "legacyBefore": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"82116266-b3e4-4c4d-9c89-275631b3358c\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"e90e0f6a-b216-4681-ae7a-dbaaa32d960e\",\"name\":\"iago\",\"level\":1,\"boardX\":312.52,\"boardY\":469.47999999999996,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":312.52,\"boardY\":469.47999999999996,\"id\":\"e90e0f6a-b216-4681-ae7a-dbaaa32d960e\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2bbfa4ca-b03c-4087-8749-5db4a25e6ff4\",\"name\":\"mordred\",\"abilityDescription\":\"Teleports behind the [primary.main:most distant] target and immediately attacks, dealing [error.main:60 (400% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"acd72364-7137-4621-b2dd-36a15b20e989\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"24f0af46-efed-4d96-bc29-c8e6937c69bb\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9fbf9c7f-1b41-477c-b963-5c0eb9e758b4\",\"name\":\"helyna\",\"abilityDescription\":\"Helyna's role changes with her starting position.\\n\\n[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:10s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:200] [info.main:(400% AP)] maximum health and [error.main:10] [info.main:(20% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:95 (150% AP] + [success.main:5% maximum health)] health over time. Her attacks become a physical cleave.\\n\\n[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:10s], gaining speed, attack speed and [error.main:23] [info.main:(45% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:44 (220.00000000000003% AD)] physical damage over time.\\n\\n[primary.main:Human] (back): Helyna remains a healer and casts twice, seeking the most wounded allies. Each bloom applies [success.main:Regrowth] for [info.main:25 (50% AP)] healing and [success.main:Rejuvenation] for [info.main:50 (100% AP)] healing over time.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"884f51f1-daba-48b1-bf5c-23f227bcbe0f\",\"name\":\"saulo\",\"abilityDescription\":\"Saulo não ataca. Ele atravessa o combate perseguindo sempre o inimigo mais distante e deixa para trás nuvens de gás venenoso que permanecem por [primary.main:2.5 segundos], aplicando veneno em inimigos dentro da área por [info.main:6 (11% AP)] de dano por tick.\\n\\nAo conjurar [primary.main:Toxic Overdrive], Saulo cura a si mesmo em [success.main:101 (22% vida máxima)] ao longo de 5 segundos, ganha [primary.main:61 de velocidade] temporária e provoca o alvo atual.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      {
+        "name": "iago",
+        "id": "e90e0f6a-b216-4681-ae7a-dbaaa32d960e",
+        "level": 2,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      }
+    ]
+  },
+  "legacy": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"82116266-b3e4-4c4d-9c89-275631b3358c\",\"record\":{\"augments\":[],\"comp\":[{\"level\":2,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"e90e0f6a-b216-4681-ae7a-dbaaa32d960e\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:73 (200% AD)] plus [info.main:75 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":2,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"e90e0f6a-b216-4681-ae7a-dbaaa32d960e\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:73 (200% AD)] plus [info.main:75 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2bbfa4ca-b03c-4087-8749-5db4a25e6ff4\",\"name\":\"mordred\",\"abilityDescription\":\"Teleports behind the [primary.main:most distant] target and immediately attacks, dealing [error.main:60 (400% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"acd72364-7137-4621-b2dd-36a15b20e989\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"24f0af46-efed-4d96-bc29-c8e6937c69bb\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9fbf9c7f-1b41-477c-b963-5c0eb9e758b4\",\"name\":\"helyna\",\"abilityDescription\":\"Helyna's role changes with her starting position.\\n\\n[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:10s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:200] [info.main:(400% AP)] maximum health and [error.main:10] [info.main:(20% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:95 (150% AP] + [success.main:5% maximum health)] health over time. Her attacks become a physical cleave.\\n\\n[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:10s], gaining speed, attack speed and [error.main:23] [info.main:(45% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:44 (220.00000000000003% AD)] physical damage over time.\\n\\n[primary.main:Human] (back): Helyna remains a healer and casts twice, seeking the most wounded allies. Each bloom applies [success.main:Regrowth] for [info.main:25 (50% AP)] healing and [success.main:Rejuvenation] for [info.main:50 (100% AP)] healing over time.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"884f51f1-daba-48b1-bf5c-23f227bcbe0f\",\"name\":\"saulo\",\"abilityDescription\":\"Saulo não ataca. Ele atravessa o combate perseguindo sempre o inimigo mais distante e deixa para trás nuvens de gás venenoso que permanecem por [primary.main:2.5 segundos], aplicando veneno em inimigos dentro da área por [info.main:6 (11% AP)] de dano por tick.\\n\\nAo conjurar [primary.main:Toxic Overdrive], Saulo cura a si mesmo em [success.main:101 (22% vida máxima)] ao longo de 5 segundos, ganha [primary.main:61 de velocidade] temporária e provoca o alvo atual.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      {
+        "name": "iago",
+        "id": "e90e0f6a-b216-4681-ae7a-dbaaa32d960e",
+        "level": 2,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      }
+    ]
+  },
+  "atlasBefore": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"82116266-b3e4-4c4d-9c89-275631b3358c\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"probe0\",\"name\":\"arthas\",\"level\":1,\"boardX\":312.52,\"boardY\":469.47999999999996,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\"},{\"id\":\"probe1\",\"name\":\"zairon\",\"level\":1,\"boardX\":383,\"boardY\":469.47999999999996,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\"},{\"id\":\"probe2\",\"name\":\"iago\",\"level\":1,\"boardX\":453.47999999999996,\"boardY\":469.47999999999996,\"items\":[],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":312.52,\"boardY\":469.47999999999996,\"id\":\"probe0\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},{\"level\":1,\"boardX\":383,\"boardY\":469.47999999999996,\"id\":\"probe1\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},{\"level\":1,\"boardX\":453.47999999999996,\"boardY\":469.47999999999996,\"id\":\"probe2\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2bbfa4ca-b03c-4087-8749-5db4a25e6ff4\",\"name\":\"mordred\",\"abilityDescription\":\"Teleports behind the [primary.main:most distant] target and immediately attacks, dealing [error.main:60 (400% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"acd72364-7137-4621-b2dd-36a15b20e989\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"24f0af46-efed-4d96-bc29-c8e6937c69bb\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9fbf9c7f-1b41-477c-b963-5c0eb9e758b4\",\"name\":\"helyna\",\"abilityDescription\":\"Helyna's role changes with her starting position.\\n\\n[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:10s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:200] [info.main:(400% AP)] maximum health and [error.main:10] [info.main:(20% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:95 (150% AP] + [success.main:5% maximum health)] health over time. Her attacks become a physical cleave.\\n\\n[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:10s], gaining speed, attack speed and [error.main:23] [info.main:(45% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:44 (220.00000000000003% AD)] physical damage over time.\\n\\n[primary.main:Human] (back): Helyna remains a healer and casts twice, seeking the most wounded allies. Each bloom applies [success.main:Regrowth] for [info.main:25 (50% AP)] healing and [success.main:Rejuvenation] for [info.main:50 (100% AP)] healing over time.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"884f51f1-daba-48b1-bf5c-23f227bcbe0f\",\"name\":\"saulo\",\"abilityDescription\":\"Saulo não ataca. Ele atravessa o combate perseguindo sempre o inimigo mais distante e deixa para trás nuvens de gás venenoso que permanecem por [primary.main:2.5 segundos], aplicando veneno em inimigos dentro da área por [info.main:6 (11% AP)] de dano por tick.\\n\\nAo conjurar [primary.main:Toxic Overdrive], Saulo cura a si mesmo em [success.main:101 (22% vida máxima)] ao longo de 5 segundos, ganha [primary.main:61 de velocidade] temporária e provoca o alvo atual.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      {
+        "name": "arthas",
+        "id": "probe0",
+        "level": 2,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      },
+      {
+        "name": "zairon",
+        "id": "probe1",
+        "level": 1,
+        "boardX": 383,
+        "boardY": 469.47999999999996,
+        "items": [],
+        "x": 383,
+        "y": 469.47999999999996
+      },
+      {
+        "name": "iago",
+        "id": "probe2",
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 469.47999999999996,
+        "items": [],
+        "x": 453.47999999999996,
+        "y": 469.47999999999996
+      }
+    ]
+  },
+  "atlas": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[],\"claimedItemChoiceFloors\":[],\"runId\":\"82116266-b3e4-4c4d-9c89-275631b3358c\",\"record\":{\"augments\":[],\"comp\":[{\"level\":2,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"probe0\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:155 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:89 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:72 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]},{\"level\":1,\"boardX\":383,\"boardY\":469.47999999999996,\"id\":\"probe1\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},{\"level\":1,\"boardX\":453.47999999999996,\"boardY\":469.47999999999996,\"id\":\"probe2\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":2,\"boardX\":312.52,\"boardY\":535.96,\"id\":\"probe0\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:155 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:89 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:72 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[\"sword\"]},{\"level\":1,\"boardX\":383,\"boardY\":469.47999999999996,\"id\":\"probe1\",\"name\":\"zairon\",\"abilityDescription\":\"Summons a little skeleton to fight by your side: \\nSkeleton: Max health: [success.main:450] (400 + [info.main:100% AP]). Attack damage: [error.main:23] (15 + [info.main:15% AP]).\",\"baseCritDamageMultiplier\":2,\"items\":[]},{\"level\":1,\"boardX\":453.47999999999996,\"boardY\":469.47999999999996,\"id\":\"probe2\",\"name\":\"iago\",\"abilityDescription\":\"Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:10%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:5%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.\",\"baseCritDamageMultiplier\":2,\"items\":[]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"2bbfa4ca-b03c-4087-8749-5db4a25e6ff4\",\"name\":\"mordred\",\"abilityDescription\":\"Teleports behind the [primary.main:most distant] target and immediately attacks, dealing [error.main:60 (400% AD)] damage.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"acd72364-7137-4621-b2dd-36a15b20e989\",\"name\":\"edno\",\"abilityDescription\":\"Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"24f0af46-efed-4d96-bc29-c8e6937c69bb\",\"name\":\"arthas\",\"abilityDescription\":\"Passive: Steals [primary.main:20%] of all damage dealt.\\n\\n1st cast: Strikes the current target with a frost strike, dealing [error.main:95 (200% AD)] [info.main: (30% AP)] damage.\\n2nd cast: Strikes the area in front of you, dealing [error.main:55 (100% AD)] [info.main: (30% AP)] damage to hit enemies.\\n3rd cast: Summons pillars of ice under up to 3 enemies, dealing [error.main:45 (75% AD)] [info.main: (30% AP)] damage to each one.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"9fbf9c7f-1b41-477c-b963-5c0eb9e758b4\",\"name\":\"helyna\",\"abilityDescription\":\"Helyna's role changes with her starting position.\\n\\n[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:10s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:200] [info.main:(400% AP)] maximum health and [error.main:10] [info.main:(20% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:95 (150% AP] + [success.main:5% maximum health)] health over time. Her attacks become a physical cleave.\\n\\n[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:10s], gaining speed, attack speed and [error.main:23] [info.main:(45% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:44 (220.00000000000003% AD)] physical damage over time.\\n\\n[primary.main:Human] (back): Helyna remains a healer and casts twice, seeking the most wounded allies. Each bloom applies [success.main:Regrowth] for [info.main:25 (50% AP)] healing and [success.main:Rejuvenation] for [info.main:50 (100% AP)] healing over time.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"884f51f1-daba-48b1-bf5c-23f227bcbe0f\",\"name\":\"saulo\",\"abilityDescription\":\"Saulo não ataca. Ele atravessa o combate perseguindo sempre o inimigo mais distante e deixa para trás nuvens de gás venenoso que permanecem por [primary.main:2.5 segundos], aplicando veneno em inimigos dentro da área por [info.main:6 (11% AP)] de dano por tick.\\n\\nAo conjurar [primary.main:Toxic Overdrive], Saulo cura a si mesmo em [success.main:101 (22% vida máxima)] ao longo de 5 segundos, ganha [primary.main:61 de velocidade] temporária e provoca o alvo atual.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      {
+        "name": "arthas",
+        "id": "probe0",
+        "level": 2,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "items": [
+          "sword"
+        ],
+        "x": 312.52,
+        "y": 535.96
+      },
+      {
+        "name": "zairon",
+        "id": "probe1",
+        "level": 1,
+        "boardX": 383,
+        "boardY": 469.47999999999996,
+        "items": [],
+        "x": 383,
+        "y": 469.47999999999996
+      },
+      {
+        "name": "iago",
+        "id": "probe2",
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 469.47999999999996,
+        "items": [],
+        "x": 453.47999999999996,
+        "y": 469.47999999999996
+      }
+    ]
+  }
+}

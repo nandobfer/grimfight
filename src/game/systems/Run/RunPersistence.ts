@@ -20,14 +20,13 @@ export interface RunRead {
 }
 
 /** Builds the value of one key from the current state, at the moment it is written. */
-export type RunValueProducer = () => string
+export type RunValueProducer = (charactersJson?: string) => string
 
 /** Keys holding run data (the journal itself is bookkeeping). */
 export type RunDataKey = Exclude<RunWriteKey, typeof RUN_JOURNAL_KEY>
 
 /**
- * Write order of a commit: the progress goes last because its run record reads the board that
- * was just written.
+ * Produce the board before progress so the record can use this attempt's board, even on retry.
  */
 const COMMIT_ORDER: readonly RunDataKey[] = ["characters", "bench", "store", GAME_RECORDS_KEY, "progress"]
 
@@ -260,7 +259,12 @@ export class RunPersistence {
 
         const entries: Array<[RunDataKey, string]> = []
         try {
-            for (const [key, produce] of producers) entries.push([key, produce()])
+            let charactersJson: string | undefined
+            for (const [key, produce] of producers) {
+                const value = key === "progress" ? produce(charactersJson) : produce()
+                if (key === "characters") charactersJson = value
+                entries.push([key, value])
+            }
         } catch (error) {
             console.error("Error building the save; the previous save is kept:", error)
             this.lastCommitWritten = false

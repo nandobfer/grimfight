@@ -1499,6 +1499,42 @@
       }
     },
     {
+      "creature": "skeleton_assassin",
+      "kind": "monster",
+      "before": {
+        "visual": "spritesheets/monsters/skeleton_assassin.png",
+        "layout": "lpc",
+        "page": "832x3456x4",
+        "rgbaBytes": 11501568,
+        "rgbaKiB": 11232,
+        "fileBytes": 228472,
+        "frames": 100
+      },
+      "after": {
+        "visual": "spritesheets/monsters/skeleton_assassin-rig.png",
+        "page": "1396x164x4",
+        "rgbaBytes": 915776,
+        "rgbaKiB": 894.3,
+        "fileBytes": 270386,
+        "pngBytes": 222799,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 108
+      },
+      "rgbaRatio": 0.08,
+      "loadTime": {
+        "legacyMedianMs": 163.2,
+        "atlasMedianMs": 226.7,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-41/skeleton-assassin-check.json#load",
+        "measuredAt": "2026-12-18T13:53:07.896Z",
+        "atlasSha256": {
+          "png": "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3",
+          "json": "748c00968b36df2e9c20cea3eacee118a4bc247b11063a9071e9246d386e9706"
+        }
+      }
+    },
+    {
       "creature": "skeleton_pyromancer",
       "kind": "monster",
       "before": {

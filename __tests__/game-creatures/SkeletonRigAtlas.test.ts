@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 // GRI-38: the skeleton plays its rig atlas in combat, summoned by Zairon (tinted) and by the
-// Skeleton Necromancer, during its Slam and as a boss, while the rest of its family keeps the LPC
-// sheets. Real creatures on the Phaser runtime stub, in the combat arena.
+// Skeleton Necromancer, during its Slam and as a boss. Each sibling owns its visual independently.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
