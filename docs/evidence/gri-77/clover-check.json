@@ -1,0 +1,254 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "clover": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 640,
+      "clover": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        590,
+        329,
+        301,
+        510,
+        89,
+        358,
+        339
+      ],
+      "medianMs": 339,
+      "pages": [
+        {
+          "width": 469,
+          "height": 438
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        383,
+        510,
+        873,
+        411,
+        883,
+        801,
+        614
+      ],
+      "medianMs": 614,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "clover",
+      "visual": "legacy",
+      "medianMs": 614,
+      "samples": [
+        383,
+        510,
+        873,
+        411,
+        883,
+        801,
+        614
+      ],
+      "files": {
+        "spritesheets/characters/clover.svg": "61ed5cb2ffe6d09d9657064c5b02101ae9a0c16baeac8df8212225d0779fd984"
+      }
+    },
+    {
+      "creature": "clover",
+      "visual": "atlas",
+      "medianMs": 339,
+      "samples": [
+        590,
+        329,
+        301,
+        510,
+        89,
+        358,
+        339
+      ],
+      "files": {
+        "spritesheets/characters/clover.png": "ebbd6570aa21a78bb15b325ead9f888ff92fa972e1750c99014a0138aee0ebe5",
+        "spritesheets/characters/clover.json": "3c979d5ac5b54def4114b2174b6406e635bdac58be3f4ab5be8002310845a23a"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 469,
+      "height": 438
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 1183,
+        "expectedMs": 1176
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 1183,
+        "expectedMs": 1176
+      }
+    ]
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 5167,
+    "cleaves": [
+      {
+        "at": 5167,
+        "dx": 0,
+        "dy": -18,
+        "animation": "clover-casting-up"
+      }
+    ],
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 2,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 1
+      }
+    }
+  },
+  "cast": {
+    "atlas": {
+      "key": "clover-casting-left",
+      "frames": 7,
+      "durationMs": 500,
+      "steps": 30,
+      "origin": {
+        "dx": 0,
+        "dy": -18
+      }
+    },
+    "legacy": {
+      "key": "clover-casting-up",
+      "frames": 7,
+      "durationMs": 500,
+      "steps": 30,
+      "origin": {
+        "dx": 0,
+        "dy": -18
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/clover-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/clover.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "469x438",
+      "legacy": "576x1280",
+      "back": "469x438"
+    },
+    "legacyChoice": {
+      "legacy": "[\"clover\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

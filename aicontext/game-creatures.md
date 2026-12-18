@@ -49,6 +49,8 @@ Ao conjurar `Dark Cleave`, Clover mantém o alvo atual ou retargeta pelo fluxo p
 
 `DarkCleave` estende `Projectile` e verifica a área percorrida entre frames, encerrando na primeira parede e impedindo dano além dela. O projétil limpa timers, colliders e listeners ao bater em parede, mudar de rodada, Clover morrer ou ser destruído, ou ocorrer shutdown da cena. Um timer de segurança limpa disparos que escapem da arena. A fórmula pura de dano e helpers de geometria ficam em `src/game/creature/classes/CloverDarkCleave.ts` para permitir testes sem carregar Phaser.
 
+O visual de Clover é o atlas exportado do rig de criaturas, com reversão pelo menu de debug para `clover.svg`. Com qualquer um dos dois visuais, ele alterna as duas animações de ataque por unidade (`AttackVariant`), sem sortear pelo gerador de gameplay, que também sorteia o loot. A conjuração toca o clipe de casting pelo nome com taxa própria e sem repetição, então dura na tela o mesmo nos dois visuais (mesma contagem de quadros). O `Dark Cleave` sai do mesmo ponto do peito nos dois visuais.
+
 ### Dracula
 Dracula é um personagem jogável registrado como `dracula`. Ele possui lifesteal passivo, observa a morte do alvo atual e ganha benefício de sustain/ofensivo quando esse alvo morre.
 

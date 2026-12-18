@@ -35,6 +35,7 @@ import { RUKIA_POSES, RUKIA_RIG, RUKIA_SKIN } from "../../assets-src/creatures/r
 import { YMIR_POSES, YMIR_RIG, YMIR_SKIN } from "../../assets-src/creatures/ymir/ymir.skin.ts"
 import { MELO_POSES, MELO_RIG, MELO_SKIN } from "../../assets-src/creatures/melo/melo.skin.ts"
 import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/creatures/ragnaros/ragnaros.skin.ts"
+import { CLOVER_POSES, CLOVER_RIG, CLOVER_SKIN } from "../../assets-src/creatures/clover/clover.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -563,5 +564,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         initialFrame: INITIAL_FRAME,
         // Margins of the GRI-57 standard for large legacy attack sheets; the dagger throw fits inside the frame.
         drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW },
+    },
+    {
+        name: "clover",
+        kind: "character",
+        rig: CLOVER_RIG,
+        skin: CLOVER_SKIN,
+        poses: CLOVER_POSES,
+        skinDir: "assets-src/creatures/clover",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Replaces the standard SVG: `characters/clover.{png,json}` next to `clover.svg` (GRI-77). The
+        // greatsword is scaled so every swing stays inside the frame: no draw margins.
+        ...characterPaths("clover"),
+        initialFrame: INITIAL_FRAME,
     },
 ]

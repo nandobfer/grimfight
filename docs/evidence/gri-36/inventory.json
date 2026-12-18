@@ -876,6 +876,42 @@
           "json": "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
         }
       }
+    },
+    {
+      "creature": "clover",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/clover.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 44791,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/clover.png",
+        "page": "469x438x4",
+        "rgbaBytes": 821688,
+        "rgbaKiB": 802.4,
+        "fileBytes": 236154,
+        "pngBytes": 184513,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 84
+      },
+      "rgbaRatio": 0.279,
+      "loadTime": {
+        "legacyMedianMs": 614,
+        "atlasMedianMs": 339,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-77/clover-check.json#loadRows",
+        "measuredAt": "2026-12-18T00:30:38.000Z",
+        "atlasSha256": {
+          "png": "ebbd6570aa21a78bb15b325ead9f888ff92fa972e1750c99014a0138aee0ebe5",
+          "json": "3c979d5ac5b54def4114b2174b6406e635bdac58be3f4ab5be8002310845a23a"
+        }
+      }
     }
   ]
 }
