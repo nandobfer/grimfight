@@ -177,6 +177,17 @@
         "json": "574acebdad1285d88d3f0d0de51ec9697daa1017d865c7ecf0c480035cee5e95"
       }
     },
+    "maricuri": {
+      "legacyMedianMs": 1784,
+      "atlasMedianMs": 1292,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-82/maricuri-check.json#loadRows",
+      "measuredAt": "2026-12-18T03:41:39.566Z",
+      "atlasSha256": {
+        "png": "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff",
+        "json": "2d8e6f581672e695a40c5cd3d9f515604cae49f86180fe673ab7efca018f2e63"
+      }
+    },
     "rodolfo": {
       "legacyMedianMs": 2015,
       "atlasMedianMs": 1685,

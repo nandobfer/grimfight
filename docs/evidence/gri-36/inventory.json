@@ -1210,6 +1210,42 @@
       }
     },
     {
+      "creature": "maricuri",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/maricuri.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 46804,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/maricuri.png",
+        "page": "665x203x4",
+        "rgbaBytes": 539980,
+        "rgbaKiB": 527.3,
+        "fileBytes": 202794,
+        "pngBytes": 155327,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 80
+      },
+      "rgbaRatio": 0.183,
+      "loadTime": {
+        "legacyMedianMs": 1784,
+        "atlasMedianMs": 1292,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-82/maricuri-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:41:39.566Z",
+        "atlasSha256": {
+          "png": "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff",
+          "json": "2d8e6f581672e695a40c5cd3d9f515604cae49f86180fe673ab7efca018f2e63"
+        }
+      }
+    },
+    {
       "creature": "rodolfo",
       "kind": "character",
       "before": {
