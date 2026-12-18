@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="ember"><circle r="6" fill="url(#heat)"/><path fill="#fff995" d="M-2 1Q-2 -1 0 -4Q0 -2 2 0Q2 4 -2 1"/></g>
+  <g id="flame-a"><path fill="#ff5210" d="M-3 1Q-5 -2 -2 -6L-2 -3Q1 -5 0 -9Q4 -6 2 -2L4 -4Q5 1 1 3Z"/><use href="#ember"/></g>
+  <g id="flame-b"><path fill="#ff7011" d="M-3 2Q-6 -3 -4 -5L-2 -2Q-3 -8 4 -10Q1 -7 3 -5Q6 0 1 3Z"/><use href="#ember"/></g>
+  <g id="flame-c"><path fill="#ff4108" d="M-3 1Q-1 -3 -5 -8Q0 -7 1 -4L3 -7Q2 -3 4 -2Q4 2 0 3Z"/><use href="#ember"/></g>
+  <g id="f-l-a"><use href="#flame-a" x="19" y="45"/></g><g id="f-r-a"><use href="#flame-a" x="45" y="45"/></g>
+  <g id="f-l-b"><use href="#flame-b" x="19" y="45"/></g><g id="f-r-b"><use href="#flame-b" x="45" y="45"/></g>
+  <g id="f-l-c"><use href="#flame-c" x="19" y="45"/></g><g id="f-r-c"><use href="#flame-c" x="45" y="45"/></g>
+  <g id="b-l-a"><use href="#f-l-a"/></g><g id="b-r-a"><use href="#f-r-a"/></g>
+  <g id="b-l-b"><use href="#f-l-b"/></g><g id="b-r-b"><use href="#f-r-b"/></g>
+  <g id="b-l-c"><use href="#f-l-c"/></g><g id="b-r-c"><use href="#f-r-c"/></g>
+  <g id="s-l-a"><use href="#flame-a" x="29" y="45"/></g><g id="s-r-a"><use href="#flame-a" x="35" y="45"/></g>
+  <g id="s-l-b"><use href="#flame-b" x="29" y="45"/></g><g id="s-r-b"><use href="#flame-b" x="35" y="45"/></g>
+  <g id="s-l-c"><use href="#flame-c" x="29" y="45"/></g><g id="s-r-c"><use href="#flame-c" x="35" y="45"/></g>
+  <g id="flare">
+    <circle r="8" fill="url(#heat)"/>
+    <path fill="#ff6414" d="M-3 2L-10 -5L-4 -3L-5 -8L0 -3L6 -7L4 -2L10 -3L2 3L0 7Z"/>
+    <path fill="#fff68a" d="M-3 2L-7 -3L-1 -1L-2 -6L1 -2L6 -4L2 2L0 6Z"/><circle r="2.4" fill="white"/>
+  </g>
+  <g id="f-burst"><use href="#flare" x="32" y="48"/></g>
+  <g id="b-burst"><use href="#flare" transform="translate(32 48) rotate(180)"/></g>
+  <g id="s-burst"><use href="#flare" transform="translate(32 48) rotate(90) scale(.78 1.6)"/></g>
+</svg>

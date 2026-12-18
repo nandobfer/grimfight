@@ -77,6 +77,7 @@ export const RIG_ATLAS_MIGRATIONS: readonly RigAtlasMigration[] = [
     { name: "slime", kind: "monster", legacy: "procedural" },
     { name: "skeleton_cryomancer", kind: "monster", legacy: "lpc" },
     { name: "skeleton_assassin", kind: "monster", legacy: "lpc" },
+    { name: "skeleton_pyromancer", kind: "monster", legacy: "lpc" },
 ]
 
 /** Own key, outside the run keys: a new run never clears it and saves never read it. */

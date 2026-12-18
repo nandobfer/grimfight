@@ -1,0 +1,4382 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "skeleton_pyromancer": 36,
+    "hits": [
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking1-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking1-up",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking1_up_0",
+          "attacking1_up_0",
+          "attacking1_up_1",
+          "attacking1_up_2",
+          "attacking1_up_3",
+          "attacking1_up_4",
+          "attacking1_up_5",
+          "attacking1_up_6",
+          "attacking1_up_7",
+          "attacking1_up_8",
+          "attacking1_up_9",
+          "attacking1_up_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking1-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking1-left",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking1_left_0",
+          "attacking1_left_0",
+          "attacking1_left_1",
+          "attacking1_left_2",
+          "attacking1_left_3",
+          "attacking1_left_4",
+          "attacking1_left_5",
+          "attacking1_left_6",
+          "attacking1_left_7",
+          "attacking1_left_8",
+          "attacking1_left_9",
+          "attacking1_left_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking1-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking1-down",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking1_down_0",
+          "attacking1_down_0",
+          "attacking1_down_1",
+          "attacking1_down_2",
+          "attacking1_down_3",
+          "attacking1_down_4",
+          "attacking1_down_5",
+          "attacking1_down_6",
+          "attacking1_down_7",
+          "attacking1_down_8",
+          "attacking1_down_9",
+          "attacking1_down_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking1-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking1-right",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking1_right_0",
+          "attacking1_right_0",
+          "attacking1_right_1",
+          "attacking1_right_2",
+          "attacking1_right_3",
+          "attacking1_right_4",
+          "attacking1_right_5",
+          "attacking1_right_6",
+          "attacking1_right_7",
+          "attacking1_right_8",
+          "attacking1_right_9",
+          "attacking1_right_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking2-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking2-up",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking2_up_0",
+          "attacking2_up_0",
+          "attacking2_up_1",
+          "attacking2_up_2",
+          "attacking2_up_3",
+          "attacking2_up_4",
+          "attacking2_up_5",
+          "attacking2_up_6",
+          "attacking2_up_7",
+          "attacking2_up_8",
+          "attacking2_up_9",
+          "attacking2_up_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking2-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking2-left",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking2_left_0",
+          "attacking2_left_0",
+          "attacking2_left_1",
+          "attacking2_left_2",
+          "attacking2_left_3",
+          "attacking2_left_4",
+          "attacking2_left_5",
+          "attacking2_left_6",
+          "attacking2_left_7",
+          "attacking2_left_8",
+          "attacking2_left_9",
+          "attacking2_left_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking2-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking2-down",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking2_down_0",
+          "attacking2_down_0",
+          "attacking2_down_1",
+          "attacking2_down_2",
+          "attacking2_down_3",
+          "attacking2_down_4",
+          "attacking2_down_5",
+          "attacking2_down_6",
+          "attacking2_down_7",
+          "attacking2_down_8",
+          "attacking2_down_9",
+          "attacking2_down_10"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_pyromancer-attacking2-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_pyromancer-attacking2-right",
+        "index": 11,
+        "paused": true,
+        "frames": [
+          "attacking2_right_0",
+          "attacking2_right_0",
+          "attacking2_right_1",
+          "attacking2_right_2",
+          "attacking2_right_3",
+          "attacking2_right_4",
+          "attacking2_right_5",
+          "attacking2_right_6",
+          "attacking2_right_7",
+          "attacking2_right_8",
+          "attacking2_right_9",
+          "attacking2_right_10"
+        ]
+      }
+    ],
+    "pilotos": 20
+  },
+  "load": [
+    {
+      "creature": "skeleton_pyromancer",
+      "visual": "legacy",
+      "samples": [
+        585.9,
+        1129.8,
+        2000,
+        2895.6,
+        2262.7,
+        2490.6,
+        1718.2
+      ],
+      "medianMs": 2000,
+      "files": {
+        "spritesheets/monsters/skeleton_pyromancer.png": "a165b5d400fa5996bcf7a592bc9d9030867caa84ba7a2b53bffb34a2848c7bc5"
+      }
+    },
+    {
+      "creature": "skeleton_pyromancer",
+      "visual": "atlas",
+      "samples": [
+        1786.4,
+        1286.5,
+        1594,
+        2324.6,
+        2828.5,
+        1384.2,
+        2600.7
+      ],
+      "medianMs": 1786.4,
+      "files": {
+        "spritesheets/monsters/skeleton_pyromancer-rig.png": "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646",
+        "spritesheets/monsters/skeleton_pyromancer-rig.json": "a281b41cf8356bfb34c30a0eea4291404a85869fa8914edc66baeb6da4c47bd5"
+      }
+    }
+  ],
+  "inventory": {
+    "legacyMedianMs": 2000,
+    "atlasMedianMs": 1786.4,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-44/skeleton-pyromancer-check.json#load",
+    "measuredAt": "2026-12-18T15:20:19.648Z",
+    "atlasSha256": {
+      "png": "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646",
+      "json": "a281b41cf8356bfb34c30a0eea4291404a85869fa8914edc66baeb6da4c47bd5"
+    }
+  },
+  "before": {
+    "stored": {
+      "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[\"bow\"],\"claimedItemChoiceFloors\":[],\"runId\":\"397ae0ca-9c53-4338-ac6b-b11b0383faad\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"03138cd0-4b1d-4b9d-9d86-34d69f51c070\",\"name\":\"fandral\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[\"belt\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\"}],\"finishedAt\":0,\"floor\":1}}",
+      "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"03138cd0-4b1d-4b9d-9d86-34d69f51c070\",\"name\":\"fandral\",\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\",\"baseCritDamageMultiplier\":2,\"items\":[\"belt\"]}]",
+      "bench": null,
+      "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4aea12ae-4906-46ee-a397-5928b55023a9\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8da3f61b-6bbd-4849-a228-af737f43d6fa\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"0575c799-13db-4ae7-b3ce-0aafa6a7972c\",\"name\":\"statikk\",\"abilityDescription\":\"Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"bb7f3f5f-2185-4677-a749-f91e210f1e4c\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4209fab6-5046-49aa-ae46-fb141b5d78c4\",\"name\":\"dranho\",\"abilityDescription\":\"[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+      "runjournal": null
+    },
+    "hydrated": {
+      "progress": {
+        "floor": 1,
+        "playerGold": 1,
+        "playerLives": 10,
+        "version": "v1.1.0",
+        "playerAugments": [],
+        "enemyAugments": [],
+        "availableItems": [
+          "bow"
+        ],
+        "claimedItemChoiceFloors": [],
+        "runId": "397ae0ca-9c53-4338-ac6b-b11b0383faad",
+        "record": {
+          "augments": [],
+          "comp": [
+            {
+              "id": "03138cd0-4b1d-4b9d-9d86-34d69f51c070",
+              "name": "fandral",
+              "level": 1,
+              "boardX": 383,
+              "boardY": 535.96,
+              "items": [
+                "belt"
+              ],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds."
+            }
+          ],
+          "finishedAt": 0,
+          "floor": 1
+        }
+      },
+      "team": [
+        {
+          "level": 1,
+          "boardX": 383,
+          "boardY": 535.96,
+          "id": "03138cd0-4b1d-4b9d-9d86-34d69f51c070",
+          "name": "fandral",
+          "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.",
+          "baseCritDamageMultiplier": 2,
+          "items": [
+            "belt"
+          ]
+        }
+      ],
+      "store": [
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "4aea12ae-4906-46ee-a397-5928b55023a9",
+            "name": "chichi",
+            "abilityDescription": "Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\n\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\n\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\n\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "8da3f61b-6bbd-4849-a228-af737f43d6fa",
+            "name": "reno",
+            "abilityDescription": "Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\n\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "0575c799-13db-4ae7-b3ce-0aafa6a7972c",
+            "name": "statikk",
+            "abilityDescription": "Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "bb7f3f5f-2185-4677-a749-f91e210f1e4c",
+            "name": "reno",
+            "abilityDescription": "Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\n\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        },
+        {
+          "character": {
+            "level": 1,
+            "boardX": 0,
+            "boardY": 0,
+            "id": "4209fab6-5046-49aa-ae46-fb141b5d78c4",
+            "name": "dranho",
+            "abilityDescription": "[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.",
+            "baseCritDamageMultiplier": 2,
+            "items": []
+          },
+          "cost": 1,
+          "sold": false
+        }
+      ],
+      "bench": []
+    }
+  },
+  "legacy": {
+    "page": 832,
+    "attack": "attacking",
+    "skeleton": 1229,
+    "body": [
+      64,
+      64
+    ],
+    "origin": [
+      0.5,
+      0.75
+    ]
+  },
+  "atlas": {
+    "page": 1021,
+    "attack": "attacking1",
+    "skeleton": 1229,
+    "body": [
+      64,
+      64
+    ],
+    "origin": [
+      0.5,
+      0.75
+    ]
+  },
+  "basic": {
+    "frame": 11,
+    "clip": "skeleton_pyromancer-attacking1-right",
+    "origin": [
+      350,
+      390
+    ],
+    "launch": [
+      350,
+      390
+    ],
+    "texture": "fx-fireball",
+    "health": 260,
+    "remaining": 224.47206156584414,
+    "hits": [
+      {
+        "target": true,
+        "amount": 35.52793843415585,
+        "type": "fire",
+        "source": "Attack",
+        "position": [
+          530,
+          390
+        ],
+        "label": {
+          "text": "36",
+          "x": 532,
+          "y": 372
+        }
+      }
+    ]
+  },
+  "pumpkin": {
+    "point": [
+      469.04084591106016,
+      370.5068849908258
+    ],
+    "origin": [
+      469.04084591106016,
+      370.5068849908258
+    ],
+    "health": 224.47206156584414,
+    "remaining": 129.1427918791367,
+    "hits": [
+      {
+        "target": true,
+        "amount": 95.32926968670745,
+        "type": "fire",
+        "source": "Explosive Pumpkin",
+        "frame": 24
+      }
+    ],
+    "callback": 24,
+    "active": false
+  },
+  "battle": {
+    "units": [
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_pyromancer",
+        "texture": "skeleton_pyromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_pyromancer",
+        "texture": "skeleton_pyromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          107.5508495181978,
+          107.5508495181978
+        ],
+        "scale": 1.6804820237218405
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      }
+    ],
+    "before": {
+      "textures": [
+        "skeleton_pyromancer"
+      ],
+      "animations": 20
+    },
+    "after": {
+      "textures": [
+        "skeleton_pyromancer"
+      ],
+      "animations": 20
+    },
+    "tracks": [
+      [
+        {
+          "clip": "skeleton_pyromancer-idle-down",
+          "index": 1,
+          "impact": false,
+          "frame": "idle_down_0",
+          "row": 0,
+          "depth": 0,
+          "x": 312.52,
+          "y": 270.04,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 0,
+          "depth": 0,
+          "x": 312.52,
+          "y": 270.04,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 0,
+          "depth": 0,
+          "x": 308.4229270005383,
+          "y": 274.19223936953097,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 0,
+          "depth": 0,
+          "x": 304.96354733165384,
+          "y": 277.80226954504667,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 0,
+          "depth": 0,
+          "x": 301.5539116134151,
+          "y": 281.4593174595479,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 0,
+          "depth": 0,
+          "x": 298.19536179708945,
+          "y": 285.1633352095163,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 0,
+          "depth": 0,
+          "x": 294.8892767386384,
+          "y": 288.91425438557167,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 0,
+          "depth": 0,
+          "x": 291.6370734734422,
+          "y": 292.7119846590007,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 0,
+          "depth": 0,
+          "x": 288.440208543486,
+          "y": 296.5564122676718,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 0,
+          "depth": 0,
+          "x": 285.3001793793122,
+          "y": 300.4473983931657,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 1,
+          "depth": 1,
+          "x": 282.7280141719905,
+          "y": 303.7253337294807,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 1,
+          "depth": 1,
+          "x": 282.21852573911997,
+          "y": 304.3847774201895,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 1,
+          "depth": 1,
+          "x": 279.19683120746623,
+          "y": 308.36835506849565,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 1,
+          "depth": 1,
+          "x": 276.23672475609146,
+          "y": 312.39790638658866,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 1,
+          "depth": 1,
+          "x": 273.33988236945095,
+          "y": 316.47317359545985,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 1,
+          "depth": 1,
+          "x": 271.75060235853925,
+          "y": 320.8536170296714,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 1,
+          "depth": 1,
+          "x": 272.061752447244,
+          "y": 325.6352280978719,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 1,
+          "depth": 1,
+          "x": 272.39055150613467,
+          "y": 330.41508103812106,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 1,
+          "depth": 1,
+          "x": 272.11194432456006,
+          "y": 335.0681708792988,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 1,
+          "depth": 1,
+          "x": 272.47922159958125,
+          "y": 339.8454622073998,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 1,
+          "depth": 1,
+          "x": 272.2412379014796,
+          "y": 344.50072221533776,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 1,
+          "depth": 1,
+          "x": 272.6511638435509,
+          "y": 349.27449961572114,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 1,
+          "depth": 1,
+          "x": 272.45576936618005,
+          "y": 353.93164904402056,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 1,
+          "depth": 1,
+          "x": 272.28210161885477,
+          "y": 358.59162916622364,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 1,
+          "depth": 1,
+          "x": 269.6510307238454,
+          "y": 362.84329771521107,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 1,
+          "depth": 1,
+          "x": 267.10476380780705,
+          "y": 367.146286534823,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 2,
+          "depth": 2,
+          "x": 265.4557166825082,
+          "y": 370.0431114759511,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 2,
+          "depth": 2,
+          "x": 264.6460443385106,
+          "y": 371.49988884763707,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 2,
+          "depth": 2,
+          "x": 262.27771332903296,
+          "y": 375.90331106032085,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 2,
+          "depth": 2,
+          "x": 260.00271357804303,
+          "y": 380.3556651816257,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 257.82409410250403,
+          "y": 384.85596049540544,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 2,
+          "depth": 2,
+          "x": 255.74501476648774,
+          "y": 389.403094402636,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 2,
+          "depth": 2,
+          "x": 253.76875110820845,
+          "y": 393.99584233476975,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 2,
+          "depth": 2,
+          "x": 251.89869936526165,
+          "y": 398.6328466272903,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 2,
+          "depth": 2,
+          "x": 250.13838169522802,
+          "y": 403.312604226707,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 2,
+          "depth": 2,
+          "x": 248.49145158509964,
+          "y": 408.033453086058,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 2,
+          "depth": 2,
+          "x": 246.96169943814587,
+          "y": 412.79355708278655,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 2,
+          "depth": 2,
+          "x": 245.55305832055967,
+          "y": 417.5908892680476,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 2,
+          "depth": 2,
+          "x": 244.26960984209862,
+          "y": 422.42321322738724,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 243.1155901344467,
+          "y": 427.2880622984434,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 1,
+          "impact": false,
+          "frame": "attacking1_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 2,
+          "impact": false,
+          "frame": "attacking1_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 3,
+          "impact": false,
+          "frame": "attacking1_down_1",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 4,
+          "impact": false,
+          "frame": "attacking1_down_2",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 5,
+          "impact": false,
+          "frame": "attacking1_down_3",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 6,
+          "impact": false,
+          "frame": "attacking1_down_4",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 7,
+          "impact": false,
+          "frame": "attacking1_down_5",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 8,
+          "impact": false,
+          "frame": "attacking1_down_6",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 9,
+          "impact": false,
+          "frame": "attacking1_down_7",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 10,
+          "impact": false,
+          "frame": "attacking1_down_8",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 11,
+          "impact": true,
+          "frame": "attacking1_down_9",
+          "row": 2,
+          "depth": 2,
+          "x": 242.76043402703598,
+          "y": 428.9164440968634,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "body": [
+            64,
+            64
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        }
+      ],
+      [
+        {
+          "clip": "skeleton_pyromancer-idle-down",
+          "index": 1,
+          "impact": false,
+          "frame": "idle_down_0",
+          "row": 0,
+          "depth": 0,
+          "x": 383,
+          "y": 270.04,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 0,
+          "depth": 0,
+          "x": 383,
+          "y": 270.04,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 0,
+          "depth": 0,
+          "x": 383.60118470109217,
+          "y": 274.16075911980494,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 0,
+          "depth": 0,
+          "x": 381.2427380566458,
+          "y": 277.69759642267275,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 0,
+          "depth": 0,
+          "x": 383.6035978022848,
+          "y": 281.2236167533921,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 0,
+          "depth": 0,
+          "x": 382.43468677687576,
+          "y": 284.7548644205986,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 0,
+          "depth": 0,
+          "x": 381.26010189248507,
+          "y": 288.2917199988232,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 0,
+          "depth": 0,
+          "x": 383.63519631400453,
+          "y": 291.81753088170615,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 0,
+          "depth": 0,
+          "x": 381.2906856970892,
+          "y": 295.35402787771443,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 0,
+          "depth": 0,
+          "x": 384.8295995568546,
+          "y": 298.8861130542212,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 0,
+          "depth": 0,
+          "x": 383.6188204076006,
+          "y": 302.41074416941075,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 1,
+          "depth": 1,
+          "x": 383.6171547960808,
+          "y": 303.58773014624984,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 1,
+          "depth": 1,
+          "x": 385.958515965594,
+          "y": 305.9602909419196,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 1,
+          "depth": 1,
+          "x": 382.39989707340305,
+          "y": 309.4725158209964,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 1,
+          "depth": 1,
+          "x": 378.8977970496067,
+          "y": 313.04109690974815,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 1,
+          "depth": 1,
+          "x": 375.4540456793051,
+          "y": 316.6660155010097,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 1,
+          "depth": 1,
+          "x": 372.0705324283463,
+          "y": 320.3472215856319,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 1,
+          "depth": 1,
+          "x": 369.92515933146717,
+          "y": 324.0069817066717,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 1,
+          "depth": 1,
+          "x": 371.3023185839479,
+          "y": 327.46076286862484,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 1,
+          "depth": 1,
+          "x": 368.00279643785166,
+          "y": 331.2174280834562,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 1,
+          "depth": 1,
+          "x": 364.7700977744175,
+          "y": 335.031745457793,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 1,
+          "depth": 1,
+          "x": 367.41878173173365,
+          "y": 338.3448459264445,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 1,
+          "depth": 1,
+          "x": 366.6200009689637,
+          "y": 342.93783406569236,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 1,
+          "depth": 1,
+          "x": 367.05394430313197,
+          "y": 347.9189677903308,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 1,
+          "depth": 1,
+          "x": 367.4878876373002,
+          "y": 352.9001015149692,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 1,
+          "depth": 1,
+          "x": 367.92183097146847,
+          "y": 357.88123523960763,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 7,
+          "impact": false,
+          "frame": "walking_down_6",
+          "row": 1,
+          "depth": 1,
+          "x": 368.3557743056367,
+          "y": 362.86236896424606,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 1,
+          "depth": 1,
+          "x": 368.7897176398049,
+          "y": 367.8435026888845,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 8,
+          "impact": false,
+          "frame": "walking_down_7",
+          "row": 2,
+          "depth": 2,
+          "x": 369.0066893068889,
+          "y": 370.3340695512037,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 9,
+          "impact": false,
+          "frame": "walking_down_8",
+          "row": 2,
+          "depth": 2,
+          "x": 369.223660973973,
+          "y": 372.8246364135229,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 1,
+          "impact": false,
+          "frame": "walking_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 369.657604308141,
+          "y": 377.80577013816134,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 2,
+          "impact": false,
+          "frame": "walking_down_1",
+          "row": 2,
+          "depth": 2,
+          "x": 370.0915476423091,
+          "y": 382.78690386279976,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 3,
+          "impact": false,
+          "frame": "walking_down_2",
+          "row": 2,
+          "depth": 2,
+          "x": 370.52549097647716,
+          "y": 387.7680375874382,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 4,
+          "impact": false,
+          "frame": "walking_down_3",
+          "row": 2,
+          "depth": 2,
+          "x": 370.95943431064524,
+          "y": 392.7491713120766,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 5,
+          "impact": false,
+          "frame": "walking_down_4",
+          "row": 2,
+          "depth": 2,
+          "x": 368.37995372820194,
+          "y": 396.7931425254343,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-walking-down",
+          "index": 6,
+          "impact": false,
+          "frame": "walking_down_5",
+          "row": 2,
+          "depth": 2,
+          "x": 365.2914833924618,
+          "y": 400.72505349061595,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 1,
+          "impact": false,
+          "frame": "attacking1_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 2,
+          "impact": false,
+          "frame": "attacking1_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 3,
+          "impact": false,
+          "frame": "attacking1_down_1",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 4,
+          "impact": false,
+          "frame": "attacking1_down_2",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 5,
+          "impact": false,
+          "frame": "attacking1_down_3",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 6,
+          "impact": false,
+          "frame": "attacking1_down_4",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 7,
+          "impact": false,
+          "frame": "attacking1_down_5",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 8,
+          "impact": false,
+          "frame": "attacking1_down_6",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 9,
+          "impact": false,
+          "frame": "attacking1_down_7",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 10,
+          "impact": false,
+          "frame": "attacking1_down_8",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 11,
+          "impact": true,
+          "frame": "attacking1_down_9",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking1-down",
+          "index": 12,
+          "impact": false,
+          "frame": "attacking1_down_10",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        },
+        {
+          "clip": "skeleton_pyromancer-attacking2-down",
+          "index": 1,
+          "impact": false,
+          "frame": "attacking2_down_0",
+          "row": 2,
+          "depth": 2,
+          "x": 362.3099029779906,
+          "y": 404.73861454963884,
+          "size": [
+            64,
+            64
+          ],
+          "origin": [
+            0.5,
+            0.75
+          ],
+          "scale": [
+            1.6804820237218405,
+            1.6804820237218405
+          ],
+          "body": [
+            107.5508495181978,
+            107.5508495181978
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "displayOrigin": [
+            32,
+            48
+          ]
+        }
+      ]
+    ],
+    "zairon": {
+      "texture": "skeleton_pyromancer",
+      "tint": 6702506,
+      "resources": {
+        "textures": [
+          "skeleton_pyromancer"
+        ],
+        "animations": 20
+      }
+    },
+    "skeleton_necromancer": {
+      "texture": "skeleton_pyromancer",
+      "tint": 16777215,
+      "resources": {
+        "textures": [
+          "skeleton_pyromancer"
+        ],
+        "animations": 20
+      }
+    }
+  },
+  "reloaded": {
+    "legacy": {
+      "stored": {
+        "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[\"bow\"],\"claimedItemChoiceFloors\":[],\"runId\":\"397ae0ca-9c53-4338-ac6b-b11b0383faad\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"03138cd0-4b1d-4b9d-9d86-34d69f51c070\",\"name\":\"fandral\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[\"belt\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\"}],\"finishedAt\":0,\"floor\":1}}",
+        "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"03138cd0-4b1d-4b9d-9d86-34d69f51c070\",\"name\":\"fandral\",\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\",\"baseCritDamageMultiplier\":2,\"items\":[\"belt\"]}]",
+        "bench": null,
+        "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4aea12ae-4906-46ee-a397-5928b55023a9\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8da3f61b-6bbd-4849-a228-af737f43d6fa\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"0575c799-13db-4ae7-b3ce-0aafa6a7972c\",\"name\":\"statikk\",\"abilityDescription\":\"Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"bb7f3f5f-2185-4677-a749-f91e210f1e4c\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4209fab6-5046-49aa-ae46-fb141b5d78c4\",\"name\":\"dranho\",\"abilityDescription\":\"[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+        "runjournal": null
+      },
+      "hydrated": {
+        "progress": {
+          "floor": 1,
+          "playerGold": 1,
+          "playerLives": 10,
+          "version": "v1.1.0",
+          "playerAugments": [],
+          "enemyAugments": [],
+          "availableItems": [
+            "bow"
+          ],
+          "claimedItemChoiceFloors": [],
+          "runId": "397ae0ca-9c53-4338-ac6b-b11b0383faad",
+          "record": {
+            "augments": [],
+            "comp": [
+              {
+                "id": "03138cd0-4b1d-4b9d-9d86-34d69f51c070",
+                "name": "fandral",
+                "level": 1,
+                "boardX": 383,
+                "boardY": 535.96,
+                "items": [
+                  "belt"
+                ],
+                "baseCritDamageMultiplier": 2,
+                "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds."
+              }
+            ],
+            "finishedAt": 0,
+            "floor": 1
+          }
+        },
+        "team": [
+          {
+            "level": 1,
+            "boardX": 383,
+            "boardY": 535.96,
+            "id": "03138cd0-4b1d-4b9d-9d86-34d69f51c070",
+            "name": "fandral",
+            "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.",
+            "baseCritDamageMultiplier": 2,
+            "items": [
+              "belt"
+            ]
+          }
+        ],
+        "store": [
+          {
+            "character": {
+              "id": "4aea12ae-4906-46ee-a397-5928b55023a9",
+              "name": "chichi",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\n\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\n\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\n\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)]."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "8da3f61b-6bbd-4849-a228-af737f43d6fa",
+              "name": "reno",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\n\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]"
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "0575c799-13db-4ae7-b3ce-0aafa6a7972c",
+              "name": "statikk",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation"
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "bb7f3f5f-2185-4677-a749-f91e210f1e4c",
+              "name": "reno",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\n\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]"
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "4209fab6-5046-49aa-ae46-fb141b5d78c4",
+              "name": "dranho",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente."
+            },
+            "cost": 1,
+            "sold": false
+          }
+        ],
+        "bench": []
+      }
+    },
+    "atlas": {
+      "stored": {
+        "progress": "{\"floor\":1,\"playerGold\":1,\"playerLives\":10,\"version\":\"v1.1.0\",\"playerAugments\":[],\"enemyAugments\":[],\"availableItems\":[\"bow\"],\"claimedItemChoiceFloors\":[],\"runId\":\"397ae0ca-9c53-4338-ac6b-b11b0383faad\",\"record\":{\"augments\":[],\"comp\":[{\"id\":\"03138cd0-4b1d-4b9d-9d86-34d69f51c070\",\"name\":\"fandral\",\"level\":1,\"boardX\":383,\"boardY\":535.96,\"items\":[\"belt\"],\"baseCritDamageMultiplier\":2,\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\"}],\"finishedAt\":0,\"floor\":1}}",
+        "characters": "[{\"level\":1,\"boardX\":383,\"boardY\":535.96,\"id\":\"03138cd0-4b1d-4b9d-9d86-34d69f51c070\",\"name\":\"fandral\",\"abilityDescription\":\"Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.\",\"baseCritDamageMultiplier\":2,\"items\":[\"belt\"]}]",
+        "bench": null,
+        "store": "[{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4aea12ae-4906-46ee-a397-5928b55023a9\",\"name\":\"chichi\",\"abilityDescription\":\"Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\\n\\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\\n\\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\\n\\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)].\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"8da3f61b-6bbd-4849-a228-af737f43d6fa\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"0575c799-13db-4ae7-b3ce-0aafa6a7972c\",\"name\":\"statikk\",\"abilityDescription\":\"Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"bb7f3f5f-2185-4677-a749-f91e210f1e4c\",\"name\":\"reno\",\"abilityDescription\":\"Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\\n\\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false},{\"character\":{\"level\":1,\"boardX\":0,\"boardY\":0,\"id\":\"4209fab6-5046-49aa-ae46-fb141b5d78c4\",\"name\":\"dranho\",\"abilityDescription\":\"[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente.\",\"baseCritDamageMultiplier\":2,\"items\":[]},\"cost\":1,\"sold\":false}]",
+        "runjournal": null
+      },
+      "hydrated": {
+        "progress": {
+          "floor": 1,
+          "playerGold": 1,
+          "playerLives": 10,
+          "version": "v1.1.0",
+          "playerAugments": [],
+          "enemyAugments": [],
+          "availableItems": [
+            "bow"
+          ],
+          "claimedItemChoiceFloors": [],
+          "runId": "397ae0ca-9c53-4338-ac6b-b11b0383faad",
+          "record": {
+            "augments": [],
+            "comp": [
+              {
+                "id": "03138cd0-4b1d-4b9d-9d86-34d69f51c070",
+                "name": "fandral",
+                "level": 1,
+                "boardX": 383,
+                "boardY": 535.96,
+                "items": [
+                  "belt"
+                ],
+                "baseCritDamageMultiplier": 2,
+                "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds."
+              }
+            ],
+            "finishedAt": 0,
+            "floor": 1
+          }
+        },
+        "team": [
+          {
+            "level": 1,
+            "boardX": 383,
+            "boardY": 535.96,
+            "id": "03138cd0-4b1d-4b9d-9d86-34d69f51c070",
+            "name": "fandral",
+            "abilityDescription": "Slashes the grid around the target, dealing [error.main:25 (37.5% AP)] fire damage and burning enemies hit for [error.main:44 (75% AP)] fire damage over 5 seconds.",
+            "baseCritDamageMultiplier": 2,
+            "items": [
+              "belt"
+            ]
+          }
+        ],
+        "store": [
+          {
+            "character": {
+              "id": "4aea12ae-4906-46ee-a397-5928b55023a9",
+              "name": "chichi",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Summons a ki clone to fight by your side. The clone has 50% of your health, but cannot use abilities. Lasts for 5 seconds.\n\nFront: The clone taunts your target and your attacks heals it for [success.main:5 (10% AP) (Enveloping Mist)].\n\nMiddle: The clone dashes towards the fartest enemy, targeting it. Your attacks makes it launch a Ki Orb at your target, dealing [error.main:55 (100% AD)] [info.main:(50% AP)] damage.\n\nBack: The clone channels [success.main:Renewing Mist] at the ally with the lowest health, healing them for [success.main:88] [info.main:(175% AP)] over 5 seconds. Your attacks triggers [success.main:Vivify] on that ally, instantly healing them for [success.main:13] [info.main:(25% AP)]."
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "8da3f61b-6bbd-4849-a228-af737f43d6fa",
+              "name": "reno",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\n\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]"
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "0575c799-13db-4ae7-b3ce-0aafa6a7972c",
+              "name": "statikk",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:50 (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation"
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "bb7f3f5f-2185-4677-a749-f91e210f1e4c",
+              "name": "reno",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "Passive: Every [primary.main:5th attack] deals [info.main:50 (100% AP)] additional damage.\n\nPassive: Your attack speed is locked at [warning.main:0.75/s], but converts all bonus speed into AD. Current bonus: [error.main:+0 AD] [warning.main:(0% bonus AS)]"
+            },
+            "cost": 1,
+            "sold": false
+          },
+          {
+            "character": {
+              "id": "4209fab6-5046-49aa-ae46-fb141b5d78c4",
+              "name": "dranho",
+              "level": 1,
+              "boardX": 0,
+              "boardY": 0,
+              "items": [],
+              "baseCritDamageMultiplier": 2,
+              "abilityDescription": "[primary.main:Passiva]: Dranho [warning.main:não ataca] nem conjura. Enquanto tiver um alvo válido em alcance, canaliza energia arcana continuamente, causando [info.main:14 (28% AP + 28% da média de AP dos aliados)] de dano sombrio periodicamente."
+            },
+            "cost": 1,
+            "sold": false
+          }
+        ],
+        "bench": []
+      }
+    }
+  }
+}

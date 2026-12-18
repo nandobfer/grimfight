@@ -402,14 +402,13 @@ describe("preview manifest creature grouping", () => {
         expect(dranho).toMatchObject({ name: "dranho", svg: "dranho.svg", atlas: { texture: "dranho.png", json: "dranho.json" } })
     })
 
-    it("compares both Cryomancer attacks to spellcast without inventing an LPC casting loop", () => {
+    it.each(["skeleton_cryomancer", "skeleton_pyromancer"])("compares both %s attacks to spellcast without inventing an LPC casting loop", name => {
         const plugin = assetPreviewManifest()
         const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")).replace(/^export default /, ""))
         const creatures: PreviewAsset[] = manifest.creatures.map((asset: Omit<PreviewAsset, "type">) => ({ ...asset, type: "creature" }))
-        const name = "skeleton_cryomancer"
         expect(pilotsPreviewAsset(creatures)?.pilots?.filter(asset => asset.name.startsWith(name))).toHaveLength(1)
         const [legacy] = compareSources(creatures.find(asset => asset.name === name)!)
-        if (legacy.kind !== "legacy") throw new Error("Missing Cryomancer LPC")
+        if (legacy.kind !== "legacy") throw new Error(`Missing ${name} LPC`)
         expect(legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
         for (let column = 0; column < 4; column++) {
             const frames = (action: string) => legacyAnimationFrames(legacy.layout, action, column, legacy.attack, legacy.attacks, legacy.casting)

@@ -528,6 +528,22 @@ Assassin poses; their trails follow the weapon. The walk adjusts the pelvis from
 sole corner in each view. Shadow Strike still hits on dash completion, independently of the
 basic strikes and the fallback casting loop. See [browser evidence and reversal](evidence/gri-41/README.md).
 
+### Skeleton Pyromancer (GRI-44)
+
+| Asset | Location |
+| --- | --- |
+| Skin, gestures and flame phases | `assets-src/creatures/skeleton_pyromancer/skeleton_pyromancer.skin.ts`, `parts/*.svg` |
+| Atlas | `public/assets/spritesheets/monsters/skeleton_pyromancer-rig.{png,json}` |
+| Comparison and browser checks | [GRI-44](evidence/gri-44/README.md) |
+
+The exposed horned skull, red mantle and dark clothing follow the Skeleton bones in all five actions.
+`withFlamePhases` splits lit holds into deterministic hand FX without changing their duration.
+Both gestures reference the single `LPC_SPELLCASTER_ATTACK_ROWS` spellcast. Doubling the ticks
+and playback rate places release on 11/12 (the start of tick 11, equivalent to the start of 6/6)
+and leaves one recovery tick. Only the atlas alternates gestures, per unit. `casting` is previewable
+but does not gate Explosive Pumpkin. Remove just `skeleton_pyromancer` from `RIG_ATLAS_MIGRATIONS`
+to restore the LPC sheet and the family's single `attacking` action.
+
 ## Ymir, the frost giant (GRI-64)
 
 `assets-src/creatures/ymir/` draws Ymir as the primordial frost giant. The identity diverges on
