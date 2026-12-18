@@ -1,0 +1,157 @@
+import { EventEmitter } from "node:events"
+import { describe, expect, it, vi } from "vitest"
+
+vi.mock("phaser", async () => (await import("./phaserDeepMock")).createDeepPhaserMock())
+vi.hoisted(async () => {
+    const { createDeepPhaserMock } = await import("./phaserDeepMock")
+    vi.stubGlobal("Phaser", createDeepPhaserMock().default)
+})
+
+import "../../src/game/systems/Items/ItemRegistry"
+import { ProwlersClaw } from "../../src/game/systems/Items/artifact/ProwlersClaw"
+import { ResourceScopes } from "../../src/game/tools/ResourceScopes"
+import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
+import { CreatureAttributes } from "../../src/game/creature/components/CreatureAttributes"
+import type { Creature } from "../../src/game/creature/Creature"
+import type { Game } from "../../src/game/scenes/Game"
+
+function enemy(health: number, maxHealth: number, x: number) {
+    return Object.assign(new EventEmitter(), {
+        health, maxHealth, x, active: true, canBeTargeted: true,
+        randomPointAround: () => ({ x, y: 0 }),
+        takeDamage: vi.fn(function (this: { health: number }, damage: number) { this.health -= damage }),
+    })
+}
+
+function fight(baseAD = 80) {
+    const scene = { state: "fighting", events: new EventEmitter() }
+    const victim = enemy(0, 500, 10)
+    const current = enemy(100, 200, 20)
+    const wounded = enemy(200, 1000, 800)
+    const lowHP = enemy(80, 200, 30)
+    const units = [victim, current, wounded, lowHP]
+    const summons: typeof units = []
+    const team = {
+        getChildren: (includeSummons: boolean, activeOnly: boolean) =>
+            (includeSummons ? units.concat(summons) : units).filter(unit => !activeOnly || unit.active),
+        getLowestHealth: CreatureGroup.prototype.getLowestHealth,
+        contains: (unit: typeof victim) => units.includes(unit),
+        minions: { contains: (unit: typeof victim) => summons.includes(unit) },
+    }
+    const jumps: { x: number; land: () => void }[] = []
+    const holder = Object.assign(new EventEmitter(), {
+        scene, active: true, health: 500, target: current, attackDamage: baseAD, critDamageMultiplier: 1.5,
+        resourceScopes: new ResourceScopes(), getEnemyTeam: () => team,
+        dashTo: (x: number, _y: number, land: () => void) => jumps.push({ x, land }),
+        pounceToTarget: (target: typeof victim, land: () => void) => jumps.push({ x: target.x, land }),
+        calculateDamage: vi.fn((ad: number) => ({ value: ad * 1.5, crit: true })), onHit: vi.fn(),
+    })
+    const creature = holder as unknown as Creature
+    const attributes = new CreatureAttributes(creature)
+    Object.assign(holder, { addStatPercent: attributes.addPercent.bind(attributes), addStatValue: attributes.addValue.bind(attributes) })
+    const item = new ProwlersClaw(scene as unknown as Game, undefined, true)
+    function refresh() {
+        holder.attackDamage = baseAD
+        holder.critDamageMultiplier = 1.5
+        item.reapply(creature)
+    }
+    refresh()
+    const kill = () => holder.emit("kill", victim)
+    return { holder, victim, current, lowHP, wounded, units, summons, jumps, scene, refresh, kill, remove: () => item.removeFrom(creature) }
+}
+
+describe("Prowler's Claw", () => {
+    it.each([[80, 104], [200, 260]])("scales AD from %i to %i and adds crit damage once per refresh", (base, expected) => {
+        const { holder, refresh, kill, jumps } = fight(base)
+        refresh()
+        refresh()
+        expect(holder.attackDamage).toBe(expected)
+        expect(holder.critDamageMultiplier).toBeCloseTo(1.85)
+        kill()
+        expect(jumps).toHaveLength(1)
+    })
+
+    it("jumps to the lowest health fraction and hits that enemy once with landing AD even after retargeting", () => {
+        const { holder, wounded, current, lowHP, jumps, kill } = fight()
+        kill()
+        expect(jumps[0].x).toBe(wounded.x)
+        expect(holder.onHit).not.toHaveBeenCalled()
+        expect(wounded.health).toBe(200)
+        holder.target = lowHP
+        holder.attackDamage = 120
+        jumps[0].land()
+        jumps[0].land()
+        expect(holder.calculateDamage).toHaveBeenCalledWith(120)
+        expect(wounded.takeDamage).toHaveBeenCalledWith(180, holder, "normal", true, true, "Prowler's Claw")
+        expect(wounded.health).toBe(20)
+        expect(holder.onHit).toHaveBeenCalledExactlyOnceWith(wounded)
+        expect(current.takeDamage).not.toHaveBeenCalled()
+        expect(lowHP.takeDamage).not.toHaveBeenCalled()
+    })
+
+    it("includes summons, skips invalid enemies and resolves ties in group order", () => {
+        const { wounded, summons, units, jumps, kill, victim } = fight()
+        victim.health = 1
+        wounded.canBeTargeted = false
+        units.push(Object.assign(enemy(1, 500, 35), { active: false }), enemy(1, -1, 40))
+        const first = enemy(10, 100, 60)
+        summons.push(first, enemy(20, 200, 70))
+        kill()
+        expect(jumps[0].x).toBe(first.x)
+        jumps[0].land()
+        expect(first.takeDamage).toHaveBeenCalledOnce()
+    })
+
+    it("does not jump without a valid enemy or outside combat", () => {
+        const { scene, units, jumps, kill } = fight()
+        scene.state = "idle"
+        kill()
+        scene.state = "fighting"
+        units.forEach(unit => unit.canBeTargeted = false)
+        kill()
+        units.length = 0
+        kill()
+        expect(jumps).toHaveLength(0)
+    })
+
+    const interruptions: Record<string, (f: ReturnType<typeof fight>) => void> = {
+        death: f => { f.wounded.health = 0 },
+        revivedTarget: f => { f.wounded.emit("died") },
+        revivedHolder: f => { f.holder.emit("died") },
+        nextRound: f => { f.scene.events.emit("gamestate", "idle") },
+        inactive: f => { f.wounded.active = false },
+        untargetable: f => { f.wounded.canBeTargeted = false },
+        removed: f => { f.units.splice(f.units.indexOf(f.wounded), 1) },
+        holderDeath: f => { f.holder.health = 0 },
+        roundEnd: f => { f.scene.state = "idle" },
+        unequip: f => f.remove(),
+        refresh: f => f.refresh(),
+    }
+    it.each(Object.keys(interruptions))("cancels without redirecting on %s", reason => {
+        const f = fight()
+        f.kill()
+        interruptions[reason](f)
+        f.jumps[0].land()
+        expect(f.holder.calculateDamage).not.toHaveBeenCalled()
+        expect(f.holder.onHit).not.toHaveBeenCalled()
+        expect(f.jumps).toHaveLength(1)
+        expect(f.wounded.listenerCount("died")).toBe(0)
+        expect(f.scene.events.listenerCount("gamestate")).toBe(0)
+    })
+
+    it("allows a lethal impact to trigger a new jump without repeating the first", () => {
+        const { holder, wounded, lowHP, jumps, kill } = fight(200)
+        wounded.takeDamage.mockImplementationOnce(damage => {
+            wounded.health -= damage
+            if (wounded.health <= 0) holder.emit("kill", wounded)
+        })
+        kill()
+        jumps[0].land()
+        jumps[0].land()
+        expect(jumps).toHaveLength(2)
+        expect(lowHP.health).toBe(80)
+        jumps[1].land()
+        expect(lowHP.health).toBeLessThan(80)
+        expect(holder.onHit.mock.calls.map(([target]) => target.x)).toEqual([wounded.x, lowHP.x])
+    })
+})

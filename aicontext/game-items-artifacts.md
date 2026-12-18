@@ -21,7 +21,7 @@ Modificam substancialmente o fluxo após o impacto do ataque.
 ### Gatilhos de Abate ou Limiares Letais (`kill` / `dealt-damage`)
 Artefatos que modificam a letalidade.
 *   **GoldCollector:** Se o dano aplicar contra o alvo deixar sua vitalidade restante abaixo do threshold estrito do item, executa imediatamente a unidade; cada execução provê ouro adicional ao jogador.
-*   **ProwlersClaw:** No abate, o portador instantaneamente realiza um dash / teleport para a retaguarda do próximo inimigo na fila, garantindo bônus efêmero de velocidade ou dano letal.
+*   **ProwlersClaw:** Aumenta o AD em percentual e o multiplicador de dano crítico. A cada abate, o portador avança até o inimigo alvejável com menor fração de vida restante, incluindo invocações. Na chegada, aplica um único golpe físico baseado no AD atual, com efeitos de contato. Se o alvo escolhido deixar de ser válido, o golpe é cancelado sem redirecionamento. Um abate pelo golpe pode iniciar outro avanço.
 *   **SeekersArmGuard:** Ao participar do abatimento de oponentes, adquire permanentemente frações de proteção vital ao longo da runa atual.
 
 ### Manipulação de Shield (`gain-shield`, `shield-broken`)

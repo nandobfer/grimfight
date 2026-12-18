@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { Lifetime } from "../../../tools/Lifetime"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -10,7 +11,7 @@ export class ProwlersClaw extends Item {
         descriptionLines: [
             "+30% AD",
             "+35% crit damage multiplier",
-            "Passive: After killing an enemy, dashes to the most injured enemy and attack once for 100% AD damage.",
+            "Passive: After killing an enemy, dash to the enemy with the lowest remaining health percentage and strike them once for 100% AD physical damage, applying on-hit effects.",
         ],
     }
 
@@ -20,21 +21,40 @@ export class ProwlersClaw extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.addStatValue("attackDamage", 30)
+        const scope = this.modifierScope(creature)
+        creature.addStatPercent("attackDamage", 30)
         creature.addStatValue("critDamageMultiplier", 0.35)
 
-        const scope = this.modifierScope(creature)
+        const canStrike = () => creature.active && creature.health > 0 && creature.scene.state === "fighting"
+        const validEnemy = (enemy: Creature) =>
+            enemy.active && enemy.canBeTargeted && enemy.health > 0 && enemy.maxHealth > 0 && Number.isFinite(enemy.maxHealth)
 
-        const onKill = (victim: Creature) => {
-            const position = victim.randomPointAround()
-            creature.dashTo(position.x, position.y, () => {
+        scope.on(creature, "kill", (victim: Creature) => {
+            if (!canStrike()) return
+            const enemies = creature.getEnemyTeam()
+            const candidates = enemies.getChildren(true, true).filter(enemy => enemy !== victim && validEnemy(enemy))
+            const target = enemies.getLowestHealth(candidates)
+            if (!target) return
+
+            // Death cancels this strike even if the unit revives before landing.
+            const strike = new Lifetime()
+            const cancel = () => strike.dispose()
+            scope.add(cancel)
+            strike.add(() => scope.release(cancel))
+            strike.bindTo(target, ["died", "destroy"])
+            strike.bindTo(creature, ["died", "destroy"])
+            strike.bindTo(creature.scene.events, ["gamestate"])
+            creature.pounceToTarget(target, () => {
+                if (strike.disposed) return
+                strike.dispose()
+                if (!canStrike() || !validEnemy(target)) return
+                const team = creature.getEnemyTeam()
+                if (!team.contains(target) && !team.minions?.contains(target)) return
+
                 const damage = creature.calculateDamage(creature.attackDamage)
-                creature.target?.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
-                creature.onHit(creature.target)
+                target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
+                creature.onHit(target)
             })
-        }
-
-
-        scope.on(creature, "kill", onKill)
+        })
     }
 }
