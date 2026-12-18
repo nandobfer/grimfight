@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (sword hand), R = far limb. -->
+  <!-- Side view (facing left; the exporter mirrors it for the right direction). L = near limb (sword hand), R = far limb (the second hand on Frostmourne's grip). -->
   <g id="ar-s-boot">
     <path d="M24 53.6 Q24.2 51.8 26.4 51.8 L27.6 51.8 L27.6 50 L31.6 50 L31.6 55.8 L24.8 55.8 Q23.6 55.2 24 53.6 Z" fill="url(#ar-boot)" />
     <path d="M28 51.4 L31.2 51.4" stroke="#6c6675" stroke-width="0.7" stroke-linecap="round" />
@@ -52,7 +52,7 @@
     <circle cx="29" cy="42.4" r="2" fill="#24202a" />
     <path d="M27.8 41.5 Q29 40.9 30.1 41.4" fill="none" stroke="#6c6675" stroke-width="0.5" />
   </g>
-  <g id="s-sword"><use href="#ar-sword" transform="translate(29 41.5) rotate(8)" /></g>
+  <g id="s-sword"><use href="#ar-sword" transform="translate(29 41.5)" /></g>
 
   <g id="s-hair-back">
     <path d="M33.6 13.2 Q41.8 13.4 41.4 21 Q41 27.6 38.6 31.4 Q37.4 26.4 36.6 22.6 Q35.6 17 33.6 13.2 Z" fill="url(#ar-hair)" />

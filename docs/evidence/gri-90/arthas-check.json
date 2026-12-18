@@ -1,0 +1,477 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "legacy": 16,
+    "atlas": 20,
+    "pilots": 640,
+    "impact": {
+      "legacy": 4,
+      "atlas": 7
+    },
+    "viewports": {
+      "2x": {
+        "canvasOnPage": {
+          "left": 0,
+          "top": 0,
+          "width": 4096,
+          "height": 1800
+        },
+        "visibleArea": {
+          "width": 4096,
+          "height": 1800
+        },
+        "grid": {
+          "width": 51232,
+          "height": 2296
+        },
+        "canvas": {
+          "width": 4096,
+          "height": 1800
+        },
+        "scroller": {
+          "width": 4096,
+          "clientWidth": 4096,
+          "clientHeight": 1800
+        },
+        "window": {
+          "width": 5200,
+          "height": 1800
+        },
+        "deviceMaxViewport": [
+          8192,
+          8192
+        ],
+        "scroll": {
+          "x": 47136,
+          "y": 496
+        },
+        "camera": {
+          "x": 47136,
+          "y": 496
+        },
+        "arthasInView": true
+      },
+      "4x": {
+        "canvasOnPage": {
+          "left": 0,
+          "top": 0,
+          "width": 4096,
+          "height": 1800
+        },
+        "visibleArea": {
+          "width": 4096,
+          "height": 1800
+        },
+        "grid": {
+          "width": 100384,
+          "height": 4216
+        },
+        "canvas": {
+          "width": 4096,
+          "height": 1800
+        },
+        "scroller": {
+          "width": 4096,
+          "clientWidth": 4096,
+          "clientHeight": 1800
+        },
+        "window": {
+          "width": 5200,
+          "height": 1800
+        },
+        "deviceMaxViewport": [
+          8192,
+          8192
+        ],
+        "scroll": {
+          "x": 96288,
+          "y": 2416
+        },
+        "camera": {
+          "x": 96288,
+          "y": 2416
+        },
+        "arthasInView": true
+      }
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        310,
+        337,
+        466,
+        225,
+        496
+      ],
+      "medianMs": 337,
+      "pages": [
+        {
+          "width": 794,
+          "height": 300
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        654,
+        707,
+        213,
+        612,
+        383
+      ],
+      "medianMs": 612,
+      "pages": [
+        {
+          "width": 832,
+          "height": 3456
+        },
+        {
+          "width": 1152,
+          "height": 768
+        }
+      ]
+    }
+  },
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0"
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          7
+        ],
+        "expected": 7,
+        "overflowPx": 8
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          7
+        ],
+        "expected": 7,
+        "overflowPx": 4
+      }
+    ]
+  },
+  "swings": [
+    {
+      "frame": "attacking1_left_3",
+      "glow": false,
+      "pipeline": "Light2D"
+    },
+    {
+      "frame": "attacking1_left_3",
+      "glow": true,
+      "pipeline": "Light2D"
+    }
+  ],
+  "impacts": [
+    {
+      "action": "attacking1",
+      "facing": "up",
+      "frame": "attacking1_up_3"
+    },
+    {
+      "action": "attacking1",
+      "facing": "left",
+      "frame": "attacking1_left_3"
+    },
+    {
+      "action": "attacking1",
+      "facing": "down",
+      "frame": "attacking1_down_3"
+    },
+    {
+      "action": "attacking1",
+      "facing": "right",
+      "frame": "attacking1_right_3"
+    },
+    {
+      "action": "attacking2",
+      "facing": "up",
+      "frame": "attacking2_up_3"
+    },
+    {
+      "action": "attacking2",
+      "facing": "left",
+      "frame": "attacking2_left_3"
+    },
+    {
+      "action": "attacking2",
+      "facing": "down",
+      "frame": "attacking2_down_3"
+    },
+    {
+      "action": "attacking2",
+      "facing": "right",
+      "frame": "attacking2_right_3"
+    }
+  ],
+  "casting": {
+    "directions": {
+      "up": {
+        "frames": 7,
+        "topOffset": -5
+      },
+      "left": {
+        "frames": 7,
+        "topOffset": -8
+      },
+      "down": {
+        "frames": 7,
+        "topOffset": 0
+      },
+      "right": {
+        "frames": 7,
+        "topOffset": -8
+      }
+    }
+  },
+  "frostStrike": [
+    {
+      "key": "ice_slash",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 0
+    },
+    {
+      "key": "ice_slash",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 500
+    },
+    {
+      "key": "ice_slash",
+      "atEnemy": true,
+      "atTarget": true,
+      "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": false,
+      "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": false,
+      "elapsed": 0
+    },
+    {
+      "key": "ice1",
+      "atEnemy": true,
+      "atTarget": false,
+      "elapsed": 0
+    }
+  ],
+  "frostStrikeArea": {
+    "area": {
+      "x": 134.4,
+      "y": 172.8,
+      "w": 268.79999999999995,
+      "h": 268.79999999999995
+    },
+    "drawn": {
+      "width": 269,
+      "height": 269,
+      "rotationDeg": -30,
+      "scale": 1.4,
+      "x": 268.79999999999995,
+      "y": 307.20000000000005,
+      "rotation": -0.5177669472400837,
+      "frameReachFromCenter": 190
+    },
+    "visibleSlash": {
+      "alphaThreshold": 32,
+      "frames": 15,
+      "drawnRotation": {
+        "rotationDeg": -30,
+        "visiblePixels": 49793,
+        "insideHitArea": 0.985,
+        "reachFromCenter": 164.5,
+        "bounds": {
+          "x": 182.9,
+          "y": 161.5,
+          "w": 183.7,
+          "h": 306
+        },
+        "visibleOnEnemy": [
+          11069,
+          0,
+          0
+        ],
+        "widestFrame": 8
+      },
+      "controlled": [
+        {
+          "rotationDeg": 0,
+          "visiblePixels": 49793,
+          "insideHitArea": 1,
+          "reachFromCenter": 164.5,
+          "bounds": {
+            "x": 157.5,
+            "y": 198.7,
+            "w": 224,
+            "h": 229.6
+          },
+          "visibleOnEnemy": [
+            10126,
+            0,
+            0
+          ],
+          "widestFrame": 8
+        },
+        {
+          "rotationDeg": 45,
+          "visiblePixels": 49793,
+          "insideHitArea": 0.979,
+          "reachFromCenter": 164.5,
+          "bounds": {
+            "x": 104.5,
+            "y": 211.2,
+            "w": 316.8,
+            "h": 200
+          },
+          "visibleOnEnemy": [
+            10582,
+            175,
+            655
+          ],
+          "widestFrame": 8
+        }
+      ]
+    },
+    "enemies": [
+      {
+        "role": "target",
+        "name": "zombie",
+        "body": {
+          "x": 236.8,
+          "y": 259.2,
+          "w": 64,
+          "h": 64
+        },
+        "overlapsArea": true,
+        "hits": 1,
+        "slashVisibleOnBody": true
+      },
+      {
+        "role": "inside",
+        "name": "skeleton",
+        "body": {
+          "x": 399.2,
+          "y": 275.2,
+          "w": 64,
+          "h": 64
+        },
+        "overlapsArea": true,
+        "hits": 1,
+        "slashVisibleOnBody": false
+      },
+      {
+        "role": "outside",
+        "name": "slime",
+        "body": {
+          "x": 66.4,
+          "y": 275.2,
+          "w": 64,
+          "h": 64
+        },
+        "overlapsArea": false,
+        "hits": 0,
+        "slashVisibleOnBody": false
+      }
+    ],
+    "effectEnded": true,
+    "overlay": {
+      "frame": 8,
+      "file": "frost-strike-area.png"
+    }
+  },
+  "fight": {
+    "state": "fighting",
+    "elapsedMs": 3683,
+    "attacks": [
+      {
+        "key": "arthas-attacking1-up",
+        "variant": "attacking1",
+        "start": 1033.3333333333323,
+        "impacts": [
+          7
+        ],
+        "configuredImpact": 7,
+        "expectedMs": 1333,
+        "status": "completed",
+        "durationMs": 1317,
+        "target": "skeleton"
+      },
+      {
+        "key": "arthas-attacking2-up",
+        "variant": "attacking2",
+        "start": 2366.6666666666674,
+        "impacts": [
+          7
+        ],
+        "configuredImpact": 7,
+        "expectedMs": 1333,
+        "status": "completed",
+        "durationMs": 1317,
+        "target": "skeleton"
+      }
+    ],
+    "casts": 1,
+    "frostEffects": 2,
+    "bodyRelative": [
+      "0.00,0.00,0.5,0.75"
+    ],
+    "bodySizes": [
+      "64x64"
+    ],
+    "summary": {
+      "attacking1": {
+        "completed": 1,
+        "interrupted": 0
+      },
+      "attacking2": {
+        "completed": 1,
+        "interrupted": 0
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/arthas-rig.webp",
+      "width": 48
+    },
+    "legacy": {
+      "src": "assets/portraits/arthas.webp",
+      "width": 48
+    }
+  },
+  "reversal": {
+    "sameTeam": true,
+    "sameFloor": true,
+    "sameGold": true,
+    "sameLives": true,
+    "sameBench": true,
+    "sameStore": true,
+    "legacyAttackTexture": true
+  }
+}
