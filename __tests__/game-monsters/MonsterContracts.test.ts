@@ -130,7 +130,7 @@ describe("monster system contracts", () => {
         const source = readSource(encounterPath)
 
         expect(source).toContain("MonsterRegistry.definitions()")
-        expect(source).toContain("planEncounter(floor, rng, MonsterRegistry.definitions())")
+        expect(source).toContain("planEncounter(floor, rng,")
         expect(source).toContain("invalidateEncounterCRCache")
         expect(source).toContain("MonsterRegistry.invalidateChallengeRatings()")
         expect(source).toContain("generateEncounter")

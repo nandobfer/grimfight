@@ -1,5 +1,7 @@
 # Game Projectiles
 
+O alcance de segurança do voo considera a diagonal de mundo da [arena](game-arena.md), independentemente do zoom.
+
 ## Features
 
 ### Projectile Lifecycle And Safety

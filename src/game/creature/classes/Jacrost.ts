@@ -79,7 +79,8 @@ export class Jacrost extends Character {
         const graphic = this.scene.add.graphics().setDepth(this.depth + 8).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(graphic)
 
-        const bounds = this.scene.background.getBounds()
+        const {x,y,width,height}=this.scene.arena
+        const bounds=new Phaser.Geom.Rectangle(x-width/2,y-height/2,width,height)
         let impacted = false
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined

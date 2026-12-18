@@ -100,6 +100,7 @@ export class CharacterStore {
     buy(item: StoreItem): boolean {
         if (item.sold || !isPreparing(this.scene)) return false
 
+        if(this.team.bench.isFull?.() && this.team.isBoardFull() && !this.team.bench.wouldLevelUp(item.character.name,item.character.level,item.character.id).wouldLevelUp) return false
         // A reload before the store was persisted could show an offer already bought: mark it
         // sold without charging instead of creating a second unit with the same id.
         if (this.isConsumed(item)) {
@@ -137,7 +138,7 @@ export class CharacterStore {
     /** Sells a board unit (only during preparation); the sale is saved once. Returns whether it sold. */
     sell(character: Character): boolean {
         // Only units really on the board can be sold here (bench units use `Bench.sell`).
-        if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging) return false
+        if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging || this.team.canRemove?.(character)===false) return false
 
         runBatch(this.scene, () => {
             const refund = this.getCost(character.level)

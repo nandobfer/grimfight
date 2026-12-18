@@ -655,6 +655,38 @@ describe("incomplete saves keep every valid record", () => {
         expect(JSON.parse(localData.get("progress")!)).toEqual(JSON.parse(fixture("progress")))
     })
 
+    it("keeps an intentionally empty board on an arena replay without granting a random unit", () => {
+        loadFixtureSave()
+        localData.set("characters", "[]")
+        const { game } = createScene()
+        Object.assign(game, { arenaDebug: { changing: true, replay: { seed: 1 } } })
+        game.loadRun()
+        expect(game.playerTeam.getLength()).toBe(0)
+        expect(writesOf("characters")).toBe(0)
+    })
+
+    it("recovers excess units without merging duplicates or returning their equipment twice", () => {
+        loadFixtureSave()
+        const [unit] = JSON.parse(fixture("characters"))
+        const { game } = createScene()
+        const count = game.playerTeam.maxBoardWith({adding:{level:1}}) + 3
+        const dtos = Array.from({length:count},(_,i)=>({...unit,id:`overflow-${i}`,level:1,items:i===count-1?['bow']:[]}))
+        localData.set('characters',JSON.stringify(dtos))
+        localData.set('bench','[]')
+        game.loadRun()
+        const recovered = game.playerTeam.bench.characters
+        expect(recovered).toHaveLength(3)
+        expect(recovered.map(c=>c.id)).toEqual(dtos.slice(-3).map(c=>c.id))
+        for (const dto of recovered) expect(dto).toMatchObject({items:[],boardX:0,boardY:0})
+        const progress=JSON.parse(localData.get('progress')!)
+        expect(progress.availableItems).toEqual([...JSON.parse(fixture('progress')).availableItems,'bow'])
+        expect(progress.record.comp).toEqual(JSON.parse(localData.get('characters')!))
+        const next=createScene()
+        next.game.loadRun()
+        expect(next.game.inventory.serialize()).toEqual(progress.availableItems)
+        expect(writesOf('bench')).toBe(1)
+    })
+
     it("a new run (empty storage) gets a first unit and new offers, saved once each", () => {
         const { game } = createScene()
 

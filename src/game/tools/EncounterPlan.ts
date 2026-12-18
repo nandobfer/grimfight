@@ -3,6 +3,7 @@ import { scaleMonsterStats, scaledMonsterBaseScale, type CreatureProfile } from 
 import { computeCR, type StatsLike } from "./ChallengeRating"
 import type { RNG } from "./RNG"
 import { isBossFloor } from "./BossFloor"
+import { ENCOUNTER_MAX_MONSTERS } from '../systems/Arena/ArenaPresets'
 
 export { ENCOUNTER_BOSS_FLOOR_INTERVAL, isBossFloor } from "./BossFloor"
 
@@ -13,7 +14,7 @@ export interface EncounterMonsterDefinition {
     stats(): CreatureProfile
 }
 
-export const ENCOUNTER_MAX_MONSTERS = 7
+export { ENCOUNTER_MAX_MONSTERS }
 export const ENCOUNTER_MIN_GROUP = 2
 export const ENCOUNTER_CR_TOLERANCE = 0.35
 
@@ -104,7 +105,7 @@ function pickBoss(rng: RNG, definitions: readonly EncounterMonsterDefinition[], 
  * scaling or discarding. `rng` is consumed in the same order as the live encounter, so the
  * caller can keep using it (item rolls) after instantiating the plan.
  */
-export function planEncounter(floor: number, rng: RNG, definitions: readonly EncounterMonsterDefinition[]): EncounterPlan {
+export function planEncounter(floor: number, rng: RNG, definitions: readonly EncounterMonsterDefinition[], hardMax = ENCOUNTER_MAX_MONSTERS): EncounterPlan {
     const targetCR = encounterTargetCR(floor)
 
     if (isBossFloor(floor)) {
@@ -114,9 +115,8 @@ export function planEncounter(floor: number, rng: RNG, definitions: readonly Enc
     const pool = definitions.map((definition) => ({ definition, cr: definition.challengeRating })).sort((a, b) => a.cr - b.cr)
     const minCR = pool[0]?.cr ?? 1
 
-    // ---- choose enemy count in [2..7], respecting CR (never 1 except very early floors) ----
+    // Choose the group size within the arena budget and available CR.
     const tol = ENCOUNTER_CR_TOLERANCE
-    const hardMax = ENCOUNTER_MAX_MONSTERS
     // must satisfy: count * minCR <= targetCR + tol  (we can scale UP, not down)
     let maxByCR = Math.floor((targetCR + tol) / Math.max(1e-6, minCR))
     maxByCR = Math.max(1, Math.min(hardMax, maxByCR))

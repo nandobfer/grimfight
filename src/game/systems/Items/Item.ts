@@ -469,7 +469,7 @@ export class Item {
         // so creatures behind the panel are never highlighted or equipped.
         if (this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) return
 
-        const cell = this.scene.grid.worldToCell(pointer.x, pointer.y)
+        const cell = this.scene.grid.worldToCell(pointer.worldX, pointer.worldY)
         const character = cell ? this.scene.playerTeam.getCreatureInCell(cell.col, cell.row) : undefined
         if (character) {
             this.snapToCreature(character)

@@ -53,6 +53,12 @@ export const GameStateButtons: React.FC<GameStateButtonsProps> = (props) => {
                 gap: 1,
                 height: "min-content",
                 transition: "bottom 180ms ease",
+                "@media (min-aspect-ratio: 3/2)": {
+                    left: "auto",
+                    right: "4vw",
+                    bottom: "35%",
+                    transform: "none",
+                },
             }}
         >
             {gameState === "idle" && (

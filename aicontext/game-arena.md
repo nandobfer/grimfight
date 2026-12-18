@@ -1,0 +1,7 @@
+# Arena
+
+`systems/Arena/ArenaDefinition` separa aparência, dimensões e política de capacidade. A divisão horizontal `enemyRows` é exclusiva: as primeiras linhas são inimigas, todas as outras são aliadas. `ArenaGeometry` deriva as faces internas, paredes e o `BoardGeometry` consumido por `Grid`, `BoardPlacement` e `EnemyPlacement`. A textura é saída do renderizador. Câmera e tamanho CSS só afetam apresentação e entrada. Use a posição confirmada para faixas de preparação e a posição atual para consultas de combate.
+
+`ArenaTransition` valida os dois times, reserva destinos em lote e só depois resolve conflitos. `Game.applyArena` coordena o reinício em preparação com `ArenaDebugSession`. A captura serializa DTOs em memória; ao reiniciar a cena, os sistemas normais leem esses dados pelo `RunPersistence`. As escritas da partida ficam suspensas. A próxima troca recaptura o estado vivo, inclusive compras e recompensas. O replay do encontro conserva a semente, o limite de origem e o estado aleatório anterior à geração. A saída lê o armazenamento vigente; se o progresso mudou, não reutiliza o encontro anterior. A restauração do gerador ocorre depois da montagem da cena.
+
+O teste jogável é distinto de soak e crowd. O segundo pode usar a geometria ativa com um checkpoint da preparação e formação própria. Para incluir um preset, registre a definição validada em `ArenaPresets`, confira encaixe de corpos e decoração e estenda os testes de geometria, ocupação e transição. Veja [roteiro e evidências](../docs/arenas.md).

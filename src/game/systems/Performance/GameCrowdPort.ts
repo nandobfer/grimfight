@@ -35,7 +35,7 @@ export class GameCrowdPort implements CrowdGamePort {
     }
 
     isIdle(): boolean {
-        return this.scene.state === "idle" && !this.scene.soakSession && !this.scene.crowdSession
+        return this.scene.state === "idle" && !this.scene.soakSession && !this.scene.crowdSession && !this.scene.arenaDebug?.changing && this.scene.canPrepare?.() !== false && !this.scene.playerTeam?.getChildren().some(c=>c.merging)
     }
 
     isFighting(): boolean {
@@ -43,6 +43,7 @@ export class GameCrowdPort implements CrowdGamePort {
     }
 
     beginSession(config: CrowdScenarioConfig): void {
+        this.scene.arenaDebug?.checkpoint(this.scene)
         setRunStorageWritesSuspended(true)
         this.randomStateBefore = Phaser.Math.RND.state()
         this.scene.crowdSession = { units: config.units }
@@ -57,7 +58,7 @@ export class GameCrowdPort implements CrowdGamePort {
         this.scene.movementStrategy = "indexed"
         if (this.randomStateBefore !== undefined) Phaser.Math.RND.state(this.randomStateBefore)
         this.randomStateBefore = undefined
-        if (resumeWrites) setRunStorageWritesSuspended(false)
+        if (resumeWrites && !this.scene.arenaDebug?.active) setRunStorageWritesSuspended(false)
     }
 
     /** Board rectangle (inside the walls) the dispositions are laid out in. */
@@ -195,6 +196,7 @@ export class GameCrowdPort implements CrowdGamePort {
     }
 
     reloadScene(): void {
+        if(this.scene.arenaDebug?.active) this.scene.arenaDebug.changing=true
         this.scene.scene.restart()
     }
 
@@ -206,6 +208,7 @@ export class GameCrowdPort implements CrowdGamePort {
     environment(): SoakEnvironment {
         const renderer = this.scene.game.renderer
         return {
+            arena:this.scene.arena && `${this.scene.arena.definition.name} ${this.scene.arena.grid.cols}x${this.scene.arena.grid.rows}`,
             appVersion,
             renderer: renderer?.type === Phaser.WEBGL ? "WebGL" : renderer?.type === Phaser.CANVAS ? "Canvas" : "unknown",
             devicePixelRatio: typeof window === "undefined" ? null : window.devicePixelRatio,

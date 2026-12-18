@@ -44,9 +44,9 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
     }
 
     useEffect(() => {
-        const handler = (augments: Augment[]) => {
+        const handler = (augments: Augment[], rerolled: readonly number[] = []) => {
             setOpen(true)
-            setSlots(augments.map(augment => ({ augment, canReroll: true })))
+            setSlots(augments.map((augment, index) => ({ augment, canReroll: !rerolled.includes(index) })))
         }
 
         EventBus.on("choose-augment", handler)

@@ -1,5 +1,6 @@
 import { Hot } from "../../objects/StatusEffect/Hot"
 import { Game } from "../../scenes/Game"
+import {resolveSpawn} from '../../systems/Movement/Spawn'
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { LeavesFx } from "../../fx/LeavesFx"
@@ -94,6 +95,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         this.casting = true
 
         this.clone = this.makeClone()
+        if(!this.clone){this.casting=false;return}
         this.manaLocked = true
 
         this.scene.time.delayedCall(5000, () => this.destroyClone())
@@ -211,9 +213,11 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         const { x, y } = this.randomPointAround()
         clone.boardX = this.boardX
         clone.boardY = this.boardY
-        clone.teleportTo(x, y)
         this.team.minions.add(clone)
         clone.reset()
+        const spawn=resolveSpawn(clone,{x,y})
+        if(!spawn) return
+        clone.teleportTo(spawn.x,spawn.y)
         // After `reset`, which restores full opacity: the ki clone stays translucent for its whole life.
         clone.setAlpha(0.4)
 

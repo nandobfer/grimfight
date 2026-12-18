@@ -60,7 +60,7 @@ function setup() {
         clear: vi.fn(), fillStyle: vi.fn(), fillEllipse: vi.fn(), fillCircle: vi.fn(), destroy: vi.fn() }
     const scene = {
         events: new EventEmitter(),
-        state: "fighting", enemyTeam: { getChildren: () => [enemy] }, walls: { getChildren: () => [] },
+        state: "fighting", enemyTeam: { getChildren: () => [enemy] }, arenaBounds:{left:0,top:0,right:200,bottom:150},
         grid: { cellW: 50, cellH: 50, cols: 4, rows: 3, cellToCenter: () => ({ x: 25, y: 25 }) },
         physics: { velocityFromAngle: (degrees: number, speed: number, velocity: { x: number; y: number }) => {
             velocity.x = Math.cos(degrees * Math.PI / 180) * speed

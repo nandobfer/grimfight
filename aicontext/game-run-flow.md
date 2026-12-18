@@ -1,5 +1,7 @@
 # Run Flow (rodada, progressão e persistência local)
 
+Em [teste de arena](game-arena.md), a rodada manual e as recompensas continuam habilitadas. A reidratação usa dados em memória, com escritas reais suspensas até o retorno. Excedentes de saves antigos vão ao banco sem fusão e o equipamento permanente volta à bolsa.
+
 Três controladores sem Phaser em `src/game/systems/Run/` guardam as regras da run. A cena `Game` continua dona do Phaser, do `EventBus` e dos objetos de exibição: cria os controladores, implementa as portas deles e mantém os métodos públicos de antes (`startRound`, `endRoundSoon`, `finishRound`, `onFloorDefeated`, `onPlayerDefeated`, `gameOver`, `saveProgress`, `loadProgress`, `loadPlayerCharacters`) como delegação. Os controladores não registram ouvintes; nada deles precisa de limpeza no reinício da cena. Eles são criados no primeiro uso, como propriedades próprias da cena, e sobrevivem ao reinício da mesma instância.
 
 ## Features

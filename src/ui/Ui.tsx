@@ -19,7 +19,7 @@ import { Menu } from "@mui/icons-material"
 
 export const Ui: React.FC = () => {
     const theme = useMuiTheme()
-    const game = useGameScene()
+    const { game, generation } = useGameScene()
 
     return (
         <ThemeProvider theme={theme}>
@@ -40,7 +40,7 @@ export const Ui: React.FC = () => {
                 }}
             >
                 {game && (
-                    <>
+                    <React.Fragment key={generation}>
                         <Box sx={{ display: "flex", flexDirection: "column", height: 1, pointerEvents: "none", gap: 1 }}>
                             <ItemAnvilModal game={game} />
                             <PlayerAugments game={game} />
@@ -65,11 +65,10 @@ export const Ui: React.FC = () => {
 
                         <GameMenu game={game} />
 
-                        <PerformancePanel game={game} />
-
                         <ItemTooltip />
-                    </>
+                    </React.Fragment>
                 )}
+                {game && <PerformancePanel game={game} />}
             </Box>
         </ThemeProvider>
     )

@@ -25,6 +25,26 @@ function recordingStorage(initial: Record<string, string> = {}) {
 afterEach(() => setRunStorageWritesSuspended(false))
 
 describe("RunPersistence", () => {
+    it("confirms the arena checkpoint only when the entire save reaches storage", () => {
+        const { data, storage, persistence } = recordingStorage({ progress: "1" })
+        const write = storage.setItem
+        const checkpoint = () => persistence.persist(() => {
+            persistence.request("progress", () => "2")
+            persistence.request("characters", () => "[]")
+        })
+
+        storage.setItem = quota
+        expect(checkpoint()).toBe(false)
+        expect(data.get("progress")).toBe("1")
+        storage.setItem = write
+        setRunStorageWritesSuspended(true)
+        expect(checkpoint()).toBe(false)
+        setRunStorageWritesSuspended(false)
+        expect(checkpoint()).toBe(true)
+        expect(data.get("progress")).toBe("2")
+        expect(data.get("characters")).toBe("[]")
+    })
+
     it("writes a request at once outside a batch", () => {
         const { writes, persistence } = recordingStorage()
 

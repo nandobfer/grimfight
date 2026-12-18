@@ -1,5 +1,7 @@
 # Game Scene
 
+`Game` seleciona a [arena](game-arena.md), constrói mundo e colliders a partir de `ArenaGeometry` e reenquadra câmera e HUD quando o espaço da loja muda.
+
 ## Features
 
 ### Application Entry Flow

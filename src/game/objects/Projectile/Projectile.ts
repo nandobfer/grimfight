@@ -151,6 +151,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     /** Longest straight line inside the visible arena. */
     protected maxFlightDistance(): number {
+        const arena=this.scene?.arena
+        if(arena) return Math.hypot(Math.max(768,arena.width),Math.max(768,arena.height))
         const camera = this.scene?.cameras?.main
         if (!camera) return 0
 

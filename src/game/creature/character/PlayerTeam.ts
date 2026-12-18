@@ -55,7 +55,7 @@ export class PlayerTeam extends CreatureGroup {
      * Every way a unit leaves the board (sell, merge, bench, destroy) goes through `remove`,
      * which the group also calls when a child is destroyed.
      */
-    override remove(child: Phaser.GameObjects.GameObject, removeFromScene?: boolean, destroyChild?: boolean): this {
+    override remove(child: Character, removeFromScene?: boolean, destroyChild?: boolean): this {
         super.remove(child, removeFromScene, destroyChild)
         this.boardChanged()
         return this
@@ -79,6 +79,8 @@ export class PlayerTeam extends CreatureGroup {
      * free cell; with no free cell the add throws so the caller can roll it back.
      */
     add(child: Character, addToScene?: boolean): this {
+        if (!this.scene.isHydratingSavedRun && !this.bench.isMergeDonor?.(child.id) && this.getChildren().length >= this.maxBoardWith({ adding: child }))
+            throw new Error("Sem vaga no tabuleiro")
         super.add(child, addToScene)
         this.boardChanged()
 
@@ -255,7 +257,7 @@ export class PlayerTeam extends CreatureGroup {
     }
 
     getMaxBoardCharacters() {
-        return calculateMaxCharactersInBoard(this.getHighestLevelChar())
+        return calculateMaxCharactersInBoard(this.getHighestLevelChar(), this.scene.arena?.definition.capacity)
     }
 
     saveCurrentCharacters() {
@@ -341,10 +343,25 @@ export class PlayerTeam extends CreatureGroup {
         return true
     }
 
+    canRemove(character: Character) {
+        return this.getChildren().length - 1 <= this.maxBoardWith({ removing: character })
+    }
+
+    recoverToBench(character: Character) {
+        const dto = toBenchDto(character.getDto())
+        for (const item of Array.from(character.items)) if (!item.temporarySource) character.unequipItem(item)
+        this.scene.runPersistence.repair("progress", (characters) => JSON.stringify(this.scene.getProgress(characters ? JSON.parse(characters) : undefined)))
+        character.destroy(true)
+        this.bench.characters = this.bench.characters.filter((c) => c.id !== dto.id)
+        this.bench.characters.push(dto)
+        this.scene.runPersistence.repair("bench", () => JSON.stringify(this.bench.characters))
+        this.bench.emit()
+    }
+
     canBench(character: Character): boolean {
         if (!isPreparing(this.scene)) return false
         if (!this.contains(character) || character.merging) return false
-        return !this.bench.isFull()
+        return !this.bench.isFull() && this.canRemove(character)
     }
 
     /** Body of `benchCharacter`, also used for an occupant already detached by `enterFromBench`. */
@@ -369,12 +386,15 @@ export class PlayerTeam extends CreatureGroup {
      * Board limit of the composition that would result from adding and/or removing a unit.
      * The limit follows the highest level on the board, so replacing the top unit can lower it.
      */
-    maxBoardWith({ adding, removing }: { adding?: Character; removing?: Character } = {}): number {
+    maxBoardWith({ adding, removing }: { adding?: Pick<Character, "level">; removing?: Character } = {}): number {
         const levels = this.getChildren()
             .filter((character) => character !== removing)
             .map((character) => character.level)
         if (adding) levels.push(adding.level)
-        return calculateMaxCharactersInBoard(levels.reduce((highest, level) => Math.max(highest, level), 0))
+        return calculateMaxCharactersInBoard(
+            levels.reduce((highest, level) => Math.max(highest, level), 0),
+            this.scene.arena?.definition.capacity
+        )
     }
 
     /**
@@ -390,7 +410,11 @@ export class PlayerTeam extends CreatureGroup {
     }
 
     private enterFromBenchNow(character: Character, point: BoardPoint, occupant?: Character): boolean {
-        if (!isPreparing(this.scene) || (occupant && !this.canBench(occupant))) {
+        if (
+            !isPreparing(this.scene) ||
+            (occupant && (!this.contains(occupant) || occupant.merging)) ||
+            this.getChildren().length + (occupant ? 0 : 1) > this.maxBoardWith({ adding: character, removing: occupant })
+        ) {
             this.discardCharacter(character)
             return false
         }
