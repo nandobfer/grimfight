@@ -30,10 +30,10 @@ Estes itens escutam os ataques do portador e disparam efeitos adicionais na fina
 *   **Nashor:** Quando o portador ataca, recebe bônus ou engatilha um efeito específico de velocidade temporária.
 *   **Voidstaff:** Rouba mana do alvo atacado e concede ao atacante, atrasando os casts do inimigo.
 
-### Reativos à Tomada de Dano (`damage-taken`)
+### Reativos ao dano e a ataques básicos recebidos
 Escutam o recebimento de dano para engatilhar sobrevivência ou retaliação. Requerem cleanup do evento.
 *   **Bloodthirster:** Quando a vida cai abaixo de um limiar crítico pela primeira vez, gera um grande escudo protetor. Além disso, concede roubo de vida passivamente.
-*   **Bramblevest:** Reflete dano mágico de volta ao agressor sempre que o usuário recebe ataques diretos, além de prover armadura massiva.
+*   **Bramblevest:** Concede vida máxima e armadura. Cada cópia escuta `basic-attack-taken` no escopo do portador e devolve ao agressor dano físico proporcional à vida máxima atual dele. Os espinhos não variam por andar, rolagem ou crítico e não emitem eventos de dano que possam provocar outro reflexo. Habilidades, pulsos periódicos e efeitos adicionais do golpe não ativam o colete.
 *   **Nightedge:** Ao cruzar um limite crítico de vida inferior, limpa foca de inimigos (agro) e concede um breve instante de invisibilidade ou intocabilidade.
 *   **Steadfastheart:** Bloqueia acertos críticos inimigos ou concede redução maciça de dano quando o agressor atende aos critérios do item.
 *   **Sterak:** Concede dano de ataque e vida máxima; quando a vida cai até um limiar pela primeira vez no combate, recebe um escudo proporcional à vida máxima.

@@ -393,7 +393,7 @@ ${human}`
 
         for (const target of targets) {
             const { value, crit } = this.calculateDamage(this.attackDamage)
-            target.takeDamage(value, this, "normal", crit, true, "Bear Cleave")
+            target.takeDamage(value, this, "normal", crit, true, "Bear Cleave", "basic-attack")
             this.onHit(target)
         }
     }

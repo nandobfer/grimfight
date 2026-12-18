@@ -49,7 +49,7 @@ Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Mat
         const soulKnife = new SoulKnife(this.scene, this.x, this.y, this)
         soulKnife.onHit = (target) => {
             const { value, crit } = this.calculateDamage(this.attackDamage)
-            target.takeDamage(value, this, "normal", crit, true)
+            target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
 
             if (crit && target.active) {
                 const additionalDamage = this.calculateDamage(this.abilityPower * 0.5, true)

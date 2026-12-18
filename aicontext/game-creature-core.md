@@ -82,6 +82,8 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 
 `calculateDamage` aplica crítico e variação de dano conforme a configuração atual da criatura. `onAttackLand` consome os bônus armados, resolve dano contra o alvo e chama `onHit`. `onHit` concede mana ao alvo e ao atacante e emite o evento de pós-ataque.
 
+Somente o impacto principal de um ataque básico recebe a origem `basic-attack` em `takeDamage`, inclusive em ataques personalizados e na colisão de projéteis. A origem independe do elemento e do nome no gráfico. Os overrides a repassam ao componente de combate. Após `damage-taken`, o portador recebe `basic-attack-taken` com dano final e agressor, inclusive se a armadura bloquear ou o escudo absorver o golpe. Golpes letais, dano silencioso e tentativas fora de combate não emitem essa reação. Bônus, habilidades e dano periódico não herdam a origem do ataque.
+
 ### Damage Healing And Shield
 `takeDamage` resolve armor, true damage, block, shield (`CreatureDamage`), dano em vida, damage text, hit FX, lifesteal, morte e eventos de dano. Quando shield é consumido completamente, emite `shield-broken`.
 

@@ -2,7 +2,7 @@ import { Heal } from "../../fx/Heal"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
 import { Character } from "../character/Character"
-import { Creature, type DamageEvents } from "../Creature"
+import { Creature } from "../Creature"
 import {
     calculateRokmoraArcherDamage,
     calculateRokmoraChaliceHealingPerAlly,
@@ -132,9 +132,9 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         })
     }
 
-    override takeDamage(damage: number, attacker: Creature, type: Parameters<Creature["takeDamage"]>[2], crit = false, emit: DamageEvents = true, source = "Attack") {
-        const incomingDamage = Math.max(0, damage)
-        const damageTaken = super.takeDamage(damage, attacker, type, crit, emit, source)
+    override takeDamage(...args: Parameters<Creature["takeDamage"]>) {
+        const incomingDamage = Math.max(0, args[0])
+        const damageTaken = super.takeDamage(...args)
 
         if (this.active && this.activeConstellation === "dragon" && incomingDamage > 0) {
             const shield = calculateRokmoraDragonShield(incomingDamage, this.armor)
