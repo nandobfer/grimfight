@@ -1,3 +1,4 @@
+import { hitReachesHealthRatio, type DamageHit } from "../../creature/components/CreatureDamage"
 import { Lifetime, type LifetimeEmitter } from "../../tools/Lifetime"
 
 /** Holder watched by a health threshold: an emitter of `damage-taken` with current and max health. */
@@ -37,8 +38,13 @@ export class BattleChargeLedger {
 }
 
 /** True when `health` is at or below `ratio` of `maxHealth`; a holder without max health never qualifies. */
-export function isAtOrBelowHealthRatio(health: number, maxHealth: number, ratio: number): boolean {
+export function isAtOrBelowHealthRatio(health: number, maxHealth: number, ratio: number, hit?: DamageHit): boolean {
     if (!(maxHealth > 0)) return false
+    if (hit) {
+        // This error bound selects the exact comparison; it never widens the execution range.
+        const roundoff = 8 * Number.EPSILON * Math.max(maxHealth, hit.healthBefore, hit.damage, hit.shield)
+        if (Math.abs(health - maxHealth * ratio) <= roundoff) return hitReachesHealthRatio(hit, maxHealth, ratio)
+    }
     return health / maxHealth <= ratio
 }
 

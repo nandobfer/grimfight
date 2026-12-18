@@ -109,13 +109,15 @@ export class CreatureCombat {
 
         const owner = this.owner
         const scene = owner.scene
-        const resolved = resolveIncomingDamage({
+        const hit = {
+            healthBefore: owner.health,
             damage,
             type: incomingType,
             armor: owner.armor,
             armorPenetration: attacker.armorPenetration,
             shield: owner.shield,
-        })
+        }
+        const resolved = resolveIncomingDamage(hit)
         const { finalDamage, type } = resolved
 
         try {
@@ -148,7 +150,7 @@ export class CreatureCombat {
         }
 
         if (emit) {
-            attacker.emit("dealt-damage", owner, finalDamage, type, source)
+            attacker.emit("dealt-damage", owner, finalDamage, type, source, hit)
             owner.emit("damage-taken", finalDamage, attacker)
             if (origin === "basic-attack") owner.emit("basic-attack-taken", finalDamage, attacker)
 
