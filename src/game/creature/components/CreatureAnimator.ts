@@ -2,13 +2,21 @@ import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
 import { creatureAnimationKey, ensureCreatureAnimation } from "../visual/CreatureAnimationLibrary"
 import type { Creature } from "../Creature"
 import type { Direction } from "./CreatureFacing"
-import { lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
+import { LPC_SHOOT_ATTACK_ROWS, lpcSpritesheetAnimation } from "../visual/LpcSpritesheetLayout"
 import { spritesheetDirectionFrames } from "../visual/LegacyAttackSheets"
 
 const DIRECTIONS: Direction[] = ["up", "left", "down", "right"]
 
 function scopedImpactKey(texture: string, animation: string): string {
     return `${texture}:${animation}`
+}
+
+/** One LPC shot, exposed under both attack keys used by the rig. */
+export function extractLpcShootAnimations(owner: Creature): void {
+    for (const [key, row] of Object.entries(LPC_SHOOT_ATTACK_ROWS)) {
+        owner.extractAnimationsFromSpritesheet(key, row.startingFrame, row.usedFramesPerRow)
+        owner.setAttackAnimationImpactFrame(key, row.impactFrame)
+    }
 }
 
 /** Walking and idle rows of the legacy LPC layout (attacks come from `Creature.extractAttackingAnimation`). */

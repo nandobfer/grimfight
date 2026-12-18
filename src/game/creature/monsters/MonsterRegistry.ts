@@ -103,7 +103,7 @@ MonsterRegistry.register("zombie", Zombie, true, migratedCreatureVisual("zombie"
 MonsterRegistry.register("demonic", Demonic, true, rigAtlasVisualOrDefault("demonic"))
 // MonsterRegistry.register("ice_demonic", IceDemonic)
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton, true, rigAtlasVisualOrDefault("armored_skeleton"))
-MonsterRegistry.register("skeleton_archer", SkeletonArcher)
+MonsterRegistry.register("skeleton_archer", SkeletonArcher, true, rigAtlasVisualOrDefault("skeleton_archer"))
 MonsterRegistry.register("skeleton_assassin", SkeletonAssassin, true, rigAtlasVisualOrDefault("skeleton_assassin"))
 MonsterRegistry.register("skeleton_necromancer", SkeletonNecromancer, true, rigAtlasVisualOrDefault("skeleton_necromancer"))
 MonsterRegistry.register("skeleton_drainer", SkeletonDrainer, true, rigAtlasVisualOrDefault("skeleton_drainer"))

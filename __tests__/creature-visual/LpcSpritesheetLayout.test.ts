@@ -22,11 +22,14 @@ vi.mock("phaser", () => {
 
 import { Game } from "../../src/game/scenes/Game"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { Archer } from "../../src/game/creature/classes/Archer"
+import * as animator from "../../src/game/creature/components/CreatureAnimator"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
+import { SpritesheetCreatureVisualDefinition as Sheet } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import {
     LPC_SPRITESHEET_ANIMATIONS,
+    LPC_SHOOT_ATTACK_ROWS,
     LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME,
     LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
     lpcSpritesheetCycleSeconds,
@@ -40,10 +43,34 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 
 describe("LPC spritesheet layout", () => {
+    it.each(["skeleton_archer", "demonic", "laherce"])("%s applies the shared shot contract exactly once", name => {
+        const original = CreatureVisualRegistry.get(name)!
+        const extract = vi.spyOn(animator, "extractLpcShootAnimations")
+        try {
+            CreatureVisualRegistry.register(name, name === "laherce" ? Sheet.character(name) : Sheet.monster(name))
+            const { scene, anims } = createCreatureScene()
+            const unit = name === "laherce" ? new Archer(scene, name) : MonsterRegistry.create(name, scene)
+            expect(extract).toHaveBeenCalledOnce()
+            expect(extract.mock.calls[0][0]).toBe(unit)
+            for (const [action, row] of Object.entries(LPC_SHOOT_ATTACK_ROWS)) {
+                expect(unit.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
+                directions.forEach((direction, i) => {
+                    const clip = anims.get(creatureAnimationKey(name, action, direction))
+                    const start = row.startingFrame + i * LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW
+                    expect(clip.frames.map(f => Number(f.textureFrame))).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, j) => start + j))
+                    expect(clip.frameRate).toBe(lpcSpritesheetFrameRate(row.usedFramesPerRow))
+                })
+            }
+        } finally {
+            extract.mockRestore()
+            CreatureVisualRegistry.register(name, original)
+        }
+    })
+
     it("drives the rows a default LPC monster plays, direction after direction", ({ onTestFinished }) => {
         const original = CreatureVisualRegistry.get("armored_skeleton")!
         onTestFinished(() => CreatureVisualRegistry.register("armored_skeleton", original))
-        CreatureVisualRegistry.register("armored_skeleton", SpritesheetCreatureVisualDefinition.monster("armored_skeleton"))
+        CreatureVisualRegistry.register("armored_skeleton", Sheet.monster("armored_skeleton"))
         const { scene, anims } = createCreatureScene()
         const skeleton = MonsterRegistry.create("armored_skeleton", scene)
 
