@@ -262,10 +262,21 @@ async function checkCombat(mode = "atlas") {
         const pool = scene.particleBursts
         const burst = pool.burst
         const bursts = []
-        pool.burst = function (style, x, y, count) {
-            const emitted = burst.call(this, style, x, y, count)
-            if (style === "blood") bursts.push({ x, y, emitted, frame: unit.anims.currentFrame.index })
-            return emitted
+        pool.burst = function (style, ...args) {
+            if (style !== "blood") return burst.call(this, style, ...args)
+            // The pool returns the request size even if the emitter is capped. Compare
+            // live identities across this call, before Phaser moves the new particles.
+            const alive = new Set()
+            this.emitters.get(style)?.forEachAlive(particle => alive.add(particle))
+            const requested = burst.call(this, style, ...args)
+            const births = []
+            this.emitters.get(style)?.forEachAlive(particle => {
+                if (alive.has(particle)) return
+                const { x, y } = particle.worldPosition
+                births.push({ x, y })
+            })
+            bursts.push({ frame: unit.anims.currentFrame.index, births })
+            return requested
         }
         game.loop.sleep()
         try {
@@ -374,7 +385,9 @@ async function checkCombat(mode = "atlas") {
         assert(Math.abs(text.x - hit.x) <= 2 && text.y === hit.y - 18)
         assert.equal(hit.fx.length, 1)
         const [fx] = hit.fx
-        assert(fx.emitted > 0 && fx.frame === expected && fx.x === hit.x && fx.y === hit.y)
+        assert.equal(fx.frame, expected)
+        assert(fx.births.some(({ x, y }) => Math.hypot(x - hit.x, y - hit.y) < 0.001),
+            `${mode}/${variant}: no new blood particle at ${hit.target} (${hit.x}, ${hit.y}) on frame ${expected}`)
     }
     const { cast, timing } = result.fight
     assert.deepEqual(timing.effects, { cast: 0, heal: 0, ants: 0, consumed: 0 })

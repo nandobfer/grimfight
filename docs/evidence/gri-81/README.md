@@ -24,7 +24,9 @@ O download aumentou, mas ficou abaixo de 300 KB. A página RGBA encolheu 71,9%. 
 
 ## Combate e tempo
 
-Dois Antonios, Iago e Edno contra Zombie, Skeleton e Slime. A segunda unidade reutilizou a textura e as 20 animações. Após `requestStartRound`, a coleta exige `fighting`, mantém o Zombie ao alcance e bloqueia deslocamentos e ataques concorrentes. Só a escolha da variante é forçada no golpe. O evento `dealt-damage` de Antonio confirma a identidade da vítima, a perda de vida e o novo texto visível (valor arredondado, x ±2 e y −18). A coleta observa o retorno da emissão real de sangue e exige partículas nas coordenadas da vítima no mesmo quadro. Cada golpe também acrescentou ovos no alvo.
+Dois Antonios, Iago e Edno contra Zombie, Skeleton e Slime. A segunda unidade reutilizou a textura e as 20 animações. Após `requestStartRound`, a coleta exige `fighting`, mantém o Zombie ao alcance e bloqueia deslocamentos e ataques concorrentes. Só a escolha da variante é forçada no golpe. O evento `dealt-damage` de Antonio confirma a identidade da vítima, a perda de vida e o novo texto visível (valor arredondado, x ±2 e y −18). Cada golpe também acrescentou ovos no alvo.
+
+**Sangue no impacto:** a coleta compara por identidade as partículas vivas do emissor `blood` antes e depois de `burst`. Registra em `fx[].births` a `worldPosition` de cada partícula nova antes do deslocamento e exige pelo menos uma no ponto atingido no quadro correto. Em `timing.json`, nasceram seis na posição do Zombie por golpe em cada visual. Para o controle negativo, o Playwright interceptou `ParticleBurstPool.ts` e substituiu somente `emitter.explode(count, x, y)` por `void 0` na resposta do Vite, preservando `return count`. Com `GF_TIMING=1`, a coleta falhou no quadro 5 de `atlas/attacking1` (`no new blood particle at zombie`). Sem a interceptação, os quatro impactos passaram.
 
 [Medição comparativa](timing.json): nos dois visuais houve um impacto por variante, nos quadros 5 e 4 respectivamente, ambos no tick 30 de seu golpe a 60 Hz. Corpo 64×64, deslocamento zero, origem (0,5; 0,75) e profundidade estável.
 
