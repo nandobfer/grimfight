@@ -112,7 +112,12 @@ export class CreatureEquipment {
 
     /** Re-applies every equipped item; each one removes its previous application first. */
     reapplyAll() {
-        this.items.forEach((item) => item.reapply(this.owner))
+        for (const item of this.items) {
+            if (!item.applyAfterOtherItems) item.reapply(this.owner)
+        }
+        for (const item of this.items) {
+            if (item.applyAfterOtherItems) item.reapply(this.owner)
+        }
     }
 
     /** Undoes every item still applied when the creature goes away. */
