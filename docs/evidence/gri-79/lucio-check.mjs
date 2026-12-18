@@ -634,6 +634,7 @@ async function novaHitCheck(page) {
             canvas.height = scene.scale.height
             const ctx = canvas.getContext("2d", { willReadFrequently: true })
             const drops = []
+            const strokes = []
             let ring, circle
             ctx.arc = function (x, y, radius, ...args) {
                 CanvasRenderingContext2D.prototype.arc.call(this, x, y, radius, ...args)
@@ -642,7 +643,23 @@ async function novaHitCheck(page) {
                 circle = round({ x: center.x + graphic.x, y: center.y + graphic.y })
             }
             ctx.stroke = function () {
+                // Isolate this stroke from the filled ellipse and any previous outline. Count only
+                // pixels whose alpha increases outside the impact core, in each quadrant around it.
+                const half = 80
+                const x = Math.round(at.x - graphic.x), y = Math.round(at.y - graphic.y)
+                const snapshot = () => this.getImageData(x - half, y - half, half * 2, half * 2).data
+                const before = snapshot()
                 CanvasRenderingContext2D.prototype.stroke.call(this)
+                const after = snapshot()
+                const quadrants = [0, 0, 0, 0]
+                for (let i = 3; i < after.length; i += 4) {
+                    if (after[i] - before[i] < 8) continue
+                    const pixel = (i - 3) / 4
+                    const dx = pixel % (2 * half) - half
+                    const dy = Math.floor(pixel / (2 * half)) - half
+                    if (dx * dx + dy * dy >= 10 ** 2) quadrants[Number(dx >= 0) + 2 * Number(dy >= 0)]++
+                }
+                strokes.push({ shape: circle ? "circle" : "ellipse", quadrants })
                 if (circle) ring = circle
                 circle = null
             }
@@ -654,7 +671,7 @@ async function novaHitCheck(page) {
             graphic.generateTexture(canvas)
             const alpha = ctx.getImageData(Math.round(at.x - graphic.x), Math.round(at.y - graphic.y), 1, 1).data[3]
             // The initial buffer contains only default styles until the tween's first update.
-            return ring || drops.length || alpha ? { step, ring, drops, alpha } : null
+            return ring || drops.length || alpha ? { step, ring, strokes, drops, alpha } : null
         }
         PoisonBubble.prototype.fireAtAngle = function (angle, ...rest) {
             const result = realFireAtAngle.call(this, angle, ...rest)
@@ -762,6 +779,10 @@ async function novaHitCheck(page) {
         const splash = hit.splash
         if (splash && splash.step > hit.step + 3) problems.push(`nova hit: splash delayed from step ${hit.step} to ${splash.step}`)
         if (!splash?.ring || !splash.alpha || distance(splash.ring) > MARK_TOLERANCE) problems.push(`nova hit: no visible ring centered on impact ${JSON.stringify(hit)}`)
+        for (const shape of ["ellipse", "circle"]) {
+            const stroke = splash?.strokes.find((entry) => entry.shape === shape)
+            if (!stroke || stroke.quadrants.some((count) => count < 4)) problems.push(`nova hit: invisible ${shape} stroke around impact: ${JSON.stringify(stroke)}`)
+        }
         // Maximum travel plus wobble, at the bubble's visual scale.
         if (splash?.drops.length !== 12 || splash.drops.some((drop) => distance(drop) > (24 + 3) * 3)) problems.push(`nova hit: expected 12 drops around impact ${JSON.stringify(hit)}`)
         if (!hit.destroyedAfter) problems.push("nova hit: the bubble kept flying after the hit")

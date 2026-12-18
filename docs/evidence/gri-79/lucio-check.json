@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:7179/",
-  "checkedAt": "2026-12-18T04:43:24.435Z",
+  "checkedAt": "2026-12-18T04:46:46.979Z",
   "environment": {
     "platform": "Linux 7.0.0-44-generic",
     "cpus": 8,
@@ -968,8 +968,8 @@
                 "y": 536
               },
               "active": true,
-              "aimDeg": -106.1,
-              "velocityDeg": -106.1,
+              "aimDeg": -91,
+              "velocityDeg": -91,
               "speed": 150
             }
           ]
@@ -1005,8 +1005,8 @@
                 "y": 536
               },
               "active": true,
-              "aimDeg": -145.5,
-              "velocityDeg": -145.5,
+              "aimDeg": -106.3,
+              "velocityDeg": -106.3,
               "speed": 150
             }
           ]
@@ -1042,15 +1042,15 @@
                 "y": 536
               },
               "active": true,
-              "aimDeg": -145.5,
-              "velocityDeg": -145.5,
+              "aimDeg": -106.3,
+              "velocityDeg": -106.3,
               "speed": 150
             }
           ]
         },
         {
           "index": 3,
-          "step": 607,
+          "step": 610,
           "state": "fighting",
           "key": "lucio-attacking1-up",
           "action": "attacking1",
@@ -1063,7 +1063,7 @@
           },
           "bubbles": [
             {
-              "step": 607,
+              "step": 610,
               "kind": "attack",
               "during": "attack",
               "from": {
@@ -1079,8 +1079,8 @@
                 "y": 536
               },
               "active": true,
-              "aimDeg": -145.5,
-              "velocityDeg": -145.5,
+              "aimDeg": -106.3,
+              "velocityDeg": -106.3,
               "speed": 150
             }
           ]
@@ -1359,7 +1359,7 @@
           ]
         },
         {
-          "step": 507,
+          "step": 510,
           "state": "fighting",
           "facing": "up",
           "lucioAt": {
@@ -1368,7 +1368,7 @@
           },
           "bubbles": [
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1389,7 +1389,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1410,7 +1410,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1431,7 +1431,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1452,7 +1452,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1473,7 +1473,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1494,7 +1494,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1515,7 +1515,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1536,7 +1536,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1557,7 +1557,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1578,7 +1578,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1599,7 +1599,7 @@
               "speed": 150
             },
             {
-              "step": 507,
+              "step": 510,
               "kind": "nova",
               "during": "nova",
               "from": {
@@ -1622,7 +1622,7 @@
           ],
           "plays": [
             {
-              "step": 507,
+              "step": 510,
               "key": "lucio-casting-up",
               "frameRate": 14,
               "repeat": 0
@@ -1630,7 +1630,7 @@
           ]
         }
       ],
-      "steps": 607,
+      "steps": 610,
       "bubbleOffsetY": -16,
       "castingOnScreen": {
         "runs": [
@@ -1660,7 +1660,7 @@
         "steps": 4
       },
       "novaHit": {
-        "steps": 32,
+        "steps": 49,
         "abilityName": "Poison Nova",
         "launched": [
           {
@@ -1810,17 +1810,17 @@
         ],
         "hits": [
           {
-            "step": 27,
+            "step": 41,
             "state": "fighting",
             "victim": "skeleton",
             "onTarget": true,
             "bubbleAt": {
               "x": 383,
-              "y": 455
+              "y": 420
             },
             "victimAt": {
               "x": 383,
-              "y": 429.9
+              "y": 394.9
             },
             "aimDeg": 270,
             "from": {
@@ -1831,76 +1831,96 @@
             "splashDepth": 10000,
             "destroyedAfter": true,
             "splash": {
-              "step": 29,
+              "step": 43,
               "ring": {
                 "x": 383,
-                "y": 455
+                "y": 420
               },
+              "strokes": [
+                {
+                  "shape": "ellipse",
+                  "quadrants": [
+                    330,
+                    330,
+                    320,
+                    320
+                  ]
+                },
+                {
+                  "shape": "circle",
+                  "quadrants": [
+                    261,
+                    261,
+                    264,
+                    266
+                  ]
+                }
+              ],
               "drops": [
                 {
-                  "x": 397.1,
-                  "y": 452.4
+                  "x": 400.5,
+                  "y": 422.1
                 },
                 {
-                  "x": 402.6,
-                  "y": 469.8
+                  "x": 398,
+                  "y": 428.7
                 },
                 {
-                  "x": 392.9,
-                  "y": 472.3
+                  "x": 393.6,
+                  "y": 440.7
                 },
                 {
-                  "x": 385.1,
-                  "y": 469.5
+                  "x": 381.2,
+                  "y": 438.9
                 },
                 {
-                  "x": 374.2,
-                  "y": 471.9
+                  "x": 375.4,
+                  "y": 431.3
                 },
                 {
-                  "x": 365.5,
-                  "y": 458.9
+                  "x": 367.1,
+                  "y": 431.6
                 },
                 {
-                  "x": 360.5,
-                  "y": 450.8
+                  "x": 362.4,
+                  "y": 425.6
                 },
                 {
-                  "x": 371.7,
-                  "y": 445.2
+                  "x": 362.8,
+                  "y": 410.9
                 },
                 {
-                  "x": 370.4,
-                  "y": 429.5
+                  "x": 372.7,
+                  "y": 403
                 },
                 {
-                  "x": 381.1,
-                  "y": 432.8
+                  "x": 382.7,
+                  "y": 401
                 },
                 {
-                  "x": 391.5,
-                  "y": 439.3
+                  "x": 395.8,
+                  "y": 399.6
                 },
                 {
-                  "x": 399.7,
-                  "y": 443.8
+                  "x": 402.4,
+                  "y": 413.4
                 }
               ],
               "alpha": 56
             }
           },
           {
-            "step": 30,
+            "step": 47,
             "state": "fighting",
             "victim": "skeleton",
             "onTarget": true,
             "bubbleAt": {
-              "x": 346.8,
-              "y": 457.2
+              "x": 325.5,
+              "y": 420.4
             },
             "victimAt": {
               "x": 383,
-              "y": 432.4
+              "y": 399.9
             },
             "aimDeg": 240,
             "from": {
@@ -1911,119 +1931,139 @@
             "splashDepth": 10000,
             "destroyedAfter": true,
             "splash": {
-              "step": 32,
+              "step": 49,
               "ring": {
-                "x": 346.8,
-                "y": 457.2
+                "x": 325.5,
+                "y": 420.4
               },
-              "drops": [
+              "strokes": [
                 {
-                  "x": 365,
-                  "y": 458.6
+                  "shape": "ellipse",
+                  "quadrants": [
+                    327,
+                    320,
+                    330,
+                    323
+                  ]
                 },
                 {
-                  "x": 358.4,
-                  "y": 467.2
-                },
-                {
-                  "x": 357.4,
-                  "y": 473.4
-                },
-                {
-                  "x": 345.5,
-                  "y": 476
-                },
-                {
-                  "x": 333.1,
-                  "y": 476.4
-                },
-                {
-                  "x": 332.7,
-                  "y": 467.1
-                },
-                {
-                  "x": 321,
-                  "y": 457.1
-                },
-                {
-                  "x": 325,
-                  "y": 449.7
-                },
-                {
-                  "x": 337.8,
-                  "y": 445.9
-                },
-                {
-                  "x": 345.8,
-                  "y": 433.4
-                },
-                {
-                  "x": 353.9,
-                  "y": 443.4
-                },
-                {
-                  "x": 368.8,
-                  "y": 442.1
+                  "shape": "circle",
+                  "quadrants": [
+                    267,
+                    263,
+                    260,
+                    257
+                  ]
                 }
               ],
-              "alpha": 56
+              "drops": [
+                {
+                  "x": 351.8,
+                  "y": 421.1
+                },
+                {
+                  "x": 338.2,
+                  "y": 428.3
+                },
+                {
+                  "x": 336.7,
+                  "y": 438.3
+                },
+                {
+                  "x": 328.9,
+                  "y": 444.2
+                },
+                {
+                  "x": 313.6,
+                  "y": 442
+                },
+                {
+                  "x": 306.6,
+                  "y": 427.9
+                },
+                {
+                  "x": 301,
+                  "y": 418.5
+                },
+                {
+                  "x": 307.1,
+                  "y": 409.1
+                },
+                {
+                  "x": 313.2,
+                  "y": 402.8
+                },
+                {
+                  "x": 323,
+                  "y": 394.3
+                },
+                {
+                  "x": 335,
+                  "y": 394.3
+                },
+                {
+                  "x": 347.2,
+                  "y": 412.2
+                }
+              ],
+              "alpha": 71
             }
           }
         ],
         "pulses": [
           {
-            "step": 28,
+            "step": 42,
             "target": "skeleton",
             "victimAt": {
               "x": 383,
-              "y": 430.7
+              "y": 395.7
             },
             "type": "poison",
             "label": "Poison Nova",
-            "damage": 20,
+            "damage": 32,
             "healthBefore": 10000000,
-            "healthAfter": 9999980,
+            "healthAfter": 9999968,
             "texts": [
               {
-                "text": "20",
-                "x": 382,
-                "y": 412.7
+                "text": "32",
+                "x": 381,
+                "y": 377.7
               }
             ],
             "fx": [
               {
                 "type": "poison",
                 "x": 383,
-                "y": 430.7,
+                "y": 395.7,
                 "owner": "skeleton",
                 "onVictim": true
               }
             ]
           },
           {
-            "step": 31,
+            "step": 48,
             "target": "skeleton",
             "victimAt": {
               "x": 383,
-              "y": 433.2
+              "y": 400.7
             },
             "type": "poison",
             "label": "Poison Nova",
-            "damage": 18,
-            "healthBefore": 9999980,
-            "healthAfter": 9999962,
+            "damage": 14,
+            "healthBefore": 9999968,
+            "healthAfter": 9999953,
             "texts": [
               {
-                "text": "18",
+                "text": "14",
                 "x": 382,
-                "y": 415.2
+                "y": 382.7
               }
             ],
             "fx": [
               {
                 "type": "poison",
                 "x": 383,
-                "y": 433.2,
+                "y": 400.7,
                 "owner": "skeleton",
                 "onVictim": true
               }
@@ -2038,61 +2078,61 @@
         {
           "name": "lucio",
           "visual": "atlas",
-          "frame": "attacking1_up_1",
+          "frame": "attacking1_up_0",
           "consistent": true
         },
         {
           "name": "lucio",
           "visual": "atlas",
-          "frame": "attacking1_up_1",
+          "frame": "attacking1_up_0",
           "consistent": true
         },
         {
           "name": "dranho",
           "visual": "atlas",
-          "frame": "casting_up_4",
+          "frame": "casting_up_2",
           "consistent": true
         },
         {
           "name": "iago",
           "visual": "atlas",
-          "frame": "walking_up_5",
+          "frame": "walking_up_3",
           "consistent": true
         },
         {
           "name": "arthas",
           "visual": "atlas",
-          "frame": "walking_up_5",
+          "frame": "walking_up_3",
           "consistent": true
         },
         {
           "name": "silvia",
           "visual": "legacy",
-          "frame": 41,
+          "frame": 39,
           "consistent": true
         },
         {
           "name": "skeleton",
           "visual": "atlas",
-          "frame": "walking_right_5",
+          "frame": "walking_right_3",
           "consistent": true
         },
         {
           "name": "skeleton",
           "visual": "atlas",
-          "frame": "walking_down_5",
+          "frame": "walking_down_3",
           "consistent": true
         },
         {
           "name": "zombie",
           "visual": "atlas",
-          "frame": "walking_down_5",
+          "frame": "walking_down_3",
           "consistent": true
         },
         {
           "name": "armored_skeleton",
           "visual": "legacy",
-          "frame": 135,
+          "frame": 133,
           "consistent": true
         },
         {
@@ -2105,53 +2145,64 @@
       "stillFightingAfterCapture": true
     },
     "combat": {
-      "steps": 781,
-      "gameSeconds": 13,
+      "steps": 862,
+      "gameSeconds": 14.4,
       "state": "idle",
       "played": {
-        "lucio-attacking1-up": 985,
-        "dranho-casting-up": 777,
-        "iago-walking-up": 31,
-        "arthas-walking-up": 31,
-        "silvia-attacking1-up": 252,
-        "skeleton-walking-right": 115,
-        "skeleton-walking-down": 20,
-        "zombie-attacking1-down": 198,
-        "armored_skeleton-walking-left": 48,
-        "slime-walking-left": 208,
-        "skeleton-attacking1-right": 240,
+        "lucio-attacking1-up": 994,
+        "dranho-casting-up": 857,
+        "iago-walking-up": 45,
+        "arthas-walking-up": 43,
+        "silvia-walking-up": 11,
+        "skeleton-walking-right": 175,
+        "skeleton-walking-down": 19,
+        "zombie-walking-down": 11,
+        "armored_skeleton-walking-down": 14,
+        "slime-walking-left": 148,
+        "silvia-attacking2-up": 84,
+        "zombie-attacking1-down": 363,
+        "armored_skeleton-walking-left": 40,
         "iago-attacking1-up": 50,
         "arthas-attacking1-up": 80,
-        "armored_skeleton-attacking1-left": 270,
-        "iago-attacking2-left": 307,
-        "skeleton-attacking2-right": 74,
-        "silvia-attacking2-up": 141,
-        "arthas-walking-right": 75,
-        "arthas-attacking2-right": 320,
-        "zombie-attacking2-down": 240,
-        "iago-walking-left": 91,
-        "silvia-casting-right": 7,
-        "slime-idle-down": 62,
-        "iago-idle-left": 2,
-        "silvia-idle-right": 1,
-        "lucio-attacking2-up": 574,
-        "iago-attacking1-left": 300,
-        "dranho-idle-up": 4,
-        "arthas-attacking1-right": 273,
-        "slime-idle-left": 1,
-        "slime-attacking2-left": 48,
-        "slime-attacking1-left": 7,
-        "armored_skeleton-attacking2-left": 120,
-        "arthas-idle-right": 2,
+        "skeleton-attacking1-right": 109,
+        "armored_skeleton-attacking1-left": 390,
+        "iago-attacking1-left": 617,
+        "silvia-attacking1-up": 152,
+        "skeleton-attacking2-right": 60,
+        "arthas-walking-right": 82,
+        "arthas-attacking2-right": 336,
+        "iago-walking-left": 47,
+        "slime-attacking1-left": 236,
+        "silvia-casting-left": 4,
+        "silvia-attacking1-left": 17,
+        "dranho-idle-up": 2,
+        "lucio-attacking2-up": 728,
+        "arthas-idle-right": 1,
+        "silvia-idle-left": 1,
+        "dranho-casting-right": 2,
+        "silvia-attacking1-right": 221,
+        "slime-idle-down": 247,
+        "dranho-idle-right": 1,
+        "iago-idle-left": 1,
+        "armored_skeleton-attacking2-left": 60,
+        "slime-idle-left": 21,
+        "zombie-attacking2-down": 130,
+        "slime-attacking2-left": 184,
+        "slime-walking-up": 216,
+        "arthas-attacking1-right": 320,
         "lucio-casting-up": 2,
-        "silvia-attacking1-right": 36,
+        "slime-idle-up": 2,
+        "iago-attacking2-left": 102,
+        "slime-attacking2-up": 57,
+        "silvia-casting-up": 13,
         "zombie-idle-down": 1,
-        "armored_skeleton-idle-left": 44,
-        "zombie-attacking2-left": 220,
-        "armored_skeleton-attacking2-right": 60,
-        "armored_skeleton-attacking1-right": 3,
-        "lucio-idle-up": 1,
-        "zombie-attacking1-left": 121
+        "armored_skeleton-idle-left": 1,
+        "zombie-attacking1-left": 356,
+        "armored_skeleton-attacking1-right": 296,
+        "slime-attacking1-down": 6,
+        "slime-idle-right": 1,
+        "slime-attacking2-right": 26,
+        "armored_skeleton-attacking2-right": 60
       },
       "bodies": {
         "lucio": [
@@ -2180,61 +2231,62 @@
         ],
         "slime": [
           "64x64@0,0",
-          "32x32@0,0"
+          "32x32@0,0",
+          "16x16@0,0"
         ]
       },
       "depthChecks": {
         "lucio": {
-          "samples": 52,
-          "gridRow": 52,
+          "samples": 56,
+          "gridRow": 56,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "dranho": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "iago": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "arthas": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "silvia": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 16,
+          "gridRow": 16,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "skeleton": {
-          "samples": 14,
-          "gridRow": 14,
+          "samples": 11,
+          "gridRow": 11,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "zombie": {
-          "samples": 26,
-          "gridRow": 26,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "armored_skeleton": {
-          "samples": 18,
-          "gridRow": 18,
+          "samples": 28,
+          "gridRow": 28,
           "notUpdatedByGame": 0,
           "mismatches": []
         },
         "slime": {
-          "samples": 11,
-          "gridRow": 11,
+          "samples": 38,
+          "gridRow": 38,
           "notUpdatedByGame": 0,
           "mismatches": []
         }

@@ -17,8 +17,8 @@ migration criteria in `docs/evidence/gri-36/README.md`.
 | Evidence scripts | `lucio-check.mjs` (`lucio-check.json`), `portraits-check.mjs` (`portraits-check.json`), `run-in-docker.sh` |
 
 `lucio-check.json` retains the preview and atlas load measurements from review round 1. Review round 2
-repeats the affected sections and `portraits-check.json` with `GF_ONLY=battle,cost GF_COST_SECONDS=45`,
-then refreshes `battle` alone after synchronizing the tween clock. The JSON records each collection time.
+repeats the affected sections and `portraits-check.json` with `GF_ONLY=battle,cost GF_COST_SECONDS=45`.
+Review round 3 refreshes `battle` alone to measure both splash outlines. The JSON records each collection time.
 Results: `ok: true` with 0 problems, and
 "portraits check passed".
 
@@ -124,16 +124,22 @@ Chromium, SwiftShader), on the Vite dev server of this branch.
 | Roster | Lucio ×2, Dranho, Iago and Arthas (atlas), Silvia (SVG), against skeletons and a zombie (atlas), an Armored Skeleton (LPC) and a Slime (procedural) |
 | Created unit | texture `lucio` (706x299 atlas page), frame `idle_down_0`, sprite 64x64, origin 0.5, 0.75, body `64x64@0,0` |
 | Repeated units | 1 texture and 20 animation definitions; more Lucios add nothing |
-| Fight (13 s of game time, stepped at 60 FPS) | body always `64x64@0,0`; drawn at the depth of its grid row in 52 of 52 samples (`battle-lucio.webp`, taken while fighting, with atlas and legacy units on screen) |
+| Fight (14.4 s of game time, stepped at 60 FPS) | body always `64x64@0,0`; drawn at the depth of its grid row in 56 of 56 samples (`battle-lucio.webp`, taken while fighting, with atlas and legacy units on screen) |
 | Attacks (one Lucio and Iago against an isolated skeleton, in `fighting`; nothing on Lucio replaced) | `attacking2, attacking1, attacking2, attacking1`; each lands on its configured impact frame (4 and 5) and fires exactly one poison bubble. Read after the real launch: the bubble is in flight, its start point and position are (x, y − 16) of Lucio, and its body velocity points at the angle it was aimed (±1°) |
 | Poison Nova | cast in `fighting`; its 12 bubbles leave together on the cast step. Read after the real `fireAtAngle`: each is in flight from (x, y − 16), its velocity points at its own launch angle (±1°), and the 12 directions are evenly spaced around the full circle (every 30°). `lucio-casting-<facing>` is played by name with `frameRate: 14`, `repeat: 0` |
-| Poison Nova on a target (`battle.attacks.novaHit`: Lucio alone, basic attacks off, one skeleton) | The 270° bubble hits at (383, 455) on step 27 and disappears. The first splash drawing on step 29 has its ring at (383, 455), alpha 56 at impact and 12 drops. A second bubble hits on step 30. The poison pulses on steps 28 and 31 remove 20 and 18 health, with matching damage text and one animated PoisonHit each at the skeleton's position. |
+| Poison Nova on a target (`battle.attacks.novaHit`: Lucio alone, basic attacks off, one skeleton) | The 270° bubble hits at (383, 420) on step 41 and disappears. The first splash drawing on step 43 has its ring at (383, 420), alpha 56 at impact and 12 drops. A second bubble hits on step 47. The poison pulses on steps 42 and 48 remove 32 and 15 health, with damage text and one animated PoisonHit each at the skeleton's position. |
 | Casting on screen, atlas vs SVG (same stepped fight with each visual) | identical: 7 frames at 71.43 ms per frame (a 500 ms clip) with both. In both, the class's next attack replaces it on the step after the cast (`lucio-casting-up` → `lucio-attacking2-up`) |
 
 The probe advances the splash tween and replays the first drawing from the new Graphics buffer on a
 transparent canvas. It checks a painted impact pixel, the ring center and the world coordinates of all
 12 green drops (without counting shadows or highlights). Each pulse must return a playing, visible
 `PoisonHit` in the scene with the poison texture at the skeleton's coordinates.
+
+For each stroke separately, the probe compares pixels immediately before and after `stroke()` outside
+the central 10 px radius. Each quadrant needs at least four pixels with an alpha increase of 8/255 or
+more. The first ellipse contributed [330, 330, 320, 320] pixels and the circle [261, 261, 264, 266].
+With both splash line alphas set to zero in a temporary copy of `PoisonBubble.ts`, Playwright failed
+both checks (zero in all quadrants), despite center alpha 56 and 12 drops. Restoring the original passed.
 
 `castAbility` clears `casting` right after launching the bubbles, so the next attack replaces the casting
 clip at once. This happens with the legacy SVG as well. The migration keeps that behavior and does not
