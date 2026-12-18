@@ -1362,10 +1362,13 @@ export class Game extends Scene {
 
     /** Persists the run progress (once per batch, never while a saved run is loading). */
     saveProgress() {
-        this.runPersistence.request("progress", () => JSON.stringify(this.getProgress()))
+        this.runPersistence.request("progress", (charactersJson) => {
+            const characters: CharacterDto[] | undefined = charactersJson === undefined ? undefined : JSON.parse(charactersJson)
+            return JSON.stringify(this.getProgress(characters))
+        })
     }
 
-    getProgress() {
+    getProgress(characters?: CharacterDto[]) {
         const progress: GameProgressDto = {
             floor: this.floor,
             playerGold: this.playerGold,
@@ -1377,12 +1380,11 @@ export class Game extends Scene {
             claimedItemChoiceFloors: Array.from(this.claimedItemChoiceFloors.values()),
             runId: this.runProgression.runId,
         }
-        progress.record = this.getCurrentRecord(progress)
+        progress.record = this.getCurrentRecord(progress, characters)
         return progress
     }
 
-    getCurrentRecord(progress: GameProgressDto) {
-        const characters = this.getSavedCharacters()
+    getCurrentRecord(progress: GameProgressDto, characters = this.getSavedCharacters()) {
         const record: GameRecord = {
             augments: progress.playerAugments,
             comp: characters,

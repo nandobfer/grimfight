@@ -93,6 +93,8 @@ independent eye lag, striking lobe and spray. See [measurements and comparison](
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Gelatinous rig and skin | `assets-src/creatures/rig/gelatinous.ts`, `assets-src/creatures/slime/slime.skin.ts`, `assets-src/creatures/slime/parts/*.svg` |
 | Slime atlas | `public/assets/spritesheets/monsters/slime-rig.{png,json}` |
+| Skeleton Assassin skin | `assets-src/creatures/skeleton_assassin/skeleton_assassin.skin.ts`, `assets-src/creatures/skeleton_assassin/parts/*.svg` |
+| Skeleton Assassin atlas | `public/assets/spritesheets/monsters/skeleton_assassin-rig.{png,json}` |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
 | Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri, edno, lucio, antonio, sorita) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
@@ -517,6 +519,14 @@ both `meta.legacy.attacks` point to the same row; there is no `meta.legacy.casti
 Only the atlas has the family's channel loop. Frost Barrage does not wait for it.
 `Skeleton.extractSkeletonSpellcast` applies the single LPC attack for the four skeleton casters.
 Remove only the Cryomancer migration to restore its sheet through `rigAtlasVisualOrDefault`.
+
+### Skeleton Assassin (GRI-41)
+
+The Skeleton Assassin equips the same bones with a graphite hood, a belted coat,
+boots and a dagger on `handR`. Its thrust and slash use the Skeleton clip timeline with
+Assassin poses; their trails follow the weapon. The walk adjusts the pelvis from the lowest
+sole corner in each view. Shadow Strike still hits on dash completion, independently of the
+basic strikes and the fallback casting loop. See [browser evidence and reversal](evidence/gri-41/README.md).
 
 ## Ymir, the frost giant (GRI-64)
 

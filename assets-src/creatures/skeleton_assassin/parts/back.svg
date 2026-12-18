@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="b-coat"><use href="#sa-coat"/></g>
+  <g id="b-hood">
+    <use href="#sa-mantle"/>
+    <path fill="url(#sa-cloth)" stroke="#111117" d="M19 23Q19 10 32 10Q45 10 45 23Q44 30 32 36Q20 30 19 23Z"/>
+    <path fill="#17161e" d="M20 19L29 27L25 17L32 24L41 15L36 27L44 21L32 35Z"/>
+    <path fill="#34333e" d="M28 19L33 22L39 16L32 32Z"/>
+    <path stroke="#55545e" fill="none" d="M21 19Q23 13 31 12M36 26L42 20"/>
+  </g>
+  <g id="b-blade"><use href="#f-blade"/></g>
+  <g id="b-boot-l"><use href="#f-boot-l"/></g><g id="b-boot-r"><use href="#f-boot-r"/></g>
+</svg>

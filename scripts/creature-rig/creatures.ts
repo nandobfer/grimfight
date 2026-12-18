@@ -12,6 +12,7 @@ import { ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creat
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
 import { JACROST_FEET, JACROST_POSES, JACROST_RIG, JACROST_SKIN } from "../../assets-src/creatures/jacrost/jacrost.skin.ts"
 import { ZOMBIE_POSES, ZOMBIE_RIG, ZOMBIE_SKIN } from "../../assets-src/creatures/zombie/zombie.skin.ts"
+import { ASSASSIN_POSES, ASSASSIN_RIG, ASSASSIN_SKIN } from "../../assets-src/creatures/skeleton_assassin/skeleton_assassin.skin.ts"
 import { SLIME_POSES, SLIME_RIG, SLIME_SKIN, SLIME_FEET } from "../../assets-src/creatures/slime/slime.skin.ts"
 import { CRYOMANCER_POSES, CRYOMANCER_SKIN } from "../../assets-src/creatures/skeleton_cryomancer/skeleton_cryomancer.skin.ts"
 import { MEGUMIN_POSES, MEGUMIN_RIG, MEGUMIN_SKIN } from "../../assets-src/creatures/megumin/megumin.skin.ts"
@@ -797,6 +798,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...monsterPaths("skeleton_cryomancer", { attacks: LPC_SPELLCASTER_ATTACK_ROWS }),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "skeleton_assassin",
+        kind: "monster",
+        rig: ASSASSIN_RIG,
+        skin: ASSASSIN_SKIN,
+        poses: ASSASSIN_POSES,
+        skinDir: "assets-src/creatures/skeleton_assassin",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...monsterPaths("skeleton_assassin"),
         initialFrame: INITIAL_FRAME,
     },
 ]

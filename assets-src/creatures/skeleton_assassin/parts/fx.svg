@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="sa-cut">
+    <path fill="#e4caaa" opacity=".8" d="M-14 -3Q-15 10 0 13L0 7Q-10 7 -14 -3Z"/>
+    <path fill="#fffbe8" d="M-14 -3Q-14 8 0 12V13Q-15 10 -14 -3Z"/>
+  </g>
+  <g id="sa-flash"><path fill="#fffce6" d="M0 7L.8 11L5 12L.8 13L0 15L-.8 13L-5 12L-.8 11Z"/></g>
+  <g id="f-cut"><use href="#sa-cut" x="44.5" y="43"/></g><g id="f-flash"><use href="#sa-flash" x="44.5" y="43"/></g>
+  <g id="b-cut"><use href="#f-cut" transform="translate(89 0) scale(-1 1)"/></g><g id="b-flash"><use href="#f-flash"/></g>
+  <g id="s-cut"><use href="#sa-cut" transform="translate(35 43) scale(-1 1)"/></g><g id="s-flash"><use href="#sa-flash" x="35" y="43"/></g>
+</svg>

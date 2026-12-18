@@ -184,7 +184,8 @@ describe("Game Scene contracts", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
 
         expect(source).toContain("saveProgress()")
-        expect(source).toContain('this.runPersistence.request("progress", () => JSON.stringify(this.getProgress()))')
+        expect(source).toContain('this.runPersistence.request("progress", (charactersJson) => {')
+        expect(source).toContain("return JSON.stringify(this.getProgress(characters))")
         expect(source).toContain("loadProgress()")
         expect(source).toContain('this.runPersistence.read("progress")')
         expect(source).toContain("sanitizeProgress(saved.value, registryCatalog)")
