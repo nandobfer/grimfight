@@ -111,6 +111,17 @@
         "json": "ffb0ceea04a2cd7bd2031d65e8c820236519bbb9f95543dcaf7aec20bc7c4e7b"
       }
     },
+    "melisandre": {
+      "legacyMedianMs": 275.9,
+      "atlasMedianMs": 276.7,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-74/melisandre-check.json#load",
+      "measuredAt": "2026-12-17T21:59:09.678Z",
+      "atlasSha256": {
+        "png": "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928",
+        "json": "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
+      }
+    },
     "grok": {
       "legacyMedianMs": 310,
       "atlasMedianMs": 294,

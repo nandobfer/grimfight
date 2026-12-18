@@ -168,7 +168,7 @@ CharacterRegistry.register("yue", Yue, rigAtlasVisualOrSvg("yue"))
 // Rig atlas (GRI-73), or its SVG sheet per the debug menu choice; without its `RIG_ATLAS_MIGRATIONS`
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("jacrost", Jacrost, rigAtlasVisualOrSvg("jacrost"))
-CharacterRegistry.register("melisandre", Melisandre, SvgSpritesheetCreatureVisualDefinition.character("melisandre"))
+CharacterRegistry.register("melisandre", Melisandre, rigAtlasVisualOrSvg("melisandre"))
 // Rig atlas pilots (GRI-35/GRI-36): atlas or legacy visual per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
 CharacterRegistry.register("dranho", Dranho, migratedCreatureVisual("dranho"))
 // Rig atlas (GRI-75), or his SVG sheet per the debug menu choice; without his `RIG_ATLAS_MIGRATIONS`

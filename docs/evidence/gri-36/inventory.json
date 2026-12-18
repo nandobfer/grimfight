@@ -994,6 +994,42 @@
       }
     },
     {
+      "creature": "melisandre",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/melisandre.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 50120,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/melisandre.png",
+        "page": "752x321x4",
+        "rgbaBytes": 965568,
+        "rgbaKiB": 942.9,
+        "fileBytes": 254129,
+        "pngBytes": 203675,
+        "playedFrames": 136,
+        "namedFrames": 124,
+        "uniqueFrames": 124
+      },
+      "rgbaRatio": 0.327,
+      "loadTime": {
+        "legacyMedianMs": 275.9,
+        "atlasMedianMs": 276.7,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-74/melisandre-check.json#load",
+        "measuredAt": "2026-12-17T21:59:09.678Z",
+        "atlasSha256": {
+          "png": "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928",
+          "json": "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
+        }
+      }
+    },
+    {
       "creature": "grok",
       "kind": "character",
       "before": {
