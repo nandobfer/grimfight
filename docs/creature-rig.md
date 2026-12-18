@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69, GRI-75, GRI-74)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69, GRI-75, GRI-74, GRI-54)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -46,6 +46,10 @@ the red priestess of Game of Thrones (owner decision, plan v2): slender adult bu
 hair, crimson gown, ruby choker and wine-dark cloak; a fireball gathered and thrown in her first
 attack, the ruby flaring while flames leave her palms in the second, and flames that flicker in three
 phases (`withFlamePhases` in her skin).
+Grok (GRI-54), the berserker, replaces a standard LPC sheet like Maximus and Rukia: a stocky bare-chested
+rig with a mohawk and a hatchet in each hand (owner decision: the legacy sheet's knife and swept lock
+were dropped), a hooking cut and a double overhead chop on the LPC thrust and slash timing, and a
+fury flex as the added casting loop; the Berserker tint applies to the atlas sprite.
 
 | Item | Path |
 | --- | --- |
@@ -54,13 +58,13 @@ phases (`withFlamePhases` in her skin).
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts`, `assets-src/creatures/rig/bowHold.ts` (archers: arm reach and bow aim) |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/`; Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`) |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -111,6 +115,11 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   Ragnaros (GRI-71) keeps the angular basalt head with a crown of flame horns, the basalt torso
   cracked with lava around a magma core, the shoulder flames, the magma fists and the lava hammer
   Sulfuras of `ragnaros.svg`.
+  Grok (GRI-54) keeps the pale bare skin and stocky bare torso, the blue eyes, the golden hair
+  colour, the baggy brown shorts with a dark rope belt, the bare feet and the pale slash sweep of
+  `grok.png`. On the owner's request his rig has its own weapon and hair: a hatchet in each hand and
+  a barbarian mohawk (shaved sides, spiked crest from brow to nape) instead of the knife and the
+  swept lock of the sheet.
   Robilton (GRI-75) keeps the grey hair and beard, peach face, purple leather coat with the dark
   chest plate, violet trim and diamond rune, dark legs, and the dark wood bow with a lavender string
   and violet arrow rest of `robilton.svg`, carried on screen right from the front and on screen left
@@ -229,6 +238,12 @@ skeleton or the poses other creatures were exported with.
   line of sight in the front and back views. Seen from behind, the slam comes down from overhead to
   hit the ground just ahead, beside the hip. The slam dust stays on the ground (`root` bone), where
   the staff head lands in each view; the jab flash is on the staff head.
+- **A weapon in each hand (Grok, GRI-54):** `armedRig` adds one `weapon` bone only. A creature that
+  wields two weapons adds a second bone in its own skin, without touching `armedRig`:
+  `dualArmedRig` (`grok.skin.ts`) takes `armedRig(rig, "handR")` and adds `weaponL`, a child of
+  `handL` jointed at its grip in every view. Each weapon turns at its own wrist. Every other creature
+  keeps its exact skeleton (`--check` stays green), and `GrokRig.test.ts` checks that both hatchets
+  are in every frame of every clip, gripped by their fists.
 - **Staff (Megumin, Yue):** `staffAt(pose, tilt, hand)` (`assets-src/creatures/rig/staff.ts`) turns
   the `weapon` bone so the staff stands at a fixed screen angle per view whatever the arm does. It is
   the one copy of that chain math: Megumin holds her staff in the near hand (`handL`), Yue (GRI-72) in
@@ -718,7 +733,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
   (Rokmora, GRI-70, Yue, GRI-72, Jacrost, GRI-73, Fandral, GRI-69, Robilton, GRI-75, and Melisandre, GRI-74) registers its SVG sheet again on its own, so removing the entry is the whole
-  reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia and Melo) falls
+  reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia, Melo and Grok) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
   registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
   a separate legacy attack sheet (Arthas, Lalatina) does the same: `migratedCreatureVisual` falls

@@ -39,6 +39,7 @@ import { RAGNAROS_POSES, RAGNAROS_RIG, RAGNAROS_SKIN } from "../../assets-src/cr
 import { STATIKK_POSES, STATIKK_RIG, STATIKK_SKIN } from "../../assets-src/creatures/statikk/statikk.skin.ts"
 import { ROBILTON_POSES, ROBILTON_RIG, ROBILTON_SKIN } from "../../assets-src/creatures/robilton/robilton.skin.ts"
 import { MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN } from "../../assets-src/creatures/melisandre/melisandre.skin.ts"
+import { GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok/grok.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -620,6 +621,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Replaces the standard SVG: `characters/melisandre.{png,json}` next to `melisandre.svg` (GRI-74).
         ...characterPaths("melisandre"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "grok",
+        kind: "character",
+        rig: GROK_RIG,
+        skin: GROK_SKIN,
+        poses: GROK_POSES,
+        skinDir: "assets-src/creatures/grok",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        // Standard LPC rows: the atlas is `characters/grok-rig.*`; the LPC `characters/grok.png` stays for the reversal (GRI-54).
+        ...characterPaths("grok", "lpc"),
         initialFrame: INITIAL_FRAME,
     },
 ]
