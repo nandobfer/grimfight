@@ -12,11 +12,21 @@
 6. Configure o corpo após a escala visual. `applyCombatBounds` em `CombatGeometry` converte limites do mundo para medidas locais incluindo a origem do sprite. A Explosion usa `ExplosionDamageWindow` em `preUpdate` com tempo de combate; libera overlaps antes de terminar a fumaça, ou oculta o sprite se a arte terminar primeiro. Interrupção e fim da rodada liberam ambos. Para efeitos com dois pontos móveis mantenha o posicionamento no jogo e pré-renderize apenas as partes independentes da trajetória.
 7. Rode `pnpm atlas:fx --check`, os testes de `__tests__/fx-rig` e `__tests__/game-fx` e confira em movimento, na arena e sem luzes. Veja [evidências dos pilotos](evidence/gri-107/README.md).
 
+## Flecha física direcional
+
+O atlas fornece a cor do material. Em WebGL, mantenha o `Light2D` herdado de `Projectile` para que a iluminação ambiente, as tochas e os efeitos próximos atinjam cada flecha, inclusive no repouso. `resetPipeline()` remove essa resposta. Receber luz não exige criar uma luz por disparo. Em Canvas, confira a legibilidade da textura sem a contribuição do shader.
+
+`arrow` usa a mesma página nas duas escalas e na parede. O primeiro quadro mantém a silhueta e apaga as camadas de ar pela curva `wake`. A haste aponta para a direita; a rotação segue o vetor físico. `configureArrow` recebe o sprite já ancorado pelo atlas, aplica o multiplicador da variante uma vez e converte diâmetro e posição de mundo para `setCircle`. A origem do Arcade não gira com a arte. Compare sempre com o primeiro passo real de física, incluindo o arredondamento do raio. Veja a [comparação no tabuleiro](evidence/gri-115/README.md).
+
 ## Eletricidade: cadeia e contato
 
 `ChainLightningFx` recebe as posições congeladas de `ChainLightning`. O canal aditivo do Rodolfo liga todos os pontos no primeiro desenho. Só a geometria de dois pontos é dinâmica: traço em três camadas, subdivisões por distância e oscilação perpendicular determinística. O mesmo buffer de pontos serve a todas as camadas e quadros. O contador de progresso acompanha a velocidade dos tweens da cena.
 
 O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle` vincula os sprites ao Graphics em `perRoundFx`, inclusive na interrupção. O atlas `lightninghit` é o contato independente emitido por `Game.onHitFx`. Ambos usam `assets-src/fx/parts/lightning.ts`. Compare os dois personagens na [referência da GRI-113 v2](evidence/gri-113/v2/README.md).
+
+## Proteção mágica
+
+`magic-shield` reúne membrana, reflexos, arcos de fechamento e centelhas de `parts/shield.ts`. O clipe marca a ativação, inclusive quando o escudo quebra antes da dissipação. A borda é luminosa na própria textura. Mantenha o centro translúcido também na sobreposição de ativações. `MagicShieldFx` multiplica a escala já corrigida pela resolução pelo fator recebido da habilidade; a âncora fica no ponto do evento, mesmo com recortes diferentes. [Comparação na arena e reprodução](evidence/gri-116/README.md).
 
 ## Gelo
 

@@ -4,6 +4,11 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Flechas em atlas
+`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
+
+Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A emissão própria do Silver Bolt continua sob responsabilidade da Vania. Canvas exibe o atlas sem iluminação.
+
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
 
@@ -36,6 +41,10 @@ Projéteis transferem a responsabilidade do cálculo final e da emissão de acer
 Projéteis podem optar pelo sistema de visual registrado usando `EffectVisualRegistry`. Esse caminho é pensado para spritesheets SVG de `docs/svg-fx.md`: o preload acontece pelo registry, a animação percorre a linha de frames registrada e o construtor base permite desativar o `flipX` legado para preservar projéteis desenhados apontando para a direita.
 
 O comportamento legado permanece como padrão. Classes existentes que criam animações manualmente ou usam imagens estáticas não precisam migrar até que seus assets sejam substituídos por SVGs padronizados.
+
+### Feedback de proteção mágica
+
+Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam `MagicShieldFx` na posição de cada destinatário. A chave `magic_shield` resolve o atlas `magic-shield` pelo `EffectVisualRegistry`. Cada pulso usa a escala do chamador, não segue o alvo e termina pelo ciclo normal de `FxSprite`, independentemente das outras ativações. `CreatureCombat` controla ganho, absorção e quebra; o desbloqueio da mana continua nas habilidades. O clipe não cria área de bloqueio ou luz dinâmica.
 
 ### Fire Atlases
 `Fireball`, `FireHit` e `Explosion` usam o FX Rig (`docs/fx-rig.md`, `pnpm atlas:fx`). `EffectVisualRegistry` centraliza o preload e a reprodução. `FireCombatGeometry` mantém os corpos no mundo independentes do recorte e da resolução. A Fireball acompanha a velocidade; FireHit apenas indica contato. A Megumin captura o alvo antes do dano direto; `ExplosionDamageWindow` exclui esse alvo, deduplica secundários entre grupos por conjuração e fecha a colisão pelo relógio de combate. Fumaça pode continuar sem dano; interrupção encerra tudo.

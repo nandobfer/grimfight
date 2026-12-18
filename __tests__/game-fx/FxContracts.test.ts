@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { EffectVisualRegistry, fireVisuals, lightningVisuals, poisonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EffectVisualRegistry, arrowVisual, fireVisuals, lightningVisuals, magicShieldVisual, poisonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -74,7 +74,7 @@ it.each([
     }
 })
 
-it("preloads each poison atlas once through the scene, never the retired sheets", () => {
+it("preloads poison and shield atlases once through the scene, never the retired sheets", () => {
     const scene = new Preloader()
     const cached = new Set<string>()
     const load = { setPath: vi.fn(), atlas: vi.fn(), image: vi.fn(), svg: vi.fn(), spritesheet: vi.fn() }
@@ -83,18 +83,18 @@ it("preloads each poison atlas once through the scene, never the retired sheets"
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"]]) {
+    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"]]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
         ])
         cached.add(key)
     }
     scene.preload()
-    expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(2)
-    for (const path of ["particles/poison.png", "particles/poison_attack.png"]) expect(requests().flat()).not.toContain(path)
+    expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(cached.size)
+    for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
-it.each([fireVisuals, poisonVisuals, lightningVisuals].flatMap(family => Object.values(family)))("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
         texture = { customData, has: (name: string) => name in customData.frames }

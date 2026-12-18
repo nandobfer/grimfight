@@ -41,3 +41,9 @@ export const lightningVisuals = {
 for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
+
+export const arrowVisual = new JsonAtlasEffectVisualDefinition("arrow", "fx-arrow", "flight")
+EffectVisualRegistry.register(arrowVisual.textureKey, arrowVisual)
+
+export const magicShieldVisual = new JsonAtlasEffectVisualDefinition("magic-shield", "magic_shield", "activation")
+EffectVisualRegistry.register(magicShieldVisual.textureKey, magicShieldVisual)

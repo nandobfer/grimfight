@@ -72,10 +72,17 @@ class StubSprite extends StubBase {
     active = true
     visible = true
     alpha = 1
+    tint = 0xffffff
+    setTint(value: number) {
+        this.tint = value
+        return this
+    }
     texture = { key: "" }
     // Frame and body geometry read by placement helpers (spawn clamping, avoidance radius).
     originX = 0.5
     originY = 0.5
+    displayOriginX = 32
+    displayOriginY = 32
     width = 64
     height = 64
     body = permissive({ enable: true, velocity: { x: 0, y: 0 }, stop() {}, pushable: true, width: 32, height: 32, sourceWidth: 32, sourceHeight: 32, offset: { x: 16, y: 16 } })
@@ -104,6 +111,18 @@ class StubSprite extends StubBase {
     }
     get scaleX() {
         return this.scale
+    }
+    setOrigin(x: number, y = x) {
+        this.originX = x
+        this.originY = y
+        this.displayOriginX = this.width * x
+        this.displayOriginY = this.height * y
+        return this
+    }
+    setCircle(radius: number, x = 0, y = 0) {
+        this.body.sourceWidth = this.body.sourceHeight = radius * 2
+        this.body.offset = { x, y }
+        return this
     }
     get scaleY() {
         return this.scale
