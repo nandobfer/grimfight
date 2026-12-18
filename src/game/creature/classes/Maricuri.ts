@@ -446,7 +446,7 @@ export class Maricuri extends Character {
     }
 
     private flaskOrigin(): MaricuriPoint {
-        // Named atlas frames use the hand; numeric SVG frames retain the original offset.
+        // Release poses have hand anchors; other poses use the default origin.
         const hand = MARICURI_RELEASE_POINTS[this.frame.name]
         if (!hand) return { x: this.x, y: this.y - 14 }
         return this.getWorldTransformMatrix().transformPoint(hand.x - this.displayOriginX, hand.y - this.displayOriginY)
@@ -489,16 +489,7 @@ export class Maricuri extends Character {
     }
 
     private getArenaBounds(): MaricuriBounds {
-        const first = this.scene.grid.cellToCenter(0, 0)
-        const left = first.x - this.scene.grid.cellW / 2
-        const top = first.y - this.scene.grid.cellH / 2
-
-        return {
-            left,
-            top,
-            right: left + this.scene.grid.cellW * this.scene.grid.cols,
-            bottom: top + this.scene.grid.cellH * this.scene.grid.rows,
-        }
+        return this.scene.arena.gridBounds
     }
 
     private playCastingAnimation(): void {

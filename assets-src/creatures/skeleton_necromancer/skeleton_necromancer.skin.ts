@@ -1,6 +1,4 @@
 import type { ClipDef, PartDef, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../../src/game/creature/visual/LpcSpellcasterLayout.ts"
-import { lpcSpritesheetFrameRate } from "../../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { frontArms, layerPoses, plantFeet, sideArms } from "../rig/poses.ts"
 import {
     skeleton, skeletonBoneParts, skeletonDrawOrder, skeletonFamilySources, skeletonLoopClips,
@@ -55,9 +53,8 @@ poses.brace = plantFeet(skeleton({
 }))
 
 // First gather the bolt in one palm; the second gesture sweeps both arms up, as in the LPC.
-function attack(action: keyof typeof LPC_SPELLCASTER_ATTACK_ROWS): ClipDef {
+function attack(action: "attacking1" | "attacking2"): ClipDef {
     const twoHanded = action === "attacking2"
-    const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
     const gesture = (lift: number, bend: number, lean: number, charge: number, both: boolean, release = false) => {
         const facing = {
             ...frontArms(lift, bend),
@@ -88,7 +85,7 @@ function attack(action: keyof typeof LPC_SPELLCASTER_ATTACK_ROWS): ClipDef {
         poses[key] = pose
         return { pose: key, impact: pose.effects?.burst === 1 }
     })
-    return { action, frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow), frames: [{ pose: "brace" }, ...frames] }
+    return { action, frameRate: 7, frames: [{ pose: "brace" }, ...frames] }
 }
 
 const [idle, walk, cast] = skeletonLoopClips()

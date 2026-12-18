@@ -3370,10 +3370,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/fandral",
     "uniqueFrames": 132,
-    "creature": "fandral",
-    "legacy": {
-      "path": "spritesheets/characters/fandral.svg",
-      "layout": "svg"
-    }
+    "creature": "fandral"
   }
 }

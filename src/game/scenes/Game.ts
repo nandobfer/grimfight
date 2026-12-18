@@ -2,6 +2,9 @@
 
 import { EventBus } from "../tools/EventBus"
 import { Scene } from "phaser"
+import {ArenaDefinition} from '../systems/Arena/ArenaDefinition'
+import {renderArena} from '../systems/Arena/ArenaRenderer'
+import {frameArena} from '../systems/Arena/ArenaProjection'
 import { Grid } from "../tools/Grid"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { FireEffect } from "../fx/FireEffect"
@@ -63,6 +66,7 @@ import { RunPersistence } from "../systems/Run/RunPersistence"
 import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "../systems/Run/RunProgression"
 import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
 import { RunCatalog, SavedAugment, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
+import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
 
 export type GameState = "fighting" | "idle"
 
@@ -105,6 +109,22 @@ const registryCatalog: RunCatalog = {
 
 export class Game extends Scene {
     version = "v1.1.0"
+    readonly arenaDebug = new ArenaDebugSession()
+    get arena(){return this.arenaDebug?.geometry}
+    encounterReplay?:EncounterReplay
+    applyArena(definition:ArenaDefinition|null,demo=false){
+        this.arenaDebug.apply(this,definition,this.manualGameSpeed,demo)
+    }
+
+    private reframe = ()=>{
+        const rect=this.game.canvas.getBoundingClientRect()
+        const drawer=document.getElementById('arena-store')?.getBoundingClientRect()
+        const covered=drawer && rect.height && drawer.top>rect.top?Math.max(0,rect.bottom-drawer.top)*this.camera.height/rect.height:0
+        frameArena(this.camera,this.arena,Math.max(this.camera.height/2,this.camera.height-Math.max(0,covered-24)))
+        this.battleTimerHud.reframe(this.camera)
+        this.inventoryBag?.reframe()
+    }
+
     camera: Phaser.Cameras.Scene2D.Camera
     background: Phaser.GameObjects.Image
     gameText: Phaser.GameObjects.Text
@@ -332,6 +352,7 @@ export class Game extends Scene {
         this.installPhysicsProgress()
         this.installPhysicsRate()
         this.installTweenClockResync()
+        if(this.arenaDebug?.changing) this.runPersistenceInstance=this.arenaDebug.writer()
         this.resetRuntimeRunState()
         this.combatProximity = new CombatProximity<Creature>({
             currentFrame: () => this.game.loop.frame,
@@ -365,12 +386,28 @@ export class Game extends Scene {
         this.enemyTeam.reset()
 
         this.loadRun()
+        const choices = this.arenaDebug?.choices
+        if (choices && choices.floor === this.floor) {
+            if (choices.items.length) this.runProgression.offerItemChoice(choices.items)
+            if (choices.augments) {
+                // Picking mutates the augment. Keep the original isolated from the test team.
+                const { offers, rerolled } = choices.augments
+                this.runProgression.offerAugments(offers.map(a => AugmentsRegistry.create(a.name, a)), rerolled)
+            }
+        }
         // The meter is new with this scene: start it with one empty row per hydrated unit.
         this.playerTeam.damageChart.reset()
         this.inventoryBag = new InventoryBag(this, this.inventory)
+        if(this.scale){
+            this.reframe()
+            this.scale.on('resize',this.reframe)
+            EventBus.on('arena-reframe',this.reframe)
+        }
         this.createArenaTorches()
         this.connectGraphicsQuality()
-        this.buildFloor()
+        this.buildFloor(this.arenaDebug?.replay)
+        if (this.arenaDebug?.zones) this.grid.showZones(true)
+        this.arenaDebug?.ready()
 
         this.onKeyD = () => {
             const debugGraphic = this.physics.world.debugGraphic ?? this.physics.world.createDebugGraphic()
@@ -420,6 +457,8 @@ export class Game extends Scene {
     disposeSceneBindings() {
         if (this.sceneBindingsDisposed) return
         this.sceneBindingsDisposed = true
+        this.scale?.off?.('resize',this.reframe)
+        EventBus.off('arena-reframe',this.reframe)
 
         if (this.onKeyD) this.input.keyboard?.off("keydown-D", this.onKeyD)
         if (this.onKeySpace) this.input.keyboard?.off("keydown-SPACE", this.onKeySpace)
@@ -457,6 +496,7 @@ export class Game extends Scene {
         this.soakRunner?.dispose()
         this.crowdScenario?.dispose()
         this.performanceMonitor?.dispose()
+        this.arenaDebug?.dispose()
         this.soakSession = undefined
         this.crowdSession = undefined
         this.combatProximity?.clear()
@@ -478,7 +518,7 @@ export class Game extends Scene {
         this.movementStrategy = "indexed"
         this.characterCountRefresh = new CharacterCountRefresh()
         // A soak that ended with a restart kept run writes suspended until the save was reloaded.
-        setRunStorageWritesSuspended(false)
+        setRunStorageWritesSuspended(Boolean(this.arenaDebug?.active))
     }
 
     /** Counts completed Arcade steps; removed with the scene like the combat clock. */
@@ -622,55 +662,13 @@ export class Game extends Scene {
     }
 
     createBackground() {
-        this.background = this.add.image(this.camera.width / 2, this.camera.height / 2, "arena")
-        this.background.setDepth(-2)
-        this.background.setScale(0.6)
-        this.background.setPipeline("Light2D")
-
-        // Walls (invisible colliders)
-        const thickness = 50 // adjust to match your arena border thickness
-        const arenaWidth = this.background.displayWidth
-        const arenaHeight = this.background.displayHeight
-        const centerX = this.camera.width / 2
-        const centerY = this.camera.height / 2
-
+        this.background=renderArena(this,this.arena)
+        this.physics.world.setBounds(0, 0, this.arena.x * 2, this.arena.y * 2)
         this.walls = this.physics.add.staticGroup()
-
-        // Top wall
-        const topWall = this.walls
-            .create(centerX, centerY + 68 - arenaHeight / 2)
-            .setDisplaySize(arenaWidth, thickness)
-            .setVisible(false)
-            .refreshBody()
-
-        // Bottom wall
-        const bottomWall = this.walls
-            .create(centerX, centerY - 90 + arenaHeight / 2)
-            .setDisplaySize(arenaWidth, thickness)
-            .setVisible(false)
-            .refreshBody()
-
-        // Left wall
-        const leftWall = this.walls
-            .create(centerX + 72 - arenaWidth / 2, centerY)
-            .setDisplaySize(thickness, arenaHeight)
-            .setVisible(false)
-            .refreshBody()
-
-        // Right wall
-        const rightWall = this.walls
-            .create(centerX - 72 + arenaWidth / 2, centerY)
-            .setDisplaySize(thickness, arenaHeight)
-            .setVisible(false)
-            .refreshBody()
-
-        const inner = (wall: Phaser.Types.Physics.Arcade.SpriteWithStaticBody) => wall.body
-        this.arenaBounds = {
-            left: inner(leftWall).right,
-            top: inner(topWall).bottom,
-            right: inner(rightWall).left,
-            bottom: inner(bottomWall).top,
+        for (const { x, y, width, height } of this.arena.walls) {
+            this.walls.create(x, y).setDisplaySize(width, height).setVisible(false).refreshBody()
         }
+        this.arenaBounds = this.arena.bounds
     }
 
     /**
@@ -742,7 +740,7 @@ export class Game extends Scene {
             if (ghost.body) ghost.body.enable = false // no physics until we drop
             ghost.setAlpha(0.95).setDepth(9999)
             ghost.disableInteractive() // we control it manually
-            ghost.anims.play(`${ghost.name}-idle-down`, true)
+            ghost.idle()
 
             this.shopkeeper.onCharacterDragGlow(true)
             this.shopkeeper.renderCharacterCost(ghost)
@@ -884,6 +882,7 @@ export class Game extends Scene {
         if (state === "fighting") this.cancelPendingDrags()
 
         this.state = state
+        this.grid?.showZones?.(state==="idle" && !!this.arenaDebug?.zones)
         // a new phase never sees neighbors indexed during the previous one
         this.combatProximity?.clear()
         this.events.emit("gamestate", this.state)
@@ -952,6 +951,8 @@ export class Game extends Scene {
      */
     startRound() {
         if (this.playerTeam?.getChildren().some((character) => character.merging)) return false
+        if(this.arenaDebug?.changing===true) return false
+        if(!this.crowdSession && this.playerTeam?.getChildren().length>this.playerTeam?.getMaxBoardCharacters?.()) return false
         return this.roundFlow.start()
     }
 
@@ -960,13 +961,12 @@ export class Game extends Scene {
         return this.roundFlow.canPrepare()
     }
 
-    /**
-     * Saves the team and the progress in one transition before the page reloads (debug visual
-     * switch). Returns whether the whole run reached the storage; only then may the page reload.
-     */
-    saveRunBeforeReload(): boolean {
-        if (!this.canPrepare()) return false
+    /** Commits the real run before an arena experiment suspends writes. */
+    saveRunBeforeArenaTest(): boolean {
+        if (!this.canPrepare() || this.arenaDebug?.active) return false
         return this.runPersistence.persist(() => {
+            this.playerTeam.bench?.save?.()
+            this.playerTeam.store?.save?.()
             this.playerTeam.saveCurrentCharacters()
             this.saveProgress()
         })
@@ -1080,15 +1080,17 @@ export class Game extends Scene {
         return timer
     }
 
-    buildFloor() {
-        const { monsters } = generateEncounter(this, this.floor)
+    buildFloor(replay?:EncounterReplay) {
+        if(replay) Phaser.Math.RND.state(replay.random)
+        this.encounterReplay=replay ?? (this.arena ? {seed:1337,limit:this.arena.definition.capacity.enemies,random:Phaser.Math.RND.state()}:undefined)
+        const { monsters } = generateEncounter(this, this.floor,replay?.seed,this.encounterReplay?.limit,replay?.demo)
 
         // add to group; positions come from enemyTeam.reset() honoring preferredPosition
         for (const m of monsters) {
             this.enemyTeam.add(m)
         }
 
-        this.handleEnemiesAugments()
+        if(!replay) this.handleEnemiesAugments()
         this.resetFloor()
 
         this.handleAugmentsFloor()
@@ -1110,6 +1112,11 @@ export class Game extends Scene {
         if (this.isDebugSessionActive()) return
         if (!this.runProgression.augmentOfferDue(this.playerTeam.augments)) return
 
+        const pending = this.runProgression.pendingAugments
+        if (pending) {
+            EventBus.emit("choose-augment", pending.offers, pending.rerolled)
+            return
+        }
         const augments = AugmentsRegistry.randomList(3, ["anvil", "item"])
         this.runProgression.offerAugments(augments)
 
@@ -1140,6 +1147,11 @@ export class Game extends Scene {
         if (this.isDebugSessionActive()) return
         if (!this.runProgression.itemChoiceDue(this.playerTeam.augments)) return
 
+        if (this.hasItemChoice()) {
+            const items = this.runProgression.pendingItemChoiceKeys.map(key => ItemRegistry.create(key, this, true))
+            EventBus.emit("choose-item-anvil", items)
+            return
+        }
         const items = ArtifactAndCompletedAnvilAugment.rollOffer(this)
         this.runProgression.offerItemChoice(items.map((item) => item.key))
         EventBus.emit("choose-item-anvil", items)
@@ -1240,6 +1252,7 @@ export class Game extends Scene {
     }
 
     saveRecord() {
+        if(this.arenaDebug?.active) return
         // The soak script plays throwaway rounds that must never reach the run history.
         if (this.isDebugSessionActive()) return
 
@@ -1346,6 +1359,12 @@ export class Game extends Scene {
                     }
                 }
 
+                const team=this.playerTeam
+                if(team.getLength()>team.getMaxBoardCharacters?.()){
+                    const extras=[...team.getChildren()].sort((a,b)=>b.level-a.level).slice(this.max_characters_in_board)
+                    for(const extra of extras) team.recoverToBench(extra)
+                    repaired=true
+                }
                 // Saved positions may be outside the grid, on a forbidden row or shared.
                 if (this.playerTeam.normalizeBoardPlacements()) repaired = true
                 this.playerTeam.reset()
@@ -1354,7 +1373,9 @@ export class Game extends Scene {
             this.playerTeam.bench.reconcileWithBoard(this.playerTeam.getChildren().map((character) => character.id))
             if (repaired) this.playerTeam.saveCurrentCharacters()
 
-            if (this.playerTeam.getLength() === 0) {
+            // A valid, intentionally empty formation must survive resizing and the return trip.
+            const replayingEmptyBoard = this.arenaDebug?.changing && this.arenaDebug.replay && !repaired
+            if (this.playerTeam.getLength() === 0 && !replayingEmptyBoard) {
                 this.generateFirstCharacter()
             }
         })
@@ -1496,10 +1517,7 @@ export class Game extends Scene {
     }
 
     createArenaTorches() {
-        const centerX = this.camera.width / 2
-        const centerY = this.camera.height / 2
-        const arenaWidth = this.background.displayWidth
-        const arenaHeight = this.background.displayHeight
+        const {width:arenaWidth,height:arenaHeight,x:centerX,y:centerY}=this.arena
         const offset = 83
 
         // Calculate corner positions

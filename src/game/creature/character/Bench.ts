@@ -53,12 +53,8 @@ export class Bench {
         // already been returned to the backpack: strip them instead of recreating copies.
         const { characters, changed } = sanitizeBenchDtos(saved.value, [], isKnownName)
         this.characters = characters
-        let repaired = changed
-        if (this.characters.length > this.scene.max_bench_size) {
-            this.characters.pop()
-            repaired = true
-        }
-        if (repaired) repairRunWrite(this.scene, "bench", () => JSON.stringify(this.characters))
+        // Recovery may temporarily exceed the purchase limit. Never delete owned units.
+        if (changed) repairRunWrite(this.scene, "bench", () => JSON.stringify(this.characters))
         this.emit()
     }
 
@@ -87,10 +83,9 @@ export class Bench {
                 // once one of them is summoned while idle.
                 if (this.scene.state !== "idle") return
 
-                matchingCharsInBench.forEach((item) => this.summon(item.id, true))
-                this.summon(dto.id, true)
+                this.summonForMerge([dto, ...matchingCharsInBench].slice(0, Math.max(1, 3 - matchingCharsInBoard.length)))
             } else {
-                const donors = [...matchingCharsInBench, dto]
+                const donors = [...matchingCharsInBench.slice(0, 2), dto]
                 donors.forEach((donor) => this.remove(donor.id))
                 // The merged unit only exists as data until it is summoned.
                 this.add(CharacterRegistry.definition(name).offerDto(RNG.uuid(), dto.level + 1))
@@ -104,18 +99,40 @@ export class Bench {
         this.save()
     }
 
-    /**
-     * Moves a stored unit to the board as a transaction: validates state, identity and
-     * capacity, builds the unit, confirms its cell, and only then removes it from the bench.
-     * Any failure destroys the partial unit and keeps the bench entry untouched.
-     */
-    summon(id: string, force = false): boolean {
+    private mergeDonors = new Set<string>()
+    isMergeDonor(id: string) {
+        return this.mergeDonors.has(id)
+    }
+
+    /** Only a complete triplet may borrow space while its animation is running. */
+    private summonForMerge(donors: CharacterDto[]) {
+        const previous = [...this.characters]
+        const entered: Character[] = []
+        this.mergeDonors = new Set(donors.map((d) => d.id))
+        try {
+            for (const donor of donors) {
+                if (!this.summon(donor.id)) {
+                    for (const unit of entered) this.team.discardCharacter(unit)
+                    this.characters = previous
+                    this.save()
+                    return
+                }
+                const unit = this.team.getById(donor.id)
+                if (unit) entered.push(unit)
+            }
+        } finally {
+            this.mergeDonors.clear()
+        }
+    }
+
+    /** Confirm placement before removing the bench entry. */
+    summon(id: string): boolean {
         if (!isPreparing(this.scene)) return false
 
         const dto = this.getCharacter(id)
         if (!dto) return false
         if (this.team.getById(dto.id)) return false
-        if (!force && this.team.countActive() >= this.scene.max_characters_in_board) return false
+        if (!this.isMergeDonor(id) && this.team.countActive() >= (this.team.maxBoardWith?.({ adding: dto }) ?? this.scene.max_characters_in_board)) return false
 
         let character: Character | undefined
         try {
@@ -172,5 +189,4 @@ export class Bench {
     getHighestLevelChar() {
         return this.characters.reduce((level, char) => (level > char.level ? level : char.level), 0)
     }
-
 }

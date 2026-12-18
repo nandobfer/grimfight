@@ -1,7 +1,8 @@
 import { Creature } from "../creature/Creature"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { MagicCircleFx } from "../fx/MagicCircleFx"
-import { BodyExtents, bodyExtentsOf, clampBodyInsideArena } from "./Movement/ArenaBounds"
+import { BodyExtents, bodyExtentsOf } from "./Movement/ArenaBounds"
+import {resolveSpawn} from './Movement/Spawn'
 
 export interface SummonOpts {
     abilityPower: number
@@ -32,7 +33,9 @@ export class Summon {
         // wall may be beyond it, so the spawn keeps the summon's whole body inside, measured
         // from its origin (not its center) at the scale reset applied.
         const around = master.randomPointAround(true)
-        const { x, y } = clampBodyInsideArena(around.x, around.y, Summon.bodyExtents(summon), master.scene.arenaBounds)
+        const point=resolveSpawn(summon,around)
+        if(!point) return
+        const {x,y}=point
         new MagicCircleFx(master.scene, x, y)
         summon.teleportTo(x, y)
         summon.updateDepth()

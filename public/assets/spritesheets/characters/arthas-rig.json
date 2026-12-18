@@ -2946,23 +2946,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/arthas",
     "uniqueFrames": 92,
-    "creature": "arthas",
-    "legacy": {
-      "path": "spritesheets/characters/arthas.png",
-      "layout": "lpc",
-      "attack": {
-        "path": "spritesheets/characters/arthas_attacking.png",
-        "frameSize": 192,
-        "action": "attacking",
-        "startingFrame": 1,
-        "usedFramesPerRow": 5,
-        "totalFramesPerRow": 6,
-        "impactFrame": 4,
-        "origin": {
-          "x": 0.5,
-          "y": 0.6
-        }
-      }
-    }
+    "creature": "arthas"
   }
 }

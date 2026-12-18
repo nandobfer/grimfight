@@ -12,6 +12,6 @@ export class AttackerAugment extends Augment {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.baseAttackDamage * this.values.boost
+        creature.addStatValue("attackDamage", creature.baseAttackDamage * this.values.boost)
     }
 }

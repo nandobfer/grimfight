@@ -1,3 +1,5 @@
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { readFileSync, statSync } from "node:fs"
 import sharp from "sharp"
 import { expect, it } from "vitest"
@@ -5,20 +7,16 @@ import { NECROMANCER_POSES, NECROMANCER_SKIN } from "../../assets-src/creatures/
 import { SKELETON_RIG, VIEW_PREFIX } from "../../assets-src/creatures/skeleton/skeletonFamily"
 import { visibleParts } from "../../scripts/creature-rig/compose"
 import { clipCycleSeconds, expandClip } from "../../scripts/creature-rig/clips"
-import { lpcTimingReference } from "../../scripts/creature-rig/reference"
 import { OPAQUE_ALPHA } from "../../scripts/creature-rig/airborne"
 import type { CreatureAtlasJson } from "../../scripts/creature-rig/atlasJson"
-import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { lpcSpritesheetFrameRate } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 
-const paths = rigAtlasPaths({ name: NECROMANCER_SKIN.name, kind: "monster", legacy: "lpc" })
+const paths = creatureRig(NECROMANCER_SKIN.name)
 const png = `public/assets/${paths.texturePath}`
 const json = `public/assets/${paths.atlasPath}`
 const atlas: CreatureAtlasJson = JSON.parse(readFileSync(json, "utf8"))
-const timing = lpcTimingReference(LPC_SPELLCASTER_ATTACK_ROWS)
+const timing = RIG_TIMING.skeletonCast
 
-it("keeps the LPC kit on each bone, including incomplete legacy idle views", () => {
+it("keeps the complete kit on each bone in every view", () => {
     for (const view of ["front", "back", "side"] as const) {
         const kit = ["hood", "mantle", "robe", "boot-l", "boot-r", "sleeve-l", "sleeve-r", "cuff-l", "cuff-r"]
         for (const clip of NECROMANCER_SKIN.clips) {
@@ -33,15 +31,13 @@ it("keeps the LPC kit on each bone, including incomplete legacy idle views", () 
 })
 
 it("keeps both six-tick spellcast releases and the family loop cycles", () => {
-    expect(atlas.meta.legacy.attacks).toEqual(LPC_SPELLCASTER_ATTACK_ROWS)
-    expect(atlas.meta.legacy.casting).toBeUndefined()
     for (const clip of NECROMANCER_SKIN.clips) {
         const expanded = expandClip(clip)
         const action = clip.action
         if (action === "attacking1" || action === "attacking2") {
-            const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
-            expect(expanded.sequence).toHaveLength(row.usedFramesPerRow)
-            expect(clip.frameRate).toBe(lpcSpritesheetFrameRate(row.usedFramesPerRow))
+            const row = ({ frameCount: 6, impactFrame: 6 })
+            expect(expanded.sequence).toHaveLength(row.frameCount)
+            expect(clip.frameRate).toBe((row.frameCount + 1))
             expect(expanded.impactFrame).toBe(row.impactFrame)
             const charged = expanded.sequence.slice(0, row.impactFrame - 1).filter(i => NECROMANCER_POSES[expanded.poses[i]].effects?.soulL === 1)
             expect(charged.length).toBeGreaterThanOrEqual(2)
@@ -62,7 +58,7 @@ it("centers the white discharge on the Deathbolt spawn pixel only at impact, in 
                 const offset = (y * info.width + x) * 4
                 return Math.min(...data.subarray(offset, offset + 4))
             })
-            expect(intensity.map((value, i) => value >= 245 ? i + 1 : 0).filter(Boolean), clip).toEqual([LPC_SPELLCASTER_ATTACK_ROWS[action].impactFrame])
+            expect(intensity.map((value, i) => value >= 245 ? i + 1 : 0).filter(Boolean), clip).toEqual([({ frameCount: 6, impactFrame: 6 }).impactFrame])
             expect(atlas.animations[clip][0]).not.toBe(atlas.animations[`idle_${direction}`][0])
         }
     }

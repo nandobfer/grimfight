@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import "../support/skeletonRuntime"
 import { readFileSync } from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -7,11 +8,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { SpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { LPC_SPELLCASTER_ATTACK } from "../../src/game/creature/visual/LpcSpellcasterLayout"
-import { lpcAttackRowImpactFraction } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { ExplosivePumpkinFx } from "../../src/game/fx/ExplosivePumpkinFx"
 import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { Summon } from "../../src/game/systems/Summon"
@@ -22,7 +19,7 @@ import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 const name = "skeleton_pyromancer"
 const original = CreatureVisualRegistry.get(name)!
-const paths = rigAtlasPaths({ name, kind: "monster", legacy: "lpc" })
+const paths = creatureRig(name)
 const atlas = JSON.parse(readFileSync(`public/assets/${paths.atlasPath}`, "utf8"))
 
 afterEach(() => {
@@ -31,15 +28,12 @@ afterEach(() => {
     CreatureVisualRegistry.register(name, original)
 })
 
-describe.each(["atlas", "legacy"])("Skeleton Pyromancer (%s)", mode => {
+describe("Skeleton Pyromancer (atlas)", () => {
     function setup() {
-        // Exercise both visuals even when the migration has been removed from the live catalogue.
-        const rig = mode === "atlas"
-        CreatureVisualRegistry.register(name, rig ? JsonAtlasCreatureVisualDefinition.monster(name) : SpritesheetCreatureVisualDefinition.monster(name))
         const arena = createCombatArena()
         const { scene } = arena
         const get = scene.cache.json.get.bind(scene.cache.json)
-        vi.spyOn(scene.cache.json, "get").mockImplementation(key => rig && key === `${name}-atlas-data` ? atlas : get(key))
+        vi.spyOn(scene.cache.json, "get").mockImplementation(key => key === `${name}-atlas-data` ? atlas : get(key))
         const caster = arena.addEnemy(MonsterRegistry.create(name, scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(scene, "zairon-test"), 300, 160)
         caster.target = target
@@ -74,10 +68,10 @@ describe.each(["atlas", "legacy"])("Skeleton Pyromancer (%s)", mode => {
         const actions: string[] = []
         expect(units.map(unit => { actions.push(unit.getAttackingAnimation()); return loot() })).toEqual(expected)
         expect(pick).toHaveBeenCalledTimes(units.length)
-        expect(actions).toEqual(mode === "legacy" ? units.map(() => "attacking") : ["attacking1", "attacking2", "attacking1", "attacking1", "attacking2"])
+        expect(actions).toEqual(["attacking1", "attacking2", "attacking1", "attacking1", "attacking2"])
     })
 
-    it("fires exactly once from the caster at the LPC fraction across attack speeds", () => {
+    it("fires exactly once from the caster at the contracted fraction across attack speeds", () => {
         const { caster, target, anims, lastPlay } = setup()
         const fire = vi.spyOn(Fireball.prototype, "fire").mockImplementation(function (this: Fireball) { return this })
         Object.assign(caster, { anims: { get: () => undefined, stop: vi.fn() } })
@@ -87,7 +81,7 @@ describe.each(["atlas", "legacy"])("Skeleton Pyromancer (%s)", mode => {
             caster.startAttack()
             const key = lastPlay(caster)!
             const count = anims.get(key).frames.length
-            const impact = 1 + count * lpcAttackRowImpactFraction(LPC_SPELLCASTER_ATTACK)
+            const impact = 1 + count * (5 / 6)
             expect(play).toHaveBeenLastCalledWith({ key, frameRate: count * speed, repeat: 0 }, expect.any(Boolean))
             for (let index = 1; index <= count; index++) {
                 caster.emit("animationupdate", { key }, { index })

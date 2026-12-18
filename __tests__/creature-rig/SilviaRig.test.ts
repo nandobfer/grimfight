@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -7,12 +9,10 @@ import { SILVIA_CLIPS, SILVIA_FIST_OFFSET, SILVIA_KIT, SILVIA_POSES, SILVIA_PROP
 import { expandClip, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { extractSvgContent, visibleParts } from "../../scripts/creature-rig/compose"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { SVG_TIMING_REFERENCE } from "../../scripts/creature-rig/reference"
 import { createPartBoundsCache, partRestBounds } from "../../scripts/creature-rig/render"
 import { apply, mirrorPoint, partMatrix, solveSkeleton, viewForDirection } from "../../scripts/creature-rig/skeleton"
 import type { Point, RigDirection, RigView } from "../../scripts/creature-rig/types"
 import { SILVIA_HAND_OFFSETS } from "../../src/game/creature/classes/SilviaChains"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 
 // GRI-76: Silvia on the rig, measured with the exporter's own skeleton and part selection.
 const VIEWS: readonly RigView[] = ["front", "back", "side"]
@@ -49,11 +49,11 @@ function chainPoints(direction: RigDirection): Point[] {
 }
 
 describe("Silvia rig clips keep silvia.svg frame by frame", () => {
-    it.each(SVG_SPRITESHEET_ANIMATIONS.map((animation) => [animation.key, animation] as const))("%s: same ticks as the legacy row", (key, animation) => {
-        expect(expandClip(clip(key)).sequence).toHaveLength(animation.usedFramesPerRow)
+    it.each(shortIdleClips.map((animation) => [animation.key, animation] as const))("%s: same ticks as the reference clip", (key, animation) => {
+        expect(expandClip(clip(key)).sequence).toHaveLength(animation.frameCount)
     })
 
-    it.each(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES))("%s lands on the legacy impact frame", (key, impact) => {
+    it.each(Object.entries(standardImpacts))("%s lands on the expected impact frame", (key, impact) => {
         const expanded = expandClip(clip(key))
         expect(expanded.impactFrame).toBe(impact)
         // At least two ticks of anticipation before the impact, and a follow-through after it.
@@ -62,8 +62,7 @@ describe("Silvia rig clips keep silvia.svg frame by frame", () => {
     })
 
     it("exports with the SVG timing reference next to silvia.svg, without overflow or flight", () => {
-        expect(entry.timing).toEqual(SVG_TIMING_REFERENCE)
-        expect(entry.legacy).toMatchObject({ path: "spritesheets/characters/silvia.svg", layout: "svg" })
+        expect(entry.timing).toEqual(RIG_TIMING.standard)
         expect(entry.texturePath).toBe("spritesheets/characters/silvia.png")
         expect(entry.portraitPath).toBe("portraits/silvia-rig.webp")
         expect(entry.drawMargins).toBeUndefined()
@@ -106,7 +105,6 @@ describe("Silvia wears her whole kit in every frame", () => {
     })
 })
 
-// Plan v2 (owner feedback): an adult jailer drawn in the rig's finish, not the cute shapes of silvia.svg.
 describe("Silvia has an adult build and a stern face", () => {
     const partsDir = join(process.cwd(), "assets-src/creatures/silvia")
     const sources = Object.fromEntries(SILVIA_SKIN.sources.map((source) => [source, readFileSync(join(partsDir, source), "utf8")]))
@@ -219,7 +217,7 @@ describe("the impact reads in every direction of the committed atlas", () => {
         return count
     }
 
-    it.each(Object.entries(SVG_SPRITESHEET_IMPACT_FRAMES))("%s: the impact frame facing away shows its flash as much as the others", async (action, impact) => {
+    it.each(Object.entries(standardImpacts))("%s: the impact frame facing away shows its flash as much as the others", async (action, impact) => {
         const counts = Object.fromEntries(
             await Promise.all(RIG_DIRECTIONS.map(async (direction) => [direction, await violet(atlas.animations[`${action}_${direction}`][impact - 1])] as const))
         )

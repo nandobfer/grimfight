@@ -59,7 +59,7 @@ describe("Game Scene contracts", () => {
         expect(source).toContain("grantVictoryReward: (floor, fastVictory) => this.playerTeam.grantFloorReward(floor, fastVictory)")
         expect(playerTeamSource).toContain("grantFloorReward(floor: number, fastVictory = false)")
         expect(playerTeamSource).toContain("calculateFloorVictoryExtraLives(floor)")
-        expect(source).toContain("generateEncounter(this, this.floor)")
+        expect(source).toContain("generateEncounter(this, this.floor,")
         expect(source).toContain("handleAugmentsFloor()")
         expect(source).toContain("handleArtifactsFloor()")
         expect(source).toContain("handleEnemiesAugments()")
@@ -86,7 +86,7 @@ describe("Game Scene contracts", () => {
     it("seeds an empty player board with one random character", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
 
-        expect(source).toContain("if (this.playerTeam.getLength() === 0)")
+        expect(source).toContain("if (this.playerTeam.getLength() === 0 && !replayingEmptyBoard)")
         expect(source).toContain("this.generateFirstCharacter()")
         expect(source).toContain("generateFirstCharacter()")
         expect(source).toContain("CharacterRegistry.random(this)")

@@ -1,0 +1,3105 @@
+{
+  "revision": "8fcfd5eeeccd578be791d0b59ea73d4ddfdbcb0c",
+  "removed": {
+    "portraits": {
+      "portraits/antonio.webp": 1642,
+      "portraits/arthas.webp": 2020,
+      "portraits/banguela.png:Zone.Identifier": 50,
+      "portraits/banguela.webp": 1936,
+      "portraits/chichi.webp": 1764,
+      "portraits/clover.webp": 1396,
+      "portraits/dracula.webp": 1306,
+      "portraits/dranho.webp": 2924,
+      "portraits/edno.webp": 1416,
+      "portraits/fandral.webp": 4342,
+      "portraits/frank.webp": 2198,
+      "portraits/freud.webp": 1678,
+      "portraits/grok.webp": 1444,
+      "portraits/helyna.webp": 2164,
+      "portraits/iago.webp": 2078,
+      "portraits/jacrost.webp": 2758,
+      "portraits/jadis.webp": 2154,
+      "portraits/laherce.webp": 1956,
+      "portraits/lalatina.webp": 1388,
+      "portraits/lizwan.webp": 2020,
+      "portraits/lucio.webp": 2156,
+      "portraits/maricuri.webp": 1792,
+      "portraits/maximus.webp": 2050,
+      "portraits/megumin.webp": 2242,
+      "portraits/melisandre.webp": 1166,
+      "portraits/melo.webp": 1066,
+      "portraits/mordred.webp": 2014,
+      "portraits/nala.webp": 1542,
+      "portraits/ragnaros.webp": 2012,
+      "portraits/reno.webp": 1246,
+      "portraits/robilton.webp": 1822,
+      "portraits/rodolfo.webp": 1742,
+      "portraits/rokmora.webp": 3146,
+      "portraits/rukia.webp": 1236,
+      "portraits/saulo.webp": 2448,
+      "portraits/silvia.webp": 2098,
+      "portraits/sorita.webp": 1862,
+      "portraits/statikk.webp": 2108,
+      "portraits/vania.webp": 1934,
+      "portraits/ymir.webp": 1188,
+      "portraits/yue.webp": 1514,
+      "portraits/zairon.webp": 1356
+    },
+    "spritesheets/characters": {
+      "spritesheets/characters/antonio.svg": 43070,
+      "spritesheets/characters/archer.json": 14378,
+      "spritesheets/characters/archer_original.png": 451458,
+      "spritesheets/characters/arthas.png": 243477,
+      "spritesheets/characters/arthas_attacking.png": 28698,
+      "spritesheets/characters/banguela.png": 282162,
+      "spritesheets/characters/character-spritesheet.png:Zone.Identifier": 25,
+      "spritesheets/characters/chichi.png": 229629,
+      "spritesheets/characters/clover.svg": 44791,
+      "spritesheets/characters/dracula.png": 396948,
+      "spritesheets/characters/dranho.svg": 39989,
+      "spritesheets/characters/druid_bear.png": 224053,
+      "spritesheets/characters/druid_bear_2.png": 232567,
+      "spritesheets/characters/druid_cat.png": 220178,
+      "spritesheets/characters/edno.svg": 41161,
+      "spritesheets/characters/fandral.svg": 41959,
+      "spritesheets/characters/frank.png": 237613,
+      "spritesheets/characters/freud.png": 244693,
+      "spritesheets/characters/freud_attacking.png": 91924,
+      "spritesheets/characters/grok.png": 253199,
+      "spritesheets/characters/helyna.png": 262710,
+      "spritesheets/characters/iago.svg": 46206,
+      "spritesheets/characters/jacrost.svg": 57787,
+      "spritesheets/characters/jadis.png": 339770,
+      "spritesheets/characters/laherce.png": 351158,
+      "spritesheets/characters/lalatina.png": 162206,
+      "spritesheets/characters/lalatina_attacking.png": 36001,
+      "spritesheets/characters/lizwan.png": 278138,
+      "spritesheets/characters/lizwan.png:Zone.Identifier": 50,
+      "spritesheets/characters/lucio.svg": 37573,
+      "spritesheets/characters/mage - Copy.png:Zone.Identifier": 0,
+      "spritesheets/characters/maricuri.svg": 46804,
+      "spritesheets/characters/maximus.png": 265965,
+      "spritesheets/characters/megumin.png": 353831,
+      "spritesheets/characters/melisandre.svg": 50120,
+      "spritesheets/characters/melo.png": 218124,
+      "spritesheets/characters/mordred.png": 288107,
+      "spritesheets/characters/nala.svg": 35436,
+      "spritesheets/characters/ragnaros.svg": 48228,
+      "spritesheets/characters/reno.png": 268490,
+      "spritesheets/characters/robilton.svg": 36937,
+      "spritesheets/characters/rodolfo.svg": 36485,
+      "spritesheets/characters/rogue.json": 11917,
+      "spritesheets/characters/rokmora.svg": 45072,
+      "spritesheets/characters/rukia.png": 235272,
+      "spritesheets/characters/saulo.svg": 43259,
+      "spritesheets/characters/silvia.svg": 39275,
+      "spritesheets/characters/sorita.svg": 40306,
+      "spritesheets/characters/statikk.png": 280497,
+      "spritesheets/characters/statikk.png:Zone.Identifier": 50,
+      "spritesheets/characters/statikk_attacking.png": 116402,
+      "spritesheets/characters/vania.png": 235459,
+      "spritesheets/characters/warrior.png": 288107,
+      "spritesheets/characters/ymir.png": 169690,
+      "spritesheets/characters/yue.svg": 40938,
+      "spritesheets/characters/zairon.png": 279509
+    },
+    "spritesheets/monsters": {
+      "spritesheets/monsters/armored_skeleton.png": 254850,
+      "spritesheets/monsters/demonic.png": 271355,
+      "spritesheets/monsters/ice_demonic.png": 271355,
+      "spritesheets/monsters/skeleton.png": 141741,
+      "spritesheets/monsters/skeleton_archer.png": 174646,
+      "spritesheets/monsters/skeleton_assassin.png": 228472,
+      "spritesheets/monsters/skeleton_cryomancer.png": 207409,
+      "spritesheets/monsters/skeleton_drainer.png": 191230,
+      "spritesheets/monsters/skeleton_necromancer.png": 184842,
+      "spritesheets/monsters/skeleton_pyromancer.png": 197616,
+      "spritesheets/monsters/zombie.png": 157543
+    },
+    "spritesheets/ragnarok": {
+      "spritesheets/ragnarok/aqua_elemental.png": 174874,
+      "spritesheets/ragnarok/atroce.png": 382331,
+      "spritesheets/ragnarok/banshee.png": 164669,
+      "spritesheets/ragnarok/baphomet.png": 181798,
+      "spritesheets/ragnarok/boitata.png": 388196,
+      "spritesheets/ragnarok/dark_lord.png": 383815,
+      "spritesheets/ragnarok/detardeurus.png": 183681,
+      "spritesheets/ragnarok/dolomedes.png": 185226,
+      "spritesheets/ragnarok/dracula.png": 96104,
+      "spritesheets/ragnarok/dragon_breath.png": 26769,
+      "spritesheets/ragnarok/evil_fanatic.png": 367417,
+      "spritesheets/ragnarok/executioner.png": 28707,
+      "spritesheets/ragnarok/exploding_bat.png": 39787,
+      "spritesheets/ragnarok/gigantic.png": 252419,
+      "spritesheets/ragnarok/gloom_under_night.png": 398177,
+      "spritesheets/ragnarok/hodremlin.png": 93327,
+      "spritesheets/ragnarok/hydrolancer.png": 129414,
+      "spritesheets/ragnarok/ice_titan.png": 930054,
+      "spritesheets/ragnarok/ifrit.png": 191885,
+      "spritesheets/ragnarok/kasa.png": 106979,
+      "spritesheets/ragnarok/mantis.png": 67491,
+      "spritesheets/ragnarok/minorous.png": 122891,
+      "spritesheets/ragnarok/morroc.png": 916049,
+      "spritesheets/ragnarok/nidhogger.png": 227961,
+      "spritesheets/ragnarok/nightmare.png": 135526,
+      "spritesheets/ragnarok/nightmare_terror.png": 217523,
+      "spritesheets/ragnarok/rhyncho.png": 72494,
+      "spritesheets/ragnarok/salamander.png": 195330,
+      "spritesheets/ragnarok/skeleton_archer.png": 129120,
+      "spritesheets/ragnarok/thanatos.png": 68691,
+      "spritesheets/ragnarok/wraith.png": 57860
+    }
+  },
+  "preserved": {
+    "spritesheets/characters/dranho.png": {
+      "before": [
+        204390,
+        "a21936320b1811cbd34d849e6df6390b8bff469c585cd30589e0564580b76672"
+      ],
+      "after": [
+        204390,
+        "a21936320b1811cbd34d849e6df6390b8bff469c585cd30589e0564580b76672"
+      ]
+    },
+    "spritesheets/characters/dranho.json": {
+      "before": [
+        47529,
+        "86acea706282858c8de46d5405337f4d3a44990e00049a87e1e48db45a7a14aa"
+      ],
+      "after": [
+        47432,
+        "b61ccb9b2004ed4bb3324316f988bf8397a38692835fdfe57de12cb19737eb4a"
+      ]
+    },
+    "portraits/dranho-rig.webp": {
+      "before": [
+        4006,
+        "8d4304d8c8bdffe8700a7848279777f32cf3e0cd362b030b77dd6657f5a63901"
+      ],
+      "after": [
+        4006,
+        "8d4304d8c8bdffe8700a7848279777f32cf3e0cd362b030b77dd6657f5a63901"
+      ]
+    },
+    "spritesheets/characters/iago.png": {
+      "before": [
+        227294,
+        "0b7a9091eb0adecd359bcd1146aa9612967c0c84bc436885f5b2cb7b715b7d03"
+      ],
+      "after": [
+        227294,
+        "0b7a9091eb0adecd359bcd1146aa9612967c0c84bc436885f5b2cb7b715b7d03"
+      ]
+    },
+    "spritesheets/characters/iago.json": {
+      "before": [
+        47553,
+        "29e88b4907a57a447412ba4c5b60525ead6d303ac83bf15b5a7d12de24b41179"
+      ],
+      "after": [
+        47458,
+        "d2b0126635ceafdac97f18ef580b38d84fc7010e9f39dbef1b2aa5b4ff4e44cc"
+      ]
+    },
+    "portraits/iago-rig.webp": {
+      "before": [
+        3764,
+        "07148b95ee10300edef0a8bb22cace032d235107edccb66d4ad7904ccf058156"
+      ],
+      "after": [
+        3764,
+        "07148b95ee10300edef0a8bb22cace032d235107edccb66d4ad7904ccf058156"
+      ]
+    },
+    "spritesheets/characters/jacrost.png": {
+      "before": [
+        238885,
+        "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd"
+      ],
+      "after": [
+        238885,
+        "fc086690f1295b334e38df9c3a808c482a034b59d96008bc7900b4349635f8dd"
+      ]
+    },
+    "spritesheets/characters/jacrost.json": {
+      "before": [
+        49032,
+        "737b4c128665f7df05ef22ef98a181819ae2e495eeed02f9c6b9ed89438c137a"
+      ],
+      "after": [
+        48934,
+        "8048f955cdd32385fdd187cc9c379f0c63cbd361504d143588c558c40da74f10"
+      ]
+    },
+    "portraits/jacrost-rig.webp": {
+      "before": [
+        3642,
+        "81ccb8a8a7047d307990cc5c5261dc7e914e8870547310fbb68c004b9dea5374"
+      ],
+      "after": [
+        3642,
+        "81ccb8a8a7047d307990cc5c5261dc7e914e8870547310fbb68c004b9dea5374"
+      ]
+    },
+    "spritesheets/characters/jadis-rig.png": {
+      "before": [
+        185701,
+        "4624f6def21e3926b4aa5ae159991b7548c3bb3688d23e60e925f8b16f188257"
+      ],
+      "after": [
+        185701,
+        "4624f6def21e3926b4aa5ae159991b7548c3bb3688d23e60e925f8b16f188257"
+      ]
+    },
+    "spritesheets/characters/jadis-rig.json": {
+      "before": [
+        53663,
+        "d5b273ade63ff274ca58bc81d0be141d5008475eb291e7f75d7c4cd4bc6925cd"
+      ],
+      "after": [
+        53201,
+        "716c44b5fbddfe0df3d0823d46c074a3452f1d29f81130fd54451e21148bfa5d"
+      ]
+    },
+    "portraits/jadis-rig.webp": {
+      "before": [
+        3230,
+        "98cc884a22f35800bacd11200117381e7f974b2177a5d6de1fa2ecfd239d76e9"
+      ],
+      "after": [
+        3230,
+        "98cc884a22f35800bacd11200117381e7f974b2177a5d6de1fa2ecfd239d76e9"
+      ]
+    },
+    "spritesheets/monsters/zombie-rig.png": {
+      "before": [
+        201386,
+        "312d430222b82a8114d3aa692f16f9bd735f3a0203d2073816b7b157b350acba"
+      ],
+      "after": [
+        201386,
+        "312d430222b82a8114d3aa692f16f9bd735f3a0203d2073816b7b157b350acba"
+      ]
+    },
+    "spritesheets/monsters/zombie-rig.json": {
+      "before": [
+        47652,
+        "99e0b27bde994b7d2bf67ca0ba3436864367b750ae389caaa7375122daff60e2"
+      ],
+      "after": [
+        47557,
+        "42d4a0fd7d00d47bf10a0500b6d229f7a8f302b9a83bfaa099853e26f95b4cf1"
+      ]
+    },
+    "spritesheets/monsters/demonic-rig.png": {
+      "before": [
+        245482,
+        "9d21645f4051f5f87682857a97bcbef71e1605bf14ce98667a1ce2443da6dfe0"
+      ],
+      "after": [
+        245482,
+        "9d21645f4051f5f87682857a97bcbef71e1605bf14ce98667a1ce2443da6dfe0"
+      ]
+    },
+    "spritesheets/monsters/demonic-rig.json": {
+      "before": [
+        49168,
+        "3c6f60aca265e2685dafdb2d86ad3a62b93d1810a19adbdb6613225c9dfcdff7"
+      ],
+      "after": [
+        48789,
+        "062ef6169705b22f2dae64661c8e56880f15a1ee30d2d990e7b0c7912a26a581"
+      ]
+    },
+    "spritesheets/monsters/skeleton-rig.png": {
+      "before": [
+        187849,
+        "d30d2cc9577a33438caec2af3307885fe622ad7795faf409a8684214b3bd8af7"
+      ],
+      "after": [
+        187849,
+        "d30d2cc9577a33438caec2af3307885fe622ad7795faf409a8684214b3bd8af7"
+      ]
+    },
+    "spritesheets/monsters/skeleton-rig.json": {
+      "before": [
+        47652,
+        "45f1210a18c219c2c9938ba1a442835442509a693bf8afb375f40bc40be22249"
+      ],
+      "after": [
+        47555,
+        "f566d16bf6375a3b7ac235e95c0a5fbaaa851771ea55fd302e78abb2494db885"
+      ]
+    },
+    "spritesheets/characters/arthas-rig.png": {
+      "before": [
+        220309,
+        "18676f28e270ed915cf5f5b182b01a4ba2b45bb5acd1612424ba3f20a4b18eca"
+      ],
+      "after": [
+        220309,
+        "18676f28e270ed915cf5f5b182b01a4ba2b45bb5acd1612424ba3f20a4b18eca"
+      ]
+    },
+    "spritesheets/characters/arthas-rig.json": {
+      "before": [
+        50989,
+        "0f32f280b3de7f39aaf3d00021393e908c75183ba7d97d59b600922217aaa92a"
+      ],
+      "after": [
+        50558,
+        "45c779a2b8f89f3c552a2e9cc1d0e35b6cfdf0ac376953ee332ad4c7695c9978"
+      ]
+    },
+    "portraits/arthas-rig.webp": {
+      "before": [
+        3684,
+        "2750814b66520fe4200632144a45fb2fc8b93776416d570b4fcc484111266acd"
+      ],
+      "after": [
+        3684,
+        "2750814b66520fe4200632144a45fb2fc8b93776416d570b4fcc484111266acd"
+      ]
+    },
+    "spritesheets/characters/lalatina-rig.png": {
+      "before": [
+        231472,
+        "80e6c74e4d7d47e01ed1a397721c6579a1a762cf5ea9a0684d7842e655570d71"
+      ],
+      "after": [
+        231472,
+        "80e6c74e4d7d47e01ed1a397721c6579a1a762cf5ea9a0684d7842e655570d71"
+      ]
+    },
+    "spritesheets/characters/lalatina-rig.json": {
+      "before": [
+        50706,
+        "5257dc3035977eda5eb33e4ab2967faea62f57e40c5147362aa7b772af41e1ee"
+      ],
+      "after": [
+        50271,
+        "2ec74ec66a2858e1791c5ef24d3ec83e896572f6bd59558da849146fb067a5c6"
+      ]
+    },
+    "portraits/lalatina-rig.webp": {
+      "before": [
+        4880,
+        "a4d4942b2006ef1a7ad71a0f240569b8dc18422a531d00bf59c38867957bed61"
+      ],
+      "after": [
+        4880,
+        "a4d4942b2006ef1a7ad71a0f240569b8dc18422a531d00bf59c38867957bed61"
+      ]
+    },
+    "spritesheets/characters/maximus-rig.png": {
+      "before": [
+        198431,
+        "6458a20983a9899b4f31191b838932226659b17567e3094c323cfb1e3ac345ad"
+      ],
+      "after": [
+        198431,
+        "6458a20983a9899b4f31191b838932226659b17567e3094c323cfb1e3ac345ad"
+      ]
+    },
+    "spritesheets/characters/maximus-rig.json": {
+      "before": [
+        47640,
+        "a6f0ab38e8791c5c5303d9a14b987fa9953b697863d97819909e6889da369e98"
+      ],
+      "after": [
+        47542,
+        "ade3b5dc4f2d731f1032d2d1ecd8a4bf264f2ad12a7be8efcdc00fba83b0f1c2"
+      ]
+    },
+    "portraits/maximus-rig.webp": {
+      "before": [
+        3242,
+        "863a258e8adcce3f2618d1dd3b35a4919d454cd293f2f29ef8ddd1859a8b3464"
+      ],
+      "after": [
+        3242,
+        "863a258e8adcce3f2618d1dd3b35a4919d454cd293f2f29ef8ddd1859a8b3464"
+      ]
+    },
+    "spritesheets/characters/mordred-rig.png": {
+      "before": [
+        205910,
+        "2e00c0f5b0e77bf67a78546a1422f794c7006566ac3ccb80362d44ad513a07fa"
+      ],
+      "after": [
+        205910,
+        "2e00c0f5b0e77bf67a78546a1422f794c7006566ac3ccb80362d44ad513a07fa"
+      ]
+    },
+    "spritesheets/characters/mordred-rig.json": {
+      "before": [
+        47663,
+        "33fea5efd9ccaef33a0d76679b782b325eb5f934c9d1ecc8f092925e9c6a89e5"
+      ],
+      "after": [
+        47565,
+        "04c2f364c2f04d576a087a0f937e0559d6ebb4eb12ca9ca4170df8a139e7fa19"
+      ]
+    },
+    "portraits/mordred-rig.webp": {
+      "before": [
+        3640,
+        "78251b00dbf9603447dcbb5077a361e9a0b716d4c0939398420888fcc86e2cd1"
+      ],
+      "after": [
+        3640,
+        "78251b00dbf9603447dcbb5077a361e9a0b716d4c0939398420888fcc86e2cd1"
+      ]
+    },
+    "spritesheets/characters/dracula-rig.png": {
+      "before": [
+        248626,
+        "e0644034fc7dd51be3ad06573aa29f1f0b9d248ac2dc9072e200b3cfd36b61bf"
+      ],
+      "after": [
+        248626,
+        "e0644034fc7dd51be3ad06573aa29f1f0b9d248ac2dc9072e200b3cfd36b61bf"
+      ]
+    },
+    "spritesheets/characters/dracula-rig.json": {
+      "before": [
+        47598,
+        "750918eb2770735473d3cc0aab1a1cbcb25ecc9262655873dad5cf7fbd2ba535"
+      ],
+      "after": [
+        47500,
+        "ad9d30b7fde26b71aea6ed641c56c58fe437d0a66844f36a8d506f8be8ca4c17"
+      ]
+    },
+    "portraits/dracula-rig.webp": {
+      "before": [
+        4526,
+        "ecbea7dbfcbca87eb74bf8da20f32dd85527757cf4a590d3b8e2d7b6480cabb9"
+      ],
+      "after": [
+        4526,
+        "ecbea7dbfcbca87eb74bf8da20f32dd85527757cf4a590d3b8e2d7b6480cabb9"
+      ]
+    },
+    "spritesheets/characters/laherce-rig.png": {
+      "before": [
+        228346,
+        "77a4d3c1a4e39c0b6f86e87a3fb20af684bf7b6d37cb57376d5dda16287c6126"
+      ],
+      "after": [
+        228346,
+        "77a4d3c1a4e39c0b6f86e87a3fb20af684bf7b6d37cb57376d5dda16287c6126"
+      ]
+    },
+    "spritesheets/characters/laherce-rig.json": {
+      "before": [
+        54732,
+        "c2e507d2995428c169c1cd2bc002fbb89c862bca05c36495bddf2b3e6d1e7ab9"
+      ],
+      "after": [
+        54351,
+        "8e8f7e1e784b21e24ee698c45473bd91648e5bd9b5dfe2c0393c69d8f7a7c0a8"
+      ]
+    },
+    "portraits/laherce-rig.webp": {
+      "before": [
+        4040,
+        "2594d9d418f1312e8b9b27f7cf1cdb08f9028572249f14e22ad4edd41764c29f"
+      ],
+      "after": [
+        4040,
+        "2594d9d418f1312e8b9b27f7cf1cdb08f9028572249f14e22ad4edd41764c29f"
+      ]
+    },
+    "spritesheets/characters/vania-rig.png": {
+      "before": [
+        186302,
+        "550aff8ab0858df9f023b6a0db250a5a0bea79890bcd1d5ea2d132b88807cf23"
+      ],
+      "after": [
+        186302,
+        "550aff8ab0858df9f023b6a0db250a5a0bea79890bcd1d5ea2d132b88807cf23"
+      ]
+    },
+    "spritesheets/characters/vania-rig.json": {
+      "before": [
+        52238,
+        "a5808a0ad6b9e10ec8623c04ebc58dad3e7330eafa219c259e8398fd0efa56ae"
+      ],
+      "after": [
+        51863,
+        "7d3e4cdaca7ef6024ad3790d63d25f368a09c391d2b7c4b9c847f5a1e7139d27"
+      ]
+    },
+    "portraits/vania-rig.webp": {
+      "before": [
+        3186,
+        "d77b7963297f44f584aa45371aa01206d7da4e49348bb34634ee97ac69af7998"
+      ],
+      "after": [
+        3186,
+        "d77b7963297f44f584aa45371aa01206d7da4e49348bb34634ee97ac69af7998"
+      ]
+    },
+    "spritesheets/characters/frank-rig.png": {
+      "before": [
+        221626,
+        "aaf72d6967243367159efad5dd2bf4cf387564c9ecefa4ba113ef1dd5c9d8ed3"
+      ],
+      "after": [
+        221626,
+        "aaf72d6967243367159efad5dd2bf4cf387564c9ecefa4ba113ef1dd5c9d8ed3"
+      ]
+    },
+    "spritesheets/characters/frank-rig.json": {
+      "before": [
+        49552,
+        "169cb6a289a2f523a46b28254fa8b395a64d9dfc7cb4e56d1f01fce5a8919b64"
+      ],
+      "after": [
+        49177,
+        "67d7246535c4b27cbeea55b93cb3e951568e17c0ff7b8bbeb9ec3b4cea586502"
+      ]
+    },
+    "portraits/frank-rig.webp": {
+      "before": [
+        4222,
+        "3dfc9d9a431053c200355821ae072b8f65c01a9629352937f585d56fb26ab0b2"
+      ],
+      "after": [
+        4222,
+        "3dfc9d9a431053c200355821ae072b8f65c01a9629352937f585d56fb26ab0b2"
+      ]
+    },
+    "spritesheets/characters/megumin-rig.png": {
+      "before": [
+        266321,
+        "383c8e1fe01ecd5fc43519d769587750091e2efbf1dca340cb8d5bf034160466"
+      ],
+      "after": [
+        266321,
+        "383c8e1fe01ecd5fc43519d769587750091e2efbf1dca340cb8d5bf034160466"
+      ]
+    },
+    "spritesheets/characters/megumin-rig.json": {
+      "before": [
+        50438,
+        "669cb2376c7f2a57f165bfad0a33d9e134ae514f4fc914b5633472a72fd53771"
+      ],
+      "after": [
+        49974,
+        "64ed7db228564696a5c2bce1692fe316b41167a717e5952ec0a62f729bae299d"
+      ]
+    },
+    "portraits/megumin-rig.webp": {
+      "before": [
+        3920,
+        "d858a84f971d021a40886719b77c21e8e42bb2e9ce25ff612fd4e7a83af373d0"
+      ],
+      "after": [
+        3920,
+        "d858a84f971d021a40886719b77c21e8e42bb2e9ce25ff612fd4e7a83af373d0"
+      ]
+    },
+    "spritesheets/characters/zairon-rig.png": {
+      "before": [
+        201261,
+        "f0cd3642d4abe3885696f3c4b4874931c091d18266224f9ccc693f362f6dec7b"
+      ],
+      "after": [
+        201261,
+        "f0cd3642d4abe3885696f3c4b4874931c091d18266224f9ccc693f362f6dec7b"
+      ]
+    },
+    "spritesheets/characters/zairon-rig.json": {
+      "before": [
+        47645,
+        "b667bd42f07b968524d6b28465af4e75b9dc56971b960f5faf0ddeabb2e3fd3a"
+      ],
+      "after": [
+        47548,
+        "b60a469feb1a3cf92c8401e21e1a1d3c432ad72fbd922056139a754ab50e3a17"
+      ]
+    },
+    "portraits/zairon-rig.webp": {
+      "before": [
+        4174,
+        "ba43e77c6d0014819a5ff029bb2e86972d151783ab03da9071a5759e472dfb4e"
+      ],
+      "after": [
+        4174,
+        "ba43e77c6d0014819a5ff029bb2e86972d151783ab03da9071a5759e472dfb4e"
+      ]
+    },
+    "spritesheets/characters/lizwan-rig.png": {
+      "before": [
+        193278,
+        "d62049507b0b2a3a4d10cd370dab3001e341fee49cc6a7a33290c9f0fd7873a5"
+      ],
+      "after": [
+        193278,
+        "d62049507b0b2a3a4d10cd370dab3001e341fee49cc6a7a33290c9f0fd7873a5"
+      ]
+    },
+    "spritesheets/characters/lizwan-rig.json": {
+      "before": [
+        47638,
+        "e53cabb64ea5d59cb108a95f7b0e0337623e4f5f3b237da8a8449146489b10dd"
+      ],
+      "after": [
+        47541,
+        "5498942407ed64709524af63410e5ed0a04ce0e8aded36c3a30a526ab71a4c80"
+      ]
+    },
+    "portraits/lizwan-rig.webp": {
+      "before": [
+        3348,
+        "aba39c20bbacb5ab7b66018a76f4e26b04222412a6b80c8d68f692ebe17661a6"
+      ],
+      "after": [
+        3348,
+        "aba39c20bbacb5ab7b66018a76f4e26b04222412a6b80c8d68f692ebe17661a6"
+      ]
+    },
+    "spritesheets/characters/chichi-rig.png": {
+      "before": [
+        188212,
+        "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52"
+      ],
+      "after": [
+        188212,
+        "0753b6c9684b96b78e2a340fbac2198273e51e932ac4ae7d8133ccd806131b52"
+      ]
+    },
+    "spritesheets/characters/chichi-rig.json": {
+      "before": [
+        47664,
+        "a59a789dfce1ca5a894f695e32850d53fb2b632ca9e748e57e8bb26a1f8407e4"
+      ],
+      "after": [
+        47567,
+        "cbb5ce4e57a250e9f1260e22ddc98d09fe3d45808acfaced92bb6b5f114dac49"
+      ]
+    },
+    "portraits/chichi-rig.webp": {
+      "before": [
+        4366,
+        "a78b076d6d7f4b62bc03fa9e39e09fe35d0c1ca895c6c57ab408416b780edaac"
+      ],
+      "after": [
+        4366,
+        "a78b076d6d7f4b62bc03fa9e39e09fe35d0c1ca895c6c57ab408416b780edaac"
+      ]
+    },
+    "spritesheets/characters/reno-rig.png": {
+      "before": [
+        245998,
+        "ddd0ec4bc4ab71fc6276fa148d153ebb29a40b7a264db3f91d9f7ae6d7f963d6"
+      ],
+      "after": [
+        245998,
+        "ddd0ec4bc4ab71fc6276fa148d153ebb29a40b7a264db3f91d9f7ae6d7f963d6"
+      ]
+    },
+    "spritesheets/characters/reno-rig.json": {
+      "before": [
+        45547,
+        "aeb927b65201b26d80ef767b4ea305e873c3dadeeecf8b1d7d10d48572ab1fd4"
+      ],
+      "after": [
+        45173,
+        "3e1374a289eabe116e09438927e8536679bc064c4a2497b9c06d410fa16fc3ee"
+      ]
+    },
+    "portraits/reno-rig.webp": {
+      "before": [
+        4754,
+        "e8f866bac8088cdf030b5bab03221690bba622a691a6c6855e2ab33694d19fdd"
+      ],
+      "after": [
+        4754,
+        "e8f866bac8088cdf030b5bab03221690bba622a691a6c6855e2ab33694d19fdd"
+      ]
+    },
+    "spritesheets/characters/banguela-rig.png": {
+      "before": [
+        200275,
+        "e8fa37da6e154f6720774a8e3ad844296932b755fac5b1ba390dcb34a53af188"
+      ],
+      "after": [
+        200275,
+        "e8fa37da6e154f6720774a8e3ad844296932b755fac5b1ba390dcb34a53af188"
+      ]
+    },
+    "spritesheets/characters/banguela-rig.json": {
+      "before": [
+        52263,
+        "a71676e8cd05d2249fa7ca5719e0748f695b05bff6611392de6b384444d3e2e3"
+      ],
+      "after": [
+        51798,
+        "789e608a42ddd2a444086a289507b9647b6a77da2210d2b6b221bf670069dca2"
+      ]
+    },
+    "portraits/banguela-rig.webp": {
+      "before": [
+        3750,
+        "73c66dcbb83e02dd1a7ce24662452c45e56a87242de2cb04e4d67b4cfd9b9bfc"
+      ],
+      "after": [
+        3750,
+        "73c66dcbb83e02dd1a7ce24662452c45e56a87242de2cb04e4d67b4cfd9b9bfc"
+      ]
+    },
+    "spritesheets/characters/rukia-rig.png": {
+      "before": [
+        209806,
+        "0b072993057e837554573fe0f1e5494cac488903db0b3f8cf025235fb0ec4b63"
+      ],
+      "after": [
+        209806,
+        "0b072993057e837554573fe0f1e5494cac488903db0b3f8cf025235fb0ec4b63"
+      ]
+    },
+    "spritesheets/characters/rukia-rig.json": {
+      "before": [
+        47636,
+        "4b04d2c89b28559fca29fccb09a28c5362fd5cdb128cb174ee0e25d504235897"
+      ],
+      "after": [
+        47540,
+        "76af9e686d251d9fa73e07b583230a6fb88836dd69c1cd70d85205f113c1b573"
+      ]
+    },
+    "portraits/rukia-rig.webp": {
+      "before": [
+        3638,
+        "edeeba83830130e22baa00c76cec51557c87364d1f099b6d3739d1c609566776"
+      ],
+      "after": [
+        3638,
+        "edeeba83830130e22baa00c76cec51557c87364d1f099b6d3739d1c609566776"
+      ]
+    },
+    "spritesheets/characters/ymir-rig.png": {
+      "before": [
+        264533,
+        "0b9e5efb6c7ed349eef6aab55fcda0d3ad20d810e46fd750e6fc0e9f8f4abd9b"
+      ],
+      "after": [
+        264533,
+        "0b9e5efb6c7ed349eef6aab55fcda0d3ad20d810e46fd750e6fc0e9f8f4abd9b"
+      ]
+    },
+    "spritesheets/characters/ymir-rig.json": {
+      "before": [
+        47626,
+        "3e8542859837022193a2203887984a313a3866649bc146f717c1b8646b64243b"
+      ],
+      "after": [
+        47531,
+        "c6db87eee1c4ae8df2a3402da6381bb4f8c1f49af14fdc69464dab214bd81bec"
+      ]
+    },
+    "portraits/ymir-rig.webp": {
+      "before": [
+        4762,
+        "b683aeda0ffd40625cda4bc909c9493747803f065f5e011a8d4185b8def9bd47"
+      ],
+      "after": [
+        4762,
+        "b683aeda0ffd40625cda4bc909c9493747803f065f5e011a8d4185b8def9bd47"
+      ]
+    },
+    "spritesheets/characters/helyna-rig.png": {
+      "before": [
+        197521,
+        "3272826689baef4cf6182d9607ddaa86ba735fb5b6817885a4241d45132ec899"
+      ],
+      "after": [
+        197521,
+        "3272826689baef4cf6182d9607ddaa86ba735fb5b6817885a4241d45132ec899"
+      ]
+    },
+    "spritesheets/characters/helyna-rig.json": {
+      "before": [
+        46253,
+        "e0eb75aea9acc2a55ad200e14cb7b577353526448f28327ec2dfc3e382c53b6b"
+      ],
+      "after": [
+        46156,
+        "0b19a5b5bc722b29cb0776a18a9c64fbb5c1a83f82f9113f45fbb93052164f1d"
+      ]
+    },
+    "portraits/helyna-rig.webp": {
+      "before": [
+        4164,
+        "99f42e89a66064b926cf6f37f72f0d7b246038830aac629fabcfcf45c6fb8b09"
+      ],
+      "after": [
+        4164,
+        "99f42e89a66064b926cf6f37f72f0d7b246038830aac629fabcfcf45c6fb8b09"
+      ]
+    },
+    "spritesheets/characters/druid_bear-rig.png": {
+      "before": [
+        129980,
+        "81be36a8d0ce71b8db68b6e0440ba12ede416e1a95843db89d96f1a0d5daa0ad"
+      ],
+      "after": [
+        129980,
+        "81be36a8d0ce71b8db68b6e0440ba12ede416e1a95843db89d96f1a0d5daa0ad"
+      ]
+    },
+    "spritesheets/characters/druid_bear-rig.json": {
+      "before": [
+        46243,
+        "4b3d22c0a0339292a601d3e785d1598cc83e5c1907bf15706ae8952470e94a12"
+      ],
+      "after": [
+        46142,
+        "4c2da7dbe43be28561c2a3d3e2571cc7240e5f51c5735fe8535b9ad04e7c6a2e"
+      ]
+    },
+    "spritesheets/characters/druid_cat-rig.png": {
+      "before": [
+        176401,
+        "4aad2c6c0d428b1e0512d2f98e1414e9308648272c39584e7b33be0693297f0c"
+      ],
+      "after": [
+        176401,
+        "4aad2c6c0d428b1e0512d2f98e1414e9308648272c39584e7b33be0693297f0c"
+      ]
+    },
+    "spritesheets/characters/druid_cat-rig.json": {
+      "before": [
+        46200,
+        "eb8b66eb9c5e52a04f22c56dd37f0bab23e13027c8107d16e1e2a8e059dd0600"
+      ],
+      "after": [
+        46100,
+        "5c45aec5f524bbbe428b2cf5a950d98a20f7c785fc5f5febfd2b0db6dfc26fbb"
+      ]
+    },
+    "spritesheets/characters/rokmora.png": {
+      "before": [
+        269876,
+        "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc"
+      ],
+      "after": [
+        269876,
+        "fb4a6ef04886956e25816d2541afe504cb1904160d84c4f0fdcb1436f39417dc"
+      ]
+    },
+    "spritesheets/characters/rokmora.json": {
+      "before": [
+        47646,
+        "adb3cf868e5e6e76aaf148286f1d27c4300646b6dc2cb3ad6c53db567d71a736"
+      ],
+      "after": [
+        47548,
+        "fb41880db67c898e17f2e660397c61fb440077fe51350d907f7fec43cb5ec1d3"
+      ]
+    },
+    "portraits/rokmora-rig.webp": {
+      "before": [
+        4696,
+        "a11470bac40b0be9a5df75b2f265478521e86d6582dccd6277c7440108dd4afc"
+      ],
+      "after": [
+        4696,
+        "a11470bac40b0be9a5df75b2f265478521e86d6582dccd6277c7440108dd4afc"
+      ]
+    },
+    "spritesheets/characters/yue.png": {
+      "before": [
+        243328,
+        "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89"
+      ],
+      "after": [
+        243328,
+        "bab553cb648f2671e20f24b5762eadac7e10e227bdc4d37df59b5b4257171c89"
+      ]
+    },
+    "spritesheets/characters/yue.json": {
+      "before": [
+        47600,
+        "ad2b5af10123c14a582543a59176db55d9ea267c339ae8e2334961b846e7d6f3"
+      ],
+      "after": [
+        47506,
+        "f7ab2dbc5efb999b0ca5958142407d1ba2268ac2d9f44df196afca56d3c33fe6"
+      ]
+    },
+    "portraits/yue-rig.webp": {
+      "before": [
+        4956,
+        "8f0288a82d1b6d5fcf65e7c2f9bc4ae686c85e9e2f06adfb010e815d999c36f8"
+      ],
+      "after": [
+        4956,
+        "8f0288a82d1b6d5fcf65e7c2f9bc4ae686c85e9e2f06adfb010e815d999c36f8"
+      ]
+    },
+    "spritesheets/characters/melo-rig.png": {
+      "before": [
+        216235,
+        "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3"
+      ],
+      "after": [
+        216235,
+        "52f3a85153f6d52e8e6964fb6dbe85a60429f98cb77ade81ba5c4eb9e52793d3"
+      ]
+    },
+    "spritesheets/characters/melo-rig.json": {
+      "before": [
+        50553,
+        "d81e890b6c2598a1c6771925cf8edd6f7bbe54141f84d12933773f08ffdb29e4"
+      ],
+      "after": [
+        50092,
+        "efb2d9354329a26375b464088dd63571d577aad87fc59816323ee5b70f8351f6"
+      ]
+    },
+    "portraits/melo-rig.webp": {
+      "before": [
+        3496,
+        "551357bc47e5c59317dd8632f405e4b3c1e5a0f781cd1a2535cfd3eb99767a6c"
+      ],
+      "after": [
+        3496,
+        "551357bc47e5c59317dd8632f405e4b3c1e5a0f781cd1a2535cfd3eb99767a6c"
+      ]
+    },
+    "spritesheets/characters/ragnaros.png": {
+      "before": [
+        256628,
+        "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7"
+      ],
+      "after": [
+        256628,
+        "3648807d5c7ddc6076aee7802828dcf783f7788be05a76937bf58669f72610d7"
+      ]
+    },
+    "spritesheets/characters/ragnaros.json": {
+      "before": [
+        48747,
+        "e237a63f5b91d606c3648d0ab61049a32bec8a03a0da5fee9670eb8da397a4a0"
+      ],
+      "after": [
+        48648,
+        "b1088a843f9a518ca9027ef03749ac79a818d6a33db28f41f0174fee4801f138"
+      ]
+    },
+    "portraits/ragnaros-rig.webp": {
+      "before": [
+        5370,
+        "dda9196535e1d4b1aa5d4a192658903a7e1e01711907023929291c6c9f31e8cf"
+      ],
+      "after": [
+        5370,
+        "dda9196535e1d4b1aa5d4a192658903a7e1e01711907023929291c6c9f31e8cf"
+      ]
+    },
+    "spritesheets/characters/freud-rig.png": {
+      "before": [
+        163962,
+        "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92"
+      ],
+      "after": [
+        163962,
+        "27aa4195e41cbd8a12a174ca6c801ee6f001d7f4fe314b02966c63113888ae92"
+      ]
+    },
+    "spritesheets/characters/freud-rig.json": {
+      "before": [
+        48484,
+        "6c9589158720256226b81f4e583238fd36d31a269bb1056b7e855210bd0edf32"
+      ],
+      "after": [
+        47754,
+        "ce49bf6df2da62d6ec959b90acbb2c85a4a26185afb58a96a29048a8faf1380c"
+      ]
+    },
+    "portraits/freud-rig.webp": {
+      "before": [
+        3008,
+        "0abfc3cad5908e0fc01068e3994272ef182607b75783cac6e671dfa3c5f10dbb"
+      ],
+      "after": [
+        3008,
+        "0abfc3cad5908e0fc01068e3994272ef182607b75783cac6e671dfa3c5f10dbb"
+      ]
+    },
+    "spritesheets/characters/fandral.png": {
+      "before": [
+        293996,
+        "4c8834c1d75c3c6cf86871944a408954ce7f05cece52d4d5f8e4764953dff819"
+      ],
+      "after": [
+        293996,
+        "4c8834c1d75c3c6cf86871944a408954ce7f05cece52d4d5f8e4764953dff819"
+      ]
+    },
+    "spritesheets/characters/fandral.json": {
+      "before": [
+        57548,
+        "1eb0f66e6dff02aef2cc31225f137b564a8ec56f5b5fc1c7df754c49e026f4d5"
+      ],
+      "after": [
+        57450,
+        "93128db373e1f388b8ab6319e87731e4d72f57fe7062b8b6e5276a6cc609cc76"
+      ]
+    },
+    "portraits/fandral-rig.webp": {
+      "before": [
+        4116,
+        "3717f10a4e2a8a0ab99052fbe88409a49cdd480579ab2232d1fe0ccf91c28178"
+      ],
+      "after": [
+        4116,
+        "3717f10a4e2a8a0ab99052fbe88409a49cdd480579ab2232d1fe0ccf91c28178"
+      ]
+    },
+    "spritesheets/characters/statikk-rig.png": {
+      "before": [
+        273588,
+        "123f867d2385f56d500d5b8614ec884a2e8d4633e80105054230a76992ac4d6b"
+      ],
+      "after": [
+        273588,
+        "123f867d2385f56d500d5b8614ec884a2e8d4633e80105054230a76992ac4d6b"
+      ]
+    },
+    "spritesheets/characters/statikk-rig.json": {
+      "before": [
+        48505,
+        "830e812d3e4beded37e9b246017e7638cf88946f934cf1f1a5cd3feb29869e0e"
+      ],
+      "after": [
+        47771,
+        "e75bffbc7c4fe36f68d2463a227e034d8ac65ce05aefac4b0c9b193a667bef23"
+      ]
+    },
+    "portraits/statikk-rig.webp": {
+      "before": [
+        5176,
+        "acf2c757546af1c3892d2865e22ba9240f7ff5d37234a97e61d14031f62a7678"
+      ],
+      "after": [
+        5176,
+        "acf2c757546af1c3892d2865e22ba9240f7ff5d37234a97e61d14031f62a7678"
+      ]
+    },
+    "spritesheets/characters/robilton.png": {
+      "before": [
+        201040,
+        "0cb2e0f67397c3e8e7b700cc953c08d58941c451ecab3d062f8e5d0a4533ec75"
+      ],
+      "after": [
+        201040,
+        "0cb2e0f67397c3e8e7b700cc953c08d58941c451ecab3d062f8e5d0a4533ec75"
+      ]
+    },
+    "spritesheets/characters/robilton.json": {
+      "before": [
+        48909,
+        "ffb0ceea04a2cd7bd2031d65e8c820236519bbb9f95543dcaf7aec20bc7c4e7b"
+      ],
+      "after": [
+        48810,
+        "2b53c94129ab2c6d5c8bcdcdde566265842bbf3226fba317abf9d4655b2c3946"
+      ]
+    },
+    "portraits/robilton-rig.webp": {
+      "before": [
+        2584,
+        "c6a2c72d97009407e7e6a16e793203654e2fcf035f5c39ac5ceb1431f4b838b3"
+      ],
+      "after": [
+        2584,
+        "c6a2c72d97009407e7e6a16e793203654e2fcf035f5c39ac5ceb1431f4b838b3"
+      ]
+    },
+    "spritesheets/characters/melisandre.png": {
+      "before": [
+        203675,
+        "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928"
+      ],
+      "after": [
+        203675,
+        "cfd83528c5ba2d24ec00a090143a2ee0b3a024e9a3fb799214faa46ebcc4f928"
+      ]
+    },
+    "spritesheets/characters/melisandre.json": {
+      "before": [
+        50454,
+        "1ec19986be39bf49cee70e72de95943650c07a7bf7efbe2883831e4f971371c8"
+      ],
+      "after": [
+        50353,
+        "55509f7d9cc06ac584538946cca685ae243f9d0c4c1c58b3f88888f6ad0389d1"
+      ]
+    },
+    "portraits/melisandre-rig.webp": {
+      "before": [
+        3128,
+        "9b3de3106924b28fa0b492876666f79ee833bc768408d9f4213e233a2929df8f"
+      ],
+      "after": [
+        3128,
+        "9b3de3106924b28fa0b492876666f79ee833bc768408d9f4213e233a2929df8f"
+      ]
+    },
+    "spritesheets/characters/grok-rig.png": {
+      "before": [
+        215597,
+        "fa5b831a0dcfbcc670c4175b93e741e953d83c6983cf07851e3dd6f109dc1ff7"
+      ],
+      "after": [
+        215597,
+        "fa5b831a0dcfbcc670c4175b93e741e953d83c6983cf07851e3dd6f109dc1ff7"
+      ]
+    },
+    "spritesheets/characters/grok-rig.json": {
+      "before": [
+        47486,
+        "fbe475a9b540499db0541b5d5b725a41c440fa701950b155ee33f6a20fee8b28"
+      ],
+      "after": [
+        47391,
+        "a2fb0b50b21c69f8d145daa42cdcc0c80f31170f75f5800443c2a93d802b7ec1"
+      ]
+    },
+    "portraits/grok-rig.webp": {
+      "before": [
+        3398,
+        "d113e867519dc14a92ffa72fa3db6c79bc07a8fa39ebc17b3b4d2ed0a0025d18"
+      ],
+      "after": [
+        3398,
+        "d113e867519dc14a92ffa72fa3db6c79bc07a8fa39ebc17b3b4d2ed0a0025d18"
+      ]
+    },
+    "spritesheets/characters/clover.png": {
+      "before": [
+        176271,
+        "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685"
+      ],
+      "after": [
+        176271,
+        "aa02f0187f13f5d5ee997f0b7093512aad0e3a75ec434467a6d0ca134b997685"
+      ]
+    },
+    "spritesheets/characters/clover.json": {
+      "before": [
+        51621,
+        "098fe7b68f5b74b8af4e3a4e642e42ac1402df7642b9d865c73320daca361640"
+      ],
+      "after": [
+        51524,
+        "0f0c96df7875f286aeede3f4742cfe29daf816b66ef9e3faa72cca0392443a15"
+      ]
+    },
+    "portraits/clover-rig.webp": {
+      "before": [
+        3882,
+        "16729f7124ca09e09ca2e2d8305d2236d4f1c5f8b2b8739e386427bb1aa95f66"
+      ],
+      "after": [
+        3882,
+        "16729f7124ca09e09ca2e2d8305d2236d4f1c5f8b2b8739e386427bb1aa95f66"
+      ]
+    },
+    "spritesheets/characters/saulo.png": {
+      "before": [
+        240804,
+        "96bef427bb6a146b70dff262e0322e3d7a447bdb30cbd7581b3f4725762f1650"
+      ],
+      "after": [
+        240804,
+        "96bef427bb6a146b70dff262e0322e3d7a447bdb30cbd7581b3f4725762f1650"
+      ]
+    },
+    "spritesheets/characters/saulo.json": {
+      "before": [
+        47500,
+        "188677a55810f09c2ea5f18fe344e1a015bd3b9ff10e47738b949f9b971c70e8"
+      ],
+      "after": [
+        47404,
+        "39e78c5acb301db4c0b7322fcfe339df9e9a3719abe6c2a29f099eaac68881f2"
+      ]
+    },
+    "portraits/saulo-rig.webp": {
+      "before": [
+        3864,
+        "1257e2551fd188d6bec46b2261053ffa54449813889fe245c3f2e438c4d16575"
+      ],
+      "after": [
+        3864,
+        "1257e2551fd188d6bec46b2261053ffa54449813889fe245c3f2e438c4d16575"
+      ]
+    },
+    "spritesheets/characters/silvia.png": {
+      "before": [
+        219469,
+        "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31"
+      ],
+      "after": [
+        219469,
+        "3bd6f7c77178156a5c9a0495bd45cbaca9bf2ffa88a810a8f0d2f6e8d5e0ec31"
+      ]
+    },
+    "spritesheets/characters/silvia.json": {
+      "before": [
+        51665,
+        "0d2e817aa2bf20f2b8c3044e3c0f0b92911cea2977c5d8006032696acb7b8c58"
+      ],
+      "after": [
+        51568,
+        "f107ee539ce95fbc7865cb2eb7524f51e6df0558d9388387afd5e935946ef4bf"
+      ]
+    },
+    "portraits/silvia-rig.webp": {
+      "before": [
+        3390,
+        "6420eb2e7f6fbc47ea7faa5d4a7280771cbb4694193cc8a08679110192aeace9"
+      ],
+      "after": [
+        3390,
+        "6420eb2e7f6fbc47ea7faa5d4a7280771cbb4694193cc8a08679110192aeace9"
+      ]
+    },
+    "spritesheets/characters/nala.png": {
+      "before": [
+        129725,
+        "55c7b7374154d0863efb19b1f528797ced19278afe98113b2397ac02ca2e51b2"
+      ],
+      "after": [
+        129725,
+        "55c7b7374154d0863efb19b1f528797ced19278afe98113b2397ac02ca2e51b2"
+      ]
+    },
+    "spritesheets/characters/nala.json": {
+      "before": [
+        51632,
+        "574acebdad1285d88d3f0d0de51ec9697daa1017d865c7ecf0c480035cee5e95"
+      ],
+      "after": [
+        51537,
+        "799b1eba3164cc227898b686c8af53a8bd6879b286421f98477a8e7b398f2b02"
+      ]
+    },
+    "portraits/nala-rig.webp": {
+      "before": [
+        3644,
+        "4de5e287991b7f98c9831e9d1739ac3cb0d11459bd4e72aea9277f30e2f891f6"
+      ],
+      "after": [
+        3644,
+        "4de5e287991b7f98c9831e9d1739ac3cb0d11459bd4e72aea9277f30e2f891f6"
+      ]
+    },
+    "spritesheets/characters/maricuri.png": {
+      "before": [
+        155327,
+        "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff"
+      ],
+      "after": [
+        155327,
+        "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff"
+      ]
+    },
+    "spritesheets/characters/maricuri.json": {
+      "before": [
+        47467,
+        "2d8e6f581672e695a40c5cd3d9f515604cae49f86180fe673ab7efca018f2e63"
+      ],
+      "after": [
+        47368,
+        "1f8a8c787c7cbbcef19dea7aca8e706f52b524edaa18c5a732aa6728ce861b88"
+      ]
+    },
+    "portraits/maricuri-rig.webp": {
+      "before": [
+        4080,
+        "3e6cd553e0f02a00a0fc55fb6acfd8fcfaabcc29ecefe21267c89e93164a92f1"
+      ],
+      "after": [
+        4080,
+        "3e6cd553e0f02a00a0fc55fb6acfd8fcfaabcc29ecefe21267c89e93164a92f1"
+      ]
+    },
+    "spritesheets/characters/edno.png": {
+      "before": [
+        224233,
+        "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72"
+      ],
+      "after": [
+        224233,
+        "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72"
+      ]
+    },
+    "spritesheets/characters/edno.json": {
+      "before": [
+        51479,
+        "186e7e04086f1fdbd408d87a2fcdd43eeff0d69ddf284c9a45b0f94ad5ac4776"
+      ],
+      "after": [
+        51384,
+        "ebd911c7de2c9439bc642de703a540b0417d0cf95bdc965abbdf927a63bcdcf0"
+      ]
+    },
+    "portraits/edno-rig.webp": {
+      "before": [
+        4590,
+        "a91760753654dd3b5358117caec23ff5c1265299ebea3e9b6e511ae15ea19237"
+      ],
+      "after": [
+        4590,
+        "a91760753654dd3b5358117caec23ff5c1265299ebea3e9b6e511ae15ea19237"
+      ]
+    },
+    "spritesheets/characters/lucio.png": {
+      "before": [
+        212708,
+        "cc4c8b76883d8b1b9f511ed0a24aba902f9f5d6f0bf16437b411ce141aa53388"
+      ],
+      "after": [
+        212708,
+        "cc4c8b76883d8b1b9f511ed0a24aba902f9f5d6f0bf16437b411ce141aa53388"
+      ]
+    },
+    "spritesheets/characters/lucio.json": {
+      "before": [
+        51725,
+        "8ef6536e31b0511c03a6ec9f31f5031098d4b55639a8042a82bc700ad63802ce"
+      ],
+      "after": [
+        51629,
+        "9d69a2e1e2bc1051518777106910b2419ff7f9e82599cc53d4859d9b302301fb"
+      ]
+    },
+    "portraits/lucio-rig.webp": {
+      "before": [
+        3426,
+        "5cfbf120f71b7efaa8bca5f73cb1117aa9e5e1895fa68d87e3fefd521c1b8a2e"
+      ],
+      "after": [
+        3426,
+        "5cfbf120f71b7efaa8bca5f73cb1117aa9e5e1895fa68d87e3fefd521c1b8a2e"
+      ]
+    },
+    "spritesheets/characters/antonio.png": {
+      "before": [
+        204554,
+        "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208"
+      ],
+      "after": [
+        204554,
+        "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208"
+      ]
+    },
+    "spritesheets/characters/antonio.json": {
+      "before": [
+        47371,
+        "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
+      ],
+      "after": [
+        47273,
+        "0d83a9bdddb21f9751c2a9a7cb89c044b5324f023c2519e2102069181d44e126"
+      ]
+    },
+    "portraits/antonio-rig.webp": {
+      "before": [
+        3142,
+        "3b7ff3239cf6536e7ea136c467786a9da43dc75736d73a7ba37c29883fbf210c"
+      ],
+      "after": [
+        3142,
+        "3b7ff3239cf6536e7ea136c467786a9da43dc75736d73a7ba37c29883fbf210c"
+      ]
+    },
+    "spritesheets/characters/sorita.png": {
+      "before": [
+        212142,
+        "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3"
+      ],
+      "after": [
+        212142,
+        "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3"
+      ]
+    },
+    "spritesheets/characters/sorita.json": {
+      "before": [
+        51630,
+        "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
+      ],
+      "after": [
+        51533,
+        "8ec756f7c6c449b0f5bd3d1f0c7d37fd94d047d4c046b96d1941ea6552c7c0d8"
+      ]
+    },
+    "portraits/sorita-rig.webp": {
+      "before": [
+        3902,
+        "4f9fec58af0557a0dfd64d969294a1456a5b3dfe3700ba1458a648bc32a83438"
+      ],
+      "after": [
+        3902,
+        "4f9fec58af0557a0dfd64d969294a1456a5b3dfe3700ba1458a648bc32a83438"
+      ]
+    },
+    "spritesheets/characters/rodolfo.png": {
+      "before": [
+        186801,
+        "a2c8ba654314a1b7f2ebd834abf13472466f27b660afbd0061dcb165cfb8617a"
+      ],
+      "after": [
+        186801,
+        "a2c8ba654314a1b7f2ebd834abf13472466f27b660afbd0061dcb165cfb8617a"
+      ]
+    },
+    "spritesheets/characters/rodolfo.json": {
+      "before": [
+        47350,
+        "65c67113f591ef07e601d26b231e4d508dd73f105a573ed9de3881773d6010ba"
+      ],
+      "after": [
+        47252,
+        "7aa06d14b8707a0f8c462b52e2f2fcd94acdef3120bc6a903a49335c33289ef1"
+      ]
+    },
+    "portraits/rodolfo-rig.webp": {
+      "before": [
+        4100,
+        "680267e676aae8a6a6c178f4a730838eff492d471441cd2d71a18dc9fadccdf2"
+      ],
+      "after": [
+        4100,
+        "680267e676aae8a6a6c178f4a730838eff492d471441cd2d71a18dc9fadccdf2"
+      ]
+    },
+    "spritesheets/monsters/slime-rig.png": {
+      "before": [
+        206333,
+        "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b"
+      ],
+      "after": [
+        206333,
+        "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b"
+      ]
+    },
+    "spritesheets/monsters/slime-rig.json": {
+      "before": [
+        51634,
+        "02c5c2af1fc02b970896e135515c0572952a17adeb159a2aa7f5a9c0f36b1d74"
+      ],
+      "after": [
+        51582,
+        "c47b9bb3bbb61f3782d05cd6afdef1c8dce3b215d6201fa36d53c7aa1178176b"
+      ]
+    },
+    "spritesheets/monsters/skeleton_cryomancer-rig.png": {
+      "before": [
+        224712,
+        "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd"
+      ],
+      "after": [
+        224712,
+        "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd"
+      ]
+    },
+    "spritesheets/monsters/skeleton_cryomancer-rig.json": {
+      "before": [
+        46194,
+        "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
+      ],
+      "after": [
+        45809,
+        "6c05dc10e7973e67e0a225f0054cd32d41cd6e6b487c446ce2eb4456c5a3d1a9"
+      ]
+    },
+    "spritesheets/monsters/skeleton_assassin-rig.png": {
+      "before": [
+        222799,
+        "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3"
+      ],
+      "after": [
+        222799,
+        "2d29d270de6ef7d37af9dab15767cb96a48eb50378821df27f1a2d5b311432c3"
+      ]
+    },
+    "spritesheets/monsters/skeleton_assassin-rig.json": {
+      "before": [
+        47587,
+        "748c00968b36df2e9c20cea3eacee118a4bc247b11063a9071e9246d386e9706"
+      ],
+      "after": [
+        47481,
+        "6f5a16b846ba2763bf82fe44db980c4c3514d2a537ebc494175e1e22fa7046ff"
+      ]
+    },
+    "spritesheets/monsters/skeleton_pyromancer-rig.png": {
+      "before": [
+        228507,
+        "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646"
+      ],
+      "after": [
+        228507,
+        "8e3814b60c15311c595ca5cb48dddccb65caf92a87138cff4ceece9ac817d646"
+      ]
+    },
+    "spritesheets/monsters/skeleton_pyromancer-rig.json": {
+      "before": [
+        64503,
+        "a281b41cf8356bfb34c30a0eea4291404a85869fa8914edc66baeb6da4c47bd5"
+      ],
+      "after": [
+        64118,
+        "b7c39c308815f31ece3b1f3f76f1405178fcbdeb5926a0bdc16f8eae5a0615a3"
+      ]
+    },
+    "spritesheets/monsters/armored_skeleton-rig.png": {
+      "before": [
+        249755,
+        "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342"
+      ],
+      "after": [
+        249755,
+        "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342"
+      ]
+    },
+    "spritesheets/monsters/armored_skeleton-rig.json": {
+      "before": [
+        47645,
+        "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"
+      ],
+      "after": [
+        47540,
+        "f2c82cc0728480d865691b54e97cc525a3b15a4a2de9c70be5c63c971588b6f5"
+      ]
+    },
+    "spritesheets/monsters/skeleton_drainer-rig.png": {
+      "before": [
+        193326,
+        "8cc45881f3ac649b8d2e9f18afb1ae199c8b8566035aa32871614c536bc4f80a"
+      ],
+      "after": [
+        193326,
+        "8cc45881f3ac649b8d2e9f18afb1ae199c8b8566035aa32871614c536bc4f80a"
+      ]
+    },
+    "spritesheets/monsters/skeleton_drainer-rig.json": {
+      "before": [
+        46208,
+        "f65f114fdc473be80ebd2b4c9ae4aaea56a28f5e4dfedae1bc3d6e7e7ac61723"
+      ],
+      "after": [
+        45826,
+        "f93f62f8927c4d33ab894d8cbb4c63a1858ad524d9d939859a1e9af92ba64e09"
+      ]
+    },
+    "spritesheets/monsters/skeleton_necromancer-rig.png": {
+      "before": [
+        242576,
+        "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3"
+      ],
+      "after": [
+        242576,
+        "7929a868216de52c6d035bd4d4411c5ecf3c6763566d408289daa2ba2f9078b3"
+      ]
+    },
+    "spritesheets/monsters/skeleton_necromancer-rig.json": {
+      "before": [
+        49027,
+        "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
+      ],
+      "after": [
+        48641,
+        "5c8dc8cc393fcf6587b800290b8e3661d0b857d67458bcfd07450f13eae3da90"
+      ]
+    },
+    "spritesheets/monsters/skeleton_archer-rig.png": {
+      "before": [
+        234521,
+        "55b4e14bccdb1aeae0137de13007b4314a405f9534c6b453c7047b27e47eae08"
+      ],
+      "after": [
+        234521,
+        "55b4e14bccdb1aeae0137de13007b4314a405f9534c6b453c7047b27e47eae08"
+      ]
+    },
+    "spritesheets/monsters/skeleton_archer-rig.json": {
+      "before": [
+        56285,
+        "5d1ed09b0a85eb2cc6c509077bae6bba3a3a29e9b40aaccff4ae3929e7abed27"
+      ],
+      "after": [
+        55898,
+        "1484113504c3de498ae8127d3a66e7776985d6e082e06b040a46eff011d520b0"
+      ]
+    }
+  },
+  "unchangedClips": {
+    "dranho": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "iago": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "jacrost": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "jadis": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        18,
+        18,
+        16
+      ],
+      [
+        18,
+        18,
+        16
+      ],
+      [
+        13,
+        14,
+        null
+      ]
+    ],
+    "zombie": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "demonic": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        13,
+        13,
+        9
+      ],
+      [
+        13,
+        13,
+        9
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "arthas": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        10,
+        12,
+        7
+      ],
+      [
+        10,
+        12,
+        7
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "lalatina": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        10,
+        12,
+        7
+      ],
+      [
+        10,
+        12,
+        7
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "maximus": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "mordred": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "dracula": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "laherce": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        13,
+        13,
+        9
+      ],
+      [
+        13,
+        13,
+        9
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "vania": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        9,
+        6
+      ],
+      [
+        8,
+        9,
+        6
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "frank": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        6
+      ],
+      [
+        8,
+        10,
+        6
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "megumin": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        12,
+        12,
+        11
+      ],
+      [
+        12,
+        12,
+        11
+      ],
+      [
+        7,
+        7.538461538461538,
+        null
+      ]
+    ],
+    "zairon": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "lizwan": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "chichi": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "reno": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        16,
+        16,
+        11
+      ],
+      [
+        16,
+        16,
+        11
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "banguela": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        18,
+        18,
+        16
+      ],
+      [
+        18,
+        18,
+        16
+      ],
+      [
+        13,
+        14,
+        null
+      ]
+    ],
+    "rukia": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "ymir": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "helyna": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "druid_bear": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "druid_cat": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "rokmora": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "yue": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "melo": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        12,
+        12,
+        11
+      ],
+      [
+        12,
+        12,
+        11
+      ],
+      [
+        7,
+        7.538461538461538,
+        null
+      ]
+    ],
+    "ragnaros": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "freud": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        6,
+        12,
+        3
+      ],
+      [
+        5,
+        12,
+        3
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "fandral": [
+      [
+        6,
+        9,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        9,
+        5
+      ],
+      [
+        6,
+        7,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "statikk": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        6,
+        12,
+        3
+      ],
+      [
+        5,
+        12,
+        3
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "robilton": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "melisandre": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "grok": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "clover": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "saulo": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "silvia": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "nala": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "maricuri": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "edno": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "lucio": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "antonio": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "sorita": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "rodolfo": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        12,
+        5
+      ],
+      [
+        6,
+        12,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "slime": [
+      [
+        2,
+        3,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        9,
+        5
+      ],
+      [
+        6,
+        7,
+        4
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton_cryomancer": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        6,
+        7,
+        6
+      ],
+      [
+        6,
+        7,
+        6
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton_assassin": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton_pyromancer": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        12,
+        14,
+        11
+      ],
+      [
+        12,
+        14,
+        11
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "armored_skeleton": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        8,
+        10,
+        5
+      ],
+      [
+        6,
+        10,
+        5
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton_drainer": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        6,
+        7,
+        6
+      ],
+      [
+        6,
+        7,
+        6
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton_necromancer": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        6,
+        7,
+        6
+      ],
+      [
+        6,
+        7,
+        6
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ],
+    "skeleton_archer": [
+      [
+        4,
+        6,
+        null
+      ],
+      [
+        9,
+        10,
+        null
+      ],
+      [
+        13,
+        14,
+        9
+      ],
+      [
+        13,
+        14,
+        9
+      ],
+      [
+        7,
+        8,
+        null
+      ]
+    ]
+  }
+}

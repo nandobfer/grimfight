@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/saulo",
     "uniqueFrames": 84,
-    "creature": "saulo",
-    "legacy": {
-      "path": "spritesheets/characters/saulo.svg",
-      "layout": "svg"
-    }
+    "creature": "saulo"
   }
 }

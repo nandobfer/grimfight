@@ -1,5 +1,7 @@
 # Game Creature Groups
 
+`PlayerTeam.maxBoardWith` considera a composição resultante e a política da [arena](game-arena.md). `EnemyTeam` aplica um plano completo de células exclusivas antes de sincronizar itens.
+
 ## Features
 
 ### CreatureGroup

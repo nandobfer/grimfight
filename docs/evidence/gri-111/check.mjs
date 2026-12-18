@@ -54,8 +54,8 @@ for (const mobile of [true,false]) {
     if (!review) await shot('bag')
     const point=(key,index=0)=>page.evaluate(([key,index])=>{
         const o=key?[...s.inventory].filter(i=>i.key===key)[index].sprite:hero
-        const r=gf.canvas.getBoundingClientRect()
-        return [r.left+r.width*o.x/768,r.top+r.height*o.y/768]
+        const {x,y}=s.grid.worldToReact(o.x,o.y)
+        return [x,y]
     },[key,index])
     const cdp=await page.context().newCDPSession(page)
     const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y}]})

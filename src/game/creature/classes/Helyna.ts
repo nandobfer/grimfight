@@ -58,6 +58,8 @@ import type { CharacterSheet } from "../character/CharacterSheet"
 import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
 import { ShapeshiftCreatureVisualDefinition } from "../visual/ShapeshiftCreatureVisualDefinition"
 
+type HelynaSheet = CharacterSheet & { attackDamageMultiplier?: number }
+
 const humanRegrowthSource = "Regrowth"
 const humanRejuvenationSource = "Rejuvenation"
 const bearAbilitySource = "Regeneração Frenética"
@@ -92,20 +94,27 @@ export class Helyna extends Character {
         this.once("destroy", () => this.clearTransformationTimer())
     }
 
-    static override describeAbility(sheet: CharacterSheet): string {
+    static override describeAbility(sheet: HelynaSheet): string {
         const placement = sheet.placement
+        const formBonus = (ratio: number) => {
+            const bonus = sheet.abilityPower * ratio
+            const multiplier = sheet.attackDamageMultiplier ?? 1
+            const gain = multiplier === 1 ? Math.round(bonus) : Number((bonus * multiplier).toFixed(2))
+            const factor = multiplier === 1 ? "" : ` × ${multiplier}`
+            return `[error.main:${gain}] [info.main:(${ratio * 100}% AP${factor})]`
+        }
 
         const bear = `[primary.main:Bear] (front): Helyna becomes a guardian beast for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], blooms [success.main:Regrowth] and [success.main:Rejuvenation] on herself, gains [success.main:${Math.round(
             sheet.abilityPower * HELYNA_BEAR_MAX_HEALTH_AP_RATIO
-        )}] [info.main:(${HELYNA_BEAR_MAX_HEALTH_AP_RATIO * 100}% AP)] maximum health and [error.main:${Math.round(
-            sheet.abilityPower * HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO
-        )}] [info.main:(${HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO * 100}% AP)] attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:${Math.round(
+        )}] [info.main:(${HELYNA_BEAR_MAX_HEALTH_AP_RATIO * 100}% AP)] maximum health and ${formBonus(
+            HELYNA_BEAR_ATTACK_DAMAGE_AP_RATIO
+        )} attack. Bear form uses [error.main:Rage]; when wounded, she spends rage on [success.main:Regeneração Frenética] to restore [info.main:${Math.round(
             calculateHelynaFrenziedRegenerationHealing(sheet.abilityPower, sheet.maxHealth)
         )} (${HELYNA_FRENZIED_REGENERATION_AP_RATIO * 100}% AP] + [success.main:${HELYNA_FRENZIED_REGENERATION_MAX_HEALTH_RATIO * 100}% maximum health)] health over time. Her attacks become a physical cleave.`
 
-        const cat = `[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], gaining speed, attack speed and [error.main:${Math.round(
-            sheet.abilityPower * HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO
-        )}] [info.main:(${HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO * 100}% AP)] attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:${Math.round(
+        const cat = `[primary.main:Cat] (middle): Helyna pounces into melee and hunts for [primary.main:${HELYNA_TRANSFORMATION_DURATION_MS / 1000}s], gaining speed, attack speed and ${formBonus(
+            HELYNA_CAT_ATTACK_DAMAGE_AP_RATIO
+        )} attack. Cat form uses [warning.main:Energy] and spends it on [error.main:Rake], a savage bite that leaves the target bleeding for [error.main:${Math.round(
             calculateHelynaRakeTotalDamage(sheet.attackDamage)
         )} (${HELYNA_RAKE_ATTACK_DAMAGE_RATIO * 100}% AD)] physical damage over time.`
 
@@ -131,8 +140,8 @@ ${human}`
     }
 
     /** Her role (and description) follows the starting placement on the board. */
-    override abilitySheet(): CharacterSheet {
-        return { ...super.abilitySheet(), placement: this.safePlacement() }
+    override abilitySheet(): HelynaSheet {
+        return { ...super.abilitySheet(), placement: this.safePlacement(), attackDamageMultiplier: this.attributes.damage.amplify(1) }
     }
 
     private safePlacement(): CharacterSheet["placement"] {
@@ -230,7 +239,7 @@ ${human}`
         this.setScale(this.baseFormScale)
         this.maxHealth = this.baseFormMaxHealth
         this.health = Math.min(this.maxHealth, this.maxHealth * healthRate)
-        this.attackDamage = this.baseFormAD
+        this.unamplifiedAttackDamage = this.baseFormAD
         this.attackSpeed = this.baseFormAttackSpeed
         this.speed = this.baseFormSpeed
         this.critChance = this.baseFormCriticalChance
@@ -328,7 +337,7 @@ ${human}`
         this.maxHealth = calculateHelynaBearMaxHealth(this.baseFormMaxHealth, this.abilityPower)
         this.health = this.maxHealth * healthRate
         this.setScale(this.baseFormScale * 1.5)
-        this.attackDamage = calculateHelynaBearAttackDamage(this.baseFormAD, this.abilityPower)
+        this.unamplifiedAttackDamage = calculateHelynaBearAttackDamage(this.baseFormAD, this.abilityPower)
         this.maxRage = HELYNA_RAGE_MAX
         this.rage = 0
         this.setResourceType("rage")
@@ -339,7 +348,7 @@ ${human}`
     private makeCat() {
         this.setFormTexture("druid_cat")
         this.attackRange = 1
-        this.attackDamage = calculateHelynaCatAttackDamage(this.baseFormAD, this.abilityPower)
+        this.unamplifiedAttackDamage = calculateHelynaCatAttackDamage(this.baseFormAD, this.abilityPower)
         this.attackSpeed = this.baseFormAttackSpeed * HELYNA_CAT_ATTACK_SPEED_MULTIPLIER
         this.speed = this.baseFormSpeed * HELYNA_CAT_SPEED_MULTIPLIER
         this.critChance = this.baseFormCriticalChance + this.abilityPower * HELYNA_CAT_CRIT_CHANCE_AP_RATIO
@@ -562,11 +571,11 @@ ${human}`
 
     private setFormTexture(textureKey: string) {
         const visual = CreatureVisualRegistry.get(this.name)
-        if (visual instanceof ShapeshiftCreatureVisualDefinition) visual.setFormTexture(this, textureKey)
-        else this.setTexture(textureKey, visual?.initialFrame)
+        if (!(visual instanceof ShapeshiftCreatureVisualDefinition)) throw new Error("Missing Helyna forms")
+        visual.setFormTexture(this, textureKey)
     }
 
-    /** The form textures (`HELYNA_FORM_TEXTURES`) and their animations come from her registered visual. */
+    /** The form textures and their animations come from her registered visual. */
     override getAnimationTextureName(): string {
         return this.druidForm === "human" ? this.name : `druid_${this.druidForm}`
     }
@@ -590,7 +599,7 @@ ${human}`
         this.druidForm = "human"
         this.baseFormSpeed = this.speed
         this.baseFormMaxHealth = this.maxHealth
-        this.baseFormAD = this.attackDamage
+        this.baseFormAD = this.unamplifiedAttackDamage
         this.baseFormAttackSpeed = this.attackSpeed
         this.baseFormCriticalChance = this.critChance
         this.baseFormScale = this.scale

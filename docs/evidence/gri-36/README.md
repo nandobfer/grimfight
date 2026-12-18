@@ -1,5 +1,9 @@
 # GRI-36: rig pipeline pilots (Dranho, Iago, Zombie)
 
+> **Historical report — revision `0434387f`.** The debug switch, migration list and rollback
+> steps below apply only to that checkout. For current validation use [GRI-106](../gri-106/README.md).
+> The shared `inventory.json` now describes the current rigs; use the historical revision for the pilot inventory.
+
 Branch `feat/gri-36-validar-o-pipeline-de-sprites-com-um-com`. The process is in
 `docs/creature-rig.md`. The raw data is in `pilots-check.json`, produced by `pilots-check.mjs`
 (`run-in-docker.sh`), and `inventory.json`, produced by `pnpm atlas:creatures`.
@@ -169,7 +173,7 @@ fails the check instead of reporting empty numbers.
   cache) is not measured here; this check stays **open**, to be repeated on a desktop browser with
   a GPU.
 
-## 4. Returning to the old visual without touching saves
+## 4. Returning to the old visual without touching saves (historical only)
 
 **What the debug-menu switch does:**
 
@@ -238,7 +242,11 @@ Its file never left `public/`, and the rest of the catalog is not affected (`doc
 7. **Open check.** Measure the cost on a desktop browser with a GPU before migrating more than a
    few creatures, with the same scenario and the same frame filter.
 
-## How to reproduce
+## How to reproduce the historical run
+
+Use a separate checkout of `0434387f` for both the Vite server and the commands below.
+Mount that checkout as `/work`. The current tree archives the scripts as `.txt` and has no
+rollback mode. See [GRI-106](../gri-106/README.md) for the current checks.
 
 ```sh
 pnpm atlas:creatures --check

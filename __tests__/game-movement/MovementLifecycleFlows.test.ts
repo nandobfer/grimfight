@@ -127,6 +127,7 @@ function makeCreature(scene: Loose, id: string, x: number, y: number): Creature 
         attacking: false,
         displayWidth: 48,
         displayHeight: 48,
+        width: 48, height: 48, originX: 0.5, originY: 0.75, scaleX: 1, scaleY: 1,
         body: {
             width: 40,
             height: 40,

@@ -230,7 +230,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({ game }) => {
                             variant="standard"
                             sx={{ width: 64 }}
                         />
-                        <Button size="small" variant="outlined" disabled={!idle || crowdRunning || !Number(rounds)} onClick={startSoak}>
+                        <Button size="small" variant="outlined" disabled={!idle || game.arenaDebug.active || crowdRunning || !Number(rounds)} onClick={startSoak}>
                             start
                         </Button>
                     </Box>

@@ -183,6 +183,9 @@ export class Item {
         this.border.setVisible(false)
     }
 
+    readonly amplifiesAttackDamage: boolean = false
+    readonly amplifiesAbilityPower: boolean = false
+
     /** Modifiers with a floor need the stats resulting from the other items first. */
     readonly applyAfterOtherItems: boolean = false
 
@@ -477,7 +480,7 @@ export class Item {
         // so creatures behind the panel are never highlighted or equipped.
         if (this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) return
 
-        const cell = this.scene.grid.worldToCell(pointer.x, pointer.y)
+        const cell = this.scene.grid.worldToCell(pointer.worldX, pointer.worldY)
         const character = cell ? this.scene.playerTeam.getCreatureInCell(cell.col, cell.row) : undefined
         if (!this.dragSession.isActive && character && this.user === character) this.snapToCreature(character)
         return character

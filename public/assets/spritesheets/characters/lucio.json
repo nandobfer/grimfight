@@ -3026,10 +3026,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/lucio",
     "uniqueFrames": 88,
-    "creature": "lucio",
-    "legacy": {
-      "path": "spritesheets/characters/lucio.svg",
-      "layout": "svg"
-    }
+    "creature": "lucio"
   }
 }

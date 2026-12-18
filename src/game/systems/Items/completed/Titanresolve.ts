@@ -50,8 +50,8 @@ export class Titanresolve extends Item {
         const restore = () => {
             const delta = this.stacks - applied
             if (!delta) return
-            creature.attackDamage += ad * delta
-            creature.abilityPower += ap * delta
+            creature.addStatValue("attackDamage", ad * delta)
+            creature.addStatValue("abilityPower", ap * delta)
             creature.armor += STACK_ARMOR * delta
             if (this.stacks === MAX_STACKS) {
                 const restoreGrowth = () => {
@@ -69,8 +69,8 @@ export class Titanresolve extends Item {
             if (!creature.isRefreshing) {
                 creature.attackSpeed -= speed
                 creature.armor -= ARMOR + STACK_ARMOR * applied
-                creature.attackDamage -= ad * applied
-                creature.abilityPower -= ap * applied
+                creature.addStatValue("attackDamage", -ad * applied)
+                creature.addStatValue("abilityPower", -ap * applied)
                 if (appliedGrowth) creature.scale -= appliedGrowth
             }
             if (this.user !== creature) this.holder = undefined

@@ -1,7 +1,18 @@
+import { creatureRig, type RigKind } from "./CreatureRigCatalog"
+import { JsonAtlasCreatureVisualDefinition } from "./JsonAtlasCreatureVisualDefinition"
+import { ShapeshiftCreatureVisualDefinition } from "./ShapeshiftCreatureVisualDefinition"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 
 export class CreatureVisualRegistry {
     private static registry = new Map<string, CreatureVisualDefinition>()
+
+    static registerRig(name: string, kind: RigKind): void {
+        const entry = creatureRig(name)
+        if (entry.kind !== kind || entry.formOf) throw new Error(`Invalid ${kind} rig: ${name}`)
+        const main = JsonAtlasCreatureVisualDefinition.fromRig(name)
+        const forms = entry.forms.map(JsonAtlasCreatureVisualDefinition.fromRig)
+        this.register(name, forms.length ? new ShapeshiftCreatureVisualDefinition(main, forms) : main)
+    }
 
     static register(name: string, visual: CreatureVisualDefinition): void {
         this.registry.set(name, visual)

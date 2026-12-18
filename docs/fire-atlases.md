@@ -1,8 +1,6 @@
 # Fire atlases (GRI-24)
 
-Fireball, FireHit and the torch flame (also used by Banguela's orbs) are loaded as three
-texture atlases generated offline from the original craftpix frames. The originals stay in
-the repository, outside the game load.
+Historical pipeline. Only the torch flame (also used by Banguela's orbs) still loads from these three CraftPix atlases. Fireball, FireHit and Explosion now use [FX Rig](fx-rig.md). The following describes the original GRI-24 baseline, retained for reproduction.
 
 | Item | Path |
 | --- | --- |

@@ -332,27 +332,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     }
 
     private getArenaWallMetrics(): SauloGridMetrics {
-        const fallback = this.getGridMetrics()
-        const bodies = this.scene.walls
-            .getChildren()
-            .map((wall) => (wall.body instanceof Phaser.Physics.Arcade.StaticBody ? wall.body : undefined))
-            .filter((body): body is Phaser.Physics.Arcade.StaticBody => body !== undefined)
-
-        const verticalWalls = bodies.filter((body) => body.height > body.width)
-        const horizontalWalls = bodies.filter((body) => body.width >= body.height)
-        if (verticalWalls.length < 2 || horizontalWalls.length < 2) return fallback
-
-        const leftWall = verticalWalls.reduce((left, wall) => (wall.center.x < left.center.x ? wall : left))
-        const rightWall = verticalWalls.reduce((right, wall) => (wall.center.x > right.center.x ? wall : right))
-        const topWall = horizontalWalls.reduce((top, wall) => (wall.center.y < top.center.y ? wall : top))
-        const bottomWall = horizontalWalls.reduce((bottom, wall) => (wall.center.y > bottom.center.y ? wall : bottom))
-        const left = leftWall.x + leftWall.width
-        const right = rightWall.x
-        const top = topWall.y + topWall.height
-        const bottom = bottomWall.y
-
-        if (right <= left || bottom <= top) return fallback
-
+        const {left,right,top,bottom}=this.scene.arenaBounds
         return {
             left,
             top,

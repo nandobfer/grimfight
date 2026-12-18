@@ -24,11 +24,7 @@ import { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { EvilFanatic } from "../../src/game/creature/monsters/EvilFanatic"
-import { Mantis } from "../../src/game/creature/monsters/Mantis"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
-import { LEGACY_ATTACK_ACTIONS, LEGACY_ATTACK_SHEETS } from "../../src/game/creature/visual/LegacyAttackSheets"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -99,49 +95,14 @@ describe("copies of a visual share its animation definitions", () => {
             expect(anims.exists(creatureAnimationKey("helyna", "walking", direction))).toBe(true)
             expect(anims.exists(creatureAnimationKey("slime", "casting", direction))).toBe(true)
         }
-        // Atlas characters that replaced a large legacy attack sheet play both rig attacks, never the sheet.
-        // A reverted one (entry removed from RIG_ATLAS_MIGRATIONS) plays its legacy sheet again.
-        for (const sheet of LEGACY_ATTACK_SHEETS) {
-            const name = sheet.creature
-            if (rigAtlasMigration(name)) {
-                for (const action of ["attacking1", "attacking2"]) {
+        for (const name of ["arthas", "lalatina", "freud", "statikk"]) {
+            for (const action of ["attacking1", "attacking2"]) {
                     expect(anims.get(creatureAnimationKey(name, action, "down")).frames[0].textureKey).toBe(name)
                 }
-                // A single-row sheet names its own action, which the atlas never creates.
-                if (!sheet.rows) expect(anims.exists(creatureAnimationKey(name, sheet.action, "down"))).toBe(false)
-            } else {
-                for (const action of sheet.rows ? LEGACY_ATTACK_ACTIONS : [sheet.action]) {
-                    expect(anims.get(creatureAnimationKey(name, action, "down")).frames[0].textureKey).toBe(sheet.textureKey)
-                }
-            }
         }
         const pyro = "skeleton_pyromancer"
-        for (const action of rigAtlasMigration(pyro) ? ["attacking1", "attacking2"] : ["attacking"]) {
+        for (const action of ["attacking1", "attacking2"]) {
             expect(anims.exists(creatureAnimationKey(pyro, action, "down"))).toBe(true)
-        }
-    })
-
-    // Mantis and EvilFanatic are the RagnarokMonster subclasses; they are built here directly
-    // (their registration stays commented out, so they never join the encounter pool).
-    it.each([
-        ["mantis", (scene: Game) => new Mantis(scene), [["idle", 9, true], ["walking", 9, false], ["attacking", 9, false]]],
-        ["evil_fanatic", (scene: Game) => new EvilFanatic(scene), [["idle", 7, true], ["walking", 7, false], ["attacking1", 7, false]]],
-    ] as const)("Ragnarok %s: paired directions, yoyo and shared definitions", (name, build, actions) => {
-        const { scene, anims } = createCreatureScene()
-
-        build(scene)
-        const afterFirst = anims.createCalls
-        build(scene)
-
-        expect(afterFirst).toBeGreaterThan(0)
-        expect(anims.createCalls).toBe(afterFirst)
-        for (const [action, totalFramesPerRow, yoyo] of actions) {
-            const frames = (direction: string) => anims.get(creatureAnimationKey(name, action, direction)).frames
-            // Each spritesheet row serves a pair of directions (flipped at runtime).
-            expect(frames("right")).toEqual(frames("down"))
-            expect(frames("left")).toEqual(frames("up"))
-            expect(Number(frames("up")[0].textureFrame)).toBe(Number(frames("down")[0].textureFrame) + totalFramesPerRow)
-            for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).yoyo).toBe(yoyo)
         }
     })
 

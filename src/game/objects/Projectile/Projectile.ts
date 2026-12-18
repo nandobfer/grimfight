@@ -40,7 +40,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
 
     constructor(scene: Game, x: number, y: number, owner: Creature, texture: string, damageType: DamageType, visualOptions: ProjectileVisualOptions = {}) {
-        super(scene, x, y, texture, visualOptions.frame)
+        super(scene, x, y, texture, visualOptions.frame ?? EffectVisualRegistry.get(texture)?.firstFrame)
         this.sprite = texture
         this.scene = scene
         this.lifecycle = new ProjectileLifecycle(scene?.time, () => this.destroy())
@@ -151,6 +151,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     /** Longest straight line inside the visible arena. */
     protected maxFlightDistance(): number {
+        const arena=this.scene?.arena
+        if(arena) return Math.hypot(Math.max(768,arena.width),Math.max(768,arena.height))
         const camera = this.scene?.cameras?.main
         if (!camera) return 0
 

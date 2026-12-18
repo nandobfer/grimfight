@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ArcadeWorldMirror, TweenManagerMirror } from "../support/phaserTimingMirrors"
 import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { fxTextures } from "../support/fxTextures"
 
 const freezes = vi.hoisted(() => [] as { target: unknown; duration: number }[])
 
@@ -461,6 +463,7 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
     const scene = new FakeScene()
     const enemies = createTeam()
     const target = new FakeUnit(scene, 300, 0)
+    Object.assign(scene, { anims: new FakeAnimationManager(), textures: fxTextures })
     enemies.add(target)
 
     const banguela = Object.create(Banguela.prototype) as InstanceType<typeof Banguela> & FakeEmitter
@@ -470,8 +473,7 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
         y: 0,
         active: true,
         facing: "right",
-        abilityPower: options.abilityPower ?? 100,
-        attackDamage: 50,
+        unamplifiedAttackDamage: 50,
         abilityName: "Flaming Orbs",
         casting: false,
         target,
@@ -479,6 +481,7 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
         getEnemyTeam: () => enemies,
     })
 
+    banguela.attributes.power.reset(options.abilityPower ?? 100)
     const baseline = scene.snapshot()
     const gameStateListeners = EventBus.listenerCount("gamestate")
     banguela.castAbility()

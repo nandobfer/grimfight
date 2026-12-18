@@ -21,6 +21,15 @@ export const CharacterStoreDrawer: React.FC<CharacterStoreDrawerProps> = ({ game
     const { openStore, closeStore } = visibility
 
     useEffect(() => visibility.subscribe(), [visibility])
+    useEffect(()=>{
+        const paper=document.getElementById('arena-store')
+        if(!paper) return
+        const refresh=()=>EventBus.emit('arena-reframe')
+        const observer=new ResizeObserver(refresh)
+        observer.observe(paper)
+        paper.addEventListener('transitionend',refresh)
+        return ()=>{observer.disconnect();paper.removeEventListener('transitionend',refresh)}
+    },[open])
 
     return (
         <Box sx={{ display: "contents" }}>
@@ -44,6 +53,7 @@ export const CharacterStoreDrawer: React.FC<CharacterStoreDrawerProps> = ({ game
                 ModalProps={{ keepMounted: true }}
                 slotProps={{
                     paper: {
+                        id:'arena-store',
                         elevation: 1,
                         sx: {
                             width: isMobile ? "100vw" : "65vw",

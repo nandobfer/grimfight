@@ -33,6 +33,7 @@ export const defaultSoakConfig: SoakConfig = {
 }
 
 export interface SoakEnvironment {
+    arena?:string
     appVersion: string
     renderer: string
     devicePixelRatio: number | null

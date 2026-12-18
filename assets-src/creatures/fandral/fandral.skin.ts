@@ -11,7 +11,7 @@
  *
  * Poses come from the shared quadruped library (`quadrupedActionPoses`, its planted paws included).
  * The clips are Fandral's own, so every action keeps the timing of `fandral.svg`
- * (`SvgSpritesheetLayout`, `svgSpritesheetFrameRate`):
+ * (see the playback contract in `scripts/creature-rig/reference.ts`):
  *
  * | Clip       | Legacy frames | Atlas frames | Impact (legacy / atlas) | Content                                         |
  * | ---------- | ------------- | ------------ | ----------------------- | ----------------------------------------------- |
@@ -30,7 +30,6 @@ import { proportionedQuadrupedRig } from "../rig/quadruped.ts"
 import { quadrupedSkin } from "../rig/quadrupedSkin.ts"
 import { layerPoses } from "../rig/poses.ts"
 import { flamePhaseIndex } from "../rig/flamePhases.ts"
-import { SVG_SPRITESHEET_ANIMATIONS, svgSpritesheetCycleSeconds, svgSpritesheetFrameRate, type SvgSpritesheetAnimationKey } from "../../../src/game/creature/visual/SvgSpritesheetLayout.ts"
 
 /** Size of the drawing in its 64px frame, from the feet up (in-game scale and hitbox unchanged), as the jaguar's. */
 export const FANDRAL_SCALE = 1.2
@@ -72,21 +71,15 @@ const BASE_POSES: PoseLibrary = {
     ...Object.fromEntries(Array.from({ length: FANDRAL_BREATH_FRAMES }, (_, index) => [`breath_${index}`, breathPose(index)])),
 }
 
-/** Rate of a legacy row (`svgSpritesheetFrameRate` of its frame count), so every loop lasts the same as in `fandral.svg`. */
-function legacyRate(action: SvgSpritesheetAnimationKey): number {
-    const row = SVG_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)
-    if (!row) throw new Error(`No legacy row for "${action}"`)
-    return svgSpritesheetFrameRate(row.usedFramesPerRow)
-}
 
 /** Clips before the flames: one pose per frame, held for some ticks. */
 const BASE_CLIPS: readonly ClipDef[] = [
     // The legacy idle loop (2 frames at its row rate) in 6 frames: same length, three times the frames.
-    { action: "idle", frameRate: FANDRAL_BREATH_FRAMES / svgSpritesheetCycleSeconds("idle"), frames: Array.from({ length: FANDRAL_BREATH_FRAMES }, (_, index) => ({ pose: `breath_${index}` })) },
-    { action: "walking", frameRate: legacyRate("walking"), frames: Array.from({ length: QUADRUPED_WALK_FRAMES }, (_, index) => ({ pose: `walk_${index}` })) },
+    { action: "idle", frameRate: FANDRAL_BREATH_FRAMES / (2 / 3), frames: Array.from({ length: FANDRAL_BREATH_FRAMES }, (_, index) => ({ pose: `breath_${index}` })) },
+    { action: "walking", frameRate: 10, frames: Array.from({ length: QUADRUPED_WALK_FRAMES }, (_, index) => ({ pose: `walk_${index}` })) },
     {
         action: "attacking1",
-        frameRate: legacyRate("attacking1"),
+        frameRate: 9,
         frames: [
             { pose: "idle_0" },
             { pose: "swipe_ready", hold: 2 },
@@ -98,10 +91,10 @@ const BASE_CLIPS: readonly ClipDef[] = [
     },
     {
         action: "attacking2",
-        frameRate: legacyRate("attacking2"),
+        frameRate: 7,
         frames: [{ pose: "bite_ready", hold: 2 }, { pose: "bite_launch" }, { pose: "bite_hit", impact: true }, { pose: "bite_follow" }, { pose: "idle_0" }],
     },
-    { action: "casting", frameRate: legacyRate("casting"), frames: Array.from({ length: QUADRUPED_CAST_FRAMES }, (_, index) => ({ pose: `cast_${index}` })) },
+    { action: "casting", frameRate: 8, frames: Array.from({ length: QUADRUPED_CAST_FRAMES }, (_, index) => ({ pose: `cast_${index}` })) },
 ]
 
 /** The three phases of every flame, each lit by its pose effect. */

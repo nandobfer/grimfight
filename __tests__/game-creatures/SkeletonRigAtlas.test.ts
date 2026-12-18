@@ -1,3 +1,4 @@
+import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 // GRI-38: the skeleton plays its rig atlas in combat, summoned by Zairon (tinted) and by the
@@ -30,11 +31,7 @@ import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { bodyTopOffset, feetLineOffset } from "../../src/game/creature/visual/FeetAnchor"
 import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
@@ -71,7 +68,7 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         const visual = CreatureVisualRegistry.get("skeleton")
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(visual?.textureKey).toBe("skeleton")
-        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+        expect(visual?.initialFrame).toBe("idle_down_0")
     })
 
     it("each variant uses its own registered visual and texture, never the skeleton atlas", () => {
@@ -80,7 +77,7 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         MonsterRegistry.create("skeleton", scene)
         for (const name of variants) {
             const visual = CreatureVisualRegistry.get(name)
-            expect(visual, name).toBeInstanceOf(rigAtlasMigration(name) ? JsonAtlasCreatureVisualDefinition : SpritesheetCreatureVisualDefinition)
+            expect(visual, name).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
             expect(visual?.textureKey).toBe(name)
 
             MonsterRegistry.create(name, scene)
@@ -251,7 +248,7 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
             expect(arena.tweens.filter((tween) => tween.config.targets === skeleton && !tween.stopped)).toEqual([])
         })
 
-        it("a visual without a known feet row (the legacy sheet) keeps scaling around its origin, as before", () => {
+        it("a visual without a known feet row keeps scaling around its origin, as before", () => {
             const { arena, skeleton, body } = slamArena()
             skeleton.setVisualFeetRow(undefined)
             const { scale, call } = castSlam(arena, skeleton)
@@ -272,30 +269,5 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         expect(boss.baseScale).toBeGreaterThan(regular.baseScale)
         expect(anims.createCalls).toBe(created)
         expect(CreatureVisualRegistry.get("skeleton")?.textureKey).toBe("skeleton")
-    })
-})
-
-describe("returning the skeleton to its legacy visual (GRI-38)", () => {
-    const registered = CreatureVisualRegistry.get("skeleton")!
-    afterEach(() => CreatureVisualRegistry.register("skeleton", registered))
-
-    it("picks the LPC sheet only for the skeleton; the other migrated creatures keep their atlas", () => {
-        const legacy = new Set(["skeleton"])
-        const skeleton = migratedCreatureVisual("skeleton", legacy)
-        expect(skeleton).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(skeleton).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(skeleton.textureKey).toBe("skeleton")
-        for (const name of ["dranho", "iago", "zombie"]) expect(migratedCreatureVisual(name, legacy)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-    })
-
-    it("a legacy skeleton plays the LPC rows again (no casting row) under the same keys", () => {
-        CreatureVisualRegistry.register("skeleton", migratedCreatureVisual("skeleton", new Set(["skeleton"])))
-        const { scene, anims } = createCreatureScene()
-        MonsterRegistry.create("skeleton", scene)
-
-        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
-            for (const direction of directions) expect(anims.exists(creatureAnimationKey("skeleton", animation.key, direction))).toBe(true)
-        }
-        expect(anims.exists(creatureAnimationKey("skeleton", "casting", "down"))).toBe(false)
     })
 })

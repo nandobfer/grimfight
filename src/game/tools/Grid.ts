@@ -1,4 +1,5 @@
 // src/game/grid/Grid.ts
+import { canvasToClient } from "../systems/Arena/ArenaProjection"
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
 import { Character } from "../creature/character/Character"
@@ -14,12 +15,9 @@ import {
 import { convertColorToString, RarityColors } from "./RarityColors"
 import { CharacterCountColors, CharacterCountLabel, characterCountView } from "../ui/characterCountView"
 
-type Insets = { left: number; right: number; top: number; bottom: number }
-export type PreferredPosition = "front" | "middle" | "back" // one of the 3 available rows. For enemies are the top 3, for player characters are the bottom 3
-
+export type PreferredPosition = "front" | "middle" | "back"
 export class Grid {
     private scene: Game
-    private arena: Phaser.GameObjects.Image
     private left!: number
     private top!: number
     private width!: number
@@ -29,7 +27,7 @@ export class Grid {
     cols!: number
     rows!: number
     private hi!: Phaser.GameObjects.Rectangle
-    private insets: Insets
+    private zones!: Phaser.GameObjects.Graphics
     private depthOverArena: number
 
     private overlay!: Phaser.GameObjects.Graphics
@@ -40,34 +38,23 @@ export class Grid {
         available: convertColorToString(RarityColors.uncommon),
         full: "#ffffff",
     }
-    private boardGeometry?: BoardGeometry
 
     constructor(scene: Game, arena: Phaser.GameObjects.Image) {
         this.scene = scene
-        this.arena = arena
-
-        this.insets = { left: 130, right: 132, top: 160, bottom: 122 }
         this.depthOverArena = 1
-
-        // set geometry
-        const b = arena.getBounds() // world-space rect accounting for scale/pos
-        const innerW = arena.displayWidth - this.insets.left - this.insets.right
-        const innerH = arena.displayHeight - this.insets.top - this.insets.bottom
-        this.width = innerW
-        this.height = innerH
-        this.left = b.left + this.insets.left
-        this.top = b.top + this.insets.top
-
-        // derive cols/rows from desired cell
-        const cell = Math.max(1, 64)
-        this.cols = Math.max(1, Math.floor(innerW / cell))
-        this.rows = Math.max(1, Math.floor(innerH / cell))
-
-        // make cells fill the inner rect exactly
-        this.cellW = innerW / this.cols
-        this.cellH = innerH / this.rows
-
-        // highlight rectangle
+        const g = scene.arena.grid
+        Object.assign(this, g)
+        this.width = g.cellW * g.cols
+        this.height = g.cellH * g.rows
+        this.zones = scene.add
+            .graphics()
+            .setDepth(arena.depth + 1)
+            .setVisible(false)
+        for (let row = 0; row < g.rows; row++)
+            for (let col = 0; col < g.cols; col++) {
+                const { x, y } = this.cellToTopLeft(col, row)
+                this.zones.fillStyle(row < g.allowedRowStart ? 0xff5544 : 0x4ddaff, 0.24).fillRect(x + 2, y + 2, g.cellW - 4, g.cellH - 4)
+            }
         this.hi = scene.add
             .rectangle(0, 0, this.cellW, this.cellH)
             .setStrokeStyle(2, 0xffffff, 0.95)
@@ -81,16 +68,14 @@ export class Grid {
             .setDepth(arena.depth + this.depthOverArena)
             .setVisible(false)
 
-        // bottom 3 rows are valid
-        this.allowedRowStart = Math.max(0, this.rows - 3)
         this.redrawOverlay()
 
         // Character count text - positioned at arena center
         const centerX = this.left + this.width / 2
-        const centerY = this.top + this.height / 2
+        const centerY = scene.arena.definition.appearance.tileFloor ? this.top - 55 : this.top + this.height / 2
         this.characterCountText = scene.add
             .text(centerX, centerY, "", {
-                fontSize: "64px",
+                fontSize: scene.arena.definition.appearance.tileFloor ? "36px" : "64px",
                 fontFamily: "Arial",
                 color: "#00ff00",
                 stroke: "#000000",
@@ -133,33 +118,24 @@ export class Grid {
     }
 
     pointerToClient = (pointer: Phaser.Input.Pointer) => {
-        const event = pointer.event as MouseEvent | TouchEvent
-        const ev = "changedTouches" in event ? event.changedTouches[0] : event
-        return { x: ev.clientX, y: ev.clientY }
+        const { game, scale } = this.scene
+        return canvasToClient(pointer, game.canvas.getBoundingClientRect(), scale.width, scale.height)
     }
 
     worldToReact(x: number, y: number) {
-        const rect = this.scene.game.canvas.getBoundingClientRect()
-        const cam = this.scene.cameras.main
-        const sx = (x - cam.scrollX) * cam.zoom
-        const sy = (y - cam.scrollY) * cam.zoom
-        return { x: rect.left + sx, y: rect.top + sy }
+        const { game, scale, cameras } = this.scene
+        const cam = cameras.main
+        const point = { x: (x - cam.scrollX - cam.width / 2) * cam.zoom + cam.width / 2, y: (y - cam.scrollY - cam.height / 2) * cam.zoom + cam.height / 2 }
+        return canvasToClient(point, game.canvas.getBoundingClientRect(), scale.width, scale.height)
+    }
+
+    showZones(visible: boolean) {
+        this.zones?.setVisible(visible)
     }
 
     /** Plain geometry consumed by the pure placement rules (cached: lookups run every frame). */
     geometry(): BoardGeometry {
-        if (!this.boardGeometry) {
-            this.boardGeometry = {
-                left: this.left,
-                top: this.top,
-                cellW: this.cellW,
-                cellH: this.cellH,
-                cols: this.cols,
-                rows: this.rows,
-                allowedRowStart: this.allowedRowStart,
-            }
-        }
-        return this.boardGeometry
+        return this.scene.arena.grid
     }
 
     worldToCell(wx: number, wy: number) {
@@ -264,26 +240,6 @@ export class Grid {
     }
 
     getBandForRow(row: number, side: "player" | "enemy"): PreferredPosition | null {
-        if (row < 0 || row >= this.rows) return null
-
-        if (side === "player") {
-            // bottom 3 rows
-            const front = this.rows - 3 // closest to enemies
-            const middle = this.rows - 2
-            const back = this.rows - 1 // farthest from enemies
-            if (row === front) return "front"
-            if (row === middle) return "middle"
-            if (row === back) return "back"
-            return null
-        } else {
-            // top 3 rows
-            const back = 0 // farthest from players
-            const middle = 1
-            const front = 2 // closest to players
-            if (row === front) return "front"
-            if (row === middle) return "middle"
-            if (row === back) return "back"
-            return null
-        }
+        return this.scene.arena.band(row, side)
     }
 }

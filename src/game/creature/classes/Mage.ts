@@ -1,12 +1,12 @@
 import { Explosion } from "../../fx/Explosion"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
-import { LpcSpellcasterCharacter } from "../character/LpcSpellcasterCharacter"
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-/** Attack contract of the LPC spellcasters (`LpcSpellcasterCharacter`). */
-export class Mage extends LpcSpellcasterCharacter {
+/** Attack contract of the spellcasters (`AlternatingAttackCharacter`). */
+export class Mage extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 0.5,
         baseAttackRange: 3,
@@ -40,8 +40,10 @@ export class Mage extends LpcSpellcasterCharacter {
         const { value: damage, crit } = this.calculateDamage(this.abilityPower * 3 * multiplier)
 
         try {
-            this.target.takeDamage(damage, this, "fire", crit, true, this.abilityName)
-            new Explosion(this, this.target, this.abilityPower, 2.5)
+            const target = this.target
+            const { x, y } = target
+            target.takeDamage(damage, this, "fire", crit, true, this.abilityName)
+            new Explosion(this, target, this.abilityPower, x, y)
         } catch (error) {
             console.log(error)
         }

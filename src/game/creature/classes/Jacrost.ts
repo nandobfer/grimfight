@@ -40,11 +40,7 @@ export class Jacrost extends Character {
         )} (45% AP)] that can critically shield, and enemies are frozen for [info.main:2 seconds].`
     }
 
-    /**
-     * Alternates the two standard strikes (`AttackVariant`) instead of drawing them, with the rig
-     * atlas and the legacy SVG alike: the choice is visual, and the gameplay RNG (`Phaser.Math.RND`)
-     * also rolls the loot.
-     */
+    /** Alternate per unit without advancing the gameplay RNG. */
     override getAttackingAnimation(): string {
         return attackVariantAt(this.strikesPlayed++)
     }
@@ -83,7 +79,8 @@ export class Jacrost extends Character {
         const graphic = this.scene.add.graphics().setDepth(this.depth + 8).setBlendMode(Phaser.BlendModes.ADD)
         this.scene.perRoundFx.add(graphic)
 
-        const bounds = this.scene.background.getBounds()
+        const {x,y,width,height}=this.scene.arena
+        const bounds=new Phaser.Geom.Rectangle(x-width/2,y-height/2,width,height)
         let impacted = false
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined

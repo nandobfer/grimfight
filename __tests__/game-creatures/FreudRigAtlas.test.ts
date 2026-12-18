@@ -1,9 +1,10 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-68: Freud plays his rig atlas in combat, and the debug choice brings back his LPC sheet with
-// the two rows of his 128x128 attack sheet. Real creatures on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -22,40 +23,14 @@ vi.mock("phaser", () => {
     )
 })
 
-/**
- * Freud on his atlas through an explicit migration list, whatever the real list says: removing his
- * entry to revert him for good leaves this configuration tested. Every lookup goes through it.
- */
-vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const freud = { name: "freud", kind: "character", legacy: "lpc" } as const
-    const list = [...actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "freud"), freud]
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-            return legacy.has(name) ? "legacy" : "atlas"
-        },
-    }
-})
-
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { FREUD_ATTACK_SHEET, LEGACY_ATTACK_ACTIONS, legacyAttackImpactFraction } from "../../src/game/creature/visual/LegacyAttackSheets"
-import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { SoulKnife } from "../../src/game/objects/Projectile/SoulKnife"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { clipImpactFraction, expandClip } from "../../scripts/creature-rig/clips"
@@ -70,7 +45,7 @@ const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as co
 const entry = CREATURE_RIGS.find((rig) => rig.name === name)!
 
 function atlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(rigAtlasMigration(name)!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", creatureRig(name).atlasPath), "utf8")) as JsonAtlasData
 }
 
 function definitions(manager: FakeAnimationManager) {
@@ -97,22 +72,21 @@ afterEach(() => {
 })
 
 describe("Freud plays his rig atlas (GRI-68)", () => {
-    it("is registered with the character LPC atlas, `<name>-rig`, never downloading the legacy sheets", () => {
+    it("is registered with the character atlas, `<name>-rig`, never downloading the separate sheets", () => {
         const visual = CreatureVisualRegistry.get(name)
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(visual?.textureKey).toBe(name)
-        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+        expect(visual?.initialFrame).toBe("idle_down_0")
 
         const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
         visual!.preload({ load } as unknown as Phaser.Scene)
-        const paths = rigAtlasPaths(rigAtlasMigration(name)!)
+        const paths = creatureRig(name)
         expect(load.atlas).toHaveBeenCalledTimes(1)
         expect(load.atlas.mock.calls[0].slice(1).map((path: string) => path.split("?")[0])).toEqual([paths.texturePath, paths.atlasPath])
         expect(load.spritesheet).not.toHaveBeenCalled()
-        expect(paths.legacyPath).toBe("spritesheets/characters/freud.png")
     })
 
-    it("every action and direction comes from his atlas, and each attack keeps the frame count and impact of its legacy row", () => {
+    it("every action and direction comes from his atlas, and each attack keeps the frame count and impact of its timing profile", () => {
         const { scene, anims } = createCreatureScene()
         const freud = CharacterRegistry.create(name, scene, "freud-1")
         const impacts = getJsonAtlasImpactFrames(atlas())
@@ -123,12 +97,12 @@ describe("Freud plays his rig atlas (GRI-68)", () => {
                 expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set([name]))
             }
         }
-        for (const action of LEGACY_ATTACK_ACTIONS) {
-            const row = FREUD_ATTACK_SHEET.rows![action]
-            for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).frames).toHaveLength(row.usedFramesPerRow)
+        for (const action of (["attacking1", "attacking2"] as const)) {
+            const row = ({ frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 })
+            for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).frames).toHaveLength(row.frameCount)
             expect(impacts.get(action)).toBe(row.impactFrame)
             expect(freud.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
-            expect(clipImpactFraction(expandClip(entry.skin.clips.find((clip) => clip.action === action)!))).toBeCloseTo(legacyAttackImpactFraction(FREUD_ATTACK_SHEET, action), 9)
+            expect(clipImpactFraction(expandClip(entry.skin.clips.find((clip) => clip.action === action)!))).toBeCloseTo(RIG_TIMING.doubleSlash.impactFractions[action], 9)
         }
     })
 
@@ -162,7 +136,7 @@ describe("Freud plays his rig atlas (GRI-68)", () => {
         for (const clip of skin.clips) {
             const frames = clip.frames
             for (const frame of frames) expect(poses[frame.pose], `${clip.action} ${frame.pose}`).toBeDefined()
-            if (!(LEGACY_ATTACK_ACTIONS as readonly string[]).includes(clip.action)) {
+            if (!((["attacking1", "attacking2"] as const) as readonly string[]).includes(clip.action)) {
                 // Idle, walking and casting: empty hands in every frame.
                 for (const frame of frames) {
                     expect(effect(frame.pose, "dagger"), `${clip.action} ${frame.pose}`).toBe(0)
@@ -182,9 +156,8 @@ describe("Freud plays his rig atlas (GRI-68)", () => {
     })
 })
 
-describe("Psychic Blades from the atlas and the legacy sheet (GRI-68)", () => {
-    it.each(["atlas", "legacy"] as const)("%s: each attack throws one Soul Knife from Freud, on its impact frame", (visual) => {
-        if (visual === "legacy") CreatureVisualRegistry.register(name, migratedCreatureVisual(name, new Set([name])))
+describe("Psychic Blades from the atlas  (GRI-68)", () => {
+    it.each(["atlas"] as const)("%s: each attack throws one Soul Knife from Freud, on its impact frame", (visual) => {
         const { scene, anims } = createCreatureScene({ state: "fighting" })
         const freud = CharacterRegistry.create(name, scene, "freud-blades")
         const target = MonsterRegistry.create("zombie", scene)
@@ -203,10 +176,10 @@ describe("Psychic Blades from the atlas and the legacy sheet (GRI-68)", () => {
         for (let attack = 0; attack < 4; attack++) {
             freud.startAttack()
             const { key } = plays.at(-1)!
-            const action = LEGACY_ATTACK_ACTIONS.find((candidate) => key === creatureAnimationKey(name, candidate, freud.facing))!
+            const action = (["attacking1", "attacking2"] as const).find((candidate) => key === creatureAnimationKey(name, candidate, freud.facing))!
             expect(action, key).toBeDefined()
             played.push(action)
-            const impact = FREUD_ATTACK_SHEET.rows![action].impactFrame
+            const impact = ({ frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 }).impactFrame
             expect(freud.getAttackAnimationImpactFrame(action)).toBe(impact)
             const before = fire.mock.calls.length
             const frames = anims.get(key).frames.length
@@ -218,49 +191,7 @@ describe("Psychic Blades from the atlas and the legacy sheet (GRI-68)", () => {
             freud.emit("animationcomplete")
         }
         // Both attacks play, alternated without the gameplay generator, in either visual.
-        expect(new Set(played)).toEqual(new Set(LEGACY_ATTACK_ACTIONS))
+        expect(new Set(played)).toEqual(new Set((["attacking1", "attacking2"] as const)))
         expect(weightedPick).not.toHaveBeenCalled()
-    })
-})
-
-describe("returning Freud to his LPC sheet (GRI-68)", () => {
-    it("the legacy choice loads both legacy sheets and plays each attack from its own 128x128 row with its origin and body", () => {
-        const legacy = migratedCreatureVisual(name, new Set([name]))
-        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
-        legacy.preload({ load } as unknown as Phaser.Scene)
-        expect(load.atlas).not.toHaveBeenCalled()
-        expect(load.spritesheet).toHaveBeenCalledWith(name, expect.stringContaining("spritesheets/characters/freud.png"), expect.objectContaining({ frameWidth: 64 }))
-        expect(load.spritesheet).toHaveBeenCalledWith(FREUD_ATTACK_SHEET.textureKey, expect.stringContaining(FREUD_ATTACK_SHEET.path), { frameWidth: FREUD_ATTACK_SHEET.frameSize })
-
-        CreatureVisualRegistry.register(name, legacy)
-        const { scene, anims } = createCreatureScene()
-        const freud = CharacterRegistry.create(name, scene, "freud-legacy")
-        for (const action of LEGACY_ATTACK_ACTIONS) {
-            const row = FREUD_ATTACK_SHEET.rows![action]
-            expect(freud.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey(name, action, direction)).frames
-                const first = row.startingFrame + column * FREUD_ATTACK_SHEET.totalFramesPerRow
-                expect(new Set(frames.map((frame) => frame.textureKey))).toEqual(new Set([FREUD_ATTACK_SHEET.textureKey]))
-                expect(frames.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => first + index))
-            }
-        }
-        expect(anims.exists(creatureAnimationKey(name, "casting", "down"))).toBe(false)
-
-        const setOrigin = vi.fn()
-        const setOffset = vi.fn()
-        Object.assign(freud, { setOrigin, body: { setOffset } })
-        for (const action of LEGACY_ATTACK_ACTIONS) {
-            freud.emit("animationstart", { key: creatureAnimationKey(name, "walking", "down") })
-            expect(setOrigin).toHaveBeenLastCalledWith(0.5, 0.75)
-            expect(setOffset).toHaveBeenLastCalledWith(0, 0)
-            freud.emit("animationstart", { key: creatureAnimationKey(name, action, "left") })
-            expect(setOrigin).toHaveBeenLastCalledWith(FREUD_ATTACK_SHEET.origin.x, FREUD_ATTACK_SHEET.origin.y)
-            expect(setOffset).toHaveBeenLastCalledWith(FREUD_ATTACK_SHEET.bodyOffset.x, FREUD_ATTACK_SHEET.bodyOffset.y)
-        }
-        freud.emit("destroy")
-        expect(freud.listenerCount("animationstart")).toBe(0)
     })
 })

@@ -54,6 +54,7 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
             speed: this.baseSpeed * 2,
         })
 
+        if(!skeleton){this.casting=false;return}
         skeleton.setTint(0x6645aa)
 
         const deathEater = this.team.activeTraits.find((trait) => trait.name === "Deatheater") as DeathEaterTrait | undefined

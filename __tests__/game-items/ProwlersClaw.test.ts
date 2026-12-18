@@ -55,6 +55,10 @@ function fight(baseAD = 80) {
     })
     const creature = holder as unknown as Creature
     const attributes = new CreatureAttributes(creature)
+    Object.defineProperty(holder, "attackDamage", {
+        get: () => attributes.damage.effective,
+        set: (value: number) => attributes.damage.reset(value),
+    })
     Object.assign(holder, { addStatPercent: attributes.addPercent.bind(attributes), addStatValue: attributes.addValue.bind(attributes) })
     const item = new ProwlersClaw(scene as unknown as Game, undefined, true)
     function refresh() {

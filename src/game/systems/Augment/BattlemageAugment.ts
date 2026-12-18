@@ -9,6 +9,6 @@ export class BattlemageAugment extends Augment {
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackDamage += creature.abilityPower * 0.3
+        creature.addStatValue("attackDamage", creature.abilityPower * 0.3)
     }
 }

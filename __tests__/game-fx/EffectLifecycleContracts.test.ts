@@ -35,7 +35,8 @@ describe("Temporary effect lifecycle contracts", () => {
         })
 
         it("destroys tracked colliders when destroyed", () => {
-            expect(methodBody(source, "override destroy(")).toMatch(/for \(const c of this\.colliders\)[\s\S]*c\.destroy\(\)/)
+            expect(methodBody(source, "override destroy(")).toContain("this.releaseOverlaps()")
+            expect(methodBody(source, "protected releaseOverlaps(")).toMatch(/for \(const c of this\.colliders\)[\s\S]*c\.destroy\(\)/)
         })
     })
 

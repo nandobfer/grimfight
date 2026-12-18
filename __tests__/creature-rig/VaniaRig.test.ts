@@ -1,16 +1,15 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
 import { describe, expect, it } from "vitest"
 import { HUMANOID_FEET } from "../../assets-src/creatures/rig/humanoid"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin"
 import { clipImpactFraction, clipProblems, expandClip, RIG_DIRECTIONS } from "../../scripts/creature-rig/clips"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
-import { legacyPage, LPC_TIMING_REFERENCE, lpcTimingReference } from "../../scripts/creature-rig/reference"
 import { apply, mirrorPoint, rootContact, solveSkeleton, viewForDirection } from "../../scripts/creature-rig/skeleton"
 import { VANIA_ATLAS_MUZZLE, type VaniaAttack } from "../../src/game/creature/classes/VaniaCrossbow"
-import { LPC_SPRITESHEET_ANIMATIONS, lpcAttackRowImpactFraction, lpcSpritesheetAnimation, VANIA_ATTACK_ROW, VANIA_ATTACK_ROWS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 
-// GRI-58: Vania's rig clips keep the timing of the class contract, not the default LPC attacks.
 
-/** The prod of the crossbow (where the string snaps), in the weapon bone's space: `va-crossbow` in parts/defs.svg. */
+
 const VANIA_CROSSBOW_PROD = { x: 0, y: 9 }
 
 const entry = CREATURE_RIGS.find((rig) => rig.name === "vania")!
@@ -22,25 +21,24 @@ describe("Vania rig entry and clips", () => {
             texturePath: "spritesheets/characters/vania-rig.png",
             atlasPath: "spritesheets/characters/vania-rig.json",
             portraitPath: "portraits/vania-rig.webp",
-            legacy: { path: "spritesheets/characters/vania.png", layout: "lpc", attacks: VANIA_ATTACK_ROWS },
         })
-        expect(entry.timing).toEqual(lpcTimingReference(VANIA_ATTACK_ROWS))
-        expect(entry.timing.cycles).toEqual(LPC_TIMING_REFERENCE.cycles)
+        expect(entry.timing).toEqual(RIG_TIMING.strike)
+        expect(entry.timing.cycles).toEqual(RIG_TIMING.melee.cycles)
     })
 
     it("lands both attacks at the crossbow row's impact moment, with every check of the exporter passing", () => {
         expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, entry.timing)).toEqual([])
         for (const clip of VANIA_SKIN.clips.filter((candidate) => candidate.action.startsWith("attacking"))) {
-            expect(clipImpactFraction(expandClip(clip))).toBeCloseTo(lpcAttackRowImpactFraction(VANIA_ATTACK_ROW), 9)
-            // Frame for frame with the legacy row: the preview steps both sides in phase, impact on the same step.
-            expect(expandClip(clip).sequence, clip.action).toHaveLength(VANIA_ATTACK_ROW.usedFramesPerRow)
-            expect(expandClip(clip).impactFrame, clip.action).toBe(VANIA_ATTACK_ROW.impactFrame)
+            expect(clipImpactFraction(expandClip(clip))).toBeCloseTo(RIG_TIMING.strike.impactFractions.attacking1, 9)
+            // Frame for frame with the reference clip: the preview steps both sides in phase, impact on the same step.
+            expect(expandClip(clip).sequence, clip.action).toHaveLength(8)
+            expect(expandClip(clip).impactFrame, clip.action).toBe(6)
         }
     })
 
     it("rejects the clips against any other impact moment (the default LPC attacks or a moved row impact)", () => {
-        expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, LPC_TIMING_REFERENCE).join("\n")).toMatch(/attacking[12]: impact lands at/)
-        const moved = lpcTimingReference({ attacking1: { ...VANIA_ATTACK_ROW, impactFrame: VANIA_ATTACK_ROW.impactFrame - 1 }, attacking2: { ...VANIA_ATTACK_ROW, impactFrame: VANIA_ATTACK_ROW.impactFrame - 1 } })
+        expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, RIG_TIMING.melee).join("\n")).toMatch(/attacking[12]: impact lands at/)
+        const moved = { ...entry.timing, impactFractions: { attacking1: 0.5, attacking2: 0.5 } }
         expect(clipProblems(VANIA_SKIN.clips, VANIA_POSES, moved).join("\n")).toMatch(/attacking1: impact lands at[\s\S]*attacking2: impact lands at/)
     })
 
@@ -78,11 +76,4 @@ describe("Vania rig entry and clips", () => {
         }
     })
 
-    it("counts the frames of the legacy page once per row the class plays", () => {
-        const measured = { width: 832, height: 3456 }
-        const own = legacyPage("lpc", measured, VANIA_ATTACK_ROWS).playedFrames
-        const loops = lpcSpritesheetAnimation("idle").usedFramesPerRow + lpcSpritesheetAnimation("walking").usedFramesPerRow
-        expect(own).toBe((loops + VANIA_ATTACK_ROW.usedFramesPerRow) * 4)
-        expect(legacyPage("lpc", measured).playedFrames).toBe(LPC_SPRITESHEET_ANIMATIONS.reduce((sum, animation) => sum + animation.usedFramesPerRow, 0) * 4)
-    })
 })

@@ -3,6 +3,8 @@
 ## Features
 
 ### Item
+Uma fonte de amplificação final registra sua parcela fixa e percentual em `FinalStatMultiplier` pela `scopeKey` da cópia e vincula a retirada ao `modifierScope`. Com amplificação de AP equipada, `CreatureEquipment` posterga apenas os bônus relativos de AP até que as parcelas fixas dos itens estejam disponíveis. Fontes que registram o próprio ganho para uma transformação pelo callback de `addPowerPercent`, como o Talismã, são calculadas antes dos percentuais comuns, independentemente da ordem de equipamento.
+
 `Item` é a base de componentes, itens completos e artifacts. Ele controla sprite, borda visual, drag and drop, tooltip, merge preview, snap em criaturas, armazenamento na bolsa e sincronização de posição com o usuário equipado.
 
 Itens guardados usam `store`, que esconde o sprite e o mantém fora do board até serem equipados.

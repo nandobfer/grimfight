@@ -33,6 +33,21 @@ const floors = Array.from({ length: ENCOUNTER_BOSS_FLOOR_INTERVAL * 4 }, (_, ind
 afterEach(() => vi.restoreAllMocks())
 
 describe("encounter planning from monster definitions", () => {
+    it('keeps the classic sequence, preserves bosses and supports larger common groups',()=>{
+        let largest=0
+        for(const floor of floors){
+            const classic=planFloorEncounter(floor,7)
+            expect(planFloorEncounter(floor,7,ENCOUNTER_MAX_MONSTERS)).toEqual(classic)
+            for(const limit of [1,9,12]){
+                const plan=planFloorEncounter(floor,7,limit)
+                if(plan.isBoss) expect(plan).toEqual(classic)
+                expect(plan.monsters.length).toBeLessThanOrEqual(limit)
+                largest=Math.max(largest,plan.monsters.length)
+            }
+        }
+        expect(largest).toBeGreaterThan(ENCOUNTER_MAX_MONSTERS)
+    })
+
     it("plans the same encounter for the same floor and seed, without building monsters", () => {
         const build = vi.spyOn(Creature.prototype, "createAnimations")
 

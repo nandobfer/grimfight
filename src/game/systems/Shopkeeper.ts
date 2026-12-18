@@ -13,8 +13,8 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
     private onSellCharacter?: (character: Character) => void
 
     constructor(scene: Game) {
-        const x = scene.background.x + scene.background.width / 3.7
-        const y = scene.background.y + scene.background.height / 5
+        const x = scene.arena.x + (scene.arena.width / 2 - 30.44)
+        const y = scene.arena.y + scene.arena.height / 2 - 102.4
         super(scene, x, y, "shopkeeper")
         this.scene = scene
         this.setPipeline("Light2D")

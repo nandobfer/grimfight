@@ -2,7 +2,6 @@ import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
-import { extractLpcShootAnimations } from "../components/CreatureAnimator"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO, laherceVolleyAngles } from "./LaherceVolley"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -23,14 +22,6 @@ export class Archer extends Character {
     static override describeAbility(sheet: CharacterSheet): string {
         const ratio = Math.round(LAHERCE_VOLLEY_DAMAGE_RATIO * 100)
         return `Fires ${LAHERCE_VOLLEY_ARROWS} arrows in a cone, each dealing [error.main:${Math.round(sheet.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)} (${ratio}% AD)] damage.`
-    }
-
-    /**
-     * Legacy LPC sheet only (the rig atlas brings its own attacks): both attacks play the shoot row,
-     * so the creature picks `attacking1`/`attacking2` like the others with either visual.
-     */
-    override extractAttackingAnimation() {
-        extractLpcShootAnimations(this)
     }
 
     // levelUp(): void {

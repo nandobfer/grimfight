@@ -1,3 +1,5 @@
+import { standardImpacts, standardClips } from "../support/rigClips"
+import { characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 const phaser = await vi.hoisted(async () => {
@@ -15,20 +17,13 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { characterPortraitPath, legacyPortraitPath, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
-
-// GRI-72: Yue in combat with her rig atlas and with her legacy SVG sheet. Both alternate her two
-// attacks per unit (never drawing gameplay random numbers) and keep the SVG frame counts and impacts.
 
 const registered = CreatureVisualRegistry.get("yue")!
 const ATTACKS = ["attacking1", "attacking2"] as const
@@ -38,28 +33,25 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-describe("Yue's rig and legacy combat visuals", () => {
-    it("plays her atlas by default, with the rig portrait; the legacy choice brings the SVG and the old portrait back", () => {
+describe("Yue's rig combat visual", () => {
+    it("plays her atlas by default, with the rig portrait; the avatar follows the catalog", () => {
         expect(registered).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(migratedCreatureVisual("yue", new Set(["yue"]))).toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(characterPortraitPath("yue", new Set())).toBe(rigPortraitPath("yue"))
-        expect(characterPortraitPath("yue", new Set(["yue"]))).toBe(legacyPortraitPath("yue"))
+        expect(characterPortraitPath("yue")).toBe(`portraits/${"yue"}-rig.webp`)
     })
 
     it("keeps the frame count and the impact frame of each yue.svg attack in the atlas", () => {
         const atlas = committedAtlasJson("yue-atlas-data") as JsonAtlasData & { animations: Record<string, string[]> }
         const impacts = getJsonAtlasImpactFrames(atlas)
         for (const action of ATTACKS) {
-            const svg = SVG_SPRITESHEET_ANIMATIONS.find(({ key }) => key === action)!
+            const svg = standardClips.find(({ key }) => key === action)!
             for (const direction of ["up", "left", "down", "right"]) {
-                expect(atlas.animations[`${action}_${direction}`], `${action}_${direction}`).toHaveLength(svg.usedFramesPerRow)
+                expect(atlas.animations[`${action}_${direction}`], `${action}_${direction}`).toHaveLength(svg.frameCount)
             }
-            expect(impacts.get(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
+            expect(impacts.get(action)).toBe(standardImpacts[action])
         }
     })
 
-    it.each([{ legacy: false }, { legacy: true }])("alternates her attacks (legacy: $legacy), one Fireball at each impact, without drawing gameplay random numbers", ({ legacy }) => {
-        CreatureVisualRegistry.register("yue", migratedCreatureVisual("yue", new Set(legacy ? ["yue"] : [])))
+    it("alternates her attacks, one Fireball at each impact, without drawing gameplay random numbers", () => {
         const arena = createCombatArena()
         const { scene } = arena
         Object.assign(scene, { cache: { json: { get: committedAtlasJson } } })
@@ -85,9 +77,9 @@ describe("Yue's rig and legacy combat visuals", () => {
             const action = ATTACKS.find((name) => key === `yue-${name}-${yue.facing}`)!
             played.push(action)
             const impact = yue.getAttackAnimationImpactFrame(action)
-            expect(impact).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
+            expect(impact).toBe(standardImpacts[action])
             const frames = anims.get(key).frames
-            expect(frames).toHaveLength(SVG_SPRITESHEET_ANIMATIONS.find(({ key: name }) => name === action)!.usedFramesPerRow)
+            expect(frames).toHaveLength(standardClips.find(({ key: name }) => name === action)!.frameCount)
             for (let index = 1; index <= frames.length; index++) {
                 yue.emit("animationupdate", { key }, { index })
                 expect(fireballs().size).toBe(attack + (index < impact ? 0 : 1))

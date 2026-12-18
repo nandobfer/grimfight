@@ -1,9 +1,10 @@
+import { impactFraction } from "../support/rigClips"
+import { RIG_TIMING } from "../../scripts/creature-rig/reference"
+import { creatureRig, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-55: Statikk plays his rig atlas in combat, and the debug choice brings back his LPC sheet with
-// the two rows of his 128x128 attack sheet. Real creatures on the Phaser runtime stub.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -22,40 +23,14 @@ vi.mock("phaser", () => {
     )
 })
 
-/**
- * Statikk on his atlas through an explicit migration list, whatever the real list says: removing his
- * entry to revert him for good leaves this configuration tested. Every lookup goes through it.
- */
-vi.mock("../../src/game/creature/visual/CreatureVisualMigration", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("../../src/game/creature/visual/CreatureVisualMigration")>()
-    const statikk = { name: "statikk", kind: "character", legacy: "lpc" } as const
-    const list = [...actual.RIG_ATLAS_MIGRATIONS.filter((migration) => migration.name !== "statikk"), statikk]
-    const rigAtlasMigration = (name: string) => list.find((migration) => migration.name === name)
-    return {
-        ...actual,
-        RIG_ATLAS_MIGRATIONS: list,
-        rigAtlasMigration,
-        loadLegacyCreatureVisuals: () => new Set<string>(),
-        pageLegacyCreatureVisuals: () => new Set<string>(),
-        creatureVisualChoice: (name: string, legacy: ReadonlySet<string> = new Set()) => {
-            if (!rigAtlasMigration(name)) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
-            return legacy.has(name) ? "legacy" : "atlas"
-        },
-    }
-})
-
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import type { Creature } from "../../src/game/creature/Creature"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { rigAtlasMigration, rigAtlasPaths } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LEGACY_ATTACK_ACTIONS, legacyAttackImpactFraction, STATIKK_ATTACK_SHEET } from "../../src/game/creature/visual/LegacyAttackSheets"
-import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { LightningBolt } from "../../src/game/objects/Projectile/Lightningbolt"
 import { CREATURE_RIGS } from "../../scripts/creature-rig/creatures"
 import { clipImpactFraction, expandClip } from "../../scripts/creature-rig/clips"
@@ -70,7 +45,7 @@ const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as co
 const entry = CREATURE_RIGS.find((rig) => rig.name === name)!
 
 function atlas(): JsonAtlasData {
-    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", rigAtlasPaths(rigAtlasMigration(name)!).atlasPath), "utf8")) as JsonAtlasData
+    return JSON.parse(readFileSync(join(process.cwd(), "public/assets", creatureRig(name).atlasPath), "utf8")) as JsonAtlasData
 }
 
 function definitions(manager: FakeAnimationManager) {
@@ -97,29 +72,21 @@ afterEach(() => {
 })
 
 describe("Statikk plays his rig atlas (GRI-55)", () => {
-    it("is registered with the character LPC atlas, `<name>-rig`, never downloading the legacy sheets", () => {
+    it("is registered with the character atlas, `<name>-rig`, never downloading the separate sheets", () => {
         const visual = CreatureVisualRegistry.get(name)
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(visual?.textureKey).toBe(name)
-        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+        expect(visual?.initialFrame).toBe("idle_down_0")
 
         const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
         visual!.preload({ load } as unknown as Phaser.Scene)
-        const paths = rigAtlasPaths(rigAtlasMigration(name)!)
+        const paths = creatureRig(name)
         expect(load.atlas).toHaveBeenCalledTimes(1)
         expect(load.atlas.mock.calls[0].slice(1).map((path: string) => path.split("?")[0])).toEqual([paths.texturePath, paths.atlasPath])
         expect(load.spritesheet).not.toHaveBeenCalled()
-        expect(paths.legacyPath).toBe("spritesheets/characters/statikk.png")
-        expect(paths.texturePath).not.toBe(paths.legacyPath)
     })
 
-    it("the Preloader no longer loads the legacy attack sheet: only the legacy visual does", () => {
-        const preloader = readFileSync(join(process.cwd(), "src/game/scenes/Preloader.ts"), "utf8")
-        expect(preloader).not.toContain(STATIKK_ATTACK_SHEET.textureKey)
-        expect(preloader).not.toContain(STATIKK_ATTACK_SHEET.path)
-    })
-
-    it("every action and direction comes from his atlas, and each attack keeps the frame count and impact of its legacy row", () => {
+    it("every action and direction comes from his atlas, and each attack keeps the frame count and impact of its timing profile", () => {
         const { scene, anims } = createCreatureScene()
         const statikk = CharacterRegistry.create(name, scene, "statikk-1")
         const impacts = getJsonAtlasImpactFrames(atlas())
@@ -130,12 +97,12 @@ describe("Statikk plays his rig atlas (GRI-55)", () => {
                 expect(new Set(animation.frames.map((frame) => frame.textureKey))).toEqual(new Set([name]))
             }
         }
-        for (const action of LEGACY_ATTACK_ACTIONS) {
-            const row = STATIKK_ATTACK_SHEET.rows![action]
-            for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).frames).toHaveLength(row.usedFramesPerRow)
+        for (const action of (["attacking1", "attacking2"] as const)) {
+            const row = ({ frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 })
+            for (const direction of directions) expect(anims.get(creatureAnimationKey(name, action, direction)).frames).toHaveLength(row.frameCount)
             expect(impacts.get(action)).toBe(row.impactFrame)
             expect(statikk.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
-            expect(clipImpactFraction(expandClip(entry.skin.clips.find((clip) => clip.action === action)!))).toBeCloseTo(legacyAttackImpactFraction(STATIKK_ATTACK_SHEET, action), 9)
+            expect(clipImpactFraction(expandClip(entry.skin.clips.find((clip) => clip.action === action)!))).toBeCloseTo(RIG_TIMING.doubleSlash.impactFractions[action], 9)
         }
     })
 
@@ -196,9 +163,8 @@ describe("Statikk plays his rig atlas (GRI-55)", () => {
     })
 })
 
-describe("Guinsoo's Rage from the atlas and the legacy sheet (GRI-55)", () => {
-    it.each(["atlas", "legacy"] as const)("%s: every third attack launches the chain lightning from Statikk, on the impact frame", (visual) => {
-        if (visual === "legacy") CreatureVisualRegistry.register(name, migratedCreatureVisual(name, new Set([name])))
+describe("Guinsoo's Rage from the atlas  (GRI-55)", () => {
+    it.each(["atlas"] as const)("%s: every third attack launches the chain lightning from Statikk, on the impact frame", (visual) => {
         const { scene, anims } = createCreatureScene({ state: "fighting" })
         const statikk = CharacterRegistry.create(name, scene, "statikk-rage")
         // Combat stats as a round starts (ability power included), with the attack counter reset.
@@ -226,10 +192,10 @@ describe("Guinsoo's Rage from the atlas and the legacy sheet (GRI-55)", () => {
         for (attack = 1; attack <= 6; attack++) {
             statikk.startAttack()
             const { key } = plays.at(-1)!
-            const action = LEGACY_ATTACK_ACTIONS.find((candidate) => key === creatureAnimationKey(name, candidate, statikk.facing))!
+            const action = (["attacking1", "attacking2"] as const).find((candidate) => key === creatureAnimationKey(name, candidate, statikk.facing))!
             expect(action, key).toBeDefined()
             played.push(action)
-            const impact = STATIKK_ATTACK_SHEET.rows![action].impactFrame
+            const impact = ({ frameCount: action === "attacking1" ? 6 : 5, impactFrame: 3 }).impactFrame
             expect(statikk.getAttackAnimationImpactFrame(action)).toBe(impact)
             const frames = anims.get(key).frames.length
             for (frame = 1; frame <= frames; frame++) statikk.emit("animationupdate", { key }, { index: frame })
@@ -241,7 +207,7 @@ describe("Guinsoo's Rage from the atlas and the legacy sheet (GRI-55)", () => {
         // The chain looks for its next link among Statikk's enemies: the target is the only one.
         vi.spyOn(statikk, "getEnemyTeam").mockReturnValue({ getChildren: () => [target] } as never)
         for (const { bolt, attack, frame } of bolts) {
-            expect(frame, `attack ${attack}`).toBe(STATIKK_ATTACK_SHEET.rows![played[attack - 1] as "attacking1" | "attacking2"].impactFrame)
+            expect(frame, `attack ${attack}`).toBe(3)
             expect(bolt).toMatchObject({ x: statikk.x, y: statikk.y })
             // The lightning reaches the target: it loses health to Guinsoo's Rage, with the hit effect on it.
             // A deep pool of health keeps the target alive through the hit (the kill is not the point here).
@@ -259,47 +225,5 @@ describe("Guinsoo's Rage from the atlas and the legacy sheet (GRI-55)", () => {
         // Both attacks play, alternated per unit without the gameplay generator, in either visual.
         expect(played).toEqual(["attacking1", "attacking2", "attacking1", "attacking2", "attacking1", "attacking2"])
         expect(weightedPick).not.toHaveBeenCalled()
-    })
-})
-
-describe("returning Statikk to his LPC sheet (GRI-55)", () => {
-    it("the legacy choice loads both legacy sheets and plays each attack from its own 128x128 row with its origin and body", () => {
-        const legacy = migratedCreatureVisual(name, new Set([name]))
-        expect(legacy).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(legacy).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        const load = { atlas: vi.fn(), json: vi.fn(), spritesheet: vi.fn() }
-        legacy.preload({ load } as unknown as Phaser.Scene)
-        expect(load.atlas).not.toHaveBeenCalled()
-        expect(load.spritesheet).toHaveBeenCalledWith(name, expect.stringContaining("spritesheets/characters/statikk.png"), expect.objectContaining({ frameWidth: 64 }))
-        expect(load.spritesheet).toHaveBeenCalledWith(STATIKK_ATTACK_SHEET.textureKey, expect.stringContaining(STATIKK_ATTACK_SHEET.path), { frameWidth: STATIKK_ATTACK_SHEET.frameSize })
-
-        CreatureVisualRegistry.register(name, legacy)
-        const { scene, anims } = createCreatureScene()
-        const statikk = CharacterRegistry.create(name, scene, "statikk-legacy")
-        for (const action of LEGACY_ATTACK_ACTIONS) {
-            const row = STATIKK_ATTACK_SHEET.rows![action]
-            expect(statikk.getAttackAnimationImpactFrame(action)).toBe(row.impactFrame)
-            for (const [column, direction] of directions.entries()) {
-                const frames = anims.get(creatureAnimationKey(name, action, direction)).frames
-                const first = row.startingFrame + column * STATIKK_ATTACK_SHEET.totalFramesPerRow
-                expect(new Set(frames.map((frame) => frame.textureKey))).toEqual(new Set([STATIKK_ATTACK_SHEET.textureKey]))
-                expect(frames.map((frame) => frame.textureFrame)).toEqual(Array.from({ length: row.usedFramesPerRow }, (_, index) => first + index))
-            }
-        }
-        expect(anims.exists(creatureAnimationKey(name, "casting", "down"))).toBe(false)
-
-        const setOrigin = vi.fn()
-        const setOffset = vi.fn()
-        Object.assign(statikk, { setOrigin, body: { setOffset } })
-        for (const action of LEGACY_ATTACK_ACTIONS) {
-            statikk.emit("animationstart", { key: creatureAnimationKey(name, "walking", "down") })
-            expect(setOrigin).toHaveBeenLastCalledWith(0.5, 0.75)
-            expect(setOffset).toHaveBeenLastCalledWith(0, 0)
-            statikk.emit("animationstart", { key: creatureAnimationKey(name, action, "left") })
-            expect(setOrigin).toHaveBeenLastCalledWith(STATIKK_ATTACK_SHEET.origin.x, STATIKK_ATTACK_SHEET.origin.y)
-            expect(setOffset).toHaveBeenLastCalledWith(STATIKK_ATTACK_SHEET.bodyOffset.x, STATIKK_ATTACK_SHEET.bodyOffset.y)
-        }
-        statikk.emit("destroy")
-        expect(statikk.listenerCount("animationstart")).toBe(0)
     })
 })

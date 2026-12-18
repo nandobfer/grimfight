@@ -2774,10 +2774,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/mordred",
     "uniqueFrames": 108,
-    "creature": "mordred",
-    "legacy": {
-      "path": "spritesheets/characters/mordred.png",
-      "layout": "lpc"
-    }
+    "creature": "mordred"
   }
 }

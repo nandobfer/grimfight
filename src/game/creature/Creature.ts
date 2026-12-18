@@ -14,7 +14,6 @@ import { Aura } from "../systems/Aura/Aura"
 import { calculateResourceRegen } from "./CreatureResources"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 import { feetAnchor } from "./visual/FeetAnchor"
-import { LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW, lpcSpritesheetAnimation } from "./visual/LpcSpritesheetLayout"
 import { Lifetime } from "../tools/Lifetime"
 import { AvoidanceController, headingOf, obstacleRadius, SteeringResult } from "./CreatureSteering"
 import { legacyAvoidance } from "./LegacyAvoidance"
@@ -84,7 +83,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     id: string
     team: CreatureGroup
     attackAnimationImpactFrame = 5
-    /** Ground row of the current visual's frames (rig atlas `meta.feet.y`); unknown for legacy sheets. */
+    /** Ground row of the current visual's frames (rig atlas `meta.feet.y`). */
     visualFeetRow?: number
     minDamageMultiplier = 0.8
     maxDamageMultiplier = 1.2
@@ -147,9 +146,22 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     maxHealth = 0
     attackSpeed = 0
-    attackDamage = 0
+    get attackDamage() {
+        return this.attributes.damage.effective
+    }
+
+    /** For conversions and form snapshots only. Combat and presentation read attackDamage. */
+    get unamplifiedAttackDamage() {
+        return this.attributes.damage.subtotal
+    }
+
+    set unamplifiedAttackDamage(value: number) {
+        this.attributes.damage.subtotal = value
+    }
     attackRange = 0
-    abilityPower = 0
+    get abilityPower(): number {
+        return this.attributes.power.effective
+    }
     maxMana = 0
     manaPerSecond = 0
     manaPerAttack = 0
@@ -255,7 +267,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     constructor(scene: Game, name: string, id: string) {
         const visual = CreatureVisualRegistry.get(name)
-        super(scene, -1000, -1000, visual?.textureKey ?? name, visual?.initialFrame)
+        if (!visual) throw new Error(`Missing creature visual: ${name}`)
+        super(scene, -1000, -1000, visual.textureKey, visual.initialFrame)
 
         Object.assign(this, resolveCreatureProfile(new.target))
         this.id = id
@@ -522,6 +535,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     // ---- movement ----
 
     teleportTo(x: number, y: number) {
+        if(Number.isFinite(this.scene.arenaBounds?.left) && this.scene.state==='fighting') ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
         // Draw order follows the new row at once, not on the next update (no frame behind/over the wrong units).
@@ -531,6 +545,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     dashTo(x: number, y: number, onComplete?: Function, speed = 200) {
+        if(Number.isFinite(this.scene.arenaBounds?.left)) ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.markMovedOutsidePhysics()
         this.scene.tweens.add({
             targets: this,
@@ -554,7 +569,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const followTarget = followRange !== undefined
         const position = target.randomPointAround()
         // A transformation can resize the holder between launch and impact.
-        const bounds = followTarget && this.scene.arenaBounds
+        const bounds = Number.isFinite(this.scene.arenaBounds?.left) && this.scene.arenaBounds
+        if(bounds && !followTarget) Object.assign(position,clampBodyInsideArena(position.x,position.y,bodyExtentsOf(this),bounds))
         let extents = bounds && bodyExtentsOf(this)
         let min = bounds && extents && clampBodyInsideArena(bounds.left, bounds.top, extents, bounds)
         let max = bounds && extents && clampBodyInsideArena(bounds.right, bounds.bottom, extents, bounds)
@@ -853,28 +869,6 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     createAnimations() {
         this.animator.createAnimations()
-    }
-
-    // always 4 animations, top > left > down > right
-    // 7) 0 - 52: spellcasting
-    // 8) 53 - 103: thrusting
-    // 9) 286 - 158: walking
-    extractAnimationsFromSpritesheet(
-        key: string,
-        startingFrame: number,
-        usedFramesPerRow: number,
-        totalFramesPerRow = LPC_SPRITESHEET_TOTAL_FRAMES_PER_ROW,
-        texture = this.name,
-        identifier = this.name
-    ) {
-        return this.animator.extractFromSpritesheet(key, startingFrame, usedFramesPerRow, totalFramesPerRow, texture, identifier)
-    }
-
-    extractAttackingAnimation() {
-        for (const key of ["attacking1", "attacking2"] as const) {
-            const animation = lpcSpritesheetAnimation(key)
-            this.extractAnimationsFromSpritesheet(key, animation.startingFrame, animation.usedFramesPerRow)
-        }
     }
 
     idle() {

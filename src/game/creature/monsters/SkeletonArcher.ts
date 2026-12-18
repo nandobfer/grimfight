@@ -1,6 +1,4 @@
 import { attackVariantAt } from "../AttackVariant"
-import { extractLpcShootAnimations } from "../components/CreatureAnimator"
-import { LPC_SPRITESHEET_SHOOT_ANIMATION } from "../visual/LpcSpritesheetLayout"
 import { Arrow } from "../../objects/Projectile/Arrow"
 import type { Creature } from "../Creature"
 import { Game } from "../../scenes/Game"
@@ -19,17 +17,12 @@ export class SkeletonArcher extends Skeleton {
     constructor(scene: Game) {
         super(scene, "skeleton_archer")
         this.preferredPosition = "back"
-        this.attackAnimationImpactFrame = LPC_SPRITESHEET_SHOOT_ANIMATION.impactFrame
     }
 
     private attacksPlayed = 0
 
     override getAttackingAnimation(): string {
         return attackVariantAt(this.attacksPlayed++)
-    }
-
-    override extractAttackingAnimation() {
-        extractLpcShootAnimations(this)
     }
 
     override landAttack(target = this.target) {

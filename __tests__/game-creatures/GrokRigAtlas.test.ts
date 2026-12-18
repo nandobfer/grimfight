@@ -1,10 +1,9 @@
+import { standardClips } from "../support/rigClips"
+import { creatureRig, characterPortraitPath, CREATURE_RIG_CATALOG } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// GRI-54: Grok plays his rig atlas (`characters/grok-rig.*`) in combat next to legacy and migrated
-// creatures, keeps the Berserker tint on it, and goes back to `characters/grok.png` with the debug
-// menu choice. The attack variant stays the inherited weighted draw, the same with either visual.
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
@@ -30,13 +29,9 @@ import { Barbarian } from "../../src/game/creature/classes/Barbarian"
 import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
-import { characterPortraitPath, legacyPortraitPath, rigAtlasMigration, rigAtlasPaths, rigPortraitPath } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { LPC_SPRITESHEET_ANIMATIONS, LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME } from "../../src/game/creature/visual/LpcSpritesheetLayout"
-import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
-import { SpritesheetCreatureVisualDefinition, SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
 import { createCombatArena } from "../support/combatArena"
 import { createCreatureScene } from "../support/creatureWorld"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
@@ -47,13 +42,9 @@ void Game
 const directions = ["up", "left", "down", "right"] as const
 const actions = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 
-// While Grok is listed in `RIG_ATLAS_MIGRATIONS`; once his entry is removed (reverted for good),
-// GrokMigrationRemoval.test.ts covers him instead.
-const migration = rigAtlasMigration("grok")
-const migrated = Boolean(migration)
-const paths = rigAtlasPaths(migration ?? { name: "grok", kind: "character", legacy: "lpc" })
+const paths = creatureRig("grok")
 const atlas = JSON.parse(readFileSync(join(process.cwd(), "public/assets", paths.atlasPath), "utf8")) as JsonAtlasData & {
-    meta: { feet: { x: number; y: number }; origin: { x: number; y: number }; creature: string; legacy: { path: string; layout: string } }
+    meta: { feet: { x: number; y: number }; origin: { x: number; y: number }; creature: string }
 }
 
 function expectGrokAtlasAnimations(anims: FakeAnimationManager) {
@@ -95,25 +86,21 @@ const DRAWS = [2, 1, 1, 2, 2, 1] as const
 
 afterEach(() => vi.restoreAllMocks())
 
-describe.runIf(migrated)("Grok plays his rig atlas (GRI-54)", () => {
-    it("loads the character atlas written next to his LPC sheet, never the sheet itself", () => {
+describe("Grok plays his rig atlas (GRI-54)", () => {
+    it("loads only his character atlas", () => {
         const visual = CreatureVisualRegistry.get("grok")
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         expect(visual?.textureKey).toBe("grok")
-        expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
+        expect(visual?.initialFrame).toBe("idle_down_0")
 
         const files = loadedFiles(visual!)
         expect(files).toEqual([paths.texturePath, paths.atlasPath, paths.atlasPath])
-        expect(files).not.toContain(paths.legacyPath)
-        expect(paths.texturePath).not.toBe(paths.legacyPath)
         expect(atlas.meta.creature).toBe("grok")
-        expect(atlas.meta.legacy).toEqual({ path: paths.legacyPath, layout: "lpc" })
-        expect(atlas.frames[RIG_ATLAS_INITIAL_FRAME].sourceSize).toEqual({ w: 64, h: 64 })
+        expect(atlas.frames["idle_down_0"].sourceSize).toEqual({ w: 64, h: 64 })
     })
 
-    it("shows the rig portrait with the atlas and keeps the legacy portrait for the reversal", () => {
-        expect(characterPortraitPath("grok", new Set())).toBe(rigPortraitPath("grok"))
-        expect(characterPortraitPath("grok", new Set(["grok"]))).toBe(legacyPortraitPath("grok"))
+    it("shows the rig portrait with the atlas", () => {
+        expect(characterPortraitPath("grok")).toBe(`portraits/${"grok"}-rig.webp`)
     })
 
     it("builds every animation from the atlas once: more Groks add no texture or animation", () => {
@@ -140,12 +127,12 @@ describe.runIf(migrated)("Grok plays his rig atlas (GRI-54)", () => {
         expect(grok.visualFeetRow).toBe(atlas.meta.feet.y)
     })
 
-    it("lands each rig strike on the same tick as the LPC row it replaces, with the same length", () => {
+    it("lands each rig strike on its contracted tick with the expected duration", () => {
         const impacts = getJsonAtlasImpactFrames(atlas)
         for (const action of ["attacking1", "attacking2"] as const) {
-            const row = LPC_SPRITESHEET_ANIMATIONS.find((animation) => animation.key === action)!
-            for (const direction of directions) expect(atlas.animations[`${action}_${direction}`], `${action} ${direction}`).toHaveLength(row.usedFramesPerRow)
-            expect(impacts.get(action), action).toBe(LPC_SPRITESHEET_DEFAULT_IMPACT_FRAME)
+            const row = standardClips.find((animation) => animation.key === action)!
+            for (const direction of directions) expect(atlas.animations[`${action}_${direction}`], `${action} ${direction}`).toHaveLength(row.frameCount)
+            expect(impacts.get(action), action).toBe(5)
         }
     })
 
@@ -180,56 +167,5 @@ describe.runIf(migrated)("Grok plays his rig atlas (GRI-54)", () => {
         expect(grok.visualFeetRow).toBe(atlas.meta.feet.y)
         expect(anims.createCalls).toBe(created)
         expectGrokAtlasAnimations(anims)
-    })
-})
-
-describe.runIf(migrated)("returning Grok to his legacy visual (GRI-54)", () => {
-    const registered = CreatureVisualRegistry.get("grok")!
-    afterEach(() => CreatureVisualRegistry.register("grok", registered))
-
-    it("picks his LPC sheet only for him; the other migrated creatures keep their atlas", () => {
-        const legacy = new Set(["grok"])
-        const grok = migratedCreatureVisual("grok", legacy)
-        expect(grok).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-        expect(grok).not.toBeInstanceOf(SvgSpritesheetCreatureVisualDefinition)
-        expect(grok.textureKey).toBe("grok")
-        expect(loadedFiles(grok)).toEqual([paths.legacyPath])
-        for (const name of ["dranho", "iago", "zombie", "skeleton", "rukia", "maximus"]) expect(migratedCreatureVisual(name, legacy)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-    })
-
-    it("a legacy Grok plays the LPC rows again (no casting row) under the same keys", () => {
-        CreatureVisualRegistry.register("grok", migratedCreatureVisual("grok", new Set(["grok"])))
-        const { scene, anims } = createCreatureScene()
-        CharacterRegistry.create("grok", scene, "grok-legacy")
-
-        for (const animation of LPC_SPRITESHEET_ANIMATIONS) {
-            for (const direction of directions) expect(anims.exists(creatureAnimationKey("grok", animation.key, direction))).toBe(true)
-        }
-        expect(anims.exists(creatureAnimationKey("grok", "casting", "down"))).toBe(false)
-    })
-
-    it("draws the attack variant the same way with either visual: same weighted draws, same variants", () => {
-        const withAtlas = attackSeries(DRAWS)
-        CreatureVisualRegistry.register("grok", migratedCreatureVisual("grok", new Set(["grok"])))
-        const withLegacy = attackSeries(DRAWS)
-
-        expect(withAtlas.variants).toEqual(DRAWS.map((draw) => `attacking${draw}`))
-        expect(withLegacy.variants).toEqual(withAtlas.variants)
-        expect(withAtlas.calls).toEqual(DRAWS.map(() => [1, 2]))
-        expect(withLegacy.calls).toEqual(withAtlas.calls)
-    })
-
-    it("a saved Grok comes back identical with either visual: saves never store the visual", () => {
-        const { scene } = createCreatureScene()
-        const withAtlas = CharacterRegistry.create("grok", scene, "grok-save") as Character
-        withAtlas.levelUpTo(2)
-        const dto = withAtlas.getDto()
-
-        CreatureVisualRegistry.register("grok", migratedCreatureVisual("grok", new Set(["grok"])))
-        const { scene: reloaded } = createCreatureScene()
-        const withLegacy = CharacterRegistry.create("grok", reloaded, dto.id) as Character
-        withLegacy.loadFromDto(dto)
-
-        expect(withLegacy.getDto()).toEqual(dto)
     })
 })

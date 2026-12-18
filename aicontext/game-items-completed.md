@@ -8,7 +8,7 @@ Este documento detalha o comportamento dos itens completos no jogo, focando em s
 Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Adaptive Helm:** Regenera mana e concede bônus conforme a posição inicial. Na frente, aumenta a armadura e concede mana ao receber ataques. Na retaguarda, aumenta AD e AP e concede mana ao atacar. No meio, combina os dois tipos de bônus.
 *   **Bluebuff:** Reduz limite máximo de mana e concede mana inicial e regen.
-*   **Deathblade:** Concede attack damage massivo.
+*   **Deathblade:** Cada cópia concede AD baseado no AD base e amplifica o AD total, incluindo o próprio bônus, outros equipamentos e ganhos temporários. As amplificações se somam antes de multiplicar o subtotal. O registro por instância é reconstruído no recálculo e removido ao desequipar ou transferir a lâmina.
 *   **Evenshroud:** Reduz a armadura dos inimigos próximos via aura.
 *   **Gargoylestoneplate:** Aumenta resistências com base na quantidade de inimigos focando o portador.
 *   **Giantslayer:** Formado por Arco e Capa, concede armadura e velocidade de ataque. O dano do portador ignora parte da armadura atual do alvo, sem beneficiar aliados. Cópias acumulam os atributos básicos, mas não a penetração.
@@ -18,7 +18,7 @@ Itens desta categoria apenas aumentam atributos vitais de forma direta.
 *   **Jeweledgauntlet:** Permite que habilidades causem acerto crítico e aumenta poder mágico.
 *   **Lastwhisper:** Reduz armadura de inimigos ao aplicar dano físico.
 *   **Quicksilver:** Fornece imunidade a controles de grupo no começo do combate.
-*   **Rabadon:** Fornece um multiplicador maciço de poder de habilidade.
+*   **Rabadon:** Cada cópia concede AP baseado no AP base e amplifica o AP total, incluindo o próprio bônus, os demais equipamentos e ganhos temporários como os do Archangel. As amplificações são somadas antes de aplicar o fator final. A remoção libera apenas a contribuição da cópia retirada.
 *   **Shojin:** Restaura mana adicional a cada ataque básico.
 *   **Strikersflail:** Aumenta os stats brutos ofensivos.
 *   **Warmog:** Concede um ganho maciço de vida máxima.

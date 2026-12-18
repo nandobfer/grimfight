@@ -100,8 +100,6 @@ describe("creature atlas exporter: flight", () => {
 
         const publicDir = join(root, "public")
         const entry = CREATURE_RIGS.find((creature) => creature.name === "banguela")!
-        mkdirSync(dirname(join(publicDir, entry.legacy.path)), { recursive: true })
-        copyFileSync(join(process.cwd(), "public/assets", entry.legacy.path), join(publicDir, entry.legacy.path))
 
         const result = spawnSync(process.execPath, ["scripts/build-creature-atlases.ts", "--only", "banguela"], {
             cwd: root,
@@ -114,6 +112,5 @@ describe("creature atlas exporter: flight", () => {
         expect(output).toMatch(/idle_down_0: the body reaches row \d+, \d+px too low to fly/)
         expect(existsSync(join(publicDir, entry.texturePath))).toBe(false)
         expect(existsSync(join(publicDir, entry.atlasPath))).toBe(false)
-        expect(readdirSync(dirname(join(publicDir, entry.legacy.path)))).toEqual([entry.legacy.path.split("/").pop()])
     })
 })

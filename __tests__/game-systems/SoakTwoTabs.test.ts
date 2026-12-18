@@ -275,7 +275,7 @@ describe("soak with another tab of the same origin", () => {
         const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
         const reset = game.slice(game.indexOf("    private resetRuntimeRunState() {"), game.indexOf("    private installPhysicsTiming() {"))
 
-        expect(reset).toContain("setRunStorageWritesSuspended(false)")
+        expect(reset).toContain("setRunStorageWritesSuspended(Boolean(this.arenaDebug?.active))")
         expect(create.indexOf("this.resetRuntimeRunState()")).toBeGreaterThan(-1)
         expect(create.indexOf("this.resetRuntimeRunState()")).toBeLessThan(create.indexOf("this.loadRun()"))
     })

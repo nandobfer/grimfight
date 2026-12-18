@@ -1,5 +1,7 @@
 # Performance monitoring (GRI-22)
 
+The crowd scenario uses the selected [arena](arenas.md) and records its name and grid dimensions in `environment.arena`. On exit it reloads the experimental preparation when applicable. Soak requires leaving the arena test first. [Canvas measurements](evidence/gri-108/README.md).
+
 How to diagnose stutters and slow-downs that build up over a session, comparing
 equivalent sessions with the debug performance monitor and the automated soak script.
 

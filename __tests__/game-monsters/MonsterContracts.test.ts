@@ -16,7 +16,6 @@ const monsterRegistryPath = join(monstersDir, "MonsterRegistry.ts")
 const monsterContextPath = join(process.cwd(), "aicontext/game-monsters.md")
 const enemyTeamPath = join(monstersDir, "EnemyTeam.ts")
 const monsterBasePath = join(monstersDir, "Monster.ts")
-const ragnarokMonsterPath = join(monstersDir, "RagnarokMonster.ts")
 const encounterPath = join(process.cwd(), "src/game/tools/Encounter.ts")
 const challengeRatingPath = join(process.cwd(), "src/game/tools/ChallengeRating.ts")
 
@@ -72,7 +71,6 @@ describe("monster system contracts", () => {
         const context = readSource(monsterContextPath)
 
         expect(context).toContain("### Monster")
-        expect(context).toContain("### RagnarokMonster")
         expect(context).toContain("### EnemyTeam")
         expect(context).toContain("### MonsterRegistry")
         expect(context).toContain("### Encounters")
@@ -96,17 +94,6 @@ describe("monster system contracts", () => {
         expect(source).toContain("override destroy")
         expect(source).toContain("this.clearFX()")
         expect(source).toContain("this.applyAugments()")
-    })
-
-    it("RagnarokMonster adapts animation extraction and facing direction", () => {
-        const source = readSource(ragnarokMonsterPath)
-
-        expect(source).toContain("export class RagnarokMonster extends Monster")
-        expect(source).toContain("override extractAnimationsFromSpritesheet")
-        expect(source).toContain("ensureCreatureAnimation(manager, {")
-        expect(source).not.toContain("this.anims.create")
-        expect(source).toContain("updateFacingDirection")
-        expect(source).toContain("this.setFlipX")
     })
 
     it("EnemyTeam resets positioning, augments, and item snapping", () => {
@@ -143,7 +130,7 @@ describe("monster system contracts", () => {
         const source = readSource(encounterPath)
 
         expect(source).toContain("MonsterRegistry.definitions()")
-        expect(source).toContain("planEncounter(floor, rng, MonsterRegistry.definitions())")
+        expect(source).toContain("planEncounter(floor, rng,")
         expect(source).toContain("invalidateEncounterCRCache")
         expect(source).toContain("MonsterRegistry.invalidateChallengeRatings()")
         expect(source).toContain("generateEncounter")

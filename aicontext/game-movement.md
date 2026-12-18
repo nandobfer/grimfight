@@ -1,5 +1,7 @@
 # Game Movement
 
+`resolveSpawn` usa as extensões reais do corpo, os limites da [arena](game-arena.md) e os obstáculos estáticos. Sem ponto livre, descarta a instância parcial antes de integrá-la ao grupo.
+
 ## Features
 
 ### Combat Proximity Index

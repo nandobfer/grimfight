@@ -21,6 +21,7 @@ import { Mage } from "../../src/game/creature/classes/Mage"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { INTERVAL_MS, STACK_PERCENT } from "../../src/game/systems/Items/completed/Archangelstaff"
 import { DeathEaterTrait } from "../../src/game/systems/Traits/DeathEaterTrait"
 import { createCombatArena } from "../support/combatArena"
 
@@ -49,6 +50,45 @@ function setup(ap = 100, mana = 10) {
 }
 
 describe("Archangel's Staff", () => {
+    it.each([true, false])("amplifies earned AP exactly once through refresh, death and removal (hat first: %s)", (first) => {
+        const { scene, holder, enemy, arena, staff, resources, start, advance } = setup()
+        arena.addPlayer(new Barbarian(scene, "survivor"), 100, 0)
+        const hat = ItemRegistry.create("rabadon", scene)
+        const baseline = resources()
+        for (const item of first ? [hat, staff] : [staff, hat]) holder.equipItem(item)
+        expect(holder.abilityPower).toBe(221)
+        start()
+        const active = resources()
+        const gain = holder.baseAbilityPower * STACK_PERCENT / 100
+        advance(INTERVAL_MS * 1.5)
+        expect(holder.abilityPower).toBeCloseTo(221 + gain * 1.3)
+        for (let i = 0; i < 3; i++) holder.refreshStats()
+        expect(holder.abilityPower).toBeCloseTo(221 + gain * 1.3)
+        expect(resources()).toEqual(active)
+        advance(INTERVAL_MS / 2)
+        const stacked = 221 + gain * 2 * 1.3
+        expect(holder.abilityPower).toBeCloseTo(stacked)
+        holder.takeDamage(holder.health + holder.shield + 1, enemy, "true")
+        advance(INTERVAL_MS)
+        expect(holder.abilityPower).toBe(221)
+        holder.revive()
+        expect(holder.abilityPower).toBeCloseTo(stacked)
+        holder.unequipItem(hat)
+        expect(holder.abilityPower).toBeCloseTo(120 + gain * 2)
+        holder.equipItem(hat)
+        expect(holder.abilityPower).toBeCloseTo(stacked)
+        scene.roundFlow.requestEnd()
+        expect(holder.abilityPower).toBe(221)
+        scene.roundFlow.reset()
+        holder.team.reset()
+        start()
+        expect(holder.abilityPower).toBe(221)
+        advance(INTERVAL_MS)
+        holder.unequipItem(staff)
+        expect(holder.abilityPower).toBe(195)
+        expect(resources()).toEqual(baseline)
+    })
+
     it("registers the recipe and describes the actual base-stat bonuses", () => {
         expect(ItemRegistry.combinationResultFor("rod", "tear")).toBe(key)
         expect(ItemRegistry.describe(key).descriptionLines).toEqual([

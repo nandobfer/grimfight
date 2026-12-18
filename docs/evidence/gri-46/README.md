@@ -1,7 +1,7 @@
 # GRI-46 — Demonic no atlas do rig 2D
 
 - [Inventário gerado](../gri-36/inventory.json), entrada `demonic`.
-- [Roteiro de verificação em Chromium](demonic-check.mjs), adaptado do roteiro da GRI-36.
+- [Roteiro de verificação em Chromium](demonic-check.mjs.txt), adaptado do roteiro da GRI-36.
 - [Resultados e medições brutas](demonic-check.json).
 
 ## Arte e tempo

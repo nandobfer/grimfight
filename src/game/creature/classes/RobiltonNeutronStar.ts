@@ -21,7 +21,7 @@ export function calculateRobiltonCastDuration(attackSpeed: number): number {
 
 /**
  * Playback rate of the channel loop: one full loop of the casting animation (its own frame count, with
- * the rig atlas or the legacy SVG) lasts the whole channel.
+ * the rig atlas) lasts the whole channel.
  */
 export function robiltonCastingFrameRate(frameCount: number, castDurationMs: number): number {
     const seconds = Math.max(0.1, safeNonNegative(castDurationMs) / 1000)

@@ -111,8 +111,8 @@ describe("Titan's Resolve", () => {
 
     it("uses base stats even when the holder is buffed", () => {
         const { holder, hit } = setup()
-        holder.attackDamage += 70
-        holder.abilityPower += 40
+        holder.addStatValue("attackDamage", 70)
+        holder.addStatValue("abilityPower", 40)
         const { attackDamage, abilityPower } = holder
         hit(3)
         expect(holder.attackDamage - attackDamage).toBeCloseTo(37 * 0.03)

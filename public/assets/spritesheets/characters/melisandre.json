@@ -2942,10 +2942,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/melisandre",
     "uniqueFrames": 124,
-    "creature": "melisandre",
-    "legacy": {
-      "path": "spritesheets/characters/melisandre.svg",
-      "layout": "svg"
-    }
+    "creature": "melisandre"
   }
 }

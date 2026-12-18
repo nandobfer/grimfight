@@ -4,7 +4,7 @@ export type PreviewAssetType = (typeof previewAssetTypes)[number]
 
 export interface PreviewRouteSelection {
     type: PreviewAssetType
-    name: string
+    name?: string
 }
 
 export function isPreviewAssetType(value: string): value is PreviewAssetType {
@@ -22,8 +22,8 @@ export function parsePreviewRoute(pathname: string): PreviewRouteSelection | und
     const compactParam = segments[1]
     if (!compactParam) return undefined
 
-    if (isPreviewAssetType(compactParam) && segments[2]) {
-        return { type: compactParam, name: segments[2] }
+    if (isPreviewAssetType(compactParam)) {
+        return segments[2] ? { type: compactParam, name: segments[2] } : { type: compactParam }
     }
 
     const separatorIndex = compactParam.indexOf("-")
@@ -38,5 +38,6 @@ export function parsePreviewRoute(pathname: string): PreviewRouteSelection | und
 }
 
 export function buildPreviewRoute(selection: PreviewRouteSelection): string {
+    if (!selection.name) return `/preview/${selection.type}`
     return `/preview/${selection.type}-${encodeURIComponent(selection.name)}`
 }

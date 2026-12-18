@@ -1,3 +1,5 @@
+import { standardImpacts, shortIdleClips } from "../support/rigClips"
+import { creatureRig, characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { afterEach, expect, it, vi } from "vitest"
 import { readFileSync, statSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -24,10 +26,7 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { EDNO_DIE_FACES, ednoShieldGrant } from "../../src/game/creature/classes/EdnoAegis"
 import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
-import { characterPortraitPath, rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
-import { SvgSpritesheetCreatureVisualDefinition } from "../../src/game/creature/visual/SpritesheetCreatureVisualDefinition"
-import { SVG_SPRITESHEET_ANIMATIONS, SVG_SPRITESHEET_IMPACT_FRAMES } from "../../src/game/creature/visual/SvgSpritesheetLayout"
 import type { JsonAtlasData } from "../../src/game/creature/visual/JsonAtlasAnimation"
 import { createCreatureScene } from "../support/creatureWorld"
 import { installAnimationClock } from "../support/phaserAnimationClock"
@@ -44,11 +43,11 @@ afterEach(() => {
 
 it("keeps the full shield kit and attaches every spell and contact flash to its pivot", () => {
     for (const clip of EDNO_SKIN.clips) {
-        const row = SVG_SPRITESHEET_ANIMATIONS.find(r => r.key === clip.action)!
-        expect(clip.frames).toHaveLength(row.usedFramesPerRow)
+        const row = shortIdleClips.find(r => r.key === clip.action)!
+        expect(clip.frames).toHaveLength(row.frameCount)
         const impact = clip.frames.findIndex(f => f.impact)
         if (clip.action === "attacking1" || clip.action === "attacking2") {
-            expect(impact + 1).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[clip.action])
+            expect(impact + 1).toBe(standardImpacts[clip.action])
             expect(new Set(clip.frames.slice(impact - 2, impact).map(f => f.pose)).size).toBe(2)
         }
         for (const view of ["front", "side", "back"] as const) {
@@ -61,7 +60,6 @@ it("keeps the full shield kit and attaches every spell and contact flash to its 
                 for (const fx of ["impact", "rune", "spark"]) if (slots.has(fx)) expect(slots.get(fx)).toEqual(slots.get("shield"))
                 if (view === "back") {
                     const wrist = apply(slots.get("fistL")!, EDNO_RIG.joints.back.handL)
-                    // Midpoint of the left leather strap in parts/shield.svg.
                     const grip = apply(slots.get("shield")!, { x: 23.5 - 5, y: 42.5 })
                     expect(Math.hypot(wrist.x - grip.x, wrist.y - grip.y), frame.pose).toBeLessThan(0.01)
                 }
@@ -84,20 +82,15 @@ it("fits every opaque pixel inside the logical frame, above the feet, within the
     }
 })
 
-it("exports the idle front portrait losslessly and follows the debug choice", async () => {
+it("exports the idle front portrait losslessly from the registered rig", async () => {
     const defs = EDNO_SKIN.sources.map(file => extractSvgContent(readFileSync(`assets-src/creatures/edno/${file}`, "utf8"))).join("\n")
     const portrait = await renderRigPortrait(EDNO_RIG, EDNO_SKIN, defs, EDNO_POSES, 4)
     const image = await decodePortrait("public/assets/portraits/edno-rig.webp")
     expect(portrait.pose).toBe("idle_0")
     expect([image.width, image.height]).toEqual([64, 64])
     expect(Buffer.from(image.data).equals(Buffer.from(portrait.pixels))).toBe(true)
-    expect(characterPortraitPath("edno", new Set(["edno"]))).toBe("portraits/edno.webp")
-    const migration = rigAtlasMigration("edno")
-    if (migration) {
-        expect(migration).toEqual({ name: "edno", kind: "character", legacy: "svg" })
-        expect(original).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
-        expect(characterPortraitPath("edno", new Set())).toBe("portraits/edno-rig.webp")
-    }
+    expect(original).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+    expect(characterPortraitPath("edno")).toBe("portraits/edno-rig.webp")
 })
 
 it("intercepts the hostile member of the projectile group, not the shield zone or friendly fire", () => {
@@ -120,9 +113,7 @@ it("intercepts the hostile member of the projectile group, not the shield zone o
     }
 })
 
-it.each(["atlas", "svg"])("%s: reproduces both attack rolls and all seven Aegis frames without changing the shared animation", mode => {
-    const migration = { name: "edno", kind: "character", legacy: "svg" } as const
-    CreatureVisualRegistry.register("edno", mode === "svg" ? SvgSpritesheetCreatureVisualDefinition.character("edno") : JsonAtlasCreatureVisualDefinition.fromMigration(migration))
+it("atlas: reproduces both attack rolls and all seven Aegis frames without changing the shared animation", () => {
     const { scene, anims } = createCreatureScene({ state: "fighting", cache: { json: { get: () => atlas } } })
     const unit = CharacterRegistry.create("edno", scene, "guard")
     unit.maxHealth = unit.baseMaxHealth
@@ -130,10 +121,10 @@ it.each(["atlas", "svg"])("%s: reproduces both attack rolls and all seven Aegis 
     const calls = anims.createCalls
     CharacterRegistry.create("edno", scene, "second")
     expect(anims.createCalls).toBe(calls)
-    for (const row of SVG_SPRITESHEET_ANIMATIONS) for (const dir of directions) {
-        expect(anims.get(`edno-${row.key}-${dir}`).frames).toHaveLength(row.usedFramesPerRow)
+    for (const row of shortIdleClips) for (const dir of directions) {
+        expect(anims.get(`edno-${row.key}-${dir}`).frames).toHaveLength(row.frameCount)
     }
-    for (const action of ["attacking1", "attacking2"] as const) expect(unit.getAttackAnimationImpactFrame(action)).toBe(SVG_SPRITESHEET_IMPACT_FRAMES[action])
+    for (const action of ["attacking1", "attacking2"] as const) expect(unit.getAttackAnimationImpactFrame(action)).toBe(standardImpacts[action])
     const actual = new RandomDataGenerator(["GRI-85"])
     const reference = new RandomDataGenerator(["GRI-85"])
     const pick = vi.spyOn(Phaser.Math.RND, "weightedPick").mockImplementation(actual.weightedPick.bind(actual))

@@ -34,7 +34,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
     /** `frame` sets the initial atlas frame, so the sprite and its body never start with the whole page as their size. */
     constructor(scene: Game, x: number, y: number, sprite: string, scale: number, target?: Creature, frame?: string) {
-        super(scene, x, y, sprite, frame)
+        super(scene, x, y, sprite, frame ?? EffectVisualRegistry.get(sprite)?.firstFrame)
 
         this.target = target
         this.sprite = sprite
@@ -107,7 +107,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     initAnimation() {
         const visual = EffectVisualRegistry.get(this.sprite)
         if (visual) {
-            this.play(visual.createAnimation(this, { frameRate: this.frameRate }))
+            this.play(visual.createAnimation(this, visual.authoredTiming ? undefined : { frameRate: this.frameRate }))
             return
         }
 
@@ -177,10 +177,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         if (this.light && this.active) this.light.setPosition(this.x, this.y)
     }
 
-    override destroy(fromScene = true): void {
-        this.lifecycle.release()
-        this.target?.off("move", this.followCharacter, this)
-        // destroy any tracked colliders first
+    protected releaseOverlaps(): void {
         if (this.colliders.length) {
             for (const c of this.colliders) {
                 try {
@@ -189,6 +186,12 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
             }
             this.colliders.length = 0
         }
+    }
+
+    override destroy(fromScene = true): void {
+        this.lifecycle.release()
+        this.target?.off("move", this.followCharacter, this)
+        this.releaseOverlaps()
         // stop/remove tween first
         if (this.lightTween) {
             this.lightTween.stop()

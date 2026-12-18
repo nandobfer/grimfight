@@ -2850,22 +2850,6 @@
     "supersample": 4,
     "source": "assets-src/creatures/skeleton_necromancer",
     "uniqueFrames": 108,
-    "creature": "skeleton_necromancer",
-    "legacy": {
-      "path": "spritesheets/monsters/skeleton_necromancer.png",
-      "layout": "lpc",
-      "attacks": {
-        "attacking1": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        },
-        "attacking2": {
-          "startingFrame": 1,
-          "usedFramesPerRow": 6,
-          "impactFrame": 6
-        }
-      }
-    }
+    "creature": "skeleton_necromancer"
   }
 }

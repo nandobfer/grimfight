@@ -1,8 +1,6 @@
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
-import { LPC_SPRITESHEET_SHOOT_ANIMATION } from "../visual/LpcSpritesheetLayout"
-import { extractLpcShootAnimations } from "../components/CreatureAnimator"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
@@ -20,12 +18,6 @@ export class Demonic extends Monster {
     constructor(scene: Game) {
         super(scene, "demonic")
         this.preferredPosition = "back"
-        this.attackAnimationImpactFrame = LPC_SPRITESHEET_SHOOT_ANIMATION.impactFrame
-    }
-
-    /** Legacy LPC sheet only (the rig atlas brings its own attacks): both attacks throw from the shooting row. */
-    override extractAttackingAnimation() {
-        extractLpcShootAnimations(this)
     }
 
     override landAttack(target = this.target) {
