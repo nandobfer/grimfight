@@ -226,7 +226,7 @@ ItemRegistry.registerCompleted("infinityedge", Infinityedge, ["sword", "gloves"]
 // bow
 ItemRegistry.registerCompleted("guinsoo", Guinsoo, ["bow", "bow"])
 ItemRegistry.registerCompleted("titanresolve", Titanresolve, ["bow", "vest"])
-ItemRegistry.registerCompleted("titanresolve", Titanresolve, ["bow", "cloak"])
+ItemRegistry.registerCompleted("giantslayer", Giantslayer, ["bow", "cloak"])
 ItemRegistry.registerCompleted("nashor", Nashor, ["bow", "rod"])
 ItemRegistry.registerCompleted("voidstaff", Voidstaff, ["bow", "tear"])
 ItemRegistry.registerCompleted("redbuff", Redbuff, ["bow", "belt"])

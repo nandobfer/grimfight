@@ -1,4 +1,5 @@
 import type { Creature } from "../../creature/Creature"
+import { effectiveArmor } from "../../creature/components/CreatureDamage"
 import type { DamageType } from "../../ui/DamageNumbers"
 import { calculateThresholdProtectedDamage } from "./ThresholdSurvivalFormulas"
 import { burstParticles, SMOKE_BURST_PARTICLES } from "../../fx/Blood"
@@ -60,13 +61,14 @@ function getOrCreateThresholdState(creature: Creature): ThresholdCreatureState {
 
     const wrappedTakeDamage: Creature["takeDamage"] = (damage, attacker, type, crit = false, emit = true, source = "Attack") => {
         let protectedDamage = damage
+        const armor = effectiveArmor(creature.armor, attacker.armorPenetration)
 
         for (const entry of state.entries) {
             protectedDamage = calculateThresholdProtectedDamage({
                 currentHealth: creature.health,
                 maxHealth: creature.maxHealth,
                 shield: creature.shield,
-                armor: creature.armor,
+                armor,
                 damage: protectedDamage,
                 damageType: type,
                 threshold: entry.threshold,
@@ -77,7 +79,9 @@ function getOrCreateThresholdState(creature: Creature): ThresholdCreatureState {
         const damageTaken = state.originalTakeDamage.call(creature, protectedDamage, attacker, type as DamageType, crit, emit, source)
 
         for (const entry of state.entries) {
-            if (!entry.triggered && creature.active && creature.maxHealth > 0 && creature.health / creature.maxHealth <= entry.threshold) {
+            if (entry.triggered || !creature.active || creature.maxHealth <= 0) continue
+            // Converting the cap to raw damage and back can leave the health ratio a few ulps high.
+            if (creature.health / creature.maxHealth <= entry.threshold + 4 * Number.EPSILON) {
                 triggerThresholdUntargetable(creature, entry)
             }
         }

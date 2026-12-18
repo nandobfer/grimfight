@@ -85,6 +85,8 @@ Os locks também são respeitados por movimento, ataque, regeneração de mana e
 ### Damage Healing And Shield
 `takeDamage` resolve armor, true damage, block, shield (`CreatureDamage`), dano em vida, damage text, hit FX, lifesteal, morte e eventos de dano. Quando shield é consumido completamente, emite `shield-broken`.
 
+`CreatureDamage` usa a penetração do atacante efetivo para calcular a armadura considerada em cada acerto, antes da absorção pelo escudo. A armadura da vítima não é alterada e dano verdadeiro ignora a mitigação. O recálculo de atributos zera `armorPenetration` antes de reaplicar os equipamentos.
+
 Entre batalhas (estado `idle`), `takeDamage`, `heal` e `gainShield` ignoram a chamada (`isOutOfBattle`): nenhum callback que sobrou da batalha anterior altera vida ou escudo.
 
 `heal` respeita criaturas inativas, limita a vida ao máximo, atualiza UI e emite evento quando existe fonte de cura. `gainShield` limita o shield ao máximo de vida, atualiza UI, registra cura de shield no damage chart quando aplicável e emite evento.

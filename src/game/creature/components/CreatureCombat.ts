@@ -109,7 +109,13 @@ export class CreatureCombat {
 
         const owner = this.owner
         const scene = owner.scene
-        const resolved = resolveIncomingDamage({ damage, type: incomingType, armor: owner.armor, shield: owner.shield })
+        const resolved = resolveIncomingDamage({
+            damage,
+            type: incomingType,
+            armor: owner.armor,
+            armorPenetration: attacker.armorPenetration,
+            shield: owner.shield,
+        })
         const { finalDamage, type } = resolved
 
         try {

@@ -26,6 +26,8 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { Summon } from "../../src/game/systems/Summon"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { SniperTrait } from "../../src/game/systems/Traits/SniperTrait"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { createCombatArena, type CombatArena } from "../support/combatArena"
 
@@ -58,6 +60,115 @@ const velocityOf = (creature: Creature) => Math.hypot(creature.body.velocity.x, 
 function betweenRanges(meleeUnit: Creature, rangedUnit: Creature) {
     return (meleeUnit.calculateAttackRange() + rangedUnit.calculateAttackRange()) / 2
 }
+
+describe("Giantslayer damage", () => {
+    it("triggers Night Edge when a capped Giantslayer hit breaks a shield and rounds just above the threshold", () => {
+        const arena = createCombatArena({ state: "idle" })
+        Object.assign(arena.scene, { saveProgress: vi.fn() })
+        const holder = melee(arena)
+        const victim = ranged(arena)
+        holder.equipItem(ItemRegistry.create("giantslayer", arena.scene))
+        victim.equipItem(ItemRegistry.create("nightedge", arena.scene))
+        arena.scene.state = "fighting"
+        victim.maxHealth = 200
+        victim.health = 180
+        victim.armor = 35
+        victim.shield = 40
+
+        victim.takeDamage(2000, holder, "normal")
+
+        expect(victim.shield).toBe(0)
+        expect(victim.health).toBeCloseTo(120, 12)
+        expect(victim.canBeTargeted).toBe(false)
+    })
+
+    it.each(["Night Edge", "Sniper"])("stops at the %s threshold and triggers untargetability", (protection) => {
+        const arena = createCombatArena({ state: "idle" })
+        Object.assign(arena.scene, { saveProgress: vi.fn() })
+        const holder = melee(arena)
+        const victim = ranged(arena)
+        holder.equipItem(ItemRegistry.create("giantslayer", arena.scene))
+        let thresholdHealth = 600
+        if (protection === "Night Edge") {
+            victim.equipItem(ItemRegistry.create("nightedge", arena.scene))
+        } else {
+            const sniper = new SniperTrait([victim.name])
+            sniper.activeStage = sniper.maxStage
+            sniper.applyModifier(victim)
+            thresholdHealth = 1000 * sniper.stages.get(sniper.activeStage)!.untargetableThreshold
+        }
+        arena.scene.state = "fighting"
+        victim.maxHealth = 1000
+        victim.health = 700
+        victim.armor = 50
+        victim.shield = 0
+        expect(victim.canBeTargeted).toBe(true)
+        victim.takeDamage(2000, holder, "normal")
+        expect(victim.health).toBeCloseTo(thresholdHealth)
+        expect(victim.canBeTargeted).toBe(false)
+    })
+
+    it("lands successive attack impacts on the current target using its own armor", () => {
+        const arena = createCombatArena({ state: "idle" })
+        const holder = melee(arena)
+        holder.equipItem(ItemRegistry.create("giantslayer", arena.scene))
+        vi.spyOn(holder, "calculateDamage").mockReturnValue({ value: 100, crit: false })
+        const first = ranged(arena, 10)
+        const second = ranged(arena, 20)
+        first.attackLocked = second.attackLocked = true
+        first.armor = 50
+        second.armor = 20
+        const firstHealth = first.health
+        const secondHealth = second.health
+        arena.scene.state = "fighting"
+
+        arena.frame()
+        arena.frame()
+        expect(holder.target).toBe(first)
+        arena.playAnimation(holder)
+        expect(firstHealth - first.health).toBeCloseTo(65)
+        expect(second.health).toBe(secondHealth)
+
+        first.removeFromEnemyTarget(1000)
+        arena.frame()
+        arena.frame()
+        expect(holder.target).toBe(second)
+        arena.playAnimation(holder)
+        expect(secondHealth - second.health).toBeCloseTo(86)
+        expect(firstHealth - first.health).toBeCloseTo(65)
+    })
+
+    it("uses the current victim's armor only for the holder and never debuffs the victim", () => {
+        const arena = createCombatArena({ state: "idle" })
+        Object.assign(arena.scene, { saveProgress: vi.fn() })
+        const holder = ranged(arena)
+        const ally = ranged(arena)
+        const first = melee(arena)
+        const second = melee(arena)
+        const item = ItemRegistry.create("giantslayer", arena.scene)
+        holder.equipItem(item)
+        second.equipItem(ItemRegistry.create("giantslayer", arena.scene))
+        arena.scene.state = "fighting"
+        // Keep both victims alive through the full sequence of hits.
+        first.health = second.health = 1000
+        first.armor = 50
+        second.armor = 20
+        ally.armor = 50
+        expect(first.takeDamage(100, holder, "normal", true)).toBeCloseTo(65)
+        expect(first.armor).toBe(50)
+        expect(first.takeDamage(100, ally, "normal")).toBeCloseTo(50)
+        expect(first.takeDamage(100, summonFor(arena, holder), "normal")).toBeCloseTo(50)
+        expect(second.takeDamage(100, holder, "fire")).toBeCloseTo(86)
+        second.armor = 0
+        expect(second.takeDamage(100, holder, "normal")).toBe(100)
+        expect(ally.takeDamage(100, second, "normal")).toBeCloseTo(65)
+
+        arena.scene.state = "idle"
+        holder.requestUnequip(item)
+        arena.scene.state = "fighting"
+        expect(first.takeDamage(100, holder, "normal")).toBeCloseTo(50)
+    })
+})
 
 describe("target acquisition and loss", () => {
     it("melee and ranged units pick the closest active, targetable enemy", () => {

@@ -59,6 +59,47 @@ function holders(arena: CombatArena, item: Item, creatures: Creature[]) {
 }
 
 describe("equip, unequip and recalculate without accumulating bonuses", () => {
+    it("stacks Giantslayer stats but keeps penetration only while at least one copy is equipped", () => {
+        const arena = idleArena()
+        const unit = character(arena)
+        const ally = character(arena)
+        const base = stats(unit)
+        const first = bagItem(arena, "giantslayer")
+        const second = bagItem(arena, "giantslayer")
+        const checkCopies = (copies: number) => {
+            expect(unit.armor).toBe(base.armor + 5 * copies)
+            expect(unit.attackSpeed).toBeCloseTo(base.attackSpeed + unit.baseAttackSpeed * 0.1 * copies)
+            expect(unit.attackDamage).toBe(base.attackDamage)
+            expect(unit.armorPenetration).toBe(copies ? 0.3 : 0)
+        }
+
+        unit.requestEquip(first)
+        checkCopies(1)
+        unit.requestEquip(second)
+        checkCopies(2)
+        unit.refreshStats()
+        unit.refreshStats()
+        checkCopies(2)
+        unit.requestUnequip(first)
+        checkCopies(1)
+        ally.requestEquip(second)
+        checkCopies(0)
+        expect(ally.armorPenetration).toBe(0.3)
+        ally.requestUnequip(second)
+        expect(ally.armorPenetration).toBe(0)
+    })
+
+    it("previews and equips Giantslayer when the other component is already equipped", () => {
+        const arena = idleArena()
+        const unit = character(arena)
+        unit.requestEquip(bagItem(arena, "cloak"))
+        const bow = bagItem(arena, "bow")
+        expect(unit.getMergeResult(bow)?.result.key).toBe("giantslayer")
+        expect(unit.requestEquip(bow)?.key).toBe("giantslayer")
+        expect(unit.armorPenetration).toBe(0.3)
+        expect(arena.scene.inventory.serialize()).toEqual([])
+    })
+
     it.each(["sword", "warmog", "rabadon"])("%s: repeated cycles keep the same stats, scopes and listeners", (key) => {
         const arena = idleArena()
         const unit = character(arena)
