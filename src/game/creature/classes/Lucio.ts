@@ -1,5 +1,6 @@
 import { PoisonBubble } from "../../objects/Projectile/PoisonBubble"
 import { Game } from "../../scenes/Game"
+import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import { calculateLucioPoisonBubbleTotalApRatio, calculateLucioPoisonBubbleTotalRawDamage } from "./LucioPoisonBubble"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
@@ -20,9 +21,19 @@ export class Lucio extends Character {
     }
 
     private readonly attackBubbleSource = "Poison Bubble"
+    /** Attacks Lucio played (`getAttackingAnimation`); visual only, never reset by stats. */
+    private attacksPlayed = 0
 
     constructor(scene: Game, id: string) {
         super(scene, "lucio", id)
+    }
+
+    /**
+     * Alternates his two attacks per unit, with the atlas and with the legacy SVG alike, without
+     * drawing from the shared gameplay generator (GRI-79).
+     */
+    override getAttackingAnimation(): string {
+        return attackVariantAt(this.attacksPlayed++)
     }
 
     static override describeAbility(sheet: CharacterSheet): string {

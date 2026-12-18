@@ -1,4 +1,4 @@
-# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69, GRI-75, GRI-74, GRI-54, GRI-77, GRI-76, GRI-80)
+# 2D creature rig and atlas export (GRI-35, GRI-36, GRI-38, GRI-56, GRI-57, GRI-62, GRI-63, GRI-65, GRI-66, GRI-61, GRI-67, GRI-73, GRI-68, GRI-69, GRI-75, GRI-74, GRI-54, GRI-77, GRI-76, GRI-80, GRI-79)
 
 Creatures can be animated offline with a reusable 2D rig and exported to a PNG + JSON atlas.
 The game only plays the pre-rendered frames through `JsonAtlasCreatureVisualDefinition`. No
@@ -67,6 +67,13 @@ waist pours into a serpent coil in the three steps of `nala.svg`, an adult and l
 "Face and maturity"), a charged shot and a canted shot with the venom burst on the impact, and the
 venom orb of her cast, which keeps the seven frames of the legacy row because the class plays it at
 its own rate.
+Edno (GRI-85) uses `rigAtlasVisualOrSvg("edno")` so removing his migration restores `edno.svg`
+and `edno.webp` together. The debug menu makes the same choice for a single page load.
+Sorita (GRI-84) replaces `sorita.svg` through `rigAtlasVisualOrSvg`. Her proportional humanoid rig
+keeps the short silver bob, rose and wine leather, gold trim, dagger and hovering dice. The blade
+follows the near hand in profile and the screen-right hand in front and back views. The gold sigil,
+six and sparks are pose art; `SoritaDiceFx` still shows the actual roll. Loaded Dice plays all seven
+casting ticks at its own rate when uninterrupted. See [the comparison](evidence/gri-84/README.md).
 Rodolfo (GRI-83) uses the shared humanoid SVG clips and a right-handed `staffAt` grip. The crystal
 stays attached to the wooden staff throughout; the other palm releases water. Fate Sorcery plays all
 seven casting frames once at 14 fps while resolving its spell immediately. The golden dial and stars
@@ -79,14 +86,16 @@ belong to the pose, not the spell. `rigAtlasVisualOrSvg` restores his sheet if t
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts`, `assets-src/creatures/rig/bowHold.ts` (archers: arm reach and bow aim) |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri, edno, lucio, antonio, sorita) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig,clover,saulo,silvia,nala,maricuri}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok,clover,saulo,silvia,nala,maricuri}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54, GRI-77, GRI-78, GRI-76, GRI-80, GRI-82) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig,clover,saulo,silvia,nala,maricuri,edno,lucio,antonio,sorita}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok,clover,saulo,silvia,nala,maricuri,edno,lucio,antonio,sorita}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54, GRI-77, GRI-78, GRI-76, GRI-80, GRI-82, GRI-85, GRI-79, GRI-81, GRI-84) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
-| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/` (Frostmourne: `docs/evidence/gri-90/`); Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`; Clover: `docs/evidence/gri-77/`; Silvia: `docs/evidence/gri-76/`; Nala: `docs/evidence/gri-80/`; Maricuri: `docs/evidence/gri-82/`) |
+| Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/` (Frostmourne: `docs/evidence/gri-90/`); Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`; Clover: `docs/evidence/gri-77/`; Silvia: `docs/evidence/gri-76/`; Nala: `docs/evidence/gri-80/`; Maricuri: `docs/evidence/gri-82/`; Lucio: `docs/evidence/gri-79/`) |
 | Saulo evidence | `docs/evidence/gri-78/` |
+| Edno evidence | `docs/evidence/gri-85/` |
+| Sorita evidence | `docs/evidence/gri-84/` |
 | Rodolfo skin, atlas, portrait and evidence | `assets-src/creatures/rodolfo/rodolfo.skin.ts`, `public/assets/spritesheets/characters/rodolfo.{png,json}`, `public/assets/portraits/rodolfo-rig.webp`, `docs/evidence/gri-83/` |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
@@ -181,6 +190,21 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   are baked into her rig; the class draws flight, priming, detonation and the lingering cloud.
   `MARICURI_RELEASE_POINTS` samples the hand effect centers by atlas frame, before trimming.
   When changing release poses, check the samples against `handL` with `MaricuriRig.test.ts`.
+  Edno (GRI-85) is an adult shield bearer with dark swept hair, green eyes, a moss tunic and
+  leather boots. His gold-rimmed kite shield is his weapon: the edge flash and the rune on its
+  green gem follow the same wrist in all three views. Both bashes share the draw and coil, then
+  the short jab rises while the heavier strike drives forward. The seven SVG casting ticks play
+  once at the class rate; the projectile barrier remains a separate `EdnoSpectralShield`.
+  See `assets-src/creatures/edno/edno.skin.ts`, `characters/edno.{png,json}`,
+  `portraits/edno-rig.webp` and [the comparison and reversal](evidence/gri-85/README.md).
+  Lucio (GRI-79) keeps the palette and kit of `lucio.svg` (bone skull, dark green hood with a purple
+  rim, long green robe with a purple sash and collar that hides his feet, dark green sleeves with bone
+  hands, the black hooked staff with a green orb rimmed in purple, and the green and purple magic
+  that grows in three steps on the upper staff through his attacks and casting), but not its round,
+  friendly face: he follows his inspiration, a gaunt plague lich (`LUCIO_RIG`: narrower shoulders and
+  hips, the head higher and a little forward, long arms), with a narrow skull deep in a tall pointed
+  hood, sunken slanted sockets with a green ember and no highlight, a straight row of teeth, long bony
+  fingers, and flowing cloth with tattered pointed hems instead of boxy shapes.
 - **Face and maturity (owner feedback, GRI-74):** do not default to a cute face. A big round head,
   big eyes with white highlights, a smiling mouth or blushed cheeks make every character look like a
   child. Before drawing, name the character's inspiration (when it has one) and match its age, build
@@ -525,6 +549,10 @@ The clips keep the timing of the visual they replace. `CreatureRigEntry.timing` 
 `scripts/creature-rig/reference.ts`:
 
 - **`SVG_TIMING_REFERENCE`:** read from `SvgSpritesheetLayout.ts`, the standard SVG creatures.
+  A class that plays its casting at a rate of its own (`Lucio.playCastingAnimation`, at 14 fps with
+  no repeat, GRI-79) shows it for the clip's frame count at that rate: its atlas casting has exactly
+  the frame count of the SVG row, one pose per frame and no `hold`, so it lasts on screen as long as
+  the SVG one (the clip's own frame rate only serves the preview).
 - **`LPC_TIMING_REFERENCE`:** read from `LpcSpritesheetLayout.ts`, the legacy LPC sheets with 13
   frames per row. Their attacks land on the creature default impact frame, so the second attack
   lands later in the animation than on the SVG creatures. The default LPC layout has no casting row, so the
@@ -682,7 +710,7 @@ interchangeable. Only one of them is registered per page load.
    `migratedCreatureVisual("<name>")` in `CharacterRegistry` or `MonsterRegistry`, or with
    `rigAtlasVisualOrDefault("<name>")` when the legacy visual is the registry default (an LPC sheet),
    so that removing the entry reverts it for good. A character replacing an SVG sheet registers with
-   `rigAtlasVisualOrSvg("<name>")` (Rokmora, GRI-70, Jacrost, GRI-73, Melisandre, GRI-74, Silvia, GRI-76, and Nala, GRI-80): `migratedCreatureVisual`
+   `rigAtlasVisualOrSvg("<name>")` (Rokmora, GRI-70, Jacrost, GRI-73, Melisandre, GRI-74, Silvia, GRI-76, Nala, GRI-80, and Lucio, GRI-79): `migratedCreatureVisual`
    throws once the entry is gone, which would stop the whole registry.
 6. Compare it in `/preview/creature-<name>` (legacy | atlas) and in `/preview/creature-pilotos`
    (every atlas side by side). Then run `pnpm test`.
@@ -792,6 +820,16 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   circular avatar of the record history, which cuts the corners. The face stays centered and
   readable, and nothing important sits in the corners.
 
+### Antonio (GRI-81)
+
+The ant uses a proportioned humanoid with two hinged mandibles under `head`. His first strike
+sweeps both claws; the second snaps the mandibles shut. The slash follows `fxHand` and the
+venom and sparks follow the head. The seven casting frames play once at the rate selected by
+`Antonio.playCastingAnimation`; eggs, healing and antlings still run immediately in combat.
+The frontal idle crop includes the antennae. `rigAtlasVisualOrSvg` restores the SVG when the
+migration is removed, and `characterPortraitPath` restores the old portrait with it.
+See [the comparison and combat measurements](evidence/gri-81/README.md).
+
 ## Reverting a creature
 
 - **Locally (comparison, debug):** in the debug menu, "visual anterior (pilotos do rig)" has one
@@ -808,7 +846,9 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   sheet for a monster). Its legacy file never left `public/`. The rest of the catalog is not
   affected. A character that replaced an SVG sheet and is registered with `rigAtlasVisualOrSvg(name)`
   (Rokmora, GRI-70, Yue, GRI-72, Jacrost, GRI-73, Fandral, GRI-69, Robilton, GRI-75, Melisandre,
-  GRI-74, Clover, GRI-77, Saulo, GRI-78, Silvia, GRI-76, and Nala, GRI-80) registers its SVG sheet again on its own, so removing the entry is the whole
+  GRI-74, Clover, GRI-77, Saulo, GRI-78, Silvia, GRI-76, Nala, GRI-80, Maricuri, GRI-82,
+  Edno, GRI-85, Lucio, GRI-79, and Antonio, GRI-81)
+  registers its SVG sheet again on its own, so removing the entry is the whole
   reversal and the registry never throws. A creature registered with `rigAtlasVisualOrDefault(name)` (the skeleton, Dracula, Megumin, Vania, Chichi, Reno, Banguela, Frank, Rukia, Melo and Grok) falls
   back to the default sheet on its own, so removing the entry is the whole reversal. Dranho and Iago,
   registered with `migratedCreatureVisual`, still need that register call changed. An LPC character with
@@ -817,7 +857,7 @@ resolves with `rigPortraitPath`). The exporter logs the pose and crop of each po
   so the character register call can stay as is. A shapeshifting character (Helyna) is registered
   through `shapeshiftCharacterVisual(name, forms)`, which plays the full LPC visual (the character
   and every form sheet) when the entry is gone, with the legacy portrait. Characters whose legacy
-  visual is an SVG sheet (Rokmora, Ragnaros, Melisandre, Clover, Silvia, Nala) are registered through `rigAtlasVisualOrSvg(name)`:
+  visual is an SVG sheet (Rokmora, Ragnaros, Melisandre, Clover, Saulo, Silvia, Nala, Maricuri, Edno, Lucio, Antonio) are registered through `rigAtlasVisualOrSvg(name)`:
   removing the entry is the whole reversal.
 
 ## Scale changes on the feet line

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <radialGradient id="poison">
+    <stop stop-color="#edff8a"/><stop offset=".38" stop-color="#8dff4a" stop-opacity=".7"/><stop offset="1" stop-color="#42ff28" stop-opacity="0"/>
+  </radialGradient>
+  <circle id="front-venom" cx="32" cy="29" r="11" fill="url(#poison)"/>
+  <use id="back-venom" href="#front-venom" y="-11"/><use id="side-venom" href="#front-venom" x="-10" y="-3"/>
+  <path id="front-sparks" fill="#ccff5b" d="M22 24L23 27L25 28L23 29L22 32L21 29L19 28L21 27ZM40 29L41 31L44 32L41 33L40 36L39 33L37 32L39 31ZM31 29Q35 36 32 36Q30 36 31 29M27 34Q30 38 27 39Z"/>
+  <use id="back-sparks" href="#front-sparks" y="-16"/><use id="side-sparks" href="#front-sparks" transform="translate(-3 4) scale(.8)"/>
+  <path id="front-slash" fill="url(#eye)" d="M10 38Q26 52 51 43Q29 56 10 38M13 43Q30 56 49 48Q27 59 13 43M50 37Q43 47 20 46Q45 50 50 37"/>
+  <use id="back-slash" href="#front-slash" transform="translate(0 62) scale(1 -1)"/>
+  <path id="side-slash" fill="url(#eye)" d="M12 16Q2 32 28 41Q8 31 12 16M16 15Q6 29 29 37Q13 28 16 15M7 20Q5 37 25 45Q2 39 7 20"/>
+</svg>
