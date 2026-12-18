@@ -239,6 +239,7 @@ export class Slime extends Monster {
         this.body.enable = true
         this.body.stop()
         this.setScale(splitScale)
+        this.emit("scale-rebuilt")
         this.updateHealthUi()
         this.items.forEach((item) => item.syncPosition(this))
     }

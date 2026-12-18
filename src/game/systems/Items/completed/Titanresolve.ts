@@ -1,45 +1,92 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { Lifetime } from "../../../tools/Lifetime"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
+
+const AS_PERCENT = 10
+const ARMOR = 5
+const STACK_PERCENT = 1
+const STACK_ARMOR = 0.5
+const MAX_STACKS = 25
+const GROWTH = 0.5
 
 export class Titanresolve extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "titanresolve",
         name: "Titan's Resolve",
         descriptionLines: [
-            "+10% AS",
-            "+5% armor",
-            "Passive: Gains 1% AD and AP when receiving damage, stacking up to 25 times. At maximum stacks, gains 10% armor."
+            `+${AS_PERCENT}% AS`,
+            `+${ARMOR} Armor`,
+            `Passive: Whenever the holder takes damage, gain ${STACK_PERCENT}% base AD, ${STACK_PERCENT}% base AP and ${STACK_ARMOR} Armor, stacking up to ${MAX_STACKS} times per combat. At maximum stacks, grow in size.`,
         ],
     }
     stacks = 0
+    private holder?: Creature
+    private battle?: number
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-titanresolve", dataOnly)
     }
 
     override applyModifier(creature: Creature): void {
-        creature.attackSpeed += creature.baseAttackSpeed * 0.1
-        creature.armor += 5
-        this.stacks = 0
-
         const scope = this.modifierScope(creature)
-
-        const onHit = (damage: number) => {
-            if (this.stacks < 25) {
-                this.stacks += 1
-                creature.attackDamage += creature.baseAttackDamage * 0.01
-                creature.abilityPower += creature.baseAbilityPower * 0.01
-            } else {
-                creature.scale += creature.baseScale * 0.5
-                creature.armor += 10
-                // Maxed out: the passive stops listening until the item is applied again.
-                scope.dispose()
-            }
+        const battle = this.scene.roundFlow?.startedRounds
+        if (this.holder !== creature || this.battle !== battle || this.scene.state !== "fighting") {
+            this.stacks = 0
+            this.holder = creature
+            this.battle = battle
         }
 
+        const speed = creature.baseAttackSpeed * AS_PERCENT / 100
+        const ad = creature.baseAttackDamage * STACK_PERCENT / 100
+        const ap = creature.baseAbilityPower * STACK_PERCENT / 100
+        creature.attackSpeed += speed
+        creature.armor += ARMOR
 
-        scope.on(creature, "damage-taken", onHit)
+        // This application owns only its contribution, not the progress of the battle.
+        let applied = 0
+        let appliedGrowth = 0
+        const restore = () => {
+            const delta = this.stacks - applied
+            if (!delta) return
+            creature.attackDamage += ad * delta
+            creature.abilityPower += ap * delta
+            creature.armor += STACK_ARMOR * delta
+            if (this.stacks === MAX_STACKS) {
+                const restoreGrowth = () => {
+                    appliedGrowth = creature.baseScale * GROWTH
+                    creature.scale += appliedGrowth
+                }
+                restoreGrowth()
+                // A split can reset the visible scale after this very hit.
+                scope.on(creature, "scale-rebuilt", restoreGrowth)
+            }
+            applied = this.stacks
+        }
+        scope.add(() => {
+            // During refresh the creature has already reset its stats and scale.
+            if (!creature.isRefreshing) {
+                creature.attackSpeed -= speed
+                creature.armor -= ARMOR + STACK_ARMOR * applied
+                creature.attackDamage -= ad * applied
+                creature.abilityPower -= ap * applied
+                if (appliedGrowth) creature.scale -= appliedGrowth
+            }
+            if (this.user !== creature) this.holder = undefined
+        })
+        if (creature.isRefreshing) scope.once(creature, "stats-rebuilt", restore)
+        else restore()
+
+        if (this.stacks === MAX_STACKS) return
+        // Stop listening at the cap without undoing the equipped bonuses.
+        const hits = new Lifetime()
+        scope.add(() => hits.dispose())
+        hits.on(creature, "damage-taken", () => {
+            if (hits.disposed || this.stacks >= MAX_STACKS) return
+            this.stacks++
+            if (!creature.isRefreshing) restore()
+            if (this.stacks === MAX_STACKS) hits.dispose()
+        })
     }
 }
