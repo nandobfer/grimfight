@@ -2,6 +2,7 @@ import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
 import { DarkCleave } from "../objects/Projectile/DarkCleave"
@@ -74,7 +75,7 @@ export class Preloader extends Scene {
 
     loadItems() {
         for (const entry of ItemRegistry.entries()) {
-            this.load.image(`item-${entry}`, `items/${entry}.png`)
+            this.load.image(`item-${entry}`, itemPath(entry))
         }
     }
 

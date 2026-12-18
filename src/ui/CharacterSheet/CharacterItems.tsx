@@ -9,7 +9,7 @@ interface CharacterItemsProps {
 
 export const CharacterItems: React.FC<CharacterItemsProps> = (props) => {
     return (
-        <Box sx={{ gap: 1, alignItems: "center" }}>
+        <Box sx={{ gap: 1, alignItems: "center", flexWrap: "wrap" }}>
             {props.items.map((item, index) => (
                 <ItemContainer item={item} key={item.key + index} />
             ))}

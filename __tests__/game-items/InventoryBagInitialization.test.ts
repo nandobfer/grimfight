@@ -112,7 +112,8 @@ describe("InventoryBag fly-in animation", () => {
         expect(tween.targets).toBe(flight)
         expect(tween.x).toBe(bagSprite(created).x)
         expect(tween.y).toBe(bagSprite(created).y)
-        expect(tween.scale).toBeLessThan(flight.scale + 0.001)
+        expect(tween.scale).toBeUndefined()
+        expect(flight.scale).toBe(1)
 
         tween.complete()
 
@@ -211,6 +212,12 @@ describe("InventoryBag grid growth", () => {
         // Rows 4 do not fit the three-row window, so the last item stays hidden.
         expect(shownBefore).toBe(15)
         expect(scrollThumb(created).visible).toBe(true)
+        const thumb = scrollThumb(created)
+        const panel = blocker(created)
+        expect(thumb.x).toBeGreaterThan(panel.x)
+        expect(thumb.x + thumb.width).toBeLessThanOrEqual(panel.x + panel.width)
+        expect(thumb.y).toBeGreaterThan(panel.y)
+        expect(thumb.y + thumb.height).toBeLessThanOrEqual(panel.y + panel.height)
 
         bag.scrollBy(VIEWPORT.height)
         expect(blocker(created).height).toBe(before)

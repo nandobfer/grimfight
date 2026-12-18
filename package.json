@@ -1,7 +1,7 @@
 {
     "name": "template-react-ts",
     "description": "A Phaser 3 TypeScript project template that demonstrates React communication and uses Vite for bundling.",
-    "version": "1.74.0",
+    "version": "1.78.0",
     "packageManager": "pnpm@11.5.0",
     "repository": {
         "type": "git",
@@ -28,6 +28,7 @@
         "build-nolog": "vite build --config vite/config.prod.mjs",
         "test": "vitest run",
         "atlas:fire": "node scripts/build-fire-atlases.ts",
+        "atlas:items": "node scripts/build-item-atlases.ts",
         "atlas:creatures": "node scripts/build-creature-atlases.ts"
     },
     "dependencies": {

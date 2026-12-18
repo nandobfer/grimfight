@@ -83,15 +83,15 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
                 </Button>
             )}
 
-            <Dialog open={open && !fighting} onClose={handleClose} slotProps={{ paper: { elevation: 0, style: { backgroundColor: "transparent" } } }}>
+            <Dialog maxWidth={false} open={open && !fighting} onClose={handleClose} slotProps={{ paper: { elevation: 0, style: { backgroundColor: "transparent" } } }}>
                 <Box
                     sx={{
                         gap: 1,
                         maxWidth: "75vw",
                         maxHeight: "75vh",
                         overflow: "auto",
-                        margin: -2,
-                        padding: 2,
+                        flexWrap: isMobile ? "nowrap" : "wrap",
+                        justifyContent: "center",
                         flexDirection: isMobile ? "column" : "row",
                     }}
                 >
@@ -99,7 +99,7 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
                         <Button
                             key={item.id}
                             color={ItemRegistry.isArtifact(item) ? "error" : "info"}
-                            sx={{ padding: 0, height: 1 }}
+                            sx={{ padding: 0, flexShrink: 0 }}
                             variant="outlined"
                             onClick={() => onChoose(item)}
                         >

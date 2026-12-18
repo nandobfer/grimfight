@@ -40,6 +40,7 @@ import {
     PANEL_UI_DEPTH,
 } from "../systems/Items/InventoryDepths"
 import type { InventoryDeposit } from "../systems/Items/ItemDeposit"
+import { ITEM_SLOT_SIZE as SLOT_SIZE } from "../systems/Items/ItemIconLayout"
 import { EventBus } from "../tools/EventBus"
 
 const BAG_TEXTURE = "inventory-bag"
@@ -58,10 +59,8 @@ const LEGEND_ROW_HEIGHT = 18
 const HEADER_HEIGHT = TITLE_ROW_HEIGHT + LEGEND_ROW_HEIGHT
 const ARENA_MARGIN = 6
 
-const SLOT_SIZE = 46
 /** The one and only spacing of the grid: columns, rows and categories share it. */
 const SLOT_GAP = 6
-const SLOT_ICON_INSET = 10
 
 const LEGEND_GAP = 10
 const LEGEND_FONT_SIZE = 11
@@ -74,9 +73,8 @@ const SCROLLBAR_WIDTH = 8
 const SCROLLBAR_GUTTER = SCROLLBAR_WIDTH + 6
 const WHEEL_STEP = 48
 
-/** Fly-to-bag animation: duration and how small the item gets when it lands. */
+/** Fly-to-bag duration. The copy keeps the native texture size. */
 const FLY_DURATION = 380
-const FLY_END_SCALE = 0.55
 
 /** Smallest panel content width, so the empty-state message is never clipped. */
 const MIN_CONTENT_WIDTH = 150
@@ -478,7 +476,6 @@ export class InventoryBag {
 
         const image = this.scene.add
             .image(from.x, from.y, item.sprite.texture.key)
-            .setScale(item.sprite.scaleX || 1)
             .setDepth(ITEM_FLY_DEPTH)
 
         this.flying.set(item, image)
@@ -487,7 +484,6 @@ export class InventoryBag {
             targets: image,
             x: this.bag.x,
             y: this.bag.y,
-            scale: image.scale * FLY_END_SCALE,
             duration: FLY_DURATION,
             ease: "Cubic.easeIn",
             onComplete: () => this.landItem(item),
@@ -689,8 +685,9 @@ export class InventoryBag {
             label.setPosition(legendX, PANEL_PADDING + TITLE_ROW_HEIGHT)
             legendX += label.width + LEGEND_GAP
         }
+        // Unlike content, track and thumb live on the world display list.
         this.scrollTrack
-            .setPosition(this.panelWidth - PANEL_PADDING - SCROLLBAR_WIDTH + 2, window.y)
+            .setPosition(this.panel.x + this.panelWidth - PANEL_PADDING - SCROLLBAR_WIDTH + 2, this.panel.y + window.y)
             .setSize(SCROLLBAR_WIDTH, window.height)
         // `content` is a child of `panel`: its position is panel-local.
         this.content.setPosition(window.x, window.y - this.scroll)
@@ -770,7 +767,8 @@ export class InventoryBag {
                         return
                     }
 
-                    item.showInSlot(origin.x + rect.x + rect.width / 2, origin.y + rect.y + rect.height / 2, SLOT_SIZE - SLOT_ICON_INSET, ITEM_SLOT_DEPTH)
+                    const top = origin.y + this.scroll
+                    item.showInSlot(origin.x + rect.x + rect.width / 2, origin.y + rect.y + rect.height / 2, ITEM_SLOT_DEPTH, top, top + this.viewportHeight)
                     item.sprite.setMask(this.contentMask)
                 })
             }
@@ -873,7 +871,7 @@ export class InventoryBag {
             item.sprite.clearMask()
         }
 
-        this.content.setMask(undefined)
+        this.content.clearMask()
         this.contentMask.destroy()
         this.maskShape.destroy()
 

@@ -12,7 +12,6 @@ export class WitsEnd extends Item {
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-witsend", dataOnly)
-        this.smallImage()
     }
 
     override applyModifier(creature: Creature): void {

@@ -12,7 +12,6 @@ export class RapidFireCannon extends Item {
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
         super(scene, "item-rapidfirecannon", dataOnly)
-        this.smallImage()
     }
 
     override applyModifier(creature: Creature): void {

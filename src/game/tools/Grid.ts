@@ -128,8 +128,13 @@ export class Grid {
         return { x, y }
     }
 
+    visibleCounterBounds() {
+        return this.characterCountText.visible ? this.characterCountText.getBounds() : undefined
+    }
+
     pointerToClient = (pointer: Phaser.Input.Pointer) => {
-        const ev = pointer.event as PointerEvent
+        const event = pointer.event as MouseEvent | TouchEvent
+        const ev = "changedTouches" in event ? event.changedTouches[0] : event
         return { x: ev.clientX, y: ev.clientY }
     }
 

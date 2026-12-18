@@ -1,22 +1,20 @@
 import React from "react"
-import { Avatar, Box } from "@mui/material"
+import { ITEM_SIZE, itemPath } from "../../game/systems/Items/ItemIconLayout"
 
 interface ItemIconProps {
     itemKey: string
-    size?: number
     highlight?: boolean
 }
 
-export const ItemIcon: React.FC<ItemIconProps> = ({ itemKey, size = 30, highlight }) => {
+export const ItemIcon: React.FC<ItemIconProps> = ({ itemKey, highlight }) => {
     return (
-        <Avatar
-            variant="rounded"
-            src={`assets/items/${itemKey}.png`}
-            sx={{
-                width: size,
-                height: size,
-                outline: highlight ? 2 : undefined,
-            }}
+        <img
+            src={`assets/${itemPath(itemKey)}`}
+            alt={itemKey}
+            draggable={false}
+            width={ITEM_SIZE}
+            height={ITEM_SIZE}
+            style={{ display: "block", flexShrink: 0, outline: highlight ? "2px solid currentColor" : undefined }}
         />
     )
 }
