@@ -1,5 +1,5 @@
-import { Creature, Direction } from "../Creature"
-import { ProceduralCreatureFramePainter } from "../visual/ProceduralCreatureVisualDefinition"
+import { Creature } from "../Creature"
+import { feetLineOffset } from "../visual/FeetAnchor"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { DamageType } from "../../ui/DamageNumbers"
 import { Game } from "../../scenes/Game"
@@ -32,64 +32,6 @@ const slimeInheritedBaseStats = [
     "baseLifesteal",
 ] as const
 
-function getDirectionalOffset(direction: Direction): { x: number; y: number } {
-    if (direction === "left") return { x: -1, y: 0 }
-    if (direction === "right") return { x: 1, y: 0 }
-    if (direction === "up") return { x: 0, y: -1 }
-    return { x: 0, y: 1 }
-}
-
-export const drawSlimeFrame: ProceduralCreatureFramePainter = ({ graphics, action, direction, frame, frameCount }) => {
-    const progress = frameCount <= 1 ? 0 : frame / (frameCount - 1)
-    const wave = Math.sin(progress * Math.PI * 2)
-    const impact = action === "attacking1" ? Math.sin(progress * Math.PI) : action === "attacking2" ? Math.sin(progress * Math.PI * 1.4) : 0
-    const melt = action === "casting" ? progress : 0
-    const dir = getDirectionalOffset(direction)
-    const faceX = direction === "left" ? -4 : direction === "right" ? 4 : 0
-    const faceY = direction === "up" ? -2 : direction === "down" ? 1 : 0
-    const walkSquash = action === "walking" ? wave * 3 : 0
-    const idlePulse = action === "idle" ? wave * 1.5 : 0
-    const bodyWidth = 33 + walkSquash + idlePulse + (action === "attacking2" ? impact * 7 : 0)
-    const bodyHeight = 25 - walkSquash * 0.45 + idlePulse * 0.3 - melt * 14 + (action === "attacking2" ? impact * 3 : 0)
-    const bodyY = 39 + Math.abs(wave) * 1.5 + melt * 11
-
-    graphics.fillStyle(0x000000, 0.22)
-    graphics.fillEllipse(32, 56, 32 + melt * 12, 8 + melt * 5)
-
-    if (action === "attacking1") {
-        graphics.fillStyle(0x3ab9ff, 0.62)
-        graphics.fillEllipse(32 + dir.x * (13 + impact * 11), 38 + dir.y * (8 + impact * 7), 13 + impact * 13, 9 + impact * 6)
-        graphics.fillStyle(0xa9ecff, 0.45)
-        graphics.fillEllipse(32 + dir.x * (17 + impact * 12), 35 + dir.y * (9 + impact * 7), 6 + impact * 5, 4 + impact * 3)
-    }
-
-    graphics.fillStyle(0x1379c7, 0.88)
-    graphics.fillEllipse(32, bodyY + 3, bodyWidth + 3, Math.max(8, bodyHeight))
-    graphics.fillStyle(0x28a8ff, 0.82)
-    graphics.fillEllipse(32, bodyY, bodyWidth, Math.max(7, bodyHeight))
-    graphics.fillStyle(0x7ddcff, 0.48)
-    graphics.fillEllipse(25 + faceX * 0.4, bodyY - 8, 12 + idlePulse, 6)
-    graphics.fillStyle(0xc8f6ff, 0.54)
-    graphics.fillEllipse(23 + faceX * 0.5, bodyY - 10, 6, 3)
-
-    if (action === "casting") {
-        graphics.fillStyle(0x4dc9ff, 0.62)
-        graphics.fillEllipse(32, 53, 30 + melt * 20, 7 + melt * 7)
-        graphics.fillStyle(0xa9ecff, 0.38)
-        graphics.fillCircle(21 + melt * 4, 50 - melt * 8, 2 + melt * 2)
-        graphics.fillCircle(42 - melt * 5, 48 - melt * 6, 1.8 + melt * 2)
-    }
-
-    if (direction !== "up" && melt < 0.72) {
-        graphics.fillStyle(0x06395f, 0.82)
-        graphics.fillCircle(27 + faceX, 36 + faceY + melt * 8, 2.1)
-        graphics.fillCircle(37 + faceX, 36 + faceY + melt * 8, 2.1)
-        graphics.fillStyle(0xc8f6ff, 0.9)
-        graphics.fillCircle(26.4 + faceX, 35.3 + faceY + melt * 8, 0.7)
-        graphics.fillCircle(36.4 + faceX, 35.3 + faceY + melt * 8, 0.7)
-    }
-}
-
 export class Slime extends Monster {
     static override readonly profile: CreatureProfileOverrides = {
         baseMaxHealth: 180,
@@ -107,6 +49,8 @@ export class Slime extends Monster {
 
     private isSplitting = false
     private splitSplashTimer?: Phaser.Time.TimerEvent
+    private bloom?: Phaser.GameObjects.Sprite
+    private splitSplash?: Phaser.GameObjects.Graphics
     private originalBaseScale?: number
     private originalBaseMaxHealth?: number
 
@@ -136,12 +80,17 @@ export class Slime extends Monster {
     }
 
     override destroy(fromScene?: boolean): void {
+        this.clearSplash()
+        this.bloom?.destroy()
         this.splitSplashTimer?.remove(false)
         this.splitSplashTimer = undefined
         super.destroy(fromScene)
     }
 
     override reset(): void {
+        this.clearSplash()
+        this.bloom?.destroy()
+        this.bloom = undefined
         this.splitSplashTimer?.remove(false)
         this.splitSplashTimer = undefined
         this.isSplitting = false
@@ -168,7 +117,9 @@ export class Slime extends Monster {
 
         const decision = this.evaluateSplit(this.baseScale + slimeGrowthScalePerCast)
 
+        const floor = this.groundY()
         if (decision?.allowed) this.grow()
+        this.playBloom(floor, Boolean(decision?.allowed))
         this.heal(this.abilityPower * slimeBloomHealApRatio, { healer: this, source: this.abilityName })
         if (decision?.allowed) this.split(decision.nextGeneration)
 
@@ -179,6 +130,38 @@ export class Slime extends Monster {
         this.baseScale += slimeGrowthScalePerCast
         this.setScale(this.baseScale)
         this.items.forEach((item) => item.syncPosition(this))
+    }
+
+    private groundY(): number {
+        // The procedural shadow is centred on the same row as the rig's feet.
+        return this.y + feetLineOffset(this.visualFeetRow ?? 56, this.originY, this.height, this.scaleY)
+    }
+
+    private playBloom(floor: number, splitting: boolean): void {
+        const key = this.animator.keyFor("casting")
+        const animation = this.scene.anims.get(key)
+        if (!animation) {
+            console.warn(`Missing ${key}; keeping the current attack or idle`)
+            if (!this.attacking) this.idle()
+            return
+        }
+        // Growth and division happen in the same tick. Leave the grown bell melting on the
+        // floor, independent of the halves' Arcade bodies and any pending heal-only attack.
+        this.bloom?.destroy()
+        const first = animation.frames[0]
+        const bloom = this.scene.add.sprite(this.x, floor, first.textureKey, first.textureFrame)
+        this.bloom = bloom
+        this.scene.perRoundFx.add(bloom)
+        bloom.setOrigin(this.originX, (this.visualFeetRow ?? 56) / this.height)
+        bloom.setScale(this.scaleY)
+        bloom.setDepth(this.depth + 1)
+        bloom.setAlpha(splitting ? 0.85 : 0.55)
+        bloom.once("animationcomplete", () => bloom.destroy())
+        bloom.once("destroy", () => {
+            if (this.bloom === bloom) this.bloom = undefined
+        })
+        bloom.play({ key, repeat: 0 })
+        if (splitting) this.play({ key, repeat: 0 })
     }
 
     /** Single gate for every split, evaluated before any clone is created; undefined when the Slime cannot split right now. */
@@ -284,8 +267,15 @@ export class Slime extends Monster {
         }
     }
 
+    private clearSplash(): void {
+        this.splitSplash?.destroy()
+        this.splitSplash = undefined
+    }
+
     private playSplitSplashFx(): void {
-        const splash = this.scene.add.graphics({ x: this.x, y: this.y + 9 }).setDepth(this.depth + 2).setBlendMode(Phaser.BlendModes.ADD)
+        this.clearSplash()
+        const splash = this.scene.add.graphics({ x: this.x, y: this.groundY() }).setDepth(this.depth + 2).setBlendMode(Phaser.BlendModes.ADD)
+        this.splitSplash = splash
         this.scene.perRoundFx.add(splash)
 
         splash.fillStyle(0x4dc9ff, 0.48)
@@ -301,13 +291,17 @@ export class Slime extends Monster {
             splash.fillCircle(Math.cos(angle) * 22 * this.scale, Math.sin(angle) * 10 * this.scale, 3 * this.scale)
         }
 
-        this.scene.tweens.add({
+        const tween = this.scene.tweens.add({
             targets: splash,
             alpha: 0,
             scale: 2,
             duration: slimeSplitSplashDurationMs,
             ease: "Sine.easeOut",
             onComplete: () => splash.destroy(true),
+        })
+        splash.once("destroy", () => {
+            tween.stop()
+            if (this.splitSplash === splash) this.splitSplash = undefined
         })
     }
 }

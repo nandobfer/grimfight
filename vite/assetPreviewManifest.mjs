@@ -82,6 +82,7 @@ function readCreatureAtlas(file) {
  */
 export function atlasLegacyVisual(data) {
     const legacy = data && typeof data === "object" ? data.meta?.legacy : undefined
+    if (legacy?.layout === "procedural" && data.meta.creature === "slime") return { layout: "procedural" }
     if (!legacy || typeof legacy.path !== "string" || (legacy.layout !== "svg" && legacy.layout !== "lpc")) return undefined
     const attacks = legacy.layout === "lpc" ? legacyAttackRows(legacy.attacks) : undefined
     const casting = legacy.layout === "lpc" ? legacyLoopRow(legacy.casting) : undefined
@@ -176,7 +177,8 @@ export function groupRigAtlasFiles(fileNames, readAtlas) {
         const data = readAtlas(fileName)
         const legacy = atlasLegacyVisual(data)
         const creature = atlasCreatureName(data)
-        if (!legacy || !creature) continue
+        if (!legacy || !creature || (base !== creature && base !== `${creature}-rig`)) continue
+        if (legacy.layout === "procedural" && base !== `${creature}-rig`) continue
         groups.push({ name: creature, atlas: { texture: `${base}.png`, json: fileName }, legacy })
     }
     return groups.sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: "base" }))
@@ -190,6 +192,7 @@ function fileNamesIn(root) {
 }
 
 function legacyEntry(legacy) {
+    if (legacy.layout === "procedural") return legacy
     const file = path.resolve(process.cwd(), "public/assets", legacy.path)
     if (!fs.existsSync(file)) return undefined
     const entry = { path: toAssetUrl(file), layout: legacy.layout, ...(legacy.attacks ? { attacks: legacy.attacks } : {}), ...(legacy.casting ? { casting: legacy.casting } : {}) }
@@ -239,7 +242,7 @@ function collectMonsterRigAtlases() {
             return {
                 name: group.name,
                 label: comparisonLabel(group.name, legacy),
-                path: legacy.path,
+                path: legacy.path ?? toAssetUrl(path.join(root, group.atlas.texture)),
                 atlas: { texture: toAssetUrl(path.join(root, group.atlas.texture)), json: toAssetUrl(path.join(root, group.atlas.json)) },
                 legacy,
             }

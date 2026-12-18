@@ -56,10 +56,7 @@ export interface CreatureAtlasJson {
     }
 }
 
-export interface AtlasLegacyVisual {
-    /** Path relative to public/assets. */
-    path: string
-    layout: "svg" | "lpc"
+export type AtlasLegacyVisual = ({ layout: "procedural"; path?: never } | { layout: "svg" | "lpc"; path: string }) & {
     /** Larger attack sheet the legacy class plays instead of the layout's attack rows (`LegacyAttackSheets`). */
     attack?: LegacyAttackPreview
     /** LPC rows the class plays as its attacks, when they are not the default thrust and slash rows. */
@@ -157,8 +154,7 @@ export function buildCreatureAtlasJson(input: AtlasJsonInput): CreatureAtlasJson
             creature: input.creature,
             ...(input.formOf ? { formOf: input.formOf } : {}),
             legacy: {
-                path: input.legacy.path,
-                layout: input.legacy.layout,
+                ...input.legacy,
                 ...(input.legacy.attack ? { attack: { ...input.legacy.attack } } : {}),
                 ...(input.legacy.attacks ? { attacks: legacyAttackRowsJson(input.legacy.attacks) } : {}),
                 ...(input.legacy.casting ? { casting: { startingFrame: input.legacy.casting.startingFrame, usedFramesPerRow: input.legacy.casting.usedFramesPerRow } } : {}),

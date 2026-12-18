@@ -1,5 +1,6 @@
 import type { CreatureVisualDefinition } from "./CreatureVisualDefinition"
 import { legacyAttackSheet } from "./LegacyAttackSheets"
+import { slimeProceduralVisual } from "./SlimeProceduralVisual"
 import {
     creatureVisualChoice,
     pageLegacyCreatureVisuals,
@@ -22,6 +23,7 @@ export const RIG_ATLAS_INITIAL_FRAME = "idle_down_0"
  */
 export function migratedCreatureVisual(name: string, legacy: ReadonlySet<string> = pageLegacyCreatureVisuals()): CreatureVisualDefinition {
     const migration = rigAtlasMigration(name)
+    if (!migration && name === "slime") return slimeProceduralVisual()
     if (!migration && legacyAttackSheet(name)) return SpritesheetCreatureVisualDefinition.character(name)
     if (!migration) throw new Error(`"${name}" is not a creature migrated to a rig atlas`)
 
@@ -66,6 +68,7 @@ function textureVisual(texture: RigAtlasMigration, choice: CreatureVisualChoice)
     if (choice === "atlas") return JsonAtlasCreatureVisualDefinition.fromMigration(texture, RIG_ATLAS_INITIAL_FRAME)
 
     const { name, kind } = texture
+    if (texture.legacy === "procedural") return slimeProceduralVisual()
     if (texture.legacy === "lpc") {
         return kind === "monster" ? SpritesheetCreatureVisualDefinition.monster(name) : SpritesheetCreatureVisualDefinition.character(name)
     }

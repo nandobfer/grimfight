@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // Real Slime, Monster, Creature, EnemyTeam, items and augments run here. Only the Phaser
 // engine is replaced by a permissive runtime (see __tests__/support/phaserRuntimeStub.ts).
@@ -38,7 +38,10 @@ import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { PowerfulAugment } from "../../src/game/systems/Augment/PowerfulAugment"
 import { permissive } from "../support/phaserRuntimeStub"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import type { CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
+import { committedAtlasJson } from "../support/creatureWorld"
+import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { migratedCreatureVisual } from "../../src/game/creature/visual/migratedCreatureVisual"
+import { scaledMonsterBaseScale, type CreatureProfileOverrides } from "../../src/game/creature/CreatureProfile"
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
@@ -66,6 +69,7 @@ function createArena() {
         battleTimerHud: { update() {} },
         // Shared creature animations live in the game-wide manager.
         anims: new FakeAnimationManager(),
+        cache: { json: { get: committedAtlasJson } },
         grid: permissive({ cols: 7, worldToCell: () => undefined, cellToCenter: () => ({ x: 0, y: 0 }), updateCharacterCount() {} }),
         time: permissive({
             timeScale: 1,
@@ -132,7 +136,62 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-describe("Slime split limit (real Slime)", () => {
+const original = CreatureVisualRegistry.get("slime")!
+describe.each(["atlas", "procedural"])("Slime split limit (%s)", mode => {
+    beforeEach(() => {
+        CreatureVisualRegistry.register("slime", migratedCreatureVisual("slime", new Set(mode === "atlas" ? [] : ["slime"])))
+        return () => CreatureVisualRegistry.register("slime", original)
+    })
+
+    it("plays Bloom facing the target, with instant split, shared frames and no cast on damage", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.facing = "left"
+        root.target = arena.striker
+        const play = vi.fn()
+        Object.assign(root, { play })
+        const manager = arena.scene.anims as unknown as FakeAnimationManager
+        const count = manager.createCalls
+        root.startCastingAbility()
+        expect(play).toHaveBeenCalledWith({ key: "slime-casting-left", repeat: 0 })
+        expect(arena.clones()).toHaveLength(1)
+        const clone = arena.clones()[0]
+        expect(clone.target).toBe(root.target)
+        expect(clone.scale).toBe(root.scale)
+        expect(manager.createCalls).toBe(count)
+        expect(root.attackLocked && root.moveLocked && root.manaLocked).toBe(true)
+        arena.settle()
+        expect(play).toHaveBeenLastCalledWith("slime-idle-left", true)
+        play.mockClear()
+        arena.crossThreshold(root)
+        expect(arena.clones()).toHaveLength(2)
+        expect(play).not.toHaveBeenCalledWith(expect.objectContaining({ key: "slime-casting-left" }))
+        root.reset()
+        arena.settle()
+        expect(root.splitGeneration).toBe(0)
+        expect(manager.createCalls).toBe(count)
+    })
+    it("keeps the boss on its original animation set and falls back without requesting a missing cast", () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const manager = arena.scene.anims as unknown as FakeAnimationManager
+        const count = manager.createCalls
+        const scale = root.baseScale
+        root.makeBoss(root.calculateCR() * 4)
+        expect(root.baseScale).toBeCloseTo(scaledMonsterBaseScale(scale, 4))
+        const key = root.animator.keyFor("casting")
+        manager.remove(key)
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        const play = vi.fn()
+        Object.assign(root, { play })
+        root.splitGeneration = SLIME_MAX_SPLIT_GENERATIONS
+        root.startCastingAbility()
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining(key))
+        expect(play).toHaveBeenCalledWith(root.animator.keyFor("idle"), true)
+        expect(manager.createCalls).toBe(count)
+        expect(arena.clones()).toHaveLength(0)
+    })
+
     it("repeated casts of one lineage never exceed the generation limit and the size stops growing", () => {
         const arena = createArena()
         const root = arena.addSlime()

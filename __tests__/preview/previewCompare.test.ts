@@ -259,6 +259,15 @@ describe("preview comparison helpers", () => {
 })
 
 describe("preview manifest creature grouping", () => {
+    it("compares Slime with its live procedural source and lists one atlas among the pilots", () => {
+        const plugin = assetPreviewManifest()
+        const manifest = JSON.parse(plugin.load(plugin.resolveId("virtual:asset-preview-manifest")!)!.replace(/^export default /, ""))
+        const pilots = pilotsPreviewAsset(manifest.creatures)!.pilots!
+        const matches = pilots.filter(({ name }) => name === "slime" || name === "slime-rig")
+        expect(matches).toHaveLength(1)
+        expect(matches[0].legacy).toEqual({ layout: "procedural" })
+        expect(compareSources(matches[0])).toMatchObject([{ kind: "legacy", layout: "procedural" }, { kind: "atlas", texture: expect.stringContaining("/slime-rig.png?") }])
+    })
     it.each(LEGACY_ATTACK_SHEETS.map((sheet) => [sheet.creature, sheet] as const))("serves %s by creature name with both legacy sheets and the atlas drawing margin", (creature, sheet) => {
         const plugin = assetPreviewManifest()
         const id = plugin.resolveId("virtual:asset-preview-manifest")!

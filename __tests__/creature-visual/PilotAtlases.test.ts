@@ -36,7 +36,7 @@ type CommittedAtlas = JsonAtlasData & {
         feet: { x: number; y: number }
         origin: { x: number; y: number }
         creature: string
-        legacy: { path: string; layout: "svg" | "lpc" }
+        legacy: CreatureRigEntry["legacy"]
         formOf?: string
     }
 }
@@ -86,7 +86,7 @@ function migrationOf(entry: CreatureRigEntry) {
 it("exports the pilots of the rig pipeline (a light caster, a melee fighter and a monster) and the migrated characters", () => {
     expect(CREATURE_RIGS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["dranho", "iago", "jadis", "zombie", "mordred", "megumin", "fandral"]))
     expect(new Set(CREATURE_RIGS.map((entry) => entry.kind))).toEqual(new Set(["character", "monster"]))
-    expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc"]))
+    expect(new Set(CREATURE_RIGS.map((entry) => entry.legacy.layout))).toEqual(new Set(["svg", "lpc", "procedural"]))
 })
 
 it("exports Maximus (GRI-48), the first character replacing an LPC sheet, next to the sheet and never over it", () => {
@@ -219,7 +219,8 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         expect(atlas.meta.creature).toBe(entry.name)
         expect(atlas.meta.formOf).toBe(entry.formOf)
         expect(atlas.meta.legacy).toEqual(entry.legacy)
-        expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
+        if (entry.legacy.layout === "procedural") expect(entry.legacy).not.toHaveProperty("path")
+        else expect(existsSync(publicFile(entry.legacy.path))).toBe(true)
         expect(entry.texturePath).not.toBe(entry.legacy.path)
     })
 
@@ -298,12 +299,12 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         const measured = entry.legacy.layout === "lpc" ? await sharp(publicFile(entry.legacy.path)).metadata() : undefined
         const page = legacyPage(entry.legacy.layout, measured ? { width: measured.width!, height: measured.height! } : undefined, entry.legacy.attacks, entry.legacyAttack)
         const extra = entry.legacyAttack ? await sharp(publicFile(entry.legacyAttack.path)).metadata() : undefined
-        const legacyBytes = (page.width * page.height + (extra ? extra.width! * extra.height! : 0)) * 4
+        const legacyBytes = (page.width * page.height * (page.textures ?? 1) + (extra ? extra.width! * extra.height! : 0)) * 4
         const atlasBytes = atlas.meta.size.w * atlas.meta.size.h * 4
         expect(atlasBytes).toBeLessThan(legacyBytes)
 
         const row = inventory.creatures.find((creature) => creature.creature === entry.name)!
-        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path, frames: page.playedFrames + (entry.legacyAttack ? legacyAttackPlayedFrames(entry.legacyAttack) : 0) })
+        expect(row.before).toMatchObject({ rgbaBytes: legacyBytes, layout: entry.legacy.layout, visual: entry.legacy.path ?? "procedural", frames: page.playedFrames + (entry.legacyAttack ? legacyAttackPlayedFrames(entry.legacyAttack) : 0) })
         expect(row.after.rgbaBytes).toBe(atlasBytes)
     })
 

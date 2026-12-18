@@ -1,0 +1,214 @@
+{
+  "browser": "160.0.8195.19",
+  "errors": [],
+  "preview": {
+    "slime": 40,
+    "hits": [
+      {
+        "key": "preview-compare-legacy-slime-attacking1-up",
+        "index": 5,
+        "texture": "preview-compare-legacy-slime-attacking1-up-4",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking1-up",
+        "index": 5,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking1-left",
+        "index": 5,
+        "texture": "preview-compare-legacy-slime-attacking1-left-4",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking1-left",
+        "index": 5,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking1-down",
+        "index": 5,
+        "texture": "preview-compare-legacy-slime-attacking1-down-4",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking1-down",
+        "index": 5,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking1-right",
+        "index": 5,
+        "texture": "preview-compare-legacy-slime-attacking1-right-4",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking1-right",
+        "index": 5,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking2-up",
+        "index": 4,
+        "texture": "preview-compare-legacy-slime-attacking2-up-3",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking2-up",
+        "index": 4,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking2-left",
+        "index": 4,
+        "texture": "preview-compare-legacy-slime-attacking2-left-3",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking2-left",
+        "index": 4,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking2-down",
+        "index": 4,
+        "texture": "preview-compare-legacy-slime-attacking2-down-3",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking2-down",
+        "index": 4,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-legacy-slime-attacking2-right",
+        "index": 4,
+        "texture": "preview-compare-legacy-slime-attacking2-right-3",
+        "paused": true
+      },
+      {
+        "key": "preview-compare-atlas-slime-attacking2-right",
+        "index": 4,
+        "texture": "preview-compare-atlas-slime",
+        "paused": true
+      }
+    ],
+    "pilotos": 20
+  },
+  "battle": {
+    "legacy": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "frames": 90,
+      "median": 3.1000001430511475,
+      "p95": 51.799999952316284,
+      "before": {
+        "textures": 128,
+        "animations": 20
+      },
+      "after": {
+        "textures": 128,
+        "animations": 20
+      },
+      "clones": 2
+    },
+    "atlas": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "frames": 90,
+      "median": 1.2999999523162842,
+      "p95": 49.30000019073486,
+      "before": {
+        "textures": 1,
+        "animations": 20
+      },
+      "after": {
+        "textures": 1,
+        "animations": 20
+      },
+      "clones": 2
+    }
+  },
+  "load": [
+    {
+      "creature": "slime",
+      "visual": "legacy",
+      "samples": [
+        99.9,
+        92.3,
+        81.7,
+        83.2,
+        21.1,
+        67.4,
+        20.9
+      ],
+      "medianMs": 81.7,
+      "files": {}
+    },
+    {
+      "creature": "slime",
+      "visual": "atlas",
+      "samples": [
+        557.6,
+        536.4,
+        390.7,
+        610,
+        141.9,
+        494.9,
+        465.1
+      ],
+      "medianMs": 494.9,
+      "files": {
+        "spritesheets/monsters/slime-rig.png": "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b",
+        "spritesheets/monsters/slime-rig.json": "02c5c2af1fc02b970896e135515c0572952a17adeb159a2aa7f5a9c0f36b1d74"
+      }
+    }
+  ],
+  "inventory": {
+    "legacyMedianMs": 81.7,
+    "atlasMedianMs": 494.9,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-86/slime-check.json#load",
+    "measuredAt": "2026-12-18T11:31:40.345Z",
+    "atlasSha256": {
+      "png": "b02992e51da35c419347fa3274e0b39aa5734b2886ebc4220f42d8523f37456b",
+      "json": "02c5c2af1fc02b970896e135515c0572952a17adeb159a2aa7f5a9c0f36b1d74"
+    }
+  },
+  "before": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      "8adbc6ea-05b8-4c94-b2dc-a34e7239cac0"
+    ],
+    "store": [
+      "cc883df7-b045-43de-9e4f-10f5855945e2",
+      "796bf5fe-d4ad-4f7a-9fe3-7d540c62af6d",
+      "103cf809-540b-4f32-aea8-f407f689030e",
+      "a9034bdb-faa2-4038-9eb6-182b8f562f80",
+      "c6acc3ff-1556-43be-b3bf-2148d1ee4510"
+    ]
+  },
+  "after": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      "8adbc6ea-05b8-4c94-b2dc-a34e7239cac0"
+    ],
+    "store": [
+      "cc883df7-b045-43de-9e4f-10f5855945e2",
+      "796bf5fe-d4ad-4f7a-9fe3-7d540c62af6d",
+      "103cf809-540b-4f32-aea8-f407f689030e",
+      "a9034bdb-faa2-4038-9eb6-182b8f562f80",
+      "c6acc3ff-1556-43be-b3bf-2148d1ee4510"
+    ]
+  }
+}

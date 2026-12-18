@@ -13,10 +13,9 @@ import { SkeletonNecromancer } from "./SkeletonNecromancer"
 import { SkeletonDrainer } from "./SkeletonDrainer"
 import { SkeletonPyromancer } from "./SkeletonPyromancer"
 import { SkeletonCryomancer } from "./SkeletonCryomancer"
-import { Slime, drawSlimeFrame } from "./Slime"
+import { Slime } from "./Slime"
 import type { CreatureVisualDefinition } from "../visual/CreatureVisualDefinition"
 import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
-import { ProceduralCreatureVisualDefinition } from "../visual/ProceduralCreatureVisualDefinition"
 import { SpritesheetCreatureVisualDefinition } from "../visual/SpritesheetCreatureVisualDefinition"
 import { migratedCreatureVisual, rigAtlasVisualOrDefault } from "../visual/migratedCreatureVisual"
 // import { Ifrit } from "./Ifrit"
@@ -98,7 +97,7 @@ export class MonsterRegistry {
 // its entry it falls back to the default LPC sheet. Summoned skeletons (Zairon, Skeleton Necromancer) use the
 // same visual; the variants keep their own sheets.
 MonsterRegistry.register("skeleton", Skeleton, true, rigAtlasVisualOrDefault("skeleton"))
-MonsterRegistry.register("slime", Slime, true, new ProceduralCreatureVisualDefinition({ textureKey: "slime", drawFrame: drawSlimeFrame }))
+MonsterRegistry.register("slime", Slime, true, migratedCreatureVisual("slime"))
 // Rig atlases (GRI-36, GRI-46): atlas or legacy LPC sheet per `RIG_ATLAS_MIGRATIONS` and the debug menu choice.
 MonsterRegistry.register("zombie", Zombie, true, migratedCreatureVisual("zombie"))
 MonsterRegistry.register("demonic", Demonic, true, rigAtlasVisualOrDefault("demonic"))

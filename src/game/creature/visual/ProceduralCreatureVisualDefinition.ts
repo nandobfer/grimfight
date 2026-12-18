@@ -1,8 +1,8 @@
 import type { Creature, Direction } from "../Creature"
 import { creatureAnimationKey, ensureCreatureAnimation } from "./CreatureAnimationLibrary"
 import { CreatureVisualDefinition } from "./CreatureVisualDefinition"
-
-export type ProceduralCreatureAction = "idle" | "walking" | "attacking1" | "attacking2" | "casting"
+import { proceduralCreatureAnimations, proceduralCreatureDirections, proceduralCreatureAttacking1ImpactFrame, proceduralCreatureAttacking2ImpactFrame, type ProceduralCreatureAction } from "./ProceduralCreatureLayout"
+export type { ProceduralCreatureAction } from "./ProceduralCreatureLayout"
 
 export interface ProceduralCreatureFrameContext {
     scene: Phaser.Scene
@@ -25,19 +25,6 @@ export interface ProceduralCreatureVisualConfig {
     frameRate?: number
     drawFrame: ProceduralCreatureFramePainter
 }
-
-const proceduralCreatureDirections: Direction[] = ["up", "left", "down", "right"]
-
-const proceduralCreatureAnimations = [
-    { key: "idle", frameCount: 2 },
-    { key: "walking", frameCount: 9 },
-    { key: "attacking1", frameCount: 8 },
-    { key: "attacking2", frameCount: 6 },
-    { key: "casting", frameCount: 7 },
-] as const satisfies readonly { key: ProceduralCreatureAction; frameCount: number }[]
-
-const proceduralCreatureAttacking1ImpactFrame = 5
-const proceduralCreatureAttacking2ImpactFrame = 4
 
 export class ProceduralCreatureVisualDefinition extends CreatureVisualDefinition {
     readonly textureKey: string
@@ -93,21 +80,25 @@ export class ProceduralCreatureVisualDefinition extends CreatureVisualDefinition
 
     override createAnimations(creature: Creature): void {
         // Shared by every copy (including split clones): registered once per action and direction.
+        this.registerAnimations(creature.scene, creature.name)
+        creature.setAttackAnimationImpactFrame("attacking1", proceduralCreatureAttacking1ImpactFrame)
+        creature.setAttackAnimationImpactFrame("attacking2", proceduralCreatureAttacking2ImpactFrame)
+    }
+
+    registerAnimations(scene: Phaser.Scene, identifier: string, rate = (_action: ProceduralCreatureAction, count: number) => this.frameRate ?? count + 1): void {
         for (const animation of proceduralCreatureAnimations) {
             for (const direction of proceduralCreatureDirections) {
-                ensureCreatureAnimation(creature.scene.anims, {
-                    key: creatureAnimationKey(creature.name, animation.key, direction),
+                ensureCreatureAnimation(scene.anims, {
+                    key: creatureAnimationKey(identifier, animation.key, direction),
                     frames: Array.from({ length: animation.frameCount }, (_, frame) => ({
                         key: this.getFrameTextureKey(animation.key, direction, frame),
                     })),
-                    frameRate: this.frameRate ?? animation.frameCount + 1,
+                    frameRate: rate(animation.key, animation.frameCount),
                     repeat: -1,
                 })
             }
         }
 
-        creature.setAttackAnimationImpactFrame("attacking1", proceduralCreatureAttacking1ImpactFrame)
-        creature.setAttackAnimationImpactFrame("attacking2", proceduralCreatureAttacking2ImpactFrame)
     }
 
     private getFrameTextureKey(action: ProceduralCreatureAction, direction: Direction, frame: number): string {
