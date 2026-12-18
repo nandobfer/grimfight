@@ -240,92 +240,145 @@ async function prepareBattle() {
     })
 }
 
-async function checkAttacks() {
-    return page.evaluate(() => {
-        const unit = window.gri81Antonio
-        const target = unit.scene.enemyTeam.getChildren()[0]
-        const land = unit.landAttack
-        const variantFor = unit.getAttackingAnimation
-        const before = { x: unit.body.offset.x, y: unit.body.offset.y, w: unit.body.sourceWidth, h: unit.body.sourceHeight }
-        const depth = unit.depth
-        const results = []
-        unit.target = target
-        const game = window.gri81Game
-        game.loop.sleep()
-        let time = performance.now()
-        try {
-            for (const variant of ["attacking1", "attacking2"]) {
-                const hits = []
-                unit.getAttackingAnimation = () => variant
-                unit.landAttack = () => hits.push(unit.anims.currentFrame.index)
-                const start = time
-                unit.startAttack()
-                let end = time
-                for (let tick = 0; tick < 600 && unit.attacking; tick++) {
-                    time += 1000 / 60
-                    game.headlessStep(time, 1000 / 60)
-                    end = time
-                    const { x, y } = unit.body.offset
-                    if (x !== before.x || y !== before.y || unit.body.sourceWidth !== before.w || unit.body.sourceHeight !== before.h || unit.width !== 64 || unit.height !== 64 || unit.originX !== 0.5 || unit.originY !== 0.75 || unit.depth !== depth) {
-                        throw new Error(`Geometry changed during ${variant}`)
-                    }
-                }
-                results.push({ variant, hits, expected: unit.getAttackAnimationImpactFrame(variant), durationMs: Math.round(end - start), expectedMs: Math.round(1000 / unit.getAttackingSpeed()) })
-            }
-        } finally {
-            unit.getAttackingAnimation = variantFor
-            unit.landAttack = land
-            game.loop.wake()
-        }
-        return { before, depth, results }
-    })
-}
-// Keep the real attack, egg and cast paths. Step at 60 Hz to observe even casts
-// replaced by another animation on the following simulation tick.
-async function swarm(mode = "atlas") {
+async function checkCombat(mode = "atlas") {
     const result = await page.evaluate(() => {
-        const game = window.gri81Game
         const unit = window.gri81Antonio
         const scene = unit.scene
+        const target = scene.enemyTeam.getChildren().find(enemy => enemy.name === "zombie")
+        const variantFor = unit.getAttackingAnimation
+        const before = { x: unit.body.offset.x, y: unit.body.offset.y, w: unit.body.sourceWidth, h: unit.body.sourceHeight }
+        const results = []
+        const game = window.gri81Game
         const dt = 1000 / 60
         let now = scene.time.now
-        const step = () => game.headlessStep(now += dt, dt)
         const images = {}
-        const capture = name => {
-            game.step(now += dt, dt)
-            images[name] = game.canvas.toDataURL().split(",")[1]
+        const step = (render = false) => {
+            if (render) game.step(now += dt, dt)
+            else game.headlessStep(now += dt, dt)
+            if (scene.state !== "fighting" || unit.target !== target) throw Error("Lost controlled fight or target")
+        }
+        const capture = name => { images[name] = game.canvas.toDataURL().split(",")[1] }
+        const numbers = () => scene.children.list.filter(obj => obj.front && obj.back && obj.visible)
+        const pool = scene.particleBursts
+        const burst = pool.burst
+        const bursts = []
+        pool.burst = function (style, x, y, count) {
+            const emitted = burst.call(this, style, x, y, count)
+            if (style === "blood") bursts.push({ x, y, emitted, frame: unit.anims.currentFrame.index })
+            return emitted
         }
         game.loop.sleep()
         try {
             scene.requestStartRound()
-            for (let i = 0; i < 600 && !unit.eggs.size; i++) step()
-            if (!unit.eggs.size) throw Error("No eggs after a basic attack")
-            capture("eggs")
-            const target = [...unit.eggs.keys()][0]
+            if (scene.state !== "fighting") throw Error(`Round did not start: ${scene.state}`)
+            // Isolate damage and FX without replacing the attack or the target's hit handling.
+            for (const actor of [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]) {
+                actor.attackLocked = actor.moveLocked = true
+                actor.stopMoving()
+            }
+            target.body.reset(unit.x, unit.y - 48)
             unit.target = target
+            step()
+            if (!unit.isInAttackRange()) throw Error("Zombie out of range")
+            const depth = unit.depth
+            for (const variant of ["attacking1", "attacking2"]) {
+                const hits = []
+                const shown = new Set(numbers())
+                const health = target.health
+                const eggs = unit.eggs.get(target)?.eggs ?? 0
+                bursts.length = 0
+                unit.getAttackingAnimation = () => variant
+                const start = now
+                const onDamage = (victim, damage, type, source) => {
+                    if (victim !== target || source !== "Attack" || type !== "normal") throw Error("Unexpected damage")
+                    const text = numbers().filter(obj => !shown.has(obj)).map(obj => ({ x: obj.x, y: obj.y, value: obj.front.text }))
+                    hits.push({ frame: unit.anims.currentFrame.index, key: unit.anims.currentAnim.key, tick: Math.round((now - start) / dt),
+                        target: victim.name, x: victim.x, y: victim.y, damage, lost: health - victim.health, text, fx: [...bursts] })
+                }
+                unit.on("dealt-damage", onDamage)
+                try {
+                    unit.attackLocked = false
+                    unit.startAttack()
+                    unit.attackLocked = true // prevent automatic chaining at completion
+                    for (let tick = 0; tick < 600 && unit.attacking; tick++) {
+                        step()
+                        const { x, y } = unit.body.offset
+                        if (x !== before.x || y !== before.y || unit.body.sourceWidth !== before.w || unit.body.sourceHeight !== before.h || unit.width !== 64 || unit.height !== 64 || unit.originX !== 0.5 || unit.originY !== 0.75 || unit.depth !== depth) {
+                            throw new Error(`Geometry changed during ${variant}`)
+                        }
+                    }
+                } finally {
+                    unit.off("dealt-damage", onDamage)
+                }
+                if (unit.attacking || !(unit.eggs.get(target)?.eggs > eggs)) throw Error(`Incomplete ${variant}`)
+                results.push({ variant, hits, expected: unit.getAttackAnimationImpactFrame(variant), durationMs: Math.round(now - start), expectedMs: Math.round(1000 / unit.getAttackingSpeed()) })
+            }
+            const attacks = { before, depth, results }
+            step(true)
+            capture("eggs")
             unit.health = unit.maxHealth / 2
-            const before = unit.health
+            const injured = unit.health
             const eggs = unit.eggs.get(target).eggs
-            unit.castAbility()
             const anim = unit.anims
+            const effects = {}
+            let ticks = 0
+            // Fill mana after the scene update, before rendering tick zero. Let the
+            // next AI update start a real attack, with the same variant in both runs.
+            unit.getAttackingAnimation = () => "attacking1"
+            scene.events.once("postupdate", () => {
+                unit.attackLocked = unit.moveLocked = false
+                if (unit.antlings.length || unit.mana >= unit.maxMana) throw Error("Invalid pre-cast state")
+                unit.once("healed", () => { effects.heal = ticks })
+                unit.once("cast", () => {
+                    effects.cast = ticks
+                    if (unit.antlings.length) effects.ants = ticks
+                    if (!unit.eggs.has(target)) effects.consumed = ticks
+                })
+                unit.gainMana(unit.maxMana - unit.mana)
+            })
+            step(true)
             const key = anim.currentAnim.key
             const cast = { key, facing: unit.facing, frames: anim.currentAnim.frames.length, rate: anim.frameRate, repeat: anim.repeat,
-                eggs, consumed: !unit.eggs.has(target), healed: unit.health > before, ants: unit.antlings.map(ant => ({
+                eggs, consumed: !unit.eggs.has(target), healed: unit.health > injured, ants: unit.antlings.map(ant => ({
                     dx: ant.x - unit.x, dy: ant.y - unit.y, depth: ant.graphic.depth - unit.depth, aimed: ant.target === target,
                 })) }
-            let ticks = 0
+            const visible = []
             while (anim.isPlaying && anim.currentAnim.key === key && ticks < 60) {
-                if (ticks === 0 || ticks === 10) capture(`cast-${ticks}`)
-                else step()
+                visible.push(anim.currentFrame.index)
+                if (!ticks) capture("cast-0")
                 ticks++
+                step(true)
             }
+            const next = anim.currentAnim.key
+            for (let i = 0; i < 5; i++) step(i === 4)
             capture("ants")
-            return { images, cast, ticks, next: anim.currentAnim.key }
-        } finally { game.loop.wake() }
+            return { images, attacks, fight: { cast, timing: { visible, ticks, next, effects } } }
+        } finally {
+            unit.getAttackingAnimation = variantFor
+            pool.burst = burst
+            game.loop.wake()
+        }
     })
     for (const [name, data] of Object.entries(result.images)) writeFileSync(join(out, `battle-${mode}-${name}.png`), Buffer.from(data, "base64"))
     delete result.images
-    const { cast } = result
+    for (const { variant, hits, expected, durationMs, expectedMs } of result.attacks.results) {
+        assert.equal(hits.length, 1, variant)
+        const hit = hits[0]
+        assert.equal(hit.frame, expected)
+        assert(hit.key.startsWith(`antonio-${variant}-`))
+        assert(Math.abs(durationMs - expectedMs) <= 17)
+        assert(hit.lost > 0 && Math.abs(hit.lost - hit.damage) < 1e-6)
+        assert.equal(hit.text.length, 1)
+        const [text] = hit.text
+        assert.equal(text.value, String(Math.round(hit.lost)))
+        assert(Math.abs(text.x - hit.x) <= 2 && text.y === hit.y - 18)
+        assert.equal(hit.fx.length, 1)
+        const [fx] = hit.fx
+        assert(fx.emitted > 0 && fx.frame === expected && fx.x === hit.x && fx.y === hit.y)
+    }
+    const { cast, timing } = result.fight
+    assert.deepEqual(timing.effects, { cast: 0, heal: 0, ants: 0, consumed: 0 })
+    assert(timing.visible[0] === 1 && timing.ticks < 60 && timing.next.startsWith("antonio-attacking1-"))
     assert.equal(cast.key, `antonio-casting-${cast.facing}`)
     assert.deepEqual([cast.frames, cast.rate, cast.repeat], [7, 14, 0])
     assert(cast.consumed && cast.healed && cast.ants.length > cast.eggs)
@@ -433,13 +486,14 @@ async function compareTiming() {
         assert.equal(setup.texture.width === 576, mode === "legacy")
         const uninterrupted = await timedCast(mode)
         await prepareBattle()
-        const attacks = await checkAttacks()
-        const fight = await swarm(mode)
+        const { attacks, fight } = await checkCombat(mode)
         evidence[mode] = { setup, uninterrupted, attacks, fight }
     }
     assert.deepEqual(evidence.atlas.uninterrupted, evidence.legacy.uninterrupted)
-    assert.deepEqual(evidence.atlas.attacks.results, evidence.legacy.attacks.results)
-    assert.equal(evidence.atlas.fight.ticks, evidence.legacy.fight.ticks)
+    const impacts = ({ attacks }) => attacks.results.map(({ variant, hits: [hit], durationMs }) =>
+        [variant, hit.target, hit.frame, hit.tick, durationMs])
+    assert.deepEqual(impacts(evidence.atlas), impacts(evidence.legacy))
+    assert.deepEqual(evidence.atlas.fight.timing, evidence.legacy.fight.timing)
 }
 
 async function checkMigration() {
@@ -460,9 +514,9 @@ async function checkMigration() {
     evidence.battle = await prepareBattle()
     assert.deepEqual(evidence.battle.resources, [1, 20])
     assert.equal(evidence.battle.frame, "idle_down_0")
-    evidence.attacks = await checkAttacks()
-    for (const attack of evidence.attacks.results) assert.deepEqual(attack.hits, [attack.expected], `${attack.variant} hits ${attack.hits}`)
-    evidence.swarm = await swarm()
+    const combat = await checkCombat()
+    evidence.attacks = combat.attacks
+    evidence.swarm = combat.fight
     console.log("Reversal")
     await page.reload()
     await button("Continuar").click()

@@ -24,9 +24,13 @@ O download aumentou, mas ficou abaixo de 300 KB. A página RGBA encolheu 71,9%. 
 
 ## Combate e tempo
 
-Dois Antonios, Iago e Edno contra Zombie, Skeleton e Slime. A segunda unidade reutilizou a textura e as 20 animações. Os dois ataques controlados atingiram uma vez cada, nos quadros 5 e 4, com os mesmos tempos em ambos os visuais. Corpo 64×64, deslocamento zero, origem (0,5; 0,75) e profundidade estável nos golpes.
+Dois Antonios, Iago e Edno contra Zombie, Skeleton e Slime. A segunda unidade reutilizou a textura e as 20 animações. Após `requestStartRound`, a coleta exige `fighting`, mantém o Zombie ao alcance e bloqueia deslocamentos e ataques concorrentes. Só a escolha da variante é forçada no golpe. O evento `dealt-damage` de Antonio confirma a identidade da vítima, a perda de vida e o novo texto visível (valor arredondado, x ±2 e y −18). A coleta observa o retorno da emissão real de sangue e exige partículas nas coordenadas da vítima no mesmo quadro. Cada golpe também acrescentou ovos no alvo.
 
-[Medição comparativa](timing.json): avançando a animação real sem interferência da IA, os sete quadros a 14 FPS, sem repetição, duraram 30 ticks de 60 Hz (500 ms) nos dois visuais. [Pico SVG](bite-legacy.webp) e [pico atlas](bite-atlas.webp). Na rodada mista, após o ataque injetar ovos, o teste reduz a vida e dispara a habilidade diretamente. Nos dois casos, o próximo ataque substituiu o clipe após um tick. O teste confirma consumo imediato, cura e nascimento das formigas junto ao dono e voltadas para o alvo, sem esperar o fim do clipe. [Ovos](battle-atlas-eggs.webp) · [conjuração](battle-atlas-cast-0.webp) · [formigas](battle-atlas-ants.webp).
+[Medição comparativa](timing.json): nos dois visuais houve um impacto por variante, nos quadros 5 e 4 respectivamente, ambos no tick 30 de seu golpe a 60 Hz. Corpo 64×64, deslocamento zero, origem (0,5; 0,75) e profundidade estável.
+
+**Conjuração em combate (`fight.timing`):** após os dois golpes, a coleta reduz a vida de Antonio e completa a mana por `gainMana` no `postupdate` do tick 0, antes da renderização. Nesse mesmo tick ocorreram a cura, o consumo dos ovos e o nascimento das formigas voltadas para o Zombie. Avançando a cena inteira a 60 Hz, SVG e atlas exibiram apenas o quadro 1; no tick 1, a IA iniciou `antonio-attacking1-up` e interrompeu a conjuração. [Ovos](battle-atlas-eggs.webp) · [conjuração](battle-atlas-cast-0.webp) · [formigas](battle-atlas-ants.webp).
+
+**Referência isolada (`uninterrupted`):** sem a IA, os sete quadros a 14 FPS, sem repetição, duraram 30 ticks de 60 Hz (500 ms) nos dois visuais. [Pico SVG](bite-legacy.webp) e [pico atlas](bite-atlas.webp).
 
 ## Portrait e reversão
 

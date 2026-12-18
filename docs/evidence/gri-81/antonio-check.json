@@ -164,7 +164,31 @@
       {
         "variant": "attacking1",
         "hits": [
-          5
+          {
+            "frame": 5,
+            "key": "antonio-attacking1-up",
+            "tick": 30,
+            "target": "zombie",
+            "x": 383,
+            "y": 487.96000000000004,
+            "damage": 21.081820756779997,
+            "lost": 21.081820756779962,
+            "text": [
+              {
+                "x": 385,
+                "y": 469.96000000000004,
+                "value": "21"
+              }
+            ],
+            "fx": [
+              {
+                "x": 383,
+                "y": 487.96000000000004,
+                "emitted": 6,
+                "frame": 5
+              }
+            ]
+          }
         ],
         "expected": 5,
         "durationMs": 1000,
@@ -173,7 +197,31 @@
       {
         "variant": "attacking2",
         "hits": [
-          4
+          {
+            "frame": 4,
+            "key": "antonio-attacking2-up",
+            "tick": 30,
+            "target": "zombie",
+            "x": 383,
+            "y": 487.96000000000004,
+            "damage": 24.891101272207976,
+            "lost": 24.891101272207948,
+            "text": [
+              {
+                "x": 381,
+                "y": 469.96000000000004,
+                "value": "25"
+              }
+            ],
+            "fx": [
+              {
+                "x": 383,
+                "y": 487.96000000000004,
+                "emitted": 6,
+                "frame": 4
+              }
+            ]
+          }
         ],
         "expected": 4,
         "durationMs": 1000,
@@ -188,26 +236,43 @@
       "frames": 7,
       "rate": 14,
       "repeat": 0,
-      "eggs": 1,
+      "eggs": 2,
       "consumed": true,
       "healed": true,
       "ants": [
         {
-          "dx": -1.4138536474957277,
-          "dy": 2.467268131592732,
+          "dx": 9.952952979368263,
+          "dy": 5.195840858989982,
           "depth": 10,
           "aimed": true
         },
         {
-          "dx": 5.812016485026163,
-          "dy": 0.7429348160180211,
+          "dx": -9.799090183146404,
+          "dy": -4.884836059187023,
+          "depth": 10,
+          "aimed": true
+        },
+        {
+          "dx": -4.5331589315794645,
+          "dy": 1.0090097712618444,
           "depth": 10,
           "aimed": true
         }
       ]
     },
-    "ticks": 1,
-    "next": "antonio-attacking1-up"
+    "timing": {
+      "visible": [
+        1
+      ],
+      "ticks": 1,
+      "next": "antonio-attacking1-up",
+      "effects": {
+        "heal": 0,
+        "cast": 0,
+        "ants": 0,
+        "consumed": 0
+      }
+    }
   },
   "portrait": {
     "atlas": {
