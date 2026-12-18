@@ -44,6 +44,7 @@ import { CLOVER_POSES, CLOVER_RIG, CLOVER_SKIN } from "../../assets-src/creature
 import { SAULO_POSES, SAULO_RIG, SAULO_SKIN } from "../../assets-src/creatures/saulo/saulo.skin.ts"
 import { SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin.ts"
 import { NALA_POSES, NALA_RIG, NALA_SKIN } from "../../assets-src/creatures/nala/nala.skin.ts"
+import { MARICURI_POSES, MARICURI_RIG, MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin.ts"
 import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
@@ -692,6 +693,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // A legless naga archer replacing nala.svg: the atlas is `characters/nala.*` next to it (GRI-80).
         ...characterPaths("nala"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "maricuri",
+        kind: "character",
+        rig: MARICURI_RIG,
+        skin: MARICURI_SKIN,
+        poses: MARICURI_POSES,
+        skinDir: "assets-src/creatures/maricuri",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("maricuri"),
         initialFrame: INITIAL_FRAME,
     },
     {
