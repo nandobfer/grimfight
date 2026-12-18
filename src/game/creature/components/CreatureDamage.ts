@@ -40,8 +40,10 @@ export type DamageHit = IncomingDamage & { healthBefore: number }
 
 /** Compare the original decimal inputs without rounding either side of a close hit. */
 export function hitReachesHealthRatio(hit: DamageHit, maxHealth: number, ratio: number): boolean {
-    const armor = hit.type === "true" ? 0 : effectiveArmor(hit.armor, hit.armorPenetration)
-    const values = [hit.healthBefore, maxHealth, ratio, Math.max(0, hit.shield), Math.max(0, hit.damage), Math.min(100, armor)]
+    const values = [
+        hit.healthBefore, maxHealth, ratio, Math.max(0, hit.shield), Math.max(0, hit.damage),
+        hit.type === "true" ? 0 : hit.armor, hit.armorPenetration ?? 0,
+    ]
     if (!values.every(Number.isFinite)) return false
 
     // Use a common decimal unit, including for inputs written in scientific notation.
@@ -52,11 +54,12 @@ export function hitReachesHealthRatio(hit: DamageHit, maxHealth: number, ratio: 
     })
     const places = Math.max(0, ...parts.map(part => part.places))
     const unit = 10n ** BigInt(places)
-    const [before, maximum, threshold, shield, damage, defense] = parts.map(part => part.digits * 10n ** BigInt(places - part.places))
+    const [before, maximum, threshold, shield, damage, armor, penetration] = parts.map(part => part.digits * 10n ** BigInt(places - part.places))
 
-    // Cross-multiply before subtracting the shield: no fractional mitigation or HP loss.
+    // Apply penetration only after conversion. Both defense and needed are scaled by unit².
+    const defense = armor * (unit - penetration)
     const needed = before * unit - maximum * threshold
-    return needed <= 0n || damage * (100n * unit - defense) >= 100n * (needed + shield * unit)
+    return needed <= 0n || damage * (100n * unit * unit - defense) >= 100n * unit * (needed + shield * unit)
 }
 
 export function resolveIncomingDamage({ damage, type, armor, armorPenetration, shield }: IncomingDamage): ResolvedDamage {

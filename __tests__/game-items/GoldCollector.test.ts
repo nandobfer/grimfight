@@ -131,6 +131,28 @@ describe("Gold Collector", () => {
         }
     )
 
+    it.each([
+        { damage: 10000, executes: true },
+        { damage: 9999.999999999998, executes: false },
+    ])("with Giantslayer, $damage damage executes: $executes", ({ damage, executes }) => {
+        const { holder, scene, hit } = setup()
+        const giantslayer = ItemRegistry.create("giantslayer", scene)
+        scene.availableItems.add(giantslayer)
+        holder.requestEquip(giantslayer)
+        expect(holder.armorPenetration).toBe(0.3)
+
+        const { victim, hits } = hit(damage, 121, 630)
+        expect(victim.shield).toBe(0)
+        expect(hits).toHaveBeenCalledTimes(executes ? 2 : 1)
+        if (executes) {
+            expect(hits).toHaveBeenLastCalledWith(expect.closeTo(100), holder, "true", false, false, "Gold Collector")
+            expect(victim.health).toBe(0)
+        } else {
+            expect(victim.health).toBeCloseTo(100)
+            expect(victim.active).toBe(true)
+        }
+    })
+
     it("removes and reapplies the same copy without stacking stats or executions", () => {
         const { holder, item, hit } = setup()
         for (let cycle = 0; cycle < 3; cycle++) {
