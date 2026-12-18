@@ -67,6 +67,8 @@ waist pours into a serpent coil in the three steps of `nala.svg`, an adult and l
 "Face and maturity"), a charged shot and a canted shot with the venom burst on the impact, and the
 venom orb of her cast, which keeps the seven frames of the legacy row because the class plays it at
 its own rate.
+Edno (GRI-85) uses `rigAtlasVisualOrSvg("edno")` so removing his migration restores `edno.svg`
+and `edno.webp` together. The debug menu makes the same choice for a single page load.
 
 | Item | Path |
 | --- | --- |
@@ -75,14 +77,15 @@ its own rate.
 | Humanoid rig and pose library | `assets-src/creatures/rig/humanoid.ts`, `assets-src/creatures/rig/poses.ts`, `assets-src/creatures/rig/bowHold.ts` (archers: arm reach and bow aim) |
 | Flying dragon rig | `assets-src/creatures/rig/dragon.ts` (see "Flying creatures") |
 | Quadruped rig and pose library | `assets-src/creatures/rig/quadruped.ts`, `assets-src/creatures/rig/quadrupedPoses.ts` |
-| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri, lucio) |
+| Skins, art, poses and clips | `assets-src/creatures/<name>/<name>.skin.ts`, `assets-src/creatures/<name>/parts/*.svg` (dranho, iago, jadis, zombie, skeleton, demonic, arthas, lalatina, maximus, mordred, dracula, megumin, zairon, lizwan, vania, chichi, reno, banguela, frank, rukia, helyna, druid_bear, druid_cat, jacrost, melo, freud, fandral, statikk, robilton, melisandre, grok, clover, saulo, silvia, nala, maricuri, edno, lucio) |
 | Skeleton family base | `assets-src/creatures/skeleton/skeletonFamily.ts` (see "Skeleton family") |
 | Legacy attack sheets | `src/game/creature/visual/LegacyAttackSheets.ts` (see "Attacks that extend past the logical frame") |
-| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig,clover,saulo,silvia,nala,maricuri,lucio}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
-| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok,clover,saulo,silvia,nala,maricuri,lucio}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54, GRI-77, GRI-78, GRI-76, GRI-80, GRI-82, GRI-79) |
+| Generated atlases (committed) | `public/assets/spritesheets/characters/{dranho,iago,jadis-rig,arthas-rig,lalatina-rig,maximus-rig,mordred-rig,dracula-rig,megumin-rig,zairon-rig,lizwan-rig,vania-rig,chichi-rig,reno-rig,banguela-rig,frank-rig,rukia-rig,helyna-rig,druid_bear-rig,druid_cat-rig,jacrost,melo-rig,freud-rig,fandral,statikk-rig,robilton,melisandre,grok-rig,clover,saulo,silvia,nala,maricuri,edno,lucio}.{png,json}`, `public/assets/spritesheets/monsters/{zombie,skeleton,demonic}-rig.{png,json}` |
+| Generated portraits (committed) | `public/assets/portraits/{dranho,iago,jadis,arthas,lalatina,maximus,mordred,dracula,megumin,zairon,lizwan,vania,chichi,reno,banguela,frank,rukia,helyna,jacrost,melo,freud,fandral,statikk,robilton,melisandre,grok,clover,saulo,silvia,nala,maricuri,edno,lucio}-rig.webp` (GRI-87, GRI-58, GRI-59, GRI-60, GRI-56, GRI-73, GRI-67, GRI-68, GRI-69, GRI-55, GRI-75, GRI-74, GRI-54, GRI-77, GRI-78, GRI-76, GRI-80, GRI-82, GRI-85, GRI-79) |
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/` (Frostmourne: `docs/evidence/gri-90/`); Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`; Clover: `docs/evidence/gri-77/`; Silvia: `docs/evidence/gri-76/`; Nala: `docs/evidence/gri-80/`; Maricuri: `docs/evidence/gri-82/`; Lucio: `docs/evidence/gri-79/`) |
 | Saulo evidence | `docs/evidence/gri-78/` |
+| Edno evidence | `docs/evidence/gri-85/` |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
@@ -176,6 +179,13 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   are baked into her rig; the class draws flight, priming, detonation and the lingering cloud.
   `MARICURI_RELEASE_POINTS` samples the hand effect centers by atlas frame, before trimming.
   When changing release poses, check the samples against `handL` with `MaricuriRig.test.ts`.
+  Edno (GRI-85) is an adult shield bearer with dark swept hair, green eyes, a moss tunic and
+  leather boots. His gold-rimmed kite shield is his weapon: the edge flash and the rune on its
+  green gem follow the same wrist in all three views. Both bashes share the draw and coil, then
+  the short jab rises while the heavier strike drives forward. The seven SVG casting ticks play
+  once at the class rate; the projectile barrier remains a separate `EdnoSpectralShield`.
+  See `assets-src/creatures/edno/edno.skin.ts`, `characters/edno.{png,json}`,
+  `portraits/edno-rig.webp` and [the comparison and reversal](evidence/gri-85/README.md).
   Lucio (GRI-79) keeps the palette and kit of `lucio.svg` (bone skull, dark green hood with a purple
   rim, long green robe with a purple sash and collar that hides his feet, dark green sleeves with bone
   hands, the black hooked staff with a green orb rimmed in purple, and the green and purple magic

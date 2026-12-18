@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="jade" x2=".65" y2=".9"><stop stop-color="#6ab887"/><stop offset=".43" stop-color="#216044"/><stop offset="1" stop-color="#0c3029"/></linearGradient>
+  <radialGradient id="emerald" cx=".35" cy=".25" r=".72"><stop stop-color="#f6ffce"/><stop offset=".46" stop-color="#91ed57"/><stop offset="1" stop-color="#17855b"/></radialGradient>
+  <radialGradient id="aether"><stop stop-color="white"/><stop offset=".38" stop-color="#95fcff"/><stop offset="1" stop-color="#278aff" stop-opacity="0"/></radialGradient>
+  <path id="kite" d="M-11 -9Q-5 -9 0 -11Q4 -9 11 -9C11 1 10 9 0 14C-10 9 -11 2 -11 -9Z"/>
+  <g id="front-shield" transform="translate(21 38)">
+    <use href="#kite" fill="url(#jade)" stroke="url(#gold)" stroke-width="1.9"/>
+    <path fill="#78ba76" opacity=".35" d="M0 -10V12Q-8 7 -10 -8Z"/>
+    <path fill="none" stroke="#e6cb74" stroke-width=".65" d="M-9 -6Q-5 -6 0 -8Q5 -6 9 -6M-8 1Q-6 7 0 10Q6 7 8 1"/>
+    <path fill="url(#gold)" d="M0 -9L2 -3L10 -5L6 -1L3 0L0 11L-3 0L-6 -1L-10 -5L-2 -3Z"/>
+    <circle r="4.3" fill="#352f24" stroke="#ffd771"/><circle r="3.3" fill="url(#emerald)"/>
+  </g>
+  <!-- Left strap midpoint (-5,0) coincides with the handL pivot (18.5,42.5). -->
+  <g id="back-shield" transform="translate(23.5 42.5)">
+    <use href="#kite" fill="url(#jade)" stroke="url(#gold)" stroke-width="1.5"/>
+    <path stroke="#39211a" stroke-width="3" d="M-9 -4L9 -4M-7 4L7 4"/><path stroke="#a96a38" d="M-9 -5L9 -5M-7 3L7 3"/>
+    <path fill="none" stroke="#cb9858" stroke-width="2" d="M-4 -5Q-6 0 -4 4M3 -5Q0 0 3 4"/>
+  </g>
+  <g id="side-shield" transform="translate(26 42)">
+    <path fill="url(#jade)" stroke="url(#gold)" stroke-width="1.6" d="M0 -12L5 -10Q7 3 2 13Q-5 5 0 -12Z"/>
+    <path fill="none" stroke="#bc9950" d="M1 -11Q-1 0 2 11"/>
+    <ellipse cx="-1.5" rx="1.9" ry="3.6" fill="url(#emerald)" stroke="#efc365"/>
+  </g>
+  <g id="ring"><circle r="10" fill="url(#aether)"/><circle r="9" fill="none" stroke="#fff09a"/><path fill="none" stroke="#a3faff" d="M0 -10L8 5H-8ZM0 10L-8 -5H8Z"/><circle r="5" stroke="white" fill="none" stroke-dasharray="2 1"/></g>
+  <path id="star" fill="#edffff" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z"/>
+  <g id="stars"><use href="#star" x="-7" y="-6"/><use href="#star" x="8" y="4"/><use href="#star" y="-10"/></g>
+  <g id="bash"><path fill="#a4ffce" d="M-10 -3L-3 -2L-4 -7L0 -3L5 -8L4 -2L11 -4L5 1L8 4L1 2L-4 5L-4 1Z"/><use href="#star" transform="scale(1.6 1)"/></g>
+  <use id="front-impact" href="#bash" transform="translate(26 45)"/><use id="back-impact" href="#bash" transform="translate(23.5 31.5) rotate(180)"/><use id="side-impact" href="#bash" transform="translate(23 42) rotate(90) scale(.86)"/>
+  <use id="front-rune" href="#ring" x="21" y="38"/><use id="back-rune" href="#ring" x="23.5" y="42.5"/><use id="side-rune" href="#ring" transform="translate(24.5 42) scale(.67 1)"/>
+  <use id="front-spark" href="#stars" x="21" y="38"/><use id="back-spark" href="#stars" x="23.5" y="42.5"/><use id="side-spark" href="#stars" transform="translate(24.5 42) scale(.67 1)"/>
+</svg>
