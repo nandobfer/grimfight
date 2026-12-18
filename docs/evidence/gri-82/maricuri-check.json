@@ -1,0 +1,1395 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "maricuri": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 820,
+      "maricuri": 20,
+      "focus": {
+        "x": 4268,
+        "scrollX": 2220,
+        "count": 20
+      },
+      "zoomFocus": {
+        "x": 8204,
+        "scrollX": 6156,
+        "count": 20
+      },
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maricuri",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-nala",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-saulo",
+        "preview-compare-atlas-silvia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        1130,
+        1292,
+        1285,
+        1577,
+        1704,
+        1415,
+        1004
+      ],
+      "medianMs": 1292,
+      "pages": [
+        {
+          "width": 665,
+          "height": 203
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        1587,
+        3385,
+        1600,
+        1720,
+        1784,
+        2797,
+        2506
+      ],
+      "medianMs": 1784,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "maricuri",
+      "visual": "legacy",
+      "medianMs": 1784,
+      "samples": [
+        1587,
+        3385,
+        1600,
+        1720,
+        1784,
+        2797,
+        2506
+      ],
+      "files": {
+        "spritesheets/characters/maricuri.svg": "f52c9faa8e3ed2b60c1f5333172697344e371660eb8d421ec9f1f3202a713e28"
+      }
+    },
+    {
+      "creature": "maricuri",
+      "visual": "atlas",
+      "medianMs": 1292,
+      "samples": [
+        1130,
+        1292,
+        1285,
+        1577,
+        1704,
+        1415,
+        1004
+      ],
+      "files": {
+        "spritesheets/characters/maricuri.png": "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff",
+        "spritesheets/characters/maricuri.json": "2d8e6f581672e695a40c5cd3d9f515604cae49f86180fe673ab7efca018f2e63"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 665,
+      "height": 203
+    }
+  },
+  "atlasFight": {
+    "attacks": [
+      {
+        "variant": "attacking1",
+        "depth": 4,
+        "durationMs": 1117,
+        "target": {
+          "x": 383,
+          "y": 455.96000000000004
+        },
+        "launches": [
+          {
+            "ms": 567,
+            "dx": -19.100000000000023,
+            "dy": -24.209978027343766,
+            "action": "attacking1",
+            "direction": "up",
+            "frame": 5,
+            "textureFrame": "attacking1_up_3",
+            "error": 0.005555131835336369
+          }
+        ],
+        "clouds": [
+          {
+            "ms": 1717,
+            "x": 383,
+            "y": 455.96000000000004,
+            "source": "Acid Flask",
+            "ownerActive": true
+          }
+        ],
+        "pulse": {
+          "ms": 1750,
+          "type": "poison",
+          "source": "Acid Flask",
+          "target": true,
+          "before": 100000,
+          "after": 99990.64600325219,
+          "text": "9"
+        },
+        "remaining": 0
+      },
+      {
+        "variant": "attacking2",
+        "depth": 4,
+        "durationMs": 1117,
+        "target": {
+          "x": 383,
+          "y": 455.96000000000004
+        },
+        "launches": [
+          {
+            "ms": 567,
+            "dx": -20.100000000000023,
+            "dy": -21.839978027343818,
+            "action": "attacking2",
+            "direction": "up",
+            "frame": 4,
+            "textureFrame": "attacking2_up_3",
+            "error": 0.005805605235009655
+          }
+        ],
+        "clouds": [
+          {
+            "ms": 1717,
+            "x": 383,
+            "y": 455.96000000000004,
+            "source": "Acid Flask",
+            "ownerActive": true
+          }
+        ],
+        "pulse": {
+          "ms": 1750,
+          "type": "poison",
+          "source": "Acid Flask",
+          "target": true,
+          "before": 99905.20390468092,
+          "after": 99899.24254103347,
+          "text": "6"
+        },
+        "remaining": 0
+      }
+    ],
+    "key": "maricuri-casting-up",
+    "frames": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "rate": 14,
+    "duration": 500,
+    "completions": [
+      500,
+      1000
+    ],
+    "recastCount": 2,
+    "launches": [
+      {
+        "ms": 0,
+        "dx": -19.129999999999995,
+        "dy": -24.229978027343805,
+        "action": "casting",
+        "direction": "up",
+        "frame": 1,
+        "textureFrame": "casting_up_0",
+        "error": 0.0019195092684533084
+      },
+      {
+        "ms": 500,
+        "dx": -19.129999999999995,
+        "dy": -24.229978027343805,
+        "action": "casting",
+        "direction": "up",
+        "frame": 1,
+        "textureFrame": "casting_up_0",
+        "error": 0.0019195092684533084
+      }
+    ],
+    "clouds": [
+      {
+        "ms": 1150,
+        "x": 336.79902472063804,
+        "y": 491.0237973305201,
+        "source": "Alchemical Detonation",
+        "ownerActive": true
+      },
+      {
+        "ms": 1650,
+        "x": 492.30486005774657,
+        "y": 268.86920368911836,
+        "source": "Alchemical Detonation",
+        "ownerActive": false
+      }
+    ],
+    "damage": [
+      {
+        "ms": 1183,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99818.65971743893,
+        "after": 99806.73691501617,
+        "text": "12"
+      },
+      {
+        "ms": 1667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99806.73691501617,
+        "after": 99795.94115177331,
+        "text": "12"
+      },
+      {
+        "ms": 1683,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 150,
+        "after": 137.5616752241076,
+        "text": "12"
+      },
+      {
+        "ms": 1683,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 180,
+        "after": 173.3178878313937,
+        "text": "7"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99795.94115177331,
+        "after": 99782.03764112334,
+        "text": "14"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99782.03764112334,
+        "after": 99769.18519123916,
+        "text": "14"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 137.5616752241076,
+        "after": 131.9945849696708,
+        "text": "12"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 173.3178878313937,
+        "after": 167.47577600946607,
+        "text": "7"
+      },
+      {
+        "ms": 2650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99769.18519123916,
+        "after": 99756.45542386688,
+        "text": "13"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99756.45542386688,
+        "after": 99745.2342238842,
+        "text": "13"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 131.9945849696708,
+        "after": 124.69369946457525,
+        "text": "7"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 124.69369946457525,
+        "after": 111.95312141733363,
+        "text": "7"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 167.47577600946607,
+        "after": 160.47737055157285,
+        "text": "7"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 160.47737055157285,
+        "after": 153.2368880569935,
+        "text": "7"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99745.2342238842,
+        "after": 99732.31307951394,
+        "text": "13"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 111.95312141733363,
+        "after": 105.70006274643983,
+        "text": "6"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 153.2368880569935,
+        "after": 147.77616278915076,
+        "text": "5"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99732.31307951394,
+        "after": 99719.72828276177,
+        "text": "13"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 105.70006274643983,
+        "after": 100.61938433464533,
+        "text": "6"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 147.77616278915076,
+        "after": 141.05760045028103,
+        "text": "5"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99719.72828276177,
+        "after": 99706.67602629283,
+        "text": "13"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99706.67602629283,
+        "after": 99692.29672433327,
+        "text": "13"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 100.61938433464533,
+        "after": 94.96554598830026,
+        "text": "5"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 141.05760045028103,
+        "after": 134.70297456563767,
+        "text": "7"
+      },
+      {
+        "ms": 3667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 94.96554598830026,
+        "after": 88.62097285272473,
+        "text": "6"
+      },
+      {
+        "ms": 3667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 134.70297456563767,
+        "after": 129.365014787818,
+        "text": "6"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99692.29672433327,
+        "after": 99680.39608854296,
+        "text": "12"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 88.62097285272473,
+        "after": 82.85443863494511,
+        "text": "6"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 82.85443863494511,
+        "after": 75.80257264648412,
+        "text": "6"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 129.365014787818,
+        "after": 122.83888005311061,
+        "text": "5"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 122.83888005311061,
+        "after": 117.08590097513562,
+        "text": "5"
+      },
+      {
+        "ms": 4167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99680.39608854296,
+        "after": 99654.74965341734,
+        "text": "12"
+      },
+      {
+        "ms": 4650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99654.74965341734,
+        "after": 99640.28736172762,
+        "text": "12"
+      },
+      {
+        "ms": 4650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99640.28736172762,
+        "after": 99628.79451342546,
+        "text": "12"
+      },
+      {
+        "ms": 4650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 75.80257264648412,
+        "after": 63.61092528554555,
+        "text": "6"
+      },
+      {
+        "ms": 4650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 117.08590097513562,
+        "after": 111.64043146097556,
+        "text": "7"
+      },
+      {
+        "ms": 4667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 63.61092528554555,
+        "after": 57.46919358714528,
+        "text": "12"
+      },
+      {
+        "ms": 4667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 111.64043146097556,
+        "after": 106.43941866604605,
+        "text": "5"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99628.79451342546,
+        "after": 99601.31735827633,
+        "text": "27"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 57.46919358714528,
+        "after": 51.990913290225585,
+        "text": "6"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 51.990913290225585,
+        "after": 44.995530024929636,
+        "text": "6"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 106.43941866604605,
+        "after": 100.2385271839583,
+        "text": "5"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 100.2385271839583,
+        "after": 93.59915968248839,
+        "text": "5"
+      },
+      {
+        "ms": 5650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99601.31735827633,
+        "after": 99589.94426367452,
+        "text": "27"
+      },
+      {
+        "ms": 5650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 44.995530024929636,
+        "after": 37.767283440369255,
+        "text": "5"
+      },
+      {
+        "ms": 5650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 93.59915968248839,
+        "after": 81.00793563010001,
+        "text": "6"
+      },
+      {
+        "ms": 6150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 37.767283440369255,
+        "after": 32.56735544574698,
+        "text": "7"
+      },
+      {
+        "ms": 6150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 81.00793563010001,
+        "after": 81.00793563010001,
+        "text": "13"
+      }
+    ],
+    "remaining": 0,
+    "manaHit": {
+      "manaBefore": 75,
+      "manaAfter": 0,
+      "impact": {
+        "action": "attacking2",
+        "direction": "left",
+        "frame": 4,
+        "textureFrame": "attacking2_left_3"
+      },
+      "displayed": {
+        "action": "casting",
+        "direction": "left",
+        "frame": 1,
+        "textureFrame": "casting_left_0"
+      },
+      "launches": [
+        {
+          "ms": 567,
+          "dx": -16.05000000000001,
+          "dy": -17.759978027343777,
+          "action": "casting",
+          "direction": "left",
+          "frame": 1,
+          "textureFrame": "casting_left_0",
+          "source": "Alchemical Detonation",
+          "error": 0.0030393504463335002
+        },
+        {
+          "ms": 567,
+          "dx": -15.170000000000016,
+          "dy": -14.529978027343759,
+          "action": "attacking2",
+          "direction": "left",
+          "frame": 4,
+          "textureFrame": "attacking2_left_3",
+          "source": "Acid Flask",
+          "error": 0.004034192531616841
+        }
+      ]
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/maricuri-rig.webp",
+      "complete": true,
+      "naturalWidth": 64,
+      "naturalHeight": 64,
+      "width": 48,
+      "height": 48,
+      "hash": "3e6cd553e0f02a00a0fc55fb6acfd8fcfaabcc29ecefe21267c89e93164a92f1"
+    },
+    "legacy": {
+      "src": "assets/portraits/maricuri.webp",
+      "complete": true,
+      "naturalWidth": 64,
+      "naturalHeight": 64,
+      "width": 48,
+      "height": 48,
+      "hash": "fbcd4ab0ca69907e3b3bec6bbbb167166ebf945ad29ccecfe2b47df5d817f47a"
+    },
+    "restored": {
+      "src": "assets/portraits/maricuri-rig.webp",
+      "complete": true,
+      "naturalWidth": 64,
+      "naturalHeight": 64,
+      "width": 48,
+      "height": 48,
+      "hash": "3e6cd553e0f02a00a0fc55fb6acfd8fcfaabcc29ecefe21267c89e93164a92f1"
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "665x203",
+      "legacy": "576x1280",
+      "back": "665x203"
+    },
+    "legacyChoice": {
+      "legacy": "[\"maricuri\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  },
+  "legacyFight": {
+    "attacks": [
+      {
+        "variant": "attacking1",
+        "depth": 4,
+        "durationMs": 1117,
+        "target": {
+          "x": 383,
+          "y": 455.96000000000004
+        },
+        "launches": [
+          {
+            "ms": 567,
+            "dx": 0,
+            "dy": -14,
+            "action": "attacking1",
+            "direction": "up",
+            "frame": 5,
+            "textureFrame": 76,
+            "error": 0
+          }
+        ],
+        "clouds": [
+          {
+            "ms": 1717,
+            "x": 383,
+            "y": 455.96000000000004,
+            "source": "Acid Flask",
+            "ownerActive": true
+          }
+        ],
+        "pulse": {
+          "ms": 1750,
+          "type": "poison",
+          "source": "Acid Flask",
+          "target": true,
+          "before": 100000,
+          "after": 99995.00682749772,
+          "text": "5"
+        },
+        "remaining": 0
+      },
+      {
+        "variant": "attacking2",
+        "depth": 4,
+        "durationMs": 1117,
+        "target": {
+          "x": 383,
+          "y": 455.96000000000004
+        },
+        "launches": [
+          {
+            "ms": 567,
+            "dx": 0,
+            "dy": -14,
+            "action": "attacking2",
+            "direction": "up",
+            "frame": 4,
+            "textureFrame": 111,
+            "error": 0
+          }
+        ],
+        "clouds": [
+          {
+            "ms": 1717,
+            "x": 383,
+            "y": 455.96000000000004,
+            "source": "Acid Flask",
+            "ownerActive": true
+          }
+        ],
+        "pulse": {
+          "ms": 1750,
+          "type": "poison",
+          "source": "Acid Flask",
+          "target": true,
+          "before": 99919.29113214549,
+          "after": 99913.90080399317,
+          "text": "5"
+        },
+        "remaining": 0
+      }
+    ],
+    "key": "maricuri-casting-up",
+    "frames": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "rate": 14,
+    "duration": 500,
+    "completions": [
+      500,
+      1000
+    ],
+    "recastCount": 2,
+    "launches": [
+      {
+        "ms": 0,
+        "dx": 0,
+        "dy": -14,
+        "action": "casting",
+        "direction": "up",
+        "frame": 1,
+        "textureFrame": 144,
+        "error": 0
+      },
+      {
+        "ms": 500,
+        "dx": 0,
+        "dy": -14,
+        "action": "casting",
+        "direction": "up",
+        "frame": 1,
+        "textureFrame": 144,
+        "error": 0
+      }
+    ],
+    "clouds": [
+      {
+        "ms": 1150,
+        "x": 378.5493433559826,
+        "y": 298.5542694671052,
+        "source": "Alchemical Detonation",
+        "ownerActive": true
+      },
+      {
+        "ms": 1650,
+        "x": 316.0989077636554,
+        "y": 387.316100810831,
+        "source": "Alchemical Detonation",
+        "ownerActive": false
+      }
+    ],
+    "damage": [
+      {
+        "ms": 1183,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 150,
+        "after": 139.69564786721858,
+        "text": "10"
+      },
+      {
+        "ms": 1183,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 180,
+        "after": 169.41239317179583,
+        "text": "11"
+      },
+      {
+        "ms": 1667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 139.69564786721858,
+        "after": 127.21675919739172,
+        "text": "10"
+      },
+      {
+        "ms": 1667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 169.41239317179583,
+        "after": 156.5206290020254,
+        "text": "13"
+      },
+      {
+        "ms": 1683,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99829.4439612862,
+        "after": 99823.22519006993,
+        "text": "6"
+      },
+      {
+        "ms": 1683,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 127.21675919739172,
+        "after": 120.87671807001759,
+        "text": "6"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99823.22519006993,
+        "after": 99816.18976580654,
+        "text": "7"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 120.87671807001759,
+        "after": 107.29265169024563,
+        "text": "14"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 107.29265169024563,
+        "after": 101.51425881239939,
+        "text": "6"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 101.51425881239939,
+        "after": 90.63423070202062,
+        "text": "11"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 156.5206290020254,
+        "after": 144.93130558305796,
+        "text": "12"
+      },
+      {
+        "ms": 2167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 144.93130558305796,
+        "after": 132.57449708949022,
+        "text": "12"
+      },
+      {
+        "ms": 2650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 90.63423070202062,
+        "after": 78.60176093847699,
+        "text": "12"
+      },
+      {
+        "ms": 2650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 132.57449708949022,
+        "after": 121.29088219904361,
+        "text": "11"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99816.18976580654,
+        "after": 99809.43964810854,
+        "text": "7"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99809.43964810854,
+        "after": 99803.66988912405,
+        "text": "6"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 78.60176093847699,
+        "after": 50.7902560537415,
+        "text": "28"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 50.7902560537415,
+        "after": 44.89754636265409,
+        "text": "28"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 44.89754636265409,
+        "after": 37.7582907078995,
+        "text": "28"
+      },
+      {
+        "ms": 2667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 121.29088219904361,
+        "after": 110.36953280106678,
+        "text": "11"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99803.66988912405,
+        "after": 99797.2803052689,
+        "text": "6"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 37.7582907078995,
+        "after": 26.43399886071567,
+        "text": "11"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 26.43399886071567,
+        "after": 20.82903934395376,
+        "text": "11"
+      },
+      {
+        "ms": 3150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 110.36953280106678,
+        "after": 97.0748320492526,
+        "text": "13"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99797.2803052689,
+        "after": 99790.4993760072,
+        "text": "7"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 20.82903934395376,
+        "after": 15.394206233634748,
+        "text": "11"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 15.394206233634748,
+        "after": 5.386229605623891,
+        "text": "11"
+      },
+      {
+        "ms": 3167,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 97.0748320492526,
+        "after": 82.98701207274799,
+        "text": "13"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99790.4993760072,
+        "after": 99783.71598553656,
+        "text": "7"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 5.386229605623891,
+        "after": -5.980214068681301,
+        "text": "11"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 82.98701207274799,
+        "after": 82.98701207274799,
+        "text": "14"
+      },
+      {
+        "ms": 3650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 82.98701207274799,
+        "after": 82.98701207274799,
+        "text": "14"
+      },
+      {
+        "ms": 3667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99783.71598553656,
+        "after": 99776.35172133033,
+        "text": "7"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99776.35172133033,
+        "after": 99768.90215661639,
+        "text": "7"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99768.90215661639,
+        "after": 99761.47056726339,
+        "text": "7"
+      },
+      {
+        "ms": 4150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 82.98701207274799,
+        "after": 82.98701207274799
+      },
+      {
+        "ms": 4650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99761.47056726339,
+        "after": 99754.2665625053,
+        "text": "7"
+      },
+      {
+        "ms": 4650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": false,
+        "before": 82.98701207274799,
+        "after": 68.47600072447108,
+        "text": "15"
+      },
+      {
+        "ms": 4667,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99754.2665625053,
+        "after": 99747.92478609606,
+        "text": "6"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99747.92478609606,
+        "after": 99740.99527947571,
+        "text": "7"
+      },
+      {
+        "ms": 5150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99740.99527947571,
+        "after": 99734.05014366763,
+        "text": "7"
+      },
+      {
+        "ms": 5650,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99734.05014366763,
+        "after": 99727.39103964854,
+        "text": "7"
+      },
+      {
+        "ms": 6150,
+        "type": "poison",
+        "source": "Alchemical Detonation",
+        "target": true,
+        "before": 99727.39103964854,
+        "after": 99721.26763677245,
+        "text": "6"
+      }
+    ],
+    "remaining": 0,
+    "manaHit": {
+      "manaBefore": 75,
+      "manaAfter": 0,
+      "impact": {
+        "action": "attacking2",
+        "direction": "left",
+        "frame": 4,
+        "textureFrame": 120
+      },
+      "displayed": {
+        "action": "casting",
+        "direction": "left",
+        "frame": 1,
+        "textureFrame": 153
+      },
+      "launches": [
+        {
+          "ms": 567,
+          "dx": 0,
+          "dy": -14,
+          "action": "casting",
+          "direction": "left",
+          "frame": 1,
+          "textureFrame": 153,
+          "source": "Alchemical Detonation",
+          "error": 0
+        },
+        {
+          "ms": 567,
+          "dx": 0,
+          "dy": -14,
+          "action": "attacking2",
+          "direction": "left",
+          "frame": 4,
+          "textureFrame": 120,
+          "source": "Acid Flask",
+          "error": 0
+        }
+      ]
+    }
+  }
+}

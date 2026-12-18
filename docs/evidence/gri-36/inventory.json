@@ -1210,6 +1210,186 @@
       }
     },
     {
+      "creature": "maricuri",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/maricuri.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 46804,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/maricuri.png",
+        "page": "665x203x4",
+        "rgbaBytes": 539980,
+        "rgbaKiB": 527.3,
+        "fileBytes": 202794,
+        "pngBytes": 155327,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 80
+      },
+      "rgbaRatio": 0.183,
+      "loadTime": {
+        "legacyMedianMs": 1784,
+        "atlasMedianMs": 1292,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-82/maricuri-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:41:39.566Z",
+        "atlasSha256": {
+          "png": "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff",
+          "json": "2d8e6f581672e695a40c5cd3d9f515604cae49f86180fe673ab7efca018f2e63"
+        }
+      }
+    },
+    {
+      "creature": "edno",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/edno.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 41161,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/edno.png",
+        "page": "1669x109x4",
+        "rgbaBytes": 727684,
+        "rgbaKiB": 710.6,
+        "fileBytes": 275712,
+        "pngBytes": 224233,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 84
+      },
+      "rgbaRatio": 0.247,
+      "loadTime": {
+        "legacyMedianMs": 717,
+        "atlasMedianMs": 517,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-85/edno-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:58:03.840Z",
+        "atlasSha256": {
+          "png": "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72",
+          "json": "186e7e04086f1fdbd408d87a2fcdd43eeff0d69ddf284c9a45b0f94ad5ac4776"
+        }
+      }
+    },
+    {
+      "creature": "lucio",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/lucio.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 37573,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/lucio.png",
+        "page": "706x299x4",
+        "rgbaBytes": 844376,
+        "rgbaKiB": 824.6,
+        "fileBytes": 264433,
+        "pngBytes": 212708,
+        "playedFrames": 136,
+        "namedFrames": 128,
+        "uniqueFrames": 88
+      },
+      "rgbaRatio": 0.286,
+      "loadTime": {
+        "legacyMedianMs": 299.9,
+        "atlasMedianMs": 104,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-79/lucio-check.json#load",
+        "measuredAt": "2026-12-18T04:06:17.151Z",
+        "atlasSha256": {
+          "png": "cc4c8b76883d8b1b9f511ed0a24aba902f9f5d6f0bf16437b411ce141aa53388",
+          "json": "8ef6536e31b0511c03a6ec9f31f5031098d4b55639a8042a82bc700ad63802ce"
+        }
+      }
+    },
+    {
+      "creature": "antonio",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/antonio.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 43070,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/antonio.png",
+        "page": "417x497x4",
+        "rgbaBytes": 828996,
+        "rgbaKiB": 809.6,
+        "fileBytes": 251925,
+        "pngBytes": 204554,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 84
+      },
+      "rgbaRatio": 0.281,
+      "loadTime": {
+        "legacyMedianMs": 1617,
+        "atlasMedianMs": 915,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-81/antonio-check.json#loadRows",
+        "measuredAt": "2026-12-18T03:17:06Z",
+        "atlasSha256": {
+          "png": "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208",
+          "json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
+        }
+      }
+    },
+    {
+      "creature": "sorita",
+      "kind": "character",
+      "before": {
+        "visual": "spritesheets/characters/sorita.svg",
+        "layout": "svg",
+        "page": "576x1280x4",
+        "rgbaBytes": 2949120,
+        "rgbaKiB": 2880,
+        "fileBytes": 40306,
+        "frames": 128
+      },
+      "after": {
+        "visual": "spritesheets/characters/sorita.png",
+        "page": "765x312x4",
+        "rgbaBytes": 954720,
+        "rgbaKiB": 932.3,
+        "fileBytes": 263772,
+        "pngBytes": 212142,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 100
+      },
+      "rgbaRatio": 0.324,
+      "loadTime": {
+        "legacyMedianMs": 2399.8,
+        "atlasMedianMs": 1638.1,
+        "runs": 7,
+        "evidence": "docs/evidence/gri-84/sorita-check.json#load",
+        "measuredAt": "2026-12-18T03:20:57.476Z",
+        "atlasSha256": {
+          "png": "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3",
+          "json": "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
+        }
+      }
+    },
+    {
       "creature": "slime",
       "kind": "monster",
       "before": {

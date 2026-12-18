@@ -181,13 +181,15 @@ CharacterRegistry.register("silvia", Silvia, rigAtlasVisualOrSvg("silvia"))
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("clover", Clover, rigAtlasVisualOrSvg("clover"))
 CharacterRegistry.register("saulo", Saulo, rigAtlasVisualOrSvg("saulo"))
-CharacterRegistry.register("lucio", Lucio, SvgSpritesheetCreatureVisualDefinition.character("lucio"))
+// Rig atlas (GRI-79), or his SVG sheet per the debug menu choice; without his `RIG_ATLAS_MIGRATIONS`
+// entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
+CharacterRegistry.register("lucio", Lucio, rigAtlasVisualOrSvg("lucio"))
 // Rig atlas (GRI-80), or her SVG sheet per the debug menu choice; without her `RIG_ATLAS_MIGRATIONS`
 // entry, `rigAtlasVisualOrSvg` registers the SVG sheet again (reverted for good).
 CharacterRegistry.register("nala", Nala, rigAtlasVisualOrSvg("nala"))
-CharacterRegistry.register("antonio", Antonio, SvgSpritesheetCreatureVisualDefinition.character("antonio"))
-CharacterRegistry.register("maricuri", Maricuri, SvgSpritesheetCreatureVisualDefinition.character("maricuri"))
+CharacterRegistry.register("antonio", Antonio, rigAtlasVisualOrSvg("antonio"))
+CharacterRegistry.register("maricuri", Maricuri, rigAtlasVisualOrSvg("maricuri"))
 CharacterRegistry.register("rodolfo", Rodolfo, SvgSpritesheetCreatureVisualDefinition.character("rodolfo"))
-CharacterRegistry.register("sorita", Sorita, SvgSpritesheetCreatureVisualDefinition.character("sorita"))
+CharacterRegistry.register("sorita", Sorita, rigAtlasVisualOrSvg("sorita"))
 CharacterRegistry.register("iago", Iago, migratedCreatureVisual("iago"))
-CharacterRegistry.register("edno", Edno, SvgSpritesheetCreatureVisualDefinition.character("edno"))
+CharacterRegistry.register("edno", Edno, rigAtlasVisualOrSvg("edno"))

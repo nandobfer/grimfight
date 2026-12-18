@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="rose" x2=".85" y2=".55"><stop stop-color="#ff98b5"/><stop offset=".44" stop-color="#de5084"/><stop offset="1" stop-color="#75173e"/></linearGradient>
+  <linearGradient id="wine" x2=".9" y2=".4"><stop stop-color="#b63260"/><stop offset=".6" stop-color="#76143d"/><stop offset="1" stop-color="#420f29"/></linearGradient>
+  <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#ffffad"/><stop offset=".5" stop-color="#ffcf60"/><stop offset="1" stop-color="#aa5122"/></linearGradient>
+  <linearGradient id="leather"><stop stop-color="#643346"/><stop offset=".6" stop-color="#331c31"/><stop offset="1" stop-color="#190f20"/></linearGradient>
+  <linearGradient id="skin" x2=".75" y2=".6"><stop stop-color="#ffe0a6"/><stop offset=".64" stop-color="#edac78"/><stop offset="1" stop-color="#b96b50"/></linearGradient>
+  <g id="f-shadow"><ellipse cx="32" cy="56" rx="12" ry="2.5" opacity=".32"/></g>
+  <g id="b-shadow"><use href="#f-shadow"/></g><g id="s-shadow"><use href="#f-shadow"/></g>
+  <g id="thigh"><path fill="url(#leather)" d="M-2.6-1Q-3 3-1.8 7H1.8Q3 2 2.5-1Z"/></g>
+  <g id="shin"><path fill="url(#leather)" d="M-2-1H2L1.6 4H-1.6Z"/><path stroke="#d99141" d="M-2 0L2 .6"/></g>
+  <g id="boot"><path fill="url(#leather)" d="M-1.8-2H1.7L2 1.2H-3.5Q-3.6 0-2-.5Z"/><path stroke="#ae6472" stroke-width=".55" d="M-3 .5L-1 0"/></g>
+  <g id="f-thighL"><use href="#thigh" x="28.5" y="44"/></g><g id="f-thighR"><use href="#thigh" x="35.5" y="44"/></g>
+  <g id="f-shinL"><use href="#shin" x="28.5" y="50"/></g><g id="f-shinR"><use href="#shin" x="35.5" y="50"/></g>
+  <g id="f-bootL"><use href="#boot" x="28.5" y="54"/></g><g id="f-bootR"><use href="#f-bootL" transform="translate(64) scale(-1 1)"/></g>
+  <g id="b-thighL"><use href="#f-thighL"/></g><g id="b-thighR"><use href="#f-thighR"/></g>
+  <g id="b-shinL"><use href="#f-shinL"/></g><g id="b-shinR"><use href="#f-shinR"/></g>
+  <g id="b-bootL"><use href="#f-bootL"/></g><g id="b-bootR"><use href="#f-bootR"/></g>
+  <g id="s-thighL"><use href="#thigh" x="30" y="44"/></g><g id="s-thighR"><use href="#thigh" x="34" y="44"/></g>
+  <g id="s-shinL"><use href="#shin" x="29.5" y="50"/></g><g id="s-shinR"><use href="#shin" x="34" y="50"/></g>
+  <g id="s-bootL"><use href="#boot" x="29" y="54"/></g><g id="s-bootR"><use href="#boot" x="34" y="54"/></g>
+  <g id="b-tails"><path fill="url(#wine)" d="M26.8 39Q25 44 22.5 48Q32 51 41.5 48Q38 43 37.2 39Z"/><path d="M24 47Q32 49.8 40 47" stroke="#eb9660" fill="none" stroke-width=".8"/></g>
+  <g id="f-tails"><use href="#b-tails"/><path fill="url(#rose)" d="M26 40L37 39Q33 45 27 48L24 47Z"/><path d="M36 41Q33 45 27 48" fill="none" stroke="#ffca63" stroke-width=".8"/></g>
+  <g id="s-tails"><path fill="url(#wine)" d="M28 39Q25 45 26 47Q33 50 42 49Q37 44 36 39Z"/><path d="M26 46Q30 48 40 48" fill="none" stroke="#ffca63"/></g>
+  <g id="neck"><path fill="url(#skin)" d="M29.9 23H34Q33 29 36 29L32 33L28 29Q31 28 29.9 23"/></g>
+  <g id="b-coat"><use href="#neck"/><path fill="url(#wine)" d="M24 30Q25 28 29 28L32 30L35 28Q39 28 40 31L37 37L38 42Q32 44 26 42L27 37Z"/><path fill="url(#rose)" d="M25 30L28 27L32 31L36 27L39 30L32 34Z"/><path fill="url(#leather)" d="M26 37Q32 38 38 37V41H26Z"/><path d="M26 39H38" stroke="#ffce62" stroke-width="1.5"/></g>
+  <g id="f-coat"><use href="#b-coat"/><path fill="url(#rose)" d="M26 29Q31 30 37 37Q30 39 26 36Q24 34 26 29Z"/><path fill="url(#wine)" d="M38 29Q33 32 28 37L37 37Q40 35 38 29Z"/><path d="M38 29L28 37" stroke="#ffba65" stroke-width=".75"/><path d="M32 37L34 39L32 41L30 39Z" fill="url(#gold)"/><circle cx="32" cy="31.4" r="1.4" fill="url(#gold)"/></g>
+  <g id="s-coat"><use href="#neck"/><path fill="url(#rose)" d="M28 28Q36 27 37 31L36 38L37 42H27L28 37Q23 35 28 28Z"/><path d="M27 39H37" stroke="#421124" stroke-width="3"/><path d="M27 39H37" stroke="#ffce62" stroke-width="1.5"/></g>
+  <g id="sleeve"><path fill="url(#rose)" d="M-2 0Q0-4 2 0L1.6 7H-1.7Z"/><path stroke="#ffbb61" d="M-2 2H2"/></g>
+  <g id="cuff"><path fill="url(#leather)" d="M-2-1H2L1.4 5H-1.4Z"/><path d="M-2 0L2 1M-1.5 3.6H1.5" stroke="#e99e48" stroke-width=".8"/></g>
+  <g id="hand"><path fill="url(#skin)" d="M-1.4-1.3Q1.6-2 1.7 0Q2 2 0 2Q-2 2-1.4-1.3"/></g>
+  <g id="f-sleeveL"><use href="#sleeve" transform="translate(25.5 31) rotate(22)"/></g><g id="f-sleeveR"><use href="#sleeve" transform="translate(38.5 31) rotate(-22)"/></g>
+  <g id="f-cuffL"><use href="#cuff" transform="translate(23 37) rotate(12)"/></g><g id="f-cuffR"><use href="#cuff" transform="translate(41 37) rotate(-12)"/></g>
+  <g id="f-handL"><use href="#hand" x="22" y="41.5"/></g><g id="f-handR"><use href="#hand" x="42" y="41.5"/></g>
+  <g id="b-sleeveL"><use href="#f-sleeveL"/></g><g id="b-sleeveR"><use href="#f-sleeveR"/></g>
+  <g id="b-cuffL"><use href="#f-cuffL"/></g><g id="b-cuffR"><use href="#f-cuffR"/></g>
+  <g id="b-handL"><use href="#f-handL"/></g><g id="b-handR"><use href="#f-handR"/></g>
+  <g id="s-sleeveL"><use href="#sleeve" transform="translate(30.5 31) rotate(9)"/></g><g id="s-sleeveR"><use href="#sleeve" x="35" y="31"/></g>
+  <g id="s-cuffL"><use href="#cuff" x="29.5" y="37"/></g><g id="s-cuffR"><use href="#cuff" x="35" y="37"/></g>
+  <g id="s-handL"><use href="#hand" x="29" y="41.5"/></g><g id="s-handR"><use href="#hand" x="35" y="41.5"/></g>
+  <g id="knife"><path fill="#e4f6ff" d="M-1.6-2Q-2-8 0-14Q2-8 1.6-2Z"/><path fill="#788ac3" d="M0-13L1.7-3H0Z"/><path d="M-3-3Q0-2 3-3L2-1.5H-2Z" fill="url(#gold)"/><circle cy="2" r="1" fill="#ffc54e"/></g>
+  <g id="f-dagger"><use href="#knife" x="42" y="41.5"/></g><g id="b-dagger"><use href="#f-dagger"/></g><g id="s-dagger"><use href="#knife" x="29" y="41.5"/></g>
+</svg>

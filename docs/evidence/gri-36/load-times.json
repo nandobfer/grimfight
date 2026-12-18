@@ -177,6 +177,61 @@
         "json": "574acebdad1285d88d3f0d0de51ec9697daa1017d865c7ecf0c480035cee5e95"
       }
     },
+    "maricuri": {
+      "legacyMedianMs": 1784,
+      "atlasMedianMs": 1292,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-82/maricuri-check.json#loadRows",
+      "measuredAt": "2026-12-18T03:41:39.566Z",
+      "atlasSha256": {
+        "png": "075a89c6ecc25612ebb01355c9ce8296c6a7346456ba2673dedcaea1e8b9a1ff",
+        "json": "2d8e6f581672e695a40c5cd3d9f515604cae49f86180fe673ab7efca018f2e63"
+      }
+    },
+    "edno": {
+      "legacyMedianMs": 717,
+      "atlasMedianMs": 517,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-85/edno-check.json#loadRows",
+      "measuredAt": "2026-12-18T03:58:03.840Z",
+      "atlasSha256": {
+        "png": "9430db1371de4d22533d09e65e31537d9da1d2a4192c070f38fe5de25b880f72",
+        "json": "186e7e04086f1fdbd408d87a2fcdd43eeff0d69ddf284c9a45b0f94ad5ac4776"
+      }
+    },
+    "lucio": {
+      "legacyMedianMs": 299.9,
+      "atlasMedianMs": 104,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-79/lucio-check.json#load",
+      "measuredAt": "2026-12-18T04:06:17.151Z",
+      "atlasSha256": {
+        "png": "cc4c8b76883d8b1b9f511ed0a24aba902f9f5d6f0bf16437b411ce141aa53388",
+        "json": "8ef6536e31b0511c03a6ec9f31f5031098d4b55639a8042a82bc700ad63802ce"
+      }
+    },
+    "antonio": {
+      "legacyMedianMs": 1617,
+      "atlasMedianMs": 915,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-81/antonio-check.json#loadRows",
+      "measuredAt": "2026-12-18T03:17:06Z",
+      "atlasSha256": {
+        "png": "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208",
+        "json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
+      }
+    },
+    "sorita": {
+      "legacyMedianMs": 2399.8,
+      "atlasMedianMs": 1638.1,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-84/sorita-check.json#load",
+      "measuredAt": "2026-12-18T03:20:57.476Z",
+      "atlasSha256": {
+        "png": "5101e2b20f52f49e4c2984b5762d0b3ca22cbf8abb75409a0e91fdb9e76c0aa3",
+        "json": "534758d5de15fdc822d32dfaefb06128ba3bda3875477a1e3f603c3675ce1a48"
+      }
+    },
     "slime": {
       "legacyMedianMs": 81.7,
       "atlasMedianMs": 494.9,

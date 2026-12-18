@@ -3,6 +3,23 @@ export interface MaricuriPoint {
     y: number
 }
 
+// Centers of the handL release effects in the untrimmed frame. MaricuriRig.test
+// checks these samples against the posed skeleton, including the mirrored view.
+export const MARICURI_RELEASE_POINTS: Readonly<Record<string, MaricuriPoint | undefined>> = {
+    casting_up_0: { x: 12.87, y: 23.77 },
+    casting_down_0: { x: 27.20, y: 42.31 },
+    casting_left_0: { x: 15.95, y: 30.24 },
+    casting_right_0: { x: 48.05, y: 30.24 },
+    attacking1_up_3: { x: 12.90, y: 23.79 },
+    attacking1_down_3: { x: 27.37, y: 41.92 },
+    attacking1_left_3: { x: 15.84, y: 30.11 },
+    attacking1_right_3: { x: 48.16, y: 30.11 },
+    attacking2_up_3: { x: 11.90, y: 26.16 },
+    attacking2_down_3: { x: 27.30, y: 41.43 },
+    attacking2_left_3: { x: 16.83, y: 33.47 },
+    attacking2_right_3: { x: 47.17, y: 33.47 },
+}
+
 export interface MaricuriBounds {
     left: number
     top: number

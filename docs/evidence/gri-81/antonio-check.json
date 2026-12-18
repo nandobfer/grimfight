@@ -1,0 +1,388 @@
+{
+  "browser": "Chromium 160.0.8195.19",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "antonio": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 800,
+      "antonio": 20,
+      "textures": [
+        "preview-compare-atlas-antonio",
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-saulo",
+        "preview-compare-atlas-silvia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        1528,
+        890,
+        914,
+        1368,
+        915,
+        899,
+        1395
+      ],
+      "medianMs": 915,
+      "pages": [
+        {
+          "width": 417,
+          "height": 497
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        1617,
+        980,
+        1987,
+        1721,
+        1304,
+        1782,
+        1415
+      ],
+      "medianMs": 1617,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "antonio",
+      "visual": "legacy",
+      "medianMs": 1617,
+      "samples": [
+        1617,
+        980,
+        1987,
+        1721,
+        1304,
+        1782,
+        1415
+      ],
+      "files": {
+        "spritesheets/characters/antonio.svg": "e39f60b45e9f9b4a38c11f3824e74b6eb995413fec53a23f5189c361745b59cc"
+      }
+    },
+    {
+      "creature": "antonio",
+      "visual": "atlas",
+      "medianMs": 915,
+      "samples": [
+        1528,
+        890,
+        914,
+        1368,
+        915,
+        899,
+        1395
+      ],
+      "files": {
+        "spritesheets/characters/antonio.png": "648ccafd96663bba4e8cf157e507ce5ce23d457cb7c8076282c3306af1a4c208",
+        "spritesheets/characters/antonio.json": "ed3f5bb8f42a0cb15fd23995bb2de0bc808c66b39c931e76de9cd048afcefbd6"
+      }
+    }
+  ],
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 417,
+      "height": 497
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          {
+            "frame": 5,
+            "key": "antonio-attacking1-up",
+            "tick": 30,
+            "target": "zombie",
+            "x": 383,
+            "y": 487.96000000000004,
+            "damage": 21.30362661416345,
+            "lost": 21.303626614163477,
+            "text": [
+              {
+                "x": 384,
+                "y": 469.96000000000004,
+                "value": "21"
+              }
+            ],
+            "fx": [
+              {
+                "frame": 5,
+                "births": [
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "expected": 5,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          {
+            "frame": 4,
+            "key": "antonio-attacking2-up",
+            "tick": 30,
+            "target": "zombie",
+            "x": 383,
+            "y": 487.96000000000004,
+            "damage": 44.07879411174474,
+            "lost": 44.07879411174474,
+            "text": [
+              {
+                "x": 384,
+                "y": 469.96000000000004,
+                "value": "44"
+              }
+            ],
+            "fx": [
+              {
+                "frame": 4,
+                "births": [
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  },
+                  {
+                    "x": 383,
+                    "y": 487.96000000000004
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "expected": 4,
+        "durationMs": 1000,
+        "expectedMs": 1000
+      }
+    ]
+  },
+  "swarm": {
+    "cast": {
+      "key": "antonio-casting-up",
+      "facing": "up",
+      "frames": 7,
+      "rate": 14,
+      "repeat": 0,
+      "eggs": 3,
+      "consumed": true,
+      "healed": true,
+      "ants": [
+        {
+          "dx": 2.294348778528615,
+          "dy": 5.92786962706225,
+          "depth": 10,
+          "aimed": true
+        },
+        {
+          "dx": 5.108632996613267,
+          "dy": -5.532845909633238,
+          "depth": 10,
+          "aimed": true
+        },
+        {
+          "dx": -5.818534274144099,
+          "dy": 3.599037580886943,
+          "depth": 10,
+          "aimed": true
+        },
+        {
+          "dx": -1.8220030281237882,
+          "dy": 5.939180342104692,
+          "depth": 10,
+          "aimed": true
+        }
+      ]
+    },
+    "timing": {
+      "visible": [
+        1
+      ],
+      "ticks": 1,
+      "next": "antonio-attacking1-up",
+      "effects": {
+        "heal": 0,
+        "cast": 0,
+        "ants": 0,
+        "consumed": 0
+      }
+    }
+  },
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/antonio-rig.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "rendered": [
+        48,
+        48
+      ],
+      "sha256": "3b7ff3239cf6536e7ea136c467786a9da43dc75736d73a7ba37c29883fbf210c"
+    },
+    "legacy": {
+      "src": "assets/portraits/antonio.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "rendered": [
+        48,
+        48
+      ],
+      "sha256": "1ffdab018594cce8fef6339dc0db55a7ce75f929fd2c04bd91b931dc83a1ccf1"
+    },
+    "back": {
+      "src": "assets/portraits/antonio-rig.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "rendered": [
+        48,
+        48
+      ],
+      "sha256": "3b7ff3239cf6536e7ea136c467786a9da43dc75736d73a7ba37c29883fbf210c"
+    }
+  },
+  "reversal": {
+    "textures": {
+      "before": "417x497",
+      "legacy": "576x1280",
+      "back": "417x497"
+    },
+    "legacyChoice": {
+      "legacy": "[\"antonio\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}
