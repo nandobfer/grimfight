@@ -40,6 +40,7 @@ import { STATIKK_POSES, STATIKK_RIG, STATIKK_SKIN } from "../../assets-src/creat
 import { ROBILTON_POSES, ROBILTON_RIG, ROBILTON_SKIN } from "../../assets-src/creatures/robilton/robilton.skin.ts"
 import { MELISANDRE_POSES, MELISANDRE_RIG, MELISANDRE_SKIN } from "../../assets-src/creatures/melisandre/melisandre.skin.ts"
 import { GROK_POSES, GROK_RIG, GROK_SKIN } from "../../assets-src/creatures/grok/grok.skin.ts"
+import { SAULO_POSES, SAULO_RIG, SAULO_SKIN } from "../../assets-src/creatures/saulo/saulo.skin.ts"
 import { rigAtlasPaths, rigPortraitPath, type RigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration.ts"
 import { ARTHAS_ATTACK_SHEET, FREUD_ATTACK_SHEET, LALATINA_ATTACK_SHEET, STATIKK_ATTACK_SHEET, type LegacyAttackSheet } from "../../src/game/creature/visual/LegacyAttackSheets.ts"
 import { RENO_LEGACY_ATTACK_ROWS } from "../../src/game/creature/visual/LegacyClassAttacks.ts"
@@ -634,6 +635,18 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         // Standard LPC rows: the atlas is `characters/grok-rig.*`; the LPC `characters/grok.png` stays for the reversal (GRI-54).
         ...characterPaths("grok", "lpc"),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "saulo",
+        kind: "character",
+        rig: SAULO_RIG,
+        skin: SAULO_SKIN,
+        poses: SAULO_POSES,
+        skinDir: "assets-src/creatures/saulo",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...characterPaths("saulo"),
         initialFrame: INITIAL_FRAME,
     },
 ]

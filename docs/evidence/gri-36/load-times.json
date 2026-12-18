@@ -132,6 +132,17 @@
         "png": "fa5b831a0dcfbcc670c4175b93e741e953d83c6983cf07851e3dd6f109dc1ff7",
         "json": "fbe475a9b540499db0541b5d5b725a41c440fa701950b155ee33f6a20fee8b28"
       }
+    },
+    "saulo": {
+      "legacyMedianMs": 294.2,
+      "atlasMedianMs": 360.8,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-78/saulo-check.json#load",
+      "measuredAt": "2026-12-18T01:49:27.789Z",
+      "atlasSha256": {
+        "png": "96bef427bb6a146b70dff262e0322e3d7a447bdb30cbd7581b3f4725762f1650",
+        "json": "188677a55810f09c2ea5f18fe344e1a015bd3b9ff10e47738b949f9b971c70e8"
+      }
     }
   }
 }

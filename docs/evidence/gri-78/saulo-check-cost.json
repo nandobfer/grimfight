@@ -1,0 +1,185 @@
+{
+  "url": "http://127.0.0.1:7156/",
+  "checkedAt": "2026-12-18T01:55:58.780Z",
+  "environment": {
+    "platform": "Linux 7.0.0-44-generic",
+    "cpus": 8,
+    "cpu": "AMD EPYC 9355P 32-Core Processor",
+    "browser": "chromium 159.0.8154.6",
+    "viewport": "1600x1000",
+    "renderer": "WebGL (SwiftShader, headless)"
+  },
+  "cost": {
+    "saulo": {
+      "atlas": {
+        "condition": "state === \"fighting\" and the whole roster (saulo, saulo, saulo, saulo, saulo, saulo vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 221,
+        "referenceFrames": 221,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 221,
+        "stepMedianMs": 6.5,
+        "stepP95Ms": 62,
+        "frameIntervalMedianMs": 411.6,
+        "frameIntervalP95Ms": 858.7
+      },
+      "legacy": {
+        "condition": "state === \"fighting\" and the whole roster (saulo, saulo, saulo, saulo, saulo, saulo vs skeleton, skeleton, skeleton) alive; metrics over the longest contiguous segment",
+        "totalFrames": 182,
+        "referenceFrames": 182,
+        "segments": 1,
+        "discardedSegments": 0,
+        "measuredFrames": 182,
+        "stepMedianMs": 7.7,
+        "stepP95Ms": 63.9,
+        "frameIntervalMedianMs": 508.1,
+        "frameIntervalP95Ms": 797.2
+      }
+    }
+  },
+  "reversal": {
+    "start": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri78-dranho-2@1",
+          "iago#gri78-iago-1@1",
+          "saulo#gri78-saulo-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "saulo": "874x242"
+      },
+      "sauloPortrait": "portraits/saulo-rig.webp",
+      "legacyChoice": null
+    },
+    "beforeSwitch": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri78-dranho-2@1",
+          "iago#gri78-iago-1@1",
+          "saulo#gri78-saulo-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "saulo": "874x242"
+      },
+      "sauloPortrait": "portraits/saulo-rig.webp",
+      "legacyChoice": null
+    },
+    "asLegacy": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri78-dranho-2@1",
+          "iago#gri78-iago-1@1",
+          "saulo#gri78-saulo-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "saulo": "576x1280"
+      },
+      "sauloPortrait": "portraits/saulo.webp",
+      "legacyChoice": "[\"saulo\"]"
+    },
+    "beforeBack": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri78-dranho-2@1",
+          "iago#gri78-iago-1@1",
+          "saulo#gri78-saulo-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "saulo": "576x1280"
+      },
+      "sauloPortrait": "portraits/saulo.webp",
+      "legacyChoice": "[\"saulo\"]"
+    },
+    "backToAtlas": {
+      "hydrated": {
+        "floor": 1,
+        "gold": 1,
+        "lives": 10,
+        "team": [
+          "dranho#gri78-dranho-2@1",
+          "iago#gri78-iago-1@1",
+          "saulo#gri78-saulo-0@1"
+        ],
+        "items": []
+      },
+      "textures": {
+        "dranho": "1004x230",
+        "iago": "842x273",
+        "jacrost": "724x336",
+        "zombie": "830x241",
+        "skeleton": "1229x152",
+        "saulo": "874x242"
+      },
+      "sauloPortrait": "portraits/saulo-rig.webp",
+      "legacyChoice": null
+    },
+    "historyAvatar": {
+      "atlasBefore": {
+        "src": "/assets/portraits/saulo-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "1257e2551fd188d6bec46b2261053ffa54449813889fe245c3f2e438c4d16575"
+      },
+      "legacy": {
+        "src": "/assets/portraits/saulo.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "464252d592fac0905c4080536df6129134ee4ddd8a21c7f5789b0534e5ed40fc"
+      },
+      "atlas": {
+        "src": "/assets/portraits/saulo-rig.webp",
+        "complete": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "rendered": "48x48",
+        "sha256": "1257e2551fd188d6bec46b2261053ffa54449813889fe245c3f2e438c4d16575"
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}
