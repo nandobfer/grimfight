@@ -1,6 +1,6 @@
 # UI Debug Menu
 
-`DebugArena` envia intenções para `Game.applyArena` e mostra limites, ocupação, zonas e erros da transição. [Roteiro de experimentação](../docs/arenas.md).
+`DebugArena` envia tamanho, tema e seed para `Game.applyArena` e mostra limites, ocupação, zonas e erros da transição. Mantendo o tamanho, a cena delega a `applyArenaTheme` sem reiniciar a partida. O confronto de demonstração sempre reconstrói a preparação. [Roteiro de experimentação](../docs/arenas.md).
 
 ## Features
 

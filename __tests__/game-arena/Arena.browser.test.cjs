@@ -1,36 +1,231 @@
 // Against pnpm dev-nolog with playwright-core on NODE_PATH:
 // pnpm exec node --test __tests__/game-arena/Arena.browser.test.cjs
-const { test, before, after } = require('node:test')
-const assert = require('node:assert/strict')
-const { chromium } = require('playwright-core')
+const { test, before, after } = require("node:test")
+const assert = require("node:assert/strict")
+const { chromium } = require("playwright-core")
 
 let browser
-before(async () => { browser = await chromium.launch() })
+before(async () => {
+    browser = await chromium.launch()
+})
 after(async () => browser?.close())
 
-async function start(t) {
-    const page = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 720 } })
-    page.on('pageerror', error => t.diagnostic(error.stack))
-    t.after(() => page.close())
-    await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:8080')
-    await page.evaluate(async () => {
-        const { EventBus } = await import('/src/game/tools/EventBus.ts')
-        const { arenas } = await import('/src/game/systems/Arena/ArenaPresets.ts')
-        EventBus.on('game-ready', scene => { window.scene = scene })
-        window.switchArena = (index, demo = false) => new Promise(resolve => {
-            EventBus.once('game-ready', () => resolve(true))
-            scene.applyArena(arenas[index] ?? null, demo)
-        })
+async function start(t, controlledPreset = -1) {
+    const context = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 720 } })
+    const page = await context.newPage()
+    page.on("pageerror", (error) => t.diagnostic(error.stack))
+    t.after(() => context.close())
+    await page.addInitScript(() => {
+        let n = 104
+        Date.now = () => 1730000000000
+        Math.random = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
     })
-    await page.getByRole('button', { name: /Nova Masmorra/i }).click()
-    await page.locator('#arena-store').waitFor()
+    await page.goto(process.env.PREVIEW_URL ?? "http://localhost:8080")
+    await page.evaluate(async (controlledPreset) => {
+        const { EventBus } = await import("/src/game/tools/EventBus.ts")
+        const { arenas } = await import("/src/game/systems/Arena/ArenaPresets.ts")
+        window.bus = EventBus
+        window.presets = arenas
+        EventBus.on("game-ready", (scene) => {
+            window.scene = scene
+            // Stop before the first idle tick: a variable number of idle steps changes
+            // the physics accumulator and attack animation phases before combat.
+            if (scene.arena.definition === arenas[controlledPreset]) scene.events.once("create", () => scene.sys.pause())
+        })
+        window.switchArena = (index, demo = false) =>
+            new Promise((resolve) => {
+                EventBus.once("game-ready", () => resolve(true))
+                scene.applyArena(arenas[index] ?? null, demo)
+            })
+    }, controlledPreset)
+    const startButton = page.getByRole("button", { name: /Nova Masmorra/i })
+    await startButton.waitFor()
+    await startButton.click()
+    await page.locator("#arena-store").waitFor()
     return page
 }
 
+test("scene survives visual edits, twenty swaps, refusal and another tab", async (t) => {
+    const page = await start(t)
+    await page.getByLabel("Open debug menu").click()
+    await page.locator("#arena-theme").selectOption("infernal-throne")
+    await page.locator("#arena-seed").fill("73")
+    await page.getByLabel("Mostrar zonas").check()
+    await page.getByRole("button", { name: "Aplicar arena" }).click()
+    const original = { theme: "infernal-throne", seed: 73 }
+    assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
+    await page.evaluate(() => switchArena(1, true))
+    const stats = await page.evaluate(() => {
+        scene.graphicsQuality.setPreset("normal")
+        const grid = scene.grid,
+            units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()],
+            storage = JSON.stringify(localStorage)
+        const random = Phaser.Math.RND.state(),
+            next = Phaser.Math.RND.frac()
+        Phaser.Math.RND.state(random)
+        const counts = () => ({
+            rooms: scene.textures.getTextureKeys().filter((k) => k.startsWith("room:")).length,
+            lights: scene.lights.lights.length,
+            display: scene.children.length,
+            scene: scene.events.eventNames().reduce((n, k) => n + scene.events.listenerCount(k), 0),
+            bus: bus.eventNames().reduce((n, k) => n + bus.listenerCount(k), 0),
+        })
+        const before = counts(),
+            times = []
+        for (let i = 0; i < 22; i++) {
+            scene.graphicsQuality.setPreset(["normal", "low", "high"][i % 3])
+            const start = performance.now()
+            scene.applyArenaTheme({ theme: i % 2 ? "infernal-throne" : "dark-dungeon", seed: i })
+            times.push(performance.now() - start)
+            if (counts().rooms !== 1) throw Error("abandoned texture")
+        }
+        scene.applyArenaTheme({ theme: "infernal-throne", seed: 73 })
+        scene.graphicsQuality.setPreset("normal")
+        const image = scene.background
+        scene.applyArenaTheme(scene.arenaDebug.appearance)
+        let refused = false
+        try {
+            scene.applyArena(presets[0], false, { theme: "dark-dungeon", seed: 1 })
+        } catch {
+            refused = true
+        }
+        return {
+            before,
+            after: counts(),
+            times,
+            ok:
+                refused &&
+                scene.arenaDebug.zones &&
+                storage === JSON.stringify(localStorage) &&
+                scene.background === image &&
+                scene.grid === grid &&
+                units.length === 21 &&
+                units.every((u) => u.active) &&
+                random === Phaser.Math.RND.state() &&
+                next === Phaser.Math.RND.frac(),
+            appearance: scene.arenaDebug.appearance,
+        }
+    })
+    t.diagnostic(JSON.stringify(stats))
+    assert.deepEqual(stats.before, stats.after)
+    assert.ok(stats.ok)
+    assert.deepEqual(stats.appearance, original)
+    const other = await page.context().newPage()
+    await other.goto(page.url())
+    await other.evaluate(() => {
+        const progress = JSON.parse(localStorage.progress)
+        progress.playerGold = 333
+        localStorage.progress = JSON.stringify(progress)
+    })
+    const saved = await other.evaluate(() => localStorage.progress)
+    await page.evaluate(() => switchArena(2))
+    assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
+    const actions = await page.evaluate(() => {
+        const { store, bench } = scene.playerTeam
+        const bought = store.buy(store.items[0]),
+            unit = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
+        if (!unit) return { bought }
+        const item = Array.from(scene.availableItems)[0]
+        unit.equipItem(item)
+        const equipped = unit.items.has(item),
+            benched = unit.onBenchDrop(),
+            summoned = bench.summon(unit.id)
+        const back = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
+        return { bought, equipped, benched, summoned: !!summoned, sold: !!back && store.sell(back) }
+    })
+    assert.deepEqual(actions, { bought: true, equipped: true, benched: true, summoned: true, sold: true })
+    await page.evaluate(() => {
+        scene.applyArenaTheme({ theme: "dark-dungeon", seed: 2 })
+        return switchArena(-1)
+    })
+    assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
+    assert.equal(await other.evaluate(() => localStorage.progress), saved)
+    await other.close()
+})
+
+for (const index of [0, 1, 2])
+    test(`controlled combat is identical across themes: ${index}`, async (t) => {
+        const run = async (theme) => {
+            const page = await start(t, index)
+            if (index) await page.evaluate((i) => switchArena(i, true), index)
+            const result = await page.evaluate((theme) => {
+                const game = scene.game
+                game.loop.sleep()
+                if (!scene.sys.isPaused() || scene.combatClock.nowMs !== 0) throw Error("uncontrolled idle frame")
+                scene.sys.resume()
+                game.headlessStep(game.loop.now, 1000 / 60)
+                const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
+                const initial = units.map((u) => [
+                    u.name,
+                    u.x,
+                    u.y,
+                    u.body.width,
+                    u.body.height,
+                    u.body.offset.x,
+                    u.body.offset.y,
+                    [...u.items].map((item) => item.name),
+                ])
+                let time = Date.now(),
+                    n = 109,
+                    frame = 0
+                Date.now = () => time
+                Math.random = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
+                Phaser.Math.RND.sow(["combat"])
+                scene.applyArenaTheme({ theme, seed: 99 })
+                const room = scene.background,
+                    events = []
+                units.forEach((u, i) => {
+                    for (const method of ["takeDamage", "heal", "onAttackLand"]) {
+                        const original = u[method]
+                        u[method] = function (...args) {
+                            events.push([frame, i, method, units.indexOf(this.target), typeof args[0] === "number" ? args[0] : null])
+                            return original.apply(this, args)
+                        }
+                    }
+                })
+                scene.requestStartRound()
+                let blocked = false
+                try {
+                    scene.applyArenaTheme({ theme, seed: 4 })
+                } catch {
+                    blocked = true
+                }
+                for (; frame < 3600 && !scene.canPrepare(); frame++) {
+                    time += 1000 / 60
+                    game.headlessStep(game.loop.now + (frame * 1000) / 60, 1000 / 60)
+                }
+                return {
+                    initial,
+                    colliders: scene.physics.world.colliders.getActive().length,
+                    events,
+                    blocked,
+                    stable: room === scene.background,
+                    frame,
+                    floor: scene.floor,
+                    gold: scene.playerGold,
+                    lives: scene.playerLives,
+                    items: [...scene.availableItems].map((i) => i.name),
+                    state: Phaser.Math.RND.state(),
+                    next: Phaser.Math.RND.frac(),
+                }
+            }, theme)
+            await page.close()
+            return result
+        }
+        const one = await run("dark-dungeon"),
+            two = await run("infernal-throne")
+        assert.ok(
+            one.blocked && one.stable && one.events.length > 0 && one.frame < 3600,
+            JSON.stringify([one.frame, one.events.length, one.blocked, one.stable]),
+        )
+        assert.deepEqual({ ...one, events: one.events.length }, { ...two, events: two.events.length })
+        assert.deepEqual(one.events, two.events)
+    })
+
 for (const floor of [5, 10]) {
-    test(`floor ${floor}: React remount preserves the real offer, rerolls and next random draw`, async t => {
+    test(`floor ${floor}: React remount preserves the real offer, rerolls and next random draw`, async (t) => {
         const page = await start(t)
-        await page.evaluate(floor => {
+        await page.evaluate((floor) => {
             scene.floor = floor
             scene.handleAugmentsFloor()
             scene.handleArtifactsFloor()
@@ -39,22 +234,28 @@ for (const floor of [5, 10]) {
                 const random = Phaser.Math.RND.state()
                 const next = Phaser.Math.RND.frac()
                 Phaser.Math.RND.state(random)
-                return { random, next, items: pendingItemChoiceKeys, augments: pendingAugments?.offers.map(a => a.name), used: pendingAugments?.rerolled }
+                return {
+                    random,
+                    next,
+                    items: pendingItemChoiceKeys,
+                    augments: pendingAugments?.offers.map((a) => a.name),
+                    used: pendingAugments?.rerolled,
+                }
             }
         }, floor)
-        const dialog = page.getByRole('dialog')
-        const rerolls = dialog.getByRole('button', { name: '', exact: true })
+        const dialog = page.getByRole("dialog")
+        const rerolls = dialog.getByRole("button", { name: "", exact: true })
         await dialog.waitFor()
         if (floor === 5) await rerolls.first().click()
         const displayed = await dialog.innerText()
-        await page.keyboard.press('Escape')
-        await dialog.waitFor({ state: 'hidden' })
+        await page.keyboard.press("Escape")
+        await dialog.waitFor({ state: "hidden" })
         const original = await page.evaluate(() => snapshot())
         await page.evaluate(() => switchArena(1))
         await dialog.waitFor()
         if (floor === 5) await rerolls.nth(1).click()
-        await page.keyboard.press('Escape')
-        await dialog.waitFor({ state: 'hidden' })
+        await page.keyboard.press("Escape")
+        await dialog.waitFor({ state: "hidden" })
         await page.evaluate(() => switchArena(-1))
         await dialog.waitFor()
         assert.deepEqual(await page.evaluate(() => snapshot()), original)
@@ -67,37 +268,56 @@ for (const floor of [5, 10]) {
     })
 }
 
-test('9×8: select and swap occupied edge cells with the store open after resize', async t => {
+test("9×8: select and swap occupied edge cells with the store open after resize", async (t) => {
     const page = await start(t)
     await page.evaluate(() => switchArena(2, true))
     await page.waitForFunction(() => scene.grid.cols === 9 && scene.camera.scrollY > 0)
     await page.evaluate(() => {
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
-        window.cells = [{ col: 0, row: 4 }, { col: 8, row: 7 }]
+        window.cells = [
+            { col: 0, row: 4 },
+            { col: 8, row: 7 },
+        ]
         units.forEach((unit, i) => team.placeAt(unit, scene.grid.cellToCenter(cells[i].col, cells[i].row)))
-        window.positions = () => units.map(u => scene.grid.worldToCell(u.boardX, u.boardY))
+        window.positions = () => units.map((u) => scene.grid.worldToCell(u.boardX, u.boardY))
     })
-    for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 }]) {
+    for (const viewport of [
+        { width: 1280, height: 720 },
+        { width: 844, height: 390 },
+    ]) {
         await page.setViewportSize(viewport)
         await page.waitForFunction(() => {
             const canvas = scene.game.canvas.getBoundingClientRect()
-            const store = document.getElementById('arena-store').getBoundingClientRect()
+            const store = document.getElementById("arena-store").getBoundingClientRect()
             const camera = scene.camera
             const bottom = scene.grid.worldToReact(scene.arena.x, scene.arena.y + scene.arena.height / 2)
-            return Math.abs(canvas.height - innerHeight) < 2 && camera.zoom < 1 && camera.scrollY > 0 &&
-                Math.abs(bottom.y - store.top - 24 * canvas.height / camera.height) < 2
+            return (
+                Math.abs(canvas.height - innerHeight) < 2 &&
+                camera.zoom < 1 &&
+                camera.scrollY > 0 &&
+                Math.abs(bottom.y - store.top - (24 * canvas.height) / camera.height) < 2
+            )
         })
-        await page.evaluate(() => new Promise(resolve => scene.events.once('postupdate', () => resolve(true))))
+        await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))
         const [from, to] = await page.evaluate(() => units.map((u, i) => scene.grid.worldToReact(u.boardX, u.boardY - (i ? 0 : 8))))
         const before = await page.evaluate(() => positions())
-        const expected = viewport.width === 1280 ? [{ col: 0, row: 4 }, { col: 8, row: 7 }] : [{ col: 8, row: 7 }, { col: 0, row: 4 }]
+        const expected =
+            viewport.width === 1280
+                ? [
+                      { col: 0, row: 4 },
+                      { col: 8, row: 7 },
+                  ]
+                : [
+                      { col: 8, row: 7 },
+                      { col: 0, row: 4 },
+                  ]
         assert.deepEqual(before, expected)
         await page.mouse.move(from.x, from.y)
         await page.mouse.down()
         await page.mouse.move(to.x, to.y, { steps: 10 })
         await page.mouse.up()
-        await page.evaluate(() => new Promise(resolve => scene.events.once('postupdate', () => resolve(true))))
+        await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))
         assert.deepEqual(await page.evaluate(() => positions()), expected.reverse(), JSON.stringify({ viewport, from, to }))
     }
 })

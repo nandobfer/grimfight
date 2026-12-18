@@ -39,6 +39,32 @@ function setup() {
     return { game, session, state, storage, apply, unit }
 }
 
+it("keeps the visual selection across resizes and restores the pre-test appearance", () => {
+    const { session, game, apply } = setup()
+    const original = session.appearance
+    const chosen = { theme: "infernal-throne", seed: 5 } as const
+    session.apply(game as unknown as Game, arenas[1], 2, false, chosen)
+    session.ready()
+    apply(2)
+    session.ready()
+    expect(session.appearance).toEqual(chosen)
+    apply(-1)
+    session.ready()
+    expect(session.appearance).toEqual(original)
+})
+
+it("rejects invalid visual seeds before preparation is committed", () => {
+    const { session, game } = setup()
+    const { geometry, appearance } = session
+    for (const seed of [-1, 1.1, NaN, Infinity, 2 ** 32]) {
+        expect(() => session.apply(game as unknown as Game, arenas[1], 2, false, { theme: "infernal-throne", seed })).toThrow(/seed/)
+    }
+    expect(session.geometry).toBe(geometry)
+    expect(session.appearance).toBe(appearance)
+    expect(game.saveRunBeforeArenaTest).not.toHaveBeenCalled()
+    expect(game.scene.restart).not.toHaveBeenCalled()
+})
+
 it("does not suspend, cancel gestures or restart on a failed commit or pending resolution", () => {
     const { game, apply, session } = setup()
     game.canPrepare = () => false
@@ -52,7 +78,7 @@ it("does not suspend, cancel gestures or restart on a failed commit or pending r
     expect(session.active || areRunStorageWritesSuspended()).toBe(false)
 })
 
-it.each([5, 10])("restores only the original pending choices from floor %i", floor => {
+it.each([5, 10])("restores only the original pending choices from floor %i", (floor) => {
     const { game, apply, session } = setup()
     const run = game.runProgression
     run.floor = floor

@@ -57,12 +57,13 @@ describe("Game scene wiring of the graphics quality", () => {
         const quality = create.indexOf("this.createGraphicsQuality()")
         expect(quality).toBeGreaterThan(-1)
         expect(quality).toBeLessThan(create.indexOf("this.createBackground()"))
-        expect(create.indexOf("this.connectGraphicsQuality()")).toBeGreaterThan(create.indexOf("this.createArenaTorches()"))
+        expect(create).toContain('this.arenaRig?.light()')
+        expect(create.indexOf("this.connectGraphicsQuality()")).toBeGreaterThan(create.indexOf("this.arenaRig?.light()"))
     })
 
     it("registers torches, particles and NPC glows and re-applies to every creature", () => {
         const connect = methodBody(game, "private connectGraphicsQuality()")
-        for (const consumer of ["this.particleBursts", "this.torchLighting", "this.shopkeeper.npcGlow", "this.tavern.npcGlow"]) {
+        for (const consumer of ["this.particleBursts", "this.arenaRig", "this.shopkeeper.npcGlow", "this.tavern.npcGlow"]) {
             expect(connect).toContain(`quality.register(${consumer})`)
         }
         expect(methodBody(game, "private createGraphicsQuality()")).toContain("collectDynamicConsumers: () => this.collectGraphicsCreatures()")
@@ -74,7 +75,7 @@ describe("Game scene wiring of the graphics quality", () => {
 
     it("releases everything on dispose", () => {
         const dispose = methodBody(game, "disposeSceneBindings() {")
-        expect(dispose).toContain("this.torchLighting?.dispose()")
+        expect(dispose).toContain("this.arenaRig?.dispose()")
         expect(dispose).toContain("this.particleBursts?.dispose()")
         expect(dispose).toContain("this.graphicsQuality?.dispose()")
     })

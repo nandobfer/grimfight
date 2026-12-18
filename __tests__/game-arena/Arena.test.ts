@@ -7,36 +7,18 @@ import { cellToCenter, worldToCell, confirmedCell } from "../../src/game/creatur
 import { calculateMaxCharactersInBoard } from "../../src/game/creature/character/boardLimit"
 import { bodyExtentsOf, spawnPoint } from "../../src/game/systems/Movement/ArenaBounds"
 import { canvasToClient } from "../../src/game/systems/Arena/ArenaProjection"
-import { renderArena } from "../../src/game/systems/Arena/ArenaRenderer"
-import type { Game } from "../../src/game/scenes/Game"
+import { compose, compositionKey } from "../../src/game/systems/Arena/ArenaComposition"
+import { initialAppearance } from "../../src/game/systems/Arena/ArenaThemeRegistry"
 
 it("caches the painted floor by the position of its stones, not just the outer dimensions", () => {
     const preset = arenas[1]
     const { margins } = preset
     const original = new ArenaGeometry(preset)
     const shifted = new ArenaGeometry({ ...preset, margins: { ...margins, left: margins.left + 8, right: margins.right - 8 } })
-    const floors = new Map<string, number[]>()
-    const image = { setDisplaySize: () => image, setDepth: () => image, setPipeline: () => image }
-    const scene = {
-        textures: {
-            exists: (key: string) => floors.has(key),
-            get: () => ({ getSourceImage: () => ({}) }),
-            createCanvas(key: string) {
-                const stones: number[] = []
-                floors.set(key, stones)
-                return { context: { drawImage() {}, strokeRect: (x: number) => stones.push(x) }, refresh() {} }
-            },
-        },
-        add: { image: () => image },
-    } as unknown as Game
-    renderArena(scene, original)
-    renderArena(scene, shifted)
-    renderArena(scene, original)
+    const stones = (a:ArenaGeometry) => compose(a, initialAppearance).pieces.filter(p => p.frame.startsWith('stone')).map(p => p.x)
     expect(shifted.width).toBe(original.width)
-    expect(floors.size).toBe(2)
-    const [first, second] = [...floors.values()]
-    expect(first).toHaveLength(preset.cols * preset.rows)
-    expect(second).toEqual(first.map(x => x + 8))
+    expect(compositionKey(original, initialAppearance)).not.toEqual(compositionKey(shifted, initialAppearance))
+    expect(stones(shifted)).toEqual(stones(original).map(x => x + 8))
 })
 
 it("preserves the effective classic board and inner wall faces independently of the texture", () => {
@@ -49,7 +31,7 @@ it("preserves the effective classic board and inner wall faces independently of 
     expect(geometry.grid.top).toBeCloseTo(236.8)
     expect(geometry.grid.cellW).toBeCloseTo(70.48)
     expect(geometry.grid.cellH).toBeCloseTo(66.48)
-    expect(new ArenaGeometry({ ...classic, appearance: { texture: "different", tileFloor: true } }).grid).toEqual(geometry.grid)
+    expect(new ArenaGeometry({ ...classic, counter:'above' }).grid).toEqual(geometry.grid)
 })
 
 it.each([

@@ -34,8 +34,9 @@ export class BattleTimerHud {
             .setVisible(false)
     }
 
-    reframe(camera:Phaser.Cameras.Scene2D.Camera){
-        this.label.setScale(1/camera.zoom).setPosition(camera.scrollX+camera.width/2,camera.scrollY+camera.height/2+(hudOffsetY-camera.height/2)/camera.zoom)
+    reframe(camera: Phaser.Cameras.Scene2D.Camera, offsetX = 0) {
+        this.label.setScale(1 / camera.zoom).setPosition(camera.scrollX + camera.width / 2 + offsetX,
+            camera.scrollY + camera.height / 2 + (hudOffsetY - camera.height / 2) / camera.zoom)
     }
 
     /** Show the countdown, or the overtime multiplier, while a battle is running. */

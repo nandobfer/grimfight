@@ -1,3 +1,4 @@
+import { initialAppearance, resolveTheme, type ArenaAppearance } from "./ArenaThemeRegistry"
 import type { Game } from "../../scenes/Game"
 import type { Augment } from "../Augment/Augment"
 import { RunPersistence } from "../Run/RunPersistence"
@@ -31,7 +32,15 @@ type Choices = ReturnType<typeof captureChoices>
 
 /** Phaser keeps this controller across scene.restart. No experimental key is stored in the browser. */
 export class ArenaDebugSession {
-    private original?: { random: string; replay?: EncounterReplay; speed: number; progress: string | null; choices: Choices }
+    appearance = initialAppearance
+    private original?: {
+        appearance: ArenaAppearance
+        random: string
+        replay?: EncounterReplay
+        speed: number
+        progress: string | null
+        choices: Choices
+    }
     choices?: Choices
     private snapshot?: Record<string, string>
     private resumeRandom?: string
@@ -49,7 +58,7 @@ export class ArenaDebugSession {
             game.grid.geometry(),
             arena,
             team.getChildren().map((c) => c.getDto()),
-            game.enemyTeam.getChildren().length
+            game.enemyTeam.getChildren().length,
         )
         return { characters, progress: game.getProgress(characters), bench: team.bench.characters, store: team.store.items }
     }
@@ -66,11 +75,17 @@ export class ArenaDebugSession {
         this.resumeRandom = Phaser.Math.RND.state()
     }
 
-    apply(game: Game, definition: ArenaDefinition | null, speed: number, demo = false) {
+    assertReady(game: Game) {
         if (this.changing || !game.canPrepare() || game.isDebugSessionActive() || game.playerTeam.getChildren().some((c) => c.merging))
             throw new Error("Aguarde o fim da operação ou da luta.")
+    }
+
+    apply(game: Game, definition: ArenaDefinition | null, speed: number, demo = false, appearance = this.appearance) {
+        this.assertReady(game)
+        resolveTheme(appearance)
         if (!definition) {
             if (!this.original) return
+            this.appearance = this.original.appearance
             const sameRun = this.original.progress === localStorage.getItem("progress")
             this.snapshot = undefined
             this.geometry = new ArenaGeometry(classic)
@@ -86,11 +101,19 @@ export class ArenaDebugSession {
             const snapshot = this.encode(scenario ?? this.capture(game, arena))
             if (!this.original) {
                 if (!game.saveRunBeforeArenaTest()) throw new Error("Não foi possível salvar a partida.")
-                this.original = { random: Phaser.Math.RND.state(), speed, replay: game.encounterReplay, progress: localStorage.getItem("progress"), choices: captureChoices(game) }
+                this.original = {
+                    appearance: this.appearance,
+                    random: Phaser.Math.RND.state(),
+                    speed,
+                    replay: game.encounterReplay,
+                    progress: localStorage.getItem("progress"),
+                    choices: captureChoices(game),
+                }
             }
             this.choices = scenario ? undefined : captureChoices(game)
             this.snapshot = snapshot
             this.geometry = arena
+            this.appearance = { ...appearance }
             if (scenario) Phaser.Math.RND.sow(["arena-demo"])
             this.resumeRandom = Phaser.Math.RND.state()
             this.replay = scenario ? { seed: scenario.seed, limit: 9, random: this.resumeRandom, demo: true } : game.encounterReplay
@@ -128,6 +151,7 @@ export class ArenaDebugSession {
     dispose() {
         if (this.changing || !this.original) return
         Phaser.Math.RND.state(this.original.random)
+        this.appearance = this.original.appearance
         setRunStorageWritesSuspended(false)
         this.snapshot = undefined
         this.original = undefined

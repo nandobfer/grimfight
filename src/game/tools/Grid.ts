@@ -72,10 +72,11 @@ export class Grid {
 
         // Character count text - positioned at arena center
         const centerX = this.left + this.width / 2
-        const centerY = scene.arena.definition.appearance.tileFloor ? this.top - 55 : this.top + this.height / 2
+        const above = scene.arena.definition.counter === 'above'
+        const centerY = above ? this.top - 55 : this.top + this.height / 2
         this.characterCountText = scene.add
             .text(centerX, centerY, "", {
-                fontSize: scene.arena.definition.appearance.tileFloor ? "36px" : "64px",
+                fontSize: above ? "36px" : "64px",
                 fontFamily: "Arial",
                 color: "#00ff00",
                 stroke: "#000000",

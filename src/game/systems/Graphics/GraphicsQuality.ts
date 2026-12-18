@@ -25,6 +25,7 @@ export type TorchFlicker = "tween" | "stepped" | "static"
 export type BossAuraMode = "pulse" | "static" | "off"
 
 export interface GraphicsProfile {
+    arena: { speed: number; motes: number }
     lights: {
         /** Concurrent dynamic lights for FX and projectiles (the fixed arena torches are not counted). */
         maxDynamicLights: number
@@ -66,18 +67,21 @@ export const GRAPHICS_PROFILES: Record<GraphicsPreset, GraphicsProfile> = {
     high: {
         lights: { maxDynamicLights: Number.POSITIVE_INFINITY, animateDynamicLights: true, torchFlicker: "tween", torchStepMs: 0 },
         glow: { bossAura: "pulse", idleNpcGlow: true, hoverGlow: true, flashGlow: true },
+        arena: { speed: 1, motes: 4 },
         particles: { quantityScale: 1, maxAliveParticles: 400 },
         dranho: { beamStrands: 5, beamLayers: 3, pathSteps: 10, orbitMotes: 7, allyFlowSources: 5, allyFlowParticles: 3, decorIntervalMs: 0 },
     },
     normal: {
         lights: { maxDynamicLights: 6, animateDynamicLights: true, torchFlicker: "stepped", torchStepMs: 120 },
         glow: { bossAura: "static", idleNpcGlow: true, hoverGlow: true, flashGlow: true },
+        arena: { speed: 0.7, motes: 2 },
         particles: { quantityScale: 0.6, maxAliveParticles: 200 },
         dranho: { beamStrands: 3, beamLayers: 2, pathSteps: 8, orbitMotes: 4, allyFlowSources: 3, allyFlowParticles: 2, decorIntervalMs: 33 },
     },
     low: {
         lights: { maxDynamicLights: 0, animateDynamicLights: false, torchFlicker: "static", torchStepMs: 0 },
         glow: { bossAura: "off", idleNpcGlow: false, hoverGlow: true, flashGlow: false },
+        arena: { speed: 0, motes: 0 },
         particles: { quantityScale: 0.3, maxAliveParticles: 80 },
         dranho: { beamStrands: 1, beamLayers: 2, pathSteps: 6, orbitMotes: 0, allyFlowSources: 0, allyFlowParticles: 0, decorIntervalMs: 66 },
     },
@@ -103,6 +107,7 @@ export function resolveGraphicsProfile(preset: GraphicsPreset, capabilities: Gra
     return {
         lights: { ...base.lights, maxDynamicLights: 0, animateDynamicLights: false, torchFlicker: "static" },
         glow: { bossAura: "off", idleNpcGlow: false, hoverGlow: false, flashGlow: false },
+        arena: { ...base.arena },
         particles: { ...base.particles },
         dranho: { ...base.dranho },
     }

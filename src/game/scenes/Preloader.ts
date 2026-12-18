@@ -1,3 +1,4 @@
+import { themes } from '../systems/Arena/ArenaThemeRegistry'
 import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
@@ -26,7 +27,7 @@ export class Preloader extends Scene {
         //  Load the assets for the game - Replace with your own assets
         this.load.setPath("assets")
 
-        this.load.image("arena", "dark_arena_2.png")
+        for (const { id } of themes) this.load.atlas(id, `arenas/${id}.png`, `arenas/${id}.json`)
         this.load.svg("inventory-bag", "ui/backpack.svg", { width: 96, height: 96 })
 
         CharacterRegistry.preloadVisuals(this)
