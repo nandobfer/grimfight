@@ -13,6 +13,7 @@ import { RNG } from "../../src/game/tools/RNG"
 import { EventBus } from "../../src/game/tools/EventBus"
 import * as damageNumbers from "../../src/game/ui/DamageNumbers"
 import { createCombatArena } from "../support/combatArena"
+import { observeColdContacts } from "../support/coldContacts"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -99,8 +100,18 @@ describe("Cryomancer: atlas", () => {
         }
     })
 
+    it("shows a single cold impact when the basic projectile reaches the target", () => {
+        const { caster, target, scene, resolveProjectiles } = arenaForMode()
+        const expectContacts = observeColdContacts(scene)
+        caster.landAttack()
+        expectContacts(target, 0)
+        resolveProjectiles()
+        expectContacts(target, 1)
+    })
+
     it("Frost Barrage launches on the round clock and inflicts visible cold damage on contact", () => {
         const { caster, target, scene, frame, resolveProjectiles } = arenaForMode()
+        const expectContacts = observeColdContacts(scene)
         // Keep the two units still; the round clock, projectile lifecycle and damage are real.
         vi.spyOn(caster, "update").mockImplementation(() => {})
         vi.spyOn(target, "update").mockImplementation(() => {})
@@ -136,7 +147,12 @@ describe("Cryomancer: atlas", () => {
             expect(velocity.x * (target.x - x) + velocity.y * (target.y - y)).toBeGreaterThan(0)
         }
         expect(target.health).toBe(health)
+        expectContacts(target, 0)
+        const checkContact = () => expectContacts(target, 1)
+        caster.on("dealt-damage", checkContact)
         resolveProjectiles()
+        caster.off("dealt-damage", checkContact)
+        expectContacts(target, 0)
         expect(target.health).toBeLessThan(health)
         expect(damage).toHaveBeenCalledTimes(schedule.length)
         for (const [victim, amount, type, source] of damage.mock.calls) {

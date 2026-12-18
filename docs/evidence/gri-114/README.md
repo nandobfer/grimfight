@@ -25,7 +25,7 @@ Resultado: 69 eventos idênticos em cada comparação, incluindo dano de entrada
 | Econômico 2× | 9 → 4 | 0 → 0 |
 | Alto 1× | 13 → 6 | 3 → 2 |
 
-No Canvas, nenhuma luz. A duração menor reduz a sobreposição sem descartar eventos. As duas páginas adicionam 345.216 e 62.920 bytes RGBA; o [inventário](../gri-107/inventory.json) soma 6.293.180 bytes com a tocha. As páginas dos pilotos não mudaram.
+No Canvas, nenhuma luz. A duração menor reduz a sobreposição sem descartar eventos. As duas páginas adicionam 345.216 e 62.920 bytes RGBA. Na revisão da captura, o total com a tocha era de 6.293.180 bytes; o [inventário](../gri-107/inventory.json) também inclui os efeitos de gelo integrados em `main`. As páginas dos pilotos não mudaram.
 
 Medições completas: [Canvas antes](before-canvas.json) e [depois](after-canvas.json), [WebGL antes](before-webgl.json) e [depois](after-webgl.json). `samples.stepMs` é o tempo médio de CPU em `game.step`, sem a captura, os comandos manuais ou espera explícita pela GPU. Canvas passou de 12,62 / 4,96 / 12,49 ms para 10,87 / 6,87 / 3,01 ms nos três blocos. São amostras em host compartilhado. SwiftShader renderiza por software e pode enfileirar trabalho até bloquear; esses tempos não estimam FPS em GPU física.
 
