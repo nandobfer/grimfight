@@ -28,8 +28,7 @@ export class SkeletonDrainer extends Skeleton {
     }
 
     override extractAttackingAnimation() {
-        this.attackAnimationImpactFrame = 6
-        this.extractAnimationsFromSpritesheet("attacking", 1, 6)
+        this.extractSkeletonSpellcast()
     }
 
     override landAttack(target = this.target) {

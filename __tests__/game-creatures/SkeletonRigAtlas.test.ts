@@ -31,6 +31,7 @@ import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
 import { creatureAnimationKey } from "../../src/game/creature/visual/CreatureAnimationLibrary"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
+import { rigAtlasMigration } from "../../src/game/creature/visual/CreatureVisualMigration"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { LPC_SPRITESHEET_ANIMATIONS } from "../../src/game/creature/visual/LpcSpritesheetLayout"
 import { migratedCreatureVisual, RIG_ATLAS_INITIAL_FRAME } from "../../src/game/creature/visual/migratedCreatureVisual"
@@ -74,14 +75,13 @@ describe("the skeleton plays its rig atlas (GRI-38)", () => {
         expect(visual?.initialFrame).toBe(RIG_ATLAS_INITIAL_FRAME)
     })
 
-    it("the rest of the family keeps its own LPC sheet: its own texture, never the skeleton atlas", () => {
+    it("each variant uses its own registered visual and texture, never the skeleton atlas", () => {
         expect(variants.length).toBeGreaterThan(0)
         const { scene, anims } = createCreatureScene()
         MonsterRegistry.create("skeleton", scene)
         for (const name of variants) {
             const visual = CreatureVisualRegistry.get(name)
-            expect(visual, name).toBeInstanceOf(SpritesheetCreatureVisualDefinition)
-            expect(visual, name).not.toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
+            expect(visual, name).toBeInstanceOf(rigAtlasMigration(name) ? JsonAtlasCreatureVisualDefinition : SpritesheetCreatureVisualDefinition)
             expect(visual?.textureKey).toBe(name)
 
             MonsterRegistry.create(name, scene)

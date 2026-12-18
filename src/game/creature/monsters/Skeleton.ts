@@ -4,8 +4,16 @@ import { Game } from "../../scenes/Game"
 import { BONE_BURST_PARTICLES, burstParticles } from "../../fx/Blood"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
+import { LPC_SPELLCASTER_ATTACK } from "../visual/LpcSpellcasterLayout"
 
 export class Skeleton extends Monster {
+    /** Skeleton casters use the spellcast row as their only LPC attack, with no casting loop. */
+    protected extractSkeletonSpellcast() {
+        const { startingFrame, usedFramesPerRow, impactFrame } = LPC_SPELLCASTER_ATTACK
+        this.attackAnimationImpactFrame = impactFrame
+        this.extractAnimationsFromSpritesheet("attacking", startingFrame, usedFramesPerRow)
+    }
+
     static override readonly profile: CreatureProfileOverrides = {
         baseMaxHealth: 150,
         baseAttackDamage: 15,

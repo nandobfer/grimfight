@@ -1,0 +1,658 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "preview": {
+    "skeleton_cryomancer": 36,
+    "hits": [
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking1-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking1-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_up_0",
+          "attacking1_up_1",
+          "attacking1_up_2",
+          "attacking1_up_2",
+          "attacking1_up_3",
+          "attacking1_up_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking1-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking1-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_left_0",
+          "attacking1_left_1",
+          "attacking1_left_2",
+          "attacking1_left_2",
+          "attacking1_left_3",
+          "attacking1_left_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking1-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking1-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_down_0",
+          "attacking1_down_1",
+          "attacking1_down_2",
+          "attacking1_down_2",
+          "attacking1_down_3",
+          "attacking1_down_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking1-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking1-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking1_right_0",
+          "attacking1_right_1",
+          "attacking1_right_2",
+          "attacking1_right_2",
+          "attacking1_right_3",
+          "attacking1_right_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking2-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking2-up",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_up_0",
+          "attacking2_up_1",
+          "attacking2_up_2",
+          "attacking2_up_2",
+          "attacking2_up_3",
+          "attacking2_up_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking2-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking2-left",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_left_0",
+          "attacking2_left_1",
+          "attacking2_left_2",
+          "attacking2_left_2",
+          "attacking2_left_3",
+          "attacking2_left_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking2-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking2-down",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_down_0",
+          "attacking2_down_1",
+          "attacking2_down_2",
+          "attacking2_down_2",
+          "attacking2_down_3",
+          "attacking2_down_4"
+        ]
+      },
+      {
+        "key": "preview-compare-legacy-skeleton_cryomancer-attacking2-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      },
+      {
+        "key": "preview-compare-atlas-skeleton_cryomancer-attacking2-right",
+        "index": 6,
+        "paused": true,
+        "frames": [
+          "attacking2_right_0",
+          "attacking2_right_1",
+          "attacking2_right_2",
+          "attacking2_right_2",
+          "attacking2_right_3",
+          "attacking2_right_4"
+        ]
+      }
+    ],
+    "pilotos": 20
+  },
+  "load": [
+    {
+      "creature": "skeleton_cryomancer",
+      "visual": "legacy",
+      "samples": [
+        222.7,
+        209.4,
+        225.5,
+        224.5,
+        219.7,
+        204.1,
+        245
+      ],
+      "medianMs": 222.7,
+      "files": {
+        "spritesheets/monsters/skeleton_cryomancer.png": "182d2ac0e1a54c1eb20aad980057ce7d03b63fdbc3b9d9631e9eb0d9867e3c8c"
+      }
+    },
+    {
+      "creature": "skeleton_cryomancer",
+      "visual": "atlas",
+      "samples": [
+        194.4,
+        241,
+        193,
+        193.1,
+        240.9,
+        146.5,
+        207.8
+      ],
+      "medianMs": 194.4,
+      "files": {
+        "spritesheets/monsters/skeleton_cryomancer-rig.png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
+        "spritesheets/monsters/skeleton_cryomancer-rig.json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
+      }
+    }
+  ],
+  "inventory": {
+    "legacyMedianMs": 222.7,
+    "atlasMedianMs": 194.4,
+    "runs": 7,
+    "evidence": "docs/evidence/gri-45/skeleton-cryomancer-check.json#load",
+    "measuredAt": "2026-12-18T13:07:14.041Z",
+    "atlasSha256": {
+      "png": "1648096670e06585d5f87fbe6df6a9399707076d115a3005d3ae58d4baada3cd",
+      "json": "21152e9aa426e26a45c85fb74de05bc053503b250a85a162d3640bfb2b280f5b"
+    }
+  },
+  "before": {
+    "floor": 1,
+    "gold": 1,
+    "lives": 10,
+    "team": [
+      [
+        "69f7e062-6ce3-4c55-bcbb-b7fbca30fbbf",
+        1,
+        383,
+        535.96
+      ]
+    ],
+    "store": [
+      "b28f480b-a62f-4798-93e4-d1f77159411f",
+      "3ed47ad0-c232-46c1-8b1d-38e122688572",
+      "357ea01d-3bdc-4978-8669-35e560c888eb",
+      "4625486a-cd80-4cb8-9ddb-9ad591e480b3",
+      "e59d47ba-b929-4d77-a0be-0074e96f923b"
+    ]
+  },
+  "legacy": {
+    "page": 832,
+    "attack": "attacking",
+    "skeleton": 1229
+  },
+  "atlas": {
+    "page": 2032,
+    "attack": "attacking1",
+    "skeleton": 1229
+  },
+  "basic": {
+    "frame": 6,
+    "clip": "skeleton_cryomancer-attacking1-right",
+    "origin": [
+      350,
+      390
+    ],
+    "launch": [
+      350,
+      390
+    ],
+    "rendered": [
+      355,
+      390
+    ],
+    "speed": 300,
+    "steps": [
+      0.016666666666666666
+    ]
+  },
+  "barrage": {
+    "health": 233.50145076704595,
+    "remaining": 207.35411972375098,
+    "records": [
+      {
+        "origin": [
+          274.982025672949,
+          429.9662798852472
+        ],
+        "delay": 1418.2919939024912,
+        "moved": true,
+        "elapsed": 1418.2919939024912,
+        "tick": [
+          1319.9199999999983,
+          1484.909999999998
+        ],
+        "launch": [
+          274.982025672949,
+          429.9662798852472
+        ]
+      },
+      {
+        "origin": [
+          309.78227332426974,
+          362.008314430241
+        ],
+        "delay": 1384.3002542673853,
+        "moved": true,
+        "elapsed": 1384.3002542673853,
+        "tick": [
+          1319.9199999999983,
+          1484.909999999998
+        ],
+        "launch": [
+          309.78227332426974,
+          362.008314430241
+        ]
+      },
+      {
+        "origin": [
+          317.8100151662502,
+          337.01127595041606
+        ],
+        "delay": 1022.1360682081888,
+        "moved": true,
+        "elapsed": 1022.1360682081888,
+        "tick": [
+          989.9399999999987,
+          1154.9299999999985
+        ],
+        "launch": [
+          317.8100151662502,
+          337.01127595041606
+        ]
+      },
+      {
+        "origin": [
+          295.63841754596,
+          452.720159064631
+        ],
+        "delay": 455.18504926290814,
+        "moved": true,
+        "elapsed": 455.18504926290814,
+        "tick": [
+          329.97999999999956,
+          494.96999999999935
+        ],
+        "launch": [
+          295.63841754596,
+          452.720159064631
+        ]
+      },
+      {
+        "origin": [
+          308.716397735741,
+          418.2075199917764
+        ],
+        "delay": 1421.6519388350869,
+        "moved": true,
+        "elapsed": 1421.6519388350869,
+        "tick": [
+          1319.9199999999983,
+          1484.909999999998
+        ],
+        "launch": [
+          308.716397735741,
+          418.2075199917764
+        ]
+      }
+    ],
+    "hits": [
+      {
+        "target": true,
+        "amount": 4.306472176796538,
+        "type": "cold",
+        "source": "Frost Barrage",
+        "text": "4",
+        "remaining": 229.1949785902494,
+        "effect": {
+          "animation": "cold-hit",
+          "frame": 1,
+          "x": 530,
+          "y": 390
+        }
+      },
+      {
+        "target": true,
+        "amount": 4.720899590974668,
+        "type": "cold",
+        "source": "Frost Barrage",
+        "text": "5",
+        "remaining": 224.47407899927475,
+        "effect": {
+          "animation": "cold-hit",
+          "frame": 1,
+          "x": 530,
+          "y": 390
+        }
+      },
+      {
+        "target": true,
+        "amount": 5.818571232546552,
+        "type": "cold",
+        "source": "Frost Barrage",
+        "text": "6",
+        "remaining": 218.6555077667282,
+        "effect": {
+          "animation": "cold-hit",
+          "frame": 1,
+          "x": 530,
+          "y": 390
+        }
+      },
+      {
+        "target": true,
+        "amount": 5.498612004432088,
+        "type": "cold",
+        "source": "Frost Barrage",
+        "text": "5",
+        "remaining": 213.1568957622961,
+        "effect": {
+          "animation": "cold-hit",
+          "frame": 1,
+          "x": 530,
+          "y": 390
+        }
+      },
+      {
+        "target": true,
+        "amount": 5.802776038545132,
+        "type": "cold",
+        "source": "Frost Barrage",
+        "text": "6",
+        "remaining": 207.35411972375098,
+        "effect": {
+          "animation": "cold-hit",
+          "frame": 1,
+          "x": 530,
+          "y": 390
+        }
+      }
+    ]
+  },
+  "battle": {
+    "units": [
+      {
+        "name": "zairon",
+        "texture": "zairon",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "iago",
+        "texture": "iago",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "dranho",
+        "texture": "dranho",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_necromancer",
+        "texture": "skeleton_necromancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_cryomancer",
+        "texture": "skeleton_cryomancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "zombie",
+        "texture": "zombie",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "skeleton_cryomancer",
+        "texture": "skeleton_cryomancer",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          107.5508495181978,
+          107.5508495181978
+        ],
+        "scale": 1.6804820237218405
+      },
+      {
+        "name": "skeleton",
+        "texture": "skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      },
+      {
+        "name": "armored_skeleton",
+        "texture": "armored_skeleton",
+        "origin": [
+          0.5,
+          0.75
+        ],
+        "size": [
+          64,
+          64
+        ],
+        "body": [
+          64,
+          64
+        ],
+        "scale": 1
+      }
+    ],
+    "before": {
+      "textures": [
+        "skeleton_cryomancer"
+      ],
+      "animations": 20
+    },
+    "after": {
+      "textures": [
+        "skeleton_cryomancer"
+      ],
+      "animations": 20
+    },
+    "zairon": {
+      "texture": "skeleton_cryomancer",
+      "tint": 6702506,
+      "animations": 20
+    },
+    "skeleton_necromancer": {
+      "texture": "skeleton_cryomancer",
+      "tint": 16777215,
+      "animations": 20
+    }
+  }
+}
