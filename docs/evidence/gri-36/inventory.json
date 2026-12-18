@@ -1512,25 +1512,25 @@
       },
       "after": {
         "visual": "spritesheets/monsters/skeleton_necromancer-rig.png",
-        "page": "1486x167x4",
-        "rgbaBytes": 992648,
-        "rgbaKiB": 969.4,
-        "fileBytes": 294386,
-        "pngBytes": 245347,
+        "page": "1056x221x4",
+        "rgbaBytes": 933504,
+        "rgbaKiB": 911.6,
+        "fileBytes": 293528,
+        "pngBytes": 244501,
         "playedFrames": 128,
         "namedFrames": 120,
-        "uniqueFrames": 112
+        "uniqueFrames": 108
       },
-      "rgbaRatio": 0.086,
+      "rgbaRatio": 0.081,
       "loadTime": {
-        "legacyMedianMs": 1656.8,
-        "atlasMedianMs": 1816,
+        "legacyMedianMs": 1349.8,
+        "atlasMedianMs": 1700.4,
         "runs": 7,
         "evidence": "docs/evidence/gri-42/skeleton-necromancer-check.json#load",
-        "measuredAt": "2026-12-18T15:04:51.075Z",
+        "measuredAt": "2026-12-18T15:54:15.673Z",
         "atlasSha256": {
-          "png": "4fee52aa103daa3ab05f7056df42057d88af1ab5f96576e36967a5e78b391a85",
-          "json": "a946937b7d8ba90f423ba59f26eb90212a5bb683bd695728138552f1b461d97f"
+          "png": "fb2863b384a15b5634e4a853a3fe4f133bdfbf959a033abba8662d05f0cadccd",
+          "json": "e5badd3416293950f2b97898494393f3cb986e0969dd80d5b9f3036f96cbf4f9"
         }
       }
     }

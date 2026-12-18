@@ -1,4 +1,4 @@
-import type { ClipDef, PartDef, Pose, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
+import type { ClipDef, PartDef, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 import { LPC_SPELLCASTER_ATTACK_ROWS } from "../../../src/game/creature/visual/LpcSpellcasterLayout.ts"
 import { lpcSpritesheetFrameRate } from "../../../src/game/creature/visual/LpcSpritesheetLayout.ts"
 import { frontArms, layerPoses, plantFeet, sideArms } from "../rig/poses.ts"
@@ -45,11 +45,22 @@ for (const [key, pose] of Object.entries(poses)) {
     }
 }
 
+// The next attack opens in recoil, before the arms lift again. Both variants
+// share the fading discharge and the initial draw, including when alternating.
+const recoil = { ...frontArms(-8, -12), torso: { y: .7 }, head: { rot: 2 } }
+poses.recoil = plantFeet(skeleton({
+    views: {
+        front: recoil, back: recoil,
+        side: { ...sideArms(-14, -8, 9, 6), torso: { rot: -7 }, head: { rot: -2 } },
+    },
+    effects: { burst: .35 },
+}))
+
 // First gather the bolt in one palm; the second gesture sweeps both arms up, as in the LPC.
 function attack(action: keyof typeof LPC_SPELLCASTER_ATTACK_ROWS): ClipDef {
-    const both = action === "attacking2"
+    const twoHanded = action === "attacking2"
     const row = LPC_SPELLCASTER_ATTACK_ROWS[action]
-    const gesture = (lift: number, bend: number, lean: number, charge: number, release = false) => {
+    const gesture = (lift: number, bend: number, lean: number, charge: number, both: boolean, release = false) => {
         const facing = {
             ...frontArms(lift, bend),
             ...(!both && { upperArmR: { rot: 16 }, lowerArmR: { rot: 33 } }),
@@ -68,18 +79,18 @@ function attack(action: keyof typeof LPC_SPELLCASTER_ATTACK_ROWS): ClipDef {
         }))
     }
     const sequence = [
-        gesture(18, 35, 5, .4),
-        gesture(both ? 78 : 54, 47, 11, 1),
-        gesture(both ? 93 : 67, 27, 7, 1),
-        gesture(42, 12, -2, 1),
-        gesture(both ? 3 : -17, -22, -12, 0, true),
+        gesture(18, 35, 5, .4, false),
+        gesture(twoHanded ? 78 : 54, 47, 11, 1, twoHanded),
+        gesture(twoHanded ? 93 : 67, 27, 7, 1, twoHanded),
+        gesture(42, 12, -2, 1, false),
+        gesture(twoHanded ? 3 : -17, -22, -12, 0, twoHanded, true),
     ]
     const frames = sequence.map((pose, i) => {
         const key = `${action}_${i}`
         poses[key] = pose
         return { pose: key, impact: pose.effects?.burst === 1 }
     })
-    return { action, frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow), frames: [{ pose: "idle_0" }, ...frames] }
+    return { action, frameRate: lpcSpritesheetFrameRate(row.usedFramesPerRow), frames: [{ pose: "recoil" }, ...frames] }
 }
 
 const [idle, walk, cast] = skeletonLoopClips()

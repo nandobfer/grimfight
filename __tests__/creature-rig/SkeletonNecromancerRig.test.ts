@@ -26,7 +26,7 @@ it("keeps the LPC kit on each bone, including incomplete legacy idle views", () 
                 const pose = NECROMANCER_POSES[frame.pose]
                 const ids = visibleParts(SKELETON_RIG, NECROMANCER_SKIN, pose, view).map(({ part }) => part.id)
                 expect(ids, `${view}/${frame.pose}`).toEqual(expect.arrayContaining(kit.map(slot => `${VIEW_PREFIX[view]}-${slot}`)))
-                expect(ids.includes(`${VIEW_PREFIX[view]}-burst`)).toBe(Boolean(frame.impact))
+                expect(ids.includes(`${VIEW_PREFIX[view]}-burst`)).toBe(Boolean(frame.impact) || frame.pose === "recoil")
             }
         }
     }
@@ -55,14 +55,17 @@ it("centers the white discharge on the Deathbolt spawn pixel only at impact, in 
     for (const action of ["attacking1", "attacking2"] as const) {
         for (const direction of ["up", "left", "down", "right"]) {
             const clip = `${action}_${direction}`
-            const bright = atlas.animations[clip].map(key => {
+            const intensity = atlas.animations[clip].map(key => {
                 const { frame, spriteSourceSize } = atlas.frames[key]
                 const x = frame.x + origin.x * frameSize.w - spriteSourceSize.x
                 const y = frame.y + origin.y * frameSize.h - spriteSourceSize.y
                 const offset = (y * info.width + x) * 4
-                return data.subarray(offset, offset + 4).every((channel: number) => channel >= 245)
+                return Math.min(...data.subarray(offset, offset + 4))
             })
-            expect(bright.map((on, i) => on ? i + 1 : 0).filter(Boolean), clip).toEqual([LPC_SPELLCASTER_ATTACK_ROWS[action].impactFrame])
+            expect(intensity.map((value, i) => value >= 245 ? i + 1 : 0).filter(Boolean), clip).toEqual([LPC_SPELLCASTER_ATTACK_ROWS[action].impactFrame])
+            // Last → first → second: a dimmer afterglow, then the robe is visible again.
+            expect(intensity[0], clip).toBeGreaterThan(intensity[1])
+            expect(intensity[0], clip).toBeLessThan(intensity.at(-1)!)
         }
     }
 })

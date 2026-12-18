@@ -90,6 +90,12 @@ async function preview() {
         }
         result.preview.hits = hits
         await capture('preview-skeleton-necromancer-impact')
+        await button('Próximo quadro')
+        const recoil = (await frames()).filter(s => s.key.includes('atlas-') && s.key.includes('attacking'))
+        assert.equal(recoil.length, 8)
+        assert.ok(recoil.every(s => s.paused && s.index === 1))
+        result.preview.recoil = recoil.map(s => s.frames[0])
+        await capture('preview-skeleton-necromancer-recoil')
     }
 }
 
@@ -210,11 +216,18 @@ async function battle() {
             RNG.weightedPick = () => 'skeleton'
             for (const master of [caster, boss]) {
                 master.target = s.playerTeam.getChildren()[0]
+                const prior = new Set(s.children.list)
+                const frame = s.game.loop.frame
                 master.castAbility()
+                const circles = s.children.list.filter(fx => !prior.has(fx) && fx.texture?.key === 'magic_circle2')
+                if (circles.length !== 1) throw Error(`Expected one new MagicCircleFx, got ${circles.length}`)
+                const [circle] = circles
                 before ??= counts() // first summon also registers MagicCircleFx
                 const child = master.team.minions.getChildren().at(-1)
                 children.push({ name: child.name, master: child.master === master, target: child.target === master.target,
-                    position: [child.x,child.y], depth: child.depth, scale: child.baseScale, masterScale: master.baseScale })
+                    position: [child.x,child.y], depth: child.depth, scale: child.baseScale, masterScale: master.baseScale,
+                    frame, circle: { frame: s.game.loop.frame, position: [circle.x,circle.y],
+                        visible: circle.active && circle.visible && circle.alpha > 0 && circle.anims.isPlaying } })
             }
         } finally { RNG.weightedPick = pick }
         return { children, before, after: counts() }
@@ -222,6 +235,11 @@ async function battle() {
     assert.deepEqual(result.summons.before, result.summons.after)
     assert.ok(result.summons.children.every(c => c.name === 'skeleton' && c.master && c.target))
     assert.ok(result.summons.children[1].masterScale > result.summons.children[0].masterScale)
+    for (const child of result.summons.children) {
+        assert.ok(child.circle.visible)
+        assert.equal(child.circle.frame, child.frame)
+        assert.deepEqual(child.circle.position, child.position)
+    }
     await capture('battle-summon')
     await page.evaluate(name => {
         const scene = window.scene42
@@ -254,6 +272,14 @@ async function isolated() {
         caster.target = target
         const frame = () => new Promise(resolve => window.game42.events.once('postrender', resolve))
         const steps = []
+        const health = target.health
+        let hit
+        // Sample synchronously before the damage number starts floating away.
+        target.once('damage-taken', (damage, attacker) => {
+            const text = s.children.list.find(c => c.visible && c.alpha > 0 && c.front?.text === String(Math.round(damage)))
+            hit = { fromCaster: attacker === caster, health, remaining: target.health, damage,
+                target: [target.x,target.y], text: text && { value: text.front.text, position: [text.x,text.y] } }
+        })
         const recordStep = dt => {
             if (s.projectiles.getChildren().some(p => p.owner === caster && p.active)) steps.push(dt)
         }
@@ -264,17 +290,27 @@ async function isolated() {
             const bolt = s.projectiles.getChildren().find(p => p.owner === caster && p.active)
             if (!bolt) continue
             s.physics.world.off('worldstep',recordStep)
-            return {
+            const shot = {
                 image: window.game42.canvas.toDataURL(), frame: caster.anims.currentFrame.index,
                 clip: caster.anims.currentAnim.key, origin: [caster.x,caster.y],
                 launch: [bolt.startX,bolt.startY], rendered: [bolt.x,bolt.y],
                 speed: bolt.speed, steps,
             }
+            for (let i = 0; i < 180 && !hit && bolt.active; i++) await frame()
+            if (!hit || bolt.active) throw Error('Deathbolt did not resolve against Dranho')
+            return { ...shot, hit, hitImage: window.game42.canvas.toDataURL() }
         }
         throw Error(`No basic Deathbolt: ${[caster.name, target.name, caster.x, target.x, caster.active, target.active, caster.attackLocked, caster.frozen, caster.attacking, caster.anims.currentAnim?.key, caster.anims.currentFrame?.index, s.state]}`)
     })
     writeFileSync(out('battle-skeleton-necromancer-impact.webp'), await sharp(Buffer.from(basic.image.split(',')[1], 'base64')).webp({lossless:true}).toBuffer())
     delete basic.image
+    writeFileSync(out('battle-deathbolt-hit.webp'), await sharp(Buffer.from(basic.hitImage.split(',')[1], 'base64')).webp({lossless:true}).toBuffer())
+    delete basic.hitImage
+    const { hit } = basic
+    assert.ok(hit.fromCaster && hit.remaining < hit.health)
+    assert.equal(hit.text?.value, String(Math.round(hit.damage)))
+    assert.ok(Math.abs(hit.text.position[0] - hit.target[0]) <= 2)
+    assert.equal(hit.text.position[1], hit.target[1] - 18)
     console.log('basic',basic)
     assert.match(basic.clip,/attacking1-right$/)
     assert.equal(basic.frame,6)
