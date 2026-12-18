@@ -1,8 +1,10 @@
 import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
-import { LightningBolt } from "../../objects/Projectile/Lightningbolt"
+import { ChainLightning } from "../../systems/ChainLightning/ChainLightning"
 import { Game } from "../../scenes/Game"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+
+const statikkChain = { limit: 5, ratio: 0.5 }
 
 export class Statikk extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = {
@@ -22,25 +24,19 @@ export class Statikk extends AlternatingAttackCharacter {
     }
 
     static override describeAbility(sheet: CharacterSheet): string {
-        return `Passive: Every [primary.main:3rd attack] launches a chain lightning at the target, dealing [info.main:${Math.round(
-            sheet.abilityPower * 1
-        )} (75% AP)] damage and propagates 5 times, dealing reduced damage with each propagation`
+        return `Passive: Every [primary.main:3rd attack] chains lightning through up to ${statikkChain.limit} enemies, dealing [info.main:${Math.round(
+            sheet.abilityPower
+        )} (100% AP)] damage to the first and less with each jump.`
     }
 
     override landAttack(): void {
+        const primary = this.target
+        const origin = primary && this.attacksCount >= 2 ? { x: primary.x, y: primary.y } : undefined
         super.landAttack()
         this.attacksCount += 1
-
-        if (!this.target || !this?.active) {
-            return
-        }
-
-        if (this.attacksCount === 3) {
-            this.attacksCount = 0
-
-            const lightning = new LightningBolt(this.scene, this.x, this.y, this, this.abilityPower * 1, 5)
-            lightning.fire(this.target)
-        }
+        if (!primary || !this.active || this.attacksCount < 3) return
+        this.attacksCount = 0
+        ChainLightning.strike(this, primary, { ...statikkChain, source: this.abilityName, damage: this.abilityPower }, origin)
     }
 
     override refreshStats(): void {

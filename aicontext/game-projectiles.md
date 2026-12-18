@@ -4,13 +4,18 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Flechas em atlas
+`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
+
+Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A emissão própria do Silver Bolt continua sob responsabilidade da Vania. Canvas exibe o atlas sem iluminação.
+
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
 
 O ciclo de vida é centralizado em `ProjectileLifecycle` (sem Phaser, com agendador injetado — na cena, `scene.time`):
 
 *   **Descarte único:** colliders, overlaps, listener de `gamestate` no EventBus, luz (listener de `update`, tween e `removeLight`) e o tween de fade são registrados como disposers. `destroy` é idempotente: o primeiro chamado executa cada disposer uma vez e remove os timers; chamadas seguintes não fazem nada. A saída dos grupos (`scene.projectiles`, `scene.perRoundFx`) fica com o próprio Phaser, que remove o membro no evento de destroy; remover manualmente durante `Group.clear` pularia membros vizinhos.
-*   **Lançamento comum:** todo disparo passa por `fireAtAngle(angle, startX?, startY?)`; `fire(target)` apenas calcula o ângulo. Ricochetes (`HolyShield`, `LightningBolt.nextFire`), rajadas (Volley of arrows da Laherce) e `PoisonBubble` usam o mesmo caminho. Um projétil já descartado não decola de novo, e um lançamento fora do estado `fighting` descarta o projétil, então disparos atrasados por `delayedCall` não atravessam para a rodada seguinte.
+*   **Lançamento comum:** todo disparo passa por `fireAtAngle(angle, startX?, startY?)`; `fire(target)` apenas calcula o ângulo. Ricochetes (`HolyShield`), rajadas (Volley of arrows da Laherce) e `PoisonBubble` usam o mesmo caminho. Um projétil já descartado não decola de novo, e um lançamento fora do estado `fighting` descarta o projétil, então disparos atrasados por `delayedCall` não atravessam para a rodada seguinte.
 *   **Limite de voo de segurança:** cada perna de voo arma um único timer cuja duração deriva da diagonal da câmera, de uma folga e da velocidade no momento do disparo (`projectileFlightLimitMs`). Rearmar substitui o timer anterior. Ao expirar, o projétil é destruído mesmo com o combate em andamento; isso cobre tiros desviados ou presos em efeitos de puxão.
 *   **Acertos:** o overlap só resolve dano enquanto o projétil está vivo, ativo e a cena está em `fighting`.
 *   **Fim de rodada:** qualquer mudança de `gamestate` destrói os projéteis vivos; `clearFloor` (troca de floor e reset do jogo, que não muda `gamestate`) destrói o que estiver em `scene.projectiles` e em `scene.perRoundFx`.
@@ -54,7 +59,8 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.
 *   **Piercing slash:** `DarkCleave` usa uma textura de meia-lua gerada por `Graphics` no preload. A colisão varre o deslocamento entre frames, limita o percurso à primeira parede e aplica o fluxo de dano da habilidade de Clover uma única vez por inimigo ou minion. A morte do alvo original não interrompe o voo; encerramento de combate, morte ou destruição do dono e shutdown da cena limpam o disparo.
 *   **Graphic-backed:** `Snowball` usa o ciclo de colisão do `Projectile` base com uma textura mínima de hitbox, mas renderiza a bola de neve com `Phaser.Graphics` sincronizado ao projétil. O gráfico gira durante o voo, causa dano frio ao colidir e deve remover listener de `update`, luz e gráfico no destroy.
-*   **Bounce:** Projéteis saltitantes (`LightningBolt`, `HolyShield`) controlam ricochetes varrendo os remanescentes em `getRemainingTargets()` após o impacto, redirecionando o voo para o inimigo ativo mais próximo, diminuindo o número de bounces. `LightningBolt` em particular aplica decréscimo ao seu poder a cada ricochete sucessivo.
+*   **Bounce:** `HolyShield` consulta `getRemainingTargets()` após o impacto, redireciona o voo para o inimigo ativo mais próximo e desconta um ricochete.
+*   **Eletricidade:** a cadeia de Statikk e Rodolfo é instantânea, sem corpo de projétil (ver `game-creatures.md`). `Game.onHitFx` centraliza `LightningHit` para as fontes elétricas. O clarão pertence a `perRoundFx` e não resolve dano.
 *   **Status Imbuement:** Alguns projéteis aplicam debuffs paralelos ao acerto. Por exemplo, versões aprimoradas do `HolyShield` geram e aplicam um `Dot` passivo nos alvos atingidos.
 
 ### FX Sprites And Area Effects
@@ -67,7 +73,7 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 ## Fixes
 
 - Liberação de efeitos temporários: `Blizzard` não registrava seus overlaps no ciclo do `FxSprite` e só terminava quando um `Dot` aplicado expirava; sem alvos atingidos, o efeito, os colliders e o channeling do conjurador ficavam ativos. Também foi corrigido o listener de `gamestate` do `FxSprite`, que era consumido pela primeira mudança de estado e não era removido no `destroy`.
-*   **Flechas da Laherce e projéteis parados nas paredes:** a rajada criava, por flecha, um timer em loop que nunca era removido, e Arrow, IceShard e SoulKnife paravam na parede ainda ativos, com luz e capazes de acertar quem passasse até o fim da rodada. Agora a rajada usa o lançamento comum, todo voo tem limite de segurança, a parede segue a política por tipo e o descarte é centralizado no ciclo de vida. Também foram corrigidos o acúmulo de timers a cada ricochete do `HolyShield` e o relançamento do `LightningBolt` depois de esgotar os ricochetes. Cobertura: `ProjectileLifecycle.test.ts`, `ProjectileFlight.test.ts` e `LaherceVolley.test.ts`.
+*   **Flechas da Laherce e projéteis parados nas paredes:** a rajada criava, por flecha, um timer em loop que nunca era removido, e Arrow, IceShard e SoulKnife paravam na parede ainda ativos, com luz e capazes de acertar quem passasse até o fim da rodada. Agora a rajada usa o lançamento comum, todo voo tem limite de segurança, a parede segue a política por tipo e o descarte é centralizado no ciclo de vida. Também foi corrigido o acúmulo de timers a cada ricochete do `HolyShield`. Cobertura: `ProjectileLifecycle.test.ts`, `ProjectileFlight.test.ts` e `LaherceVolley.test.ts`.
 *   **Pendente de conferência visual no jogo:** o fade da flecha cravada na parede e a leitura visual da rajada não foram vistos em navegador; os testes cobrem apenas contagens de recursos, trajetória e impactos.
 
 ## Contato de veneno

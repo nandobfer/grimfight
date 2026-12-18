@@ -1,0 +1,250 @@
+{
+  "canvas-before": {
+    "rodolfo": {
+      "elapsed": 666.3999996185303,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "statikk": {
+      "elapsed": 525.9000000953674,
+      "lights": 4,
+      "peak": 3,
+      "remaining": 0
+    },
+    "isolated": {
+      "elapsed": 546.1999998092651,
+      "lights": 4,
+      "peak": 1,
+      "remaining": 0
+    },
+    "compact": {
+      "elapsed": 538.5,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "soloRod": {
+      "elapsed": 657.1999998092651,
+      "lights": 4,
+      "peak": 1,
+      "remaining": 0
+    },
+    "combat": {
+      "elapsed": 605.4000000953674,
+      "lights": 4,
+      "peak": 6,
+      "remaining": 0
+    },
+    "unlit": {
+      "elapsed": 622,
+      "lights": 4,
+      "peak": 6,
+      "remaining": 0
+    },
+    "fast": {
+      "elapsed": 7.799999713897705,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "switch": {
+      "elapsed": 9.099999904632568,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "fade": {
+      "elapsed": 6,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    }
+  },
+  "webgl-before": {
+    "rodolfo": {
+      "elapsed": 4405.199999809265,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "statikk": {
+      "elapsed": 815.5,
+      "lights": 5,
+      "peak": 3,
+      "remaining": 0
+    },
+    "isolated": {
+      "elapsed": 1501.4000000953674,
+      "lights": 5,
+      "peak": 1,
+      "remaining": 0
+    },
+    "compact": {
+      "elapsed": 1069.2999997138977,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "soloRod": {
+      "elapsed": 1703.6000003814697,
+      "lights": 6,
+      "peak": 1,
+      "remaining": 0
+    },
+    "combat": {
+      "elapsed": 1570.1000003814697,
+      "lights": 13,
+      "peak": 6,
+      "remaining": 0
+    },
+    "unlit": {
+      "elapsed": 425.59999990463257,
+      "lights": 4,
+      "peak": 6,
+      "remaining": 0
+    },
+    "fast": {
+      "elapsed": 6.900000095367432,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "switch": {
+      "elapsed": 60,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "fade": {
+      "elapsed": 14.300000190734863,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    }
+  },
+  "canvas-after": {
+    "rodolfo": {
+      "elapsed": 872.4000000953674,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "statikk": {
+      "elapsed": 1000.7999997138977,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "isolated": {
+      "elapsed": 1111.1999998092651,
+      "lights": 4,
+      "peak": 1,
+      "remaining": 0
+    },
+    "compact": {
+      "elapsed": 1163.4000000953674,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "soloRod": {
+      "elapsed": 800.7000002861023,
+      "lights": 4,
+      "peak": 1,
+      "remaining": 0
+    },
+    "combat": {
+      "elapsed": 805.8000001907349,
+      "lights": 4,
+      "peak": 10,
+      "remaining": 0
+    },
+    "unlit": {
+      "elapsed": 719.8000001907349,
+      "lights": 4,
+      "peak": 10,
+      "remaining": 0
+    },
+    "fast": {
+      "elapsed": 60.5,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "switch": {
+      "elapsed": 4.699999809265137,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    },
+    "fade": {
+      "elapsed": 5.800000190734863,
+      "lights": 4,
+      "peak": 5,
+      "remaining": 0
+    }
+  },
+  "webgl-after": {
+    "rodolfo": {
+      "elapsed": 6251,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "statikk": {
+      "elapsed": 1706.1999998092651,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "isolated": {
+      "elapsed": 1597.8000001907349,
+      "lights": 6,
+      "peak": 1,
+      "remaining": 0
+    },
+    "compact": {
+      "elapsed": 1721.4000000953674,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "soloRod": {
+      "elapsed": 1754.6999998092651,
+      "lights": 6,
+      "peak": 1,
+      "remaining": 0
+    },
+    "combat": {
+      "elapsed": 2316.1000003814697,
+      "lights": 18,
+      "peak": 10,
+      "remaining": 0
+    },
+    "unlit": {
+      "elapsed": 1025.1999998092651,
+      "lights": 4,
+      "peak": 10,
+      "remaining": 0
+    },
+    "fast": {
+      "elapsed": 20,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "switch": {
+      "elapsed": 14.199999809265137,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    },
+    "fade": {
+      "elapsed": 56.90000009536743,
+      "lights": 10,
+      "peak": 5,
+      "remaining": 0
+    }
+  }
+}

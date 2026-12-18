@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { fxTextures } from "../support/fxTextures"
+import { permissive } from "../support/phaserRuntimeStub"
+import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => {
@@ -18,7 +20,14 @@ vi.mock("phaser", async () => {
         width = 64
         height = 64
         body?: { velocity: { x: number; y: number }; enable: boolean; allowGravity: boolean }
-        anims = { generateFrameNumbers: () => [] }
+        anims = {
+            generateFrameNumbers: () => [],
+            isPlaying: false,
+            stop: vi.fn(() => { this.anims.isPlaying = false }),
+        }
+        setFrame = vi.fn()
+        get scaleX() { return this.scale }
+        preUpdate() {}
 
         constructor(scene: unknown, x: number, y: number) {
             super()
@@ -71,10 +80,13 @@ vi.mock("phaser", async () => {
         setCircle() {
             return this
         }
-        setPipeline() {
+        pipeline = "MultiPipeline"
+        setPipeline(name: string) {
+            this.pipeline = name
             return this
         }
         resetPipeline() {
+            this.pipeline = "MultiPipeline"
             return this
         }
         setTint() {
@@ -90,9 +102,11 @@ vi.mock("phaser", async () => {
             return this
         }
         play() {
+            this.anims.isPlaying = true
             return this
         }
         destroy() {
+            this.anims.isPlaying = false
             this.emit("destroy")
             this.active = false
             this.scene = undefined
@@ -101,6 +115,7 @@ vi.mock("phaser", async () => {
     }
 
     const Phaser = {
+        BlendModes: { ADD: 1 },
         Physics: { Arcade: { Sprite } },
         Events: { EventEmitter: NodeEmitter },
         Math: {
@@ -109,7 +124,7 @@ vi.mock("phaser", async () => {
         },
         Scenes: { Events: { SHUTDOWN: "shutdown", POST_UPDATE: "postupdate" } },
     }
-    // HolyShield and LightningBolt rely on the global Phaser namespace.
+    // HolyShield relies on the global Phaser namespace.
     ;(globalThis as unknown as { Phaser: typeof Phaser }).Phaser = Phaser
     return { default: Phaser, Events: Phaser.Events, Math: Phaser.Math }
 })
@@ -159,7 +174,6 @@ import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
-import { LightningBolt } from "../../src/game/objects/Projectile/Lightningbolt"
 import type { Projectile } from "../../src/game/objects/Projectile/Projectile"
 import { PROJECTILE_WALL_LINGER_MS, projectileFlightLimitMs } from "../../src/game/objects/Projectile/ProjectileLifecycle"
 import { SoulKnife } from "../../src/game/objects/Projectile/SoulKnife"
@@ -348,7 +362,7 @@ afterEach(() => {
 
 describe("Laherce volley lifecycle", () => {
     it("Archer.castAbility leaves nothing behind after repeated volleys hit, lodge and expire", () => {
-        const { scene, advance, live, hit, hitWall } = makeScene()
+        const { scene, advance, live, hit, hitWall, recordsOf } = makeScene()
         const first = makeEnemy(200, 0)
         const second = makeEnemy(200, 40)
         const archer = new Archer(scene as unknown as Game, "laherce-test")
@@ -366,6 +380,9 @@ describe("Laherce volley lifecycle", () => {
             const arrows = [...scene.projectiles.entries] as unknown as Arrow[]
             expect(arrows).toHaveLength(LAHERCE_VOLLEY_ARROWS)
             expect(arrows.every((arrow) => arrow.active)).toBe(true)
+            for (const arrow of arrows) expect(arrow.pipeline).toBe("Light2D")
+            expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 0 })
+            expect(scene.anims.createCalls).toBe(1)
             expect(live().timers).toBe(LAHERCE_VOLLEY_ARROWS)
             expect(archer.casting).toBe(false)
 
@@ -373,6 +390,8 @@ describe("Laherce volley lifecycle", () => {
             hit(arrows[0], first)
             hit(arrows[0], first)
             hit(arrows[1], first)
+            const minionOverlap = recordsOf(arrows[2], "overlap")[1]
+            minionOverlap.callback(arrows[2], second)
             hit(arrows[2], second)
             hitWall(arrows[3])
 
@@ -407,6 +426,11 @@ describe("Projectile walls", () => {
         hitWall(projectile)
 
         expect(scene.onHitFx).toHaveBeenCalledOnce()
+        if (projectile instanceof Arrow) {
+            expect(projectile.pipeline).toBe("Light2D")
+            expect(projectile.anims.stop).toHaveBeenCalledOnce()
+            expect(projectile.setFrame).toHaveBeenCalledWith("arrow-0")
+        } else expect(projectile.sprite).toBe("arrow")
         expect(projectile.body.velocity).toEqual({ x: 0, y: 0 })
         expect(projectile.active).toBe(false)
         expect(live().lights).toBe(0)
@@ -476,6 +500,51 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
+    it("Edno intercepts an animated Arrow and releases its flight resources while the shield is still up", () => {
+        const { scene, live, recordsOf } = makeScene()
+        const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
+        Object.assign(scene.add, {
+            graphics: () => permissive(Object.assign(new EventEmitter(), { destroy: vi.fn() })),
+            zone: () => zone,
+        })
+        const edno = Object.assign(makeEnemy(100), { scene, team: {}, facing: "left", depth: 0 })
+        const owner = Object.assign(makeOwner(scene, [edno]), { team: {} })
+        const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
+        const shieldOnly = live()
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        expect(arrow.anims.isPlaying).toBe(true)
+        expect(scene.projectiles.entries).toContain(arrow)
+        expect(live().timers).toBeGreaterThan(shieldOnly.timers)
+        expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
+        expect(live().gamestateListeners).toBeGreaterThan(shieldOnly.gamestateListeners)
+
+        recordsOf(zone, "overlap")[0].callback(zone, arrow)
+
+        expect(scene.state).toBe("fighting")
+        expect(scene.projectiles.entries).not.toContain(arrow)
+        expect(arrow.scene).toBeUndefined()
+        expect(edno.takeDamage).not.toHaveBeenCalled()
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        expect(live()).toEqual(shieldOnly)
+        shield.cleanup()
+        expect(live()).toEqual(clean)
+    })
+
+    it("keeps flying after the clip stops and turns with a deflection without changing velocity", () => {
+        const { scene, hit, live } = makeScene()
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        arrow.anims.stop()
+        Object.assign(arrow.body.velocity, { x: -120, y: 160 })
+        arrow.preUpdate(100, 16)
+        expect(arrow.rotation).toBeCloseTo(Math.atan2(160, -120))
+        expect(arrow.pipeline).toBe("Light2D")
+        expect(arrow.body.velocity).toEqual({ x: -120, y: 160 })
+        hit(arrow, enemy)
+        expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        expect(live()).toEqual(clean)
+    })
     it("flies toward the target and lands a single impact", () => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(30, 40)
@@ -523,38 +592,6 @@ describe("Projectile hits and trajectory", () => {
         }
         expect(struck).toHaveLength(bounces)
         expect(shield.scene).toBeUndefined()
-        expect(live()).toEqual(clean)
-    })
-
-    it("LightningBolt does not relaunch once its bounces are spent", () => {
-        const { scene, hit, live } = makeScene()
-        const enemies = [makeEnemy(50), makeEnemy(100)]
-        const owner = makeOwner(scene, enemies)
-        const bolt = new LightningBolt(scene as unknown as Game, 0, 0, owner as unknown as Creature, 10, 1)
-        bolt.fire(enemies[0] as unknown as Creature)
-        const relaunch = vi.spyOn(bolt, "fireAtAngle")
-
-        hit(bolt, enemies[0])
-
-        expect(enemies[0].takeDamage).toHaveBeenCalledOnce()
-        expect(relaunch).not.toHaveBeenCalled()
-        expect(live()).toEqual(clean)
-    })
-
-    it("LightningBolt chains from the struck enemy toward the next one while bounces remain", () => {
-        const { scene, hit, live } = makeScene()
-        const enemies = [makeEnemy(50, 10), makeEnemy(-30, 120)]
-        const owner = makeOwner(scene, enemies)
-        const bolt = new LightningBolt(scene as unknown as Game, 0, 0, owner as unknown as Creature, 10, 2)
-        bolt.fire(enemies[0] as unknown as Creature)
-
-        hit(bolt, enemies[0])
-        expect(bolt.active).toBe(true)
-        expect(live().timers).toBe(1)
-        expectHeading(bolt, enemies[0], enemies[1])
-
-        hit(bolt, enemies[1])
-        expect(enemies[1].takeDamage).toHaveBeenCalledOnce()
         expect(live()).toEqual(clean)
     })
 
@@ -656,6 +693,21 @@ describe("Projectile light under a graphics preset switch", () => {
         Object.assign(scene, { graphicsQuality: controller })
         return controller
     }
+
+    it("arrows receive scene light without leasing a light across presets", async () => {
+        const { scene, live } = makeScene()
+        const controller = await attachController(scene, "high")
+        const owner = makeOwner(scene, [makeEnemy(100)])
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        for (const preset of ["high", "normal", "low", "high"] as const) {
+            controller.setPreset(preset)
+            expect(arrow).toMatchObject({ active: true, visible: true, pipeline: "Light2D" })
+            expect(controller.lightBudget.inUse).toBe(0)
+            expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 0 })
+        }
+        arrow.destroy()
+        controller.dispose()
+    })
 
     it("Alto → Econômico mid-flight removes light, tween and update listener; the projectile keeps flying and hitting", async () => {
         const { scene, live, hit } = makeScene()

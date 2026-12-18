@@ -69,15 +69,6 @@ describe("Projectile Base contracts", () => {
 })
 
 describe("Bouncing Projectile contracts", () => {
-    it("LightningBolt implements bouncing resolution", () => {
-        const source = readSource(join(projDir, "Lightningbolt.ts"))
-        expect(source).toContain("getRemainingTargets()")
-        expect(source).toContain("this.owner.getEnemyTeam().getChildren(true, true)")
-        expect(source).toContain("nextFire(target: Creature")
-        expect(source).toContain("return this.fireAtAngle(angle, from.x, from.y)")
-        expect(source).toContain("this.bounces -= 1")
-    })
-
     it("HolyShield implements bouncing resolution", () => {
         const source = readSource(join(projDir, "HolyShield.ts"))
         expect(source).toContain("getRemainingTargets()")
