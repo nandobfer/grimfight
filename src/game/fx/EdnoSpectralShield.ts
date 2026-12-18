@@ -57,8 +57,8 @@ export class EdnoSpectralShield {
 
     private readonly onGameState = () => this.cleanup()
 
-    private readonly onProjectileHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (object1) => {
-        const projectile = object1 as unknown as Projectile
+    private readonly onProjectileHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_hitbox, shot) => {
+        const projectile = shot as Projectile
         if (!projectile || !projectile.active || !projectile.owner) return
         if (this.isAlly(projectile.owner)) return
 

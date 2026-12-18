@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="moss" x2=".8" y2="1"><stop stop-color="#a1bd68"/><stop offset=".45" stop-color="#527e42"/><stop offset="1" stop-color="#203924"/></linearGradient>
+  <linearGradient id="hide" x2=".3" y2="1"><stop stop-color="#ad7041"/><stop offset=".5" stop-color="#693e29"/><stop offset="1" stop-color="#311e20"/></linearGradient>
+  <linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#fff5b5"/><stop offset=".32" stop-color="#e2b955"/><stop offset=".68" stop-color="#905024"/><stop offset="1" stop-color="#f9ce66"/></linearGradient>
+  <g id="front-shadow"><ellipse cx="32" cy="56" rx="14" ry="3" opacity=".3"/></g>
+  <use id="back-shadow" href="#front-shadow"/><use id="side-shadow" href="#front-shadow"/>
+  <g id="front-thighL"><path fill="#383541" d="M24.8 42Q28 40 31 43L30.3 50.5Q28 52 25.6 50Z"/><path fill="#544f51" d="M25 44L27 44L26.6 49Z"/></g>
+  <g id="front-shinL"><path fill="url(#hide)" d="M25.4 49Q28 48 30.6 49L30 54H26Z"/><path stroke="#c48b50" d="M25.5 50L30.5 49.5"/></g>
+  <g id="front-bootL"><path fill="url(#hide)" d="M25.9 52.5H30L30.6 55.1H24Q23.8 53.6 25.9 52.5"/></g>
+  <use id="front-thighR" href="#front-thighL" x="8"/><use id="front-shinR" href="#front-shinL" x="8"/><use id="front-bootR" href="#front-bootL" transform="translate(64) scale(-1 1)"/>
+  <use id="back-thighL" href="#front-thighL"/><use id="back-shinL" href="#front-shinL"/><use id="back-bootL" href="#front-bootL"/>
+  <use id="back-thighR" href="#front-thighR"/><use id="back-shinR" href="#front-shinR"/><use id="back-bootR" href="#front-bootR"/>
+  <use id="side-thighL" href="#front-thighL" x="2"/><use id="side-shinL" href="#front-shinL" x="1.5"/><use id="side-bootL" href="#front-bootL" x="1"/>
+  <use id="side-thighR" href="#front-thighL" x="6"/><use id="side-shinR" href="#front-shinL" x="6"/><use id="side-bootR" href="#front-bootL" x="6"/>
+  <g id="front-coat"><path fill="url(#moss)" d="M25 39H39L42 47Q36 49 33 47L32 43L31 47Q26 48 22 46Z"/><path fill="none" stroke="#cc9b4a" d="M23 45Q26 46.5 30 46L32 42L34 46Q37 47 41 46"/></g>
+  <use id="back-coat" href="#front-coat"/><use id="side-coat" href="#front-coat" transform="translate(8) scale(.75 1)"/>
+  <g id="doublet">
+    <path fill="#b77550" d="M29 23H35L36 30H28Z"/>
+    <path fill="url(#moss)" d="M22 30Q24 28 28 27L32 30L36 27Q41 28 42 30Q41 36 39 41L25 42Z"/>
+    <path fill="#23432b" d="M24 33Q32 39 40 32L38 40H26Z"/>
+    <path fill="url(#hide)" d="M24.5 39Q32 40 39.5 39V42Q32 43 24.5 42Z"/>
+    <path fill="url(#gold)" d="M30 39H34V42.4H30Z"/><path fill="#452823" d="M31 40H33V41.5H31Z"/>
+  </g>
+  <g id="front-torso"><use href="#doublet"/><path fill="#193125" stroke="#d7ac55" stroke-width=".6" d="M25 27L28 26L32 30L36 26L39 27L32 34Z"/><path fill="#9ce369" d="M32 29L34 31L32 33L30 31Z"/><path stroke="#754229" stroke-width="2.3" d="M41 29L27 39"/></g>
+  <g id="back-torso"><use href="#doublet"/><path fill="#35613a" stroke="#ca9a4b" d="M23 29Q32 24 41 29L32 36Z"/><path stroke="#613720" stroke-width="2.6" d="M24 29L38 40M40 29L26 40"/><circle cx="32" cy="35" r="1.6" fill="url(#gold)"/></g>
+  <use id="side-torso" href="#doublet" transform="translate(10) scale(.69 1)"/>
+  <g id="front-sleeveL"><path fill="url(#moss)" d="M25 30Q23 27 20 29Q17 31 17 38L22 39L25 34Z"/><path fill="#324c32" stroke="url(#gold)" stroke-width=".9" d="M18 33Q18 27 24 28L26 32Q21 32 18 33Z"/></g>
+  <g id="front-cuffL"><path fill="url(#hide)" d="M16.8 36L22 37L21 43L16.4 42Z"/><path stroke="url(#gold)" stroke-width="1.1" d="M17 37L22 38M16.6 41L21 42"/></g>
+  <g id="front-fistL"><path fill="#513227" d="M16.5 42L20 42Q22 44 20 46L17 45.6Q15 45 16.5 42"/><path stroke="#af7346" d="M17 43L20 43.5"/></g>
+  <use id="front-sleeveR" href="#front-sleeveL" transform="translate(64) scale(-1 1)"/><use id="front-cuffR" href="#front-cuffL" x="27"/><use id="front-fistR" href="#front-fistL" x="27"/>
+  <use id="back-sleeveL" href="#front-sleeveL"/><use id="back-cuffL" href="#front-cuffL"/><use id="back-fistL" href="#front-fistL"/>
+  <use id="back-sleeveR" href="#front-sleeveR"/><use id="back-cuffR" href="#front-cuffR"/><use id="back-fistR" href="#front-fistR"/>
+  <use id="side-sleeveL" href="#front-sleeveL" x="9"/><use id="side-cuffL" href="#front-cuffL" x="10"/><use id="side-fistL" href="#front-fistL" x="10.5"/>
+  <use id="side-sleeveR" href="#front-sleeveR" x="-9"/><use id="side-cuffR" href="#front-cuffR" x="-10.5"/><use id="side-fistR" href="#front-fistR" x="-10.5"/>
+</svg>
