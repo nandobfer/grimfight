@@ -379,6 +379,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.attributes.addValue(stat, value)
     }
 
+    /** Growth that survives form changes until the next stat rebuild. */
+    applyCombatGrowth(bonuses: readonly { stat: AttributeStatus; extra: number }[], scaleMultiplier: number) {
+        for (const { stat, extra } of bonuses) this.addStatValue(stat, extra)
+        this.setScale(this.scale * scaleMultiplier)
+    }
+
     addAura(aura: Aura) {
         this.attributes.addAura(aura)
     }

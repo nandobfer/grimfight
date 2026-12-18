@@ -3,18 +3,22 @@ import { MagicCircleFx } from "../../../fx/MagicCircleFx"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
+import { combatNow } from "../../CombatClock"
+import { ASCENSION_DELAY_MS, ASCENSION_MULTIPLIER, ASCENSION_SCALE, TALISMAN_PERCENT, ascensionBonus, initialBonus, proportionalHealth } from "../TalismanOfAscensionRules"
+
+const stats = ["attackDamage", "abilityPower", "maxHealth", "attackSpeed", "critChance"] as const
 
 export class TalismanOfAscension extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "talismanofascension",
         name: "Talisman Of Ascension",
         descriptionLines: [
-            "+20% max health",
-            "+20% AD",
-            "+20% AP",
-            "+20% attack speed",
-            "+20% crit chance",
-            "Passive: After 20 seconds in combat, triple this bonuses.",
+            `+${TALISMAN_PERCENT}% max health`,
+            `+${TALISMAN_PERCENT}% AD`,
+            `+${TALISMAN_PERCENT}% AP`,
+            `+${TALISMAN_PERCENT}% attack speed`,
+            `+${TALISMAN_PERCENT}% relative crit chance`,
+            `Passive: After ${ASCENSION_DELAY_MS / 1000} seconds in combat, these bonuses triple to ${TALISMAN_PERCENT * ASCENSION_MULTIPLIER}% and the holder grows in size.`,
         ],
     }
 
@@ -23,30 +27,51 @@ export class TalismanOfAscension extends Item {
         this.smallImage()
     }
 
+    private readonly deadlines = new WeakMap<Creature, { battle: number; at: number }>()
+
     override applyModifier(creature: Creature): void {
-        creature.addStatPercent("attackDamage", 20)
-        creature.addStatPercent("abilityPower", 20)
-        creature.addStatPercent("maxHealth", 20)
-        creature.addStatPercent("health", 20)
-        creature.addStatPercent("attackSpeed", 20)
-        creature.addStatPercent("critChance", 20)
-
         const scope = this.modifierScope(creature)
+        const charge = this.battleCharge(creature)
+        const contributions = stats.map((stat) => {
+            const bonus = initialBonus(creature[stat])
+            creature.addStatValue(stat, bonus)
+            return { stat, extra: ascensionBonus(bonus) }
+        })
+        creature.addStatValue("health", initialBonus(creature.health))
 
-        const buff = () => {
-            if (this.scene.state === "fighting" && creature.active) {
-                creature.addStatPercent("attackDamage", 40)
-                creature.addStatPercent("abilityPower", 40)
-                creature.addStatPercent("maxHealth", 40)
-                creature.addStatPercent("health", 40)
-                creature.addStatPercent("attackSpeed", 40)
-                creature.addStatPercent("critChance", 40)
-                creature.setScale(creature.scale * 1.5)
-                new MagicCircleFx(this.scene, creature.x, creature.y)
-            }
+        const grow = () => {
+            const previousMax = creature.maxHealth
+            creature.applyCombatGrowth(contributions, ASCENSION_SCALE)
+            creature.health = proportionalHealth(creature.health, previousMax, creature.maxHealth)
         }
 
+        if (this.scene.state === "fighting" && !charge.available()) {
+            // A second item must see the same inputs on refresh as it did before ascension.
+            if (creature.isRefreshing) scope.once(creature, "stats-rebuilt", grow)
+            else grow()
+            return
+        }
 
-        scope.addTimer(this.scene.time.addEvent({ callback: buff, delay: 20000 }))
+        const start = () => {
+            const battle = this.scene.roundFlow.startedRounds
+            const prior = this.deadlines.get(creature)
+            const at = prior?.battle === battle ? prior.at : combatNow(this.scene) + ASCENSION_DELAY_MS
+            this.deadlines.set(creature, { battle, at })
+            scope.on(this.scene.events, "update", () => {
+                if (this.scene.state !== "fighting" || battle !== this.scene.roundFlow.startedRounds) return scope.dispose()
+                if (combatNow(this.scene) < at) return
+                scope.dispose()
+                if (!creature.active || creature.health <= 0 || !charge.available()) return
+                charge.consume()
+                grow()
+                new MagicCircleFx(this.scene, creature.x, creature.y)
+            })
+        }
+        // A revive does not reapply items. Check survival at the deadline, not at first death.
+        scope.on(this.scene.events, "gamestate", (state: Game["state"]) => {
+            if (state === "fighting") start()
+            else scope.dispose()
+        })
+        if (this.scene.state === "fighting") start()
     }
 }
