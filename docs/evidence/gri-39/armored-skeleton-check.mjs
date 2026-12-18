@@ -165,8 +165,8 @@ async function reversal() {
     assert.deepEqual(result.atlas, result.restored)
 }
 
-async function sampleBattle() {
-    const samples = await page.evaluate(({ name, reference }) => {
+async function sampleBattle(lpc) {
+    const samples = await page.evaluate(({ name, reference, lpc }) => {
         const game = window.game39, s = window.scene39
         const units = s.enemyTeam.getChildren().filter(m => m.name === name)
         const actions = ['walking', 'attacking1', 'attacking2']
@@ -197,7 +197,16 @@ async function sampleBattle() {
                     r.checked++
                     const frame = m.anims.currentFrame.index
                     const frames = r.frames[action] ??= {}
-                    frames[frame] ??= { key, frame: m.frame.name, geometry, row, previous: previous[i], depth: m.depth, x: m.x, y: m.y }
+                    // headlessStep has finished Arcade postUpdate: the sprite and body now share this step.
+                    const position = [b.position.x, b.position.y], center = [b.center.x, b.center.y]
+                    const relative = [position[0] - m.x, position[1] - m.y, center[0] - m.x, center[1] - m.y]
+                    const baseline = lpc?.[i]
+                    if (lpc && (baseline?.scale !== r.scale || baseline.boss !== r.boss)) throw Error(`Unmatched LPC unit ${i}`)
+                    const expectedRelative = baseline ? baseline.frames[action][frame].relative : r.relative ??= relative
+                    if (!relative.every((n,j) => Math.abs(n - expectedRelative[j]) < 1e-6)) {
+                        throw Error(`Body ${i} ${key} tick ${frame}, step ${step}: ${relative} vs ${expectedRelative}`)
+                    }
+                    frames[frame] ??= { key, frame: m.frame.name, geometry, row, previous: previous[i], depth: m.depth, x: m.x, y: m.y, position, center, relative }
                 })
                 if (records.every(r => r.frames.walking && r.frames.attacking1?.[8] && r.frames.attacking2?.[6])) break
             }
@@ -206,23 +215,25 @@ async function sampleBattle() {
             game.loop.wake()
         }
         return records
-    }, { name, reference: result.legacy })
+    }, { name, reference: result.legacy, lpc })
     assert.equal(samples.length, 3)
     assert.equal(samples.filter(r => r.boss).length, 1)
     for (const r of samples) {
         assert.ok(r.rows.length > 1 && r.frames.walking && r.crossings, JSON.stringify(r))
-        for (const [attack, ticks] of [['attacking1', 8], ['attacking2', 6]]) {
+        for (const [attack, ticks] of [['walking', 9], ['attacking1', 8], ['attacking2', 6]]) {
             assert.equal(Object.keys(r.frames[attack] ?? {}).length, ticks, JSON.stringify(r))
         }
     }
     return samples
 }
 
-async function battle() {
+async function battle(legacy = false) {
     // All playable characters on this branch have a rig. Select one legacy LPC ally explicitly.
-    await page.evaluate(() => localStorage.setItem('legacy-creature-visuals', JSON.stringify(['zairon'])))
+    await page.evaluate(keys => localStorage.setItem('legacy-creature-visuals', JSON.stringify(keys)), legacy ? ['zairon', name] : ['zairon'])
     await page.reload(); await button('Continuar'); await ready()
-    result.battle = await page.evaluate(async name => {
+    const roster = await page.evaluate(async name => {
+        const { setRunStorageWritesSuspended } = await import('/src/game/tools/RunStorage.ts')
+        setRunStorageWritesSuspended(true) // Throwaway roster; reload the same run for both visuals.
         const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
         const { MonsterRegistry } = await import('/src/game/creature/monsters/MonsterRegistry.ts')
         const s = window.scene39
@@ -247,11 +258,17 @@ async function battle() {
         s.requestStartRound()
         return { units, renderer, before, after: resources() }
     }, name)
-    assert.deepEqual(result.battle.before, result.battle.after)
-    assert.equal(result.battle.before.animations,20)
+    assert.deepEqual(roster.before, roster.after)
+    assert.equal(roster.before.animations, legacy ? 16 : 20)
+    assert.ok(roster.units.filter(u => u.name === name).every(u => u.page === (legacy ? result.legacy.page : result.atlas.page)))
     await page.waitForFunction(() => window.scene39.state === 'fighting')
+    if (legacy) {
+        result.lpcGeometry = await sampleBattle()
+        return
+    }
+    result.battle = roster
     await capture('combat-mixed')
-    result.battle.geometry = await sampleBattle()
+    result.battle.geometry = await sampleBattle(result.lpcGeometry)
     result.shield = await page.evaluate(name => {
         const s = window.scene39
         const m = s.enemyTeam.getChildren().filter(u => u.name === name).sort((a,b) => b.scale-a.scale)[0]
@@ -296,7 +313,7 @@ async function battle() {
 try {
     await preview(name); await preview('pilotos')
     await page.goto('/'); await button('Nova Masmorra'); await ready()
-    await loads(); await reversal(); await battle()
+    await loads(); await reversal(); await battle(true); await battle()
     assert.deepEqual(result.errors, [])
     writeFileSync(out('armored-skeleton-check.json'), JSON.stringify(result,null,2) + '\n')
 } finally {

@@ -1523,11 +1523,11 @@
       },
       "rgbaRatio": 0.075,
       "loadTime": {
-        "legacyMedianMs": 1578.7,
-        "atlasMedianMs": 1594.9,
+        "legacyMedianMs": 779.3,
+        "atlasMedianMs": 878.7,
         "runs": 7,
         "evidence": "docs/evidence/gri-39/armored-skeleton-check.json#load",
-        "measuredAt": "2026-12-18T16:02:00.737Z",
+        "measuredAt": "2026-12-18T16:18:04.257Z",
         "atlasSha256": {
           "png": "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342",
           "json": "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"

@@ -18,6 +18,7 @@ import { RNG } from "../../src/game/tools/RNG"
 import * as damageNumbers from "../../src/game/ui/DamageNumbers"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { createCombatArena } from "../support/combatArena"
+import { permissive } from "../support/phaserRuntimeStub"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 const name = "armored_skeleton"
@@ -68,6 +69,16 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armor
         const { caster, target, scene, lastPlay, anims } = setup()
         expect(scene.state).toBe("fighting")
         vi.spyOn(caster, "getAttackingAnimation").mockReturnValue(action)
+        // Keep the actual children attached by DamageNumbers, before the float tween starts.
+        const layer = (x: number, y: number, text: string) => Object.assign(new Phaser.GameObjects.Sprite(scene, x, y, ""), {
+            text,
+            setText(value: string) { this.text = value; return this },
+            setOrigin() { return this },
+            setShadow() { return this },
+        })
+        const container = vi.fn((x: number, y: number, list: ReturnType<typeof layer>[]) =>
+            Object.assign(new Phaser.GameObjects.Sprite(scene, x, y, ""), { list }))
+        Object.assign(scene, { add: permissive({ text: layer, container }) })
         const text = vi.spyOn(damageNumbers, "showDamageText")
         const before = target.health
         const impact = LPC_SPRITESHEET_IMPACT_FRAMES[action]
@@ -81,13 +92,27 @@ describe.each(rigAtlasMigration(name) ? ["atlas", "legacy"] : ["legacy"])("Armor
                 remaining = target.health
                 expect(remaining).toBeLessThan(before)
                 expect(text).toHaveBeenCalledWith(scene, target.x, target.y, Math.round(before - remaining), expect.any(Object))
+                expect(container).toHaveBeenCalledTimes(1)
+                const number = container.mock.results[0].value
+                expect(number.visible).toBe(true)
+                expect(number.alpha).toBeGreaterThan(0)
+                expect(Math.abs(number.x - target.x)).toBeLessThanOrEqual(2)
+                expect(number.y).toBe(target.y - 18)
+                expect(number.list).toHaveLength(2)
+                for (const child of number.list) {
+                    expect(child.visible).toBe(true)
+                    expect(child.alpha).toBeGreaterThan(0)
+                    expect(child.text).toBe(String(Math.round(before - remaining)))
+                }
             }
             expect(target.health).toBe(remaining)
             expect(text).toHaveBeenCalledTimes(index < impact ? 0 : 1)
+            expect(container).toHaveBeenCalledTimes(index < impact ? 0 : 1)
         }
         caster.emit("animationcomplete", { key })
         expect(target.health).toBe(remaining)
         expect(text).toHaveBeenCalledTimes(1)
+        expect(container).toHaveBeenCalledTimes(1)
     })
 
     it("preserves the seeded weighted picks, subsequent loot rolls and single damage tick", () => {
