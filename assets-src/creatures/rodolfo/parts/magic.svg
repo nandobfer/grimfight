@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="front-staff"><use href="#ash" x="42.5" y="42.5"/></g>
+  <g id="back-staff"><use href="#front-staff"/></g>
+  <g id="side-staff"><use href="#ash" x="35" y="42.5"/></g>
+  <g id="front-crystal"><use href="#gem" x="42.5" y="42.5"/></g>
+  <g id="back-crystal"><use href="#front-crystal"/></g>
+  <g id="side-crystal"><use href="#gem" x="35" y="42.5"/></g>
+  <g id="front-light"><circle cx="42.5" cy="20.5" r="7" fill="url(#haze)"/></g>
+  <g id="back-light"><use href="#front-light"/></g>
+  <g id="side-light"><circle cx="35" cy="20.5" r="7" fill="url(#haze)"/></g>
+  <g id="spark"><path d="M0 -3L.8 -.7L2.5 0L.8 .7L0 3L-.8 .7L-2.5 0L-.8 -.7Z" fill="#fff8bc"/></g>
+  <g id="dial">
+    <circle r="8" stroke="#ffcf57" fill="none" stroke-width="1.2"/>
+    <path d="M0 -7L6 3.5H-6ZM0 7L-6 -3.5H6Z" stroke="#cefaff" stroke-width=".75" fill="none"/>
+    <use href="#spark" x="-8"/><use href="#spark" x="8"/><use href="#spark" y="-8"/><use href="#spark" y="8"/>
+  </g>
+  <g id="front-fate"><use href="#dial" x="42.5" y="20.5"/></g>
+  <g id="back-fate"><use href="#front-fate"/></g>
+  <g id="side-fate"><use href="#dial" x="35" y="20.5"/></g>
+  <g id="splash">
+    <circle r="8" fill="url(#haze)"/><circle r="5.2" fill="url(#tide)" stroke="#9dffff"/>
+    <path d="M-7 1Q-4 6 2 1T7 0Q6 -1 2 3T-7 1M-4 -2Q-3 -5 1 -4L-2 -3Z" fill="#f3ffff"/>
+    <path d="M-6 -7Q-3 -4 -6 -4T-6 -7M6 7Q3 4 6 4T6 7" fill="#66eaff"/>
+  </g>
+  <g id="front-water"><use href="#splash" x="32" y="45"/></g>
+  <g id="back-water"><use href="#splash" x="32" y="17"/></g>
+  <g id="side-water"><use href="#splash" x="20" y="35"/></g>
+</svg>

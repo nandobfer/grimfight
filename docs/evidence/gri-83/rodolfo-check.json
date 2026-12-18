@@ -1,0 +1,410 @@
+{
+  "browser": "Chromium 159.0.8154.6",
+  "renderer": "headless WebGL / SwiftShader",
+  "problems": [],
+  "preview": {
+    "rodolfo": {
+      "legacy": 20,
+      "atlas": 20,
+      "legacyOnImpact": 8,
+      "atlasOnImpact": 8,
+      "atlasImpact": {
+        "attacking1_up": 5,
+        "attacking1_left": 5,
+        "attacking1_down": 5,
+        "attacking1_right": 5,
+        "attacking2_up": 4,
+        "attacking2_left": 4,
+        "attacking2_down": 4,
+        "attacking2_right": 4
+      }
+    },
+    "pilots": {
+      "sprites": 800,
+      "rodolfo": 20,
+      "textures": [
+        "preview-compare-atlas-arthas",
+        "preview-compare-atlas-banguela",
+        "preview-compare-atlas-chichi",
+        "preview-compare-atlas-clover",
+        "preview-compare-atlas-demonic",
+        "preview-compare-atlas-dracula",
+        "preview-compare-atlas-dranho",
+        "preview-compare-atlas-druid_bear",
+        "preview-compare-atlas-druid_cat",
+        "preview-compare-atlas-fandral",
+        "preview-compare-atlas-frank",
+        "preview-compare-atlas-freud",
+        "preview-compare-atlas-grok",
+        "preview-compare-atlas-helyna",
+        "preview-compare-atlas-iago",
+        "preview-compare-atlas-jacrost",
+        "preview-compare-atlas-jadis",
+        "preview-compare-atlas-laherce",
+        "preview-compare-atlas-lalatina",
+        "preview-compare-atlas-lizwan",
+        "preview-compare-atlas-maximus",
+        "preview-compare-atlas-megumin",
+        "preview-compare-atlas-melisandre",
+        "preview-compare-atlas-melo",
+        "preview-compare-atlas-mordred",
+        "preview-compare-atlas-ragnaros",
+        "preview-compare-atlas-reno",
+        "preview-compare-atlas-robilton",
+        "preview-compare-atlas-rodolfo",
+        "preview-compare-atlas-rokmora",
+        "preview-compare-atlas-rukia",
+        "preview-compare-atlas-saulo",
+        "preview-compare-atlas-silvia",
+        "preview-compare-atlas-skeleton",
+        "preview-compare-atlas-statikk",
+        "preview-compare-atlas-vania",
+        "preview-compare-atlas-ymir",
+        "preview-compare-atlas-yue",
+        "preview-compare-atlas-zairon",
+        "preview-compare-atlas-zombie"
+      ]
+    }
+  },
+  "load": {
+    "atlas": {
+      "samples": [
+        1685,
+        2584,
+        1617,
+        1603,
+        1532,
+        1890,
+        2293
+      ],
+      "medianMs": 1685,
+      "pages": [
+        {
+          "width": 691,
+          "height": 273
+        }
+      ]
+    },
+    "legacy": {
+      "samples": [
+        2077,
+        1817,
+        2584,
+        2203,
+        2015,
+        1721,
+        1995
+      ],
+      "medianMs": 2015,
+      "pages": [
+        {
+          "width": 576,
+          "height": 1280
+        }
+      ]
+    }
+  },
+  "loadRows": [
+    {
+      "creature": "rodolfo",
+      "visual": "legacy",
+      "medianMs": 2015,
+      "samples": [
+        2077,
+        1817,
+        2584,
+        2203,
+        2015,
+        1721,
+        1995
+      ],
+      "files": {
+        "spritesheets/characters/rodolfo.svg": "e4049c081cd072febdcb1fba18b87073a14505a7fd8ac49da69287be97c651e5"
+      }
+    },
+    {
+      "creature": "rodolfo",
+      "visual": "atlas",
+      "medianMs": 1685,
+      "samples": [
+        1685,
+        2584,
+        1617,
+        1603,
+        1532,
+        1890,
+        2293
+      ],
+      "files": {
+        "spritesheets/characters/rodolfo.png": "a2c8ba654314a1b7f2ebd834abf13472466f27b660afbd0061dcb165cfb8617a",
+        "spritesheets/characters/rodolfo.json": "65c67113f591ef07e601d26b231e4d508dd73f105a573ed9de3881773d6010ba"
+      }
+    }
+  ],
+  "measuredAt": "2026-12-18T03:29:36.565Z",
+  "battle": {
+    "resources": [
+      1,
+      20
+    ],
+    "frame": "idle_down_0",
+    "texture": {
+      "width": 691,
+      "height": 273
+    }
+  },
+  "attacks": {
+    "before": {
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    "depth": 4,
+    "results": [
+      {
+        "variant": "attacking1",
+        "hits": [
+          5
+        ],
+        "expected": 5,
+        "durationMs": 2017,
+        "expectedMs": 2000
+      },
+      {
+        "variant": "attacking2",
+        "hits": [
+          4
+        ],
+        "expected": 4,
+        "durationMs": 2000,
+        "expectedMs": 2000
+      }
+    ]
+  },
+  "fight": [
+    "rodolfo-idle-up",
+    "rodolfo-idle-down",
+    "rodolfo-walking-up",
+    "rodolfo-attacking1-up",
+    "rodolfo-casting-up",
+    "rodolfo-attacking2-up"
+  ],
+  "portrait": {
+    "atlas": {
+      "src": "assets/portraits/rodolfo-rig.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "680267e676aae8a6a6c178f4a730838eff492d471441cd2d71a18dc9fadccdf2"
+    },
+    "legacy": {
+      "src": "assets/portraits/rodolfo.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "342bc01d2aa4e482879caa3eb8e06ab5594799ae60c24ea229a1e1741575d6c5"
+    },
+    "back": {
+      "src": "assets/portraits/rodolfo-rig.webp",
+      "complete": true,
+      "natural": [
+        64,
+        64
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "680267e676aae8a6a6c178f4a730838eff492d471441cd2d71a18dc9fadccdf2"
+    }
+  },
+  "atlasCasts": [
+    {
+      "spell": "water",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    },
+    {
+      "spell": "drill",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    },
+    {
+      "spell": "chain",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    },
+    {
+      "spell": "nuke",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    }
+  ],
+  "legacyCasts": [
+    {
+      "spell": "water",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    },
+    {
+      "spell": "drill",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    },
+    {
+      "spell": "chain",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    },
+    {
+      "spell": "nuke",
+      "key": "rodolfo-casting-up",
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "duration": 500
+    }
+  ],
+  "reversal": {
+    "textures": {
+      "before": "691x273",
+      "legacy": "576x1280",
+      "back": "691x273"
+    },
+    "legacyChoice": {
+      "legacy": "[\"rodolfo\"]",
+      "back": null
+    },
+    "sameTeam": true,
+    "team": [
+      {
+        "level": 1,
+        "boardX": 383,
+        "boardY": 535.96,
+        "id": "gri83-0",
+        "name": "rodolfo",
+        "abilityDescription": "Rolls the threads of fate to cast one of four spells:\n\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\n[info.main:21%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\n[info.main:50%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\n[info.main:27%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\n[info.main:3%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\n\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      },
+      {
+        "level": 1,
+        "boardX": 453.47999999999996,
+        "boardY": 535.96,
+        "id": "gri83-1",
+        "name": "rodolfo",
+        "abilityDescription": "Rolls the threads of fate to cast one of four spells:\n\n[primary.main:Chance] | [primary.main:Spell] | [primary.main:Damage]\n[info.main:21%] | [primary.main:Water Orb] | [info.main:60 (120% AP)]\n[info.main:50%] | [primary.main:Earth Drill] | [info.main:110 (220% AP)]\n[info.main:27%] | [primary.main:Chain Lightning] | [info.main:150 (300% AP)]\n[info.main:3%] | [primary.main:Nuclear Fireball] | [info.main:300 (600% AP)]\n\n[primary.main:Chain Lightning] links up to [info.main:5] enemies, hitting softer with each jump. The [primary.main:Water Orb] splashes foes around its mark.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      },
+      {
+        "level": 1,
+        "boardX": 312.52,
+        "boardY": 535.96,
+        "id": "gri83-2",
+        "name": "iago",
+        "abilityDescription": "Passive: his critical chance is guided by fate — the Destiny roll raises it to [primary.main:27%]. On every basic attack he also rolls a [primary.main:d20] through the same fate flow, so a [primary.main:20] grows more likely with more fate rolls ([primary.main:14%]); it sends a wind whirlwind straight forward, dealing [error.main:44 (200% AD)] plus [info.main:50 (100% AP)] to every enemy it crosses.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      },
+      {
+        "level": 1,
+        "boardX": 523.96,
+        "boardY": 535.96,
+        "id": "gri83-3",
+        "name": "edno",
+        "abilityDescription": "Rolls a [primary.main:d4] of fate and raises a [primary.main:Spectral Aegis]. Each pip conjures a wide spectral shield in front of him that intercepts enemy projectiles, stacked one before the other, and grants him a shield for [success.main:64] health at the lowest face up to [success.main:255] at the highest, built from [success.main:15% max health] per pip. The shield fades with the aegis. While it holds, his mana stays sealed.",
+        "baseCritDamageMultiplier": 2,
+        "items": []
+      }
+    ],
+    "sameFloorGoldLives": [
+      1,
+      1,
+      10
+    ],
+    "sameBenchAndStore": true
+  }
+}

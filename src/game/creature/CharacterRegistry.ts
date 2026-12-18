@@ -185,7 +185,7 @@ CharacterRegistry.register("lucio", Lucio, SvgSpritesheetCreatureVisualDefinitio
 CharacterRegistry.register("nala", Nala, SvgSpritesheetCreatureVisualDefinition.character("nala"))
 CharacterRegistry.register("antonio", Antonio, SvgSpritesheetCreatureVisualDefinition.character("antonio"))
 CharacterRegistry.register("maricuri", Maricuri, SvgSpritesheetCreatureVisualDefinition.character("maricuri"))
-CharacterRegistry.register("rodolfo", Rodolfo, SvgSpritesheetCreatureVisualDefinition.character("rodolfo"))
+CharacterRegistry.register("rodolfo", Rodolfo, rigAtlasVisualOrSvg("rodolfo"))
 CharacterRegistry.register("sorita", Sorita, SvgSpritesheetCreatureVisualDefinition.character("sorita"))
 CharacterRegistry.register("iago", Iago, migratedCreatureVisual("iago"))
 CharacterRegistry.register("edno", Edno, SvgSpritesheetCreatureVisualDefinition.character("edno"))

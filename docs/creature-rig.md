@@ -62,6 +62,10 @@ the atlas `casting` clip is available for the preview. The legacy SVG's attack a
 blank; the atlas still keeps the standard SVG timing and impact frames for every action.
 Silvia (GRI-76), a chain-wielding tank, replaces her standard SVG sheet the same way as Jacrost: her
 casting poses put both fists on the points her class launches the Chains of the Matriarch from.
+Rodolfo (GRI-83) uses the shared humanoid SVG clips and a right-handed `staffAt` grip. The crystal
+stays attached to the wooden staff throughout; the other palm releases water. Fate Sorcery plays all
+seven casting frames once at 14 fps while resolving its spell immediately. The golden dial and stars
+belong to the pose, not the spell. `rigAtlasVisualOrSvg` restores his sheet if the migration is removed.
 
 | Item | Path |
 | --- | --- |
@@ -78,6 +82,7 @@ casting poses put both fists on the points her class launches the Chains of the 
 | Migration list and reversal | `src/game/creature/visual/CreatureVisualMigration.ts`, `migratedCreatureVisual.ts`, `CreatureVisualSwitch.ts` |
 | Size inventory and evidence | `docs/evidence/gri-36/` (the inventory of every rigged creature; Dranho alone: `docs/evidence/gri-35/`; portraits: `docs/evidence/gri-87/`; Skeleton: `docs/evidence/gri-38/`; Arthas: `docs/evidence/gri-57/` (Frostmourne: `docs/evidence/gri-90/`); Lalatina: `docs/evidence/gri-66/`; Dracula: `docs/evidence/gri-62/`; Megumin: `docs/evidence/gri-50/`; Jadis: `docs/evidence/gri-51/`; Lizwan: `docs/evidence/gri-52/`; Vania: `docs/evidence/gri-58/`; Chichi: `docs/evidence/gri-65/`; Reno: `docs/evidence/gri-61/`; Banguela: `docs/evidence/gri-59/`; Frank: `docs/evidence/gri-60/`; Rukia: `docs/evidence/gri-63/`; Helyna: `docs/evidence/gri-56/`; Jacrost: `docs/evidence/gri-73/`; Melo: `docs/evidence/gri-67/`; Freud: `docs/evidence/gri-68/`; Fandral: `docs/evidence/gri-69/`; Statikk: `docs/evidence/gri-55/`; Robilton: `docs/evidence/gri-75/`; Melisandre: `docs/evidence/gri-74/`; Grok: `docs/evidence/gri-54/`; Clover: `docs/evidence/gri-77/`; Silvia: `docs/evidence/gri-76/`) |
 | Saulo evidence | `docs/evidence/gri-78/` |
+| Rodolfo skin, atlas, portrait and evidence | `assets-src/creatures/rodolfo/rodolfo.skin.ts`, `public/assets/spritesheets/characters/rodolfo.{png,json}`, `public/assets/portraits/rodolfo-rig.webp`, `docs/evidence/gri-83/` |
 
 `assets-src/` is outside the Docker context and the build, so the sources never ship.
 
