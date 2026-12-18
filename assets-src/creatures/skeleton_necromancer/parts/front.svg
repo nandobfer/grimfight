@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="f-hood">
+    <path fill="url(#nc-cowl)" d="M19 30Q22 28 21 21Q20 12 30 10L37 8Q46 15 43 24L45 31L38 33L39 26Q41 20 36 17Q33 20 29 20Q22 21 26 29L29 33Z"/>
+    <path fill="#0b0b12" d="M23 26Q21 18 30 18Q34 18 37 14Q42 18 40 25Q40 20 36 18Q33 20 28 21Q25 21 23 26"/>
+    <path fill="#67747a" d="M22 19Q23 12 35 10Q25 14 22 19M33 12L37 10L40 16L36 12Z"/>
+    <path fill="#948477" d="M25 20L31 22L30 23ZM39 20L33 22L34 23Z"/>
+    <path stroke="#ce8af8" stroke-width="1.1" d="M28 23L30 23.6M34 23.6L36 23"/>
+    <path fill="#11161e" d="M21 27Q28 33 42 28L39 33L27 36Z"/>
+    <path fill="#404b53" d="M23 29Q32 33 40 30L30 33Z"/>
+  </g>
+  <g id="f-mantle">
+    <path fill="url(#nc-cloth)" d="M20 32Q25 25 44 31L40 44H24Z"/>
+    <path fill="#14191f" d="M22 32L32 37L42 32Q36 40 24 40L38 41L40 44Q29 46 24 43Z"/>
+    <path fill="#59656d" d="M24 34Q31 38 38 35L31 38ZM25 41L37 43L26 43Z"/>
+  </g>
+  <g id="f-robe"><use href="#nc-robe"/></g>
+  <g id="f-boot-l"><use href="#nc-boot"/></g><g id="f-boot-r"><use href="#nc-boot" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-sleeve-l"><use href="#nc-sleeve"/></g><g id="f-sleeve-r"><use href="#nc-sleeve" transform="translate(64 0) scale(-1 1)"/></g>
+  <g id="f-cuff-l"><use href="#nc-cuff"/></g><g id="f-cuff-r"><use href="#nc-cuff" transform="translate(64 0) scale(-1 1)"/></g>
+</svg>

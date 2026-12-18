@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="nc-wisp">
+    <circle r="7" fill="url(#nc-haze)"/>
+    <path fill="#e6b5ff" d="M-5 2Q-6 -4 1 -5Q-4 -3 -5 2M4 -3Q7 3 -2 5Q4 2 4 -3"/>
+    <circle r="1.6" fill="#fff4ff"/>
+  </g>
+  <g id="nc-release">
+    <circle r="8" fill="url(#nc-haze)"/>
+    <path fill="#b74af8" d="M-8 -6Q-7 0 0 9Q8 2 8 -5Q4 0 0 2Z"/>
+    <path fill="#ffeaff" d="M-5 -3L0 1L5 -3L0 7Z"/><circle r="2.3" fill="white"/>
+  </g>
+  <g id="f-soul-l"><use href="#nc-wisp" x="19" y="45"/></g><g id="f-soul-r"><use href="#nc-wisp" x="45" y="45"/></g>
+  <g id="b-soul-l"><use href="#nc-wisp" x="19" y="45"/></g><g id="b-soul-r"><use href="#nc-wisp" x="45" y="45"/></g>
+  <g id="s-soul-l"><use href="#nc-wisp" x="29" y="45"/></g><g id="s-soul-r"><use href="#nc-wisp" x="35" y="45"/></g>
+  <g id="f-burst"><use href="#nc-release" transform="translate(32 48) scale(1 .85)"/></g>
+  <g id="b-burst"><use href="#nc-release" transform="translate(32 48) rotate(180)"/></g>
+  <g id="s-burst"><use href="#nc-release" transform="translate(32 48) rotate(90)"/></g>
+</svg>

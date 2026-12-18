@@ -20,7 +20,7 @@ describe("measured load times in the inventory", () => {
     const table = readLoadTimes(TABLE)
 
     // Chichi (GRI-65), Melo (GRI-67) and Fandral (GRI-69) were measured by their own evidence.
-    it.each(["chichi", "melo", "fandral", "slime", "skeleton_cryomancer", "skeleton_assassin", "skeleton_pyromancer", "skeleton_drainer", "skeleton_archer"])("records %s's legacy and atlas medians from the samples of the evidence", (creature) => {
+    it.each(["chichi", "melo", "fandral", "slime", "skeleton_cryomancer", "skeleton_assassin", "skeleton_pyromancer", "skeleton_drainer", "skeleton_necromancer", "skeleton_archer"])("records %s's legacy and atlas medians from the samples of the evidence", (creature) => {
         const measured = table.creatures[creature]
         expect(measured).toBeDefined()
         const [file, section] = measured.evidence.split("#")
