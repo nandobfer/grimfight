@@ -7,6 +7,8 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 ### Flechas em atlas
 `Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
 
+Em WebGL, `Arrow` conserva o `Light2D` herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A emissão própria do Silver Bolt continua sob responsabilidade da Vania. Canvas exibe o atlas sem iluminação.
+
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
 

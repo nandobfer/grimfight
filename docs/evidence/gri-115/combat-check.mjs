@@ -1,6 +1,7 @@
 import { chromium } from "playwright"
 import { writeFileSync } from "node:fs"
 const [, , label, mode] = process.argv
+const lighting = label.startsWith("lighting-")
 const webgl = mode === "webgl"
 const browser = await chromium.launch({ args: webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--disable-webgl"] })
 try {
@@ -29,12 +30,12 @@ try {
             },
         })
     }, webgl)
-    await page.goto(label === "before" ? "http://127.0.0.1:17415/" : "http://[::1]:7415/")
+    await page.goto(lighting ? "http://127.0.0.1:17416/" : label === "before" ? "http://127.0.0.1:17415/" : "http://[::1]:7415/")
     await page.getByRole("button", { name: "Nova Masmorra" }).click()
     await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam, undefined, { polling: 200 })
     await page.waitForTimeout(2200)
     const { frames, ...metrics } = await page.evaluate(
-        async ({ webgl, mode, label }) => {
+        async ({ webgl, mode, label, lighting }) => {
             const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
             const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
             const { Arrow } = await import("/src/game/objects/Projectile/Arrow.ts")
@@ -80,6 +81,22 @@ try {
                 resources = []
             const now = () => Math.round(s.combatClock.nowMs * 1000) / 1000
             const ALPHA = 180
+            const lit = { pipeline: {}, samples: {}, sequence: [], presets: [], consumers: [] }
+            const pipeline = (p) => (webgl ? p.getPipelineName() : "Canvas")
+            const arrows = () => s.projectiles.getChildren().filter((p) => p instanceof Arrow)
+            const record = (key, list) => {
+                lit.pipeline[key] = list.map(pipeline)
+            }
+            if (lighting) {
+                s.graphicsQuality.setPreset("low")
+                if (label === "lighting-mutation") {
+                    const fire = Arrow.prototype.fireAtAngle
+                    Arrow.prototype.fireAtAngle = function (...args) {
+                        this.resetPipeline()
+                        return fire.apply(this, args)
+                    }
+                }
+            }
             // Read only the current trimmed rectangle; project opaque texel centers at the Arcade contact.
             const maskDistance = (p) => {
                 const f = p.frame,
@@ -109,16 +126,19 @@ try {
                 s.lights.lights.length,
                 s.events.listenerCount("update"),
             ]
-            const tick = () => {
+            const tick = (clip) => {
                 step++
-                window.draw = webgl && [89, 135, 140, 148, 231].includes(step)
+                window.draw = lighting ? Boolean(clip) : webgl && [89, 135, 140, 148, 231].includes(step)
                 game.step((time += 1000 / 60), 1000 / 60)
-                if (window.draw) frames.push(game.canvas.toDataURL().split(",")[1])
+                if (window.draw) {
+                    if (lighting) lit.sequence.push([clip, step, frames.length])
+                    frames.push(game.canvas.toDataURL().split(",")[1])
+                }
                 peak = Math.max(peak, s.projectiles.getLength())
                 lights = Math.max(lights, s.lights.lights.length)
             }
             const snap = () => {
-                if (!webgl && !mode) frames.push(game.canvas.toDataURL().split(",")[1])
+                if (!lighting && !webgl && !mode) frames.push(game.canvas.toDataURL().split(",")[1])
             }
             const shot = (angle) => new Arrow(s, 384, 380, a).fireAtAngle(angle, 384, 380)
             const read = (p) => {
@@ -140,6 +160,57 @@ try {
                 ]
             }
             tick()
+            // Render the same step against two mattes to recover actual coverage (including trim,
+            // camera, rotation, filtering and scale). No physics, animation or flicker advances.
+            function measure(key, list) {
+                const [p] = list
+                const matte = s.add.rectangle(384, 384, 768, 768, 0).setDepth(999)
+                const draw = () => {
+                    window.draw = true
+                    game.renderer.preRender()
+                    game.scene.render(game.renderer)
+                    game.renderer.postRender()
+                    frames.push(game.canvas.toDataURL().split(",")[1])
+                    return frames.length - 1
+                }
+                const camera = s.cameras.main
+                const positions = list.map((q) => {
+                    const pos = camera.matrix.transformPoint(q.x - camera.scrollX, q.y - camera.scrollY)
+                    return [pos.x, pos.y, q.rotation, q.frame.name, q.alpha, q.body.x, q.body.y]
+                })
+                const black = draw()
+                matte.setFillStyle(0xffffff)
+                const white = draw()
+                matte.setFillStyle(0)
+                s.lights.setAmbientColor(0x555555)
+                const dark = draw()
+                s.createLight()
+                const lamp = s.lights.addLight(p.x, p.y, 108, 0xffb060, 1.4)
+                const local = draw()
+                s.lights.removeLight(lamp)
+                const restored = draw()
+                matte.destroy()
+                lit.samples[key] = { positions, black, white, dark, local, restored, alpha: ALPHA }
+            }
+            if (lighting) {
+                const p = shot(0)
+                tick()
+                record("probe", [p])
+                measure("single", [p])
+                p.destroy()
+                if (label === "lighting-mutation") return { frames, lit }
+                const torch = s.fireEffects.getChildren()[0]
+                lit.torch = [torch.x, torch.y]
+                const bolt = new Arrow(s, torch.x + 260, torch.y + 20, a).fireAtAngle(Math.PI, torch.x + 260, torch.y + 20)
+                for (let i = 0; i < 54 && bolt.scene; i++) {
+                    tick(i % 2 === 0 ? "torch" : undefined)
+                    if (!bolt.active && bolt.scene && bolt.alpha < 1 && !lit.pipeline.wall) {
+                        record("wall", [bolt])
+                        lit.fade = [bolt.alpha, bolt.x, bolt.y, bolt.frame.name]
+                    }
+                }
+                bolt.destroy()
+            }
             for (let i = 0; i < 8; i++) {
                 const p = shot((i * Math.PI) / 4)
                 tick()
@@ -152,6 +223,7 @@ try {
                 const p = s.projectiles.getChildren()[0]
                 tick()
                 variants.push(read(p))
+                if (lighting) record(action, [p])
                 p.destroy()
             }
             const probe = shot(0),
@@ -204,13 +276,22 @@ try {
                 return p
             }
             for (let i = 0; i < 150; i++) {
-                if (i === 0) a.landAttack()
+                if (i === 0) {
+                    lit.start = count()
+                    a.landAttack()
+                    if (lighting) record("basic", arrows())
+                }
                 if (i === 40) {
                     const seed = Phaser.Math.RND.state()
                     a.castAbility()
+                    if (lighting) {
+                        record("volley", arrows())
+                        lit.volley = count()
+                    }
                     if (Phaser.Math.RND.state() !== seed) throw Error("Volley advanced gameplay RNG")
                 }
                 if (i === 85) {
+                    if (lighting) s.graphicsQuality.setPreset("normal")
                     a.castAbility()
                     b.castAbility()
                     m.landAttack()
@@ -219,7 +300,17 @@ try {
                 if (i === 110) s.graphicsQuality.setPreset("high")
                 if (i === 120) s.graphicsQuality.setPreset("low")
                 if (i === 125) s.setManualGameSpeed(2)
-                tick()
+                tick(lighting && i % 2 === 0 && i < 140 ? (i < 40 ? "single" : i < 86 ? "volley" : "mixed") : undefined)
+                if (lighting && i === 64) measure("volley", arrows())
+                if (lighting && [64, 90, 110, 120].includes(i)) {
+                    const list = arrows()
+                    lit.presets.push([
+                        s.graphicsQuality.preset,
+                        list.map(pipeline),
+                        count(),
+                        list.every((p) => p.visible && p.anims.isPlaying && !p.light),
+                    ])
+                }
                 for (const p of s.projectiles.getChildren())
                     if (p instanceof Arrow && Math.abs(p.body.y - p.y + 8) > 0.001) throw Error("offset " + JSON.stringify(read(p)))
                 for (const p of s.perRoundFx.getChildren())
@@ -254,6 +345,7 @@ try {
             if (close[1] !== units.indexOf(t)) throw Error("near")
             t.body.reset(...layout[4])
             const consumers = []
+            if (lighting) s.graphicsQuality.setPreset("high")
             for (const u of [a, b, m]) s.playerTeam.remove(u, true, true)
             for (const [index, name] of ["nala", "helyna", "vania"].entries()) {
                 const u = CharacterRegistry.create(name, s, name)
@@ -262,10 +354,17 @@ try {
                 u.body.reset(230, 320 + index * 74)
                 u.target = r
                 u.active = true
+                if (lighting && name === "vania") {
+                    u.landAttack()
+                    const ordinary = arrows().find((p) => p.owner === u)
+                    lit.consumers.push(["vania-basic", pipeline(ordinary), !!ordinary.light])
+                    ordinary.destroy()
+                }
                 if (name === "vania") u.attacksCount = 2
                 u.landAttack()
                 const p = s.projectiles.getChildren().find((p) => p.owner === u)
                 consumers.push([name, p.sprite, p.tintTopLeft, p.rotation])
+                if (lighting) lit.consumers.push([name, pipeline(p), !!p.light])
             }
             for (let i = 0; i < 15; i++) tick()
             snap()
@@ -273,11 +372,27 @@ try {
             tick()
             resources.push(count())
             if (s.children.list.some((p) => p instanceof Arrow)) throw Error("cleanup")
-            return { frames, angles, variants, edges, shots, hits, wall, peak, lights, paths, contacts, resources, consumers, close }
+            return {
+                frames,
+                angles,
+                variants,
+                edges,
+                shots,
+                hits,
+                wall,
+                peak,
+                lights,
+                paths,
+                contacts,
+                resources,
+                consumers,
+                close,
+                lit: lighting ? lit : undefined,
+            }
         },
-        { mode, webgl, label },
+        { mode, webgl, label, lighting },
     )
-    console.log(metrics.variants, metrics.edges, metrics.hits.length, metrics.wall.length, metrics.peak, requests)
+    console.log(metrics.variants, metrics.edges, metrics.hits?.length, metrics.wall?.length, metrics.peak, requests)
     const key = label + (webgl ? "-webgl" : "")
     writeFileSync(`${key}.json`, JSON.stringify({ ...metrics, requests }) + "\n")
     frames.forEach((data, i) => writeFileSync(`${key}-${i}.png`, Buffer.from(data, "base64")))

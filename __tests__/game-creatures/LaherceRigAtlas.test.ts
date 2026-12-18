@@ -4,6 +4,17 @@ import { afterEach, expect, it, vi } from "vitest"
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
+    const physics = runtime.Physics as typeof Phaser.Physics
+    Object.assign(physics.Arcade.Sprite.prototype, {
+        setPipeline(this: { pipeline: string }, name: string) {
+            this.pipeline = name
+            return this
+        },
+        resetPipeline(this: { pipeline: string }) {
+            this.pipeline = "MultiPipeline"
+            return true
+        },
+    })
     Object.assign(globalThis, { Phaser: runtime })
     return runtime
 })
@@ -79,6 +90,7 @@ it.each(["atlas"] as const)("Laherce plays both bow attacks and casts Volley wit
     archer.startAttack()
     arena.playAnimation(archer)
     const [shot, ...others] = shots()
+    expect(shot.projectile).toMatchObject({ pipeline: "Light2D" })
     expect(others).toHaveLength(0)
     expect(cast).not.toHaveBeenCalled()
 
@@ -89,7 +101,9 @@ it.each(["atlas"] as const)("Laherce plays both bow attacks and casts Volley wit
     const volley = arena.overlaps.slice(before).filter((overlap) => overlap.projectile.owner === archer && overlap.group === arena.enemyTeam)
     expect(volley).toHaveLength(LAHERCE_VOLLEY_ARROWS)
     const angles = laherceVolleyAngles(Math.atan2(target.y - archer.y, target.x - archer.x))
-    volley.forEach(({ projectile }, i) => expect(projectile).toMatchObject({ x: archer.x, y: archer.y, rotation: angles[i], sprite: "fx-arrow" }))
+    volley.forEach(({ projectile }, i) => expect(projectile).toMatchObject({
+        x: archer.x, y: archer.y, rotation: angles[i], sprite: "fx-arrow", pipeline: "Light2D",
+    }))
 
     // Nothing else fills the bar again: no second Volley on later frames.
     arena.frame()

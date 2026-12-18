@@ -14,4 +14,6 @@
 
 ## Flecha física direcional
 
+O atlas fornece a cor do material. Em WebGL, mantenha o `Light2D` herdado de `Projectile` para que a iluminação ambiente, as tochas e os efeitos próximos atinjam cada flecha, inclusive no repouso. `resetPipeline()` remove essa resposta. Receber luz não exige criar uma luz por disparo. Em Canvas, confira a legibilidade da textura sem a contribuição do shader.
+
 `arrow` usa a mesma página nas duas escalas e na parede. O primeiro quadro mantém a silhueta e apaga as camadas de ar pela curva `wake`. A haste aponta para a direita; a rotação segue o vetor físico. `configureArrow` recebe o sprite já ancorado pelo atlas, aplica o multiplicador da variante uma vez e converte diâmetro e posição de mundo para `setCircle`. A origem do Arcade não gira com a arte. Compare sempre com o primeiro passo real de física, incluindo o arredondamento do raio. Veja a [comparação no tabuleiro](evidence/gri-115/README.md).

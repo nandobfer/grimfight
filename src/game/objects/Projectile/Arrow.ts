@@ -8,7 +8,6 @@ export class Arrow extends Projectile {
     constructor(scene: Game, x: number, y: number, owner: Creature, variant: ArrowVariant = "basic") {
         super(scene, x, y, owner, arrowVisual.textureKey, "normal", { autoPlayVisual: true, flipX: false })
         configureArrow(this, variant)
-        this.resetPipeline()
     }
 
     override preUpdate(time: number, delta: number) {

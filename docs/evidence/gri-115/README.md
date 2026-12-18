@@ -1,5 +1,43 @@
 # GRI-115 — Laherce no tabuleiro
 
+## Correção de iluminação (v2)
+
+À esquerda, `8644cad4` (atlas com `resetPipeline()`); à direita, o mesmo atlas com o `Light2D` herdado. O comparativo do WebP legado permanece abaixo. Recortes a 1×, um quadro a cada dois passos de 60 Hz:
+
+- [Tiro individual](lighting-single.webp) · [saraivada](lighting-volley.webp) · [aproximação da tocha e repouso](lighting-torch.webp)
+- [Duas saraivadas e efeitos da Megumin](lighting-mixed.webp) · [Canvas](lighting-canvas.webp) · [medições](lighting-measurements.json)
+
+### Reprodução da v2
+
+Use o ambiente descrito abaixo e o roteiro **desta revisão** para os dois lados. Inicie `pnpm dev-nolog --host 127.0.0.1 --port 17416 --strictPort` primeiro em `8644cad4`, depois na correção. Reinicie o servidor entre revisões: módulos com sufixo de HMR podem ter identidades diferentes das importações diretas do roteiro. Em uma pasta externa com Playwright, defina `E` como o caminho absoluto desta pasta de evidências e `L` como `lighting-before` ou `lighting-after`, respectivamente:
+
+```sh
+pnpm exec node --input-type=module - "$L" webgl < "$E/combat-check.mjs"
+pnpm exec node --input-type=module - "$L" canvas < "$E/combat-check.mjs"
+```
+
+Na correção, repita com `L=lighting-mutation` somente em WebGL. Na raiz do worktree, rode `pnpm exec node docs/evidence/gri-115/preview-check.mjs /caminho/das/capturas --mutation` (deve falhar por ausência de resposta nos pixels), depois substitua `--mutation` por `--lighting` para validar as capturas normais e montar os pares. `--lighting --metrics-only` pula a codificação das animações.
+
+### O que é medido
+
+O roteiro renderiza o mesmo passo várias vezes, sem avançar a animação nem a física. A diferença entre fundos branco e preto fornece o alfa efetivo após o recorte, escala e rotação. O comparador separa ponta, haste e penas pela projeção no eixo de cada flecha, usa o mesmo limiar de alfa do teste de contato e lê a luminância média sobre preto (RGB ponderado, escala 0–255). Isso exclui a variação do piso e o rastro translúcido. As posições incluem centro de rotação na tela, ângulo, quadro, alfa e posição do corpo Arcade.
+
+Compare `ambient` (cena), `dark` (ambiente reduzido), `local` (luz quente de teste na primeira flecha) e `restored` (após retirá-la). Exige-se variação acima de 5 níveis sob luz incidente e tolerância de 1 nível no retorno, na extremidade distante e nos controles sem iluminação. A fonte de teste só existe na medição isolada. Nas animações, as luzes são as do jogo. Os passos de física são pareados; o fade e a oscilação das tochas podem variar com o relógio dos tweens.
+
+### Resultado
+
+| Região | Antes (qualquer luz) | Ambiente reduzido | Ambiente | Luz local | Após retirar |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ponta | 119,52 | 39,85 | 79,65 | 158,94 | 79,65 |
+| Haste | 93,98 | 31,51 | 62,71 | 145,75 | 62,71 |
+| Penas | 113,95 | 37,98 | 75,98 | 150,62 | 75,98 |
+
+Em WebGL, a contribuição na ponta das dez flechas foi de 80,9 / 79 / 49,9 / 27,2 / 3,5 / 0 / 0 / 0 / 0 / 0 níveis, da mais próxima para a mais distante. Antes era zero em todas. Canvas manteve as médias da referência. Na cena mista, a luz da Fireball destaca as flechas próximas; a separação das demais permanece visível. O atlas foi mantido.
+
+O tiro e a saraivada mantiveram as quatro luzes da arena. A troca Econômico → Normal → Alto → Econômico preservou o clipe em voo; a flecha cravada conservou `Light2D` com alfa parcial. Entre os tiros de Nala, Helyna e Vania, só o Silver Bolt emitiu luz. Nos dois renderizadores foram preservados 9 acertos e 22 contatos com paredes; nenhuma flecha restou após limpar a rodada. Reintroduzir `resetPipeline()` fez falhar tanto o Arcade nas duas escalas quanto o comparador (`ambient head 0: 0`).
+
+## Migração original (v1)
+
 Referência: `b4d8e2d2` (arquivo limpo de `git archive`). Chromium do Playwright 1.65.1, Linux, viewport 1152 × 768, DPR 1, canvas de 768 × 768. O roteiro confere o renderer e a presença/ausência da textura para impedir comparações entre duas cópias da mesma versão.
 
 ## Comparações a 1×

@@ -74,10 +74,13 @@ vi.mock("phaser", async () => {
         setCircle() {
             return this
         }
-        setPipeline() {
+        pipeline = "MultiPipeline"
+        setPipeline(name: string) {
+            this.pipeline = name
             return this
         }
         resetPipeline() {
+            this.pipeline = "MultiPipeline"
             return this
         }
         setTint() {
@@ -369,6 +372,8 @@ describe("Laherce volley lifecycle", () => {
             const arrows = [...scene.projectiles.entries] as unknown as Arrow[]
             expect(arrows).toHaveLength(LAHERCE_VOLLEY_ARROWS)
             expect(arrows.every((arrow) => arrow.active)).toBe(true)
+            for (const arrow of arrows) expect(arrow.pipeline).toBe("Light2D")
+            expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 0 })
             expect(scene.anims.createCalls).toBe(1)
             expect(live().timers).toBe(LAHERCE_VOLLEY_ARROWS)
             expect(archer.casting).toBe(false)
@@ -414,6 +419,7 @@ describe("Projectile walls", () => {
 
         expect(scene.onHitFx).toHaveBeenCalledOnce()
         if (projectile instanceof Arrow) {
+            expect(projectile.pipeline).toBe("Light2D")
             expect(projectile.anims.stop).toHaveBeenCalledOnce()
             expect(projectile.setFrame).toHaveBeenCalledWith("arrow-0")
         } else expect(projectile.sprite).toBe("arrow")
@@ -495,6 +501,7 @@ describe("Projectile hits and trajectory", () => {
         Object.assign(arrow.body.velocity, { x: -120, y: 160 })
         arrow.preUpdate(100, 16)
         expect(arrow.rotation).toBeCloseTo(Math.atan2(160, -120))
+        expect(arrow.pipeline).toBe("Light2D")
         expect(arrow.body.velocity).toEqual({ x: -120, y: 160 })
         hit(arrow, enemy)
         expect(owner.onAttackLand).toHaveBeenCalledOnce()
@@ -680,6 +687,21 @@ describe("Projectile light under a graphics preset switch", () => {
         Object.assign(scene, { graphicsQuality: controller })
         return controller
     }
+
+    it("arrows receive scene light without leasing a light across presets", async () => {
+        const { scene, live } = makeScene()
+        const controller = await attachController(scene, "high")
+        const owner = makeOwner(scene, [makeEnemy(100)])
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        for (const preset of ["high", "normal", "low", "high"] as const) {
+            controller.setPreset(preset)
+            expect(arrow).toMatchObject({ active: true, visible: true, pipeline: "Light2D" })
+            expect(controller.lightBudget.inUse).toBe(0)
+            expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 0 })
+        }
+        arrow.destroy()
+        controller.dispose()
+    })
 
     it("Alto → Econômico mid-flight removes light, tween and update listener; the projectile keeps flying and hitting", async () => {
         const { scene, live, hit } = makeScene()

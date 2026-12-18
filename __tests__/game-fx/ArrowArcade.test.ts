@@ -29,7 +29,7 @@ const parseAtlas = require("phaser/src/textures/parsers/JSONHash.js") as (
 ) => void
 const AnimationManager = require("phaser/src/animations/AnimationManager.js") as typeof Phaser.Animations.AnimationManager
 
-function arcadeScene() {
+function arcadeScene(webgl = true) {
     const texture = new Texture({} as Phaser.Textures.TextureManager, "fx-arrow", [])
     texture.source.push({ width: atlas.meta.size.w, height: atlas.meta.size.h } as Phaser.Textures.TextureSource)
     parseAtlas(texture, 0, atlas)
@@ -37,11 +37,19 @@ function arcadeScene() {
     const events = new EventEmitter()
     const anims = new AnimationManager({ events, textures } as unknown as Phaser.Game)
     events.emit("boot")
+    const pipelines = { default: { name: "MultiPipeline" }, get: (key: string | object) => (typeof key === "string" ? { name: key } : key) }
     const scene = {
         state: "fighting",
         textures,
         anims,
-        sys: { textures, anims, scale: { width: 768, height: 768 }, queueDepthSort() {}, updateList: { remove() {} } },
+        sys: {
+            renderer: webgl ? { pipelines } : undefined,
+            textures,
+            anims,
+            scale: { width: 768, height: 768 },
+            queueDepthSort() {},
+            updateList: { remove() {} },
+        },
         add: { existing() {} },
     } as unknown as Game
     const world = new World(scene, {})
@@ -53,6 +61,15 @@ function arcadeScene() {
     })
     return { scene, world }
 }
+
+it("can fly without WebGL pipelines", () => {
+    const { scene, world } = arcadeScene(false)
+    const owner = { getEnemyTeam: () => ({}) } as unknown as Creature
+    const arrow = new Arrow(scene, 100, 200, owner).fireAtAngle(0, 100, 200)
+    expect(arrow.visible && arrow.anims.isPlaying).toBe(true)
+    arrow.destroy()
+    world.destroy()
+})
 
 it.each([
     ["basic", -8],
@@ -66,11 +83,13 @@ it.each([
     const delta = 1000 / 60
     const frames = new Set<string>()
     try {
+        expect(arrow.getPipelineName()).toBe("Light2D")
         for (let i = 1; i <= Math.ceil(atlas.clips.play.duration / delta) + 1; i++) {
             arrow.preUpdate(i * delta, delta)
             world.update(i * delta, delta)
             world.postUpdate()
             frames.add(arrow.frame.name)
+            expect(arrow.getPipelineName()).toBe("Light2D")
             // Arcade rounds both half-widths down to zero. Probe the measured legacy
             // line, never the current body center (which would hide any drift).
             for (const distance of [-0.51, -0.49, 0.49, 0.51]) {
