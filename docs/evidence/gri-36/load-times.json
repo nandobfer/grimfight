@@ -297,6 +297,17 @@
         "png": "c239f01f9d3ee0f42dd03dd525862755b7049418b3e7fa24d6ed215f87076342",
         "json": "62484ee13031b0fb37ba97d7e702c48f35126a329486a38b9b03398b96fcc092"
       }
+    },
+    "skeleton_drainer": {
+      "legacyMedianMs": 1582.2,
+      "atlasMedianMs": 1588.5,
+      "runs": 7,
+      "evidence": "docs/evidence/gri-43/check.json#load",
+      "measuredAt": "2026-12-18T15:51:30.960Z",
+      "atlasSha256": {
+        "png": "8cc45881f3ac649b8d2e9f18afb1ae199c8b8566035aa32871614c536bc4f80a",
+        "json": "f65f114fdc473be80ebd2b4c9ae4aaea56a28f5e4dfedae1bc3d6e7e7ac61723"
+      }
     }
   }
 }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="dr-light"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#82edff"/><stop offset=".7" stop-color="#6654fc" stop-opacity=".64"/><stop offset="1" stop-color="#8600e0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="dr-soul">
+    <circle r="7" fill="url(#dr-light)"/>
+    <path fill="#d8abff" d="M-3 3Q-8 -3 1 -6Q-5 -3 -3 3M3 -3Q8 3 -1 6Q5 3 3 -3"/>
+    <path fill="white" d="M-1 2Q-4 -1 2 -4Q0 -2 2 0Q3 3 -1 2"/>
+  </g>
+  <g id="dr-bolt">
+    <path fill="#974bff" d="M0 5Q-10 0 -7 -9Q-6 -3 0 -2L4 -13L4 -4L10 -7Z"/>
+    <circle r="8" fill="url(#dr-light)"/><circle r="2.5" fill="white"/>
+  </g>
+  <g id="f-soul-l"><use href="#dr-soul" x="19" y="45"/></g><g id="f-soul-r"><use href="#dr-soul" x="45" y="45"/></g>
+  <g id="b-soul-l"><use href="#f-soul-l"/></g><g id="b-soul-r"><use href="#f-soul-r"/></g>
+  <g id="s-soul-l"><use href="#dr-soul" x="29" y="45"/></g><g id="s-soul-r"><use href="#dr-soul" x="35" y="45"/></g>
+  <g id="f-bolt"><use href="#dr-bolt" transform="translate(32 48)"/></g>
+  <g id="b-bolt"><use href="#dr-bolt" transform="translate(32 48) rotate(180) scale(.85 .6)"/></g>
+  <g id="s-bolt"><use href="#dr-bolt" transform="translate(32 48) rotate(90) scale(.72 1)"/></g>
+</svg>

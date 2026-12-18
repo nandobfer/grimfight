@@ -106,7 +106,7 @@ MonsterRegistry.register("armored_skeleton", ArmoredSkeleton, true, rigAtlasVisu
 MonsterRegistry.register("skeleton_archer", SkeletonArcher)
 MonsterRegistry.register("skeleton_assassin", SkeletonAssassin, true, rigAtlasVisualOrDefault("skeleton_assassin"))
 MonsterRegistry.register("skeleton_necromancer", SkeletonNecromancer)
-MonsterRegistry.register("skeleton_drainer", SkeletonDrainer)
+MonsterRegistry.register("skeleton_drainer", SkeletonDrainer, true, rigAtlasVisualOrDefault("skeleton_drainer"))
 MonsterRegistry.register("skeleton_pyromancer", SkeletonPyromancer, true, rigAtlasVisualOrDefault("skeleton_pyromancer"))
 MonsterRegistry.register("skeleton_cryomancer", SkeletonCryomancer, true, rigAtlasVisualOrDefault("skeleton_cryomancer"))
 // MonsterRegistry.register("evil_fanatic", EvilFanatic, false)
