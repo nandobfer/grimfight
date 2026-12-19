@@ -1,3 +1,4 @@
+import { dragonsLairArt } from '../assets-src/arenas/dragons-lair/lair.ts'
 import { abyssalVoidArt } from '../assets-src/arenas/abyssal-void/void.ts'
 import { necropolisArt } from '../assets-src/arenas/necropolis/necropolis.ts'
 import { celestialTempleArt } from '../assets-src/arenas/celestial-temple/temple.ts'
@@ -32,6 +33,7 @@ const sources={
     necropolis: necropolisArt(),
     'celestial-temple': celestialTempleArt(),
     'abyssal-void': abyssalVoidArt(),
+    'dragons-lair': dragonsLairArt(),
 }
 for (const theme of themes) {
     const name=theme.id

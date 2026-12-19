@@ -22,7 +22,7 @@ it.each([1, 2, 5])('fits both chains and the architecture inside the perimeter w
     }
 })
 
-for (const [theme, crown] of [['infernal-throne','throne'],['frozen-cathedral','roseWindow'],['forgotten-forest','forestArch'],['necropolis','mausoleum'],['abyssal-void','shatteredRing']] as const)
+for (const [theme, crown] of [['infernal-throne','throne'],['frozen-cathedral','roseWindow'],['forgotten-forest','forestArch'],['necropolis','mausoleum'],['abyssal-void','shatteredRing'],['dragons-lair','dragonSkull']] as const)
 it.each([...arenas, { ...classic, cols: 6, margins: { ...classic.margins, left: 1.5 } }])(theme + " fits the architecture outside $cols columns", (def) => {
     const a = new ArenaGeometry(def),
         b = a.bounds
