@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { FakeAnimationManager } from '../support/fakeAnimationManager'
-import { GRAPHICS_PROFILES } from '../../src/game/systems/Graphics/GraphicsQuality'
+import { GRAPHICS_PRESETS, type GraphicsPreset } from '../../src/game/systems/Graphics/GraphicsQuality'
 import { SauloPoisonGasFx } from '../../src/game/fx/SauloPoisonGasFx'
 import { gasFrontPlacement, gasVisualRotation } from '../../src/game/fx/SauloPoisonGasGeometry'
 import { SAULO_GAS_CLOUD_DURATION_MS as life, SAULO_GAS_RADIUS as radius } from '../../src/game/creature/classes/SauloPoisonGas'
@@ -12,14 +12,14 @@ function setup() {
     const objects = new Set<object>()
     const anims = new FakeAnimationManager()
     const scene = {
-        graphicsQuality: {profile: GRAPHICS_PROFILES.high},
+        graphicsQuality: {preset: 'high' as GraphicsPreset},
         anims,
         textures: fxTextures,
         grid: {worldToCell: () => ({row: 3}), geometry: () => ({top:0,rows:6,cellH:50})},
         perRoundFx: { add: (o: object) => objects.add(o), remove: (o: object) => objects.delete(o) },
         add: {
             sprite: vi.fn((x: number, y: number, key: string, frame: string) => ({
-                x, y, key, frame, scene: scene as unknown, active: true, alpha: 1, flipX: false,
+                x, y, key, frame, scene: scene as unknown, active: true, visible: true, alpha: 1, flipX: false,
                 setFrame: vi.fn(), setRotation: vi.fn().mockReturnThis(), setOrigin: vi.fn().mockReturnThis(),
                 setScale: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis(),
                 destroy: vi.fn(function(this: {scene: unknown}) { this.scene = undefined }),
@@ -38,8 +38,8 @@ it('keeps two stationary planes per cloud across presets and overlaps', () => {
     const {fx, a, b, scene, objects} = setup()
     const clouds = [a, b, {...a}, {...a, x: a.x + 4 * radius}]
     for (const cloud of clouds) fx.add(cloud)
-    for (const profile of Object.values(GRAPHICS_PROFILES)) {
-        scene.graphicsQuality.profile = profile
+    for (const preset of GRAPHICS_PRESETS) {
+        scene.graphicsQuality.preset = preset
         fx.sync(clouds)
         expect(scene.add.graphics).not.toHaveBeenCalled()
         expect(scene.add.sprite).toHaveBeenCalledTimes(2 * clouds.length)
@@ -65,6 +65,65 @@ it('keeps two stationary planes per cloud across presets and overlaps', () => {
     }
     fx.destroy()
     expect(objects.size).toBe(0)
+})
+
+it('skips redundant fronts on low and catches up immediately when switching back', () => {
+    const {fx,a,b,scene,sprites,objects} = setup()
+    const other = new SauloPoisonGasFx(scene as never)
+    const overlapping = [{...a},{...a}]
+    for (const c of overlapping) other.add(c)
+    const visible = () => scene.add.sprite.mock.results.filter(r=>r.value.visible).length
+    expect(visible()).toBe(objects.size)
+    scene.graphicsQuality.preset = 'low'
+    a.age = life / 2
+    fx.sync([a,b])
+    expect(visible()).toBe(objects.size - 1)
+    expect(sprites[0].visible).toBe(true)
+    expect(sprites[1].visible).toBe(false)
+    expect(sprites[1].setFrame).not.toHaveBeenCalled()
+    expect(sprites[3].visible).toBe(true)
+    scene.graphicsQuality.preset = 'high'
+    fx.sync([a,b])
+    expect(visible()).toBe(objects.size)
+    expect(sprites[1].setFrame).toHaveBeenCalledWith(front.animations.play[Math.floor(front.animations.play.length/2)])
+    scene.graphicsQuality.preset = 'low'
+    other.add({...a,age:0})
+    expect(visible()).toBe(objects.size - 2)
+    other.destroy()
+    expect(sprites[1].visible).toBe(true)
+    fx.destroy()
+    expect(objects.size).toBe(0)
+})
+
+it('gradually restores a younger front during dissipation with no jump at release', () => {
+    const {fx,a,b,scene,sprites} = setup()
+    fx.remove(b)
+    const young = new SauloPoisonGasFx(scene as never)
+    const fresh = {...a}
+    const count = front.animations.play.length
+    const start = front.clips.play.phases.find(([name])=>name==='dissipation')![1] as number
+    a.age = life * (Math.floor(start * count) - .5) / count
+    fx.sync([a])
+    young.add(fresh)
+    const survivor = scene.add.sprite.mock.results.at(-1)!.value
+    const initial = survivor.alpha
+    const base = gasFrontPlacement(gasVisualRotation(0,a.x,a.y),a.y,scene.grid.geometry()).alpha
+    let previous = initial
+    for (let i = Math.floor(start * count); i < count; i++) {
+        a.age = life * (i + .5) / count
+        fx.sync([a])
+        expect(survivor.alpha).toBeGreaterThan(previous)
+        expect(survivor.alpha - previous).toBeLessThan((base - initial) / 2)
+        previous = survivor.alpha
+        fx.sync([a])
+        expect(survivor.alpha).toBe(previous)
+    }
+    expect(sprites[1].visible).toBe(true)
+    fx.remove(a)
+    expect(survivor.alpha).toBeCloseTo(previous, 8)
+    expect(survivor.alpha).toBeCloseTo(base, 8)
+    young.destroy()
+    fx.destroy()
 })
 
 it('shares local opacity across emitters and restores it on disposal', () => {

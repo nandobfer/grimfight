@@ -1,5 +1,17 @@
 # GRI-134 · Poison Gas do Saulo
 
+## Revisão da v4 — Econômico, dissipação e descarte
+
+**F1.** No passo 302, após mudar de Alto para Econômico no passo 290, as 41 nuvens mantiveram 82 sprites registrados. O Canvas desenhou os 41 posteriores e 15 frontais (56 visíveis, 26 a menos). Em cada região de meio raio de lado e mesma profundidade, ficam visíveis as duas frentes mais recentes. As demais retomam pela idade lógica quando voltam a aparecer. [Composição](v4/review/both.png) · [frentes](v4/review/front.png) · [raios](v4/review/crossing-radius.png) · [sem gás](v4/review/hidden.png). O contraste do arco superior permaneceu em 198/248 colunas. As 18 medições de silhueta com emissão isolada foram idênticas às de `2423e760`.
+
+No [ensaio congelado](v4/review/canvas.json), as medianas em ms foram 2,84 / 12,47 / 3,75 / 12,23 (oculto / posterior / frontal / ambos); acréscimo pareado de 8,77 ms para o gás completo. Para isolar o ganho, `combat.mjs` alterna mais 24 pares de lotes de oito desenhos no mesmo instante, mantendo o preset, as opacidades e o piso. Cada par em `comparison` contém o custo com 15 e com 41 frentes, restaurando temporariamente os quadros das ocultas. A economia mediana foi **0,47 ms por desenho**. A [coleta ao vivo](v4/review/live-canvas.json) registrou 179 desenhos e 178 callbacks em 5,01 s (35,7 desenhos/s) no servidor compartilhado. A carga variou entre as execuções e o ganho isolado não garante 60 FPS.
+
+**F2.** A influência de cada frente sobre vizinhas decresce na dissipação declarada no atlas. As distâncias são calculadas na entrada; cada troca de quadro aplica apenas a diferença aos vínculos locais. Em duas emissões coincidentes de idades diferentes, a opacidade da mais nova se recuperou gradualmente e permaneceu igual na remoção da antiga.
+
+**F3.** O teste de combate dispara `disposeRoundResources()` na primeira aplicação de `Dot` de um quadro com três pulsos, mantendo `fighting`. Nenhum outro alvo ou pulso recebe aplicação. Em cópias isoladas, os testes falharam ao liberar todas as frentes no Econômico, manter a atenuação até o descarte ou retirar a guarda `aliveClouds.some` entre alvos. Na última mutação o segundo alvo recebeu um `Dot`.
+
+Para repetir, use `combat.mjs after canvas` nas duas revisões (`2423e760` e esta revisão, uma por vez na porta 19134) e renomeie os resultados `after-canvas-*` e `after-canvas.json` da primeira para `before-canvas-*` e `before-canvas.json`. Execute `compare.mjs` com a pasta de capturas, `canvas` e uma pasta de saída separada. A comparação preservou os 480 passos, 143 emissões e 407 eventos de dano, incluindo 201 de gás (1.105,5). Quatro descartes com até 14 nuvens por emissor terminaram sem resíduos nem ouvintes extras. Os atlas e a memória RGBA permaneceram iguais.
+
 ## Versão 4 — verde e cobertura sobre as criaturas
 
 [Cor: v2 × v4](v4/color.webp) · [Sobreposição: v3 × v4](v4/canvas.webp) · [Catedral Congelada](v4/webgl.webp). A referência fica à esquerda. Na área de 80 × 48 em (224, 120) do quadro 25 do Canvas, a média RGB passou de (72, 141, 101) para **(19, 160, 87)**. O rastro recuperou a saturação de `7ecfeafd` (24, 136, 77), com verde mais intenso. [Travessia](v4/after-canvas-25.png) e dissipação após a morte: [início](v4/after-canvas-66.png), [fim](v4/after-canvas-71.png).

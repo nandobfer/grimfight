@@ -51,6 +51,7 @@ try {
         let peakCost, coverage
         // Re-render the frozen Canvas scene without advancing physics, clocks or animations.
         function measurePeak(parts,fronts) {
+            const visibleFronts=fronts.filter(f=>f.visible)
             const draw=()=>{
                 game.renderer.preRender()
                 game.scene.render(game.renderer)
@@ -59,7 +60,7 @@ try {
             }
             const show=mask=>{
                 for(const sprite of parts)sprite.setVisible(!!(mask&1))
-                for(const sprite of fronts)sprite.setVisible(!!(mask&2))
+                for(const sprite of visibleFronts)sprite.setVisible(!!(mask&2))
             }
             const batch=mask=>{
                 show(mask)
@@ -105,9 +106,10 @@ try {
                 }
                 if(Number.isFinite(top))upper.push([x,Math.ceil(top)])
             }
-            const subject=units.find(u=>u.active && parts.some(p=>Math.hypot(p.x-u.x,p.y-u.y)<30))
-            const sample=parts.find(p=>Math.hypot(p.x-subject.x,p.y-subject.y)<30)
-            const entry=owners.flatMap(o=>[...o.gasFx.entries.values()]).find(e=>e[0].sprite===sample)
+            const shown=owners.flatMap(o=>[...o.gasFx.entries.values()]).filter(e=>e[1].sprite.visible)
+            const subject=units.find(u=>u.active && shown.some(([{sprite:p}])=>Math.hypot(p.x-u.x,p.y-u.y)<30))
+            const entry=shown.find(([{sprite:p}])=>Math.hypot(p.x-subject.x,p.y-subject.y)<30)
+            const sample=entry[0].sprite
             const veil=entry[1].sprite
             const depth=[sample.depth,subject.depth,veil.depth]
             const order=[sample,subject,veil].map(o=>s.children.list.indexOf(o))
@@ -118,12 +120,30 @@ try {
             coverage=[...shot([one]),...crossing,...layers]
             one.setPosition(x,y).setFrame(frame.name)
             show(3)
+            // Same low-preset scene and rear planes. Isolate the cost of drawing all fronts.
+            const skipped=fronts.filter(f=>!f.visible)
+            const saved=skipped.map(f=>f.frame.name)
+            for(const owner of owners)for(const [cloud,[,front]] of owner.gasFx.entries){
+                if(!front.sprite.visible)front.sprite.setFrame(front.frames[Math.floor(cloud.age/life*front.frames.length)])
+            }
+            const fullBatch=full=>{
+                for(const f of skipped)f.setVisible(full)
+                return batch(3)
+            }
+            fullBatch(true);fullBatch(false)
+            const comparison=[]
+            for(let i=0;i<24;i++){
+                const pair=i%2 ? [fullBatch(true),fullBatch(false)].reverse() : [fullBatch(false),fullBatch(true)]
+                comparison.push(pair)
+            }
+            skipped.forEach((f,i)=>f.setVisible(false).setFrame(saved[i]))
             draw()
             const stats=modes.map(m=>{
                 const v=pairs.map(p=>p[m]).sort((a,b)=>a-b)
                 return {mean:v.reduce((a,b)=>a+b)/v.length,median:median(v),p95:v[22],p99:v[23],delta:median(pairs.map(p=>p[m]-p[0]))}
             })
-            return {step,count:parts.length,preset:'low',depth,order,stats,pairs,upper}
+            return {step,count:parts.length,visibleFronts:visibleFronts.length,preset:'low',depth,order,stats,pairs,upper,
+                comparison,medianSaved:median(comparison.map(([low,full])=>full-low))}
         }
         units.forEach((u,i)=>{
             if(i>=3)u.withTargetUpdate=u.newTarget=()=>{}
@@ -192,7 +212,8 @@ try {
                 const {sprite}=dual?entry[0]:entry
                 if(dual){
                     const {sprite:f,frames}=entry[1]
-                    if(f.frame.name!==frames[Math.floor(cloud.age/life*frames.length)])throw Error('front frame')
+                    if(!f.visible && s.graphicsQuality.preset!=='low')throw Error('hidden front outside low preset')
+                    if(f.visible && f.frame.name!==frames[Math.floor(cloud.age/life*frames.length)])throw Error('front frame')
                     const grid=s.grid.geometry()
                     const row=Math.floor((cloud.y+(after?radius:0)-grid.top)/grid.cellH)
                     if(f.depth!==Math.max(0,Math.min(grid.rows-1,row))+.5)throw Error('depth')

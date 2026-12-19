@@ -2,7 +2,9 @@
 
 ## Saulo — Poison Gas (GRI-134)
 
-`poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. Bancos próximos de qualquer emissor na mesma cena atenuam a opacidade frontal na criação e no descarte. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
+`poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
+
+O Econômico desenha todas as massas posteriores e até duas frentes recentes por região de meio raio de lado e mesma profundidade. A troca de preset vale na próxima sincronização, inclusive para nuvens existentes. Frentes ocultas pulam `setFrame` e retomam pela idade lógica. A vizinhança entre emissores da cena é calculada na criação; só frentes visíveis atenuam as vizinhas. Essa influência decresce com os quadros de dissipação do atlas até zerar no último quadro. O descarte remove os vínculos nos dois sentidos.
 
 A idade lógica seleciona os quadros dos dois planos em todos os presets. Fragmentos com densidades diferentes sugerem o limite do campo. Turbulência e desfoque são aplicados na exportação. Ambos os sprites ficam no ponto de emissão com composição normal e descarte por rodada. [Comparações, custos e reprodução](evidence/gri-134/README.md).
 

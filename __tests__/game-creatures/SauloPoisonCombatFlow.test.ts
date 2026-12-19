@@ -125,6 +125,22 @@ it.each(['back','front','both'])('keeps applying after destruction of %s until l
     expect(stacks()).toHaveLength(Math.ceil(life / tick) - 1)
 })
 
+it('stops between targets and skips later pulses on direct disposal while still fighting', () => {
+    const {scene,unit,advance,enemy,other,stacks} = setup()
+    unit.update(0,interval)
+    const apply = vi.spyOn(Dot.prototype, 'onApply').mockImplementationOnce(function(this: Dot) {
+        expect(this.target).toBe(enemy)
+        expect(stacks()).toContain(this)
+        scene.disposeRoundResources()
+    })
+    try {
+        advance(tick * 3)
+        expect(scene.state).toBe('fighting')
+        expect(stacks(other)).toHaveLength(0)
+        expect(apply).toHaveBeenCalledOnce()
+    } finally { apply.mockRestore() }
+})
+
 it('drops remaining targets and pulses when the round ends within a long frame', () => {
     const {scene,unit,advance,other,stacks} = setup()
     unit.update(0,interval)
