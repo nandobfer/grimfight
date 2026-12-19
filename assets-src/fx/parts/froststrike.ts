@@ -1,4 +1,4 @@
-import type { FxLayer, FxRigDefinition } from "../../../scripts/fx-rig/compose.ts"
+import type { FxRigDefinition } from "../../../scripts/fx-rig/compose.ts"
 import { crystal, glint, gradients, ice, mist, splinters } from "./ice.ts"
 
 // Sweep from the heel to the tip. The inner bevel breaks up faster than the cutting edge.
@@ -8,19 +8,6 @@ function blade(t: number, wide: boolean) {
         <path fill="${ice.blue}" d="M-72 48Q29 42 76 -80L36 -3 45 -13 10 23 22 18Z"/>
         <path fill="white" d="M-85 48Q30 43 76 -80Q37 48 -85 48"/>
         <path fill="none" stroke="${ice.frost}" stroke-width="1.5" d="M-67 42Q18 35 64 -65"/>`
-}
-
-// The arc rotates, so frost along the inscribed circle marks the reach at every angle.
-const rim: FxLayer = {
-    id: "rim",
-    opacity: [[0, 0.45], [0.18, 0.88], [0.52, 0.52], [1, 0.32]],
-    draw: (t, random, p) => {
-        const facets = Array.from({ length: 48 }, (_, i) => {
-            const depth = 2 + random() * 8 * (1 - t)
-            return `<path transform="rotate(${i * 7.5})" fill="${i % 3 ? p.frost : p.light}" d="M-5 -94L1 ${-94 + depth} 6 -94 0 -92Z"/>`
-        })
-        return `<circle r="94" fill="none" stroke="${p.frost}" stroke-width="1.5"/>${facets.join("")}`
-    },
 }
 
 export function frostCut(wide: boolean): FxRigDefinition {
@@ -46,7 +33,6 @@ export function frostCut(wide: boolean): FxRigDefinition {
             ],
         },
         layers: [
-            ...(wide ? [rim] : []),
             {
                 id: "haze",
                 sx: [
@@ -86,8 +72,8 @@ export function frostCut(wide: boolean): FxRigDefinition {
                 ],
                 sx: [
                     [0, 0.47],
-                    [0.18, 1, "out"],
-                    [0.32, 1],
+                    [0.18, wide ? 0.85 : 1, "out"],
+                    [0.32, wide ? 0.85 : 1],
                     [0.52, 0.78],
                 ],
                 opacity: [

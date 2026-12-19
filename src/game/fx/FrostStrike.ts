@@ -1,3 +1,4 @@
+import { GameObjects } from "phaser"
 import { Creature } from "../creature/Creature"
 import { FxSprite } from "./FxSprite"
 import { combatDelta } from "../systems/CombatClock"
@@ -21,6 +22,16 @@ export class FrostStrike extends FxSprite {
         applyCombatBounds(this, frostStrikeBounds(scaleFactor))
 
         this.setRotation(Phaser.Math.FloatBetween(0, Math.PI * 2))
+        if (visual === iceVisuals.froststrikeWide) {
+            // The damage square stays axis-aligned while the blade turns. Keep
+            // the last rim frame until the same clock releases the overlaps.
+            const definition = iceVisuals.froststrikeRim
+            const rim = new GameObjects.Sprite(this.scene, this.x, this.y, definition.textureKey, definition.firstFrame)
+            this.scene.add.existing(rim)
+            rim.play(definition.createAnimation(rim))
+            rim.setScale(rim.scaleX * scaleFactor).setDepth(this.depth).setPipeline("Light2D")
+            this.lifecycle.addDisposer(() => rim.destroy())
+        }
 
         this.addLightEffect({
             color: 0x66ddff,

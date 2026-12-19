@@ -1,6 +1,34 @@
 import { expect, it } from "vitest"
 import { effects } from "../../scripts/fx-rig/effects"
 import { checkAtlas, render } from "../../scripts/fx-rig/render"
+import { edge, angles } from "../support/frostStrikeEdge"
+
+it("marks the Arcade entry and leaves the adjacent outside body clear along all four sides", async () => {
+    const rig = effects.find((e) => e.id === "froststrike-rim")!
+    const atlas = await render(rig)
+    await checkAtlas("public/assets/particles/rig/froststrike-rim", atlas)
+    const width = rig.width * rig.resolution
+    const scale = edge.scale / rig.resolution
+    for (const { rgba } of atlas.rows) {
+        const hits = [0, 0, 0, 0]
+        for (let i = 0; i < rgba.length / 4; i++) {
+            if (rgba[4 * i + 3] < 32) continue
+            const x = ((i % width) + 0.5 - width / 2) * scale
+            const y = (Math.floor(i / width) + 0.5 - width / 2) * scale
+            for (const [side, [dx, dy]] of [
+                [x, y],
+                [-x, y],
+                [y, x],
+                [-y, x],
+            ].entries()) {
+                if (Math.abs(edge.y + dy - edge.row) >= edge.size / 2) continue
+                if (Math.abs(edge.x + dx - edge.inside) < edge.size / 2) hits[side]++
+                if (Math.abs(edge.x + dx - edge.outside) < edge.size / 2) throw Error("Frost beyond the Arcade edge")
+            }
+        }
+        expect(Math.min(...hits)).toBeGreaterThan(0)
+    }
+})
 
 it.each(["froststrike", "froststrike-wide", "icespike"])(
     "reproduces %s and its silhouette in world space",
@@ -29,8 +57,8 @@ it.each(["froststrike", "froststrike-wide", "icespike"])(
         }
         const wide = id === "froststrike-wide"
         // GRI-90: project alpha into the target and the body just inside the right edge.
-        for (const angle of [0, Math.PI / 4, Math.PI / 2, -0.51777]) {
-            const scale = wide ? 1.4 : 0.5
+        for (const angle of angles) {
+            const scale = wide ? edge.scale : 0.5
             const touches = (cx: number, cy: number, frame: [number, number][]) =>
                 frame.some(([x, y]) => {
                     const dx = scale * (x * Math.cos(angle) - y * Math.sin(angle))
@@ -38,7 +66,7 @@ it.each(["froststrike", "froststrike-wide", "icespike"])(
                     return Math.abs(dx - cx) < 32 && Math.abs(dy - cy) < 32
                 })
             expect(touches(0, 0, pixels.at(-1)!)).toBe(true)
-            if (wide) for (const frame of pixels) expect(touches(163, -30, frame)).toBe(true)
+            if (wide) for (const frame of pixels) expect(touches(edge.outside - edge.x, edge.row - edge.y, frame)).toBe(false)
         }
         // The counter-sweep crosses the upper-left quadrant only on the wide variant.
         const upperLeft = pixels[3].filter(([x, y]) => {

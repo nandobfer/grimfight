@@ -67,29 +67,42 @@ if (folder) {
 }
 
 // Project trimmed pixels at arena scale; the Arcade square doesn't rotate.
-const atlas = new URL("../../../public/assets/particles/rig/froststrike-wide", dir).pathname
-const { frames } = JSON.parse(readFileSync(atlas + ".json"))
-const { data, info } = await sharp(atlas + ".png")
-    .raw()
-    .toBuffer({ resolveWithObject: true })
-const result = []
-for (const angle of [0, Math.PI / 4, Math.PI / 2, -0.51777]) {
-    const counts = { angle, total: 0, inside: 0, innerEnemy: 0, outerEnemy: 0 }
-    for (const { frame: f, spriteSourceSize: r, sourceSize: s } of Object.values(frames)) {
+import { edge, angles } from "../../../__tests__/support/frostStrikeEdge.ts"
+async function project(layer, angle) {
+    const atlas = new URL(`../../../public/assets/particles/rig/froststrike-${layer}`, dir).pathname
+    const { frames, meta } = JSON.parse(readFileSync(atlas + ".json"))
+    const { data, info } = await sharp(atlas + ".png")
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+    const scale = edge.scale / meta.resolution
+    return Object.values(frames).map(({ frame: f, spriteSourceSize: r, sourceSize: s }) => {
+        const counts = { total: 0, inside: 0, innerEnemy: 0, outerEnemy: 0 }
         for (let j = 0; j < f.h; j++)
             for (let i = 0; i < f.w; i++) {
                 if (data[4 * ((f.y + j) * info.width + f.x + i) + 3] < 32) continue
                 const x = r.x + i + 0.5 - s.w / 2,
                     y = r.y + j + 0.5 - s.h / 2
-                const dx = 1.4 * (x * Math.cos(angle) - y * Math.sin(angle))
-                const dy = 1.4 * (x * Math.sin(angle) + y * Math.cos(angle))
+                const dx = scale * (x * Math.cos(angle) - y * Math.sin(angle))
+                const dy = scale * (x * Math.sin(angle) + y * Math.cos(angle))
                 counts.total++
                 if (Math.max(Math.abs(dx), Math.abs(dy)) <= 134.4) counts.inside++
-                if (Math.abs(dx - 163) < 32 && Math.abs(dy + 30) < 32) counts.innerEnemy++
-                if (Math.abs(dx + 174) < 32 && Math.abs(dy) < 32) counts.outerEnemy++
+                if (Math.abs(edge.y + dy - edge.row) >= edge.size / 2) continue
+                if (Math.abs(edge.x + dx - edge.inside) < edge.size / 2) counts.innerEnemy++
+                if (Math.abs(edge.x + dx - edge.outside) < edge.size / 2) counts.outerEnemy++
             }
-    }
+        return counts
+    })
+}
+const result = []
+const rim = await project("rim", 0)
+for (const angle of angles) {
+    const blade = await project("wide", angle)
+    const counts = { angle, total: 0, inside: 0, innerEnemy: 0, outerEnemy: 0 }
+    blade.forEach((frame, i) => {
+        const border = rim[Math.floor((i * rim.length) / blade.length)]
+        assert(border.innerEnemy > 0 && border.outerEnemy + frame.outerEnemy === 0)
+        for (const key of Object.keys(frame)) counts[key] += frame[key] + border[key]
+    })
     result.push(counts)
 }
-assert(result.every((sample) => sample.innerEnemy > 0))
 writeFileSync(new URL("projection.json", dir), JSON.stringify(result, null, 2) + "\n")

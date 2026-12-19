@@ -14,6 +14,7 @@ import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts
 import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
 import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
 import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
+import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-rim.fx.ts"
 
 export const effects = [
     fireball,
@@ -32,4 +33,5 @@ export const effects = [
     froststrike,
     froststrikeWide,
     icespike,
+    froststrikeRim,
 ]

@@ -8,7 +8,9 @@ O recorte mantém a escala do canvas. A comparação mostra os dois cortes, a tr
 
 Em Normal e Alto, a soma das luzes do impacto e do gelo produz um clarão branco breve sobre o centro da unidade. As barras permanecem visíveis. O recorte corta parte do pilar mais à direita; as folhas completas podem ser inspecionadas com `--sheet`.
 
-O corte amplo tem uma borda circular de gelo inscrita no quadrado. Ela indica o alcance lateral em qualquer rotação; os cantos da área física continuam quadrados. No corpo da borda interna, a projeção registrou 170 amostras a 0°, 311 a 45°, 173 a 90° e 270 a −0,51777 rad. O teste exige contato em todos os quadros nas quatro rotações. Nenhuma amostra tocou o corpo externo.
+O corte amplo combina a lâmina giratória com uma borda quadrada fixa (`froststrike-rim`). A lâmina chega a 85% da escala de desenho anterior no pico para manter as pontas dentro do quadrado. A borda é um sprite sem física, com textura em resolução dupla. A face externa fica a 134,4 px do centro; a última coluna de amostras tem centro a 134,05 px.
+
+O teste Arcade e a projeção dos PNGs usam `__tests__/support/frostStrikeEdge.ts`. A invocação de 64 px em (166, −30) começa em x=134 e recebe dano. Em (167, −30), começa em x=135 e fica de fora. A projeção combina os quatro quadros da borda com os 16 da lâmina. A 0°, 45°, 90° e −0,51777 rad houve 1.472 amostras internas por rotação e zero externas. O teste exige contato em todos os quadros. Essa medição usa posições mais próximas do limite que os inimigos da captura do ciclo.
 
 A 50 Hz, o clipe termina no passo 50. O último quadro continua visível até o relógio liberar os overlaps no passo 51. `FrostStrikeArcade.test.ts` carrega o atlas, a animação e o mundo Arcade reais e mede a vida de quatro invocações: entrada e reentrada, permanência do lado de fora, entrada no passo 50 e entrada no passo 51. Somente a primeira e a terceira perdem vida, uma vez cada. Em duas mutações independentes, o teste falhou ao ocultar o quadro final e ao desativar o corpo do corte.
 
@@ -29,7 +31,7 @@ Registros: [Canvas legado](before.json), [Canvas atual](after.json), [WebGL lega
 
 `Arthas.castAbility`, `refreshStats`, `Game.scheduleRoundCall`, `Creature.calculateDamage`, `Creature.takeDamage`, `Game.onHitFx` e `RNG.pick` permanecem intactos. O conjunto de atingidos pertence ao corte e inclui o alvo primário. A [projeção do alfa](projection.json) acumula amostras de todos os quadros com alfa ≥ 32, pelos centros dos pixels. O arco gira dentro de um combate com limites fixos: a ponta pode ultrapassar o quadrado e a presença de gelo em cada borda depende do ângulo. O teste exige contato visual na borda interna a 45°.
 
-O inventário passou de 12.648.076 para 17.545.628 bytes RGBA com a tocha. Os três novos atlas somam 4.897.552 bytes, sem descontar as folhas removidas. Nenhum atlas anterior mudou. O limite é 30 MiB. As folhas antigas `ice_slash` e `ice1` perderam seus últimos consumidores nesta migração.
+O inventário passou de 12.648.076 para 19.214.020 bytes RGBA com a tocha. Os quatro novos atlas somam 6.565.944 bytes, sem descontar as folhas removidas. Nenhum atlas anterior mudou. O limite é 30 MiB. As folhas antigas `ice_slash` e `ice1` perderam seus últimos consumidores nesta migração.
 
 ## Reprodução
 
