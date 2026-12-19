@@ -63,8 +63,17 @@ it.each(["target", "yue"] as const)("checks %s activity at completion, including
     for (const revived of [false, true]) {
         const arena = fireRayArena()
         arena.yue.castAbility()
+        arena.advance(0.6)
+        const pulse = arena.tweens.find(({ config }) => config.targets === arena.light)
+        expect(pulse).toMatchObject({ stopped: false, removed: false })
+        expect(arena.sprites.some((s) => s.visible && s.texture.key === "fx-fire-ray-segment")).toBe(true)
+        expect(arena.lights.removeLight).not.toHaveBeenCalled()
         arena[key].active = false
         arena[key].emit("died")
+        // There may be a render before the next counter update.
+        expect(arena.sprites.every((s) => !s.visible)).toBe(true)
+        expect(arena.lights.removeLight).toHaveBeenCalledExactlyOnceWith(arena.light)
+        expect(pulse).toMatchObject({ stopped: true, removed: true })
         expect(arena.yue.casting).toBe(true)
         arena[key].active = revived
         arena.counters[0].onComplete()

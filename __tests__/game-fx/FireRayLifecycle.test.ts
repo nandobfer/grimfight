@@ -76,6 +76,34 @@ it("samples actual strip geometry and temporal frames; holds the lethal flash th
     expect(sprites.every((s) => !s.active)).toBe(true)
 })
 
+it("rotates and aligns every visible strip as the target crosses diagonally during one cast", () => {
+    const { yue, target, sprites, advance, counters } = fireRayArena()
+    yue.castAbility()
+    const [source, tip, ...strips] = sprites
+    const density = fxTextures.get(strips[0].texture.key)!.customData.meta.resolution
+    for (const [dx, dy, fraction] of [[240, -180, 0.5], [-120, 160, 0.8], [-80, -60, 0.95]]) {
+        target.setPosition(yue.x + dx, yue.y + dy)
+        advance(fraction)
+        const angle = Math.atan2(dy, dx)
+        expect(source.rotation).toBeCloseTo(angle)
+        expect(tip.rotation).toBeCloseTo(angle)
+        expect(tip.x).toBeCloseTo(source.x + dx * fraction)
+        expect(tip.y).toBeCloseTo(source.y + dy * fraction)
+
+        const length = Math.hypot(dx, dy) * fraction
+        const shown = strips.filter((s) => s.visible)
+        expect(shown).toHaveLength(Math.ceil(length / RAY_CORE))
+        for (const [i, strip] of shown.entries()) {
+            expect(strip.rotation).toBeCloseTo(angle)
+            const half = (strip.scaleX * density * RAY_CORE) / 2
+            const end = Math.min((i + 1) * RAY_CORE, length)
+            expect(strip.x + half * Math.cos(strip.rotation)).toBeCloseTo(source.x + end * Math.cos(angle))
+            expect(strip.y + half * Math.sin(strip.rotation)).toBeCloseTo(source.y + end * Math.sin(angle))
+        }
+    }
+    counters[0].onStop()
+})
+
 it.each(["target", "yue"] as const)("hides the channel immediately when %s is destroyed", (key) => {
     const arena = fireRayArena()
     arena.yue.castAbility()
