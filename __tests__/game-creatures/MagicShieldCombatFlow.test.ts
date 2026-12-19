@@ -2,7 +2,6 @@ import "../support/skeletonRuntime"
 import "../../src/game/scenes/Game"
 import { afterEach, expect, it, vi } from "vitest"
 import { createCombatArena } from "../support/combatArena"
-import { permissive } from "../support/phaserRuntimeStub"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { MagicShieldFx } from "../../src/game/fx/MagicShieldFx"
@@ -20,10 +19,10 @@ function setup(name = "maximus") {
     const enemy = addEnemy(MonsterRegistry.create("armored_skeleton", scene), 240, 200)
     hero.target = enemy
     const effects: MagicShieldFx[] = []
-    Object.assign(scene, { add: permissive({ existing: (object: unknown) => {
+    Object.assign(scene.add, { existing: (object: unknown) => {
         if (object instanceof MagicShieldFx) effects.push(object)
         return object
-    } }) })
+    } })
     return { scene, addPlayer, hero, enemy, effects }
 }
 
@@ -75,12 +74,12 @@ it("does not restore a broken shield or consume a later grant when the first pul
 it.each(["ymir", "jacrost"])("separates %s's freezing targets from protected allies", name => {
     const { hero, enemy, scene, addPlayer, effects } = setup(name)
     const ally = addPlayer(CharacterRegistry.create("maximus", scene, "other"), 220, 240)
-    type Counter = { to: number; onUpdate(t: {getValue(): number}): void; onComplete(): void }
+    type Counter = { to: number; onUpdate(t: {getValue(): number; progress: number}): void; onComplete(): void }
     let counter!: Counter
     Object.assign(scene.tweens, { addCounter: (config: Counter) => { counter = config; return {stop() {}} } })
     hero.castAbility()
     expect(effects).toHaveLength(0)
-    counter.onUpdate({ getValue: () => counter.to })
+    counter.onUpdate({ getValue: () => counter.to, progress: 1 })
     expect(enemy.frozen).toBe(true)
     expect(effects).toHaveLength(name === "ymir" ? 0 : 2)
     counter.onComplete()
