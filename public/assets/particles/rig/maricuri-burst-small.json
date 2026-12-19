@@ -1,0 +1,260 @@
+{
+  "frames": {
+    "maricuri-burst-small-0": {
+      "frame": {
+        "x": 174,
+        "y": 141,
+        "w": 30,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 30,
+        "w": 30,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-1": {
+      "frame": {
+        "x": 124,
+        "y": 141,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-2": {
+      "frame": {
+        "x": 64,
+        "y": 141,
+        "w": 58,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 58,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-3": {
+      "frame": {
+        "x": 2,
+        "y": 141,
+        "w": 60,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 15,
+        "w": 60,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-4": {
+      "frame": {
+        "x": 132,
+        "y": 73,
+        "w": 60,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 15,
+        "w": 60,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-5": {
+      "frame": {
+        "x": 68,
+        "y": 73,
+        "w": 62,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 13,
+        "w": 62,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-6": {
+      "frame": {
+        "x": 2,
+        "y": 73,
+        "w": 64,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 11,
+        "w": 64,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-7": {
+      "frame": {
+        "x": 142,
+        "y": 2,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 10,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 68,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 10,
+        "w": 68,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-burst-small-9": {
+      "frame": {
+        "x": 72,
+        "y": 2,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 90
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "maricuri-burst-small-0",
+      "maricuri-burst-small-1",
+      "maricuri-burst-small-2",
+      "maricuri-burst-small-3",
+      "maricuri-burst-small-4",
+      "maricuri-burst-small-5",
+      "maricuri-burst-small-6",
+      "maricuri-burst-small-7",
+      "maricuri-burst-small-8",
+      "maricuri-burst-small-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 50,
+      "loop": false,
+      "phases": [
+        [
+          "break",
+          0
+        ],
+        [
+          "spray",
+          0.2
+        ],
+        [
+          "mist",
+          0.6
+        ]
+      ],
+      "duration": 200
+    }
+  },
+  "meta": {
+    "id": "maricuri-burst-small",
+    "version": 1,
+    "seed": 153,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 210,
+      "h": 203
+    },
+    "logical": {
+      "w": 90,
+      "h": 90
+    },
+    "uniqueFrames": 10
+  }
+}

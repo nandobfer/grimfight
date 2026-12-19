@@ -1,6 +1,9 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
-import { combatDelta, combatNow } from "../../systems/CombatClock"
+import { combatDelta } from "../../systems/CombatClock"
+import { FxLifecycle } from "../../fx/FxLifecycle"
+import { MaricuriFlaskFx, type FlaskSize } from "../../fx/MaricuriFlaskFx"
+import { MaricuriGasCloudFx } from "../../fx/MaricuriGasCloudFx"
 import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
@@ -32,18 +35,28 @@ import {
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
-
 const flaskBurstMs = 200
-const gasCloudDark = 0x1f5a2a
-const gasCloudGreen = 0x4fbf4a
-const gasCloudBright = 0xcaff65
+
+function trackAlchemy(scene: Game, owner: Maricuri, update: (time: number, delta: number) => void, end: () => void) {
+    const lifetime = new FxLifecycle(EventBus, end)
+    lifetime.start()
+    lifetime.addDisposer(scene.onRoundDispose(end))
+    scene.events.on("update", update)
+    lifetime.addDisposer(() => scene.events.off("update", update))
+    for (const event of ["shutdown", "destroy"]) {
+        scene.events.once(event, end)
+        lifetime.addDisposer(() => scene.events.off(event, end))
+    }
+    owner.once("destroy", end)
+    lifetime.addDisposer(() => owner.off("destroy", end))
+    return lifetime
+}
 
 interface MaricuriFlaskConfig {
+    size: FlaskSize
     flightMs: number
     primeMs: number
     scale: number
-    radius: number
 }
 
 interface MaricuriCloudConfig {
@@ -58,7 +71,8 @@ interface MaricuriCloudConfig {
 
 /** Thrown flask: flies to a point, primes, detonates and hands off to a poison cloud. */
 class MaricuriFlaskThrow {
-    private readonly graphic: Phaser.GameObjects.Graphics
+    private readonly fx: MaricuriFlaskFx
+    private readonly lifetime: FxLifecycle
     private point: MaricuriPoint
     private elapsed = 0
     private phase: "flying" | "priming" | "bursting" = "flying"
@@ -66,11 +80,8 @@ class MaricuriFlaskThrow {
     private detonated = false
     private cleaned = false
 
-    private readonly onOwnerDestroy = () => this.cleanup()
-    private readonly onRoundStateChange = () => this.cleanup()
-
     private readonly update = (_time: number, rawDelta: number) => {
-        if (this.cleaned || !this.graphic.active || this.owner.scene.state !== "fighting") {
+        if (this.cleaned || this.scene.state !== "fighting") {
             this.cleanup()
             return
         }
@@ -84,7 +95,7 @@ class MaricuriFlaskThrow {
 
     constructor(
         private readonly scene: Game,
-        private readonly owner: Maricuri,
+        owner: Maricuri,
         private readonly startX: number,
         private readonly startY: number,
         point: MaricuriPoint,
@@ -93,12 +104,8 @@ class MaricuriFlaskThrow {
         private readonly onCleanup: () => void
     ) {
         this.point = { ...point }
-        this.graphic = scene.add.graphics().setDepth(owner.depth + 12).setBlendMode(Phaser.BlendModes.ADD)
-        this.trackRoundFx(this.graphic)
-
-        scene.events.on("update", this.update)
-        EventBus.once("gamestate", this.onRoundStateChange)
-        owner.once("destroy", this.onOwnerDestroy)
+        this.fx = new MaricuriFlaskFx(scene, startX, startY, owner.depth + 12, config.size, config.scale)
+        this.lifetime = trackAlchemy(scene, owner, this.update, () => this.cleanup())
 
         this.draw()
     }
@@ -107,12 +114,21 @@ class MaricuriFlaskThrow {
         if (this.cleaned) return
         this.cleaned = true
 
-        this.scene.events.off("update", this.update)
-        EventBus.off("gamestate", this.onRoundStateChange)
-        this.owner.off("destroy", this.onOwnerDestroy)
-
-        this.destroyRoundFx(this.graphic)
+        this.lifetime.release()
+        this.fx.destroy()
         this.onCleanup()
+    }
+
+    private draw() {
+        const { x, y } = this.currentPosition()
+        const { flightMs, primeMs } = this.config
+        const progress =
+            this.phase === "flying"
+                ? this.elapsed / flightMs
+                : this.phase === "priming"
+                  ? (this.elapsed - flightMs) / primeMs
+                  : this.burstElapsed / flaskBurstMs
+        this.fx.sample(x, y, this.phase, progress, this.elapsed)
     }
 
     private advance(delta: number): void {
@@ -129,6 +145,8 @@ class MaricuriFlaskThrow {
             if (!this.detonated) {
                 this.detonated = true
                 this.onDetonate(this.point.x, this.point.y)
+                // This step ended priming. Render the break at age zero before advancing the spray.
+                return
             }
 
             this.burstElapsed += delta
@@ -150,81 +168,18 @@ class MaricuriFlaskThrow {
 
         return this.point
     }
-
-    private draw(): void {
-        const { x, y } = this.currentPosition()
-        const scale = this.config.scale
-        const spin = this.phase === "flying" ? this.elapsed * 0.02 : 0
-        const pulse = (Math.sin(this.elapsed * 0.02) + 1) * 0.5
-
-        this.graphic.clear()
-
-        if (this.phase === "bursting") {
-            const progress = Phaser.Math.Clamp(this.burstElapsed / flaskBurstMs, 0, 1)
-            const alpha = 1 - progress
-            const radius = 10 + progress * (this.config.radius * 0.5)
-            this.graphic.fillStyle(gasCloudGreen, 0.4 * alpha)
-            this.graphic.fillCircle(x, y, radius)
-            this.graphic.lineStyle(3, gasCloudBright, 0.7 * alpha)
-            this.graphic.strokeCircle(x, y, radius * 0.8)
-            return
-        }
-
-        if (this.phase === "priming") {
-            this.graphic.fillStyle(gasCloudGreen, 0.22 + pulse * 0.18)
-            this.graphic.fillCircle(x, y, (16 + pulse * 6) * scale)
-        }
-
-        this.graphic.save()
-        this.graphic.translateCanvas(x, y)
-        this.graphic.rotateCanvas(spin)
-
-        this.graphic.fillStyle(0x1f5a2a, 0.3)
-        this.graphic.fillEllipse(0, 0, 20 * scale, 26 * scale)
-        this.graphic.fillStyle(0xcfe8ff, 0.92)
-        this.graphic.fillEllipse(0, 0, 16 * scale, 22 * scale)
-        this.graphic.fillStyle(0x7ed957, 0.95)
-        this.graphic.fillEllipse(0, 3.5 * scale, 13 * scale, 13 * scale)
-        this.graphic.fillStyle(0xcaff65, 0.85)
-        this.graphic.fillEllipse(-2 * scale, 1.5 * scale, 5 * scale, 5.5 * scale)
-        this.graphic.fillStyle(0xcfe8ff, 0.92)
-        this.graphic.fillRect(-4 * scale, -14 * scale, 8 * scale, 6 * scale)
-        this.graphic.fillStyle(0xd9a441, 1)
-        this.graphic.fillRect(-4.6 * scale, -17 * scale, 9.2 * scale, 3.6 * scale)
-        this.graphic.lineStyle(1.4 * scale, 0x5f7f9e, 0.9)
-        this.graphic.strokeEllipse(0, 0, 16 * scale, 22 * scale)
-        this.graphic.fillStyle(0xffffff, 0.85)
-        this.graphic.fillCircle(-4.4 * scale, -4.4 * scale, 2 * scale)
-
-        this.graphic.restore()
-    }
-
-    private trackRoundFx<T extends RoundFxObject>(object: T): T {
-        this.scene.perRoundFx.add(object)
-        return object
-    }
-
-    private destroyRoundFx(object: RoundFxObject): void {
-        this.scene.perRoundFx.remove(object, false, false)
-        if (object.scene) {
-            object.destroy(true)
-        }
-    }
 }
 
 /** Lingering poison cloud that periodically applies a stackable poison Dot to enemies inside. */
 class MaricuriGasCloud {
-    private readonly graphic: Phaser.GameObjects.Graphics
+    private readonly fx: MaricuriGasCloudFx
+    private readonly lifetime: FxLifecycle
     private age = 0
     private damageElapsed = 0
-    private readonly seed = Phaser.Math.FloatBetween(0, Math.PI * 2)
     private cleaned = false
 
-    private readonly onOwnerDestroy = () => this.cleanup()
-    private readonly onRoundStateChange = () => this.cleanup()
-
-    private readonly update = (time: number, rawDelta: number) => {
-        if (this.cleaned || !this.graphic.active || this.owner.scene.state !== "fighting") {
+    private readonly update = (_time: number, rawDelta: number) => {
+        if (this.cleaned || this.scene.state !== "fighting") {
             this.cleanup()
             return
         }
@@ -241,7 +196,7 @@ class MaricuriGasCloud {
             return
         }
 
-        this.draw(combatNow(this.scene, time))
+        this.fx.sample(this.age, this.config.cloudDurationMs)
     }
 
     constructor(
@@ -252,27 +207,20 @@ class MaricuriGasCloud {
         private readonly config: MaricuriCloudConfig,
         private readonly onCleanup: () => void
     ) {
-        this.graphic = scene.add.graphics().setDepth(owner.depth - 1).setBlendMode(Phaser.BlendModes.ADD)
-        this.trackRoundFx(this.graphic)
-
-        scene.events.on("update", this.update)
-        EventBus.once("gamestate", this.onRoundStateChange)
-        owner.once("destroy", this.onOwnerDestroy)
+        this.fx = new MaricuriGasCloudFx(scene, x, y, owner.depth - 1, config.radius)
+        this.lifetime = trackAlchemy(scene, owner, this.update, () => this.cleanup())
 
         // First application happens on the first tick after the cloud appears.
         this.damageElapsed = this.config.cloudTickRateMs
-        this.draw(combatNow(scene, scene.time.now))
+        this.fx.sample(this.age, config.cloudDurationMs)
     }
 
     cleanup(): void {
         if (this.cleaned) return
         this.cleaned = true
 
-        this.scene.events.off("update", this.update)
-        EventBus.off("gamestate", this.onRoundStateChange)
-        this.owner.off("destroy", this.onOwnerDestroy)
-
-        this.destroyRoundFx(this.graphic)
+        this.lifetime.release()
+        this.fx.destroy()
         this.onCleanup()
     }
 
@@ -300,34 +248,6 @@ class MaricuriGasCloud {
             }).start()
         }
     }
-
-    private draw(time: number): void {
-        const radius = this.config.radius
-        const progress = Phaser.Math.Clamp(this.age / this.config.cloudDurationMs, 0, 1)
-        const alpha = (1 - progress) * 0.34
-        const pulse = (Math.sin(time * 0.008 + this.seed) + 1) * 0.5
-
-        this.graphic.clear()
-        this.graphic.fillStyle(gasCloudDark, alpha * 0.55)
-        this.graphic.fillEllipse(this.x, this.y + radius * 0.14, radius * 1.5, radius * 0.56)
-        this.graphic.fillStyle(gasCloudGreen, alpha)
-        this.graphic.fillCircle(this.x - radius * 0.18 + pulse * radius * 0.09, this.y - radius * 0.09, radius * 0.38 + progress * radius * 0.18)
-        this.graphic.fillCircle(this.x + radius * 0.2 - pulse * radius * 0.11, this.y, radius * 0.34 + progress * radius * 0.16)
-        this.graphic.fillStyle(gasCloudBright, alpha * 0.6)
-        this.graphic.fillCircle(this.x + Math.sin(time * 0.011 + this.seed) * radius * 0.22, this.y - radius * 0.22, radius * 0.09 + pulse * radius * 0.07)
-    }
-
-    private trackRoundFx<T extends RoundFxObject>(object: T): T {
-        this.scene.perRoundFx.add(object)
-        return object
-    }
-
-    private destroyRoundFx(object: RoundFxObject): void {
-        this.scene.perRoundFx.remove(object, false, false)
-        if (object.scene) {
-            object.destroy(true)
-        }
-    }
 }
 
 export class Maricuri extends Character {
@@ -347,17 +267,17 @@ export class Maricuri extends Character {
     private readonly effectCleanups = new Set<() => void>()
 
     private static readonly castFlaskConfig: MaricuriFlaskConfig = {
+        size: "large",
         flightMs: MARICURI_BIG_FLASK_FLIGHT_MS,
         primeMs: MARICURI_BIG_FLASK_PRIME_MS,
         scale: 1,
-        radius: MARICURI_BIG_FLASK_CLOUD_RADIUS,
     }
 
     private static readonly attackFlaskConfig: MaricuriFlaskConfig = {
+        size: "small",
         flightMs: MARICURI_BIG_FLASK_FLIGHT_MS,
         primeMs: MARICURI_BIG_FLASK_PRIME_MS,
         scale: MARICURI_SMALL_FLASK_SCALE,
-        radius: MARICURI_SMALL_FLASK_RADIUS,
     }
 
     constructor(scene: Game, id: string) {

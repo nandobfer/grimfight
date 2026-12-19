@@ -18,6 +18,12 @@
 
 `shadowStepVisuals.departure` recolhe a sombra e `shadowStepVisuals.arrival` abre o centro para o golpe. Os dois atlas radiais usam `parts/shadow-smoke.ts` e sementes locais. `ShadowStepSmokeFx` fixa cada sprite na posição de emissão, logo abaixo da fileira da unidade. O par é admitido junto pelo orçamento de fumaça; cada clipe termina por conta própria. Se o golpe encerra a rodada, o evento `render` encerra o par após o quadro do impacto. [Capturas e reprodução](evidence/gri-136/README.md).
 
+## Maricuri — Acid Flask e Alchemical Detonation (GRI-135)
+
+`maricuriVisuals` registra dois frascos (`throw`), duas rupturas (`burst`) e um gás periódico (`flow`). Os clipes são compartilhados; `MaricuriFlaskFx` amostra voo e preparação pelo marco `prime`, depois troca a textura no mesmo sprite. A ruptura tem resolução própria. A posição no mundo vem do lançamento, inclusive durante a preparação. O Phaser restaura o deslocamento dos quadros recortados.
+
+`MaricuriGasCloudFx` amostra o vapor pela idade da área com defasagem determinística por posição. `GAS_RADIUS_RATIO` referencia o alcance nominal na largura original, escalado pelo raio real. A densidade cai nas pontas irregulares do vapor. Como no gás do Saulo, a turbulência é aplicada durante a exportação; o jogo usa um sprite por nuvem, sem marcador de área. Os brilhos estão nos atlas. [Comparação, custos e reprodução](evidence/gri-135/README.md).
+
 ## Saulo — Poison Gas (GRI-134)
 
 `poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
