@@ -7,6 +7,7 @@
  * The index is warmed before each operation and queried in the same frame after it.
  */
 import { EventEmitter } from "node:events"
+import { fxTextures } from "../support/fxTextures"
 import { describe, expect, it, vi } from "vitest"
 
 vi.mock("phaser", async () => (await import("../game-items/phaserDeepMock")).createDeepPhaserMock())
@@ -196,6 +197,8 @@ function createWorld() {
         grid: withChains({ geometry:()=>({cols:15,allowedRowStart:2}),worldToCell: () => undefined, cols: 15, cellToCenter: (col: number, row: number) => ({ x: 32 + col * 64, y: 32 + Math.max(0, row) * 16 }) }),
         inventory: [],
         anims: createAnimationManager(),
+        textures: fxTextures,
+        add: withChains({ sprite: () => withChains({ scene, scaleX: 1 }) }),
     }
     const scene = withChains(own)
     currentScene = scene

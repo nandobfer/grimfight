@@ -68,7 +68,7 @@ function setup() {
     const bursts = () => group.getChildren().filter((child): child is BurstGraphic => child instanceof BurstGraphic)
     Object.assign(scene, {
         perRoundFx: group,
-        add: permissive({ graphics: () => new BurstGraphic(scene, 0, 0, "") }),
+        add: permissive({ sprite: scene.add.sprite, graphics: () => new BurstGraphic(scene, 0, 0, "") }),
     })
     onTestFinished(() => { for (const graphic of bursts()) graphic.destroy() })
     return { ...arena, caster, target, item, enemy, ap, regen, damage, cast, bursts }
