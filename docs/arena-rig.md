@@ -1,5 +1,9 @@
 # Arena Rig — autoria e integração
 
+## Balcão e placas
+
+`pnpm exec node assets-src/arenas/shared/preparation.ts` exporta as peças em `public/assets/ui` com os gradientes de `shared/art.ts`. O balcão tem duas extremidades de largura fixa e um miolo que se estende entre elas. O `Preloader` carrega uma cópia de cada textura. A câmera de preparação combina as peças sem modificar o atlas nem os alvos das fachadas.
+
 ## Covil do Dragão
 
 Em `assets-src/arenas/dragons-lair/`, `lair.ts` combina os grupos de peças verificando colisões de nomes. `floor.ts` produz as lajes, o desgaste e as marcas de garras. `architecture.ts` posiciona o crânio em `crown`, as costelas nas paredes direcionais `w0…3` e `e0…3`, a rocha de apoio em `column`, os arcos de presas em `garland` e o ouro em `riverBed`. Ao mover uma fenda ou gema no leito, acompanhe a alteração em `atmosphere.ts`: `treasureGleam` usa o mesmo recorte de 24 × 96, com pontas transparentes. As brasas de `dust` são independentes.

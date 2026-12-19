@@ -1,4 +1,4 @@
-/** Minimal bus surface, so the drawer's open/close flow runs without Phaser in tests. */
+/** Visibility of the counter, independent of the renderer. */
 export interface StoreDrawerBus {
     on(event: string, listener: (value?: unknown) => void): unknown
     off(event: string, listener: (value?: unknown) => void): unknown
@@ -16,7 +16,7 @@ export class StoreDrawerVisibility {
     constructor(
         private readonly bus: StoreDrawerBus,
         private readonly onChange: (open: boolean) => void,
-        initiallyOpen = true
+        initiallyOpen = true,
     ) {
         this.open = initiallyOpen
     }

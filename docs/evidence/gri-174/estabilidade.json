@@ -1,0 +1,20 @@
+{
+  "a": {
+    "objects": 71,
+    "anims": 91,
+    "physics": 5,
+    "tweens": 1,
+    "timers": 0,
+    "listeners": 49,
+    "interactive": 9
+  },
+  "b": {
+    "objects": 71,
+    "anims": 91,
+    "physics": 5,
+    "tweens": 1,
+    "timers": 0,
+    "listeners": 49,
+    "interactive": 9
+  }
+}

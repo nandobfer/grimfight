@@ -10,7 +10,7 @@ const contracts = [
         name: "Game Scene",
         sourcePath: join(sceneDir, "Game.ts"),
         contextPath: join(root, "aicontext/game-scene.md"),
-        headings: ["### State And Round Lifecycle", "### Floor Progression And Encounters", "### UI Drag Bridge", "### Persistence", "### Cleanup"],
+        headings: ["### State And Round Lifecycle", "### Floor Progression And Encounters", "### Preparação e arraste", "### Persistence", "### Cleanup"],
     },
 ]
 
@@ -176,8 +176,7 @@ describe("Game Scene contracts", () => {
         expect(source).toContain("sceneLifecycle.once(this.events, Phaser.Scenes.Events.SHUTDOWN, disposeOnSceneEnd)")
         expect(source).toContain("sceneLifecycle.once(this.events, Phaser.Scenes.Events.DESTROY, disposeOnSceneEnd)")
         expect(source).toContain("EventBus.off(\"get-progress\"")
-        expect(source).toContain("EventBus.off(\"ui-drag-start\"")
-        expect(source).toContain("EventBus.off(\"bench-drop\"")
+        expect(source).toContain('this.preparation?.dispose()')
     })
 
     it("saves and loads game state via localStorage", () => {

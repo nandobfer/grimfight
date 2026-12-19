@@ -8,6 +8,9 @@ import { CharacterRegistry } from "../CharacterRegistry"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
 import { PAID_REROLL_COST } from "./StoreReroll"
+import { cellToCenter, confirmedCell, isAllowedCell, sameCell, type BoardCell } from "./BoardPlacement"
+
+export type PurchaseDestination = { kind: "board"; cell: BoardCell } | { kind: "bench" }
 
 const MAX_ITEMS_IN_STORE = 5
 
@@ -34,7 +37,7 @@ export class CharacterStore {
      * player's and, like the whole store, is refused during combat. Returns whether it shuffled.
      */
     shuffle(free = true): boolean {
-        if (!free && !isPreparing(this.scene)) return false
+        if (!free && (!isPreparing(this.scene) || this.scene.playerGold < PAID_REROLL_COST)) return false
 
         runBatch(this.scene, () => this.rollOffers(free))
         return true
@@ -75,7 +78,9 @@ export class CharacterStore {
         const saved = readRunKey(this.scene, "store")
         let repaired = false
         if (saved.status === "ok") {
-            const sanitized = catalog ? sanitizeStoreItems(saved.value, catalog) : { value: Array.isArray(saved.value) ? (saved.value as StoreItem[]) : [], changed: false }
+            const sanitized = catalog
+                ? sanitizeStoreItems(saved.value, catalog)
+                : { value: Array.isArray(saved.value) ? (saved.value as StoreItem[]) : [], changed: false }
             this.items = sanitized.value
             repaired = sanitized.changed
         }
@@ -96,11 +101,42 @@ export class CharacterStore {
         return Boolean(this.team.getById(id) || this.team.bench.getCharacter(id))
     }
 
-    /** Buys an offer (only during preparation); the purchase is saved once. Returns whether it bought. */
-    buy(item: StoreItem): boolean {
-        if (item.sold || !isPreparing(this.scene)) return false
+    plan(id: string, destination: PurchaseDestination) {
+        const item = this.items.find((o) => o.character.id === id)
+        if (!item || item.sold || !isPreparing(this.scene) || this.isConsumed(item) || this.scene.playerGold < item.cost) return
+        const { name, level } = item.character
+        const { bench } = this.team
+        let result = level
+        let onBoard = false
+        while (true) {
+            const match = bench.wouldLevelUp(name, result, id)
+            if (!match.wouldLevelUp) break
+            if (match.matchingCharsInBoard.length) {
+                onBoard = true
+                break
+            }
+            result++
+        }
+        const merge = onBoard || result !== level
+        if (destination?.kind === "bench") return !merge && bench.isFull() ? undefined : { item, merge, point: undefined }
+        if (destination?.kind !== "board" || !destination.cell) return
+        const { cell } = destination,
+            geometry = this.scene.grid.geometry(),
+            units = this.team.getChildren()
+        if (
+            !Number.isInteger(cell.col) ||
+            !Number.isInteger(cell.row) ||
+            !isAllowedCell(geometry, cell) ||
+            units.some((u) => sameCell(cell, confirmedCell(geometry, u.boardX, u.boardY)))
+        )
+            return
+        if (!onBoard && units.length + 1 > this.team.maxBoardWith({ adding: { level: result } })) return
+        return { item, merge, point: cellToCenter(geometry, cell) }
+    }
 
-        if(this.team.bench.isFull?.() && this.team.isBoardFull() && !this.team.bench.wouldLevelUp(item.character.name,item.character.level,item.character.id).wouldLevelUp) return false
+    buy(id: string, destination: PurchaseDestination): boolean {
+        const item = this.items.find((o) => o.character.id === id)
+        if (!item || item.sold || !isPreparing(this.scene)) return false
         // A reload before the store was persisted could show an offer already bought: mark it
         // sold without charging instead of creating a second unit with the same id.
         if (this.isConsumed(item)) {
@@ -110,18 +146,18 @@ export class CharacterStore {
             return false
         }
 
-        runBatch(this.scene, () => {
-            this.scene.changePlayerGold(this.scene.playerGold - item.cost)
+        const plan = this.plan(id, destination)
+        if (!plan) return false
+        const bench = this.team.bench
+        return runBatch(this.scene, () => {
+            if (!bench.receivePurchase(item.character, plan.point)) return false
             item.sold = true
+            this.scene.changePlayerGold(this.scene.playerGold - item.cost)
+            bench.save()
             this.save()
-            this.team.bench.add(item.character)
-
-            // auto summon if empty slot on the board
-            if (this.team.getChildren(false, true).length < this.scene.max_characters_in_board) {
-                this.team.bench.summon(item.character.id)
-            }
+            EventBus.emit("character-store", this.items)
+            return true
         })
-        return true
     }
 
     getCost(level: number) {
@@ -138,7 +174,8 @@ export class CharacterStore {
     /** Sells a board unit (only during preparation); the sale is saved once. Returns whether it sold. */
     sell(character: Character): boolean {
         // Only units really on the board can be sold here (bench units use `Bench.sell`).
-        if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging || this.team.canRemove?.(character)===false) return false
+        if (!isPreparing(this.scene) || !this.team.contains(character) || character.merging || this.team.canRemove?.(character) === false)
+            return false
 
         runBatch(this.scene, () => {
             const refund = this.getCost(character.level)

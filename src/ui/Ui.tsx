@@ -1,18 +1,15 @@
 import React from "react"
 import { Box, IconButton, ThemeProvider, Tooltip } from "@mui/material"
 import { useMuiTheme } from "./hooks/useMuiTheme"
-import { GameStateButtons } from "./GameStateButtons/GameStateButtons"
 import { useGameScene } from "./hooks/useGameScene"
 import { PlayerAugments } from "./CharacterSheet/PlayerAugments"
 import { Recount } from "./Recount/Recount"
 import { Counters } from "./Counters/Counters"
-import { CharacterStoreDrawer } from "./CharacterStoreDrawer/CharacterStoreDrawer"
 import { CharacterDrawer } from "./CharacterSheet/CharacerDrawer"
 import { Traits } from "./Traits/Traits"
 import { GameMenu } from "./GameMenu/GameMenu"
 import { ItemTooltip } from "./ItemTooltip"
 import { ItemAnvilModal } from "./ItemAnvilModal/ItemAnvilModal"
-import { TavernDrawer } from "./Tavern/TavernDrawer"
 import { DebugMenu } from "./DebugMenu/DebugMenu"
 import { PerformancePanel } from "./DebugMenu/PerformancePanel"
 import { Menu } from "@mui/icons-material"
@@ -46,9 +43,7 @@ export const Ui: React.FC = () => {
                             <PlayerAugments game={game} />
                             <DebugMenu game={game} />
                             <Traits game={game} />
-                            <CharacterStoreDrawer game={game} />
                             <CharacterDrawer game={game} />
-                            <TavernDrawer game={game} />
                         </Box>
                         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", marginLeft: "auto", gap: 1 }}>
                             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: { xs: 0.5, sm: 1 }, pointerEvents: "auto" }}>
@@ -59,7 +54,6 @@ export const Ui: React.FC = () => {
                                     </IconButton>
                                 </Tooltip>
                             </Box>
-                            <GameStateButtons game={game} />
                             <Recount game={game} />
                         </Box>
 

@@ -10,6 +10,8 @@
 A tavern escuta `bench-character-tavern` via `EventBus` e entrega o personagem a `PlayerTeam.benchCharacter`, o caminho único de guardar: os itens permanentes voltam à bolsa uma vez e o bench recebe um DTO sem itens. Se o time recusar (fora de `idle`, unidade em merge ou fora do time), nada muda e o personagem volta à célula confirmada. No destroy, remove a subscription do EventBus e todos os listeners próprios.
 
 ### Bench Integration
+`toggle-bench` alterna a reserva Phaser. `groupsOf` preserva a ordem entre cópias do mesmo nível e destaca a selecionada por ID ou a de maior nível. A ficha já abre com a lista de cópias. A figura do grupo e a alça na ficha usam o mesmo controlador de arraste.
+
 O fluxo da tavern move personagens do board para o bench apenas em resposta a intenção de drag/drop. Persistência e merge de bench permanecem no sistema `Bench`.
 
 ## Fixes

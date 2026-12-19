@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { hydrateOrDiscard } from "../../src/game/creature/character/CharacterHydration"
-import { benchBridgeEvent, isCancelEventType, isCancelledDragEvent } from "../../src/game/creature/character/DragEnd"
+import { isCancelEventType, isCancelledDragEvent } from "../../src/game/creature/character/DragEnd"
 
 describe("hydrateOrDiscard", () => {
     it("discards a unit whose loading fails after it was created, then rethrows", () => {
@@ -44,7 +44,7 @@ describe("drag end outcome", () => {
     it("finishes a cancelled drag on the global event, without waiting for a Phaser dragend", () => {
         // Character loads Phaser, so this contract is checked on the source (repo convention).
         const source = readFileSync(join(process.cwd(), "src/game/creature/character/Character.ts"), "utf8")
-        const finish = source.slice(source.indexOf("const finish = "), source.indexOf("window.addEventListener(\"pointermove\""))
+        const finish = source.slice(source.indexOf("const finish = "), source.indexOf("window.addEventListener(\"pointerup\""))
         const host = source.slice(source.indexOf("new DragSession({"), source.indexOf("merging = false"))
 
         // The global cancel ends the session itself (behavior covered in DragSession.test.ts).
@@ -55,27 +55,4 @@ describe("drag end outcome", () => {
         expect(host).toContain("returnToBoard: () => this.returnToBoardPosition()")
     })
 
-    it("the bench drag bridge reports cancel events as cancelled, never as a release", () => {
-        // React is not rendered in this repo's tests, so the bridge contract is read from source.
-        const source = readFileSync(join(process.cwd(), "src/ui/CharacterStoreDrawer/BenchItem.tsx"), "utf8")
-
-        expect(source).toContain("finish(ev.clientX, ev.clientY, isCancelEventType(ev.type))")
-        expect(source).toContain("finish(t.clientX, t.clientY, isCancelEventType(ev.type))")
-        expect(source).toContain('window.addEventListener("pointercancel", onPointerUp')
-        expect(source).toContain('window.addEventListener("touchcancel", onTouchEnd')
-        expect(source).toContain("() => finish(clientX, clientY, true)")
-        expect(source).toContain("const payload: UiDragEndPayload = { clientX: cx, clientY: cy, cancelled }")
-        expect(isCancelEventType("touchcancel")).toBe(true)
-        expect(isCancelEventType("touchend")).toBe(false)
-
-        const game = readFileSync(join(process.cwd(), "src/game/scenes/Game.ts"), "utf8")
-        expect(game).toContain("cancelled: Boolean(cancelled)")
-    })
-
-    it("stores in the bench only on a real release inside the bench area", () => {
-        expect(benchBridgeEvent({ inside: true })).toBe("bench-drop")
-        expect(benchBridgeEvent({ inside: true, cancelled: true })).toBe("bench-cancel")
-        expect(benchBridgeEvent({ inside: false })).toBe("bench-cancel")
-        expect(benchBridgeEvent({ inside: false, cancelled: true })).toBe("bench-cancel")
-    })
 })

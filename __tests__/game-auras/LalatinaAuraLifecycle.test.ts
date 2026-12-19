@@ -41,8 +41,8 @@ describe("Lalatina aura sync entry points", () => {
         const source = readSource("src/game/creature/character/PlayerTeam.ts")
         const body = methodBody(source, "add(child: Character")
         // The auto-placement goes through placeCharacter -> placeAt -> relocateBoardUnit, before the team reset.
-        expectOrder(body, "this.placeCharacter(child)", "this.reset()")
-        expect(methodBody(source, "    placeCharacter(child: Character)")).toContain("this.placeAt(child, ")
+        expectOrder(body, "this.placeCharacter(child, exact)", "this.reset()")
+        expect(methodBody(source, "    placeCharacter(child: Character,")).toContain("this.placeAt(child, ")
         expect(source).toContain("relocateBoardUnit(character, x, y, { refreshStats: options.refreshStats ?? false })")
     })
 

@@ -26,6 +26,7 @@ export class Preloader extends Scene {
     preload() {
         //  Load the assets for the game - Replace with your own assets
         this.load.setPath("assets")
+        for(const key of ['counter','emblem','blades']) this.load.image(`prep-${key}`,versionRuntimeAsset(`ui/${key}.png`))
 
         for (const { id } of themes) {
             this.load.atlas(id, versionRuntimeAsset(`arenas/${id}.png`), versionRuntimeAsset(`arenas/${id}.json`))

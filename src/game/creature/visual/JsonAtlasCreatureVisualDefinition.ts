@@ -58,7 +58,15 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
      * they never replace the ones of the creature's main visual.
      */
     override createAnimations(creature: Creature, identifier: string = creature.name): void {
-        const data = creature.scene.cache.json.get(this.jsonKey) as JsonAtlasData | undefined
+        const data=this.registerClips(creature.scene,identifier)
+        for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
+            creature.setAttackAnimationImpactFrame(action, impactFrame, identifier === creature.name ? undefined : this.textureKey)
+        }
+        creature.setVisualFeetRow(data.meta?.feet?.y)
+    }
+
+    registerClips(scene: Phaser.Scene, identifier=this.textureKey, idleOnly=false) {
+        const data = scene.cache.json.get(this.jsonKey) as JsonAtlasData | undefined
         if (!data?.animations) {
             throw new Error(`Atlas animation metadata not found for "${this.textureKey}"`)
         }
@@ -71,9 +79,10 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             if (!frameNames?.length) throw new Error(`Empty atlas animation: ${this.textureKey}/${atlasAnimationName}`)
 
             const { action, direction } = parseJsonAtlasAnimationName(atlasAnimationName)
+            if(idleOnly && (action!=='idle'||direction!=='down')) continue
             assertJsonAtlasAnimationFrames(data, atlasAnimationName, frameNames)
 
-            ensureCreatureAnimation(creature.scene.anims, {
+            ensureCreatureAnimation(scene.anims, {
                 key: creatureAnimationKey(identifier, action, direction),
                 frames: frameNames.map((frame) => ({ key: this.textureKey, frame })),
                 frameRate: getJsonAtlasClipFrameRate(data, atlasAnimationName, this.fallbackFrameRate),
@@ -81,10 +90,6 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             })
         }
 
-        for (const [action, impactFrame] of getJsonAtlasImpactFrames(data)) {
-            creature.setAttackAnimationImpactFrame(action, impactFrame, identifier === creature.name ? undefined : this.textureKey)
-        }
-        // Lets visual scale changes (the skeleton's Slam) keep the feet on the ground line.
-        creature.setVisualFeetRow(data.meta?.feet?.y)
+        return data
     }
 }

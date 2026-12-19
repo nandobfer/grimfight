@@ -169,6 +169,7 @@ function setup(offers: StoreItem[] = [{ character: dtoFor("offer", "offered"), c
     const grid = Object.assign(Object.create(Grid.prototype), {
         scene: game,
         overlay,
+        redrawOverlay: vi.fn(),
         characterCountLabel: new CharacterCountLabel(text),
         characterCountColors: { available: "available", full: "full" },
         geometry: () => geometry,
@@ -232,7 +233,7 @@ describe("board counter refreshed by the real game flows", () => {
         team.add(makeUnit(game, { id: "a", cell: 0 }) as never)
         frame()
 
-        team.store.buy(team.store.items[0])
+        team.store.buy(team.store.items[0].character.id,{kind:"board",cell:cells[1]})
         frame()
         expect(text.value).toBe(`2 / ${game.max_characters_in_board}`)
     })

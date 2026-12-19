@@ -10,6 +10,8 @@
 O shopkeeper escuta `sell-character-shopkeeper` via `EventBus` para vender personagens arrastados até sua área. No destroy, remove a subscription do EventBus e todos os listeners próprios.
 
 ### Store Integration
+O mercador alterna o balcão de `PreparationHud` por `toggle-store`. Arrastar uma cópia da reserva para o balcão ou a fachada chama `Bench.sell(id)`. Uma oferta devolvida à loja não gera crédito.
+
 Venda de personagem é delegada para `CharacterStore`. O shopkeeper só reflete custo visual e intenção de interação; regra de economia permanece no sistema de loja e na cena.
 
 ## Fixes

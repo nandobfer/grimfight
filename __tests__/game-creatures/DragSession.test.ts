@@ -129,7 +129,7 @@ describe("phase change cancels pending drags", () => {
         expect(changeState.indexOf('if (state === "fighting") this.cancelPendingDrags()')).toBeGreaterThan(-1)
         expect(changeState.indexOf("this.cancelPendingDrags()")).toBeLessThan(changeState.indexOf("this.state = state"))
         expect(cancel).toContain("this.playerTeam.cancelDrags()")
-        expect(cancel).toContain("this.discardUiGhost()")
+        expect(cancel).toContain("this.preparation?.cancel()")
     })
 
     it("Character routes every drag event through its DragSession", () => {

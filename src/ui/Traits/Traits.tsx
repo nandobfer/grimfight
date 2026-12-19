@@ -13,6 +13,7 @@ interface TraitsProps {
 export const Traits: React.FC<TraitsProps> = (props) => {
     const [traits, setTraits] = useState(props.game.playerTeam.activeTraits)
     const [expanded, setExpanded] = useState(false)
+    const [roster,setRoster]=useState(false)
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
 
@@ -22,12 +23,15 @@ export const Traits: React.FC<TraitsProps> = (props) => {
         }
 
         EventBus.on("active-traits", updateTraits)
+        EventBus.on('roster-open',setRoster)
 
         return () => {
             EventBus.off("active-traits", updateTraits)
+            EventBus.off('roster-open',setRoster)
         }
     }, [])
 
+    if(roster)return null
     const showTraits = !isMobile || expanded
 
     return (

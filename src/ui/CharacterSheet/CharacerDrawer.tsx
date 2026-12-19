@@ -1,82 +1,50 @@
-import React, { useEffect, useState } from "react"
-import { Box, ClickAwayListener, Drawer, useMediaQuery } from "@mui/material"
-import { Character } from "../../game/creature/character/Character"
-import { EventBus } from "../../game/tools/EventBus"
+import { Box, ClickAwayListener, Drawer } from "@mui/material"
 import { CharacterSheet } from "./CharacterSheet"
-import { Game } from "../../game/scenes/Game"
+import { BenchCopies } from "./BenchCopies"
+import { useCharacterSelection } from "./useCharacterSelection"
+import type { Game } from "../../game/scenes/Game"
+import { EventBus } from "../../game/tools/EventBus"
 
-interface CharacterDrawerProps {
-    game: Game
-}
-
-export const CharacterDrawer: React.FC<CharacterDrawerProps> = (props) => {
-    const store = props.game.playerTeam.store
-    const isMobile = useMediaQuery("(orientation: portrait)")
-    const openingRef = React.useRef(false)
-
-    const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null)
-
-    const handleClose = () => {
-        setSelectedCharacter(null)
-    }
-
-    const handleClickAway = () => {
-        if (openingRef.current) return // ignore the click that opened it
-        handleClose()
-    }
-
-    const sellCharacter = (id: string) => {
-        store.sellFromId(id)
-        handleClose()
-    }
-
-    useEffect(() => {
-        const selectChar = (char: Character | null) => {
-            setSelectedCharacter(char)
-            openingRef.current = true
-            setTimeout(() => {
-                openingRef.current = false
-            }, 0)
-        }
-
-        // EventBus.on("characters-change", charactersHandler)
-        EventBus.on("select-char", selectChar)
-
-        return () => {
-            // EventBus.off("characters-change", charactersHandler)
-            EventBus.off("select-char", selectChar)
-        }
-    }, [])
-
+export function CharacterDrawer({ game }: { game: Game }) {
+    const { view, hidden } = useCharacterSelection(game)
+    const close = () => EventBus.emit("select-char", null)
     return (
-        <ClickAwayListener onClickAway={handleClickAway}>
+        <ClickAwayListener
+            mouseEvent="onPointerDown"
+            touchEvent={false}
+            onClickAway={(e) => {
+                if (!hidden && e.target !== game.game.canvas) close()
+            }}
+        >
             <Box sx={{ display: "contents" }}>
                 <Drawer
-                    open={!!selectedCharacter}
-                    onClose={handleClose}
+                    open={!!view}
+                    onClose={close}
                     anchor="right"
                     variant="persistent"
                     slotProps={{
                         paper: {
-                            elevation: 1,
                             sx: {
                                 height: "min-content",
-                                maxHeight: "50vh",
-                                overflow: "visible",
-                                pointerEvents: !!selectedCharacter ? "auto" : "none",
-                                marginTop: isMobile ? "20vh" : "30vh",
+                                maxHeight: "64vh",
+                                overflowY: "auto",
+                                pointerEvents: view && !hidden ? "auto" : "none",
+                                opacity: hidden ? 0 : 1,
+                                top: "16vh",
                                 padding: 2,
                                 gap: 1,
                                 flexDirection: "column",
-                                width: isMobile ? 150 : 200,
-                                overflowY: "auto",
-                                borderTopLeftRadius: 10,
-                                borderBottomLeftRadius: 10,
+                                width: "min(62vw,225px)",
+                                borderRadius: "12px 0 0 12px",
                             },
                         },
                     }}
                 >
-                    {selectedCharacter && <CharacterSheet character={selectedCharacter} game={props.game} store={store} sell={sellCharacter} />}
+                    {view && (
+                        <CharacterSheet key={view.character.id} character={view.character}>
+                            {"copies" in view && view.copies && <BenchCopies game={game} copies={view.copies} selected={view.character.id} />}
+                        </CharacterSheet>
+                    )}
                 </Drawer>
             </Box>
         </ClickAwayListener>

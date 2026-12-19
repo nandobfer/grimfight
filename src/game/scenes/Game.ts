@@ -1,3 +1,4 @@
+import {PreparationHud} from "../ui/Preparation/PreparationHud"
 // src/game/scenes/Game.ts
 
 import { EventBus } from "../tools/EventBus"
@@ -13,9 +14,7 @@ import { GraphicsQualityController } from "../systems/Graphics/GraphicsQualityCo
 import { generateEncounter } from "../tools/Encounter"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { Character, CharacterDto } from "../creature/character/Character"
-import { toBenchDto } from "../creature/character/BenchDto"
 import { hydrateOrDiscard } from "../creature/character/CharacterHydration"
-import type { UiDragEndPayload } from "../creature/character/DragEnd"
 import { RNG } from "../tools/RNG"
 import { DamageType } from "../ui/DamageNumbers"
 import { ColdHit } from "../fx/ColdHit"
@@ -124,6 +123,7 @@ export class Game extends Scene {
             try{bind(theme)}catch(error){bind(previous);throw error}
         })
         this.arenaDebug.appearance = { ...appearance }
+        this.preparation?.refresh()
         this.reframe()
     }
 
@@ -134,10 +134,7 @@ export class Game extends Scene {
     }
 
     private reframe = ()=>{
-        const rect=this.game.canvas.getBoundingClientRect()
-        const drawer=document.getElementById('arena-store')?.getBoundingClientRect()
-        const covered=drawer && rect.height && drawer.top>rect.top?Math.max(0,rect.bottom-drawer.top)*this.camera.height/rect.height:0
-        frameArena(this.camera,this.arena,Math.max(this.camera.height/2,this.camera.height-covered))
+        frameArena(this.camera,this.arena,this.preparation?.layout.available ?? this.camera.height)
         this.battleTimerHud.reframe(this.camera, this.arenaRig?.timerOffset ?? 0)
         this.inventoryBag?.reframe()
     }
@@ -206,9 +203,7 @@ export class Game extends Scene {
 
     max_bench_size = max_bench_size
 
-    private uiGhost?: Character
-    private dragFromBoard = new Map<string, Character>()
-
+    preparation?: PreparationHud
     // keep handler refs to unsubscribe cleanly on shutdown
     private sceneBindingsDisposed = false
     private onKeyD?: () => void
@@ -218,16 +213,6 @@ export class Game extends Scene {
     private onUiAugment?: () => void
     private onUiAnvil?: () => void
     private onUnpause?: () => void
-    private onUiDragStart?: (payload: { dto: CharacterDto; clientX: number; clientY: number }) => void
-    private onUiDragMove?: ({ clientX, clientY }: { clientX: number; clientY: number }) => void
-    private onUiDragEnd?: (payload: UiDragEndPayload) => void
-
-    private onPhDragStart?: ({ id }: { id: string }) => void
-    private onBenchHoverEnter?: ({ id }: { id: string }) => void
-    private onBenchHoverLeave?: ({ id }: { id: string }) => void
-    private onBenchDrop?: ({ id }: { id: string }) => void
-    private onBenchCancel?: ({ id }: { id: string }) => void
-
     perRoundFx: Phaser.GameObjects.Group
     /** Combat timers of the current battle; disposed by every battle ending. */
     private roundLifetime?: Lifetime
@@ -414,11 +399,8 @@ export class Game extends Scene {
         // The meter is new with this scene: start it with one empty row per hydrated unit.
         this.playerTeam.damageChart.reset()
         this.inventoryBag = new InventoryBag(this, this.inventory)
-        if(this.scale){
-            this.reframe()
-            this.scale.on('resize',this.reframe)
-            EventBus.on('arena-reframe',this.reframe)
-        }
+        if(this.game?.canvas && this.scale) this.preparation=new PreparationHud(this,this.reframe)
+        if(this.scale)this.reframe()
         this.connectGraphicsQuality()
         this.buildFloor(this.arenaDebug?.replay)
         if (this.arenaDebug?.zones) this.grid.showZones(true)
@@ -452,8 +434,6 @@ export class Game extends Scene {
         EventBus.on("ui-augment", this.onUiAugment)
         EventBus.on("ui-anvil", this.onUiAnvil)
         EventBus.on("unpause", this.onUnpause)
-        this.installUiDragBridge()
-        this.installBenchHoverBridge()
         // Overlay components stay mounted across a scene restart; push the rehydrated progress to them.
         this.emitProgress()
 
@@ -472,8 +452,6 @@ export class Game extends Scene {
     disposeSceneBindings() {
         if (this.sceneBindingsDisposed) return
         this.sceneBindingsDisposed = true
-        this.scale?.off?.('resize',this.reframe)
-        EventBus.off('arena-reframe',this.reframe)
 
         if (this.onKeyD) this.input.keyboard?.off("keydown-D", this.onKeyD)
         if (this.onKeySpace) this.input.keyboard?.off("keydown-SPACE", this.onKeySpace)
@@ -482,15 +460,8 @@ export class Game extends Scene {
         if (this.onUiAugment) EventBus.off("ui-augment", this.onUiAugment)
         if (this.onUiAnvil) EventBus.off("ui-anvil", this.onUiAnvil)
         if (this.onUnpause) EventBus.off("unpause", this.onUnpause)
-        if (this.onUiDragStart) EventBus.off("ui-drag-start", this.onUiDragStart)
-        if (this.onUiDragMove) EventBus.off("ui-drag-move", this.onUiDragMove)
-        if (this.onUiDragEnd) EventBus.off("ui-drag-end", this.onUiDragEnd)
-        if (this.onPhDragStart) EventBus.off("ph-drag-start", this.onPhDragStart)
-        if (this.onBenchHoverEnter) EventBus.off("bench-hover-enter", this.onBenchHoverEnter)
-        if (this.onBenchHoverLeave) EventBus.off("bench-hover-leave", this.onBenchHoverLeave)
-        if (this.onBenchDrop) EventBus.off("bench-drop", this.onBenchDrop)
-        if (this.onBenchCancel) EventBus.off("bench-cancel", this.onBenchCancel)
-
+        this.preparation?.dispose()
+        this.preparation=undefined
         // Display objects go with the scene itself; only the round's timers and status effects are ended here.
         this.endRoundTimersAndStatuses()
 
@@ -514,8 +485,6 @@ export class Game extends Scene {
         this.soakSession = undefined
         this.crowdSession = undefined
         this.combatProximity?.clear()
-        this.dragFromBoard.clear()
-        this.uiGhost = undefined
     }
 
     /**
@@ -624,6 +593,7 @@ export class Game extends Scene {
     }
 
     onPause() {
+        this.preparation?.cancel()
         this.game.pause()
         EventBus.emit("open-menu")
     }
@@ -731,164 +701,6 @@ export class Game extends Scene {
         return !(object instanceof Creature && object.name === "saulo")
     }
 
-    private installUiDragBridge() {
-        this.onUiDragStart = (payload: { dto: CharacterDto; clientX: number; clientY: number }) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            if (this.state === "fighting") return
-            const { dto, clientX, clientY } = payload
-
-            // A second start (pointer + touch) must never orphan the previous ghost.
-            this.discardUiGhost()
-
-            // The bench entry is the source of truth, not the UI copy.
-            const benchDto = this.playerTeam.bench.getCharacter(dto.id)
-            if (!benchDto) return
-
-            // Build a character instance WITHOUT adding to the team yet
-            let ghost: Character
-            try {
-                // hydrateOrDiscard destroys the partial ghost itself if loading fails.
-                ghost = hydrateOrDiscard(CharacterRegistry.create(benchDto.name, this, benchDto.id, 0, 0), toBenchDto(benchDto))
-            } catch (error) {
-                console.error("Error creating bench drag ghost:", error)
-                return
-            }
-            if (ghost.body) ghost.body.enable = false // no physics until we drop
-            ghost.setAlpha(0.95).setDepth(9999)
-            ghost.disableInteractive() // we control it manually
-            ghost.idle()
-
-            this.shopkeeper.onCharacterDragGlow(true)
-            this.shopkeeper.renderCharacterCost(ghost)
-
-            // place at pointer
-            const { x, y } = this.clientToWorld(clientX, clientY)
-            ghost.setPosition(x, y)
-            ghost.body?.reset(x, y)
-
-            this.uiGhost = ghost
-            this.grid.showDropOverlay()
-        }
-        EventBus.on("ui-drag-start", this.onUiDragStart)
-
-        this.onUiDragMove = ({ clientX, clientY }: { clientX: number; clientY: number }) => {
-            if (this.sceneBindingsDisposed) return
-            if (!this.uiGhost) return
-            const { x, y } = this.clientToWorld(clientX, clientY)
-            this.uiGhost.setPosition(x, y)
-            this.grid.showHighlightAtWorld(x, y)
-        }
-        EventBus.on("ui-drag-move", this.onUiDragMove)
-
-        this.onUiDragEnd = ({ clientX, clientY, cancelled }: UiDragEndPayload) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            if (!this.uiGhost) return
-            const ghost = this.uiGhost
-            this.uiGhost = undefined
-
-            const { x, y } = this.clientToWorld(clientX, clientY)
-
-            this.grid.hideHighlight()
-            this.grid.hideDropOverlay()
-            this.shopkeeper.onCharacterDragGlow(false)
-            this.shopkeeper.hideCharacterCost()
-
-            // A cancelled gesture only discards the ghost, before any destination is evaluated.
-            const outcome = this.playerTeam.settleBenchGhost(ghost, {
-                cancelled: Boolean(cancelled),
-                overShopkeeper: () => this.shopkeeper.getBounds().contains(x, y),
-                plan: () => this.grid.planCharacterDrop(ghost, x, y, true),
-                cellCenter: (cell) => this.grid.cellToCenter(cell.col, cell.row),
-            })
-            if (outcome === "entered") this.invalidateCharacterCount()
-        }
-        EventBus.on("ui-drag-end", this.onUiDragEnd)
-    }
-
-    private installBenchHoverBridge() {
-        // Keep track of which character is being dragged
-        this.onPhDragStart = ({ id }: { id: string }) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            const character = this.playerTeam.getById(id)
-            if (character) this.dragFromBoard.set(id, character)
-        }
-        EventBus.on("ph-drag-start", this.onPhDragStart)
-
-        // React will tell us when pointer enters/leaves the bench area
-        this.onBenchHoverEnter = ({ id }: { id: string }) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            const character = this.dragFromBoard.get(id)
-            if (!character) return
-            character.setVisible(false)
-            if (character.body) character.body.enable = false
-            // (Optional) add a subtle marker in-world if you want
-        }
-        EventBus.on("bench-hover-enter", this.onBenchHoverEnter)
-
-        this.onBenchHoverLeave = ({ id }: { id: string }) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            const character = this.dragFromBoard.get(id)
-            if (!character) return
-            character.setVisible(true)
-            if (character.body) character.body.enable = true
-        }
-        EventBus.on("bench-hover-leave", this.onBenchHoverLeave)
-
-        // Commit: the live unit goes through the single benching path (the UI DTO is ignored)
-        this.onBenchDrop = ({ id }: { id: string }) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            const character = this.dragFromBoard.get(id)
-            if (!character) return
-            this.dragFromBoard.delete(id)
-
-            const benched = this.canPrepare() && this.playerTeam.contains(character) && character.onBenchDrop()
-            if (!benched) {
-                // Refused: behave like a cancel so the unit never stays hidden or bodiless.
-                if (character.scene) {
-                    character.setVisible(true)
-                    if (character.body) character.body.enable = true
-                }
-                return
-            }
-
-            this.invalidateCharacterCount()
-        }
-        EventBus.on("bench-drop", this.onBenchDrop)
-
-        // Cancel: not dropped on bench; restore and let the character's dragend do its normal snap/revert
-        this.onBenchCancel = ({ id }: { id: string }) => {
-            if (this.sceneBindingsDisposed || !this.hasLivePlayerTeam()) return
-            const ch = this.dragFromBoard.get(id)
-            if (!ch) return
-            ch.setVisible(true)
-            if (ch.body) ch.body.enable = true
-            this.dragFromBoard.delete(id)
-        }
-        EventBus.on("bench-cancel", this.onBenchCancel)
-    }
-
-    private discardUiGhost() {
-        if (!this.uiGhost) return
-        const ghost = this.uiGhost
-        this.uiGhost = undefined
-        this.playerTeam.discardCharacter(ghost)
-    }
-
-    // Map browser client coords -> world coords under the camera, robust to CSS scaling + DPR
-    private clientToWorld(clientX: number, clientY: number) {
-        // ScaleManager expects *page* coords; add current scroll offset
-        const pageX = clientX + window.scrollX
-        const pageY = clientY + window.scrollY
-
-        // Transform into game-space coords (relative to the canvas)
-        const gx = this.scale.transformX(pageX)
-        const gy = this.scale.transformY(pageY)
-
-        // Finally, to world space via the active camera
-        const p = this.cameras.main.getWorldPoint(gx, gy)
-        return { x: p.x, y: p.y }
-    }
-
     changeScene() {
         this.scene.start("GameOver")
     }
@@ -898,6 +710,7 @@ export class Game extends Scene {
         if (state === "fighting") this.cancelPendingDrags()
 
         this.state = state
+        this.preparation?.phase(state)
         this.grid?.showZones?.(state==="idle" && !!this.arenaDebug?.zones)
         // a new phase never sees neighbors indexed during the previous one
         this.combatProximity?.clear()
@@ -936,12 +749,11 @@ export class Game extends Scene {
 
     /**
      * Single point that ends every unit drag in progress: board units go back to their cell
-     * (still in preparation), the bench ghost is discarded and drag feedback is cleared.
+     * (still in preparation), HUD gestures are cancelled and drag feedback is cleared.
      */
     cancelPendingDrags() {
         this.playerTeam.cancelDrags()
-        this.discardUiGhost()
-        this.dragFromBoard.clear()
+        this.preparation?.cancel()
         this.grid.hideHighlight()
         this.grid.hideDropOverlay()
         this.shopkeeper.onCharacterDragGlow(false)
@@ -1602,6 +1414,7 @@ export class Game extends Scene {
 
     update(_time: number, delta: number): void {
         const speed=this.graphicsQuality?.profile.arena.speed??1
+        this.preparation?.update()
         this.shopkeeper?.animate(delta,speed)
         this.tavern?.animate(delta,speed)
         this.inventoryBag?.animate(delta)

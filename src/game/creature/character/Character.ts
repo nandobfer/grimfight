@@ -13,7 +13,7 @@ import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
 import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
-import { DragEndPayload, isCancelEventType, isCancelledDragEvent } from "./DragEnd"
+import { isCancelledDragEvent } from "./DragEnd"
 import { DragSession } from "./DragSession"
 import { PlayerTeam } from "./PlayerTeam"
 import { isPreparing } from "../../systems/Run/Preparation"
@@ -47,10 +47,7 @@ export class Character extends Creature {
             if (this.body) this.body.enable = true
         },
         returnToBoard: () => this.returnToBoardPosition(),
-        notifyCancelled: () => {
-            const payload: DragEndPayload = { id: this.id, clientX: 0, clientY: 0, cancelled: true }
-            EventBus.emit("ph-drag-end", payload)
-        },
+        notifyCancelled: () => undefined,
     })
 
     /** Set while the unit takes part in a merge animation (as keeper or donor). */
@@ -201,33 +198,11 @@ export class Character extends Creature {
             const ctrl = new AbortController()
             this.globalDragCtrl = ctrl
 
-            let rafId: number | null = null
-            const onMove = (ev: PointerEvent) => {
-                if (rafId != null) return
-                rafId = requestAnimationFrame(() => {
-                    rafId = null
-                    EventBus.emit("ph-drag-move", { clientX: ev.clientX, clientY: ev.clientY })
-                })
-            }
-
-            const finish = (ev?: PointerEvent | Event) => {
-                // tell React we ended; it will decide bench-drop vs bench-cancel
-                const pe = ev as PointerEvent | undefined
+            const finish = (ev?: Event) => {
                 const cancelled = isCancelledDragEvent(ev)
-                const payload: DragEndPayload = {
-                    id: this.id,
-                    clientX: pe?.clientX ?? 0,
-                    clientY: pe?.clientY ?? 0,
-                    cancelled,
-                }
-                EventBus.emit("ph-drag-end", payload)
                 ctrl.abort()
-                // Blur or a release outside the game may never produce a dragend: finish here.
-                // The session also makes any late drag/dragend a no-op.
                 if (cancelled) this.dragSession.cancel({ notify: false })
             }
-
-            window.addEventListener("pointermove", onMove, { signal: ctrl.signal, passive: true })
             window.addEventListener("pointerup", finish, { signal: ctrl.signal })
             window.addEventListener("pointercancel", finish, { signal: ctrl.signal })
             window.addEventListener("blur", finish, { signal: ctrl.signal })
@@ -236,34 +211,30 @@ export class Character extends Creature {
                 () => {
                     if (document.hidden) finish()
                 },
-                { signal: ctrl.signal }
+                { signal: ctrl.signal },
             )
-
-            // also emit start so React can show preview immediately
-            const ev = pointer.event as PointerEvent | undefined
-            EventBus.emit("ph-drag-start", {
-                id: this.id,
-                dto: this.getDto(),
-                clientX: ev?.clientX ?? 0,
-                clientY: ev?.clientY ?? 0,
-            })
         })
 
         this.inputListeners.on(this, "drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
             if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
-            // Debug: log when emitting the move event
         })
 
         this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => {
             // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
             if (!this.scene) return
-            const outcome = this.dragSession.end({ cancelled: isCancelEventType((pointer.event as Event | undefined)?.type) })
+            const outcome = this.dragSession.end({ cancelled: pointer.wasCanceled || isCancelledDragEvent(pointer.event) })
             // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
             // round owns the position; "revert": cancelled gesture, already back on its cell.
             if (outcome !== "drop") return
 
+            const panel = this.scene.preparation?.panelAt(pointer.x, pointer.y)
+            if (panel || this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) {
+                if (panel === "bench") EventBus.emit("bench-character-tavern", this)
+                if (this.scene) this.returnToBoardPosition()
+                return
+            }
             const shopkeeperBounds = this.scene.shopkeeper.getBounds()
             if (shopkeeperBounds.contains(pointer.worldX, pointer.worldY)) {
                 EventBus.emit("sell-character-shopkeeper", this)
@@ -276,14 +247,6 @@ export class Character extends Creature {
             if (tavernBounds.contains(pointer.worldX, pointer.worldY)) {
                 EventBus.emit("bench-character-tavern", this)
                 if (this.scene) this.returnToBoardPosition()
-                return
-            }
-
-            // Benched through the bench drawer (`dropToBench`), or hidden while the pointer is
-            // over the drawer: the bench bridge decides, so never snap under the drawer.
-            if (this.dropToBench || !this.visible) {
-                this.preDrag = undefined
-                this.returnToBoardPosition()
                 return
             }
 
@@ -314,7 +277,7 @@ export class Character extends Creature {
                 this.preDrag = undefined
                 return
             }
-            if (pressedHere) EventBus.emit("select-char", this)
+            if (pressedHere) EventBus.emit("select-char", { source: "board", character: this })
         })
 
         if (!this.destroyCleanupRegistered) {

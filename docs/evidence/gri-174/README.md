@@ -1,0 +1,30 @@
+# GRI-174 — preparação da rodada
+
+## Evidência visual
+
+- [Balcão e compra para campo e reserva](compras.webm) · [Taverna, venda e invocação pela ficha](reserva.webm). Os vídeos são trechos da captura contínua, com movimentos do mouse no Chromium.
+- [Loja](loja.png) · [Taverna](taverna.png) · fichas de [oferta](ficha-loja.png), [unidade em campo](ficha-campo.png) e [cópia B](ficha-taverna.png).
+- Os arquivos `canvas-índice-largura.png` e `webgl-índice-largura.png` percorrem os oito temas na ordem do registro. O roteiro alterna os três tabuleiros, com 1280×720, 390×844, 844×390, 1920×1080, 800×360 e 360×800. É uma amostra por tema e renderizador, sem cruzar todas as combinações. O toque nos testes de arena é emulado, sem dispositivo físico.
+
+## Resultados
+
+- A compra na última casa livre marcou a primeira posição como vendida. A segunda compra foi para a taverna com espaço no campo. A ficha abriu nas três origens.
+- A (nível 3), B e C (nível 2) apareceram no mesmo grupo. Com B selecionada, a perda de foco sobre o mercador preservou o saldo. Vender C creditou o valor do seu nível uma vez. B continuou selecionada até a invocação. A assumiu a seleção e sua saída fechou a ficha.
+- [Fusões](fusoes.json): antes de cada compra, a mesma oferta foi recusada sem saldo e sobre casa ocupada. Com saldo exato, o trio da reserva ficou na taverna ou ocupou a posição escolhida. Nos dois casos com sobrevivente em campo, as coordenadas permaneceram iguais. Coordenadas em pixels de tela.
+- [Estabilidade](estabilidade.json): as contagens antes e depois de vinte alternâncias da taverna coincidiram. O total de clipes pode variar entre partidas conforme as ofertas sorteadas.
+- `Lutar` iniciou o combate. Após a resolução, sair pelo menu e continuar recuperou os IDs do tabuleiro. Espaço iniciou o combate seguinte.
+
+## Reprodução
+
+Executar `pnpm dev-nolog --port 7614 --strictPort` na raiz. O roteiro usa os módulos do Vite e uma sessão nova, com dados controlados para cópias, saldo e fusões. Em um diretório de saída separado, com `playwright-core` e o Chromium correspondente disponíveis, executar o arquivo [capture.cjs](capture.cjs) pelo caminho absoluto com `pnpm exec node`. Na coleta foi usada a imagem `mcr.microsoft.com/playwright:v1.65.1-noble` com a pasta `node_modules` do Playwright montada em `/node_modules`.
+
+| Ambiente | Roteiro |
+|---|---|
+| `PREVIEW_URL=http://localhost:7614` | Endereço padrão da prévia |
+| `RECORD=1` | Capturas de interação e `operacoes.webm` integral |
+| `CONTINUE_RUN=1` | Inclui a resolução, o menu, a retomada e o atalho |
+| `MERGES=1` | Quatro cenários de fusão, com verificações de saldo e destino |
+| `MATRIX=1` | Capturas por tema com emulação de dispositivo com toque |
+| `MATRIX=1 WEBGL=1` | Mesma amostra em WebGL com SwiftShader |
+
+Para os testes de integração da arena, usar `node --test --test-name-pattern='new game bypasses|touch deposits|dark-dungeon: bag|dark-dungeon: drag|frozen-cathedral 9×8' Arena.browser.test.cjs` na pasta `__tests__/game-arena` da imagem, com `PREVIEW_URL` definido. Os seis casos passaram, incluindo troca após redimensionamento e depósitos por toque.

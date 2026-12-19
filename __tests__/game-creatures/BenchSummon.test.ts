@@ -136,7 +136,7 @@ describe("Bench.summon transaction", () => {
         expect(removeSpy).toHaveBeenCalledOnce()
         expect(team.add.mock.invocationCallOrder[0]).toBeLessThan(removeSpy.mock.invocationCallOrder[0])
         expect(bench.characters.map((character) => character.id)).toEqual(["b"])
-        expect(onSelect).toHaveBeenCalledOnce()
+        expect(onSelect).not.toHaveBeenCalled()
     })
 })
 

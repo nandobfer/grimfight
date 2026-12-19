@@ -11,6 +11,7 @@ import { PlayerTeam } from "./PlayerTeam"
 export class Bench {
     team: PlayerTeam
     characters: CharacterDto[] = []
+    private stagingPurchase = false
     scene: Game
 
     constructor(team: PlayerTeam) {
@@ -32,6 +33,7 @@ export class Bench {
 
     /** Persists the bench (written once per batch, with the bench as it is at that moment). */
     save() {
+        if (this.stagingPurchase) return
         requestRunWrite(this.scene, "bench", () => JSON.stringify(this.characters))
         this.emit()
     }
@@ -66,7 +68,28 @@ export class Bench {
         this.save()
     }
 
-    add(dto: CharacterDto) {
+    /** Isolate intermediate DTOs (including chain merges) from observers and the save journal. */
+    receivePurchase(dto: CharacterDto, point?: { x: number; y: number }) {
+        if (this.stagingPurchase) return false
+        const previous = this.characters
+        this.stagingPurchase = true
+        this.characters = previous.slice()
+        let accepted = false
+        try {
+            const result = this.add(dto)
+            accepted = result !== false && (!point || result === null || this.summon(result.id, point))
+            return accepted
+        } catch (error) {
+            console.error("Could not prepare purchase", error)
+            return false
+        } finally {
+            this.stagingPurchase = false
+            if (!accepted) this.characters = previous
+        }
+    }
+
+    /** Final stored identity, null for a field merge, false for a failed donor entry. */
+    add(dto: CharacterDto): CharacterDto | null | false {
         const name = dto.name
         const level = dto.level
 
@@ -81,17 +104,17 @@ export class Bench {
             if (shouldSummon) {
                 // Board units can't change mid-fight: the copies wait in the bench and merge
                 // once one of them is summoned while idle.
-                if (this.scene.state !== "idle") return
+                if (this.scene.state !== "idle") return dto
 
-                this.summonForMerge([dto, ...matchingCharsInBench].slice(0, Math.max(1, 3 - matchingCharsInBoard.length)))
+                return this.summonForMerge([dto, ...matchingCharsInBench].slice(0, Math.max(1, 3 - matchingCharsInBoard.length))) ? null : false
             } else {
                 const donors = [...matchingCharsInBench.slice(0, 2), dto]
                 donors.forEach((donor) => this.remove(donor.id))
                 // The merged unit only exists as data until it is summoned.
-                this.add(CharacterRegistry.definition(name).offerDto(RNG.uuid(), dto.level + 1))
-                this.save()
+                return this.add(CharacterRegistry.definition(name).offerDto(RNG.uuid(), dto.level + 1))
             }
         }
+        return dto
     }
 
     remove(id: string) {
@@ -107,37 +130,45 @@ export class Bench {
     /** Only a complete triplet may borrow space while its animation is running. */
     private summonForMerge(donors: CharacterDto[]) {
         const previous = [...this.characters]
-        const entered: Character[] = []
+        const prepared: Character[] = []
         this.mergeDonors = new Set(donors.map((d) => d.id))
         try {
-            for (const donor of donors) {
-                if (!this.summon(donor.id)) {
-                    for (const unit of entered) this.team.discardCharacter(unit)
-                    this.characters = previous
-                    this.save()
-                    return
-                }
-                const unit = this.team.getById(donor.id)
-                if (unit) entered.push(unit)
-            }
+            if (!isPreparing(this.scene) || donors.some((d) => this.team.getById(d.id))) return false
+            for (const donor of donors) prepared.push(CharacterRegistry.load(toBenchDto(donor), this.scene))
+            for (const unit of prepared) this.team.add(unit)
+            this.characters = previous.filter((d) => !this.mergeDonors.has(d.id))
+            this.save()
+            return true
+        } catch (error) {
+            for (const unit of prepared) this.team.discardCharacter(unit)
+            this.characters = previous
+            this.save()
+            console.error("Could not place donors", error)
+            return false
         } finally {
             this.mergeDonors.clear()
         }
     }
 
     /** Confirm placement before removing the bench entry. */
-    summon(id: string): boolean {
+    summon(id: string, point?: { x: number; y: number }): boolean {
         if (!isPreparing(this.scene)) return false
 
         const dto = this.getCharacter(id)
         if (!dto) return false
         if (this.team.getById(dto.id)) return false
-        if (!this.isMergeDonor(id) && this.team.countActive() >= (this.team.maxBoardWith?.({ adding: dto }) ?? this.scene.max_characters_in_board)) return false
+        if (!this.isMergeDonor(id) && this.team.countActive() >= (this.team.maxBoardWith?.({ adding: dto }) ?? this.scene.max_characters_in_board))
+            return false
 
         let character: Character | undefined
         try {
             character = CharacterRegistry.load(toBenchDto(dto), this.scene)
-            this.team.add(character)
+            if (point) {
+                character.boardX = point.x
+                character.boardY = point.y
+            }
+            if (point) this.team.add(character, undefined, true)
+            else this.team.add(character)
         } catch (error) {
             console.error("Error summoning character:", error)
             if (character) this.team.discardCharacter(character)
@@ -145,7 +176,6 @@ export class Bench {
         }
 
         this.remove(id)
-        EventBus.emit("select-char", character)
         return true
     }
 

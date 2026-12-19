@@ -1,5 +1,7 @@
 # Arena
 
+O canvas se adapta à área do jogo. A câmera de preparação mantém o balcão e os controles em coordenadas de tela. `Game.reframe` recebe de `preparationLayout` o espaço disponível para a arena; `Grid.worldToReact` e `camera.getWorldPoint` projetam entre as duas superfícies. Ver [preparação](game-preparation-ui.md).
+
 Covil do Dragão (`dragons-lair`): o crânio, as presas, as costelas e o tesouro são fixos. `ArenaAtmosphere` sobrepõe `treasureGleam` às fendas de `treasureBed` e distribui brasas em `dust`. `DragonsLair.ts` declara o reflexo dourado e os encaixes dos controles comuns. A tampa gira em torno da dobradiça sem deslocar o destino da entrega.
 
 Vazio Abissal (`abyssal-void`) usa um perímetro estrelado com plataforma de basalto, `shatteredRing`, `floatingMonolith` e `orbitingShards`. `ArenaAtmosphere` anima `dust`, `voidCurrent` sobre `starfield` e `riftLight`. O reflexo do canal e os encaixes vêm de `AbyssalVoid.ts`. As placas do cofre se afastam nos quadros exportados; `ChestAnimation` conduz a abertura reversível e `InventoryBag` mantém a entrega na boca fixa.

@@ -45,7 +45,7 @@ async function start(t, controlledPreset = -1, hasTouch = true, setup) {
     await startButton.waitFor()
     if (hasTouch && setup) await startButton.tap()
     else await startButton.click()
-    await page.locator("#arena-store").waitFor({ timeout: 90000 })
+    await page.waitForFunction(()=>window.scene?.preparation, null, { timeout: 90000 })
     return page
 }
 
@@ -83,7 +83,7 @@ for (const webgl of [false, true]) {
             }))
             return ctx.getImageData(0, 0, 48, 48).data.some((v, i) => i % 4 !== 3 && v > 18)
         }, webgl))
-        await page.getByRole('button', { name: /^fight$/i }).click()
+        await page.mouse.click(...await page.evaluate(()=>scene.preparation.controlCenter("fight")))
         await page.waitForFunction(() => scene.state === 'fighting')
         assert.deepEqual(errors, [])
     })
@@ -159,7 +159,7 @@ test(`versioned arena catalog bypasses obsolete ${selected} files (webgl=${webgl
     assert.ok(await page.evaluate(({webgl,selected}) => !!scene.game.renderer.gl === webgl && scene.canPrepare() &&
         scene.playerTeam.getLength() && scene.enemyTeam.getLength() && scene.arenaDebug.appearance.theme === selected &&
         [scene.shopkeeper, scene.tavern, scene.inventoryBag.bag].every(o => o.visible && o.texture.key === selected), {webgl,selected}))
-    await page.getByRole('button', { name: /^fight$/i }).click()
+    await page.mouse.click(...await page.evaluate(()=>scene.preparation.controlCenter("fight")))
     await page.waitForFunction(() => scene.state === 'fighting')
     assert.deepEqual(errors, [])
 })
@@ -250,7 +250,7 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
     assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
     const actions = await page.evaluate(() => {
         const { store, bench } = scene.playerTeam
-        const bought = store.buy(store.items[0]),
+        const bought = store.buy(store.items[0].character.id,{kind:"bench"}),
             unit = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
         if (!unit) return { bought }
         const item = Array.from(scene.availableItems)[0]
@@ -438,7 +438,7 @@ async function readyForInput(page) {
             const scale = scene.scale.canvasBounds
             return (
                 scene.input.enabled &&
-                Math.abs(bounds.height - Math.min(innerWidth, innerHeight)) < 2 &&
+                Math.abs(bounds.height - innerHeight) < 2 &&
                 Math.abs(bounds.left - scale.x) < 2 &&
                 Math.abs(bounds.top - scale.y) < 2 &&
                 Math.abs(bounds.width - scale.width) < 2
@@ -784,7 +784,7 @@ test(`${theme} 9×8: select and swap occupied edge cells with the store open aft
     const page = await start(t)
     await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }),theme)
     await page.evaluate(() => switchArena(2, true))
-    await page.waitForFunction(() => scene.grid.cols === 9 && scene.camera.scrollY > 0)
+    await page.waitForFunction(() => scene.grid.cols === 9 && scene.preparation.layout.counter)
     await page.evaluate(() => {
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
@@ -803,14 +803,13 @@ test(`${theme} 9×8: select and swap occupied edge cells with the store open aft
         await readyForInput(page)
         await page.waitForFunction(() => {
             const canvas = scene.game.canvas.getBoundingClientRect()
-            const store = document.getElementById("arena-store").getBoundingClientRect()
+            const store = {top:scene.preparation.layout.available*canvas.height/scene.scale.height}
             const camera = scene.camera
             const bottom = scene.grid.worldToReact(scene.arena.x, scene.arena.y + scene.arena.height / 2)
             return (
                 Math.abs(canvas.height - innerHeight) < 2 &&
                 camera.zoom < 1 &&
-                camera.scrollY > 0 &&
-                Math.abs(bottom.y - store.top) < 2
+                bottom.y <= store.top + 2
             )
         })
         await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))

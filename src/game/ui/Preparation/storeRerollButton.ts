@@ -1,5 +1,5 @@
-import type { GameState } from "../../game/scenes/Game"
-import { PAID_REROLL_COST } from "../../game/creature/character/StoreReroll"
+import type { GameState } from "../../scenes/Game"
+import { PAID_REROLL_COST } from "../../creature/character/StoreReroll"
 
 /** The reroll sits beside "fight": only while preparing and with the store open. */
 export const shouldShowStoreReroll = (gameState: GameState, storeOpen: boolean) => gameState === "idle" && storeOpen
