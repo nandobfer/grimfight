@@ -91,11 +91,12 @@ export class PreparationHud {
             })
         }
         if (!open && this.counter) {
-            slide(this.counter, this.counter.y, 160, () => {
-                this.layout = this.measure()
-                this.refresh()
-                this.reframe()
-            })
+            const reroll = this.zones.find((zone) => zone.rect === this.layout.reroll)
+            if (reroll) {
+                reroll.disabled = true
+                reroll.plate?.setAlpha(0.55)
+            }
+            slide(this.counter, this.counter.y, 160, this.resize)
             return
         }
         this.resize()
@@ -188,7 +189,9 @@ export class PreparationHud {
             this.button(
                 reroll,
                 "↻ Atualizar loja",
-                () => this.scene.playerTeam.store.shuffle(false),
+                () => {
+                    if (this.store.isOpen) this.scene.playerTeam.store.shuffle(false)
+                },
                 !this.scene.canPrepare() || isStoreRerollDisabled(this.scene.state, this.scene.playerGold),
             )
     }

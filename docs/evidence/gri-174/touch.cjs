@@ -143,10 +143,59 @@ module.exports = async function portrait(p, frames, shot) {
         await p.evaluate(() => hud.motion.resume())
         await p.waitForFunction(() => !hud.motion && !hud.dirty, null, { timeout: 3000 })
     }
-    await p.evaluate(() => {
-        bus.emit("toggle-store")
-        hud.motion.pause()
-    })
+    await p.setViewportSize({ width: 844, height: 390 })
+    const settled = (open) =>
+        p.waitForFunction((open) => s.scale.width === 844 && !hud.motion && !hud.dirty && !!hud.layout.counter === open, open, { timeout: 5000 })
+    await settled(true)
+    const startClosing = () =>
+        p.evaluate(() => {
+            bus.emit("toggle-store")
+            hud.motion.pause()
+        })
+    const finishClosing = async () => {
+        await p.evaluate(() => hud.motion.setTimeScale(10).resume())
+        await settled(false)
+    }
+    const reopen = async () => {
+        await p.evaluate(() => bus.emit("open-store"))
+        await settled(true)
+    }
+    const offers = () => p.evaluate(() => team.store.items.map((o) => o.character.id))
+    const originalOffers = await offers()
+    const [rx, ry] = await p.evaluate(() => hud.controlCenter("reroll"))
+    const reroll = await p.evaluateHandle(() => hud.hit(...hud.controlCenter("reroll")).tap)
+    await startClosing()
+    await touch("touchStart", { x: rx, y: ry })
+    const accepted = await p.evaluate(() => !!hud.drag.press)
+    await finishClosing()
+    await touch("touchEnd")
+    await frames()
+    assert.deepEqual(await offers(), originalOffers)
+    assert.deepEqual(await snapshot(), summoned)
+    assert.equal(accepted, false)
+    // Even an already captured callback must recheck visibility at activation.
+    await reroll.evaluate((tap) => tap())
+    await reroll.dispose()
+    assert.deepEqual(await offers(), originalOffers)
+    assert.deepEqual(await snapshot(), summoned)
+
+    await reopen()
+    const [bx, by] = await p.evaluate(() => zone("bench"))
+    const {
+        screen: [tx, ty],
+    } = await cell()
+    await startClosing()
+    await touch("touchStart", { x: bx, y: by })
+    await touch("touchMove", { x: tx, y: ty })
+    assert.equal(await p.evaluate(() => hud.drag.press?.state), "drag")
+    await finishClosing()
+    const cancelled = await p.evaluate(() => !hud.drag.press)
+    await touch("touchEnd") // No new move after the camera changed.
+    await frames()
+    assert.equal(cancelled, true)
+    assert.deepEqual(await snapshot(), summoned)
+    await reopen()
+    await startClosing()
     await tap(await p.evaluate(() => hud.controlCenter("fight")))
     assert.equal(await p.evaluate(() => s.state), "fighting")
     fs.writeFileSync("toque.json", JSON.stringify({ before, placed, reserved, copies, sold, summoned }, null, 2))

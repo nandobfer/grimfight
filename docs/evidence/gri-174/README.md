@@ -1,5 +1,9 @@
 # GRI-174 — preparação da rodada
 
+## Revisão 2 — solturas após o recolhimento
+
+O mesmo roteiro `TOUCH=1` passa para 844×390 com a reserva aberta. Durante a descida do balcão, pressiona Atualizar loja e solta após a placa desaparecer. Confere que a pressão foi recusada, que um callback anterior também é recusado e que ouro e IDs das ofertas permanecem iguais. Em outro recolhimento, arrasta A até uma casa livre, aguarda o reenquadramento e solta sem mover o dedo. Verifica que a sessão já foi cancelada antes da soltura e que a formação, a reserva e o saldo permanecem intactos.
+
 ## Revisão 1 — toque em retrato
 
 Execute `TOUCH=1 pnpm exec node capture.cjs` nesta pasta com a prévia e `playwright-core` configurados como abaixo. O [roteiro](touch.cjs) usa `Input.dispatchTouchEvent` no Chromium em 360×800, com toque emulado. [Balcão corrigido](toque-360.png) · [Ficha com B selecionada](toque-ficha.png) · [Estados por ID, coordenadas e saldo](toque.json). As capturas e os vídeos da seção original são anteriores à mudança de posição do recolhedor.
