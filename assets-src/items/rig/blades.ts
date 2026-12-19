@@ -1,5 +1,21 @@
 import type { Material } from "./materials.ts"
 
+// The edge, spine and inlays share the same local coordinates as the blank.
+export function forged(metal: Material, outline: string, edge: string, spine: string, inlay: string) {
+    return `<path d="${outline}" fill="url(#${metal})" stroke="#100920" stroke-width="3" stroke-linejoin="round"/>
+        <path d="${spine}" fill="#100c2a" opacity=".84"/>
+        <path d="${edge}" fill="#ffffef"/>${inlay}`
+}
+
+export function crescent(metal: Material, side: number, reach: number) {
+    return `<g transform="scale(${side} ${reach / 76})">${forged(metal,
+        'M0 1Q27 -40 9 -70L20 -62 15 -76Q36 -51 26 -28L32 -33Q25 -10 0 1Z',
+        'M3 -3Q28 -40 11 -68L19 -57Q29 -32 3 -3Z',
+        'M4 -2Q24 -17 26 -44L24 -24 30 -30Q23 -12 4 -2Z',
+        '<path d="M14 -14L28 -51 22 -27Z" fill="#26ffe8"/>')}
+    </g>`
+}
+
 // Local origin at the guard. The fuller follows the swept point.
 export function blade(metal: Material, width: number, length: number, sweep = 0) {
     return `<g transform="scale(${width / 20} ${length / 80}) skewX(${-sweep})">

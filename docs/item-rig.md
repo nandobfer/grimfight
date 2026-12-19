@@ -30,3 +30,9 @@ export const rod: ItemRig = { category: 'component', parts: [
 Importar `rod` em `assets-src/items/index.ts` e adicioná-lo a `itemRigs`. Para novas famílias criar funções de peça em `rig/` que devolvem fragmentos SVG locais. Usar os gradientes de `materials.ts`, luz principal superior esquerda, planos de sombra e reflexos vindos das gemas. `backgrounds.ts` e `frames.ts` identificam componentes com aço discreto, completos com prata e fundo temático e artefatos com ouro ornamentado. Reservar os maiores contrastes para a silhueta, não para a moldura.
 
 Revisar no [jogo e na folha de contato](evidence/gri-111/README.md). Verificar volume e separação de peças a 32 px e reconhecimento a 16 px. Só a fileira equipada usa a meia escala. Nenhuma miniatura é exportada. Os tamanhos lógicos e o caminho são definidos em `src/game/systems/Items/ItemIconLayout.ts`.
+
+## Espadas e lâminas mágicas — GRI-160
+
+Em `assets-src/items/blades/`, cada equipamento combina peças locais na origem da guarda. `forged(metal, outline, edge, spine, inlay)` recebe três caminhos SVG (contorno, fio iluminado e espinha sombreada) e um fragmento de incrustação. `crescent(metal, side, reach)` espelha um fio recortado com `side` igual a 1 ou −1 e ajusta o alcance longitudinal. Combine dois com comprimentos diferentes para manter o vão visível na redução.
+
+`wingGuard(metal, span, left, right)` controla a largura e a elevação de cada braço. `engraving(path, color, width)` contorna as runas ou entalhes para separá-los do metal. `energyArc(path, color, width)` sobrepõe halo, faixa e fio de luz. Os materiais `obsidian`, `amethyst` e `frost` usam a mesma iluminação dos pilotos. Mantenha os brilhos decorativos separados da peça principal para conferir a [silhueta e a leitura no jogo](evidence/gri-160/README.md).
