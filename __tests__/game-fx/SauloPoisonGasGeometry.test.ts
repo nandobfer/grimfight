@@ -17,17 +17,20 @@ const radius = SAULO_GAS_RADIUS
 class RecordingGraphics {
     clearCalls = 0
     lineStyles: [number, number, number | undefined][] = []
-    arcs: SauloGasArc[] = []
+    paths: [number, number][][] = []
     clear() {
         this.clearCalls++
-        this.arcs = []
+        this.paths = []
     }
     lineStyle(width: number, color: number, alpha?: number) {
         this.lineStyles.push([width, color, alpha])
     }
     beginPath() {}
-    arc(x: number, y: number, r: number, start: number, end: number) {
-        this.arcs.push({ x, y, radius: r, start, end })
+    moveTo(x: number, y: number) {
+        this.paths.push([[x, y]])
+    }
+    lineTo(x: number, y: number) {
+        this.paths.at(-1)!.push([x, y])
     }
     strokePath() {}
 }
@@ -97,26 +100,47 @@ describe("Saulo poison gas union outline", () => {
     it("repaints the same exposed arcs with a dark border and fewer decorative dashes at lower detail", () => {
         const circles = [{ x: 10, y: 10 }, { x: 10 + radius * 0.8, y: 10 }]
         const full = new RecordingGraphics()
-        const arcs = drawGasOutline(full, circles, radius, 1)
+        const arcs = gasUnionOutline(circles, radius)
+        drawGasOutline(full, arcs, 1)
         expect(full.clearCalls).toBe(1)
         expect(full.lineStyles).toHaveLength(2)
-        expect(full.arcs.length).toBeGreaterThan(arcs.length)
-        const continuous = full.arcs.slice(0, arcs.length)
-        expect(continuous).toEqual(arcs)
-        expect(full.arcs.every(arc => arc.radius === radius)).toBe(true)
-        expect(full.arcs.every(arc => circles.some(circle => circle.x === arc.x && circle.y === arc.y))).toBe(true)
+        expect(full.paths.length).toBeGreaterThan(arcs.length)
+        const continuous = full.paths.slice(0, arcs.length)
+        arcs.forEach(({ x, y, start, end }, index) => {
+            const path = continuous[index]
+            expect(path[0]).toEqual([x + radius * Math.cos(start), y + radius * Math.sin(start)])
+            expect(path.at(-1)).toEqual([x + radius * Math.cos(end), y + radius * Math.sin(end)])
+        })
+        for (const path of full.paths) {
+            const boundary = (x: number, y: number) => Math.min(...circles.map(c => Math.hypot(x - c.x, y - c.y)))
+            for (const [i, [x, y]] of path.entries()) {
+                expect(boundary(x, y)).toBeCloseTo(radius)
+                if (i === 0) continue
+                const [px, py] = path[i - 1]
+                expect(boundary((x + px) / 2, (y + py) / 2)).toBeGreaterThanOrEqual(radius - 0.25)
+            }
+        }
 
         const reduced = new RecordingGraphics()
-        drawGasOutline(reduced, circles, radius, 0.3)
-        expect(reduced.arcs.length).toBeLessThan(full.arcs.length)
-        expect(reduced.arcs.slice(0, arcs.length)).toEqual(arcs)
+        drawGasOutline(reduced, arcs, 0.3)
+        expect(reduced.paths.length).toBeLessThan(full.paths.length)
+        expect(reduced.paths.slice(0, arcs.length)).toEqual(continuous)
+    })
+
+    it('bounds WebGL line counts by arc length, including short decorative strokes', () => {
+        const g = new RecordingGraphics()
+        drawGasOutline(g, gasUnionOutline([{x: 0, y: 0}]))
+        const [circle, ...dashes] = g.paths
+        expect(circle.length - 1).toBeLessThanOrEqual(Math.ceil(2 * Math.PI * radius / 8))
+        expect(dashes.length).toBeGreaterThan(0)
+        for (const dash of dashes) expect(dash.length).toBe(2)
     })
 
     it("clears without drawing when there are no clouds", () => {
         const empty = new RecordingGraphics()
-        drawGasOutline(empty, [], radius)
+        drawGasOutline(empty, [])
         expect(empty.clearCalls).toBe(1)
-        expect(empty.arcs).toEqual([])
+        expect(empty.paths).toEqual([])
         expect(empty.lineStyles).toEqual([])
     })
 })

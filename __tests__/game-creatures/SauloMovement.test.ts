@@ -91,7 +91,7 @@ function setup() {
     const enemy = { active: true, canBeTargeted: true, x: 60, y: 75, target: undefined as unknown }
     const sprites: FakeGasSprite[] = []
     const graphic = { active: true, depth: 0, scene: {}, setDepth: vi.fn().mockReturnThis(),
-        clear: vi.fn(), lineStyle: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), strokePath: vi.fn(), destroy: vi.fn() }
+        clear: vi.fn(), lineStyle: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), strokePath: vi.fn(), destroy: vi.fn() }
     const added: unknown[] = [], removed: unknown[] = []
     const scene = {
         events: new EventEmitter(),

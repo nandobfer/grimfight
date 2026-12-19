@@ -6,7 +6,9 @@ import {
     drawGasOutline,
     gasAtlasScale,
     gasFrameIndex,
+    gasUnionOutline,
     gasVisualRotation,
+    type SauloGasArc,
     type SauloGasAtlasMeta,
     type SauloGasCloud,
 } from "./SauloPoisonGasGeometry"
@@ -33,6 +35,8 @@ export class SauloPoisonGasFx {
     private readonly entries = new Map<SauloGasCloud, GasEntry>()
     private outline?: Phaser.GameObjects.Graphics
     private outlineDirty = false
+    private arcs: SauloGasArc[] = []
+    private drawnDetail = 0
     private sequence = 0
     private destroyed = false
 
@@ -57,7 +61,8 @@ export class SauloPoisonGasFx {
         const frame = gasFrameIndex(cloud.age, SAULO_GAS_CLOUD_DURATION_MS, this.frames.length)
         if (frame !== 0) sprite.setFrame(this.frames[frame])
         this.entries.set(cloud, { sprite, frame })
-        this.redrawOutline()
+        this.outlineDirty = true
+        this.syncOutline()
     }
 
     /** Advances only the cloud frames whose index changed; geometry is rebuilt on add/remove. */
@@ -71,7 +76,7 @@ export class SauloPoisonGasFx {
             entry.frame = next
             entry.sprite.setFrame(this.frames[next])
         }
-        if (this.outlineDirty) this.redrawOutline()
+        this.syncOutline()
     }
 
     remove(cloud: SauloGasCloud): void {
@@ -94,16 +99,18 @@ export class SauloPoisonGasFx {
         this.outlineDirty = false
     }
 
-    private redrawOutline(): void {
-        this.outlineDirty = false
-        const circles = [...this.entries.keys()]
-        if (circles.length === 0) {
-            this.releaseOutline()
-            return
+    private syncOutline(): void {
+        const detail = this.outlineDetail()
+        if (!this.outlineDirty && this.drawnDetail === detail) return
+        if (this.outlineDirty) {
+            this.outlineDirty = false
+            this.arcs = gasUnionOutline([...this.entries.keys()], SAULO_GAS_RADIUS)
         }
+        this.drawnDetail = detail
+        if (!this.arcs.length) return this.releaseOutline()
         const outline = this.ensureOutline()
         if (!outline) return
-        drawGasOutline(outline, circles, SAULO_GAS_RADIUS, this.outlineDetail())
+        drawGasOutline(outline, this.arcs, detail)
     }
 
     private ensureOutline(): Phaser.GameObjects.Graphics | undefined {

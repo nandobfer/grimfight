@@ -41,6 +41,23 @@ Busca por chaves, caminhos, classes e instanciações em `src`, testes, scripts 
 
 Essas folhas ficam fora do inventário de atlas. Saldo da pré-carga alterada: **−9.753.976 bytes RGBA**. Mantidos sangue, partículas de morte, Deathbolt e Explosive Pumpkin por uso em criaturas, traits e projéteis. As quatro classes inativas precisarão de textura se forem reativadas.
 
+## Revisão 1 — custo isolado do contorno e troca de preset
+
+As capturas e os tempos de quadro completo desta página comparam o legado com `fa7b9052`, antes da correção. Para isolar o custo apontado em F1, [outline.mjs](outline.mjs) reproduz os três rastros do passo 302 da captura WebGL (41 centros arredondados a 0,01 px). Em cada preset, as duas versões recebem exatamente as mesmas posições e densidade. Os comandos são gravados uma vez e interpretados pelo `GraphicsWebGLRenderer` do Phaser 3.90. A medição termina na entrada de `batchStrokePath`, onde contamos os segmentos; exclui o restante do pipeline, a GPU e a simulação. Node 25.9, 200 quadros de aquecimento, mediana de 20 lotes alternados de 200 quadros, tempo por quadro dos três contornos juntos.
+
+| Preset | Caminhos antes e depois | Segmentos antes → depois | CPU antes → depois |
+| --- | ---: | ---: | ---: |
+| Econômico | 132 | 13.200 → 286 | 0,513 → 0,014 ms |
+| Alto | 166 | 16.600 → 293 | 0,478 → 0,019 ms |
+
+`moveTo` e `lineTo` registram os vértices com desvio radial máximo de 0,25 px lógicos. O teste de geometria verifica as extremidades e os pontos médios. Para F2, a primeira sincronização após trocar a densidade reaproveita a união dos círculos. O teste de ciclo de vida alterna Alto → Econômico → Alto sem mover, emitir ou expirar nuvens e compara os vértices da borda, a quantidade de traços e a ausência de redesenhos subsequentes.
+
+```sh
+mkdir -p /tmp/opencode/gri134/review-base
+git archive fa7b9052 src/game/fx/SauloPoisonGasGeometry.ts src/game/creature/classes/SauloPoisonGas.ts src/game/tools/PeriodicTicks.ts | tar -x -C /tmp/opencode/gri134/review-base
+pnpm exec node docs/evidence/gri-134/outline.mjs /tmp/opencode/gri134/review-base
+```
+
 ## Verificações
 
 - WebGL (SwiftShader): as mesmas 143 emissões e 407 eventos também coincidiram nos 480 passos. Pico de 41 nuvens e três contornos. O passo médio **aumentou de 30,07 para 51,08 ms** (renderização: 23,51 → 41,20 ms). A execução concorrente com renderização por software não isola o custo do gás. A medição inclui a espera pelo renderizador e exclui a leitura do canvas para a captura. Fica pendente confirmar o custo com GPU física na prévia. O trecho visível mostra os cruzamentos e a dissipação; as inversões nos limites da arena também têm testes de movimento.

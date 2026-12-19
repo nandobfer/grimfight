@@ -38,7 +38,8 @@ export interface SauloGasOutlineGraphics {
     clear(): unknown
     lineStyle(width: number, color: number, alpha?: number): unknown
     beginPath(): unknown
-    arc(x: number, y: number, radius: number, startAngle: number, endAngle: number, anticlockwise?: boolean): unknown
+    moveTo(x: number, y: number): unknown
+    lineTo(x: number, y: number): unknown
     strokePath(): unknown
 }
 
@@ -109,6 +110,21 @@ export function gasUnionOutline(circles: readonly SauloGasCircle[], radius = SAU
     return arcs
 }
 
+// Phaser WebGL subdivides every Graphics.arc into 100 segments on every render.
+// Record vertices once, with chords deviating at most a quarter pixel from the circle.
+const MAX_CHORD_ERROR = 0.25
+
+function strokeArc(graphics: SauloGasOutlineGraphics, arc: SauloGasArc, start: number, end: number, maxAngle: number) {
+    const segments = Math.ceil((end - start) / maxAngle)
+    graphics.beginPath()
+    graphics.moveTo(arc.x + Math.cos(start) * arc.radius, arc.y + Math.sin(start) * arc.radius)
+    for (let i = 1; i <= segments; i++) {
+        const angle = i === segments ? end : start + (end - start) * i / segments
+        graphics.lineTo(arc.x + Math.cos(angle) * arc.radius, arc.y + Math.sin(angle) * arc.radius)
+    }
+    graphics.strokePath()
+}
+
 /**
  * Repaints the contaminated border of one emitter: a continuous dark stroke plus broken acid
  * dashes, both along the exposed arcs only. `detail` scales the decorative dashes (presets may
@@ -116,20 +132,18 @@ export function gasUnionOutline(circles: readonly SauloGasCircle[], radius = SAU
  */
 export function drawGasOutline(
     graphics: SauloGasOutlineGraphics,
-    circles: readonly SauloGasCircle[],
-    radius = SAULO_GAS_RADIUS,
+    arcs: readonly SauloGasArc[],
     detail = 1
-): SauloGasArc[] {
-    const arcs = gasUnionOutline(circles, radius)
+): void {
     graphics.clear()
-    if (arcs.length === 0) return arcs
+    if (arcs.length === 0) return
+    const radius = arcs[0].radius
+    const maxAngle = 2 * Math.acos(1 - Math.min(MAX_CHORD_ERROR / radius, 0.25))
 
     const safeDetail = Math.max(0.25, Math.min(2, Number.isFinite(detail) ? detail : 1))
     graphics.lineStyle(Math.max(1.5, radius * 0.09), 0x062c30, 0.56)
     for (const arc of arcs) {
-        graphics.beginPath()
-        graphics.arc(arc.x, arc.y, arc.radius, arc.start, arc.end, false)
-        graphics.strokePath()
+        strokeArc(graphics, arc, arc.start, arc.end, maxAngle)
     }
 
     graphics.lineStyle(Math.max(1, radius * 0.05), 0xbaff70, 0.8)
@@ -142,19 +156,15 @@ export function drawGasOutline(
             const startFraction = (index + 0.18 + phase * 0.35) / count
             const endFraction = (index + 0.64 + phase * 0.2) / count
             if (endFraction > 1) continue
-            graphics.beginPath()
-            graphics.arc(
-                arc.x,
-                arc.y,
-                arc.radius,
+            strokeArc(
+                graphics,
+                arc,
                 arc.start + (arc.end - arc.start) * startFraction,
                 arc.start + (arc.end - arc.start) * endFraction,
-                false
+                maxAngle
             )
-            graphics.strokePath()
         }
     }
-    return arcs
 }
 
 function visibleIntervals(covered: [number, number][]): [number, number][] {
