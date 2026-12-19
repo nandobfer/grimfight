@@ -76,7 +76,8 @@ export function runDeploy(config: DeployConfig, deps: DeployDependencies): void 
     }
     const target = `${config.user}@${config.host}`
     const options = ["-i", config.key, "-o", `UserKnownHostsFile=${config.knownHosts}`,
-        "-o", "StrictHostKeyChecking=yes", "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]
+        "-o", "StrictHostKeyChecking=yes", "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+        "-o", "ConnectTimeout=15", "-o", "ConnectionAttempts=3"]
     const ssh = (command: string): string => deps.exec("ssh", [...options, "-p", String(config.port), target,
         `set -eu\nexport XDG_RUNTIME_DIR="\${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"\n` +
         'if [ -S "$XDG_RUNTIME_DIR/docker.sock" ]; then export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"; fi\n' + command])

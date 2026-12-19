@@ -7,6 +7,10 @@
   `production`, SSH com host keys fixadas. A proteção de main é configurada no GitHub,
   não pelo YAML; o check obrigatório é o job `Test` do workflow `CI/CD`.
 - Concurrency serializa o pipeline por ref sem cancelar deploys em andamento.
+- SSH e SCP usam `ConnectTimeout=15` e `ConnectionAttempts=3`. As tentativas são de
+  abertura da conexão; o OpenSSH não repete o comando remoto. Em timeout, confira `Cloud`
+  e `Region` em *Set up job* e use *Re-run failed jobs* se o artefato ainda estiver
+  disponível e a revisão continuar sendo a desejada para produção.
 - `Test` reúne quatro shards do Vitest e o teste de toque no Chromium em paralelo.
   O CI compara o merge com a base do PR ou o push com o SHA anterior. Se o diff
   não afetar o Creature Rig, suas entradas, saídas ou dependências, o teste do

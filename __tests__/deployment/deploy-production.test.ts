@@ -71,6 +71,19 @@ describe("configuração do deploy", () => {
 })
 
 describe("deploy sem infraestrutura real", () => {
+    it("limita as tentativas de abertura do SSH e SCP sem repetir o comando de publicação", () => {
+        const { deps, commands } = fakeDependencies((command) => command.includes("up -d"))
+        expect(() => runDeploy(readConfig(environment()), deps)).toThrow()
+        for (const { file, args } of commands) {
+            expect(args).toEqual(expect.arrayContaining([
+                file === "scp" ? "-P" : "-p", "ConnectTimeout=15", "ConnectionAttempts=3",
+                "StrictHostKeyChecking=yes", "BatchMode=yes",
+            ]))
+        }
+        expect(commands.filter(({ file }) => file === "scp")).toHaveLength(1)
+        expect(commands.filter(({ args }) => args.at(-1)?.includes("up -d"))).toHaveLength(1)
+    })
+
     it("transfere a release isolada, valida checksum, recria sem build/pull e confere imagem", () => {
         const { deps, commands } = fakeDependencies()
         const config = readConfig(environment())
