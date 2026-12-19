@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Maricuri — Acid Flask e Alchemical Detonation (GRI-135)
+
+`maricuriVisuals` registra dois frascos (`throw`), duas rupturas (`burst`) e um gás periódico (`flow`). Os clipes são compartilhados; `MaricuriFlaskFx` amostra voo e preparação pelo marco `prime`, depois troca a textura no mesmo sprite. A ruptura tem resolução própria. A posição no mundo vem do lançamento, inclusive durante a preparação. O Phaser restaura o deslocamento dos quadros recortados.
+
+`MaricuriGasCloudFx` amostra o vapor pela idade da área com defasagem determinística por posição. O filete fica em `GAS_RADIUS_RATIO` da largura original, escalado pelo raio real da nuvem. Os brilhos estão nos atlas. Os efeitos funcionam sem luz, física ou reprodução automática. [Comparação, custos e reprodução](evidence/gri-135/README.md).
+
 ## Saulo — Poison Gas (GRI-134)
 
 `poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.

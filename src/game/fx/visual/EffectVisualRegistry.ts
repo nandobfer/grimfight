@@ -121,3 +121,12 @@ export const nalaVisuals = {
     splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const maricuriVisuals = {
+    small: new JsonAtlasEffectVisualDefinition('maricuri-flask-small', 'fx-maricuri-flask-small', 'throw'),
+    large: new JsonAtlasEffectVisualDefinition('maricuri-flask-large', 'fx-maricuri-flask-large', 'throw'),
+    smallBurst: new JsonAtlasEffectVisualDefinition('maricuri-burst-small', 'fx-maricuri-burst-small', 'burst'),
+    largeBurst: new JsonAtlasEffectVisualDefinition('maricuri-burst-large', 'fx-maricuri-burst-large', 'burst'),
+    gas: new JsonAtlasEffectVisualDefinition('maricuri-gas-cloud', 'fx-maricuri-gas-cloud', 'flow'),
+}
+for (const visual of Object.values(maricuriVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

@@ -426,7 +426,42 @@
       "json": 8414,
       "w": 234,
       "h": 167
+    },
+    "maricuri-flask-small": {
+      "rgba": 521472,
+      "png": 109522,
+      "json": 9725,
+      "w": 776,
+      "h": 168
+    },
+    "maricuri-flask-large": {
+      "rgba": 598272,
+      "png": 130270,
+      "json": 9718,
+      "w": 608,
+      "h": 246
+    },
+    "maricuri-burst-small": {
+      "rgba": 170520,
+      "png": 51008,
+      "json": 4465,
+      "w": 210,
+      "h": 203
+    },
+    "maricuri-burst-large": {
+      "rgba": 565248,
+      "png": 140270,
+      "json": 4525,
+      "w": 384,
+      "h": 368
+    },
+    "maricuri-gas-cloud": {
+      "rgba": 1116016,
+      "png": 566255,
+      "json": 7414,
+      "w": 374,
+      "h": 746
     }
   },
-  "runtimeRgba": 37596788
+  "runtimeRgba": 40568316
 }
