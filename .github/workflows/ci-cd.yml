@@ -20,8 +20,12 @@ env:
   DEPLOY_PLATFORM: linux/amd64
 
 jobs:
-  test:
-    name: Test
+  checks:
+    name: ${{ matrix.shard == 'chromium' && 'Chromium' || format('Vitest ({0}/4)', matrix.shard) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, chromium]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,6 +33,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Instalar pnpm
         uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
       - name: Configurar Node
@@ -39,8 +44,21 @@ jobs:
       - name: Instalar dependências
         run: pnpm install --frozen-lockfile
       - name: Testar
-        run: pnpm test
+        if: matrix.shard != 'chromium'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # O checkout do PR é o merge de teste. Compare com a base do PR inteiro.
+          # Sem base ou se o diff falhar, mantenha a exportação completa.
+          if [[ -n "$BASE_SHA" ]] && git diff --quiet --no-renames "$BASE_SHA" HEAD -- \
+            assets-src/creatures scripts/creature-rig scripts/fire-atlas scripts/build-creature-atlases.ts \
+            src/game/creature/visual src/style public/assets/portraits public/assets/spritesheets/{characters,monsters} \
+            docs/evidence/gri-36/inventory.json __tests__/creature-rig package.json pnpm-lock.yaml; then
+            export RIG_PORTRAIT_SAMPLE=dranho
+          fi
+          pnpm test --shard=${{ matrix.shard }}/4
       - name: Testar seleção de augments por toque no Chromium
+        if: matrix.shard == 'chromium'
         env:
           PLAYWRIGHT_VERSION: 1.65.1
           PREVIEW_URL: http://127.0.0.1:14991
@@ -57,6 +75,15 @@ jobs:
             -v "$PWD/__tests__/game-ui:/tests:ro" \
             "mcr.microsoft.com/playwright:v$PLAYWRIGHT_VERSION-noble" \
             node --test /tests/AugmentModal.touch.test.cjs
+
+  test:
+    name: Test
+    needs: checks
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exigir sucesso de todos os testes
+        run: test "${{ needs.checks.result }}" = success
 
   build:
     name: Build image

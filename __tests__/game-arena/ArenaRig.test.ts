@@ -1,6 +1,7 @@
 import { it, expect, vi } from "vitest"
 import type { Game } from "../../src/game/scenes/Game"
 import { ArenaRig } from "../../src/game/systems/Arena/ArenaRig"
+import { compose } from "../../src/game/systems/Arena/ArenaComposition"
 import { arenas, classic } from "../../src/game/systems/Arena/ArenaPresets"
 import { GRAPHICS_PRESETS, resolveGraphicsProfile } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
@@ -40,7 +41,7 @@ it("creates only atmospheric sprites across swaps, profile switches and restarts
         for (const { id: theme } of themes)
             for (const seed of [42, 73]) {
                 rig.apply({ theme, seed })
-                expect(live.size).toBeGreaterThan(0)
+                expect(live.size).toBe(compose(new ArenaGeometry(def), { theme, seed }).effects.length)
                 for (const preset of GRAPHICS_PRESETS) {
                     const profile = resolveGraphicsProfile(preset, { webgl: true })
                     rig.applyGraphicsProfile(profile)

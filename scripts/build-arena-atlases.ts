@@ -4,6 +4,7 @@ import { palace } from "../assets-src/arenas/infernal-throne/palace.ts"
 import { dust, fracture } from "../assets-src/arenas/shared/art.ts"
 import { pack } from "./arena-rig/pack.ts"
 import { cathedral } from "../assets-src/arenas/frozen-cathedral/cathedral.ts"
+import { forest } from "../assets-src/arenas/forgotten-forest/forest.ts"
 const check = process.argv.includes("--check"),
     dir = "public/assets/arenas"
 async function output(path: string, data: Buffer | string) {
@@ -14,7 +15,12 @@ async function output(path: string, data: Buffer | string) {
 if (!check) await mkdir(dir, { recursive: true })
 const base = await stones(),
     inventory = []
-for (const [name, pieces] of Object.entries({ "dark-dungeon": base, "infernal-throne": await palace(base), "frozen-cathedral": cathedral() })) {
+for (const [name, pieces] of Object.entries({
+    "dark-dungeon": base,
+    "infernal-throne": await palace(base),
+    "frozen-cathedral": cathedral(),
+    "forgotten-forest": forest(),
+})) {
     for (let i = 0; i < 16; i++) pieces["dust" + i] ??= dust(i, name === "infernal-throne")
     for (let i = 0; i < 4; i++) pieces["crack" + i] ??= fracture(i)
     const { png, json, width, height } = await pack(name, pieces)

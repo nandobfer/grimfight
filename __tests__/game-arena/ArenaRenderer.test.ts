@@ -12,12 +12,13 @@ it.each(arenas)("draws only floor shade and thematic glows on $cols columns", (d
         for (const seed of [0, 42]) {
             const plan = compose(a, { theme, seed })
             const centers: number[][] = []
+            const colors: string[] = []
             const context = {
                 fillRect: vi.fn(),
                 drawImage: vi.fn(),
                 createRadialGradient(x: number, y: number) {
                     centers.push([x, y])
-                    return { addColorStop: vi.fn() }
+                    return { addColorStop(offset: number, color: string) { if (offset === 0) colors.push(color) } }
                 },
             }
             const texture = { context, refresh: vi.fn() }
@@ -30,6 +31,7 @@ it.each(arenas)("draws only floor shade and thematic glows on $cols columns", (d
             expect(renderArena(scene, a, "room", plan)).toBe(image)
             const [, w, h] = createCanvas.mock.calls[0]
             const lava = plan.effects.filter((p) => p.frame === plan.theme.river)
+            expect(colors.slice(1)).toEqual(lava.map(() => plan.theme.riverGlow ?? '#ff290029'))
             expect(centers).toEqual([
                 [w / 2, h / 2],
                 ...lava.map((p) => [

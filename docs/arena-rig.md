@@ -23,6 +23,10 @@ A API é síncrona. A seed é um inteiro sem sinal de 32 bits. Uma configuraçã
 
 `crownLight` exige `crown` e nomeia uma sequência de 16 quadros transparentes alinhados à fachada. A composição sorteia a fase por último para preservar a sequência dos outros elementos. O Econômico pausa essa camada e o canal e oculta a neve. Veja [as capturas](evidence/gri-153/README.md).
 
+### Floresta Esquecida
+
+`assets-src/arenas/forgotten-forest/forest.ts` reúne o piso, as ruínas e os três ciclos da [clareira](evidence/gri-154/README.md). `dust` traz folhas; `river` encaixa raízes com vaga-lumes e recebe o reflexo verde-dourado de `riverGlow`. As pontas de `rootGlow` têm a mesma seção em todos os quadros. `crownLight` mantém os fachos sobre o portal, inclusive quando o Econômico pausa as animações. A luz dos insetos vem dos pixels do atlas. A arte dos quatro cantos é própria, sem fundo legado.
+
 ## Exercício: uma laje lascada
 
 Em `stones()`, depois do laço de lajes, antes da extração das paredes, acrescente:
