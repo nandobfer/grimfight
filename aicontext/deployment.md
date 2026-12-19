@@ -6,6 +6,12 @@
   `production`, SSH com host keys fixadas. A proteção de main é configurada no GitHub,
   não pelo YAML; o check obrigatório é o job `Test` do workflow `CI/CD`.
 - Concurrency serializa o pipeline por ref sem cancelar deploys em andamento.
+- `Test` reúne quatro shards do Vitest e o teste de toque no Chromium em paralelo.
+  O CI compara o merge com a base do PR ou o push com o SHA anterior. Se o diff
+  não afetar o Creature Rig, suas entradas, saídas ou dependências, o teste do
+  exportador usa `RIG_PORTRAIT_SAMPLE=dranho`, incluindo os casos de arquivo
+  ausente e pixel alterado. A exportação completa é o padrão local, manual,
+  em mudanças relacionadas e quando a comparação não está disponível.
 - `scripts/deploy-production.ts`: valida configuração e pré-requisitos, adapta o
   socket rootless em SSH, transfere imagem/manifests via SCP para releases isoladas,
   confere checksum, importa imagem e recria o serviço sem build/pull. Confere o ID
