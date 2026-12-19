@@ -140,6 +140,20 @@
       "w": 1467,
       "h": 590
     },
+    "snowball": {
+      "rgba": 479232,
+      "png": 41618,
+      "json": 6334,
+      "w": 1872,
+      "h": 64
+    },
+    "protective-frost": {
+      "rgba": 1534272,
+      "png": 310153,
+      "json": 6615,
+      "w": 488,
+      "h": 786
+    },
     "crossbow-flash": {
       "rgba": 126360,
       "png": 19870,
@@ -162,5 +176,5 @@
       "h": 296
     }
   },
-  "includingTorch": 25222460
+  "includingTorch": 27235964
 }

@@ -47,12 +47,16 @@ export const necromancyVisuals = {
     slash: new JsonAtlasEffectVisualDefinition("dark-slash", "dark_slash", "contact"),
     circle: new JsonAtlasEffectVisualDefinition("magic-circle", "magic_circle2", "summon"),
 }
+export const snowVisuals = {
+    snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
+    frost: new JsonAtlasEffectVisualDefinition("protective-frost", "fx-protective-frost", "storm"),
+}
 export const vaniaVisuals = {
     flash: new JsonAtlasEffectVisualDefinition("crossbow-flash", "fx-crossbow-flash", "release"),
     silverFlash: new JsonAtlasEffectVisualDefinition("silver-bolt-flash", "fx-silver-bolt-flash", "release"),
     bolt: new JsonAtlasEffectVisualDefinition("silver-bolt", "fx-silver-bolt", "flight"),
 }
-for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, vaniaVisuals]) {
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
 

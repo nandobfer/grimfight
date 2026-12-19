@@ -47,7 +47,7 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 
 ### Freezing Nova
 
-`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso do contador de Ymir. A escala acompanha o raio real em coordenadas de mundo. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato, `Freeze` administra a prisão compartilhada de `Frozen` e `MagicShieldFx` marca a resolução. A habilidade mantém a seleção e as travas.
+`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso de cada onda de Ymir. A escala acompanha o raio real em coordenadas de mundo, com centro fixo no lançamento. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato e `Freeze` administra a prisão compartilhada de `Frozen`, inclusive após a morte do conjurador. Cada congelamento da onda concede ao Ymir vivo um escudo imediato e um pulso de `MagicShieldFx` em sua posição atual, sem bloquear mana.
 
 ### Feedback de proteção mágica
 
@@ -65,7 +65,7 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 ### Types Of Projectiles
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.
 *   **Piercing slash:** `DarkCleave` usa uma textura de meia-lua gerada por `Graphics` no preload. A colisão varre o deslocamento entre frames, limita o percurso à primeira parede e aplica o fluxo de dano da habilidade de Clover uma única vez por inimigo ou minion. A morte do alvo original não interrompe o voo; encerramento de combate, morte ou destruição do dono e shutdown da cena limpam o disparo.
-*   **Graphic-backed:** `Snowball` usa o ciclo de colisão do `Projectile` base com uma textura mínima de hitbox, mas renderiza a bola de neve com `Phaser.Graphics` sincronizado ao projétil. O gráfico gira durante o voo, causa dano frio ao colidir e deve remover listener de `update`, luz e gráfico no destroy.
+*   **Snowball:** o `Projectile` invisível mantém textura física própria e o contato frio. O sprite do FX Rig recebe a iluminação da cena, segue a origem após o passo Arcade e aponta no sentido da velocidade. Giro e pó já estão no atlas. `ProjectileLifecycle` libera o sprite, o listener de `postupdate` e a iluminação ao fim do voo, mesmo quando o conjurador já morreu.
 *   **Bounce:** `HolyShield` consulta `getRemainingTargets()` após o impacto, redireciona o voo para o inimigo ativo mais próximo e desconta um ricochete.
 *   **Eletricidade:** a cadeia de Statikk e Rodolfo é instantânea, sem corpo de projétil (ver `game-creatures.md`). `Game.onHitFx` centraliza `LightningHit` para as fontes elétricas. O clarão pertence a `perRoundFx` e não resolve dano.
 *   **Status Imbuement:** Alguns projéteis aplicam debuffs paralelos ao acerto. Por exemplo, versões aprimoradas do `HolyShield` geram e aplicam um `Dot` passivo nos alvos atingidos.

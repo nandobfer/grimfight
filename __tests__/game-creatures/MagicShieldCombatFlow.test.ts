@@ -76,12 +76,12 @@ it.each(["ymir", "jacrost"])("separates %s's freezing targets from protected all
     const ally = addPlayer(CharacterRegistry.create("maximus", scene, "other"), 220, 240)
     type Counter = { to: number; onUpdate(t: {getValue(): number; progress: number}): void; onComplete(): void }
     let counter!: Counter
-    Object.assign(scene.tweens, { addCounter: (config: Counter) => { counter = config; return {stop() {}} } })
+    Object.assign(scene.tweens, { addCounter: (config: Counter) => { counter = config; return {stop() {}, remove() {}} } })
     hero.castAbility()
     expect(effects).toHaveLength(0)
     counter.onUpdate({ getValue: () => counter.to, progress: 1 })
     expect(enemy.frozen).toBe(true)
-    expect(effects).toHaveLength(name === "ymir" ? 0 : 2)
+    expect(effects).toHaveLength(name === "ymir" ? 1 : 2)
     counter.onComplete()
     const recipients = name === "ymir" ? [hero] : [hero, ally]
     expect(effects).toHaveLength(recipients.length)

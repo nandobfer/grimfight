@@ -173,6 +173,7 @@ import { Vania } from "../../src/game/creature/classes/Vania"
 import { vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { Snowball } from "../../src/game/objects/Projectile/Snowball"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
@@ -257,7 +258,10 @@ function makeScene() {
                 return { remove: () => timers.delete(timer) }
             },
         },
-        add: { existing: () => undefined },
+        add: {
+            existing: () => undefined,
+            sprite: (x: number, y: number, key: string): Phaser.GameObjects.Sprite => new Phaser.Physics.Arcade.Sprite(scene as never, x, y, key),
+        },
         physics: {
             add: {
                 existing(object: { body?: unknown }) {
@@ -486,6 +490,7 @@ describe("Projectile walls", () => {
         ["Arrow", Arrow],
         ["IceShard", IceShard],
         ["SoulKnife", SoulKnife],
+        ["Snowball", Snowball],
     ] as const)("%s that misses is discarded by the flight limit while combat goes on", (_name, Kind) => {
         const { scene, advance, live } = makeScene()
         const owner = makeOwner(scene)
@@ -502,7 +507,7 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
-    it.each([false, true])("Edno intercepts an animated Arrow and releases its flight resources (silver: %s)", (silver) => {
+    it.each(["Arrow", "Silver Bolt", "Snowball"])("Edno intercepts %s and releases its flight resources while the shield is still up", (kind) => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
         Object.assign(scene.add, {
@@ -513,19 +518,25 @@ describe("Projectile hits and trajectory", () => {
         const owner = Object.assign(makeOwner(scene, [edno]), { team: {} })
         const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
         const shieldOnly = live()
-        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature, "basic", silver ? vaniaVisuals.bolt : undefined).fireAtAngle(0, 0, 0)
-        if (silver) Vania.prototype.makeSilverBolt.call(owner as never, arrow)
-        expect(arrow.anims.isPlaying).toBe(true)
-        expect(scene.projectiles.entries).toContain(arrow)
+        const visual = kind === "Silver Bolt" ? vaniaVisuals.bolt : undefined
+        const shot = kind === "Snowball"
+            ? new Snowball(scene as unknown as Game, 0, 0, owner as unknown as Creature)
+            : new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature, "basic", visual)
+        shot.fireAtAngle(0, 0, 0)
+        if (shot instanceof Arrow) {
+            if (visual) Vania.prototype.makeSilverBolt.call(owner as never, shot)
+            expect(shot.anims.isPlaying).toBe(true)
+        }
+        expect(scene.projectiles.entries).toContain(shot)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
         expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
         expect(live().gamestateListeners).toBeGreaterThan(shieldOnly.gamestateListeners)
 
-        recordsOf(zone, "overlap")[0].callback(zone, arrow)
+        recordsOf(zone, "overlap")[0].callback(zone, shot)
 
         expect(scene.state).toBe("fighting")
-        expect(scene.projectiles.entries).not.toContain(arrow)
-        expect(arrow.scene).toBeUndefined()
+        expect(scene.projectiles.entries).not.toContain(shot)
+        expect(shot.scene).toBeUndefined()
         expect(edno.takeDamage).not.toHaveBeenCalled()
         expect(owner.onAttackLand).not.toHaveBeenCalled()
         expect(live()).toEqual(shieldOnly)
@@ -733,6 +744,32 @@ describe("Projectile light under a graphics preset switch", () => {
         if (end !== "full") expect(controller.lightBudget.inUse).toBe(0)
         controller.dispose()
         expect(live()).toEqual(clean)
+    })
+
+    it.each(["wall", "minion", "team", "clear"])("snowball keeps flying after light revocation until %s", async (end) => {
+        const { scene, live, recordsOf, hitWall } = makeScene()
+        const controller = await attachController(scene, "high")
+        const enemy = makeEnemy(100), owner = makeOwner(scene, [enemy])
+        const shot = new Snowball(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0)
+        owner.emit("died")
+        expect(live().lights).toBe(1)
+        controller.setPreset("low")
+        expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 1 })
+        expect(shot.active).toBe(true)
+        if (end === "wall") {
+            hitWall(shot)
+            hitWall(shot)
+            expect(scene.onHitFx).toHaveBeenCalledOnce()
+        } else if (end === "clear") scene.clearFloor()
+        else {
+            const contact = recordsOf(shot, "overlap")[end === "team" ? 0 : 1].callback
+            contact(shot, enemy)
+            contact(shot, enemy)
+            expect(owner.onAttackLand).toHaveBeenCalledWith("cold", enemy)
+            expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        }
+        expect(live()).toEqual(clean)
+        controller.dispose()
     })
 
     it("arrows receive scene light without leasing a light across presets", async () => {
