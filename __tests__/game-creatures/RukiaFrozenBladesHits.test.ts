@@ -30,6 +30,7 @@ vi.mock("../../src/game/ui/DamageNumbers", async (importOriginal) => {
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Rukia } from "../../src/game/creature/classes/Rukia"
+import { RNG } from "../../src/game/tools/RNG"
 import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
@@ -53,6 +54,35 @@ interface Hit {
 }
 
 describe("Frozen Blades hits (GRI-63)", () => {
+    it("stops at the physical hit when Ymir freezes Rukia in retaliation", () => {
+        const arena = createCombatArena()
+        const hero = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "ice"))
+        Object.assign(arena.enemyTeam, { activeTraits: [] })
+        const target = arena.addEnemy(CharacterRegistry.create("ymir", arena.scene, "frost"), 160, 70)
+        hero.target = target
+        const dashes: Dash[] = []
+        Object.assign(arena.scene.tweens, {
+            chain: (config: { onStart(): void; onStop(): void }) => ({
+                add: (list: Dash[]) => dashes.push(...list), play: config.onStart, stop: config.onStop,
+            }),
+        })
+        const hit = vi.spyOn(target, "takeDamage")
+        const afterAttack = vi.fn()
+        hero.on("afterAttack", afterAttack)
+        hero.gainMana(hero.maxMana)
+        const roll = vi.spyOn(RNG, "chance").mockReturnValue(0)
+        try {
+            dashes[0].onComplete()
+        } finally {
+            roll.mockRestore()
+        }
+        expect(hero.frozen).toBe(true)
+        expect(target.health).toBeGreaterThan(0)
+        expect(target.health).toBeLessThan(target.maxHealth)
+        expect(hit.mock.calls.map(args => args[2])).toEqual(["normal"])
+        expect(afterAttack).not.toHaveBeenCalled()
+    })
+
     it("cancels the chain without returning or landing queued blows", () => {
         const arena = createCombatArena()
         const hero = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "ice"))

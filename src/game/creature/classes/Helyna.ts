@@ -455,6 +455,7 @@ ${human}`
             this.scene.events.off("gamestate", stopSlash)
             this.scene.events.off("shutdown", stopSlash)
             this.off("died", stopSlash)
+            this.off("frozen", stopSlash)
             this.off("destroy", stopSlash)
 
             if (tween) {
@@ -471,6 +472,7 @@ ${human}`
         const stopSlash = () => cleanup()
         graphic.once("destroy", () => cleanup(false))
         this.once("died", stopSlash)
+        this.once("frozen", stopSlash)
         this.once("destroy", stopSlash)
 
         tween = this.scene.tweens.addCounter({

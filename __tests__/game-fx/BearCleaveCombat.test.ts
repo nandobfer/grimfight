@@ -1,6 +1,7 @@
 import { natureArena } from "../support/natureArena"
 import { EventEmitter } from "node:events"
 import { BearCleaveFx } from "../../src/game/fx/BearCleaveFx"
+import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { fxTextures } from "../support/fxTextures"
 import { getFandralFlameSlashVisualSweepDistance } from "../../src/game/creature/classes/FandralFlameSlash"
 import { expect, it, vi } from "vitest"
@@ -76,6 +77,22 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
     move(outside, 0.001)
     return { timer, advance, hero, onHit, victim, other, stop, scene, expectDisposed }
 }
+
+it("discards a prepared cleave even if its impact and completion arrive after freeze", () => {
+    const { hero, victim, other, timer, stop, advance, onHit, expectDisposed } = sweep("right")
+    const hp = [victim.health, other.health]
+    const freeze = new Freeze(hero, victim, 100)
+    freeze.start()
+    advance(impact)
+    expect([victim.health, other.health]).toEqual(hp)
+    expect(stop).toHaveBeenCalledOnce()
+    expectDisposed()
+    freeze.cancel()
+    advance(1)
+    timer.onComplete()
+    expect([victim.health, other.health]).toEqual(hp)
+    expect(onHit).not.toHaveBeenCalled()
+})
 
 it.each(["up", "down", "left", "right"] as const)("intersects live bodies once facing %s", (direction) => {
     for (const edge of [true, false]) {

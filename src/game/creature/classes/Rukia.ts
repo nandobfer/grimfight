@@ -115,7 +115,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
                         const physicalDamage = this.calculateDamage(this.attackDamage)
                         const coldDamage = this.calculateDamage(this.abilityPower * 0.1)
                         target.takeDamage(physicalDamage.value, this, "normal", physicalDamage.crit, true, this.abilityName)
+                        if (life.disposed) return
                         target.takeDamage(coldDamage.value, this, "cold", coldDamage.crit, true, this.abilityName)
+                        if (life.disposed) return
                         this.onHit(target)
                     },
                 },
