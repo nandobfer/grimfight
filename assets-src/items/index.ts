@@ -19,6 +19,11 @@ import { rod } from './staves/rod.ts'
 import { archangelstaff } from './staves/archangelstaff.ts'
 import { voidstaff } from './staves/voidstaff.ts'
 import { ludenstempest } from './staves/ludenstempest.ts'
+import { tear } from './crystals/tear.ts'
+import { bluebuff } from './crystals/bluebuff.ts'
+import { redbuff } from './crystals/redbuff.ts'
+import { ionicspark } from './crystals/ionicspark.ts'
+import { talismanofascension } from './crystals/talismanofascension.ts'
 
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
@@ -26,4 +31,5 @@ export const itemRigs: Readonly<Record<string, ItemRig>> = {
     bow, lastwhisper, giantslayer, krakenslayer,
     goldcollector, rapidfirecannon, hextechgunblade,
     rod, archangelstaff, voidstaff, ludenstempest,
+    tear, bluebuff, redbuff, talismanofascension, ionicspark,
 }
