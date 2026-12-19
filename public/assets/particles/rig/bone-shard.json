@@ -1,0 +1,168 @@
+{
+  "frames": {
+    "bone-shard-0": {
+      "frame": {
+        "x": 44,
+        "y": 2,
+        "w": 40,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 40,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bone-shard-1": {
+      "frame": {
+        "x": 86,
+        "y": 2,
+        "w": 40,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 40,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bone-shard-2": {
+      "frame": {
+        "x": 128,
+        "y": 2,
+        "w": 36,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 9,
+        "w": 36,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bone-shard-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 40,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 40,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bone-shard-4": {
+      "frame": {
+        "x": 206,
+        "y": 2,
+        "w": 38,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 12,
+        "w": 38,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bone-shard-5": {
+      "frame": {
+        "x": 166,
+        "y": 2,
+        "w": 38,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 10,
+        "w": 38,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "bone-shard-0",
+      "bone-shard-1",
+      "bone-shard-2",
+      "bone-shard-3",
+      "bone-shard-4",
+      "bone-shard-5"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 6,
+      "fps": 10,
+      "loop": false,
+      "phases": [
+        [
+          "variants",
+          0
+        ]
+      ],
+      "duration": 600
+    }
+  },
+  "meta": {
+    "id": "bone-shard",
+    "version": 1,
+    "seed": 151,
+    "resolution": 3,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 246,
+      "h": 46
+    },
+    "logical": {
+      "w": 20,
+      "h": 20
+    },
+    "uniqueFrames": 6
+  }
+}

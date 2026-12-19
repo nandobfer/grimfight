@@ -20,6 +20,8 @@ export interface FxRigDefinition {
     width: number
     height: number
     anchor: FxAnchor
+    /** Particle renderers center the packed rectangle and ignore trim offsets. */
+    symmetricTrim?: boolean
     orientation: FxOrientation
     resolution: number
     clip: FxClip

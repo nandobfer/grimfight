@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Impactos físicos (GRI-150)
+
+`physicalImpactVisuals` fornece `blood-drop` e `bone-shard` como variantes independentes. O emissor escolhe o quadro no sorteio de textura do Phaser e orienta a arte pela velocidade inicial. `parts/physical-impact.ts` compartilha material e gotas entre o impacto e `blood-pool`; as lascas usam faces de fratura e o fragmento de `parts/necromancy.ts`. As cores estão na arte para funcionar também em Canvas.
+
+`BloodPoolFx` acompanha o tween de entrada e mantém o último quadro até a limpeza da rodada. `Skeleton` e suas subclasses só emitem lascas. A fumaça de proteção por limiar ainda precisa de `blood.png`. [Comparação em combate](evidence/gri-150/README.md).
+
 ## Slime — divisão (GRI-149)
 
 `slimeVisuals.splitSplash` registra `slime-split-splash`. `parts/slime.ts` compõe lábios de gel e filetes que se rompem na trajetória das gotas. A fábrica `drop` e os gradientes de `parts/poison.ts` recebem a paleta do Slime. As gotas achatam na linha da âncora e recuperam parte do volume. A iluminação e as variações por semente são exportadas na textura.

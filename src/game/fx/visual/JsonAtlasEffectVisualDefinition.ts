@@ -20,9 +20,8 @@ export class JsonAtlasEffectVisualDefinition extends EffectVisualDefinition {
         const base = `particles/rig/${this.id}`
         if (!scene.textures.exists(this.textureKey)) scene.load.atlas(this.textureKey, base + ".png", base + ".json")
     }
-    override createAnimation(sprite: Phaser.GameObjects.Sprite, config: EffectAnimationConfig = {}) {
-        const { anims, textures } = sprite.scene,
-            texture = textures.get(this.textureKey)
+    atlas(textures: Phaser.Textures.TextureManager) {
+        const texture = textures.get(this.textureKey)
         const { meta, clips, animations } = texture.customData as Atlas
         const names = animations.play,
             clip = clips.play
@@ -37,6 +36,11 @@ export class JsonAtlasEffectVisualDefinition extends EffectVisualDefinition {
             names.some((name) => !texture.has(name))
         )
             throw Error(`Invalid FX atlas: ${this.id}`)
+        return { meta, names, clip }
+    }
+    override createAnimation(sprite: Phaser.GameObjects.Sprite, config: EffectAnimationConfig = {}) {
+        const { anims, textures } = sprite.scene
+        const { meta, names, clip } = this.atlas(textures)
         const key = config.animationKey ?? `rig:${this.textureKey}:${this.purpose}`
         const frameRate = config.frameRate ?? clip.fps,
             repeat = config.repeat ?? (clip.loop ? -1 : 0),

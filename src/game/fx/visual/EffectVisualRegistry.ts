@@ -231,3 +231,10 @@ export const slimeVisuals = {
     splitSplash: new JsonAtlasEffectVisualDefinition('slime-split-splash', 'fx-slime-split-splash', 'split'),
 }
 for (const visual of Object.values(slimeVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const physicalImpactVisuals = {
+    blood: new JsonAtlasEffectVisualDefinition('blood-drop', 'fx-blood-drop', 'particle'),
+    bone: new JsonAtlasEffectVisualDefinition('bone-shard', 'fx-bone-shard', 'particle'),
+    pool: new JsonAtlasEffectVisualDefinition('blood-pool', 'fx-blood-pool', 'settle'),
+}
+for (const visual of Object.values(physicalImpactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

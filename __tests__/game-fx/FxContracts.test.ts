@@ -5,7 +5,7 @@ import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningV
 import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, shadowStepVisuals, ednoVisuals, antonioVisuals, soritaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { maricuriVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { dranhoVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { rokmoraVisuals, robiltonVisuals, rodolfoVisuals, slimeVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { rokmoraVisuals, robiltonVisuals, rodolfoVisuals, slimeVisuals, physicalImpactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -135,6 +135,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(robiltonVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(rodolfoVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(slimeVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(physicalImpactVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -170,6 +171,7 @@ it.each([
     ...Object.values(robiltonVisuals),
     ...Object.values(rodolfoVisuals),
     ...Object.values(slimeVisuals),
+    ...Object.values(physicalImpactVisuals),
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),

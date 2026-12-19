@@ -1,5 +1,7 @@
 # Game Scene
 
+`disposeRoundResources()` destrói as poças de `perRoundFx`, interrompendo qualquer formação pendente, e chama `ParticleBurstPool.hideImpacts()`. Partículas físicas tornam-se transparentes até expirar para preservar a capacidade ocupada e os sorteios da próxima rodada. O encerramento da cena descarta o pool.
+
 `Game` seleciona a [arena](game-arena.md), constrói mundo e colliders a partir de `ArenaGeometry` e reenquadra câmera e HUD quando o espaço da loja muda.
 
 ## Features
