@@ -13,8 +13,8 @@ export const rakeBite: FxRigDefinition = {
         fps: 50,
         loop: false,
         phases: [
-            ["snap", 0],
-            ["pierce", 0.36],
+            ["pierce", 0],
+            ["release", 0.2],
             ["bleed", 0.6],
         ],
     },
@@ -22,9 +22,10 @@ export const rakeBite: FxRigDefinition = {
         {
             id: "flash",
             opacity: [
-                [0, 0],
-                [0.36, 1],
-                [0.64, 0],
+                [0, 0.55],
+                [0.1, 1],
+                [0.2, 4 / 9],
+                [0.36, 0],
             ],
             draw: () => '<ellipse rx="26" ry="15" fill="url(#dew)"/>',
         },
@@ -33,27 +34,26 @@ export const rakeBite: FxRigDefinition = {
             rotation: -14,
             opacity: [
                 [0, 1],
-                [0.42, 1],
-                [0.84, 0],
+                [0.2, 1],
+                [0.7, 0],
             ],
             draw: (t) => {
-                const gap = 15 - 12 * Math.min(1, t * 2.75) ** 2
+                // The first bleed tick can land on application. Release from contact.
+                const gap = 3 + 10 * Math.max(0, t - 0.2)
                 return `<g transform="translate(0 ${-gap})">${fangJaw()}</g><g transform="translate(0 ${gap}) scale(.82 -.75)">${fangJaw()}</g>`
             },
         },
         {
             id: "punctures",
             opacity: [
-                [0, 0],
-                [0.32, 0],
-                [0.42, 1],
+                [0, 1],
                 [0.8, 1],
                 [1, 0],
             ],
             draw: (t) =>
                 mirror(
                     () =>
-                        `<path fill="#ff3248" stroke="#771635" d="M11 -5Q16 1 10 ${t * 18}Q12 7 7 4Z"/><circle cx="${8 + 15 * t}" cy="${-14 * t}" r="1.6" fill="#ff8690"/>`,
+                        `<path fill="#ff3248" stroke="#771635" d="M11 -5Q16 1 10 ${7 + t * 11}Q12 7 7 4Z"/><circle cx="${8 + 15 * t}" cy="${-14 * t}" r="1.6" fill="#ff8690"/>`,
                 ),
         },
         pollen(19, 35),

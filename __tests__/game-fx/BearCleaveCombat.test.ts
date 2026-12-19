@@ -48,7 +48,18 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
         },
         "drawBearCleave",
     )
+    const sprites: Phaser.GameObjects.Sprite[] = []
+    Object.assign(scene, { perRoundFx: { add: (sprite: Phaser.GameObjects.Sprite) => sprites.push(sprite) } })
     hero.landAttack()
+    expect(sprites).toHaveLength(1)
+    const [sprite] = sprites
+    expect(sprite.active).toBe(true)
+    const destroyed = vi.fn()
+    sprite.on("destroy", destroyed)
+    const expectDisposed = () => {
+        expect(destroyed).toHaveBeenCalledOnce()
+        expect(sprite.active).toBe(false)
+    }
     const [cells, bounds] = draw.mock.calls[0]
     expect(cells.length).toBe(edge ? 2 : 3)
     const area = expandFandralFlameSlashBoundsForVisualSweep(bounds, direction, 60, 40)
@@ -63,12 +74,12 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
     expect(onHit).not.toHaveBeenCalled()
     move(other, -1)
     move(outside, 0.001)
-    return { timer, advance, hero, onHit, victim, other, stop, scene }
+    return { timer, advance, hero, onHit, victim, other, stop, scene, expectDisposed }
 }
 
 it.each(["up", "down", "left", "right"] as const)("intersects live bodies once facing %s", (direction) => {
     for (const edge of [true, false]) {
-        const { timer, advance, onHit, victim, other } = sweep(direction, edge)
+        const { timer, advance, onHit, victim, other, expectDisposed } = sweep(direction, edge)
         advance(impact)
         expect(onHit.mock.calls.map(([u]) => (u === victim ? "primary" : u === other ? "secondary" : "outside"))).toEqual([
             "primary",
@@ -76,6 +87,7 @@ it.each(["up", "down", "left", "right"] as const)("intersects live bodies once f
         ])
         advance(1)
         timer.onComplete()
+        expectDisposed()
         expect(onHit).toHaveBeenCalledTimes(2)
     }
 })
@@ -99,9 +111,20 @@ it.each(["up", "down", "left", "right"] as const)("samples the transverse sweep 
     fx.sprite.destroy()
 })
 it("lands once when the tween jumps to completion", () => {
-    const { timer, onHit } = sweep("up")
+    const { timer, onHit, expectDisposed } = sweep("up")
     timer.onComplete()
+    expectDisposed()
     expect(onHit).toHaveBeenCalledTimes(2)
+})
+it("disposes the sprite before impact on round end without a group clear", () => {
+    const { scene, stop, advance, timer, onHit, expectDisposed } = sweep("down")
+    scene.events.emit("gamestate", "idle")
+    expectDisposed()
+    expect(stop).toHaveBeenCalledOnce()
+    advance(1)
+    timer.onComplete()
+    expect(onHit).not.toHaveBeenCalled()
+    expectDisposed()
 })
 it("interrupts the counter on death", () => {
     const { hero, onHit, stop, timer, advance } = sweep("left")

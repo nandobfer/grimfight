@@ -2,6 +2,25 @@ import { expect, it, vi } from "vitest"
 import { effects } from "../../scripts/fx-rig/effects"
 import { render } from "../../scripts/fx-rig/render"
 import { EffectVisualRegistry, natureVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { rakeBite } from "../../assets-src/fx/rake-bite/rake-bite.fx"
+
+it("shows both red punctures at contact on the very first Rake frame", async () => {
+    const { rows: [first] } = await render(rakeBite)
+    expect(first.name).toBe(natureVisuals.bite.firstFrame)
+    const { width, height, resolution } = rakeBite
+    // Look for a solid red mark on each side of the bite, excluding stray sparks and fang tips.
+    for (const side of [-1, 1]) {
+        let red = 0
+        for (let y = -3; y <= 5; y++) {
+            for (let x = 7; x <= 15; x++) {
+                const i = 4 * resolution * ((height / 2 + y) * width * resolution + width / 2 + side * x)
+                const [r, g, b, a] = first.rgba.subarray(i, i + 4)
+                if (a > 200 && r > 200 && g < 100 && b < 120) red++
+            }
+        }
+        expect(red).toBeGreaterThan(10)
+    }
+})
 
 it.each(Object.values(natureVisuals))(
     "exports one complete, deterministic $id clip",
