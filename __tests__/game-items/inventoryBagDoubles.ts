@@ -110,6 +110,10 @@ export interface FakeGameObject {
     interactive: boolean
     text: string
     textureKey: string
+    frame: { name: string }
+    setFrame(name: string): FakeGameObject
+    setTexture(key: string, frame: string): FakeGameObject
+    setPipeline(): FakeGameObject
     destroyed: boolean
     listeners: string[]
     masks: unknown[]
@@ -168,6 +172,17 @@ export function fakeGameObject(kind: FakeKind, x = 0, y = 0): FakeGameObject {
         interactive: false,
         text: "",
         textureKey: "",
+        frame: { name: "" },
+        setFrame: (name) => {
+            object.frame.name = name
+            return object
+        },
+        setTexture: (key, frame) => {
+            object.textureKey = key
+            object.texture = { key }
+            return object.setFrame(frame)
+        },
+        setPipeline: () => object,
         depth: 0,
         scale: 1,
         scaleX: 1,
@@ -312,18 +327,8 @@ export function fakeItem(key: string, index: number, category: InventoryCategory
     })
 }
 
-export interface FakeTween {
-    targets: unknown
-    x: number
-    y: number
-    scale: number
-    stopped: boolean
-    complete(): void
-}
-
 export function createSceneDouble() {
     const created: FakeGameObject[] = []
-    const tweens: FakeTween[] = []
     const inputHandlers = new Map<string, Set<(...args: unknown[]) => void>>()
     const activePointer = { x: 0, y: 0, worldX: 0, worldY: 0 }
     const saveProgress = vi.fn()
@@ -333,16 +338,12 @@ export function createSceneDouble() {
     }
 
     const scene = {
+        arenaDebug:{appearance:{theme:'dark-dungeon',seed:42}},
         background: { getBounds: () => ({ ...REGION }) },
         cameras: { main: { width: VIEWPORT.width, height: VIEWPORT.height } },
         sys: { game: { device: { os: { android: false, iOS: false } } } },
         add: {
-            image: (x: number, y: number, key: string) => {
-                const object = track(fakeGameObject("image", x, y))
-                object.textureKey = key
-                object.texture = { key }
-                return object
-            },
+            image: (x: number, y: number, key: string, frame = "") => track(fakeGameObject("image", x, y)).setTexture(key, frame),
             text: (x: number, y: number, value: string) => {
                 const object = track(fakeGameObject("text", x, y))
                 object.text = value
@@ -353,35 +354,7 @@ export function createSceneDouble() {
             graphics: () => track(fakeGameObject("graphics")),
         },
         make: { graphics: () => track(fakeGameObject("graphics")) },
-        tweens: {
-            add: (config: { targets: FakeGameObject; x: number; y: number; scale: number; onComplete?: () => void }): FakeTween => {
-                const tween: FakeTween = {
-                    targets: config.targets,
-                    x: config.x,
-                    y: config.y,
-                    scale: config.scale,
-                    stopped: false,
-                    // A real tween only moves its target over time, so the end state is
-                    // applied here instead of when the tween is created.
-                    complete: () => {
-                        if (tween.stopped) return
-
-                        config.targets.x = config.x
-                        config.targets.y = config.y
-                        config.targets.scale = config.scale
-                        config.onComplete?.()
-                    },
-                }
-
-                tweens.push(tween)
-                return tween
-            },
-            killTweensOf: (target: unknown) => {
-                for (const tween of tweens) {
-                    if (tween.targets === target) tween.stopped = true
-                }
-            },
-        },
+        tweens: { timeScale: 1 },
         input: {
             dragDistanceThreshold: 0,
             activePointer,
@@ -405,7 +378,7 @@ export function createSceneDouble() {
 
     const listenerCount = () => [...inputHandlers.values()].reduce((total, set) => total + set.size, 0)
 
-    return { scene: scene as unknown as Game, created, tweens, saveProgress, activePointer, emitInput, listenerCount }
+    return { scene: scene as unknown as Game, created, saveProgress, activePointer, emitInput, listenerCount }
 }
 
 /**

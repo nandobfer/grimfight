@@ -8,6 +8,12 @@
 
 O registro `fireVisuals.empowerment` usa a pré-carga comum. `MelisandreFireAura` compartilha a definição global, mas escolhe o quadro pelo tempo de `FireEmpowerment`, sem `play` autônomo. A escala inicial já compensa a resolução. A transformação do aliado é sincronizada no `postupdate`; o descarte pelo status, pela rodada ou pela cena libera o acompanhamento uma única vez. [Comparações no tabuleiro](evidence/gri-128/README.md).
 
+## Flame Slash de Fandral (GRI-130)
+
+`fireVisuals.flameSlash` usa uma página horizontal com âncora central. Os dois conjuntos de garras, a luz de contato e as brasas são compostos offline com os materiais de `parts/fire.ts`. O contra-arco cruza a mesma faixa transversal. `FlameSlashFx` gira essa faixa nas quatro direções e dimensiona os dois eixos pelo quadro lógico, antes do recorte transparente. O deslocamento acompanha `getFandralFlameSlashVisualSweepDistance`; a margem adicional de acerto fica exclusivamente no combate.
+
+O contador de `drawFlameSlash` alimenta `sample` com o valor interpolado. O primeiro avanço até ou além do limiar exibe o início da fase `contact`, mesmo se pular quadros. O sprite usa `setFrame`, sem rodar outro relógio. A preparação começa após o salto e a dissipação termina junto com a conjuração. [Comparação na arena e reprodução](evidence/gri-130/README.md).
+
 ## Lava de Ragnaros (GRI-131)
 
 `ragnarosVisuals` registra `ragnaros-lava` (loop da criatura) e `ragnaros-lava-cone` (retaliação). `parts/lava.ts` reúne a crosta, as gotas e o gradiente de magma sobre a paleta de `parts/fire.ts`. A exportação recorta os jatos e as partículas pelo setor circular definido em `RagnarosLavaRetaliation.ts`. O pivô fica no vértice e a abertura aparece no primeiro quadro. A escala do registro converte a resolução para pixels do mundo. O runtime gira o jato na direção resolvida e acompanha apenas a lava corporal em `postupdate`. Os dois sprites dispensam física e luz própria. [Combate e reprodução](evidence/gri-131/README.md).

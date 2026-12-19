@@ -19,7 +19,7 @@ Permanecem as regras de `takeDamage`, `tryLavaRetaliation`, `triggerCastAgainst`
 
 O inventário passou de 30.280.280 para 31.193.440 bytes (29,75 MiB). O cone tem resolução de 0,75, compensada pelo registro. Os demais PNG e JSON permaneceram intactos.
 
-Na integração com `main`, que já incluía a aura da Melisandre, o inventário global passou de 32.951.480 para 33.864.640 bytes (32,30 MiB). O aumento de 913.160 bytes corresponde apenas aos dois atlas de Ragnaros. O orçamento de 30 MiB é específico dos atlas de fogo, conforme o [contrato do FX Rig](../../fx-rig.md#ki-clone-gri-126).
+Na integração com `main`, que já incluía a aura da Melisandre e o Flame Slash de Fandral, o inventário global passou de 33.720.556 para 34.633.716 bytes (33,03 MiB). O aumento de 913.160 bytes corresponde apenas aos dois atlas de Ragnaros. O orçamento de 30 MiB é específico dos atlas de fogo, conforme o [contrato do FX Rig](../../fx-rig.md#ki-clone-gri-126).
 
 ## Reprodução
 

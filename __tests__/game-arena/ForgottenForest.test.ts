@@ -106,7 +106,7 @@ it.each([forest.id, "dark-dungeon"])("packs the intended overlays for %s", async
         expect(unique.size).toBe(count)
     }
     if (theme === forest.id) {
-        expect(Object.keys(frames)).toHaveLength(96)
+        expect(Object.keys(frames).filter(key=>!/^(shop|chest|tavern)-/.test(key))).toHaveLength(96)
         await check("dust", leaves)
         await check("crack", crack, 4)
         await check(forest.river, roots)

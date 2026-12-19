@@ -1,0 +1,29 @@
+{
+  "before": {
+    "items": 4,
+    "bench": 2,
+    "gold": 50,
+    "units": 12,
+    "flying": 0,
+    "open": false,
+    "frame": "chest-active0"
+  },
+  "stored": {
+    "items": 5,
+    "bench": 3,
+    "gold": 50,
+    "units": 11,
+    "flying": 0,
+    "open": false,
+    "frame": "chest-active0"
+  },
+  "sold": {
+    "items": 6,
+    "bench": 3,
+    "gold": 51,
+    "units": 10,
+    "flying": 0,
+    "open": true,
+    "frame": "chest-active5"
+  }
+}

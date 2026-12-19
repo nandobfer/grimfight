@@ -12,7 +12,7 @@
 
 Cada `ItemRig` em `assets-src/items/pilots/` declara categoria e peças em ordem de pintura. O espaço é 100×100, origem superior esquerda. Cada peça recebe escala local uniforme, rotação em graus ao redor da própria origem e deslocamento `x,y`. Lâminas avançam para cima a partir da guarda. O cabo segue para baixo. `compose.ts` aplica a sombra da silhueta sobre o fundo antes de pintar o equipamento e a moldura. `render.ts` rasteriza a 8×; `normalize.ts` reduz com Lanczos e aplica nitidez leve uma única vez.
 
-Exemplo de migração futura em `assets-src/items/pilots/rod.ts`, sem alterar o exportador:
+Exemplo mínimo de composição, sem alterar o exportador:
 
 ```ts
 import { core } from '../rig/cores.ts'
@@ -27,7 +27,7 @@ export const rod: ItemRig = { category: 'component', parts: [
 ] }
 ```
 
-Importar `rod` em `assets-src/items/index.ts` e adicioná-lo a `itemRigs`. Para novas famílias criar funções de peça em `rig/` que devolvem fragmentos SVG locais. Usar os gradientes de `materials.ts`, luz principal superior esquerda, planos de sombra e reflexos vindos das gemas. `backgrounds.ts` e `frames.ts` identificam componentes com aço discreto, completos com prata e fundo temático e artefatos com ouro ornamentado. Reservar os maiores contrastes para a silhueta, não para a moldura.
+Importar cada rig uma vez em `assets-src/items/index.ts` e adicioná-lo a `itemRigs`. Para novas famílias criar funções de peça em `rig/` que devolvem fragmentos SVG locais. Usar os gradientes de `materials.ts`, luz principal superior esquerda, planos de sombra e reflexos vindos das gemas. `backgrounds.ts` e `frames.ts` identificam componentes com aço discreto, completos com prata e fundo temático e artefatos com ouro ornamentado. Reservar os maiores contrastes para a silhueta, não para a moldura.
 
 Revisar no [jogo e na folha de contato](evidence/gri-111/README.md). Verificar volume e separação de peças a 32 px e reconhecimento a 16 px. Só a fileira equipada usa a meia escala. Nenhuma miniatura é exportada. Os tamanhos lógicos e o caminho são definidos em `src/game/systems/Items/ItemIconLayout.ts`.
 
@@ -54,3 +54,9 @@ const svg = string(frame) + bow({ ...frame, bend: 23, thickness: 9, material: 'y
 Em `assets-src/items/firearms/`, o eixo local +X acompanha o cano. `rig/firearms.ts` fornece `barrel(length, rear, front, metal)` com raios independentes na base e na ponta. Na ponta, translade `muzzle(rx, ry, rim, metal)` pelo comprimento do cano; mantenha a espessura do aro menor que os raios. `retainingRing(x, radius, width, metal)` envolve um tubo ou o feixe inteiro. `mechanicalPlate(path, metal, bolts)` recebe o contorno e os pares `[x,y]` dos rebites. `energyChamber(x, y, radius, metal, color)` encaixa um núcleo facetado no aro.
 
 O Gold Collector alarga o cano até a boca. O Rapid Fire Cannon repete tubos espaçados e prende o conjunto com dois anéis. A Hextech Gun Blade combina um cano curto com `forged` e um guarda-mato aberto. Mantenha a arma em `parts[0]` e os reflexos e circuitos nas peças seguintes. Confira o [comparativo local e no jogo](evidence/gri-162/README.md).
+
+## Cajados e cetros — GRI-163
+
+Em `assets-src/items/staves/`, a origem local é o encaixe do topo. Use a mesma pose nas três camadas: `parts[0]` traz a haste para baixo (+Y), `parts[1]` traz a cabeça para cima (−Y) e a última camada recebe núcleos, reflexos e descargas. Essa separação permite comparar os topos no mesmo referencial, sem os brilhos nem a inclinação final.
+
+`rig/staves.ts` fornece `shaft(length, width, metal, flare)`: comprimento com empunhadura, diâmetro da haste, material e meia largura do engaste. Em `rig/staffHeads.ts`, `orbClasp(span, metal)` regula a abertura das garras do orbe, `wings(span, bend)` controla a meia envergadura e a curva inferior das asas, `brokenRing(metal)` envolve o vórtice com dois fragmentos e `crystalFork(span, metal)` abre os braços em torno da gema. Confira as [silhuetas e capturas](evidence/gri-163/README.md) antes de ajustar a escala.

@@ -89,10 +89,14 @@ describe("post FX on demand", () => {
     })
 
     it("tavern and shopkeeper use the on-demand NPC glow", () => {
+        const establishment = read("src/game/systems/Arena/ArenaInteractiveVisuals.ts")
+        expect(establishment).not.toContain("postFX.addGlow")
+        expect(establishment).toContain("new NpcGlow(this")
+
         for (const path of ["src/game/systems/Tavern.ts", "src/game/systems/Shopkeeper.ts"]) {
             const source = read(path)
             expect(source).not.toContain("postFX.addGlow")
-            expect(source).toContain("new NpcGlow(this")
+            expect(source).toContain("extends ArenaEstablishment")
         }
     })
 })

@@ -4,14 +4,14 @@ export function perimeter(a: Pick<ArenaGeometry, "x" | "y" | "width" | "height">
         right = a.x + a.width / 2,
         top = a.y - a.height / 2,
         bottom = a.y + a.height / 2
-    const y = bottom - 102.4
+    const y = bottom - 65
     return {
         left,
         right,
         top,
         bottom,
-        shop: { x: right - 30.44, y },
-        tavern: { x: left + 30.44, y },
+        shop: { x: right - 49, y },
+        tavern: { x: left + 49, y },
     }
 }
 
