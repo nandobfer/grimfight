@@ -1,0 +1,260 @@
+{
+  "frames": {
+    "freezing-nova-0": {
+      "frame": {
+        "x": 1174,
+        "y": 296,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-1": {
+      "frame": {
+        "x": 588,
+        "y": 296,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-2": {
+      "frame": {
+        "x": 881,
+        "y": 2,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-3": {
+      "frame": {
+        "x": 881,
+        "y": 296,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-4": {
+      "frame": {
+        "x": 1174,
+        "y": 2,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-6": {
+      "frame": {
+        "x": 295,
+        "y": 2,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-7": {
+      "frame": {
+        "x": 2,
+        "y": 296,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-8": {
+      "frame": {
+        "x": 588,
+        "y": 2,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "freezing-nova-9": {
+      "frame": {
+        "x": 295,
+        "y": 296,
+        "w": 291,
+        "h": 292
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 291,
+        "h": 292
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "freezing-nova-0",
+      "freezing-nova-1",
+      "freezing-nova-2",
+      "freezing-nova-3",
+      "freezing-nova-4",
+      "freezing-nova-5",
+      "freezing-nova-6",
+      "freezing-nova-7",
+      "freezing-nova-8",
+      "freezing-nova-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "formation",
+          0
+        ],
+        [
+          "crest",
+          0.3
+        ],
+        [
+          "fracture",
+          0.7
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "freezing-nova",
+    "version": 1,
+    "seed": 120,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1467,
+      "h": 590
+    },
+    "logical": {
+      "w": 320,
+      "h": 320
+    },
+    "uniqueFrames": 10
+  }
+}

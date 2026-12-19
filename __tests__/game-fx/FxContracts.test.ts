@@ -87,6 +87,7 @@ it("preloads poison, shield and necromancy atlases once through the scene, never
         ["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
         ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
+        ["fx-freezing-nova", "freezing-nova"],
         ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([

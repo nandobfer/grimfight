@@ -133,6 +133,13 @@
       "w": 774,
       "h": 774
     },
+    "freezing-nova": {
+      "rgba": 3462120,
+      "png": 734109,
+      "json": 4409,
+      "w": 1467,
+      "h": 590
+    },
     "snowball": {
       "rgba": 479232,
       "png": 41618,
@@ -148,5 +155,5 @@
       "h": 786
     }
   },
-  "includingTorch": 23070884
+  "includingTorch": 26533004
 }

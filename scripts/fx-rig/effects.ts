@@ -20,6 +20,8 @@ import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-
 import { snowball } from "../../assets-src/fx/snowball/snowball.fx.ts"
 import { protectiveFrost } from "../../assets-src/fx/protective-frost/protective-frost.fx.ts"
 
+import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
+
 export const effects = [
     fireball,
     firehit,
@@ -40,6 +42,7 @@ export const effects = [
     froststrikeWide,
     icespike,
     froststrikeRim,
+    freezingNova,
     snowball,
     protectiveFrost,
 ]

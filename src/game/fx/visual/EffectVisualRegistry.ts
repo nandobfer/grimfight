@@ -33,6 +33,7 @@ export const iceVisuals = {
     froststrikeWide: new JsonAtlasEffectVisualDefinition("froststrike-wide", "fx-froststrike-wide", "cut"),
     icespike: new JsonAtlasEffectVisualDefinition("icespike", "fx-icespike", "eruption"),
     froststrikeRim: new JsonAtlasEffectVisualDefinition("froststrike-rim", "fx-froststrike-rim", "rim"),
+    freezingNova: new JsonAtlasEffectVisualDefinition("freezing-nova", "fx-freezing-nova", "wave"),
 }
 export const poisonVisuals = {
     attack: new JsonAtlasEffectVisualDefinition("poison-attack", "poison_attack", "application"),
