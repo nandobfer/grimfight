@@ -1,4 +1,6 @@
 import { expect, it, vi } from "vitest"
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
 import { catalog } from "../../scripts/item-rig/catalog.ts"
 import { itemRigs } from "../../assets-src/items/index.ts"
 import { rod } from '../../assets-src/items/staves/rod.ts'
@@ -53,7 +55,25 @@ it.each(Object.entries({ rod, archangelstaff, voidstaff, ludenstempest }))('keep
     expect(rig.category).toBe(key === 'rod' ? 'component' : key === 'ludenstempest' ? 'artifact' : 'completed')
 })
 
-it.each([['rod','tear','archangelstaff'], ['bow','tear','voidstaff'], ['rod','bow','nashor']])(
+it('declares each authored key once before object evaluation', () => {
+    const source = readFileSync('assets-src/items/index.ts', 'utf8')
+    const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest)
+    const keys: string[] = []
+    for (const statement of file.statements) {
+        if (!ts.isVariableStatement(statement)) continue
+        for (const { name, initializer } of statement.declarationList.declarations) {
+            if (name.getText(file) !== 'itemRigs' || !initializer || !ts.isObjectLiteralExpression(initializer)) continue
+            for (const property of initializer.properties) {
+                const key = property.name
+                if (!key || !(ts.isIdentifier(key) || ts.isStringLiteral(key))) throw Error('Expected explicit item rig key')
+                keys.push(key.text)
+            }
+        }
+    }
+    expect(keys).toEqual(Object.keys(itemRigs))
+})
+
+it.each([['rod','tear','archangelstaff'], ['bow','tear','voidstaff'], ['rod','bow','nashor'], ['rod','belt','morello']])(
     'previews %s + %s as %s', (a,b,result) => {
         expect(ItemRegistry.combinationResultFor(a,b)).toBe(result)
         expect(ItemRegistry.combinationResultFor(b,a)).toBe(result)
