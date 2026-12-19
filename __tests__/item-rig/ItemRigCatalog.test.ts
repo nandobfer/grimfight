@@ -83,13 +83,16 @@ it('declares each authored key once before object evaluation', () => {
         bow lastwhisper giantslayer krakenslayer goldcollector rapidfirecannon hextechgunblade rod archangelstaff voidstaff ludenstempest
         tear bluebuff redbuff talismanofascension ionicspark morello manazane dawncore innervatinglocket
         gloves thiefsgloves jeweledgauntlet handofjustice sterak seekersarmguard vest bramblevest gargoylestoneplate warmog spiritvisage unendingdespair
-        cloak belt nightedge quicksilver rabadon sunfire`.split(/\s+/).sort())
+        cloak belt nightedge quicksilver rabadon sunfire
+        titanresolve adaptivehelm crownguard protectorsvow evenshroud steadfastheart`.split(/\s+/).sort())
     expect(() => registerRigs({ sword }, { sword: deathblade })).toThrow('Duplicate item rig: sword')
 })
 
 it.each([
     ['sword','vest','nightedge'], ['cloak','gloves','quicksilver'], ['rod','rod','rabadon'],
     ['belt','vest','sunfire'], ['sword','cloak','bloodthirster'],
+    ['bow','vest','titanresolve'], ['tear','cloak','adaptivehelm'], ['rod','vest','crownguard'],
+    ['tear','vest','protectorsvow'], ['belt','cloak','evenshroud'], ['vest','gloves','steadfastheart'],
 ])('previews %s + %s as %s in either order', (a,b,result) => {
     expect(ItemRegistry.combinationResultFor(a,b)).toBe(result)
     expect(ItemRegistry.combinationResultFor(b,a)).toBe(result)

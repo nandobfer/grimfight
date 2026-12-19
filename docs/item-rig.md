@@ -108,3 +108,16 @@ Em `assets-src/items/textiles/`, a origem fica no centro da peça, com a gola em
 - `rig/textileDetails.ts`: `buckle(w, h)` usa meias dimensões; `eyelet(radius)` marca o couro e `stitches(path, color)` segue a costura. `clasp(radius, rays)` acrescenta raios ao engaste quando solicitado. Distribua `flame(height, lean)` pela bainha com a origem na base de cada labareda e o desvio lateral na ponta.
 
 Registre cada importação nomeada em um argumento próprio de `registerRigs`, por exemplo `{cloak}, {belt}`. A função rejeita chaves repetidas antes de gravar a segunda entrada. Atualize a lista ordenada em `ItemRigCatalog.test.ts` junto com o índice.
+
+## Elmos, coroas e proteção — GRI-169
+
+Em `assets-src/items/protection/`, mantenha o conjunto físico em `parts[0]` e repita sua pose nos reflexos locais. Compare as [silhuetas e capturas](evidence/gri-169/README.md) a 32 e 16 px. Os seis itens usam `completed` e recebem a prata da moldura pelo compositor.
+
+- `rig/headgear.ts`: em `helmetShell(w, h, nose, lean, metal)`, a sobrancelha fica em Y zero. `w` regula o alcance posterior, `h` a meia altura, `nose` a projeção para +X e `lean` desloca o topo. `visor(length, gap, sweep, color)` abre a fenda da esquerda para a direita, com desnível `sweep`. `crest(h, w, hook, metal)` eleva a crista com desvio `hook`. `helmetLamella(length, width, lift, metal)` projeta a lâmina para −X e eleva a ponta em `lift`. Escalone as origens com `at` para sobrepor as lâminas.
+- `crownBand(span, depth, rim)` combina duas curvas de `band` com meia largura `span`, profundidades opostas e espessura `rim`. Pinte as pontas de trás antes do aro. Em `crownPoint(h, w, lean)`, `w` é a meia base e `lean` desloca o vértice.
+- `rig/protection.ts`: `protectionPlate(w, h, cut, taper, metal)` começa no topo, com meias larguras `w` e `taper`, recorte `cut` e ponta em `h`. Encaixe `collar` e `shieldEmblem(w, h, bevel)` sobre a placa. `concentricPlate(radius, tilt, rim, metal)` usa `muzzle` com razão vertical `tilt`. Desloque as camadas em Y e finalize com `crescentRim(span, rise, thickness)` para levantar o lado esquerdo.
+- `heartGem(w, h, notch)` escala o coração facetado com a reentrância em −`notch`. Use `paired` para espelhar `guardFlap(length, spread, bend, tip)` na base: `spread` abre a aba, `bend` curva a aresta e `tip` projeta a segunda ponta. Exemplo de composição local:
+
+```ts
+const body = heartGem(34, 35, 17) + paired(at(0, 31, 0, guardFlap(46, 39, 26, 43)))
+```
