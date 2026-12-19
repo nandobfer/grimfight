@@ -87,10 +87,7 @@ describe("Melo's rig atlas (GRI-67)", () => {
 
         const heals = new Map<Creature, ReturnType<typeof vi.spyOn>>()
         for (const unit of shares.keys()) heals.set(unit, vi.spyOn(unit, "heal"))
-        const fx: { x: number; y: number }[] = []
-        vi.spyOn(HolyHeal.prototype, "initAnimation").mockImplementation(function (this: HolyHeal) {
-            fx.push({ x: this.x, y: this.y })
-        })
+        const init = vi.spyOn(HolyHeal.prototype, "initAnimation")
 
         const before = new Map([...shares.keys()].map((unit) => [unit, unit.health]))
 
@@ -106,7 +103,9 @@ describe("Melo's rig atlas (GRI-67)", () => {
                 expect(unit.health, unit.name).toBe(before.get(unit))
             }
         }
-        expect(fx).toEqual(expected.map(({ x, y }) => ({ x, y })))
+        const effects = init.mock.contexts as HolyHeal[]
+        expect(effects.map(({ x, y }) => ({ x, y }))).toEqual(expected.map(({ x, y }) => ({ x, y })))
+        for (const fx of effects) fx.destroy()
         expect(melo.casting).toBe(false)
     })
 

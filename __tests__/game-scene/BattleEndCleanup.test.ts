@@ -204,6 +204,7 @@ function armBattle(scenario: ReturnType<typeof createScenario>) {
     }
     new ChainLightningFx(scene as never, { x: 0, y: 0 }, [{ x: 40, y: 40 }])
     Game.prototype.onHitFx.call(scene as never, "lightning", 40, 40)
+    Game.prototype.onHitFx.call(scene as never, "holy", 40, 40)
 
     return { fxs, timerCallback }
 }

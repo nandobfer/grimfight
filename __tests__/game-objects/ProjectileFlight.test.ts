@@ -173,6 +173,7 @@ import { Vania } from "../../src/game/creature/classes/Vania"
 import { vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { Holybolt } from "../../src/game/objects/Projectile/Holybolt"
 import { Snowball } from "../../src/game/objects/Projectile/Snowball"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
@@ -478,11 +479,12 @@ describe("Projectile walls", () => {
         expect(live()).toEqual(clean)
     })
 
-    it("IceShard shatters on the first wall contact", () => {
+    it.each([IceShard,Holybolt])("%s shatters on the first wall contact", (Kind) => {
         const { scene, live, hitWall } = makeScene()
         const owner = makeOwner(scene)
-        const shard = new IceShard(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const shard = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
 
+        expect(live()).toMatchObject({ lights: 1, tweens: 1, updateHandlers: 1 })
         hitWall(shard)
 
         expect(shard.scene).toBeUndefined()
@@ -493,6 +495,7 @@ describe("Projectile walls", () => {
     it.each([
         ["Arrow", Arrow],
         ["IceShard", IceShard],
+        ["Holybolt", Holybolt],
         ["SoulKnife", SoulKnife],
         ["Snowball", Snowball],
     ] as const)("%s that misses is discarded by the flight limit while combat goes on", (_name, Kind) => {
@@ -502,20 +505,61 @@ describe("Projectile walls", () => {
 
         advance(flightLimit(projectile) - 1)
         expect(projectile.active).toBe(true)
+        if (projectile instanceof Holybolt) expect(projectile.light).toBeDefined()
 
         advance(1)
         expect(scene.state).toBe("fighting")
+        if (projectile instanceof Holybolt) expect(scene.onHitFx).not.toHaveBeenCalled()
         expect(projectile.scene).toBeUndefined()
         expect(live()).toEqual(clean)
     })
 })
 
 describe("Projectile hits and trajectory", () => {
+    it("keeps simultaneous Holybolt targets independent and clears the binding on angular relaunch", () => {
+        const { scene, hit, live } = makeScene()
+        const a = makeEnemy(100) as unknown as Creature
+        const b = makeEnemy(120) as unknown as Creature
+        const owner = Object.assign(makeOwner(scene), { target: a })
+        const shoot = () => new Holybolt(scene as unknown as Game, 0, 0, owner as unknown as Creature).fire(owner.target)
+        const first = shoot()
+        owner.target = b
+        const second = shoot()
+        hit(first, b)
+        hit(second, a)
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        hit(second, b)
+        hit(first, a)
+        hit(shoot().fireAtAngle(0), a)
+        expect(owner.onAttackLand.mock.calls).toEqual([["holy", b], ["holy", a], ["holy", a]])
+        expect(live()).toEqual(clean)
+    })
+
+    it.each(["dead", "removed", "moved"])("doesn't transfer a Holybolt when its target is %s", (reason) => {
+        const { scene, hit, live, advance } = makeScene()
+        const target = makeEnemy(100)
+        const owner = makeOwner(scene)
+        const bolt = new Holybolt(scene as unknown as Game, 0, 0, owner as unknown as Creature).fire(target as unknown as Creature)
+        if (reason === "moved") target.y += 100
+        else {
+            target.active = false
+            target.emit(reason === "dead" ? "died" : "destroy")
+            hit(bolt, target)
+        }
+        hit(bolt, makeEnemy(100))
+        expect(bolt.active).toBe(true)
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        advance(flightLimit(bolt))
+        expect(scene.onHitFx).not.toHaveBeenCalled()
+        expect(live()).toEqual(clean)
+    })
+
     it.each([
         { name: "Arrow", Kind: Arrow },
         { name: "Silver Bolt", Kind: Arrow, visual: vaniaVisuals.bolt },
         { name: "Snowball", Kind: Snowball },
         { name: "SoulKnife", Kind: SoulKnife },
+        { name: "Holybolt", Kind: Holybolt },
     ])("Edno intercepts $name and releases its flight resources while the shield is still up", ({ Kind, visual }) => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
@@ -532,9 +576,10 @@ describe("Projectile hits and trajectory", () => {
             : new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature)
         shot.fireAtAngle(0, 0, 0)
         if (shot instanceof Arrow && visual) Vania.prototype.makeSilverBolt.call(owner as never, shot)
-        if (shot instanceof Arrow || shot instanceof SoulKnife) expect(shot.anims.isPlaying).toBe(true)
+        if (!(shot instanceof Snowball)) expect(shot.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(shot)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
+        if (shot instanceof Holybolt) expect(live().lights).toBe(shieldOnly.lights + 1)
         expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
         expect(live().gamestateListeners).toBeGreaterThan(shieldOnly.gamestateListeners)
 
@@ -550,7 +595,7 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it.each([Arrow, SoulKnife])("%s keeps flying after the clip stops and turns with a deflection without changing velocity", Kind => {
+    it.each([Arrow, SoulKnife, Holybolt])("%s keeps flying after the clip stops and turns with a deflection without changing velocity", Kind => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)
         const owner = makeOwner(scene, [enemy])
@@ -561,6 +606,7 @@ describe("Projectile hits and trajectory", () => {
         expect(arrow.rotation).toBeCloseTo(Math.atan2(160, -120))
         expect(arrow.pipeline).toBe("Light2D")
         expect(arrow.body.velocity).toEqual({ x: -120, y: 160 })
+        if (arrow instanceof Holybolt) expect(arrow.light).toBeDefined()
         hit(arrow, enemy)
         expect(owner.onAttackLand).toHaveBeenCalledOnce()
         expect(live()).toEqual(clean)
@@ -829,12 +875,12 @@ describe("Projectile light under a graphics preset switch", () => {
         controller.dispose()
     })
 
-    it("Alto → Econômico mid-flight removes light, tween and update listener; the projectile keeps flying and hitting", async () => {
+    it.each([SoulKnife, Holybolt])("%s: Alto → Econômico releases light, tween and listener without interrupting flight", async (Kind) => {
         const { scene, live, hit } = makeScene()
         const controller = await attachController(scene, "high")
         const enemy = makeEnemy(100)
         const owner = makeOwner(scene, [enemy])
-        const knife = new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const knife = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
 
         expect(live().lights).toBe(1)
         expect(live().tweens).toBe(1)

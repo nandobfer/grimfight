@@ -56,7 +56,12 @@ export const vaniaVisuals = {
     silverFlash: new JsonAtlasEffectVisualDefinition("silver-bolt-flash", "fx-silver-bolt-flash", "release"),
     bolt: new JsonAtlasEffectVisualDefinition("silver-bolt", "fx-silver-bolt", "flight"),
 }
-for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals]) {
+export const holyVisuals = {
+    bolt: new JsonAtlasEffectVisualDefinition("holybolt", "holybolt", "flight"),
+    heal: new JsonAtlasEffectVisualDefinition("holy-heal", "holy_beam", "healing"),
+    hit: new JsonAtlasEffectVisualDefinition("holy-hit", "fx-holyhit", "contact"),
+}
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals, holyVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
 

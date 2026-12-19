@@ -1,0 +1,268 @@
+{
+  "frames": {
+    "holy-hit-0": {
+      "frame": {
+        "x": 134,
+        "y": 107,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 19,
+        "w": 26,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-1": {
+      "frame": {
+        "x": 105,
+        "y": 2,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-2": {
+      "frame": {
+        "x": 53,
+        "y": 2,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-3": {
+      "frame": {
+        "x": 46,
+        "y": 107,
+        "w": 44,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 44,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-4": {
+      "frame": {
+        "x": 2,
+        "y": 107,
+        "w": 42,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 8,
+        "w": 42,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-5": {
+      "frame": {
+        "x": 2,
+        "y": 55,
+        "w": 45,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 5,
+        "w": 45,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 49,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 49,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-7": {
+      "frame": {
+        "x": 49,
+        "y": 55,
+        "w": 50,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 5,
+        "w": 50,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-8": {
+      "frame": {
+        "x": 101,
+        "y": 55,
+        "w": 49,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 49,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-hit-9": {
+      "frame": {
+        "x": 92,
+        "y": 107,
+        "w": 40,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 7,
+        "w": 40,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "holy-hit-0",
+      "holy-hit-1",
+      "holy-hit-2",
+      "holy-hit-3",
+      "holy-hit-4",
+      "holy-hit-5",
+      "holy-hit-6",
+      "holy-hit-7",
+      "holy-hit-8",
+      "holy-hit-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 40,
+      "count": 10,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "burst",
+          0.1
+        ],
+        [
+          "scatter",
+          0.3
+        ],
+        [
+          "decay",
+          0.5
+        ],
+        [
+          "fade",
+          0.8
+        ]
+      ],
+      "duration": 250
+    }
+  },
+  "meta": {
+    "id": "holy-hit",
+    "version": 1,
+    "seed": 1173,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 162,
+      "h": 155
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 10
+  }
+}

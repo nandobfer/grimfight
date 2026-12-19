@@ -3,6 +3,7 @@ import type { Game } from "../scenes/Game"
 import type { Creature, Direction } from "../creature/Creature"
 import type { Projectile } from "../objects/Projectile/Projectile"
 import { EventBus } from "../tools/EventBus"
+import { projectileContactPosition } from "./HolyCombatGeometry"
 import { combatDelta, combatNow } from "../systems/CombatClock"
 import {
     EDNO_AEGIS_DURATION_MS,
@@ -63,7 +64,8 @@ export class EdnoSpectralShield {
         if (this.isAlly(projectile.owner)) return
 
         try {
-            this.scene.onHitFx(projectile.damageType, projectile.x, projectile.y)
+            const contact = projectileContactPosition(projectile)
+            this.scene.onHitFx(projectile.damageType, contact.x, contact.y)
         } catch {}
 
         projectile.destroy(true)
