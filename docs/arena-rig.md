@@ -1,5 +1,13 @@
 # Arena Rig — autoria e integração
 
+## Covil do Dragão
+
+Em `assets-src/arenas/dragons-lair/`, `lair.ts` combina os grupos de peças verificando colisões de nomes. `floor.ts` produz as lajes, o desgaste e as marcas de garras. `architecture.ts` posiciona o crânio em `crown`, as costelas nas paredes direcionais `w0…3` e `e0…3`, a rocha de apoio em `column`, os arcos de presas em `garland` e o ouro em `riverBed`. Ao mover uma fenda ou gema no leito, acompanhe a alteração em `atmosphere.ts`: `treasureGleam` usa o mesmo recorte de 24 × 96, com pontas transparentes. As brasas de `dust` são independentes.
+
+`interactives.ts` desenha os pratos suspensos nas extremidades da balança, a placa de caneca e a tampa. A escala vertical da tampa é compensada em torno de y=31 para manter a dobradiça. Confira [a abertura no jogo](evidence/gri-158/README.md).
+
+## Pré-carga e seleção
+
 O `Preloader` solicita o PNG e o JSON de cada tema pelo `versionRuntimeAsset`, com a mesma versão do build. Preserve as duas URLs versionadas ao modificar a pré-carga: um JSON anterior pode omitir peças obrigatórias e interromper a criação da cena, e um PNG anterior pode deslocar recortes mesmo com metadados válidos. As chaves das texturas continuam sendo os IDs dos temas.
 
 Em preparação, no console com a instância `game` da cena Game:

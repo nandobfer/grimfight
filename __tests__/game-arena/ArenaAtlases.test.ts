@@ -21,7 +21,7 @@ it('keeps the dungeon corners free of baked orange light even in Canvas', async 
     }
 })
 
-it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-forest','rootGlow'],['necropolis','souls'],['celestial-temple','clouds'],['abyssal-void','voidCurrent']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
+it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-forest','rootGlow'],['necropolis','souls'],['celestial-temple','clouds'],['abyssal-void','voidCurrent'],['dragons-lair','treasureGleam']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
     const path = 'public/assets/arenas/' + theme
     const { frames } = JSON.parse(readFileSync(path + '.json', 'utf8'))
     const { data, info } = await sharp(path + '.png').ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -31,7 +31,7 @@ it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-f
         return data.subarray(start, start + w * info.channels)
     }
     const profile = row(0, false)
-    if (['souls','clouds','voidCurrent'].includes(channel)) expect(profile.every(v => v === 0)).toBe(true)
+    if (['souls','clouds','voidCurrent','treasureGleam'].includes(channel)) expect(profile.every(v => v === 0)).toBe(true)
     else expect(new Set(profile).size).toBeGreaterThan(4)
     for (let phase = 0; phase < ATMOSPHERE_FRAMES; phase++) {
         expect(row(phase, true).equals(profile), `bottom ${phase}`).toBe(true)

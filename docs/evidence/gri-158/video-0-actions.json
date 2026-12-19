@@ -1,0 +1,58 @@
+{
+  "before": {
+    "gold": 1,
+    "items": 0,
+    "bench": 0,
+    "open": false
+  },
+  "cost": 1,
+  "bought": {
+    "gold": 0,
+    "items": 0,
+    "bench": 0,
+    "open": false
+  },
+  "after": {
+    "gold": 1,
+    "items": 2,
+    "bench": 1,
+    "open": false
+  },
+  "deliveries": [
+    {
+      "role": "tavern",
+      "id": "0b0fc1a2-bab7-4ebb-b7cb-866bcb2340cf",
+      "price": "SELL 1",
+      "deposits": 1,
+      "counts": [
+        0,
+        1
+      ],
+      "states": [
+        false
+      ],
+      "copies": 1,
+      "visible": false,
+      "slot": null
+    },
+    {
+      "role": "shopkeeper",
+      "id": "e523602f-52b5-43fe-ba75-418ad48f7b65",
+      "price": "SELL 1",
+      "deposits": 1,
+      "counts": [
+        1,
+        2
+      ],
+      "states": [
+        true
+      ],
+      "copies": 1,
+      "visible": true,
+      "slot": {
+        "category": "component",
+        "index": 1
+      }
+    }
+  ]
+}

@@ -101,7 +101,7 @@ for (const webgl of [false, true]) {
             } else if (index < 0) await page.evaluate(() => switchArena(-1))
             const results = await page.evaluate(() => {
                 const counts = []
-                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void', 'dark-dungeon']) {
+                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void', 'dragons-lair', 'dark-dungeon']) {
                     for (const [seed, preset] of ['high', 'normal', 'low'].entries()) {
                         scene.graphicsQuality.setPreset(preset)
                         scene.applyArenaTheme({theme, seed})
@@ -132,7 +132,7 @@ for (const webgl of [false, true]) {
 }
 
 for (const webgl of [false, true])
-for (const selected of ['necropolis','celestial-temple', 'abyssal-void'])
+for (const selected of ['necropolis','celestial-temple', 'abyssal-void','dragons-lair'])
 test(`versioned arena catalog bypasses obsolete ${selected} files (webgl=${webgl})`, async t => {
     const errors = [], requests = []
     const page = await start(t, -1, !webgl, async page => {
@@ -151,6 +151,7 @@ test(`versioned arena catalog bypasses obsolete ${selected} files (webgl=${webgl
     const ids = await page.evaluate(async () => (await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')).themes.map(t => t.id))
     assert.deepEqual(requests.map(u => u.pathname).sort(), ids.flatMap(id => ['png','json'].map(ext => `/assets/arenas/${id}.${ext}`)).sort())
     const version = requests[0].searchParams.get('v')
+    if(selected==='dragons-lair') t.diagnostic(requests.map(u=>u.pathname+u.search).join(' '))
     assert.ok(version && requests.every(u => u.searchParams.get('v') === version))
     await page.getByLabel('Open debug menu').click()
     await page.locator('#arena-theme').selectOption(selected)
@@ -198,7 +199,7 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
             scene.graphicsQuality.setPreset(["normal", "low", "high"][i % 3])
             const start = performance.now()
             const previous = scene.arenaRig.current.fx.sprites.map(o=>o.sprite)
-            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest", "necropolis", "celestial-temple", "abyssal-void"][i % 7], seed: i })
+            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest", "necropolis", "celestial-temple", "abyssal-void", "dragons-lair"][i % 8], seed: i })
             if (previous.some(sprite=>sprite.scene)) throw Error('abandoned atmosphere')
             times.push(performance.now() - start)
             if (counts().rooms !== 1) throw Error("abandoned texture")
@@ -366,6 +367,7 @@ for (const webgl of [false, true]) for (const index of [0, 1, 2])
         assert.deepEqual(await run("necropolis"), one)
         assert.deepEqual(await run("celestial-temple"), one)
         assert.deepEqual(await run("abyssal-void"), one)
+        assert.deepEqual(await run("dragons-lair"), one)
     })
 
 for (const floor of [5, 10]) {
@@ -543,7 +545,7 @@ test("touch deposits: equipped units reach tavern and shop once at normal and ac
 })
 
 for (const webgl of [false, true])
-for (const selected of ['frozen-cathedral', 'abyssal-void'])
+for (const selected of ['frozen-cathedral', 'abyssal-void','dragons-lair'])
     test(`interactive lighting and theme anchors: ${selected} (webgl=${webgl})`, async (t) => {
         const page = await start(t, -1, !webgl)
         await readyForInput(page)
@@ -576,7 +578,7 @@ for (const selected of ['frozen-cathedral', 'abyssal-void'])
         }
     })
 
-for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void']) {
+for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void','dragons-lair']) {
 test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)
     await page.evaluate((theme) => {
@@ -664,7 +666,7 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
 
 }
 
-for (const preset of [0, 1, 2]) for (const destination of ['necropolis', 'dark-dungeon', 'celestial-temple', 'abyssal-void'])
+for (const preset of [0, 1, 2]) for (const destination of ['necropolis', 'dark-dungeon', 'celestial-temple', 'abyssal-void','dragons-lair'])
 test(`projected controls, drops and concurrent flights after swaps (${preset}) to ${destination}`, async t => {
     const page = await start(t)
     if (preset) await page.evaluate(i => switchArena(i, true), preset)
@@ -777,7 +779,7 @@ test(`projected controls, drops and concurrent flights after swaps (${preset}) t
     assert.deepEqual(await page.evaluate(()=>{stopPanels();return panels}),['store','bench'])
 })
 
-for (const theme of ['frozen-cathedral','necropolis','celestial-temple', 'abyssal-void'])
+for (const theme of ['frozen-cathedral','necropolis','celestial-temple', 'abyssal-void','dragons-lair'])
 test(`${theme} 9×8: select and swap occupied edge cells with the store open after resize`, async (t) => {
     const page = await start(t)
     await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }),theme)

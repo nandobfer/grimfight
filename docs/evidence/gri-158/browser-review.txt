@@ -1,0 +1,20 @@
+✔ versioned arena catalog bypasses obsolete dragons-lair files (webgl=false) (15066.093542ms)
+ℹ /assets/arenas/dark-dungeon.png?v=mxulx3pc /assets/arenas/dark-dungeon.json?v=mxulx3pc /assets/arenas/infernal-throne.png?v=mxulx3pc /assets/arenas/infernal-throne.json?v=mxulx3pc /assets/arenas/frozen-cathedral.png?v=mxulx3pc /assets/arenas/frozen-cathedral.json?v=mxulx3pc /assets/arenas/forgotten-forest.png?v=mxulx3pc /assets/arenas/forgotten-forest.json?v=mxulx3pc /assets/arenas/necropolis.png?v=mxulx3pc /assets/arenas/necropolis.json?v=mxulx3pc /assets/arenas/celestial-temple.png?v=mxulx3pc /assets/arenas/celestial-temple.json?v=mxulx3pc /assets/arenas/abyssal-void.png?v=mxulx3pc /assets/arenas/abyssal-void.json?v=mxulx3pc /assets/arenas/dragons-lair.png?v=mxulx3pc /assets/arenas/dragons-lair.json?v=mxulx3pc
+✔ versioned arena catalog bypasses obsolete dragons-lair files (webgl=true) (5975.07807ms)
+ℹ /assets/arenas/dark-dungeon.png?v=mxulx3pc /assets/arenas/dark-dungeon.json?v=mxulx3pc /assets/arenas/infernal-throne.png?v=mxulx3pc /assets/arenas/infernal-throne.json?v=mxulx3pc /assets/arenas/frozen-cathedral.png?v=mxulx3pc /assets/arenas/frozen-cathedral.json?v=mxulx3pc /assets/arenas/forgotten-forest.png?v=mxulx3pc /assets/arenas/forgotten-forest.json?v=mxulx3pc /assets/arenas/necropolis.png?v=mxulx3pc /assets/arenas/necropolis.json?v=mxulx3pc /assets/arenas/celestial-temple.png?v=mxulx3pc /assets/arenas/celestial-temple.json?v=mxulx3pc /assets/arenas/abyssal-void.png?v=mxulx3pc /assets/arenas/abyssal-void.json?v=mxulx3pc /assets/arenas/dragons-lair.png?v=mxulx3pc /assets/arenas/dragons-lair.json?v=mxulx3pc
+✔ interactive lighting and theme anchors: dragons-lair (webgl=false) (9863.29604ms)
+✔ interactive lighting and theme anchors: dragons-lair (webgl=true) (7110.975471ms)
+✔ dragons-lair: bag, shopkeeper and tavern receive taps (5797.452136ms)
+✔ dragons-lair: drag to the last cell at each size (10926.525665ms)
+✔ projected controls, drops and concurrent flights after swaps (0) to dragons-lair (9647.786694ms)
+✔ projected controls, drops and concurrent flights after swaps (1) to dragons-lair (14619.384573ms)
+✔ projected controls, drops and concurrent flights after swaps (2) to dragons-lair (19977.607915ms)
+✔ dragons-lair 9×8: select and swap occupied edge cells with the store open after resize (15410.925204ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115373.417907
