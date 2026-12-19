@@ -4,10 +4,21 @@ import { effects } from '../../scripts/fx-rig/effects'
 import { compose } from '../../scripts/fx-rig/compose'
 import { checkAtlas, render } from '../../scripts/fx-rig/render'
 import { SAULO_GAS_RADIUS } from '../../src/game/creature/classes/SauloPoisonGas'
-import { SAULO_GAS_ATLAS_SPAN, SAULO_GAS_ATLAS_MARGIN } from '../../src/game/fx/SauloPoisonGasGeometry'
+import { gasFrontPlacement, SAULO_GAS_ATLAS_SPAN, SAULO_GAS_ATLAS_MARGIN } from '../../src/game/fx/SauloPoisonGasGeometry'
+import { poison } from '../../assets-src/fx/parts/poison'
 import { EffectVisualRegistry, poisonVisuals } from '../../src/game/fx/visual/EffectVisualRegistry'
 
 const visual = poisonVisuals.gas
+
+function checkGreen(rgba: Uint8Array) {
+    let red=0, green=0, blue=0
+    for(let i=0;i<rgba.length;i+=4){
+        const alpha=rgba[i+3]
+        red+=rgba[i]*alpha; green+=rgba[i+1]*alpha; blue+=rgba[i+2]*alpha
+    }
+    expect(green).toBeGreaterThan(3*red)
+    expect(green).toBeGreaterThan(1.5*blue)
+}
 
 // Two offline renders with turbulence and blur can exceed the default timeout on shared CPUs.
 it('registers one deterministic, unclipped radial atlas with transparent margin and four phases', { timeout: 60000 }, async () => {
@@ -31,6 +42,8 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
     const w = rig.width * rig.resolution, h = rig.height * rig.resolution
     const mass: number[] = []
     rows.forEach(({ rect, rgba }, index) => {
+        expect(rig.palette).toEqual(poison)
+        checkGreen(rgba)
         expect(compose(rig, index)).not.toMatch(/<circle\b|<rect\b|\bstroke=|gasEdge|gasPool|#mist/)
         const reach = Array<number>(16).fill(0)
         const rim = Array<number>(72).fill(0)
@@ -103,7 +116,34 @@ it('lifts translucent puffs with lateral drift and dissipates them independently
     expect(rig.clip.phases.map(([name])=>name)).toEqual(['emission','expansion','hold','dissipation'])
     expect(rig.anchor.y).toBeGreaterThan(.5)
     const w = rig.width * rig.resolution
+    for (const [,color] of rig.defs(rig.palette).matchAll(/stop-color="(#[a-f0-9]+)"/gi)) {
+        expect(Object.values(poison)).toContain(color)
+    }
     const samples = atlas.rows.map(({rgba},i) => {
+        checkGreen(rgba)
+        // Project the uncropped pixels around the actual pivot, including sprite opacity.
+        if (i / rig.clip.count < rig.clip.phases.find(([name])=>name==='dissipation')![1]) {
+            for (const angle of [0,1.5,3,4.5]) {
+                const pose=gasFrontPlacement(angle,0,{top:0,cellH:50,rows:5})
+                let left=Infinity,right=-Infinity,legs=0,torso=0,head=0
+                for(let j=0;j<rgba.length/4;j++) {
+                    const a=rgba[j*4+3]*pose.alpha/255
+                    const dx=(j%w+.5-w*rig.anchor.x)*pose.width/rig.resolution
+                    const px=pose.offsetX+(pose.flip?-dx:dx)
+                    const py=pose.offsetY+(Math.floor(j/w)+.5-rig.height*rig.resolution*rig.anchor.y)*pose.height/rig.resolution
+                    if(a>.1){left=Math.min(left,px);right=Math.max(right,px)}
+                    if(Math.abs(px)>10)continue
+                    // Top 30% of the measured sprite silhouette in coverage.mjs.
+                    if(py < -22)head+=a
+                    else if(py < 0)torso+=a
+                    else if(py <= 16)legs+=a
+                }
+                expect(right-left).toBeGreaterThan(30)
+                expect(legs).toBeGreaterThan(30)
+                expect(torso).toBeGreaterThan(12)
+                expect(head).toBeLessThan(legs*.5)
+            }
+        }
         expect(rgba.equals(repeat.rows[i].rgba)).toBe(true)
         if(i)expect(rgba.equals(atlas.rows[i-1].rgba)).toBe(false)
         let x=0,y=0,mass=0,peak=0

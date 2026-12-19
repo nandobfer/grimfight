@@ -11,7 +11,7 @@ export function gasDefs(p: FxPalette) {
         </radialGradient>`
     return `${gradient('haze', p.deep, p.shade)}${gradient('billow', p.acid, p.gel)}
         ${gradient('curl', p.glint, p.acid)}${gradient('fringe', p.gel, p.deep)}
-        ${gradient('veil', '#bce6a2', '#66b588')}${gradient('smoke', '#70bd82', '#418465')}
+        ${gradient('tips', p.gel, p.gel)}${gradient('veil', p.gel, p.deep)}${gradient('smoke', p.deep, p.gel)}
         <filter id="drift" x="-50%" y="-50%" width="200%" height="200%">
             <feTurbulence type="fractalNoise" baseFrequency=".075" numOctaves="3" seed="134" result="noise"/>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="15" xChannelSelector="R" yChannelSelector="G"/>
@@ -47,16 +47,31 @@ export function vaporBank(radius: number, fill: string, count: number, reach: nu
     }
 }
 
+// Broad folds near the ground roll at different rates as the higher wisps peel away.
+export function rollingBank(fill: string, count: number, spread: number, level: number, size: number): FxLayer['draw'] {
+    return (t, random) => {
+        const folds = Array.from({length: count}, (_, i) => {
+            const phase = random() * Math.PI * 2 + t * (5 + random() * 5)
+            const x = spread * (2 * i / (count - 1) - 1) + 2 * Math.cos(phase)
+            const y = level + 3 * Math.sin(phase) - 11 * t ** 5
+            const r = size * (.83 + .15 * Math.cos(phase * 1.4))
+            return `<ellipse transform="translate(${x} ${y}) rotate(${32 * Math.sin(phase)})"
+                rx="${r}" ry="${r * (.65 + .35 * random())}" opacity="${.6 + .35 * random()}" fill="url(#${fill})"/>`
+        })
+        return `<g transform="scale(.8 .85)" filter="url(#drift)">${folds.join('')}</g>`
+    }
+}
+
 // Overlapping generations curl upwards. Each puff fades before its trajectory wraps.
 export const risingVapor: FxLayer['draw'] = (t, random) => {
     return Array.from({ length: 15 }, (_, i) => {
         const age = (t * 1.55 + i / 15 * (.38 + .62 * Math.min(1, t * 4))) % 1
         const phase = random() * Math.PI * 2
         const drift = 6 * Math.sin(phase + age * 4)
-        const x = (random() - .5) * 25 + drift
-        const y = -2 - age * (21 + 9 * random()) - 9 * t ** 4
-        const size = 5 + 6 * age + 2 * random()
-        const alpha = (.22 + .22 * random()) * Math.sin(Math.PI * age)
+        const x = (random() - .5) * 23 + drift
+        const y = -3 - age * (19 + 7 * random()) - 6 * t ** 4
+        const size = 6 + 3 * age + random()
+        const alpha = (.32 + .22 * random()) * Math.sin(Math.PI * age) * (1 - .75 * age)
         return `<g transform="translate(${x} ${y}) rotate(${drift * 6})" opacity="${alpha}">
             <ellipse rx="${size}" ry="${size * .85}" fill="url(#smoke)"/>
             <ellipse cx="${drift * .6}" cy="-3" rx="${size * .7}" ry="${size}" fill="url(#veil)"/>

@@ -10,14 +10,15 @@ import {
 } from "../../src/game/fx/SauloPoisonGasGeometry"
 
 describe("Saulo poison gas visual geometry", () => {
-    it('places the low veil between rows, including row zero and off-grid emissions', () => {
+    it('draws above the last row touched by the inclusive field and below the next', () => {
         const grid = {top: 20, cellH: 50, rows: 5}
-        for (const [y, row, expected] of [[0, undefined, 0], [220, 0, 0], [125, 2, 2], [300, undefined, 4]] as const) {
-            const pose = gasFrontPlacement(1, y, row, grid)
+        const boundary = grid.top + 3 * grid.cellH - SAULO_GAS_RADIUS
+        for (const [y, expected] of [[-SAULO_GAS_RADIUS, 0], [grid.top - SAULO_GAS_RADIUS, 0], [boundary - .01, 2], [boundary, 3], [boundary + .01, 3], [300, 4]]) {
+            const pose = gasFrontPlacement(1, y, grid)
             expect(pose.depth).toBe(expected + .5)
             expect(pose.height).toBeGreaterThan(0)
             expect(pose.alpha).toBeLessThan(1)
-            expect(pose).toEqual(gasFrontPlacement(1, y, row, grid))
+            expect(pose).toEqual(gasFrontPlacement(1, y, grid))
         }
     })
     it("derives the frame from the logical age and clamps at expiration", () => {

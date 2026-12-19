@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 
-const [, , label, mode] = process.argv
+const [, , label, mode, pacing] = process.argv
 const browser = await chromium.launch({args: mode === 'canvas' ? ['--disable-webgl'] : ['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try {
     const page = await browser.newPage({viewport:{width:1152,height:768}})
@@ -17,7 +17,7 @@ try {
     await page.goto(`http://127.0.0.1:${label==='before'?19135:19134}`)
     await page.getByRole('button',{name:'Nova Masmorra'}).evaluate(button=>button.click())
     await page.waitForFunction(()=>window.game?.scene.getScene('Game')?.playerTeam)
-    const {frames,...data}=await page.evaluate(async ({label,mode})=>{
+    const {frames,...data}=await page.evaluate(async ({label,mode,pacing})=>{
         game.loop.sleep()
         const {collectGameCounts}=await import('/src/game/systems/Performance/GamePerformanceProbe.ts')
         const {CharacterRegistry}=await import('/src/game/creature/CharacterRegistry.ts')
@@ -26,6 +26,7 @@ try {
         const {themes}=await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')
         const s=game.scene.getScene('Game'), after=label==='after', key='fx-saulo-poison-gas'
         const legacy = !after && !s.textures.exists(key)
+        const dual = s.textures.exists(key+'-front')
         if(!!game.renderer.gl!==(mode==='webgl')) throw Error('wrong renderer')
         if(after && (!s.textures.exists(key) || !s.textures.exists(key+'-front'))) throw Error('missing gas atlas')
         const graphics = new Set()
@@ -43,7 +44,7 @@ try {
         s.roundFlow.start()
         const [a,b,c,liz,first,last]=units, owners=[a,b,c]
         let clock=Date.now(),time=performance.now(),step=0,peak=0,peakObjects=0
-        Date.now=()=>clock
+        if(pacing!=='live')Date.now=()=>clock
         s.physics.world.setFPS(60)
         s.physics.world._elapsed=0
         const events=[],emissions=[],frames=[],samples=[],route=[],resources=[]
@@ -143,6 +144,21 @@ try {
                 u.createRandomRunawayDirection=()=>({x:1,y:0})
             }
         })
+        if(pacing==='live') {
+            const renders=[],raf=[]
+            const record=()=>renders.push([performance.now(),a.x,a.y,owners.reduce((n,o)=>n+o.gasClouds.length,0)])
+            const start=performance.now()
+            game.events.on('postrender',record)
+            game.loop.wake()
+            await new Promise(resolve=>requestAnimationFrame(function sample(t){
+                raf.push(t)
+                if(t-start<5000)requestAnimationFrame(sample);else resolve()
+            }))
+            game.events.off('postrender',record)
+            game.loop.sleep()
+            if(!renders.some(r=>r[3]) || renders.every(r=>r[1]===renders[0][1]))throw Error('no moving combat')
+            return {frames:[],renders,raf,elapsed:performance.now()-start,visible:document.visibilityState,dpr:devicePixelRatio,size:[game.canvas.width,game.canvas.height]}
+        }
         const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
         canvas.width=560;canvas.height=300
         const dt=1000/60, now=()=>performance.now()
@@ -160,7 +176,7 @@ try {
             const clouds=owners.flatMap(u=>u.gasClouds)
             const parts=s.children.list.filter(o=>o.texture?.key===key)
             const fronts=s.children.list.filter(o=>o.texture?.key===key+'-front')
-            if(after && fronts.length!==clouds.length)throw Error('front mismatch')
+            if(dual && fronts.length!==clouds.length)throw Error('front mismatch')
             if(step%30===0){
                 const counts=collectGameCounts(s)
                 resources.push([step,clouds.length,parts.length,...['updateListeners','timers','tweens','lights','physicsBodies'].map(k=>counts[k].value)])
@@ -173,12 +189,13 @@ try {
                     continue
                 }
                 const entry=owner.gasFx.entries.get(cloud)
-                const {sprite}=after?entry[0]:entry
-                if(after){
+                const {sprite}=dual?entry[0]:entry
+                if(dual){
                     const {sprite:f,frames}=entry[1]
                     if(f.frame.name!==frames[Math.floor(cloud.age/life*frames.length)])throw Error('front frame')
-                    const row=s.grid.worldToCell(cloud.x,cloud.y)?.row
-                    if(row!==undefined && f.depth!==row+.5)throw Error('depth')
+                    const grid=s.grid.geometry()
+                    const row=Math.floor((cloud.y+(after?radius:0)-grid.top)/grid.cellH)
+                    if(f.depth!==Math.max(0,Math.min(grid.rows-1,row))+.5)throw Error('depth')
                 }
                 if(!parts.includes(sprite)||sprite.x!==cloud.x||sprite.y!==cloud.y)throw Error('position '+step)
                 const frames=s.textures.get(key).customData.animations.play
@@ -209,7 +226,11 @@ try {
         })
         if(peakCost && peakCost.count!==peak)throw Error('not peak load')
         return {events,emissions,frames,peak,peakObjects,requests,route,metrics,resources,peakCost,coverage}
-    },{label,mode})
+    },{label,mode,pacing})
+    if(pacing==='live'){
+        writeFileSync(`/out/live-${mode}.json`,JSON.stringify(data))
+        console.log(data.renders.length,data.raf.length,data.elapsed)
+    } else {
     const path=`/out/${label}-${mode}`
     if(data.coverage){
         const names=['isolated','isolated-radius','crossing','crossing-radius','back','front','both','hidden']
@@ -220,4 +241,5 @@ try {
     writeFileSync(path+'.json',JSON.stringify(data))
     frames.forEach((f,i)=>writeFileSync(`${path}-${i}.png`,Buffer.from(f,'base64')))
     console.log(data.events.length,data.emissions.length,data.peak,data.peakObjects,data.metrics)
+    }
 }finally{await browser.close()}

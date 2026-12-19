@@ -9,16 +9,18 @@ export const SAULO_GAS_ATLAS_SPAN = SAULO_GAS_RADIUS * 2 + SAULO_GAS_ATLAS_MARGI
 
 const TAU = Math.PI * 2
 
-export function gasFrontPlacement(angle: number, y: number, row: number | undefined,
+export function gasFrontPlacement(angle: number, y: number,
     grid: { top: number; cellH: number; rows: number }) {
-    const nearest = row ?? Math.max(0, Math.min(grid.rows - 1, Math.floor((y - grid.top) / grid.cellH)))
+    // The bottom of the inclusive field can reach past the emitter's own row.
+    const lastRow = Math.floor((y + SAULO_GAS_RADIUS - grid.top) / grid.cellH)
     return {
-        depth: nearest + .5,
-        offsetX: 6 * Math.sin(angle),
-        offsetY: 18 + 3 * Math.cos(angle),
-        height: .89 + .14 * Math.sin(angle * 3),
+        depth: Math.max(0, Math.min(grid.rows - 1, lastRow)) + .5,
+        offsetX: 4 * Math.sin(angle),
+        offsetY: 5 + 1.5 * Math.cos(angle),
+        width: 1.175 + .075 * Math.cos(angle),
+        height: 1.1 + .1 * Math.sin(angle * 3),
         flip: angle > Math.PI,
-        alpha: .66 + .14 * Math.cos(angle * 2),
+        alpha: .875 + .075 * Math.cos(angle * 2),
     }
 }
 

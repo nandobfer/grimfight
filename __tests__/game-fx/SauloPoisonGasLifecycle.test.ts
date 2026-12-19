@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { FakeAnimationManager } from '../support/fakeAnimationManager'
 import { GRAPHICS_PROFILES } from '../../src/game/systems/Graphics/GraphicsQuality'
 import { SauloPoisonGasFx } from '../../src/game/fx/SauloPoisonGasFx'
+import { gasFrontPlacement, gasVisualRotation } from '../../src/game/fx/SauloPoisonGasGeometry'
 import { SAULO_GAS_CLOUD_DURATION_MS as life, SAULO_GAS_RADIUS as radius } from '../../src/game/creature/classes/SauloPoisonGas'
 import atlas from '../../public/assets/particles/rig/saulo-poison-gas.json'
 import front from '../../public/assets/particles/rig/saulo-poison-gas-front.json'
@@ -18,7 +19,7 @@ function setup() {
         perRoundFx: { add: (o: object) => objects.add(o), remove: (o: object) => objects.delete(o) },
         add: {
             sprite: vi.fn((x: number, y: number, key: string, frame: string) => ({
-                x, y, key, frame, scene: scene as unknown, active: true,
+                x, y, key, frame, scene: scene as unknown, active: true, alpha: 1, flipX: false,
                 setFrame: vi.fn(), setRotation: vi.fn().mockReturnThis(), setOrigin: vi.fn().mockReturnThis(),
                 setScale: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis(),
                 destroy: vi.fn(function(this: {scene: unknown}) { this.scene = undefined }),
@@ -47,7 +48,12 @@ it('keeps two stationary planes per cloud across presets and overlaps', () => {
             const sprite = scene.add.sprite.mock.results[2*i].value
             const veil = scene.add.sprite.mock.results[2*i+1].value
             expect(veil.key).toBe('fx-saulo-poison-gas-front')
-            expect(veil.setDepth).toHaveBeenLastCalledWith(3.5)
+            const pose = gasFrontPlacement(gasVisualRotation(i,x,y), y, scene.grid.geometry())
+            expect(veil.setDepth).toHaveBeenLastCalledWith(pose.depth)
+            expect(veil).toMatchObject({x:x+pose.offsetX,y:y+pose.offsetY,flipX:pose.flip})
+            expect(veil.alpha).toBeGreaterThan(0)
+            expect(veil.alpha).toBeLessThanOrEqual(pose.alpha)
+            expect(veil.setScale).toHaveBeenLastCalledWith(pose.width/front.meta.resolution,pose.height/front.meta.resolution)
             expect(veil.setOrigin).toHaveBeenCalledWith(front.meta.anchor.x,front.meta.anchor.y)
             expect(veil.setRotation).not.toHaveBeenCalled()
             expect(sprite.setDepth).toHaveBeenLastCalledWith(-1.5)
@@ -59,6 +65,22 @@ it('keeps two stationary planes per cloud across presets and overlaps', () => {
     }
     fx.destroy()
     expect(objects.size).toBe(0)
+})
+
+it('shares local opacity across emitters and restores it on disposal', () => {
+    const {fx, a, b, scene, sprites} = setup()
+    fx.remove(b)
+    const veil = sprites[1]
+    const base = gasFrontPlacement(gasVisualRotation(0,a.x,a.y),a.y,scene.grid.geometry()).alpha
+    expect(veil.alpha).toBeCloseTo(base)
+    const other = new SauloPoisonGasFx(scene as never)
+    other.add({...a,x:a.x+radius*3})
+    expect(veil.alpha).toBeCloseTo(base)
+    other.add({...a})
+    expect(veil.alpha).toBeLessThan(base)
+    other.destroy()
+    expect(veil.alpha).toBeCloseTo(base)
+    fx.destroy()
 })
 
 it('samples once per changed frame and removes only the expired cloud', () => {

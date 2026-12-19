@@ -1,5 +1,42 @@
 # GRI-134 · Poison Gas do Saulo
 
+## Versão 4 — verde e cobertura sobre as criaturas
+
+[Cor: v2 × v4](v4/color.webp) · [Sobreposição: v3 × v4](v4/canvas.webp) · [Catedral Congelada](v4/webgl.webp). A referência fica à esquerda. Na área de 80 × 48 em (224, 120) do quadro 25 do Canvas, a média RGB passou de (72, 141, 101) para **(19, 160, 87)**. O rastro recuperou a saturação de `7ecfeafd` (24, 136, 77), com verde mais intenso. [Travessia](v4/after-canvas-25.png) e dissipação após a morte: [início](v4/after-canvas-66.png), [fim](v4/after-canvas-71.png).
+
+### Silhuetas no Canvas
+
+`coverage.mjs` congela Saulo e Lucio individualmente com uma emissão, a 30%, 50% e 70% da duração. [Piso e HUD](v4/v4-floor.png) · [criatura](v4/v4-unit.png) · [posterior](v4/v4-rear.png) · [frontal](v4/v4-front.png) · [ambos](v4/v4-both.png) · [máscara de contribuição frontal](v4/v4-mask.png). A silhueta considera diferença de pelo menos 12 em algum canal RGB entre piso e criatura. As três faixas verticais são aproximações anatômicas: 30% superiores, 35% centrais e 35% inferiores. A máscara conta diferenças de pelo menos 10 entre posterior e ambos. Os dados de [v3](v4/v3-coverage.json) e [v4](v4/v4-coverage.json) registram por faixa a contagem de pixels, fração alterada e média da maior diferença absoluta por pixel.
+
+| Local | Pernas v3 → v4 | Tronco v3 → v4 |
+| --- | --- | --- |
+| [Centro v3](v4/v3-both.png) → [v4](v4/v4-both.png) | 33,2–57,4% → 91,3–96,9% | 0–0,3% → 33,8–67% |
+| [Fileira seguinte v3](v4/v3-offset-6.png) → [v4](v4/v4-offset-6.png), +6 px | 0% → 77–91,3% | 0–0,5% → 56,5–93,1% |
+| [Fora do raio](v4/v4-offset-52.png), +52 px | 0% → 0% | 0% → 0% |
+
+No centro, nenhum pixel da faixa superior cruzou o limiar. Fora do raio, até 0,5% dessa faixa mudou (tolerância inferior a 1% e diferença média inferior a um nível). O preenchimento sólido da barra permaneceu idêntico; o teste exclui as bordas suavizadas que misturam a cor do fundo. O deslocamento frontal ficou em +3,5 a +6,5 px: com +10 a +14 px a cobertura central do tronco caiu a zero em uma amostra de Lucio. A profundidade usa a última fileira atingida. No pico, a ordem real de desenho foi 9 / 63 / 66 (posterior, criatura e frontal), nas profundidades −1,5 / 2 / 3,5.
+
+### Cruzamentos, custo e regressão
+
+A [calibração sem compensação](v4/dense.png) ocultou os pés nos cruzamentos. O índice espacial por cena ajusta a opacidade frontal na entrada e saída de vizinhos, inclusive de outros Saulos. No passo 302, 41 nuvens e 82 sprites: [sem gás](v4/hidden.png), [posterior](v4/back.png), [frontal](v4/front.png), [ambos](v4/both.png), [raios](v4/crossing-radius.png). O arco superior manteve contraste em **198/248** colunas com o critério da v3. [Posterior isolado](v4/isolated.png) e [raio](v4/isolated-radius.png). Folhas: posterior [1×](v4/saulo-poison-gas-1.png) / [4×](v4/saulo-poison-gas-4.png), frontal [1×](v4/saulo-poison-gas-front-1.png) / [4×](v4/saulo-poison-gas-front-4.png).
+
+O posterior ocupa 658.720 bytes RGBA e o frontal passou de 145.488 para 156.312. Total do gás: 815.032. Inventário: 37.585.964 → 37.596.788 bytes (+10.824), acima da referência de 30 MiB. Um pedido por PNG e JSON de cada atlas. Os consumidores de pré-cargas legadas da v3 permanecem ativos; nenhum arquivo removido. Somente os dois atlas do gás mudaram.
+
+O ensaio congelado de [Canvas](v4/canvas.json) usa os 24 lotes alternados descritos na v3. A coleta com processos concorrentes registrou medianas de 9,06 / 14,95 / 11,18 / 23,21 ms (oculto / posterior / frontal / ambos), diferença pareada de +15,32 ms. Na [execução ao vivo](v4/live-canvas.json) houve 153 eventos `postrender` e 152 callbacks `requestAnimationFrame` em 5,03 s. O servidor compartilhado não sustentou 60 FPS. WebGL usa SwiftShader, sem aferição em GPU física.
+
+O roteiro compara trajetória, velocidade, vida, nuvens ativas, emissões e eventos de dano (passo, alvo, origem e valor). Foram 480 passos, 143 emissões e 407 danos, incluindo 201 do gás (1.105,5). Permaneceram intactos o movimento e Toxic Overdrive de Saulo, emissão, `onGasLifecycle`, `updateGasClouds`, `planSauloGasPulses`, `applyGasDamage`, `applyGasPulse`, alcance, cálculo do veneno, `Dot`, `CreatureCombat.takeDamage`, `Game.onHitFx` e descarte. `reset.mjs` completou quatro ciclos, incluindo pausa e descarte em combate, sem objetos ou ouvintes residuais. As 17 mutações foram detectadas em cópias temporárias: paleta, transparência, deslocamento, largura, três erros de profundidade, ascensão, topo opaco, disco, contração, dose dupla, dependência do sprite, morte, descarte, RNG e registro residual. Para arte, a comparação com arquivos salvos foi desligada durante as mutações.
+
+Na [repetição](v4/repeat.json) sem build, Vitest ou coleta WebGL desta tarefa em paralelo, o combate reproduziu a mesma trajetória, emissões e danos. Medianas de 2,02 / 4,75 / 2,31 / 5,60 ms, com acréscimo pareado de 2,99 ms. Foram 278 desenhos e 277 callbacks em 5,02 s (55,4 desenhos/s). A diferença entre as duas coletas mostra a sensibilidade à carga do servidor. Não se pode atribuir a diferença em relação aos 9,96 ms históricos da v3 apenas ao código.
+
+### Reprodução
+
+Use a v4 em 19134 e `8ab2e4be` em 19135. Execute `combat.mjs` com `before` e `after` em `canvas` e `webgl`, com `/tmp/opencode/gri134-v4/final` montado em `/out` no container Playwright. Para a comparação de cor, execute `before canvas` com `7ecfeafd` em 19135 e a pasta `color` montada em `/out`. A coleta de cor aqui reutiliza os quadros históricos dessa revisão. O modo `before` também aceita `18327402` com Graphics. Execute `coverage.mjs v3` e `coverage.mjs v4` com os respectivos servidores ativos, `combat.mjs after canvas live` para medir a partida e `reset.mjs` para o descarte. Com os arquivos no host:
+
+```sh
+pnpm exec node docs/evidence/gri-134/compare.mjs /tmp/opencode/gri134-v4/final canvas docs/evidence/gri-134/v4 /tmp/opencode/gri134-v4/color
+pnpm exec node docs/evidence/gri-134/compare.mjs /tmp/opencode/gri134-v4/final webgl
+```
+
 ## Versão 3 — vapor em duas profundidades
 
 Comparação com `7ecfeafd` à esquerda: [Masmorra, Canvas](v3/canvas.webp) · [Catedral Congelada, WebGL](v3/webgl.webp). No pico de 41 nuvens veja a mesma cena com [posterior](v3/back.png), [frontal](v3/front.png), [ambos](v3/both.png) e [raios lógicos](v3/crossing-radius.png). A amostra de profundidade em `after.peakCost` registrou fundo, criatura e frente em −1,5 / 2 / 2,5, nos índices 9 / 63 / 65 da lista de desenho. A fileira segue a posição da emissão. Os dois planos se misturam por transparência normal. A densidade foi calibrada no atlas, sem consultas de vizinhança durante a partida.
