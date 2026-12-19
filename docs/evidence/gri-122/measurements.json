@@ -1,0 +1,4130 @@
+{
+  "canvas": {
+    "before": {
+      "shots": [
+        {
+          "unit": 0,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            33,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 60,
+            "ms": 1000,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            33,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 49,
+            "ms": 817,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.2,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            97,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 124,
+            "ms": 2067,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            97,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 113,
+            "ms": 1883,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            161,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 188,
+            "ms": 3133,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49970,
+            49920
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            161,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 177,
+            "ms": 2950,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49920,
+            49870
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            225,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 244,
+            "ms": 4067,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49920,
+            49905
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            225,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 241,
+            "ms": 4017,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49870,
+            49855
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            260.8,
+            412.4
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            289,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 308,
+            "ms": 5133,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49905,
+            49890
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            289,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 305,
+            "ms": 5083,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49855,
+            49840
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            353,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 372,
+            "ms": 6200,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49890,
+            49840
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            353,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 369,
+            "ms": 6150,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49840,
+            49790
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 403,
+          "ms": 6950,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.9,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            403,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 404,
+            "ms": 6983,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49840,
+            49825
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 435,
+          "ms": 8017,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.8,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            435,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 436,
+            "ms": 8050,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49825,
+            49810
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 467,
+          "ms": 9083,
+          "pose": "attacking1",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.2,
+            423.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            467,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 467,
+            "ms": 9083,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49810,
+            49760
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 457
+        },
+        {
+          "unit": 0,
+          "step": 499,
+          "ms": 10150,
+          "pose": "attacking2",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.3,
+            424.2
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            499,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 499,
+            "ms": 10150,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49760,
+            49745
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 457
+        },
+        {
+          "unit": 1,
+          "step": 531,
+          "ms": 11217,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            321.1,
+            372.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            300,
+            390
+          ],
+          "angle": 0,
+          "first": [
+            531,
+            316.66666666666663,
+            382,
+            0.2,
+            0.2,
+            84,
+            0
+          ]
+        },
+        {
+          "unit": 1,
+          "step": 585,
+          "ms": 13017,
+          "pose": "attacking2",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            321.2,
+            373.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            300,
+            390
+          ],
+          "angle": 0,
+          "first": [
+            585,
+            316.66666666666663,
+            382,
+            0.2,
+            0.2,
+            84,
+            0
+          ]
+        },
+        {
+          "unit": 1,
+          "step": 639,
+          "ms": 14817,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            321.1,
+            372.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            300,
+            390
+          ],
+          "angle": 0,
+          "first": [
+            639,
+            316.66666666666663,
+            382,
+            0.2,
+            0.2,
+            84,
+            0
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 1
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 1
+        }
+      ],
+      "wall": [
+        [
+          548,
+          "arrow-0",
+          false,
+          false,
+          false
+        ],
+        [
+          602,
+          "arrow-0",
+          false,
+          false,
+          false
+        ],
+        [
+          656,
+          "arrow-0",
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "after": {
+      "shots": [
+        {
+          "unit": 0,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            33,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 60,
+            "ms": 1000,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            33,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 49,
+            "ms": 817,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.2,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            97,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 124,
+            "ms": 2067,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            97,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 113,
+            "ms": 1883,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            161,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 188,
+            "ms": 3133,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49970,
+            49920
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            161,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 177,
+            "ms": 2950,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49920,
+            49870
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            225,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 244,
+            "ms": 4067,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49920,
+            49905
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            225,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 241,
+            "ms": 4017,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49870,
+            49855
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            260.8,
+            412.4
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            289,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 308,
+            "ms": 5133,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49905,
+            49890
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            289,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 305,
+            "ms": 5083,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49855,
+            49840
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            353,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 372,
+            "ms": 6200,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49890,
+            49840
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            353,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 369,
+            "ms": 6150,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49840,
+            49790
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 403,
+          "ms": 6950,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.9,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            403,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 404,
+            "ms": 6983,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49840,
+            49825
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 435,
+          "ms": 8017,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.8,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            435,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 436,
+            "ms": 8050,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49825,
+            49810
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 467,
+          "ms": 9083,
+          "pose": "attacking1",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.2,
+            423.6
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            467,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 467,
+            "ms": 9083,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49810,
+            49760
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 457
+        },
+        {
+          "unit": 0,
+          "step": 499,
+          "ms": 10150,
+          "pose": "attacking2",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.3,
+            424.2
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            499,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 499,
+            "ms": 10150,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49760,
+            49745
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 457
+        },
+        {
+          "unit": 1,
+          "step": 531,
+          "ms": 11217,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            321.1,
+            372.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            300,
+            390
+          ],
+          "angle": 0,
+          "first": [
+            531,
+            316.66666666666663,
+            382,
+            0.2,
+            0.2,
+            84,
+            0
+          ]
+        },
+        {
+          "unit": 1,
+          "step": 585,
+          "ms": 13017,
+          "pose": "attacking2",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            321.2,
+            373.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            300,
+            390
+          ],
+          "angle": 0,
+          "first": [
+            585,
+            316.66666666666663,
+            382,
+            0.2,
+            0.2,
+            84,
+            0
+          ]
+        },
+        {
+          "unit": 1,
+          "step": 639,
+          "ms": 14817,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            321.1,
+            372.8
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            300,
+            390
+          ],
+          "angle": 0,
+          "first": [
+            639,
+            316.66666666666663,
+            382,
+            0.2,
+            0.2,
+            128,
+            8
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 1
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 1
+        }
+      ],
+      "wall": [
+        [
+          548,
+          "arrow-0",
+          false,
+          false,
+          false
+        ],
+        [
+          602,
+          "arrow-0",
+          false,
+          false,
+          false
+        ],
+        [
+          656,
+          "silver-bolt-0",
+          false,
+          false,
+          false
+        ]
+      ]
+    }
+  },
+  "webgl": {
+    "before": {
+      "shots": [
+        {
+          "unit": 0,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            33,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 60,
+            "ms": 1000,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            33,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 49,
+            "ms": 817,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.2,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            97,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 124,
+            "ms": 2067,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            97,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 113,
+            "ms": 1883,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            161,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 188,
+            "ms": 3133,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49970,
+            49920
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            161,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 177,
+            "ms": 2950,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49970,
+            49920
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            225,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 244,
+            "ms": 4067,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49920,
+            49905
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            225,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 241,
+            "ms": 4017,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49920,
+            49905
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            260.8,
+            412.4
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            289,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 308,
+            "ms": 5133,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49905,
+            49890
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            289,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 305,
+            "ms": 5083,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49905,
+            49890
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-arrow",
+          "light": true,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            353,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 372,
+            "ms": 6200,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49890,
+            49840
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": true,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            353,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 369,
+            "ms": 6150,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49890,
+            49840
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 403,
+          "ms": 6950,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.9,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            403,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 404,
+            "ms": 6983,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49840,
+            49825
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 435,
+          "ms": 8017,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.8,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            435,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 436,
+            "ms": 8050,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49825,
+            49810
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 467,
+          "ms": 9083,
+          "pose": "attacking1",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.2,
+            423.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            467,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 467,
+            "ms": 9083,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49810,
+            49760
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 457
+        },
+        {
+          "unit": 0,
+          "step": 499,
+          "ms": 10150,
+          "pose": "attacking2",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.3,
+            424.2
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            499,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 499,
+            "ms": 10150,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49760,
+            49745
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 457
+        }
+      ],
+      "resources": [
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        }
+      ],
+      "wall": []
+    },
+    "after": {
+      "shots": [
+        {
+          "unit": 0,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            33,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 60,
+            "ms": 1000,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 33,
+          "ms": 550,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            33,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 49,
+            "ms": 817,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            50000,
+            49985
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.2,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            97,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 124,
+            "ms": 2067,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 97,
+          "ms": 1617,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            97,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 113,
+            "ms": 1883,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49985,
+            49970
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "right",
+          "frame": 6,
+          "flash": [
+            291.1,
+            412.8
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 0,
+          "first": [
+            161,
+            278.3333333333333,
+            422,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 188,
+            "ms": 3133,
+            "target": 3,
+            "sprite": [
+              494.9999999999995,
+              430
+            ],
+            "body": [
+              503.3333333333328,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49970,
+            49920
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 1,
+          "step": 161,
+          "ms": 2683,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            161,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 177,
+            "ms": 2950,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49970,
+            49920
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            225,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 244,
+            "ms": 4067,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49920,
+            49905
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 225,
+          "ms": 3750,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            225,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 241,
+            "ms": 4017,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49920,
+            49905
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            260.8,
+            412.4
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            289,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 308,
+            "ms": 5133,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49905,
+            49890
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 289,
+          "ms": 4817,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.9,
+            282.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            289,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 305,
+            "ms": 5083,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49905,
+            49890
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "up",
+          "frame": 6,
+          "flash": [
+            261.3,
+            413.5
+          ],
+          "texture": "fx-silver-bolt",
+          "light": true,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -1.5707963267948966,
+          "first": [
+            353,
+            270,
+            413.6666666666667,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 372,
+            "ms": 6200,
+            "target": 3,
+            "sprite": [
+              270,
+              271.666666666667
+            ],
+            "body": [
+              270,
+              255.33333333333368
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49890,
+            49840
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 227
+        },
+        {
+          "unit": 1,
+          "step": 353,
+          "ms": 5883,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            493.8,
+            283.6
+          ],
+          "texture": "fx-silver-bolt",
+          "light": true,
+          "origin": [
+            515,
+            300
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            353,
+            506.6666666666667,
+            292,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 369,
+            "ms": 6150,
+            "target": 4,
+            "sprite": [
+              381.66666666666697,
+              300
+            ],
+            "body": [
+              373.33333333333366,
+              292
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49890,
+            49840
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 282
+        },
+        {
+          "unit": 0,
+          "step": 403,
+          "ms": 6950,
+          "pose": "attacking1",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.9,
+            412.8
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            403,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 404,
+            "ms": 6983,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49840,
+            49825
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 435,
+          "ms": 8017,
+          "pose": "attacking2",
+          "dir": "left",
+          "frame": 6,
+          "flash": [
+            248.8,
+            413.6
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": -3.141592653589793,
+          "first": [
+            435,
+            253.33333333333334,
+            422,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 436,
+            "ms": 8050,
+            "target": 3,
+            "sprite": [
+              253.33333333333334,
+              430
+            ],
+            "body": [
+              245,
+              422
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49825,
+            49810
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 412
+        },
+        {
+          "unit": 0,
+          "step": 467,
+          "ms": 9083,
+          "pose": "attacking1",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.2,
+            423.6
+          ],
+          "texture": "fx-silver-bolt",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            467,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            128,
+            8
+          ],
+          "contact": {
+            "step": 467,
+            "ms": 9083,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 50,
+          "type": "true",
+          "crit": false,
+          "hp": [
+            49810,
+            49760
+          ],
+          "loss": 50,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "50",
+            "50"
+          ],
+          "textY": 457
+        },
+        {
+          "unit": 0,
+          "step": 499,
+          "ms": 10150,
+          "pose": "attacking2",
+          "dir": "down",
+          "frame": 6,
+          "flash": [
+            266.3,
+            424.2
+          ],
+          "texture": "fx-arrow",
+          "light": false,
+          "origin": [
+            270,
+            430
+          ],
+          "angle": 1.5707963267948966,
+          "first": [
+            499,
+            270,
+            430.3333333333333,
+            0.2,
+            0.2,
+            84,
+            0
+          ],
+          "contact": {
+            "step": 499,
+            "ms": 10150,
+            "target": 3,
+            "sprite": [
+              270,
+              430
+            ],
+            "body": [
+              270,
+              430.3333333333333
+            ],
+            "alpha": 1,
+            "scale": 0.5,
+            "visible": true
+          },
+          "raw": 15,
+          "type": "normal",
+          "crit": false,
+          "hp": [
+            49760,
+            49745
+          ],
+          "loss": 15,
+          "onHit": 1,
+          "disposed": true,
+          "text": [
+            "15",
+            "15"
+          ],
+          "textY": 457
+        }
+      ],
+      "resources": [
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        },
+        {
+          "projectiles": 0,
+          "fx": 0,
+          "lights": 0,
+          "updates": 5,
+          "colliders": 4,
+          "timers": 0,
+          "tweens": 0
+        }
+      ],
+      "wall": []
+    }
+  }
+}

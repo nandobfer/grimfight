@@ -190,7 +190,13 @@ describe("Rokmora in combat on the atlas (GRI-70)", () => {
         const overlap = arena.overlaps.find((candidate) => (candidate.group as unknown) === enemy && !candidate.destroyed)!
         expect(overlap).toBeDefined()
         const healthBefore = enemy.health
+        arena.scene.onHitFx = Game.prototype.onHitFx.bind(arena.scene)
+        const contact = vi.spyOn(arena.scene, "onHitFx")
         overlap.callback(overlap.projectile, enemy)
+        expect(contact).toHaveBeenCalledExactlyOnceWith("holy", enemy.x, enemy.y, enemy)
+        const hit = contact.mock.results[0].value
+        expect(hit).toMatchObject({ sprite: "fx-holyhit", x: enemy.x, y: enemy.y })
+        hit.emit("animationcomplete")
         expect(hurt).toHaveBeenCalledTimes(1)
         const [damage, source, type, crit, emit, ability] = hurt.mock.calls[0]
         expect(damage).toBeGreaterThan(0)

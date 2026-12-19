@@ -1,0 +1,64 @@
+{
+  "requests": [
+    "/assets/particles/rig/holybolt.png",
+    "/assets/particles/rig/holybolt.json",
+    "/assets/particles/rig/holy-heal.png",
+    "/assets/particles/rig/holy-heal.json",
+    "/assets/particles/rig/holy-hit.png",
+    "/assets/particles/rig/holy-hit.json"
+  ],
+  "illumination": [],
+  "durations": [
+    {
+      "speeds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "completed": 1,
+      "remaining": 0
+    },
+    {
+      "speeds": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "completed": 1,
+      "remaining": 0
+    },
+    {
+      "speeds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "completed": 1,
+      "remaining": 0
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
 import { EventBus } from "../../tools/EventBus"
 import { LightParams } from "../../fx/FxSprite"
+import { projectileContactPosition } from "../../fx/HolyCombatGeometry"
 import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefinition"
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
@@ -35,6 +36,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected readonly lifecycle: ProjectileLifecycle
     private readonly onGameState = () => this.destroy()
     protected lightTween?: Phaser.Tweens.Tween
+    protected readonly lightUpdateEvent: "update" | "postupdate" = "update"
     private lightUpdateHandler?: () => void
     private fadeTween?: Phaser.Tweens.Tween
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
@@ -167,7 +169,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     onHitWall() {
         if (!this.lifecycle.claimWallHit()) return
 
-        this.scene?.onHitFx(this.damageType, this.x, this.y)
+        const contact = projectileContactPosition(this)
+        this.scene?.onHitFx(this.damageType, contact.x, contact.y)
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {
             this.destroy(true)
@@ -223,7 +226,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
                     this.light.setPosition(this.x, this.y)
                 }
             }
-            this.scene.events.on("update", this.lightUpdateHandler)
+            this.scene.events.on(this.lightUpdateEvent, this.lightUpdateHandler)
         }
     }
 
@@ -239,7 +242,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected releaseLight() {
         const scene = this.scene || this.owner?.scene
         if (this.lightUpdateHandler) {
-            scene?.events.off("update", this.lightUpdateHandler)
+            scene?.events.off(this.lightUpdateEvent, this.lightUpdateHandler)
             this.lightUpdateHandler = undefined
         }
         if (this.lightTween) {

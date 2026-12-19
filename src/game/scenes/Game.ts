@@ -26,6 +26,7 @@ import { PoisonHit } from "../fx/PoisonHit"
 import { AugmentsRegistry } from "../systems/Augment/AugmentsRegistry"
 import { Augment } from "../systems/Augment/Augment"
 import { LightningHit } from "../fx/LightningHit"
+import { HolyHit } from "../fx/HolyHit"
 import { GoldCoinFx } from "../fx/GoldExplosion"
 import { Shopkeeper } from "../systems/Shopkeeper"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
@@ -1520,6 +1521,8 @@ export class Game extends Scene {
                 return new FireHit(this, x, y)
             case "lightning":
                 return new LightningHit(this, x, y)
+            case "holy":
+                return new HolyHit(this, x, y)
             case "normal":
                 return target ? target.onNormalHit() : null
             case "poison":

@@ -267,12 +267,14 @@ Statikk alterna por unidade os dois golpes ampliados, sem consumir RNG. Guinsoo�
 ### Vania
 Vania é uma personagem jogável registrada como `vania`. Ela não usa mana para conjurar e conta ataques para periodicamente transformar seu projétil em `Silver Bolt`.
 
-O disparo especial configura pipeline de luz, adiciona light vinculada ao projétil, aplica dano true no `onHit`, encaminha a vítima real pelo fluxo de acerto do personagem e remove listener de update quando o projétil é destruído. `refreshStats` reseta o contador.
+`landAttack` usa o mesmo contador para escolher o atlas da `Arrow`, o clarão e a ativação de `makeSilverBolt`. O clarão marca a ponta da besta da pose atual via `vaniaShotFrame` e `vaniaMuzzle`; sem pose válida, só a flecha é lançada. A origem física continua na personagem. O disparo especial pede uma luz opcional, aplica dano verdadeiro no contato e encaminha a vítima real a `onHit`. `refreshStats` reinicia o contador.
 
 ### Ymir
 Ymir é um personagem jogável registrado como `ymir`. Ele possui passiva de congelar atacantes conforme chance configurada e uma habilidade ativa que emite uma onda congelante ao redor de si.
 
-`castAbility` trava o movimento e usa o mesmo contador para consultar os inimigos no raio atual e posicionar `FreezingNovaFx`. Cada alvo recebe congelamento e contato uma vez por onda. Conclusão e parada do contador resolvem uma única vez com os alvos já alcançados. Mesmo sem contatos, a ativação do escudo e o bloqueio de mana até a quebra ou reset permanecem. A destruição do sprite não encerra a habilidade. Destruição da unidade, descarte da rodada e shutdown cancelam trabalho pendente. O listener de dano recebido é removido quando Ymir é destruído.
+`castAbility` solta a onda imediatamente na posição de lançamento. Se houver um ataque em curso, apenas o clipe de conjuração aguarda o fim do ataque. Ao terminar ou interromper o clipe, Ymir volta a andar, atacar e regenerar mana, mesmo com escudo ativo.
+
+Cada onda usa seu próprio contador para desenhar `FreezingNovaFx` e consultar os inimigos no raio atual. Cada alvo recebe congelamento e contato uma vez por onda. Enquanto vivo, Ymir recebe escudo com base no AP atual a cada congelamento da onda. A morte encerra a conjuração e preserva as ondas em curso. A conclusão ou parada do contador libera apenas a respectiva onda; a mudança de estado, o descarte da rodada e o encerramento da cena limpam os recursos pendentes. O listener de dano recebido é removido quando Ymir é destruído.
 
 ### Yue
 Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e `Incendiary`. Ela usa os assets duplicados de Megumin como base visual, usa mana para conjurar sua habilidade e mantém um ataque básico à distância com `Fireball`.

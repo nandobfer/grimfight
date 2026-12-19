@@ -4,13 +4,20 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Melo e luz sagrada
+`Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` reduz a arte e centraliza o círculo na âncora, com diâmetro independente da escala visual. `fire` vincula cada disparo ao alvo original de Melo; `canHit` ignora outras criaturas e invocações antes de registrar o contato. O voo é linear e pode errar se o alvo sair do caminho. Um lançamento direto por `fireAtAngle` remove o vínculo e permite contato livre. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. `Projectile.addLightEffect` solicita uma luz dourada pulsante no centro visual do disparo. A luz compartilha o orçamento dos demais efeitos e pode ser revogada durante o voo sem interromper o ataque.
+
+`HolyHeal` mostra uma bênção fixa no ponto de cada cura. Healing Prayer e o trait Holy criam a bênção após curar; o voto traseiro de Lalatina a cria antes. As curas permanecem independentes inclusive quando coincidem. `FxSprite` controla reprodução, orçamento de luz e limpeza. Interromper a animação não altera a vida do aliado.
+
 ### Necromancia
 `DarkSlashFx` acompanha o alvo do ataque de Zairon ou de cada acerto de Unending Despair. `MagicCircleFx` fica no ponto resolvido por `Summon.summon` para Zairon e Skeleton Necromancer ou na posição do portador ao ativar Talisman Of Ascension. Apenas o círculo pede luz dinâmica; revogá-la interrompe o tween sem interromper a animação. `FxSprite` e `FxLifecycle` liberam os efeitos ao terminar, interromper ou voltar à preparação. O ataque, a invocação e os itens resolvem suas regras independentemente dos clipes. O fim do selo não remove a criatura.
 
 ### Flechas em atlas
-`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
+`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum.
 
-Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A emissão própria do Silver Bolt continua sob responsabilidade da Vania. Canvas exibe o atlas sem iluminação.
+`SoulKnife` usa `fx-soul-knife`. `SoulKnifeCombatGeometry` preserva o círculo legado em coordenadas do mundo após a aplicação da escala e da âncora. A lâmina acompanha a velocidade atual, conserva a última orientação quando para e repousa no primeiro quadro durante o fade na parede. A luz psíquica usa o orçamento da cena; o rastro já faz parte do atlas. `Freud.landAttack` mantém o acerto, o crítico e o escudo da Mente Afiada. Mente Ágil muda o próximo ataque sem redirecionar as lâminas em voo.
+
+Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A Vania seleciona `fx-silver-bolt` independentemente da variante física e pede uma luz opcional. `Arrow.preUpdate` acompanha a luz enquanto disponível. Na parede, a flecha mantém o primeiro quadro do atlas escolhido e `Projectile` libera a luz. Canvas exibe o brilho e o rastro incorporados à textura.
 
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
@@ -47,7 +54,7 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 
 ### Freezing Nova
 
-`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso do contador de Ymir. A escala acompanha o raio real em coordenadas de mundo. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato, `Freeze` administra a prisão compartilhada de `Frozen` e `MagicShieldFx` marca a resolução. A habilidade mantém a seleção e as travas.
+`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso de cada onda de Ymir. A escala acompanha o raio real em coordenadas de mundo, com centro fixo no lançamento. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato e `Freeze` administra a prisão compartilhada de `Frozen`, inclusive após a morte do conjurador. Cada congelamento da onda concede ao Ymir vivo um escudo imediato e um pulso de `MagicShieldFx` em sua posição atual, sem bloquear mana.
 
 ### Feedback de proteção mágica
 
@@ -86,3 +93,8 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 ## Contato de veneno
 
 `Game.onHitFx` usa `PoisonHit` para o tipo resolvido `poison`, inclusive em pulsos, drenagem de Frank e contatos por coordenadas sem alvo. `PoisonAttack` indica somente a aplicação de Lizwan. Ambos usam `poisonVisuals` do FX Rig e o ciclo de limpeza de `FxSprite`; só a aplicação pede luz ao orçamento da cena. A reprodução independe dos status, projéteis e áreas que originaram o contato.
+### Contato sagrado
+
+`Game.onHitFx` cria um `HolyHit` por evento `holy`, inclusive em paredes, interceptações e absorções que preservem o elemento. Ricochetes e dano adicional de Smite mantêm seus próprios eventos. A estrela do atlas fica na posição informada mesmo após a morte da vítima; `FxSprite` e `perRoundFx` encerram a animação e liberam o pulso opcional de luz. O descarte sem contato e as curas não disparam o efeito.
+
+Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.

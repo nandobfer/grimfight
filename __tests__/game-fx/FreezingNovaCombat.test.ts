@@ -13,6 +13,8 @@ import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { RNG } from "../../src/game/tools/RNG"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { NOVA_FRONT_RATIO } from "../../src/game/fx/NovaGeometry"
+import { MagicShieldFx } from "../../src/game/fx/MagicShieldFx"
+import { ColdHit } from "../../src/game/fx/ColdHit"
 import { fxTextures } from "../support/fxTextures"
 
 interface Counter {
@@ -35,10 +37,11 @@ function cast() {
     })
     let wave!: Counter
     const stop = vi.fn(() => wave.onStop())
+    const remove = vi.fn()
     Object.assign(arena.scene.tweens, {
         addCounter(config: Counter) {
             wave = config
-            return { stop }
+            return { stop, remove }
         },
     })
     const ymir = arena.addPlayer(new Ymir(arena.scene, "nova"), 0, 0)
@@ -46,7 +49,7 @@ function cast() {
     const enemy = (x: number) => arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), x, 0)
     ymir.castAbility()
     const advance = (radius: number) => wave.onUpdate({ getValue: () => radius, progress: radius / wave.to })
-    return { arena, ymir, wave, advance, gain, enemy, events, stop, sprites }
+    return { arena, ymir, wave, advance, gain, enemy, events, stop, remove, sprites }
 }
 
 afterEach(() => {
@@ -55,7 +58,7 @@ afterEach(() => {
 })
 
 it("freezes active units once in the inclusive disk, including summons and late entrants", () => {
-    const { arena, ymir, wave, advance, gain, enemy } = cast()
+    const { arena, ymir, wave, advance, gain, enemy, sprites } = cast()
     const near = enemy(wave.to / 4),
         edge = enemy(wave.to),
         outside = enemy(wave.to + 0.01)
@@ -70,6 +73,13 @@ it("freezes active units once in the inclusive disk, including summons and late 
     previous.start()
     const freeze = vi.spyOn(Freeze.prototype, "start")
     advance(near.x)
+    expect(gain).toHaveBeenCalledTimes(2)
+    // Finish the first pulses before advancing to later contacts, as the animation clock would.
+    const pulses = sprites.filter(sprite => sprite instanceof MagicShieldFx)
+    expect(new Set(pulses).size).toBe(2)
+    for (const sprite of sprites) {
+        if (sprite instanceof ColdHit || sprite instanceof MagicShieldFx) sprite.emit("animationcomplete")
+    }
     expect(summon.frozen).toBe(true)
     expect(edge.frozen).toBeFalsy()
     expect([...near.statusEffects].filter((x) => x instanceof Freeze).map((x) => x.fxSprite)).toEqual([
@@ -87,10 +97,10 @@ it("freezes active units once in the inclusive disk, including summons and late 
     expect(outside.frozen || inactive.frozen).toBeFalsy()
     expect(damage).not.toHaveBeenCalled()
     wave.onComplete()
-    expect(gain).toHaveBeenCalledTimes(1)
-    const total = gain.mock.calls[0][0]
+    expect(gain).toHaveBeenCalledTimes(4)
+    const total = gain.mock.calls.reduce((sum, [value]) => sum + value, 0)
     expect(total).toBeGreaterThan(0)
-    expect(ymir.manaLocked).toBe(true)
+    expect(ymir.manaLocked).toBe(false)
     ymir.loseShield(ymir.shield)
     expect(ymir.manaLocked).toBe(false)
     arena.scene.disposeRoundResources()
@@ -102,16 +112,16 @@ it("freezes active units once in the inclusive disk, including summons and late 
     expect(single.gain.mock.calls[0][0] * 4).toBeCloseTo(total)
 })
 
-it.each(["onComplete", "onStop"] as const)("keeps zero gain and mana lock without targets on %s", (end) => {
-    const { ymir, wave, gain } = cast()
+it.each(["onComplete", "onStop"] as const)("grants nothing without targets on %s", (end) => {
+    const { ymir, wave, gain, sprites } = cast()
     wave[end]()
-    expect(gain).toHaveBeenCalledTimes(1)
-    expect(gain.mock.calls[0][0]).toBe(0)
-    expect([ymir.casting, ymir.moveLocked, ymir.manaLocked]).toEqual([false, false, true])
+    expect(gain).not.toHaveBeenCalled()
+    expect(sprites).toHaveLength(1)
+    expect(ymir.manaLocked).toBe(false)
 })
 
 it("only the passive rolls for a freeze", () => {
-    const { ymir, wave, advance, enemy } = cast()
+    const { ymir, wave, advance, enemy, gain } = cast()
     const attacker = enemy(wave.to + 1)
     const roll = vi.spyOn(RNG, "chance").mockReturnValueOnce(100).mockReturnValueOnce(0)
     advance(wave.to)
@@ -120,6 +130,7 @@ it("only the passive rolls for a freeze", () => {
     ymir.emit("damage-taken", 1, attacker)
     expect(attacker.frozen).toBe(true)
     expect(roll).toHaveBeenCalledTimes(2)
+    expect(gain).not.toHaveBeenCalled()
     wave.onComplete()
 })
 
@@ -131,7 +142,7 @@ it("resolves exactly once even when the sprite is destroyed before contact", () 
     expect(gain).not.toHaveBeenCalled()
     advance(wave.to)
     expect(target.frozen).toBe(true)
-    expect(sprites).toHaveLength(2)
+    expect(sprites).toHaveLength(3)
     wave.onComplete()
     events.emit("gamestate", "idle")
     expect(stop).not.toHaveBeenCalled()
@@ -146,7 +157,9 @@ it("renders the counter radius and selects the frame by elapsed progress during 
     const setFrame = vi.fn()
     Object.assign(front, { setFrame })
     const { frames, animations } = fxTextures.get("fx-freezing-nova")!.customData
-    for (const [radius, progress] of [[wave.to / 2, 0.2], [wave.to * 0.9, 0.55]]) {
+    expect(wave).toMatchObject({ from: 0, to: 260, duration: 4000, ease: "Sine.easeOut" })
+    for (const progress of [0.12, 0.37, 0.5, 0.89]) {
+        const radius = wave.to * Math.sin(progress * Math.PI / 2)
         wave.onUpdate({ getValue: () => radius, progress })
         const frame = animations.play[Math.floor(progress * animations.play.length)]
         expect(setFrame).toHaveBeenLastCalledWith(frame)
@@ -155,38 +168,41 @@ it("renders the counter radius and selects the frame by elapsed progress during 
     wave.onComplete()
 })
 
-it("keeps the released wave alive on death and uses the counter value at the current position", () => {
-    const { ymir, sprites, wave, enemy } = cast()
+it("keeps the released wave at its origin after death", () => {
+    const { ymir, sprites, wave, enemy, advance, gain } = cast()
     const target = enemy(wave.to)
     ymir.active = false
     ymir.emit("died")
     ymir.x = wave.to / 2
     wave.onUpdate({ getValue: () => wave.to / 2, progress: 0.2 })
-    expect(sprites[0].x).toBe(ymir.x)
+    expect(sprites[0].x).toBe(0)
+    expect(target.frozen).toBeFalsy()
+    advance(wave.to)
+    expect(gain).not.toHaveBeenCalled()
     expect(target.frozen).toBe(true)
     wave.onComplete()
     expect(target.frozen).toBe(true)
 })
 
 it.each(["shutdown", "destroy", "dispose", "idle"])("ends pending work on %s", (end) => {
-    const { arena, sprites, wave, advance, events, enemy, ymir, stop, gain } = cast()
+    const { arena, sprites, wave, advance, events, enemy, ymir, stop, remove, gain } = cast()
     const target = enemy(1)
     const front = sprites[0]
     if (end === "dispose") arena.scene.disposeRoundResources()
-    if (end === "destroy") ymir.destroy()
+    if (end === "destroy") events.emit("destroy")
     if (end === "shutdown") events.emit("shutdown")
     if (end === "idle") {
         arena.scene.state = "idle"
         events.emit("gamestate", "idle")
     }
     expect(stop).toHaveBeenCalledTimes(1)
+    expect(remove).toHaveBeenCalledTimes(1)
     expect(front.active).toBe(false)
     expect(events.listenerCount("gamestate")).toBe(0)
-    // Idle resolves the cast, leaving the mana lock until shield break or round disposal.
-    const resolved = end === "idle" ? 1 : 0
-    expect(events.listenerCount("shutdown")).toBe(resolved)
-    expect(ymir.listenerCount("shield-broken")).toBe(resolved)
-    expect(gain).toHaveBeenCalledTimes(resolved)
+    expect(events.listenerCount("shutdown")).toBe(0)
+    expect(events.listenerCount("destroy")).toBe(0)
+    expect(ymir.listenerCount("shield-broken")).toBe(0)
+    expect(gain).not.toHaveBeenCalled()
     expect(ymir.casting || ymir.moveLocked).toBe(false)
     const spriteCount = sprites.length
     arena.scene.state = "fighting"
@@ -195,7 +211,7 @@ it.each(["shutdown", "destroy", "dispose", "idle"])("ends pending work on %s", (
     wave.onStop()
     expect(target.frozen).toBeFalsy()
     expect(sprites).toHaveLength(spriteCount)
-    expect(gain).toHaveBeenCalledTimes(resolved)
+    expect(gain).not.toHaveBeenCalled()
     if (end === "idle") {
         arena.scene.disposeRoundResources()
         expect(ymir.listenerCount("shield-broken")).toBe(0)

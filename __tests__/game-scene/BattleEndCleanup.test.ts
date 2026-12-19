@@ -23,6 +23,9 @@ const { ChainLightningFx } = await import("../../src/game/fx/ChainLightningFx")
 const { Arthas } = await import("../../src/game/creature/classes/Arthas")
 const { FrostStrike } = await import("../../src/game/fx/FrostStrike")
 const { FreezingNovaFx } = await import("../../src/game/fx/FreezingNovaFx")
+const { CrossbowMuzzleFlash } = await import("../../src/game/fx/CrossbowMuzzleFlash")
+const { Arrow } = await import("../../src/game/objects/Projectile/Arrow")
+const { vaniaVisuals } = await import("../../src/game/fx/visual/EffectVisualRegistry")
 const { ProtectiveFrostFx } = await import("../../src/game/fx/ProtectiveFrostFx")
 
 const FRAME_MS = 16
@@ -194,8 +197,14 @@ function armBattle(scenario: ReturnType<typeof createScenario>) {
     Object.assign(scene, { arena: { x: 400, y: 300, width: 800, height: 600 } })
     new FreezingNovaFx(scene as never, 0, 0, 1)
     new ProtectiveFrostFx(scene as never, 100, () => {}).update(.3, .5)
+    const shooter = Object.assign(caster, { getEnemyTeam: () => game.enemyTeam })
+    for (const silver of [false, true]) {
+        new CrossbowMuzzleFlash(scene as never, 20, 30, 0, 2, silver)
+        new Arrow(scene as never, 0, 0, shooter as never, "basic", silver ? vaniaVisuals.bolt : undefined).fireAtAngle(0)
+    }
     new ChainLightningFx(scene as never, { x: 0, y: 0 }, [{ x: 40, y: 40 }])
     Game.prototype.onHitFx.call(scene as never, "lightning", 40, 40)
+    Game.prototype.onHitFx.call(scene as never, "holy", 40, 40)
 
     return { fxs, timerCallback }
 }

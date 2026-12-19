@@ -64,8 +64,6 @@ export class Preloader extends Scene {
 
     loadParticles() {
         this.load.image("blood", "particles/blood.png")
-        // SoulKnife still uses the static image. Arrow loads fx-arrow via EffectVisualRegistry.
-        this.load.image("arrow", "particles/arrow.webp")
         this.load.spritesheet("poison_magic", "particles/poison_magic.png", { frameWidth: 64 })
         this.load.spritesheet("magic_circle", "particles/magic_circle.png", { frameWidth: 192, endFrame: 16 })
         this.load.spritesheet("fog", "particles/fog.png", { frameWidth: 192 })
@@ -79,8 +77,6 @@ export class Preloader extends Scene {
         this.load.spritesheet("holy_cross", "particles/holy_cross.png", { frameWidth: 128 })
         this.load.spritesheet("holy_shield", "particles/holy_shield.png", { frameWidth: 128 })
         this.load.spritesheet("holy_swords", "particles/holy_swords.png", { frameWidth: 128 })
-        this.load.spritesheet("holy_beam", "particles/holy_beam.png", { frameWidth: 128 })
-        this.load.spritesheet("holybolt", "particles/holybolt.png", { frameWidth: 128 })
         this.load.spritesheet("purple_channeling", "particles/purple_channeling.png", { frameWidth: 128 })
         this.load.spritesheet("explosive_pumpkin", "particles/explosive_pumpkin.png", { frameWidth: 256, frameHeight: 128 })
         this.loadHealFx()
