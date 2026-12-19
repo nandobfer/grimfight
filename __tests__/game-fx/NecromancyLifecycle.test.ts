@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest"
+import { clips } from "../../docs/evidence/gri-118/before-canvas-controlled.json"
 import { FakeScene, FakeSprite } from "../support/fakePhaser"
 import { installAnimationClock } from "../support/phaserAnimationClock"
 import { Game } from "../../src/game/scenes/Game"
@@ -22,7 +23,10 @@ function setup() {
     return { scene, game, target, slash: () => new DarkSlashFx(target), circle: () => new MagicCircleFx(game, 40, 80) }
 }
 
-it.each(["slash", "circle"] as const)("plays %s once at scene speed, including a mid-clip change", (kind) => {
+it.each([
+    ["slash", clips.dark_slash.ms],
+    ["circle", clips.magic_circle2.ms],
+] as const)("plays %s for the legacy duration at scene speed, including a mid-clip change", (kind, duration) => {
     for (const speed of [1, 2, "switch"]) {
         const fixture = setup(),
             { game } = fixture
@@ -35,7 +39,6 @@ it.each(["slash", "circle"] as const)("plays %s once at scene speed, including a
         Object.assign(game, { anims: clock.state.animationManager, children: { list: [fx] } })
         clock.state.play(anim.key)
         Game.prototype.setGameSpeed.call(game, speed === 2 ? 2 : 1)
-        const duration = (1000 * anim.frames.length) / anim.frameRate
         const expected = speed === "switch" ? 100 + (duration - 100) / 2 : duration / Number(speed)
         while (fx.active && clock.now < expected + 3) {
             if (speed === "switch" && clock.now === 100) Game.prototype.setGameSpeed.call(game, 2)
