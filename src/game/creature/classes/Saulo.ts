@@ -47,6 +47,7 @@ export class Saulo extends Character {
 
     private readonly gasClouds: SauloGasCloud[] = []
     private gasFx?: SauloPoisonGasFx
+    private releaseGasDisposal?: () => void
     private gasEmitElapsed = 0
     private gasDamageElapsed = 0
     private lastGasPosition?: SauloPoint
@@ -495,7 +496,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     private createGasCloud(x: number, y: number): void {
         const cloud: SauloGasCloud = { x, y, age: 0, alive: true }
         this.gasClouds.push(cloud)
-        this.gasFx ??= new SauloPoisonGasFx(this.scene)
+        if (!this.gasFx) {
+            this.gasFx = new SauloPoisonGasFx(this.scene)
+            this.releaseGasDisposal = this.scene.onRoundDispose(() => this.cleanupGasClouds())
+        }
         this.gasFx.add(cloud)
     }
 
@@ -558,6 +562,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     }
 
     private cleanupGasClouds(): void {
+        this.releaseGasDisposal?.()
+        this.releaseGasDisposal = undefined
         for (const cloud of this.gasClouds) cloud.alive = false
         this.gasClouds.length = 0
         this.gasFx?.destroy()

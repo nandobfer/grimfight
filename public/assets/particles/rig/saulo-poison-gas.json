@@ -2,300 +2,300 @@
   "frames": {
     "saulo-poison-gas-0": {
       "frame": {
-        "x": 215,
-        "y": 311,
-        "w": 61,
-        "h": 55
+        "x": 266,
+        "y": 2,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 16,
-        "y": 21,
-        "w": 61,
-        "h": 55
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-1": {
       "frame": {
-        "x": 151,
-        "y": 311,
-        "w": 62,
-        "h": 60
+        "x": 178,
+        "y": 2,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 15,
-        "y": 18,
-        "w": 62,
-        "h": 60
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-2": {
       "frame": {
-        "x": 77,
-        "y": 311,
-        "w": 72,
-        "h": 64
+        "x": 266,
+        "y": 90,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 9,
-        "y": 16,
-        "w": 72,
-        "h": 64
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-3": {
       "frame": {
-        "x": 2,
-        "y": 311,
-        "w": 73,
-        "h": 69
+        "x": 266,
+        "y": 354,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 14,
-        "w": 73,
-        "h": 69
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-4": {
       "frame": {
-        "x": 238,
-        "y": 236,
-        "w": 74,
-        "h": 72
+        "x": 2,
+        "y": 2,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 12,
-        "w": 74,
-        "h": 72
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-5": {
       "frame": {
-        "x": 158,
-        "y": 159,
-        "w": 75,
-        "h": 74
+        "x": 2,
+        "y": 354,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 11,
-        "w": 75,
-        "h": 74
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-6": {
       "frame": {
-        "x": 80,
-        "y": 159,
-        "w": 76,
-        "h": 74
+        "x": 266,
+        "y": 266,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 11,
-        "w": 76,
-        "h": 74
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-7": {
       "frame": {
-        "x": 82,
-        "y": 236,
-        "w": 76,
-        "h": 73
+        "x": 90,
+        "y": 90,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 11,
-        "w": 76,
-        "h": 73
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-8": {
       "frame": {
-        "x": 160,
-        "y": 236,
-        "w": 76,
-        "h": 72
+        "x": 2,
+        "y": 266,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 9,
-        "y": 12,
-        "w": 76,
-        "h": 72
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-9": {
       "frame": {
-        "x": 2,
-        "y": 236,
-        "w": 78,
-        "h": 73
+        "x": 90,
+        "y": 354,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 12,
-        "w": 78,
-        "h": 73
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-10": {
       "frame": {
-        "x": 73,
-        "y": 81,
-        "w": 78,
-        "h": 75
+        "x": 178,
+        "y": 178,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 10,
-        "w": 78,
-        "h": 75
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-11": {
       "frame": {
-        "x": 153,
-        "y": 81,
-        "w": 78,
-        "h": 75
+        "x": 2,
+        "y": 178,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 10,
-        "w": 78,
-        "h": 75
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-12": {
       "frame": {
-        "x": 233,
-        "y": 81,
-        "w": 77,
-        "h": 75
+        "x": 178,
+        "y": 90,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 9,
-        "y": 10,
-        "w": 77,
-        "h": 75
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-13": {
       "frame": {
-        "x": 2,
-        "y": 159,
-        "w": 76,
-        "h": 75
+        "x": 178,
+        "y": 266,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 10,
-        "y": 10,
-        "w": 76,
-        "h": 75
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-14": {
       "frame": {
-        "x": 225,
-        "y": 2,
-        "w": 74,
-        "h": 76
+        "x": 266,
+        "y": 178,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 11,
-        "y": 10,
-        "w": 74,
-        "h": 76
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
@@ -303,99 +303,99 @@
     "saulo-poison-gas-15": {
       "frame": {
         "x": 2,
-        "y": 2,
-        "w": 74,
-        "h": 77
+        "y": 90,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 11,
-        "y": 10,
-        "w": 74,
-        "h": 77
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-16": {
       "frame": {
-        "x": 78,
-        "y": 2,
-        "w": 73,
-        "h": 77
+        "x": 90,
+        "y": 266,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 12,
-        "y": 10,
-        "w": 73,
-        "h": 77
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-17": {
       "frame": {
-        "x": 153,
+        "x": 90,
         "y": 2,
-        "w": 70,
-        "h": 77
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 14,
-        "y": 10,
-        "w": 70,
-        "h": 77
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-18": {
       "frame": {
-        "x": 2,
-        "y": 81,
-        "w": 69,
-        "h": 76
+        "x": 178,
+        "y": 354,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 15,
-        "y": 10,
-        "w": 69,
-        "h": 76
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
     },
     "saulo-poison-gas-19": {
       "frame": {
-        "x": 235,
-        "y": 159,
-        "w": 69,
-        "h": 74
+        "x": 90,
+        "y": 178,
+        "w": 86,
+        "h": 86
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 14,
-        "y": 11,
-        "w": 69,
-        "h": 74
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
       },
       "rotated": false,
       "trimmed": true
@@ -462,8 +462,8 @@
     },
     "orientation": "radial",
     "size": {
-      "w": 314,
-      "h": 382
+      "w": 354,
+      "h": 442
     },
     "logical": {
       "w": 96,

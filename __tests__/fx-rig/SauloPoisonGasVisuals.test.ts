@@ -53,7 +53,16 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
             }
         }
         expect(maxRadius, `frame ${index} exceeds the contaminated radius`).toBeLessThanOrEqual(SAULO_GAS_RADIUS + 1)
-        expect(maxRadius).toBeGreaterThan(.7 * SAULO_GAS_RADIUS)
+        // Require translucent vapor throughout the outer band in every direction.
+        const rim = SAULO_GAS_RADIUS * rig.resolution
+        for (let i = 0; i < Math.ceil(2 * Math.PI * rim); i++) {
+            const angle = i / rim
+            for (const fraction of [.85, .9, .95]) {
+                const x = Math.floor(w / 2 + Math.cos(angle) * fraction * rim)
+                const y = Math.floor(h / 2 + Math.sin(angle) * fraction * rim)
+                expect(rgba[(y * w + x) * 4 + 3], `frame ${index}, direction ${i}, radius ${fraction}`).toBeGreaterThanOrEqual(12)
+            }
+        }
         const [core, middle, fringe] = bands.map((value, i) => value / counts[i])
         expect(core).toBeGreaterThan(middle)
         expect(middle).toBeGreaterThan(fringe)

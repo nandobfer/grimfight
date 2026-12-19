@@ -80,6 +80,33 @@ it('renews Overdrive without stacking speed or healing and taunts the selected e
     expect(unit.speed).toBeCloseTo(initial)
 })
 
+it('invalidates gas on direct round disposal while fighting, before the next pulse', () => {
+    const {scene,unit,advance,stacks,other} = setup()
+    const register = vi.spyOn(scene, 'onRoundDispose')
+    const clock = new CombatClock()
+    Object.assign(scene, {combatClock: clock})
+    const emit = () => {
+        unit.update(0, interval)
+        unit.x += distance
+        unit.update(0, interval)
+    }
+    emit()
+    scene.disposeRoundResources()
+    expect(scene.state).toBe('fighting')
+    clock.advance(tick)
+    advance(tick)
+    expect(stacks()).toHaveLength(0)
+    expect(stacks(other)).toHaveLength(0)
+    expect(register).toHaveBeenCalledOnce()
+    unit.x = 0
+    emit()
+    expect(register).toHaveBeenCalledTimes(2)
+    clock.advance(tick)
+    advance(tick)
+    expect(stacks(other)).toHaveLength(1)
+    scene.disposeRoundResources()
+})
+
 it('keeps applying after visual destruction and stops at the logical expiration', () => {
     const {scene,unit,advance,stacks} = setup()
     const add = vi.spyOn(scene.add, 'sprite')

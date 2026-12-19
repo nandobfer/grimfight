@@ -195,24 +195,24 @@
     "peak": 41,
     "peakObjects": 43,
     "requests": [
-      "/assets/particles/rig/saulo-poison-gas.png",
-      "/assets/particles/rig/saulo-poison-gas.json"
+      "/assets/particles/rig/saulo-poison-gas.json",
+      "/assets/particles/rig/saulo-poison-gas.png"
     ],
     "metrics": [
       [
-        10.051412429407996,
-        57.400000002235174,
-        90.09999999776483
+        3.09011299439869,
+        9.5,
+        41.30000000074506
       ],
       [
-        4.031920904051618,
-        25.5,
-        75
+        1.422598870144894,
+        5.399999998509884,
+        24.599999997764826
       ],
       [
-        6.019491525356379,
-        47.80000000074506,
-        65.39999999850988
+        1.6675141242537963,
+        3.600000001490116,
+        36
       ]
     ],
     "resources": [
@@ -352,7 +352,7 @@
         30,
         8,
         3,
-        54,
+        55,
         0,
         10
       ],

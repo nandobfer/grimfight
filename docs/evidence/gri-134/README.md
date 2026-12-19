@@ -13,11 +13,21 @@
 
 Todos os contratos de combate descritos abaixo foram preservados, incluindo `applyGasPulse`. A comparação usa a mesma cena e os mesmos controles nas duas revisões. `reset.mjs` confirmou quatro ciclos de 14 nuvens, pausa sem avanço, zero resíduos e zero ouvintes adicionais. O diagnóstico de raio permite observar a transição de transparência perto do limite lógico, que continua inclusivo.
 
-Página 314 × 382, 202.095 bytes PNG e 8.172 bytes JSON. RGBA do gás: 567.944 → 479.792 bytes. Total: 37.349.700 → 37.261.548 bytes (35,54 MiB), ainda acima da referência de 30 MiB. Um pedido de cada arquivo. Sem novas pré-cargas ou remoções nesta revisão. Os demais atlas permaneceram idênticos.
+### Revisão da versão 2
+
+**F1 — descarte direto.** `SauloPoisonCombatFlow.test.ts` emite duas nuvens, executa `disposeRoundResources()` mantendo `fighting` e avança o relógio até o próximo pulso. Antes da correção, o inimigo no limite recebia um `Dot`. Agora os dois alvos ficam sem veneno. Um único registro por controlador em `onRoundDispose` invalida as nuvens e libera os sprites. Uma nova emissão volta a aplicar veneno. Destruir apenas o sprite ou matar Saulo preserva o gás ativo.
+
+**F2 — alcance.** A camada difusa acompanha os volumes irregulares no mesmo sprite. O teste percorre 264 direções a 85%, 90% e 95% do raio em cada um dos 20 quadros, exigindo alfa mínimo de 12/255. A emissão anterior já falhava na primeira amostra (alfa zero). No Canvas Econômico, sem luz dinâmica, veja a [emissão isolada](v2/isolated.png) e seu [raio](v2/isolated-radius.png), e o [pico de sobreposição](v2/crossing.png) com os [raios](v2/crossing-radius.png). O roteiro posiciona um sprite no primeiro quadro em área livre só depois de medir e restaura a cena antes de avançar.
+
+O recorte maior aumentou o custo RGBA do gás de 479.792 para 625.872 bytes (354 × 442, PNG de 286.417 bytes e JSON de 8.143 bytes). Total: 37.261.548 → 37.407.628 bytes (35,67 MiB), acima da referência de 30 MiB. Um pedido de cada arquivo. Sem novas pré-cargas ou remoções nesta revisão. Os demais atlas permaneceram idênticos.
+
+**F3 — custo no pico.** `combat.mjs after canvas` congela o passo 302 em Econômico, velocidade 2×. Mantém a câmera, os quadros e as posições dos 41 sprites. Após aquecimento, alterna a ordem visível/oculto em 24 pares de lotes de oito renderizações da mesma cena. Cada renderização inclui a leitura de um pixel para forçar a execução do desenho no Canvas. O relógio e a física ficam parados. Sem outro contêiner Playwright ativo ao iniciar a coleta.
+
+Medianas por renderização: **2,44 ms oculto**, **6,06 ms visível**; mediana das diferenças pareadas: **+3,64 ms**. Os pares `[oculto, visível]` em ms estão em `after.peakCost` do [JSON](v2/canvas.json). Esse custo inclui a sincronização do Canvas no Chromium do contêiner. A medição não determina a causa da variação entre execuções antigas nem estima o desempenho em GPU física.
 
 Para reproduzir, siga a seção Reprodução abaixo com `90253174` em 19135, a versão 2 em 19134, diretório temporário `/tmp/opencode/gri134-v2` e os scripts atuais. A comparação grava em `v2/`. Para reproduzir os dados históricos de 18135/18134, use os scripts de `90253174`.
 
-Nas duas cenas houve igualdade nos 480 passos, 143 emissões e 407 eventos de dano (201 de gás, 1.105,5 de dano). Com pico de 41 nuvens, `perRoundFx` caiu de 46 para 43 objetos. Passo médio em Canvas: 3,48 → 11,27 ms; em WebGL SwiftShader: 16,27 → 10,05 ms. As execuções tiveram concorrência variável no servidor, incluindo testes e exportações. Os tempos incluem agendamento e excluem leitura para captura; não isolam o efeito nem medem GPU física. Os JSON acima incluem p95 e p99.
+Nas duas cenas houve igualdade nos 480 passos, 143 emissões e 407 eventos de dano (201 de gás, 1.105,5 de dano). Com pico de 41 nuvens, `perRoundFx` caiu de 46 para 43 objetos. Os JSON acima também guardam média, p95 e p99 do cenário completo em `metrics`, misturando velocidades, presets e quantidades de nuvens. A medição separada do pico fica em `peakCost`.
 
 Passaram os 88 arquivos da suíte indicada abaixo e `pnpm atlas:fx --check`. Em cópia isolada, as nove mutações foram detectadas: recriar Graphics, adicionar sprite auxiliar, sobrescrever escala com largura recortada, duplicar aplicação, pulsar na expiração, terminar no último quadro, limpar ao morrer, usar RNG global e omitir a remoção do grupo.
 

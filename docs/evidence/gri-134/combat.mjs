@@ -44,6 +44,51 @@ try {
         s.physics.world.setFPS(60)
         s.physics.world._elapsed=0
         const events=[],emissions=[],frames=[],samples=[],route=[],resources=[]
+        let peakCost, coverage
+        // Re-render the frozen Canvas scene without advancing physics, clocks or animations.
+        function measurePeak(parts) {
+            const draw=()=>{
+                game.renderer.preRender()
+                game.scene.render(game.renderer)
+                game.renderer.postRender()
+                game.canvas.getContext('2d').getImageData(0,0,1,1)
+            }
+            const batch=visible=>{
+                for(const sprite of parts)sprite.setVisible(visible)
+                const start=now()
+                for(let i=0;i<8;i++)draw()
+                return (now()-start)/8
+            }
+            const pairs=[]
+            batch(false);batch(true)
+            for(let i=0;i<24;i++){
+                const first=batch(i%2===0),second=batch(i%2!==0)
+                pairs.push(i%2?[first,second]:[second,first]) // hidden, visible
+            }
+            const median=values=>{
+                values.sort((a,b)=>a-b)
+                return (values[11]+values[12])/2
+            }
+            const shot=(sprites)=>{
+                draw()
+                ctx.drawImage(game.canvas,-104,-240)
+                const raw=canvas.toDataURL().split(',')[1]
+                for(const sprite of sprites){
+                    const p=s.camera.matrix.transformPoint(sprite.x-s.camera.scrollX,sprite.y-s.camera.scrollY)
+                    ctx.strokeStyle='#ff60bd';ctx.beginPath();ctx.arc(p.x-104,p.y-240,radius*s.camera.zoom,0,Math.PI*2);ctx.stroke()
+                }
+                return [raw,canvas.toDataURL().split(',')[1]]
+            }
+            const crossing=shot(parts)
+            const [one]=parts, {x,y,frame}=one
+            for(const sprite of parts)sprite.setVisible(sprite===one)
+            one.setPosition(230,395).setFrame(s.textures.get(key).customData.animations.play[0])
+            coverage=[...shot([one]),...crossing]
+            one.setPosition(x,y).setFrame(frame.name)
+            for(const sprite of parts)sprite.setVisible(true)
+            draw()
+            return {step,count:parts.length,preset:'low',hidden:median(pairs.map(p=>p[0])),visible:median(pairs.map(p=>p[1])),pairedDelta:median(pairs.map(([a,b])=>b-a)),pairs}
+        }
         units.forEach((u,i)=>{
             if(i>=3)u.withTargetUpdate=u.newTarget=()=>{}
             u.stopMoving()
@@ -95,6 +140,7 @@ try {
             peakObjects=Math.max(peakObjects,s.perRoundFx.getLength())
             route.push([step,a.x,a.y,a.speed,a.health,clouds.length])
             if(step>15 && step<370)samples.push([end-start,render-start,end-render])
+            if(after && mode==='canvas' && step===302)peakCost=measurePeak(parts)
             if(step%6===0){
                 ctx.drawImage(game.canvas,-104,-240)
                 if(step===180)for(const cloud of clouds){
@@ -112,9 +158,16 @@ try {
             const v=samples.map(row=>row[i]).sort((a,b)=>a-b)
             return [v.reduce((a,b)=>a+b)/v.length,v[Math.floor(v.length*.95)],v[Math.floor(v.length*.99)]]
         })
-        return {events,emissions,frames,peak,peakObjects,requests,route,metrics,resources}
+        if(peakCost && peakCost.count!==peak)throw Error('not peak load')
+        return {events,emissions,frames,peak,peakObjects,requests,route,metrics,resources,peakCost,coverage}
     },{label,mode})
     const path=`/out/${label}-${mode}`
+    if(data.coverage){
+        const names=['isolated','isolated-radius','crossing','crossing-radius']
+        data.coverage.forEach((f,i)=>writeFileSync(`/out/${names[i]}.png`,Buffer.from(f,'base64')))
+        delete data.coverage
+        console.log(data.peakCost)
+    }
     writeFileSync(path+'.json',JSON.stringify(data))
     frames.forEach((f,i)=>writeFileSync(`${path}-${i}.png`,Buffer.from(f,'base64')))
     console.log(data.events.length,data.emissions.length,data.peak,data.peakObjects,data.metrics)

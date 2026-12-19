@@ -11,6 +11,12 @@ export function gasDefs(p: FxPalette) {
         </radialGradient>`
     return `${gradient('haze', p.deep, p.shade)}${gradient('billow', p.acid, p.gel)}
         ${gradient('curl', p.glint, p.acid)}${gradient('fringe', p.gel, p.deep)}
+        <radialGradient id="mist">
+            <stop stop-color="${p.deep}" stop-opacity=".12"/>
+            <stop offset=".68" stop-color="${p.gel}" stop-opacity=".105"/>
+            <stop offset=".94" stop-color="${p.gel}" stop-opacity=".061"/>
+            <stop offset="1" stop-color="${p.gel}" stop-opacity="0"/>
+        </radialGradient>
         <filter id="drift" x="-50%" y="-50%" width="200%" height="200%">
             <feTurbulence type="fractalNoise" baseFrequency=".075" numOctaves="3" seed="134" result="noise"/>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="15" xChannelSelector="R" yChannelSelector="G"/>
@@ -26,7 +32,8 @@ export function vaporBank(radius: number, fill: string, count: number, reach: nu
             const phase = random() * Math.PI * 2
             const spin = (i % 2 ? 1 : -1) * t * (3 + random() * 4)
             const angle = (i + random() * .7) * Math.PI * 2 / count + spin * .19
-            const lane = radius * reach * (.79 + .21 * random()) * (.76 + .24 * expansion + .08 * Math.sin(phase + spin))
+            const spread = fill === 'fringe' ? 1 : .76 + .24 * expansion
+            const lane = radius * reach * (.79 + .21 * random()) * (spread + .08 * Math.sin(phase + spin))
             const width = radius * size * (.75 + random() * .25) * (.76 + .24 * expansion)
             const opacity = (.56 + random() * .44) * (1 - Math.max(0, t - .78) * random() * 4)
             const curls = Array.from({length: 8}, (_, j) => {

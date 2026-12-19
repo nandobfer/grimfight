@@ -46,7 +46,10 @@ try {
             game.step(performance.now(),interval)
             if(owner.gasClouds[0].age!==age)throw Error('advanced while paused')
             scene.sys.resume()
-            if(round%2) scene.disposeRoundResources()
+            if(round%2) {
+                scene.disposeRoundResources()
+                if(scene.state!=='fighting'||owner.gasClouds.length||owner.gasFx)throw Error('gas survived disposal')
+            }
             scene.state='idle'
             owner.onGasLifecycle(0,interval)
             owner.refreshStats()

@@ -93,6 +93,7 @@ function setup() {
     const added: unknown[] = [], removed: unknown[] = []
     const scene = {
         events: new EventEmitter(),
+        onRoundDispose: () => vi.fn(),
         state: "fighting", enemyTeam: { getChildren: () => [enemy] }, arenaBounds:{left:0,top:0,right:200,bottom:150},
         grid: { cellW: 50, cellH: 50, cols: 4, rows: 3, cellToCenter: () => ({ x: 25, y: 25 }) },
         physics: { velocityFromAngle: (degrees: number, speed: number, velocity: { x: number; y: number }) => {

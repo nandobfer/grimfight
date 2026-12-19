@@ -16,7 +16,7 @@ for (const mode of process.argv[3] ? [process.argv[3]] : ['canvas', 'webgl']) {
     }
     const gas = after.events.filter(row => row[3] === 'Poison Gas')
     assert.ok(gas.length)
-    const stats = ({peak,peakObjects,requests,metrics,resources}) => ({peak,peakObjects,requests,metrics,resources})
+    const stats = ({peak,peakObjects,requests,metrics,resources,peakCost}) => ({peak,peakObjects,requests,metrics,resources,peakCost})
     summary[mode] = { frames: after.route.length, emissions: after.emissions.length, hits: after.events.length,
         gasHits: gas.length, gasDamage: gas.reduce((sum,row)=>sum+row[5],0), before: stats(before), after: stats(after) }
     const frames = []
