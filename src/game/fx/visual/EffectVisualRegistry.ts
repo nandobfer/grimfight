@@ -102,3 +102,9 @@ export const chichiVisuals = {
     receiver: new JsonAtlasEffectVisualDefinition("renewing-mist-receiver", "fx-renewing-mist-receiver", "receiver"),
 }
 for (const visual of Object.values(chichiVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const ragnarosVisuals = {
+    body: new JsonAtlasEffectVisualDefinition("ragnaros-lava", "fx-ragnaros-lava", "body"),
+    cone: new JsonAtlasEffectVisualDefinition("ragnaros-lava-cone", "fx-ragnaros-lava-cone", "retaliation"),
+}
+for (const visual of Object.values(ragnarosVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

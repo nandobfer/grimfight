@@ -1,0 +1,550 @@
+{
+  "frames": {
+    "ragnaros-lava-0": {
+      "frame": {
+        "x": 64,
+        "y": 476,
+        "w": 60,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 19,
+        "w": 60,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-1": {
+      "frame": {
+        "x": 2,
+        "y": 297,
+        "w": 60,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 16,
+        "w": 60,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-2": {
+      "frame": {
+        "x": 2,
+        "y": 155,
+        "w": 60,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 60,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-3": {
+      "frame": {
+        "x": 64,
+        "y": 2,
+        "w": 60,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 60,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-4": {
+      "frame": {
+        "x": 64,
+        "y": 388,
+        "w": 60,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 18,
+        "w": 60,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-5": {
+      "frame": {
+        "x": 2,
+        "y": 432,
+        "w": 60,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 18,
+        "w": 60,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-6": {
+      "frame": {
+        "x": 2,
+        "y": 519,
+        "w": 60,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 20,
+        "w": 60,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-7": {
+      "frame": {
+        "x": 2,
+        "y": 343,
+        "w": 60,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 17,
+        "w": 60,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-8": {
+      "frame": {
+        "x": 64,
+        "y": 204,
+        "w": 60,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 60,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-9": {
+      "frame": {
+        "x": 64,
+        "y": 297,
+        "w": 60,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 16,
+        "w": 60,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-10": {
+      "frame": {
+        "x": 64,
+        "y": 106,
+        "w": 60,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 60,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-11": {
+      "frame": {
+        "x": 64,
+        "y": 54,
+        "w": 60,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 60,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-12": {
+      "frame": {
+        "x": 2,
+        "y": 476,
+        "w": 60,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 19,
+        "w": 60,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-13": {
+      "frame": {
+        "x": 64,
+        "y": 251,
+        "w": 60,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 16,
+        "w": 60,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-14": {
+      "frame": {
+        "x": 64,
+        "y": 155,
+        "w": 60,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 60,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-15": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 60,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 60,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-16": {
+      "frame": {
+        "x": 2,
+        "y": 388,
+        "w": 60,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 18,
+        "w": 60,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-17": {
+      "frame": {
+        "x": 64,
+        "y": 432,
+        "w": 60,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 18,
+        "w": 60,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-18": {
+      "frame": {
+        "x": 64,
+        "y": 519,
+        "w": 60,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 20,
+        "w": 60,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-19": {
+      "frame": {
+        "x": 64,
+        "y": 343,
+        "w": 60,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 17,
+        "w": 60,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-20": {
+      "frame": {
+        "x": 2,
+        "y": 204,
+        "w": 60,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 60,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-21": {
+      "frame": {
+        "x": 2,
+        "y": 251,
+        "w": 60,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 16,
+        "w": 60,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-22": {
+      "frame": {
+        "x": 2,
+        "y": 106,
+        "w": 60,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 60,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ragnaros-lava-23": {
+      "frame": {
+        "x": 2,
+        "y": 54,
+        "w": 60,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 60,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "ragnaros-lava-0",
+      "ragnaros-lava-1",
+      "ragnaros-lava-2",
+      "ragnaros-lava-3",
+      "ragnaros-lava-4",
+      "ragnaros-lava-5",
+      "ragnaros-lava-6",
+      "ragnaros-lava-7",
+      "ragnaros-lava-8",
+      "ragnaros-lava-9",
+      "ragnaros-lava-10",
+      "ragnaros-lava-11",
+      "ragnaros-lava-12",
+      "ragnaros-lava-13",
+      "ragnaros-lava-14",
+      "ragnaros-lava-15",
+      "ragnaros-lava-16",
+      "ragnaros-lava-17",
+      "ragnaros-lava-18",
+      "ragnaros-lava-19",
+      "ragnaros-lava-20",
+      "ragnaros-lava-21",
+      "ragnaros-lava-22",
+      "ragnaros-lava-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 24,
+      "fps": 20,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ],
+        [
+          "drip",
+          0.5
+        ]
+      ],
+      "duration": 1200
+    }
+  },
+  "meta": {
+    "id": "ragnaros-lava",
+    "version": 1,
+    "seed": 131,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.75
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 126,
+      "h": 561
+    },
+    "logical": {
+      "w": 80,
+      "h": 72
+    },
+    "uniqueFrames": 24
+  }
+}

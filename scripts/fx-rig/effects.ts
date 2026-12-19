@@ -51,6 +51,9 @@ import { fireRaySource } from '../../assets-src/fx/fire-ray-source/fire-ray-sour
 import { fireRaySegment } from '../../assets-src/fx/fire-ray-segment/fire-ray-segment.fx.ts'
 import { fireRayTip } from '../../assets-src/fx/fire-ray-tip/fire-ray-tip.fx.ts'
 
+import { ragnarosLava } from '../../assets-src/fx/ragnaros-lava/ragnaros-lava.fx.ts'
+import { ragnarosLavaCone } from '../../assets-src/fx/ragnaros-lava-cone/ragnaros-lava-cone.fx.ts'
+
 export const effects = [
     fireball,
     firehit,
@@ -93,5 +96,7 @@ export const effects = [
     flamingOrb,
     melisandreFireAura,
     flameSlash,
+    ragnarosLava,
+    ragnarosLavaCone,
     fireRaySource, fireRaySegment, fireRayTip,
 ]
