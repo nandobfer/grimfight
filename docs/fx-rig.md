@@ -2,6 +2,10 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Lava de Ragnaros (GRI-131)
+
+`ragnarosVisuals` registra `ragnaros-lava` (loop da criatura) e `ragnaros-lava-cone` (retaliação). `parts/lava.ts` reúne a crosta, as gotas e o gradiente de magma sobre a paleta de `parts/fire.ts`. A exportação recorta os jatos e as partículas pelo setor circular definido em `RagnarosLavaRetaliation.ts`. O pivô fica no vértice e a abertura aparece no primeiro quadro. A escala do registro converte a resolução para pixels do mundo. O runtime gira o jato na direção resolvida e acompanha apenas a lava corporal em `postupdate`. Os dois sprites dispensam física e luz própria. [Combate e reprodução](evidence/gri-131/README.md).
+
 ## Ki Clone (GRI-126)
 
 `parts/ki.ts` fornece folhas, fitas, arcos e núcleos de energia. `chichiVisuals` reúne `ki-clone-arrival`, `ki-clone-departure`, `wind-razor`, `wind-breeze` e `renewing-mist-{source,pulse,receiver}`. Os realces estão na arte. Só o orbe pede luz dinâmica; a atualização acompanha o sprite depois da física. O canal mantém as curvas e a posição dos pulsos em runtime. As texturas antigas `wind` e `wind2` continuam disponíveis para `SoothingMist` e `WindProjectileFx`.

@@ -314,7 +314,21 @@
       "json": 9200,
       "w": 186,
       "h": 272
+    },
+    "ragnaros-lava": {
+      "rgba": 282744,
+      "png": 72591,
+      "json": 9392,
+      "w": 126,
+      "h": 561
+    },
+    "ragnaros-lava-cone": {
+      "rgba": 630416,
+      "png": 201893,
+      "json": 4165,
+      "w": 961,
+      "h": 164
     }
   },
-  "runtimeRgba": 30280280
+  "runtimeRgba": 31193440
 }

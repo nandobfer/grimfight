@@ -4,11 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { existsSync } from "node:fs"
 import { join } from "node:path"
 
-const phaser = await vi.hoisted(async () => {
+const { phaser, FakeEmitter, FakeGroup } = await vi.hoisted(async () => {
+    // Load the group helpers before installing the creature runtime: fakePhaser also sets globalThis.Phaser.
+    const { FakeEmitter, FakeGroup } = await import("../support/fakePhaser")
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     const runtime = createPhaserRuntimeStub()
     ;(globalThis as Record<string, unknown>).Phaser = runtime
-    return runtime
+    return { phaser: runtime, FakeEmitter, FakeGroup }
 })
 
 vi.mock("phaser", () =>
@@ -25,7 +27,9 @@ import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { Ragnaros } from "../../src/game/creature/classes/Ragnaros"
-import { RAGNAROS_LAVA_RETALIATION_FX_DURATION_MS, RAGNAROS_LAVA_RETALIATION_RANGE } from "../../src/game/creature/classes/RagnarosLavaRetaliation"
+import { RAGNAROS_LAVA_RETALIATION_RANGE } from "../../src/game/creature/classes/RagnarosLavaRetaliation"
+import { ragnarosVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EventBus } from "../../src/game/tools/EventBus"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
@@ -33,13 +37,13 @@ import { getJsonAtlasImpactFrames, type JsonAtlasData } from "../../src/game/cre
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { createCombatArena } from "../support/combatArena"
 import { committedAtlasJson } from "../support/creatureWorld"
-import { permissive } from "../support/phaserRuntimeStub"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 const attacks = ["attacking1", "attacking2"] as const
 const registered = CreatureVisualRegistry.get("ragnaros")!
 
 afterEach(() => {
+    EventBus.emit("gamestate", "idle")
     CreatureVisualRegistry.register("ragnaros", registered)
     vi.restoreAllMocks()
 })
@@ -52,7 +56,66 @@ function spyGameplayRng() {
         .map((key) => vi.spyOn(rnd as Record<string, (...args: unknown[]) => unknown>, key))
 }
 
+function lavaArena() {
+    const arena = createCombatArena()
+    const { scene } = arena
+    const events = new FakeEmitter()
+    const perRoundFx = new FakeGroup()
+    Object.assign(scene, { events, perRoundFx, combatClock: new CombatClock() })
+    const sprites = vi.spyOn(scene.add, "sprite")
+    const rag = arena.addPlayer(CharacterRegistry.create("ragnaros", scene, "rag"), 100, 100)
+    function onlySprite(key: string) {
+        const matches = sprites.mock.calls.flatMap((args, i) => args[2] === key ? [sprites.mock.results[i].value] : [])
+        expect(matches).toHaveLength(1)
+        return matches[0] as Phaser.GameObjects.Sprite
+    }
+    return { arena, scene, events, perRoundFx, rag, onlySprite }
+}
+
 describe("Ragnaros on the rig atlas (GRI-71)", () => {
+    it("creates one body loop through the registry and keeps it attached until destruction", () => {
+        const { rag, events, onlySprite } = lavaArena()
+        const body = onlySprite(ragnarosVisuals.body.textureKey)
+        for (const y of [180, 250]) {
+            rag.refreshStats()
+            rag.setPosition(225, y)
+            events.emit("postupdate")
+            expect(onlySprite(ragnarosVisuals.body.textureKey)).toBe(body)
+            expect([body.active, body.visible, body.x, body.y]).toEqual([true, true, rag.x, rag.y])
+        }
+        const destroyed = vi.fn()
+        body.once("destroy", destroyed)
+        rag.destroy()
+        expect(destroyed).toHaveBeenCalledTimes(1)
+        expect(body.active).toBe(false)
+    })
+
+    it("disposes the active retaliation through the round group without idle and keeps the body loop", () => {
+        const { arena, scene, events, perRoundFx, rag, onlySprite } = lavaArena()
+        const enemy = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 150, 86)
+        const body = onlySprite(ragnarosVisuals.body.textureKey)
+        const shutdown = events.listenerCount("shutdown")
+        const states = EventBus.listenerCount("gamestate")
+        rag.takeDamage(1, enemy, "true")
+        const cone = onlySprite(ragnarosVisuals.cone.textureKey)
+        expect(cone.active).toBe(true)
+        expect(perRoundFx.children.has(cone)).toBe(true)
+        const emit = vi.spyOn(EventBus, "emit")
+        scene.disposeRoundResources()
+        expect(emit).not.toHaveBeenCalledWith("gamestate", "idle")
+        expect(scene.state).toBe("fighting")
+        expect(perRoundFx.children.size).toBe(0)
+        expect(cone.active).toBe(false)
+        expect(cone.listenerCount("animationcomplete")).toBe(0)
+        expect(cone.listenerCount("animationstop")).toBe(0)
+        expect(events.listenerCount("shutdown")).toBe(shutdown)
+        expect(EventBus.listenerCount("gamestate")).toBe(states)
+        rag.setPosition(200, 200)
+        events.emit("postupdate")
+        expect([body.active, body.x, body.y]).toEqual([true, rag.x, rag.y])
+        rag.destroy()
+    })
+
     it("alternates the two strikes per unit without drawing from the gameplay RNG", () => {
         const arena = createCombatArena()
         const ragnaros = arena.addPlayer(CharacterRegistry.create("ragnaros", arena.scene, "ragnaros-a")) as Ragnaros
@@ -120,66 +183,21 @@ describe("Ragnaros on the rig atlas (GRI-71)", () => {
         expect(behind.health).toBe(before.behind)
     })
 
-    it("the lava cone is drawn from his chest toward the attacker, as the tween draws it", () => {
+    it.each([0, 1, 2, 3, 4, 5, 6, 7])("anchors the cone at the chest toward heading %i/8", (i) => {
         const arena = createCombatArena()
         const { scene } = arena
         Object.assign(scene, { combatClock: new CombatClock() })
-        const ragnaros = arena.addPlayer(CharacterRegistry.create("ragnaros", scene, "ragnaros"), 100, 100) as Ragnaros
-        // A diagonal attacker: a shifted or turned cone cannot point at it by chance.
-        const attacker = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 100 + RAGNAROS_LAVA_RETALIATION_RANGE * 0.35, 100 + RAGNAROS_LAVA_RETALIATION_RANGE * 0.25)
-
-        // What the cone graphic is asked to draw (the FX graphics created from now on), and its tween.
-        type Point = { x: number; y: number }
-        const drawings: { moveTo: Point[]; lineTo: Point[] }[] = []
-        const graphics = () => {
-            const drawing = { moveTo: [] as Point[], lineTo: [] as Point[] }
-            drawings.push(drawing)
-            const graphic: Record<string, unknown> = permissive({
-                setDepth: () => graphic,
-                setBlendMode: () => graphic,
-                clear: () => {
-                    drawing.moveTo.length = 0
-                    drawing.lineTo.length = 0
-                    return graphic
-                },
-                moveTo: (x: number, y: number) => (drawing.moveTo.push({ x, y }), graphic),
-                lineTo: (x: number, y: number) => (drawing.lineTo.push({ x, y }), graphic),
-            })
-            return graphic
-        }
-        const counters: { duration?: number; onUpdate?: (tween: { getValue(): number }) => void }[] = []
-        Object.assign(scene, {
-            add: permissive({ graphics }),
-            tweens: permissive({ addCounter: (config: (typeof counters)[number]) => (counters.push(config), permissive({ stop() {} })) }),
-        })
-
-        // The runtime stub has no easing table: Phaser's cubic ease-out, which the cone frames use.
-        const math = (phaser as unknown as { Math: Record<string, unknown> }).Math
-        math.Easing ??= { Cubic: { Out: (value: number) => 1 - (1 - value) ** 3 } }
-
-        ragnaros.takeDamage(attacker.attackDamage, attacker, "physical")
-        // The eruption's tween (other counters, such as damage numbers, may run too).
-        const eruptions = counters.filter((config) => config.duration === RAGNAROS_LAVA_RETALIATION_FX_DURATION_MS)
-        expect(eruptions).toHaveLength(1)
-        for (const progress of [0.25, 0.6, 1]) {
-            for (const drawing of drawings) drawing.moveTo.length = drawing.lineTo.length = 0
-            eruptions[0].onUpdate!({ getValue: () => progress })
-            const drawn = drawings.filter((drawing) => drawing.moveTo.length > 0)
-            expect(drawn).toHaveLength(1)
-            const [cone] = drawn
-            const [origin] = cone.moveTo
-            // From the lava origin of the class, inside his frame above the feet (origin 0.5, 0.75 of 64x64).
-            expect(origin).toEqual((ragnaros as unknown as { getLavaOrigin(): Point }).getLavaOrigin())
-            expect(Math.abs(origin.x - ragnaros.x)).toBeLessThanOrEqual(ragnaros.width / 2)
-            expect(origin.y).toBeLessThan(ragnaros.y)
-            expect(origin.y).toBeGreaterThanOrEqual(ragnaros.y - ragnaros.height * ragnaros.originY)
-            // Toward the attacker: the drawn outline's center lies in the attacker's direction.
-            const center = cone.lineTo.reduce((sum, point) => ({ x: sum.x + point.x / cone.lineTo.length, y: sum.y + point.y / cone.lineTo.length }), { x: 0, y: 0 })
-            const heading = Math.atan2(center.y - origin.y, center.x - origin.x)
-            const expected = Math.atan2(attacker.y - origin.y, attacker.x - origin.x)
-            const off = Math.abs(Math.atan2(Math.sin(heading - expected), Math.cos(heading - expected)))
-            expect(off, `progress ${progress}`).toBeLessThan(Math.PI / 12)
-        }
+        const rag = arena.addPlayer(new Ragnaros(scene, "rag"), 100, 100)
+        const angle = i * Math.PI / 4
+        const enemy = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 100 + 50 * Math.cos(angle), 86 + 50 * Math.sin(angle))
+        const sprites = vi.spyOn(scene.add, "sprite")
+        rag.takeDamage(1, enemy, "true")
+        const { textureKey, firstFrame } = ragnarosVisuals.cone
+        expect(sprites).toHaveBeenCalledWith(100, 86, textureKey, firstFrame)
+        const cone = sprites.mock.results[sprites.mock.calls.findIndex(args => args[2] === textureKey)].value
+        expect(Math.cos(cone.rotation)).toBeCloseTo(Math.cos(angle))
+        expect(Math.sin(cone.rotation)).toBeCloseTo(Math.sin(angle))
+        expect(cone.scaleX * scene.textures.get(textureKey).customData.meta.resolution).toBeCloseTo(1)
     })
 
     it("shows the rig portrait with the atlas ", () => {
