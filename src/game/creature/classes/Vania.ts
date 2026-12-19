@@ -1,4 +1,5 @@
 import { CrossbowMuzzleFlash } from "../../fx/CrossbowMuzzleFlash"
+import { vaniaVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Game } from "../../scenes/Game"
 import { acquireDynamicLight } from "../../systems/Graphics/SceneGraphics"
@@ -56,8 +57,8 @@ export class Vania extends Character {
 
         this.attacksCount += 1
 
-        const arrow = new Arrow(this.scene, this.x, this.y, this)
         const silver = this.attacksCount === 3
+        const arrow = new Arrow(this.scene, this.x, this.y, this, "basic", silver ? vaniaVisuals.bolt : undefined)
 
         if (silver) {
             this.attacksCount = 0
@@ -66,7 +67,7 @@ export class Vania extends Character {
         }
 
         arrow.fire(this.target)
-        this.flashCrossbow(arrow.rotation, silver)
+        if (arrow.active) this.flashCrossbow(arrow.rotation, silver)
     }
 
     /** With the rig atlas, a short flash marks the drawn crossbow firing. */
@@ -76,33 +77,18 @@ export class Vania extends Character {
         return new CrossbowMuzzleFlash(this.scene, muzzle.x, muzzle.y, angle, this.depth + 1, silver)
     }
 
-    makeSilverBolt(arrow: Arrow, from: { x: number; y: number } = this) {
-        arrow.setPipeline("Light2D")
-        const light = acquireDynamicLight(this.scene, from.x, from.y, 45, 0xffffff, 10, () => {
+    makeSilverBolt(arrow: Arrow) {
+        const light = acquireDynamicLight(this.scene, arrow.x, arrow.y, 45, 0xffffff, 10, () => {
             // taken back by a preset switch: the bolt keeps flying unlit
             if (arrow.light === light) arrow.light = undefined
         })
         arrow.light = light
-        // arrow.setScale(0.15, 0.15)
         arrow.onHit = (target) => {
             const { value, crit } = this.calculateDamage(this.attackDamage + this.abilityPower * 0.7)
             target.takeDamage(value, this, "true", crit, true, this.abilityName, "basic-attack")
             this.onHit(target)
             arrow.destroy()
         }
-
-        const handleUpdate = () => {
-            if (arrow.active && arrow.light) {
-                arrow.light.setPosition(arrow.x, arrow.y)
-            }
-        }
-        this.scene.events.on("update", handleUpdate)
-        arrow.once("destroy", () => {
-            this.scene.events.off("update", handleUpdate)
-            if (arrow?.light) {
-                arrow.light = undefined
-            }
-        })
     }
 
     override refreshStats(): void {

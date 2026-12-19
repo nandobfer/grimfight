@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "silver-bolt-0": {
+      "frame": {
+        "x": 226,
+        "y": 254,
+        "w": 84,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 72,
+        "y": 4,
+        "w": 84,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-1": {
+      "frame": {
+        "x": 2,
+        "y": 212,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-2": {
+      "frame": {
+        "x": 157,
+        "y": 128,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-3": {
+      "frame": {
+        "x": 157,
+        "y": 212,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-4": {
+      "frame": {
+        "x": 157,
+        "y": 44,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-5": {
+      "frame": {
+        "x": 157,
+        "y": 2,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-6": {
+      "frame": {
+        "x": 157,
+        "y": 170,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-7": {
+      "frame": {
+        "x": 2,
+        "y": 86,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-9": {
+      "frame": {
+        "x": 2,
+        "y": 170,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-10": {
+      "frame": {
+        "x": 2,
+        "y": 128,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-11": {
+      "frame": {
+        "x": 2,
+        "y": 44,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-12": {
+      "frame": {
+        "x": 157,
+        "y": 44,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-13": {
+      "frame": {
+        "x": 157,
+        "y": 86,
+        "w": 153,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 153,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-14": {
+      "frame": {
+        "x": 2,
+        "y": 254,
+        "w": 133,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 4,
+        "w": 133,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-15": {
+      "frame": {
+        "x": 137,
+        "y": 254,
+        "w": 87,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 4,
+        "w": 87,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "silver-bolt-0",
+      "silver-bolt-1",
+      "silver-bolt-2",
+      "silver-bolt-3",
+      "silver-bolt-4",
+      "silver-bolt-5",
+      "silver-bolt-6",
+      "silver-bolt-7",
+      "silver-bolt-8",
+      "silver-bolt-9",
+      "silver-bolt-10",
+      "silver-bolt-11",
+      "silver-bolt-12",
+      "silver-bolt-13",
+      "silver-bolt-14",
+      "silver-bolt-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "silver-bolt",
+    "version": 1,
+    "seed": 122,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.8,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 312,
+      "h": 296
+    },
+    "logical": {
+      "w": 80,
+      "h": 24
+    },
+    "uniqueFrames": 15
+  }
+}

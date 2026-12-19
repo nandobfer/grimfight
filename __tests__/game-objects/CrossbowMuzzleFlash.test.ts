@@ -1,117 +1,100 @@
-import { describe, expect, it } from "vitest"
-import { EventEmitter } from "node:events"
-import { CROSSBOW_MUZZLE_FLASH_MS, CrossbowMuzzleFlash, type CrossbowMuzzleFlashScene } from "../../src/game/fx/CrossbowMuzzleFlash"
+import { createRequire } from "node:module"
+import { expect, it, vi } from "vitest"
+import { FakeScene } from "../support/fakePhaser"
+import common from "../../public/assets/particles/rig/crossbow-flash.json"
+import special from "../../public/assets/particles/rig/silver-bolt-flash.json"
+import type { Game } from "../../src/game/scenes/Game"
+import { CrossbowMuzzleFlash } from "../../src/game/fx/CrossbowMuzzleFlash"
+import { EventBus } from "../../src/game/tools/EventBus"
 
-class FakeGraphics extends EventEmitter {
-    x = 0
-    y = 0
-    rotation = 0
-    depth = 0
-    active = true
-    draws = 0
-    setPosition(x: number, y: number) {
-        this.x = x
-        this.y = y
-        return this
+// Same DOM-free Phaser entry points as ArrowArcade: the sprite starts its own clip.
+vi.mock("phaser", async () => {
+    const load = (await import("node:module")).createRequire(import.meta.url)
+    vi.stubGlobal("importScripts", () => {})
+    try {
+        const Sprite = load("phaser/src/physics/arcade/ArcadeSprite.js")
+        return { default: { Physics: { Arcade: { Sprite } } }, Events: load("phaser/src/events") }
+    } finally {
+        vi.unstubAllGlobals()
     }
-    setRotation(value: number) {
-        this.rotation = value
-        return this
+})
+
+const load = createRequire(import.meta.url)
+const Texture = load("phaser/src/textures/Texture.js") as typeof Phaser.Textures.Texture
+const AnimationManager = load("phaser/src/animations/AnimationManager.js") as typeof Phaser.Animations.AnimationManager
+const EventEmitter = load("phaser/src/events/EventEmitter.js") as typeof Phaser.Events.EventEmitter
+const atlases = [common, special]
+
+function setup(speed: number) {
+    const loaded = new Map<string, Phaser.Textures.Texture>()
+    for (const data of atlases) {
+        const key = `fx-${data.meta.id}`
+        const texture = new Texture({} as Phaser.Textures.TextureManager, key, [])
+        texture.source.push({ width: data.meta.size.w, height: data.meta.size.h } as Phaser.Textures.TextureSource)
+        load("phaser/src/textures/parsers/JSONHash.js")(texture, 0, data)
+        loaded.set(key, texture)
     }
-    setDepth(value: number) {
-        this.depth = value
-        return this
+    const textures = {
+        get: (key: string) => loaded.get(key),
+        exists: (key: string) => loaded.has(key),
+        getFrame: (key: string, frame: string) => loaded.get(key)!.get(frame),
     }
-    clear() {
-        this.draws += 1
-        return this
+    const events = new EventEmitter()
+    const anims = new AnimationManager({ events, textures } as unknown as Phaser.Game)
+    events.emit("boot")
+    anims.globalTimeScale = speed
+    const scene = new FakeScene()
+    Object.assign(scene, { textures, anims, sys: { textures, anims, queueDepthSort() {}, updateList: { remove() {} } } })
+    Object.assign(scene.physics.add, { existing: (sprite: CrossbowMuzzleFlash) => Object.assign(sprite, { body: { enable: true, destroy() {} } }) })
+    const before = scene.snapshot(),
+        listeners = EventBus.listenerCount("gamestate")
+    const pair = [false, true].map((silver) => new CrossbowMuzzleFlash(scene as unknown as Game, 121, 183, Math.PI / 4, 40, silver))
+    expect(scene.perRoundFx.children.size).toBe(2)
+    expect(pair.map((f) => f.sprite)).toEqual(["fx-crossbow-flash", "fx-silver-bolt-flash"])
+    for (const flash of pair) {
+        expect([flash.x, flash.y, flash.depth]).toEqual([121, 183, 40])
+        expect(flash.rotation).toBeCloseTo(Math.PI / 4, 12)
+        expect(flash.body?.enable).toBe(false)
     }
-    fillStyle() {
-        return this
+    function expectReleased() {
+        for (const flash of pair) {
+            expect(flash.active).toBe(false)
+            expect(flash.scene).toBeUndefined()
+        }
+        expect(scene.snapshot()).toEqual(before)
+        expect(EventBus.listenerCount("gamestate")).toBe(listeners)
     }
-    fillCircle() {
-        return this
-    }
-    lineStyle() {
-        return this
-    }
-    lineBetween() {
-        return this
-    }
-    destroy() {
-        if (!this.active) return
-        this.active = false
-        this.emit("destroy")
-        this.removeAllListeners()
-    }
+    return { scene, pair, expectReleased }
 }
 
-interface FakeTween {
-    config: { duration: number; onUpdate: () => void; onComplete: () => void; targets: { value: number } }
-    stopped: boolean
-    stop(): void
-}
-
-function fakeScene() {
-    const graphics: FakeGraphics[] = []
-    const tweens: FakeTween[] = []
-    const removed: FakeTween[] = []
-    const round = new Set<unknown>()
-    const scene = {
-        add: {
-            graphics: () => {
-                const graphic = new FakeGraphics()
-                graphics.push(graphic)
-                return graphic
-            },
-        },
-        tweens: {
-            add: (config: FakeTween["config"]) => {
-                const tween: FakeTween = {
-                    config,
-                    stopped: false,
-                    stop() {
-                        this.stopped = true
-                    },
-                }
-                tweens.push(tween)
-                return tween
-            },
-            remove: (tween: FakeTween) => removed.push(tween),
-        },
-        perRoundFx: { add: (child: unknown) => round.add(child) },
+it.each([1, 2])("plays both atlas clips once and releases them naturally at %dx", (speed) => {
+    const { scene, pair, expectReleased } = setup(speed)
+    const duration = 140 / speed // GRI-122: one complete flash in combat time
+    const step = 5
+    for (let elapsed = 0; elapsed < duration; elapsed += step) {
+        pair.forEach((flash, i) => {
+            const atlas = atlases[i]
+            expect(flash.active && flash.anims.isPlaying).toBe(true)
+            expect(flash.frame.name).toBe(atlas.animations.play[Math.floor(elapsed * speed * atlas.clips.play.fps / 1000)])
+            flash.preUpdate(elapsed + step, step)
+        })
     }
-    return { scene: scene as unknown as CrossbowMuzzleFlashScene, graphics, tweens, removed, round }
-}
+    expectReleased()
+    scene.frame(500)
+    expectReleased()
+})
 
-describe("crossbow shot flash", () => {
-    it("is drawn at the crossbow, pointing at the shot, above the shooter and owned by the round", () => {
-        const { scene, graphics, round } = fakeScene()
-        const flash = new CrossbowMuzzleFlash(scene, 121, 183, Math.PI / 4, 40)
-        expect(graphics).toHaveLength(1)
-        expect({ x: graphics[0].x, y: graphics[0].y, rotation: graphics[0].rotation, depth: graphics[0].depth }).toEqual({ x: 121, y: 183, rotation: Math.PI / 4, depth: 40 })
-        expect(graphics[0].draws).toBeGreaterThan(0)
-        expect(round.has(flash.graphic)).toBe(true)
-    })
-
-    it("fades and releases its graphic and tween when it ends", () => {
-        const { scene, graphics, tweens } = fakeScene()
-        const flash = new CrossbowMuzzleFlash(scene, 0, 0, 0, 1, true)
-        expect(tweens[0].config.duration).toBe(CROSSBOW_MUZZLE_FLASH_MS)
-        const draws = graphics[0].draws
-        tweens[0].config.targets.value = 0.5
-        tweens[0].config.onUpdate()
-        expect(graphics[0].draws).toBeGreaterThan(draws)
-        tweens[0].config.onComplete()
-        expect(flash.active).toBe(false)
-        expect(graphics[0].listenerCount("destroy")).toBe(0)
-    })
-
-    it("stops its tween when a floor cleanup destroys the graphic first", () => {
-        const { scene, graphics, tweens, removed } = fakeScene()
-        new CrossbowMuzzleFlash(scene, 0, 0, 0, 1)
-        graphics[0].destroy()
-        expect(tweens[0].stopped).toBe(true)
-        expect(removed).toContain(tweens[0])
-    })
+it.each(["animationstop", "idle", "destroy"])("releases both flashes immediately on %s", (end) => {
+    const { scene, pair, expectReleased } = setup(1)
+    const step = 1000 / common.clips.play.fps
+    for (const flash of pair) {
+        flash.preUpdate(step, step)
+        expect(flash.anims.isPlaying).toBe(true)
+        expect(flash.anims.currentFrame?.index).toBe(2)
+    }
+    if (end === "idle") EventBus.emit("gamestate", "idle")
+    else for (const flash of pair) end === "destroy" ? flash.destroy() : flash.anims.stop()
+    expectReleased()
+    scene.frame(500)
+    expectReleased()
 })

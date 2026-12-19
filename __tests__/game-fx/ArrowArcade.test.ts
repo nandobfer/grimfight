@@ -1,15 +1,13 @@
 import { projectileScene, Zone } from "../support/projectileArcade"
 import { expect, it } from "vitest"
 import atlas from "../../public/assets/particles/rig/arrow.json"
+import silver from "../../public/assets/particles/rig/silver-bolt.json"
+import { arrowVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import type { Creature } from "../../src/game/creature/Creature"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 
-function arcadeScene(webgl = true) {
-    return projectileScene("fx-arrow", atlas, webgl)
-}
-
 it("can fly without WebGL pipelines", () => {
-    const { scene, world } = arcadeScene(false)
+    const { scene, world } = projectileScene(arrowVisual.textureKey, atlas, false)
     const owner = { getEnemyTeam: () => ({}) } as unknown as Creature
     const arrow = new Arrow(scene, 100, 200, owner).fireAtAngle(0, 100, 200)
     expect(arrow.visible && arrow.anims.isPlaying).toBe(true)
@@ -18,12 +16,13 @@ it("can fly without WebGL pipelines", () => {
 })
 
 it.each([
-    ["basic", -8],
-    ["piercing", -24],
-] as const)("preserves grazing hits and misses across %s flight frames", (variant, offset) => {
-    const { scene, world } = arcadeScene()
+    ["basic", -8, atlas, arrowVisual],
+    ["piercing", -24, atlas, arrowVisual],
+    ["basic", -8, silver, vaniaVisuals.bolt],
+] as const)("preserves grazing hits and misses across %s flight frames", (variant, offset, atlas, visual) => {
+    const { scene, world } = projectileScene(visual.textureKey, atlas)
     const owner = { getEnemyTeam: () => ({}) } as unknown as Creature
-    const arrow = new Arrow(scene, 100, 200, owner, variant).fireAtAngle(0, 100, 200)
+    const arrow = new Arrow(scene, 100, 200, owner, variant, visual).fireAtAngle(0, 100, 200)
     const target = new Zone(scene, 0, 0, 1, 1)
     world.enable(target)
     const delta = 1000 / 60
