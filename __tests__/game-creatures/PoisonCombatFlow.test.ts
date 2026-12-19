@@ -36,7 +36,7 @@ function combat() {
     liz.target = frank.target = target
     scene.onHitFx = Game.prototype.onHitFx.bind(scene)
     const created: unknown[] = []
-    Object.assign(scene, { add: permissive({ existing: (object: unknown) => created.push(object) }) })
+    Object.assign(scene, { add: permissive({ sprite: scene.add.sprite, existing: (object: unknown) => created.push(object) }) })
     const damage = vi.spyOn(target, "takeDamage")
     const contacts = () => created.filter(o => o instanceof PoisonHit)
     const applications = () => created.filter(o => o instanceof PoisonAttack)

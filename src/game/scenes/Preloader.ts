@@ -57,7 +57,6 @@ export class Preloader extends Scene {
 
     loadParticles() {
         this.load.image("blood", "particles/blood.png")
-        this.load.spritesheet("poison_magic", "particles/poison_magic.png", { frameWidth: 64 })
         this.load.spritesheet("magic_circle", "particles/magic_circle.png", { frameWidth: 192, endFrame: 16 })
         this.load.spritesheet("thunder", "particles/thunder.png", { frameWidth: 192 })
         this.load.spritesheet("death_particles", "particles/death_particles.png", { frameWidth: 192 })

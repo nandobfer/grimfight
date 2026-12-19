@@ -53,6 +53,9 @@ import { fireRayTip } from '../../assets-src/fx/fire-ray-tip/fire-ray-tip.fx.ts'
 
 import { ragnarosLava } from '../../assets-src/fx/ragnaros-lava/ragnaros-lava.fx.ts'
 import { ragnarosLavaCone } from '../../assets-src/fx/ragnaros-lava-cone/ragnaros-lava-cone.fx.ts'
+import { poisonBubble } from '../../assets-src/fx/poison-bubble/poison-bubble.fx.ts'
+import { poisonBubbleTrail } from '../../assets-src/fx/poison-bubble-trail/poison-bubble-trail.fx.ts'
+import { poisonBubbleBurst } from '../../assets-src/fx/poison-bubble-burst/poison-bubble-burst.fx.ts'
 
 export const effects = [
     fireball,
@@ -98,5 +101,8 @@ export const effects = [
     flameSlash,
     ragnarosLava,
     ragnarosLavaCone,
+    poisonBubble,
+    poisonBubbleTrail,
+    poisonBubbleBurst,
     fireRaySource, fireRaySegment, fireRayTip,
 ]
