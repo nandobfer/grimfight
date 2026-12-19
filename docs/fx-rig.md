@@ -2,6 +2,13 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Necromancia (GRI-118)
+
+`necromancyVisuals` registra `dark-slash` (`dark_slash`, contato) e `magic-circle` (`magic_circle2`, invocação). Os dois usam peças de `assets-src/fx/parts/necromancy.ts`, variações semeadas offline, quadro lógico de 192 × 192 e reprodução única a 15 FPS. [Capturas e medições](evidence/gri-118/README.md).
+
+- O corte começa no contato, atravessa o alvo e se divide em lascas ao longo de sete quadros. A origem é (0,5; 0,75) e a escala aparente é 0,4. Só a posição acompanha o alvo, via `FxSprite`.
+- O selo mantém origem central, escala aparente 0,5 e ponto fixo por 17 quadros. Gire os traços dentro da projeção elíptica e concentre o brilho nos anéis: o sprite mantém a profundidade de FX, acima da fileira. A iluminação opcional complementa o contraste do atlas.
+
 ## Criar um efeito
 
 1. Crie `assets-src/fx/<id>/<id>.fx.ts` exportando `FxRigDefinition`. Veja `firehit` para um único impacto, `fireball` para loop direcional e `explosion` para fases sobrepostas. `width` e `height` são pixels do mundo; `resolution` multiplica a densidade do atlas. A âncora normalizada é o ponto colocado em `(x,y)` e a origem local dos desenhos. Oriente projéteis para a direita.

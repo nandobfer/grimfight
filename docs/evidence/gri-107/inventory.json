@@ -90,7 +90,21 @@
       "json": 7425,
       "w": 372,
       "h": 1584
+    },
+    "dark-slash": {
+      "rgba": 474784,
+      "png": 48172,
+      "json": 3333,
+      "w": 148,
+      "h": 802
+    },
+    "magic-circle": {
+      "rgba": 1368576,
+      "png": 320363,
+      "json": 7117,
+      "w": 192,
+      "h": 1782
     }
   },
-  "includingTorch": 12648076
+  "includingTorch": 14491436
 }

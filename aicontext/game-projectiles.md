@@ -4,6 +4,9 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Necromancia
+`DarkSlashFx` acompanha o alvo do ataque de Zairon ou de cada acerto de Unending Despair. `MagicCircleFx` fica no ponto resolvido por `Summon.summon` para Zairon e Skeleton Necromancer ou na posição do portador ao ativar Talisman Of Ascension. Apenas o círculo pede luz dinâmica; revogá-la interrompe o tween sem interromper a animação. `FxSprite` e `FxLifecycle` liberam os efeitos ao terminar, interromper ou voltar à preparação. O ataque, a invocação e os itens resolvem suas regras independentemente dos clipes. O fim do selo não remove a criatura.
+
 ### Flechas em atlas
 `Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
 
