@@ -10,7 +10,7 @@ export interface StoreOpenEmitter {
     off(event: string, listener: (open: boolean) => void): unknown
 }
 
-/** Follows the store drawer as it opens and closes; returns the cleanup. */
+/** Follows the recruits as they enter or leave the courtyard; returns the cleanup. */
 export const subscribeStoreOpen = (bus: StoreOpenEmitter, onChange: (open: boolean) => void) => {
     const handler = (open: boolean) => onChange(open)
     bus.on("store-open-change", handler)

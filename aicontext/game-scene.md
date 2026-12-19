@@ -64,7 +64,7 @@ A cena guarda a oferta mostrada ao jogador. `chooseAugment` só aceita, durante 
 O tamanho permitido do board do jogador nao progride pelo `floor`; a cena expoe esse valor como regra derivada do `PlayerTeam` atual.
 
 ### Preparação e arraste
-O [HUD de preparação](game-preparation-ui.md) pertence à cena. A ficha compartilha a captura de ponteiro com as figuras da taverna. O inventário tem prioridade sobre o tabuleiro. A mudança de fase cancela os arrastes de personagens e itens antes de aceitar outra operação. Apenas uma soltura válida instancia o personagem de uma cópia guardada.
+O [pátio de preparação](game-preparation-ui.md) pertence à cena. A ficha compartilha a captura de ponteiro com as figuras da taverna. O inventário tem prioridade sobre o tabuleiro. A mudança de fase cancela os arrastes de personagens e itens, descarta a apresentação do pátio e reenquadra o campo. Apenas uma soltura válida instancia o personagem de uma cópia guardada.
 
 ### Persistence
 O estado global da run (ouro, andar, vidas, augments ativos, itens disponíveis) é mantido sincronizado com `localStorage` através das funções `saveProgress` e `loadProgress`. O histórico de runs é registrado em `saveRecord`. Toda escrita das chaves da run passa pelo `RunPersistence` (ver `game-run-flow.md`): `saveProgress` e `savePlayerCharacters` são pedidos, gravados na hora fora de um lote e uma vez por chave no fim de um lote. Vitória, derrota, fim de partida, escolhas, compra, venda, troca e fusão rodam em lote; se o lote falha, nada é gravado.

@@ -55,7 +55,8 @@ module.exports = async function portrait(p, frames, shot) {
         }))
         bus.emit("character-store", team.store.items)
     })
-    await frames(20)
+    const ready = () => p.waitForFunction(() => !hud.dirty && !hud.motion)
+    await ready()
     await shot("toque-360")
     const before = await snapshot()
     const longPress = await p.evaluate(async () => (await import("/src/game/ui/Preparation/PreparationDragController.ts")).LONG_PRESS_MS)
@@ -92,7 +93,7 @@ module.exports = async function portrait(p, frames, shot) {
         team.bench.characters = ["A", "B", "C"].map((id) => reg.definition("clover").offerDto(id, id === "A" ? 3 : 2))
         team.bench.save()
     })
-    await tap(await p.evaluate(() => point(s.tavern)))
+    await ready()
     const group = await p.evaluate(() => zone("bench"))
     const row = (id) => p.locator(`[data-copy="${id}"]`)
     const grip = (id) => center(row(id).locator("[data-grip]"))
@@ -124,36 +125,41 @@ module.exports = async function portrait(p, frames, shot) {
     assert.deepEqual(summoned, { ...sold, bench: ["A"], board: [...sold.board, ["B", destination.x, destination.y]] })
     await selected("A")
     await close()
+    const origin = await p.evaluate(() => zone("store"))
     for (const open of [false, true]) {
         assert.deepEqual(
-            await p.evaluate(() => {
+            await p.evaluate((origin) => {
                 bus.emit("toggle-store")
-                hud.motion.pause()
+                s.tweens.pauseAll()
                 return [
                     hud.store.isOpen,
                     !!hud.hit(...hud.controlCenter("fight"))?.plate,
                     hud.hit(...zone("bench"))?.dto?.id,
-                    hud.panelAt(...zone("store")),
+                    !!hud.hit(...origin)?.dto,
                 ]
-            }),
-            [open, true, "A", "block"],
+            }, origin),
+            [open, true, "A", false],
         )
-        await tap(await p.evaluate(() => zone("store")))
+        await tap(origin)
         assert.equal(await p.evaluate(() => selection), null)
-        await p.evaluate(() => hud.motion.resume())
+        await p.evaluate(() => {
+            s.tweens.resumeAll()
+        })
         await p.waitForFunction(() => !hud.motion && !hud.dirty, null, { timeout: 3000 })
     }
     await p.setViewportSize({ width: 844, height: 390 })
     const settled = (open) =>
-        p.waitForFunction((open) => s.scale.width === 844 && !hud.motion && !hud.dirty && !!hud.layout.counter === open, open, { timeout: 5000 })
+        p.waitForFunction((open) => s.scale.width === 844 && !hud.motion && !hud.dirty && hud.store.isOpen === open, open, { timeout: 5000 })
     await settled(true)
     const startClosing = () =>
         p.evaluate(() => {
             bus.emit("toggle-store")
-            hud.motion.pause()
+            s.tweens.pauseAll()
         })
     const finishClosing = async () => {
-        await p.evaluate(() => hud.motion.setTimeScale(10).resume())
+        await p.evaluate(() => {
+            s.tweens.resumeAll()
+        })
         await settled(false)
     }
     const reopen = async () => {
@@ -189,14 +195,26 @@ module.exports = async function portrait(p, frames, shot) {
     await touch("touchMove", { x: tx, y: ty })
     assert.equal(await p.evaluate(() => hud.drag.press?.state), "drag")
     await finishClosing()
+    assert.equal(await p.evaluate(() => hud.drag.press?.state), "drag")
+    await p.setViewportSize({ width: 800, height: 360 })
+    await p.waitForFunction(() => s.scale.width === 800)
     const cancelled = await p.evaluate(() => !hud.drag.press)
     await touch("touchEnd") // No new move after the camera changed.
     await frames()
     assert.equal(cancelled, true)
     assert.deepEqual(await snapshot(), summoned)
+    await p.setViewportSize({ width: 844, height: 390 })
+    await settled(false)
     await reopen()
     await startClosing()
-    await tap(await p.evaluate(() => hud.controlCenter("fight")))
+    const fight = await p.evaluate(() => hud.controlCenter("fight"))
+    await touch("touchStart", { x: fight[0], y: fight[1] })
+    assert.equal(await p.evaluate(() => !!hud.drag.press?.zone.plate), true)
+    await touch("touchEnd")
+    await p.evaluate(() => {
+        s.tweens.resumeAll()
+    })
+    await p.waitForFunction(() => s.state === "fighting", null, { timeout: 3000 })
     assert.equal(await p.evaluate(() => s.state), "fighting")
     fs.writeFileSync("toque.json", JSON.stringify({ before, placed, reserved, copies, sold, summoned }, null, 2))
 }

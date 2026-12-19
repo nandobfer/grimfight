@@ -31,9 +31,12 @@ export abstract class ArenaEstablishment extends Phaser.GameObjects.Image {
             if (scene.state !== "idle") return
             const start = scene.camera.getWorldPoint(pointer.downX, pointer.downY)
             if (this.dragging || !this.getBounds().contains(start.x, start.y)) return
-            this.gesture = 500
+            this.greet()
             toggle()
         })
+    }
+    greet() {
+        this.gesture = 500
     }
     protected get labelY() {
         const p = this.theme.interactives[this.role]

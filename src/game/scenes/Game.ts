@@ -123,8 +123,8 @@ export class Game extends Scene {
             try{bind(theme)}catch(error){bind(previous);throw error}
         })
         this.arenaDebug.appearance = { ...appearance }
-        this.preparation?.refresh()
-        this.reframe()
+        if(this.preparation)this.preparation.resize()
+        else this.reframe()
     }
 
     applyArena(definition: ArenaDefinition | null, demo = false, appearance = this.arenaDebug.appearance) {
@@ -134,7 +134,10 @@ export class Game extends Scene {
     }
 
     private reframe = ()=>{
-        frameArena(this.camera,this.arena,this.preparation?.layout.available ?? this.camera.height)
+        if(this.preparation && this.state==='idle'){
+            const {zoom,origin,w,h}=this.preparation.layout
+            this.camera.setZoom(zoom).centerOn(origin.x+w/(2*zoom),origin.y+h/(2*zoom))
+        } else frameArena(this.camera,this.arena,this.camera.height)
         this.battleTimerHud.reframe(this.camera, this.arenaRig?.timerOffset ?? 0)
         this.inventoryBag?.reframe()
     }

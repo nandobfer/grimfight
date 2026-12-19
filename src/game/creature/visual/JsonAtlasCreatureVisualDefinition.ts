@@ -65,7 +65,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
         creature.setVisualFeetRow(data.meta?.feet?.y)
     }
 
-    registerClips(scene: Phaser.Scene, identifier=this.textureKey, idleOnly=false) {
+    registerClips(scene: Phaser.Scene, identifier=this.textureKey, preparationOnly=false) {
         const data = scene.cache.json.get(this.jsonKey) as JsonAtlasData | undefined
         if (!data?.animations) {
             throw new Error(`Atlas animation metadata not found for "${this.textureKey}"`)
@@ -79,7 +79,7 @@ export class JsonAtlasCreatureVisualDefinition extends CreatureVisualDefinition 
             if (!frameNames?.length) throw new Error(`Empty atlas animation: ${this.textureKey}/${atlasAnimationName}`)
 
             const { action, direction } = parseJsonAtlasAnimationName(atlasAnimationName)
-            if(idleOnly && (action!=='idle'||direction!=='down')) continue
+            if(preparationOnly && action!=='walking' && (action!=='idle'||direction!=='down')) continue
             assertJsonAtlasAnimationFrames(data, atlasAnimationName, frameNames)
 
             ensureCreatureAnimation(scene.anims, {

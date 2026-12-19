@@ -42,6 +42,8 @@ async function run() {
             }
             window.stats = () => ({
                 objects: s.children.length,
+                textures: s.textures.getTextureKeys().length,
+                sprites: hud.root.getAll().reduce((n, g) => n + (g.list?.filter((o) => o.list?.some((c) => c.type === "Sprite")).length ?? 0), 0),
                 anims: Object.keys(s.anims.anims.entries).length,
                 physics: s.physics.world.bodies.size,
                 tweens: s.tweens.getTweens().length,
@@ -82,9 +84,15 @@ async function run() {
             await frames()
         }
         if (!process.env.MATRIX && !process.env.MERGES && !process.env.TOUCH) await shot(webgl ? "webgl" : "loja")
-        console.log(
-            await p.evaluate(() => [s.scale.width, s.scale.height, hud.layout, stats(), team.store.items.map((o) => o.character.name), s.playerGold]),
-        )
+        const crowd = async () => {
+            await p.evaluate(() => {
+                team.bench.characters = ["clover", "dracula", "frank", "jadis", "sorita", "lizwan", "banguela", "vania"].map((name, i) =>
+                    reg.definition(name).offerDto("guest-" + i, 1),
+                )
+                team.bench.save()
+            })
+            await ready()
+        }
         if (process.env.TOUCH) {
             await require("./touch.cjs")(p, frames, shot)
         } else if (process.env.MATRIX) {
@@ -120,9 +128,7 @@ async function run() {
                     if (s.arenaDebug.appearance.theme !== themes[i].id) s.applyArenaTheme({ theme: themes[i].id, seed: 42 })
                 }, i)
                 await ready()
-                await p.evaluate(() => {
-                    if (!hud.bench) bus.emit("toggle-bench")
-                })
+                await crowd()
                 await shot(`${webgl ? "webgl" : "canvas"}-${i}-${width}`)
             }
         } else if (process.env.MERGES) {
@@ -150,7 +156,7 @@ async function run() {
                     },
                     { field, reserve },
                 )
-                await frames()
+                await ready()
                 const offer = await p.evaluate(() => zone("store"))
                 const dest = await p.evaluate((reserve) => (reserve ? point(s.tavern) : free()), reserve)
                 await drag(offer, dest)
@@ -207,8 +213,7 @@ async function run() {
                 team.bench.characters = ["A", "B", "C"].map((id) => def.offerDto(id, id === "A" ? 3 : 2))
                 team.bench.save()
             })
-            await p.mouse.click(...(await p.evaluate(() => point(s.tavern))))
-            await frames(18)
+            await ready()
             await shot("taverna")
             await p.mouse.click(...(await p.evaluate(() => zone("bench"))))
             const copy = (id) => p.locator(`[data-copy="${id}"]`)
@@ -239,24 +244,50 @@ async function run() {
             assert.equal(await p.evaluate(() => s.playerGold), 0)
             await p.mouse.click(...(await p.evaluate(() => hud.controlCenter("reroll"))))
             assert.equal(await p.evaluate(() => s.playerGold), 0)
-            await p.mouse.click(
-                ...(await p.evaluate(() => {
-                    const r = hud.zones.find((z) => z.tap === hud.store.closeStore).rect
-                    return [r.x + r.w / 2, r.y + r.h / 2]
-                })),
-            )
-            await p.waitForFunction(() => !hud.layout.counter, null, { timeout: 5000 })
-            await frames()
+            await ready()
             await p.mouse.click(...(await p.evaluate(() => point(s.shopkeeper))))
-            await p.waitForFunction(() => !!hud.layout.counter, null, { timeout: 5000 })
-            await frames(18)
-            // Phaser removes a stopped pulse on its next tween-manager pass.
-            const settled = () => p.waitForFunction(() => !hud.dirty && s.tweens.getTweens().every((t) => t === hud.pulse), null, { timeout: 5000 })
+            await p.waitForFunction(() => !hud.store.isOpen && !hud.motion, null, { timeout: 5000 })
+            await shot("recolhida")
+            await p.mouse.click(...(await p.evaluate(() => point(s.shopkeeper))))
+            await p.waitForFunction(() => hud.store.isOpen && hud.motion, null, { timeout: 5000 })
+            await p.waitForFunction(() =>
+                hud.recruits.group.list.some((g) => g.alpha > 0 && g.alpha < 1 && g.list.some((o) => o.anims?.currentAnim?.key.includes("walking"))),
+            )
+            await ready()
+            await crowd()
+            await shot("cheia")
+            await p.mouse.move(...(await p.evaluate(() => zone("bench"))))
+            await p.mouse.wheel(0, 120)
+            await p.waitForFunction(() => hud.offset > 0 && !hud.motion && !hud.dirty)
+            await shot("pagina")
+            await p.mouse.wheel(0, -120)
+            await p.waitForFunction(() => hud.offset === 0 && !hud.motion && !hud.dirty)
+            const settled = async () => {
+                await ready()
+                await frames(4)
+            }
             await settled()
+            const camera = () => p.evaluate(() => [s.camera.zoom, s.camera.scrollX, s.camera.scrollY, point(s.tavern), point(s.shopkeeper)])
+            const cameraBefore = await camera()
+            assert.equal(
+                await p.evaluate(() => {
+                    const stable = hud.zones.find((z) => z.source === "store").figure
+                    hud.refresh()
+                    hud.update()
+                    return (
+                        hud.zones.some((z) => z.figure === stable) &&
+                        hud.zones
+                            .filter((z) => z.dto)
+                            .every((z) => !z.figure.body && z.figure.anims.currentAnim.key.includes("idle") && !team.contains(z.figure))
+                    )
+                }),
+                true,
+            )
             const a = await p.evaluate(() => stats())
             for (let i = 0; i < 20; i++) {
                 await p.evaluate(() => bus.emit("toggle-bench"))
-                await frames(2)
+                await settled()
+                assert.deepEqual(await camera(), cameraBefore)
             }
             await settled()
             const b = await p.evaluate(() => stats())
@@ -266,7 +297,10 @@ async function run() {
             await p.mouse.click(...(await p.evaluate(() => hud.controlCenter("fight"))))
             await p.waitForFunction(() => s.state === "fighting", null, { timeout: 5000 })
             if (process.env.CONTINUE_RUN) {
+                await shot("combate")
                 await p.waitForFunction(() => s.canPrepare() && hud.zones.length > 1, null, { timeout: 120000 })
+                await ready()
+                await shot("retorno")
                 const saved = await p.evaluate(() =>
                     team
                         .getChildren()

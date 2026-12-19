@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { counterParts, inside, preparationLayout } from "../../src/game/ui/Preparation/PreparationLayout"
+import { preparationLayout } from "../../src/game/systems/Arena/ArenaPreparationLayout"
+import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
+import { arenas } from "../../src/game/systems/Arena/ArenaPresets"
 import { LONG_PRESS_MS, PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
 import { CANCEL_EVENT_TYPES, isCancelledDragEvent } from "../../src/game/creature/character/DragEnd"
 
@@ -13,7 +15,7 @@ vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({
     },
 }))
 
-describe("screen space preparation", () => {
+describe.each(arenas)("courtyard: $name", (preset) => {
     it.each([
         [1280, 720],
         [1920, 1080],
@@ -21,23 +23,27 @@ describe("screen space preparation", () => {
         [360, 800],
         [800, 360],
         [844, 390],
-    ])("keeps controls and both panels reachable at %i x %i", (w, h) => {
-        const { counter, roster, fight, reroll, available } = preparationLayout(w, h, true, true)
-        const rects = [counter!, roster!, fight, reroll]
-        const { offers, handle } = counterParts(counter!)
+    ])("keeps entrances, controls and groups reachable at %i x %i", (w, h) => {
+        const arena = new ArenaGeometry(preset)
+        const { offers, guests, signs, fight, reroll, origin, zoom, shop, tavern } = preparationLayout(w, h, arena)
+        const g = arena.gridBounds
+        const rects = [
+            ...offers,
+            ...guests,
+            ...signs,
+            fight,
+            reroll,
+            ...[shop, tavern].map(({ x, y }) => ({ x: x - 40 * zoom, y: y - 40 * zoom, w: 80 * zoom, h: 80 * zoom })),
+            { x: (g.left - origin.x) * zoom, y: (g.top - origin.y) * zoom, w: (g.right - g.left) * zoom, h: (g.bottom - g.top) * zoom },
+        ]
         expect(offers).toHaveLength(5)
-        for (const offer of offers) expect(offer.x + offer.w).toBeLessThanOrEqual(handle.x)
-        expect(handle.x + handle.w).toBeLessThanOrEqual(w)
-        expect(available).toBeGreaterThan(0)
         for (const r of rects) {
             expect(r.x).toBeGreaterThanOrEqual(0)
             expect(r.y).toBeGreaterThanOrEqual(0)
             expect(r.x + r.w).toBeLessThanOrEqual(w)
             expect(r.y + r.h).toBeLessThanOrEqual(h)
-            expect(rects.filter((other) => inside(other, r.x + r.w / 2, r.y + r.h / 2))).toEqual([r])
+            expect(rects.filter((o) => o.x < r.x + r.w && o.x + o.w > r.x && o.y < r.y + r.h && o.y + o.h > r.y)).toEqual([r])
         }
-        expect(preparationLayout(w, h, false, false).counter).toBeUndefined()
-        expect(preparationLayout(w, h, true, true, false).available).toBe(h)
     })
 })
 
@@ -74,7 +80,7 @@ function setup() {
         },
         tavern: { getBounds: () => ({ contains: () => false }), onCharacterDragGlow: vi.fn(), hideStoreLabel: vi.fn() },
     }
-    const hud = { root: { add: vi.fn() }, hover: vi.fn(), panelAt: vi.fn(), returnFigure: vi.fn() }
+    const hud = { root: { add: vi.fn() }, indicate: vi.fn(), hover: vi.fn(), panelAt: vi.fn(), returnFigure: vi.fn() }
     const controller = new PreparationDragController(scene as never, hud as never)
     let now = 0
     function event(type: string, x = 180) {
@@ -89,10 +95,36 @@ function setup() {
         )
     const send = (type: string, x?: number) => (type === "visibilitychange" ? doc : win).dispatchEvent(event(type, x))
     press()
-    const advance = (ms: number) => { now += ms }
+    const advance = (ms: number) => {
+        now += ms
+    }
     return { controller, press, send, settle, tap, scene, blocked, hud, advance }
 }
 describe("real pointer release handlers", () => {
+    it("refuses a drop on an overlay even when the pointer remains captured by the canvas", () => {
+        const { controller, send, hud, settle } = setup()
+        const overlay = vi.fn(() => new EventTarget())
+        Object.assign(document, { elementFromPoint: overlay })
+        send("pointermove")
+        send("pointerup")
+        expect(overlay).toHaveBeenCalledWith(180, 20)
+        expect(hud.panelAt).not.toHaveBeenCalled()
+        expect(settle).not.toHaveBeenCalled()
+        controller.dispose()
+    })
+    it("accepts an open commercial floor, refuses an interactive fixture at the same point", () => {
+        const { controller, press, send, hud, settle } = setup()
+        hud.panelAt.mockReturnValue("block")
+        send("pointermove", 90)
+        send("pointerup", 90)
+        expect(settle).not.toHaveBeenCalled()
+        hud.panelAt.mockReturnValue("store")
+        press()
+        send("pointermove", 90)
+        send("pointerup", 90)
+        expect(settle).toHaveBeenCalledExactlyOnceWith("C", expect.anything())
+        controller.dispose()
+    })
     it("only taps before the long press threshold and still allows a delayed drag", () => {
         const { controller, press, send, settle, tap, advance } = setup()
         advance(LONG_PRESS_MS - 1)

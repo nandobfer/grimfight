@@ -787,7 +787,7 @@ test(`${theme} 9×8: select and swap occupied edge cells with the store open aft
     const page = await start(t)
     await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }),theme)
     await page.evaluate(() => switchArena(2, true))
-    await page.waitForFunction(() => scene.grid.cols === 9 && scene.preparation.layout.counter)
+    await page.waitForFunction(() => scene.grid.cols === 9 && scene.preparation.store.isOpen)
     await page.evaluate(() => {
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
@@ -806,13 +806,13 @@ test(`${theme} 9×8: select and swap occupied edge cells with the store open aft
         await readyForInput(page)
         await page.waitForFunction(() => {
             const canvas = scene.game.canvas.getBoundingClientRect()
-            const store = {top:scene.preparation.layout.available*canvas.height/scene.scale.height}
+            const court=scene.preparation.layout
             const camera = scene.camera
             const bottom = scene.grid.worldToReact(scene.arena.x, scene.arena.y + scene.arena.height / 2)
             return (
                 Math.abs(canvas.height - innerHeight) < 2 &&
                 camera.zoom < 1 &&
-                bottom.y <= store.top + 2
+                Math.abs(bottom.y-court.bottom)<2 && !scene.preparation.motion
             )
         })
         await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))

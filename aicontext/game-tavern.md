@@ -3,7 +3,7 @@
 ## Features
 
 ### Tavern
-`ArenaEstablishment` mantém o alvo fixo sobre a entrada enquanto a placa oscila e realça o destino durante o arraste. Apenas um toque iniciado na taverna pode alternar o painel.
+`ArenaEstablishment` mantém o alvo fixo sobre a entrada enquanto a placa oscila e realça o destino durante o arraste. A reserva aparece por padrão. Toque na porta para recolher o grupo e use as placas, a roda do mouse ou o arraste do piso livre para navegar entre grupos.
 
 `Tavern` é o objeto Phaser que representa armazenamento de personagens no bench. Ele se conecta ao `Bench`, mostra feedback visual de hover e drag, renderiza label de drop e emite intenção para abrir o bench.
 

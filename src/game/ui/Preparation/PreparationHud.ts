@@ -1,48 +1,50 @@
 import type { Game, GameState } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
-import { colorFromLevel, convertColorToString } from "../../tools/RarityColors"
 import { groupsOf, type CharacterSelection } from "../../creature/character/CharacterSelection"
 import type { CharacterDto } from "../../creature/character/Character"
 import { PAID_REROLL_COST } from "../../creature/character/StoreReroll"
-import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
+import type { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import { PreparationDragController, type Zone } from "./PreparationDragController"
-import { preparationLayout, counterParts, inside, type Rect } from "./PreparationLayout"
 import { StoreDrawerVisibility } from "./storeDrawerVisibility"
 import { isStoreRerollDisabled, shouldShowStoreReroll } from "./storeRerollButton"
+import { preparationLayout, center, inside, type Court, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
+import { courtyard } from "../../systems/Arena/ArenaPreparationComposition"
+import { CourtyardGroup, inscription, type Place } from "./CourtyardGroup"
 
 const changes = ["characters-change", "gold-change", "character-store", "character-bench"]
 export class PreparationHud {
     readonly root: Phaser.GameObjects.Container
-    private surface: Phaser.GameObjects.Container
-    private camera: Phaser.Cameras.Scene2D.Camera
+    private fixtures: Phaser.GameObjects.Container
     private drag: PreparationDragController
     private store: StoreDrawerVisibility
     private unsubscribe: () => void
     private zones: Zone[] = []
     private selected = new Map<string, string>()
     private openGroup?: string
-    private bench = false
+    private bench = true
     private offset = 0
     private dirty = true
     private locked = false
     private disposed = false
-    private motion?: Phaser.Tweens.Tween
-    private pulse?: Phaser.Tweens.Tween
-    private counter?: Phaser.GameObjects.Container
-    layout: ReturnType<typeof preparationLayout>
-
+    private floor?: () => void
+    private recruits?: CourtyardGroup
+    private guests?: CourtyardGroup
+    private flag?: Phaser.GameObjects.Image
+    private bell?: Phaser.GameObjects.Image
+    private ringAt = -Infinity
+    private glow: Phaser.GameObjects.Graphics
+    private hovered?: Zone
+    layout!: Court
+    get motion() {
+        return this.recruits?.moving || this.guests?.moving
+    }
     constructor(
         private scene: Game,
         private reframe: () => void,
     ) {
-        this.camera = scene.cameras.add()
-        this.camera.inputEnabled = false
-        this.camera.ignore(scene.children.list)
-        this.root = scene.add.container()
-        this.root.cameraFilter = scene.camera.id
-        this.surface = new Phaser.GameObjects.Container(scene)
-        this.root.add(this.surface)
-        scene.events.on("addedtoscene", this.ignoreWorld)
+        this.root = scene.add.container().setDepth(15000)
+        this.fixtures = new Phaser.GameObjects.Container(scene)
+        this.glow = new Phaser.GameObjects.Graphics(scene)
         this.drag = new PreparationDragController(scene, this)
         this.store = new StoreDrawerVisibility(EventBus, this.transition)
         this.unsubscribe = this.store.subscribe()
@@ -51,65 +53,64 @@ export class PreparationHud {
         for (const type of changes) EventBus.on(type, this.refresh)
         scene.scale.on("resize", this.resize)
         scene.events.on("pause", this.cancel)
-        this.layout = this.measure()
-        this.update()
+        this.resize()
     }
-    private ignoreWorld = (obj: Phaser.GameObjects.GameObject) => {
-        if (obj !== this.root && !obj.parentContainer) obj.cameraFilter |= this.camera.id
-    }
-    private measure() {
-        const { width, height } = this.scene.scale
-        return preparationLayout(width, height, this.store.isOpen, this.bench, this.scene.state === "idle", this.scene.arena)
-    }
-    private resize = () => {
-        this.motion?.stop()
-        this.motion = undefined
+    private clear() {
         this.cancel()
-        this.layout = this.measure()
+        this.floor?.()
+        this.floor = undefined
+        this.guests?.dispose()
+        this.recruits?.dispose()
+        this.guests = this.recruits = undefined
+        this.fixtures.removeAll(true)
+        this.root.removeAll(false)
+        this.flag = this.bell = undefined
+        this.zones = []
+        this.hovered = undefined
+        for (const sprite of this.returns) {
+            this.scene.tweens.killTweensOf(sprite)
+            sprite.destroy()
+        }
+        this.returns.clear()
+    }
+    resize = () => {
+        if (this.scene.preparation && this.scene.state === "idle") {
+            this.scene.cancelPendingDrags()
+            this.scene.cancelItemDrags()
+        }
+        this.clear()
+        const { width, height } = this.scene.scale
+        const l = (this.layout = preparationLayout(width, height, this.scene.arena))
+        this.root.setPosition(l.origin.x, l.origin.y).setScale(1 / l.zoom)
+        if (this.scene.state === "idle") {
+            this.floor = courtyard(this.scene, l)
+            this.root.add(this.glow)
+            this.recruits = new CourtyardGroup(this.scene, this.root, "store", l.shop, this.refresh)
+            this.guests = new CourtyardGroup(this.scene, this.root, "bench", l.tavern, this.refresh)
+            this.root.add(this.fixtures)
+        }
+        if (this.scene.preparation) this.reframe()
         this.refresh()
-        this.reframe()
+        this.update()
     }
     private toggle = () => {
-        if (this.scene.canPrepare()) {
-            this.bench = !this.bench
-            EventBus.emit("roster-open", this.bench)
-            this.offset = 0
-            this.resize()
-        }
-    }
-    private transition = (open: boolean) => {
+        if (!this.scene.canPrepare()) return
         this.cancel()
-        this.motion?.stop()
-        const slide = (counter: Phaser.GameObjects.Container, from: number, to: number, done?: () => void) => {
-            counter.y = from
-            this.motion = this.scene.tweens.add({
-                targets: counter, y: to, duration: 165, ease: "Sine.easeOut",
-                onComplete: () => {
-                    this.motion = undefined
-                    done?.()
-                },
-            })
-        }
-        if (!open && this.counter) {
-            const reroll = this.zones.find((zone) => zone.rect === this.layout.reroll)
-            if (reroll) {
-                reroll.disabled = true
-                reroll.plate?.setAlpha(0.55)
-            }
-            slide(this.counter, this.counter.y, 160, this.resize)
-            return
-        }
-        this.resize()
+        this.bench = !this.bench
+        this.offset = 0
+        this.refresh()
         this.update()
-        if (open && this.counter) slide(this.counter, 150, 0)
+    }
+    private transition = () => {
+        this.cancel()
+        this.refresh()
+        this.update()
     }
     phase(state: GameState) {
-        this.cancel()
-        this.bench = false
-        EventBus.emit("roster-open", false)
+        this.bench = state === "idle"
+        this.offset = 0
         EventBus.emit("select-char", null)
         this.resize()
-        if (state === "fighting") this.update()
     }
     cancel = () => this.drag.cancel()
     refresh = () => {
@@ -128,232 +129,190 @@ export class PreparationHud {
         }
     }
     page(direction: number) {
-        if (direction) {
-            this.offset = Math.max(0, this.offset + direction * this.layout.count)
-            this.refresh()
-        }
+        if (!direction || this.guests?.moving || !this.scene.canPrepare()) return
+        this.offset = Math.max(0, this.offset + direction * this.layout.count)
+        this.refresh()
     }
-    hit(x: number, y: number): Zone | undefined {
-        const counter = this.layout.counter
-        if (this.motion && counter && inside(counter, x, y)) return { rect: counter, disabled: true, tap: () => {} }
+    private blocked(x: number, y: number) {
+        const p = this.scene.camera.getWorldPoint(x, y)
+        return this.scene.inventoryBag?.blocksPoint(p.x, p.y)
+    }
+    hit(x: number, y: number) {
+        if (this.blocked(x, y)) return
         return this.zones.find((z) => inside(z.rect, x, y))
     }
     hover(x: number, y: number) {
-        const zone = this.hit(x, y)
-        for (const z of this.zones) if (z.plate && !z.disabled) z.plate.setAlpha(z === zone ? 1 : 0.88)
+        const z = this.hit(x, y)
+        if (this.hovered === z) return
+        if (this.hovered?.figure?.active) this.hovered.figure.clearTint()
+        this.hovered = z
+        z?.figure?.setTint(0xffdc98)
+        this.scene.game.canvas.style.cursor = z && !z.disabled ? "pointer" : ""
     }
     panelAt(x: number, y: number) {
-        const zone = this.hit(x, y)
-        if (zone && !zone.dto && !zone.scroll) return "block"
-        if (inside(this.layout.roster, x, y)) return "bench"
-        if (inside(this.layout.counter, x, y)) return "store"
+        if (this.scene.state !== "idle") return
+        if (this.blocked(x, y)) return "block"
+        const z = this.zones.find((z) => inside(z.rect, x, y))
+        if (z && !z.dto && !z.scroll) return "block"
+        const { offers, guests } = this.layout
+        if (this.bench && guests.some((r) => inside(r, x, y))) return "bench"
+        if (this.store.isOpen && offers.some((r) => inside(r, x, y))) return this.recruits?.moving ? "block" : "store"
         return undefined
     }
+    indicate(source?: "store" | "bench") {
+        this.glow.clear()
+        if (!source || !(source === "store" ? this.bench : this.store.isOpen)) return
+        this.glow.fillStyle(source === "store" ? 0x64dfbd : 0xffca50, 0.23)
+        for (const r of source === "store" ? this.layout.guests : this.layout.offers)
+            this.glow.fillEllipse(center(r).x, r.y + r.h - 29, r.w * 0.88, 20)
+    }
     controlCenter(key: "fight" | "reroll") {
-        const r = this.layout[key]
-        return [r.x + r.w / 2, r.y + r.h / 2]
+        const { x, y } = center(this.layout[key])
+        return [x, y]
     }
     startCopy(e: PointerEvent, target: Element, dto: CharacterDto, tapOnly: boolean) {
-        const { width: w, height: h } = this.scene.scale
+        const { w, h } = this.layout
         this.drag.start(e, { rect: { x: 0, y: 0, w, h }, source: "bench", dto, tapOnly, tap: () => this.inspect("bench", dto) }, target)
     }
     private inspect(source: "store" | "bench", dto: CharacterDto) {
         EventBus.emit("select-char", source === "store" ? { source, offerId: dto.id } : { source, characterId: dto.id })
     }
+    private returns = new Set<PreparationCharacterSprite>()
     returnFigure(figure: PreparationCharacterSprite, point: { x: number; y: number }) {
         if (this.disposed) {
             figure.destroy()
             return
         }
-        this.scene.tweens.add({ targets: figure, ...point, alpha: 0, duration: 155, onComplete: () => figure.destroy() })
+        this.returns.add(figure)
+        this.scene.tweens.add({
+            targets: figure,
+            ...point,
+            alpha: 0,
+            duration: 155,
+            onComplete: () => {
+                this.returns.delete(figure)
+                figure.destroy()
+            },
+        })
     }
     update() {
-        if (this.disposed) return
-        const locked = !this.scene.canPrepare() || this.scene.playerTeam.getChildren().some((u) => u.merging)
-        if (this.motion) return
+        if (this.disposed || !this.recruits || !this.guests) return
+        const s = this.scene,
+            team = s.playerTeam,
+            t = s.time.now
+        const locked = !s.canPrepare() || team.getChildren().some((u) => u.merging)
+        if (this.flag) this.flag.setFrame(locked ? 0 : Math.floor(t / (this.hovered?.plate === this.flag ? 60 : 155)) % 8)
+        if (this.bell)
+            this.bell.setFrame(8 + (t - this.ringAt < 540 ? Math.floor((t - this.ringAt) / 68) : this.hovered?.plate === this.bell ? 1 : 0))
         if (!this.dirty && locked === this.locked) return
         this.dirty = false
         this.locked = locked
         this.zones = []
-        this.pulse?.stop()
-        this.surface.removeAll(true)
-        this.counter = undefined
-        if (this.scene.state !== "idle") return
-        this.layout = this.measure()
-        const { counter, roster, fight, reroll } = this.layout
-        if (counter) this.drawStore(counter)
-        if (roster) this.drawRoster(roster)
-        const action = this.button(fight, "Lutar", () => this.scene.requestStartRound(), locked, true)
-        if (!locked) this.pulse = this.scene.tweens.add({ targets: action, scaleY: action.scaleY * 1.045, duration: 1050, yoyo: true, repeat: -1 })
-        if (shouldShowStoreReroll(this.scene.state, this.store.isOpen))
-            this.button(
-                reroll,
-                "↻ Atualizar loja",
-                () => {
-                    if (this.store.isOpen) this.scene.playerTeam.store.shuffle(false)
-                },
-                !this.scene.canPrepare() || isStoreRerollDisabled(this.scene.state, this.scene.playerGold),
-            )
-    }
-    private image(parent: Phaser.GameObjects.Container, key: string, x: number, y: number, w: number, h: number) {
-        const image = new Phaser.GameObjects.Image(this.scene, x, y, key).setDisplaySize(w, h)
-        parent.add(image)
-        return image
-    }
-    private label(parent: Phaser.GameObjects.Container, text: string, x: number, y: number, size: number, max: number, color = "#ffe6ab") {
-        const label = new Phaser.GameObjects.Text(this.scene, Math.round(x), Math.round(y), text, {
-            fontFamily: "Georgia,serif",
-            fontStyle: "bold",
-            fontSize: `${size}px`,
-            color,
-            stroke: "#100b12",
-            strokeThickness: 3,
-            resolution: 2,
-        }).setOrigin(0.5)
-        if (label.width > max) label.setScale(max / label.width)
-        parent.add(label)
-        return label
-    }
-    private button(rect: Rect, text: string, tap: () => void, disabled: boolean, fight = false) {
-        const { x, y, w, h } = rect,
-            cx = x + w / 2,
-            cy = y + h / 2
-        const plate = this.image(this.surface, "prep-emblem", cx, cy, w, h).setAlpha(disabled ? 0.55 : 0.9)
-        this.zones.push({ rect, tap, disabled, plate })
-        if (fight) this.image(this.surface, "prep-blades", cx - 31, cy, 28, 28)
-        else {
-            this.image(this.surface, "goldcoin", cx - 9, cy + 9, 16, 16)
-            this.label(this.surface, String(PAID_REROLL_COST), cx + 7, cy + 9, 14, 30, disabled ? "#ff7562" : "#ffd86b")
-        }
-        this.label(this.surface, text, cx + (fight ? 13 : 0), cy - (fight ? 0 : 8), fight ? 22 : 15, w - 24, disabled ? "#ab9690" : "#fff1bb")
-        return plate
-    }
-    private platform(parent: Phaser.GameObjects.Container, r: Rect) {
-        const tint: Record<string, number> = {
-            "frozen-cathedral": 0xa5caff,
-            "celestial-temple": 0xffecaf,
-            "infernal-throne": 0xff9873,
-            "forgotten-forest": 0xbee594,
-        }
-        const texture = this.scene.textures.get("prep-counter")
-        for (const [key, from, len, left, width] of [
-            ["left", 0, 26, 0, 13],
-            ["middle", 26, 268, 13, r.w - 26],
-            ["right", 294, 26, r.w - 13, 13],
-        ] as const) {
-            if (!texture.has(key)) texture.add(key, 0, from, 0, len, 112)
-            parent.add(
-                new Phaser.GameObjects.Image(this.scene, r.x + left, r.y, texture, key)
-                    .setOrigin(0)
-                    .setDisplaySize(width, r.h)
-                    .setTint(tint[this.scene.arenaDebug.appearance.theme] ?? 0xffffff),
-            )
-        }
-    }
-    private figure(
-        parent: Phaser.GameObjects.Container,
-        dto: CharacterDto,
-        rect: Rect,
-        index: number,
-        source: "store" | "bench",
-        sub: string,
-        color: string,
-        owned = false,
-        initial = dto,
-    ) {
-        const { x, y, w, h } = rect,
-            cx = x + w / 2,
-            foot = y + h - 42
-        parent.add(new Phaser.GameObjects.Ellipse(this.scene, cx, foot, Math.min(w * 0.75, 62), 12, owned ? 0xffb139 : 0x100813, owned ? 0.65 : 0.8))
-        const sprite = new PreparationCharacterSprite(this.scene, dto.name, cx, foot, Math.min(w * 1.08, (h - 39) * 1.14, 112), index)
-        sprite.cameraFilter = 0
-        parent.add(sprite)
-        const name = dto.name[0].toUpperCase() + dto.name.slice(1)
-        this.label(
-            parent,
-            `${name} · ${dto.level}`,
-            cx,
-            foot + 13,
-            Math.min(17, Math.round(w * 0.18)),
-            w - 3,
-            convertColorToString(colorFromLevel(dto.level)),
-        )
-        if (source === "store") this.image(parent, "goldcoin", cx - 10, foot + 30, 15, 16)
-        this.label(parent, sub, cx + (source === "store" ? 7 : 0), foot + 30, 14, w - 5, color)
-        this.zones.push({ rect, dto, source, tap: () => this.inspect(source, this.openGroup === dto.name ? dto : initial) })
-    }
-    private drawStore(r: Rect) {
-        const parent = (this.counter = new Phaser.GameObjects.Container(this.scene))
-        this.surface.add(parent)
-        const { x, y, w, h } = r,
-            { offers, handle } = counterParts(r),
-            team = this.scene.playerTeam
-        this.platform(parent, { x, y: y + h - 64, w, h: 64 })
-        team.store.items.forEach(({ character: dto, sold, cost }, i) => {
-            const rect = offers[i]
-            if (sold) {
-                this.label(parent, "Vendido", rect.x + rect.w / 2, y + h - 20, 14, rect.w - 4, "#b8a396")
-                return
-            }
-            const match = team.bench.wouldLevelUp(dto.name, dto.level, dto.id)
-            const owned = team.bench.characters.some((u) => u.name === dto.name) || team.getChildren().some((u) => u.name === dto.name)
-            this.figure(
-                parent,
+        if (this.hovered?.figure?.active) this.hovered.figure.clearTint()
+        this.hovered = undefined
+        const l = this.layout
+        const offers: Place[] = this.store.isOpen
+            ? team.store.items.map(({ character: dto, sold, cost }, i) => {
+                  const match = !sold && team.bench.wouldLevelUp(dto.name, dto.level, dto.id).wouldLevelUp
+                  const owned = team.bench.characters.some((u) => u.name === dto.name) || team.getChildren().some((u) => u.name === dto.name)
+                  return {
+                      key: dto.id + (sold ? ":sold" : ""),
+                      rect: l.offers[i],
+                      dto,
+                      sold,
+                      match,
+                      owned,
+                      poor: cost > s.playerGold,
+                      sub: `${cost}${match ? " ↑" : ""}`,
+                      tap: () => this.inspect("store", dto),
+                  }
+              })
+            : []
+        this.recruits.sync(offers, this.zones)
+        const all = groupsOf(team.bench.characters, this.selected)
+        this.offset = Math.min(this.offset, Math.max(0, (Math.ceil(all.length / l.count) - 1) * l.count))
+        const groups = this.bench ? all.slice(this.offset, this.offset + l.count) : []
+        this.guests.sync(
+            groups.map(({ current: dto, list }, i) => ({
+                key: dto.name,
                 dto,
-                rect,
-                i,
-                "store",
-                `${cost}${match.wouldLevelUp ? "  ↑" : ""}`,
-                cost > this.scene.playerGold ? "#ff7467" : "#ffe077",
-                owned,
+                rect: l.guests[i],
+                sub: `×${list.length} · ▲${list[0].level}`,
+                tap: () => this.inspect("bench", this.openGroup === dto.name ? dto : list[0]),
+            })),
+            this.zones,
+        )
+        this.fixtures.removeAll(true)
+        this.flag = this.object(l.fight, 0, () => this.scene.requestStartRound(), locked)
+        this.flag.setScale(this.flag.scaleX, this.flag.scaleY * (locked ? 0.73 : 1))
+        inscription(this.fixtures, center(l.fight).x, l.fight.y + l.fight.h * 0.69, Math.min(22, l.fight.h * 0.2))
+            .setText("Lutar")
+            .setColor("#fff2bf")
+        this.bell = undefined
+        if (shouldShowStoreReroll(s.state, this.store.isOpen)) {
+            const disabled = !!this.recruits.moving || !s.canPrepare() || isStoreRerollDisabled(s.state, s.playerGold)
+            this.bell = this.object(
+                l.reroll,
+                8,
+                () => {
+                    if (!this.store.isOpen || this.recruits?.moving || !s.canPrepare() || isStoreRerollDisabled(s.state, s.playerGold)) return
+                    this.ringAt = s.time.now
+                    s.shopkeeper.greet()
+                    team.store.shuffle(false)
+                    this.update()
+                },
+                disabled,
             )
-        })
-        this.image(parent, "prep-emblem", handle.x + 20, handle.y + 20, 39, 32)
-        this.label(parent, "⌄", handle.x + 20, handle.y + 16, 22, 25)
-        this.zones.unshift({ rect: handle, tap: this.store.closeStore })
+            const { x, y } = center(l.reroll)
+            inscription(this.fixtures, x, y + l.reroll.h * 0.24, Math.min(15, l.reroll.w * 0.155))
+                .setText("Atualizar loja")
+                .setColor("#ffeac0")
+            inscription(this.fixtures, x + 8, y + l.reroll.h * 0.42, 14)
+                .setText(String(PAID_REROLL_COST))
+                .setColor(disabled ? "#ff846a" : "#ffde64")
+            this.fixtures.add(new Phaser.GameObjects.Image(s, x - 8, y + l.reroll.h * 0.42, "goldcoin").setDisplaySize(14, 14))
+        }
+        if (this.bench) {
+            const first = l.guests[0],
+                last = l.guests[l.count - 1]
+            this.zones.push({
+                rect: { x: first.x, y: first.y - 4, w: last.x + last.w - first.x, h: last.y + last.h - first.y + 12 },
+                scroll: true,
+                tap: () => {},
+            })
+            if (all.length > l.count)
+                l.signs.forEach((rect, i) =>
+                    this.object(rect, 18, () => this.page(i ? 1 : -1), i ? this.offset + l.count >= all.length : !this.offset).setFlipX(!!i),
+                )
+        }
+        const total = team.bench.characters.length
+        if (!total || !this.bench || all.length > l.count)
+            inscription(this.fixtures, l.tavern.x, l.tavern.y + 34 * l.zoom, 12)
+                .setText(total ? `×${total}` : "Vazia")
+                .setColor("#ffdda1")
     }
-    private drawRoster(r: Rect) {
-        const { count, side } = this.layout,
-            team = this.scene.playerTeam
-        const groups = groupsOf(team.bench.characters, this.selected)
-        this.offset = Math.min(this.offset, Math.max(0, (Math.ceil(groups.length / count) - 1) * count))
-        const steps = side ? Math.min(count, Math.max(1, groups.length)) : 1
-        const height = side ? Math.min(r.h, steps * 125 + (groups.length > count ? 58 : 26)) : r.h
-        const { x, y, w, h } = (r = { ...r, y: r.y + r.h - height, h: height })
-        this.layout.roster = r
-        for (let i = 0; i < steps; i++) this.platform(this.surface, { x, y: y + (height * i) / steps, w, h: height / steps })
-        this.label(this.surface, `Taverna · ${team.countActive()}/${this.scene.max_characters_in_board}`, x + w / 2, y + 13, 15, w - 12)
-        const nav = groups.length > count
-        if (!groups.length) this.label(this.surface, "Reserva vazia", x + w / 2, y + height / 2 + 8, 15, w - 12)
-        if (nav)
-            for (const d of [-1, 1]) {
-                const rect = { x: d === 1 ? x + w - 34 : x, y: side ? y + h - 32 : y + h / 2 - 10, w: 34, h: 32 }
-                this.label(this.surface, d === 1 ? "▶" : "◀", rect.x + 17, rect.y + 16, 18, 28)
-                this.zones.push({ rect, tap: () => this.page(d) })
-            }
-        const step = side ? (height - (nav ? 58 : 26)) / steps : (w - 64) / count
-        groups.slice(this.offset, this.offset + count).forEach(({ current, list }, i) => {
-            const rect = side ? { x: x + 13, y: y + 23 + i * step, w: w - 26, h: step } : { x: x + 32 + i * step, y: y + 20, w: step, h: h - 21 }
-            this.figure(this.surface, current, rect, i, "bench", `×${list.length} · ▲${list[0].level}`, "#ffe5b1", false, list[0])
-        })
-        this.zones.push({ rect: r, scroll: true, tap: () => {} })
+    private object(rect: Rect, frame: number, tap: () => void, disabled: boolean) {
+        const { x, y } = center(rect)
+        const plate = new Phaser.GameObjects.Image(this.scene, x, y, "courtyard", frame)
+            .setDisplaySize(Math.min(rect.w, rect.h * 0.9), rect.h)
+            .setAlpha(disabled ? 0.52 : 1)
+        this.fixtures.add(plate)
+        this.zones.push({ rect, plate, tap, disabled })
+        return plate
     }
     dispose() {
         if (this.disposed) return
         this.disposed = true
-        EventBus.emit("roster-open", false)
         this.drag.dispose()
+        this.clear()
         this.unsubscribe()
-        this.pulse?.stop()
-        this.motion?.stop()
-        this.scene.events.off("addedtoscene", this.ignoreWorld)
         this.scene.events.off("pause", this.cancel)
         this.scene.scale.off("resize", this.resize)
         EventBus.off("toggle-bench", this.toggle)
         EventBus.off("select-char", this.select)
         for (const type of changes) EventBus.off(type, this.refresh)
-        for (const obj of this.root.list ?? []) this.scene.tweens.killTweensOf(obj)
+        this.glow.destroy()
+        this.fixtures.destroy()
         this.root.destroy()
-        this.scene.cameras?.remove(this.camera)
     }
 }

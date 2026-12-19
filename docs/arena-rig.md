@@ -1,8 +1,8 @@
 # Arena Rig — autoria e integração
 
-## Balcão e placas
+## Pátio de preparação
 
-`pnpm exec node assets-src/arenas/shared/preparation.ts` exporta as peças em `public/assets/ui` com os gradientes de `shared/art.ts`. O balcão tem duas extremidades de largura fixa e um miolo que se estende entre elas. O `Preloader` carrega uma cópia de cada textura. A câmera de preparação combina as peças sem modificar o atlas nem os alvos das fachadas.
+`pnpm exec node assets-src/arenas/shared/preparation.ts` gera `public/assets/ui/courtyard.png`. Acrescente `--check` para comparar a folha. Ela reúne os quadros do estandarte, a oscilação do sino, barris, mercadorias e a placa de navegação. O `Preloader` carrega a folha uma vez. `ArenaPreparationComposition` recorta lajes, fraturas, desgaste e paredes do tema atual para formar o piso e os degraus fora da grade. A textura adicional é descartada ao sair da preparação, mudar de tema ou redimensionar.
 
 ## Covil do Dragão
 

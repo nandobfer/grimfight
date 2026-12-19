@@ -1,6 +1,6 @@
 # Visuais de criaturas
 
-`PreparationCharacterSprite` reproduz o repouso da forma principal. `registerClips` compartilha a definição global com a criatura; só `createAnimations` configura quadros de impacto no combatente. A fase inicial da figura depende da posição na vitrine.
+`PreparationCharacterSprite` reproduz a caminhada direcional e o repouso da forma principal. `registerClips` compartilha a definição global com a criatura; só `createAnimations` configura quadros de impacto no combatente. A posição no pátio define a fase visual sem consumir sorteios da partida.
 
 `CreatureRigCatalog.ts` é o catálogo único dos caminhos relativos a `public/assets`. Cada classe registrada exige uma entrada da categoria correta. `CreatureVisualRegistry.registerRig` instala o atlas ou o conjunto de atlas de uma transformação. A Helyna inclui `druid_bear` e `druid_cat`, com animações e impactos por textura. Invocações e clones reutilizam os registros de monstros.
 

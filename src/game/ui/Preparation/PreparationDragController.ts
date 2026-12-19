@@ -4,7 +4,7 @@ import type { CharacterDto } from "../../creature/character/Character"
 import { allowedCellAt, cellToCenter } from "../../creature/character/BoardPlacement"
 import { CANCEL_EVENT_TYPES, isCancelledDragEvent } from "../../creature/character/DragEnd"
 import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
-import { inside, type Rect } from "./PreparationLayout"
+import { inside, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
 import type { PreparationHud } from "./PreparationHud"
 
 type Source = "store" | "bench"
@@ -18,6 +18,7 @@ export type Zone = {
     tapOnly?: boolean
     disabled?: boolean
     plate?: Phaser.GameObjects.Image
+    figure?: PreparationCharacterSprite
 }
 type Press = {
     id: number
@@ -69,7 +70,7 @@ export class PreparationDragController {
             "wheel",
             (e) => {
                 const p = this.point(e)
-                if (inside(hud.layout.roster, p.x, p.y)) {
+                if (!this.press && hud.panelAt(p.x, p.y) === "bench") {
                     e.stopImmediatePropagation()
                     hud.page(Math.sign(e.deltaY))
                 }
@@ -94,7 +95,7 @@ export class PreparationDragController {
     private valid(zone: Zone) {
         const { dto, source } = zone,
             team = this.scene.playerTeam
-        if (!this.scene.canPrepare() || this.scene.game.isPaused) return false
+        if (zone.disabled || !this.scene.canPrepare() || this.scene.game.isPaused) return false
         if (!dto) return true
         return source === "store" ? team.store.items.some((i) => i.character === dto && !i.sold) : team.bench.getCharacter(dto.id) === dto
     }
@@ -123,12 +124,14 @@ export class PreparationDragController {
             a.figure = new PreparationCharacterSprite(this.scene, dto.name, p.x, p.y, 88, 0)
             a.figure.cameraFilter = 0
             this.hud.root.add(a.figure)
-            const grid=this.scene.grid
-            grid.showDropOverlay((col,row)=>{
-                if(source==='store')return !!this.scene.playerTeam.store.plan(dto.id,{kind:'board',cell:{col,row}})
-                const {x,y}=grid.cellToCenter(col,row)
-                const {plan,occupant}=grid.planCharacterDrop(dto,x,y,true)
-                return plan.kind!=='reject'&&!occupant?.merging
+            a.zone.figure?.setAlpha(0.14)
+            this.hud.indicate(source)
+            const grid = this.scene.grid
+            grid.showDropOverlay((col, row) => {
+                if (source === "store") return !!this.scene.playerTeam.store.plan(dto.id, { kind: "board", cell: { col, row } })
+                const { x, y } = grid.cellToCenter(col, row)
+                const { plan, occupant } = grid.planCharacterDrop(dto, x, y, true)
+                return plan.kind !== "reject" && !occupant?.merging
             })
             if (source === "bench") {
                 this.scene.shopkeeper.onCharacterDragGlow(true)
@@ -140,19 +143,21 @@ export class PreparationDragController {
         }
         if (!a.figure || !dto || !source) return
         a.figure.setPosition(p.x, p.y + (e.pointerType === "touch" ? -18 : 26))
-        const result = this.resolve(dto, source, p)
+        const result = this.resolve(dto, source, p, e)
         if (result?.cell) this.scene.grid.showHighlightAtWorld(result.world.x, result.world.y)
         else this.scene.grid.hideHighlight()
         if (result) a.figure.clearTint()
         else a.figure.setTint(0xff8172)
     }
-    private resolve(dto: CharacterDto, source: Source, p: { x: number; y: number }) {
+    private resolve(dto: CharacterDto, source: Source, p: { x: number; y: number }, e: PointerEvent) {
+        // Pointer capture keeps dispatching to the origin even when a modal covers the destination.
+        if (document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY) !== this.scene.game.canvas) return
         const { camera, playerTeam: team, grid, inventoryBag, shopkeeper, tavern } = this.scene
         const world = camera.getWorldPoint(p.x, p.y),
             { x, y } = world
         if (p.x < 0 || p.y < 0 || p.x >= camera.width || p.y >= camera.height) return
         const panel = this.hud.panelAt(p.x, p.y)
-        if (panel === "block" || (!panel && inventoryBag?.blocksPoint(x, y))) return
+        if (panel === "block" || inventoryBag?.blocksPoint(x, y)) return
         const shop = panel ? panel === "store" : shopkeeper.getBounds().contains(x, y)
         const bench = panel ? panel === "bench" : tavern.getBounds().contains(x, y)
         const cell = shop || bench ? null : allowedCellAt(grid.geometry(), x, y)
@@ -189,7 +194,7 @@ export class PreparationDragController {
             if (e.timeStamp - a.startedAt < LONG_PRESS_MS && inside(a.zone.rect, p.x, p.y)) a.zone.tap()
         } else if (a.state === "scroll") this.hud.page(Math.sign(this.hud.layout.side ? a.y - e.clientY : a.x - e.clientX))
         else if (dto && source) {
-            const success = this.resolve(dto, source, p)?.commit()
+            const success = this.resolve(dto, source, p, e)?.commit()
             this.clear(a, !!success)
         }
     }
@@ -209,6 +214,8 @@ export class PreparationDragController {
         tavern.onCharacterDragGlow(false)
         tavern.hideStoreLabel()
         EventBus.emit("preparation-drag", false)
+        this.hud.indicate()
+        if (a.zone.figure?.active) a.zone.figure.setAlpha(1)
         if (success) figure.destroy()
         else this.hud.returnFigure(figure, this.point({ clientX: a.x, clientY: a.y }))
     }

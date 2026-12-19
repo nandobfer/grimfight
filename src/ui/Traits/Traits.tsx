@@ -13,7 +13,6 @@ interface TraitsProps {
 export const Traits: React.FC<TraitsProps> = (props) => {
     const [traits, setTraits] = useState(props.game.playerTeam.activeTraits)
     const [expanded, setExpanded] = useState(false)
-    const [roster,setRoster]=useState(false)
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
 
@@ -23,20 +22,17 @@ export const Traits: React.FC<TraitsProps> = (props) => {
         }
 
         EventBus.on("active-traits", updateTraits)
-        EventBus.on('roster-open',setRoster)
 
         return () => {
             EventBus.off("active-traits", updateTraits)
-            EventBus.off('roster-open',setRoster)
         }
     }, [])
 
-    if(roster)return null
-    const showTraits = !isMobile || expanded
+    const showTraits = expanded || (!isMobile && props.game.state !== 'idle')
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 1, pointerEvents: "auto" }}>
-            {isMobile && (
+            {(isMobile || props.game.state === 'idle') && (
                 <Tooltip title={expanded ? "Recolher traits" : "Expandir traits"} placement="auto">
                     <IconButton color="inherit" size="small" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? "Collapse traits" : "Expand traits"}>
                         {expanded ? <Close fontSize="small" /> : <FormatListBulleted fontSize="small" />}

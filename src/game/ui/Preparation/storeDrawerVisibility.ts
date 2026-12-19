@@ -1,4 +1,4 @@
-/** Visibility of the counter, independent of the renderer. */
+/** Visibility of the recruits, independent of the renderer. */
 export interface StoreDrawerBus {
     on(event: string, listener: (value?: unknown) => void): unknown
     off(event: string, listener: (value?: unknown) => void): unknown
@@ -6,9 +6,7 @@ export interface StoreDrawerBus {
 }
 
 /**
- * Open/closed state of the store drawer. Every change (swipe, shopkeeper toggle, `open-store`,
- * back to `idle`) goes through `set`, which announces it on `store-open-change` for the
- * controls that follow the drawer (the reroll button beside "fight").
+ * Shopkeeper interaction and the return to preparation share the visibility event.
  */
 export class StoreDrawerVisibility {
     private open: boolean
