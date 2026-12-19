@@ -198,19 +198,17 @@ export function planEncounter(floor: number, rng: RNG, definitions: readonly Enc
     const last = out[out.length - 1]
     if (last) {
         const delta = targetCR - sum
-        if (delta > tol) {
-            scaleDraftToCR(last, last.challengeRating + delta)
-        } else if (delta < -tol && out.length > 1) {
-            // overshot too much: drop the smallest and push that CR to the last
+        if (out.length > hardMax || (delta < -tol && out.length > 1)) {
+            // A spare and a CR overshoot share one cut. Rebalance only the published group.
             out.sort((a, b) => a.challengeRating - b.challengeRating)
             out.shift()
             const need = targetCR - out.reduce((acc, m) => acc + m.challengeRating, 0)
             const last2 = out[out.length - 1]
             if (last2 && need > 0) scaleDraftToCR(last2, last2.challengeRating + need)
+        } else if (delta > tol) {
+            scaleDraftToCR(last, last.challengeRating + delta)
         }
     }
-
-    while (out.length > hardMax) out.pop()
 
     return { isBoss: false, targetCR, monsters: out.map(publish) }
 }

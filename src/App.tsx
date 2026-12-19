@@ -7,7 +7,7 @@ import type { RunLaunch } from "./game/systems/Run/RunConfiguration"
 import { PreviewPage } from "./preview/PreviewPage"
 import { isPreviewRoute } from "./preview/previewRoute"
 
-type AppState = "menu" | "loading" | "playing"
+type AppState = "menu" | "loading" | "playing" | "save-failed"
 
 function App() {
     if (isPreviewRoute(window.location.pathname)) {
@@ -34,10 +34,13 @@ function GameApp() {
         const finishLoading = () => {
             setAppState((current) => (current === "loading" ? "playing" : current))
         }
+        const saveFailed = () => setAppState("save-failed")
+        EventBus.on("run-save-failed", saveFailed)
         EventBus.on("quit-to-menu", quitToMenu)
         EventBus.on("game-ready", finishLoading)
 
         return () => {
+            EventBus.off("run-save-failed", saveFailed)
             EventBus.off("quit-to-menu", quitToMenu)
             EventBus.off("game-ready", finishLoading)
         }
@@ -46,9 +49,10 @@ function GameApp() {
     return (
         <div id="app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>
             {(appState === "loading" || appState === "playing") && <PhaserGame launch={launch} key="phaser-game" ref={phaserRef} currentActiveScene={currentScene} />}
-            {(appState === "menu" || appState === "loading") && (
+            {appState !== "playing" && (
                 <MainMenu
-                    key="main-menu"
+                    key={appState === "save-failed" ? "save-failed" : "main-menu"}
+                    saveFailed={appState === "save-failed"}
                     isLoading={appState === "loading"}
                     onLaunch={request => { setLaunch(request); setAppState("loading") }}
                 />

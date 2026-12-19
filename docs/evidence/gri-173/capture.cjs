@@ -28,7 +28,8 @@ async function open(browser, index, video = false) {
         window.bus = (await import("/src/game/tools/EventBus.ts")).EventBus
         bus.on("game-ready", (s) => (window.s = s))
     })
-    await page.getByRole("button", { name: /Nova Masmorra/i }).click()
+    const steps = mode === "before" ? [/Nova Masmorra/i] : ["Jogar", "Torre Infinita", "Masmorra"]
+    for (const name of steps) await page.getByRole("button", { name }).click()
     await page.locator("#arena-store").waitFor()
     await page.mouse.move(3, 3)
     await page.evaluate(async (index) => {

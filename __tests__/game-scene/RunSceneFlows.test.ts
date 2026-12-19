@@ -465,6 +465,7 @@ describe("loading a save written by version 1.13.2", () => {
         expect(writesPerKey()).toEqual({ characters: 1, bench: 1, progress: 1 })
         // the repaired board is the loaded board, not a half-built one
         const board = JSON.parse(localData.get("characters")!) as CharacterDto[]
+        expect(JSON.parse(localData.get("progress")!).record.comp).toEqual(board)
         expect(board.map((dto) => dto.id).sort()).toEqual(runState(game).board.map((unit) => unit.id))
         expect(game.isHydratingSavedRun).toBe(false)
         expect(game.runPersistence.isBatching).toBe(false)

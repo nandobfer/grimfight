@@ -40,6 +40,33 @@ async function ready(p) {
     assert.equal(await p.evaluate(() => starts),1)
 }
 
+test('a rejected journal returns to the menu without announcing or overwriting the run', async t => {
+    const p = await open(t)
+    await watch(p)
+    await choose(p,'Ampliado')
+    await button(p,'Catedral Congelada').click()
+    await ready(p)
+    const saved = await p.evaluate(() => ({...localStorage}))
+    await p.reload()
+    await watch(p)
+    await p.evaluate(() => {
+        const write = Storage.prototype.setItem
+        Storage.prototype.setItem = function (key, value) {
+            if (key === 'runjournal') throw new DOMException('Storage full', 'QuotaExceededError')
+            return write.call(this,key,value)
+        }
+    })
+    await choose(p,'Retangular')
+    await button(p,'Masmorra').click()
+    await p.getByRole('alert').filter({hasText:'Não foi possível salvar'}).waitFor({timeout:60000})
+    assert.equal(await p.evaluate(() => starts),0)
+    assert.equal(await p.locator('#game-container').count(),0)
+    assert.deepEqual(await p.evaluate(() => ({...localStorage})), saved)
+    await button(p,'Continuar').click()
+    await ready(p)
+    assert.deepEqual(await p.evaluate(() => [scene.arena.definition.id, scene.appearance.theme]), ['expanded','frozen-cathedral'])
+})
+
 test('keyboard, touch, responsive cards, disabled modes and navigation leave storage intact', async t => {
     const p = await open(t)
     assert.ok(await button(p,'Continuar').isDisabled())

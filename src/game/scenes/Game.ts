@@ -426,7 +426,15 @@ export class Game extends Scene {
         this.enemyTeam.reset()
 
         // Publish the replacement only after the entire first floor has been built.
-        this.runPersistence.batch(() => this.prepareFloor(fresh, saved))
+        if (fresh) {
+            if (!this.runPersistence.persist(() => this.prepareFloor(true))) {
+                this.runPersistence.discardPending()
+                this.disposeSceneBindings()
+                this.scene.stop()
+                EventBus.emit("run-save-failed")
+                return
+            }
+        } else this.runPersistence.batch(() => this.prepareFloor(false, saved))
         this.arenaDebug?.ready()
 
         this.installSceneBindings()
@@ -1451,10 +1459,12 @@ export class Game extends Scene {
 
     /** Persists the run progress (once per batch, never while a saved run is loading). */
     saveProgress() {
-        this.runPersistence.request("progress", (charactersJson) => {
-            const characters: CharacterDto[] | undefined = charactersJson === undefined ? undefined : JSON.parse(charactersJson)
-            return JSON.stringify(this.getProgress(characters))
-        })
+        this.runPersistence.request("progress", charactersJson => this.serializeProgress(charactersJson))
+    }
+
+    private serializeProgress(charactersJson?: string) {
+        const characters: CharacterDto[] | undefined = charactersJson === undefined ? undefined : JSON.parse(charactersJson)
+        return JSON.stringify(this.getProgress(characters))
     }
 
     getProgress(characters?: CharacterDto[]) {
@@ -1524,7 +1534,7 @@ export class Game extends Scene {
         this.playerTeam.emitAugments()
         this.inventory.emit()
 
-        if (repaired) this.runPersistence.repair("progress", () => JSON.stringify(this.getProgress()))
+        if (repaired) this.runPersistence.repair("progress", charactersJson => this.serializeProgress(charactersJson))
     }
 
     emitProgress() {

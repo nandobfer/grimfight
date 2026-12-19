@@ -58,7 +58,7 @@ describe("Game scene wiring of the graphics quality", () => {
         expect(quality).toBeGreaterThan(-1)
         expect(quality).toBeLessThan(create.indexOf("this.createBackground()"))
         expect(create).toContain('this.createLight()')
-        expect(create.indexOf("this.prepareFloor(fresh, saved)")).toBeGreaterThan(create.indexOf("this.createBackground()"))
+        expect(create.indexOf("this.prepareFloor(")).toBeGreaterThan(create.indexOf("this.createBackground()"))
         expect(methodBody(game, '    private prepareFloor(')).toContain('this.connectGraphicsQuality()')
     })
 
