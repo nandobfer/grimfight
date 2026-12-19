@@ -90,3 +90,11 @@ Em `assets-src/items/gauntlets/`, situe o pulso na origem local, com os dedos em
 
 - `rig/hands.ts`: `palm(width, height, wrist, material)` recebe largura da mão, altura e meia largura do pulso. `finger(length, radius, bend, material, rim)` articula dois segmentos, com flexão em graus e reflexo lateral. Para afastar o polegar, gire o dedo inteiro na base: `at(-14, -9, -72, finger(32, 5.4, 5, 'obsidian', '#fff0ff'))`.
 - `rig/gauntlets.ts`: `cuff(top, bottom, length, shell, trim)` recebe meias larguras inicial e final, comprimento e materiais do corpo e da borda. Aumente o comprimento para formar uma braçadeira. Sobreponha `plate(w, h, metal)` (meia largura e altura) e encaixe `claw(length, hook)` com desvio lateral da ponta em unidades locais.
+
+## Armaduras e peitorais — GRI-167
+
+Em `assets-src/items/armor/`, situe o esterno na origem, os ombros em −Y e a cintura em +Y. Monte a estrutura em `parts[0]`. Preserve a abertura de Unending Despair montando as duas laterais sem placa de fundo. Aplique a pose da estrutura às camadas luminosas locais. Confira [silhuetas e capturas](evidence/gri-167/README.md).
+
+- `rig/armor.ts`: `breastplate(w, waist, height, neck, cut, bias, metal)` recebe meias larguras superior e da cintura, altura, profundidade da gola, extensão inferior, desvio do eixo e material. `pauldron(w, h, lift, round, metal)` desenha o ombro direito com largura, altura, elevação e topo curvo ou angular. Combine `at` de `hands.ts` com `paired` para espelhar um conjunto em torno do esterno.
+- `collar(w, depth, rim, metal)` controla meia abertura, profundidade e espessura. `strap(path, width, boltY, trim)` acompanha um caminho de couro, com rebite sobre o eixo local na altura indicada e acabamento `trim`.
+- `rig/armorDetails.ts`: `scaleMail(rows, columns, pitch, metal)` intercala fileiras de escamas com passo horizontal `pitch`. `thorn(length, width, bend)` ajusta a largura e o desvio da ponta de `claw`. `leafPlate(w, length, bend)` curva o relevo e a nervura dourada até a ponta. `coldFlame(height)` produz a chama estática da camada de luz.

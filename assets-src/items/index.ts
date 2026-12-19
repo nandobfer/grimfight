@@ -35,6 +35,13 @@ import { handofjustice } from './gauntlets/handofjustice.ts'
 import { sterak } from './gauntlets/sterak.ts'
 import { seekersarmguard } from './gauntlets/seekersarmguard.ts'
 
+import { vest } from './armor/vest.ts'
+import { bramblevest } from './armor/bramblevest.ts'
+import { gargoylestoneplate } from './armor/gargoylestoneplate.ts'
+import { warmog } from './armor/warmog.ts'
+import { spiritvisage } from './armor/spiritvisage.ts'
+import { unendingdespair } from './armor/unendingdespair.ts'
+
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
     bloodthirster, infinityedge, guinsoo, lichbane, flickerblade, witsend,
@@ -44,4 +51,5 @@ export const itemRigs: Readonly<Record<string, ItemRig>> = {
     tear, bluebuff, redbuff, talismanofascension, ionicspark,
     morello, manazane, dawncore, innervatinglocket,
     gloves, thiefsgloves, jeweledgauntlet, handofjustice, sterak, seekersarmguard,
+    vest, bramblevest, gargoylestoneplate, warmog, spiritvisage, unendingdespair,
 }
