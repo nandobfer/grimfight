@@ -2,7 +2,7 @@ import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { natureVisuals, chichiVisuals, ragnarosVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -108,6 +108,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(chichiVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(fireVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(ragnarosVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(nalaVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -119,7 +120,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     expect(requests().flat()).not.toContain("particles/arrow.webp")
     expect(requests().some(([, key]) => key === "arrow")).toBe(false)
     for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
-    for (const key of ["ice1", "ice_slash", "fog", "heal"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
+    for (const key of ["ice1", "ice_slash", "fog", "heal", "poison_magic", "magic_circle", "levelup_fx", "dark_particles"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
 it.each([
@@ -129,6 +130,7 @@ it.each([
     ...Object.values(natureVisuals),
     ...Object.values(chichiVisuals),
     ...Object.values(ragnarosVisuals),
+    ...Object.values(nalaVisuals),
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),

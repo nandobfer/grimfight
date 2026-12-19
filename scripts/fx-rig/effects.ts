@@ -51,6 +51,10 @@ import { flameSlash } from '../../assets-src/fx/flame-slash/flame-slash.fx.ts'
 import { ragnarosLava } from '../../assets-src/fx/ragnaros-lava/ragnaros-lava.fx.ts'
 import { ragnarosLavaCone } from '../../assets-src/fx/ragnaros-lava-cone/ragnaros-lava-cone.fx.ts'
 
+import { serpentHead } from '../../assets-src/fx/nala-serpent-head/nala-serpent-head.fx.ts'
+import { serpentBody } from '../../assets-src/fx/nala-serpent-body/nala-serpent-body.fx.ts'
+import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-tail.fx.ts'
+import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -95,4 +99,5 @@ export const effects = [
     flameSlash,
     ragnarosLava,
     ragnarosLavaCone,
+    serpentHead, serpentBody, serpentTail, serpentSplash,
 ]

@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Serpent Volley (GRI-133)
+
+`nalaVisuals` registra três loops orientados à direita e um respingo de contato. A cabeça fica no centro da `Zone` após a física. `NalaSerpentGeometry` amostra o percurso por distância, desloca os segmentos na normal local e orienta cada um pela tangente. O índice na salva defasa a onda. Para ajustar a silhueta, confira a sobreposição do pescoço e da cauda em curvas e a leitura da mandíbula em 1×. Preserve a âncora central e a geometria Arcade.
+
+`NalaSerpentSplashFx` usa os filetes e gotas de `parts/poison.ts`. Ele permanece no ponto da colisão, com o corpo desativado. O contato compartilhado `PoisonHit` continua no alvo pelo fluxo de dano. [Comparação e reprodução](evidence/gri-133/README.md).
+
 ## Fire Empowerment (GRI-128)
 
 `melisandre-fire-aura` combina os materiais de `parts/fire.ts` com arcos abertos, chamas laterais e brasas de `parts/fire-aura.ts`. Todos os movimentos locais são periódicos e pré-renderizados. O centro aberto deixa o aliado visível durante impactos. O brilho está no PNG, sem uso de luz dinâmica.

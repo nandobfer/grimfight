@@ -1,3 +1,5 @@
+import { NalaSerpentFx } from '../../fx/NalaSerpentFx'
+import { NalaSerpentSplashFx } from '../../fx/NalaSerpentSplashFx'
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
@@ -20,7 +22,7 @@ type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
 
 class NalaHomingSerpent {
     private readonly hitbox: ZoneWithBody
-    private readonly graphic: Phaser.GameObjects.Graphics
+    private readonly visual?: NalaSerpentFx
     private readonly colliders: Phaser.Physics.Arcade.Collider[] = []
     private lifespanTimer?: Phaser.Time.TimerEvent
     private cleaned = false
@@ -48,11 +50,14 @@ class NalaHomingSerpent {
             this.currentAngle = Phaser.Math.Angle.RotateTo(this.currentAngle, targetAngle, serpentTurnLerp)
             this.scene.physics.velocityFromRotation(this.currentAngle, serpentHomingSpeed, this.hitbox.body?.velocity)
         }
+    }
 
-        this.draw()
+    private readonly present = () => {
+        if (!this.cleaned) this.visual?.update(this.hitbox.x, this.hitbox.y, this.currentAngle, this.elapsed)
     }
 
     private readonly onRoundStateChange = () => this.cleanup()
+    private readonly onZoneDestroy = () => this.cleanup(true)
 
     constructor(
         private readonly scene: Game,
@@ -60,15 +65,14 @@ class NalaHomingSerpent {
         x: number,
         y: number,
         angle: number,
+        index: number,
         private readonly multiplier: number,
         private readonly onCleanup: () => void
     ) {
         this.currentAngle = angle
         this.hitbox = scene.add.zone(x, y, serpentHitboxSize, serpentHitboxSize) as ZoneWithBody
-        this.graphic = scene.add.graphics().setDepth(owner.depth + 10).setBlendMode(Phaser.BlendModes.ADD)
 
         this.trackRoundFx(this.hitbox)
-        this.trackRoundFx(this.graphic)
         scene.physics.add.existing(this.hitbox)
 
         const body = this.hitbox.body
@@ -89,14 +93,22 @@ class NalaHomingSerpent {
         EventBus.once("gamestate", this.onRoundStateChange)
         owner.once("destroy", this.onOwnerDestroy)
 
-        this.draw()
+        this.visual = new NalaSerpentFx(scene, x, y, angle, index, owner.depth + 10)
+        scene.events.on('postupdate', this.present)
+        scene.events.once('shutdown', this.onRoundStateChange)
+        scene.events.once('destroy', this.onRoundStateChange)
+        this.hitbox.once('destroy', this.onZoneDestroy)
     }
 
-    cleanup(): void {
+    cleanup(zoneDestroying = false): void {
         if (this.cleaned) return
         this.cleaned = true
 
         this.scene.events.off("update", this.update)
+        this.scene.events.off('postupdate', this.present)
+        this.scene.events.off('shutdown', this.onRoundStateChange)
+        this.scene.events.off('destroy', this.onRoundStateChange)
+        this.hitbox.off('destroy', this.onZoneDestroy)
         EventBus.off("gamestate", this.onRoundStateChange)
         this.owner.off("destroy", this.onOwnerDestroy)
 
@@ -110,8 +122,8 @@ class NalaHomingSerpent {
         }
         this.colliders.length = 0
 
-        this.destroyRoundFx(this.hitbox)
-        this.destroyRoundFx(this.graphic)
+        this.visual?.destroy()
+        if (!zoneDestroying) this.destroyRoundFx(this.hitbox)
         this.onCleanup()
     }
 
@@ -139,103 +151,13 @@ class NalaHomingSerpent {
             abilityName: this.owner.abilityName,
         }).start()
 
-        this.spawnPoisonSplash(this.hitbox.x, this.hitbox.y)
+        new NalaSerpentSplashFx(this.scene, this.hitbox.x, this.hitbox.y, this.currentAngle, this.owner.depth + 11)
         this.cleanup()
-    }
-
-    private spawnPoisonSplash(x: number, y: number): void {
-        const splash = this.scene.add.graphics().setDepth(this.owner.depth + 11).setBlendMode(Phaser.BlendModes.ADD)
-        let cleaned = false
-        let tween: Phaser.Tweens.Tween | undefined
-
-        const drawSplash = (progress: number) => {
-            const life = 1 - progress
-            const radius = 6 + progress * 18
-
-            splash.clear()
-            splash.fillStyle(0x7ed957, 0.3 * life)
-            splash.fillCircle(x, y, radius)
-            splash.lineStyle(2, 0xcaff65, 0.75 * life)
-            splash.strokeCircle(x, y, radius * 0.72)
-            splash.fillStyle(0xdcff8a, 0.85 * life)
-            splash.fillCircle(x, y, Math.max(2, 5 * life))
-
-            for (let index = 0; index < 6; index++) {
-                const angle = (Math.PI * 2 * index) / 6 + progress * 0.7
-                const dropDistance = 7 + progress * 15
-                const dropX = x + Math.cos(angle) * dropDistance
-                const dropY = y + Math.sin(angle) * dropDistance
-                splash.fillStyle(index % 2 === 0 ? 0x9cff57 : 0x37b24d, 0.65 * life)
-                splash.fillCircle(dropX, dropY, Math.max(1.2, 3.2 * life))
-            }
-        }
-
-        const cleanup = () => {
-            if (cleaned) return
-            cleaned = true
-            EventBus.off("gamestate", cleanup)
-            if (tween) {
-                tween.stop()
-                this.scene.tweens.remove(tween)
-                tween = undefined
-            }
-            this.scene.perRoundFx.remove(splash, false, false)
-            if (splash.scene) {
-                splash.destroy(true)
-            }
-        }
-
-        this.scene.perRoundFx.add(splash)
-        EventBus.once("gamestate", cleanup)
-
-        const state = { progress: 0 }
-        drawSplash(state.progress)
-        tween = this.scene.tweens.add({
-            targets: state,
-            progress: 1,
-            duration: 260,
-            ease: "Sine.easeOut",
-            onUpdate: () => drawSplash(state.progress),
-            onComplete: cleanup,
-        })
     }
 
     private getHomingTarget(): Creature | undefined {
         if (this.owner.target?.active) return this.owner.target
         return this.owner.getClosestEnemy()
-    }
-
-    private draw(): void {
-        const x = this.hitbox.x
-        const y = this.hitbox.y
-        const tailX = x - Math.cos(this.currentAngle) * 18
-        const tailY = y - Math.sin(this.currentAngle) * 18
-        const wave = Math.sin(this.elapsed * 0.028) * 5
-        const sideX = Math.cos(this.currentAngle + Math.PI / 2) * wave
-        const sideY = Math.sin(this.currentAngle + Math.PI / 2) * wave
-        const headX = x + Math.cos(this.currentAngle) * 8
-        const headY = y + Math.sin(this.currentAngle) * 8
-
-        this.graphic.clear()
-        this.graphic.lineStyle(7, 0x123817, 0.85)
-        this.graphic.beginPath()
-        this.graphic.moveTo(tailX, tailY)
-        this.graphic.lineTo(x + sideX, y + sideY)
-        this.graphic.lineTo(headX, headY)
-        this.graphic.strokePath()
-
-        this.graphic.lineStyle(3, 0x7ed957, 0.95)
-        this.graphic.beginPath()
-        this.graphic.moveTo(tailX, tailY)
-        this.graphic.lineTo(x + sideX, y + sideY)
-        this.graphic.lineTo(headX, headY)
-        this.graphic.strokePath()
-
-        this.graphic.fillStyle(0xcaff65, 0.95)
-        this.graphic.fillCircle(headX, headY, 4.2)
-        this.graphic.fillStyle(0x203514, 0.9)
-        this.graphic.fillCircle(headX + Math.cos(this.currentAngle + 0.7) * 2.2, headY + Math.sin(this.currentAngle + 0.7) * 2.2, 1)
-        this.graphic.fillCircle(headX + Math.cos(this.currentAngle - 0.7) * 2.2, headY + Math.sin(this.currentAngle - 0.7) * 2.2, 1)
     }
 
     private trackRoundFx<T extends RoundFxObject>(object: T): T {
@@ -308,7 +230,7 @@ export class Nala extends Character {
         for (let index = 0; index < NALA_SERPENT_COUNT; index++) {
             const angle = baseAngle + Phaser.Math.FloatBetween(-0.9, 0.9)
             let cleanup = () => {}
-            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - NALA_SERPENT_SPAWN_RISE, angle, multiplier, () => {
+            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - NALA_SERPENT_SPAWN_RISE, angle, index, multiplier, () => {
                 this.serpentCleanups.delete(cleanup)
             })
             cleanup = () => {
