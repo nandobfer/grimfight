@@ -2,6 +2,7 @@ import { themes } from '../systems/Arena/ArenaThemeRegistry'
 import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
+import { versionRuntimeAsset } from "../creature/visual/runtimeAssetUrl"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
@@ -27,7 +28,9 @@ export class Preloader extends Scene {
         //  Load the assets for the game - Replace with your own assets
         this.load.setPath("assets")
 
-        for (const { id } of themes) this.load.atlas(id, `arenas/${id}.png`, `arenas/${id}.json`)
+        for (const { id } of themes) {
+            this.load.atlas(id, versionRuntimeAsset(`arenas/${id}.png`), versionRuntimeAsset(`arenas/${id}.json`))
+        }
 
         CharacterRegistry.preloadVisuals(this)
         MonsterRegistry.preloadVisuals(this)

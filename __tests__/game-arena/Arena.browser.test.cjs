@@ -10,13 +10,14 @@ before(async () => {
 })
 after(async () => browser?.close())
 
-async function start(t, controlledPreset = -1, hasTouch = true) {
+async function start(t, controlledPreset = -1, hasTouch = true, setup) {
     const context = await browser.newContext({ hasTouch, viewport: { width: 1280, height: 720 } })
     // Cold Vite module loads and software WebGL can exceed Playwright's default on shared runners.
     context.setDefaultNavigationTimeout(90000)
     const page = await context.newPage()
     page.on("pageerror", (error) => t.diagnostic(error.stack))
     t.after(() => context.close())
+    if (setup) await setup(page)
     await page.addInitScript(() => {
         let n = 104
         Date.now = () => 1730000000000
@@ -42,12 +43,58 @@ async function start(t, controlledPreset = -1, hasTouch = true) {
     }, controlledPreset)
     const startButton = page.getByRole("button", { name: /Nova Masmorra/i })
     await startButton.waitFor()
-    await startButton.click()
+    if (hasTouch && setup) await startButton.tap()
+    else await startButton.click()
     await page.locator("#arena-store").waitFor({ timeout: 90000 })
     return page
 }
 
 for (const webgl of [false, true]) {
+    test(`new game bypasses obsolete dungeon files (webgl=${webgl})`, async t => {
+        const errors = [], requests = []
+        const page = await start(t, -1, !webgl, async page => {
+            page.on('pageerror', error => errors.push(error.message))
+            await page.route('**/assets/arenas/*', async route => {
+                const url = new URL(route.request().url())
+                requests.push(url)
+                if (url.searchParams.get('v')) return route.continue()
+                // Simulate a cached pre-interactives atlas without relying on git history in CI.
+                if (url.pathname.endsWith('.json')) {
+                    const response = await route.fetch()
+                    const json = await response.json()
+                    if (url.pathname.endsWith('/necropolis.json')) delete json.frames.soulNiche
+                    else delete json.frames['shop-base']
+                    return route.fulfill({ response, json })
+                }
+                return route.continue()
+            })
+        })
+        assert.deepEqual(errors, [])
+        const ids = await page.evaluate(async () => (await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')).themes.map(t => t.id))
+        assert.deepEqual(requests.map(u => u.pathname).sort(), ids.flatMap(id => ['png','json'].map(ext => `/assets/arenas/${id}.${ext}`)).sort())
+        const version = requests[0].searchParams.get('v')
+        assert.ok(version && requests.every(u => u.searchParams.get('v') === version))
+        assert.ok(await page.evaluate(async webgl => {
+            if (!!scene.game.renderer.gl !== webgl || !scene.canPrepare() || !scene.playerTeam.getLength() || !scene.enemyTeam.getLength()) return false
+            const preview = document.createElement('canvas')
+            preview.width = preview.height = 48
+            const ctx = preview.getContext('2d')
+            await new Promise(resolve => scene.game.events.once('postrender', () => {
+                ctx.drawImage(scene.game.canvas, 0, 0, 48, 48)
+                resolve()
+            }))
+            return ctx.getImageData(0, 0, 48, 48).data.some((v, i) => i % 4 !== 3 && v > 18)
+        }, webgl))
+        await page.getByLabel('Open debug menu').click()
+        await page.locator('#arena-theme').selectOption('necropolis')
+        await page.getByRole('button', { name: 'Aplicar arena' }).click()
+        assert.ok(await page.evaluate(() => scene.arenaDebug.appearance.theme === 'necropolis' &&
+            [scene.shopkeeper, scene.tavern, scene.inventoryBag.bag].every(o => o.visible && o.texture.key === 'necropolis')))
+        await page.getByRole('button', { name: /^fight$/i }).click()
+        await page.waitForFunction(() => scene.state === 'fighting')
+        assert.deepEqual(errors, [])
+    })
+
     test(`no fixed flames or lights on scene rebuilds (webgl=${webgl})`, async t => {
         const page = await start(t, -1, !webgl)
         assert.equal(await page.evaluate(() => !!scene.game.renderer.gl), webgl)

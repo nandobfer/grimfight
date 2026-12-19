@@ -1,5 +1,23 @@
 # GRI-155 · Necrópole
 
+## Nova Masmorra e cache de arena (v2)
+
+Na prévia original (`974a4ac4`, porta 7002), o controle com cache limpo abriu a partida. Ao entregar o PNG e o JSON da Masmorra de `4d5251b4^` pelas URLs sem versão, o menu sumiu, as cinco amostras do canvas ficaram pretas e a criação da cena parou em `Peça inválida em dark-dungeon: shop/shop-base`. A falha ocorreu sem erro HTTP de retrato. A simulação reproduz uma causa suficiente para a tela preta; os logs do nginx não identificam o conteúdo do cache particular do jogador.
+
+O `Preloader` usa a solução de `1fffd08d` para os dois arquivos de cada tema. Os dois builds de produção, servidos em nginx com `nginx.conf` do projeto, solicitaram os dez caminhos com `?v=mxufcxgr` e `?v=mxufe2yn`, respectivamente. No teste de cache real, sem interceptação, o Chromium reutilizou os dez recursos ao recarregar e continuar (`transferSize` zero e corpo decodificado presente). O ID salvo se manteve ao continuar e mudou após Sair → Nova Masmorra.
+
+[Antes](arena-cache-before.png) · [Depois](arena-cache-after.png) · [Resultados e URLs](arena-cache-results.json) · [Roteiro](arena-cache-check.mjs)
+
+**Produção: 10/10 cenários passaram.** Tanto em Canvas/toque quanto em WebGL/mouse, a partida abriu e entrou em combate com cache limpo, Masmorra antiga (par completo, só PNG ou só JSON) e Necrópole antiga. Em cada caso, os dez arquivos versionados retornaram HTTP 200, sem exceção de página. A seleção pelo debug e o combate com o sarcófago foram verificados no cenário da Necrópole: [Canvas](arena-cache-necropolis-Canvas.png) · [WebGL](arena-cache-necropolis-WebGL.png).
+
+### Reprodução isolada
+
+1. Em um diretório temporário, copie o roteiro e extraia com `git archive` os pares `public/assets/arenas/dark-dungeon.{png,json}` de `4d5251b4^` e `public/assets/arenas/necropolis.{png,json}` de `f66bfaa3`. Deixe os quatro arquivos no mesmo diretório do roteiro, sem subpastas.
+2. Sirva o build anterior e dois builds corrigidos distintos (`pnpm build-nolog`) com o nginx do projeto. Com `playwright-core` no `NODE_PATH` e Chromium disponível, execute no diretório temporário `pnpm exec node arena-cache-check.mjs before URL_ANTERIOR`, depois `pnpm exec node arena-cache-check.mjs after URL_A` e `pnpm exec node arena-cache-check.mjs compare URL_B`.
+3. A interceptação só devolve arquivos antigos para URLs sem versão. `both`, `png` e `json` simulam a Masmorra antiga; `necropolis` simula o par anterior a `soulNiche`. `none` usa o cache HTTP normal. Cada cenário começa em um contexto descartável.
+
+## Arte e interações
+
 [Tabuleiro 9×8](canvas-2-necropolis.jpg) · [Sem atmosfera](canvas-2-static.jpg) · [Combate com invocação](canvas-2-summon.jpg) · [Última casa](2-drag-1280.jpg)
 
 ![Fachada, placas, nichos e três posições da tampa no jogo](details.png)

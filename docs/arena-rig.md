@@ -1,5 +1,7 @@
 # Arena Rig — autoria e integração
 
+O `Preloader` solicita o PNG e o JSON de cada tema pelo `versionRuntimeAsset`, com a mesma versão do build. Preserve as duas URLs versionadas ao modificar a pré-carga: um JSON anterior pode omitir peças obrigatórias e interromper a criação da cena, e um PNG anterior pode deslocar recortes mesmo com metadados válidos. As chaves das texturas continuam sendo os IDs dos temas.
+
 Em preparação, no console com a instância `game` da cena Game:
 
 ```ts
