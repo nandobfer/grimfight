@@ -1,5 +1,7 @@
 # Arena
 
+A Floresta Esquecida (`forgotten-forest`) usa `dust` para folhas, `river` para raízes com vaga-lumes, `riverGlow` para os reflexos e `crownLight` para a luz da copa. `ArenaAtmosphere` controla as fases e o descarte. A decoração fica no perímetro e não cria luzes individuais, corpos ou áreas de interação.
+
 A Catedral Congelada (`frozen-cathedral`) usa o catálogo compartilhado, neve em `dust`, cristais em `river` e luz filtrada em `crownLight`. A luz acompanha o recorte de `crown` e o ciclo de qualidade e descarte de `ArenaAtmosphere`. `riverGlow` afeta a composição estática.
 
 `ArenaRig` recebe `ArenaGeometry` e a aparência de `ArenaDebugSession`. `Game.applyArenaTheme` valida a preparação e troca apenas composição e atmosfera. O tamanho controla o contador. O tema determina o espaço reservado ao cronômetro. Encaixes de NPCs e arquitetura vêm de `ArenaAnchors`. A composição comum mantém o sombreamento do piso sem adicionar tochas, luzes pontuais ou halos fixos. Cada tema define sua atmosfera e iluminação própria. Tema e seed são locais à sessão, independentes de saves e do RNG de gameplay. Ver [Arena Rig](../docs/arena-rig.md).

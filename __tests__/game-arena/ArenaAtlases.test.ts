@@ -21,7 +21,7 @@ it('keeps the dungeon corners free of baked orange light even in Canvas', async 
     }
 })
 
-it.each([['infernal-throne','lava'],['frozen-cathedral','crystal']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
+it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-forest','rootGlow']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
     const path = 'public/assets/arenas/' + theme
     const { frames } = JSON.parse(readFileSync(path + '.json', 'utf8'))
     const { data, info } = await sharp(path + '.png').ensureAlpha().raw().toBuffer({ resolveWithObject: true })
