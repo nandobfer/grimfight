@@ -6,6 +6,10 @@ Da esquerda para a direita: Rod, Archangel's Staff, Void Staff, Ludens Tempest, 
 
 ## Roteiro na prévia
 
+**Rod, suas combinações e o artefato na mesma mochila:** [desktop 1440×900](desktop-rod-comparison.jpg) · [toque emulado 390×844](touch-rod-comparison.jpg). Em uma partida nova, use `<> → item → spawn` para `rod`, `archangelstaff`, `nashor` e `ludenstempest`. Abra a mochila antes de equipar qualquer item. Compare Ludens Tempest na linha de artefatos, Archangel's Staff e Nashor's Tooth na de completos e Rod na de componentes, todos a 32×32 lógicos.
+
+Com a prévia e o Playwright preparados conforme a seção de reprodução, execute `COMPARISON_ONLY=1 CANVAS=1 MODE=desktop pnpm exec node check.mjs` nesta pasta e repita com `MODE=touch`. O roteiro verifica a visibilidade e as dimensões dos itens antes da captura. Para o percurso completo abaixo, comece outra partida.
+
 1. Em preparação, coloque três personagens vizinhos. No menu `<>`, campo `item`, use `spawn` para `rod`, `archangelstaff`, `voidstaff`, `ludenstempest`, `sword`, `deathblade` e `trinityforce`. Abra a mochila. Compare os quatro topos sem abrir as dicas.
 2. Equipe os pilotos no terceiro personagem. Arraste cada cajado e volte ao slot sem soltar para conferir o realce branco. Equipe Rod e os dois completos no primeiro personagem e Ludens Tempest no segundo. Confira as fileiras sobre as barras. Abra as fichas, retire os quatro pelos ícones e reequipe o artefato.
 3. Crie os componentes de cada linha da tabela de fusões, um par por vez. Crie também um `nashor` pelo debug para comparação. Leve o segundo componente sobre o primeiro na mochila: confira a prévia e solte para reordenar. Equipe o primeiro na unidade livre e arraste o segundo até ela. Confira a prévia e solte para fundir. Abra a ficha, retire o resultado e compare as duas cópias na mochila.

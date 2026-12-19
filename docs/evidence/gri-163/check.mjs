@@ -152,6 +152,20 @@ for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['smal
         await page.screenshot({path:`${mode}-damage.jpg`,quality:95})
         assert.deepEqual(await visible(),[...trio,...artifact])
     }
+    if (process.env.COMPARISON_ONLY) {
+        const results = recipes.filter(([first]) => first === 'rod').map(([, , result]) => result)
+        const keys = ['rod', ...results, ...artifact]
+        await spawn(keys)
+        await bag(true)
+        const visible = await page.evaluate(() => [...s.inventory].filter(({sprite}) =>
+            s.inventoryBag.opened && sprite.visible && sprite.alpha > 0 &&
+            sprite.displayWidth === 32 && sprite.displayHeight === 32
+        ).map(item => item.key))
+        assert.deepEqual(visible.sort(), keys.sort())
+        await shot('rod-comparison')
+        await page.close()
+        continue
+    }
     await spawn([...trio,...artifact,...pilots])
     await bag(true)
     await shot('bag')
