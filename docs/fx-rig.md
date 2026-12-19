@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Ki Clone (GRI-126)
+
+`parts/ki.ts` fornece folhas, fitas, arcos e núcleos de energia. `chichiVisuals` reúne `ki-clone-arrival`, `ki-clone-departure`, `wind-razor`, `wind-breeze` e `renewing-mist-{source,pulse,receiver}`. Os realces estão na arte. Só o orbe pede luz dinâmica; a atualização acompanha o sprite depois da física. O canal mantém as curvas e a posição dos pulsos em runtime. As texturas antigas `wind` e `wind2` continuam disponíveis para `SoothingMist` e `WindProjectileFx`.
+
+O exportador contabiliza todas as páginas e a tocha em `includingTorch`, sem limitar a soma global de FX ao orçamento específico dos atlas de fogo. `--check` continua conferindo o inventário completo, as dimensões, os pixels e os metadados. [Comparação na arena](evidence/gri-126/README.md).
+
 ## Magia natural (GRI-125)
 
 `parts/nature.ts` reúne gradientes, folhas, pólen determinístico e peças dos golpes. `druid-mist`, `nature-heal` e `rake-bite` usam a animação única do `FxSprite`. O registro compensa a resolução na criação. `bear-cleave` usa a largura lógica para o eixo transversal do golpe e a altura para a profundidade. O contador em Helyna fornece a posição na varredura e o índice proporcional na sequência de quadros; o sprite não executa `play`. [Comparações no tabuleiro](evidence/gri-125/README.md).

@@ -1,0 +1,210 @@
+{
+  "frames": {
+    "renewing-mist-pulse-0": {
+      "frame": {
+        "x": 36,
+        "y": 2,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-1": {
+      "frame": {
+        "x": 2,
+        "y": 24,
+        "w": 33,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 3,
+        "w": 33,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 32,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 32,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-3": {
+      "frame": {
+        "x": 37,
+        "y": 24,
+        "w": 28,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 3,
+        "w": 28,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-4": {
+      "frame": {
+        "x": 2,
+        "y": 44,
+        "w": 27,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 3,
+        "w": 27,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-5": {
+      "frame": {
+        "x": 31,
+        "y": 44,
+        "w": 27,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 3,
+        "w": 27,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-6": {
+      "frame": {
+        "x": 37,
+        "y": 64,
+        "w": 30,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 30,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "renewing-mist-pulse-7": {
+      "frame": {
+        "x": 2,
+        "y": 64,
+        "w": 33,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 33,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "renewing-mist-pulse-0",
+      "renewing-mist-pulse-1",
+      "renewing-mist-pulse-2",
+      "renewing-mist-pulse-3",
+      "renewing-mist-pulse-4",
+      "renewing-mist-pulse-5",
+      "renewing-mist-pulse-6",
+      "renewing-mist-pulse-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 8,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "renewing-mist-pulse",
+    "version": 1,
+    "seed": 131,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.7,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 72,
+      "h": 82
+    },
+    "logical": {
+      "w": 20,
+      "h": 12
+    },
+    "uniqueFrames": 8
+  }
+}

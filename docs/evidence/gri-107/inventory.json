@@ -258,7 +258,56 @@
       "json": 4997,
       "w": 97,
       "h": 397
+    },
+    "ki-clone-arrival": {
+      "rgba": 258420,
+      "png": 72135,
+      "json": 2565,
+      "w": 295,
+      "h": 219
+    },
+    "ki-clone-departure": {
+      "rgba": 255224,
+      "png": 58336,
+      "json": 2534,
+      "w": 523,
+      "h": 122
+    },
+    "wind-razor": {
+      "rgba": 127296,
+      "png": 38749,
+      "json": 3497,
+      "w": 312,
+      "h": 102
+    },
+    "wind-breeze": {
+      "rgba": 141032,
+      "png": 30544,
+      "json": 3872,
+      "w": 289,
+      "h": 122
+    },
+    "renewing-mist-source": {
+      "rgba": 138160,
+      "png": 50330,
+      "json": 5093,
+      "w": 110,
+      "h": 314
+    },
+    "renewing-mist-pulse": {
+      "rgba": 23616,
+      "png": 5659,
+      "json": 3569,
+      "w": 72,
+      "h": 82
+    },
+    "renewing-mist-receiver": {
+      "rgba": 233520,
+      "png": 60107,
+      "json": 5149,
+      "w": 278,
+      "h": 210
     }
   },
-  "includingTorch": 31455460
+  "includingTorch": 32632728
 }

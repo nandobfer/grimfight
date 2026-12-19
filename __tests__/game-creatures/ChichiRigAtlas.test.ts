@@ -29,6 +29,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { createCombatArena } from "../support/combatArena"
 import { WindRazor } from "../../src/game/objects/Projectile/WindRazor"
 import { RenewingMistChannel } from "../../src/game/fx/RenewingMistChannel"
+import { EventBus } from "../../src/game/tools/EventBus"
 import type { Creature } from "../../src/game/creature/Creature"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
@@ -66,6 +67,7 @@ function expectChichiAtlasAnimations(anims: FakeAnimationManager) {
 /** Chichi on the player team next to an enemy, ready to cast from the given placement. */
 function chichiInCombat(placement: (typeof placements)[number]) {
     const arena = createCombatArena()
+    Object.assign(arena.playerTeam.minions, { activeTraits: [] })
     arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 300, 0)
     arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 600, 0)
     const chichi = arena.addPlayer(CharacterRegistry.create("chichi", arena.scene, "chichi-caster") as Chichi, 0, 0)
@@ -74,7 +76,10 @@ function chichiInCombat(placement: (typeof placements)[number]) {
     return { arena, chichi }
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+    EventBus.emit("gamestate", "idle")
+    vi.restoreAllMocks()
+})
 
 describe("Chichi plays her rig atlas (GRI-65)", () => {
     it("is registered with the character atlas, `<name>-rig`, under her own texture key", () => {
@@ -225,6 +230,7 @@ describe("the Ki Clone FX start from the clone (GRI-65)", () => {
 
         expect(clone.soothingMist).toBeInstanceOf(RenewingMistChannel)
         expect(clone.soothingMist!.target).toBe(ally)
+        expect(casters).toHaveLength(1)
         expect(casters.length).toBeGreaterThan(0)
         expect(new Set(casters)).toEqual(new Set([clone]))
         expect(strokeStarts.length).toBeGreaterThan(0)

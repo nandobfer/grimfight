@@ -7,6 +7,8 @@ import { LeavesFx } from "../../fx/LeavesFx"
 import { WindRazor } from "../../objects/Projectile/WindRazor"
 import { WindBreeze } from "../../fx/WindBreezeFx"
 import { RenewingMistChannel } from "../../fx/RenewingMistChannel"
+import { Lifetime } from "../../tools/Lifetime"
+import { EventBus } from "../../tools/EventBus"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -21,7 +23,8 @@ export class Chichi extends Character {
     }
 
     clone: Chichi | undefined = undefined
-    soothingMist?: RenewingMistChannel
+    private invocation: Lifetime | undefined = undefined
+    soothingMist: RenewingMistChannel | undefined = undefined
     renewingMist: Hot | undefined = undefined
 
     constructor(scene: Game, id: string) {
@@ -46,12 +49,13 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
     }
 
     createHealingBeam(target: Creature) {
-        if (this.soothingMist) {
-            this.soothingMist.destroy()
-        }
-
-        this.soothingMist = new RenewingMistChannel(target, this)
-        this.scene.perRoundFx.add(this.soothingMist)
+        this.destroyHealingBeam()
+        const beam = new RenewingMistChannel(target, this)
+        this.soothingMist = beam
+        beam.once("destroy", () => {
+            if (this.soothingMist === beam) this.soothingMist = undefined
+        })
+        this.scene.perRoundFx.add(beam)
 
         const sceneRef = this.scene
         class RenewingMistBreezeFx extends WindBreeze {
@@ -73,14 +77,6 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         this.renewingMist.start()
     }
 
-    updateHealingBeam(target: Creature) {
-        if (!this.soothingMist || !target.active) return
-
-        // Update the beam position to stretch from caster to target
-        this.soothingMist.target = target
-        this.soothingMist.updateBeamPosition()
-    }
-
     destroyHealingBeam() {
         if (this.soothingMist) {
             this.soothingMist.destroy()
@@ -98,7 +94,22 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         if(!this.clone){this.casting=false;return}
         this.manaLocked = true
 
-        this.scene.time.delayedCall(5000, () => this.destroyClone())
+        const clone = this.clone
+        const life = new Lifetime()
+        this.invocation = life
+        const discard = () => {
+            if (this.clone === clone) this.destroyClone(false)
+        }
+        life.add(this.scene.onRoundDispose(discard))
+        life.on(EventBus, "gamestate", (state: string) => { if (state === "idle") discard() })
+        life.on(this.scene.events, "shutdown", discard)
+        life.on(this.scene.events, "destroy", discard)
+        life.once(clone, "destroy", () => {
+            if (this.clone === clone) this.releaseClone(clone)
+        })
+        life.addTimer(this.scene.scheduleRoundCall(5000, () => {
+            if (this.clone === clone) this.destroyClone()
+        }))
 
         const placement = this.getPlacement()
 
@@ -135,7 +146,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
 
                 break
         }
-        new LeavesFx(this.scene, this.clone.x, this.clone.y)
+        new LeavesFx(this.scene, this.clone.x, this.clone.y, "arrival")
 
         this.casting = false
     }
@@ -153,31 +164,34 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         super.landAttack()
 
         if (this.clone) {
-            const { x, y } = this.clone.randomPointAround(false, true)
-            const razor = new WindRazor(this.scene, this.clone.x, this.clone.y, this.clone).setActive(false).setVisible(true)
-            razor.play(razor.animKey)
-            razor.setTint(0x00ff88)
-
+            const clone = this.clone
+            const life = this.invocation
+            const { x, y } = clone.randomPointAround(false, true)
+            const razor = new WindRazor(this.scene, clone.x, clone.y, clone).setVisible(true)
             this.scene.perRoundFx.add(razor)
-            // const tween = this.scene.tweens.add({ targets: razor, duration: 45, angle: 360, repeat: -1, yoyo: false })
-
-            this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 800), () => {
-                if (!this.clone?.target) {
-                    razor.destroy(true)
+            const cancel = () => razor.destroy()
+            life?.add(cancel)
+            const timer = this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 800), () => {
+                razor.off("destroy", stopPreparation)
+                life?.release(cancel)
+                // Death alone leaves the invocation and its prepared shot intact.
+                if (this.clone !== clone || !clone.target) {
+                    cancel()
                     return
                 }
 
-                // razor.alreadyOverlaped.clear()
                 razor.onHit = (target) => {
                     razor.destroy(true)
                     const { value, crit } = this.calculateDamage(this.abilityPower * 0.5 + this.attackDamage * 1)
                     target.takeDamage(value, this, "normal", crit, true, "Ki Orb")
                 }
-                razor.active = true
-                // tween.stop()
-                // tween.reset()
-                razor.fire(this.clone.target, x, y)
+                razor.fire(clone.target, x, y)
             })
+            function stopPreparation() {
+                timer.remove(false)
+                life?.release(cancel)
+            }
+            razor.once("destroy", stopPreparation)
         }
     }
 
@@ -196,10 +210,9 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
 
     healerUpdate() {
         if (this.target && this.target.active && this.target.health < this.target.maxHealth) {
-            if (!this.soothingMist) {
+            if (this.renewingMist?.target !== this.target) {
                 this.createHealingBeam(this.target)
             }
-            this.updateHealingBeam(this.target)
         } else {
             this.destroyHealingBeam()
             this.target = this.newHealerTarget()
@@ -240,18 +253,22 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         return clone
     }
 
-    destroyClone() {
-        if (this.clone) {
-            new LeavesFx(this.scene, this.clone.x, this.clone.y)
-            this.clone.destroyHealingBeam()
-            this.clone.destroy(true)
-            this.clone = undefined
-
-            this.wipeCheck()
-        }
-
+    private releaseClone(clone: Chichi) {
+        this.clone = undefined
+        this.invocation?.dispose()
+        this.invocation = undefined
+        clone.destroyHealingBeam()
         this.manaLocked = false
         this.landAttack = super.landAttack.bind(this)
+    }
+
+    destroyClone(inCombat = true) {
+        const clone = this.clone
+        if (!clone) return
+        this.releaseClone(clone)
+        if (inCombat && this.scene?.state === "fighting") new LeavesFx(this.scene, clone.x, clone.y, "departure")
+        clone.destroy(true)
+        if (inCombat) this.wipeCheck()
     }
 
     override refreshStats(): void {
