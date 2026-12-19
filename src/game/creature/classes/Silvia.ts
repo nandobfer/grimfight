@@ -1,5 +1,6 @@
 import { Game } from "../../scenes/Game"
-import { combatDelta, combatNow } from "../../systems/CombatClock"
+import { combatDelta } from "../../systems/CombatClock"
+import { SilviaChainsFx } from "../../fx/SilviaChainsFx"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { attackVariantAt } from "../AttackVariant"
@@ -32,9 +33,6 @@ interface ChainState {
 
 type SilviaSheet = CharacterSheet & { externalAbilityPower?: number; externalMaxHealth?: number }
 
-const silviaChainPurple = 0x8b5cf6
-const silviaChainDark = 0x2e1247
-const silviaChainBright = 0xe9d5ff
 const silviaChainHitboxSize = 18
 
 export class Silvia extends Character {
@@ -225,36 +223,37 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     }
 
     private launchChains(target: Creature, multiplier: number): void {
-        const graphic = this.scene.add.graphics().setDepth(this.depth + 13).setBlendMode(Phaser.BlendModes.ADD)
         const chains: ChainState[] = [
             this.createChainState(-1, target),
             this.createChainState(1, target),
         ]
-        const startedAt = combatNow(this.scene, this.scene.time.now)
+        const fx = new SilviaChainsFx(this.scene, this.depth + 13, chains, this.getTargetAnchor(target))
+        let transferred = false
+        let resolved = false
         let cleaned = false
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
 
-        this.trackRoundFx(graphic)
-
         const hitTarget = () => {
-            if (cleaned) return
+            if (cleaned || resolved) return
             if (!target.active || !this.active || this.scene.state !== "fighting") {
                 cleanup()
                 return
             }
 
+            resolved = true
+            fx.pull(this.getHandAnchor(-1), this.getHandAnchor(1), this.getTargetAnchor(target), 0)
             const { value, crit } = this.calculateDamage(calculateSilviaChainDamage(this.abilityPower, multiplier))
             target.takeDamage(value, this, "dark", crit, true, this.abilityName)
             this.onHit(target)
             if (target.active && this.active && this.scene.state === "fighting") {
-                this.pullTargetToFront(target)
+                transferred = true
+                this.pullTargetToFront(target, fx)
             }
             cleanup()
         }
-        const updateChains = (rawTime: number, rawDelta: number) => {
-            const time = combatNow(this.scene, rawTime)
+        const updateChains = (_rawTime: number, rawDelta: number) => {
             const delta = combatDelta(this.scene, rawDelta)
-            if (!graphic.active || !this.active || !target.active || this.scene.state !== "fighting") {
+            if (cleaned || !this.active || !target.active || this.scene.state !== "fighting") {
                 cleanup()
                 return
             }
@@ -271,9 +270,9 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
                 }
             }
 
-            this.drawChains(graphic, chains, targetAnchor, time - startedAt)
+            fx.flight(targetAnchor)
         }
-        const cleanup = (destroyGraphic = true) => {
+        const cleanup = () => {
             if (cleaned) return
             cleaned = true
             this.scene.events.off("update", updateChains)
@@ -288,7 +287,9 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
                 if (chain.hitbox.active) this.destroyRoundFx(chain.hitbox)
             }
 
-            if (destroyGraphic && graphic.active) this.destroyRoundFx(graphic)
+            this.off("died", stopChains)
+            unregister()
+            if (!transferred) fx.destroy()
             this.activeFxCleanups.delete(stopChains)
             this.stopChanneling()
             this.casting = false
@@ -299,7 +300,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             chain.overlap = this.scene.physics.add.overlap(chain.hitbox, target, hitTarget)
             chain.hitbox.once("destroy", () => cleanup())
         }
-        graphic.once("destroy", () => cleanup(false))
+        const unregister = this.scene.onRoundDispose(stopChains)
+        this.once("died", stopChains)
         this.scene.events.on("update", updateChains)
         this.scene.events.once("gamestate", stopChains)
         target.once("destroy", stopChains)
@@ -337,55 +339,12 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         return { x: target.x, y: target.y - 18 }
     }
 
-    private drawChains(graphic: Phaser.GameObjects.Graphics, chains: ChainState[], targetAnchor: SilviaPoint, elapsed: number): void {
-        graphic.clear()
-
-        for (const chain of chains) {
-            this.drawSingleChain(graphic, chain, targetAnchor, elapsed)
-        }
-    }
-
-    private drawSingleChain(graphic: Phaser.GameObjects.Graphics, chain: ChainState, targetAnchor: SilviaPoint, elapsed: number): void {
-        const points: SilviaPoint[] = []
-        const samples = 14
-        for (let index = 0; index <= samples; index++) {
-            const progress = chain.progress * (index / samples)
-            points.push(getSilviaChainPoint(chain.start, targetAnchor, progress, chain.lateralOffset))
-        }
-
-        graphic.lineStyle(8, silviaChainDark, 0.2)
-        this.strokeChainPath(graphic, points)
-        graphic.lineStyle(3, silviaChainPurple, 0.78)
-        this.strokeChainPath(graphic, points)
-        graphic.lineStyle(1, silviaChainBright, 0.82)
-        this.strokeChainPath(graphic, points)
-
-        for (let index = 1; index < points.length; index += 2) {
-            const point = points[index]
-            const pulse = (Math.sin(elapsed * 0.018 + index) + 1) * 0.5
-            graphic.fillStyle(silviaChainPurple, 0.42 + pulse * 0.25)
-            graphic.fillCircle(point.x, point.y, 2.6 + pulse * 1.2)
-            graphic.lineStyle(1.5, silviaChainBright, 0.52)
-            graphic.strokeCircle(point.x, point.y, 4.3)
-        }
-    }
-
-    private strokeChainPath(graphic: Phaser.GameObjects.Graphics, points: SilviaPoint[]): void {
-        if (points.length === 0) return
-
-        graphic.beginPath()
-        graphic.moveTo(points[0].x, points[0].y)
-        for (const point of points.slice(1)) {
-            graphic.lineTo(point.x, point.y)
-        }
-        graphic.strokePath()
-    }
-
-    private pullTargetToFront(target: Creature): void {
+    private pullTargetToFront(target: Creature, fx: SilviaChainsFx): void {
         const destination = getSilviaPullDestination({ x: this.x, y: this.y }, { x: target.x, y: target.y }, this.facing)
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
         const previousMoveLocked = target.moveLocked
+        const hideChains = () => fx.destroy()
 
         target.stopMoving()
         target.moveLocked = true
@@ -397,6 +356,9 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             target.off("destroy", stopPull)
             target.off("died", stopPull)
             this.activeFxCleanups.delete(stopPull)
+            unregister()
+            this.off("died", hideChains)
+            hideChains()
             if (tween) {
                 tween.stop()
                 this.scene.tweens.remove(tween)
@@ -410,6 +372,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             }
         }
         const stopPull = () => cleanup(false)
+        const unregister = this.scene.onRoundDispose(stopPull)
+        this.once("died", hideChains)
 
         this.scene.events.once("gamestate", stopPull)
         target.once("destroy", stopPull)
@@ -422,7 +386,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             y: destination.y,
             duration: SILVIA_PULL_DURATION_MS,
             ease: "Cubic.easeOut",
-            onUpdate: () => target.body?.reset(target.x, target.y),
+            onUpdate: (current: Phaser.Tweens.Tween) => {
+                target.body?.reset(target.x, target.y)
+                fx.pull(this.getHandAnchor(-1), this.getHandAnchor(1), this.getTargetAnchor(target), current.progress)
+            },
             onComplete: () => cleanup(true),
             onStop: () => cleanup(false),
         })

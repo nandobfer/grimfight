@@ -241,7 +241,9 @@ Silvia é uma personagem jogável registrada como `silvia`, ligada a magia arcan
 
 Sua passiva converte AP atual em vida máxima e vida máxima atual em AP usando os atributos externos aos bônus da própria passiva, evitando retroalimentação entre as duas conversões. A passiva é sincronizada durante combate para que AP ou vida máxima recebidos por traits, itens, augments ou outros efeitos atualizem os bônus já aplicados sem resetar a criatura. A habilidade procura o inimigo que está atacando o aliado ativo mais ferido; se nenhum inimigo estiver pressionando outro aliado, escolhe o inimigo válido mais distante. Recasts adicionais da habilidade devem priorizar inimigos ainda não escolhidos na sequência atual, mas podem repetir alvos quando todos os inimigos válidos já foram escolhidos.
 
-Ao conjurar, Silvia lança duas correntes roxas desenhadas com `Graphics` em trajetórias curvas e perseguidoras. As correntes colidem somente com o alvo escolhido, causam dano sombrio, puxam esse alvo para a frente de Silvia e usam o contrato reutilizável de taunt da criatura para forçar o alvo a atacá-la. Hitboxes, gráficos, listeners, timers e tweens criados pela habilidade devem limpar ao atingir, ao mudar de estado, ao resetar stats ou ao destruir Silvia.
+Ao conjurar, Silvia lança duas correntes arcanas em curvas que perseguem o alvo escolhido. Apenas ele pode acionar o contato. O primeiro acerto causa dano sombrio uma vez, dispara `onHit`, encerra as duas zonas de colisão e libera a canalização. Se o alvo sobreviver, o puxão o leva à frente de Silvia e a conclusão aplica a provocação da criatura.
+
+Cada lançamento tem um `SilviaChainsFx`. A composição lê as posições do voo e depois acompanha o tween do alvo até o fim do puxão. A perda de uma peça encerra apenas a apresentação. A morte de Silvia desfaz o vínculo visual e preserva o deslocamento já iniciado. Perda do alvo, descarte da rodada, troca de estado, atualização de atributos e destruição da personagem liberam os recursos da fase ativa.
 
 As fórmulas puras da passiva, dano e geometria ficam em `src/game/creature/classes/SilviaChains.ts` para manter a regra testável sem instanciar Phaser.
 

@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Silvia — Correntes da Matriarca (GRI-142)
+
+`silviaVisuals` reúne cinco atlas. A emissão (`source`) e o gancho (`hook`) acompanham as tangentes nas extremidades. O clipe `link` alterna as vistas frontal e de perfil **por índice do elo**, contando a partir do gancho. O comprimento acumulado da Bézier em `SilviaChainGeometry` determina quantos elos cabem e onde girar cada um. O selo da mão cobre a sobra. A trajetória muda a cada quadro; o metal conserva a escala.
+
+`SilviaChainsFx` compõe o par. No primeiro acerto, um clarão radial (`contact`) marca o engate e os ganchos se fecham. O progresso do tween do alvo reduz a curvatura, recolhe os elos e envia `pulse` em direção às mãos. O preset Alto acrescenta um segundo pulso. O brilho está nos atlas. `Lifetime` libera todas as peças de uma conjuração em conjunto. [Comparações na arena, reprodução e orçamento](evidence/gri-142/README.md).
+
 ## Antonio — Enxame Devorador (GRI-141)
 
 `antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).

@@ -72,6 +72,11 @@ import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-sp
 import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
 import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
 import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
+import { chainSource } from '../../assets-src/fx/silvia-chain-source/silvia-chain-source.fx.ts'
+import { chainLink } from '../../assets-src/fx/silvia-chain-link/silvia-chain-link.fx.ts'
+import { chainHook } from '../../assets-src/fx/silvia-chain-hook/silvia-chain-hook.fx.ts'
+import { chainContact } from '../../assets-src/fx/silvia-chain-contact/silvia-chain-contact.fx.ts'
+import { chainPulse } from '../../assets-src/fx/silvia-chain-pulse/silvia-chain-pulse.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -128,4 +133,5 @@ export const effects = [
     whirlwind,
     spectralShield, spectralImpact,
     antonioEgg, antonioHatch, antonioAntling,
+    chainSource, chainLink, chainHook, chainContact, chainPulse,
 ]
