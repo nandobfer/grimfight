@@ -1,4 +1,5 @@
 import { EffectVisualDefinition } from "./EffectVisualDefinition"
+import { SORITA_DIE_FACES } from "../../creature/classes/SoritaDice"
 import { JsonAtlasEffectVisualDefinition } from "./JsonAtlasEffectVisualDefinition"
 
 export class EffectVisualRegistry {
@@ -122,3 +123,9 @@ export const nalaVisuals = {
     splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const soritaVisuals = Array.from({ length: SORITA_DIE_FACES }, (_, index) => {
+    const id = `sorita-dice-${index + 1}`
+    return new JsonAtlasEffectVisualDefinition(id, `fx-${id}`, "roll")
+})
+for (const visual of soritaVisuals) EffectVisualRegistry.register(visual.textureKey, visual)

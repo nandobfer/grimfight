@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Sorita — Loaded Dice (GRI-140)
+
+`parts/sorita-dice.ts` projeta as posições de `soritaDicePips` sobre a tampa isométrica. Cada entrada de `soritaVisuals` corresponde à face `índice + 1`, com um clipe de 26 quadros em 1.060 ms, pivô central e resolução 2×. A estrela, facetas e pulso pertencem ao seis. Corpo, sombra, reflexos e centelhas são locais ao atlas. `SoritaDiceFx` seleciona o quadro pelo mesmo tween que move o contêiner e seu número. O ponto e o impacto continuam sob controle da conjuração. [Comparações, memória e reprodução](evidence/gri-140/README.md).
+
 ## Saulo — Poison Gas (GRI-134)
 
 `poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
