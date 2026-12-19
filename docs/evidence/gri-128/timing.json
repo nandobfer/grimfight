@@ -1,0 +1,1138 @@
+{
+  "canvas": {
+    "before": [
+      {
+        "step": 0,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "normal"
+      },
+      {
+        "step": 6,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "normal"
+      },
+      {
+        "step": 72,
+        "active": [
+          [
+            1,
+            2.4375,
+            1133.3333333333326
+          ],
+          [
+            2,
+            2.6325000000000003,
+            1133.3333333333326
+          ],
+          [
+            3,
+            0.75,
+            1133.3333333333326
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "high"
+      },
+      {
+        "step": 102,
+        "active": [
+          [
+            1,
+            2.4375,
+            2116.666666666664
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2116.666666666664
+          ],
+          [
+            3,
+            0.75,
+            2116.666666666664
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 119,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 125,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 126,
+        "active": [
+          [
+            1,
+            2.4375,
+            2416.666666666661
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2416.666666666661
+          ],
+          [
+            3,
+            0.75,
+            2416.666666666661
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 165,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 174,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 186,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 198,
+        "active": [
+          [
+            1,
+            2.4375,
+            216.66666666666663
+          ],
+          [
+            3,
+            0.75,
+            216.66666666666663
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 207,
+        "active": [
+          [
+            1,
+            2.4375,
+            366.66666666666674
+          ],
+          [
+            3,
+            0.75,
+            366.66666666666674
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 221,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 245,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      }
+    ],
+    "after": [
+      {
+        "step": 0,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "normal"
+      },
+      {
+        "step": 6,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "normal"
+      },
+      {
+        "step": 72,
+        "active": [
+          [
+            1,
+            2.4375,
+            1133.3333333333326
+          ],
+          [
+            2,
+            2.6325000000000003,
+            1133.3333333333326
+          ],
+          [
+            3,
+            0.75,
+            1133.3333333333326
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-3",
+          "melisandre-fire-aura-3",
+          "melisandre-fire-aura-3"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "high"
+      },
+      {
+        "step": 102,
+        "active": [
+          [
+            1,
+            2.4375,
+            2116.666666666664
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2116.666666666664
+          ],
+          [
+            3,
+            0.75,
+            2116.666666666664
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-2",
+          "melisandre-fire-aura-2",
+          "melisandre-fire-aura-2"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 119,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 125,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 126,
+        "active": [
+          [
+            1,
+            2.4375,
+            2416.666666666661
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2416.666666666661
+          ],
+          [
+            3,
+            0.75,
+            2416.666666666661
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 165,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 174,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 186,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 198,
+        "active": [
+          [
+            1,
+            2.4375,
+            216.66666666666663
+          ],
+          [
+            3,
+            0.75,
+            216.66666666666663
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-5",
+          "melisandre-fire-aura-5"
+        ],
+        "listeners": 1,
+        "follow": 3,
+        "preset": "low"
+      },
+      {
+        "step": 207,
+        "active": [
+          [
+            1,
+            2.4375,
+            366.66666666666674
+          ],
+          [
+            3,
+            0.75,
+            366.66666666666674
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-8",
+          "melisandre-fire-aura-8"
+        ],
+        "listeners": 1,
+        "follow": 3,
+        "preset": "low"
+      },
+      {
+        "step": 221,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 245,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      }
+    ]
+  },
+  "webgl": {
+    "before": [
+      {
+        "step": 0,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "normal"
+      },
+      {
+        "step": 6,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "normal"
+      },
+      {
+        "step": 72,
+        "active": [
+          [
+            1,
+            2.4375,
+            1133.3333333333326
+          ],
+          [
+            2,
+            2.6325000000000003,
+            1133.3333333333326
+          ],
+          [
+            3,
+            0.75,
+            1133.3333333333326
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "high"
+      },
+      {
+        "step": 102,
+        "active": [
+          [
+            1,
+            2.4375,
+            2116.666666666664
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2116.666666666664
+          ],
+          [
+            3,
+            0.75,
+            2116.666666666664
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 119,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 125,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 126,
+        "active": [
+          [
+            1,
+            2.4375,
+            2416.666666666661
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2416.666666666661
+          ],
+          [
+            3,
+            0.75,
+            2416.666666666661
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 165,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 174,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 186,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 198,
+        "active": [
+          [
+            1,
+            2.4375,
+            216.66666666666663
+          ],
+          [
+            3,
+            0.75,
+            216.66666666666663
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 207,
+        "active": [
+          [
+            1,
+            2.4375,
+            366.66666666666674
+          ],
+          [
+            3,
+            0.75,
+            366.66666666666674
+          ]
+        ],
+        "frames": [],
+        "listeners": 1,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 221,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 245,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      }
+    ],
+    "after": [
+      {
+        "step": 0,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "normal"
+      },
+      {
+        "step": 6,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "normal"
+      },
+      {
+        "step": 72,
+        "active": [
+          [
+            1,
+            2.4375,
+            1133.3333333333326
+          ],
+          [
+            2,
+            2.6325000000000003,
+            1133.3333333333326
+          ],
+          [
+            3,
+            0.75,
+            1133.3333333333326
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-3",
+          "melisandre-fire-aura-3",
+          "melisandre-fire-aura-3"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "high"
+      },
+      {
+        "step": 102,
+        "active": [
+          [
+            1,
+            2.4375,
+            2116.666666666664
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2116.666666666664
+          ],
+          [
+            3,
+            0.75,
+            2116.666666666664
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-2",
+          "melisandre-fire-aura-2",
+          "melisandre-fire-aura-2"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 119,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 125,
+        "active": [
+          [
+            1,
+            2.4375,
+            2399.9999999999945
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2399.9999999999945
+          ],
+          [
+            3,
+            0.75,
+            2399.9999999999945
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 126,
+        "active": [
+          [
+            1,
+            2.4375,
+            2416.666666666661
+          ],
+          [
+            2,
+            2.6325000000000003,
+            2416.666666666661
+          ],
+          [
+            3,
+            0.75,
+            2416.666666666661
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9",
+          "melisandre-fire-aura-9"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 165,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 174,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 186,
+        "active": [
+          [
+            1,
+            2.4375,
+            16.666666666666668
+          ],
+          [
+            2,
+            2.6325000000000003,
+            16.666666666666668
+          ],
+          [
+            3,
+            0.75,
+            16.666666666666668
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0",
+          "melisandre-fire-aura-0"
+        ],
+        "listeners": 1,
+        "follow": 4,
+        "preset": "low"
+      },
+      {
+        "step": 198,
+        "active": [
+          [
+            1,
+            2.4375,
+            216.66666666666663
+          ],
+          [
+            3,
+            0.75,
+            216.66666666666663
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-5",
+          "melisandre-fire-aura-5"
+        ],
+        "listeners": 1,
+        "follow": 3,
+        "preset": "low"
+      },
+      {
+        "step": 207,
+        "active": [
+          [
+            1,
+            2.4375,
+            366.66666666666674
+          ],
+          [
+            3,
+            0.75,
+            366.66666666666674
+          ]
+        ],
+        "frames": [
+          "melisandre-fire-aura-8",
+          "melisandre-fire-aura-8"
+        ],
+        "listeners": 1,
+        "follow": 3,
+        "preset": "low"
+      },
+      {
+        "step": 221,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      },
+      {
+        "step": 245,
+        "active": [],
+        "frames": [],
+        "listeners": 0,
+        "follow": 1,
+        "preset": "low"
+      }
+    ]
+  }
+}

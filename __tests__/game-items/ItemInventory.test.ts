@@ -167,7 +167,7 @@ describe("InventoryBag contracts", () => {
 
         expect(source).toContain("export class InventoryBag")
         expect(source).toContain("Phaser.GameObjects.Container")
-        expect(source).toContain("BAG_TEXTURE")
+        expect(source).toContain("this.theme.interactives.chest")
         expect(source).toContain("CATEGORY_LABELS")
         expect(source).toContain(".setInteractive({ useHandCursor: true })")
         expect(source).toContain("this.panel.add([")
@@ -181,7 +181,7 @@ describe("InventoryBag contracts", () => {
     it("anchors the bag to the top-right corner of the map instead of spawning it", () => {
         const source = readSource(bagPath)
 
-        expect(source).toContain("topRightAnchor(this.region(), this.bagSize(), ARENA_MARGIN)")
+        expect(source).toContain("chestLayout(this.region(),")
         expect(source).toContain("attachedPanelPosition(")
         expect(source).not.toContain("cornerSpawnPosition")
         expect(source).not.toContain("spawnRandom")
@@ -197,12 +197,11 @@ describe("InventoryBag contracts", () => {
         expect(ITEM_SLOT_DEPTH).toBeGreaterThan(PANEL_DEPTH)
     })
 
-    it("derives the anchor size from the constant instead of the sprite", () => {
+    it("derives the anchor before creating the chest sprite", () => {
         const source = readSource(bagPath)
-        const bagSize = source.slice(source.indexOf("private bagSize()"), source.indexOf("/** Playable map area"))
-
-        expect(bagSize).toContain("return { width: BAG_DISPLAY_SIZE, height: BAG_DISPLAY_SIZE }")
-        expect(bagSize).not.toContain("this.bag")
+        const constructor=source.slice(source.indexOf('constructor(scene:'),source.indexOf('this.bag = scene.add'))
+        expect(constructor).toContain('chestLayout(')
+        expect(constructor).not.toContain('this.bag.')
     })
 
     it("grows the grid with the content and scrolls it past the caps", () => {
@@ -314,11 +313,11 @@ describe("Game scene inventory wiring", () => {
         expect(fightingBranch).toContain("this.cancelItemDrags()")
     })
 
-    it("loads the bag texture through the preloader", () => {
+    it("loads the themed chest through the arena atlas", () => {
         const source = readSource(join(root, "src/game/scenes/Preloader.ts"))
 
-        expect(source).toContain("this.load.svg(\"inventory-bag\", \"ui/backpack.svg\"")
-        expect(existsSync(join(root, "public/assets/ui/backpack.svg"))).toBe(true)
+        expect(source).toContain('this.load.atlas(id, `arenas/${id}.png`')
+        expect(existsSync(join(root, 'public/assets/arenas/dark-dungeon.json'))).toBe(true)
     })
 })
 

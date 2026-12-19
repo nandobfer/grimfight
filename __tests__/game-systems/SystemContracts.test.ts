@@ -45,6 +45,7 @@ function readSource(path: string) {
 }
 
 class FakeImage {
+    getBounds(){return {contains:(x:number,y:number)=>Math.abs(this.x-x)<=48&&Math.abs(this.y-y)<=48}}
     eventHandlers = new Map<string, Array<(...args: unknown[]) => void>>()
     postFX = {
         addGlow: vi.fn(() => ({ outerStrength: 0 })),
@@ -82,6 +83,7 @@ class FakeImage {
 
 function chainableText() {
     return {
+        setScale:vi.fn().mockReturnThis(),setPosition:vi.fn().mockReturnThis(),setDepth:vi.fn().mockReturnThis(),
         setOrigin: vi.fn(function (this: unknown) {
             return this
         }),
@@ -103,6 +105,7 @@ function chainableText() {
 
 function chainableSprite() {
     return {
+        setDisplaySize:vi.fn().mockReturnThis(),setDepth:vi.fn().mockReturnThis(),
         width: 0,
         setScale: vi.fn(function (this: unknown) {
             return this
@@ -122,6 +125,7 @@ function chainableSprite() {
 
 function makeScene() {
     return {
+        state:'idle',arenaDebug:{appearance:{theme:'dark-dungeon',seed:42}},camera:{getWorldPoint:(x:number,y:number)=>({x,y})},
         arena: { x: 100, y: 100, width: 300, height: 300 },
         add: {
             existing: vi.fn(),
@@ -223,7 +227,8 @@ describe("Shopkeeper contracts", () => {
         const onToggleStore = vi.fn()
 
         EventBus.on("toggle-store", onToggleStore)
-        shopkeeper.emit("pointerup")
+        shopkeeper.emit('pointerup',{downX:0,downY:0})
+        shopkeeper.emit('pointerup',{downX:shopkeeper.x,downY:shopkeeper.y})
 
         expect(onToggleStore).toHaveBeenCalledOnce()
     })
@@ -257,7 +262,8 @@ describe("Tavern contracts", () => {
         const onToggleBench = vi.fn()
 
         EventBus.on("toggle-bench", onToggleBench)
-        tavern.emit("pointerup")
+        tavern.emit('pointerup',{downX:0,downY:0})
+        tavern.emit('pointerup',{downX:tavern.x,downY:tavern.y})
 
         expect(onToggleBench).toHaveBeenCalledOnce()
     })

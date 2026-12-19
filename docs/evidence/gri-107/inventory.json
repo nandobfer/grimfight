@@ -315,6 +315,20 @@
       "w": 186,
       "h": 272
     },
+    "melisandre-fire-aura": {
+      "rgba": 2671200,
+      "png": 740866,
+      "json": 9996,
+      "w": 450,
+      "h": 1484
+    },
+    "flame-slash": {
+      "rgba": 769076,
+      "png": 274188,
+      "json": 5148,
+      "w": 227,
+      "h": 847
+    },
     "fire-ray-source": {
       "rgba": 397208,
       "png": 106261,
@@ -337,5 +351,5 @@
       "h": 548
     }
   },
-  "runtimeRgba": 31343280
+  "runtimeRgba": 34783556
 }

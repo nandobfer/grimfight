@@ -58,35 +58,15 @@ const TARGET_CELL = { col: 3, row: 2 }
 
 /**
  * Fandral one cell left of a zombie, in a fighting arena with a real grid geometry (cells of CELL px),
- * a graphics double that records every drawn segment and a recorded counter tween. The slash runs
+ * a sprite that records the atlas frame and a recorded counter tween. The slash runs
  * for real: target cells, hit bounds, damage and burn.
  */
 function flameSlashArena() {
     const arena = createCombatArena()
     const events = new EventEmitter()
-    const drawn: { x: number; y: number }[] = []
-    const graphic = Object.assign(new EventEmitter(), {
-        active: true,
-        destroyed: false,
-        setDepth() {
-            return graphic
-        },
-        setBlendMode() {
-            return graphic
-        },
-        clear() {
-            drawn.length = 0
-        },
-        lineStyle() {},
-        lineBetween(x1: number, y1: number, x2: number, y2: number) {
-            drawn.push({ x: x1, y: y1 }, { x: x2, y: y2 })
-        },
-        destroy() {
-            graphic.active = false
-            graphic.destroyed = true
-            graphic.emit("destroy")
-        },
-    })
+    const sprite = arena.scene.add.sprite(0, 0, "fx-flame-slash")
+    const frame = vi.fn()
+    Object.assign(sprite, { setFrame: frame })
     const counters: SlashTween[] = []
     const center = (cell: { col: number; row: number }) => ({ x: cell.col * CELL + CELL / 2, y: cell.row * CELL + CELL / 2 })
     const targetAt = center(TARGET_CELL)
@@ -101,7 +81,7 @@ function flameSlashArena() {
         onHitFx: (type: string, x: number, y: number, owner: Creature) => void hitFx.push({ type, x, y, owner }),
         events,
         perRoundFx: { add() {} },
-        add: permissive({ graphics: () => graphic }),
+        add: permissive({ sprite: () => sprite }),
         grid: permissive({
             cols: 8,
             rows: 6,
@@ -124,7 +104,7 @@ function flameSlashArena() {
     // Spied through: the real hit runs.
     const hits = vi.spyOn(fandral as unknown as { hitFlameSlashBounds: (bounds: unknown, multiplier: number) => void }, "hitFlameSlashBounds")
     vi.mocked(showDamageText).mockClear()
-    return { arena, events, graphic, drawn, counters, fandral, zombie, targetAt, hits, hitFx }
+    return { arena, events, sprite, frame, counters, fandral, zombie, targetAt, hits, hitFx }
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -163,7 +143,7 @@ describe("Fandral plays his rig atlas (GRI-69)", () => {
 
 describe("the Flame Slash on the atlas (GRI-69)", () => {
     it("draws its claws over the target's cell and damages the target once, when the sweep reaches its impact", () => {
-        const { arena, graphic, drawn, counters, fandral, zombie, targetAt, hits, hitFx } = flameSlashArena()
+        const { arena, sprite, frame, counters, fandral, zombie, targetAt, hits, hitFx } = flameSlashArena()
         const damageTexts = vi.mocked(showDamageText)
         expect(arena.scene.state).toBe("fighting")
         const healthBefore = zombie.health
@@ -179,10 +159,9 @@ describe("the Flame Slash on the atlas (GRI-69)", () => {
         expect(zombie.health).toBe(healthBefore)
         expect(damageTexts).not.toHaveBeenCalled()
         expect(hitFx).toEqual([])
-        expect(drawn.length).toBeGreaterThan(0)
-        const centroid = { x: drawn.reduce((sum, point) => sum + point.x, 0) / drawn.length, y: drawn.reduce((sum, point) => sum + point.y, 0) / drawn.length }
-        expect(Math.abs(centroid.x - targetAt.x)).toBeLessThan(CELL / 2)
-        expect(Math.abs(centroid.y - targetAt.y)).toBeLessThan(CELL / 2)
+        expect(frame).toHaveBeenLastCalledWith(expect.stringMatching(/^flame-slash-[1-9]/))
+        expect(Math.abs(sprite.x - targetAt.x)).toBeLessThan(CELL / 2)
+        expect(Math.abs(sprite.y - targetAt.y)).toBeLessThan(CELL / 2)
 
         slash.onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS })
         expect(hits).toHaveBeenCalledTimes(1)
@@ -207,18 +186,18 @@ describe("the Flame Slash on the atlas (GRI-69)", () => {
         expect(zombie.health).toBe(healthAfterImpact)
         expect(damageTexts).toHaveBeenCalledTimes(1)
         expect(hitFx).toHaveLength(1)
-        expect(graphic.destroyed).toBe(true)
+        expect(sprite.active).toBe(false)
         expect(fandral.casting).toBe(false)
     })
 
-    it("cleans its graphic, tween and listeners when the round changes mid-sweep", () => {
-        const { events, graphic, counters, fandral } = flameSlashArena()
+    it("cleans its sprite, tween and listeners when the round changes mid-sweep", () => {
+        const { events, sprite, counters, fandral } = flameSlashArena()
         fandral.castAbility()
         expect(events.listenerCount("gamestate")).toBeGreaterThan(0)
         counters[0].onUpdate({ getValue: () => FANDRAL_FLAME_SLASH_IMPACT_PROGRESS / 2 })
 
         events.emit("gamestate", "idle")
-        expect(graphic.destroyed).toBe(true)
+        expect(sprite.active).toBe(false)
         expect(fandral.casting).toBe(false)
         expect(events.listenerCount("gamestate")).toBe(0)
         expect(fandral.listenerCount("died")).toBe(0)

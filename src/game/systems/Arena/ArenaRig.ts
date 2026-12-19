@@ -19,18 +19,19 @@ export class ArenaRig {
     validate(v: ArenaAppearance) {
         const theme = resolveTheme(v)
         const atlas = this.scene.textures.get(theme.id)
-        validatePieces(theme, (frame) => atlas.has(frame))
+        validatePieces(theme, (frame,size) => atlas.has(frame)&&(!size||atlas.get(frame).cutWidth===size*2&&atlas.get(frame).cutHeight===size*2))
     }
-    apply(v: ArenaAppearance) {
+    apply(v: ArenaAppearance, bind?: (theme:ReturnType<typeof resolveTheme>)=>void) {
         const key = compositionKey(this.geometry, v)
-        if (this.current?.key === key) return this.current.image
         this.validate(v)
+        if (this.current?.key === key) return this.current.image
         const plan = compose(this.geometry, v)
         const image = renderArena(this.scene, this.geometry, key, plan)
         let fx: ArenaAtmosphere | undefined
         try {
             fx = new ArenaAtmosphere(this.scene, plan)
             if (this.scene.graphicsQuality) fx.applyGraphicsProfile(this.scene.graphicsQuality.profile)
+            bind?.(plan.theme)
         } catch (e) {
             fx?.dispose()
             image.destroy()

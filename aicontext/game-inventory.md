@@ -20,8 +20,9 @@ A reordenação mantém a posição relativa dos itens de outras categorias e li
 O grid começa tão estreito quanto o conteúdo precisa e cresce até o limite de colunas. Um único valor de espaçamento separa colunas, linhas e categorias, então a distância entre linhas é exatamente a distância entre colunas em qualquer ponto do grid. Cada categoria ocupa um bloco contíguo de linhas, então um separador nunca corta uma linha no meio; o excedente de altura fica acessível por rolagem. As funções também mapeiam um ponto do conteúdo para a célula e para o índice dentro da categoria, usados pela reordenação.
 
 ### InventoryBag
-`InventoryBag` desenha a bolsa inteiramente com objetos Phaser, sem nenhuma interface React: um sprite de bolsa, um contador e um painel com fundo, título, legenda de categorias, slots e scrollbar.
-O ícone fica fixo no canto superior direito do mapa e não se move. O tamanho da âncora vem da constante de tamanho visual da bolsa, nunca do sprite, porque esse cálculo acontece antes de o sprite existir. Um clique abre ou fecha o painel, que é montado à esquerda do ícone, com o topo alinhado ao topo do ícone.
+`InventoryBag` usa objetos Phaser para a tampa do baú, contador e painel com legenda de categorias, slots e scrollbar. `chestLayout` deriva tamanho, destino dos voos e posição do contador do contrato do tema. A base estática ocupa o canto superior direito. O painel abre à esquerda do baú.
+
+`ChestAnimation` acompanha a abertura do painel e os voos pendentes. A última chegada mantém a tampa aberta por um instante. A troca de tema conserva a fase, a rolagem e os voos. `deliveryPoint` continua sendo a origem central de recompensas e bigorna.
 
 As categorias são identificadas por uma legenda compacta no cabeçalho, uma cor por categoria, e no grid por uma linha fina desenhada dentro do espaçamento normal entre linhas. Assim a separação entre categorias não aumenta a distância entre linhas, que continua idêntica à distância entre colunas.
 
@@ -65,7 +66,7 @@ As origens por fluxo:
 
 São guardados sem animação: a reidratação do save (restaurar estado não é receber item), o componente consumido por uma fusão e o arraste solto diretamente sobre o ícone ou o painel da bolsa.
 
-A cópia em voo fica acima de todas as outras camadas (`ITEM_FLY_DEPTH`), não recebe input e é destruída ao pousar. Reiniciar a run (`cancelFlights`) e o `dispose` da bolsa removem cópias e tweens pendentes.
+A cópia em voo fica acima de todas as outras camadas (`ITEM_FLY_DEPTH`), não recebe input e é destruída ao pousar. `InventoryBag.animate` avança a tampa e os voos no mesmo relógio visual, com a velocidade da cena e destino na boca do tema ativo. A tampa chega à pose aberta antes do pouso. Reiniciar a run (`cancelFlights`) e o `dispose` da bolsa removem as cópias e seu progresso.
 
 ### Persistence
 Os itens guardados são persistidos junto do progresso da run. O DTO `progress` mantém `availableItems` como a lista de chaves na ordem exibida. `ItemInventory.reorder` informa se a ordem mudou e a bolsa grava o progresso em seguida; o formato do DTO não mudou, então saves existentes não precisam de migração.

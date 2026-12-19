@@ -8,6 +8,18 @@
 
 `FireRayFx` amostra os três atlas pelo contador de `Yue.drawFireRay`: o valor interpolado guia a distância e o progresso temporal escolhe os quadros. Só a conclusão válida usa o último quadro da ponta. Nesse instante, a composição sai de `perRoundFx` e fica sob responsabilidade de `postrender` e do encerramento da cena, inclusive quando o golpe encerra a rodada. [Comparações e reprodução](evidence/gri-129/README.md).
 
+## Fire Empowerment (GRI-128)
+
+`melisandre-fire-aura` combina os materiais de `parts/fire.ts` com arcos abertos, chamas laterais e brasas de `parts/fire-aura.ts`. Todos os movimentos locais são periódicos e pré-renderizados. O centro aberto deixa o aliado visível durante impactos. O brilho está no PNG, sem uso de luz dinâmica.
+
+O registro `fireVisuals.empowerment` usa a pré-carga comum. `MelisandreFireAura` compartilha a definição global, mas escolhe o quadro pelo tempo de `FireEmpowerment`, sem `play` autônomo. A escala inicial já compensa a resolução. A transformação do aliado é sincronizada no `postupdate`; o descarte pelo status, pela rodada ou pela cena libera o acompanhamento uma única vez. [Comparações no tabuleiro](evidence/gri-128/README.md).
+
+## Flame Slash de Fandral (GRI-130)
+
+`fireVisuals.flameSlash` usa uma página horizontal com âncora central. Os dois conjuntos de garras, a luz de contato e as brasas são compostos offline com os materiais de `parts/fire.ts`. O contra-arco cruza a mesma faixa transversal. `FlameSlashFx` gira essa faixa nas quatro direções e dimensiona os dois eixos pelo quadro lógico, antes do recorte transparente. O deslocamento acompanha `getFandralFlameSlashVisualSweepDistance`; a margem adicional de acerto fica exclusivamente no combate.
+
+O contador de `drawFlameSlash` alimenta `sample` com o valor interpolado. O primeiro avanço até ou além do limiar exibe o início da fase `contact`, mesmo se pular quadros. O sprite usa `setFrame`, sem rodar outro relógio. A preparação começa após o salto e a dissipação termina junto com a conjuração. [Comparação na arena e reprodução](evidence/gri-130/README.md).
+
 ## Ki Clone (GRI-126)
 
 `parts/ki.ts` fornece folhas, fitas, arcos e núcleos de energia. `chichiVisuals` reúne `ki-clone-arrival`, `ki-clone-departure`, `wind-razor`, `wind-breeze` e `renewing-mist-{source,pulse,receiver}`. Os realces estão na arte. Só o orbe pede luz dinâmica; a atualização acompanha o sprite depois da física. O canal mantém as curvas e a posição dos pulsos em runtime. As texturas antigas `wind` e `wind2` continuam disponíveis para `SoothingMist` e `WindProjectileFx`.

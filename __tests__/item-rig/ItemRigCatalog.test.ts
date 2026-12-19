@@ -1,6 +1,10 @@
 import { expect, it, vi } from "vitest"
 import { catalog } from "../../scripts/item-rig/catalog.ts"
 import { itemRigs } from "../../assets-src/items/index.ts"
+import { rod } from '../../assets-src/items/staves/rod.ts'
+import { archangelstaff } from '../../assets-src/items/staves/archangelstaff.ts'
+import { voidstaff } from '../../assets-src/items/staves/voidstaff.ts'
+import { ludenstempest } from '../../assets-src/items/staves/ludenstempest.ts'
 import { sword } from "../../assets-src/items/pilots/sword.ts"
 import { deathblade } from "../../assets-src/items/pilots/deathblade.ts"
 import { trinityforce } from "../../assets-src/items/pilots/trinityforce.ts"
@@ -43,6 +47,18 @@ it.each(Object.entries({ goldcollector, rapidfirecannon, hextechgunblade }))('ke
     expect(itemRigs[key]).toBe(rig)
     expect(rig.category).toBe(key === 'hextechgunblade' ? 'completed' : 'artifact')
 })
+
+it.each(Object.entries({ rod, archangelstaff, voidstaff, ludenstempest }))('keeps the authored staff for %s', (key, rig) => {
+    expect(itemRigs[key]).toBe(rig)
+    expect(rig.category).toBe(key === 'rod' ? 'component' : key === 'ludenstempest' ? 'artifact' : 'completed')
+})
+
+it.each([['rod','tear','archangelstaff'], ['bow','tear','voidstaff'], ['rod','bow','nashor']])(
+    'previews %s + %s as %s', (a,b,result) => {
+        expect(ItemRegistry.combinationResultFor(a,b)).toBe(result)
+        expect(ItemRegistry.combinationResultFor(b,a)).toBe(result)
+    }
+)
 
 it('shows the same gun blade for both component orders', () => {
     expect(ItemRegistry.combinationResultFor('sword', 'rod')).toBe('hextechgunblade')

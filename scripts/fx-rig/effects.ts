@@ -1,3 +1,4 @@
+import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
 import { firehit } from "../../assets-src/fx/firehit/firehit.fx.ts"
 import { explosion } from "../../assets-src/fx/explosion/explosion.fx.ts"
@@ -45,6 +46,7 @@ import { source } from '../../assets-src/fx/renewing-mist-source/renewing-mist-s
 import { pulse } from '../../assets-src/fx/renewing-mist-pulse/renewing-mist-pulse.fx.ts'
 import { receiver } from '../../assets-src/fx/renewing-mist-receiver/renewing-mist-receiver.fx.ts'
 import { flamingOrb } from '../../assets-src/fx/flaming-orb/flaming-orb.fx.ts'
+import { flameSlash } from '../../assets-src/fx/flame-slash/flame-slash.fx.ts'
 import { fireRaySource } from '../../assets-src/fx/fire-ray-source/fire-ray-source.fx.ts'
 import { fireRaySegment } from '../../assets-src/fx/fire-ray-segment/fire-ray-segment.fx.ts'
 import { fireRayTip } from '../../assets-src/fx/fire-ray-tip/fire-ray-tip.fx.ts'
@@ -89,5 +91,7 @@ export const effects = [
     bearCleave,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
+    melisandreFireAura,
+    flameSlash,
     fireRaySource, fireRaySegment, fireRayTip,
 ]
