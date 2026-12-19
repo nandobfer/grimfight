@@ -49,6 +49,11 @@ export class Shopkeeper extends ArenaEstablishment {
         this.handleMouseEvents()
     }
 
+    protected override positionLabel(y: number) {
+        this.costText.y = y
+        this.coinSprite.y = y
+    }
+
     handleMouseEvents(): void {
         this.onSellCharacter = (character: Character) => {
             this.store.sell(character)

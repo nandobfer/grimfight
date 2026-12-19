@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 vi.mock("phaser", async () => (await import("./inventoryBagDoubles")).createPhaserMock())
 
 import { InventoryBag } from "../../src/game/ui/InventoryBag"
+import { themes } from "../../src/game/systems/Arena/ArenaThemeRegistry"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { ITEM_FLY_DEPTH } from "../../src/game/systems/Items/InventoryDepths"
 import {
@@ -87,7 +88,7 @@ describe("InventoryBag fly-in animation", () => {
     }
 
     it("flies a deposited item from its origin and lands it in a slot", () => {
-        const { scene, created, tweens } = createSceneDouble()
+        const { scene, created } = createSceneDouble()
         const items = [fakeItem("component", 0)]
         const bag = new InventoryBag(scene, createInventoryDouble(items))
 
@@ -108,14 +109,10 @@ describe("InventoryBag fly-in animation", () => {
         expect(items[0].stored).toBe(true)
         expect(items[0].slotPosition).toBeUndefined()
 
-        const tween = tweens[tweens.length - 1]
-        expect(tween.targets).toBe(flight)
-        expect(tween.x).toBe(bagSprite(created).x)
-        expect(tween.y).toBe(bagSprite(created).y+3)
-        expect(tween.scale).toBeUndefined()
         expect(flight.scale).toBe(1)
-
-        tween.complete()
+        for (let i = 0; i < 60 && !flight.destroyed; i++) bag.animate(16)
+        expect(flight.x).toBe(bagSprite(created).x)
+        expect(flight.y).toBe(bagSprite(created).y+3)
 
         expect(flight.destroyed).toBe(true)
         expect(items[0].stored).toBe(false)
@@ -138,26 +135,71 @@ describe("InventoryBag fly-in animation", () => {
         bag.dispose()
     })
 
-    it('ignores a stale arrival even after another flight starts for the same item',()=>{
-        const {scene,tweens,created}=createSceneDouble()
+    it.each([1, 4])('shows an open frame before receiving an item at %dx with the panel closed', speed => {
+        const { scene, created } = createSceneDouble()
+        scene.tweens.timeScale = speed
+        const item = fakeItem('component', 0)
+        const bag = new InventoryBag(scene, createInventoryDouble([item]))
+        bag.flyToBag(item, from)
+        const flight = flights(created)[0]
+        const frames = themes[0].interactives.chest.active
+        let received = false
+        for (let i = 0; i < 60 && !flight.destroyed; i++) {
+            bag.animate(16)
+            if (!flight.destroyed && bagSprite(created).frame.name === frames.at(-1)) received = true
+        }
+        expect(received).toBe(true)
+        expect(flight.destroyed).toBe(true)
+        expect(item.stored).toBe(true)
+        for (let i = 0; i < 60; i++) bag.animate(16)
+        expect(bagSprite(created).frame.name).toBe(frames[0])
+        bag.dispose()
+    })
+
+    it('redirects pending copies to the new mouth without restarting or duplicating them', () => {
+        const { scene, created } = createSceneDouble()
+        const items = [fakeItem('component', 0), fakeItem('component', 1)]
+        const bag = new InventoryBag(scene, createInventoryDouble(items))
+        for (const item of items) bag.flyToBag(item, from)
+        bag.animate(100)
+        const theme = structuredClone(themes[2])
+        const chest = theme.interactives.chest
+        chest.mouth = { x: 30, y: 34 }
+        const first = flights(created)[0]
+        const position = { x: first.x, y: first.y }
+        bag.applyTheme(theme)
+        expect(first).toMatchObject(position)
+        for (let i = 0; i < 60; i++) bag.animate(16)
+        expect(flights(created)).toHaveLength(items.length)
+        for (const flight of flights(created)) {
+            expect(flight.destroyed).toBe(true)
+            expect(flight.x).toBeCloseTo(bagSprite(created).x + chest.mouth.x - chest.pivot.x)
+            expect(flight.y).toBeCloseTo(bagSprite(created).y + chest.mouth.y - chest.pivot.y)
+        }
+        bag.dispose()
+    })
+
+    it('cancels a previous flight before another starts for the same item',()=>{
+        const {scene,created}=createSceneDouble()
         const item=fakeItem('component',0)
         const bag=new InventoryBag(scene,createInventoryDouble([item]))
         bag.open()
         bag.flyToBag(item,from)
-        const stale=tweens.at(-1)!
+        const stale=flights(created)[0]
+        bag.animate(100)
         bag.cancelFlights()
         bag.flyToBag(item,from)
-        stale.stopped=false // simulate an already queued completion
-        stale.complete()
+        expect(stale.destroyed).toBe(true)
+        bag.animate(100)
         expect(flights(created).at(-1)?.destroyed).toBe(false)
         expect(item.stored).toBe(true)
-        tweens.at(-1)!.complete()
+        for (let i = 0; i < 60; i++) bag.animate(16)
         expect(item.stored).toBe(false)
         bag.dispose()
     })
 
     it("drops in-flight copies when the run is reset", () => {
-        const { scene, created, tweens } = createSceneDouble()
+        const { scene, created } = createSceneDouble()
         const items = [fakeItem("component", 0)]
         const bag = new InventoryBag(scene, createInventoryDouble(items))
 
@@ -168,14 +210,14 @@ describe("InventoryBag fly-in animation", () => {
         bag.cancelFlights()
 
         expect(flight.destroyed).toBe(true)
-        expect(tweens[tweens.length - 1].stopped).toBe(true)
+        for (let i = 0; i < 60; i++) bag.animate(16)
         expect(items[0].stored).toBe(true)
 
         bag.dispose()
     })
 
     it("destroys in-flight copies on dispose", () => {
-        const { scene, created, tweens } = createSceneDouble()
+        const { scene, created } = createSceneDouble()
         const items = [fakeItem("component", 0)]
         const bag = new InventoryBag(scene, createInventoryDouble(items))
 
@@ -186,7 +228,7 @@ describe("InventoryBag fly-in animation", () => {
         bag.dispose()
 
         expect(flight.destroyed).toBe(true)
-        expect(tweens[tweens.length - 1].stopped).toBe(true)
+        expect(flights(created).every(copy => copy.destroyed)).toBe(true)
     })
 })
 

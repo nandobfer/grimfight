@@ -371,6 +371,128 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test("touch deposits: equipped units reach tavern and shop once at normal and accelerated speed", async (t) => {
+    const page = await start(t)
+    await page.evaluate(() => switchArena(2, true))
+    await page.setViewportSize({ width: 390, height: 844 })
+    await readyForInput(page)
+    const session = await page.context().newCDPSession(page)
+    const touch = (type, ...touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints })
+    await page.evaluate(() => {
+        window.actions = []
+        window.deposits = []
+        window.toggles = []
+        const listeners = []
+        const listen = (emitter, key, handler) => {
+            emitter.on(key, handler)
+            listeners.push(() => emitter.off(key, handler))
+        }
+        window.stopRecording = () => listeners.forEach((off) => off())
+        for (const key of ["toggle-store", "toggle-bench"]) listen(bus, key, () => toggles.push(key))
+        for (const key of ["bench-character-tavern", "sell-character-shopkeeper"])
+            listen(bus, key, (unit) => actions.push([key, unit.id]))
+        listen(bus, "inventory-deposit", ({ item }) => deposits.push(item.id))
+        const bag = scene.inventoryBag
+        window.closedFrame = bag.theme.interactives.chest.active[0]
+        listen(scene.game.events, "postrender", () => {
+            if (bag.flying.size && bag.bag.frame.name === bag.theme.interactives.chest.active.at(-1)) window.openBeforeArrival = true
+        })
+    })
+    for (const [key, speed] of [
+        ["tavern", 1],
+        ["shopkeeper", 4],
+    ]) {
+        const before = await page.evaluate(
+            ({ key, speed }) => {
+                scene.setManualGameSpeed(speed)
+                if (scene.tweens.timeScale !== speed || scene.inventoryBag.opened) throw Error("Unexpected delivery state")
+                const unit = scene.playerTeam.getChildren().find((u) => u.items.size)
+                window.openBeforeArrival = false
+                actions.length = deposits.length = 0
+                return {
+                    from: scene.grid.worldToReact(unit.boardX, unit.boardY - 8),
+                    to: scene.grid.worldToReact(scene[key].x, scene[key].y),
+                    unit: unit.id,
+                    items: Array.from(unit.items, (item) => item.id),
+                    gold: scene.playerGold,
+                    cost: scene.playerTeam.store.getCost(unit.level),
+                    bench: scene.playerTeam.bench.characters.length,
+                    units: scene.playerTeam.getLength(),
+                    count: scene.inventory.size,
+                }
+            },
+            { key, speed },
+        )
+        const { from, to } = before
+        await touch("touchStart", from)
+        for (let i = 1; i <= 12; i++)
+            await touch("touchMove", { x: from.x + ((to.x - from.x) * i) / 12, y: from.y + ((to.y - from.y) * i) / 12 })
+        await settle(page)
+        await touch("touchEnd")
+        await page.waitForFunction(
+            () => deposits.length && !scene.inventoryBag.flying.size && scene.inventoryBag.bag.frame.name === window.closedFrame,
+            undefined,
+            { timeout: 5000 },
+        )
+        const sold = key === "shopkeeper"
+        assert.deepEqual(
+            await page.evaluate(() => ({
+                actions,
+                deposits,
+                toggles,
+                openBeforeArrival,
+                open: scene.inventoryBag.opened,
+                gold: scene.playerGold,
+                bench: scene.playerTeam.bench.characters.length,
+                units: scene.playerTeam.getLength(),
+                count: scene.inventory.size,
+            })),
+            {
+                actions: [[sold ? "sell-character-shopkeeper" : "bench-character-tavern", before.unit]],
+                deposits: before.items,
+                toggles: [],
+                openBeforeArrival: true,
+                open: false,
+                gold: before.gold + (sold ? before.cost : 0),
+                bench: before.bench + (sold ? 0 : 1),
+                units: before.units - 1,
+                count: before.count + before.items.length,
+            },
+        )
+    }
+    await page.evaluate(() => stopRecording())
+    await session.detach()
+})
+
+for (const webgl of [false, true])
+    test(`interactive lighting and theme anchors (webgl=${webgl})`, async (t) => {
+        const page = await start(t, -1, !webgl)
+        await readyForInput(page)
+        const result = await page.evaluate(() => {
+            scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
+            const { shopkeeper: shop, tavern, inventoryBag: bag, background } = scene
+            const theme = structuredClone(bag.theme)
+            theme.interactives.shop.labelY += 4
+            theme.interactives.tavern.labelY -= 5
+            const positions = [shop.costText.y, shop.coinSprite.y, tavern.text.y]
+            shop.applyTheme(theme)
+            tavern.applyTheme(theme)
+            const shift = [shop.costText.y, shop.coinSprite.y, tavern.text.y].map((y, i) => y - positions[i])
+            shop.applyTheme(bag.theme)
+            tavern.applyTheme(bag.theme)
+            return {
+                webgl: !!scene.game.renderer.gl,
+                shift,
+                same: [shop, tavern, bag.bag].every((o) => o.pipeline === background.pipeline),
+                lit: background.pipeline?.name === "Light2D",
+            }
+        })
+        assert.deepEqual(result, { webgl, shift: [4, 4, -5], same: true, lit: webgl })
+        await settle(page)
+        if (process.env.ARENA_SHOTS)
+            await page.screenshot({ path: `${process.env.ARENA_SHOTS}/lighting-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
+    })
+
 for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest']) {
 test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)

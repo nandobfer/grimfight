@@ -32,6 +32,10 @@ export class Tavern extends ArenaEstablishment {
         this.handleMouseEvents()
     }
 
+    protected override positionLabel(y: number) {
+        this.text.y = y
+    }
+
     handleMouseEvents(): void {
         // Single benching path: items return to the backpack once and the stored DTO has none.
         this.onBenchCharacter = (character: Character) => {

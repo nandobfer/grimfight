@@ -66,7 +66,7 @@ As origens por fluxo:
 
 São guardados sem animação: a reidratação do save (restaurar estado não é receber item), o componente consumido por uma fusão e o arraste solto diretamente sobre o ícone ou o painel da bolsa.
 
-A cópia em voo fica acima de todas as outras camadas (`ITEM_FLY_DEPTH`), não recebe input e é destruída ao pousar. Reiniciar a run (`cancelFlights`) e o `dispose` da bolsa removem cópias e tweens pendentes.
+A cópia em voo fica acima de todas as outras camadas (`ITEM_FLY_DEPTH`), não recebe input e é destruída ao pousar. `InventoryBag.animate` avança a tampa e os voos no mesmo relógio visual, com a velocidade da cena e destino na boca do tema ativo. A tampa chega à pose aberta antes do pouso. Reiniciar a run (`cancelFlights`) e o `dispose` da bolsa removem as cópias e seu progresso.
 
 ### Persistence
 Os itens guardados são persistidos junto do progresso da run. O DTO `progress` mantém `availableItems` como a lista de chaves na ordem exibida. `ItemInventory.reorder` informa se a ordem mudou e a bolsa grava o progresso em seguida; o formato do DTO não mudou, então saves existentes não precisam de migração.

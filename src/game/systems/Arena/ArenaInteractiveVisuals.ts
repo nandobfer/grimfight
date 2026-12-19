@@ -21,6 +21,7 @@ export abstract class ArenaEstablishment extends Phaser.GameObjects.Image {
         this.theme = theme
         this.role = role
         scene.add.existing(this)
+        this.setPipeline("Light2D")
         this.setScale(0.5)
         this.npcGlow = new NpcGlow(this, role === "shop" ? 0xffdf5c : 0xff9c42)
         this.setInteractive({ useHandCursor: true, dropZone: true })
@@ -46,7 +47,9 @@ export abstract class ArenaEstablishment extends Phaser.GameObjects.Image {
     applyTheme(theme: ArenaTheme) {
         this.theme = theme
         this.setTexture(theme.id, this.currentFrame)
+        this.positionLabel(this.labelY)
     }
+    protected abstract positionLabel(y: number): void
     animate(delta: number, speed: number) {
         this.gesture = Math.max(0, this.gesture - delta)
         this.clock += delta * (this.gesture || this.hovering || this.dragging ? 1 : speed)

@@ -173,7 +173,7 @@ export class InventoryBag {
      * Items on their way into the bag, drawn as transient copies. While an item is
      * here the grid skips it, so it never appears twice during the flight.
      */
-    private readonly flying = new Map<Item, Phaser.GameObjects.Image>()
+    private readonly flying = new Map<Item, { image: Phaser.GameObjects.Image; x: number; y: number; elapsed: number }>()
 
     private readonly onInventoryChange = () => this.refresh()
     private readonly onDeposit = (deposit: InventoryDeposit) => this.flyToBag(deposit.item, deposit.from)
@@ -215,6 +215,7 @@ export class InventoryBag {
 
         this.bag = scene.add
             .image(anchor.x, anchor.y, this.theme.id,chest.active[0])
+            .setPipeline("Light2D")
             .setDisplaySize(chest.size,chest.size)
             .setDepth(BAG_DEPTH)
             .setInteractive({ useHandCursor: true })
@@ -306,15 +307,27 @@ export class InventoryBag {
         EventBus.on("inventory-deposit", this.onDeposit)
     }
 
-    applyTheme(theme:ArenaTheme){
-        this.theme=theme
-        this.bag.setTexture(theme.id,theme.interactives.chest.active[this.lid.index])
+    applyTheme(theme: ArenaTheme) {
+        this.theme = theme
+        this.bag.setTexture(theme.id, theme.interactives.chest.active[this.lid.index])
+        this.reposition()
     }
 
-    animate(delta:number){
-        this.lid.tick(delta,this.opened,this.flying.size>0)
-        const frame=this.theme.interactives.chest.active[this.lid.index]
-        if(this.bag.frame.name!==frame)this.bag.setFrame(frame)
+    animate(delta: number) {
+        // A shared visual clock keeps at least one open frame before arrival, even after a long frame.
+        const step = Math.min(delta * this.scene.tweens.timeScale, FLY_DURATION / 3)
+        this.lid.tick(step, this.opened, this.flying.size > 0)
+        const frame = this.theme.interactives.chest.active[this.lid.index]
+        if (this.bag.frame.name !== frame) this.bag.setFrame(frame)
+        if (!this.flying.size) return
+
+        const { mouth } = this.anchor
+        for (const [item, flight] of this.flying) {
+            flight.elapsed = Math.min(FLY_DURATION, flight.elapsed + step)
+            const t = (flight.elapsed / FLY_DURATION) ** 3
+            flight.image.setPosition(flight.x + (mouth.x - flight.x) * t, flight.y + (mouth.y - flight.y) * t)
+            if (flight.elapsed === FLY_DURATION) this.landItem(item, flight.image)
+        }
     }
 
     /** Playable map area: the bag is anchored to its top-right corner. */
@@ -492,20 +505,10 @@ export class InventoryBag {
             .image(from.x, from.y, item.sprite.texture.key)
             .setDepth(ITEM_FLY_DEPTH)
 
-        this.flying.set(item, image)
-
-        this.scene.tweens.add({
-            targets: image,
-            x: this.anchor.mouth.x,
-            y: this.anchor.mouth.y,
-            duration: FLY_DURATION,
-            ease: "Cubic.easeIn",
-            onComplete: () => this.landItem(item,image),
-        })
+        this.flying.set(item, { image, x: from.x, y: from.y, elapsed: 0 })
     }
 
-    private landItem(item: Item,image:Phaser.GameObjects.Image) {
-        if(this.flying.get(item)!==image)return
+    private landItem(item: Item, image: Phaser.GameObjects.Image) {
         this.lid.land()
         image.destroy()
         this.flying.delete(item)
@@ -518,10 +521,7 @@ export class InventoryBag {
     /** Drops every in-flight copy, used when the run is reset and on teardown. */
     cancelFlights() {
         this.lid.cancel()
-        for (const image of this.flying.values()) {
-            this.scene.tweens.killTweensOf(image)
-            image.destroy()
-        }
+        for (const { image } of this.flying.values()) image.destroy()
 
         this.flying.clear()
     }

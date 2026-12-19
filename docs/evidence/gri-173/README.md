@@ -18,6 +18,12 @@ Na prévia, abra `</>` → **Arena**, escolha **Tema** e clique em **Aplicar are
 - [Abrir por toque](open.jpg) e [trocar de tema com dois voos](deliveries.jpg): o roteiro inicia duas cópias visuais de itens já guardados, troca de arena durante o voo, abre o painel e verifica a tampa e a contagem até o combate. Também simula a ausência de um quadro de tampa e verifica que a composição e os controles anteriores continuam ativos.
 - Em 20 trocas, a medição de `Arena.browser.test.cjs` antes/depois foi idêntica: 1 composição, 0 luzes, 12 timers, 0 tweens, 237 objetos na lista de exibição, 71 ouvintes na cena e 80 no EventBus. A comparação de combate controlado incluiu colisores, eventos, itens, ouro, vidas, estado e próximo sorteio do RNG.
 
+## Revisão 1
+
+- `touch deposits` emula o arraste por toque em 390×844. Verifica a reserva a 1× e a venda a 4× com equipamentos, conferindo o evento único por unidade, os IDs dos depósitos, ouro, reserva e inventário. Verifica também que nenhum painel é acionado e que um quadro renderizado mostra a tampa aberta antes da chegada.
+- `interactive lighting and theme anchors` desloca as placas em sentidos opostos e confere a posição da moeda. Compara a iluminação das partes móveis com a base na Catedral Congelada: [WebGL](lighting-webgl.jpg) e [Canvas](lighting-canvas.jpg). As duas capturas são posteriores à correção de iluminação; a matriz abaixo registra a entrega inicial.
+- `InventoryBagInitialization` troca a posição de chegada durante dois voos simultâneos e confere onde cada cópia pousa.
+
 ## Cobertura e reprodução
 
 O arraste até a última casa foi registrado com a loja aberta em [desktop](2-drag-1280.jpg), [retrato](2-drag-390.jpg) e [paisagem](2-drag-844.jpg). O caso `9×8: select and swap occupied edge cells` verifica também o sentido inverso, comparando as posições das unidades nas duas casas ocupadas após redimensionar. A câmera reserva a altura do painel medida no navegador.
