@@ -124,6 +124,26 @@ for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['smal
         await wait(400)
         await page.waitForFunction(()=>[...s.inventory].every(o=>!s.inventoryBag.isPending(o)))
     }
+    async function captureCombat() {
+        await page.evaluate(()=>{
+            window.startHealth = [...team, ...s.enemyTeam.getChildren()].map(unit=>({unit, hp:unit.health}))
+            s.startRound()
+        })
+        if(mode==='webgl') await page.waitForFunction(()=>s.state==='fighting' && team.some(c=>Math.abs(c.y-c.boardY)>3))
+        await shot('battle')
+        await page.waitForFunction(()=>s.state==='fighting' && startHealth.some(({unit,hp})=>unit.health<hp))
+        const visible = () => page.evaluate(()=>{
+            if(s.state!=='fighting') return []
+            return team.slice(0,2).flatMap(c=>[...c.items].filter(({sprite})=>{
+                const b=sprite.getBounds()
+                return sprite.visible && sprite.alpha>0 && b.width===16 && b.height===16 &&
+                    b.left>=0 && b.top>=0 && b.right<=s.scale.width && b.bottom<=s.scale.height
+            }).map(item=>item.key))
+        })
+        assert.deepEqual(await visible(),[...completed,'bow'])
+        await page.screenshot({path:`${mode}-damage.jpg`,quality:95})
+        assert.deepEqual(await visible(),[...completed,'bow'])
+    }
     await spawn([...completed,'sword','bow','deathblade','trinityforce'])
     await bag(true)
     await shot('bag')
@@ -135,9 +155,7 @@ for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['smal
         },[completed,['bow'],['deathblade','trinityforce']])
         await page.waitForFunction(()=>team[0].items.size===3 && team[1].items.size===1)
         await shot('equipped')
-        await page.evaluate(()=>s.startRound())
-        await page.waitForFunction(()=>s.state==='fighting' && team.some(c=>Math.abs(c.y-c.boardY)>3))
-        await shot('battle')
+        await captureCombat()
         await page.close()
         continue
     }
@@ -178,8 +196,7 @@ for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['smal
     await page.evaluate(()=>s.inventoryBag.scrollBy(150))
     await shot('scroll')
     assert.ok(await page.evaluate(()=>s.inventoryBag.scroll>0))
-    await page.evaluate(()=>s.startRound())
-    await shot('battle')
+    await captureCombat()
     const info=await page.evaluate(()=>({renderer:gf.renderer.type,state:s.state,canMove:s.canRearrangeItems(),bagOpen:s.inventoryBag.opened}))
     assert.equal(info.bagOpen,false)
     assert.equal(info.state,'fighting')

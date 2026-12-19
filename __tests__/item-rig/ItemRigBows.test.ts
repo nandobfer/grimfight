@@ -23,9 +23,11 @@ it('joins both limb tips to the string and centers the shaft on the nock', () =>
 })
 
 // Isolate the equipment before the opaque background, shadow, rim and gleam.
-async function silhouette(key: string, size: number) {
+async function silhouette(key: string, size: number, space: 'local' | 'final') {
     const { svg, x, y, angle, scale = 1 } = itemRigs[key].parts[0]
-    const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256"><defs>${materials}</defs><g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${svg}</g></svg>`
+    // A shared 120-unit square fits the unrotated limbs and arrowheads beyond ±50.
+    const transform = space === 'local' ? `translate(50 50) scale(${100 / 120})` : `translate(${x} ${y}) rotate(${angle}) scale(${scale})`
+    const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256"><defs>${materials}</defs><g transform="${transform}">${svg}</g></svg>`
     expect(source).not.toMatch(/undefined|NaN|Infinity|<image|href=/)
     const pixels = await sharp(Buffer.from(source)).resize(size).extractChannel('alpha').raw().toBuffer()
     const area = new Set<number>(), edge = new Set<number>()
@@ -42,13 +44,15 @@ function difference(a: Set<number>, b: Set<number>) {
     return (2 * union - a.size - b.size) / union
 }
 
-it.each([ITEM_SIZE, EQUIPPED_SIZE])('distinguishes every pair by area and outline at %i px', async size => {
-    const masks = await Promise.all(keys.map(key => silhouette(key, size)))
-    for (const [i, a] of masks.entries()) {
-        for (let j = i+1; j < masks.length; j++) {
-            for (const part of ['area', 'edge'] as const) {
-                expect(difference(a[part], masks[j][part]), `${keys[i]} / ${keys[j]}: ${part}`).toBeGreaterThan(MIN_DIFFERENCE)
+it.each([['final', ITEM_SIZE], ['final', EQUIPPED_SIZE], ['local', ITEM_SIZE], ['local', EQUIPPED_SIZE]] as const)(
+    'distinguishes every pair by %s area and outline at %i px', async (space, size) => {
+        const masks = await Promise.all(keys.map(key => silhouette(key, size, space)))
+        for (const [i, a] of masks.entries()) {
+            for (let j = i+1; j < masks.length; j++) {
+                for (const part of ['area', 'edge'] as const) {
+                    expect(difference(a[part], masks[j][part]), `${keys[i]} / ${keys[j]}: ${part}`).toBeGreaterThan(MIN_DIFFERENCE)
+                }
             }
         }
     }
-})
+)

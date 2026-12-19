@@ -15,7 +15,7 @@ Colunas: Bow, Lastwhisper, Giantslayer, Krakenslayer, Sword, Death Blade e Trini
 | Lastwhisper × Krakenslayer | Pontas em gancho × braços transversais | Flecha inclinada à esquerda × trilho à direita |
 | Giantslayer × Krakenslayer | Virote livre × arpão sobre trilho | Braços dominantes × coronha dominante |
 
-`ItemRigBows.test.ts` mede a diferença simétrica relativa à união da área e do contorno das máscaras alfa. Os seis pares passaram em ambos os tamanhos. Substituir a máscara de Giantslayer pela de Bow derrubou os dois testes com diferença zero; a restauração passou. A 16 px, dobras, penas e farpas perdem detalhe. A distinção depende do recorte e da massa da arma.
+`ItemRigBows.test.ts` mede a diferença simétrica relativa à união da área e do contorno das máscaras alfa. Os seis pares passaram em ambos os tamanhos, no enquadramento final e em coordenadas locais (mesma origem e escala, sem rotação, janela de 120 unidades). Na prova de regressão, mantivemos posição, rotação e escala de Giantslayer e trocamos apenas seu SVG pelo de Bow. A comparação final passou, mas a local acusou diferença zero em 32 e 16 px. Os quatro testes passaram após restaurar o SVG. A 16 px, dobras, penas e farpas perdem detalhe. A distinção depende do recorte e da massa da arma.
 
 ## Roteiro
 
@@ -31,6 +31,12 @@ Inicie `pnpm dev-nolog --port 7161 --strictPort` na raiz. Nesta pasta, com Playw
 `pnpm atlas:items --check` verificou 60 ícones. Dos 123 arquivos comparados por SHA-256 com a base `237f453e`, somente os quatro PNGs públicos desta família mudaram.
 
 ## Capturas do Chromium
+
+### Troca de golpes
+
+Além da abertura da rodada, `captureCombat` espera a vida de um combatente cair abaixo do valor inicial. Antes e depois da captura, verifica o estado `fighting` e os quatro sprites visíveis de 16×16 dentro do canvas: Giantslayer, Krakenslayer e Lastwhisper na primeira unidade e Bow na segunda.
+
+[Desktop WebGL](webgl-damage.jpg) · [Desktop Canvas](desktop-damage.jpg) · [Celular emulado Canvas](touch-damage.jpg)
 
 Os perfis móveis usam emulação de toque via CDP. O desktop usa o preset Econômico. Como o WebGL por software ficou lento para arrastar, separamos o percurso de mouse em Canvas das capturas WebGL com equipamento por `requestEquip`.
 
