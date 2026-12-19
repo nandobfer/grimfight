@@ -42,14 +42,33 @@ import { warmog } from './armor/warmog.ts'
 import { spiritvisage } from './armor/spiritvisage.ts'
 import { unendingdespair } from './armor/unendingdespair.ts'
 
-export const itemRigs: Readonly<Record<string, ItemRig>> = {
-    sword, deathblade, trinityforce,
-    bloodthirster, infinityedge, guinsoo, lichbane, flickerblade, witsend,
-    bow, lastwhisper, giantslayer, krakenslayer,
-    goldcollector, rapidfirecannon, hextechgunblade,
-    rod, archangelstaff, voidstaff, ludenstempest,
-    tear, bluebuff, redbuff, talismanofascension, ionicspark,
-    morello, manazane, dawncore, innervatinglocket,
-    gloves, thiefsgloves, jeweledgauntlet, handofjustice, sterak, seekersarmguard,
-    vest, bramblevest, gargoylestoneplate, warmog, spiritvisage, unendingdespair,
+import { cloak } from './textiles/cloak.ts'
+import { belt } from './textiles/belt.ts'
+import { nightedge } from './textiles/nightedge.ts'
+import { quicksilver } from './textiles/quicksilver.ts'
+import { rabadon } from './textiles/rabadon.ts'
+import { sunfire } from './textiles/sunfire.ts'
+
+export function registerRigs(...entries: Record<string, ItemRig>[]): Readonly<Record<string, ItemRig>> {
+    const rigs: Record<string, ItemRig> = Object.create(null)
+    for (const entry of entries) {
+        for (const [key, rig] of Object.entries(entry)) {
+            if (key in rigs) throw Error(`Duplicate item rig: ${key}`)
+            rigs[key] = rig
+        }
+    }
+    return rigs
 }
+
+export const itemRigs = registerRigs(
+    {sword}, {deathblade}, {trinityforce},
+    {bloodthirster}, {infinityedge}, {guinsoo}, {lichbane}, {flickerblade}, {witsend},
+    {bow}, {lastwhisper}, {giantslayer}, {krakenslayer},
+    {goldcollector}, {rapidfirecannon}, {hextechgunblade},
+    {rod}, {archangelstaff}, {voidstaff}, {ludenstempest},
+    {tear}, {bluebuff}, {redbuff}, {talismanofascension}, {ionicspark},
+    {morello}, {manazane}, {dawncore}, {innervatinglocket},
+    {gloves}, {thiefsgloves}, {jeweledgauntlet}, {handofjustice}, {sterak}, {seekersarmguard},
+    {vest}, {bramblevest}, {gargoylestoneplate}, {warmog}, {spiritvisage}, {unendingdespair},
+    {cloak}, {belt}, {nightedge}, {quicksilver}, {rabadon}, {sunfire},
+)
