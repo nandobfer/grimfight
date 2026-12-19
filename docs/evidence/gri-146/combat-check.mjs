@@ -13,7 +13,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1152, height: 768 } })
     page.setDefaultTimeout(180000)
     page.on("pageerror", console.error)
-    await page.goto("http://localhost:18146")
+    await page.goto(process.env.PREVIEW_URL || "http://localhost:18146")
     await page.evaluate(async () => {
         const { EventBus } = await import('/src/game/tools/EventBus.ts')
         EventBus.once('game-ready', scene => {
@@ -136,9 +136,9 @@ try {
                 const rng = P.Math.RND.state()
                 s.onHitFx = hitFx
                 const extra = []
-                if (label === "after") {
+                if (mode === "canvas" || label === "after") {
                     const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
-                    s.graphicsQuality.setPreset("normal")
+                    s.graphicsQuality.setPreset(mode === "canvas" ? "low" : "normal")
                     s.previewFate("chain", true)
                     const [r] = s.playerTeam.getChildren(),
                         [victim] = s.enemyTeam.getChildren()
@@ -161,6 +161,8 @@ try {
                     st.landAttack()
                     r.gainMana(r.maxMana)
                     victim.setVelocityX(55)
+                    const initialX = victim.x
+                    const pulse = s.children.list.find(o => o.texture?.key === 'fx-rodolfo-chain-pulse' && o.x === victim.x && o.y === victim.y - 14)
                     const advance = (n) => {
                         for (let i = 0; i < n; i++) {
                             window.capture = i === n - 1
@@ -171,6 +173,8 @@ try {
                         extra.push(canvas.toDataURL().split(",")[1])
                     }
                     advance(8)
+                    if (victim.x === initialX) throw Error('stationary chain target')
+                    if (label === 'after' && (pulse?.x !== victim.x || pulse.y !== victim.y - 14)) throw Error('chain endpoint drift')
                     s.setManualGameSpeed(2)
                     advance(5)
                     s.previewFate("nuke", false)
@@ -181,13 +185,13 @@ try {
                     solo.setVelocityX(70)
                     advance(5)
                     const core = s.children.list.find((o) => o.texture?.key === "fx-rodolfo-nuclear-ignition")
-                    if (!core || core.x !== x || solo.x === x) throw Error("ignition drift")
+                    if (solo.x === x || (label === 'after' && core?.x !== x)) throw Error("ignition drift")
                     s.setManualGameSpeed(1)
                     advance(19)
                     s.previewFate('chain',false)
                     const single=s.playerTeam.getChildren()[0]
                     single.gainMana(single.maxMana)
-                    if(s.children.list.filter(o=>o.texture?.key==='fx-rodolfo-chain-pulse').length!==2)throw Error('single link')
+                    if(label === 'after' && s.children.list.filter(o=>o.texture?.key==='fx-rodolfo-chain-pulse').length!==2)throw Error('single link')
                 }
                 s.closeFatePreview()
                 return { events, casts, rng, bounds, contacts, peak, seen: [...seen], frames, extra, remaining: s.perRoundFx.getLength() }
@@ -201,14 +205,16 @@ try {
         const path = dir + "/" + mode + ".json"
         if (label === "before") writeFileSync(path, JSON.stringify(data))
         else {
-            const { frames: old, ...before } = JSON.parse(readFileSync(path))
+            const { frames: old, extra: reference, ...before } = JSON.parse(readFileSync(path))
             for (const k of ["casts", "events", "rng"]) assert.deepEqual(stats[k], before[k])
             assert.equal(stats.seen.length, 7)
             assert.deepEqual(Object.values(stats.bounds),Object.values(before.bounds))
             assert.equal(stats.contacts.fire,stats.events.filter(e=>e[2]==='Nuclear Fireball').length)
             assert.equal(stats.contacts.lightning,stats.events.filter(e=>e[2]==='Chain Lightning').length)
-            await sharp({ create: { width: 768, height: 768, channels: 4, background: "black" } })
-                .composite(extra.map((f, i) => ({ input: Buffer.from(f, "base64"), left: (i % 2) * 384, top: Math.floor(i / 2) * 384 })))
+            if (mode === 'canvas') assert.equal(reference.length, extra.length)
+            const samples = mode === 'canvas' ? extra.flatMap((frame, i) => [reference[i], frame]) : extra
+            await sharp({ create: { width: 768, height: samples.length / 2 * 384, channels: 4, background: "black" } })
+                .composite(samples.map((f, i) => ({ input: Buffer.from(f, "base64"), left: (i % 2) * 384, top: Math.floor(i / 2) * 384 })))
                 .webp()
                 .toFile(new URL(mode + "-mixed.webp", import.meta.url).pathname)
             const raw = []

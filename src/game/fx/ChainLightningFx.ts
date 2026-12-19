@@ -93,24 +93,34 @@ export class ChainLightningFx {
         }
 
         this.draw(0)
+        let progress = 0
+        if (fate) {
+            // Arcade commits body displacement to sprites after the tween update.
+            const follow = () => this.draw(progress, true)
+            scene.events.on("postupdate", follow)
+            this.lifecycle.addDisposer(() => scene.events.off("postupdate", follow))
+        }
 
         this.tween = this.scene.tweens.addCounter({
             from: 0,
             to: 1,
             duration: totalMs,
             ease: "Linear",
-            onUpdate: (activeTween: Phaser.Tweens.Tween) => this.draw(activeTween.getValue() as number),
+            onUpdate: (activeTween: Phaser.Tweens.Tween) => {
+                progress = activeTween.getValue() as number
+                if (!fate) this.draw(progress)
+            },
             onComplete: () => this.cleanup(),
             onStop: () => this.cleanup(),
         })
     }
 
-    private draw(progress: number): void {
+    private draw(progress: number, follow = false): void {
         if (this.lifecycle.isReleased) return
 
         this.graphic.clear()
         const fate = this.tracking.length > 0
-        if (progress > 0 && fate) {
+        if (follow) {
             for (const { unit, point, pulse, offset } of this.tracking) {
                 if (!unit.active) continue
                 point.x = pulse.x = unit.x

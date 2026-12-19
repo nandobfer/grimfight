@@ -194,6 +194,10 @@
         0
       ]
     },
+    "contacts": {
+      "fire": 5,
+      "lightning": 5
+    },
     "peak": 0,
     "seen": [],
     "remaining": 0

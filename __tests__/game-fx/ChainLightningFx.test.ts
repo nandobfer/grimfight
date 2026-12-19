@@ -14,10 +14,12 @@ it("connects every Rodolfo link immediately and retains the last valid contact",
     expect(fx.lines[0].slice(-2)).toEqual([60, 6])
     expect(fx.lines[4].slice(-2)).toEqual([120, 6])
     expect(fx.pulses.every((p) => p.texture === "fx-rodolfo-chain-pulse")).toBe(true)
+    // The tween runs before Arcade publishes the displacement to the sprite.
+    fx.counter().onUpdate({ getValue: () => 0.5 })
     follow[1].x = 80
     follow[2].active = false
     follow[2].x = -1
-    fx.counter().onUpdate({ getValue: () => 0.5 })
+    scene.events.emit("postupdate")
     expect(fx.lines[0].slice(-2)).toEqual([80, 6])
     expect(fx.lines[4].slice(0, 2)).toEqual([80, 6])
     expect(fx.lines[4].slice(-2)).toEqual([120, 6])
@@ -25,6 +27,7 @@ it("connects every Rodolfo link immediately and retains the last valid contact",
     expect(draws).not.toHaveBeenCalled()
     draws.mockRestore()
     fx.counter().onComplete()
+    expect(scene.events.listenerCount("postupdate")).toBe(0)
 })
 
 it("draws every link at once, including coincident and short links, without random draws", () => {

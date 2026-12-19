@@ -7,7 +7,9 @@ Comparações a 1× no Chromium. À esquerda, `5cc7035c` com a demonstração in
 | Canvas, Econômico | [Sequência](canvas.webp) | [Quadros](canvas-mixed.webp) | [Medições](canvas.json) |
 | WebGL, Alto | [Trechos dos cinco disparos](webgl.webp) | [Quadros no Normal](webgl-mixed.webp) | [Medições](webgl.json) |
 
-Na primeira linha das imagens de combate misto, Rodolfo, Statikk e Megumin usam os efeitos no mesmo grupo. Na segunda, o alvo se desloca após a conjuração nuclear. A velocidade muda durante a descarga e durante a preparação. O script verifica que o núcleo permanece na posição de lançamento e que uma cadeia de alvo único tem dois pulsos, um em cada ponta.
+Em `canvas-mixed.webp`, cada linha compara o mesmo instante sem luz dinâmica: original à esquerda e FX Rig à direita. As duas primeiras linhas mostram Rodolfo, Statikk e Megumin contra o mesmo grupo após oito passos a 1× e mais cinco a 2×. As duas últimas mostram a preparação e a detonação nuclear com alvo móvel. Em `webgl-mixed.webp`, as colunas mostram dois instantes da versão migrada, com o combate misto acima e o alvo móvel abaixo.
+
+O roteiro confere, após um passo completo do Arcade, que o pulso da descarga acompanha o alvo deslocado no mesmo quadro. Também verifica que o núcleo nuclear permanece na posição de lançamento e que uma cadeia de alvo único tem dois pulsos, um em cada ponta. Para recriar o comparativo Canvas, gere novamente `before canvas` antes de `after canvas`: a referência precisa conter os quatro quadros adicionais. Use `PREVIEW_URL` para apontar a captura para outra porta.
 
 ## Resultados
 
