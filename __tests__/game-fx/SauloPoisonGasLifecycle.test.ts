@@ -116,11 +116,32 @@ it('keeps both dense fronts when a third emitter arrives on low and promotes at 
     newest.age = life / 3
     third.sync([newest])
     expect(waiting.setFrame).not.toHaveBeenCalled()
+    const interval = life / front.animations.play.length
+    a.age = life - interval / 2
+    fx.sync([a])
+    const unattenuated = secondFront.alpha
+    expect(unattenuated).toBeGreaterThan(opacity[1])
     a.age = life
     fx.remove(a)
     expect(objects.size).toBe(4)
     expect(waiting.visible).toBe(true)
     expect(waiting.setFrame).toHaveBeenLastCalledWith(front.animations.play[Math.floor(front.animations.play.length/3)])
+    expect(secondFront.alpha).toBe(unattenuated)
+    // The promoted and expired fronts have identical positions and full-strength weights.
+    for (let i = 0; i < 4; i++) {
+        const previous = secondFront.alpha
+        newest.age += interval / 4
+        middle.age += interval / 4
+        third.sync([newest])
+        second.sync([middle])
+        expect(secondFront.visible && waiting.visible).toBe(true)
+        expect(secondFront.alpha).toBeLessThan(previous)
+        expect(previous - secondFront.alpha).toBeLessThan((unattenuated - opacity[1]) / 2)
+        const paused = secondFront.alpha
+        third.sync([newest])
+        expect(secondFront.alpha).toBe(paused)
+    }
+    expect(secondFront.alpha).toBeCloseTo(opacity[1], 8)
     fx.destroy(); second.destroy(); third.destroy()
     expect(objects.size).toBe(0)
 })

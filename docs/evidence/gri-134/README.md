@@ -1,5 +1,11 @@
 # GRI-134 · Poison Gas do Saulo
 
+## Revisão da v4 — rodada 3
+
+**F5.** Em `e385557b`, com três emissões coincidentes no Econômico, a promoção da terceira no fim da primeira reduzia a opacidade da segunda de 0,909 para 0,640 imediatamente. O teste de promoção em `SauloPoisonGasLifecycle.test.ts` reproduziu a queda. Agora a opacidade da segunda permanece igual no instante da promoção. O teste avança a idade em quatro passos de um quarto de intervalo do atlas, verifica a redução progressiva até a atenuação esperada e repete cada amostra sem avanço para conferir a pausa. A terceira ocupa a vaga pelo quadro atual desde o início da transição.
+
+Na primeira coleta Canvas o passo 302 não coincidiu com o pico e o roteiro rejeitou a amostra. A repetição sem alterar o roteiro reproduziu os 480 passos da revisão anterior, com 15 frentes visíveis no pico de 41 nuvens e contraste em 198/248 colunas. Quatro descartes terminaram sem resíduos nem ouvintes extras.
+
 ## Revisão da v4 — rodada 2
 
 Referência: `27f34581`. Os dois novos casos de `SauloPoisonGasLifecycle.test.ts` reproduziram os achados nessa revisão:

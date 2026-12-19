@@ -32,6 +32,8 @@ class FrontDensity {
     private readonly bankKey: string
     private readonly fadeStart: number
     private strength = 0
+    private promotion = 1
+    private promotionAge = 0
     private fading: number
     private low: boolean
     private readonly cells: Map<string, Set<FrontDensity>>
@@ -85,13 +87,18 @@ class FrontDensity {
         if (!this.recoveryLeft) this.sprite.alpha = target
     }
 
+    // At least four updates with progress, even when combat skips atlas frames.
+    private transitionStep(elapsed: number) {
+        return Math.min(.25, Math.max(0, elapsed) * this.front.frames.length / SAULO_GAS_CLOUD_DURATION_MS)
+    }
+
     recoverOpacity() {
         if (!this.recoveryLeft || !this.sprite.scene) return
         const elapsed = this.cloud.age - this.recoveryAge
         if (elapsed <= 0) return
         this.recoveryAge = this.cloud.age
         // Spread recovery over one atlas interval, even when combat skips frames.
-        const step = Math.min(this.recoveryLeft, .25, elapsed * this.front.frames.length / SAULO_GAS_CLOUD_DURATION_MS)
+        const step = Math.min(this.recoveryLeft, this.transitionStep(elapsed))
         this.sprite.alpha += (this.targetAlpha - this.sprite.alpha) * step / this.recoveryLeft
         this.recoveryLeft -= step
     }
@@ -133,9 +140,15 @@ class FrontDensity {
             if (!member.sprite.scene || member.sprite.active === false) continue
             const visible = !this.low || slots > 0
             member.low = this.low
-            if (visible && !member.sprite.visible) member.resumeFrame()
+            if (visible && !member.sprite.visible) {
+                member.resumeFrame()
+                if (this.low) {
+                    member.promotion = 0
+                    member.promotionAge = member.cloud.age
+                }
+            }
             member.sprite.visible = visible
-            member.contribute(visible ? member.fading : 0)
+            member.contribute(visible ? member.fading * member.promotion : 0)
             slots--
         }
     }
@@ -156,9 +169,15 @@ class FrontDensity {
         this.refreshBank()
     }
 
-    syncFrame(frame: number, count: number) {
-        this.fading = this.frameStrength(frame, count)
-        this.contribute(this.fading)
+    syncContribution(frameChanged: boolean) {
+        if (frameChanged) this.fading = this.frameStrength(this.front.frame, this.front.frames.length)
+        if (this.promotion < 1) {
+            // Ease in neighbor attenuation independently of atlas frame boundaries.
+            const elapsed = this.cloud.age - this.promotionAge
+            this.promotionAge = this.cloud.age
+            this.promotion = Math.min(1, this.promotion + this.transitionStep(elapsed))
+        } else if (!frameChanged) return
+        this.contribute(this.fading * this.promotion)
     }
 
     release(expired = false) {
@@ -225,10 +244,12 @@ export class SauloPoisonGasFx {
                 if (plane.sprite.active === false || !plane.sprite.scene) continue
                 if (plane === front && !plane.sprite.visible) continue
                 const next = gasFrameIndex(cloud.age, SAULO_GAS_CLOUD_DURATION_MS, plane.frames.length)
-                if (next === plane.frame) continue
-                plane.frame = next
-                if (plane === front) front.density.syncFrame(next, plane.frames.length)
-                plane.sprite.setFrame(plane.frames[next])
+                const changed = next !== plane.frame
+                if (changed) {
+                    plane.frame = next
+                    plane.sprite.setFrame(plane.frames[next])
+                }
+                if (plane === front) front.density.syncContribution(changed)
             }
         }
     }
