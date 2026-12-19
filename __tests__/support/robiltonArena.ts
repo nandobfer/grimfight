@@ -16,7 +16,8 @@ export function arena() {
     Object.assign(s, {
         events: new Phaser.Events.EventEmitter(),
         children: { list: [] },
-        projectiles: { getChildren: () => [] },
+        projectiles: new Phaser.GameObjects.Group(s),
+        perRoundFx: new Phaser.GameObjects.Group(s),
         combatClock: undefined,
     })
     const create = s.add.sprite
@@ -26,6 +27,7 @@ export function arena() {
         sprite: (...args: Parameters<typeof create>) => {
             const part = create(...args)
             part.texture.key = args[2] as string
+            Object.assign(part, { frame: { name: args[3] } })
             sprites.push(part)
             return part
         },

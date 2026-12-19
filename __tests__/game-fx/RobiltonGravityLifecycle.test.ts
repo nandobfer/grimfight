@@ -91,13 +91,36 @@ it("cleans an expired arrow without damage or a mark and ignores the stale overl
     expect(s.events.listenerCount("postupdate")).toBe(0)
 })
 
-it.each(["shutdown", "idle", "death", "refresh"])("interrupts charge without releasing on %s", (reason) => {
+it("stops both pulls on direct round disposal while still fighting", () => {
+    const { r, s, target, timers } = arena()
+    const shot = Object.assign(Object.create(Projectile.prototype) as Projectile, {
+        active: true, x: target.x, y: target.y, body: { velocity: { x: 0, y: 0 } },
+    })
+    Object.assign(s.children, { list: [shot] })
+    const listeners = s.events.listenerCount("update")
+    r["createBlackHole"](r.x, r.y)
+    s.events.emit("update", 16, 16)
+    const x = target.x, vx = shot.body!.velocity.x
+    expect(vx).toBeLessThan(0)
+    s.disposeRoundResources()
+    expect(s.state).toBe("fighting")
+    s.events.emit("update", 32, 16)
+    expect([target.x, shot.body!.velocity.x]).toEqual([x, vx])
+    expect(s.events.listenerCount("update")).toBe(listeners)
+    expect(timers.at(-1)!.remove).toHaveBeenCalledOnce()
+})
+
+it.each(["shutdown", "idle", "death", "refresh", "dispose"])("interrupts charge without releasing on %s", (reason) => {
     const { s, r, overlaps, counters, sprites } = arena()
     r.regenMana(1e6)
     expect(r.casting).toBe(true)
     if (reason === "idle") s.events.emit("gamestate", "idle")
     else if (reason === "refresh") r.refreshStats()
     else if (reason === "death") r.emit("died")
+    else if (reason === "dispose") {
+        s.disposeRoundResources()
+        expect(s.state).toBe("fighting")
+    }
     else s.events.emit("shutdown")
     Reflect.apply(counters.at(-1)!.onComplete!, null, [])
     expect(overlaps).toHaveLength(0)

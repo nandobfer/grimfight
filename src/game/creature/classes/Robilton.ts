@@ -252,6 +252,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             if (cleaned) return
             cleaned = true
             this.scene.events.off("gamestate", stopChannel)
+            releaseRound()
             this.activeFxCleanups.delete(stopChannel)
 
             if (tween) {
@@ -267,6 +268,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             if (this.active && release) this.releaseNeutronStar(multiplier, finalRadius)
         }
         const stopChannel = () => cleanup(false)
+        const releaseRound = this.scene.onRoundDispose(stopChannel)
 
         this.once("died", stopChannel)
         this.scene.events.once("gamestate", stopChannel)
@@ -367,20 +369,19 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
             const { value, crit } = this.calculateDamage(calculateRobiltonExplosionDamage(this.abilityPower, multiplier))
             enemy.takeDamage(value, this, "dark", crit, true, this.abilityName)
-            if (this.scene.state !== "fighting") return
+            if (this.scene.state !== "fighting") break
 
             const stacks = this.consumeGravityOrbs(enemy)
             if (stacks > 0 && enemy.active) {
                 const orbDamage = this.calculateDamage(calculateRobiltonGravityOrbDamage(this.abilityPower, stacks, multiplier))
                 enemy.takeDamage(orbDamage.value, this, "dark", orbDamage.crit, true, `${this.abilityName}: Orbes de Gravidade`)
-                if (this.scene.state !== "fighting") return
+                if (this.scene.state !== "fighting") break
             }
         }
 
-        if (!this.active || this.scene.state !== "fighting") return
-
+        if (!this.active || (this.scene.state !== "fighting" && !this.scene.roundFlow.isEnding)) return
         new RobiltonNeutronExplosionFx(this.scene, x, y, radius, this.depth + 16)
-        this.createBlackHole(x, y)
+        if (this.scene.state === "fighting") this.createBlackHole(x, y)
     }
 
     private createBlackHole(x: number, y: number): void {
@@ -405,11 +406,13 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             cleaned = true
             this.scene.events.off("update", updateBlackHole)
             this.scene.events.off("gamestate", cleanup)
+            releaseRound()
             timer?.remove(false)
             this.activeFxCleanups.delete(cleanup)
             visual.destroy()
         }
 
+        const releaseRound = this.scene.onRoundDispose(cleanup)
         this.scene.events.on("update", updateBlackHole)
         this.scene.events.once("gamestate", cleanup)
         timer = this.scene.time.delayedCall(ROBILTON_BLACK_HOLE_DURATION_MS, cleanup)

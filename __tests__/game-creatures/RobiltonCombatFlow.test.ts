@@ -1,9 +1,38 @@
 import { it, expect, vi } from "vitest"
 import { arena } from "../support/robiltonArena"
 import * as numbers from "../../src/game/ui/DamageNumbers"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 import { robiltonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ROBILTON_ATTACK_PROJECTILE_SPEED } from "../../src/game/creature/classes/RobiltonNeutronStar"
 import { calculateRobiltonExplosionRadius, calculateRobiltonCastDuration } from "../../src/game/creature/classes/RobiltonNeutronStar"
+
+it.each(["explosion", "orbs"])("renders one final frame when %s wins the round, without starting gravity", (lethal) => {
+    const { r, s, target, sprites, overlaps, counters } = arena()
+    Object.assign(s, { combatClock: new CombatClock(), particleBursts: undefined })
+    vi.spyOn(r, "calculateDamage").mockReturnValue({ value: 100, crit: false })
+    target.armor = 0
+    target.health = lethal === "explosion" ? 150 : 250
+    r.landAttack()
+    overlaps[0].callback(overlaps[0].projectile, target)
+    expect(r["gravityOrbs"].get(target)?.stacks).toBe(1)
+    r.regenMana(1e6)
+    Reflect.apply(counters.at(-1)!.onComplete!, null, [])
+    const shot = overlaps.at(-1)!, damage = vi.spyOn(target, "takeDamage")
+    shot.callback(shot.projectile, target)
+    expect(damage).toHaveBeenCalledTimes(lethal === "explosion" ? 1 : 2)
+    expect(s.roundFlow.isEnding).toBe(true)
+    expect(s.state).toBe("idle")
+    expect(sprites.some(p => p.texture.key === robiltonVisuals.hole.textureKey)).toBe(false)
+    const flashes = sprites.filter(p => p.texture.key === robiltonVisuals.explosion.textureKey)
+    expect(flashes).toHaveLength(1)
+    const [flash] = flashes
+    expect(s.perRoundFx.contains(flash)).toBe(false)
+    s.disposeRoundResources()
+    expect(flash).toMatchObject({ active: true, visible: true, frame: { name: robiltonVisuals.explosion.firstFrame } })
+    s.events.emit("render")
+    expect(flash.active).toBe(false)
+    expect(s.events.listenerCount("render")).toBe(0)
+})
 
 it("consumes only marks within the inclusive explosion; no second damage on late entry", () => {
     const { r, target, s, enemy } = arena(),

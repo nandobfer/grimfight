@@ -224,6 +224,8 @@ A habilidade `Estrela de Nêutrons` canaliza uma estrela roxa crescente por uma 
 
 Os atlas de `robiltonVisuals` acompanham a lógica de `Robilton`. Flecha e estrela conservam zonas Arcade independentes da arte; a primeira colide só com o alvo original e a segunda detona ao encontrar um inimigo elegível, parede ou ao expirar. A carga segue o tween da conjuração e é interrompida na morte. O clarão de dano e a atração começam juntos. O vórtice já criado continua após a morte do conjurador e a perda de sprites. Reset, destruição definitiva e encerramento da cena liberam os controladores. As fórmulas permanecem em `src/game/creature/classes/RobiltonNeutronStar.ts`.
 
+O descarte direto da rodada interrompe a carga e a atração mesmo sem mudança de estado. Quando o dano da estrela ou dos orbes encerra a rodada, o primeiro quadro do clarão permanece até a renderização e nenhum vórtice novo é iniciado.
+
 ### Saulo
 Saulo é um personagem jogável registrado como `saulo`, ligado às identidades de veneno, resistência colossal e suporte clerical. Ele usa atlas e portrait do rig, nunca executa ataques básicos e transforma movimento em fonte principal de pressão no combate.
 
