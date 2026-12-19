@@ -64,7 +64,7 @@ it.each([
     [explosionBounds, -69.125, -65, 55.3, 52],
     [fireballBounds, -4.37325, -2.80875, 8.7465, 5.6175],
 ] as const)("preserves measured Arcade bounds at arbitrary resolution: %j", (bounds, x, y, w, h) => {
-    for (const scale of [0.25, 1, 2.5]) {
+    for (const scale of [0.25, 0.65 / 2, 0.65, 1, 2.5]) {
         const sprite = { displayOriginX: 92, displayOriginY: 51, scaleX: scale, scaleY: scale, setSize: vi.fn(), setOffset: vi.fn() }
         applyFireBounds(sprite as unknown as Phaser.Physics.Arcade.Sprite, bounds)
         const [dx, dy] = sprite.setOffset.mock.calls[0],
@@ -85,6 +85,14 @@ it("preloads registered atlases once through the scene, never the retired sheets
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
+    expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
+    const { inventory, runtimeRgba } = JSON.parse(readFileSync("docs/evidence/gri-107/inventory.json", "utf8")) as {
+        inventory: Record<string, { w: number; h: number }>
+        runtimeRgba: number
+    }
+    const pages = load.atlas.mock.calls.map(([, path]) => String(path)).filter(path => path.startsWith("particles/rig/"))
+    expect(pages.sort()).toEqual(Object.keys(inventory).map(id => `particles/rig/${id}.png`).sort())
+    expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
     for (const [key, id] of [
         ["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
         ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
@@ -98,6 +106,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["holy_swords", "holy-swords"], ["holy_cross", "holy-cross"],
         ["fx-druid-mist", "druid-mist"], ["fx-nature-heal", "nature-heal"], ["fx-rake-bite", "rake-bite"], ["fx-bear-cleave", "bear-cleave"],
         ...Object.values(chichiVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(fireVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -133,7 +142,8 @@ it.each([
     expect(sprite.setScale).toHaveBeenCalledWith(1 / customData.meta.resolution)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    expect(anims.get(key).repeat).toBe(["flight", "storm", "source", "flow", "receiver"].includes(visual.purpose) ? -1 : 0)
+    const loopingPurposes = ["flight", "storm", "source", "flow", "receiver", "preparation", "empowerment"]
+    expect(anims.get(key).repeat).toBe(loopingPurposes.includes(visual.purpose) ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
     expect(() => visual.createAnimation(sprite, { yoyo: true })).toThrow(/Conflicting/)

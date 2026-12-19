@@ -240,7 +240,7 @@ describe("SceneGraphics without a controller", () => {
     })
 })
 
-describe("Banguela's flaming orb", () => {
+describe("historical CraftPix FireEffect", () => {
     it("keeps its own light and tween until destroyed", () => {
         const scene = new FakeScene()
         const { controller } = createController(scene, { preset: 'high' })

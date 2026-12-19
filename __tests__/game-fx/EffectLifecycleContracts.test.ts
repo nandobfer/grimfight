@@ -79,10 +79,11 @@ describe("Temporary effect lifecycle contracts", () => {
         const source = read("src/game/creature/classes/Banguela.ts")
         const prepare = methodBody(source, "private prepareFlamingOrb()")
 
-        it("ties orb, rotation, hidden fireball and launch timer to one lifetime", () => {
+        it("ties formation, hidden fireball and launch timer to one round lifetime", () => {
             expect(prepare).toContain("lifetime.add(releaseFireball)")
             expect(prepare).toContain("orb.destroy(true)")
-            expect(prepare).toContain("lifetime.addTween(")
+            expect(prepare).toContain("lifetime.addTween(orb.form())")
+            expect(prepare).toContain("lifetime.add(this.scene.onRoundDispose(")
             expect(prepare).toContain("lifetime.addTimer(")
         })
 
@@ -93,7 +94,7 @@ describe("Temporary effect lifecycle contracts", () => {
         })
 
         it("hands the fireball to its own lifecycle only when it fires", () => {
-            expect(prepare).toMatch(/lifetime\.release\(releaseFireball\)\s*lifetime\.dispose\(\)\s*fireball\.fire\(target, x, y\)/)
+            expect(prepare).toMatch(/lifetime\.release\(releaseFireball\)\s*lifetime\.release\(releaseOrb\)\s*lifetime\.dispose\(\)\s*fireball\.fire\(target, x, y\)/)
         })
 
         it("releases prepared orbs on Banguela death, destruction and round changes", () => {

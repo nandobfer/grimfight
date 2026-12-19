@@ -177,8 +177,10 @@ class StubGroup extends StubBase {
         if (!this.children.includes(child)) this.children.push(child)
         return this
     }
-    remove(child: unknown) {
+    remove(child: { destroy(): void }, _removeFromScene = false, destroyChild = false) {
+        if (!this.contains(child)) return this
         this.children = this.children.filter((item) => item !== child)
+        if (destroyChild) child.destroy()
         return this
     }
     contains(child: unknown) {

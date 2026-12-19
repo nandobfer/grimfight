@@ -116,7 +116,7 @@ describe("fire atlases integrity", () => {
         expect(FIRE_SEQUENCES.fireHit.frameCount).toBeLessThan(readdirSync(join(root, FIRE_SEQUENCES.fireHit.sourceDir)).length)
     })
 
-    it("an alternative apparent scale (Banguela orb) is compensated proportionally", () => {
+    it("an alternative legacy flame scale is compensated proportionally", () => {
         const torch = FIRE_SEQUENCES.torch
         const half = fireSpriteScale(torch, torch.displayScale / 2)
         const full = fireSpriteScale(torch)
@@ -210,11 +210,12 @@ describe("fire atlas packing and trimming", () => {
 })
 
 describe("fire textures source contracts", () => {
-    it("the Preloader loads the atlases from the manifest instead of the per-frame images", () => {
+    it("the Preloader uses the FX registry and skips historical fire textures", () => {
         const preloader = read("src/game/scenes/Preloader.ts")
         expect(preloader).not.toContain("particles/fx1")
         expect(preloader).not.toMatch(/`fire(ball|hit)?\$\{i\}`/)
-        expect(preloader).toMatch(/load\.atlas\(sequence\.key, sequence\.texturePath, sequence\.atlasPath\)/)
+        expect(preloader).toContain("EffectVisualRegistry.preload(this)")
+        expect(preloader).not.toContain("FireTextures")
         expect(preloader).not.toContain("particles/explosion.png")
     })
 
@@ -227,10 +228,10 @@ describe("fire textures source contracts", () => {
         expect(offenders).toEqual([])
     })
 
-    it("fire classes use the atlas manifest and Banguela keeps the orb apparent scale", () => {
+    it("keeps the historical flame separate from Banguela's charge", () => {
         expect(read("src/game/fx/FireEffect.ts")).toContain("FIRE_SEQUENCES.torch")
         const banguela = read("src/game/creature/classes/Banguela.ts")
-        expect(banguela).toContain("orb.setApparentScale(")
-        expect(banguela).not.toContain("orb.setScale(")
+        expect(banguela).not.toMatch(/FireEffect|setApparentScale/)
+        expect(banguela).toContain("new FlamingOrbFx(")
     })
 })

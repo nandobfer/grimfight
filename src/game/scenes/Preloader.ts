@@ -7,7 +7,6 @@ import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
 import { DarkCleave } from "../objects/Projectile/DarkCleave"
-import { FIRE_SEQUENCES } from "../fx/FireTextures"
 
 export class Preloader extends Scene {
     constructor() {
@@ -66,10 +65,6 @@ export class Preloader extends Scene {
         this.load.spritesheet("deathbolt", "particles/deathbolt.png", { frameWidth: 128 })
         this.load.spritesheet("purple_channeling", "particles/purple_channeling.png", { frameWidth: 128 })
         this.load.spritesheet("explosive_pumpkin", "particles/explosive_pumpkin.png", { frameWidth: 256, frameHeight: 128 })
-
-        // Banguela's flaming orbs use the CraftPix atlas.
-        const sequence = FIRE_SEQUENCES.torch
-        this.load.atlas(sequence.key, sequence.texturePath, sequence.atlasPath)
 
         this.textures.exists("parry") ||
             (() => {

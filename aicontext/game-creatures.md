@@ -26,7 +26,11 @@ Banguela é um personagem jogável registrado como `banguela`. Ele usa `Fireball
 
 Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via cálculo padrão de dano e destrói o projétil ao acertar. Os orbes entram no grupo de FX por rodada para limpeza junto ao combate.
 
-Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
+Cada preparação mantém `FlamingOrbFx` fixo no ponto sorteado. O `Lifetime` reúne o sprite, o tween de formação, a Fireball oculta e o timer individual. Ao vencer o timer, `resolveBanguelaOrbTarget` exige Banguela e alvo atual ativos. Com alvo válido, a Fireball sai do `Lifetime` e parte desse ponto sob o ciclo de `Projectile`. Sem alvo, a preparação inteira é descartada. Morte ou destruição do dono, mudança de estado e `Game.onRoundDispose` cancelam preparações pendentes. A morte do dono preserva os disparos em voo. O ataque básico mantém dano `normal`.
+
+Na saída de Flaming Orbs, o sprite radial acompanha o núcleo em `postupdate` e perde opacidade conforme a Fireball avança e revela a cauda. Esse trecho visual fica ligado ao voo e termina também na destruição do projétil ou no descarte da rodada.
+
+O ataque básico e Flaming Orbs usam a mesma escala reduzida de voo. No básico, `basicAttackHitFx` troca a reação normal por `FireHit` apenas no acerto principal. Bloqueios e danos secundários seguem o tipo resolvido. O dano de fogo da habilidade já produz o impacto pelo fluxo comum de `CreatureCombat.takeDamage`.
 
 Banguela voa em todas as ações, com sombra no chão. Alterna os ataques por unidade sem consumir RNG de gameplay.
 
@@ -164,7 +168,7 @@ Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ata
 ### Melisandre
 Melisandre é uma personagem jogável registrada como `melisandre`, ligada às identidades de suporte, cleric e incendiary. Ela usa `Fireball` no ataque básico à distância e começa o combate com mana inicial pelo fluxo padrão de ganho de mana.
 
-Sua habilidade escolhe aliados ativos priorizando menor proporção de vida e resolve empates por ordem aleatorizada. Os aliados afetados recebem um status temporário de fortalecimento flamejante que aumenta a cadência de ataques e faz ataques causarem dano adicional de fogo atribuído à Melisandre. O status também controla o visual de aura flamejante em `Graphics` e limpa bônus, listeners e desenho ao expirar, quando o alvo sai de combate ou quando a rodada termina.
+Sua habilidade prioriza aliados ativos com menor proporção de vida, com desempate aleatório, incluindo invocações e a própria Melisandre. O bônus temporário é proporcional à cadência do aliado no momento da aplicação. O poder mágico de Melisandre determina o dano de fogo adicional, e o aliado que atacou recebe o crédito. Se a conjuradora ficar inativa, cessam os novos danos adicionais dessa fonte, mas a cadência e a aura do atlas `melisandre-fire-aura` continuam até o término do status.
 
 ### Jacrost
 Jacrost é um personagem jogável registrado como `jacrost`, ligado às identidades de suporte, neve e controle. Ele usa `Snowball` no ataque básico à distância e participa das traits `Cleric` e `Winter`.
