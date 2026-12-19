@@ -25,6 +25,7 @@ import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { attackVariantAt } from "../../src/game/creature/AttackVariant"
 import { Nala } from "../../src/game/creature/classes/Nala"
+import { EventBus } from "../../src/game/tools/EventBus"
 import { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE } from "../../src/game/creature/classes/NalaSerpents"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
@@ -40,6 +41,7 @@ const directions = ["up", "left", "down", "right"] as const
 const registered = CreatureVisualRegistry.get("nala")!
 
 afterEach(() => {
+    EventBus.emit('gamestate', 'idle')
     CreatureVisualRegistry.register("nala", registered)
     vi.restoreAllMocks()
 })

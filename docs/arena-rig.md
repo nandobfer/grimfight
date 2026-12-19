@@ -12,7 +12,7 @@ A API é síncrona. A seed é um inteiro sem sinal de 32 bits. Uma configuraçã
 
 ## Produção
 
-O `Preloader` percorre `themes` e aplica `versionRuntimeAsset` ao PNG e ao JSON de cada arena. Os dois usam a mesma versão do build, mantendo o ID da textura. Assim o navegador pode reutilizar o par no mesmo build e busca as novas peças após uma publicação, mesmo quando o endereço da prévia é reutilizado. A validação de quadros e dimensões permanece obrigatória. Veja a [reprodução com cache antigo](evidence/gri-129/README.md#cache-das-arenas).
+O `Preloader` percorre `themes` e aplica `versionRuntimeAsset` ao PNG e ao JSON de cada arena. Os dois usam a mesma versão do build, mantendo o ID da textura. Assim o navegador pode reutilizar o par no mesmo build e busca as novas peças após uma publicação, mesmo quando o endereço da prévia é reutilizado. A validação de quadros e dimensões permanece obrigatória. Veja as reproduções com cache antigo na [GRI-129](evidence/gri-129/README.md#cache-das-arenas) e na [GRI-133](evidence/gri-133/README.md#cache-das-arenas).
 
 Cada tema declara `interactives` e fornece `interactives.ts` em `assets-src/arenas/<tema>`. A função compartilhada `paint` recebe a arquitetura, o comerciante, a ferramenta, a decoração animada e as partes do baú. O atlas usa recortes transparentes no dobro do tamanho lógico. Mantenha a mesma tela e o mesmo pivô em todas as poses: a área de entrada cobre a tela lógica inteira. `compose` assenta as bases na textura estática. `ArenaEstablishment` e `InventoryBag` exibem só a camada móvel, com as mesmas coordenadas e sem física. O baú percorre a sequência de abertura em ambos os sentidos.
 

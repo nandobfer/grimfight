@@ -4,6 +4,10 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Serpent Volley
+
+`NalaHomingSerpent` mantém a perseguição e os overlaps com os dois grupos inimigos. Uma invocação ou outro inimigo pode interceptar o disparo. A `Zone` em `perRoundFx` controla a vida do conjunto. `NalaSerpentFx` posiciona as peças do atlas em `postupdate` com o histórico de `NalaSerpentGeometry` e o tempo de combate. A colisão cria um respingo fixo, sem dano em área. `PoisonHit` continua sendo produzido pelo fluxo de dano, inclusive nos pulsos do `Dot`.
+
 ### Ki Clone
 
 `WindRazor` aparece inativo no clone. No lançamento, mira no alvo atual a partir do ponto sorteado e aplica a compensação de `WindRazorCombatGeometry` para preservar a geometria de contato do projétil legado. O primeiro inimigo ou minion elegível pode interceptar o Ki Orb. A mestre calcula o dano. Depois do disparo, a expiração do clone não interrompe o voo.

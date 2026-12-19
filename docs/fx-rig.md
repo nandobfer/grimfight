@@ -12,6 +12,12 @@
 
 `FireRayFx` amostra os três atlas pelo contador de `Yue.drawFireRay`: o valor interpolado guia a distância e o progresso temporal escolhe os quadros. Só a conclusão válida usa o último quadro da ponta. Nesse instante, a composição sai de `perRoundFx` e fica sob responsabilidade de `postrender` e do encerramento da cena, inclusive quando o golpe encerra a rodada. [Comparações e reprodução](evidence/gri-129/README.md).
 
+## Serpent Volley (GRI-133)
+
+`nalaVisuals` registra três loops orientados à direita e um respingo de contato. A cabeça fica no centro da `Zone` após a física. `NalaSerpentGeometry` amostra o percurso por distância, desloca os segmentos na normal local e orienta cada um pela tangente. O índice na salva defasa a onda. Para ajustar a silhueta, confira a sobreposição do pescoço e da cauda em curvas e a leitura da mandíbula em 1×. Preserve a âncora central e a geometria Arcade.
+
+`NalaSerpentSplashFx` usa os filetes e gotas de `parts/poison.ts`. Ele permanece no ponto da colisão, com o corpo desativado. O contato compartilhado `PoisonHit` continua no alvo pelo fluxo de dano. [Comparação e reprodução](evidence/gri-133/README.md).
+
 ## Fire Empowerment (GRI-128)
 
 `melisandre-fire-aura` combina os materiais de `parts/fire.ts` com arcos abertos, chamas laterais e brasas de `parts/fire-aura.ts`. Todos os movimentos locais são periódicos e pré-renderizados. O centro aberto deixa o aliado visível durante impactos. O brilho está no PNG, sem uso de luz dinâmica.

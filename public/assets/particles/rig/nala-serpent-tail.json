@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "nala-serpent-tail-0": {
+      "frame": {
+        "x": 98,
+        "y": 29,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-1": {
+      "frame": {
+        "x": 98,
+        "y": 56,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-2": {
+      "frame": {
+        "x": 50,
+        "y": 2,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-3": {
+      "frame": {
+        "x": 2,
+        "y": 83,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-4": {
+      "frame": {
+        "x": 50,
+        "y": 83,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-5": {
+      "frame": {
+        "x": 98,
+        "y": 2,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-7": {
+      "frame": {
+        "x": 2,
+        "y": 29,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-8": {
+      "frame": {
+        "x": 50,
+        "y": 29,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-9": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-10": {
+      "frame": {
+        "x": 50,
+        "y": 56,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nala-serpent-tail-11": {
+      "frame": {
+        "x": 98,
+        "y": 83,
+        "w": 46,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 66,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 46,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "nala-serpent-tail-0",
+      "nala-serpent-tail-1",
+      "nala-serpent-tail-2",
+      "nala-serpent-tail-3",
+      "nala-serpent-tail-4",
+      "nala-serpent-tail-5",
+      "nala-serpent-tail-6",
+      "nala-serpent-tail-7",
+      "nala-serpent-tail-8",
+      "nala-serpent-tail-9",
+      "nala-serpent-tail-10",
+      "nala-serpent-tail-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 30,
+      "loop": true,
+      "phases": [
+        [
+          "glide",
+          0
+        ],
+        [
+          "gleam",
+          0.5
+        ]
+      ],
+      "duration": 400
+    }
+  },
+  "meta": {
+    "id": "nala-serpent-tail",
+    "version": 1,
+    "seed": 133,
+    "resolution": 3,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 146,
+      "h": 110
+    },
+    "logical": {
+      "w": 22,
+      "h": 18
+    },
+    "uniqueFrames": 12
+  }
+}

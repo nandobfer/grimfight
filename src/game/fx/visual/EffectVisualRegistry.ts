@@ -111,3 +111,11 @@ export const ragnarosVisuals = {
     cone: new JsonAtlasEffectVisualDefinition("ragnaros-lava-cone", "fx-ragnaros-lava-cone", "retaliation"),
 }
 for (const visual of Object.values(ragnarosVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const nalaVisuals = {
+    head: new JsonAtlasEffectVisualDefinition('nala-serpent-head', 'fx-nala-serpent-head', 'flight'),
+    body: new JsonAtlasEffectVisualDefinition('nala-serpent-body', 'fx-nala-serpent-body', 'flight'),
+    tail: new JsonAtlasEffectVisualDefinition('nala-serpent-tail', 'fx-nala-serpent-tail', 'flight'),
+    splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
+}
+for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

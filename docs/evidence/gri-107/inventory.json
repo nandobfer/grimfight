@@ -384,7 +384,35 @@
       "json": 6541,
       "w": 145,
       "h": 548
+    },
+    "nala-serpent-head": {
+      "rgba": 106392,
+      "png": 8249,
+      "json": 5077,
+      "w": 143,
+      "h": 186
+    },
+    "nala-serpent-body": {
+      "rgba": 58368,
+      "png": 5600,
+      "json": 5086,
+      "w": 128,
+      "h": 114
+    },
+    "nala-serpent-tail": {
+      "rgba": 64240,
+      "png": 7900,
+      "json": 5074,
+      "w": 146,
+      "h": 110
+    },
+    "nala-serpent-splash": {
+      "rgba": 139620,
+      "png": 21370,
+      "json": 5576,
+      "w": 195,
+      "h": 179
     }
   },
-  "runtimeRgba": 36413136
+  "runtimeRgba": 36781756
 }

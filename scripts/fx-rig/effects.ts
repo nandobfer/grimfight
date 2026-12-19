@@ -57,6 +57,10 @@ import { poisonBubble } from '../../assets-src/fx/poison-bubble/poison-bubble.fx
 import { poisonBubbleTrail } from '../../assets-src/fx/poison-bubble-trail/poison-bubble-trail.fx.ts'
 import { poisonBubbleBurst } from '../../assets-src/fx/poison-bubble-burst/poison-bubble-burst.fx.ts'
 
+import { serpentHead } from '../../assets-src/fx/nala-serpent-head/nala-serpent-head.fx.ts'
+import { serpentBody } from '../../assets-src/fx/nala-serpent-body/nala-serpent-body.fx.ts'
+import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-tail.fx.ts'
+import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -105,4 +109,5 @@ export const effects = [
     poisonBubbleTrail,
     poisonBubbleBurst,
     fireRaySource, fireRaySegment, fireRayTip,
+    serpentHead, serpentBody, serpentTail, serpentSplash,
 ]
