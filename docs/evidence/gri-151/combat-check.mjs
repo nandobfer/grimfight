@@ -19,11 +19,11 @@ try {
             },
         })
     })
-    await page.goto("http://127.0.0.1:17151")
+    await page.goto(`http://127.0.0.1:${process.env.PORT || 17151}`)
     for (const name of ["Jogar", "Torre Infinita", /Clássico/, "Masmorra"]) await page.getByRole("button", { name, exact: true }).click()
     await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam)
     const { frames, ...data } = await page.evaluate(
-        async ({ label, mode }) => {
+        async ({ label, mode, geometry }) => {
             game.loop.sleep()
             const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
             const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
@@ -79,6 +79,26 @@ try {
             b.maxHealth = b.health = 100000
             const crop = document.createElement("canvas"),
                 dt = 1000 / 60
+            if (geometry) {
+                const body = []
+                const measure = (phase) => {
+                    game.step((now += dt), dt)
+                    body.push({ phase, form: h.druidForm, scale: h.scaleX, width: h.body.width, height: h.body.height })
+                }
+                measure("human")
+                h.health = h.maxHealth * 0.1
+                h.takeDamage(1, b, "true")
+                measure("threat")
+                h.getPlacement = () => "front"
+                h.health = 1
+                h.castAbility(0) // Keep Regrowth from ending threat in the same step.
+                measure("bear")
+                h.heal(h.maxHealth, { healer: c, source: "test" })
+                measure("healed")
+                h.returnToHuman()
+                measure("return")
+                return { frames, body }
+            }
             crop.width = 480
             crop.height = 384
             for (; step < 180; step++) {
@@ -196,12 +216,13 @@ try {
             }
             return result
         },
-        { label, mode },
+        { label, mode, geometry: process.argv[4] === "geometry" },
     )
-    const base = `/pw/out/${label}-${mode}`
+    const base = `/pw/out/${label}-${data.body ? "geometry" : mode}`
     frames.forEach((image, i) => writeFileSync(`${base}-${i}.png`, Buffer.from(image, "base64")))
     writeFileSync(`${base}.json`, JSON.stringify(data))
-    console.log(data.events, data.remaining)
+    if (data.body) console.table(data.body)
+    else console.log(data.events, data.remaining)
 } finally {
     await browser.close()
 }

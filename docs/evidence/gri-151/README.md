@@ -18,6 +18,20 @@ Folhas de inspeção: caveira [1×](death-skull-1.png) e [4×](death-skull-4.png
 - Nala entra em ameaça nos passos 0, 58 e 130. A cura nos passos 40 e 104 remove o bônus. O corpo Arcade alterna entre 64 × 64 e 69,12 × 69,12 em ambas as versões. O descarte da rodada ocorre no passo 172. Nenhum dos sprites rastreados conserva a cena e `perRoundFx` termina vazio. Os testes de Helyna isolam a cura da transformação para manter a ameaça durante a ascensão e verificam a saída antes e depois do retorno à forma humana.
 - `samples`: passo, atividade, escudo, elegibilidade como alvo, AD e AP de Arthas, vida máxima de Melo, AD de Jacrost, vida, X, escala, largura e altura Arcade de Nala, luzes da cena e sprites dos efeitos acompanhados. A contagem anterior exclui o `Graphics` antigo. `timings` mede `game.step` em ms, sem codificação das imagens. É uma execução controlada em navegador sem GPU física; os tempos variam com a carga da máquina.
 
+### Helyna sob ameaça — revisão F1
+
+Dimensões `body.width × body.height` em pixels após um passo de física no Chromium/Canvas. Para repetir, acrescente `geometry` depois de `canvas` no comando abaixo; use `before` na base e `after` nas duas revisões da migração. A conjuração na frente usa multiplicador de cura zero para separar a transformação da saída da ameaça.
+
+| Fase | Base `ff3fcee1` | Primeira versão `44a8093a` | Correção |
+| --- | --- | --- | --- |
+| Humana | 64 × 64 | 64 × 64 | 64 × 64 |
+| Humana ameaçada | 69,12 × 69,12 | 69,12 × 69,12 | 69,12 × 69,12 |
+| Urso sob ameaça | 96 × 96 | 103,68 × 103,68 | 96 × 96 |
+| Urso após a cura | 64 × 64 | 96 × 96 | 96 × 96 |
+| Retorno à forma humana | 64 × 64 | 64 × 64 | 64 × 64 |
+
+A transformação substitui a escala humana, inclusive a contribuição de Feral. O marcador acompanha a escala da forma ativa. Na base, a cura restaurava a escala humana com o urso ainda ativo. A correção preserva o tamanho do urso até o retorno, como previsto no plano.
+
 ### Relógio, invocação e custo observado
 
 Após a comparação em Canvas, a cena executa três clipes adicionais com `setGameSpeed`. A caveira terminou em 24 passos a 1×, 12 a 2× e 15 na troca de 1× para 2× (400, 400 e 416,67 ms de combate, respectivamente). O teste pausa a cena por oito passos sem avanço dos dois sprites, descarta o loop diretamente e exige o retorno da contagem de listeners `postupdate` ao valor anterior. Na rodada seguinte, a morte do `skeleton_archer` de Zairon mostrou a caveira sem almas de Cleric; na reativação havia almas, escudo de 105 e proteção contra seleção.

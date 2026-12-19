@@ -214,7 +214,7 @@ describe("Talisman Of Ascension in combat", () => {
         expect(MagicCircleFx).toHaveBeenCalledTimes(1)
     })
 
-    it.each([true,false])("preserves growth when Feral ends in bear form: %s", asBear => {
+    it.each([true, false])("preserves growth when Feral ends in bear form: %s", (asBear) => {
         const { holder, start, advance, scene } = setup(1, Helyna)
         if (!(holder instanceof Helyna)) throw new Error("Expected Helyna")
         vi.spyOn(holder, "getPlacement").mockReturnValue("front")
@@ -229,16 +229,19 @@ describe("Talisman Of Ascension in combat", () => {
         // Isolate the form change: a full Regrowth otherwise ends the threat immediately.
         holder.health = 1
         holder.castAbility(0)
-        expect(holder.traitScale).toBe(FERAL_THREATENED_SCALE_MULTIPLIER)
-        const transformed = holder.scale
-        expect(transformed).toBeGreaterThan(initial * FERAL_THREATENED_SCALE_MULTIPLIER)
+        // Arcade geometry contract from the unmodified bear transformation.
+        const transformed = initial * 1.5
+        expect(holder.druidForm).toBe("bear")
+        expect(holder.scale).toBeCloseTo(transformed)
         advance(ASCENSION_DELAY_MS)
         if (asBear) {
-            trait.removeFrom(holder)
-            expect(holder.scale).toBeCloseTo(transformed * ASCENSION_SCALE / FERAL_THREATENED_SCALE_MULTIPLIER)
+            holder.health = holder.maxHealth
+            holder.emit("healed", holder.maxHealth)
+            expect(holder.scale).toBeCloseTo(transformed * ASCENSION_SCALE)
         }
         timers.mock.calls.find(([delay]) => delay === HELYNA_TRANSFORMATION_DURATION_MS)![1]()
-        if (!asBear) expect(holder.scale).toBeCloseTo(initial * ASCENSION_SCALE * FERAL_THREATENED_SCALE_MULTIPLIER)
+        expect(holder.druidForm).toBe("human")
+        expect(holder.scale).toBeCloseTo(initial * ASCENSION_SCALE)
         trait.removeFrom(holder)
         expect(holder.scale).toBeCloseTo(initial * ASCENSION_SCALE)
     })
