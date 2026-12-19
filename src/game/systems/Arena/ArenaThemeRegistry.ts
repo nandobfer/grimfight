@@ -2,7 +2,8 @@ import { dungeon } from "./themes/DarkDungeon"
 import { palace } from "./themes/InfernalThrone"
 import type { ArenaTheme } from "./ArenaTheme"
 import { cathedral } from "./themes/FrozenCathedral"
-export const themes = [dungeon, palace, cathedral]
+import { forest } from "./themes/ForgottenForest"
+export const themes = [dungeon, palace, cathedral, forest]
 export type ArenaThemeId = (typeof themes)[number]["id"]
 export interface ArenaAppearance {
     readonly theme: ArenaThemeId

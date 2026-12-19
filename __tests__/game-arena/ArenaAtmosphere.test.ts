@@ -6,7 +6,7 @@ import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
 import { compose } from "../../src/game/systems/Arena/ArenaComposition"
 import { resolveGraphicsProfile } from "../../src/game/systems/Graphics/GraphicsQuality"
 
-it.each(["infernal-throne", "frozen-cathedral"] as const)("limits animated layers and keeps architecture visible at rest: %s", (theme) => {
+it.each(["infernal-throne", "frozen-cathedral", "forgotten-forest"] as const)("limits animated layers and keeps architecture visible at rest: %s", (theme) => {
     class Sprite {
         visible = false
         active = false
