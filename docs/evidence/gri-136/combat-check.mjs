@@ -24,7 +24,7 @@ try {
     await page.goto(process.env.GF_URL ?? "http://localhost:17436/")
     await page.getByRole("button", { name: "Nova Masmorra" }).click()
     await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam)
-    const { frames, ...report } = await page.evaluate(async ({ extra, rng }) => {
+    const { frames, ...report } = await page.evaluate(async ({ extra, rng, accelerated }) => {
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
         const { default: Phaser } = await import(performance.getEntriesByType("resource").find((e) => e.name.includes("/phaser.js?")).name)
@@ -90,11 +90,24 @@ try {
             if (a.minDamageMultiplier === a.maxDamageMultiplier) throw Error("constant damage")
             const original = Math.random
             let draws = 0
-            Math.random = () => ((++draws * 173) % 65537) / 65537
+            if (accelerated) s.setManualGameSpeed(2)
+            Math.random = () => {
+                const value = ((++draws * 173) % 65537) / 65537
+                return accelerated ? 0.4 + value * 0.2 : value
+            }
             try {
                 for (let i = 0; i < 13; i++) {
-                    // Include partial and complete expiry of the original particle population.
-                    if (i === 10 || i === 12) for (let step = 0; step < (i === 10 ? 24 : 60); step++) tick()
+                    if (accelerated) {
+                        // Eight low-preset jumps fill the emitter. At 350 ms all lifetimes (420–480 ms) remain.
+                        if (i === 8) for (let frame = 0; frame < 21; frame++) tick()
+                        if (i === 9) {
+                            s.setManualGameSpeed(1.5)
+                            for (let frame = 0; frame < 4; frame++) tick()
+                        }
+                        if (i === 12) for (let frame = 0; frame < 24; frame++) tick()
+                    } else if (i === 10 || i === 12) {
+                        for (let frame = 0; frame < (i === 10 ? 24 : 60); frame++) tick()
+                    }
                     phase = `rng-${i}`
                     a.castAbility()
                     const afterCast = draws
@@ -240,13 +253,13 @@ try {
             particles: s.particleBursts.aliveParticles,
             reserved: s.particleBursts.reservedSmoke ?? 0,
         }
-    }, { extra: revision === "protection", rng: revision.startsWith("rng-") })
+    }, { extra: revision === "protection", rng: revision.startsWith("rng-"), accelerated: revision.startsWith("rng-fast-") })
     console.log(report)
     if (revision.startsWith("rng-")) {
         assert.equal(report.hits.length, 13)
         assert.ok(new Set(report.hits.map(hit => hit[7])).size > 1)
         writeFileSync(`${revision}-${mode}.json`, JSON.stringify(report, null, 2) + "\n")
-        if (revision === "rng-after") assert.deepEqual(report, JSON.parse(readFileSync(`rng-before-${mode}.json`)))
+        if (revision.endsWith("-after")) assert.deepEqual(report, JSON.parse(readFileSync(`${revision.replace(/after$/, "before")}-${mode}.json`)))
     } else if (revision === "protection") {
         writeFileSync("protection.png", Buffer.from(frames[0], "base64"))
     } else {

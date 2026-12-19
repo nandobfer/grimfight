@@ -428,22 +428,45 @@ describe("shared particle bursts", () => {
         const profile = GRAPHICS_PROFILES[preset]
         const cap = profile.particles.maxAliveParticles
         const cost = scaleParticleQuantity(SMOKE_BURST_PARTICLES, profile)
-        let now = 0
         const pool = new ParticleBurstPool(
             () => { throw Error("unexpected legacy emitter") },
-            () => profile,
-            () => now
+            () => profile
         )
         let draws = 0
         const random = vi.spyOn(Math, "random").mockImplementation(() => ++draws / 10000)
         try {
             for (let i = 0; i < Math.ceil(cap / cost) + 1; i++) pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
             const saturated = draws
-            now = 1000
+            pool.advanceSmoke(1000)
             pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
             const next = Math.random()
             expect(saturated).toBe(4 * cap)
             expect(next).toBe((4 * (cap + cost) + 1) / 10000)
+        } finally {
+            random.mockRestore()
+            pool.dispose()
+        }
+    })
+
+    it("starts smoke at 1x even in overtime and applies later speed changes to the shared emitter", () => {
+        const { pool, created } = createPool("low")
+        const profile = GRAPHICS_PROFILES.low
+        const cap = profile.particles.maxAliveParticles
+        const cost = scaleParticleQuantity(SMOKE_BURST_PARTICLES, profile)
+        const random = vi.spyOn(Math, "random").mockReturnValue(0.5) // 450 ms lifespan
+        try {
+            pool.setSmokeSpeed(2)
+            for (let i = 0; i < cap; i += cost) pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            random.mockClear()
+            pool.advanceSmoke(350)
+            pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            expect(random).not.toHaveBeenCalled()
+            pool.setSmokeSpeed(1.5)
+            pool.advanceSmoke(70)
+            pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            expect(random).toHaveBeenCalledTimes(cost * 4)
+            pool.burst("smoke", 1, 2, SMOKE_BURST_PARTICLES)
+            expect(created[0]).toMatchObject({ timeScale: 1.5 })
         } finally {
             random.mockRestore()
             pool.dispose()

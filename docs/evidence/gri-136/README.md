@@ -60,6 +60,12 @@ O teste de Canvas mantém `Between` e `FloatBetween` originais e fornece uma seq
 
 Na textura `blood` usada pelo Phaser 3.90, cada partícula sorteava quadro, duração, velocidade e ângulo. O pool guarda apenas os vencimentos simulados para reproduzir o limite do emissor original, sem atrelar sorteios aos sprites. No Econômico, com 70 de 80 vagas ocupadas, a proteção recebe cinco partículas e o par de atlas é cancelado antes de renderizar. `CreatureCombatFlow.test.ts` verifica a emissão efetiva para Night Edge e Sniper e a permanência das nuvens após a morte de Mordred com a rodada ativa, até a liberação independente de cada reserva.
 
+## Revisão 2 — velocidade antes da primeira emissão
+
+Repita os comandos da revisão 1 com `rng-fast-before` e `rng-fast-after`. No Econômico, o roteiro ativa 2× antes da primeira fumaça e satura as 80 vagas em oito saltos. Aos 350 ms, o nono golpe tirava 58,592709 de vida em `6217505e`, contra 58,339295 no legado. A correção mantém o emissor simulado em velocidade normal desde a criação até a próxima mudança de velocidade, inclusive quando a primeira emissão é de proteção.
+
+Após o nono golpe, o roteiro muda para 1,5× e avança quatro passos de 60 Hz: o emissor acumula 450 ms, com expiração parcial das durações entre 420 e 480 ms. A comparação exata com `ef95db67` passou nos 13 golpes, incluindo crítico, vida perdida, próximo `calculateDamage` e contagem de sorteios (1.228). O cenário original em velocidade normal também passou.
+
 ## Integração e auditoria
 
 - `shadow-step-departure` (598.496 bytes RGBA) e `shadow-step-arrival` (655.936) acrescentam 1.254.432 bytes. O inventário passa de 36.781.756 para 38.036.188 bytes (36,27 MiB), acima da referência histórica de 30 MiB. Os atlas anteriores permanecem intactos. A cena passa de 215 para 217 texturas. Cada novo atlas recebe uma chamada de pré-carga PNG + JSON e nenhuma quando residente.

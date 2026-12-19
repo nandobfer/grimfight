@@ -1,3 +1,4 @@
+import { CombatClock } from "../systems/CombatClock"
 import type { GraphicsProfile } from "../systems/Graphics/GraphicsQuality"
 import { scaleParticleQuantity } from "../systems/Graphics/GraphicsQuality"
 import type { GraphicsQualityConsumer } from "../systems/Graphics/GraphicsQualityController"
@@ -48,6 +49,7 @@ export const PARTICLE_BURST_STYLES: Record<ParticleBurstStyle, ParticleBurstStyl
 }
 
 export interface BurstEmitter {
+    timeScale?: number
     explode(count: number, x: number, y: number): unknown
     maxAliveParticles: number
     getAliveParticleCount(): number
@@ -65,6 +67,17 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
     private disposed = false
     // Legacy particles outlive the atlas clips. Only their deadlines affect later draws.
     private readonly smokeExpiries: number[] = []
+    // Like Phaser's lazy emitter, start at 1x on the first smoke of either kind.
+    // Only speed changes after creation apply, even when all particles have expired.
+    private smokeClock?: CombatClock
+
+    advanceSmoke(delta: number) {
+        this.smokeClock?.advance(delta)
+    }
+
+    setSmokeSpeed(speed: number) {
+        this.smokeClock?.setSpeed(speed)
+    }
 
     private legacyCapacity(profile: GraphicsProfile, now: number) {
         let alive = 0
@@ -76,7 +89,7 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
     replayTeleportBurst(baseCount: number) {
         if (this.disposed) return
         const profile = this.readProfile()
-        const now = this.now()
+        const now = (this.smokeClock ??= new CombatClock()).nowMs
         const count = Math.min(scaleParticleQuantity(baseCount, profile), this.legacyCapacity(profile, now))
         replaySmokeDraws(count, now, this.smokeExpiries)
     }
@@ -122,8 +135,7 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
 
     constructor(
         private readonly createEmitter: (style: ParticleBurstStyle, maxAliveParticles: number) => BurstEmitter,
-        private readonly readProfile: () => GraphicsProfile,
-        private readonly now: () => number = () => 0
+        private readonly readProfile: () => GraphicsProfile
     ) {}
 
     get emitterCount(): number {
@@ -142,7 +154,8 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
         const profile = this.readProfile()
         let count = scaleParticleQuantity(baseCount, profile)
         if (style === "smoke") {
-            count = Math.min(count, this.legacyCapacity(profile, this.now()))
+            this.smokeClock ??= new CombatClock()
+            count = Math.min(count, this.legacyCapacity(profile, this.smokeClock.nowMs))
             // Protection used to fire before arrival. If necessary surrender the newest
             // pair before rendering, so protection gets its slots without a half jump.
             if (count > 0 && this.smokeExpiries.length && count > this.availableSmoke(profile)) {
@@ -159,6 +172,8 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
         let emitter = this.emitters.get(style)
         if (!emitter) {
             emitter = this.createEmitter(style, profile.particles.maxAliveParticles)
+            // Protection can materialize the shared emitter after a teleport and speed change.
+            if (style === "smoke" && this.smokeClock) emitter.timeScale = this.smokeClock.speed
             this.emitters.set(style, emitter)
         }
         emitter.explode(count, x, y)
@@ -174,6 +189,7 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
         if (this.disposed) return
         this.disposed = true
         this.smokeExpiries.length = 0
+        this.smokeClock = undefined
         this.trimSmoke()
         for (const emitter of this.emitters.values()) {
             try {
