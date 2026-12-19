@@ -29,6 +29,11 @@ import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
 import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx.ts"
 
+import { druidMist } from '../../assets-src/fx/druid-mist/druid-mist.fx.ts'
+import { natureHeal } from '../../assets-src/fx/nature-heal/nature-heal.fx.ts'
+import { rakeBite } from '../../assets-src/fx/rake-bite/rake-bite.fx.ts'
+import { bearCleave } from '../../assets-src/fx/bear-cleave/bear-cleave.fx.ts'
+
 export const effects = [
     fireball,
     firehit,
@@ -59,4 +64,8 @@ export const effects = [
     holybolt,
     holyHeal,
     holyHit,
+    druidMist,
+    natureHeal,
+    rakeBite,
+    bearCleave,
 ]

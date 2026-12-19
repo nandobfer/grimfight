@@ -202,7 +202,35 @@
       "json": 4312,
       "w": 162,
       "h": 155
+    },
+    "druid-mist": {
+      "rgba": 340900,
+      "png": 152505,
+      "json": 6081,
+      "w": 175,
+      "h": 487
+    },
+    "nature-heal": {
+      "rgba": 177536,
+      "png": 56072,
+      "json": 4986,
+      "w": 76,
+      "h": 584
+    },
+    "rake-bite": {
+      "rgba": 351648,
+      "png": 97571,
+      "json": 4616,
+      "w": 108,
+      "h": 814
+    },
+    "bear-cleave": {
+      "rgba": 581184,
+      "png": 184174,
+      "json": 5040,
+      "w": 2018,
+      "h": 72
     }
   },
-  "includingTorch": 29341916
+  "includingTorch": 30793184
 }

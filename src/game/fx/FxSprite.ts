@@ -169,7 +169,6 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
             : undefined
         this.lightTween = lightTween
 
-        // The light follows the sprite in preUpdate, so no scene update listener is needed.
         registerLightResources(this.lifecycle, this.scene, light, lightTween, undefined, () => {
             if (this.lightTween === lightTween) this.lightTween = undefined
             if (this.light === light) this.light = undefined
@@ -178,7 +177,11 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
     override preUpdate(time: number, delta: number): void {
         super.preUpdate(time, delta)
-        if (this.light && this.active) this.light.setPosition(this.x, this.y)
+        if (this.light && this.active) this.syncLightBeforePhysics()
+    }
+
+    protected syncLightBeforePhysics() {
+        this.light?.setPosition(this.x, this.y)
     }
 
     protected releaseOverlaps(): void {

@@ -1,0 +1,302 @@
+{
+  "frames": {
+    "bear-cleave-0": {
+      "frame": {
+        "x": 1970,
+        "y": 2,
+        "w": 46,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 76,
+        "y": 10,
+        "w": 46,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-1": {
+      "frame": {
+        "x": 1850,
+        "y": 2,
+        "w": 118,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 10,
+        "w": 118,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-2": {
+      "frame": {
+        "x": 1688,
+        "y": 2,
+        "w": 160,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 8,
+        "w": 160,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-3": {
+      "frame": {
+        "x": 1506,
+        "y": 2,
+        "w": 180,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 8,
+        "w": 180,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-4": {
+      "frame": {
+        "x": 566,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-5": {
+      "frame": {
+        "x": 190,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-7": {
+      "frame": {
+        "x": 1318,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-8": {
+      "frame": {
+        "x": 754,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-9": {
+      "frame": {
+        "x": 942,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-10": {
+      "frame": {
+        "x": 1130,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "bear-cleave-11": {
+      "frame": {
+        "x": 378,
+        "y": 2,
+        "w": 186,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 186,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "bear-cleave-0",
+      "bear-cleave-1",
+      "bear-cleave-2",
+      "bear-cleave-3",
+      "bear-cleave-4",
+      "bear-cleave-5",
+      "bear-cleave-6",
+      "bear-cleave-7",
+      "bear-cleave-8",
+      "bear-cleave-9",
+      "bear-cleave-10",
+      "bear-cleave-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 33.333333333333336,
+      "loop": false,
+      "phases": [
+        [
+          "sweep",
+          0
+        ],
+        [
+          "cross",
+          0.36
+        ],
+        [
+          "splinter",
+          0.62
+        ]
+      ],
+      "duration": 360
+    }
+  },
+  "meta": {
+    "id": "bear-cleave",
+    "version": 1,
+    "seed": 128,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 2018,
+      "h": 72
+    },
+    "logical": {
+      "w": 198,
+      "h": 84
+    },
+    "uniqueFrames": 12
+  }
+}

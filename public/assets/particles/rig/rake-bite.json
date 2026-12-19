@@ -1,0 +1,281 @@
+{
+  "frames": {
+    "rake-bite-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 91,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 91,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-1": {
+      "frame": {
+        "x": 2,
+        "y": 101,
+        "w": 104,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 11,
+        "w": 104,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-2": {
+      "frame": {
+        "x": 2,
+        "y": 196,
+        "w": 104,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 15,
+        "w": 104,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-3": {
+      "frame": {
+        "x": 2,
+        "y": 283,
+        "w": 104,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 22,
+        "w": 104,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-4": {
+      "frame": {
+        "x": 2,
+        "y": 689,
+        "w": 104,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 104,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-5": {
+      "frame": {
+        "x": 2,
+        "y": 752,
+        "w": 104,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 104,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-6": {
+      "frame": {
+        "x": 2,
+        "y": 560,
+        "w": 104,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 27,
+        "w": 104,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-7": {
+      "frame": {
+        "x": 2,
+        "y": 625,
+        "w": 93,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 24,
+        "w": 93,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-8": {
+      "frame": {
+        "x": 2,
+        "y": 493,
+        "w": 87,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 22,
+        "w": 87,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-9": {
+      "frame": {
+        "x": 2,
+        "y": 426,
+        "w": 88,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 25,
+        "w": 88,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rake-bite-10": {
+      "frame": {
+        "x": 2,
+        "y": 356,
+        "w": 94,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 116,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 26,
+        "w": 94,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rake-bite-0",
+      "rake-bite-1",
+      "rake-bite-2",
+      "rake-bite-3",
+      "rake-bite-4",
+      "rake-bite-5",
+      "rake-bite-6",
+      "rake-bite-7",
+      "rake-bite-8",
+      "rake-bite-9",
+      "rake-bite-10"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 11,
+      "fps": 50,
+      "loop": false,
+      "phases": [
+        [
+          "snap",
+          0
+        ],
+        [
+          "pierce",
+          0.36
+        ],
+        [
+          "bleed",
+          0.6
+        ]
+      ],
+      "duration": 220
+    }
+  },
+  "meta": {
+    "id": "rake-bite",
+    "version": 1,
+    "seed": 127,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 108,
+      "h": 814
+    },
+    "logical": {
+      "w": 58,
+      "h": 60
+    },
+    "uniqueFrames": 11
+  }
+}

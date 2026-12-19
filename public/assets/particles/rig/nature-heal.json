@@ -1,0 +1,302 @@
+{
+  "frames": {
+    "nature-heal-0": {
+      "frame": {
+        "x": 2,
+        "y": 567,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 57,
+        "w": 26,
+        "h": 15
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-1": {
+      "frame": {
+        "x": 2,
+        "y": 532,
+        "w": 52,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 43,
+        "w": 52,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-2": {
+      "frame": {
+        "x": 2,
+        "y": 487,
+        "w": 62,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 35,
+        "w": 62,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-3": {
+      "frame": {
+        "x": 2,
+        "y": 296,
+        "w": 70,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 31,
+        "w": 70,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-4": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 72,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 29,
+        "w": 72,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-5": {
+      "frame": {
+        "x": 2,
+        "y": 137,
+        "w": 72,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 27,
+        "w": 72,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-6": {
+      "frame": {
+        "x": 2,
+        "y": 73,
+        "w": 72,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 18,
+        "w": 72,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-7": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 72,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 11,
+        "w": 72,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-8": {
+      "frame": {
+        "x": 2,
+        "y": 245,
+        "w": 72,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 14,
+        "w": 72,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-9": {
+      "frame": {
+        "x": 2,
+        "y": 347,
+        "w": 72,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 13,
+        "w": 72,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-10": {
+      "frame": {
+        "x": 2,
+        "y": 441,
+        "w": 72,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 11,
+        "w": 72,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-heal-11": {
+      "frame": {
+        "x": 2,
+        "y": 395,
+        "w": 72,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 98
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 72,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "nature-heal-0",
+      "nature-heal-1",
+      "nature-heal-2",
+      "nature-heal-3",
+      "nature-heal-4",
+      "nature-heal-5",
+      "nature-heal-6",
+      "nature-heal-7",
+      "nature-heal-8",
+      "nature-heal-9",
+      "nature-heal-10",
+      "nature-heal-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 15,
+      "loop": false,
+      "phases": [
+        [
+          "pulse",
+          0
+        ],
+        [
+          "bloom",
+          0.25
+        ],
+        [
+          "rise",
+          0.65
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "nature-heal",
+    "version": 1,
+    "seed": 126,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 76,
+      "h": 584
+    },
+    "logical": {
+      "w": 86,
+      "h": 98
+    },
+    "uniqueFrames": 12
+  }
+}

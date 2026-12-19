@@ -2,6 +2,10 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Magia natural (GRI-125)
+
+`parts/nature.ts` reúne gradientes, folhas, pólen determinístico e peças dos golpes. `druid-mist`, `nature-heal` e `rake-bite` usam a animação única do `FxSprite`. O registro compensa a resolução na criação. `bear-cleave` usa a largura lógica para o eixo transversal do golpe e a altura para a profundidade. O contador em Helyna fornece a posição na varredura e o índice proporcional na sequência de quadros; o sprite não executa `play`. [Comparações no tabuleiro](evidence/gri-125/README.md).
+
 ## Luz sagrada (GRI-117)
 
 `Game.onHitFx` despacha `holy` para `holyVisuals.hit` (`holy-hit` → `fx-holyhit`, `contact`). A estrela de quatro pontas aparece no primeiro quadro e se desfaz em dez quadros a 40 FPS. Anel, filetes e centelhas radiais usam as partes de `parts/holy.ts`. A âncora fica no ponto de contato. O pulso dourado usa o orçamento de `FxSprite` e pode perder a vaga para a luz do próprio projétil, ainda vivo no instante do contato. O atlas funciona sozinho nesse caso.
