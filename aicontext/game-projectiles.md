@@ -6,7 +6,7 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ### Ki Clone
 
-`WindRazor` aparece inativo no clone. No lançamento, mira no alvo atual a partir do ponto sorteado e aplica a compensação de `WindRazorCombatGeometry` para conservar o contato do antigo `wind2`. O primeiro inimigo ou minion elegível pode interceptar o Ki Orb. A mestre calcula o dano. Depois do disparo, a expiração do clone não interrompe o voo.
+`WindRazor` aparece inativo no clone. No lançamento, mira no alvo atual a partir do ponto sorteado e aplica a compensação de `WindRazorCombatGeometry` para preservar a geometria de contato do projétil legado. O primeiro inimigo ou minion elegível pode interceptar o Ki Orb. A mestre calcula o dano. Depois do disparo, a expiração do clone não interrompe o voo.
 
 `RenewingMistChannel` redesenha o percurso em `postupdate`, com extremidades e pulsos de atlas. `combatNow` controla o fluxo visual e o perfil gráfico ajusta os detalhes. A cura é independente do desenho.
 
