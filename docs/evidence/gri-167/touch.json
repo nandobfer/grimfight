@@ -1,0 +1,55 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "version": "159.0.8154.6",
+  "renderer": 1,
+  "state": "fighting",
+  "canMove": false,
+  "bagOpen": false,
+  "equipped": [
+    [
+      [
+        "vest",
+        16
+      ],
+      [
+        "bramblevest",
+        16
+      ],
+      [
+        "gargoylestoneplate",
+        16
+      ]
+    ],
+    [
+      [
+        "warmog",
+        16
+      ],
+      [
+        "spiritvisage",
+        16
+      ],
+      [
+        "unendingdespair",
+        16
+      ]
+    ],
+    [
+      [
+        "sword",
+        16
+      ],
+      [
+        "deathblade",
+        16
+      ],
+      [
+        "trinityforce",
+        16
+      ]
+    ]
+  ]
+}

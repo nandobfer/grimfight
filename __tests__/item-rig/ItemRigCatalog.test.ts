@@ -55,6 +55,14 @@ it.each(Object.entries({ rod, archangelstaff, voidstaff, ludenstempest }))('keep
     expect(rig.category).toBe(key === 'rod' ? 'component' : key === 'ludenstempest' ? 'artifact' : 'completed')
 })
 
+it.each([
+    ['vest','vest','bramblevest'], ['vest','cloak','gargoylestoneplate'],
+    ['belt','belt','warmog'], ['tear','belt','spiritvisage'],
+])('previews the armor recipe %s + %s in either order', (a,b,result) => {
+    expect(ItemRegistry.combinationResultFor(a,b)).toBe(result)
+    expect(ItemRegistry.combinationResultFor(b,a)).toBe(result)
+})
+
 it('declares each authored key once before object evaluation', () => {
     const source = readFileSync('assets-src/items/index.ts', 'utf8')
     const file = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest)
