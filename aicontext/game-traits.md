@@ -40,7 +40,10 @@ Destiny é uma trait de personagens ligados ao destino, ativada a partir de duas
 Druid é uma trait de personagens druídicos. Quando ativa, aplica bônus de stats conforme composição atual.
 
 ### Feral
-Feral é uma trait de personagens selvagens e ameaçadores. Quando ativa, personagens Feral recebem bônus ofensivos e vida máxima, e amplificam esses próprios bônus quando estão com pouca vida. A trait reage a mudanças de vida por listeners de dano recebido e cura, sem polling por frame. Enquanto ameaçado, o personagem recebe feedback visual por `Graphics` do Phaser e um leve aumento de escala, com limpeza dos listeners, do efeito visual e dos bônus condicionais ao reaplicar ou destruir a criatura.
+Feral aumenta atributos ofensivos e vida máxima. A aplicação, o dano, a cura e a morte reavaliam a ameaça. A trait controla os bônus condicionais e `Creature.traitScale`, preservando o crescimento em combate e as mudanças de forma de Helyna. `FeralThreatFx` acompanha a escala efetiva em `postupdate`. A remoção da trait libera o marcador e desfaz apenas sua contribuição de escala. Interromper o sprite não altera a criatura.
+
+### Efeitos de morte e retorno
+Death Eater fixa `DeathSkullFx` no ponto da morte. O agendamento de rodada pertence à trait e sobrevive ao fim da animação. No retorno, `SoulParticles` aparece no mesmo ponto, inclusive em esqueletos elegíveis de Zairon. Cada Cleric usa o mesmo atlas sobre si na morte de um aliado sem mestre. Os bônus são independentes da duração das almas.
 
 ### Holy
 Holy é uma trait de personagens sagrados. Quando ativa, escuta casts e aplica cura ou shield conforme stage atual, removendo listener no cleanup.

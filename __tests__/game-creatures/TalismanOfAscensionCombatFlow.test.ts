@@ -20,6 +20,7 @@ import { Game } from "../../src/game/scenes/Game"
 import { MagicCircleFx } from "../../src/game/fx/MagicCircleFx"
 import { Barbarian } from "../../src/game/creature/classes/Barbarian"
 import { Helyna } from "../../src/game/creature/classes/Helyna"
+import { FeralTrait, FERAL_THREATENED_SCALE_MULTIPLIER } from "../../src/game/systems/Traits/FeralTrait"
 import { HELYNA_TRANSFORMATION_DURATION_MS } from "../../src/game/creature/classes/HelynaForms"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { CombatClock } from "../../src/game/systems/CombatClock"
@@ -211,6 +212,35 @@ describe("Talisman Of Ascension in combat", () => {
         expect(holder.critChance).toBeCloseTo(0.4)
         expect(holder.scale).toBeCloseTo(scale * ASCENSION_SCALE)
         expect(MagicCircleFx).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([true,false])("preserves growth when Feral ends in bear form: %s", asBear => {
+        const { holder, start, advance, scene } = setup(1, Helyna)
+        if (!(holder instanceof Helyna)) throw new Error("Expected Helyna")
+        vi.spyOn(holder, "getPlacement").mockReturnValue("front")
+        start()
+        const initial = holder.scale
+        const trait = new FeralTrait([holder.name])
+        trait.activeStage = trait.maxStage
+        holder.health = 1
+        trait.applyModifier(holder)
+        expect(holder.scale).toBeCloseTo(initial * FERAL_THREATENED_SCALE_MULTIPLIER)
+        const timers = vi.spyOn(scene.time, "delayedCall")
+        // Isolate the form change: a full Regrowth otherwise ends the threat immediately.
+        holder.health = 1
+        holder.castAbility(0)
+        expect(holder.traitScale).toBe(FERAL_THREATENED_SCALE_MULTIPLIER)
+        const transformed = holder.scale
+        expect(transformed).toBeGreaterThan(initial * FERAL_THREATENED_SCALE_MULTIPLIER)
+        advance(ASCENSION_DELAY_MS)
+        if (asBear) {
+            trait.removeFrom(holder)
+            expect(holder.scale).toBeCloseTo(transformed * ASCENSION_SCALE / FERAL_THREATENED_SCALE_MULTIPLIER)
+        }
+        timers.mock.calls.find(([delay]) => delay === HELYNA_TRANSFORMATION_DURATION_MS)![1]()
+        if (!asBear) expect(holder.scale).toBeCloseTo(initial * ASCENSION_SCALE * FERAL_THREATENED_SCALE_MULTIPLIER)
+        trait.removeFrom(holder)
+        expect(holder.scale).toBeCloseTo(initial * ASCENSION_SCALE)
     })
 
     it("removes only the discarded copy's listeners", () => {

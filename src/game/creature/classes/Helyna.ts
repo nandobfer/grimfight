@@ -237,7 +237,7 @@ ${human}`
         this.clearTransformationTimer()
         this.changeForm("human")
         this.setFormTexture(this.name)
-        this.setScale(this.baseFormScale)
+        this.setScale(this.baseFormScale * this.traitScale)
         this.maxHealth = this.baseFormMaxHealth
         this.health = Math.min(this.maxHealth, this.maxHealth * healthRate)
         this.unamplifiedAttackDamage = this.baseFormAD
@@ -318,7 +318,7 @@ ${human}`
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
         this.maxHealth = calculateHelynaBearMaxHealth(this.baseFormMaxHealth, this.abilityPower)
         this.health = this.maxHealth * healthRate
-        this.setScale(this.baseFormScale * 1.5)
+        this.setScale(this.baseFormScale * 1.5 * this.traitScale)
         this.unamplifiedAttackDamage = calculateHelynaBearAttackDamage(this.baseFormAD, this.abilityPower)
         this.maxRage = HELYNA_RAGE_MAX
         this.rage = 0
@@ -523,7 +523,7 @@ ${human}`
         this.baseFormAD = this.unamplifiedAttackDamage
         this.baseFormAttackSpeed = this.attackSpeed
         this.baseFormCriticalChance = this.critChance
-        this.baseFormScale = this.scale
+        this.baseFormScale = this.scale / this.traitScale
         this.baseFormAttackRange = this.attackRange
         this.maxRage = HELYNA_RAGE_MAX
         this.rage = 0

@@ -55,7 +55,6 @@ export class Preloader extends Scene {
 
     loadParticles() {
         this.load.image("blood", "particles/blood.png")
-        this.load.spritesheet("death_particles", "particles/death_particles.png", { frameWidth: 192 })
 
         this.textures.exists("parry") ||
             (() => {
