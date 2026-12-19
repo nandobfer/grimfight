@@ -569,8 +569,11 @@ for (const selected of ['frozen-cathedral', 'abyssal-void'])
         }, selected)
         assert.deepEqual(result, { webgl, shift: [4, 4, -5], same: true, selected: true, lit: webgl })
         await settle(page)
-        if (process.env.ARENA_SHOTS && (!process.env.ARENA_THEME || process.env.ARENA_THEME === selected))
-            await page.screenshot({ path: `${process.env.ARENA_SHOTS}/lighting-${selected}-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
+        if (process.env.ARENA_SHOTS && (!process.env.ARENA_THEME || process.env.ARENA_THEME === selected)) {
+            // GRI-173 links directly to the original Cathedral filenames.
+            const prefix = selected === "frozen-cathedral" ? "lighting" : `lighting-${selected}`
+            await page.screenshot({ path: `${process.env.ARENA_SHOTS}/${prefix}-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
+        }
     })
 
 for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void']) {
