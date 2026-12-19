@@ -1,0 +1,155 @@
+{
+  "frames": {
+    "ki-clone-arrival-0": {
+      "frame": {
+        "x": 135,
+        "y": 2,
+        "w": 158,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 77,
+        "w": 158,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-arrival-1": {
+      "frame": {
+        "x": 2,
+        "y": 120,
+        "w": 129,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 60,
+        "w": 129,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-arrival-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 131,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 38,
+        "w": 131,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-arrival-3": {
+      "frame": {
+        "x": 133,
+        "y": 120,
+        "w": 91,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 48,
+        "y": 45,
+        "w": 91,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-arrival-4": {
+      "frame": {
+        "x": 226,
+        "y": 120,
+        "w": 52,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 31,
+        "w": 52,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "ki-clone-arrival-0",
+      "ki-clone-arrival-1",
+      "ki-clone-arrival-2",
+      "ki-clone-arrival-3",
+      "ki-clone-arrival-4"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 5,
+      "loop": false,
+      "phases": [
+        [
+          "gather",
+          0
+        ],
+        [
+          "ignite",
+          0.4
+        ],
+        [
+          "settle",
+          0.6
+        ]
+      ],
+      "duration": 333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "ki-clone-arrival",
+    "version": 1,
+    "seed": 126,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 295,
+      "h": 219
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 5
+  }
+}

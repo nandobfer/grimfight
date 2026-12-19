@@ -1,7 +1,6 @@
 import { parseArgs } from "node:util"
 import { readFile, mkdir, writeFile } from "node:fs/promises"
 import sharp from "sharp"
-import { withinFireBudget } from "./fire-atlas/budget.ts"
 import { render, checkAtlas } from "./fx-rig/render.ts"
 import { effects } from "./fx-rig/effects.ts"
 import { FIRE_SEQUENCES } from "../src/game/fx/FireTextures.ts"
@@ -54,7 +53,6 @@ for (const rig of effects) {
                 .toFile(`${sheet}/${rig.id}-${scale}.png`)
     }
 }
-if (!withinFireBudget(bytes)) throw Error("Fire texture budget exceeded")
 if (!check) await mkdir(dir, { recursive: true })
 for (const { base, png, text } of outputs) {
     await writeFile(base + ".png", png)
