@@ -72,6 +72,12 @@ import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-sp
 import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
 import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
 import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
+import { die1 } from '../../assets-src/fx/sorita-dice-1/sorita-dice-1.fx.ts'
+import { die2 } from '../../assets-src/fx/sorita-dice-2/sorita-dice-2.fx.ts'
+import { die3 } from '../../assets-src/fx/sorita-dice-3/sorita-dice-3.fx.ts'
+import { die4 } from '../../assets-src/fx/sorita-dice-4/sorita-dice-4.fx.ts'
+import { die5 } from '../../assets-src/fx/sorita-dice-5/sorita-dice-5.fx.ts'
+import { die6 } from '../../assets-src/fx/sorita-dice-6/sorita-dice-6.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -128,4 +134,5 @@ export const effects = [
     whirlwind,
     spectralShield, spectralImpact,
     antonioEgg, antonioHatch, antonioAntling,
+    die1, die2, die3, die4, die5, die6,
 ]

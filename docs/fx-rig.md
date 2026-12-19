@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Sorita — Loaded Dice (GRI-140)
+
+`parts/sorita-dice.ts` projeta as posições de `soritaDicePips` sobre a tampa isométrica. Cada entrada de `soritaVisuals` corresponde à face `índice + 1`, com um clipe de 26 quadros em 1.060 ms, pivô central e resolução 2×. A estrela, facetas e pulso pertencem ao seis. Corpo, sombra, reflexos e centelhas são locais ao atlas. `SoritaDiceFx` seleciona o quadro pelo mesmo tween que move o contêiner e seu número. O ponto e o impacto continuam sob controle da conjuração. [Comparações, memória e reprodução](evidence/gri-140/README.md).
+
 ## Antonio — Enxame Devorador (GRI-141)
 
 `antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).

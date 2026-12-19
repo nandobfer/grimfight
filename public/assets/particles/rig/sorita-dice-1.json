@@ -1,0 +1,600 @@
+{
+  "frames": {
+    "sorita-dice-1-0": {
+      "frame": {
+        "x": 227,
+        "y": 369,
+        "w": 76,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 68,
+        "w": 76,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-1": {
+      "frame": {
+        "x": 76,
+        "y": 369,
+        "w": 74,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 53,
+        "w": 74,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-2": {
+      "frame": {
+        "x": 2,
+        "y": 286,
+        "w": 72,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 50,
+        "w": 72,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-3": {
+      "frame": {
+        "x": 80,
+        "y": 198,
+        "w": 74,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 54,
+        "w": 74,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-4": {
+      "frame": {
+        "x": 156,
+        "y": 198,
+        "w": 74,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 61,
+        "w": 74,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-5": {
+      "frame": {
+        "x": 2,
+        "y": 198,
+        "w": 76,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 59,
+        "w": 76,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-6": {
+      "frame": {
+        "x": 97,
+        "y": 104,
+        "w": 84,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 54,
+        "w": 84,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-7": {
+      "frame": {
+        "x": 2,
+        "y": 104,
+        "w": 93,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 48,
+        "w": 93,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-8": {
+      "frame": {
+        "x": 115,
+        "y": 2,
+        "w": 102,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 42,
+        "w": 102,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 111,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 36,
+        "w": 111,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-10": {
+      "frame": {
+        "x": 156,
+        "y": 286,
+        "w": 84,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 84,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-11": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-12": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-13": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-14": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-15": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-16": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-17": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-18": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-19": {
+      "frame": {
+        "x": 242,
+        "y": 286,
+        "w": 70,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 60,
+        "w": 70,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-20": {
+      "frame": {
+        "x": 2,
+        "y": 369,
+        "w": 72,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 60,
+        "w": 72,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-21": {
+      "frame": {
+        "x": 152,
+        "y": 369,
+        "w": 73,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 60,
+        "w": 73,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-22": {
+      "frame": {
+        "x": 76,
+        "y": 286,
+        "w": 78,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 57,
+        "w": 78,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-23": {
+      "frame": {
+        "x": 232,
+        "y": 198,
+        "w": 88,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 52,
+        "w": 88,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-24": {
+      "frame": {
+        "x": 183,
+        "y": 104,
+        "w": 96,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 46,
+        "w": 96,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "sorita-dice-1-25": {
+      "frame": {
+        "x": 219,
+        "y": 2,
+        "w": 105,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 40,
+        "w": 105,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "sorita-dice-1-0",
+      "sorita-dice-1-1",
+      "sorita-dice-1-2",
+      "sorita-dice-1-3",
+      "sorita-dice-1-4",
+      "sorita-dice-1-5",
+      "sorita-dice-1-6",
+      "sorita-dice-1-7",
+      "sorita-dice-1-8",
+      "sorita-dice-1-9",
+      "sorita-dice-1-10",
+      "sorita-dice-1-11",
+      "sorita-dice-1-12",
+      "sorita-dice-1-13",
+      "sorita-dice-1-14",
+      "sorita-dice-1-15",
+      "sorita-dice-1-16",
+      "sorita-dice-1-17",
+      "sorita-dice-1-18",
+      "sorita-dice-1-19",
+      "sorita-dice-1-20",
+      "sorita-dice-1-21",
+      "sorita-dice-1-22",
+      "sorita-dice-1-23",
+      "sorita-dice-1-24",
+      "sorita-dice-1-25"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 26,
+      "fps": 24.528301886792452,
+      "loop": false,
+      "phases": [
+        [
+          "entry",
+          0
+        ],
+        [
+          "bounce",
+          0.16981132075471697
+        ],
+        [
+          "read",
+          0.35
+        ],
+        [
+          "fade",
+          0.7547169811320755
+        ]
+      ],
+      "duration": 1060
+    }
+  },
+  "meta": {
+    "id": "sorita-dice-1",
+    "version": 1,
+    "seed": 140,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 326,
+      "h": 446
+    },
+    "logical": {
+      "w": 72,
+      "h": 84
+    },
+    "uniqueFrames": 18
+  }
+}
