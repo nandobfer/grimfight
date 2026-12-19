@@ -24,7 +24,8 @@ export class BloodPoolFx {
             duration: Phaser.Math.FloatBetween(500, 1000),
             ease: "Sine.easeIn",
             onUpdate: (tween) => {
-                const next = Math.min(names.length - 1, Math.floor(tween.progress * names.length))
+                // Phaser advances the sole property (alpha) before this callback, the tween afterwards.
+                const next = Math.min(names.length - 1, Math.floor(tween.data[0].progress * names.length))
                 if (next === index) return
                 index = next
                 mark.setFrame(names[index])

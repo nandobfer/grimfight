@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest"
 import { EventEmitter } from "node:events"
+import { createRequire } from "node:module"
 import { createPhaserRuntimeStub } from "../support/phaserRuntimeStub"
 import { fxTextures } from "../support/fxTextures"
 import { BloodPoolFx } from "../../src/game/fx/BloodPoolFx"
@@ -8,27 +9,45 @@ import { ParticleBurstPool } from "../../src/game/fx/ParticleBurstPool"
 import { GRAPHICS_PROFILES } from "../../src/game/systems/Graphics/GraphicsQuality"
 import type { Game } from "../../src/game/scenes/Game"
 
+const buildTween = createRequire(import.meta.url)("phaser/src/tweens/builders/TweenBuilder") as (
+    manager: Phaser.Tweens.TweenManager,
+    config: Phaser.Types.Tweens.TweenBuilderConfig,
+) => Phaser.Tweens.Tween
+
 it.each(["destroy", "complete"])("ends the fade once on %s", (reason) => {
     vi.stubGlobal("Phaser", createPhaserRuntimeStub())
     try {
-        const stop = vi.fn(),
-            add = vi.fn(() => ({ stop })),
-            group = vi.fn()
+        const group = vi.fn()
+        let fade!: Phaser.Tweens.Tween
         const scene = {
             textures: fxTextures,
             floor: 3,
             perRoundFx: { add: group },
-            tweens: { add },
+            tweens: {
+                timeScale: 1,
+                add(config: Phaser.Types.Tweens.TweenBuilderConfig) {
+                    fade = buildTween(scene.tweens, config)
+                    fade.reset()
+                    return fade
+                },
+            },
         } as unknown as Game
         new BloodPoolFx(scene, 40, 30, 5)
         const mark = group.mock.calls[0][0]
         mark.setFrame = vi.fn()
-        const fade = vi.mocked(scene.tweens.add).mock.calls[0][0] as Phaser.Types.Tweens.TweenBuilderConfig
+        const stop = vi.spyOn(fade, "stop")
         const names = fxTextures.get("fx-blood-pool")!.customData.animations.play
-        Reflect.apply(fade.onUpdate!, null, [{ progress: 0.5 }])
-        expect(mark.setFrame).toHaveBeenCalledWith(names[Math.floor(names.length / 2)])
+        fade.update(0)
+        const step = fade.duration / names.length
+        let elapsed = 0
+        for (const at of [1.9, 2.1, 6.35, 9.7]) {
+            fade.update(at * step - elapsed)
+            elapsed = at * step
+            expect(mark.alpha).toBeCloseTo(0.95 * (1 - Math.cos((Math.PI * elapsed) / (2 * fade.duration))))
+            expect(mark.setFrame).toHaveBeenLastCalledWith(names[Math.floor(at)])
+        }
         if (reason === "complete") {
-            Reflect.apply(fade.onComplete!, null, [])
+            fade.update(fade.duration - elapsed)
             expect(mark.setFrame).toHaveBeenLastCalledWith(names.at(-1))
             expect(mark.active).toBe(true)
         }

@@ -22,8 +22,9 @@ export const variants = {
     resolution: 3,
     orientation: "right",
     anchor: { x: 0.5, y: 0.5 },
+    symmetricTrim: true,
     clip: { count: 6, fps: 10, loop: false, phases: [["variants", 0]] },
-} satisfies Pick<FxRigDefinition, "width" | "height" | "resolution" | "orientation" | "anchor" | "clip">
+} satisfies Pick<FxRigDefinition, "width" | "height" | "resolution" | "orientation" | "anchor" | "symmetricTrim" | "clip">
 
 export function fracture(t: number, random: () => number, p: FxPalette) {
     const tip = 4 + random() + Math.cos(t * Math.PI * 2)

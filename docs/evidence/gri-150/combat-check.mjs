@@ -99,8 +99,44 @@ for (const mode of process.argv[3] ? [process.argv[3]] : ["canvas", "webgl"]) {
                     }
                 }
                 const hit = (u) => {
+                    const prior = new Set(live())
+                    const numbers = () => s.children.list.filter((o) => o.visible && o.front && o.back)
+                    const shown = new Set(numbers())
+                    const health = u.health
                     const d = a.calculateDamage(a.attackDamage)
                     u.takeDamage(d.value, a, "normal", d.crit)
+                    if (revision !== "after") return
+                    const key = u.name === "zombie" ? "fx-blood-drop" : "fx-bone-shard"
+                    const lost = Math.round(health - u.health)
+                    const entries = numbers().filter((o) => !shown.has(o))
+                    const entry = entries[0]
+                    if (
+                        s.state !== "fighting" ||
+                        lost <= 0 ||
+                        entries.length !== 1 ||
+                        entry.alpha <= 0 ||
+                        Math.abs(entry.x - u.x) > 2 ||
+                        entry.y !== u.y - 18 ||
+                        [entry.front, entry.back].some((l) => !l.visible || l.alpha <= 0 || l.text !== String(lost))
+                    )
+                        throw Error(`Missing damage text: ${key} at step ${step}`)
+                    const added = live().filter((p) => !prior.has(p))
+                    if (!added.length) throw Error(`Missing impact: ${key} at step ${step}`)
+                    for (const p of added) {
+                        const f = p.frame
+                        if (
+                            !p.emitter.visible ||
+                            p.emitter.alpha * p.alpha <= 0 ||
+                            p.scaleX * p.scaleY <= 0 ||
+                            f.texture.key !== key ||
+                            !f.texture.customData.animations.play.includes(f.name) ||
+                            f.x + f.halfWidth !== f.realWidth / 2 ||
+                            f.y + f.halfHeight !== f.realHeight / 2 ||
+                            p.worldPosition.x !== u.x ||
+                            p.worldPosition.y !== u.y
+                        )
+                            throw Error(`Invalid ${key} at step ${step}: ${f.name}`)
+                    }
                 }
                 for (let i = 0; i < 6; i++) tick()
                 for (let i = 0; i < 144; i++) {

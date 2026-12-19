@@ -1,6 +1,7 @@
 import { it, expect } from "vitest"
 import { effects } from "../../scripts/fx-rig/effects"
 import { render } from "../../scripts/fx-rig/render"
+import { alphaBounds } from "../../scripts/fire-atlas/trim"
 import { blood, drop } from "../../assets-src/fx/parts/physical-impact"
 import { physicalImpactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 
@@ -15,7 +16,7 @@ it.each(Object.values(physicalImpactVisuals))("centers $id and preserves materia
     const rig = effects.find((e) => e.id === visual.id)!
     const { rows, json } = await render(rig)
     expect(json.meta.anchor).toEqual({ x: 0.5, y: 0.5 })
-    const areas = rows.map(({ rgba, rect }) => {
+    const areas = rows.map(({ name, rgba, rect }) => {
         let red = 0,
             ivory = 0
         for (let i = 0; i < rgba.length; i += 4) {
@@ -28,8 +29,14 @@ it.each(Object.values(physicalImpactVisuals))("centers $id and preserves materia
             expect(ivory).toBeGreaterThan(0)
         } else expect(red).toBeGreaterThan(0)
         if (visual !== physicalImpactVisuals.pool) {
-            for (const offset of [rect.x + rect.width / 2, rect.y + rect.height / 2])
-                expect(Math.abs(offset / rig.resolution - rig.width / 2)).toBeLessThan(3)
+            const { frame, spriteSourceSize: offset, sourceSize } = json.frames[name]
+            expect(offset.x + frame.w / 2).toBe(sourceSize.w * rig.anchor.x)
+            expect(offset.y + frame.h / 2).toBe(sourceSize.h * rig.anchor.y)
+            if (name === "bone-shard-0") {
+                const ink = alphaBounds(rgba, sourceSize.w, sourceSize.h)!
+                expect(ink.y + ink.height / 2).toBeGreaterThan(sourceSize.h / 2)
+                expect(offset.y).toBeLessThan(ink.y)
+            }
         }
         return rect.width * rect.height
     })

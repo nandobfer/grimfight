@@ -18,6 +18,14 @@ export async function render(rig: FxRigDefinition) {
             .raw()
             .toBuffer()
         const rect = trimRect(rgba, w, h)
+        if (rig.symmetricTrim) {
+            if (anchor.x !== 0.5 || anchor.y !== 0.5) throw Error(`${id}: symmetric trim requires a centered anchor`)
+            // Remove only the transparent margin common to opposite edges.
+            rect.x = Math.min(rect.x, w - rect.x - rect.width)
+            rect.y = Math.min(rect.y, h - rect.y - rect.height)
+            rect.width = w - 2 * rect.x
+            rect.height = h - 2 * rect.y
+        }
         if (!rect.x || !rect.y || rect.x + rect.width >= w || rect.y + rect.height >= h)
             throw Error(`${id}:${i} empty or clipped: ${JSON.stringify(rect)}`)
         const pixels = cropRgba(rgba, w, rect),

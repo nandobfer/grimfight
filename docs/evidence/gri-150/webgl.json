@@ -1,4 +1,5 @@
 {
+  "tracks": [],
   "events": [
     [
       6,
@@ -1317,35 +1318,35 @@
   "after": {
     "normal": {
       "peak": 30,
-      "timestamp": 378059.6000000015,
+      "timestamp": 50905,
       "gameState": "fighting",
       "gameSpeed": 1,
       "graphicsPreset": "high",
       "frame": {
         "fps": {
           "status": "measured",
-          "value": 0.7910564911019433
+          "value": 3.69109625558791
         },
         "loopFps": {
           "status": "measured",
-          "value": 1.8947282164345864,
+          "value": 13.662109375,
           "note": "Phaser loop smoothed rate"
         },
         "average": {
           "status": "measured",
-          "value": 1264.1322222222057
+          "value": 270.9222222222222
         },
         "p95": {
           "status": "measured",
-          "value": 4170.69999999553
+          "value": 487.6000000014901
         },
         "p99": {
           "status": "measured",
-          "value": 17161.80000000447
+          "value": 7693
         },
         "max": {
           "status": "measured",
-          "value": 17161.80000000447
+          "value": 7693
         },
         "samples": 90
       },
@@ -1380,32 +1381,32 @@
         "logic": {
           "average": {
             "status": "measured",
-            "value": 0.5800000001986821
-          },
-          "p95": {
-            "status": "measured",
-            "value": 2.399999998509884
-          }
-        },
-        "physics": {
-          "average": {
-            "status": "measured",
-            "value": 0.12111111134290695
+            "value": 0.2277777775294251
           },
           "p95": {
             "status": "measured",
             "value": 0.30000000447034836
           }
         },
+        "physics": {
+          "average": {
+            "status": "measured",
+            "value": 0.05888888877299097
+          },
+          "p95": {
+            "status": "measured",
+            "value": 0.10000000149011612
+          }
+        },
         "renderCpu": {
           "average": {
             "status": "measured",
-            "value": 7.5611111106971896,
+            "value": 1.52111111101177,
             "note": "CPU time to submit the frame; WebGL executes asynchronously"
           },
           "p95": {
             "status": "measured",
-            "value": 59.20000000298023,
+            "value": 3.5,
             "note": "CPU time to submit the frame; WebGL executes asynchronously"
           }
         },
@@ -1522,17 +1523,17 @@
       "memory": {
         "textureRgbaBytes": {
           "status": "estimated",
-          "value": 209274744,
+          "value": 209285296,
           "note": "296 sources, width × height × 4; excludes mipmaps and driver memory"
         },
         "heapUsedBytes": {
           "status": "measured",
-          "value": 97400000,
+          "value": 103000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapTotalBytes": {
           "status": "measured",
-          "value": 103000000,
+          "value": 167000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapLimitBytes": {
@@ -1595,35 +1596,35 @@
     },
     "burst": {
       "peak": 166,
-      "timestamp": 410759.5,
+      "timestamp": 69032.69999999553,
       "gameState": "fighting",
       "gameSpeed": 1,
       "graphicsPreset": "high",
       "frame": {
         "fps": {
           "status": "measured",
-          "value": 2.7526723861081797
+          "value": 4.965215904137823
         },
         "loopFps": {
           "status": "measured",
-          "value": 1.8947282164345864,
+          "value": 13.662109375,
           "note": "Phaser loop smoothed rate"
         },
         "average": {
           "status": "measured",
-          "value": 363.28333333333336
+          "value": 201.40111111112768
         },
         "p95": {
           "status": "measured",
-          "value": 937.6999999955297
+          "value": 390.8999999985099
         },
         "p99": {
           "status": "measured",
-          "value": 1493.6000000014901
+          "value": 500.29999999701977
         },
         "max": {
           "status": "measured",
-          "value": 1493.6000000014901
+          "value": 500.29999999701977
         },
         "samples": 90
       },
@@ -1658,17 +1659,17 @@
         "logic": {
           "average": {
             "status": "measured",
-            "value": 0.3977777771651745
+            "value": 0.2877777779267894
           },
           "p95": {
             "status": "measured",
-            "value": 1.1000000014901161
+            "value": 0.5
           }
         },
         "physics": {
           "average": {
             "status": "measured",
-            "value": 0.13333333316776488
+            "value": 0.0633333332836628
           },
           "p95": {
             "status": "measured",
@@ -1678,12 +1679,12 @@
         "renderCpu": {
           "average": {
             "status": "measured",
-            "value": 2.0555555555555554,
+            "value": 2.962222222487132,
             "note": "CPU time to submit the frame; WebGL executes asynchronously"
           },
           "p95": {
             "status": "measured",
-            "value": 4.699999995529652,
+            "value": 5.899999998509884,
             "note": "CPU time to submit the frame; WebGL executes asynchronously"
           }
         },
@@ -1800,17 +1801,17 @@
       "memory": {
         "textureRgbaBytes": {
           "status": "estimated",
-          "value": 209274744,
+          "value": 209285296,
           "note": "296 sources, width × height × 4; excludes mipmaps and driver memory"
         },
         "heapUsedBytes": {
           "status": "measured",
-          "value": 97400000,
+          "value": 103000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapTotalBytes": {
           "status": "measured",
-          "value": 103000000,
+          "value": 167000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapLimitBytes": {
@@ -1873,35 +1874,35 @@
     },
     "saturated": {
       "peak": 800,
-      "timestamp": 451266.3999999985,
+      "timestamp": 88989.60000000149,
       "gameState": "fighting",
       "gameSpeed": 1,
       "graphicsPreset": "high",
       "frame": {
         "fps": {
           "status": "measured",
-          "value": 2.2219917934434794
+          "value": 4.510373859877719
         },
         "loopFps": {
           "status": "measured",
-          "value": 1.8947282164345864,
+          "value": 13.662109375,
           "note": "Phaser loop smoothed rate"
         },
         "average": {
           "status": "measured",
-          "value": 450.04666666669976
+          "value": 221.7111111111111
         },
         "p95": {
           "status": "measured",
-          "value": 873.7999999970198
+          "value": 587.8999999985099
         },
         "p99": {
           "status": "measured",
-          "value": 1793.5999999940395
+          "value": 673.3000000044703
         },
         "max": {
           "status": "measured",
-          "value": 1793.5999999940395
+          "value": 673.3000000044703
         },
         "samples": 90
       },
@@ -1936,32 +1937,32 @@
         "logic": {
           "average": {
             "status": "measured",
-            "value": 2.350000000662274
+            "value": 0.379999999784761
           },
           "p95": {
             "status": "measured",
-            "value": 5.100000001490116
+            "value": 0.7000000029802322
           }
         },
         "physics": {
           "average": {
             "status": "measured",
-            "value": 0.173333334012164
+            "value": 0.09777777757909563
           },
           "p95": {
             "status": "measured",
-            "value": 0.30000000447034836
+            "value": 0.20000000298023224
           }
         },
         "renderCpu": {
           "average": {
             "status": "measured",
-            "value": 3.5488888890379005,
+            "value": 2.1711111110117702,
             "note": "CPU time to submit the frame; WebGL executes asynchronously"
           },
           "p95": {
             "status": "measured",
-            "value": 16.599999994039536,
+            "value": 5.300000004470348,
             "note": "CPU time to submit the frame; WebGL executes asynchronously"
           }
         },
@@ -2078,17 +2079,17 @@
       "memory": {
         "textureRgbaBytes": {
           "status": "estimated",
-          "value": 209274744,
+          "value": 209285296,
           "note": "296 sources, width × height × 4; excludes mipmaps and driver memory"
         },
         "heapUsedBytes": {
           "status": "measured",
-          "value": 97400000,
+          "value": 103000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapTotalBytes": {
           "status": "measured",
-          "value": 103000000,
+          "value": 167000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapLimitBytes": {
@@ -2150,7 +2151,7 @@
       }
     },
     "end": {
-      "timestamp": 451280,
+      "timestamp": 89002.5,
       "gameState": "idle",
       "gameSpeed": 1,
       "graphicsPreset": "high",
@@ -2161,7 +2162,7 @@
         },
         "loopFps": {
           "status": "measured",
-          "value": 1.8947282164345864,
+          "value": 13.662109375,
           "note": "Phaser loop smoothed rate"
         },
         "average": {
@@ -2184,28 +2185,31 @@
       },
       "pacing": {
         "refreshRate": {
-          "status": "unavailable",
-          "reason": "display refresh rate still being measured"
+          "status": "estimated",
+          "value": 100,
+          "note": "highest confirmed cadence (median raw frame interval snapped to a common refresh rate); declare the monitor rate if the game never reached it"
         },
         "cadence": {
-          "status": "unavailable",
-          "reason": "display refresh rate still being measured"
+          "status": "estimated",
+          "value": 100,
+          "note": "median raw frame interval of the last confirmed window"
         },
         "budget": {
-          "status": "unavailable",
-          "reason": "display refresh rate still being measured"
+          "status": "estimated",
+          "value": 10,
+          "note": "1000 / refresh rate"
         },
         "droppedFrames": {
           "status": "unavailable",
-          "reason": "display refresh rate still being measured"
+          "reason": "no frames sampled yet"
         },
         "droppedRatio": {
           "status": "unavailable",
-          "reason": "display refresh rate still being measured"
+          "reason": "no frames sampled yet"
         },
         "physicsRate": {
           "status": "measured",
-          "value": 60,
+          "value": 100,
           "note": "Arcade fixed steps per second"
         }
       },
@@ -2353,17 +2357,17 @@
       "memory": {
         "textureRgbaBytes": {
           "status": "estimated",
-          "value": 209274744,
+          "value": 209285296,
           "note": "296 sources, width × height × 4; excludes mipmaps and driver memory"
         },
         "heapUsedBytes": {
           "status": "measured",
-          "value": 97400000,
+          "value": 103000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapTotalBytes": {
           "status": "measured",
-          "value": 103000000,
+          "value": 167000000,
           "note": "reported by the browser (Chromium only, quantized)"
         },
         "heapLimitBytes": {
