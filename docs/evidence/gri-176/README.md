@@ -1,5 +1,20 @@
 # GRI-176 · Treinamento da Aventura
 
+## Indicador de alcance · versão 2
+
+Capturas da prévia local em Chromium/Canvas. Os vídeos da seção seguinte documentam a versão anterior ao anel.
+
+| Captura | Observação |
+| --- | --- |
+| [Maximus](alcance-maximus.webp) | Escudo no quadro 4, 7330 ms de combate, 545 de vida no HUD. O traço dourado externo marca o alcance do ataque básico. |
+| [Laherce](alcance-laherce.webp) | Rajada com dez flechas, 11831 ms, 285 de vida no HUD. O círculo continua abaixo da mira e dos inimigos. |
+| [Megumin](alcance-megumin.webp) | Explosão no quadro 5, 330 de vida no HUD. O anel permanece centrado na heroína. |
+| [Cobertura](alcance-cobertura.jpg) | Perfil Econômico, 1366 × 768. A parede inferior oculta o trecho sobreposto do círculo de Laherce. |
+
+As três capturas de habilidades são de 1920 × 1080. `Adventure.browser` compara o traço com `calculateAttackRange()` no `postupdate`, inclusive durante mudança de escala e alcance, deslocamento, teleporte e redimensionamento. Verifica também pausa, retomada, resultados, descarte e reinício. `AdventureRules` cobre o limite inclusivo do alcance e um ponto imediatamente além dele.
+
+Nesta rodada passaram 175 testes (`game-adventure PilotsCombatFlow BattleEndCleanup SceneRestartListeners`), os três roteiros de `Adventure.browser` e o retorno à Torre. Seis mutações temporárias nas respostas do Vite foram detectadas: raio fixo, escala duplicada, centro deslocado, sincronização antes da física, dependência de alvo e omissão da destruição no reinício. Com a sincronização antecipada, o teste registrou o anel em (480, 800) e o herói em (483, 800) no mesmo quadro.
+
 ## Gravações
 
 | Vídeo | O que observar |

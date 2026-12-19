@@ -25,8 +25,8 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
         })
         const click = (name) => p.getByRole("button", { name, exact: typeof name === "string" }).click()
         const wait = (fn) =>
-            p.waitForFunction(fn, null, { timeout }).catch((e) => {
-                console.error(String(fn))
+            p.waitForFunction(fn, null, { timeout }).catch(async (e) => {
+                console.error(String(fn), await p.evaluate(() => [window.s?.encounter.phase, window.h?.health, window.record?.slice(-4)]))
                 throw e
             })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
@@ -138,8 +138,15 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
             fs.writeFileSync(`${dir}/${name}.json`, JSON.stringify(result, null, 2))
             await p.screenshot({ path: `${dir}/${name}.png` })
         }
-        await p.evaluate(() => s.scene.resume())
+        await p.evaluate(() => { s.scene.resume() })
         if (name === "Laherce") {
+            // The volley can pause the scene before the second pointer move is sampled.
+            await wait(() => !s.scene.isPaused())
+            const next = await p.evaluate(() => ({
+                x: (foes[2].x - s.view.x) * s.camera.zoom,
+                y: (foes[2].y - s.view.y) * s.camera.zoom,
+            }))
+            await p.mouse.move(next.x, next.y)
             await wait(() => h.target === foes[2] || !foes[2].active)
             await p.keyboard.down("w")
             await wait(() => h.y <= 680)

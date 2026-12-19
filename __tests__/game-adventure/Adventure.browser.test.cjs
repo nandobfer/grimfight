@@ -7,6 +7,37 @@ const viewport = { width: Number(process.env.WIDTH || 1366), height: Number(proc
 const url = process.env.PREVIEW_URL || "http://localhost:6193"
 const fs = require("node:fs")
 
+// Compare actual drawing commands with a detached world-space circle. Observe
+// after Arcade and the scene have both finished updating the rendered frame.
+function watchRange(scene, hero) {
+    const ring = scene.rangeRing
+    const reference = new ring.constructor(scene)
+    const check = () => {
+        if (scene.rangeRing !== ring || !ring.active || ring.input || ring.depth !== -1.2 ||
+            scene.children.list.filter(g => g.depth === ring.depth && g.type === 'Graphics').length !== 1)
+            throw Error('Range: expected one persistent ground indicator')
+        const playing = scene.encounter.phase === 'playing' && hero.active && hero.health > 0
+        if (ring.visible !== playing) throw Error('Range: visibility differs from encounter phase')
+        if (!playing) return
+        if (ring.x !== hero.x || ring.y !== hero.y || ring.scaleX !== 1 || ring.scaleY !== 1 ||
+            ring.scrollFactorX !== 1 || ring.scrollFactorY !== 1 || ring.alpha !== 1)
+            throw Error(`Range: center ${ring.x},${ring.y} vs ${hero.x},${hero.y} at ${scene.combatClock.nowMs}`)
+        const radius = hero.calculateAttackRange()
+        reference.clear().lineStyle(1, 0xffda88, 0.25).strokeCircle(0, 0, radius)
+        if (reference.commandBuffer.length !== ring.commandBuffer.length ||
+            reference.commandBuffer.some((value, i) => value !== ring.commandBuffer[i]))
+            throw Error(`Range: expected a single outline of radius ${radius}`)
+    }
+    check()
+    scene.events.on('postupdate', check)
+    scene.events.once('shutdown', () => {
+        scene.events.off('postupdate', check)
+        reference.destroy()
+    })
+    window.checkRange = check
+    window.oldRing = ring
+}
+
 // Observe the running game; timestamps are simulation milliseconds, including
 // the Arcade step that delivered a projectile, before onHit can destroy it.
 function observe() {
@@ -120,12 +151,15 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 console.error(String(fn), await p.evaluate(() => [window.h?.x, window.h?.y, window.h?.mana, window.log?.slice(-4)]))
                 throw e
             })
+        await p.evaluate(`window.watchRange = ${watchRange}`)
         await p.evaluate(async () => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
             window.starts = 0
             EventBus.on("game-ready", (s) => {
+                if (window.oldRing?.scene) throw Error('Range: previous ring survived restart')
                 window.s = s
                 window.h = s.playerTeam.getChildren()[0]
+                watchRange(s, h)
                 window.starts++
             })
             window.writes = []
@@ -143,6 +177,28 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.locator("button[aria-pressed=true] img").evaluate((img) => img.decode())
         await click(/Iniciar aventura/i)
         await wait(() => window.h?.active && s.combatClock.nowMs > 0)
+        await p.evaluate(async () => {
+            if (h.target) throw Error('Expected no target on entry')
+            s.graphicsQuality.setPreset('low')
+            const frame = () => new Promise(resolve => s.events.once('postupdate', resolve))
+            const range = h.attackRange, scale = h.scale
+            const ring = s.rangeRing, draw = ring.strokeCircle
+            let draws = 0
+            ring.strokeCircle = function (...args) { draws++; return draw.apply(this, args) }
+            h.attackRange = range + 1
+            h.setScale(2)
+            await frame()
+            await frame()
+            h.attackRange = range
+            h.setScale(scale)
+            h.teleportTo(150, 150)
+            await frame()
+            h.teleportTo(480, 800)
+            await frame()
+            ring.strokeCircle = draw
+            if (draws !== 2 || s.graphicsQuality.preset !== 'low') throw Error(`Range: unexpected redraw count ${draws}`)
+        })
+        await wait(() => Math.abs(s.view.y + s.view.height / 2 - h.y) < 2)
         await p.evaluate(observe)
         const shot = async (id) => {
             if (dir) await p.screenshot({ path: `${dir}/${name}-${id}.jpg` })
@@ -214,15 +270,17 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.keyboard.up("d")
         await shot("cover")
         await p.keyboard.down("s")
+        await p.setViewportSize({ width: 1180, height: 700 })
         await wait(() => h.y >= 800)
         await p.keyboard.up("s")
-        await p.setViewportSize({ width: 1180, height: 700 })
         await wait(() => s.camera.width === 1180)
         await p.setViewportSize(viewport)
         await p.evaluate(() => window.dispatchEvent(new Event("blur")))
         await wait(() => s.scene.isPaused())
+        await p.evaluate(() => checkRange())
         await click(/Continuar/i)
         await wait(() => !s.scene.isPaused())
+        await p.evaluate(() => checkRange())
         // Arrange a final incoming shot without replacing the damage or death path.
         await p.evaluate(async () => {
             const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
@@ -247,6 +305,15 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             !pendingShot.colliders.length && !pendingShot.lifecycle.pendingTimers && !s.projectiles.getLength() && !s.perRoundFx.getLength() &&
             !s.children.list.some(c => c.lifecycle && 'isReleased' in c.lifecycle && !c.lifecycle.isReleased)
         await wait(released)
+        await p.evaluate(() => {
+            checkRange()
+            const restart = s.scene.restart
+            s.scene.restart = function (...args) {
+                this.restart = restart
+                if (oldRing.scene || s.events.listeners('postupdate').includes(s.syncRange)) throw Error('Range: missing cleanup')
+                return restart.apply(this, args)
+            }
+        })
         await p.screenshot()
         await p.keyboard.press("r")
         await wait(() => starts === 2 && s.combatClock.nowMs > 0)
@@ -262,6 +329,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await wait(() => s.enemyTeam.isWiped())
         await p.getByText("Vitória", { exact: true }).waitFor()
         await wait(released)
+        await p.evaluate(() => checkRange())
         await p.screenshot()
         if (name === 'Maximus') {
             await p.keyboard.press('r')
@@ -346,6 +414,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             await p.keyboard.press('Escape')
         }
         await click(/Trocar de herói/i)
+        await wait(() => !oldRing.scene)
         await click(/Voltar/i)
         await click(/Voltar/i)
         assert.ok(await p.getByRole("button", { name: "Continuar" }).isDisabled())

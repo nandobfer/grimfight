@@ -130,6 +130,9 @@ it("prioritizes alignment, keeps eligible targets within margin and breaks ties 
     }
     const a = { id: "a", x: 60, y: 25, active: true, visible: true, health: 5, canBeTargeted: true },
         b = { ...a, id: "b", x: 61 }
+    const boundary = { ...aim, range: Math.hypot(a.x - aim.origin.x, a.y - aim.origin.y) }
+    expect(selectTarget([a], boundary)).toBe(a)
+    expect(selectTarget([{ ...a, x: a.x + 0.001 }], boundary)).toBeUndefined()
     expect(selectTarget([b, a], aim)).toBe(a)
     expect(selectTarget([b, a], aim, b)).toBe(b)
     expect(selectTarget([{ ...a, id: "z" }, a], aim)).toBe(a)

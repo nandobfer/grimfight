@@ -18,6 +18,8 @@ import { freeSpawn } from "../systems/Adventure/AdventureGeometry"
 import { training, type Pilot, type AdventureView, type Rect } from "../systems/Adventure/AdventureTypes"
 import { cover, entry, floor, formation, room } from "../systems/Adventure/TrainingRoom"
 
+const rangeStyle = { width: 1, color: 0xffda88, alpha: 0.25, depth: -1.2 }
+
 export class AdventureScene extends Game {
     override get usesBoard() {
         return false
@@ -44,6 +46,8 @@ export class AdventureScene extends Game {
     private hero: Creature
     private view?: Rect
     private marker: Phaser.GameObjects.Graphics
+    private rangeRing: Phaser.GameObjects.Graphics
+    private drawnRange?: number
     private previous?: AdventureView
 
     constructor(private pilot: Pilot) {
@@ -91,6 +95,10 @@ export class AdventureScene extends Game {
             enemy.control = new TrainingEnemy(enemy, this.encounter, cover, hero)
         }
         this.marker = this.add.graphics().setDepth(-0.1)
+        this.rangeRing = this.add.graphics().setDepth(rangeStyle.depth)
+        this.drawnRange = undefined
+        this.syncRange()
+        this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncRange)
         this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart)
         this.state = "fighting"
         this.events.emit("gamestate", this.state)
@@ -156,6 +164,20 @@ export class AdventureScene extends Game {
         this.controller.prepare(frame, this.pilot)
     }
 
+    // Arcade commits the sprite position in postupdate. The effective range
+    // already includes any character scaling, so the ring stays at world scale.
+    private syncRange = () => {
+        const hero = this.hero
+        const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
+        this.rangeRing.setVisible(visible)
+        if (!visible) return
+        this.rangeRing.setPosition(hero.x, hero.y)
+        const radius = hero.calculateAttackRange()
+        if (radius === this.drawnRange) return
+        this.drawnRange = radius
+        this.rangeRing.clear().lineStyle(rangeStyle.width, rangeStyle.color, rangeStyle.alpha).strokeCircle(0, 0, radius)
+    }
+
     override update() {
         const u = this.hero,
             t = u.target,
@@ -198,6 +220,7 @@ export class AdventureScene extends Game {
         this.controls.clear()
         this.hero.stopMoving()
         this.encounter.toggle()
+        this.syncRange()
         if (this.encounter.phase === "paused") this.scene.pause()
         else this.scene.resume()
         this.publish()
@@ -206,6 +229,7 @@ export class AdventureScene extends Game {
         if (this.state !== "fighting") return
         this.state = "idle"
         this.encounter.finish(this.hero.active)
+        this.syncRange()
         this.controls.clear()
         // A lethal cast can still construct its area FX after takeDamage returns.
         // Finish the current call stack before releasing effects and pausing.
@@ -228,6 +252,8 @@ export class AdventureScene extends Game {
         clearDamagePool(this)
         this.controls.dispose()
         this.events.off("preupdate", this.sample)
+        this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncRange)
+        this.rangeRing.destroy()
         this.events.off("shutdown", this.cleanup)
         this.events.off("destroy", this.cleanup)
         EventBus.off("adventure-toggle", this.toggle)
