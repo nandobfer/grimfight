@@ -578,6 +578,7 @@ export class Game extends Scene {
             // Same frame boundary for both: the physics scale and the combat clock speed.
             this.applyPendingPhysicsTimeScale()
             this.combatClock.advance(delta)
+            this.particleBursts?.advanceSmoke(delta)
         }
         // The combat clock only moves with delivered frames; the tween manager's own wall clock
         // is kept in step by TweenClockResync (installTweenClockResync).
@@ -1570,6 +1571,7 @@ export class Game extends Scene {
         // Global animation scale also covers creatures and FX created after the change.
         this.anims.globalTimeScale = safeFactor
         this.combatClock.setSpeed(safeFactor)
+        this.particleBursts?.setSmokeSpeed(safeFactor)
 
         this.children.list.forEach((child) => {
             if (child.type === "ParticleEmitter") {

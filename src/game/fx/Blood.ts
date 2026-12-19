@@ -1,12 +1,18 @@
 import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 import { scaleParticleQuantity } from "../systems/Graphics/GraphicsQuality"
-import { PARTICLE_BURST_STYLES, ParticleBurstPool, ParticleBurstStyle } from "./ParticleBurstPool"
+import { PARTICLE_BURST_STYLES, ParticleBurstPool, ParticleBurstStyle, replaySmokeDraws } from "./ParticleBurstPool"
 
 export const BLOOD_BURST_PARTICLES = 10
 export const BONE_BURST_PARTICLES = 3
 export const SMOKE_BURST_PARTICLES = 15
 /** Fallback emitter lifetime when the scene has no shared pool. */
 const FALLBACK_EMITTER_LIFETIME_MS = 600
+
+/** Preserve the old combat draw order independently of atlas admission and playback. */
+export function replayTeleportSmoke(scene: BurstScene) {
+    if (scene.particleBursts instanceof ParticleBurstPool) scene.particleBursts.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+    else replaySmokeDraws(scaleParticleQuantity(SMOKE_BURST_PARTICLES, graphicsProfileOf(scene)), 0)
+}
 
 interface BurstScene {
     particleBursts?: ParticleBurstPool

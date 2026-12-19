@@ -1,0 +1,256 @@
+{
+  "frames": {
+    "shadow-step-arrival-0": {
+      "frame": {
+        "x": 489,
+        "y": 2,
+        "w": 101,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 61,
+        "y": 74,
+        "w": 101,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 123,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 51,
+        "y": 66,
+        "w": 123,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-2": {
+      "frame": {
+        "x": 386,
+        "y": 100,
+        "w": 148,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 61,
+        "w": 148,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-3": {
+      "frame": {
+        "x": 184,
+        "y": 191,
+        "w": 169,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 59,
+        "w": 169,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-4": {
+      "frame": {
+        "x": 2,
+        "y": 191,
+        "w": 180,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 58,
+        "w": 180,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-5": {
+      "frame": {
+        "x": 127,
+        "y": 2,
+        "w": 183,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 59,
+        "w": 183,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-6": {
+      "frame": {
+        "x": 312,
+        "y": 2,
+        "w": 175,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 57,
+        "w": 175,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-7": {
+      "frame": {
+        "x": 199,
+        "y": 100,
+        "w": 185,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 54,
+        "w": 185,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-8": {
+      "frame": {
+        "x": 2,
+        "y": 100,
+        "w": 195,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 53,
+        "w": 195,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "shadow-step-arrival-9": {
+      "frame": {
+        "x": 355,
+        "y": 191,
+        "w": 177,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 55,
+        "w": 177,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "shadow-step-arrival-0",
+      "shadow-step-arrival-1",
+      "shadow-step-arrival-2",
+      "shadow-step-arrival-3",
+      "shadow-step-arrival-4",
+      "shadow-step-arrival-5",
+      "shadow-step-arrival-6",
+      "shadow-step-arrival-7",
+      "shadow-step-arrival-8",
+      "shadow-step-arrival-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 40,
+      "loop": false,
+      "phases": [
+        [
+          "open",
+          0
+        ],
+        [
+          "fade",
+          0.4
+        ]
+      ],
+      "duration": 250
+    }
+  },
+  "meta": {
+    "id": "shadow-step-arrival",
+    "version": 1,
+    "seed": 137,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 592,
+      "h": 277
+    },
+    "logical": {
+      "w": 112,
+      "h": 88
+    },
+    "uniqueFrames": 10
+  }
+}

@@ -51,9 +51,10 @@ export function foliage(kind: "in" | "out" | "heal"): FxLayer {
     }
 }
 
-export const blade = `<path d="M-13 2 Q-16 -10 -2 -11 Q7 -12 12 -4 Q-6 -16 -13 2Z" fill="url(#wind)" stroke="${palette.edge}" stroke-width=".55"/><path d="M-10 -4 Q-5 -13 10 -6 Q-5 -11 -10 -4" fill="white"/>`
-export function arcs(n: number, t: number, scale: number) {
-    return Array.from({ length: n }, (_, i) => `<g transform="rotate(${360 * (i / n + t)}) scale(${scale})">${blade}</g>`).join("")
+const windBlade = (edge: string) => `<path d="M-13 2 Q-16 -10 -2 -11 Q7 -12 12 -4 Q-6 -16 -13 2Z" fill="url(#wind)" stroke="${edge}" stroke-width=".55"/><path d="M-10 -4 Q-5 -13 10 -6 Q-5 -11 -10 -4" fill="white"/>`
+export const blade = windBlade(palette.edge)
+export function arcs(n: number, t: number, scale: number, edge = palette.edge) {
+    return Array.from({ length: n }, (_, i) => `<g transform="rotate(${360 * (i / n + t)}) scale(${scale})">${windBlade(edge)}</g>`).join("")
 }
 export const ribbon = `<path d="M-30 -8 C-48 9 25 12 31 -7 C32 16 -49 10 -30 -8" fill="url(#wind)" stroke="${palette.edge}" stroke-width=".6"/><path d="M-25 4 Q11 17 30 -4 Q17 16 -25 4" fill="${palette.heart}"/>`
 export const tail = `<path fill="url(#wind)" d="M-32 2 Q-20 -2 -23 -9 Q-16 -4 0 -6 L3 4 Q-16 4 -23 9 Q-18 2 -32 2"/><path fill="${palette.mint}" d="M-29 -5 Q-14 -3 1 0 Q-14 0 -29 -5"/>`
