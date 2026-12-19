@@ -24,6 +24,7 @@ export const fireVisuals = {
     firehit: new JsonAtlasEffectVisualDefinition("firehit", "fx-firehit", "contact"),
     explosion: new JsonAtlasEffectVisualDefinition("explosion", "explosion", "burst"),
     flamingOrb: new JsonAtlasEffectVisualDefinition("flaming-orb", "fx-flaming-orb", "preparation"),
+    empowerment: new JsonAtlasEffectVisualDefinition("melisandre-fire-aura", "fx-melisandre-fire-aura", "empowerment"),
     flameSlash: new JsonAtlasEffectVisualDefinition("flame-slash", "fx-flame-slash", "sweep"),
 }
 export const iceVisuals = {

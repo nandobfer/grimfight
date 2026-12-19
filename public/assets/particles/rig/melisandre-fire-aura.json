@@ -1,0 +1,558 @@
+{
+  "frames": {
+    "melisandre-fire-aura-0": {
+      "frame": {
+        "x": 148,
+        "y": 2,
+        "w": 144,
+        "h": 197
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 7,
+        "w": 144,
+        "h": 197
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-1": {
+      "frame": {
+        "x": 2,
+        "y": 1140,
+        "w": 146,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 30,
+        "w": 146,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-2": {
+      "frame": {
+        "x": 2,
+        "y": 778,
+        "w": 146,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 24,
+        "w": 146,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-3": {
+      "frame": {
+        "x": 292,
+        "y": 960,
+        "w": 148,
+        "h": 176
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 28,
+        "w": 148,
+        "h": 176
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-4": {
+      "frame": {
+        "x": 142,
+        "y": 960,
+        "w": 148,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 27,
+        "w": 148,
+        "h": 177
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-5": {
+      "frame": {
+        "x": 298,
+        "y": 778,
+        "w": 150,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 26,
+        "w": 150,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-6": {
+      "frame": {
+        "x": 144,
+        "y": 591,
+        "w": 150,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 20,
+        "w": 150,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-7": {
+      "frame": {
+        "x": 292,
+        "y": 1316,
+        "w": 150,
+        "h": 161
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 43,
+        "w": 150,
+        "h": 161
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-8": {
+      "frame": {
+        "x": 2,
+        "y": 1316,
+        "w": 148,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 38,
+        "w": 148,
+        "h": 166
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-9": {
+      "frame": {
+        "x": 150,
+        "y": 1140,
+        "w": 148,
+        "h": 173
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 31,
+        "w": 148,
+        "h": 173
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-10": {
+      "frame": {
+        "x": 150,
+        "y": 778,
+        "w": 146,
+        "h": 179
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 25,
+        "w": 146,
+        "h": 179
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-11": {
+      "frame": {
+        "x": 287,
+        "y": 399,
+        "w": 146,
+        "h": 185
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 19,
+        "w": 146,
+        "h": 185
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-12": {
+      "frame": {
+        "x": 145,
+        "y": 202,
+        "w": 145,
+        "h": 191
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 145,
+        "h": 191
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-13": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 144,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 144,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-14": {
+      "frame": {
+        "x": 142,
+        "y": 399,
+        "w": 143,
+        "h": 189
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 143,
+        "h": 189
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-15": {
+      "frame": {
+        "x": 2,
+        "y": 202,
+        "w": 141,
+        "h": 195
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 141,
+        "h": 195
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-16": {
+      "frame": {
+        "x": 152,
+        "y": 1316,
+        "w": 138,
+        "h": 165
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 39,
+        "w": 138,
+        "h": 165
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-17": {
+      "frame": {
+        "x": 300,
+        "y": 1140,
+        "w": 138,
+        "h": 171
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 33,
+        "w": 138,
+        "h": 171
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-18": {
+      "frame": {
+        "x": 2,
+        "y": 960,
+        "w": 138,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 26,
+        "w": 138,
+        "h": 178
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-19": {
+      "frame": {
+        "x": 296,
+        "y": 591,
+        "w": 138,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 20,
+        "w": 138,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-20": {
+      "frame": {
+        "x": 2,
+        "y": 399,
+        "w": 138,
+        "h": 190
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 14,
+        "w": 138,
+        "h": 190
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-21": {
+      "frame": {
+        "x": 294,
+        "y": 2,
+        "w": 140,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 8,
+        "w": 140,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-22": {
+      "frame": {
+        "x": 2,
+        "y": 591,
+        "w": 140,
+        "h": 185
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 19,
+        "w": 140,
+        "h": 185
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "melisandre-fire-aura-23": {
+      "frame": {
+        "x": 292,
+        "y": 202,
+        "w": 142,
+        "h": 191
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 13,
+        "w": 142,
+        "h": 191
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "melisandre-fire-aura-0",
+      "melisandre-fire-aura-1",
+      "melisandre-fire-aura-2",
+      "melisandre-fire-aura-3",
+      "melisandre-fire-aura-4",
+      "melisandre-fire-aura-5",
+      "melisandre-fire-aura-6",
+      "melisandre-fire-aura-7",
+      "melisandre-fire-aura-8",
+      "melisandre-fire-aura-9",
+      "melisandre-fire-aura-10",
+      "melisandre-fire-aura-11",
+      "melisandre-fire-aura-12",
+      "melisandre-fire-aura-13",
+      "melisandre-fire-aura-14",
+      "melisandre-fire-aura-15",
+      "melisandre-fire-aura-16",
+      "melisandre-fire-aura-17",
+      "melisandre-fire-aura-18",
+      "melisandre-fire-aura-19",
+      "melisandre-fire-aura-20",
+      "melisandre-fire-aura-21",
+      "melisandre-fire-aura-22",
+      "melisandre-fire-aura-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 24,
+      "count": 24,
+      "loop": true,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "open",
+          0.25
+        ],
+        [
+          "fall",
+          0.5
+        ],
+        [
+          "close",
+          0.75
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "melisandre-fire-aura",
+    "version": 1,
+    "seed": 128,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 450,
+      "h": 1484
+    },
+    "logical": {
+      "w": 80,
+      "h": 112
+    },
+    "uniqueFrames": 24
+  }
+}
