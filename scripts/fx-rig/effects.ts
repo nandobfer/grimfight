@@ -45,6 +45,7 @@ import { source } from '../../assets-src/fx/renewing-mist-source/renewing-mist-s
 import { pulse } from '../../assets-src/fx/renewing-mist-pulse/renewing-mist-pulse.fx.ts'
 import { receiver } from '../../assets-src/fx/renewing-mist-receiver/renewing-mist-receiver.fx.ts'
 import { flamingOrb } from '../../assets-src/fx/flaming-orb/flaming-orb.fx.ts'
+import { flameSlash } from '../../assets-src/fx/flame-slash/flame-slash.fx.ts'
 
 export const effects = [
     fireball,
@@ -86,4 +87,5 @@ export const effects = [
     bearCleave,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
+    flameSlash,
 ]

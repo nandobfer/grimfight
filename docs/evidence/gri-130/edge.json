@@ -1,0 +1,98 @@
+{
+  "identical": [
+    "events",
+    "contacts",
+    "feedback",
+    "cleanup",
+    "count"
+  ],
+  "counts": {
+    "Flame Slash": 3
+  },
+  "seen": [
+    "flame-slash-0",
+    "flame-slash-1",
+    "flame-slash-2",
+    "flame-slash-3",
+    "flame-slash-4",
+    "flame-slash-5",
+    "flame-slash-6",
+    "flame-slash-7",
+    "flame-slash-8",
+    "flame-slash-9",
+    "flame-slash-10",
+    "flame-slash-11"
+  ],
+  "events": [
+    [
+      31,
+      3,
+      "Flame Slash",
+      22.356608901545407,
+      22.35660890154577
+    ],
+    [
+      31,
+      4,
+      "Flame Slash",
+      28.224453361518684,
+      28.22445336151941
+    ],
+    [
+      81,
+      3,
+      "Flame Slash",
+      28.558441738039257,
+      28.558441738039257
+    ]
+  ],
+  "contacts": [
+    [
+      31,
+      "up",
+      {
+        "minX": 161.44559999999996,
+        "maxX": 393.1144,
+        "minY": 419.92999999999995,
+        "maxY": 519.03
+      },
+      -5.684341886080802e-14,
+      0.49999999999994316
+    ],
+    [
+      81,
+      "up",
+      {
+        "minX": 161.44559999999996,
+        "maxX": 393.1144,
+        "minY": 419.92999999999995,
+        "maxY": 519.03
+      },
+      null,
+      null
+    ]
+  ],
+  "feedback": [
+    [
+      31,
+      "fire",
+      3
+    ],
+    [
+      31,
+      "fire",
+      4
+    ],
+    [
+      81,
+      "fire",
+      3
+    ]
+  ],
+  "cleanup": {
+    "state": "idle",
+    "casting": false,
+    "residual": 0
+  },
+  "count": 56
+}

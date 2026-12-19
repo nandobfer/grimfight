@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Flame Slash de Fandral (GRI-130)
+
+`fireVisuals.flameSlash` usa uma página horizontal com âncora central. Os dois conjuntos de garras, a luz de contato e as brasas são compostos offline com os materiais de `parts/fire.ts`. O contra-arco cruza a mesma faixa transversal. `FlameSlashFx` gira essa faixa nas quatro direções e dimensiona os dois eixos pelo quadro lógico, antes do recorte transparente. O deslocamento acompanha `getFandralFlameSlashVisualSweepDistance`; a margem adicional de acerto fica exclusivamente no combate.
+
+O contador de `drawFlameSlash` alimenta `sample` com o valor interpolado. O primeiro avanço até ou além do limiar exibe o início da fase `contact`, mesmo se pular quadros. O sprite usa `setFrame`, sem rodar outro relógio. A preparação começa após o salto e a dissipação termina junto com a conjuração. [Comparação na arena e reprodução](evidence/gri-130/README.md).
+
 ## Ki Clone (GRI-126)
 
 `parts/ki.ts` fornece folhas, fitas, arcos e núcleos de energia. `chichiVisuals` reúne `ki-clone-arrival`, `ki-clone-departure`, `wind-razor`, `wind-breeze` e `renewing-mist-{source,pulse,receiver}`. Os realces estão na arte. Só o orbe pede luz dinâmica; a atualização acompanha o sprite depois da física. O canal mantém as curvas e a posição dos pulsos em runtime. As texturas antigas `wind` e `wind2` continuam disponíveis para `SoothingMist` e `WindProjectileFx`.
