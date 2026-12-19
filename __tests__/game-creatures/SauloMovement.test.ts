@@ -1,8 +1,10 @@
 import { afterAll, describe, expect, it, vi } from "vitest"
 import { EventEmitter } from "node:events"
+import { readFileSync } from "node:fs"
 import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
-import { SAULO_GAS_CLOUD_DURATION_MS, SAULO_GAS_EMIT_INTERVAL_MS } from "../../src/game/creature/classes/SauloPoisonGas"
+import { SAULO_GAS_CLOUD_DURATION_MS, SAULO_GAS_EMIT_INTERVAL_MS, SAULO_GAS_EMIT_DISTANCE } from "../../src/game/creature/classes/SauloPoisonGas"
+import { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 vi.mock("../../src/game/creature/character/Character", async () => {
     const { EventEmitter } = await import("node:events")
@@ -54,27 +56,92 @@ vi.stubGlobal("Phaser", {
 })
 afterAll(() => vi.unstubAllGlobals())
 
+import { fxTextures } from '../support/fxTextures'
+const gasAtlas = JSON.parse(readFileSync("public/assets/particles/rig/saulo-poison-gas.json", "utf8"))
+
+class FakeGasSprite {
+    x: number
+    y: number
+    depth = 0
+    rotation = 0
+    scale = 1
+    originX = 0.5
+    originY = 0.5
+    active = true
+    destroyed = false
+    scene: unknown
+    frames: string[] = []
+    destroy = vi.fn(() => {
+        this.active = false
+        this.destroyed = true
+    })
+    constructor(scene: unknown, x: number, y: number) {
+        this.scene = scene
+        this.x = x
+        this.y = y
+    }
+    setOrigin(x: number, y = x) { this.originX = x; this.originY = y; return this }
+    setScale(value: number) { this.scale = value; return this }
+    setDepth(value: number) { this.depth = value; return this }
+    setPosition(x: number, y: number) { this.x = x; this.y = y; return this }
+    setRotation(value: number) { this.rotation = value; return this }
+    setFrame(value: string) { this.frames.push(value); return this }
+}
+
 function setup() {
     const enemy = { active: true, canBeTargeted: true, x: 60, y: 75, target: undefined as unknown }
-    const graphic = { active: true, scene: {}, setDepth: vi.fn().mockReturnThis(), setBlendMode: vi.fn().mockReturnThis(),
-        clear: vi.fn(), fillStyle: vi.fn(), fillEllipse: vi.fn(), fillCircle: vi.fn(), destroy: vi.fn() }
+    const sprites: FakeGasSprite[] = []
+    const added: unknown[] = [], removed: unknown[] = []
     const scene = {
         events: new EventEmitter(),
+        onRoundDispose: () => vi.fn(),
         state: "fighting", enemyTeam: { getChildren: () => [enemy] }, arenaBounds:{left:0,top:0,right:200,bottom:150},
-        grid: { cellW: 50, cellH: 50, cols: 4, rows: 3, cellToCenter: () => ({ x: 25, y: 25 }) },
+        grid: { cellW: 50, cellH: 50, cols: 4, rows: 3, cellToCenter: () => ({ x: 25, y: 25 }),
+            worldToCell: () => ({row: 1}), geometry: () => ({ top: 0, cellH: 50, rows: 3 }) },
         physics: { velocityFromAngle: (degrees: number, speed: number, velocity: { x: number; y: number }) => {
             velocity.x = Math.cos(degrees * Math.PI / 180) * speed
             velocity.y = Math.sin(degrees * Math.PI / 180) * speed
         } },
-        add: { graphics: () => graphic }, perRoundFx: { add: vi.fn(), remove: vi.fn() },
+        textures: fxTextures,
+        anims: new FakeAnimationManager(),
+        add: {
+            sprite: (x: number, y: number) => {
+                const sprite = new FakeGasSprite(scene, x, y)
+                sprites.push(sprite)
+                return sprite
+            },
+        },
+        perRoundFx: {
+            add: (object: unknown) => added.push(object),
+            remove: (object: unknown) => removed.push(object),
+        },
     }
     const saulo = new Saulo(scene as unknown as Game, "test")
     saulo.target = enemy as unknown as Creature
     enemy.target = saulo
-    return { saulo, scene, graphic }
+    return { saulo, scene, sprites, added, removed }
 }
 
 describe("Saulo runaway movement", () => {
+    it("retains emission remainder, respects minimum spacing and replaces expired gas when stationary", () => {
+        const { saulo, scene, sprites } = setup()
+        const interval = SAULO_GAS_EMIT_INTERVAL_MS
+        saulo.update(0, interval - 1)
+        expect(sprites).toHaveLength(0)
+        saulo.update(0, 2)
+        saulo.x += SAULO_GAS_EMIT_DISTANCE - 1
+        saulo.update(0, interval - 1)
+        expect(sprites).toHaveLength(2)
+        saulo.x++
+        saulo.update(0, 0)
+        expect(sprites).toHaveLength(4)
+        saulo.x += SAULO_GAS_EMIT_DISTANCE + 1
+        saulo.update(0, interval)
+        expect(sprites).toHaveLength(6)
+        scene.events.emit("update", 0, SAULO_GAS_CLOUD_DURATION_MS)
+        saulo.update(0, interval)
+        expect(sprites).toHaveLength(8)
+    })
     it("turns immediately at a wall with a pursuer behind him and runs across the arena again", () => {
         const { saulo } = setup()
         saulo.withTargetUpdate()
@@ -121,51 +188,51 @@ describe("Saulo runaway movement", () => {
     })
 
     it("keeps a cloud alive until its configured lifetime and cleans it when expired", () => {
-        const { saulo, graphic, scene } = setup()
+        const { saulo, scene, sprites, added, removed } = setup()
         saulo.update(0, SAULO_GAS_EMIT_INTERVAL_MS)
-        expect(scene.perRoundFx.add).toHaveBeenCalledWith(graphic)
+        expect(sprites).toHaveLength(2)
+        expect(added).toContain(sprites[0])
+        expect(added).toEqual(sprites)
         // A nuvem nasce com idade zero; seu ciclo segue o update da cena,
         // independentemente do update ou do estado de vida do personagem.
         scene.events.emit("update", 1, SAULO_GAS_CLOUD_DURATION_MS - 1)
-        expect(graphic.destroy).not.toHaveBeenCalled()
+        expect(sprites[0].destroy).not.toHaveBeenCalled()
+        expect(sprites[0].frames.at(-1)).toBe(gasAtlas.animations.play.at(-1))
         scene.events.emit("update", 2, 1)
-        expect(graphic.destroy).toHaveBeenCalledOnce()
-        expect(scene.perRoundFx.remove).toHaveBeenCalledWith(graphic, false, false)
+        expect(sprites[0].destroy).toHaveBeenCalledOnce()
+        expect(removed).toContain(sprites[0])
     })
 
     it("keeps existing clouds aging after Saulo dies without emitting new ones", () => {
-        const { saulo, graphic, scene } = setup()
+        const { saulo, scene, sprites, added } = setup()
         saulo.update(0, SAULO_GAS_EMIT_INTERVAL_MS)
         saulo.health = 0
         saulo.update(1, SAULO_GAS_EMIT_INTERVAL_MS)
-        expect(scene.perRoundFx.add).toHaveBeenCalledOnce()
+        expect(added).toEqual(sprites)
         scene.events.emit("update", 2, SAULO_GAS_CLOUD_DURATION_MS - 1)
-        expect(graphic.clear).toHaveBeenCalled()
-        expect(graphic.destroy).not.toHaveBeenCalled()
+        expect(sprites[0].destroy).not.toHaveBeenCalled()
         scene.events.emit("update", 3, 1)
-        expect(graphic.destroy).toHaveBeenCalledOnce()
+        expect(sprites[0].destroy).toHaveBeenCalledOnce()
     })
 
     it("cleans existing clouds when the round stops fighting", () => {
-        const { saulo, graphic, scene } = setup()
+        const { saulo, scene, sprites } = setup()
         saulo.update(0, SAULO_GAS_EMIT_INTERVAL_MS)
         scene.state = "idle"
         scene.events.emit("update", 1, 0)
-        expect(graphic.destroy).toHaveBeenCalledOnce()
-        expect(scene.perRoundFx.remove).toHaveBeenCalledWith(graphic, false, false)
+        expect(sprites[0].destroy).toHaveBeenCalledOnce()
         scene.events.emit("update", 2, SAULO_GAS_CLOUD_DURATION_MS)
-        expect(graphic.destroy).toHaveBeenCalledOnce()
+        expect(sprites[0].destroy).toHaveBeenCalledOnce()
     })
 
     it("removes the scene lifecycle listener and clouds when Saulo is destroyed", () => {
-        const { saulo, graphic, scene } = setup()
+        const { saulo, scene, sprites } = setup()
         expect(scene.events.listenerCount("update")).toBe(1)
         saulo.update(0, SAULO_GAS_EMIT_INTERVAL_MS)
         saulo.destroy()
         expect(scene.events.listenerCount("update")).toBe(0)
-        expect(graphic.destroy).toHaveBeenCalledOnce()
-        expect(scene.perRoundFx.remove).toHaveBeenCalledWith(graphic, false, false)
+        expect(sprites[0].destroy).toHaveBeenCalledOnce()
         scene.events.emit("update", 1, SAULO_GAS_CLOUD_DURATION_MS)
-        expect(graphic.destroy).toHaveBeenCalledOnce()
+        expect(sprites[0].destroy).toHaveBeenCalledOnce()
     })
 })

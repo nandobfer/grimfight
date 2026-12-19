@@ -1,5 +1,15 @@
 # FX Rig 2D
 
+## Saulo — Poison Gas (GRI-134)
+
+`poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
+
+O Econômico desenha todas as massas posteriores e até duas frentes por região de meio raio de lado e mesma profundidade. Novas frentes aguardam uma vaga sem interromper as duas visíveis. A troca de preset vale na próxima sincronização, inclusive para nuvens existentes. Frentes ocultas pulam `setFrame` e retomam pela idade lógica assim que ganham uma vaga, mesmo quando liberada por outro emissor. A frente promovida começa a atenuar as vizinhas gradualmente à medida que sua idade avança, respeitando a dissipação do quadro atual.
+
+A vizinhança entre emissores da cena é calculada na criação; só frentes visíveis atenuam as vizinhas. Essa influência decresce com os quadros de dissipação do atlas até zerar no último quadro. Se um passo longo pular esse quadro, a frente sobrevivente recupera a opacidade gradualmente conforme sua própria idade avança. A expiração remove imediatamente os dois sprites e os vínculos da nuvem nos dois sentidos.
+
+A idade lógica seleciona os quadros dos dois planos em todos os presets. Fragmentos com densidades diferentes sugerem o limite do campo. Turbulência e desfoque são aplicados na exportação. Ambos os sprites ficam no ponto de emissão com composição normal e descarte por rodada. [Comparações, custos e reprodução](evidence/gri-134/README.md).
+
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 
 `poisonVisuals.bubble` anima a película em loop; o ângulo de disparo seleciona a fase inicial. O mesmo clipe atende a Nova. `poisonVisuals.trail` fornece gotas independentes, amostradas por distância depois do passo Arcade. `poisonVisuals.burst` rompe a película em uma única reprodução, sem collider. A textura física continua invisível e separada da arte. `poisonVisuals.hit` continua responsável pelo contato de veneno. [Comparações e reprodução](evidence/gri-132/README.md).
