@@ -128,3 +128,6 @@ export const shadowStepVisuals = {
     arrival: new JsonAtlasEffectVisualDefinition('shadow-step-arrival', 'fx-shadow-step-arrival', 'arrival'),
 }
 for (const visual of Object.values(shadowStepVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const iagoWhirlwindVisual = new JsonAtlasEffectVisualDefinition('iago-whirlwind', 'fx-iago-whirlwind', 'storm')
+EffectVisualRegistry.register(iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual)

@@ -66,6 +66,7 @@ import { sauloPoisonGas } from '../../assets-src/fx/saulo-poison-gas/saulo-poiso
 import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/saulo-poison-gas-front.fx.ts'
 import { shadowDeparture } from '../../assets-src/fx/shadow-step-departure/shadow-step-departure.fx.ts'
 import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-step-arrival.fx.ts'
+import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -119,4 +120,5 @@ export const effects = [
     sauloPoisonGas,
     sauloPoisonGasFront,
     shadowDeparture, shadowArrival,
+    whirlwind,
 ]

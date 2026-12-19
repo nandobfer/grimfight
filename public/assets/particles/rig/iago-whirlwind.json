@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "iago-whirlwind-0": {
+      "frame": {
+        "x": 112,
+        "y": 332,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-1": {
+      "frame": {
+        "x": 222,
+        "y": 222,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-2": {
+      "frame": {
+        "x": 2,
+        "y": 112,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-3": {
+      "frame": {
+        "x": 2,
+        "y": 222,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-5": {
+      "frame": {
+        "x": 222,
+        "y": 332,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-6": {
+      "frame": {
+        "x": 112,
+        "y": 222,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-7": {
+      "frame": {
+        "x": 222,
+        "y": 112,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-8": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-9": {
+      "frame": {
+        "x": 222,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-10": {
+      "frame": {
+        "x": 2,
+        "y": 332,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "iago-whirlwind-11": {
+      "frame": {
+        "x": 112,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "iago-whirlwind-0",
+      "iago-whirlwind-1",
+      "iago-whirlwind-2",
+      "iago-whirlwind-3",
+      "iago-whirlwind-4",
+      "iago-whirlwind-5",
+      "iago-whirlwind-6",
+      "iago-whirlwind-7",
+      "iago-whirlwind-8",
+      "iago-whirlwind-9",
+      "iago-whirlwind-10",
+      "iago-whirlwind-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 38.197186342054884,
+      "loop": true,
+      "phases": [
+        [
+          "spin",
+          0
+        ]
+      ],
+      "duration": 314.15926535897927
+    }
+  },
+  "meta": {
+    "id": "iago-whirlwind",
+    "version": 1,
+    "seed": 137,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 332,
+      "h": 442
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 12
+  }
+}
