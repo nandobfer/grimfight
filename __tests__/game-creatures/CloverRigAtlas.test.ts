@@ -25,7 +25,6 @@ vi.mock("phaser", () =>
 const cleaves = vi.hoisted(() => [] as { owner: unknown; origin: { x: number; y: number } }[])
 vi.mock("../../src/game/objects/Projectile/DarkCleave", () => ({
     DarkCleave: class {
-        static preload() {}
         constructor(_scene: unknown, owner: unknown, origin: { x: number; y: number }) {
             cleaves.push({ owner, origin: { ...origin } })
         }
