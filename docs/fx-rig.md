@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Antonio — Enxame Devorador (GRI-141)
+
+`antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).
+
 ## Edno — Spectral Aegis (GRI-139)
 
 `ednoVisuals.shield` reproduz `edno-spectral-shield` em loop, um sprite por ponto do dado. A face convexa aponta para +X no atlas; `EdnoSpectralShieldFx` aplica a rotação da conjuração, ordena os planos e distribui as fases iniciais pelo clipe compartilhado. O relógio da cena escala as animações. A zona única de `EdnoSpectralShield` usa somente as dimensões de `EdnoAegis`, inclusive nos cantos transparentes.

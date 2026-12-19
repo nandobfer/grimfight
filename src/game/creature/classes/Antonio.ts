@@ -1,4 +1,7 @@
 import { Game } from "../../scenes/Game"
+import { AntonioInfestationFx } from "../../fx/AntonioInfestationFx"
+import { AntonioAntlingFx } from "../../fx/AntonioAntlingFx"
+import { Lifetime } from "../../tools/Lifetime"
 import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -23,10 +26,9 @@ interface EggState {
 
 const antSpeed = 260
 const antTurnLerp = 0.2
-const maxVisibleEggs = 8
 
 class AntonioAntling {
-    private readonly graphic: Phaser.GameObjects.Graphics
+    readonly visual: AntonioAntlingFx
     private x: number
     private y: number
     private angle: number
@@ -39,14 +41,13 @@ class AntonioAntling {
         private readonly owner: Antonio,
         private readonly target: Creature,
         x: number,
-        y: number
+        y: number,
+        index: number
     ) {
         this.x = x
         this.y = y
         this.angle = Phaser.Math.Angle.Between(x, y, target.x, target.y)
-        this.graphic = scene.add.graphics().setDepth(owner.depth + 10).setBlendMode(Phaser.BlendModes.ADD)
-        this.scene.perRoundFx.add(this.graphic)
-        this.draw()
+        this.visual = new AntonioAntlingFx(scene, x, y, this.angle, owner.depth + 10, index)
     }
 
     get isCleaned(): boolean {
@@ -56,7 +57,7 @@ class AntonioAntling {
     update(delta: number): void {
         if (this.cleaned) return
 
-        if (!this.graphic.active || !this.owner.active || !this.target.active || this.scene.state !== "fighting") {
+        if (!this.owner.active || !this.target.active || this.scene.state !== "fighting") {
             this.cleanup()
             return
         }
@@ -82,15 +83,14 @@ class AntonioAntling {
         }
         if (this.cleaned) return
 
-        this.draw()
+        this.visual.update(this.x, this.y, this.angle)
     }
 
     cleanup(): void {
         if (this.cleaned) return
         this.cleaned = true
 
-        this.scene.perRoundFx.remove(this.graphic, false, false)
-        if (this.graphic.scene) this.graphic.destroy(true)
+        this.visual.destroy()
     }
 
     private tick(): void {
@@ -98,34 +98,6 @@ class AntonioAntling {
 
         const { value, crit } = this.owner.calculateDamage(calculateAntonioAntTickDamage(this.owner.attackDamage, this.owner.abilityPower))
         this.target.takeDamage(value, this.owner, "poison", crit, true, this.owner.abilityName)
-    }
-
-    private draw(): void {
-        const graphic = this.graphic
-        graphic.clear()
-
-        const forwardX = Math.cos(this.angle)
-        const forwardY = Math.sin(this.angle)
-        const sideX = -forwardY
-        const sideY = forwardX
-        const headX = this.x + forwardX * 4
-        const headY = this.y + forwardY * 4
-
-        graphic.lineStyle(1, 0x3f5a3f, 0.85)
-        for (let index = -1; index <= 1; index++) {
-            const legX = this.x + sideX * index * 2
-            const legY = this.y + sideY * index * 2
-            graphic.lineBetween(legX, legY, legX + sideX * (index * 2 + 3) - forwardX * 2, legY + sideY * (index * 2 + 3) - forwardY * 2)
-        }
-
-        graphic.fillStyle(0x0b120b, 0.95)
-        graphic.fillCircle(this.x - forwardX * 3, this.y - forwardY * 3, 3.2)
-        graphic.fillCircle(headX, headY, 2.4)
-
-        graphic.fillStyle(0x5cff2e, 0.55)
-        graphic.fillCircle(this.x - forwardX * 3, this.y - forwardY * 3, 1.5)
-        graphic.fillStyle(0xb6ff5a, 0.95)
-        graphic.fillCircle(headX, headY, 1.1)
     }
 }
 
@@ -146,12 +118,52 @@ export class Antonio extends Character {
     }
 
     private readonly eggs = new Map<Creature, EggState>()
-    private eggGraphic?: Phaser.GameObjects.Graphics
+    private infestation?: AntonioInfestationFx
+    private round?: Lifetime
     private readonly antlings: AntonioAntling[] = []
 
     constructor(scene: Game, id: string) {
         super(scene, "antonio", id)
-        this.createEggFx()
+    }
+
+    private bindRound() {
+        if (this.round) return
+        const round = new Lifetime()
+        this.round = round
+        round.add(this.scene.onRoundDispose(this.clearBrood))
+        round.once(this.scene.events, "shutdown", this.clearBrood)
+        round.on(this.scene.events, "gamestate", (state: string) => {
+            if (state === "idle") this.clearBrood()
+        })
+        // Inactive members skip Group.preUpdate. Preserve the suspended state for revival.
+        round.on(this, "died", this.suspend)
+        round.on(this, "revived", this.resumeBrood)
+    }
+
+    private readonly suspend = () => {
+        this.infestation?.destroy()
+        this.infestation = undefined
+        for (const ant of this.antlings) ant.visual.setVisible(false)
+    }
+
+    private readonly resumeBrood = () => {
+        for (const [target, state] of this.eggs) this.showEggs(target, state.eggs)
+        for (const ant of this.antlings) ant.visual.setVisible(true)
+    }
+
+    private showEggs(target: Creature, count: number) {
+        if (!this.active) return
+        this.infestation ??= new AntonioInfestationFx(this.scene)
+        this.infestation.show(target, count)
+    }
+
+    private readonly clearBrood = () => {
+        this.round?.dispose()
+        this.round = undefined
+        this.clearAnts()
+        this.clearEggs()
+        this.infestation?.destroy()
+        this.infestation = undefined
     }
 
     static override describeAbility(sheet: CharacterSheet): string {
@@ -194,27 +206,21 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
 
     override refreshStats(): void {
         super.refreshStats()
-        this.clearAnts()
-        this.clearEggs()
+        this.clearBrood()
     }
 
     override update(time: number, delta: number): void {
         super.update(time, delta)
 
         if (this.scene.state === "idle" || !this.active) {
-            this.clearAnts()
-            this.clearEggs()
+            this.clearBrood()
         }
 
         this.updateAnts(delta)
-        this.drawEggs(time)
     }
 
     override destroy(fromScene?: boolean): void {
-        this.clearAnts()
-        this.clearEggs()
-        this.eggGraphic?.destroy(true)
-        this.eggGraphic = undefined
+        this.clearBrood()
 
         super.destroy(fromScene)
     }
@@ -228,7 +234,7 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         for (let index = 0; index < count; index++) {
             const x = this.x + Phaser.Math.FloatBetween(-10, 10)
             const y = this.y + Phaser.Math.FloatBetween(-6, 6)
-            this.antlings.push(new AntonioAntling(this.scene, this, target, x, y))
+            this.antlings.push(new AntonioAntling(this.scene, this, target, x, y, index))
         }
     }
 
@@ -255,10 +261,12 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
 
     private addEggs(target: Creature, count: number): void {
         if (count <= 0 || !target.active) return
+        this.bindRound()
 
         const existing = this.eggs.get(target)
         if (existing) {
             existing.eggs += count
+            this.showEggs(target, existing.eggs)
             return
         }
 
@@ -274,14 +282,16 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         target.once("died", removeState)
         target.once("destroy", removeState)
         this.eggs.set(target, state)
+        this.showEggs(target, count)
     }
 
-    private removeEggState(target: Creature): void {
+    private removeEggState(target: Creature, hatch = false): void {
         const state = this.eggs.get(target)
         if (!state) return
 
         state.removeListeners()
         this.eggs.delete(target)
+        this.infestation?.remove(target, hatch)
     }
 
     private consumeEggs(target: Creature): number {
@@ -289,8 +299,7 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         if (!state) return 0
 
         const count = state.eggs
-        state.removeListeners()
-        this.eggs.delete(target)
+        this.removeEggState(target, true)
         return count
     }
 
@@ -299,42 +308,5 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
             state.removeListeners()
         }
         this.eggs.clear()
-        this.eggGraphic?.clear()
-    }
-
-    private createEggFx(): void {
-        this.eggGraphic = this.scene.add.graphics().setDepth(this.depth + 8).setBlendMode(Phaser.BlendModes.ADD)
-    }
-
-    private drawEggs(time: number): void {
-        const graphic = this.eggGraphic
-        if (!graphic?.active) return
-
-        graphic.clear()
-        if (this.eggs.size === 0) return
-
-        graphic.setDepth(this.depth + 8)
-        const seconds = time / 1000
-
-        for (const [target, state] of this.eggs) {
-            if (!target.active) continue
-
-            const visible = Math.min(state.eggs, maxVisibleEggs)
-            for (let index = 0; index < visible; index++) {
-                const baseAngle = index * 2.399963
-                const radius = 4 + (index % 3) * 3
-                const sway = Math.sin(seconds * 4 + index) * 1.2
-                const eggX = target.x + Math.cos(baseAngle) * radius + sway
-                const eggY = target.y - 18 + Math.sin(baseAngle) * radius * 0.7
-                const pulse = (Math.sin(seconds * 6 + index) + 1) * 0.5
-
-                graphic.fillStyle(0x1c7a1c, 0.35)
-                graphic.fillCircle(eggX, eggY, 3.4 + pulse * 0.6)
-                graphic.fillStyle(0x8dff4a, 0.95)
-                graphic.fillEllipse(eggX, eggY, 4.2, 5.4)
-                graphic.fillStyle(0xd9ff70, 0.8)
-                graphic.fillEllipse(eggX - 0.8, eggY - 1.2, 1.4, 1.8)
-            }
-        }
     }
 }

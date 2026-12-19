@@ -137,3 +137,10 @@ export const ednoVisuals = {
     impact: new JsonAtlasEffectVisualDefinition('edno-spectral-impact', 'fx-edno-spectral-impact', 'contact'),
 }
 for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const antonioVisuals = {
+    egg: new JsonAtlasEffectVisualDefinition('antonio-egg', 'fx-antonio-egg', 'incubation'),
+    hatch: new JsonAtlasEffectVisualDefinition('antonio-hatch', 'fx-antonio-hatch', 'rupture'),
+    antling: new JsonAtlasEffectVisualDefinition('antonio-antling', 'fx-antonio-antling', 'march'),
+}
+for (const visual of Object.values(antonioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

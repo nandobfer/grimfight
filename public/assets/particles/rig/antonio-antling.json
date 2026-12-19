@@ -1,0 +1,214 @@
+{
+  "frames": {
+    "antonio-antling-0": {
+      "frame": {
+        "x": 108,
+        "y": 29,
+        "w": 34,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 34,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-1": {
+      "frame": {
+        "x": 40,
+        "y": 2,
+        "w": 35,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 35,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 36,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 36,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-3": {
+      "frame": {
+        "x": 77,
+        "y": 2,
+        "w": 35,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 35,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-4": {
+      "frame": {
+        "x": 72,
+        "y": 29,
+        "w": 34,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 34,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-5": {
+      "frame": {
+        "x": 114,
+        "y": 2,
+        "w": 33,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 33,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-6": {
+      "frame": {
+        "x": 37,
+        "y": 29,
+        "w": 33,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 33,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-antling-7": {
+      "frame": {
+        "x": 2,
+        "y": 29,
+        "w": 33,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 33,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "antonio-antling-0",
+      "antonio-antling-1",
+      "antonio-antling-2",
+      "antonio-antling-3",
+      "antonio-antling-4",
+      "antonio-antling-5",
+      "antonio-antling-6",
+      "antonio-antling-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 8,
+      "fps": 28,
+      "loop": true,
+      "phases": [
+        [
+          "stride",
+          0
+        ],
+        [
+          "return",
+          0.5
+        ]
+      ],
+      "duration": 285.7142857142857
+    }
+  },
+  "meta": {
+    "id": "antonio-antling",
+    "version": 1,
+    "seed": 141,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 149,
+      "h": 56
+    },
+    "logical": {
+      "w": 24,
+      "h": 18
+    },
+    "uniqueFrames": 8
+  }
+}
