@@ -1,8 +1,9 @@
 # CI/CD — GitHub Actions
 
 O workflow `.github/workflows/ci-cd.yml` testa todos os PRs e os pushes na `main`.
-Somente na `main`, após os testes, constrói a imagem no runner, publica um artefato
-com checksum e transfere a release via SSH/SCP. Também aceita disparo manual na main.
+Somente na `main`, constrói a imagem no runner em paralelo com os testes, publica um
+artefato com checksum e, só depois de testes e build verdes, transfere a release via
+SSH/SCP. Também aceita disparo manual na main.
 Não utiliza registry, build no servidor ou pull de imagem em produção.
 
 ## Destino confirmado
@@ -114,8 +115,8 @@ ssh -i ~/.ssh/grimfight_actions -o UserKnownHostsFile="$HOME/.ssh/grimfight_know
 ```
 
 Depois de publicar o workflow e configurar o Environment:
-**Actions → CI/CD → Run workflow → main**. Deve passar por Test → Build image →
-Deploy production. Um PR executa somente Test. Um disparo manual em outra branch
+**Actions → CI/CD → Run workflow → main**. Deve passar por Test e Build image (em
+paralelo) → Deploy production. Um PR executa somente Test. Um disparo manual em outra branch
 não faz deploy. Nenhum deploy foi executado como parte da criação destes arquivos.
 
 ## Releases e rollback
