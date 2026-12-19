@@ -67,7 +67,8 @@ export function compose(a: ArenaGeometry, v: ArenaAppearance) {
         for (let i = 0; i < count; i++) place(side + (i === 0 ? 0 : i === count - 1 ? 3 : 1 + wall.int(2)), x, b.top + h * i, cw, h)
     }
     const decorStart = pieces.length
-    if (theme.crown) place(theme.crown, throne.x - 89, throne.y - 77, 178, 77)
+    const facade = { x: throne.x - 89, y: throne.y - 77, w: 178, h: 77 }
+    if (theme.crown) pieces.push({ frame: theme.crown, ...facade })
     for (const x of anchors.sides) {
         const sign = Math.sign(a.x - x),
             span = b.bottom - b.top
@@ -84,5 +85,6 @@ export function compose(a: ArenaGeometry, v: ArenaAppearance) {
         if (theme.column) for (let i = 0; i < n; i++) place(theme.column, x - 30, b.top + (span * (i + 0.5)) / n - 50, 60, 100)
         for (let i = 0; i < 4; i++) loop("dust", x + sign * 32 - 22, b.top + ((span - 74) * (i + air.next())) / 4, 44, 74)
     }
+    if (theme.crownLight) loop(theme.crownLight, facade.x, facade.y, facade.w, facade.h)
     return { theme, anchors, pieces, effects, floorEnd, decorStart }
 }
