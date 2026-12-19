@@ -44,7 +44,8 @@ function wall(seed: number, side: string) {
         materials +
             `<rect width="96" height="96" fill="#14111a"/>${ledges}${grain(seed, 96)}
     <g opacity="${north ? 0.25 : 0.85}" transform="translate(${12 + ((seed * 17) % 48)} ${north ? 68 : south ? 62 : 39}) rotate(${(seed % 4) * 22 - 33})">${repeat(3 + (seed % 5), (i) => `<path transform="translate(${(i % 3) * 8 - 3 * Math.floor(i / 3)} ${Math.floor(i / 3) * 7})" d="M0 0Q5 -5 11 0L8 11Q0 9 0 0" fill="#283235" stroke="#84634c"/>`)}</g>${treasure}
-    ${north ? '<rect width="96" height="96" fill="#0d0a13" opacity=".55"/>' : ""}`,
+    ${north ? '<rect width="96" height="96" fill="#0d0a13" opacity=".55"/>' : ""}
+    ${side === "w" || side === "e" ? ribs(side, seed % 4) : ""}`,
     )
 }
 
@@ -74,23 +75,39 @@ ${[-1, 1]
 <path d="M-7 42L-2 23 4 41 0 37Z" fill="#ecd69c"/><path d="M-21 17L-17 22 -21 21 -15 30M7 11L2 18 6 20 1 25M-16 57L-8 56 -10 61" stroke="#644332" fill="none"/></g>`,
 )
 
-const ribs = svg(
-    60,
-    100,
-    materials +
-        repeat(
-            3,
-            (i) => `<g transform="translate(3 ${i * 23 + 1}) scale(${1 - i * 0.1} 1)">
-<path d="M2 11Q25 -4 39 7Q58 16 49 49Q44 15 28 16L8 24Z" fill="url(#ivory)" stroke="#1b1218" stroke-width="2"/>
-<path d="M10 10Q40 -4 48 22Q38 5 10 10" fill="#ffe0a4"/><path d="M17 6L23 11 19 11 24 17" fill="none" stroke="#492f2a"/></g>`,
-        ) +
-        hoard(10, 90, 5),
-)
+// The directional walls own the exposed bones. Keep the inner strip clear for treasureBed.
+function ribs(side: "w" | "e", index: number) {
+    const profiles = {
+        w: [
+            ["M5 39L18 12 32 16 40 43 14 53Z", "M14 22C49 1 68 29 56 75Q54 24 19 40Z M11 46Q44 22 47 68Q34 48 16 60Z"],
+            ["M6 46L19 31 35 51 31 75 9 84Z", "M17 49Q27 15 61 16Q34 26 30 56Z"],
+            [
+                "M2 31L24 8 43 21 32 57 17 62Z",
+                "M13 19Q52 7 58 47Q40 22 18 33Z M16 39Q47 23 52 67L44 59 39 61Q32 46 21 53Z M13 58Q42 43 42 89Q31 65 17 71Z",
+            ],
+            ["M4 79L10 48 25 42 39 68 25 90Z", "M12 64Q17 9 58 6Q30 20 29 66Z M31 74Q33 38 61 35Q44 46 44 78Z"],
+        ],
+        e: [
+            ["M57 54L73 32 91 47 86 83 67 88Z", "M85 63Q69 17 38 39Q61 38 67 73Z"],
+            ["M61 23L78 8 94 28 82 55 63 48Z", "M81 17Q32 3 38 60Q47 25 78 34Z M85 42Q49 23 46 76Q61 49 78 57Z"],
+            ["M53 68L67 49 85 26 94 70 79 85Z", "M82 70Q58 54 53 10Q39 58 68 80Z"],
+            ["M64 15L90 9 92 57 73 73 58 48Z", "M83 13Q50 9 39 32L48 31 50 36 78 27Z M79 38Q36 29 37 85Q51 47 80 56Z"],
+        ],
+    }
+    const [stone, bone] = profiles[side][index]
+    return `<path d="${stone}" fill="url(#basalt)" stroke="#130e16" stroke-width="3"/>
+    <path d="${bone}" fill="url(#ivory)" stroke="#21141a" stroke-width="2" stroke-linejoin="round"/>
+    <path transform="translate(${side === "w" ? 0 : 96} 0) scale(${side === "w" ? 1 : -1} 1)" d="M5 38L16 30 23 41 13 52 4 49Z" fill="url(#basalt)" stroke="#22171b"/>`
+}
 
 export function architecture(): Record<string, Buffer> {
     const pieces: Record<string, Buffer> = {
         dragonSkull: skull,
-        ribFormation: ribs,
+        ribFormation: svg(
+            60,
+            100,
+            materials + `<path d="M14 90L19 78 32 74 42 85 38 94 22 96Z" fill="url(#basalt)" stroke="#171119"/>` + hoard(20, 91, 3),
+        ),
         fangArch: svg(
             87,
             37,

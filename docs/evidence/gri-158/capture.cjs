@@ -59,6 +59,15 @@ async function capture(browser, index) {
     const apply = (theme = "dragons-lair", seed = 42) => p.evaluate((v) => s.applyArenaTheme(v), { theme, seed })
     await pause(700)
     assert.equal(await p.evaluate(() => !!s.game.renderer.gl), mode === "webgl")
+    if (process.env.RIBS) {
+        await apply()
+        await pause()
+        if (index === 2 && mode === 'canvas') await shot('dragons-lair')
+        await p.evaluate(() => s.arenaRig.current.fx.sprites.forEach(({ sprite }) => sprite.setVisible(false)))
+        await pause()
+        await shot('static')
+        return p.close()
+    }
     if (mode === "edge") {
         await p.getByLabel("Open debug menu").click()
         await p.locator("#arena-theme").selectOption({ label: "Covil do Dragão" })

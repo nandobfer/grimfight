@@ -73,14 +73,63 @@ it("packs the local cycles and scars and retains shared dungeon art", async () =
     await verify("dark-dungeon", "crack0", fracture(0))
 }, 20000)
 
+it("exposes different rib profiles on the west and east walls", async () => {
+    async function profile(key: string) {
+        const { data, info } = await crop(theme, key).raw().toBuffer({ resolveWithObject: true })
+        let area = 0
+        for (let i = 0; i < data.length; i += 4) {
+            const [r, g, b] = data.subarray(i, i + 3)
+            const bone = r > 150 && g > b && b > 75 && r > g && r < g * 1.4
+            data[i + 3] = bone ? 255 : 0
+            if (bone) area++
+        }
+        expect(area).toBeGreaterThan(500)
+        return sharp(data, { raw: info })
+    }
+    for (const size of [96, 32, 16]) {
+        const silhouettes = []
+        for (const side of ["w", "e"])
+            for (let i = 0; i < 4; i++) {
+                const current = await masks(await profile(side + i), size !== 96, size)
+                for (const other of silhouettes) expect(distinct(current, other), side + i).toBe(true)
+                silhouettes.push(current)
+            }
+    }
+})
+
 it("lifts the claw away from the mouth while keeping the hinge anchored", async () => {
     const { active, mouth } = lair.interactives.chest
     let previous = Infinity
+    let previousClasp = Infinity
     for (const key of active) {
-        const { data, info } = await crop(theme, key).extractChannel("alpha").raw().toBuffer({ resolveWithObject: true })
-        const at = (x: number, y: number) => data[2 * (info.width * y + x)]
+        // Track the ivory bridge between the two outer talons in atlas pixels (2×).
+        // The steel lid, brass lip and revealed gems do not span all three patches.
+        const { data: rgba, info: size } = await crop(theme, key).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        const ivory = (x: number, y: number) => {
+            const i = (y * size.width + x) * 4
+            const [r, g, b, a] = rgba.subarray(i, i + 4)
+            return a > 180 && r > 150 && r > g && g > b && b > 65 && r < g * 1.35
+        }
+        const clasp = Array.from({ length: size.height }, (_, y) => y).find((y) =>
+            [60, 73, 86].every((x) => ivory(x, y) && ivory(x + 1, y)),
+        )
+        expect(clasp, `garra ausente em ${key}`).toBeDefined()
+        expect(clasp!).toBeLessThan(previousClasp)
+        previousClasp = clasp!
+        if (key === active[0]) {
+            expect(clasp!).toBeGreaterThan(80)
+            // At the base of the fork the dark clefts separate the three tips.
+            expect([60, 65, 74, 81, 87].map((x) => rgba[((clasp! + 14) * size.width + x) * 4] > 100)).toEqual([
+                true,
+                false,
+                true,
+                false,
+                true,
+            ])
+        }
+        const at = (x: number, y: number) => rgba[8 * (size.width * y + x) + 3]
         expect(at(14, 31)).toBeGreaterThan(128)
-        const top = Math.floor(data.findIndex((v) => v > 128) / info.width)
+        const top = Math.floor(rgba.findIndex((v, i) => i % 4 === 3 && v > 128) / (4 * size.width))
         expect(top).toBeGreaterThan(0)
         expect(top).toBeLessThan(previous)
         previous = top
@@ -114,7 +163,7 @@ it("moves the scale and the mug in both states while keeping soot translucent", 
 
 const minimumDifference = 0.015
 // Compare stationary parts and the closed lid, before any animated gesture.
-async function masks(input: sharp.Sharp, local: boolean) {
+async function masks(input: sharp.Sharp, local: boolean, size = 96) {
     const alpha = await input.extractChannel("alpha").png().toBuffer()
     let image = sharp(alpha)
     if (local) {
@@ -141,9 +190,9 @@ async function masks(input: sharp.Sharp, local: boolean) {
         const aligned = await sharp(alpha).rotate(-angle, { background: "#000" }).png().toBuffer()
         image = sharp(aligned).trim({ background: "#000", threshold: 1 })
     }
-    const data = await image.resize(96, 96, { fit: "fill" }).greyscale().raw().toBuffer()
+    const data = await image.resize(size, size, { fit: "fill" }).greyscale().raw().toBuffer()
     const area = data.map((v) => Number(v > 128))
-    return [area, area.map((v, i) => Number(v && (!area[i - 1] || !area[i + 1] || !area[i - 96] || !area[i + 96])))]
+    return [area, area.map((v, i) => Number(v && (!area[i - 1] || !area[i + 1] || !area[i - size] || !area[i + size])))]
 }
 function distinct(a: Uint8Array[], b: Uint8Array[]) {
     // A principal axis is invariant under a half turn.

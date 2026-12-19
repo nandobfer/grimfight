@@ -3,7 +3,7 @@
 set -eu
 : "${PW_DIR:?informe a pasta que contém node_modules/playwright-core}"
 exec pnpm exec docker run --rm --network host --shm-size=1g -u "${CONTAINER_USER:-0:0}" \
-  -e HOME=/tmp -v "$PW_DIR:/pw:ro" -e NODE_PATH=/pw/node_modules \
+  -e HOME=/tmp -e RIBS -v "$PW_DIR:/pw:ro" -e NODE_PATH=/pw/node_modules \
   -v "$PWD:/game:ro" -v "$PWD/docs/evidence/gri-158:/game/docs/evidence/gri-158" -w /game \
   -e PREVIEW_URL="${PREVIEW_URL:-http://127.0.0.1:7658}" \
   -e ARENA_SHOTS=/game/docs/evidence/gri-158 -e ARENA_THEME=dragons-lair \

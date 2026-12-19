@@ -2,7 +2,7 @@
 
 ## Covil do Dragão
 
-Em `assets-src/arenas/dragons-lair/`, `lair.ts` combina os grupos de peças verificando colisões de nomes. `floor.ts` produz as lajes, o desgaste e as marcas de garras. `architecture.ts` posiciona o crânio em `crown`, as costelas em `column`, os arcos de presas em `garland` e o ouro em `riverBed`. Ao mover uma fenda ou gema no leito, acompanhe a alteração em `atmosphere.ts`: `treasureGleam` usa o mesmo recorte de 24 × 96, com pontas transparentes. As brasas de `dust` são independentes.
+Em `assets-src/arenas/dragons-lair/`, `lair.ts` combina os grupos de peças verificando colisões de nomes. `floor.ts` produz as lajes, o desgaste e as marcas de garras. `architecture.ts` posiciona o crânio em `crown`, as costelas nas paredes direcionais `w0…3` e `e0…3`, a rocha de apoio em `column`, os arcos de presas em `garland` e o ouro em `riverBed`. Ao mover uma fenda ou gema no leito, acompanhe a alteração em `atmosphere.ts`: `treasureGleam` usa o mesmo recorte de 24 × 96, com pontas transparentes. As brasas de `dust` são independentes.
 
 `interactives.ts` desenha os pratos suspensos nas extremidades da balança, a placa de caneca e a tampa. A escala vertical da tampa é compensada em torno de y=31 para manter a dobradiça. Confira [a abertura no jogo](evidence/gri-158/README.md).
 

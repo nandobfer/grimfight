@@ -4,7 +4,18 @@ Em preparação, abra **Debug → Arena**, selecione **Covil do Dragão** e apli
 
 ![Masmorra, Trono Infernal e Covil do Dragão na mesma formação em 9×8](comparison.webp)
 
-O crânio e as costelas permanecem visíveis [sem atmosfera](canvas-2-static.jpg). Compare [Econômico](canvas-2-low.jpg), [Normal](canvas-2-normal.jpg) e [Alto](canvas-2-high.jpg). Em [WebGL](webgl-2-static.jpg), a iluminação da cena escurece a pedra e as peças interativas. A mesma formação de costelas aparece dos dois lados. A seed 42 pode repetir trechos do tesouro na borda sul do 9×8.
+## Revisão 1 · seed 42, atmosfera desligada
+
+As costelas agora saem de oito perfis de parede. À esquerda, três arcos podem emergir juntos; à direita, uma presa alongada rompe a sequência. O encaixe compartilhado conserva uma rocha com moedas. A seed 42 ainda pode repetir trechos do tesouro na borda sul do 9×8.
+
+| Renderizador | Clássico | Ampliado | Retangular |
+| --- | --- | --- | --- |
+| Canvas | [5×5](canvas-0-static.jpg) | [7×7](canvas-1-static.jpg) | [9×8](canvas-2-static.jpg) |
+| WebGL | [5×5](webgl-0-static.jpg) | [7×7](webgl-1-static.jpg) | [9×8](webgl-2-static.jpg) |
+
+`DragonsLair.test.ts` compara área e contorno dos oito perfis, inclusive com alinhamento local a 32 e 16 px. O teste da garra verifica as três pontas e os dois sulcos no quadro fechado e acompanha o marfim nos seis quadros. Remover o grupo SVG da garra e reexportar provocou `garra ausente em chest-active0`. Com o fecho restaurado, a suíte passou.
+
+Para repetir a matriz estática, use `RIBS=1` antes dos comandos `canvas` e `webgl` abaixo. [Testes de navegador desta revisão](browser-review.txt): acrescente `--test-name-pattern=dragons-lair` após `--test`. A comparação e os detalhes das laterais foram atualizados. Os vídeos, medições e demais capturas de interação e combate documentam a primeira implementação.
 
 ![Fachada, borda, canais, garras, baú fechado, intermediário e aberto, reserva e venda](details.png)
 
@@ -35,7 +46,7 @@ No 5×5 o roteiro acrescenta Ymir e equipa duas unidades; nos demais utiliza a d
 
 ## Atlas e desempenho
 
-Base `d3fbec05`, incluindo Vazio Abissal. Os 14 arquivos anteriores conservaram os [hashes SHA-256](sha256.json). [Inventário](../gri-109/inventory.json): página de 1554 × 1928, padding de 2 px, PNG de 1.518.666 bytes e JSON de 38.760 bytes. RGBA: 75,11 + 11,43 = 86,54 MiB. `DragonsLair.test.ts` compara `dust` e `crack` do Covil com `atmosphere.ts` e `floor.ts` e os da Masmorra com `shared/art.ts`. As máscaras das bases, do crânio e da tampa fechada são comparadas em coordenadas locais e finais com as peças equivalentes disponíveis.
+Base `d3fbec05`, incluindo Vazio Abissal. Os 14 arquivos anteriores conservaram os [hashes SHA-256](sha256.json). [Inventário](../gri-109/inventory.json): página de 1554 × 1928, padding de 2 px, PNG de 1.489.917 bytes e JSON de 38.760 bytes. RGBA: 75,11 + 11,43 = 86,54 MiB. `DragonsLair.test.ts` compara `dust` e `crack` do Covil com `atmosphere.ts` e `floor.ts` e os da Masmorra com `shared/art.ts`. As máscaras das bases, do crânio e da tampa fechada são comparadas em coordenadas locais e finais com as peças equivalentes disponíveis.
 
 Após 24 trocas de tema, seed e perfil, restou uma composição `room:` e todas as contagens retornaram ao valor inicial. [Canvas](canvas-metrics.json): aplicação em 2,4–5,2 ms, reaplicação em 0,1 ms. [WebGL via SwiftShader](webgl-metrics.json): 49,6–92,6 ms e 0,2 ms. Intervalos de `requestAnimationFrame` em preparação 9×8, sem gravar vídeo, com outros testes no servidor compartilhado. Estes dados descrevem o ambiente de teste; não estimam GPU dedicada ou celular físico.
 
