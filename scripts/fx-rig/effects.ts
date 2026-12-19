@@ -47,6 +47,9 @@ import { pulse } from '../../assets-src/fx/renewing-mist-pulse/renewing-mist-pul
 import { receiver } from '../../assets-src/fx/renewing-mist-receiver/renewing-mist-receiver.fx.ts'
 import { flamingOrb } from '../../assets-src/fx/flaming-orb/flaming-orb.fx.ts'
 import { flameSlash } from '../../assets-src/fx/flame-slash/flame-slash.fx.ts'
+import { fireRaySource } from '../../assets-src/fx/fire-ray-source/fire-ray-source.fx.ts'
+import { fireRaySegment } from '../../assets-src/fx/fire-ray-segment/fire-ray-segment.fx.ts'
+import { fireRayTip } from '../../assets-src/fx/fire-ray-tip/fire-ray-tip.fx.ts'
 
 import { ragnarosLava } from '../../assets-src/fx/ragnaros-lava/ragnaros-lava.fx.ts'
 import { ragnarosLavaCone } from '../../assets-src/fx/ragnaros-lava-cone/ragnaros-lava-cone.fx.ts'
@@ -101,4 +104,5 @@ export const effects = [
     poisonBubble,
     poisonBubbleTrail,
     poisonBubbleBurst,
+    fireRaySource, fireRaySegment, fireRayTip,
 ]
