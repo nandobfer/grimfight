@@ -2,6 +2,12 @@
 
 Na preparação, abra **Debug → Arena**, selecione **Floresta Esquecida**, informe **42** em **Seed visual** e clique em **Aplicar arena**. Para o 7×7 e o 9×8, use **Montar confronto ampliado**. Troque a seed para 73 e volte a 42. Inicie a luta com Espaço. **Sair do teste e restaurar partida** recupera a preparação original.
 
+## Revisão visual — F1 e F2
+
+Com a seed 42, confira a [borda sul no Clássico](detail.webp) e a união dos troncos no Retangular em Econômico ([Canvas](2-canvas-forgotten-forest-low.jpg) e [WebGL](2-webgl-forgotten-forest-low.jpg)). As duas raízes chegam horizontais às juntas e aos cantos, com as curvas restritas ao interior dos segmentos. O arco de madeira passa acima das pedras, com a copa nas laterais e o adorno abaixo da união.
+
+A comparação com `14718baf` detectou mudanças apenas em `s0…3`, `sw`, `se` e `forestArch`. As dez extremidades internas passaram de dez perfis distintos para um único perfil RGBA no núcleo das raízes. Na faixa central superior do portal, 78 das 129 colunas de pixels falhavam no critério de madeira exposta de `ForgottenForest.test.ts`; agora as 129 passam. As imagens estáticas foram atualizadas. Os vídeos e benchmarks documentam a primeira entrega, anterior à correção da arte estática.
+
 ## Tabuleiro real
 
 Comparativos em Canvas, da esquerda para a direita: Masmorra, Trono Infernal e Floresta Esquecida. Os recortes vêm das telas de 1280×720 com a loja aberta. Os confrontos são automáticos e as fotos não estão sincronizadas no mesmo quadro. No clássico, o roteiro inclui Ymir na formação descartável. Os vídeos mostram a troca, o movimento das folhas e dos vaga-lumes e o começo da batalha.
@@ -33,7 +39,7 @@ O texto de depósito da taverna fica parcialmente cortado à esquerda durante o 
 
 ## Atlas e isolamento
 
-O [inventário](../gri-109/inventory.json) registra 1182×1487, 96 recortes, 1.018.945 bytes de PNG, 32.393 de JSON e 6,70 MiB de RGBA estimados. Os atlas anteriores permanecem idênticos à base `237f453e`. O teste de pixels compara o alfa de `dust` e `crack` com `forgotten-forest/atmosphere.ts` e `forgotten-forest/floor.ts` na floresta e com `shared/art.ts` na Masmorra. A floresta usa cantos próprios; a Masmorra mantém a neutralização dos reflexos antigos. Na [comparação](0-idle.webp) os cantos não têm focos de tocha sobrepostos. O brilho vermelho do Trono acompanha a lava. A base já incorpora a remoção das tochas fixas da GRI-172.
+O [inventário](../gri-109/inventory.json) registra 1182×1487, 96 recortes, 1.013.541 bytes de PNG, 32.393 de JSON e 6,70 MiB de RGBA estimados. Os atlas anteriores permanecem idênticos à base `237f453e`. O teste de pixels compara o alfa de `dust` e `crack` com `forgotten-forest/atmosphere.ts` e `forgotten-forest/floor.ts` na floresta e com `shared/art.ts` na Masmorra. A floresta usa cantos próprios; a Masmorra mantém a neutralização dos reflexos antigos. Na [comparação](0-idle.webp) os cantos não têm focos de tocha sobrepostos. O brilho vermelho do Trono acompanha a lava. A base já incorpora a remoção das tochas fixas da GRI-172.
 
 O [teste de 22 trocas](swaps.json) alternou os quatro temas, seed e perfil no 7×7 e voltou à floresta com seed 73. Antes e depois: uma composição, 237 objetos, zero luzes, 71 ouvintes da cena e 80 do EventBus. A textura recuperou os mesmos pixels. O teste verifica a preservação da formação, do armazenamento local e da próxima extração aleatória. `times` mede em ms a aplicação síncrona de cada troca.
 

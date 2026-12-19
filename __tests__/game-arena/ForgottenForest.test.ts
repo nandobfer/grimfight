@@ -40,6 +40,50 @@ it.each(arenas)("restores the arch, scattered leaves and firefly phases on $name
     expect(room(42)).toEqual(first)
 })
 
+it("joins both southern roots with level ends, including the corner sockets", async () => {
+    const base = `public/assets/arenas/${forest.id}`
+    const { frames } = JSON.parse(readFileSync(base + ".json", "utf8"))
+    const { data, info } = await sharp(base + ".png").raw().toBuffer({ resolveWithObject: true })
+    const profile = (name: string, fromRight: boolean, inset: number) => {
+        const { x, y, w } = frames[name].frame
+        const column = x + (fromRight ? w - 1 - inset : inset)
+        // Opaque cores at y=48 and 58 in the 100-unit source, rasterized to 160 px.
+        // Exclude the antialiased fringe blended with different stones and leaves.
+        return [[69, 88], [90, 96]].map(([first, last]) => {
+            const pixels = []
+            for (let row = first; row <= last; row++) {
+                const offset = ((y + row) * info.width + column) * info.channels
+                pixels.push(data.readUInt32BE(offset))
+            }
+            return pixels
+        })
+    }
+    const expected = profile("sw", true, 0)
+    for (const name of ["sw", "s0", "s1", "s2", "s3", "se"]) {
+        for (const inset of [0, 1, 2]) {
+            if (name !== "sw") expect(profile(name, false, inset), `${name} left`).toEqual(expected)
+            if (name !== "se") expect(profile(name, true, inset), `${name} right`).toEqual(expected)
+        }
+    }
+})
+
+it("shows a continuous band of exposed wood above the broken portal", async () => {
+    const base = `public/assets/arenas/${forest.id}`
+    const { frames } = JSON.parse(readFileSync(base + ".json", "utf8"))
+    const { x, y, w, h } = frames[forest.crown].frame
+    const pixels = await sharp(base + ".png").extract({ left: x, top: y, width: w, height: h }).raw().toBuffer()
+    // Sweep the upper span between the two trunks at double resolution.
+    for (let col = 2 * 56; col <= 2 * 120; col++) {
+        let bark = 0
+        for (let row = 0; row < 32; row++) {
+            const start = (row * w + col) * 4
+            const [r, g, b, a] = pixels.subarray(start, start + 4)
+            if (a === 255 && r > 65 && r > 1.2 * g && g > b) bark++
+        }
+        expect(bark, `wood at x=${col / 2}`).toBeGreaterThanOrEqual(3)
+    }
+})
+
 it.each([forest.id, "dark-dungeon"])("packs the intended overlays for %s", async (theme) => {
     const base = `public/assets/arenas/${theme}`
     const { frames } = JSON.parse(readFileSync(base + ".json", "utf8"))

@@ -8,13 +8,13 @@ const materials = `<defs>
 </defs>`
 
 // Build a branch from a dark contact shadow, heartwood and tapering ridges.
-function wood(path: string, width: number) {
+function wood(path: string, width: number, grain = "13 3 7 2") {
     return `<g fill="none" stroke-linecap="round">${["#080f0e", "#362519", "#67472a", "#967143", "#c59b54"]
         .map(
             (c, i) =>
                 `<path d="${path}" transform="translate(${-i * width * 0.055} ${width * (0.15 - i * 0.11)})" stroke="${c}" stroke-width="${width * [1.28, 1, 0.58, 0.21, 0.05][i]}"/>`,
         )
-        .join("")}<path d="${path}" stroke="#241811" stroke-width="${width * 0.14}" stroke-dasharray="13 3 7 2"/></g>`
+        .join("")}<path d="${path}" stroke="#241811" stroke-width="${width * 0.14}" stroke-dasharray="${grain}"/></g>`
 }
 
 function foliage(x: number, y: number, size: number, seed: number) {
@@ -59,7 +59,7 @@ function trunk(right: boolean) {
         ${wood("M47 44Q29 37 24 12M44 54Q53 62 68 62", 5)}
         ${wood("M34 61Q53 54 52 74M36 63Q24 57 12 60M51 32Q68 28 71 17", 3)}
         <path d="M31 64Q58 53 46 39T71 17M40 55Q49 42 41 39" fill="none" stroke="#25180f" stroke-width="2"/>
-        ${vine(29, 40)}${vine(58, 32)}${foliage(22, 14, 1, 5)}${foliage(54, 8, 1.15, bend)}${foliage(74, 6, 0.62, 7)}${foliage(29, 64, 0.6, 3)}</g>`
+        ${vine(29, 40)}${foliage(22, 14, 1, 5)}${foliage(36, 7, 0.84, bend)}${foliage(29, 64, 0.6, 3)}</g>`
 }
 
 const forestArch = svg(
@@ -70,9 +70,11 @@ const forestArch = svg(
     <path d="M69 68V34L82 65 79 37 85 63 102 35 98 60 110 39V69Z" fill="#142d27" opacity=".69"/>
     ${repeat(8, (i) => `<rect x="${i % 2 ? 105 : 60}" y="${33 + Math.floor(i / 2) * 8}" width="13" height="8" fill="url(#ruin)" stroke="#081515"/>`)}
     ${repeat(3, (i) => `<path d="M${66 - i * 5} ${62 + i * 5}h${46 + i * 10}l5 5h-${56 + i * 10}Z" fill="url(#course)" stroke="#101a19"/><path d="M${70 - i * 5} ${63 + i * 5}h${38 + i * 10}" stroke="#be9b5b"/>`)}
-    ${trunk(false)}${trunk(true)}${foliage(91, 5, 0.76, 17)}
+    ${trunk(false)}${trunk(true)}
+    ${wood("M42 34C51 10 78 7 94 9S128 13 136 35", 12)}
+    ${wood("M49 23Q64 21 83 10T122 18", 4)}
     ${repeat(11, (i) => (i === 7 ? "" : `<g transform="translate(89 42) rotate(${(i - 5) * 17}) translate(0 ${i === 6 ? 4 : 0})"><path d="M-4 -30H4L2 -16H-2Z" fill="url(#ruin)" stroke="#131d16"/><path d="M-3 -28L-2 -19" stroke="#e8c580"/></g>`))}
-    <path d="M89 8L95 15 89 24 83 15Z" fill="#674521" stroke="#d7ac57"/><path d="M89 11L92 15 89 20 86 15Z" fill="#ffda75"/>`,
+    <path d="M89 15L95 21 89 29 83 21Z" fill="#674521" stroke="#d7ac57"/><path d="M89 18L92 21 89 26 86 21Z" fill="#ffda75"/>`,
 )
 
 const hangingVines = svg(
@@ -80,6 +82,15 @@ const hangingVines = svg(
     37,
     `${wood("M0 2Q47 32 87 1", 3)}${repeat(9, (i) => vine(5 + i * 9, 13 + noise(i) * 23))}${foliage(37, 2, 1, 9)}`,
 )
+
+// Straight ends keep both roots aligned even when the rig stretches a corner differently.
+function southRoots(i: number) {
+    const peak = [42, 33, 39, 35][i]
+    const x = 33 + 10 * i
+    return `${wood(`M-6 48H7C25 48 ${x - 15} ${peak} ${x} ${peak}S75 48 93 48H106`, 10, "none")}
+        ${wood(`M-6 58H7C31 58 36 ${68 - i * 6} 57 51S76 58 93 58H106`, 4, "none")}
+        ${wood(`M${x} ${peak}Q${x + 9} ${peak + 2} ${x + 19} 28`, 3)}${foliage(63, 54, 0.55, i)}`
+}
 
 function wall(side: string, i: number) {
     const top = side.startsWith("n"),
@@ -100,20 +111,21 @@ function wall(side: string, i: number) {
             ? `<g transform="translate(0 ${top ? 78 : 0})"><rect width="100" height="22" fill="url(#course)"/><path d="M0 3H100M0 16H100" stroke="#7d886c"/><path d="M0 20H100" stroke="#091211" stroke-width="4"/></g>`
             : ""
     const branches =
-        top || bottom
-            ? `${wood(`M-6 53C22 52 ${40 + i * 12} ${top ? 83 : 7} 106 53`, 9)}
-                <path d="M0 47Q36 56 48 ${top ? 32 : 73}Q38 52 24 55L0 58ZM52 50Q64 57 75 28L69 46 88 40 70 49 63 60Z" fill="#593b21" stroke="#221c14"/>
-                ${wood(`M-6 53C46 ${top ? 82 : 31} 51 ${top ? 20 : 78} 106 53`, 3)}${foliage(63, 51, 0.64, seed)}`
+        bottom ? "" : top
+            ? `${wood(`M-6 53C22 52 ${40 + i * 12} 83 106 53`, 9)}
+                <path d="M0 47Q36 56 48 32Q38 52 24 55L0 58ZM52 50Q64 57 75 28L69 46 88 40 70 49 63 60Z" fill="#593b21" stroke="#221c14"/>
+                ${wood("M-6 53C46 82 51 20 106 53", 3)}${foliage(63, 51, 0.64, seed)}`
             : `${wood(`M35 -6Q${105 - i * 16} 40 35 106`, 14)}${wood("M32 -7Q12 38 65 57T71 104", 6)}`
     return svg(
         80,
         80,
         `${materials}<g transform="scale(.8)"><rect width="100" height="100" fill="#081515"/>${blocks}${edge}
         <g transform="${left ? "translate(100 0) scale(-1 1)" : ""}">${branches}
-        ${corner ? wood("M-4 54C66 67 18 3 47 108M37 69Q75 55 81 13", 14) : ""}
+        ${corner ? wood(`${bottom ? "M25 50" : "M-4 54"}C66 67 18 3 47 108M37 69Q75 55 81 13`, 14) : ""}
         ${top ? repeat(5, (j) => vine(j * 21 + 7, 25 + noise(seed + j) * 44)) : ""}
         ${repeat(5, (j) => foliage(top || bottom ? j * 24 : 72 + noise(seed + j) * 20, top ? 12 + noise(seed + j) * 16 : bottom ? 66 + noise(seed + j) * 24 : j * 24, 1 + noise(seed - j) * 0.8, seed + j))}
         ${foliage(25 + noise(seed) * 48, top ? 65 : 42, 0.78, seed)}
+        ${bottom ? southRoots(i) : ""}
         ${top ? repeat(3, (j) => vine(8 + noise(seed + j) * 80, 38 + noise(seed - j) * 41)) : ""}</g></g>`,
     )
 }
