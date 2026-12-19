@@ -40,15 +40,20 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
         )} (100%AD)] + [info.main:${Math.round(sheet.abilityPower * 0.1)} (10% AP)] with each attack.`
     }
 
-    override castAbility(): void {
-        if (this.frozen || !this.active || this.health <= 0) return
-        this.casting = true
-        const life = new Lifetime().bindTo(this, ["frozen", "died", "destroy"]).bindTo(this.scene.events, ["gamestate", "shutdown"])
+    override castAbility(): boolean | void {
+        const scene = this.scene
+        if (scene?.state !== "fighting") return false
+        if (this.frozen || !this.active || this.health <= 0) return false
+
+        const cast = new Lifetime().bindTo(scene.events, ["gamestate", "shutdown", "destroy"]).bindTo(this, ["frozen", "died", "destroy"])
+        cast.add(scene.onRoundDispose(() => cast.dispose()))
+        const running = () => !cast.disposed && scene.state === "fighting"
         const unlock = () => {
             this.casting = false
             this.manaLocked = false
         }
-        life.add(unlock)
+        cast.add(unlock)
+        this.casting = true
 
         const originalTarget = this.target
         const enemies = this.scene.enemyTeam.getChildren(true, true)
@@ -60,39 +65,44 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
         }
 
         const returnToTarget = () => {
-            if (life.disposed) return
-            life.release(stopChain).release(unlock)
+            if (!running()) return cast.dispose()
+            // The return still belongs to this battle, but a new cast can already own the locks.
+            cast.release(stopChain).release(unlock)
             unlock()
             const target = originalTarget?.randomPointAround()
-            if (!target) return life.dispose()
-            const back = this.scene.tweens.add({
+            if (!target) return cast.dispose()
+
+            const tween = scene.tweens.add({
                 targets: this,
                 x: target.x,
                 y: target.y,
                 repeat: 0,
                 ease: "Sine.easeOut",
                 duration: dashDuration(target),
-                onStop: () => life.release(stopReturn).dispose(),
                 onComplete: () => {
-                    if (life.disposed) return
-                    life.release(stopReturn).dispose()
-                    this.emit("move", this, target.x, target.y)
+                    cast.release(stopReturn)
+                    if (running()) this.emit("move", this, target.x, target.y)
+                    cast.dispose()
                 },
+                onStop: () => cast.release(stopReturn).dispose(),
             })
-            function stopReturn() { back.stop() }
-            life.add(stopReturn)
+            const stopReturn = () => tween.stop()
+            cast.add(stopReturn)
         }
 
-        const tweenChain = this.scene.tweens.chain({
+        const tweenChain = scene.tweens.chain({
             targets: this,
             tweens: [{}],
             paused: true,
-            onComplete: () => returnToTarget(),
-            onStop: () => life.release(stopChain).dispose(),
+            onComplete: returnToTarget,
+            onStop: () => cast.release(stopChain).dispose(),
             onStart: () => {
-                if (!life.disposed) this.manaLocked = true
+                if (running()) this.manaLocked = true
             },
         })
+        // stop() queues the chain for manager removal; chain.remove() only detaches a child.
+        const stopChain = () => tweenChain.stop()
+        cast.add(stopChain)
 
         for (let count = 1; count <= Rukia.abilityAttacksCount; count++) {
             const target = RNG.pick(enemies)
@@ -109,23 +119,20 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
                     y: position.y,
                     ease: "Expo.easeOut",
                     onComplete: () => {
-                        if (life.disposed) return
+                        if (!running()) return
                         this.emit("move", this, position.x, position.y)
-                        if (life.disposed) return
+                        if (!running()) return
                         const physicalDamage = this.calculateDamage(this.attackDamage)
                         const coldDamage = this.calculateDamage(this.abilityPower * 0.1)
                         target.takeDamage(physicalDamage.value, this, "normal", physicalDamage.crit, true, this.abilityName)
-                        if (life.disposed) return
+                        if (!running()) return
                         target.takeDamage(coldDamage.value, this, "cold", coldDamage.crit, true, this.abilityName)
-                        if (life.disposed) return
-                        this.onHit(target)
+                        if (running()) this.onHit(target)
                     },
                 },
             ])
         }
 
-        function stopChain() { tweenChain.stop() }
-        life.add(stopChain)
         tweenChain.play()
     }
 

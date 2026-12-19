@@ -280,7 +280,11 @@ O visual de Ragnaros é o atlas exportado do rig de criaturas. Ele alterna as du
 ### Rukia
 Rukia é uma personagem jogável registrada como `rukia`. Ela aplica dano frio passivo após ataques e sua habilidade executa uma cadeia de dashes atacando inimigos escolhidos pelo sistema de RNG.
 
-Durante a habilidade, Rukia trava mana, se move por tween entre alvos, aplica dano normal e frio por ataque e retorna ao alvo original quando a cadeia termina ou é interrompida. A mudança de `gamestate` deve parar a cadeia e acionar cleanup do estado de casting/mana.
+Durante Frozen Blades, Rukia trava mana e se desloca entre os alvos. Cada investida aplica dano normal, dano frio e `onHit` enquanto a batalha continua. Ao completar a sequência em combate, ela libera `casting` e `manaLocked` e retorna às proximidades do alvo original. O retorno não altera os bloqueios de uma conjuração posterior.
+
+Cada execução mantém a cadeia e o retorno em um `Lifetime`. Mudança de `gamestate`, descarte da rodada, destruição da personagem ou encerramento da cena cancelam o movimento pendente sem iniciar outro. Um golpe que encerra o combate interrompe os passos restantes do impacto. `Character.reset()` restaura a casa confirmada no tabuleiro.
+
+Auditoria de deslocamentos por tween: Fandral e Silvia cancelam seus tweens na mudança de estado e no descarte da rodada. Helyna e Prowler's Claw usam `Creature.pounceToTarget`, que cancela na mudança de estado, morte ou destruição, sem vínculo direto com `onRoundDispose`. `Creature.dashTo` não cancela seu tween: há risco de movimento residual no clone descartado de Chichi e de movimento ou callback de dano tardio no Skeleton Assassin. Esses casos ficam para acompanhamento.
 
 Rukia mantém a animação corrente durante os dashes, sem mudar textura, origem ou corpo.
 
