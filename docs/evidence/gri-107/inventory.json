@@ -154,6 +154,13 @@
       "w": 488,
       "h": 786
     },
+    "soul-knife": {
+      "rgba": 238928,
+      "png": 36260,
+      "json": 6343,
+      "w": 218,
+      "h": 274
+    },
     "crossbow-flash": {
       "rgba": 126360,
       "png": 19870,
@@ -176,5 +183,5 @@
       "h": 296
     }
   },
-  "includingTorch": 27235964
+  "includingTorch": 27474892
 }

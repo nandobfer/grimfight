@@ -436,7 +436,11 @@ describe("Projectile walls", () => {
             expect(projectile.pipeline).toBe("Light2D")
             expect(projectile.anims.stop).toHaveBeenCalledOnce()
             expect(projectile.setFrame).toHaveBeenCalledWith("arrow-0")
-        } else expect(projectile.sprite).toBe("arrow")
+        } else {
+            expect(projectile.sprite).toBe("fx-soul-knife")
+            expect(projectile.anims.stop).toHaveBeenCalledOnce()
+            expect(projectile.setFrame).toHaveBeenCalledWith("soul-knife-0")
+        }
         expect(projectile.body.velocity).toEqual({ x: 0, y: 0 })
         expect(projectile.active).toBe(false)
         expect(live().lights).toBe(0)
@@ -507,7 +511,12 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
-    it.each(["Arrow", "Silver Bolt", "Snowball"])("Edno intercepts %s and releases its flight resources while the shield is still up", (kind) => {
+    it.each([
+        { name: "Arrow", Kind: Arrow },
+        { name: "Silver Bolt", Kind: Arrow, visual: vaniaVisuals.bolt },
+        { name: "Snowball", Kind: Snowball },
+        { name: "SoulKnife", Kind: SoulKnife },
+    ])("Edno intercepts $name and releases its flight resources while the shield is still up", ({ Kind, visual }) => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
         Object.assign(scene.add, {
@@ -518,15 +527,12 @@ describe("Projectile hits and trajectory", () => {
         const owner = Object.assign(makeOwner(scene, [edno]), { team: {} })
         const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
         const shieldOnly = live()
-        const visual = kind === "Silver Bolt" ? vaniaVisuals.bolt : undefined
-        const shot = kind === "Snowball"
-            ? new Snowball(scene as unknown as Game, 0, 0, owner as unknown as Creature)
-            : new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature, "basic", visual)
+        const shot = Kind === Arrow
+            ? new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature, "basic", visual)
+            : new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature)
         shot.fireAtAngle(0, 0, 0)
-        if (shot instanceof Arrow) {
-            if (visual) Vania.prototype.makeSilverBolt.call(owner as never, shot)
-            expect(shot.anims.isPlaying).toBe(true)
-        }
+        if (shot instanceof Arrow && visual) Vania.prototype.makeSilverBolt.call(owner as never, shot)
+        if (shot instanceof Arrow || shot instanceof SoulKnife) expect(shot.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(shot)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
         expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
@@ -544,11 +550,11 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it("keeps flying after the clip stops and turns with a deflection without changing velocity", () => {
+    it.each([Arrow, SoulKnife])("%s keeps flying after the clip stops and turns with a deflection without changing velocity", Kind => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)
         const owner = makeOwner(scene, [enemy])
-        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const arrow = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
         arrow.anims.stop()
         Object.assign(arrow.body.velocity, { x: -120, y: 160 })
         arrow.preUpdate(100, 16)
@@ -651,6 +657,23 @@ function expectHeading(projectile: Projectile, from: { x: number; y: number }, t
 }
 
 describe("Round end during flight", () => {
+    it("disposes both flying and lodged knives on idle, even with late overlaps", () => {
+        const { scene, advance, hitWall, hit, live } = makeScene()
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const knives = [0, 1].map(angle => new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(angle, 0, 0))
+        hitWall(knives[0])
+        const delay = flightLimit(knives[1]) + PROJECTILE_WALL_LINGER_MS
+        EventBus.emit("gamestate", "idle")
+        expect(live()).toEqual(clean)
+        for (const knife of knives) {
+            hit(knife, enemy)
+            knife.destroy()
+        }
+        advance(delay)
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        expect(live()).toEqual(clean)
+    })
     it("removes projectiles in flight and never lets them launch or hit again", () => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)
@@ -784,6 +807,25 @@ describe("Projectile light under a graphics preset switch", () => {
             expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 0 })
         }
         arrow.destroy()
+        controller.dispose()
+    })
+
+    it("keeps a knife visible and able to hit minions when the light budget is full", async () => {
+        const { scene, live, recordsOf, hit } = makeScene()
+        const controller = await attachController(scene, "normal")
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const knives = Array.from({ length: controller.lightBudget.capacity + 1 }, () =>
+            new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0))
+        const knife = knives.at(-1)!
+        expect(live().lights).toBe(controller.lightBudget.capacity)
+        expect(knife.light).toBeUndefined()
+        expect(knife.visible && knife.anims.isPlaying).toBe(true)
+        recordsOf(knife, "overlap")[1].callback(knife, enemy)
+        hit(knife, makeEnemy(200))
+        expect(owner.onAttackLand).toHaveBeenCalledExactlyOnceWith("dark", enemy)
+        scene.clearFloor()
+        expect(live()).toEqual(clean)
         controller.dispose()
     })
 
