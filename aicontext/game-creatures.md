@@ -17,7 +17,7 @@ Archer é um personagem jogável registrado como `laherce`. Ele mantém ataque b
 A habilidade cria projéteis independentes, configura o dano no `onHit` de cada flecha e usa o cálculo padrão de dano do `Creature`. A regra deve permanecer na classe do personagem e nos projéteis, sem mover a lógica de combate para UI.
 
 ### Arthas
-Arthas é um personagem jogável registrado como `arthas`, ligado às identidades de nobreza, gelo e morte. Ele possui lifesteal passivo e uma sequência de conjurações de `Frost Strike` que alterna entre golpe no alvo, golpe em área frontal e pilares de gelo em inimigos.
+Arthas é um personagem jogável registrado como `arthas`, ligado às identidades de nobreza, gelo e morte. Ele possui lifesteal passivo e uma sequência de conjurações de `Frost Strike` que alterna entre cortes sucessivos, corte ampliado e pilares de gelo em inimigos. Cada corte nasce no alvo atual e mantém sua área fixa. Os overlaps da equipe e das invocações compartilham o controle de acertos por corte. A janela usa tempo de combate independente do atlas. Nos pilares, `Arthas.castAbility` aplica o dano por sorteio e `IceSpike` apenas representa a erupção ajustada ao porte do alvo. Os efeitos usam a família `iceVisuals` e são liberados na interrupção ou no fim da rodada.
 
 A classe mantém um contador de casts para avançar a sequência e reseta esse estado em `refreshStats`. O efeito visual de luz (`FollowingLight`) acompanha o personagem durante o ciclo de vida dentro do orçamento de luzes do preset gráfico, é readquirido ao trocar de preset e remove listener, tween e luz quando o personagem é destruído.
 

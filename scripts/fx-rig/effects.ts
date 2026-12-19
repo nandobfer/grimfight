@@ -13,7 +13,32 @@ import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
 import { darkSlash } from "../../assets-src/fx/dark-slash/dark-slash.fx.ts"
 import { magicCircle } from "../../assets-src/fx/magic-circle/magic-circle.fx.ts"
+import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
+import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
+import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
+import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-rim.fx.ts"
 
 import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
 
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield, darkSlash, magicCircle, freezingNova]
+export const effects = [
+    fireball,
+    firehit,
+    explosion,
+    iceshard,
+    coldhit,
+    blizzard,
+    frozen,
+    poisonAttack,
+    poisonHit,
+    chainlightning,
+    lightninghit,
+    arrow,
+    magicShield,
+    darkSlash,
+    magicCircle,
+    froststrike,
+    froststrikeWide,
+    icespike,
+    froststrikeRim,
+    freezingNova,
+]

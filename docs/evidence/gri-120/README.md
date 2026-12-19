@@ -47,3 +47,9 @@ Os testes de caracterização foram executados também antes da troca. Como cont
 ```sh
 pnpm test __tests__/fx-rig __tests__/game-fx __tests__/game-creatures/YmirRigAtlas.test.ts __tests__/game-scene/BattleEndCleanup.test.ts --maxWorkers=2 --testTimeout=30000
 ```
+
+### Integração com a GRI-119
+
+O merge com `origin/main` (`0ad6639f`) manteve `froststrike`, `froststrike-wide`, `icespike` e `froststrike-rim` nas posições da base; `freezing-nova` foi acrescentado ao fim. O inventário regenerado soma 24.519.500 bytes RGBA com a tocha (23,38 MiB). Em relação à `main`, apenas os arquivos PNG e JSON da Freezing Nova foram adicionados à pasta de atlas.
+
+Na base integrada, `pnpm atlas:fx --check` passou, assim como os 263 testes em 37 arquivos do comando acima, incluindo os contratos de carregamento e os testes de limpeza da rodada.
