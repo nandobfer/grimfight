@@ -11,8 +11,46 @@ import { chainlightning } from "../../assets-src/fx/chainlightning/chainlightnin
 import { lightninghit } from "../../assets-src/fx/lightninghit/lightninghit.fx.ts"
 import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
+import { darkSlash } from "../../assets-src/fx/dark-slash/dark-slash.fx.ts"
+import { magicCircle } from "../../assets-src/fx/magic-circle/magic-circle.fx.ts"
+import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
+import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
+import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
+import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-rim.fx.ts"
+import { snowball } from "../../assets-src/fx/snowball/snowball.fx.ts"
+import { protectiveFrost } from "../../assets-src/fx/protective-frost/protective-frost.fx.ts"
+
+import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
+import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
 import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx.ts"
 
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield, holybolt, holyHeal, holyHit]
+export const effects = [
+    fireball,
+    firehit,
+    explosion,
+    iceshard,
+    coldhit,
+    blizzard,
+    frozen,
+    poisonAttack,
+    poisonHit,
+    chainlightning,
+    lightninghit,
+    arrow,
+    magicShield,
+    darkSlash,
+    magicCircle,
+    froststrike,
+    froststrikeWide,
+    icespike,
+    froststrikeRim,
+    freezingNova,
+    snowball,
+    protectiveFrost,
+    soulKnife,
+    holybolt,
+    holyHeal,
+    holyHit,
+]

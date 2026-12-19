@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "protective-frost-0": {
+      "frame": {
+        "x": 245,
+        "y": 100,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-1": {
+      "frame": {
+        "x": 2,
+        "y": 492,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-3": {
+      "frame": {
+        "x": 2,
+        "y": 296,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-4": {
+      "frame": {
+        "x": 2,
+        "y": 590,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-5": {
+      "frame": {
+        "x": 245,
+        "y": 296,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-6": {
+      "frame": {
+        "x": 2,
+        "y": 394,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-7": {
+      "frame": {
+        "x": 2,
+        "y": 198,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-8": {
+      "frame": {
+        "x": 2,
+        "y": 688,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-9": {
+      "frame": {
+        "x": 245,
+        "y": 394,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-10": {
+      "frame": {
+        "x": 245,
+        "y": 198,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-11": {
+      "frame": {
+        "x": 245,
+        "y": 492,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-12": {
+      "frame": {
+        "x": 245,
+        "y": 590,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-13": {
+      "frame": {
+        "x": 245,
+        "y": 2,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-14": {
+      "frame": {
+        "x": 245,
+        "y": 688,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "protective-frost-15": {
+      "frame": {
+        "x": 2,
+        "y": 100,
+        "w": 241,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 241,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "protective-frost-0",
+      "protective-frost-1",
+      "protective-frost-2",
+      "protective-frost-3",
+      "protective-frost-4",
+      "protective-frost-5",
+      "protective-frost-6",
+      "protective-frost-7",
+      "protective-frost-8",
+      "protective-frost-9",
+      "protective-frost-10",
+      "protective-frost-11",
+      "protective-frost-12",
+      "protective-frost-13",
+      "protective-frost-14",
+      "protective-frost-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "curl",
+          0.5
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "protective-frost",
+    "version": 1,
+    "seed": 1217,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.6,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 488,
+      "h": 786
+    },
+    "logical": {
+      "w": 256,
+      "h": 112
+    },
+    "uniqueFrames": 16
+  }
+}

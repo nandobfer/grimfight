@@ -64,19 +64,13 @@ export class Preloader extends Scene {
 
     loadParticles() {
         this.load.image("blood", "particles/blood.png")
-        // SoulKnife still uses the static image. Arrow loads fx-arrow via EffectVisualRegistry.
-        this.load.image("arrow", "particles/arrow.webp")
-        this.load.spritesheet("ice1", "particles/ice1.png", { frameWidth: 192 })
         this.load.spritesheet("poison_magic", "particles/poison_magic.png", { frameWidth: 64 })
         this.load.spritesheet("magic_circle", "particles/magic_circle.png", { frameWidth: 192, endFrame: 16 })
-        this.load.spritesheet("magic_circle2", "particles/magic_circle2.png", { frameWidth: 192, endFrame: 16 })
         this.load.spritesheet("fog", "particles/fog.png", { frameWidth: 192 })
         this.load.spritesheet("thunder", "particles/thunder.png", { frameWidth: 192 })
-        this.load.spritesheet("ice_slash", "particles/ice_slash.png", { frameWidth: 192 })
         this.load.spritesheet("death_particles", "particles/death_particles.png", { frameWidth: 192 })
         this.load.spritesheet("levelup_fx", "particles/levelup_fx.png", { frameWidth: 192 })
         this.load.spritesheet("dark_particles", "particles/dark_particles.png", { frameWidth: 192 })
-        this.load.spritesheet("dark_slash", "particles/dark_slash.png", { frameWidth: 192 })
         this.load.spritesheet("wind", "particles/windFx.png", { frameWidth: 192 })
         this.load.spritesheet("wind2", "particles/windFx2.png", { frameWidth: 192 })
         this.load.spritesheet("deathbolt", "particles/deathbolt.png", { frameWidth: 128 })

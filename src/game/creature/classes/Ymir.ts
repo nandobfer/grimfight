@@ -1,4 +1,7 @@
 import { MagicShieldFx } from "../../fx/MagicShieldFx"
+import { FreezingNovaFx } from "../../fx/FreezingNovaFx"
+import { ColdHit } from "../../fx/ColdHit"
+import { Lifetime } from "../../tools/Lifetime"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
@@ -6,6 +9,11 @@ import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
+
+const novaDuration = 4000
+const novaRadius = 260
+const freezeDuration = 1000
+const shieldRatio = 0.75
 
 export class Ymir extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -26,72 +34,83 @@ export class Ymir extends Character {
     static override describeAbility(sheet: CharacterSheet): string {
         return `Passive: When attacked, has a 10% chance to freeze the attacker for 1 second.
 
-Emits a freezing wave that expands around you. For each enemy hit and frozen, gains a shield that absorbs [success.main:${Math.round(
-            sheet.abilityPower * 0.75
-        )}] [info.main:(75% AP)]`
+Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezing each enemy it reaches for ${freezeDuration / 1000} second. Immediately gains a shield that absorbs [success.main:${Math.round(
+            sheet.abilityPower * shieldRatio
+        )}] [info.main:(${shieldRatio * 100}% AP)] for each enemy frozen by the wave.`
     }
 
-    castAbility(): void {
+    override castAbility(): boolean | void {
+        // A lethal basic attack can still grant its victim mana after death.
+        if (!this.active || this.health <= 0) return false
+
+        const cast = this.roundEffect().bindTo(this, ["died", "destroy"])
         this.casting = true
-        this.playCastingAnimation()
-
-        const enemiesFrozen = new Set<Creature>()
-
-        const graphic = this.scene.add
-            .graphics()
-            .setDepth(this.depth + 5)
-            .setBlendMode(Phaser.BlendModes.ADD) // nice icy glow
-        const ringWidth = 16
-        const maxRadius = 260
-        const duration = 420
-
-        // keep him still during cast
         this.moveLocked = true
-
-        const resolveShield = () => {
-            graphic.destroy(true)
+        this.stopMoving()
+        cast.add(() => {
             this.moveLocked = false
             this.casting = false
+            this.castingClipPending = undefined
+        })
+        this.playCastingAnimation(cast)
+        this.releaseNova()
+    }
 
-            new MagicShieldFx(this.scene, this.x, this.y, 0.4)
-            this.gainShield(this.abilityPower * 0.75 * enemiesFrozen.size, { healer: this, source: this.abilityName })
-            this.manaLocked = true
-            this.once("shield-broken", () => {
-                this.manaLocked = false
-            })
+    private roundEffect(): Lifetime {
+        const effect = new Lifetime().bindTo(this.scene.events, ["gamestate", "shutdown", "destroy"])
+        return effect.add(this.scene.onRoundDispose(() => effect.dispose()))
+    }
+
+    private releaseNova(): void {
+        const { scene, x, y } = this
+        const enemies = scene.enemyTeam
+        const enemiesFrozen = new Set<Creature>()
+        const lifetime = this.roundEffect()
+        const wave = new FreezingNovaFx(scene, x, y, this.depth + 1)
+        lifetime.add(() => wave.destroy())
+        lifetime.add(() => enemiesFrozen.clear())
+
+        // Phaser retires completed/stopped counters itself. Only external teardown cancels a live one.
+        const finish = () => lifetime.release(cancel).dispose()
+        const cancel = () => {
+            tween.stop()
+            tween.remove()
         }
 
         const tween = this.scene.tweens.addCounter({
             from: 0,
-            to: maxRadius,
-            duration,
-            ease: "Cubic.easeOut",
-            // ease: 'Expo.easeOut'
+            to: novaRadius,
+            duration: novaDuration,
+            ease: "Sine.easeOut",
             onUpdate: (tween: Phaser.Tweens.Tween) => {
+                if (lifetime.disposed) return
                 const radius = tween.getValue() as number
+                wave.sample(x, y, radius, tween.progress)
 
-                graphic.clear()
-                graphic.lineStyle(ringWidth, 0x99ddff, 1)
-                graphic.strokeCircle(this.x, this.y, radius)
-
-                const enemies = this.scene.enemyTeam.getChildren(true, true)
-                for (const enemy of enemies) {
+                for (const enemy of enemies.getChildren(true, true)) {
+                    if (lifetime.disposed) return
                     if (!enemy.active || enemiesFrozen.has(enemy)) continue
 
-                    const distance = Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y)
+                    const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
                     if (distance <= radius) {
                         enemiesFrozen.add(enemy)
-                        new Freeze(enemy, this, 1000).start()
+                        this.freezeWithNova(scene, enemy)
                     }
                 }
             },
-            onComplete: resolveShield,
-            onStop: resolveShield,
+            onComplete: finish,
+            onStop: finish,
         })
+        lifetime.add(cancel)
+    }
 
-        this.scene.events.once("gamestate", () => {
-            tween.stop()
-        })
+    private freezeWithNova(scene: Game, enemy: Creature): void {
+        new Freeze(enemy, this, freezeDuration).start()
+        scene.perRoundFx.add(new ColdHit(scene, enemy.x, enemy.y - 15).setDepth(enemy.depth + 3))
+        if (!this.active || this.health <= 0) return
+
+        scene.perRoundFx.add(new MagicShieldFx(scene, this.x, this.y, 0.4))
+        this.gainShield(this.abilityPower * shieldRatio, { healer: this, source: this.abilityName })
     }
 
     /**
@@ -102,30 +121,41 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
      * attack has ended (impact landed, or another animation replaced it) and is decided at the end of
      * his frame update, after any animation swap of that frame (a new target plays idle) is done.
      */
-    private playCastingAnimation(): void {
+    private playCastingAnimation(cast: Lifetime): void {
         if (this.attacking) {
-            this.castingClipPending = true
+            this.castingClipPending = cast
             return
         }
-        this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
+        const key = this.castingAnimationKey()
+        const finish = (animation: Phaser.Animations.Animation) => {
+            if (animation.key === key) cast.dispose()
+        }
+        cast.on(this, "animationcomplete", finish).on(this, "animationstop", finish)
+        this.play({ key, repeat: 0 }, true)
     }
 
-    private castingClipPending = false
+    private castingClipPending: Lifetime | undefined = undefined
 
     private castingAnimationKey(): string {
         return `${this.getAnimationTextureName()}-casting-${this.facing}`
+    }
+
+    override newTarget(): void {
+        // Retargeting plays idle, which would interrupt the active casting clip.
+        if (this.casting && !this.castingClipPending) return
+        super.newTarget()
     }
 
     override update(time: number, delta: number): void {
         super.update(time, delta)
         if (!this.castingClipPending || this.attacking) return
 
-        this.castingClipPending = false
-        // Only while he is still alive and the wave is still expanding.
-        if (this.active && this.casting) this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
+        const cast = this.castingClipPending
+        this.castingClipPending = undefined
+        if (this.active && this.casting) this.playCastingAnimation(cast)
     }
 
-    tryFreezeAttacker(damage: number, attacker: Creature) {
+    tryFreezeAttacker(_damage: number, attacker: Creature) {
         if (RNG.chance() <= 10) {
             const freeze = new Freeze(attacker, this, 1000)
             freeze.start()

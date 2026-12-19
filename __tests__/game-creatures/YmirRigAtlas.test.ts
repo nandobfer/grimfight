@@ -20,6 +20,7 @@ vi.mock("phaser", () => {
 })
 
 import { Game } from "../../src/game/scenes/Game"
+import { EventBus } from "../../src/game/tools/EventBus"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Ymir } from "../../src/game/creature/classes/Ymir"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
@@ -45,7 +46,10 @@ function expectYmirAtlasAnimations(anims: FakeAnimationManager) {
     }
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+    EventBus.emit("gamestate", "idle")
+    vi.restoreAllMocks()
+})
 
 describe("Ymir plays his rig atlas (GRI-64)", () => {
     it("repeated units share every animation definition, all built from the ymir texture", () => {
@@ -88,9 +92,10 @@ describe("Ymir plays his rig atlas (GRI-64)", () => {
         expect(near.frozen).toBe(true)
         expect(far.frozen).toBeFalsy()
 
-        nova.onComplete()
+        ymir.emit("animationcomplete", { key: creatureAnimationKey("ymir", "casting", ymir.facing) })
         expect(ymir.casting).toBe(false)
         expect(ymir.moveLocked).toBe(false)
+        nova.onComplete()
         // The nova and its FX never touch Ymir's own animations.
         expect(ymirAnimations()).toEqual(before)
 
@@ -193,8 +198,31 @@ describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
 
         counters[0].onUpdate({ getValue: () => Phaser.Math.Distance.Between(ymir.x, ymir.y, target.x, target.y) })
         expect(target.frozen).toBe(true)
-        counters[0].onComplete()
+        sprite.complete()
         expect(ymir.casting).toBe(false)
+        counters[0].onComplete()
+    })
+
+    it("keeps the casting clip playing when the current target dies", () => {
+        const arena = createCombatArena()
+        const ymir = arena.addPlayer(new Ymir(arena.scene, "ymir-casting"), 100, 100)
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 130, 100)
+        const next = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 300, 100)
+        ymir.target = target
+        const sprite = observeAnimation(ymir)
+        ymir.regenMana(1000 * ymir.maxMana / ymir.manaPerSecond)
+        const key = creatureAnimationKey("ymir", "casting", ymir.facing)
+        expect(sprite.key).toBe(key)
+        sprite.advanceTo(2)
+        target.die()
+        ymir.update(16, 16)
+        expect(sprite.plays).toEqual([key])
+        expect(ymir.casting && ymir.moveLocked).toBe(true)
+        sprite.complete()
+        expect(ymir.casting || ymir.moveLocked).toBe(false)
+        ymir.update(32, 16)
+        expect(ymir.target).toBe(next)
+        arena.scene.disposeRoundResources()
     })
 
     it("shows the channel clip when the punch kills its target and he turns to another one during the wave", () => {
@@ -235,7 +263,7 @@ describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
         counters[0].onComplete()
     })
 
-    it("skips the channel clip when the wave is over before the attack ends", () => {
+    it("keeps the pending cast even if the wave ends before the attack", () => {
         const arena = createCombatArena()
         const counters: { onComplete: () => void }[] = []
         Object.assign(arena.scene.tweens, {
@@ -252,11 +280,13 @@ describe("Freezing Nova started by mana during a basic attack (GRI-64)", () => {
         const attackKey = sprite.key
         ymir.gainMana(ymir.maxMana)
         counters[0].onComplete()
-        expect(ymir.casting).toBe(false)
+        expect(ymir.casting).toBe(true)
+        expect(sprite.key).toBe(attackKey)
         sprite.complete()
         ymir.update(0, 0)
 
-        expect(sprite.plays.filter((key) => key.includes("-casting-"))).toEqual([])
-        expect(sprite.key).toBe(attackKey)
+        expect(sprite.key).toBe(creatureAnimationKey("ymir", "casting", ymir.facing))
+        sprite.complete()
+        expect(ymir.casting).toBe(false)
     })
 })

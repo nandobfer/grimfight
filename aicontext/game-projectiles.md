@@ -9,8 +9,13 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 `HolyHeal` mostra uma bênção fixa no ponto de cada cura. Healing Prayer e o trait Holy criam a bênção após curar; o voto traseiro de Lalatina a cria antes. As curas permanecem independentes inclusive quando coincidem. `FxSprite` controla reprodução, orçamento de luz e limpeza. Interromper a animação não altera a vida do aliado.
 
+### Necromancia
+`DarkSlashFx` acompanha o alvo do ataque de Zairon ou de cada acerto de Unending Despair. `MagicCircleFx` fica no ponto resolvido por `Summon.summon` para Zairon e Skeleton Necromancer ou na posição do portador ao ativar Talisman Of Ascension. Apenas o círculo pede luz dinâmica; revogá-la interrompe o tween sem interromper a animação. `FxSprite` e `FxLifecycle` liberam os efeitos ao terminar, interromper ou voltar à preparação. O ataque, a invocação e os itens resolvem suas regras independentemente dos clipes. O fim do selo não remove a criatura.
+
 ### Flechas em atlas
-`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
+`Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum.
+
+`SoulKnife` usa `fx-soul-knife`. `SoulKnifeCombatGeometry` preserva o círculo legado em coordenadas do mundo após a aplicação da escala e da âncora. A lâmina acompanha a velocidade atual, conserva a última orientação quando para e repousa no primeiro quadro durante o fade na parede. A luz psíquica usa o orçamento da cena; o rastro já faz parte do atlas. `Freud.landAttack` mantém o acerto, o crítico e o escudo da Mente Afiada. Mente Ágil muda o próximo ataque sem redirecionar as lâminas em voo.
 
 Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A emissão própria do Silver Bolt continua sob responsabilidade da Vania. Canvas exibe o atlas sem iluminação.
 
@@ -47,6 +52,10 @@ Projéteis podem optar pelo sistema de visual registrado usando `EffectVisualReg
 
 O comportamento legado permanece como padrão. Classes existentes que criam animações manualmente ou usam imagens estáticas não precisam migrar até que seus assets sejam substituídos por SVGs padronizados.
 
+### Freezing Nova
+
+`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso de cada onda de Ymir. A escala acompanha o raio real em coordenadas de mundo, com centro fixo no lançamento. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato e `Freeze` administra a prisão compartilhada de `Frozen`, inclusive após a morte do conjurador. Cada congelamento da onda concede ao Ymir vivo um escudo imediato e um pulso de `MagicShieldFx` em sua posição atual, sem bloquear mana.
+
 ### Feedback de proteção mágica
 
 Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam `MagicShieldFx` na posição de cada destinatário. A chave `magic_shield` resolve o atlas `magic-shield` pelo `EffectVisualRegistry`. Cada pulso usa a escala do chamador, não segue o alvo e termina pelo ciclo normal de `FxSprite`, independentemente das outras ativações. `CreatureCombat` controla ganho, absorção e quebra; o desbloqueio da mana continua nas habilidades. O clipe não cria área de bloqueio ou luz dinâmica.
@@ -63,7 +72,7 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 ### Types Of Projectiles
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.
 *   **Piercing slash:** `DarkCleave` usa uma textura de meia-lua gerada por `Graphics` no preload. A colisão varre o deslocamento entre frames, limita o percurso à primeira parede e aplica o fluxo de dano da habilidade de Clover uma única vez por inimigo ou minion. A morte do alvo original não interrompe o voo; encerramento de combate, morte ou destruição do dono e shutdown da cena limpam o disparo.
-*   **Graphic-backed:** `Snowball` usa o ciclo de colisão do `Projectile` base com uma textura mínima de hitbox, mas renderiza a bola de neve com `Phaser.Graphics` sincronizado ao projétil. O gráfico gira durante o voo, causa dano frio ao colidir e deve remover listener de `update`, luz e gráfico no destroy.
+*   **Snowball:** o `Projectile` invisível mantém textura física própria e o contato frio. O sprite do FX Rig recebe a iluminação da cena, segue a origem após o passo Arcade e aponta no sentido da velocidade. Giro e pó já estão no atlas. `ProjectileLifecycle` libera o sprite, o listener de `postupdate` e a iluminação ao fim do voo, mesmo quando o conjurador já morreu.
 *   **Bounce:** `HolyShield` consulta `getRemainingTargets()` após o impacto, redireciona o voo para o inimigo ativo mais próximo e desconta um ricochete.
 *   **Eletricidade:** a cadeia de Statikk e Rodolfo é instantânea, sem corpo de projétil (ver `game-creatures.md`). `Game.onHitFx` centraliza `LightningHit` para as fontes elétricas. O clarão pertence a `perRoundFx` e não resolve dano.
 *   **Status Imbuement:** Alguns projéteis aplicam debuffs paralelos ao acerto. Por exemplo, versões aprimoradas do `HolyShield` geram e aplicam um `Dot` passivo nos alvos atingidos.

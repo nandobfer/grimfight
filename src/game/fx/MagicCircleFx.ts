@@ -1,14 +1,16 @@
-// src/game/FireHit.ts
 import { FxSprite } from "./FxSprite"
-import { Game } from "../scenes/Game"
+import type { Game } from "../scenes/Game"
+import { necromancyVisuals } from "./visual/EffectVisualRegistry"
 
 export class MagicCircleFx extends FxSprite {
     constructor(scene: Game, x: number, y: number) {
-        super(scene, x, y, "magic_circle2", 0.5)
+        super(scene, x, y, necromancyVisuals.circle.textureKey, 1)
+        this.setScale(this.scaleX * 0.5)
 
         this.addLightEffect({
-            color: 0xFFE6FF, // or 0xF46794
-            intensity: 20,
+            // The light sits at the summon’s feet. Keep its silhouette legible in WebGL.
+            color: 0xad7aff,
+            intensity: 2,
             radius: 45,
             duration: 100,
         })

@@ -91,6 +91,76 @@
       "w": 372,
       "h": 1584
     },
+    "dark-slash": {
+      "rgba": 474784,
+      "png": 48172,
+      "json": 3333,
+      "w": 148,
+      "h": 802
+    },
+    "magic-circle": {
+      "rgba": 1368576,
+      "png": 320363,
+      "json": 7117,
+      "w": 192,
+      "h": 1782
+    },
+    "froststrike": {
+      "rgba": 1649472,
+      "png": 305182,
+      "json": 6614,
+      "w": 528,
+      "h": 781
+    },
+    "froststrike-wide": {
+      "rgba": 1643688,
+      "png": 413020,
+      "json": 6783,
+      "w": 1234,
+      "h": 333
+    },
+    "icespike": {
+      "rgba": 876480,
+      "png": 184746,
+      "json": 3547,
+      "w": 1245,
+      "h": 176
+    },
+    "froststrike-rim": {
+      "rgba": 2396304,
+      "png": 46400,
+      "json": 2112,
+      "w": 774,
+      "h": 774
+    },
+    "freezing-nova": {
+      "rgba": 3462120,
+      "png": 734109,
+      "json": 4409,
+      "w": 1467,
+      "h": 590
+    },
+    "snowball": {
+      "rgba": 479232,
+      "png": 41618,
+      "json": 6334,
+      "w": 1872,
+      "h": 64
+    },
+    "protective-frost": {
+      "rgba": 1534272,
+      "png": 310153,
+      "json": 6615,
+      "w": 488,
+      "h": 786
+    },
+    "soul-knife": {
+      "rgba": 238928,
+      "png": 36260,
+      "json": 6343,
+      "w": 218,
+      "h": 274
+    },
     "holybolt": {
       "rgba": 280120,
       "png": 65812,
@@ -113,5 +183,5 @@
       "h": 155
     }
   },
-  "includingTorch": 14515100
+  "includingTorch": 28638956
 }

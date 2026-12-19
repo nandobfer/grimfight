@@ -12,6 +12,23 @@
 
 Quando há vaga no orçamento WebGL, `Holybolt` ilumina o piso com uma luz dourada pulsante. Ele usa o listener de `Projectile` no evento `postupdate`, depois que o Arcade aplica o deslocamento do sprite e antes da renderização. A revogação ou o descarte libera luz, tween e listener. No Canvas, no Econômico ou sem vaga, permanece o halo do atlas.
 
+## Lâmina psíquica de Freud (GRI-123)
+
+`soulKnifeVisual` registra `soul-knife` como `fx-soul-knife` para voo. A adaga aponta para a direita e ocupa um quadro lógico de 56 × 20 a 2×, com âncora (0,75; 0,5). O ciclo de 16 quadros a 30 FPS combina facetas, fio, núcleo pulsante e rastro semeado em `parts/psychic.ts`. O quadro zero também é a pose cravada, sem rastro. A rotação segue a velocidade e o círculo de contato permanece no eixo do mundo, independente da arte e de `fx-arrow`. [Comparações e reprodução](evidence/gri-123/README.md).
+
+## Necromancia (GRI-118)
+
+`necromancyVisuals` registra `dark-slash` (`dark_slash`, contato) e `magic-circle` (`magic_circle2`, invocação). Os dois usam peças de `assets-src/fx/parts/necromancy.ts`, variações semeadas offline, quadro lógico de 192 × 192 e reprodução única a 15 FPS. [Capturas e medições](evidence/gri-118/README.md).
+
+- O corte começa no contato, atravessa o alvo e se divide em lascas ao longo de sete quadros. A origem é (0,5; 0,75) e a escala aparente é 0,4. Só a posição acompanha o alvo, via `FxSprite`.
+- O selo mantém origem central, escala aparente 0,5 e ponto fixo por 17 quadros. Gire os traços dentro da projeção elíptica e concentre o brilho nos anéis: o sprite mantém a profundidade de FX, acima da fileira. A iluminação opcional complementa o contraste do atlas.
+
+## Jacrost (GRI-121)
+
+`parts/snow.ts` combina pó emitido em ciclos inteiros com curvas de vento e os cristais de `parts/ice.ts`. No atlas `snowball`, o núcleo gira sob o reflexo e a esteira aponta para trás. O sprite auxiliar segue a velocidade em `postupdate`; a textura `snowball-projectile-hitbox` continua independente, inclusive o deslocamento original do círculo Arcade.
+
+`protective-frost` é uma rajada em loop. `ProtectiveFrostFx` distribui as fases pela arena; a primeira faixa pertence a `perRoundFx` e o descarte de qualquer faixa encerra o conjunto. Jacrost mantém o tween, o impacto global e a interrupção. O fim do clipe não aplica estados. Contato, proteção e prisão continuam em `ColdHit`, `MagicShieldFx` e `Frozen`. [Comparação e reprodução](evidence/gri-121/README.md).
+
 ## Criar um efeito
 
 1. Crie `assets-src/fx/<id>/<id>.fx.ts` exportando `FxRigDefinition`. Veja `firehit` para um único impacto, `fireball` para loop direcional e `explosion` para fases sobrepostas. `width` e `height` são pixels do mundo; `resolution` multiplica a densidade do atlas. A âncora normalizada é o ponto colocado em `(x,y)` e a origem local dos desenhos. Oriente projéteis para a direita.
@@ -41,6 +58,16 @@ O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle`
 ## Gelo
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).
+
+### Arthas
+
+`froststrike` e `froststrike-wide` compartilham o corte de `parts/froststrike.ts`. A segunda composição acrescenta um contra-arco e fraturas mais densas. A lâmina gira e o sprite auxiliar `froststrike-rim` permanece alinhado aos eixos até o descarte do corte amplo. Ele sinaliza os quatro lados sem corpo físico ou luz adicional. `applyCombatBounds` fixa o quadrado de mundo no ponto da conjuração, depois da correção de resolução. O relógio dos overlaps reproduz os passos do clipe antigo, inclusive nas entradas tardias. Cada instância mantém seu próprio conjunto de atingidos, compartilhado pelos dois grupos.
+
+`icespike` aponta para a direita na fonte e gira para cima em `IceSpike`. Dimensione pelos dois eixos do alvo antes da rotação. O dano continua na conjuração, inclusive em sorteios repetidos. [Reprodução e comparação no tabuleiro](evidence/gri-119/README.md).
+
+### Onda radial de Ymir
+
+`freezing-nova` mantém a frente luminosa em `NOVA_FRONT_RATIO` da largura original. `FreezingNovaFx` usa a largura lógica multiplicada pela resolução, antes do recorte. O valor interpolado do contador de combate determina o raio; o progresso temporal seleciona o quadro de formação e fragmentação. `createAnimation` valida e registra o clipe, mas o sprite é amostrado diretamente, sem reprodução autônoma. O atlas inclui geada e estilhaços; o contato reutiliza `ColdHit`. Veja a [comparação no tabuleiro](evidence/gri-120/README.md).
 
 ## Veneno: aplicação e contato
 

@@ -172,6 +172,7 @@ import { Archer } from "../../src/game/creature/classes/Archer"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { Holybolt } from "../../src/game/objects/Projectile/Holybolt"
+import { Snowball } from "../../src/game/objects/Projectile/Snowball"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
@@ -256,7 +257,10 @@ function makeScene() {
                 return { remove: () => timers.delete(timer) }
             },
         },
-        add: { existing: () => undefined },
+        add: {
+            existing: () => undefined,
+            sprite: (x: number, y: number, key: string): Phaser.GameObjects.Sprite => new Phaser.Physics.Arcade.Sprite(scene as never, x, y, key),
+        },
         physics: {
             add: {
                 existing(object: { body?: unknown }) {
@@ -431,7 +435,11 @@ describe("Projectile walls", () => {
             expect(projectile.pipeline).toBe("Light2D")
             expect(projectile.anims.stop).toHaveBeenCalledOnce()
             expect(projectile.setFrame).toHaveBeenCalledWith("arrow-0")
-        } else expect(projectile.sprite).toBe("arrow")
+        } else {
+            expect(projectile.sprite).toBe("fx-soul-knife")
+            expect(projectile.anims.stop).toHaveBeenCalledOnce()
+            expect(projectile.setFrame).toHaveBeenCalledWith("soul-knife-0")
+        }
         expect(projectile.body.velocity).toEqual({ x: 0, y: 0 })
         expect(projectile.active).toBe(false)
         expect(live().lights).toBe(0)
@@ -487,6 +495,7 @@ describe("Projectile walls", () => {
         ["IceShard", IceShard],
         ["Holybolt", Holybolt],
         ["SoulKnife", SoulKnife],
+        ["Snowball", Snowball],
     ] as const)("%s that misses is discarded by the flight limit while combat goes on", (_name, Kind) => {
         const { scene, advance, live } = makeScene()
         const owner = makeOwner(scene)
@@ -543,7 +552,7 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it.each([Arrow,Holybolt])("Edno intercepts %s and releases its flight resources while the shield is still up", (Kind) => {
+    it.each([Arrow, Snowball, SoulKnife, Holybolt])("Edno intercepts %s and releases its flight resources while the shield is still up", Kind => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
         Object.assign(scene.add, {
@@ -555,7 +564,7 @@ describe("Projectile hits and trajectory", () => {
         const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
         const shieldOnly = live()
         const arrow = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
-        expect(arrow.anims.isPlaying).toBe(true)
+        if (!(arrow instanceof Snowball)) expect(arrow.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(arrow)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
         if (arrow instanceof Holybolt) expect(live().lights).toBe(shieldOnly.lights + 1)
@@ -574,7 +583,7 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it.each([Arrow,Holybolt])("%s keeps flying after the clip stops and turns with a deflection without changing velocity", (Kind) => {
+    it.each([Arrow, SoulKnife, Holybolt])("%s keeps flying after the clip stops and turns with a deflection without changing velocity", Kind => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)
         const owner = makeOwner(scene, [enemy])
@@ -682,6 +691,23 @@ function expectHeading(projectile: Projectile, from: { x: number; y: number }, t
 }
 
 describe("Round end during flight", () => {
+    it("disposes both flying and lodged knives on idle, even with late overlaps", () => {
+        const { scene, advance, hitWall, hit, live } = makeScene()
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const knives = [0, 1].map(angle => new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(angle, 0, 0))
+        hitWall(knives[0])
+        const delay = flightLimit(knives[1]) + PROJECTILE_WALL_LINGER_MS
+        EventBus.emit("gamestate", "idle")
+        expect(live()).toEqual(clean)
+        for (const knife of knives) {
+            hit(knife, enemy)
+            knife.destroy()
+        }
+        advance(delay)
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        expect(live()).toEqual(clean)
+    })
     it("removes projectiles in flight and never lets them launch or hit again", () => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)
@@ -739,6 +765,32 @@ describe("Projectile light under a graphics preset switch", () => {
         return controller
     }
 
+    it.each(["wall", "minion", "team", "clear"])("snowball keeps flying after light revocation until %s", async (end) => {
+        const { scene, live, recordsOf, hitWall } = makeScene()
+        const controller = await attachController(scene, "high")
+        const enemy = makeEnemy(100), owner = makeOwner(scene, [enemy])
+        const shot = new Snowball(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0)
+        owner.emit("died")
+        expect(live().lights).toBe(1)
+        controller.setPreset("low")
+        expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 1 })
+        expect(shot.active).toBe(true)
+        if (end === "wall") {
+            hitWall(shot)
+            hitWall(shot)
+            expect(scene.onHitFx).toHaveBeenCalledOnce()
+        } else if (end === "clear") scene.clearFloor()
+        else {
+            const contact = recordsOf(shot, "overlap")[end === "team" ? 0 : 1].callback
+            contact(shot, enemy)
+            contact(shot, enemy)
+            expect(owner.onAttackLand).toHaveBeenCalledWith("cold", enemy)
+            expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        }
+        expect(live()).toEqual(clean)
+        controller.dispose()
+    })
+
     it("arrows receive scene light without leasing a light across presets", async () => {
         const { scene, live } = makeScene()
         const controller = await attachController(scene, "high")
@@ -751,6 +803,25 @@ describe("Projectile light under a graphics preset switch", () => {
             expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 0 })
         }
         arrow.destroy()
+        controller.dispose()
+    })
+
+    it("keeps a knife visible and able to hit minions when the light budget is full", async () => {
+        const { scene, live, recordsOf, hit } = makeScene()
+        const controller = await attachController(scene, "normal")
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const knives = Array.from({ length: controller.lightBudget.capacity + 1 }, () =>
+            new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0))
+        const knife = knives.at(-1)!
+        expect(live().lights).toBe(controller.lightBudget.capacity)
+        expect(knife.light).toBeUndefined()
+        expect(knife.visible && knife.anims.isPlaying).toBe(true)
+        recordsOf(knife, "overlap")[1].callback(knife, enemy)
+        hit(knife, makeEnemy(200))
+        expect(owner.onAttackLand).toHaveBeenCalledExactlyOnceWith("dark", enemy)
+        scene.clearFloor()
+        expect(live()).toEqual(clean)
         controller.dispose()
     })
 

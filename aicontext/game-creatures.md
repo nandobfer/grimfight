@@ -17,7 +17,7 @@ Archer é um personagem jogável registrado como `laherce`. Ele mantém ataque b
 A habilidade cria projéteis independentes, configura o dano no `onHit` de cada flecha e usa o cálculo padrão de dano do `Creature`. A regra deve permanecer na classe do personagem e nos projéteis, sem mover a lógica de combate para UI.
 
 ### Arthas
-Arthas é um personagem jogável registrado como `arthas`, ligado às identidades de nobreza, gelo e morte. Ele possui lifesteal passivo e uma sequência de conjurações de `Frost Strike` que alterna entre golpe no alvo, golpe em área frontal e pilares de gelo em inimigos.
+Arthas é um personagem jogável registrado como `arthas`, ligado às identidades de nobreza, gelo e morte. Ele possui lifesteal passivo e uma sequência de conjurações de `Frost Strike` que alterna entre cortes sucessivos, corte ampliado e pilares de gelo em inimigos. Cada corte nasce no alvo atual e mantém sua área fixa. Os overlaps da equipe e das invocações compartilham o controle de acertos por corte. A janela usa tempo de combate independente do atlas. Nos pilares, `Arthas.castAbility` aplica o dano por sorteio e `IceSpike` apenas representa a erupção ajustada ao porte do alvo. Os efeitos usam a família `iceVisuals` e são liberados na interrupção ou no fim da rodada.
 
 A classe mantém um contador de casts para avançar a sequência e reseta esse estado em `refreshStats`. O efeito visual de luz (`FollowingLight`) acompanha o personagem durante o ciclo de vida dentro do orçamento de luzes do preset gráfico, é readquirido ao trocar de preset e remove listener, tween e luz quando o personagem é destruído.
 
@@ -165,7 +165,7 @@ Sua habilidade escolhe aliados ativos priorizando menor proporção de vida e re
 ### Jacrost
 Jacrost é um personagem jogável registrado como `jacrost`, ligado às identidades de suporte, neve e controle. Ele usa `Snowball` no ataque básico à distância e participa das traits `Cleric` e `Winter`.
 
-Sua habilidade `Geada Protetora` cria uma rajada visual de névoa, neve e vento atravessando o board. No meio da animação, aliados ativos recebem escudo calculado pelo fluxo padrão de dano do caster para preservar AP atual, variação e crítico, enquanto inimigos ativos recebem `Freeze` temporário. O FX deve limpar graphic, tween e listeners ao completar, ao ser interrompido por mudança de estado ou quando Jacrost deixa o combate.
+Na `Geada Protetora`, Jacrost controla o tween e consulta os dois times, incluindo invocações, uma única vez ao cruzar o meio da conjuração. Aliados ativos recebem escudos individuais pelo cálculo padrão de AP, variação e crítico; inimigos ativos recebem `Freeze`. `ProtectiveFrostFx` posiciona rajadas do atlas conforme a arena e o progresso. A frente de neve não escolhe alvos. Interromper a conjuração libera faixas, tween, listeners e travas sem desfazer os estados já aplicados.
 
 O visual de Jacrost vem do atlas do rig de criaturas. Ele alterna os dois ataques padrão do atlas por unidade (`attackVariantAt`), sem consumir o gerador de gameplay; a `Snowball` sai no quadro de impacto que o visual ativo declara.
 
@@ -272,7 +272,9 @@ O disparo especial configura pipeline de luz, adiciona light vinculada ao projé
 ### Ymir
 Ymir é um personagem jogável registrado como `ymir`. Ele possui passiva de congelar atacantes conforme chance configurada e uma habilidade ativa que emite uma onda congelante ao redor de si.
 
-`castAbility` trava movimento durante a onda, congela inimigos atingidos, concede escudo ao resolver a habilidade e registra cleanup para mudança de `gamestate`. O listener de dano recebido é removido quando Ymir é destruído.
+`castAbility` solta a onda imediatamente na posição de lançamento. Se houver um ataque em curso, apenas o clipe de conjuração aguarda o fim do ataque. Ao terminar ou interromper o clipe, Ymir volta a andar, atacar e regenerar mana, mesmo com escudo ativo.
+
+Cada onda usa seu próprio contador para desenhar `FreezingNovaFx` e consultar os inimigos no raio atual. Cada alvo recebe congelamento e contato uma vez por onda. Enquanto vivo, Ymir recebe escudo com base no AP atual a cada congelamento da onda. A morte encerra a conjuração e preserva as ondas em curso. A conclusão ou parada do contador libera apenas a respectiva onda; a mudança de estado, o descarte da rodada e o encerramento da cena limpam os recursos pendentes. O listener de dano recebido é removido quando Ymir é destruído.
 
 ### Yue
 Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e `Incendiary`. Ela usa os assets duplicados de Megumin como base visual, usa mana para conjurar sua habilidade e mantém um ataque básico à distância com `Fireball`.

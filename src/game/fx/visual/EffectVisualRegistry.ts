@@ -29,6 +29,11 @@ export const iceVisuals = {
     coldhit: new JsonAtlasEffectVisualDefinition("coldhit", "fx-coldhit", "contact"),
     blizzard: new JsonAtlasEffectVisualDefinition("blizzard", "fx-blizzard", "storm"),
     frozen: new JsonAtlasEffectVisualDefinition("frozen", "fx-frozen", "prison"),
+    froststrike: new JsonAtlasEffectVisualDefinition("froststrike", "fx-froststrike", "cut"),
+    froststrikeWide: new JsonAtlasEffectVisualDefinition("froststrike-wide", "fx-froststrike-wide", "cut"),
+    icespike: new JsonAtlasEffectVisualDefinition("icespike", "fx-icespike", "eruption"),
+    froststrikeRim: new JsonAtlasEffectVisualDefinition("froststrike-rim", "fx-froststrike-rim", "rim"),
+    freezingNova: new JsonAtlasEffectVisualDefinition("freezing-nova", "fx-freezing-nova", "wave"),
 }
 export const poisonVisuals = {
     attack: new JsonAtlasEffectVisualDefinition("poison-attack", "poison_attack", "application"),
@@ -38,12 +43,20 @@ export const lightningVisuals = {
     chainlightning: new JsonAtlasEffectVisualDefinition("chainlightning", "fx-chainlightning", "connection"),
     lightninghit: new JsonAtlasEffectVisualDefinition("lightninghit", "fx-lightninghit", "contact"),
 }
+export const necromancyVisuals = {
+    slash: new JsonAtlasEffectVisualDefinition("dark-slash", "dark_slash", "contact"),
+    circle: new JsonAtlasEffectVisualDefinition("magic-circle", "magic_circle2", "summon"),
+}
+export const snowVisuals = {
+    snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
+    frost: new JsonAtlasEffectVisualDefinition("protective-frost", "fx-protective-frost", "storm"),
+}
 export const holyVisuals = {
     bolt: new JsonAtlasEffectVisualDefinition("holybolt", "holybolt", "flight"),
     heal: new JsonAtlasEffectVisualDefinition("holy-heal", "holy_beam", "healing"),
     hit: new JsonAtlasEffectVisualDefinition("holy-hit", "fx-holyhit", "contact"),
 }
-for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, holyVisuals]) {
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, holyVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
 
@@ -52,3 +65,6 @@ EffectVisualRegistry.register(arrowVisual.textureKey, arrowVisual)
 
 export const magicShieldVisual = new JsonAtlasEffectVisualDefinition("magic-shield", "magic_shield", "activation")
 EffectVisualRegistry.register(magicShieldVisual.textureKey, magicShieldVisual)
+
+export const soulKnifeVisual = new JsonAtlasEffectVisualDefinition("soul-knife", "fx-soul-knife", "flight")
+EffectVisualRegistry.register(soulKnifeVisual.textureKey, soulKnifeVisual)

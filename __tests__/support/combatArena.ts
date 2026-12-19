@@ -56,6 +56,8 @@ export function createCombatArena(options: ArenaOptions = {}) {
     Object.assign(scene, {
         state: options.state ?? "fighting",
         endingRound: false,
+        roundLifetime: undefined,
+        add: permissive({ sprite: (x: number, y: number, key: string, frame: string) => new Phaser.GameObjects.Sprite(scene, x, y, key, frame) }),
         manualGameSpeed: 1,
         fastVictory: false,
         floor: 1,
