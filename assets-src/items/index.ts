@@ -54,6 +54,10 @@ import { crownguard } from './protection/crownguard.ts'
 import { protectorsvow } from './protection/protectorsvow.ts'
 import { evenshroud } from './protection/evenshroud.ts'
 import { steadfastheart } from './protection/steadfastheart.ts'
+import { shojin } from './polearms/shojin.ts'
+import { hullcrusher } from './polearms/hullcrusher.ts'
+import { titanichydra } from './polearms/titanichydra.ts'
+import { strikersflail } from './polearms/strikersflail.ts'
 
 export function registerRigs(...entries: Record<string, ItemRig>[]): Readonly<Record<string, ItemRig>> {
     const rigs: Record<string, ItemRig> = Object.create(null)
@@ -78,4 +82,5 @@ export const itemRigs = registerRigs(
     {vest}, {bramblevest}, {gargoylestoneplate}, {warmog}, {spiritvisage}, {unendingdespair},
     {cloak}, {belt}, {nightedge}, {quicksilver}, {rabadon}, {sunfire},
     {titanresolve}, {adaptivehelm}, {crownguard}, {protectorsvow}, {evenshroud}, {steadfastheart},
+    {shojin}, {hullcrusher}, {titanichydra}, {strikersflail},
 )
