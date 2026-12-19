@@ -56,6 +56,7 @@ vi.stubGlobal("Phaser", {
 })
 afterAll(() => vi.unstubAllGlobals())
 
+import { fxTextures } from '../support/fxTextures'
 const gasAtlas = JSON.parse(readFileSync("public/assets/particles/rig/saulo-poison-gas.json", "utf8"))
 
 class FakeGasSprite {
@@ -95,12 +96,13 @@ function setup() {
         events: new EventEmitter(),
         onRoundDispose: () => vi.fn(),
         state: "fighting", enemyTeam: { getChildren: () => [enemy] }, arenaBounds:{left:0,top:0,right:200,bottom:150},
-        grid: { cellW: 50, cellH: 50, cols: 4, rows: 3, cellToCenter: () => ({ x: 25, y: 25 }) },
+        grid: { cellW: 50, cellH: 50, cols: 4, rows: 3, cellToCenter: () => ({ x: 25, y: 25 }),
+            worldToCell: () => ({row: 1}), geometry: () => ({ top: 0, cellH: 50, rows: 3 }) },
         physics: { velocityFromAngle: (degrees: number, speed: number, velocity: { x: number; y: number }) => {
             velocity.x = Math.cos(degrees * Math.PI / 180) * speed
             velocity.y = Math.sin(degrees * Math.PI / 180) * speed
         } },
-        textures: { get: () => ({ customData: gasAtlas, has: (name: string) => name in gasAtlas.frames }) },
+        textures: fxTextures,
         anims: new FakeAnimationManager(),
         add: {
             sprite: (x: number, y: number) => {
@@ -129,16 +131,16 @@ describe("Saulo runaway movement", () => {
         saulo.update(0, 2)
         saulo.x += SAULO_GAS_EMIT_DISTANCE - 1
         saulo.update(0, interval - 1)
-        expect(sprites).toHaveLength(1)
+        expect(sprites).toHaveLength(2)
         saulo.x++
         saulo.update(0, 0)
-        expect(sprites).toHaveLength(2)
+        expect(sprites).toHaveLength(4)
         saulo.x += SAULO_GAS_EMIT_DISTANCE + 1
         saulo.update(0, interval)
-        expect(sprites).toHaveLength(3)
+        expect(sprites).toHaveLength(6)
         scene.events.emit("update", 0, SAULO_GAS_CLOUD_DURATION_MS)
         saulo.update(0, interval)
-        expect(sprites).toHaveLength(4)
+        expect(sprites).toHaveLength(8)
     })
     it("turns immediately at a wall with a pursuer behind him and runs across the arena again", () => {
         const { saulo } = setup()
@@ -188,7 +190,7 @@ describe("Saulo runaway movement", () => {
     it("keeps a cloud alive until its configured lifetime and cleans it when expired", () => {
         const { saulo, scene, sprites, added, removed } = setup()
         saulo.update(0, SAULO_GAS_EMIT_INTERVAL_MS)
-        expect(sprites).toHaveLength(1)
+        expect(sprites).toHaveLength(2)
         expect(added).toContain(sprites[0])
         expect(added).toEqual(sprites)
         // A nuvem nasce com idade zero; seu ciclo segue o update da cena,

@@ -4,6 +4,7 @@ import {
     SAULO_POISON_GAS_DEPTH,
     gasAtlasScale,
     gasFrameIndex,
+    gasFrontPlacement,
     gasVisualRotation,
     type SauloGasAtlasMeta,
     type SauloGasCloud,
@@ -15,51 +16,61 @@ interface GasAtlasData {
     animations: { play: string[] }
 }
 
-interface GasEntry {
+interface GasPlane {
     sprite: Phaser.GameObjects.Sprite
     frame: number
+    frames: string[]
 }
 
 export class SauloPoisonGasFx {
     private readonly scene: Game
-    private readonly frames: string[]
-    private readonly spriteScale: number
-    private readonly entries = new Map<SauloGasCloud, GasEntry>()
+    private readonly entries = new Map<SauloGasCloud, [GasPlane, GasPlane]>()
     private sequence = 0
     private destroyed = false
 
     constructor(scene: Game) {
         this.scene = scene
-        const visual = poisonVisuals.gas
-        const data = scene.textures.get(visual.textureKey).customData as GasAtlasData
-        this.frames = data.animations.play
-        this.spriteScale = gasAtlasScale(data.meta)
     }
 
     add(cloud: SauloGasCloud): void {
         if (this.destroyed || this.entries.has(cloud)) return
-        const visual = poisonVisuals.gas
-        const sprite = this.scene.add.sprite(cloud.x, cloud.y, visual.textureKey, visual.firstFrame)
+        const {x, y} = cloud
+        const angle = gasVisualRotation(this.sequence++, x, y)
+        const grid = this.scene.grid
+        const placement = gasFrontPlacement(angle, y, grid.worldToCell(x, y)?.row, grid.geometry())
+        const back = this.plane(poisonVisuals.gas, x, y, cloud.age)
+        back.sprite.setDepth(SAULO_POISON_GAS_DEPTH).setRotation(angle)
+        const front = this.plane(poisonVisuals.gasFront, x + placement.offsetX, y + placement.offsetY, cloud.age, placement.height)
+        front.sprite.setDepth(placement.depth)
+        front.sprite.alpha = placement.alpha
+        front.sprite.flipX = placement.flip
+        this.entries.set(cloud, [back, front])
+    }
+
+    private plane(visual: typeof poisonVisuals.gas, x: number, y: number, age: number, height = 1): GasPlane {
+        const data = this.scene.textures.get(visual.textureKey).customData as GasAtlasData
+        const frames = data.animations.play
+        const frame = gasFrameIndex(age, SAULO_GAS_CLOUD_DURATION_MS, frames.length)
+        const sprite = this.scene.add.sprite(x, y, visual.textureKey, frames[frame])
         visual.createAnimation(sprite)
         this.scene.perRoundFx.add(sprite)
-        sprite
-            .setDepth(SAULO_POISON_GAS_DEPTH)
-            .setScale(this.spriteScale)
-            .setRotation(gasVisualRotation(this.sequence++, cloud.x, cloud.y))
-        const frame = gasFrameIndex(cloud.age, SAULO_GAS_CLOUD_DURATION_MS, this.frames.length)
-        if (frame !== 0) sprite.setFrame(this.frames[frame])
-        this.entries.set(cloud, { sprite, frame })
+        const scale = gasAtlasScale(data.meta)
+        sprite.setScale(scale, scale * height)
+        return { sprite, frame, frames }
     }
 
     sync(clouds: readonly SauloGasCloud[]): void {
         if (this.destroyed) return
         for (const cloud of clouds) {
             const entry = this.entries.get(cloud)
-            if (!entry || entry.sprite.active === false || !entry.sprite.scene) continue
-            const next = gasFrameIndex(cloud.age, SAULO_GAS_CLOUD_DURATION_MS, this.frames.length)
-            if (next === entry.frame) continue
-            entry.frame = next
-            entry.sprite.setFrame(this.frames[next])
+            if (!entry) continue
+            for (const plane of entry) {
+                if (plane.sprite.active === false || !plane.sprite.scene) continue
+                const next = gasFrameIndex(cloud.age, SAULO_GAS_CLOUD_DURATION_MS, plane.frames.length)
+                if (next === plane.frame) continue
+                plane.frame = next
+                plane.sprite.setFrame(plane.frames[next])
+            }
         }
     }
 
@@ -68,14 +79,14 @@ export class SauloPoisonGasFx {
         const entry = this.entries.get(cloud)
         if (entry) {
             this.entries.delete(cloud)
-            this.release(entry.sprite)
+            for (const plane of entry) this.release(plane.sprite)
         }
     }
 
     destroy(): void {
         if (this.destroyed) return
         this.destroyed = true
-        for (const entry of this.entries.values()) this.release(entry.sprite)
+        for (const entry of this.entries.values()) for (const plane of entry) this.release(plane.sprite)
         this.entries.clear()
     }
 

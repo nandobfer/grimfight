@@ -5,10 +5,21 @@ import {
     SAULO_POISON_GAS_DEPTH,
     gasAtlasScale,
     gasFrameIndex,
+    gasFrontPlacement,
     gasVisualRotation,
 } from "../../src/game/fx/SauloPoisonGasGeometry"
 
 describe("Saulo poison gas visual geometry", () => {
+    it('places the low veil between rows, including row zero and off-grid emissions', () => {
+        const grid = {top: 20, cellH: 50, rows: 5}
+        for (const [y, row, expected] of [[0, undefined, 0], [220, 0, 0], [125, 2, 2], [300, undefined, 4]] as const) {
+            const pose = gasFrontPlacement(1, y, row, grid)
+            expect(pose.depth).toBe(expected + .5)
+            expect(pose.height).toBeGreaterThan(0)
+            expect(pose.alpha).toBeLessThan(1)
+            expect(pose).toEqual(gasFrontPlacement(1, y, row, grid))
+        }
+    })
     it("derives the frame from the logical age and clamps at expiration", () => {
         const frames = 20
         expect(gasFrameIndex(0, SAULO_GAS_CLOUD_DURATION_MS, frames)).toBe(0)

@@ -1,5 +1,21 @@
 # GRI-134 · Poison Gas do Saulo
 
+## Versão 3 — vapor em duas profundidades
+
+Comparação com `7ecfeafd` à esquerda: [Masmorra, Canvas](v3/canvas.webp) · [Catedral Congelada, WebGL](v3/webgl.webp). No pico de 41 nuvens veja a mesma cena com [posterior](v3/back.png), [frontal](v3/front.png), [ambos](v3/both.png) e [raios lógicos](v3/crossing-radius.png). A amostra de profundidade em `after.peakCost` registrou fundo, criatura e frente em −1,5 / 2 / 2,5, nos índices 9 / 63 / 65 da lista de desenho. A fileira segue a posição da emissão. Os dois planos se misturam por transparência normal. A densidade foi calibrada no atlas, sem consultas de vizinhança durante a partida.
+
+[Fundo isolado](v3/isolated.png) · [Raio](v3/isolated-radius.png) · [Travessia](v3/after-canvas-25.png) · Dissipação após a morte [início](v3/after-canvas-66.png) e [fim](v3/after-canvas-71.png). Folhas: posterior [1×](v3/saulo-poison-gas-1.png) / [4×](v3/saulo-poison-gas-4.png), frontal [1×](v3/saulo-poison-gas-front-1.png) / [4×](v3/saulo-poison-gas-front-4.png).
+
+### Custo e reprodução
+
+[Fileiras distintas](v3/after-canvas-6.png) · [Inimigos parados no rastro](v3/after-canvas-13.png). O teste de sensibilidade detectou as doze mutações em cópias temporárias: frente atrás da unidade, sobre a HUD ou na fileira errada; disco uniforme; perda da ascensão; contração da massa; dose dupla; dano dependente do sprite; limpeza na morte; pulso depois do descarte; sorteio global e plano residual. Para as três alterações de arte, o teste rodou sem a comparação com o PNG salvo. O ensaio de contração revelou que os fragmentos podiam mascarar a perda do corpo da nuvem; o teste agora mede também a massa da faixa intermediária.
+
+O posterior passou de 625.872 para 602.040 bytes RGBA. Novo atlas `saulo-poison-gas-front`: 145.488 bytes. Inventário 37.407.628 → 37.529.284 bytes (+121.656, total acima de 30 MiB). Uma pré-carga por atlas pelo registro. As folhas restantes em `Preloader` têm consumidores: `blood` em `Creature` e `ParticleBurstPool`, `death_particles` em `SoulParticles`, `deathbolt` em `Deathbolt` e `explosive_pumpkin` em `ExplosivePumpkinFx`. Nenhuma removida nesta versão.
+
+No [Canvas](v3/canvas.json), `after.peakCost.pairs` contém 24 lotes pareados no passo 302. Cada coluna mede a média de oito desenhos em ms com leitura de pixel. Ordem das colunas: oculto, só posterior, só frontal e ambos. O roteiro alterna a ordem de execução após aquecimento. `stats` traz média, mediana, p95, p99 e mediana da diferença pareada com a cena sem gás. Medianas de 3,04 / 11,99 / 3,43 / 11,32 ms; diferenças de +7,91 / +0,17 / +8,06 ms. A versão anterior registrou +3,64 ms. Há grande dispersão entre lotes no servidor compartilhado; não se pode atribuir toda a diferença ao novo plano. [WebGL](v3/webgl.json) usa SwiftShader. Não há medição em GPU física.
+
+Para reproduzir, grave `before` com `combat.mjs` de `7ecfeafd` em modo `after` na porta 19134 e renomeie os arquivos `after-*` para `before-*`. As referências desta rodada foram reaproveitadas dessa coleta. Grave `after` com o roteiro atual, nos mesmos modos `canvas` e `webgl`, montando `/tmp/opencode/gri134-v3` em `/out`. Execute `pnpm exec node docs/evidence/gri-134/compare.mjs`. `reset.mjs` verifica os dois planos: quatro ciclos com pico de 14 nuvens por emissor, zero resíduos ou ouvintes adicionais.
+
 ## Versão 2 — névoa sem demarcação
 
 À esquerda, `90253174`; à direita, a nova fumaça. Os círculos rosa aparecem exclusivamente nos diagnósticos. A área de perigo é indicada pela densidade do vapor, com periferia difusa. As cinco camadas se deformam durante a exportação, sem filtros no jogo. Cada emissão mantém um único sprite, inclusive ao trocar o preset.

@@ -2,9 +2,9 @@
 
 ## Saulo — Poison Gas (GRI-134)
 
-`poisonVisuals.gas` usa o atlas radial `saulo-poison-gas`. Cada emissão fixa um sprite entre a atmosfera e as criaturas, com rotação determinística e composição normal. A idade de combate seleciona o quadro de emissão, expansão, permanência ou dissipação; o clipe não toca sozinho. O Phaser recompõe a origem pelos metadados de recorte. A escala usa a resolução original.
+`poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe pelas pernas entre a fileira da emissão e a seguinte. A orientação do fundo e a altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
 
-A densidade do vapor indica a área ativa em todos os presets. Volumes com fases próprias se deformam e dispersam durante o clipe. Turbulência e desfoque são aplicados na exportação. No tabuleiro há somente um sprite por nuvem, sem contorno ou conexão entre centros. [Comparações, custos e reprodução](evidence/gri-134/README.md).
+A idade lógica seleciona os quadros dos dois planos em todos os presets. Fragmentos com densidades diferentes sugerem o limite do campo. Turbulência e desfoque são aplicados na exportação. Ambos os sprites ficam no ponto de emissão com composição normal e descarte por rodada. [Comparações, custos e reprodução](evidence/gri-134/README.md).
 
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 

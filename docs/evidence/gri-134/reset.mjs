@@ -37,7 +37,10 @@ try {
                 owner.tryEmitGasCloud()
                 const controller=owner.gasFx
                 if(controller.outline)throw Error('unexpected outline')
-                fx.push(...[...controller.entries.values()].map(e=>e.sprite))
+                for(const planes of controller.entries.values()){
+                    if(planes.length!==2)throw Error('missing plane')
+                    fx.push(...planes.map(e=>e.sprite))
+                }
                 peak=Math.max(peak,controller.entries.size)
                 if(controller.entries.size!==owner.gasClouds.length)throw Error('multiplicity')
             }

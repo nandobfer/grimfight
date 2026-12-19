@@ -48,6 +48,7 @@ export const poisonVisuals = {
     trail: new JsonAtlasEffectVisualDefinition("poison-bubble-trail", "fx-poison-bubble-trail", "trail"),
     burst: new JsonAtlasEffectVisualDefinition("poison-bubble-burst", "fx-poison-bubble-burst", "burst"),
     gas: new JsonAtlasEffectVisualDefinition("saulo-poison-gas", "fx-saulo-poison-gas", "field"),
+    gasFront: new JsonAtlasEffectVisualDefinition("saulo-poison-gas-front", "fx-saulo-poison-gas-front", "field"),
 }
 export const lightningVisuals = {
     chainlightning: new JsonAtlasEffectVisualDefinition("chainlightning", "fx-chainlightning", "connection"),

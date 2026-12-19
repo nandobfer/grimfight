@@ -31,7 +31,8 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
     const w = rig.width * rig.resolution, h = rig.height * rig.resolution
     const mass: number[] = []
     rows.forEach(({ rect, rgba }, index) => {
-        expect(compose(rig, index)).not.toMatch(/<circle\b|\bstroke=|gasEdge|gasPool/)
+        expect(compose(rig, index)).not.toMatch(/<circle\b|<rect\b|\bstroke=|gasEdge|gasPool|#mist/)
+        const edge = Array<number>(16).fill(0), reach = edge.slice()
         if (index) expect(rgba.equals(rows[index - 1].rgba)).toBe(false)
         expect(rgba.equals(repeat.rows[index].rgba)).toBe(true)
         expect(Math.min(rect.x, rect.y, w - rect.x - rect.width, h - rect.y - rect.height)).toBeGreaterThan(0)
@@ -44,6 +45,9 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
                 const dx = x + .5 - w / 2, dy = y + .5 - h / 2
                 const distance = Math.hypot(dx, dy) / rig.resolution
                 const fraction = distance / SAULO_GAS_RADIUS
+                const sector = Math.floor(Math.atan2(dy,dx)*8/Math.PI)+8
+                if (fraction > .8 && fraction <= 1) edge[sector] += alpha
+                if (alpha > 10) reach[sector] = Math.max(reach[sector], fraction)
                 const band = fraction < .5 ? 0 : fraction < .8 ? 1 : 2
                 bands[band] += alpha
                 counts[band]++
@@ -52,19 +56,19 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
                 if (distance > maxRadius) maxRadius = distance
             }
         }
-        expect(maxRadius, `frame ${index} exceeds the contaminated radius`).toBeLessThanOrEqual(SAULO_GAS_RADIUS + 1)
-        // Require translucent vapor throughout the outer band in every direction.
-        const rim = SAULO_GAS_RADIUS * rig.resolution
-        for (let i = 0; i < Math.ceil(2 * Math.PI * rim); i++) {
-            const angle = i / rim
-            for (const fraction of [.85, .9, .95]) {
-                const x = Math.floor(w / 2 + Math.cos(angle) * fraction * rim)
-                const y = Math.floor(h / 2 + Math.sin(angle) * fraction * rim)
-                expect(rgba[(y * w + x) * 4 + 3], `frame ${index}, direction ${i}, radius ${fraction}`).toBeGreaterThanOrEqual(12)
-            }
+        expect(maxRadius).toBeLessThanOrEqual(SAULO_GAS_RADIUS + SAULO_GAS_ATLAS_MARGIN / 2)
+        expect(Math.max(...reach)).toBeGreaterThan(.92)
+        expect(Math.max(...reach)-Math.min(...reach)).toBeGreaterThan(.06)
+        // Allow gaps between wisps, but no empty quadrant of the active field.
+        for (let i=0; i<edge.length; i++) {
+            const quadrant = [...edge,...edge].slice(i,i+4)
+            expect(quadrant.reduce((a,b)=>a+b), `edge ${index}:${i}`).toBeGreaterThan(500)
         }
         const [core, middle, fringe] = bands.map((value, i) => value / counts[i])
-        expect(core).toBeGreaterThan(middle)
+        // A drifting bank may temporarily be denser off-center. Both inner bands must exceed the fringe.
+        expect(core).toBeGreaterThan(fringe)
+        // Disconnected edge fragments cannot compensate for a shrunken body.
+        expect(bands[1]).toBeGreaterThan(bands[0])
         expect(middle).toBeGreaterThan(fringe)
         expect(Math.max(...sectors)).toBeGreaterThan(1.2 * Math.min(...sectors))
         mass.push(bands.reduce((a, b) => a + b))
@@ -82,7 +86,31 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
     expect(json.clips.play.count).toBe(rig.clip.count)
 })
 
-it('matches the catalog, committed PNG/JSON and RGBA inventory', () => {
+it('lifts translucent puffs with lateral drift and dissipates them independently', {timeout:60000}, async () => {
+    const rig = effects.find(item => item.id === poisonVisuals.gasFront.id)!
+    const atlas = await render(rig)
+    const repeat = await render(rig)
+    await checkAtlas(`public/assets/particles/rig/${rig.id}`, atlas)
+    expect(rig.clip.phases.map(([name])=>name)).toEqual(['emission','expansion','hold','dissipation'])
+    expect(rig.anchor.y).toBeGreaterThan(.5)
+    const w = rig.width * rig.resolution
+    const samples = atlas.rows.map(({rgba},i) => {
+        expect(rgba.equals(repeat.rows[i].rgba)).toBe(true)
+        if(i)expect(rgba.equals(atlas.rows[i-1].rgba)).toBe(false)
+        let x=0,y=0,mass=0,peak=0
+        for(let j=0;j<rgba.length/4;j++) {
+            const a=rgba[j*4+3]
+            x+=a*(j%w); y+=a*Math.floor(j/w); mass+=a; peak=Math.max(peak,a)
+        }
+        expect(peak).toBeLessThan(220)
+        return {x:x/mass,y:y/mass,mass}
+    })
+    expect(samples.at(-1)!.y).toBeLessThan(samples[0].y-5)
+    expect(Math.max(...samples.map(s=>s.x))-Math.min(...samples.map(s=>s.x))).toBeGreaterThan(1)
+    expect(samples.at(-1)!.mass).toBeLessThan(samples[Math.floor(samples.length/2)].mass)
+})
+
+it.each([visual,poisonVisuals.gasFront])('matches the catalog, committed PNG/JSON and RGBA inventory for $id', visual => {
     const rig = effects.find(item => item.id === visual.id)!
     const committed = JSON.parse(readFileSync(`public/assets/particles/rig/${rig.id}.json`, 'utf8'))
     expect(committed.meta.id).toBe(rig.id)

@@ -46,24 +46,30 @@ try {
         const events=[],emissions=[],frames=[],samples=[],route=[],resources=[]
         let peakCost, coverage
         // Re-render the frozen Canvas scene without advancing physics, clocks or animations.
-        function measurePeak(parts) {
+        function measurePeak(parts,fronts) {
             const draw=()=>{
                 game.renderer.preRender()
                 game.scene.render(game.renderer)
                 game.renderer.postRender()
                 game.canvas.getContext('2d').getImageData(0,0,1,1)
             }
-            const batch=visible=>{
-                for(const sprite of parts)sprite.setVisible(visible)
+            const show=mask=>{
+                for(const sprite of parts)sprite.setVisible(!!(mask&1))
+                for(const sprite of fronts)sprite.setVisible(!!(mask&2))
+            }
+            const batch=mask=>{
+                show(mask)
                 const start=now()
                 for(let i=0;i<8;i++)draw()
                 return (now()-start)/8
             }
             const pairs=[]
-            batch(false);batch(true)
+            const modes=[0,1,2,3]
+            modes.forEach(batch)
             for(let i=0;i<24;i++){
-                const first=batch(i%2===0),second=batch(i%2!==0)
-                pairs.push(i%2?[first,second]:[second,first]) // hidden, visible
+                const row=[]
+                for(const m of modes){const mask=(m+i)%4;row[mask]=batch(mask)}
+                pairs.push(row)
             }
             const median=values=>{
                 values.sort((a,b)=>a-b)
@@ -79,15 +85,28 @@ try {
                 }
                 return [raw,canvas.toDataURL().split(',')[1]]
             }
+            show(3)
             const crossing=shot(parts)
+            const layers=[1,2,3].map(mask=>{show(mask);return shot([])[0]})
+            const subject=units.find(u=>u.active && parts.some(p=>Math.hypot(p.x-u.x,p.y-u.y)<30))
+            const sample=parts.find(p=>Math.hypot(p.x-subject.x,p.y-subject.y)<30)
+            const entry=owners.flatMap(o=>[...o.gasFx.entries.values()]).find(e=>e[0].sprite===sample)
+            const veil=entry[1].sprite
+            const depth=[sample.depth,subject.depth,veil.depth]
+            const order=[sample,subject,veil].map(o=>s.children.list.indexOf(o))
+            show(0)
             const [one]=parts, {x,y,frame}=one
-            for(const sprite of parts)sprite.setVisible(sprite===one)
+            one.setVisible(true)
             one.setPosition(230,395).setFrame(s.textures.get(key).customData.animations.play[0])
-            coverage=[...shot([one]),...crossing]
+            coverage=[...shot([one]),...crossing,...layers]
             one.setPosition(x,y).setFrame(frame.name)
-            for(const sprite of parts)sprite.setVisible(true)
+            show(3)
             draw()
-            return {step,count:parts.length,preset:'low',hidden:median(pairs.map(p=>p[0])),visible:median(pairs.map(p=>p[1])),pairedDelta:median(pairs.map(([a,b])=>b-a)),pairs}
+            const stats=modes.map(m=>{
+                const v=pairs.map(p=>p[m]).sort((a,b)=>a-b)
+                return {mean:v.reduce((a,b)=>a+b)/v.length,median:median(v),p95:v[22],p99:v[23],delta:median(pairs.map(p=>p[m]-p[0]))}
+            })
+            return {step,count:parts.length,preset:'low',depth,order,stats,pairs}
         }
         units.forEach((u,i)=>{
             if(i>=3)u.withTargetUpdate=u.newTarget=()=>{}
@@ -124,14 +143,22 @@ try {
             const end=now()
             const clouds=owners.flatMap(u=>u.gasClouds)
             const parts=s.children.list.filter(o=>o.texture?.key===key)
+            const fronts=s.children.list.filter(o=>o.texture?.key===key+'-front')
+            if(after && fronts.length!==clouds.length)throw Error('front mismatch')
             if(step%30===0){
                 const counts=collectGameCounts(s)
                 resources.push([step,clouds.length,parts.length,...['updateListeners','timers','tweens','lights','physicsBodies'].map(k=>counts[k].value)])
             }
             if(parts.length!==clouds.length)throw Error('cloud mismatch '+step)
             for(const owner of owners)for(const cloud of owner.gasClouds){
-                if(!!owner.gasFx.outline===after)throw Error('unexpected revision')
-                const {sprite}=owner.gasFx.entries.get(cloud)
+                const entry=owner.gasFx.entries.get(cloud)
+                const {sprite}=after?entry[0]:entry
+                if(after){
+                    const {sprite:f,frames}=entry[1]
+                    if(f.frame.name!==frames[Math.floor(cloud.age/life*frames.length)])throw Error('front frame')
+                    const row=s.grid.worldToCell(cloud.x,cloud.y)?.row
+                    if(row!==undefined && f.depth!==row+.5)throw Error('depth')
+                }
                 if(!parts.includes(sprite)||sprite.x!==cloud.x||sprite.y!==cloud.y)throw Error('position '+step)
                 const frames=s.textures.get(key).customData.animations.play
                 if(sprite.frame.name!==frames[Math.floor(cloud.age/life*frames.length)])throw Error('frame mismatch '+step)
@@ -140,7 +167,7 @@ try {
             peakObjects=Math.max(peakObjects,s.perRoundFx.getLength())
             route.push([step,a.x,a.y,a.speed,a.health,clouds.length])
             if(step>15 && step<370)samples.push([end-start,render-start,end-render])
-            if(after && mode==='canvas' && step===302)peakCost=measurePeak(parts)
+            if(after && mode==='canvas' && step===302)peakCost=measurePeak(parts,fronts)
             if(step%6===0){
                 ctx.drawImage(game.canvas,-104,-240)
                 if(step===180)for(const cloud of clouds){
@@ -163,7 +190,7 @@ try {
     },{label,mode})
     const path=`/out/${label}-${mode}`
     if(data.coverage){
-        const names=['isolated','isolated-radius','crossing','crossing-radius']
+        const names=['isolated','isolated-radius','crossing','crossing-radius','back','front','both']
         data.coverage.forEach((f,i)=>writeFileSync(`/out/${names[i]}.png`,Buffer.from(f,'base64')))
         delete data.coverage
         console.log(data.peakCost)

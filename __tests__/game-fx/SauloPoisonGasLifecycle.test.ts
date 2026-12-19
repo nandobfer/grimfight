@@ -4,6 +4,8 @@ import { GRAPHICS_PROFILES } from '../../src/game/systems/Graphics/GraphicsQuali
 import { SauloPoisonGasFx } from '../../src/game/fx/SauloPoisonGasFx'
 import { SAULO_GAS_CLOUD_DURATION_MS as life, SAULO_GAS_RADIUS as radius } from '../../src/game/creature/classes/SauloPoisonGas'
 import atlas from '../../public/assets/particles/rig/saulo-poison-gas.json'
+import front from '../../public/assets/particles/rig/saulo-poison-gas-front.json'
+import { fxTextures } from '../support/fxTextures'
 
 function setup() {
     const objects = new Set<object>()
@@ -11,7 +13,8 @@ function setup() {
     const scene = {
         graphicsQuality: {profile: GRAPHICS_PROFILES.high},
         anims,
-        textures: { get: () => ({ customData: atlas, has: (name: string) => name in atlas.frames }) },
+        textures: fxTextures,
+        grid: {worldToCell: () => ({row: 3}), geometry: () => ({top:0,rows:6,cellH:50})},
         perRoundFx: { add: (o: object) => objects.add(o), remove: (o: object) => objects.delete(o) },
         add: {
             sprite: vi.fn((x: number, y: number, key: string, frame: string) => ({
@@ -30,7 +33,7 @@ function setup() {
     return { fx, a, b, objects, anims, scene, sprites: scene.add.sprite.mock.results.map(r => r.value) }
 }
 
-it('uses one stationary sprite per cloud across presets, even at coincident and separate centers', () => {
+it('keeps two stationary planes per cloud across presets and overlaps', () => {
     const {fx, a, b, scene, objects} = setup()
     const clouds = [a, b, {...a}, {...a, x: a.x + 4 * radius}]
     for (const cloud of clouds) fx.add(cloud)
@@ -38,14 +41,20 @@ it('uses one stationary sprite per cloud across presets, even at coincident and 
         scene.graphicsQuality.profile = profile
         fx.sync(clouds)
         expect(scene.add.graphics).not.toHaveBeenCalled()
-        expect(scene.add.sprite).toHaveBeenCalledTimes(clouds.length)
-        expect(objects.size).toBe(clouds.length)
+        expect(scene.add.sprite).toHaveBeenCalledTimes(2 * clouds.length)
+        expect(objects.size).toBe(2 * clouds.length)
         clouds.forEach(({x,y}, i) => {
-            const sprite = scene.add.sprite.mock.results[i].value
+            const sprite = scene.add.sprite.mock.results[2*i].value
+            const veil = scene.add.sprite.mock.results[2*i+1].value
+            expect(veil.key).toBe('fx-saulo-poison-gas-front')
+            expect(veil.setDepth).toHaveBeenLastCalledWith(3.5)
+            expect(veil.setOrigin).toHaveBeenCalledWith(front.meta.anchor.x,front.meta.anchor.y)
+            expect(veil.setRotation).not.toHaveBeenCalled()
+            expect(sprite.setDepth).toHaveBeenLastCalledWith(-1.5)
             expect(objects.has(sprite)).toBe(true)
             expect(sprite).toMatchObject({x, y, key: 'fx-saulo-poison-gas'})
             expect(sprite.setFrame).not.toHaveBeenCalled()
-            expect(sprite.setScale).toHaveBeenLastCalledWith(1 / atlas.meta.resolution)
+            expect(sprite.setScale).toHaveBeenLastCalledWith(1 / atlas.meta.resolution, 1 / atlas.meta.resolution)
         })
     }
     fx.destroy()
@@ -56,8 +65,8 @@ it('samples once per changed frame and removes only the expired cloud', () => {
     const random = vi.spyOn(Math, 'random')
     try {
         const { fx, a, b, objects, anims, sprites } = setup()
-        expect(objects.size).toBe(2)
-        expect(anims.createCalls).toBe(1)
+        expect(objects.size).toBe(4)
+        expect(anims.createCalls).toBe(2)
         const frames = atlas.animations.play
         expect(sprites[0]).toMatchObject({x:a.x,y:a.y,frame:frames[0]})
         for (let i = 0; i < frames.length; i++) {
@@ -66,10 +75,11 @@ it('samples once per changed frame and removes only the expired cloud', () => {
             fx.sync([a,b])
         }
         expect(sprites[0].setFrame.mock.calls).toEqual(frames.slice(1).map(f => [f]))
-        expect(sprites[1].setFrame).not.toHaveBeenCalled()
+        expect(sprites[1].setFrame.mock.calls).toEqual(front.animations.play.slice(1).map(f => [f]))
+        expect(sprites[2].setFrame).not.toHaveBeenCalled()
         fx.remove(a)
         fx.sync([b])
-        expect([...objects]).toEqual([sprites[1]])
+        expect([...objects]).toEqual(sprites.slice(2))
         fx.destroy()
         fx.destroy()
         expect(objects.size).toBe(0)

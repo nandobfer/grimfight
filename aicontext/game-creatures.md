@@ -225,7 +225,7 @@ Se o último inimigo estiver perseguindo Saulo, ele escolhe uma direção inicia
 
 Saulo pode atravessar outras criaturas e respeita os limites da arena. Durante o combate, deixa nuvens imóveis de gás venenoso. Cada pulso aplica um `Dot` de veneno por inimigo elegível para cada Saulo, mesmo em cruzamentos do próprio rastro. Reaplicações se acumulam no tempo e mantêm o crédito do emissor para o damage chart e as traits.
 
-`SauloPoisonGasFx` amostra `poisonVisuals.gas` pela idade lógica de cada nuvem. Cada emissão mantém um sprite de vapor no ponto de origem; a sobreposição forma o rastro sem desenhar bordas. A morte interrompe novas emissões; o ciclo da cena continua processando as nuvens existentes. Destruir um sprite não altera a validade da nuvem nem seus pulsos.
+`SauloPoisonGasFx` amostra `poisonVisuals.gas` e `poisonVisuals.gasFront` pela idade de uma única nuvem lógica. O vapor posterior fica sob as criaturas; o frontal sobe à frente da fileira de emissão. Ambos permanecem no local de origem. A morte interrompe novas emissões; o ciclo da cena continua processando as nuvens existentes. Destruir qualquer sprite preserva os pulsos. O descarte da rodada invalida as nuvens e libera ambos os planos.
 
 A duração da nuvem no mapa é independente da duração do veneno aplicado ao inimigo. A configuração da nuvem controla sua expiração, dissipação visual e tempo exibido na descrição da habilidade.
 

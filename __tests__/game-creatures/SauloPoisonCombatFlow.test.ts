@@ -20,6 +20,7 @@ import { SAULO_GAS_CLOUD_DURATION_MS as life, SAULO_GAS_DOT_TICK_RATE_MS as tick
 function setup() {
     const {scene, addPlayer, addEnemy} = createCombatArena()
     const events = new EventEmitter()
+    Object.assign(scene.grid, { geometry: () => ({ top: 0, cellH: 50, rows: 3 }) })
     Object.assign(scene, {events, combatClock: undefined})
     const unit = addPlayer(new Saulo(scene,'saulo'),0,0)
     const enemy = addEnemy(new Skeleton(scene,'skeleton'),-radius,0)
@@ -107,12 +108,14 @@ it('invalidates gas on direct round disposal while fighting, before the next pul
     scene.disposeRoundResources()
 })
 
-it('keeps applying after visual destruction and stops at the logical expiration', () => {
+it.each(['back','front','both'])('keeps applying after destruction of %s until logical expiration', plane => {
     const {scene,unit,advance,stacks} = setup()
     const add = vi.spyOn(scene.add, 'sprite')
     unit.update(0, interval)
     const gas = add.mock.results.find((_,i) => add.mock.calls[i][2] === 'fx-saulo-poison-gas')!.value
-    gas.destroy()
+    const front = add.mock.results.find((_,i) => add.mock.calls[i][2] === 'fx-saulo-poison-gas-front')!.value
+    if (plane !== 'front') gas.destroy()
+    if (plane !== 'back') front.destroy()
     advance(0)
     expect(stacks()).toHaveLength(0)
     advance(life + tick)
