@@ -9,7 +9,7 @@ export function facet(outline: string, ridge: string, refraction: string, materi
 export function prism(radius: number, halfHeight: number, bevel: number, material: Material) {
     const w = radius, h = halfHeight, y = h - bevel
     return facet(`M0 -${h}L${w} -${y}V${y}L0 ${h} -${w} ${y}V-${y}Z`,
-        `M0 -${h}L-${w} -${y}V${y}L-3 -${y-2}Z`,
+        `M0 -${h}L-${w} -${y}V${y}L-3 ${2 - y}Z`,
         `M0 -${h}L${w} -${y}V${y}L0 ${h} 4 ${y}Z`, material, '#25128a') +
         `<path d="M-${w} ${y}L4 ${y-4} ${w} -${y}V${y}L0 ${h}Z" fill="#40fff7" opacity=".8"/>`
 }

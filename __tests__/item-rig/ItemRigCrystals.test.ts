@@ -25,6 +25,10 @@ for (const [category, group] of Object.entries(family)) {
     })
 }
 
+it('keeps the highlight coordinate valid when the bevel approaches half-height', () => {
+    expect(prism(14, 24, 23, 'amethyst')).toContain('L-3 1Z')
+})
+
 it('publishes five distinct icons and varies the cuts, mounts and vortex', () => {
     expect(new Set(keys.map(key => readFileSync(`public/assets/items/${key}.png`, 'base64'))).size).toBe(keys.length)
     expect(prism(14, 24, 9, 'frost')).not.toBe(prism(14, 24, 6, 'frost'))
