@@ -52,6 +52,48 @@ it.each([1, -1])("breaks a two-rim tie using the incoming direction %i before Ho
     expect(a.live()).toEqual(a.baseline)
 })
 
+it("uses the last physics step to break a tie after a bounce earlier in the same frame", () => {
+    vi.stubGlobal("Phaser", Phaser)
+    const a = ednoArena(2, "right")
+    const shooter = { team: a.enemy, getEnemyTeam: () => a.player, calculateDamage: () => ({ value: 1, crit: false }) }
+    const shot = new HolyShield(a.scene, 0, 0, shooter as unknown as Creature)
+    const body = shot.body
+    const world = body.world
+    const travel = shot.speed / world.fps
+    const span = EDNO_SHIELD_WIDTH / 2
+    const center = a.owner.x + EDNO_SHIELD_FRONT_DISTANCE
+    // Two steps right above the zone, then one down-left along a 3:4:5 triangle.
+    const y = a.zones[0].body!.top - 4
+    const contactY = y + travel * 4 / 5
+    const rear = center + EDNO_SHIELD_BULGE * (0.5 - ((contactY - a.owner.y) / span) ** 2)
+    const tie = rear + EDNO_SHIELD_STACK_OFFSET / 2
+    const x = tie + travel * 3 / 5
+    const victim = Object.assign(a.scene.add.zone(x, y, 2, 10), { takeDamage: vi.fn() })
+    a.scene.physics.add.existing(victim, true)
+    a.player.add(victim)
+    a.owner.body!.reset(x - 60, y + 80)
+    shot.fireAtAngle(0, x - 2 * travel, y)
+
+    const steps: [number, boolean][] = []
+    const record = () => steps.push([victim.takeDamage.mock.calls.length, shot.active])
+    world.on("worldstep", record)
+    world.update(0, 3.1 * 1000 / world.fps)
+    world.off("worldstep", record)
+    world.postUpdate()
+    expect(steps).toEqual([[0, true], [1, true], [1, false]])
+    expect(body.position.x - body.prevFrame.x).toBeGreaterThan(0)
+    expect(body.position.x - body.prev.x).toBeLessThan(0)
+    expect(a.damage).not.toHaveBeenCalled()
+    expect(a.onHitFx).toHaveBeenCalledExactlyOnceWith("holy", expect.closeTo(tie), expect.closeTo(contactY))
+    const impact = a.pieces.at(-1)!
+    expect(impact.texture.key).toBe(ednoVisuals.impact.textureKey)
+    expect(impact.x).toBeCloseTo(rear + EDNO_SHIELD_STACK_OFFSET)
+    expect(impact.y).toBeCloseTo(contactY)
+    victim.destroy()
+    a.dispose()
+    expect(a.live()).toEqual(a.baseline)
+})
+
 it("places each flash on the struck rim and aligns it with the local normal up to the zone edge", () => {
     const a = ednoArena(EDNO_DIE_FACES, "right")
     const span = EDNO_SHIELD_WIDTH / 2

@@ -66,11 +66,11 @@ export class EdnoSpectralShield {
 
         try {
             const contact = projectileContactPosition(projectile)
-            // HolyShield may already have relaunched. Use the same incoming displacement as projectileContactPosition.
+            // A bounce can reverse direction within a frame. Only the current Arcade step breaks a rim tie.
             const { body, damageType } = projectile
             const position = damageType === "holy" ? contact : (body?.center ?? contact)
-            const incoming = damageType === "holy" && body?.prevFrame
-                ? { x: body.position.x - body.prevFrame.x, y: body.position.y - body.prevFrame.y }
+            const incoming = damageType === "holy" && body?.prev
+                ? { x: body.position.x - body.prev.x, y: body.position.y - body.prev.y }
                 : body?.velocity
             const point = spectralContact(this.shieldCenters, this.angle, position, incoming)
             try {
