@@ -10,7 +10,8 @@ it("links every consecutive pair immediately, including both charged stars", () 
     for (const x of [0, 57]) {
         rock.setPosition(x, 40)
         frame(1)
-        const stars = partsOf("star")
+        expect(partsOf("star-charge")).toHaveLength(2)
+        const stars = [...partsOf("star"), ...partsOf("star-charge")]
         expect(stars).toHaveLength(8)
         expect(stars[0].x).toBe(x + 28)
         expect(stars[0].y).toBe(12)

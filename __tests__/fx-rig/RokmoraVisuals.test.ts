@@ -23,6 +23,27 @@ it.each(Object.values(visuals))("exports $id with repeatable layers and clear ma
     expect(rows[0].rgba.equals(rows[Math.floor(rows.length / 2)].rgba)).toBe(false)
 })
 
+it("bakes violet, amber and emerald halos and the charge ring into Canvas pixels", async () => {
+    const [violet, amber, emerald, charge] = await Promise.all(
+        [visuals.star, visuals.dragonStar, visuals.chaliceStar, visuals.chargedStar].map(async (visual) => {
+            const rig = effects.find((e) => e.id === visual.id)!
+            const { rows } = await render(rig)
+            const channels = [0, 0, 0, 0]
+            for (const { rgba } of rows) {
+                for (let i = 0; i < rgba.length; i += 4) {
+                    for (let c = 0; c < 3; c++) channels[c] += rgba[i + c] * rgba[i + 3]
+                    channels[3] += rgba[i + 3]
+                }
+            }
+            return channels
+        }),
+    )
+    for (const star of [violet, charge]) expect(star[2]).toBeGreaterThan(Math.max(star[0], star[1]))
+    expect(amber[0]).toBeGreaterThan(Math.max(amber[1], amber[2]))
+    expect(emerald[1]).toBeGreaterThan(Math.max(emerald[0], emerald[2]))
+    expect(charge[3]).toBeGreaterThan(violet[3])
+})
+
 it("distinguishes the three figures by opaque contours alone", async () => {
     const masks = await Promise.all(
         [visuals.archer, visuals.dragon, visuals.chalice].map(async (v) => {

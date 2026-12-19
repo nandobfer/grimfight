@@ -152,5 +152,8 @@ export const rokmoraVisuals = {
     star: new JsonAtlasEffectVisualDefinition('rokmora-star', 'fx-rokmora-star', 'orbit'),
     flight: new JsonAtlasEffectVisualDefinition('rokmora-star-flight', 'fx-rokmora-star-flight', 'flight'),
     wave: new JsonAtlasEffectVisualDefinition('rokmora-chalice-wave', 'fx-rokmora-chalice-wave', 'pulse'),
+    dragonStar: new JsonAtlasEffectVisualDefinition('rokmora-star-dragon', 'fx-rokmora-star-dragon', 'orbit'),
+    chaliceStar: new JsonAtlasEffectVisualDefinition('rokmora-star-chalice', 'fx-rokmora-star-chalice', 'orbit'),
+    chargedStar: new JsonAtlasEffectVisualDefinition('rokmora-star-charge', 'fx-rokmora-star-charge', 'orbit'),
 }
 for (const visual of Object.values(rokmoraVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

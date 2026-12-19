@@ -30,7 +30,9 @@ export class RokmoraChaliceWaveFx {
             ease: "Sine.easeOut",
             onUpdate: (counter) => {
                 const radius = counter.getValue() as number
-                sprite.setFrame(frames[Math.min(frames.length - 1, Math.floor(counter.progress * frames.length))])
+                // Phaser updates the parent tween's progress only after the value callback.
+                const progress = counter.data[0].progress
+                sprite.setFrame(frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))])
                 sprite.setPosition(owner.x, owner.y).setScale(radius / rim)
                 sprite.setAlpha(Phaser.Math.Clamp(1 - radius / maxRadius, 0.08, 0.55))
             },

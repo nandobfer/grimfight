@@ -33,7 +33,7 @@ try {
             const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
             const P = (await import(performance.getEntriesByType("resource").find((x) => x.name.includes("/phaser.js?")).name)).default
             const s = game.scene.getScene("Game")
-            if (!!game.renderer.gl !== (mode === "webgl") || s.textures.exists("fx-rokmora-star") !== (label === "after"))
+            if (!!game.renderer.gl !== (mode === "webgl") || s.textures.exists("fx-rokmora-star") !== (label !== "before"))
                 throw Error("revision/renderer")
             for (const team of [s.playerTeam, s.enemyTeam]) for (const u of [...team.getChildren()]) team.remove(u, true, true)
             const units = ["rokmora", "helyna", "dranho", "skeleton"].map((name, i) => {
@@ -83,6 +83,20 @@ try {
                     }
                 }
             })
+            if (label === "checks") {
+                const { checkCombat } = await import("/__tests__/game-fx/Rokmora.browser.mjs")
+                const other = MonsterRegistry.create("skeleton", s)
+                s.enemyTeam.add(other)
+                other.refreshStats()
+                other.stopMoving()
+                other.update = () => {}
+                other.body.reset(620, 235)
+                const tick = () => {
+                    clock += 20
+                    game.step((time += 20), 20)
+                }
+                return { frames, ...checkCombat({ scene: s, rock, target, other, tick }) }
+            }
             const launch = rock.launchArcherStarProjectile.bind(rock)
             rock.launchArcherStarProjectile = (u, x, y, size) => {
                 events.push([step, "launch", x, y])

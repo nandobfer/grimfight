@@ -430,7 +430,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             const y = position.y
             const size = star.size + pulse * 1.7 + transitionFlare * 1.2
 
-            this.constellationGraphic.point(x, y, size, color, alpha)
+            this.constellationGraphic.point(x, y, size, alpha)
         }
 
         for (const star of this.orbitingArcherStars) {
@@ -440,7 +440,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             const size = star.size + pulse * 1.7 + transitionFlare * 1.2
 
             const charge = star.timer?.getProgress() ?? 0
-            this.constellationGraphic.point(x, y, size + charge, constellationColors.archer, .75 + charge * .25)
+            this.constellationGraphic.point(x, y, size + charge, .75 + charge * .25, true)
         }
         this.constellationGraphic.trim()
     }

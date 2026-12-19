@@ -21,11 +21,19 @@ export class RokmoraConstellationFx {
         this.figures = { archer: this.make("archer"), dragon: this.make("dragon"), chalice: this.make("chalice") }
     }
 
-    private make(key: RokmoraConstellation | "star") {
+    private make(key: keyof typeof rokmoraVisuals) {
         const visual = rokmoraVisuals[key]
         const sprite = this.scene.add.sprite(0, 0, visual.textureKey, visual.firstFrame)
         sprite.play(visual.createAnimation(sprite))
         return sprite.setVisible(false)
+    }
+
+    private star(pool: Phaser.GameObjects.Sprite[], index: number, charged = false) {
+        const key = charged ? "chargedStar" : this.phase === "dragon" ? "dragonStar" : this.phase === "chalice" ? "chaliceStar" : "star"
+        const sprite = pool[index] ??= this.make(key)
+        const visual = rokmoraVisuals[key]
+        if (sprite.texture.key !== visual.textureKey) sprite.play(visual.createAnimation(sprite))
+        return sprite
     }
 
     begin(x: number, y: number, depth: number, phase: RokmoraConstellation, transition: number, color: number, alpha: number) {
@@ -50,7 +58,7 @@ export class RokmoraConstellationFx {
         const progress = old === current ? 1 : transition
         const particles = progress < 1 ? Math.ceil(6 * graphicsProfileOf(this.scene).particles.quantityScale) : 0
         for (let i = 0; i < Math.max(particles, this.fragments.length); i++) {
-            const spark = (this.fragments[i] ??= this.make("star"))
+            const spark = this.star(this.fragments, i)
             if (i >= particles) {
                 if (spark.visible) spark.setVisible(false).setActive(false)
                 continue
@@ -62,7 +70,6 @@ export class RokmoraConstellationFx {
             spark
                 .setDepth(depth + 1)
                 .setScale(0.38 * flare)
-                .setTint(color)
         }
         current
             .setVisible(true)
@@ -71,15 +78,15 @@ export class RokmoraConstellationFx {
         current.setAlpha(progress).setScale(0.7 + 0.3 * progress)
     }
 
-    point(x: number, y: number, size: number, color: number, alpha: number) {
+    point(x: number, y: number, size: number, alpha: number, charged = false) {
         if (this.count) this.links.lineBetween(this.lastX, this.lastY, x, y)
-        const sprite = (this.stars[this.count] ??= this.make("star"))
+        const sprite = this.star(this.stars, this.count, charged)
         sprite
             .setPosition(x, y)
             .setVisible(true)
             .setDepth(this.depth)
             .setScale(size / 5)
-        sprite.setAlpha(Math.min(1, alpha)).setTint(color, 0xffffff, 0xffffff, color)
+        sprite.setAlpha(Math.min(1, alpha))
         this.lastX = x
         this.lastY = y
         this.count++

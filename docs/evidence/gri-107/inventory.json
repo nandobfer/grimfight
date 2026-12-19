@@ -513,7 +513,7 @@
     },
     "rokmora-star": {
       "rgba": 22176,
-      "png": 4070,
+      "png": 4314,
       "json": 4884,
       "w": 88,
       "h": 63
@@ -531,7 +531,28 @@
       "json": 4103,
       "w": 328,
       "h": 328
+    },
+    "rokmora-star-dragon": {
+      "rgba": 22176,
+      "png": 4251,
+      "json": 5059,
+      "w": 88,
+      "h": 63
+    },
+    "rokmora-star-chalice": {
+      "rgba": 22176,
+      "png": 4792,
+      "json": 5084,
+      "w": 88,
+      "h": 63
+    },
+    "rokmora-star-charge": {
+      "rgba": 22176,
+      "png": 5493,
+      "json": 5059,
+      "w": 88,
+      "h": 63
     }
   },
-  "runtimeRgba": 41724736
+  "runtimeRgba": 41791264
 }

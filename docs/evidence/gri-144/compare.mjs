@@ -13,7 +13,7 @@ after.events.forEach((event, i) => {
     assert.deepEqual(event.slice(0, 2), original.slice(0, 2))
     assert.ok(Math.hypot(event[2] - original[2], event[3] - original[3]) < 1e-8)
 })
-assert.equal(after.seen.length, 6)
+assert.equal(after.seen.length, 9)
 assert.ok(after.flights.length && after.flights.every((row) => row[3] === 9))
 writeFileSync(`${import.meta.dirname}/${mode}.json`, JSON.stringify({ before, after }, null, 2) + "\n")
 if (mode === "canvas") {

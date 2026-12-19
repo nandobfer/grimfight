@@ -75,7 +75,7 @@ import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antl
 import { archer } from '../../assets-src/fx/rokmora-archer/rokmora-archer.fx.ts'
 import { dragon } from '../../assets-src/fx/rokmora-dragon/rokmora-dragon.fx.ts'
 import { chalice } from '../../assets-src/fx/rokmora-chalice/rokmora-chalice.fx.ts'
-import { orbitalStar } from '../../assets-src/fx/rokmora-star/rokmora-star.fx.ts'
+import { orbitalStar, dragonStar, chaliceStar, chargedStar } from '../../assets-src/fx/rokmora-star/rokmora-star.fx.ts'
 import { starFlight } from '../../assets-src/fx/rokmora-star-flight/rokmora-star-flight.fx.ts'
 import { chaliceWave } from '../../assets-src/fx/rokmora-chalice-wave/rokmora-chalice-wave.fx.ts'
 export const effects = [
@@ -135,4 +135,5 @@ export const effects = [
     spectralShield, spectralImpact,
     antonioEgg, antonioHatch, antonioAntling,
     archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
+    dragonStar, chaliceStar, chargedStar,
 ]

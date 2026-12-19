@@ -14,13 +14,22 @@ Referência `965b717e` à esquerda e migração à direita, em escala de jogo. C
 - `flights` contém passo, centro visual e raio físico. O roteiro compara o centro com `body.center` em cada passo com estrela ativa, tolerância 0,001 px. Pico de 15 sprites ativos da família (inclui ocultos reutilizáveis); a referência usava Graphics. Pico de luzes da cena: zero em Canvas e três em WebGL nas duas revisões. Nenhuma onda ou estrela em voo após o fim da rodada. O ciclo em preparação permanece visível.
 - A inspeção em escala de jogo motivou deslocar a figura para a esquerda dentro da órbita, liberando espaço para o rosto e o nível. A leitura artística final cabe à revisão da prévia.
 
+## Revisão 1 — testes com a cena real
+
+- **F1:** os pixels do próprio atlas dão cor aos halos. No Canvas sem luz, a estrela em preparação tem anel violeta até o disparo. Veja [a saída da órbita em 1×](archer.webp) e [as paletas em 4×](figures-4x.png). O teste de rasterização compara os canais ponderados pelo alfa e a cobertura adicional do anel.
+- **F2:** em uma batalha separada, o [teste de navegador](../../../__tests__/game-fx/Rokmora.browser.mjs) troca o alvo após o ataque e posiciona outro esqueleto no trajeto. O Arcade detectou a passagem pelo segundo corpo. Desde a soltura, o alvo original perdeu 530 de vida, o outro perdeu zero. Houve um `onHit`, `HolyHit` na posição do alvo e descarte da Zone e do sprite.
+- **F3:** o relógio avança em passos de 20 ms. A onda chegou a 120 ms (quadro 1, raio 54,32 px), permaneceu igual por 900 ms de pausa e passou para 320 ms em 100 ms a 2× (quadro 4, raio 118,27 px). Antes da correção, o quadro ainda era 3: o Phaser atualiza o progresso do tween pai depois do callback do valor.
+- **F4:** de volta a 1×, `finishRound()` interrompeu a onda real aos 380 ms (quadro 5, raio 133,16 px). Após mais 40 passos não houve avanço, sprite, tween ativo nem ouvintes residuais de morte, destruição, encerramento da cena ou mudança de estado.
+
+Para repetir os testes F2–F4, use o comando Docker abaixo com `LABEL=checks` e `MODE=canvas` na revisão atual. O roteiro falha se qualquer asserção falhar e grava as medições em `$OUT/checks-canvas.json`. Esse cenário é independente da comparação do ciclo completo.
+
 ## Controles negativos
 
 Em uma execução temporária conjunta, dez casos falharam. As asserções detectaram o deslocamento do círculo, o deslocamento do primeiro ponto de cada conexão, uma chamada extra a `weightedPick`, o overlap contra o time inteiro e o listener residual de `postupdate`. As cinco mutações foram revertidas.
 
 ## Orçamento e pré-carga
 
-O inventário da base atual soma 40.998.204 bytes RGBA (39,10 MiB); o final soma 41.724.736 (39,79 MiB). Aumento de 726.532 bytes. O total global já excedia 30 MiB. Nenhum atlas anterior mudou. `FxContracts` verifica uma carga por textura para `fx-rokmora-archer`, `-dragon`, `-chalice`, `-star`, `-star-flight` e `-chalice-wave`, e nenhuma recarga se residente.
+O inventário da base soma 40.998.204 bytes RGBA (39,10 MiB); o final soma 41.791.264 (39,86 MiB). Aumento de 793.060 bytes, incluindo 66.528 bytes nesta revisão. O total global já excedia 30 MiB. Nenhum atlas de outra família mudou. `FxContracts` verifica uma carga por textura para `fx-rokmora-archer`, `-dragon`, `-chalice`, `-star`, `-star-flight`, `-chalice-wave` e as variantes novas `-star-dragon`, `-star-chalice` e `-star-charge`, e nenhuma recarga se residente. `pnpm atlas:fx --check` confirmou atlas e inventário; 902 testes passaram em 106 arquivos.
 
 Auditoria de `Preloader.loadParticles` pelas chaves e caminhos em `src/game`: `blood` é usado por `Creature` e `ParticleBurstPool`; `death_particles` por `DeathSkullFx` e `SoulParticles`; `deathbolt` por `Deathbolt`; `explosive_pumpkin` por `ExplosivePumpkinFx`. `parry` é gerado localmente. Rokmora usava desenho procedural. Nenhum arquivo removido.
 

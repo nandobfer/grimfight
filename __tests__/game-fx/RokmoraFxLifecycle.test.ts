@@ -29,7 +29,7 @@ it.each(["low", "normal", "high"] as const)("keeps the %s flight when the light 
     quality.dispose()
 })
 
-it("samples the wave only from tween progress through pause and speed changes", () => {
+it("samples the wave from the current value's progress before the parent tween catches up", () => {
     const { scene, rock, partsOf } = rockArena()
     const stop = vi.fn()
     const addCounter = vi.fn(() => ({ stop }))
@@ -37,12 +37,10 @@ it("samples the wave only from tween progress through pause and speed changes", 
     new RokmoraChaliceWaveFx(rock)
     const [sprite] = partsOf("chalice-wave")
     const [config] = Reflect.get(addCounter.mock.calls, 0)
-    let progress = 0
-    for (const speed of [1, 1, 0, 2, 2]) {
-        progress += speed * 0.13
+    for (const progress of [0, 0.13, 0.26, 0.52, 0.78]) {
         const radius = config.from + (config.to - config.from) * progress
         rock.x += 1
-        config.onUpdate({ progress, getValue: () => radius })
+        config.onUpdate({ progress: 0, data: [{ progress }], getValue: () => radius })
         expect(sprite.setFrame).toHaveBeenLastCalledWith(wave.animations.play[Math.floor(progress * wave.animations.play.length)])
         expect(sprite.x).toBe(rock.x)
         expect(sprite.scaleX * 50 * wave.meta.resolution).toBeCloseTo(radius)

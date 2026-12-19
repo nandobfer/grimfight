@@ -330,8 +330,11 @@
     "seen": [
       "fx-rokmora-star",
       "fx-rokmora-archer",
+      "fx-rokmora-star-charge",
       "fx-rokmora-star-flight",
+      "fx-rokmora-star-dragon",
       "fx-rokmora-dragon",
+      "fx-rokmora-star-chalice",
       "fx-rokmora-chalice",
       "fx-rokmora-chalice-wave"
     ],

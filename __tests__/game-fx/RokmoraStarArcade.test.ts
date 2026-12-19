@@ -6,6 +6,7 @@ import {
     ROKMORA_CONSTELLATION_DURATION_MS as duration,
 } from "../../src/game/creature/classes/RokmoraConstellations"
 
+// Isolate callback idempotence after visual interruption. Rokmora.browser.mjs exercises real Arcade contact.
 it.each([0.5, 1.5])("keeps the locked target across transition at %f launch delays", (factor) => {
     const { scene, rock, target, addEnemy, frame, partsOf, zones, events, overlaps } = rockArena()
     const other = addEnemy(new Skeleton(scene, "skeleton"), 100, 0)
