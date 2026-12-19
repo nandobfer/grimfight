@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Fire Empowerment (GRI-128)
+
+`melisandre-fire-aura` combina os materiais de `parts/fire.ts` com arcos abertos, chamas laterais e brasas de `parts/fire-aura.ts`. Todos os movimentos locais são periódicos e pré-renderizados. O centro aberto deixa o aliado visível durante impactos. O brilho está no PNG, sem uso de luz dinâmica.
+
+O registro `fireVisuals.empowerment` usa a pré-carga comum. `MelisandreFireAura` compartilha a definição global, mas escolhe o quadro pelo tempo de `FireEmpowerment`, sem `play` autônomo. A escala inicial já compensa a resolução. A transformação do aliado é sincronizada no `postupdate`; o descarte pelo status, pela rodada ou pela cena libera o acompanhamento uma única vez. [Comparações no tabuleiro](evidence/gri-128/README.md).
+
 ## Lava de Ragnaros (GRI-131)
 
 `ragnarosVisuals` registra `ragnaros-lava` (loop da criatura) e `ragnaros-lava-cone` (retaliação). `parts/lava.ts` reúne a crosta, as gotas e o gradiente de magma sobre a paleta de `parts/fire.ts`. A exportação recorta os jatos e as partículas pelo setor circular definido em `RagnarosLavaRetaliation.ts`. O pivô fica no vértice e a abertura aparece no primeiro quadro. A escala do registro converte a resolução para pixels do mundo. O runtime gira o jato na direção resolvida e acompanha apenas a lava corporal em `postupdate`. Os dois sprites dispensam física e luz própria. [Combate e reprodução](evidence/gri-131/README.md).
