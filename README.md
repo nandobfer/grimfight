@@ -12,7 +12,7 @@ Merge components into powerful items, pick augments every few floors, and climb 
 
 Lightweight 2D action built with Phaser + React, shipped as a static web build.
 
-Try **Masmorra**, **Trono Infernal**, [Catedral Congelada](docs/evidence/gri-153/README.md), [Floresta Esquecida](docs/evidence/gri-154/README.md) or [Necrópole](docs/evidence/gri-155/README.md) in Debug → Arena during preparation. See [board sizes](docs/arenas.md) and [Arena Rig authoring](docs/arena-rig.md).
+Try **Masmorra**, **Trono Infernal**, [Catedral Congelada](docs/evidence/gri-153/README.md), [Floresta Esquecida](docs/evidence/gri-154/README.md), [Necrópole](docs/evidence/gri-155/README.md) or [Templo Celestial](docs/evidence/gri-156/README.md) in Debug → Arena during preparation. See [board sizes](docs/arenas.md) and [Arena Rig authoring](docs/arena-rig.md).
 
 ## Features
 
