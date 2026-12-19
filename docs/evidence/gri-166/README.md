@@ -31,7 +31,9 @@ Na raiz, use `pnpm dev-nolog --port 7166 --strictPort`. Nesta pasta, rode `pnpm 
 - Emulação compacta 360×800: [mochila](small-bag.jpg), [realce](small-selection-gloves.jpg), [fileiras](small-equipped.jpg).
 - [WebGL](webgl.json): [mochila](webgl-bag.jpg), [fileiras](webgl-equipped.jpg), [dano](webgl-damage.jpg), [volta](webgl-idle.jpg).
 
-No celular emulado, a escala FIT reduz os 16 px lógicos para cerca de 8 px de tela. Os rebites e as costuras perdem detalhe. Na fileira, destacam-se a faixa magenta, o punho âmbar vertical e as garras sobre vermelho. Durante o arraste, a dica de Thief's Gloves cobre parte do slot no celular. O roteiro verifica a borda pela posição, profundidade e opacidade, incluindo o estado de arraste com opacidade 0,6.
+No celular emulado, a escala FIT reduz os 16 px lógicos para cerca de 8 px de tela. Os rebites e as costuras perdem detalhe. Na fileira, destacam-se a faixa magenta, o punho âmbar vertical e as garras sobre vermelho.
+
+Para ver o realce de Thief's Gloves em [390×844](touch-selection-thiefsgloves.jpg) e [360×800](small-selection-thiefsgloves.jpg), arraste o ícone à esquerda da mochila até 40% da largura da tela. Ao voltar ao slot, a dica pode cobrir a borda inferior. Antes da captura, o roteiro projeta a borda completa em coordenadas de tela e exige que ela fique dentro da janela e fora do retângulo da dica React. No controle de regressão em 360×800, o gesto antigo foi rejeitado: a dica começava em 318 px e a borda ia até 328 px.
 
 ## Integridade
 

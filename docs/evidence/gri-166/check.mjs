@@ -47,6 +47,21 @@ for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['smal
         const images=await page.locator('img[src*="assets/items/"]:visible').evaluateAll(nodes=>nodes.map(n=>[n.alt,n.naturalWidth,n.width,n.height]))
         for(const [, ...size] of images) assert.deepEqual(size,[32,32,32])
         if(expected) assert.ok(images.some(([key])=>key===expected),`${name}: ${JSON.stringify(images)}`)
+        if(mobile && name==='selection-thiefsgloves') {
+            const tip=page.locator('[data-popper-placement]:visible').filter({has:page.locator(`img[alt="${expected}"]`)})
+            const box=await tip.evaluate((element,key)=>{
+                const {border}=[...s.inventory].find(o=>o.key===key)
+                const bounds=border.getBounds()
+                const pad=border.lineWidth/2
+                const start=s.grid.worldToReact(bounds.left-pad,bounds.top-pad)
+                const end=s.grid.worldToReact(bounds.right+pad,bounds.bottom+pad)
+                const {left,right,top,bottom}=element.getBoundingClientRect()
+                return {start,end,left,right,top,bottom}
+            },expected)
+            const {start,end,left,right,top,bottom}=box
+            assert.ok(start.x>=0 && start.y>=0 && end.x<=width && end.y<=height, JSON.stringify(box))
+            assert.ok(end.x<left || start.x>right || end.y<top || start.y>bottom, `Tooltip covers selection: ${JSON.stringify(box)}`)
+        }
         await page.screenshot({path:`${mode}-${name}.jpg`,quality:95})
         console.log(mode,name)
     }
@@ -70,21 +85,23 @@ for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['smal
         await wait(100)
         if(selections.delete(key)) {
             // A stationary hover can leave the border behind the bag panel.
-            // Start a real drag and return to the original slot before the shot.
+            // Start a real drag. On narrow screens move Thief's Gloves toward
+            // the center so Popper has room below the pointer instead of over the border.
             for(const u of [x+36,x]) {
                 if(mobile) await touch('touchMove',u,y);else await page.mouse.move(u,y)
                 if(mobile) await wait(100)
             }
             // Phaser preserves the pointer offset at dragstart, after the threshold.
             const [currentX]=await point(key)
-            const aligned=x+(x-currentX)
+            const captureX=mobile && key==='thiefsgloves' ? width*.4 : x
+            const aligned=captureX+(x-currentX)
             if(mobile) await touch('touchMove',aligned,y);else await page.mouse.move(aligned,y)
             // Touch can settle at the loose drag opacity (Item.showLooseBorder).
             await page.waitForFunction(key=>{
                 const {sprite,border}=[...s.inventory].find(o=>o.key===key)
                 return border.visible && border.alpha>=.59 && border.depth>sprite.depth && border.x===sprite.x && border.y===sprite.y
             },key,{timeout:2500})
-            assert.ok(Math.abs((await point(key))[0]-x)<2)
+            assert.ok(Math.abs((await point(key))[0]-captureX)<2)
             await shot(`selection-${key}`,key)
         }
         for(let i=1;i<=8;i++) {
