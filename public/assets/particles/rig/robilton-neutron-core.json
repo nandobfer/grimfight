@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "robilton-neutron-core-0": {
+      "frame": {
+        "x": 2,
+        "y": 170,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-1": {
+      "frame": {
+        "x": 170,
+        "y": 58,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-2": {
+      "frame": {
+        "x": 58,
+        "y": 170,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-3": {
+      "frame": {
+        "x": 58,
+        "y": 114,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-4": {
+      "frame": {
+        "x": 170,
+        "y": 114,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-5": {
+      "frame": {
+        "x": 114,
+        "y": 170,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-6": {
+      "frame": {
+        "x": 114,
+        "y": 114,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-7": {
+      "frame": {
+        "x": 170,
+        "y": 170,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-8": {
+      "frame": {
+        "x": 170,
+        "y": 2,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-9": {
+      "frame": {
+        "x": 114,
+        "y": 58,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-10": {
+      "frame": {
+        "x": 2,
+        "y": 114,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-11": {
+      "frame": {
+        "x": 58,
+        "y": 58,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-12": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-13": {
+      "frame": {
+        "x": 114,
+        "y": 2,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-14": {
+      "frame": {
+        "x": 2,
+        "y": 58,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-core-15": {
+      "frame": {
+        "x": 58,
+        "y": 2,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-neutron-core-0",
+      "robilton-neutron-core-1",
+      "robilton-neutron-core-2",
+      "robilton-neutron-core-3",
+      "robilton-neutron-core-4",
+      "robilton-neutron-core-5",
+      "robilton-neutron-core-6",
+      "robilton-neutron-core-7",
+      "robilton-neutron-core-8",
+      "robilton-neutron-core-9",
+      "robilton-neutron-core-10",
+      "robilton-neutron-core-11",
+      "robilton-neutron-core-12",
+      "robilton-neutron-core-13",
+      "robilton-neutron-core-14",
+      "robilton-neutron-core-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "robilton-neutron-core",
+    "version": 1,
+    "seed": 145,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 226,
+      "h": 226
+    },
+    "logical": {
+      "w": 56,
+      "h": 56
+    },
+    "uniqueFrames": 16
+  }
+}
