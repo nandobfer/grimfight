@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Saulo — Poison Gas (GRI-134)
+
+`poisonVisuals.gas` usa o atlas radial `saulo-poison-gas`. Cada emissão fixa um sprite entre a atmosfera e as criaturas, com rotação determinística e composição normal. A idade de combate seleciona o quadro de emissão, expansão, permanência ou dissipação; o clipe não toca sozinho. O Phaser recompõe a origem pelos metadados de recorte. A escala usa a resolução original.
+
+Um `Graphics` por Saulo marca o raio ativo até a expiração. `gasUnionOutline` subtrai os intervalos angulares cobertos pelos vizinhos na entrada ou saída de nuvens. Só os traços decorativos variam com o preset. [Comparações, custos e reprodução](evidence/gri-134/README.md).
+
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 
 `poisonVisuals.bubble` anima a película em loop; o ângulo de disparo seleciona a fase inicial. O mesmo clipe atende a Nova. `poisonVisuals.trail` fornece gotas independentes, amostradas por distância depois do passo Arcade. `poisonVisuals.burst` rompe a película em uma única reprodução, sem collider. A textura física continua invisível e separada da arte. `poisonVisuals.hit` continua responsável pelo contato de veneno. [Comparações e reprodução](evidence/gri-132/README.md).

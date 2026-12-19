@@ -223,7 +223,9 @@ Durante combate, Saulo mira sempre o inimigo válido mais distante. Quando alcan
 
 Se o último inimigo estiver perseguindo Saulo, ele escolhe uma direção inicial aleatória e corre entre bordas da arena, invertendo o percurso ao chegar à parede. Componentes apontando para fora são refletidos nas paredes e cantos para garantir uma rota útil. Limites e destinos consideram tamanho, escala, offset físico e âncora do sprite; o corpo chega à borda sem sair da arena. A chegada reconhece também o deslocamento entre frames e a ultrapassagem do destino. Destinos de patrulha e travessia são limitados ao espaço alcançável. Bloqueios de movimento e freeze continuam impedindo a corrida.
 
-Saulo não desvia de outras criaturas e pode atravessar unidades livremente, mas continua respeitando os limites da arena. Enquanto se move, emite nuvens temporárias de gás venenoso desenhadas com `Graphics`; inimigos dentro dessas nuvens recebem novas instâncias empilháveis de `Dot` venenoso creditadas a Saulo a cada aplicação periódica, permitindo integração com damage chart e traits acionadas por dano causado. A sobreposição é temporal por reaplicação do veneno, não multiplicada pela quantidade de nuvens sobrepostas no mesmo alvo.
+Saulo pode atravessar outras criaturas e respeita os limites da arena. Durante o combate, deixa nuvens imóveis de gás venenoso. Cada pulso aplica um `Dot` de veneno por inimigo elegível para cada Saulo, mesmo em cruzamentos do próprio rastro. Reaplicações se acumulam no tempo e mantêm o crédito do emissor para o damage chart e as traits.
+
+`SauloPoisonGasFx` amostra `poisonVisuals.gas` pela idade lógica de cada nuvem e desenha em `Graphics` apenas o perímetro exposto do conjunto por emissor. A morte interrompe novas emissões; o ciclo da cena continua processando as nuvens existentes. Destruir um sprite não altera a validade da nuvem nem seus pulsos.
 
 A duração da nuvem no mapa é independente da duração do veneno aplicado ao inimigo. A configuração da nuvem controla sua expiração, dissipação visual e tempo exibido na descrição da habilidade.
 

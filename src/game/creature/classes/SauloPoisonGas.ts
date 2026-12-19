@@ -1,4 +1,4 @@
-import { periodicTickOffsets } from "../../tools/PeriodicTicks"
+import { periodicTickOffsets } from "../../tools/PeriodicTicks.ts"
 
 export interface SauloPoint {
     x: number

@@ -1,7 +1,7 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Hot } from "../../objects/StatusEffect/Hot"
 import { Game } from "../../scenes/Game"
-import { combatDelta, combatNow } from "../../systems/CombatClock"
+import { combatDelta } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import {
@@ -28,20 +28,8 @@ import {
 import type { SauloGridMetrics, SauloPoint, SauloVector } from "./SauloPoisonGas"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
-
-interface GasCloud {
-    x: number
-    y: number
-    age: number
-    seed: number
-    graphic: Phaser.GameObjects.Graphics
-}
-
-type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
-
-const sauloGasDark = 0x14532d
-const sauloGasGreen = 0x22c55e
-const sauloGasBright = 0xbaff70
+import { SauloPoisonGasFx } from "../../fx/SauloPoisonGasFx"
+import type { SauloGasCloud } from "../../fx/SauloPoisonGasGeometry"
 
 export class Saulo extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -57,7 +45,8 @@ export class Saulo extends Character {
         abilityName: "Toxic Overdrive",
     }
 
-    private readonly gasClouds: GasCloud[] = []
+    private readonly gasClouds: SauloGasCloud[] = []
+    private gasFx?: SauloPoisonGasFx
     private gasEmitElapsed = 0
     private gasDamageElapsed = 0
     private lastGasPosition?: SauloPoint
@@ -76,7 +65,7 @@ export class Saulo extends Character {
     private arenaWallMetrics?: SauloGridMetrics
     private previousMovementPosition?: SauloPoint
 
-    private readonly onGasLifecycle = (time: number, delta: number) => {
+    private readonly onGasLifecycle = (_time: number, delta: number) => {
         if (this.gasClouds.length === 0) return
 
         if (this.scene.state !== "fighting") {
@@ -88,7 +77,7 @@ export class Saulo extends Character {
         // Pulses run first, each against the clouds alive at its own instant; then the clouds age.
         const combatFrameDelta = combatDelta(this.scene, delta)
         this.applyGasDamage(combatFrameDelta)
-        this.updateGasClouds(combatNow(this.scene, time), combatFrameDelta)
+        this.updateGasClouds(combatFrameDelta)
     }
 
     constructor(scene: Game, id: string) {
@@ -504,39 +493,24 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     }
 
     private createGasCloud(x: number, y: number): void {
-        const graphic = this.scene.add.graphics().setDepth(this.depth - 1).setBlendMode(Phaser.BlendModes.ADD)
-        this.trackRoundFx(graphic)
-        this.gasClouds.push({ x, y, age: 0, seed: Phaser.Math.FloatBetween(0, Math.PI * 2), graphic })
+        const cloud: SauloGasCloud = { x, y, age: 0, alive: true }
+        this.gasClouds.push(cloud)
+        this.gasFx ??= new SauloPoisonGasFx(this.scene)
+        this.gasFx.add(cloud)
     }
 
-    private updateGasClouds(time: number, delta: number): void {
+    private updateGasClouds(delta: number): void {
         for (let index = this.gasClouds.length - 1; index >= 0; index--) {
             const cloud = this.gasClouds[index]
             cloud.age += delta
 
-            if (cloud.age >= SAULO_GAS_CLOUD_DURATION_MS || !cloud.graphic.active) {
-                this.destroyRoundFx(cloud.graphic)
+            if (cloud.age >= SAULO_GAS_CLOUD_DURATION_MS || !cloud.alive) {
+                cloud.alive = false
                 this.gasClouds.splice(index, 1)
-                continue
+                this.gasFx?.remove(cloud)
             }
-
-            this.drawGasCloud(cloud, time)
         }
-    }
-
-    private drawGasCloud(cloud: GasCloud, time: number): void {
-        const progress = Phaser.Math.Clamp(cloud.age / SAULO_GAS_CLOUD_DURATION_MS, 0, 1)
-        const alpha = (1 - progress) * 0.32
-        const pulse = (Math.sin(time * 0.008 + cloud.seed) + 1) * 0.5
-
-        cloud.graphic.clear()
-        cloud.graphic.fillStyle(sauloGasDark, alpha * 0.55)
-        cloud.graphic.fillEllipse(cloud.x, cloud.y + 6, SAULO_GAS_RADIUS * 1.5, SAULO_GAS_RADIUS * 0.56)
-        cloud.graphic.fillStyle(sauloGasGreen, alpha)
-        cloud.graphic.fillCircle(cloud.x - 8 + pulse * 4, cloud.y - 4, 16 + progress * 8)
-        cloud.graphic.fillCircle(cloud.x + 9 - pulse * 5, cloud.y, 14 + progress * 7)
-        cloud.graphic.fillStyle(sauloGasBright, alpha * 0.62)
-        cloud.graphic.fillCircle(cloud.x + Math.sin(time * 0.011 + cloud.seed) * 10, cloud.y - 10, 4 + pulse * 3)
+        this.gasFx?.sync(this.gasClouds)
     }
 
     private applyGasDamage(delta: number): void {
@@ -553,12 +527,14 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         }
     }
 
-    private applyGasPulse(clouds: GasCloud[]): void {
-        // A pulse can end the round and clear the clouds; only clouds still drawn take part.
-        const aliveClouds = clouds.filter((cloud) => cloud.graphic.active)
+    private applyGasPulse(clouds: SauloGasCloud[]): void {
+        // A pulse can end the round and clear the clouds; only logically alive clouds of this Saulo take part.
+        if (this.scene.state !== "fighting") return
+        const aliveClouds = clouds.filter((cloud) => cloud.alive && this.gasClouds.includes(cloud))
         if (aliveClouds.length === 0) return
 
         for (const enemy of this.getValidEnemies()) {
+            if (this.scene.state !== "fighting" || !aliveClouds.some((cloud) => cloud.alive)) return
             if (!this.isEnemyInsideGas(enemy, aliveClouds)) continue
 
             new Dot({
@@ -573,7 +549,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         }
     }
 
-    private isEnemyInsideGas(enemy: Creature, clouds: GasCloud[]): boolean {
+    private isEnemyInsideGas(enemy: Creature, clouds: SauloGasCloud[]): boolean {
         for (const cloud of clouds) {
             if (Phaser.Math.Distance.Between(cloud.x, cloud.y, enemy.x, enemy.y) <= SAULO_GAS_RADIUS) return true
         }
@@ -581,23 +557,11 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         return false
     }
 
-    private trackRoundFx<T extends RoundFxObject>(object: T): T {
-        this.scene.perRoundFx.add(object)
-        return object
-    }
-
-    private destroyRoundFx(object?: RoundFxObject): void {
-        if (!object) return
-
-        this.scene.perRoundFx.remove(object, false, false)
-        if (object.scene) object.destroy(true)
-    }
-
     private cleanupGasClouds(): void {
-        for (const cloud of this.gasClouds) {
-            this.destroyRoundFx(cloud.graphic)
-        }
+        for (const cloud of this.gasClouds) cloud.alive = false
         this.gasClouds.length = 0
+        this.gasFx?.destroy()
+        this.gasFx = undefined
         this.gasEmitElapsed = 0
         this.gasDamageElapsed = 0
     }
