@@ -23,6 +23,14 @@ Referência `965b717e` à esquerda e migração à direita, em escala de jogo. C
 
 Para repetir os testes F2–F4, use o comando Docker abaixo com `LABEL=checks` e `MODE=canvas` na revisão atual. O roteiro falha se qualquer asserção falhar e grava as medições em `$OUT/checks-canvas.json`. Esse cenário é independente da comparação do ciclo completo.
 
+## Revisão 2 — regressões na execução padrão do Vitest
+
+`pnpm test RokmoraStarArcade RokmoraCombatFlow` executa os cenários em Node, sem servidor ou navegador. Os sprites de apresentação usam os doubles da arena de testes.
+
+- `RokmoraStarArcade` usa `World`, `Factory` e `Zone` do Phaser. O Arcade move a estrela e dispara o contato registrado pela habilidade. O teste mede a vida dos dois inimigos, verifica o `HolyHit` e o `onHit` único e interrompe a apresentação em uma das duas trajetórias.
+- `RokmoraCombatFlow` usa `headlessStep`, `pause`, `resume` e `TweenManager` do Phaser. A cena altera a velocidade e encerra a rodada por `finishRound()` com a onda em expansão. O teste acompanha quadro e raio, confere a remoção do contador e dos ouvintes e avança mais 40 passos para detectar atualizações tardias.
+- Controles temporários: desativar o impacto manteve a vida do alvo intacta e falhou nas duas trajetórias; fixar os tweens em 1× produziu o quadro 3 em vez do 4; omitir a remoção do ouvinte de morte falhou na conferência após `finishRound()`. As três alterações foram revertidas.
+
 ## Controles negativos
 
 Em uma execução temporária conjunta, dez casos falharam. As asserções detectaram o deslocamento do círculo, o deslocamento do primeiro ponto de cada conexão, uma chamada extra a `weightedPick`, o overlap contra o time inteiro e o listener residual de `postupdate`. As cinco mutações foram revertidas.

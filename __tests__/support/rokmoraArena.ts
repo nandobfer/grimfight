@@ -1,3 +1,4 @@
+import { createRequire } from "node:module"
 import { vi } from "vitest"
 const runtime = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("./phaserRuntimeStub")
@@ -19,6 +20,55 @@ import { createCombatArena } from "./combatArena"
 import { Rokmora } from "../../src/game/creature/classes/Rokmora"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { ROKMORA_ARCHER_STAR_DELAY_MS } from "../../src/game/creature/classes/RokmoraConstellations"
+import { CombatClock } from "../../src/game/systems/CombatClock"
+
+// Use Phaser's worker path to load engine modules without DOM device probes.
+export function rockEngine() {
+    const load = createRequire(import.meta.url)
+    vi.stubGlobal("importScripts", () => {})
+    try {
+        return {
+            World: load("phaser/src/physics/arcade/World") as typeof Phaser.Physics.Arcade.World,
+            Factory: load("phaser/src/physics/arcade/Factory") as typeof Phaser.Physics.Arcade.Factory,
+            Zone: load("phaser/src/gameobjects/zone/Zone") as typeof Phaser.GameObjects.Zone,
+            Game: load("phaser/src/core/Game") as typeof Phaser.Game,
+            Events: load("phaser/src/events/EventEmitter") as typeof Phaser.Events.EventEmitter,
+            TweenManager: load("phaser/src/tweens/TweenManager") as typeof Phaser.Tweens.TweenManager,
+        }
+    } finally {
+        vi.unstubAllGlobals()
+    }
+}
+
+export function timedRockArena() {
+    const arena = rockArena()
+    const { scene, frame } = arena
+    const { Game, Events, TweenManager } = rockEngine()
+    const events = new Events()
+    const game: Phaser.Game = Object.assign(Object.create(Game.prototype), {
+        events: new Events(),
+        scene: {
+            update(time: number, delta: number) {
+                events.emit("update", time, delta)
+                frame(scene.combatClock.advance(delta))
+            },
+        },
+    })
+    Object.assign(scene, { game, events, sys: { events }, children: { list: [] }, combatClock: new CombatClock() })
+    scene.tweens = new TweenManager(scene)
+    events.emit("start")
+    scene["installTweenClockResync"]()
+    return {
+        ...arena,
+        events,
+        advance(steps: number) {
+            for (let i = 0; i < steps; i++) {
+                vi.advanceTimersByTime(20)
+                game.headlessStep(Date.now(), 20)
+            }
+        },
+    }
+}
 
 export function rockArena() {
     const arena = createCombatArena()
