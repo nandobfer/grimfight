@@ -83,7 +83,12 @@ it("preloads poison, shield and necromancy atlases once through the scene, never
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"], ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"], ['fx-snowball','snowball'], ['fx-protective-frost','protective-frost']]) {
+    for (const [key, id] of [
+        ["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
+        ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
+        ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
+        ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],
+    ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
         ])
@@ -92,6 +97,7 @@ it("preloads poison, shield and necromancy atlases once through the scene, never
     scene.preload()
     expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(cached.size)
     for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
+    for (const key of ["ice1", "ice_slash"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
 it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual, ...Object.values(necromancyVisuals), ...Object.values(snowVisuals)])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {

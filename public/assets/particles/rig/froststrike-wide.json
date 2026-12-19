@@ -1,0 +1,390 @@
+{
+  "frames": {
+    "froststrike-wide-0": {
+      "frame": {
+        "x": 1168,
+        "y": 176,
+        "w": 64,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 64,
+        "y": 46,
+        "w": 64,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-1": {
+      "frame": {
+        "x": 1019,
+        "y": 176,
+        "w": 147,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 29,
+        "w": 147,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-2": {
+      "frame": {
+        "x": 686,
+        "y": 2,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 172,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 172,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-4": {
+      "frame": {
+        "x": 176,
+        "y": 2,
+        "w": 172,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 172,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-5": {
+      "frame": {
+        "x": 350,
+        "y": 2,
+        "w": 168,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 168,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-6": {
+      "frame": {
+        "x": 520,
+        "y": 2,
+        "w": 164,
+        "h": 164
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 164,
+        "h": 164
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-7": {
+      "frame": {
+        "x": 848,
+        "y": 2,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-8": {
+      "frame": {
+        "x": 133,
+        "y": 176,
+        "w": 154,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 19,
+        "w": 154,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-9": {
+      "frame": {
+        "x": 587,
+        "y": 176,
+        "w": 150,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 150,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-10": {
+      "frame": {
+        "x": 739,
+        "y": 176,
+        "w": 146,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 20,
+        "w": 146,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-11": {
+      "frame": {
+        "x": 289,
+        "y": 176,
+        "w": 143,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 18,
+        "w": 143,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-12": {
+      "frame": {
+        "x": 1010,
+        "y": 2,
+        "w": 147,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 15,
+        "w": 147,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-13": {
+      "frame": {
+        "x": 434,
+        "y": 176,
+        "w": 151,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 28,
+        "w": 151,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-14": {
+      "frame": {
+        "x": 2,
+        "y": 176,
+        "w": 129,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 26,
+        "w": 129,
+        "h": 155
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-wide-15": {
+      "frame": {
+        "x": 887,
+        "y": 176,
+        "w": 130,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 30,
+        "w": 130,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "froststrike-wide-0",
+      "froststrike-wide-1",
+      "froststrike-wide-2",
+      "froststrike-wide-3",
+      "froststrike-wide-4",
+      "froststrike-wide-5",
+      "froststrike-wide-6",
+      "froststrike-wide-7",
+      "froststrike-wide-8",
+      "froststrike-wide-9",
+      "froststrike-wide-10",
+      "froststrike-wide-11",
+      "froststrike-wide-12",
+      "froststrike-wide-13",
+      "froststrike-wide-14",
+      "froststrike-wide-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 16,
+      "loop": false,
+      "phases": [
+        [
+          "strike",
+          0
+        ],
+        [
+          "sweep",
+          0.125
+        ],
+        [
+          "split",
+          0.25
+        ],
+        [
+          "thaw",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "froststrike-wide",
+    "version": 1,
+    "seed": 1192,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1234,
+      "h": 333
+    },
+    "logical": {
+      "w": 192,
+      "h": 192
+    },
+    "uniqueFrames": 16
+  }
+}

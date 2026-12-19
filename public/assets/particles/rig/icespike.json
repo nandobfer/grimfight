@@ -1,0 +1,218 @@
+{
+  "frames": {
+    "icespike-0": {
+      "frame": {
+        "x": 694,
+        "y": 2,
+        "w": 48,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 10,
+        "w": 48,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-1": {
+      "frame": {
+        "x": 551,
+        "y": 2,
+        "w": 141,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 10,
+        "w": 141,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-2": {
+      "frame": {
+        "x": 372,
+        "y": 2,
+        "w": 177,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 10,
+        "w": 177,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-3": {
+      "frame": {
+        "x": 187,
+        "y": 2,
+        "w": 183,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 10,
+        "w": 183,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 183,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 10,
+        "w": 183,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-5": {
+      "frame": {
+        "x": 744,
+        "y": 2,
+        "w": 183,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 11,
+        "w": 183,
+        "h": 170
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-6": {
+      "frame": {
+        "x": 1090,
+        "y": 2,
+        "w": 153,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 11,
+        "w": 153,
+        "h": 170
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "icespike-7": {
+      "frame": {
+        "x": 929,
+        "y": 2,
+        "w": 159,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 11,
+        "w": 159,
+        "h": 170
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "icespike-0",
+      "icespike-1",
+      "icespike-2",
+      "icespike-3",
+      "icespike-4",
+      "icespike-5",
+      "icespike-6",
+      "icespike-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 8,
+      "fps": 40,
+      "loop": false,
+      "phases": [
+        [
+          "rupture",
+          0
+        ],
+        [
+          "rise",
+          0.125
+        ],
+        [
+          "shatter",
+          0.625
+        ]
+      ],
+      "duration": 200
+    }
+  },
+  "meta": {
+    "id": "icespike",
+    "version": 1,
+    "seed": 1193,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 1245,
+      "h": 176
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 8
+  }
+}

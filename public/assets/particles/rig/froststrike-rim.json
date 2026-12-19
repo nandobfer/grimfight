@@ -1,0 +1,130 @@
+{
+  "frames": {
+    "froststrike-rim-0": {
+      "frame": {
+        "x": 388,
+        "y": 2,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 392,
+        "h": 392
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-rim-1": {
+      "frame": {
+        "x": 388,
+        "y": 388,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 392,
+        "h": 392
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-rim-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 392,
+        "h": 392
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-rim-3": {
+      "frame": {
+        "x": 2,
+        "y": 388,
+        "w": 384,
+        "h": 384
+      },
+      "sourceSize": {
+        "w": 392,
+        "h": 392
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 384,
+        "h": 384
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "froststrike-rim-0",
+      "froststrike-rim-1",
+      "froststrike-rim-2",
+      "froststrike-rim-3"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 4,
+      "fps": 4,
+      "loop": false,
+      "phases": [
+        [
+          "form",
+          0
+        ],
+        [
+          "thaw",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "froststrike-rim",
+    "version": 1,
+    "seed": 1194,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 774,
+      "h": 774
+    },
+    "logical": {
+      "w": 196,
+      "h": 196
+    },
+    "uniqueFrames": 4
+  }
+}
