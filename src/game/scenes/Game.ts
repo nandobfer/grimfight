@@ -4,7 +4,7 @@ import { EventBus } from "../tools/EventBus"
 import { Scene } from "phaser"
 import {ArenaDefinition} from '../systems/Arena/ArenaDefinition'
 import { ArenaRig } from '../systems/Arena/ArenaRig'
-import type { ArenaAppearance } from '../systems/Arena/ArenaThemeRegistry'
+import { resolveTheme,type ArenaAppearance } from '../systems/Arena/ArenaThemeRegistry'
 import {frameArena} from '../systems/Arena/ArenaProjection'
 import { Grid } from "../tools/Grid"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
@@ -114,14 +114,22 @@ export class Game extends Scene {
     encounterReplay?:EncounterReplay
     applyArenaTheme(appearance: ArenaAppearance) {
         this.arenaDebug.assertReady(this)
-        this.background = this.arenaRig.apply(appearance)
+        const previous=resolveTheme(this.arenaDebug.appearance)
+        const bind=(theme:typeof previous)=>{
+            this.shopkeeper.applyTheme(theme)
+            this.tavern.applyTheme(theme)
+            this.inventoryBag?.applyTheme(theme)
+        }
+        this.background = this.arenaRig.apply(appearance,theme=>{
+            try{bind(theme)}catch(error){bind(previous);throw error}
+        })
         this.arenaDebug.appearance = { ...appearance }
-        this.battleTimerHud.reframe(this.camera, this.arenaRig.timerOffset)
+        this.reframe()
     }
 
     applyArena(definition: ArenaDefinition | null, demo = false, appearance = this.arenaDebug.appearance) {
         if (definition === this.arena.definition && !demo) return this.applyArenaTheme(appearance)
-        if (definition) this.arenaRig.validate(appearance)
+        this.arenaRig.validate(definition?appearance:this.arenaDebug.restoreAppearance)
         this.arenaDebug.apply(this, definition, this.manualGameSpeed, demo, appearance)
     }
 
@@ -129,7 +137,7 @@ export class Game extends Scene {
         const rect=this.game.canvas.getBoundingClientRect()
         const drawer=document.getElementById('arena-store')?.getBoundingClientRect()
         const covered=drawer && rect.height && drawer.top>rect.top?Math.max(0,rect.bottom-drawer.top)*this.camera.height/rect.height:0
-        frameArena(this.camera,this.arena,Math.max(this.camera.height/2,this.camera.height-Math.max(0,covered-24)))
+        frameArena(this.camera,this.arena,Math.max(this.camera.height/2,this.camera.height-covered))
         this.battleTimerHud.reframe(this.camera, this.arenaRig?.timerOffset ?? 0)
         this.inventoryBag?.reframe()
     }
@@ -1591,6 +1599,10 @@ export class Game extends Scene {
     }
 
     update(_time: number, delta: number): void {
+        const speed=this.graphicsQuality?.profile.arena.speed??1
+        this.shopkeeper?.animate(delta,speed)
+        this.tavern?.animate(delta,speed)
+        this.inventoryBag?.animate(delta)
         // Only when something changed: rebuilding the counter text every frame re-uploads its texture.
         this.flushCharacterCount()
 

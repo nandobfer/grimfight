@@ -1,34 +1,34 @@
 [
   {
     "name": "dark-dungeon",
-    "width": 1382,
-    "height": 930,
-    "rgba": 5141040,
-    "png": 1085659,
-    "json": 20535
+    "width": 1802,
+    "height": 1362,
+    "rgba": 9817296,
+    "png": 1257649,
+    "json": 31903
   },
   {
     "name": "infernal-throne",
-    "width": 912,
-    "height": 1478,
-    "rgba": 5391744,
-    "png": 1046583,
-    "json": 26861
+    "width": 1562,
+    "height": 1642,
+    "rgba": 10259216,
+    "png": 1321618,
+    "json": 38257
   },
   {
     "name": "frozen-cathedral",
-    "width": 924,
-    "height": 1657,
-    "rgba": 6124272,
-    "png": 668676,
-    "json": 32263
+    "width": 1692,
+    "height": 1634,
+    "rgba": 11058912,
+    "png": 833232,
+    "json": 43667
   },
   {
     "name": "forgotten-forest",
-    "width": 1182,
-    "height": 1487,
-    "rgba": 7030536,
-    "png": 1013541,
-    "json": 32393
+    "width": 1622,
+    "height": 1834,
+    "rgba": 11898992,
+    "png": 1217629,
+    "json": 43806
   }
 ]

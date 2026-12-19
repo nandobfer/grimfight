@@ -1,4 +1,6 @@
+import { validateInteractives, type ArenaInteractives } from './ArenaInteractives.ts'
 export interface ArenaTheme {
+    interactives: ArenaInteractives
     id: string
     label: string
     stones: number
@@ -13,7 +15,8 @@ export interface ArenaTheme {
 export const ATMOSPHERE_FRAMES = 16
 
 /** Validate every variant before committing a resize, including pieces the current seed omits. */
-export function validatePieces(theme: ArenaTheme, has: (frame: string) => boolean) {
+export function validatePieces(theme: ArenaTheme, has: (frame: string, size?:number) => boolean) {
+    validateInteractives(theme.id,theme.interactives,has)
     function requireFrame(name: string) {
         if (!has(name)) throw Error(`Peça ausente em ${theme.label}: ${name}`)
     }

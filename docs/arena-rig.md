@@ -10,6 +10,10 @@ A API é síncrona. A seed é um inteiro sem sinal de 32 bits. Uma configuraçã
 
 ## Produção
 
+Cada tema declara `interactives` e fornece `interactives.ts` em `assets-src/arenas/<tema>`. A função compartilhada `paint` recebe a arquitetura, o comerciante, a ferramenta, a decoração animada e as partes do baú. O atlas usa recortes transparentes no dobro do tamanho lógico. Mantenha a mesma tela e o mesmo pivô em todas as poses: a área de entrada cobre a tela lógica inteira. `compose` assenta as bases na textura estática. `ArenaEstablishment` e `InventoryBag` exibem só a camada móvel, com as mesmas coordenadas e sem física. O baú percorre a sequência de abertura em ambos os sentidos.
+
+`validatePieces` verifica os recursos na exportação e antes da troca em jogo. Para acrescentar um tema, inclua suas fontes no mapa do exportador, execute `pnpm atlas:arenas` e `pnpm atlas:arenas --check`. Confira a leitura das três peças no tabuleiro conforme o [roteiro da GRI-173](evidence/gri-173/README.md).
+
 - `assets-src/arenas/dark-dungeon/stone.ts` corta a pintura de referência intacta em lajes e cursos de alvenaria e compensa a queda de luz. `unlitCorner` neutraliza a luz alaranjada já pintada nos quatro recortes de canto antes de empacotar os temas. `infernal-throne/palace.ts` trabalha sobre o material, acrescenta relevos, pilares, trono, correntes e canais. `shared/art.ts` fornece desenho vetorial em resolução dupla, pó, brasas e fissuras.
 - `pnpm atlas:arenas` rasteriza com Sharp, usa o empacotador e o verificador de `scripts/fire-atlas` e escreve uma página por tema em `public/assets/arenas/`. Versione PNG, JSON e [inventário](evidence/gri-109/inventory.json). `pnpm atlas:arenas --check` compara os arquivos sem regravá-los.
 - O ID do tema é a chave da textura e o nome dos dois arquivos. `stone0…` são lajes opacas com as juntas pintadas; `n`, `s`, `e`, `w` levam índice de segmento e os cantos combinam duas letras (ex.: `nw`). `wear` e `crack0…3` são camadas transparentes. `dust` e o canal opcional recebem sufixos de 0 a 15, sem repetir a ponta do ciclo. O padding fica fora do recorte.

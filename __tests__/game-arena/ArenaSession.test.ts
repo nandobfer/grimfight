@@ -48,6 +48,7 @@ it("keeps the visual selection across resizes and restores the pre-test appearan
     apply(2)
     session.ready()
     expect(session.appearance).toEqual(chosen)
+    expect(session.restoreAppearance).toEqual(original)
     apply(-1)
     session.ready()
     expect(session.appearance).toEqual(original)

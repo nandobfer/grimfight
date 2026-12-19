@@ -13,7 +13,7 @@ it("creates only atmospheric sprites across swaps, profile switches and restarts
     const extra = vi.fn()
     const live = new Set<{ timeScale?: number }>()
     const scene = {
-        textures: { remove: vi.fn(), get: () => ({ has: () => true }) },
+        textures: { remove: vi.fn(), get: () => atlas },
         anims: { exists: () => true },
         lights: { addLight: extra },
         time: { addEvent: extra },
@@ -58,7 +58,7 @@ it("retains the last room on failure, frees textures on swap and dispose", () =>
     const remove = vi.fn(),
         sprite = vi.fn()
     const rig = new ArenaRig(
-        { textures: { remove, get: () => ({ has: () => true }) }, anims: { exists: () => true }, add: { sprite } } as unknown as Game,
+        { textures: { remove, get: () => atlas }, anims: { exists: () => true }, add: { sprite } } as unknown as Game,
         new ArenaGeometry(classic),
     )
     sprite.mockImplementation(() => ({
@@ -81,14 +81,32 @@ it("retains the last room on failure, frees textures on swap and dispose", () =>
     sprite.mockImplementationOnce(() => {
         throw Error("failed")
     })
-    expect(() => rig.apply({ theme: 'frozen-cathedral', seed: 23 })).toThrow("failed")
+    expect(() => rig.apply({ theme: "frozen-cathedral", seed: 23 })).toThrow("failed")
     expect(first.destroy).not.toHaveBeenCalled()
     expect(remove).toHaveBeenCalledTimes(1)
-    const last = rig.apply({ theme: 'frozen-cathedral', seed: 8 })
-    expect(rig.apply({ theme: 'frozen-cathedral', seed: 8 })).toBe(last)
+    const last = rig.apply({ theme: "frozen-cathedral", seed: 8 })
+    expect(rig.apply({ theme: "frozen-cathedral", seed: 8 })).toBe(last)
     expect(first.destroy).toHaveBeenCalledTimes(1)
     rig.dispose()
     rig.dispose()
     expect(remove).toHaveBeenCalledTimes(3)
     expect(last.destroy).toHaveBeenCalledTimes(1)
+})
+const atlas = {
+    has: () => true,
+    get: (frame: string) => {
+        const size = frame.startsWith("chest") ? 148 : 192
+        return { cutWidth: size, cutHeight: size }
+    },
+}
+
+it("rejects a mismatched interactive frame before binding the new controllers", () => {
+    const bind = vi.fn()
+    const invalid = {
+        ...atlas,
+        get: (frame: string) => (frame === "chest-active1" ? { cutWidth: 0, cutHeight: 148 } : atlas.get(frame)),
+    }
+    const rig = new ArenaRig({ textures: { get: () => invalid } } as unknown as Game, new ArenaGeometry(classic))
+    expect(() => rig.apply(initialAppearance, bind)).toThrow("chest-active1")
+    expect(bind).not.toHaveBeenCalled()
 })
