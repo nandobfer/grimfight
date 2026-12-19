@@ -342,7 +342,28 @@
       "json": 4165,
       "w": 961,
       "h": 164
+    },
+    "poison-bubble": {
+      "rgba": 530480,
+      "png": 197930,
+      "json": 6558,
+      "w": 190,
+      "h": 698
+    },
+    "poison-bubble-trail": {
+      "rgba": 32340,
+      "png": 10003,
+      "json": 4060,
+      "w": 105,
+      "h": 77
+    },
+    "poison-bubble-burst": {
+      "rgba": 153600,
+      "png": 29868,
+      "json": 3704,
+      "w": 512,
+      "h": 75
     }
   },
-  "runtimeRgba": 34633716
+  "runtimeRgba": 35350136
 }

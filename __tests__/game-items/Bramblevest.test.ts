@@ -123,6 +123,7 @@ describe("Bramble Vest", () => {
         const reply = prepare(lucio, holder)
         lucio.health = 1
         const onHit = vi.spyOn(lucio, "onHit")
+        const spawn = vi.spyOn(arena.scene.add, "sprite")
         lucio.landAttack()
         const contact = arena.overlaps.find(hit => hit.group === arena.enemyTeam)!
         const bubble = contact.projectile as PoisonBubble
@@ -133,6 +134,7 @@ describe("Bramble Vest", () => {
         expect(reply).toHaveBeenCalledTimes(1)
         expect(lucio.active).toBe(false)
         expect(bubble.scene).toBeUndefined()
+        expect(spawn.mock.calls.filter(([, , key]) => key === "fx-poison-bubble-burst")).toHaveLength(1)
         expect(onHit).not.toHaveBeenCalled()
         expect(arena.scene.state).toBe("idle")
         arena.flushTimers()

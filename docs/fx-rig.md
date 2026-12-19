@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Lucio — Poison Bubble e Poison Nova (GRI-132)
+
+`poisonVisuals.bubble` anima a película em loop; o ângulo de disparo seleciona a fase inicial. O mesmo clipe atende a Nova. `poisonVisuals.trail` fornece gotas independentes, amostradas por distância depois do passo Arcade. `poisonVisuals.burst` rompe a película em uma única reprodução, sem collider. A textura física continua invisível e separada da arte. `poisonVisuals.hit` continua responsável pelo contato de veneno. [Comparações e reprodução](evidence/gri-132/README.md).
+
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
 ## Fire Empowerment (GRI-128)

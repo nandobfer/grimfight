@@ -128,7 +128,7 @@ Lucio é um personagem jogável registrado como `lucio`, ligado a veneno e morte
 
 A colisão da bolha básica emite `basic-attack-taken` sem dano direto, ativando os espinhos do Bramble Vest no contato. As bolhas de `Poison Nova` e os pulsos de veneno de ambas as origens não emitem essa reação.
 
-Cada bolha venenosa é um projétil desenhado com `Graphics`, usando um hitbox físico mínimo, luz própria e rastro pegajoso temporário. Ao colidir com um inimigo, a bolha aplica um `Dot` poison que escala com AP de Lucio e credita o dano no damage chart como fonte de ataque básico. Ao colidir com parede ou terminar seu ciclo, limpa gráficos, rastro, listener de update, luz, tween e colliders pelo fluxo de `Projectile`.
+`PoisonBubble` usa a direção inicial da mira e pode atingir o primeiro inimigo ou minion elegível no caminho. A bolha continua após a morte de Lucio enquanto houver combate. O contato básico emite o evento de ataque com dano zero e aplica um `Dot` de veneno que escala com AP e credita o ataque básico. O FX Rig compartilha película, gotas e ruptura entre os disparos; o ângulo diferencia as fases na Nova. `PoisonHit` acompanha os pulsos e a interceptação pelo escudo de Edno.
 
 Ao conjurar `Poison Nova`, Lucio dispara bolhas venenosas simultâneas ao redor de si. As bolhas da habilidade usam a mesma regra de dano das bolhas de ataque básico, mas creditam o `Dot` no damage chart como fonte da habilidade para manter a leitura separada.
 
