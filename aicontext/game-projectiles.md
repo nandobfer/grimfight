@@ -47,7 +47,7 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 
 ### Freezing Nova
 
-`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso do contador de Ymir. A escala acompanha o raio real em coordenadas de mundo. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato, `Freeze` administra a prisão compartilhada de `Frozen` e `MagicShieldFx` marca a resolução. A habilidade mantém a seleção e as travas.
+`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso de cada onda de Ymir. A escala acompanha o raio real em coordenadas de mundo, com centro fixo no lançamento. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato e `Freeze` administra a prisão compartilhada de `Frozen`, inclusive após a morte do conjurador. Cada congelamento da onda concede ao Ymir vivo um escudo imediato e um pulso de `MagicShieldFx` em sua posição atual, sem bloquear mana.
 
 ### Feedback de proteção mágica
 

@@ -81,7 +81,7 @@ it.each(["ymir", "jacrost"])("separates %s's freezing targets from protected all
     expect(effects).toHaveLength(0)
     counter.onUpdate({ getValue: () => counter.to, progress: 1 })
     expect(enemy.frozen).toBe(true)
-    expect(effects).toHaveLength(name === "ymir" ? 0 : 2)
+    expect(effects).toHaveLength(name === "ymir" ? 1 : 2)
     counter.onComplete()
     const recipients = name === "ymir" ? [hero] : [hero, ally]
     expect(effects).toHaveLength(recipients.length)
