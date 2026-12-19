@@ -8,7 +8,10 @@ vi.mock("phaser", async () => {
     vi.stubGlobal("importScripts", () => {})
     try {
         const Sprite = load("phaser/src/physics/arcade/ArcadeSprite.js")
-        return { default: { Physics: { Arcade: { Sprite } } }, Events: load("phaser/src/events") }
+        return {
+            default: { Physics: { Arcade: { Sprite } }, BlendModes: load("phaser/src/renderer/BlendModes.js"), Math: load("phaser/src/math") },
+            Events: load("phaser/src/events"),
+        }
     } finally {
         vi.unstubAllGlobals()
     }

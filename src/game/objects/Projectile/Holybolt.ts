@@ -7,6 +7,9 @@ import { Projectile } from "./Projectile"
 export class Holybolt extends Projectile {
     override speed = 400
     override destroyOnWallHit = true
+    // Arcade commits the sprite displacement in its earlier postupdate listener.
+    protected override readonly lightUpdateEvent = "postupdate"
+    private intendedTarget?: Creature
 
     constructor(scene: Game, x: number, y: number, owner: Creature) {
         super(scene, x, y, owner, holyVisuals.bolt.textureKey, "holy", {
@@ -23,6 +26,22 @@ export class Holybolt extends Projectile {
             maxIntensity: 2,
             duration: 300,
         })
+    }
+
+    override fire(target: Creature, startX?: number, startY?: number): this {
+        // Projectile.fire delegates to fireAtAngle, so bind only after launch.
+        super.fire(target, startX, startY)
+        if (this.active) this.intendedTarget = target
+        return this
+    }
+
+    override fireAtAngle(angle: number, startX?: number, startY?: number): this {
+        this.intendedTarget = undefined
+        return super.fireAtAngle(angle, startX, startY)
+    }
+
+    protected override canHit(enemy: Creature): boolean {
+        return super.canHit(enemy) && (!this.intendedTarget || enemy === this.intendedTarget)
     }
 
     override preUpdate(time: number, delta: number) {

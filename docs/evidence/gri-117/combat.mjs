@@ -9,7 +9,7 @@ page.setDefaultTimeout(360000)
 page.on("pageerror", console.error)
 const requests = []
 page.on("request", (r) => {
-    if (/particles\/(rig\/)?holy(bolt|_beam|-heal)/.test(r.url())) requests.push(new URL(r.url()).pathname)
+    if (/particles\/(rig\/)?holy(bolt|_beam|-heal|-hit)/.test(r.url())) requests.push(new URL(r.url()).pathname)
 })
 await page.addInitScript(() => {
     performance.setResourceTimingBufferSize(5000)
@@ -25,7 +25,7 @@ await page.goto("http://127.0.0.1:7717/")
 await page.getByRole("button", { name: "Nova Masmorra" }).evaluate((button) => button.click())
 await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam)
 const { frames, ...data } = await page.evaluate(
-    async ({ mode, focus }) => {
+    async ({ mode, focus, timing, targeting }) => {
         game.loop.sleep()
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
@@ -121,15 +121,108 @@ const { frames, ...data } = await page.evaluate(
         if (s.state !== "fighting") throw Error("ended early")
         const budget = s.graphicsQuality.lightBudget
         const illumination = []
+        if (targeting) {
+            const shots = []
+            const dispatch = s.onHitFx.bind(s)
+            for (const [preset, speed, offset] of [
+                ["normal", 1, -32],
+                ["high", 2, -12],
+                ["low", 1, 12],
+            ]) {
+                s.graphicsQuality.setPreset("low")
+                s.graphicsQuality.setPreset(preset)
+                s.setManualGameSpeed(speed)
+                melo.body.reset(260, 370)
+                a.body.reset(500, 370)
+                b.body.reset(432, 370 + offset)
+                melo.target = a
+                const impacts = []
+                s.onHitFx = (type, x, y, target) => {
+                    const fx = dispatch(type, x, y, target)
+                    if (type === "holy") impacts.push([step, units.indexOf(target), fx.x, fx.y])
+                    return fx
+                }
+                melo.landAttack()
+                const bolt = live().find((o) => o.sprite === "holybolt")
+                if (!bolt) throw Error(`Missing shot at ${step}`)
+                melo.target = b
+                const flight = []
+                const shot = {
+                    id: shots.length,
+                    preset,
+                    speed,
+                    target: units.indexOf(a),
+                    start: [bolt.x, bolt.y],
+                    angle: bolt.rotation,
+                    size: [bolt.scaleX, bolt.displayWidth, bolt.displayHeight],
+                    flight,
+                    impacts,
+                }
+                for (let i = 0; i < 54 / speed; i++, step++) {
+                    tick()
+                    if (bolt.active) {
+                        const c = bolt.body.center
+                        flight.push(
+                            [step, bolt.x, bolt.y, c.x, c.y, bolt.body.width, bolt.light?.x, bolt.light?.y].map((v) =>
+                                v == null ? null : +v.toFixed(5),
+                            ),
+                        )
+                    }
+                    if (!i || i % 2 === 0) {
+                        const ctx = crop.getContext("2d")
+                        ctx.drawImage(game.canvas, -192, -192)
+                        frames.push(crop.toDataURL().split(",")[1])
+                        if (shots.length === 0 && i === 14) {
+                            ctx.strokeStyle = "cyan"
+                            ctx.beginPath()
+                            ctx.moveTo(68, 178)
+                            ctx.lineTo(308, 178)
+                            ctx.stroke()
+                            ctx.strokeStyle = "red"
+                            ctx.beginPath()
+                            ctx.arc(bolt.body.center.x - 192, bolt.body.center.y - 192, 4, 0, 2 * Math.PI)
+                            ctx.stroke()
+                            frames.push(crop.toDataURL().split(",")[1])
+                        }
+                    }
+                }
+                if (bolt.active || bolt.light || impacts.length !== 1) throw Error(JSON.stringify(shot))
+                shots.push({ ...shot, end: "hit", damage: events.splice(0) })
+            }
+            s.onHitFx = dispatch
+            s.resetFloor()
+            return { frames, shots, theme, illumination, remaining: live().length + budget.inUse }
+        }
+        if (timing) {
+            // Revoke the five round-start lights before measuring the isolated contact.
+            s.graphicsQuality.setPreset("low")
+            s.graphicsQuality.setPreset("high")
+            const durations = []
+            for (const initial of [1, 2, 1]) {
+                s.setManualGameSpeed(initial)
+                const hit = s.onHitFx("holy", a.x, a.y, a)
+                if (!hit.light || budget.inUse !== 1) throw Error("expected isolated light")
+                const speeds = []
+                let completed = 0
+                hit.on("animationcomplete", () => completed++)
+                while (hit.active && speeds.length < 60) {
+                    if (durations.length === 2 && speeds.length === 5) s.setManualGameSpeed(2)
+                    speeds.push(s.anims.globalTimeScale)
+                    tick()
+                }
+                durations.push({ speeds, completed, remaining: budget.inUse })
+            }
+            return { frames, illumination, durations }
+        }
         if (focus) {
             const speed = focus
             s.graphicsQuality.setPreset("high")
             s.setManualGameSpeed(speed)
             const bolt = new Holybolt(s, 242, 355, melo).fireAtAngle(0, 242, 355)
             for (let i = 0; i < 42 / speed; i++) {
-                const { x, y } = bolt
                 tick()
                 if (!bolt.active) throw Error("short flight")
+                const { x, y } = bolt
                 illumination.push([speed, x, y, bolt.light?.x, bolt.light?.y, bolt.light?.radius, bolt.light?.intensity])
                 crop.getContext("2d").drawImage(game.canvas, -192, -222)
                 frames.push(crop.toDataURL().split(",")[1])
@@ -139,6 +232,25 @@ const { frames, ...data } = await page.evaluate(
             bolt.destroy()
             return { frames, illumination, theme }
         }
+        const contacts = [],
+            impacts = [],
+            records = new WeakMap()
+        const dispatch = s.onHitFx.bind(s)
+        s.onHitFx = (type, x, y, target) => {
+            if (type === "holy") contacts.push([step, target?.x ?? x, target?.y ?? y, target ? units.indexOf(target) : "surface"])
+            return dispatch(type, x, y, target)
+        }
+        const hits = () => s.children.list.filter((o) => o.active && o.texture?.key === "fx-holyhit")
+        const observe = (fx) => {
+            if (fx.texture?.key !== "fx-holyhit") return
+            const record = { step, x: fx.x, y: fx.y, frame: fx.frame.name, end: null }
+            impacts.push(record)
+            records.set(fx, record)
+            fx.once("destroy", () => {
+                record.end = step
+            })
+        }
+        s.events.on("addedtoscene", observe)
         for (const [preset, speed, count] of [
             ["normal", 1, 108],
             ["low", 2, 28],
@@ -147,7 +259,8 @@ const { frames, ...data } = await page.evaluate(
             s.graphicsQuality.setPreset(preset)
             s.setManualGameSpeed(speed)
             if (preset === "high") s.graphicsQuality.lightBudget.setLimit(0)
-            let peak = 0,
+            let hitPeak = 0,
+                peak = 0,
                 lights = 0,
                 used = 0,
                 ms = 0
@@ -182,14 +295,18 @@ const { frames, ...data } = await page.evaluate(
                             fx.sprite === "holy_beam" ? fx.displayWidth : fx.rotation,
                         ])
                     }
-                const bolts = live()
-                    .filter((fx) => fx.sprite === "holybolt" && fx.light)
-                    .map((fx) => [fx, fx.x, fx.y])
+                const bolts = live().filter((fx) => fx.sprite === "holybolt" && fx.light)
                 used = Math.max(used, budget.inUse)
                 const t = performance.now()
                 tick()
-                for (const [bolt, x, y] of bolts) {
+                used = Math.max(used, budget.inUse)
+                hitPeak = Math.max(hitPeak, hits().length)
+                for (const fx of hits()) {
+                    records.get(fx).lit ??= !!fx.light
+                }
+                for (const bolt of bolts) {
                     if (!bolt.active) continue
+                    const { x, y } = bolt
                     if (bolt.light?.x !== x || bolt.light?.y !== y) throw Error("tracking")
                     if (step % 6 === 0) illumination.push([step, x, y, bolt.light.x, bolt.light.y])
                 }
@@ -209,15 +326,33 @@ const { frames, ...data } = await page.evaluate(
                     frames.push(crop.toDataURL().split(",")[1])
                 }
             }
-            samples.push({ preset, speed, peak, lights, used, capacity: budget.capacity, stepMs: ms / count })
+            samples.push({ preset, speed, peak, hitPeak, lights, used, capacity: budget.capacity, stepMs: ms / count })
         }
         melo.castAbility()
         melo.landAttack()
         s.resetFloor()
+        s.events.off("addedtoscene", observe)
+        s.onHitFx = dispatch
         if (live().length) throw Error("leak")
-        return { frames, events, samples, path, theme, remaining: live().length, illumination, remainingLights: budget.inUse }
+        return {
+            frames,
+            events,
+            samples,
+            contacts,
+            impacts,
+            path,
+            theme,
+            remaining: live().length + hits().length,
+            illumination,
+            remainingLights: budget.inUse,
+        }
     },
-    { mode, focus: /^(focus|unlit)[12]$/.test(label) ? Number(label.at(-1)) : 0 },
+    {
+        mode,
+        targeting: label.startsWith("target-"),
+        timing: label === "timing",
+        focus: /^(focus|unlit)[12]$/.test(label) ? Number(label.at(-1)) : 0,
+    },
 )
 writeFileSync(`/out/${label}-${mode}.json`, JSON.stringify({ requests, ...data }, null, 2) + "\n")
 frames.forEach((png, i) => writeFileSync(`${label}-${mode}-${i}.png`, Buffer.from(png, "base64")))

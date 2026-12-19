@@ -104,7 +104,14 @@
       "json": 4854,
       "w": 316,
       "h": 1176
+    },
+    "holy-hit": {
+      "rgba": 100440,
+      "png": 27685,
+      "json": 4312,
+      "w": 162,
+      "h": 155
     }
   },
-  "includingTorch": 14414660
+  "includingTorch": 14515100
 }

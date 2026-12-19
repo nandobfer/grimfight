@@ -13,5 +13,6 @@ import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
+import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx.ts"
 
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield, holybolt, holyHeal]
+export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield, holybolt, holyHeal, holyHit]

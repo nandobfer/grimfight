@@ -83,7 +83,7 @@ it("preloads poison, holy and shield atlases once through the scene, never the r
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"], ["holybolt", "holybolt"], ["holy_beam", "holy-heal"]]) {
+    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"], ["holybolt", "holybolt"], ["holy_beam", "holy-heal"], ["fx-holyhit", "holy-hit"]]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
         ])

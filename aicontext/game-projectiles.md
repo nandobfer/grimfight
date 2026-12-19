@@ -5,7 +5,7 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 ## Features
 
 ### Melo e luz sagrada
-`Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` preserva o círculo deslocado em coordenadas de mundo. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. `Projectile.addLightEffect` solicita uma luz dourada pulsante no centro visual do disparo. A luz compartilha o orçamento dos demais efeitos e pode ser revogada durante o voo sem interromper o ataque.
+`Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` reduz a arte e centraliza o círculo na âncora, com diâmetro independente da escala visual. `fire` vincula cada disparo ao alvo original de Melo; `canHit` ignora outras criaturas e invocações antes de registrar o contato. O voo é linear e pode errar se o alvo sair do caminho. Um lançamento direto por `fireAtAngle` remove o vínculo e permite contato livre. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. `Projectile.addLightEffect` solicita uma luz dourada pulsante no centro visual do disparo. A luz compartilha o orçamento dos demais efeitos e pode ser revogada durante o voo sem interromper o ataque.
 
 `HolyHeal` mostra uma bênção fixa no ponto de cada cura. Healing Prayer e o trait Holy criam a bênção após curar; o voto traseiro de Lalatina a cria antes. As curas permanecem independentes inclusive quando coincidem. `FxSprite` controla reprodução, orçamento de luz e limpeza. Interromper a animação não altera a vida do aliado.
 
@@ -84,3 +84,8 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 ## Contato de veneno
 
 `Game.onHitFx` usa `PoisonHit` para o tipo resolvido `poison`, inclusive em pulsos, drenagem de Frank e contatos por coordenadas sem alvo. `PoisonAttack` indica somente a aplicação de Lizwan. Ambos usam `poisonVisuals` do FX Rig e o ciclo de limpeza de `FxSprite`; só a aplicação pede luz ao orçamento da cena. A reprodução independe dos status, projéteis e áreas que originaram o contato.
+### Contato sagrado
+
+`Game.onHitFx` cria um `HolyHit` por evento `holy`, inclusive em paredes, interceptações e absorções que preservem o elemento. Ricochetes e dano adicional de Smite mantêm seus próprios eventos. A estrela do atlas fica na posição informada mesmo após a morte da vítima; `FxSprite` e `perRoundFx` encerram a animação e liberam o pulso opcional de luz. O descarte sem contato e as curas não disparam o efeito.
+
+Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.

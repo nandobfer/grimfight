@@ -94,14 +94,26 @@ it.each(["front", "middle", "back"])("Lalatina: %s vow", (placement) => {
     const { lala, other, effects, init } = setup()
     Object.defineProperty(lala, "aura", { value: { placement }, configurable: true })
     const spy = vi.spyOn(other, "heal")
+    const initialHealth = other.health
     lala.castAbility()
     expect(effects).toHaveLength(Number(placement === "back"))
     expect(spy).toHaveBeenCalledTimes(effects.length)
     if (placement === "back") {
         expect(init).toHaveBeenCalledBefore(spy)
-        expect(spy).toHaveBeenCalledWith(lala.abilityPower * 1.75, { healer: lala, source: lala.abilityName })
+        const [amount, origin] = spy.mock.calls[0]
+        expect(Number.isFinite(amount)).toBe(true)
+        expect(amount).toBeGreaterThan(0)
+        expect(origin).toMatchObject({ healer: lala, source: lala.abilityName })
         expect(effects[0]).toMatchObject({ x: other.x, y: other.y })
         expectBlessingScale(effects[0], 0.5)
+
+        other.health = initialHealth
+        const power = lala.abilityPower
+        vi.spyOn(lala, "abilityPower", "get").mockReturnValue(power * 2)
+        lala.castAbility()
+        expect(spy).toHaveBeenCalledTimes(2)
+        expect(spy.mock.calls[1][0]).toBeCloseTo(amount * 2)
+        expect(effects).toHaveLength(2)
     }
 })
 

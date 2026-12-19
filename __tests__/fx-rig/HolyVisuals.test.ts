@@ -1,4 +1,6 @@
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
+import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx"
+import { brokenRing, radialSparks, rupture, streaks } from "../../assets-src/fx/parts/holy"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx"
 import { glint, halo, holy, sparks, filament } from "../../assets-src/fx/parts/holy"
@@ -46,4 +48,44 @@ it("descends before the blessing and dissolves while leaving the torso readable"
     const width = holyHeal.width * holyHeal.resolution
     const center = Math.round(holyHeal.anchor.y * holyHeal.height * holyHeal.resolution) * width + width / 2
     expect(rows[3].rgba[4 * center + 3]).toBeLessThan(128)
+})
+it("expands a broken ring and throws seeded glints in all quadrants", () => {
+    const draw = (fn: (typeof holyHit.layers)[number]["draw"], t = 0.3) => fn(t, () => 0.5, holy)
+    expect(draw(rupture(7))).toContain("scale(7)")
+    expect(draw(brokenRing(11))).toContain('r="11"')
+    expect(draw(streaks(3)).match(/rotate/g)).toHaveLength(3)
+    const points = (t: number) =>
+        [...draw(radialSparks(4, 20, 2), t).matchAll(/translate\((\S+) (\S+?)\)/g)].map(([, x, y]) => [+x, +y])
+    expect(points(0.5).map((p) => p.map(Math.sign))).toEqual([
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+        [1, -1],
+    ])
+    expect(Math.hypot(...points(0.5)[0])).toBeCloseTo(14)
+    expect(Math.hypot(...points(0.2)[0])).toBeLessThan(14)
+    const ring = holyHit.layers.find((l) => l.id === "ring")!
+    expect(sample(ring.sx!, 0)).toBeLessThan(sample(ring.sx!, 0.4))
+    expect(draw(holyHit.layers.find((l) => l.id === "motes")!.draw)).toEqual(draw(radialSparks(16, 26, 2.4)))
+})
+
+it("shows immediate contact, expands and fades without clipping or global randomness", async () => {
+    expect(holyHit).toMatchObject({ orientation: "radial", anchor: { x: 0.5, y: 0.5 }, clip: { loop: false } })
+    const random = vi.spyOn(Math, "random")
+    try {
+        const { rows } = await render(holyHit)
+        const second = await render(holyHit)
+        expect(random).not.toHaveBeenCalled()
+        const width = holyHit.width * holyHit.resolution
+        expect(rows[0].rgba[4 * ((width / 2) * width + width / 2) + 3]).toBeGreaterThan(220)
+        expect(rows[1].rect.width).toBeGreaterThan(rows[0].rect.width)
+        for (const [i, { rect, rgba }] of rows.entries()) {
+            expect(rgba.equals(second.rows[i].rgba)).toBe(true)
+            expect(Math.min(rect.x, rect.y, width - rect.x - rect.width, width - rect.y - rect.height)).toBeGreaterThan(0)
+        }
+        const energy = rows.map((row) => row.rgba.reduce((sum, v, i) => sum + (i % 4 === 3 ? v : 0), 0))
+        expect(energy.at(-1)!).toBeLessThan(energy[0] / 10)
+    } finally {
+        random.mockRestore()
+    }
 })

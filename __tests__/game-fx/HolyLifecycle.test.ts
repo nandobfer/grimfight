@@ -4,6 +4,7 @@ import { installAnimationClock } from "../support/phaserAnimationClock"
 import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 import { Game } from "../../src/game/scenes/Game"
 import { HolyHeal } from "../../src/game/fx/HolyHeal"
+import { HolyHit } from "../../src/game/fx/HolyHit"
 import { Holybolt } from "../../src/game/objects/Projectile/Holybolt"
 import type { Creature } from "../../src/game/creature/Creature"
 import { EventBus } from "../../src/game/tools/EventBus"
@@ -17,7 +18,8 @@ afterEach(() => {
 function lighting(webgl: boolean, preset: "normal" | "high" | "low") {
     const scene = new FakeScene()
     const quality = new GraphicsQualityController({
-        capabilities: { webgl }, bus: new FakeEmitter(),
+        capabilities: { webgl },
+        bus: new FakeEmitter(),
         lights: {
             add: (x, y, radius, color, intensity) => Object.assign(scene.lights.addLight(), { x, y, radius, color, intensity }),
             remove: (light) => scene.lights.removeLight(light),
@@ -35,7 +37,9 @@ it.each([1, 2])("tracks a single pulsing golden light through turns at %dx", (sp
     const { scene, quality, fire } = lighting(true, "high")
     scene.setGameSpeed(speed)
     const baseline = scene.snapshot()
+    const postUpdates = scene.events.listenerCount("postupdate")
     const bolt = fire()
+    expect([bolt.scaleX, bolt.scaleY]).toEqual([0.25, 0.25])
     const light = bolt.light
     expect(light).toMatchObject({ x: 40, y: 80, color: 0xfff176 })
     expect(light!.radius).toBeGreaterThan(0)
@@ -47,9 +51,15 @@ it.each([1, 2])("tracks a single pulsing golden light through turns at %dx", (sp
         expect(range.from).toBeGreaterThan(0)
         expect(range.to).toBeGreaterThan(range.from)
     }
-    for (const [x, y] of [[100, 80], [100, 130], [65, 95]]) {
-        bolt.setPosition(x, y)
+    for (const [x, y] of [
+        [100, 80],
+        [100, 130],
+        [65, 95],
+    ]) {
         scene.frame(16)
+        // Arcade publishes the sprite displacement after the scene update.
+        bolt.setPosition(x, y)
+        scene.events.emit("postupdate")
         expect(light).toMatchObject({ x, y })
         expect(bolt.light).toBe(light)
         expect(quality.lightBudget.inUse).toBe(1)
@@ -57,11 +67,16 @@ it.each([1, 2])("tracks a single pulsing golden light through turns at %dx", (sp
     bolt.destroy()
     bolt.destroy()
     expect(quality.lightBudget.inUse).toBe(0)
+    expect(scene.events.listenerCount("postupdate")).toBe(postUpdates)
     expect(scene.snapshot()).toEqual(baseline)
     quality.dispose()
 })
 
-it.each([[true, "normal"], [false, "high"], [true, "low"]] as const)("shares the light budget: WebGL %s, %s", (webgl, preset) => {
+it.each([
+    [true, "normal"],
+    [false, "high"],
+    [true, "low"],
+] as const)("shares the light budget: WebGL %s, %s", (webgl, preset) => {
     const { scene, quality, game, fire } = lighting(webgl, preset)
     const baseline = scene.snapshot()
     const limit = quality.lightBudget.capacity
@@ -158,3 +173,53 @@ it.each(["animationstop", "destroy", "idle", "revoke"])("releases overlapping bl
     expect(EventBus.listenerCount("gamestate")).toBe(listeners)
     quality.dispose()
 })
+it.each(["complete", "stop", "idle", "reset", "reset before render", "destroy", "revoke", "canvas", "busy", "low"])(
+    "releases contact resources: %s",
+    (reason) => {
+        const { scene, game, quality, fire } = lighting(reason !== "canvas", reason === "low" ? "low" : "high")
+        const before = scene.snapshot()
+        const listeners = EventBus.listenerCount("gamestate")
+        if (reason === "busy") {
+            quality.lightBudget.setLimit(2)
+            fire()
+            new HolyHeal(game, 20, 30)
+            expect(quality.lightBudget.inUse).toBe(2)
+        }
+        const random = vi.spyOn(Math, "random")
+        const gameplay = vi.spyOn(Phaser.Math.RND, "between")
+        const hit = new HolyHit(game, 54, 90)
+        expect(random).not.toHaveBeenCalled()
+        expect(gameplay).not.toHaveBeenCalled()
+        expect(scene.perRoundFx.children.has(hit)).toBe(true)
+        expect((hit as unknown as FakeSprite).playing).toBe("rig:fx-holyhit:contact")
+        expect(scene.anims.get("rig:fx-holyhit:contact").repeat).toBe(0)
+        if (["busy", "canvas", "low"].includes(reason)) {
+            expect(hit.light).toBeUndefined()
+            expect(hit.lightTween).toBeUndefined()
+        } else {
+            expect(hit.light).toMatchObject({ x: 54, y: 90, color: 0xfff176 })
+            expect(scene.tweens.getTweens()[0].config).toMatchObject({ repeat: 0, yoyo: false, intensity: { to: 0 } })
+        }
+        if (reason === "revoke") {
+            quality.setPreset("low")
+            expect(hit.active).toBe(true)
+            expect(hit.light).toBeUndefined()
+            expect(scene.snapshot().tweens).toBe(before.tweens)
+        }
+        if (reason === "idle" || reason === "busy") EventBus.emit("gamestate", "idle")
+        else if (reason === "reset before render") {
+            Object.assign(game, { roundFlow: { isEnding: true } })
+            EventBus.emit("gamestate", "idle")
+            expect(scene.events.listenerCount("render")).toBe(1)
+            scene.perRoundFx.clear(true, true)
+            expect(scene.events.listenerCount("render")).toBe(0)
+        } else if (reason === "reset") scene.perRoundFx.clear(true, true)
+        else if (reason === "destroy") hit.destroy()
+        else hit.emit(reason === "stop" ? "animationstop" : "animationcomplete")
+        expect(hit.active).toBe(false)
+        expect(scene.snapshot()).toEqual(before)
+        hit.destroy()
+        expect(EventBus.listenerCount("gamestate")).toBe(listeners)
+        quality.dispose()
+    },
+)

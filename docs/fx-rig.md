@@ -4,11 +4,13 @@
 
 ## Luz sagrada (GRI-117)
 
+`Game.onHitFx` despacha `holy` para `holyVisuals.hit` (`holy-hit` → `fx-holyhit`, `contact`). A estrela de quatro pontas aparece no primeiro quadro e se desfaz em dez quadros a 40 FPS. Anel, filetes e centelhas radiais usam as partes de `parts/holy.ts`. A âncora fica no ponto de contato. O pulso dourado usa o orçamento de `FxSprite` e pode perder a vaga para a luz do próprio projétil, ainda vivo no instante do contato. O atlas funciona sozinho nesse caso.
+
 `holyVisuals` mantém as texturas `holybolt` e `holy_beam`. O disparo usa oito quadros a 15 FPS com `yoyo` configurado por `Holybolt`; a bênção usa onze a 15 FPS uma única vez. Em `parts/holy.ts`, o emissor com subida zero cintila em posição fixa para não inverter o fluxo no retorno do projétil. Na cura, as partículas sobem pelas laterais e a escala de cada consumidor multiplica a compensação de densidade. A posição do aliado é amostrada somente ao criar o efeito.
 
-O Arcade legado arredonda a meia largura do círculo para zero e desloca o centro em −22,4 px nos dois eixos de mundo. `HolyCombatGeometry` reproduz esse deslocamento após a aplicação da âncora e escala. A ponta gira com a velocidade e não controla o contato. Veja [comparação em combate](evidence/gri-117/README.md).
+`HolyCombatGeometry` reduz o quadro do Holybolt para 40 × 20 px após compensar a resolução do atlas. O Arcade arredonda a meia largura do círculo de 1,4 px para zero; o centro acompanha a âncora do sprite em todas as direções. A ponta gira com a velocidade e não controla o contato. O disparo de Melo só acerta a criatura selecionada no lançamento, mesmo em grupos sobrepostos. Veja [comparação em combate](evidence/gri-117/README.md).
 
-Quando há vaga no orçamento WebGL, `Holybolt` ilumina o piso com uma luz dourada pulsante. `Projectile` sincroniza a luz com a posição do sprite no `update`, antes de o Arcade aplicar o deslocamento do passo em `postUpdate`. A revogação ou o descarte libera luz, tween e listener. No Canvas, no Econômico ou sem vaga, permanece o halo do atlas.
+Quando há vaga no orçamento WebGL, `Holybolt` ilumina o piso com uma luz dourada pulsante. Ele usa o listener de `Projectile` no evento `postupdate`, depois que o Arcade aplica o deslocamento do sprite e antes da renderização. A revogação ou o descarte libera luz, tween e listener. No Canvas, no Econômico ou sem vaga, permanece o halo do atlas.
 
 ## Criar um efeito
 

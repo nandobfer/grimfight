@@ -498,12 +498,51 @@ describe("Projectile walls", () => {
 
         advance(1)
         expect(scene.state).toBe("fighting")
+        if (projectile instanceof Holybolt) expect(scene.onHitFx).not.toHaveBeenCalled()
         expect(projectile.scene).toBeUndefined()
         expect(live()).toEqual(clean)
     })
 })
 
 describe("Projectile hits and trajectory", () => {
+    it("keeps simultaneous Holybolt targets independent and clears the binding on angular relaunch", () => {
+        const { scene, hit, live } = makeScene()
+        const a = makeEnemy(100) as unknown as Creature
+        const b = makeEnemy(120) as unknown as Creature
+        const owner = Object.assign(makeOwner(scene), { target: a })
+        const shoot = () => new Holybolt(scene as unknown as Game, 0, 0, owner as unknown as Creature).fire(owner.target)
+        const first = shoot()
+        owner.target = b
+        const second = shoot()
+        hit(first, b)
+        hit(second, a)
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        hit(second, b)
+        hit(first, a)
+        hit(shoot().fireAtAngle(0), a)
+        expect(owner.onAttackLand.mock.calls).toEqual([["holy", b], ["holy", a], ["holy", a]])
+        expect(live()).toEqual(clean)
+    })
+
+    it.each(["dead", "removed", "moved"])("doesn't transfer a Holybolt when its target is %s", (reason) => {
+        const { scene, hit, live, advance } = makeScene()
+        const target = makeEnemy(100)
+        const owner = makeOwner(scene)
+        const bolt = new Holybolt(scene as unknown as Game, 0, 0, owner as unknown as Creature).fire(target as unknown as Creature)
+        if (reason === "moved") target.y += 100
+        else {
+            target.active = false
+            target.emit(reason === "dead" ? "died" : "destroy")
+            hit(bolt, target)
+        }
+        hit(bolt, makeEnemy(100))
+        expect(bolt.active).toBe(true)
+        expect(owner.onAttackLand).not.toHaveBeenCalled()
+        advance(flightLimit(bolt))
+        expect(scene.onHitFx).not.toHaveBeenCalled()
+        expect(live()).toEqual(clean)
+    })
+
     it.each([Arrow,Holybolt])("Edno intercepts %s and releases its flight resources while the shield is still up", (Kind) => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
