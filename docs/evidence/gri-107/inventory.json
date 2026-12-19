@@ -139,7 +139,28 @@
       "json": 4409,
       "w": 1467,
       "h": 590
+    },
+    "crossbow-flash": {
+      "rgba": 126360,
+      "png": 19870,
+      "json": 3250,
+      "w": 78,
+      "h": 405
+    },
+    "silver-bolt-flash": {
+      "rgba": 207192,
+      "png": 36216,
+      "json": 3294,
+      "w": 97,
+      "h": 534
+    },
+    "silver-bolt": {
+      "rgba": 369408,
+      "png": 64265,
+      "json": 6376,
+      "w": 312,
+      "h": 296
     }
   },
-  "includingTorch": 24519500
+  "includingTorch": 25222460
 }

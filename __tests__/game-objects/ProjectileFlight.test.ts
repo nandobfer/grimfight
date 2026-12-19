@@ -131,7 +131,7 @@ vi.mock("phaser", async () => {
 vi.mock("../../src/game/scenes/Game", () => ({ Game: class {} }))
 vi.mock("../../src/game/creature/Creature", () => ({ Creature: class {} }))
 vi.mock("../../src/game/ui/DamageNumbers", () => ({}))
-vi.mock("../../src/game/fx/FxSprite", () => ({}))
+vi.mock("../../src/game/fx/FxSprite", () => ({ FxSprite: class {} }))
 vi.mock("../../src/game/objects/StatusEffect/Dot", () => ({ Dot: class {} }))
 vi.mock("../../src/game/creature/character/Character", async () => {
     const { EventEmitter: NodeEmitter } = await import("node:events")
@@ -169,6 +169,8 @@ vi.mock("../../src/game/creature/character/Character", async () => {
 
 import type { Creature } from "../../src/game/creature/Creature"
 import { Archer } from "../../src/game/creature/classes/Archer"
+import { Vania } from "../../src/game/creature/classes/Vania"
+import { vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
@@ -500,7 +502,7 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
-    it("Edno intercepts an animated Arrow and releases its flight resources while the shield is still up", () => {
+    it.each([false, true])("Edno intercepts an animated Arrow and releases its flight resources (silver: %s)", (silver) => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
         Object.assign(scene.add, {
@@ -511,7 +513,8 @@ describe("Projectile hits and trajectory", () => {
         const owner = Object.assign(makeOwner(scene, [edno]), { team: {} })
         const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
         const shieldOnly = live()
-        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature, "basic", silver ? vaniaVisuals.bolt : undefined).fireAtAngle(0, 0, 0)
+        if (silver) Vania.prototype.makeSilverBolt.call(owner as never, arrow)
         expect(arrow.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(arrow)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
@@ -693,6 +696,44 @@ describe("Projectile light under a graphics preset switch", () => {
         Object.assign(scene, { graphicsQuality: controller })
         return controller
     }
+
+    it.each(["wall", "expire", "destroy", "revoke", "denied", "minion", "full"])("Silver Bolt: %s releases the optional light and flight resources", async (end) => {
+        const { scene, live, advance, hitWall, recordsOf } = makeScene()
+        const controller = await attachController(scene, end === "denied" ? "low" : end === "full" ? "normal" : "high")
+        if (end === "full") {
+            for (let i = 0; i < controller.profile.lights.maxDynamicLights; i++) controller.lightBudget.acquire(0, 0, 1, 0, 1)
+        }
+        const enemy = makeEnemy(100)
+        const owner = makeOwner(scene, [enemy])
+        const arrow = new Arrow(scene as never, 0, 0, owner as never, "basic", vaniaVisuals.bolt).fireAtAngle(0, 0, 0)
+        Vania.prototype.makeSilverBolt.call(owner as never, arrow)
+        expect(live()).toMatchObject({ tweens: 0, updateHandlers: 0 })
+        expect(!!arrow.light).toBe(!["denied", "full"].includes(end))
+        if (arrow.light) {
+            const follow = vi.spyOn(arrow.light, "setPosition")
+            arrow.setPosition(10, 20).preUpdate(16, 16)
+            expect(follow).toHaveBeenCalledWith(10, 20)
+        }
+        if (end === "wall") {
+            hitWall(arrow)
+            expect(arrow.setFrame).toHaveBeenCalledWith("silver-bolt-0")
+            expect(live()).toMatchObject({ lights: 0, colliders: 0, perRoundFx: 1 })
+        } else if (end === "destroy") arrow.destroy(true)
+        else if (end !== "expire") {
+            if (end === "revoke") controller.setPreset("low")
+            if (end !== "minion") expect(arrow.light).toBeUndefined()
+            expect(arrow).toMatchObject({ active: true, visible: true, sprite: "fx-silver-bolt" })
+            const overlaps = recordsOf(arrow, "overlap")
+            overlaps[1].callback(arrow, enemy)
+            overlaps[0].callback(arrow, enemy)
+            expect(enemy.takeDamage).toHaveBeenCalledExactlyOnceWith(expect.any(Number), owner, "true", false, true, owner.abilityName, "basic-attack")
+            expect(owner.onHit).toHaveBeenCalledExactlyOnceWith(enemy)
+        }
+        advance(Math.max(flightLimit(arrow), PROJECTILE_WALL_LINGER_MS))
+        if (end !== "full") expect(controller.lightBudget.inUse).toBe(0)
+        controller.dispose()
+        expect(live()).toEqual(clean)
+    })
 
     it("arrows receive scene light without leasing a light across presets", async () => {
         const { scene, live } = makeScene()

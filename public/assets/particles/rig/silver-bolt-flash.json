@@ -1,0 +1,197 @@
+{
+  "frames": {
+    "silver-bolt-flash-0": {
+      "frame": {
+        "x": 2,
+        "y": 472,
+        "w": 70,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 26,
+        "w": 70,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-flash-1": {
+      "frame": {
+        "x": 2,
+        "y": 322,
+        "w": 86,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 19,
+        "w": 86,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-flash-2": {
+      "frame": {
+        "x": 2,
+        "y": 85,
+        "w": 92,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 16,
+        "w": 92,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-flash-3": {
+      "frame": {
+        "x": 2,
+        "y": 167,
+        "w": 92,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 18,
+        "w": 92,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-flash-4": {
+      "frame": {
+        "x": 2,
+        "y": 398,
+        "w": 93,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 20,
+        "w": 93,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-flash-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 93,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 17,
+        "w": 93,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silver-bolt-flash-6": {
+      "frame": {
+        "x": 2,
+        "y": 245,
+        "w": 69,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 69,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "silver-bolt-flash-0",
+      "silver-bolt-flash-1",
+      "silver-bolt-flash-2",
+      "silver-bolt-flash-3",
+      "silver-bolt-flash-4",
+      "silver-bolt-flash-5",
+      "silver-bolt-flash-6"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 50,
+      "count": 7,
+      "loop": false,
+      "phases": [
+        [
+          "snap",
+          0
+        ],
+        [
+          "scatter",
+          0.3
+        ],
+        [
+          "fade",
+          0.65
+        ]
+      ],
+      "duration": 140
+    }
+  },
+  "meta": {
+    "id": "silver-bolt-flash",
+    "version": 1,
+    "seed": 122,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.375,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 97,
+      "h": 534
+    },
+    "logical": {
+      "w": 64,
+      "h": 56
+    },
+    "uniqueFrames": 7
+  }
+}

@@ -5,20 +5,21 @@ import { arrowVisual } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
 export class Arrow extends Projectile {
-    constructor(scene: Game, x: number, y: number, owner: Creature, variant: ArrowVariant = "basic") {
-        super(scene, x, y, owner, arrowVisual.textureKey, "normal", { autoPlayVisual: true, flipX: false })
+    constructor(scene: Game, x: number, y: number, owner: Creature, variant: ArrowVariant = "basic", private readonly visual = arrowVisual) {
+        super(scene, x, y, owner, visual.textureKey, "normal", { autoPlayVisual: true, flipX: false })
         configureArrow(this, variant)
     }
 
     override preUpdate(time: number, delta: number) {
         super.preUpdate(time, delta)
+        if (this.active && this.light) this.light.setPosition(this.x, this.y)
         const velocity = this.body?.velocity
         if (velocity && (velocity.x || velocity.y)) this.setRotation(Math.atan2(velocity.y, velocity.x))
     }
 
     protected override stickInWall() {
         this.anims.stop()
-        this.setFrame(arrowVisual.firstFrame)
+        this.setFrame(this.visual.firstFrame)
         super.stickInWall()
     }
 }

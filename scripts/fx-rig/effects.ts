@@ -19,6 +19,9 @@ import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
 import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-rim.fx.ts"
 
 import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
+import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash.fx.ts"
+import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
+import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
 
 export const effects = [
     fireball,
@@ -41,4 +44,7 @@ export const effects = [
     icespike,
     froststrikeRim,
     freezingNova,
+    crossbowFlash,
+    silverBoltFlash,
+    silverBolt,
 ]

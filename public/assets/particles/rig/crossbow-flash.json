@@ -1,0 +1,197 @@
+{
+  "frames": {
+    "crossbow-flash-0": {
+      "frame": {
+        "x": 2,
+        "y": 363,
+        "w": 54,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 36,
+        "w": 54,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crossbow-flash-1": {
+      "frame": {
+        "x": 2,
+        "y": 311,
+        "w": 63,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 31,
+        "w": 63,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crossbow-flash-2": {
+      "frame": {
+        "x": 2,
+        "y": 257,
+        "w": 67,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 30,
+        "w": 67,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crossbow-flash-3": {
+      "frame": {
+        "x": 2,
+        "y": 202,
+        "w": 69,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 28,
+        "w": 69,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crossbow-flash-4": {
+      "frame": {
+        "x": 2,
+        "y": 142,
+        "w": 71,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 22,
+        "w": 71,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crossbow-flash-5": {
+      "frame": {
+        "x": 2,
+        "y": 74,
+        "w": 72,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 17,
+        "w": 72,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "crossbow-flash-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 74,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 17,
+        "w": 74,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "crossbow-flash-0",
+      "crossbow-flash-1",
+      "crossbow-flash-2",
+      "crossbow-flash-3",
+      "crossbow-flash-4",
+      "crossbow-flash-5",
+      "crossbow-flash-6"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 50,
+      "count": 7,
+      "loop": false,
+      "phases": [
+        [
+          "snap",
+          0
+        ],
+        [
+          "scatter",
+          0.3
+        ],
+        [
+          "fade",
+          0.65
+        ]
+      ],
+      "duration": 140
+    }
+  },
+  "meta": {
+    "id": "crossbow-flash",
+    "version": 1,
+    "seed": 122,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.375,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 78,
+      "h": 405
+    },
+    "logical": {
+      "w": 64,
+      "h": 56
+    },
+    "uniqueFrames": 7
+  }
+}
