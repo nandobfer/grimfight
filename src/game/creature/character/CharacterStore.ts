@@ -60,7 +60,7 @@ export class CharacterStore {
             this.scene.changePlayerGold(this.scene.playerGold - PAID_REROLL_COST)
         }
 
-        EventBus.emit("character-store", this.items)
+        if (!this.scene.isHydratingSavedRun) EventBus.emit("character-store", this.items)
         this.save()
     }
 
@@ -88,11 +88,23 @@ export class CharacterStore {
         if (this.items.length === 0) {
             this.rollOffers(true)
             repaired = true
-        } else {
+        } else if (!this.scene.isHydratingSavedRun) {
             EventBus.emit("character-store", this.items)
         }
 
         if (repaired) repairRunWrite(this.scene, "store", () => JSON.stringify(this.items))
+    }
+
+    /** Publish only after the board and bench have their final restored IDs. */
+    finishLoad() {
+        let repaired = false
+        for (const item of this.items) {
+            if (item.sold || !this.isConsumed(item)) continue
+            item.sold = true
+            repaired = true
+        }
+        if (repaired) repairRunWrite(this.scene, "store", () => JSON.stringify(this.items))
+        EventBus.emit("character-store", this.items)
     }
 
     /** An offer whose unit id is already owned (board or bench) was consumed by an earlier purchase. */

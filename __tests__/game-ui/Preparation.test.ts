@@ -21,6 +21,9 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         [1920, 1080],
         [390, 844],
         [360, 800],
+        [620, 360],
+        [640, 360],
+        [700, 360],
         [800, 360],
         [844, 390],
     ])("keeps entrances, controls and groups reachable at %i x %i", (w, h) => {
@@ -33,7 +36,7 @@ describe.each(arenas)("courtyard: $name", (preset) => {
             ...signs,
             fight,
             reroll,
-            ...[shop, tavern].map(({ x, y }) => ({ x: x - 40 * zoom, y: y - 40 * zoom, w: 80 * zoom, h: 80 * zoom })),
+            ...[shop, tavern].map(({ x, y }) => ({ x: x - 48 * zoom, y: y - 48 * zoom, w: 96 * zoom, h: 96 * zoom })),
             { x: (g.left - origin.x) * zoom, y: (g.top - origin.y) * zoom, w: (g.right - g.left) * zoom, h: (g.bottom - g.top) * zoom },
         ]
         expect(offers).toHaveLength(5)

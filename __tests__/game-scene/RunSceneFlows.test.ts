@@ -499,6 +499,22 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(localData.get("legacy-creature-visuals")).toBe(preference)
     })
 
+    it("repairs stale unsold offers by board and bench ID once before showing the store", () => {
+        const original = runState(loaded().game)
+        const offer = original.store.find((item) => !item.sold)!
+        const stale = ["unit-nala", "bench-grok", "available"].map((id) => ({ ...offer, character: { ...offer.character, id } }))
+        localData.set("store", JSON.stringify(stale))
+        const before = writes.length
+        const expected = { ...original, store: stale.map((item) => ({ ...item, sold: item.character.id !== "available" })) }
+        const presentations: boolean[][] = []
+        EventBus.on("character-store", (items: StoreItem[]) => presentations.push(items.map((item) => item.sold)))
+        expect(runState(reload().game)).toEqual(expected)
+        expect(presentations).toEqual([[true, true, false]])
+        expect(JSON.parse(localData.get("store")!)).toEqual(expected.store)
+        expect(runState(reload().game)).toEqual(expected)
+        expect(writesPerKey(before)).toEqual({ store: 1 })
+    })
+
     it("after a purchase", () => {
         const { game } = loaded()
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!

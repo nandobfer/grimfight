@@ -47,11 +47,17 @@ export function preparationLayout(w: number, h: number, a: ArenaGeometry) {
     const n = side ? 3 : 2
     const guests = [...row(reserveX, base + (side ? 0 : unitH), reserveW, n), ...row(reserveX, base + (side ? unitH : 2 * unitH), reserveW, n)]
     const flagHeight = side ? Math.min(128, Math.max(77, zoom * 105 + yard * 0.18)) : Math.min(98, base - bottom + 24)
-    const cy = bottom + (side ? yard * 0.25 : 12)
-    const fight = { x: w / 2 - flagHeight * 0.39, y: cy - flagHeight * 0.6, w: flagHeight * 0.78, h: flagHeight }
+    const gridBottom = project({ x: a.x, y: a.gridBounds.bottom }).y
+    const cy = side ? Math.max(bottom + yard * 0.25, gridBottom + 2 + flagHeight * 0.6) : bottom + 12
     const rw = Math.min(110, Math.max(76, width * 0.225))
+    // Reserve both 96px doorways. On narrow wings slide the standard left with the bell.
+    const clearance = 49 * zoom
+    const bellLimit = shop.x - clearance - rw
+    const fw = side ? Math.min(flagHeight * 0.78, bellLimit - 2 - (tavern.x + clearance)) : flagHeight * 0.78
+    const fx = side ? Math.min(w / 2 - fw / 2, bellLimit - fw - 2) : w / 2 - fw / 2
+    const fight = { x: fx, y: cy - flagHeight * 0.6, w: fw, h: flagHeight }
     const reroll = {
-        x: Math.max(fight.x + fight.w + 2, Math.min(right - 98 * zoom - rw, w / 2 + width * 0.29 - rw / 2)),
+        x: Math.max(fight.x + fight.w + 2, Math.min(bellLimit, w / 2 + width * 0.29 - rw / 2)),
         y: cy - flagHeight * 0.57,
         w: rw,
         h: flagHeight * 0.94,

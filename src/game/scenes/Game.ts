@@ -1155,6 +1155,7 @@ export class Game extends Scene {
                 this.loadProgress()
             })
             this.loadPlayerCharacters()
+            this.playerTeam.store.finishLoad()
         })
     }
 

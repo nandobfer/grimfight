@@ -453,6 +453,40 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test("640×360: touching the shop toggles recruits for free and dropping a guest there sells it", async (t) => {
+    const page = await start(t)
+    await page.setViewportSize({ width: 640, height: 360 })
+    await readyForInput(page)
+    const before = await page.evaluate(() => {
+        const { store } = scene.playerTeam
+        const { character, cost } = store.items[0]
+        scene.changePlayerGold(100 + cost)
+        if (!store.buy(character.id, { kind: "bench" })) throw Error("Could not reserve recruit")
+        const { x, y } = scene.shopkeeper.getCenter()
+        return { door: scene.grid.worldToReact(x, y), id: character.id, cost: store.getCost(character.level), gold: scene.playerGold, offers: store.items }
+    })
+    const ready = () => page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty && scene.preparation.zones.some(z => z.source === "bench"))
+    await ready()
+    const { x, y } = before.door
+    for (const open of [false, true]) {
+        await page.touchscreen.tap(x, y)
+        await settle(page)
+        assert.deepEqual(await page.evaluate(() => ({ open: scene.preparation.store.isOpen, gold: scene.playerGold, offers: scene.playerTeam.store.items })),
+            { open, gold: before.gold, offers: before.offers })
+        await ready()
+    }
+    const from = await page.evaluate((id) => {
+        const r = scene.preparation.zones.find(z => z.source === "bench" && z.dto.id === id).rect
+        return { x: r.x + r.w / 2, y: r.y + r.h / 2 }
+    }, before.id)
+    const session = await page.context().newCDPSession(page)
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] })
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] })
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await settle(page)
+    assert.deepEqual(await page.evaluate(id => [scene.playerGold, !!scene.playerTeam.bench.getCharacter(id)], before.id), [before.gold + before.cost, false])
+})
+
 test("touch deposits: equipped units reach tavern and shop once at normal and accelerated speed", async (t) => {
     const page = await start(t)
     await page.evaluate(() => scene.applyArenaTheme({theme:'necropolis', seed:42}))
