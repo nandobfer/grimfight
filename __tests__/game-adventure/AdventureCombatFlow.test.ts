@@ -93,18 +93,6 @@ it.each(pilots)("%s keeps impact and completion time on the Phaser clock while t
     }
     expect(timeline(true)).toEqual(timeline(false))
 })
-it.each(["laherce", "megumin"] as const)("%s discards the shot before damage when cover interrupts its path", (name) => {
-    const { enemy, tick, hit, effects, walls } = setup(name)
-    tick()
-    hit()
-    const shot = effects.find((f) => f instanceof Arrow || f instanceof Fireball) as Arrow | Fireball
-    const wall = vi.spyOn(shot, "onHitWall"),
-        hitEnemy = vi.spyOn(shot, "onHit")
-    walls.push({ x: 120, y: 95, width: 2, height: 10 })
-    Reflect.get(shot, "handleOverlap").call(shot, enemy)
-    expect(wall).toHaveBeenCalledOnce()
-    expect(hitEnemy).not.toHaveBeenCalled()
-})
 it.each(["laherce", "megumin"] as const)("%s sweeps a skipped wall on worldstep and releases its listener", (name) => {
     const { scene, tick, hit, effects, walls } = setup(name)
     const world = new runtime.Events.EventEmitter()
@@ -115,7 +103,7 @@ it.each(["laherce", "megumin"] as const)("%s sweeps a skipped wall on worldstep 
     const shot = effects.find((f) => f instanceof Arrow || f instanceof Fireball) as Arrow | Fireball
     const wall = vi.spyOn(shot, "onHitWall")
     walls.push({ x: 120, y: 95, width: 2, height: 10 })
-    Object.assign(shot.body, { prevFrame: { x: 100, y: 100 }, position: { x: 140, y: 100 } })
+    Object.assign(shot.body, { prev: { x: 100, y: 100 }, position: { x: 140, y: 100 }, width: 1, height: 1 })
     expect(world.listenerCount("worldstep")).toBe(1)
     expect([shot.active, shot.x, shot.y, shot.startX, shot.startY]).toEqual([true, 100, 100, 100, 100])
     world.emit("worldstep")

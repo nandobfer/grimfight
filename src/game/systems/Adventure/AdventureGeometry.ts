@@ -5,24 +5,28 @@ export function inside(p: Point, r: Rect) {
 }
 
 // Clip the segment against both closed slabs. A single corner contact blocks sight.
-export function obstructed(a: Point, b: Point, wall: Rect) {
+export function entryFraction(a: Point, b: Point, wall: Rect, width = 0, height = 0) {
     let enter = 0,
         exit = 1
     for (const axis of axes) {
         const delta = b[axis] - a[axis]
-        const low = wall[axis] - a[axis],
-            high = low + (axis === "x" ? wall.width : wall.height)
+        const high = wall[axis] - a[axis] + (axis === "x" ? wall.width : wall.height),
+            low = wall[axis] - a[axis] - (axis === "x" ? width : height)
         if (!delta) {
-            if (low > 0 || high < 0) return false
+            if (low > 0 || high < 0) return Infinity
         } else {
             enter = Math.max(enter, Math.min(low / delta, high / delta))
             exit = Math.min(exit, Math.max(low / delta, high / delta))
         }
-        if (enter > exit) return false
+        if (enter > exit) return Infinity
     }
-    return true
+    return enter
 }
 const axes = ["x", "y"] as const
+
+export function obstructed(a: Point, b: Point, wall: Rect) {
+    return entryFraction(a, b, wall) !== Infinity
+}
 
 export function clearLine(a: Point, b: Point, walls: readonly Rect[]) {
     return !walls.some((w) => obstructed(a, b, w))

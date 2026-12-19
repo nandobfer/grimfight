@@ -207,8 +207,16 @@ export class AdventureScene extends Game {
         this.state = "idle"
         this.encounter.finish(this.hero.active)
         this.controls.clear()
-        this.scene.pause()
-        this.publish()
+        // A lethal cast can still construct its area FX after takeDamage returns.
+        // Finish the current call stack before releasing effects and pausing.
+        const attempt = this.encounter
+        queueMicrotask(() => {
+            if (this.sceneBindingsDisposed || attempt !== this.encounter) return
+            this.changeState("idle")
+            this.disposeRoundResources()
+            this.scene.pause()
+            this.publish()
+        })
     }
     private restart = () => {
         if (this.encounter.phase === "playing" || this.sceneBindingsDisposed) return

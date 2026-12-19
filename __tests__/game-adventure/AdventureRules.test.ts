@@ -5,7 +5,24 @@ import { velocity } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { selectTarget, type Aim } from "../../src/game/systems/Adventure/AdventureTargeting"
 import { cover, floor, formation, entry } from "../../src/game/systems/Adventure/TrainingRoom"
-import { flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
+import { clearFlight, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
+
+it("allows interception beyond a corner even when the victim's center is hidden", () => {
+    const walls = [{ x: 20, y: 20, width: 20, height: 20 }]
+    const victim = { x: 50, y: 16, width: 16, height: 32 }
+    const body = { prev: { x: 0, y: 18 }, position: { x: 55, y: 18 }, width: 1, height: 1 }
+    expect(clearLine(body.prev, { x: 58, y: 32 }, walls)).toBe(false)
+    expect(clearFlight(body, walls, victim)).toBe(true)
+    expect(clearFlight({ ...body, height: 3 }, walls, victim)).toBe(false)
+})
+
+it("stops the sweep at the first contact within a single substep", () => {
+    const body = { prev: { x: 0, y: 10 }, position: { x: 42, y: 10 }, width: 2, height: 2 }
+    const victim = { x: 30, y: 0, width: 20, height: 20 }
+    const wall = { x: 20, y: 0, width: 2, height: 20 }
+    expect(clearFlight(body, [wall], victim)).toBe(false)
+    expect(clearFlight(body, [{ ...wall, x: 35 }], victim)).toBe(true)
+})
 
 it("projects Arcade displacement onto the visible projectile origin before postUpdate", () => {
     expect(flightPosition({ x: 10, y: 80 }, { x: 8, y: 70 }, { x: 48, y: 45 })).toEqual({ x: 50, y: 55 })

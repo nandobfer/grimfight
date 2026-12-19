@@ -65,10 +65,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.owner = owner
         this.setPipeline("Light2D")
 
-        const wallCollider = this.scene?.physics.add.collider(this, this.scene?.walls, () => {
-            this.onHitWall()
-        })
-        if (wallCollider) this.colliders.push(wallCollider)
+        if (!owner.control) this.registerWallCollider()
 
         const enemyTeam = owner.getEnemyTeam()
         const overlapTeam = this.scene?.physics.add.overlap(this, enemyTeam, (_arrow, enemyObj) => {
@@ -79,6 +76,9 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             this.handleOverlap(enemyObj as Creature)
         })
         if (overlapMinions) this.colliders.push(overlapMinions)
+        // Check the swept order before Arcade separates a training shot from a
+        // wall when both the victim and wall overlap in the same physics step.
+        if (owner.control) this.registerWallCollider()
 
         EventBus.once("gamestate", this.onGameState)
 
@@ -95,7 +95,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         if (owner.control && scene.usesBoard === false) {
             const world = scene.physics.world
             const sweep = () => {
-                if (this.active && !this.clearFlight()) this.onHitWall()
+                if (this.active && !owner.control?.clearFlight(this.body)) this.onHitWall()
             }
             world.on('worldstep', sweep)
             this.lifecycle.track(() => world.off('worldstep', sweep))
@@ -120,21 +120,21 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         return !this.lifecycle.disposed && this.active && !!enemy?.active && this.scene?.state === "fighting"
     }
 
+    private registerWallCollider() {
+        const collider = this.scene?.physics.add.collider(this, this.scene?.walls, () => this.onHitWall())
+        if (collider) this.colliders.push(collider)
+    }
+
     private contact() {
         const { prevFrame, position } = this.body
         return flightPosition(this, prevFrame, position)
-    }
-
-    private clearFlight() {
-        return this.owner.control?.clearLine({ x: this.startX, y: this.startY }, this.contact())
     }
 
     private handleOverlap(enemy: Creature) {
         if (!this.canHit(enemy)) return
         if (this.alreadyOverlaped.has(enemy)) return
         if (this.owner.control) {
-            const origin = { x: this.startX, y: this.startY }
-            if (!this.owner.control.clearLine(origin, enemy) || !this.clearFlight()) {
+            if (!this.owner.control.clearFlight(this.body, enemy.body)) {
                 this.onHitWall()
                 return
             }

@@ -67,9 +67,16 @@ function observe() {
     for (const enemy of foes)
         wrap(enemy, "takeDamage", (damage, ...args) => {
             const before = enemy.health
+            const visible = new Set(s.children.list.filter(c => c.front && c.visible))
+            const { x, y } = enemy
             const result = damage(...args)
-            const text = s.children.list.findLast((c) => c.front && c.visible)
+            const fresh = s.children.list.filter(c => c.front && c.visible && !visible.has(c))
+            const text = fresh.length === 1 && fresh[0]
+            const drawn = c => c.visible && c.alpha > 0 && c.scaleX > 0 && c.scaleY > 0
+            const feedback = !!text && drawn(text) && Math.abs(text.x - x) <= 2 && text.y === y - 54 &&
+                [text.front, text.back].every(layer => drawn(layer) && layer.text === String(Math.round(before - enemy.health)))
             at("damage", {
+                feedback, value: text && text.front.text, x, y,
                 target: enemy.id,
                 before,
                 after: enemy.health,
@@ -160,7 +167,9 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.keyboard.down("d")
         await wait(() => h.x > 670)
         await p.keyboard.up("d")
-        await wait(() => log.some((e) => e.event === "damage"))
+        await wait(() => log.some(e => e.event === "damage" && e.target === foes[0].id && e.before > e.after))
+        const first = await p.evaluate(() => log.find(e => e.event === "damage" && e.target === foes[0].id && e.before > e.after))
+        assert.ok(first.feedback, JSON.stringify(first))
         t.diagnostic(
             JSON.stringify(
                 await p.evaluate(() => ({ time: s.combatClock.nowMs, x: h.x, y: h.y, life: h.health, mana: h.mana, target: h.target?.id })),
@@ -174,6 +183,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         if (name !== "Maximus") {
             await wait(() => log.some((e) => e.event === "contact"))
             await p.mouse.move(viewport.width * 0.5, 80)
+            if (name === 'Laherce') await wait(() => h.mana === h.maxMana || log.some(e => e.event === 'cast'))
             await p.evaluate(() => h.teleportTo(1110, 800))
             await wait(() => Math.abs(s.view.x + s.view.width / 2 - h.x) < 5)
             await p.mouse.move(viewport.width * 0.8, viewport.height * 0.3)
@@ -214,7 +224,18 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await click(/Continuar/i)
         await wait(() => !s.scene.isPaused())
         // Arrange a final incoming shot without replacing the damage or death path.
-        await p.evaluate(() => {
+        await p.evaluate(async () => {
+            const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
+            window.armCleanup = () => {
+                const finish = s.finishRound.bind(s)
+                s.finishRound = () => {
+                    s.finishRound = finish
+                    window.pendingShot = new Arrow(s, h.x, h.y, h).fireAtAngle(0)
+                    window.wasFlying = pendingShot.active && pendingShot.colliders.length > 0
+                    finish()
+                }
+            }
+            armCleanup()
             h.health = 1
             h.shield = 0
             h.teleportTo(1700, 800)
@@ -222,11 +243,16 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.mouse.move(10, 10)
         await wait(() => !h.active)
         await p.getByText("Derrota", { exact: true }).waitFor()
+        const released = () => wasFlying && s.scene.isPaused() && pendingShot.lifecycle.disposed && !pendingShot.active &&
+            !pendingShot.colliders.length && !pendingShot.lifecycle.pendingTimers && !s.projectiles.getLength() && !s.perRoundFx.getLength() &&
+            !s.children.list.some(c => c.lifecycle && 'isReleased' in c.lifecycle && !c.lifecycle.isReleased)
+        await wait(released)
         await p.screenshot()
         await p.keyboard.press("r")
         await wait(() => starts === 2 && s.combatClock.nowMs > 0)
         await p.evaluate(() => {
             // Start each opponent in finishing range; only combat can end the encounter.
+            armCleanup()
             for (const [i, u] of s.enemyTeam.getChildren().entries()) {
                 u.health = 1
                 u.teleportTo(h.x + 44 + i * 3, h.y)
@@ -235,7 +261,55 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.mouse.move(viewport.width * 0.9, viewport.height / 2)
         await wait(() => s.enemyTeam.isWiped())
         await p.getByText("Vitória", { exact: true }).waitFor()
+        await wait(released)
         await p.screenshot()
+        if (name !== 'Maximus') {
+            await p.keyboard.press('r')
+            await wait(() => starts === 3 && s.combatClock.nowMs > 0)
+            await p.evaluate(observe)
+            if (name === 'Megumin') {
+                await p.evaluate(() => {
+                    h.attackLocked = true
+                    for (const enemy of foes) enemy.frozen = true
+                    foes[0].teleportTo(h.x + 150, h.y)
+                    foes[1].teleportTo(h.x + 105, h.y - 35)
+                    h.mana = h.maxMana
+                })
+                await p.mouse.move(viewport.width * 0.8, viewport.height / 2)
+                await wait(() => log.some(e => e.event === 'cast') && !s.children.list.some(c => c.sprite === 'explosion' && c.active))
+                const hits = await p.evaluate(() => ({
+                    expected: foes.slice(0,2).map(u => u.id),
+                    actual: log.filter(e => e.event === 'damage' && e.source === h.abilityName),
+                }))
+                assert.deepEqual(hits.actual.map(e => e.target), hits.expected)
+                for (const e of hits.actual) assert.ok(e.before > e.after && e.feedback, JSON.stringify(e))
+                t.diagnostic(JSON.stringify(hits))
+            } else {
+                await p.evaluate(async () => {
+                    const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
+                    h.attackLocked = true
+                    for (const enemy of foes) enemy.frozen = true
+                    // The sprite at 580 crosses the wall (top 576), the physical arrow at 572 clears it.
+                    h.teleportTo(1400, 580)
+                    foes[0].teleportTo(1660, 590)
+                    if (h.control.clearLine(h, foes[0])) throw Error('Expected the victim center to be behind cover')
+                    window.shot = new Arrow(s, h.x, h.y, h).fireAtAngle(0)
+                })
+                await wait(() => !shot.active)
+                const interception = await p.evaluate(() => log.filter(e => e.event === 'contact' && e.target === foes[0].id && e.before > e.after))
+                assert.equal(interception.length, 1)
+                t.diagnostic(JSON.stringify(interception))
+                await p.evaluate(async () => {
+                    const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
+                    foes[0].teleportTo(1660, 748)
+                    window.shot = new Arrow(s, h.x, h.y, h).fireAtAngle(0, h.x, 740)
+                })
+                await wait(() => !shot.active)
+                assert.ok(await p.evaluate(() => shot.lifecycle.hasHitWall))
+                assert.equal(await p.evaluate(() => log.filter(e => e.event === 'contact').length), 1)
+            }
+            await p.keyboard.press('Escape')
+        }
         await click(/Trocar de herói/i)
         await click(/Voltar/i)
         await click(/Voltar/i)
