@@ -7,9 +7,9 @@ const webgl = process.argv.includes('--webgl')
 const os = require('node:os')
 const assert = require('node:assert/strict')
 
-async function benchmark(page, theme) {
+async function benchmark(page, theme, cycle = ['infernal-throne', 'dark-dungeon']) {
     const load = os.loadavg()[0]
-    const result = await page.evaluate(async ({ theme, webgl }) => {
+    const result = await page.evaluate(async ({ theme, webgl, cycle }) => {
         const { game, lights, performanceMonitor: monitor } = s
         const gl = game.renderer.gl
         if (!!gl !== webgl) throw Error('Unexpected renderer')
@@ -50,6 +50,8 @@ async function benchmark(page, theme) {
         s.sys.resume()
         for (let i = 0; i < 24; i++) await rendered()
         const resources = () => ({
+            active: s.arenaRig?.current.fx.sprites.filter(p => p.sprite.active).length,
+            visible: s.arenaRig?.current.fx.sprites.filter(p => p.sprite.visible).length,
             rooms: s.textures.getTextureKeys().filter(k => k.startsWith('room:')).length,
             textures: s.textures.getTextureKeys().length, objects: s.children.length,
             registered: lights.getLightCount(), rendered: count, fixed,
@@ -58,11 +60,11 @@ async function benchmark(page, theme) {
             bus: bus.eventNames().reduce((n, k) => n + bus.listenerCount(k), 0),
         })
         const swaps = []
-        if (webgl && theme === 'infernal-throne') {
+        if ((webgl || cycle.length > 2) && theme === cycle[0]) {
             swaps.push(resources())
             for (let i = 1; i <= 22; i++) {
                 s.graphicsQuality.setPreset(['normal', 'low', 'high'][i % 3])
-                s.applyArenaTheme({ theme: i % 2 ? 'dark-dungeon' : theme, seed: i })
+                s.applyArenaTheme({ theme: cycle[i % cycle.length], seed: i })
                 await rendered()
                 swaps.push(resources())
             }
@@ -109,7 +111,7 @@ async function benchmark(page, theme) {
         game.loop.callback = callback
         const combat = { simulatedMs: Date.now() - simulationStart, events, creatures: counts.creatures.value, projectiles: counts.projectiles.value }
         return { renderer, units, combat, idle, swaps, histogram, fixedHistogram, elapsed, frame, renderCpu: phases.renderCpu, counts, memory }
-    }, { theme, webgl })
+    }, { theme, webgl, cycle })
     assert.equal(result.frame.samples, 240)
     assert.equal(result.combat.simulatedMs, 4000)
     assert.ok(result.combat.events.some(e => e[0] > 30 && e[2] === 'takeDamage'))
@@ -125,7 +127,7 @@ async function benchmark(page, theme) {
         for (const r of result.swaps) {
             assert.equal(r.rooms, 1)
             assert.equal(r.torchObjects, 4)
-            assert.ok(r.rendered >= r.fixed && r.fixed > 0 && r.fixed <= 4)
+            if (webgl) assert.ok(r.rendered >= r.fixed && r.fixed > 0 && r.fixed <= 4)
         }
     }
     return { load: [load, os.loadavg()[0]], ...result }
@@ -254,4 +256,5 @@ async function run() {
         await browser.close()
     }
 }
-run()
+module.exports = { benchmark }
+if (require.main === module) run()

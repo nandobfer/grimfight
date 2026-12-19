@@ -48,11 +48,11 @@ async function start(t, controlledPreset = -1) {
 test("scene survives visual edits, twenty swaps, refusal and another tab", async (t) => {
     const page = await start(t)
     await page.getByLabel("Open debug menu").click()
-    await page.locator("#arena-theme").selectOption("infernal-throne")
+    await page.locator("#arena-theme").selectOption({ label: "Catedral Congelada" })
     await page.locator("#arena-seed").fill("73")
     await page.getByLabel("Mostrar zonas").check()
     await page.getByRole("button", { name: "Aplicar arena" }).click()
-    const original = { theme: "infernal-throne", seed: 73 }
+    const original = { theme: "frozen-cathedral", seed: 73 }
     assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
     await page.evaluate(() => switchArena(1, true))
     const stats = await page.evaluate(() => {
@@ -70,16 +70,19 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
             scene: scene.events.eventNames().reduce((n, k) => n + scene.events.listenerCount(k), 0),
             bus: bus.eventNames().reduce((n, k) => n + bus.listenerCount(k), 0),
         })
+        const pixels = () => scene.background.texture.getSourceImage().toDataURL()
+        const first = pixels()
         const before = counts(),
             times = []
         for (let i = 0; i < 22; i++) {
             scene.graphicsQuality.setPreset(["normal", "low", "high"][i % 3])
             const start = performance.now()
-            scene.applyArenaTheme({ theme: i % 2 ? "infernal-throne" : "dark-dungeon", seed: i })
+            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral"][i % 3], seed: i })
             times.push(performance.now() - start)
             if (counts().rooms !== 1) throw Error("abandoned texture")
         }
-        scene.applyArenaTheme({ theme: "infernal-throne", seed: 73 })
+        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 73 })
+        if (first !== pixels()) throw Error("composition changed")
         scene.graphicsQuality.setPreset("normal")
         const image = scene.background
         scene.applyArenaTheme(scene.arenaDebug.appearance)
@@ -152,6 +155,9 @@ for (const index of [0, 1, 2])
                 const game = scene.game
                 game.loop.sleep()
                 if (!scene.sys.isPaused() || scene.combatClock.nowMs !== 0) throw Error("uncontrolled idle frame")
+                // Use the same fixed physics cadence as the rendered benchmark.
+                scene.physicsRate.dispose()
+                scene.physics.world.setFPS(60)
                 scene.sys.resume()
                 game.headlessStep(game.loop.now, 1000 / 60)
                 const units = [...scene.playerTeam.getChildren(), ...scene.enemyTeam.getChildren()]
@@ -220,6 +226,7 @@ for (const index of [0, 1, 2])
         )
         assert.deepEqual({ ...one, events: one.events.length }, { ...two, events: two.events.length })
         assert.deepEqual(one.events, two.events)
+        assert.deepEqual(await run("frozen-cathedral"), one)
     })
 
 for (const floor of [5, 10]) {
@@ -248,13 +255,14 @@ for (const floor of [5, 10]) {
         await dialog.waitFor()
         if (floor === 5) await rerolls.first().click()
         const displayed = await dialog.innerText()
-        await page.keyboard.press("Escape")
+        // The reroll button disables itself and can leave focus on the body.
+        await dialog.press("Escape")
         await dialog.waitFor({ state: "hidden" })
         const original = await page.evaluate(() => snapshot())
         await page.evaluate(() => switchArena(1))
         await dialog.waitFor()
         if (floor === 5) await rerolls.nth(1).click()
-        await page.keyboard.press("Escape")
+        await dialog.press("Escape")
         await dialog.waitFor({ state: "hidden" })
         await page.evaluate(() => switchArena(-1))
         await dialog.waitFor()
@@ -268,11 +276,130 @@ for (const floor of [5, 10]) {
     })
 }
 
+// Wait for the camera to incorporate the store and viewport before projecting input.
+async function settle(page) {
+    await page.waitForFunction(() => scene.sys.isActive())
+    await page.evaluate(async () => {
+        const render = () => new Promise((resolve) => scene.game.events.once("postrender", resolve))
+        await render()
+        await render()
+    })
+}
+
+async function readyForInput(page) {
+    await page.evaluate(() => {
+        Date.now = () => 1730000000000 + performance.now()
+    })
+    await settle(page)
+    await page.waitForFunction(
+        () => {
+            const bounds = scene.game.canvas.getBoundingClientRect()
+            const scale = scene.scale.canvasBounds
+            return (
+                scene.input.enabled &&
+                Math.abs(bounds.height - Math.min(innerWidth, innerHeight)) < 2 &&
+                Math.abs(bounds.left - scale.x) < 2 &&
+                Math.abs(bounds.top - scale.y) < 2 &&
+                Math.abs(bounds.width - scale.width) < 2
+            )
+        },
+        undefined,
+        { timeout: 5000 },
+    )
+    await page.mouse.move(4, 4)
+}
+
+test("cathedral: bag, shopkeeper and tavern receive taps", async (t) => {
+    const page = await start(t)
+    await page.evaluate(() => {
+        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
+        window.received = []
+        for (const event of ["toggle-store", "toggle-bench"]) bus.once(event, () => received.push(event))
+    })
+    const click = async (key) => {
+        await readyForInput(page)
+        const { x, y } = await page.evaluate((key) => {
+            const object = key === "bag" ? scene.inventoryBag.bag : scene[key]
+            const { x, y } = object.getCenter()
+            return scene.grid.worldToReact(x, y)
+        }, key)
+        await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y) === scene.game.canvas, { x, y }, { timeout: 4000 })
+        await page.touchscreen.tap(x, y)
+    }
+    for (const opened of [true, false]) {
+        await click("bag")
+        await page.waitForFunction((expected) => scene.inventoryBag.opened === expected, opened, { timeout: 2000 })
+    }
+    await click("shopkeeper")
+    await page.waitForFunction(() => received.includes("toggle-store"))
+    await click("tavern")
+    await page.waitForFunction(() => received.includes("toggle-bench"))
+})
+
+test("cathedral: drag to the last cell at each size", async (t) => {
+    const page = await start(t)
+    const session = await page.context().newCDPSession(page)
+    const touch = (type, ...touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints })
+    await page.evaluate(() => scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 }))
+    for (const index of [0, 1, 2]) {
+        if (index) await page.evaluate((i) => switchArena(i, true), index)
+        const origin = await page.evaluate(() => {
+            const unit = scene.playerTeam.getChildren()[0]
+            return { x: unit.boardX, y: unit.boardY }
+        })
+        for (const viewport of [
+            { width: 1280, height: 720 },
+            { width: 390, height: 844 },
+            { width: 844, height: 390 },
+        ]) {
+            await page.setViewportSize(viewport)
+            await page.evaluate((point) => scene.playerTeam.placeAt(scene.playerTeam.getChildren()[0], point), origin)
+            await readyForInput(page)
+            const { from, to, target } = await page.evaluate(() => {
+                const { grid, arena, playerTeam } = scene
+                const unit = playerTeam.getChildren()[0]
+                const target = { col: arena.grid.cols - 1, row: arena.grid.rows - 1 }
+                const start = grid.worldToCell(unit.boardX, unit.boardY)
+                if (start.col === target.col && start.row === target.row) throw Error("Drag must start outside the target")
+                const dest = grid.cellToCenter(target.col, target.row)
+                return { from: grid.worldToReact(unit.boardX, unit.boardY - 8), to: grid.worldToReact(dest.x, dest.y - 8), target }
+            })
+            await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y) === scene.game.canvas, from, { timeout: 4000 })
+            const mobile = viewport.width !== 1280
+            if (mobile) {
+                await touch("touchStart", from)
+                for (let step = 1; step <= 10; step++) {
+                    await touch("touchMove", { x: from.x + ((to.x - from.x) * step) / 10, y: from.y + ((to.y - from.y) * step) / 10 })
+                }
+            } else {
+                await page.mouse.move(from.x, from.y)
+                await page.mouse.down()
+                await page.mouse.move(to.x, to.y, { steps: 10 })
+            }
+            await settle(page)
+            if (process.env.ARENA_SHOTS) await page.screenshot({ path: `${process.env.ARENA_SHOTS}/${index}-drag-${viewport.width}.jpg` })
+            if (mobile) await touch("touchEnd")
+            else await page.mouse.up()
+            await page.waitForFunction(
+                (target) => {
+                    const unit = scene.playerTeam.getChildren()[0]
+                    const cell = scene.grid.worldToCell(unit.boardX, unit.boardY)
+                    return !scene.input.activePointer.isDown && cell.col === target.col && cell.row === target.row
+                },
+                target,
+                { timeout: 5000 },
+            )
+        }
+    }
+})
+
 test("9×8: select and swap occupied edge cells with the store open after resize", async (t) => {
     const page = await start(t)
+    await page.evaluate(() => scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 }))
     await page.evaluate(() => switchArena(2, true))
     await page.waitForFunction(() => scene.grid.cols === 9 && scene.camera.scrollY > 0)
     await page.evaluate(() => {
+        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
         window.cells = [
@@ -287,6 +414,7 @@ test("9×8: select and swap occupied edge cells with the store open after resize
         { width: 844, height: 390 },
     ]) {
         await page.setViewportSize(viewport)
+        await readyForInput(page)
         await page.waitForFunction(() => {
             const canvas = scene.game.canvas.getBoundingClientRect()
             const store = document.getElementById("arena-store").getBoundingClientRect()
@@ -313,9 +441,11 @@ test("9×8: select and swap occupied edge cells with the store open after resize
                       { col: 0, row: 4 },
                   ]
         assert.deepEqual(before, expected)
+        await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y) === scene.game.canvas, from, { timeout: 4000 })
         await page.mouse.move(from.x, from.y)
         await page.mouse.down()
         await page.mouse.move(to.x, to.y, { steps: 10 })
+        await settle(page)
         await page.mouse.up()
         await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))
         assert.deepEqual(await page.evaluate(() => positions()), expected.reverse(), JSON.stringify({ viewport, from, to }))

@@ -16,6 +16,12 @@ A API é síncrona. A seed é um inteiro sem sinal de 32 bits. Uma configuraçã
 - `ArenaComposition` emite `Piece` em pixels do mundo: pivô superior esquerdo `(x,y)`, ocupação `w × h`. Cada laje ocupa uma casa. As margens continuam a mesma malha sob as paredes. O eixo do trono passa pelo centro da base, convertido para o pivô do recorte. As tochas usam o centro inferior. Respeite `bounds` para os volumes, a área dos NPCs e a reserva do relógio. Nenhuma peça tem corpo ou interação.
 - A sequência da seed é dividida entre material, desgaste, fissuras, ornamentos e atmosfera. Não use aleatoriedade da partida. Bordas cumulativas são arredondadas na textura local. A composição é opaca, com luz incorporada para Canvas. `ArenaRig` descarta a textura gerada e os sprites da atmosfera após substituição, mantendo os atlas globais. Qualidade altera as fases animadas e a oscilação das luzes sem redesenhar o piso. Na saída da cena, o rig também libera as tochas e seu temporizador.
 
+### Catedral Congelada
+
+`assets-src/arenas/frozen-cathedral/cathedral.ts` reúne ardósia, arquitetura e atmosfera. O exportador só completa as chaves de `dust` e `crack` ausentes. Forneça a sequência inteira para substituir o material padrão. `riverGlow` controla a cor CSS com alfa do reflexo estático do canal; omiti-la mantém o brilho da lava. As extremidades do canal devem coincidir em RGBA em qualquer fase.
+
+`crownLight` exige `crown` e nomeia uma sequência de 16 quadros transparentes alinhados à fachada. A composição sorteia a fase por último para preservar a sequência dos outros elementos. O Econômico pausa essa camada e o canal e oculta a neve. Veja [as capturas](evidence/gri-153/README.md).
+
 ## Exercício: uma laje lascada
 
 Em `stones()`, depois do laço de lajes, antes da extração das paredes, acrescente:
