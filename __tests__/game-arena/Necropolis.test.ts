@@ -12,6 +12,7 @@ import { crack } from "../../assets-src/arenas/necropolis/floor"
 
 const theme = necropolis.id
 it("registers Necrópole once and validates even unused art", () => {
+    expect(new Set(themes.map((t) => t.id)).size).toBe(themes.length)
     expect(themes.filter((t) => t.id === theme)).toEqual([necropolis])
     expect(initialAppearance.theme).toBe("dark-dungeon")
     for (const seed of [0, 0xffffffff]) expect(resolveTheme({ theme, seed }).label).toBe("Necrópole")

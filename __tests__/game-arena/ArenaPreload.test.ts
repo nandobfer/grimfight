@@ -11,9 +11,6 @@ vi.mock("../../src/game/objects/Projectile/DarkCleave", () => ({ DarkCleave: { p
 afterEach(() => vi.unstubAllGlobals())
 
 it("requests one matching PNG/JSON pair per arena and refreshes both URLs on deploy", () => {
-    const ids = themes.map(({ id }) => id)
-    expect(ids).toContain("necropolis")
-    expect(new Set(ids).size).toBe(ids.length)
     for (const version of ["build-a", "build-b"]) {
         vi.stubGlobal("__ASSET_VERSION__", version)
         const scene = new Preloader()

@@ -54,7 +54,7 @@ for (const webgl of [false, true]) {
         const errors = [], requests = []
         const page = await start(t, -1, !webgl, async page => {
             page.on('pageerror', error => errors.push(error.message))
-            await page.route('**/assets/arenas/*', async route => {
+            await page.route('**/assets/arenas/dark-dungeon.*', async route => {
                 const url = new URL(route.request().url())
                 requests.push(url)
                 if (url.searchParams.get('v')) return route.continue()
@@ -62,20 +62,18 @@ for (const webgl of [false, true]) {
                 if (url.pathname.endsWith('.json')) {
                     const response = await route.fetch()
                     const json = await response.json()
-                    if (url.pathname.endsWith('/necropolis.json')) delete json.frames.soulNiche
-                    else delete json.frames['shop-base']
+                    delete json.frames['shop-base']
                     return route.fulfill({ response, json })
                 }
                 return route.continue()
             })
         })
         assert.deepEqual(errors, [])
-        const ids = await page.evaluate(async () => (await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')).themes.map(t => t.id))
-        assert.deepEqual(requests.map(u => u.pathname).sort(), ids.flatMap(id => ['png','json'].map(ext => `/assets/arenas/${id}.${ext}`)).sort())
+        assert.equal(requests.length, 2)
         const version = requests[0].searchParams.get('v')
         assert.ok(version && requests.every(u => u.searchParams.get('v') === version))
         assert.ok(await page.evaluate(async webgl => {
-            if (!!scene.game.renderer.gl !== webgl || !scene.canPrepare() || !scene.playerTeam.getLength() || !scene.enemyTeam.getLength()) return false
+            if (!!scene.game.renderer.gl !== webgl || !scene.canPrepare() || !scene.playerTeam.getLength()) return false
             const preview = document.createElement('canvas')
             preview.width = preview.height = 48
             const ctx = preview.getContext('2d')
@@ -85,11 +83,6 @@ for (const webgl of [false, true]) {
             }))
             return ctx.getImageData(0, 0, 48, 48).data.some((v, i) => i % 4 !== 3 && v > 18)
         }, webgl))
-        await page.getByLabel('Open debug menu').click()
-        await page.locator('#arena-theme').selectOption('necropolis')
-        await page.getByRole('button', { name: 'Aplicar arena' }).click()
-        assert.ok(await page.evaluate(() => scene.arenaDebug.appearance.theme === 'necropolis' &&
-            [scene.shopkeeper, scene.tavern, scene.inventoryBag.bag].every(o => o.visible && o.texture.key === 'necropolis')))
         await page.getByRole('button', { name: /^fight$/i }).click()
         await page.waitForFunction(() => scene.state === 'fighting')
         assert.deepEqual(errors, [])
@@ -137,6 +130,37 @@ for (const webgl of [false, true]) {
         await page.getByRole('button', {name:'Fechar Menu'}).click()
     })
 }
+
+for (const webgl of [false, true])
+test(`versioned arena catalog bypasses obsolete necropolis files (webgl=${webgl})`, async t => {
+    const errors = [], requests = []
+    const page = await start(t, -1, !webgl, async page => {
+        page.on('pageerror', error => errors.push(error.message))
+        await page.route('**/assets/arenas/*', async route => {
+            const url = new URL(route.request().url())
+            requests.push(url)
+            if (url.searchParams.get('v') || !url.pathname.endsWith('.json')) return route.continue()
+            const response = await route.fetch()
+            const json = await response.json()
+            if (url.pathname.endsWith('/necropolis.json')) delete json.frames.soulNiche
+            else delete json.frames['shop-base']
+            return route.fulfill({ response, json })
+        })
+    })
+    const ids = await page.evaluate(async () => (await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')).themes.map(t => t.id))
+    assert.deepEqual(requests.map(u => u.pathname).sort(), ids.flatMap(id => ['png','json'].map(ext => `/assets/arenas/${id}.${ext}`)).sort())
+    const version = requests[0].searchParams.get('v')
+    assert.ok(version && requests.every(u => u.searchParams.get('v') === version))
+    await page.getByLabel('Open debug menu').click()
+    await page.locator('#arena-theme').selectOption('necropolis')
+    await page.getByRole('button', { name: 'Aplicar arena' }).click()
+    assert.ok(await page.evaluate(webgl => !!scene.game.renderer.gl === webgl && scene.canPrepare() &&
+        scene.playerTeam.getLength() && scene.enemyTeam.getLength() && scene.arenaDebug.appearance.theme === 'necropolis' &&
+        [scene.shopkeeper, scene.tavern, scene.inventoryBag.bag].every(o => o.visible && o.texture.key === 'necropolis'), webgl))
+    await page.getByRole('button', { name: /^fight$/i }).click()
+    await page.waitForFunction(() => scene.state === 'fighting')
+    assert.deepEqual(errors, [])
+})
 
 test("scene survives visual edits, twenty swaps, refusal and another tab", async (t) => {
     const page = await start(t)
@@ -630,8 +654,8 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
 
 }
 
-for (const preset of [0, 1, 2])
-test(`necropolis: projected controls, drops and concurrent flights after swaps (${preset})`, async t => {
+for (const preset of [0, 1, 2]) for (const destination of ['necropolis', 'dark-dungeon'])
+test(`necropolis: projected controls, drops and concurrent flights after swaps (${preset}) to ${destination}`, async t => {
     const page = await start(t)
     if (preset) await page.evaluate(i => switchArena(i, true), preset)
     else await page.evaluate(async () => {
@@ -646,7 +670,7 @@ test(`necropolis: projected controls, drops and concurrent flights after swaps (
         for (const key of ['vest','tear']) scene.inventory.add(ItemRegistry.create(key,scene),{animate:false})
     })
     await readyForInput(page)
-    const points = await page.evaluate(async () => {
+    const points = await page.evaluate(async destination => {
         const { compose } = await import('/src/game/systems/Arena/ArenaComposition.ts')
         const atlas = scene.textures.get('necropolis'), has = atlas.has, get = atlas.get
         const room = scene.background, bag = scene.inventoryBag
@@ -665,12 +689,16 @@ test(`necropolis: projected controls, drops and concurrent flights after swaps (
             }
             if (scene.background !== room || controls.some(o=>!o.active || o.texture.key !== 'dark-dungeon')) throw Error('partial swap')
         }
+        if (destination === 'dark-dungeon') {
+            scene.applyArenaTheme({theme:'necropolis',seed:42})
+            if (controls.some(o => o.texture.key !== 'necropolis')) throw Error('missing intermediate theme')
+        }
         const origin = bag.deliveryPoint(), size = scene.inventory.size
         for (const item of [...scene.inventory].slice(0,2)) bag.flyToBag(item,origin)
-        scene.applyArenaTheme({theme:'necropolis',seed:42})
-        if (bag.flying.size !== 2 || controls.some(o=>o.texture.key !== 'necropolis')) throw Error('lost flights or controls')
+        scene.applyArenaTheme({theme:destination,seed:42})
+        if (bag.flying.size !== 2 || controls.some(o=>o.texture.key !== destination)) throw Error('lost flights or controls')
         // Reference the painted bases and the authored sockets, independently of the live controls.
-        const plan = compose(scene.arena,{theme:'necropolis',seed:42})
+        const plan = compose(scene.arena,{theme:destination,seed:42})
         const targets = {}
         for (const [i,role] of ['shop','tavern','chest'].entries()) {
             const piece = plan.theme.interactives[role]
@@ -698,7 +726,7 @@ test(`necropolis: projected controls, drops and concurrent flights after swaps (
         bus.on('toggle-bench',recordBench)
         window.stopPanels=()=>{bus.off('toggle-store',recordStore);bus.off('toggle-bench',recordBench)}
         return targets
-    })
+    }, destination)
     await page.waitForFunction(()=>delivered())
     const landings=await page.evaluate(()=>window.landings)
     // Opening or closing the store reframes the camera, even at a fixed viewport.
