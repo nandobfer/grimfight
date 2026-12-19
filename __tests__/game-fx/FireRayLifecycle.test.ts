@@ -76,11 +76,15 @@ it("samples actual strip geometry and temporal frames; holds the lethal flash th
     expect(sprites.every((s) => !s.active)).toBe(true)
 })
 
-it("rotates and aligns every visible strip as the target crosses diagonally during one cast", () => {
+it("grows the ray as the target moves away, aligns every diagonal strip and releases them all", () => {
     const { yue, target, sprites, advance, counters } = fireRayArena()
+    target.setPosition(yue.x + RAY_CORE / 2, yue.y)
     yue.castAbility()
-    const [source, tip, ...strips] = sprites
-    const density = fxTextures.get(strips[0].texture.key)!.customData.meta.resolution
+    advance(0.25)
+    const [source, tip, first] = sprites
+    const initialCapacity = sprites.length - 2
+    expect(first.visible).toBe(true)
+    const density = fxTextures.get(first.texture.key)!.customData.meta.resolution
     for (const [dx, dy, fraction] of [[240, -180, 0.5], [-120, 160, 0.8], [-80, -60, 0.95]]) {
         target.setPosition(yue.x + dx, yue.y + dy)
         advance(fraction)
@@ -91,8 +95,9 @@ it("rotates and aligns every visible strip as the target crosses diagonally duri
         expect(tip.y).toBeCloseTo(source.y + dy * fraction)
 
         const length = Math.hypot(dx, dy) * fraction
-        const shown = strips.filter((s) => s.visible)
+        const shown = sprites.slice(2).filter((s) => s.visible)
         expect(shown).toHaveLength(Math.ceil(length / RAY_CORE))
+        expect(shown.length).toBeGreaterThan(initialCapacity)
         for (const [i, strip] of shown.entries()) {
             expect(strip.rotation).toBeCloseTo(angle)
             const half = (strip.scaleX * density * RAY_CORE) / 2
@@ -102,6 +107,7 @@ it("rotates and aligns every visible strip as the target crosses diagonally duri
         }
     }
     counters[0].onStop()
+    expect(sprites.every((sprite) => !sprite.active)).toBe(true)
 })
 
 it.each(["target", "yue"] as const)("hides the channel immediately when %s is destroyed", (key) => {
