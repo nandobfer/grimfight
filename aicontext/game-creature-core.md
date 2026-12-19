@@ -1,5 +1,11 @@
 # Game Creature Core
 
+## Interrupção por congelamento
+
+`Creature.frozen` coordena as transições. Na entrada, `CreatureAnimator` pausa a instância e remove os ouvintes do golpe pendente. O evento local `frozen` encerra preparações e deslocamentos vinculados à unidade. Cada operação libera suas próprias travas. O golpe interrompido perde o impacto e preserva bônus ainda não consumidos. Projéteis disparados, áreas e invocações já criadas seguem ativos.
+
+Durante o gelo, `selfUpdate` mantém morte, profundidade e status. Na retomada, `regenMana` verifica a barra cheia mesmo sem ganho adicional, respeitando vida, estado de combate, recurso e travas. Uma conjuração interrompida não devolve a mana gasta.
+
 ## Features
 
 ### Creature

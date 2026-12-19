@@ -76,10 +76,11 @@ it.each([0.5, 0.79])("applies once on crossing the midpoint at %s, including lat
     expect(sprites.every((s) => !s.active)).toBe(true)
 })
 
-it.each(["gamestate", "died", "destroy", "shutdown", "stop", "clear"])("cancels before impact on %s even with a stale frame", (reason) => {
+it.each(["gamestate", "died", "destroy", "shutdown", "stop", "clear", "frozen"])("cancels before impact on %s even with a stale frame", (reason) => {
     const { scene, hero, enemy, advance, stop, remove, sprites } = setup()
     advance(0.2)
     if (reason === "stop") stop()
+    else if (reason === "frozen") hero.frozen = true
     else if (reason === "clear") sprites[0].destroy()
     else if (reason === "gamestate" || reason === "shutdown") scene.events.emit(reason)
     else hero.emit(reason)

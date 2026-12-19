@@ -136,6 +136,7 @@ export class Fandral extends Character {
             this.scene.events.off("shutdown", stopJump)
             releaseRound()
             this.off("died", stopJump)
+            this.off("frozen", stopJump)
             this.off("destroy", stopJump)
 
             if (tween) {
@@ -155,6 +156,7 @@ export class Fandral extends Character {
 
         this.scene.events.once("gamestate", stopJump)
         this.once("died", stopJump)
+        this.once("frozen", stopJump)
         this.once("destroy", stopJump)
 
         tween = this.scene.tweens.add({
@@ -266,6 +268,7 @@ export class Fandral extends Character {
             this.scene.events.off("shutdown", stopSlash)
             releaseRound()
             this.off("died", stopSlash)
+            this.off("frozen", stopSlash)
             this.off("destroy", stopSlash)
 
             if (tween) {
@@ -291,6 +294,7 @@ export class Fandral extends Character {
         this.scene.events.once("shutdown", stopSlash)
         fx.sprite.once("destroy", () => cleanup(false))
         this.once("died", stopSlash)
+        this.once("frozen", stopSlash)
         this.once("destroy", stopSlash)
 
         tween = this.scene.tweens.addCounter({

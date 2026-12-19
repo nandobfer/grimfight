@@ -262,6 +262,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             }
 
             this.off("died", stopChannel)
+            this.off("frozen", stopChannel)
             visual.destroy()
             this.stopChanneling()
             this.casting = false
@@ -271,6 +272,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const releaseRound = this.scene.onRoundDispose(stopChannel)
 
         this.once("died", stopChannel)
+        this.once("frozen", stopChannel)
         this.scene.events.once("gamestate", stopChannel)
         this.activeFxCleanups.add(stopChannel)
 
@@ -423,7 +425,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const pullDistance = pullStrength * (delta / 1000)
 
         for (const enemy of this.getEnemyTeam().getChildren(true, true)) {
-            if (!enemy.active) continue
+            if (!enemy.active || enemy.frozen) continue
 
             const distance = Phaser.Math.Distance.Between(enemy.x, enemy.y, x, y)
             if (distance <= 1) continue

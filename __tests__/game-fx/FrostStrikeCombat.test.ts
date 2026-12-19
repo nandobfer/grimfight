@@ -32,7 +32,7 @@ function setup() {
         })
     const target = unit(30),
         other = unit(70)
-    const hero = {
+    const hero = Object.assign(new FakeEmitter(), {
         scene,
         target,
         castsCount: 0,
@@ -40,11 +40,19 @@ function setup() {
         abilityPower: 8,
         abilityName: "Frost Strike",
         calculateDamage: vi.fn((value: number) => ({ value, crit: true })),
-    }
+    })
     const cast = () => Arthas.prototype.castAbility.call(hero as never)
     const cuts = () => [...scene.displayList].filter((s): s is InstanceType<typeof FrostStrike> => s instanceof FrostStrike)
     return { scene, team, target, other, hero, cast, cuts }
 }
+
+it("keeps the released cut but cancels the second cut permanently on freeze", () => {
+    const { scene, hero, cast, cuts } = setup()
+    cast()
+    hero.emit("frozen")
+    scene.frame(500)
+    expect(cuts()).toHaveLength(1)
+})
 
 it("uses the current target at dispatch and independent hit sets across cuts", () => {
     const { scene, team, target, other, hero, cast, cuts } = setup()

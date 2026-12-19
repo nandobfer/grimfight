@@ -84,6 +84,7 @@ export class Sorcerer extends Character {
      * channel loop takes over at once.
      */
     override idle(): void {
+        if (this.frozen) return
         if (this.channels === 0) {
             super.idle()
             return
@@ -97,7 +98,7 @@ export class Sorcerer extends Character {
      * attack animation completes or stops.
      */
     private playChannelAnimation(): void {
-        if (!this.active) return
+        if (this.frozen || !this.active) return
         if (this.attacking) {
             this.channelAfterAttack ??= this.waitForAttackEnd()
             return

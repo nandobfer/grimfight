@@ -47,7 +47,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         // A lethal basic attack can still grant its victim mana after death.
         if (!this.active || this.health <= 0) return false
 
-        const cast = this.roundEffect().bindTo(this, ["died", "destroy"])
+        const cast = this.roundEffect().bindTo(this, ["died", "destroy", "frozen"])
         this.casting = true
         this.moveLocked = true
         this.stopMoving()

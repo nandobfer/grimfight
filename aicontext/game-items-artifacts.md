@@ -1,5 +1,7 @@
 # Game Artifact Items
 
+`ProwlersClaw` descarta abates ocorridos com o portador congelado. A entrada no gelo cancela o salto ativo e as investidas enfileiradas de todas as cópias sem produzir o golpe de chegada. Novos abates podem iniciar outra sequência depois da liberação.
+
 Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extremamente poderosos ou únicos. Todos estes itens precisam ser adequadamente desvinculados via método `cleanup`.
 
 ## Features

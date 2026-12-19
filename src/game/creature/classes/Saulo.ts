@@ -104,6 +104,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     }
 
     override newTarget(): void {
+        if (this.frozen) return
         this.previousMovementPosition = undefined
         this.stopMoving()
         this.idle()
@@ -182,13 +183,17 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     }
 
     override update(time: number, delta: number): void {
+        if (this.frozen) {
+            this.previousMovementPosition = undefined
+            return super.update(time, delta)
+        }
         if (this.scene.state === "fighting" && this.active && this.health > 0) {
             const point = clampSauloMovementPoint(this.getMovementBounds(), { x: this.x, y: this.y })
             if (point.x !== this.x || point.y !== this.y) this.body.reset(point.x, point.y)
         }
         super.update(time, delta)
 
-        if (this.scene.state !== "fighting" || !this.active || this.health <= 0) {
+        if (this.frozen || this.scene.state !== "fighting" || !this.active || this.health <= 0) {
             // Existing clouds keep aging and expiring through the scene lifecycle listener;
             // a dead or idle Saulo only stops emitting new ones.
             this.lastGasPosition = undefined

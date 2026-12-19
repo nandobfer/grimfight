@@ -30,6 +30,7 @@ vi.mock("../../src/game/ui/DamageNumbers", async (importOriginal) => {
 import { Game } from "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Rukia } from "../../src/game/creature/classes/Rukia"
+import { RNG } from "../../src/game/tools/RNG"
 import type { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
@@ -53,6 +54,59 @@ interface Hit {
 }
 
 describe("Frozen Blades hits (GRI-63)", () => {
+    it.each(["normal", "cold"] as const)("stops at the %s hit when Ymir freezes Rukia in retaliation", freezeOn => {
+        const arena = createCombatArena()
+        const hero = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "ice"))
+        Object.assign(arena.enemyTeam, { activeTraits: [] })
+        const target = arena.addEnemy(CharacterRegistry.create("ymir", arena.scene, "frost"), 160, 70)
+        hero.target = target
+        const dashes: Dash[] = []
+        Object.assign(arena.scene.tweens, {
+            chain: (config: { onStart(): void; onStop(): void }) => ({
+                add: (list: Dash[]) => dashes.push(...list), play: config.onStart, stop: config.onStop,
+            }),
+        })
+        const hit = vi.spyOn(target, "takeDamage")
+        const afterAttack = vi.fn()
+        hero.on("afterAttack", afterAttack)
+        hero.gainMana(hero.maxMana)
+        // Select the retaliation by damage type, independently of Rukia's critical rolls.
+        const roll = vi.spyOn(RNG, "chance").mockImplementation(() => hit.mock.calls.at(-1)?.[2] === freezeOn ? 0 : 100)
+        try {
+            dashes[0].onComplete()
+        } finally {
+            roll.mockRestore()
+        }
+        expect(hero.frozen).toBe(true)
+        expect(target.health).toBeGreaterThan(0)
+        expect(target.health).toBeLessThan(target.maxHealth)
+        expect(hit.mock.calls.map(args => args[2])).toEqual(freezeOn === "cold" ? ["normal", "cold"] : ["normal"])
+        expect(afterAttack).not.toHaveBeenCalled()
+    })
+
+    it("cancels the chain without returning or landing queued blows", () => {
+        const arena = createCombatArena()
+        const hero = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "ice"))
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 160, 70)
+        hero.target = target
+        const dashes: Dash[] = []
+        const stop = vi.fn()
+        Object.assign(arena.scene.tweens, {
+            chain: (config: { onStart(): void; onStop(): void }) => ({
+                add: (list: Dash[]) => dashes.push(...list), play: config.onStart, stop: stop.mockImplementation(config.onStop),
+            }),
+        })
+        hero.regenMana(1e6)
+        expect(dashes.length).toBeGreaterThan(0)
+        hero.frozen = true
+        expect(stop).toHaveBeenCalledOnce()
+        expect(hero.casting || hero.manaLocked).toBe(false)
+        hero.frozen = false
+        for (const dash of dashes) dash.onComplete()
+        expect(target.health).toBe(target.maxHealth)
+        expect(arena.tweens.some(t => t.config.targets === hero && "x" in t.config)).toBe(false)
+    })
+
     it("shows one cold impact for the passive on a basic attack", () => {
         const arena = createCombatArena()
         const rukia = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "rukia-basic"), 0, 0)

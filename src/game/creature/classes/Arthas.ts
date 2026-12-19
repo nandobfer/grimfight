@@ -1,4 +1,5 @@
 import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
+import { prepareStrike } from "../components/PreparedStrike"
 import { FrostStrike } from "../../fx/FrostStrike"
 import { FollowingLight } from "../../fx/FollowingLight"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
@@ -66,7 +67,7 @@ export class Arthas extends AlternatingAttackCharacter {
                 case 1:
                     const damage = (this.attackDamage * 2 + this.abilityPower * 0.3) / 2
                     new FrostStrike(this, this.target, damage, 0.5)
-                    this.scene.scheduleRoundCall(500, () => {
+                    prepareStrike(this, 500, () => {
                         if (this.target) new FrostStrike(this, this.target, damage, 0.5)
                     })
                     break

@@ -71,7 +71,7 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
     }
 
     private tryLavaRetaliation(attacker: Creature) {
-        if (!this.active || !attacker?.active || !attacker.canBeTargeted) return
+        if (this.frozen || !this.active || !attacker?.active || !attacker.canBeTargeted) return
         if (this.scene.state !== "fighting") return
 
         // Combat time: the cooldown follows the game speed and does not run during a pause.
