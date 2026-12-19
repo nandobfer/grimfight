@@ -64,6 +64,7 @@ it.each([true, false])("preserves the last physics step when art ends early: %s"
     scene.setGameSpeed(2)
     for (let i = 0; i < 15; i++) tick(1000 / 60)
     expect(scene.snapshot().colliders).toBe(2)
+    expect(fx.visible).toBe(true)
     scene.world.overlap(team.minions, target)
     expect(target.takeDamage).toHaveBeenCalledOnce()
     tick(1000 / 60)

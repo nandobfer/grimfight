@@ -91,5 +91,5 @@ for (const angle of [0, Math.PI / 4, Math.PI / 2, -0.51777]) {
     }
     result.push(counts)
 }
-assert(result[1].innerEnemy > 0)
+assert(result.every((sample) => sample.innerEnemy > 0))
 writeFileSync(new URL("projection.json", dir), JSON.stringify(result, null, 2) + "\n")

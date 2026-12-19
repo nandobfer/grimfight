@@ -31,16 +31,14 @@ it.each(["froststrike", "froststrike-wide", "icespike"])(
         // GRI-90: project alpha into the target and the body just inside the right edge.
         for (const angle of [0, Math.PI / 4, Math.PI / 2, -0.51777]) {
             const scale = wide ? 1.4 : 0.5
-            const touches = (cx: number, cy: number) =>
-                pixels.some((frame) =>
-                    frame.some(([x, y]) => {
-                        const dx = scale * (x * Math.cos(angle) - y * Math.sin(angle))
-                        const dy = scale * (x * Math.sin(angle) + y * Math.cos(angle))
-                        return Math.abs(dx - cx) < 32 && Math.abs(dy - cy) < 32
-                    })
-                )
-            expect(touches(0, 0)).toBe(true)
-            if (wide && angle === Math.PI / 4) expect(touches(163, -30)).toBe(true)
+            const touches = (cx: number, cy: number, frame: [number, number][]) =>
+                frame.some(([x, y]) => {
+                    const dx = scale * (x * Math.cos(angle) - y * Math.sin(angle))
+                    const dy = scale * (x * Math.sin(angle) + y * Math.cos(angle))
+                    return Math.abs(dx - cx) < 32 && Math.abs(dy - cy) < 32
+                })
+            expect(touches(0, 0, pixels.at(-1)!)).toBe(true)
+            if (wide) for (const frame of pixels) expect(touches(163, -30, frame)).toBe(true)
         }
         // The counter-sweep crosses the upper-left quadrant only on the wide variant.
         const upperLeft = pixels[3].filter(([x, y]) => {

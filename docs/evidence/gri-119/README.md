@@ -6,7 +6,11 @@ O recorte mantém a escala do canvas. A comparação mostra os dois cortes, a tr
 
 ![Cortes e pilares no WebGL, de cima para baixo: Econômico, Normal e Alto](presets.webp)
 
-Em Normal e Alto, a soma das luzes do impacto e do gelo produz um clarão branco breve sobre o centro da unidade. As barras permanecem visíveis. O recorte corta parte do pilar mais à direita; as folhas completas podem ser inspecionadas com `--sheet`. A 45°, 97.168 das 97.335 amostras ficaram dentro do quadrado, 54 tocaram o corpo da borda interna e nenhuma tocou o externo. Nas outras três rotações testadas o desenho não alcançou esse mesmo corpo interno.
+Em Normal e Alto, a soma das luzes do impacto e do gelo produz um clarão branco breve sobre o centro da unidade. As barras permanecem visíveis. O recorte corta parte do pilar mais à direita; as folhas completas podem ser inspecionadas com `--sheet`.
+
+O corte amplo tem uma borda circular de gelo inscrita no quadrado. Ela indica o alcance lateral em qualquer rotação; os cantos da área física continuam quadrados. No corpo da borda interna, a projeção registrou 170 amostras a 0°, 311 a 45°, 173 a 90° e 270 a −0,51777 rad. O teste exige contato em todos os quadros nas quatro rotações. Nenhuma amostra tocou o corpo externo.
+
+A 50 Hz, o clipe termina no passo 50. O último quadro continua visível até o relógio liberar os overlaps no passo 51. `FrostStrikeArcade.test.ts` carrega o atlas, a animação e o mundo Arcade reais e mede a vida de quatro invocações: entrada e reentrada, permanência do lado de fora, entrada no passo 50 e entrada no passo 51. Somente a primeira e a terceira perdem vida, uma vez cada. Em duas mutações independentes, o teste falhou ao ocultar o quadro final e ao desativar o corpo do corte.
 
 ## Medição
 
@@ -25,7 +29,7 @@ Registros: [Canvas legado](before.json), [Canvas atual](after.json), [WebGL lega
 
 `Arthas.castAbility`, `refreshStats`, `Game.scheduleRoundCall`, `Creature.calculateDamage`, `Creature.takeDamage`, `Game.onHitFx` e `RNG.pick` permanecem intactos. O conjunto de atingidos pertence ao corte e inclui o alvo primário. A [projeção do alfa](projection.json) acumula amostras de todos os quadros com alfa ≥ 32, pelos centros dos pixels. O arco gira dentro de um combate com limites fixos: a ponta pode ultrapassar o quadrado e a presença de gelo em cada borda depende do ângulo. O teste exige contato visual na borda interna a 45°.
 
-O inventário passou de 12.648.076 para 16.817.716 bytes RGBA com a tocha. Os três novos atlas somam 4.169.640 bytes, sem descontar as folhas removidas. Nenhum atlas anterior mudou. O limite é 30 MiB. As folhas antigas `ice_slash` e `ice1` perderam seus últimos consumidores nesta migração.
+O inventário passou de 12.648.076 para 17.545.628 bytes RGBA com a tocha. Os três novos atlas somam 4.897.552 bytes, sem descontar as folhas removidas. Nenhum atlas anterior mudou. O limite é 30 MiB. As folhas antigas `ice_slash` e `ice1` perderam seus últimos consumidores nesta migração.
 
 ## Reprodução
 

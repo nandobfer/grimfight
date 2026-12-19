@@ -45,8 +45,8 @@ export class FrostStrike extends FxSprite {
 
     override onAnimationComplete() {
         if (!this.window.active) return super.onAnimationComplete()
+        // Keep the last frame through the final overlap (one extra step at 50 Hz).
         this.finished = true
-        this.setVisible(false)
     }
 
     override preUpdate(time: number, delta: number) {

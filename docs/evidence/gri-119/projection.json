@@ -1,30 +1,30 @@
 [
   {
     "angle": 0,
-    "total": 97335,
-    "inside": 97335,
-    "innerEnemy": 0,
+    "total": 128956,
+    "inside": 128956,
+    "innerEnemy": 170,
     "outerEnemy": 0
   },
   {
     "angle": 0.7853981633974483,
-    "total": 97335,
-    "inside": 97168,
-    "innerEnemy": 54,
+    "total": 128956,
+    "inside": 128789,
+    "innerEnemy": 311,
     "outerEnemy": 0
   },
   {
     "angle": 1.5707963267948966,
-    "total": 97335,
-    "inside": 97335,
-    "innerEnemy": 0,
+    "total": 128956,
+    "inside": 128956,
+    "innerEnemy": 173,
     "outerEnemy": 0
   },
   {
     "angle": -0.51777,
-    "total": 97335,
-    "inside": 97260,
-    "innerEnemy": 0,
+    "total": 128956,
+    "inside": 128881,
+    "innerEnemy": 270,
     "outerEnemy": 0
   }
 ]

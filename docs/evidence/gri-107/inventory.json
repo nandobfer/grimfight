@@ -93,17 +93,17 @@
     },
     "froststrike": {
       "rgba": 1649472,
-      "png": 304657,
+      "png": 305182,
       "json": 6614,
       "w": 528,
       "h": 781
     },
     "froststrike-wide": {
-      "rgba": 1643688,
-      "png": 423201,
-      "json": 6781,
-      "w": 1234,
-      "h": 333
+      "rgba": 2371600,
+      "png": 524817,
+      "json": 6753,
+      "w": 770,
+      "h": 770
     },
     "icespike": {
       "rgba": 876480,
@@ -113,5 +113,5 @@
       "h": 176
     }
   },
-  "includingTorch": 16817716
+  "includingTorch": 17545628
 }
