@@ -314,7 +314,28 @@
       "json": 9200,
       "w": 186,
       "h": 272
+    },
+    "fire-ray-source": {
+      "rgba": 397208,
+      "png": 106261,
+      "json": 6241,
+      "w": 574,
+      "h": 173
+    },
+    "fire-ray-segment": {
+      "rgba": 347952,
+      "png": 76406,
+      "json": 5026,
+      "w": 132,
+      "h": 659
+    },
+    "fire-ray-tip": {
+      "rgba": 317840,
+      "png": 60852,
+      "json": 6541,
+      "w": 145,
+      "h": 548
     }
   },
-  "runtimeRgba": 30280280
+  "runtimeRgba": 31343280
 }

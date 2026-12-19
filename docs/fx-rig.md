@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Fire Ray da Yue (GRI-129)
+
+`fire-ray-source`, `fire-ray-segment` e `fire-ray-tip` fazem parte de `fireVisuals`. `FireRayGeometry` calcula os dois pontos móveis e a extensão de cada trecho. O núcleo do trecho ocupa 64 unidades lógicas centrais, com margens transparentes e sobreposição só nas emendas internas. Ao mudar a arte, mantenha `RAY_CORE` e o teste de continuidade alinhados.
+
+`FireRayFx` amostra os três atlas pelo contador de `Yue.drawFireRay`: o valor interpolado guia a distância e o progresso temporal escolhe os quadros. Só a conclusão válida usa o último quadro da ponta. Nesse instante, a composição sai de `perRoundFx` e fica sob responsabilidade de `postrender` e do encerramento da cena, inclusive quando o golpe encerra a rodada. [Comparações e reprodução](evidence/gri-129/README.md).
+
 ## Ki Clone (GRI-126)
 
 `parts/ki.ts` fornece folhas, fitas, arcos e núcleos de energia. `chichiVisuals` reúne `ki-clone-arrival`, `ki-clone-departure`, `wind-razor`, `wind-breeze` e `renewing-mist-{source,pulse,receiver}`. Os realces estão na arte. Só o orbe pede luz dinâmica; a atualização acompanha o sprite depois da física. O canal mantém as curvas e a posição dos pulsos em runtime. As texturas antigas `wind` e `wind2` continuam disponíveis para `SoothingMist` e `WindProjectileFx`.

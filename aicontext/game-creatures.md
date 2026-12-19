@@ -287,7 +287,9 @@ Cada onda usa seu próprio contador para desenhar `FreezingNovaFx` e consultar o
 ### Yue
 Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e `Incendiary`. Ela usa os assets duplicados de Megumin como base visual, usa mana para conjurar sua habilidade e mantém um ataque básico à distância com `Fireball`.
 
-A habilidade `Fire Ray` escolhe um inimigo ativo e alvejável aleatório, define esse inimigo como alvo atual da Yue para manter traits acionadas por cast alinhadas ao mesmo alvo, desenha uma linha de fogo reta até ele e aplica dano de fogo ao final da animação. O dano passa pelo cálculo padrão de dano/crit do `Creature`. O raio é apenas visual, sem colisão física, e cria uma luz laranja pulsante equivalente ao perfil visual do `Fireball` enquanto cresce.
+A habilidade `Fire Ray` sorteia um inimigo ativo e alvejável, incluindo invocações, e define o alvo atual da Yue para as traits de conjuração. O contador conserva a referência sorteada. Se ambos estiverem ativos na conclusão, aplica um único dano de fogo pelo cálculo padrão de dano e crítico de `Creature`. O contato continua pelo `FireHit` de `Game.onHitFx`.
+
+`FireRayFx` acompanha as duas unidades com emissor, trechos e ponta do FX Rig, sem colisão. A luz dinâmica é opcional. A morte interrompe a apresentação sem adiantar o fim da conjuração. O descarte da rodada cancela a formação; uma descarga já confirmada permanece até a renderização do acerto.
 
 ### Rodolfo
 Rodolfo é um personagem jogável registrado como `rodolfo`, ligado às identidades de feitiçaria e destino. Ele usa atlas e portrait do rig e atua como caster de longo alcance, com ataque básico de projétil de água e participação na trait `Sorcerer`.

@@ -1,6 +1,7 @@
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
-import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
+import { FireRayFx } from "../../fx/FireRayFx"
+import { Lifetime } from "../../tools/Lifetime"
 import { RNG } from "../../tools/RNG"
 import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
@@ -72,100 +73,45 @@ export class Yue extends Character {
     }
 
     private drawFireRay(target: Creature, onComplete: () => void) {
-        const graphic = this.scene.add.graphics().setDepth(this.depth + 6).setBlendMode(Phaser.BlendModes.ADD)
-        this.scene.perRoundFx.add(graphic)
-
-        let cleaned = false
-        let tween: Phaser.Tweens.Tween | undefined
-        let lightTween: Phaser.Tweens.Tween | undefined
-        let light: Phaser.GameObjects.Light | undefined
-
-        const dropLight = () => {
-            if (lightTween) {
-                lightTween.stop()
-                this.scene.tweens.remove(lightTween)
-                lightTween = undefined
-            }
-            light = undefined
+        const scene = this.scene
+        const cast = new Lifetime().bindTo(scene.events, ["gamestate", "shutdown", "destroy"])
+        cast.add(scene.onRoundDispose(() => cast.dispose()))
+        const ray = new FireRayFx(scene, this.depth + 6, this, target, () => cast.dispose())
+        const discard = () => ray.destroy()
+        cast.add(discard)
+        cast.add(() => { this.casting = false })
+        const interrupt = () => ray.interrupt()
+        for (const unit of [this, target]) {
+            cast.on(unit, "died", interrupt)
+            cast.on(unit, "destroy", interrupt)
         }
-        // a preset switch may take the light back: the ray keeps going unlit
-        light = acquireDynamicLight(this.scene, this.x, this.y - 18, 150, 0xff6600, 1, dropLight)
-        if (light && shouldAnimateDynamicLights(this.scene)) {
-            lightTween = this.scene.tweens.add({
-                targets: light,
-                radius: { from: 80, to: 120 },
-                intensity: { from: 3, to: 4 },
-                duration: 300,
-                yoyo: true,
-                repeat: -1,
-                ease: "Sine.easeInOut",
-            })
+        const cancel = () => {
+            tween.stop()
+            tween.remove()
         }
-
-        const cleanup = (destroyGraphic = true) => {
-            if (cleaned) return
-            cleaned = true
-
-            this.scene.events.off("gamestate", stopRay)
-
-            if (tween) {
-                tween.stop()
-                this.scene.tweens.remove(tween)
-                tween = undefined
-            }
-
-            if (lightTween) {
-                lightTween.stop()
-                this.scene.tweens.remove(lightTween)
-                lightTween = undefined
-            }
-
-            if (light) {
-                releaseDynamicLight(this.scene, light)
-                light = undefined
-            }
-
-            if (destroyGraphic && graphic.active) {
-                graphic.destroy(true)
-            }
-
-            this.casting = false
-        }
-
-        const stopRay = () => cleanup()
-        graphic.once("destroy", () => cleanup(false))
-
-        tween = this.scene.tweens.addCounter({
+        const tween = scene.tweens.addCounter({
             from: 0,
             to: 1,
             duration: YUE_FIRE_RAY_DURATION_MS,
             ease: "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
-                const progress = activeTween.getValue() as number
-                const startX = this.x
-                const startY = this.y - 18
-                const endX = target.x
-                const endY = target.y - 18
-                const rayEndX = Phaser.Math.Linear(startX, endX, progress)
-                const rayEndY = Phaser.Math.Linear(startY, endY, progress)
-
-                graphic.clear()
-                graphic.lineStyle(16, 0xff3300, 0.25)
-                graphic.strokeLineShape(new Phaser.Geom.Line(startX, startY, rayEndX, rayEndY))
-                graphic.lineStyle(8, 0xffaa00, 0.85)
-                graphic.strokeLineShape(new Phaser.Geom.Line(startX, startY, rayEndX, rayEndY))
-                graphic.lineStyle(3, 0xffffcc, 0.95)
-                graphic.strokeLineShape(new Phaser.Geom.Line(startX, startY, rayEndX, rayEndY))
-
-                light?.setPosition(rayEndX, rayEndY)
+                if (cast.disposed) return
+                if (!this.active || !target.active) return ray.interrupt()
+                ray.sample(this, target, activeTween.getValue() as number, activeTween.progress)
             },
             onComplete: () => {
-                onComplete()
-                cleanup()
+                if (cast.disposed) return
+                cast.release(cancel)
+                if (this.active && target.active) {
+                    // A lethal hit can synchronously emit both died and idle.
+                    cast.release(discard)
+                    ray.discharge(this, target)
+                }
+                try { onComplete() } finally { cast.dispose() }
             },
-            onStop: () => cleanup(),
+            onStop: () => cast.release(cancel).dispose(),
         })
 
-        this.scene.events.once("gamestate", stopRay)
+        cast.add(cancel)
     }
 }
