@@ -238,3 +238,9 @@ export const physicalImpactVisuals = {
     pool: new JsonAtlasEffectVisualDefinition('blood-pool', 'fx-blood-pool', 'settle'),
 }
 for (const visual of Object.values(physicalImpactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const artifactVisuals = {
+    mana: new JsonAtlasEffectVisualDefinition('ludens-tempest', 'fx-ludens-tempest', 'burst'),
+    cone: new JsonAtlasEffectVisualDefinition('titanic-hydra', 'fx-titanic-hydra', 'cleave'),
+}
+for (const visual of Object.values(artifactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

@@ -17,7 +17,6 @@ import { Archer } from "../../src/game/creature/classes/Archer"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { TitanicHydra } from "../../src/game/systems/Items/artifact/TitanicHydra"
 import { createCombatArena } from "../support/combatArena"
-import { permissive } from "../support/phaserRuntimeStub"
 void Game
 
 function setup() {
@@ -37,7 +36,8 @@ function setup() {
 
 describe("Titanic Hydra", () => {
     it("lands one arrow and one physical bonus per eligible enemy, including summons", () => {
-        const { holder, scene, victim, enemy, enemyTeam, addPlayer, resolveProjectiles, roll, tweens } = setup()
+        const { holder, scene, victim, enemy, enemyTeam, addPlayer, resolveProjectiles, roll } = setup()
+        const sprites = vi.spyOn(scene.add, 'sprite')
         const ally = addPlayer(new Archer(scene, "ally"), 185)
         const armored = enemy(190)
         const summon = new Skeleton(scene, "skeleton")
@@ -67,7 +67,8 @@ describe("Titanic Hydra", () => {
         summon.armor = 0
         const hp = armored.health
         const summonHp = summon.health
-        const baseline = tweens.length
+        const cones = () => sprites.mock.calls.filter(call => call[2] === 'fx-titanic-hydra')
+        expect(cones()).toHaveLength(0)
         resolveProjectiles()
         const bonus = holder.maxHealth * 0.03
         expect(proc).toHaveBeenCalledTimes(2)
@@ -80,21 +81,25 @@ describe("Titanic Hydra", () => {
         expect(armored.shield).toBe(0)
         expect(summon.health).toBeCloseTo(summonHp - bonus)
         expect(missed.map(unit => unit.health)).toEqual(untouched)
-        expect(tweens.slice(baseline).filter(t => t.config.alpha === 0 && t.config.ease === "Quad.easeIn")).toHaveLength(1)
+        expect(cones()).toHaveLength(1)
     })
 
     it("keeps the finishing cone alive through the synchronous change to idle", () => {
         const { holder, victim, scene, resolveProjectiles } = setup()
-        const graphic = permissive(Object.assign(new EventEmitter(), { destroy: vi.fn() }))
-        const graphics = vi.fn(() => graphic)
-        Object.assign(scene, { events: new EventEmitter(), add: permissive({ graphics }) })
+        const sprites = vi.spyOn(scene.add, 'sprite')
+        Object.assign(scene, { events: new EventEmitter(), perRoundFx: new Phaser.GameObjects.Group(scene) })
         victim.armor = victim.shield = 0
         victim.health = holder.attackDamage + 1
         holder.target = victim
         holder.landAttack()
         resolveProjectiles()
         expect(scene.state).toBe("idle")
-        expect(graphics).toHaveBeenCalledOnce()
+        const index = sprites.mock.calls.findIndex(call => call[2] === 'fx-titanic-hydra')
+        const graphic = sprites.mock.results[index].value as Phaser.GameObjects.Sprite
+        vi.spyOn(graphic,'destroy')
+        expect(graphic.active).toBe(true)
+        expect(scene.perRoundFx.contains(graphic)).toBe(false)
+        scene.disposeRoundResources()
         scene.events.emit("gamestate", "idle") // preparation of the next floor
         expect(graphic.destroy).not.toHaveBeenCalled()
         scene.events.emit("shutdown")

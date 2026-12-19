@@ -1,0 +1,264 @@
+{
+  "frames": {
+    "titanic-hydra-0": {
+      "frame": {
+        "x": 166,
+        "y": 118,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-2": {
+      "frame": {
+        "x": 248,
+        "y": 118,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-3": {
+      "frame": {
+        "x": 166,
+        "y": 2,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-4": {
+      "frame": {
+        "x": 84,
+        "y": 118,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-5": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-6": {
+      "frame": {
+        "x": 330,
+        "y": 2,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-7": {
+      "frame": {
+        "x": 2,
+        "y": 118,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-8": {
+      "frame": {
+        "x": 330,
+        "y": 118,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "titanic-hydra-9": {
+      "frame": {
+        "x": 248,
+        "y": 2,
+        "w": 80,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 130
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "titanic-hydra-0",
+      "titanic-hydra-1",
+      "titanic-hydra-2",
+      "titanic-hydra-3",
+      "titanic-hydra-4",
+      "titanic-hydra-5",
+      "titanic-hydra-6",
+      "titanic-hydra-7",
+      "titanic-hydra-8",
+      "titanic-hydra-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 40,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "pressure",
+          0.1
+        ],
+        [
+          "break",
+          0.43
+        ],
+        [
+          "fade",
+          0.7
+        ]
+      ],
+      "duration": 250
+    }
+  },
+  "meta": {
+    "id": "titanic-hydra",
+    "version": 1,
+    "seed": 315,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.08333333333333333,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 412,
+      "h": 234
+    },
+    "logical": {
+      "w": 96,
+      "h": 130
+    },
+    "uniqueFrames": 10
+  }
+}

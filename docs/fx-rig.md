@@ -1,5 +1,13 @@
 # FX Rig 2D
 
+## Artefatos (GRI-152)
+
+`artifactVisuals` registra `fx-ludens-tempest` (burst, 14 quadros) e `fx-titanic-hydra` (cleave, 10 quadros). Ambos rodam uma vez a 40 fps, com alcance visível no quadro zero. Os materiais em `parts/artifact-impact.ts` são compostos offline. A pré-carga é exclusiva do registro. Para regenerar, use `pnpm atlas:fx` e `pnpm atlas:fx --check`.
+
+O círculo de mana tem origem central. `LudensTempestFx` ajusta o raio da arte ao recebido do item depois da compensação de resolução. O corte de cobre aponta à direita: a composição deriva abertura, recorte e raio de um `TitanicHydraCone` horizontal. `TitanicHydraFx` aplica o vértice e o ângulo já resolvidos no impacto. Nas duas composições a âncora pertence ao quadro inteiro, mesmo quando o atlas remove transparência.
+
+Os sprites ficam imóveis e usam a velocidade global. Conclusão, interrupção, destruição e shutdown liberam recursos. O descarte de rodada e `idle` encerram os efeitos comuns. Quando o bônus da Hydra já encerrou a luta, o cone nasce fora do grupo da rodada e ignora novos `idle`, com limite de segurança pelo relógio da cena. [Comparação em combate e reprodução](evidence/gri-152/README.md).
+
 ## Impactos físicos (GRI-150)
 
 `physicalImpactVisuals` fornece `blood-drop` e `bone-shard` como variantes independentes. O emissor escolhe o quadro no sorteio de textura do Phaser e orienta a arte pela velocidade inicial. `parts/physical-impact.ts` compartilha material e gotas entre o impacto e `blood-pool`; as lascas usam faces de fratura e o fragmento de `parts/necromancy.ts`. As cores estão na arte para funcionar também em Canvas.
