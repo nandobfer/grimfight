@@ -2,7 +2,9 @@ import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
 
-const waterOrbTextureKey = "rodolfo-water-orb"
+import { waterBody } from "../../fx/RodolfoCombatGeometry"
+import { rodolfoVisuals } from "../../fx/visual/EffectVisualRegistry"
+import { RodolfoWaterSplashFx } from "../../fx/RodolfoWaterSplashFx"
 
 export interface WaterOrbConfig {
     scale?: number
@@ -15,17 +17,25 @@ export interface WaterOrbConfig {
 
 export class WaterOrb extends Projectile {
     override speed = 420
+    protected override readonly lightUpdateEvent = "postupdate"
     override destroyOnWallHit = true
 
     private readonly config: WaterOrbConfig
 
     constructor(scene: Game, x: number, y: number, owner: Creature, config: WaterOrbConfig = {}) {
-        WaterOrb.ensureTexture(scene)
-        super(scene, x, y, owner, waterOrbTextureKey, "normal")
+        const visual = config.damage === undefined ? rodolfoVisuals.water : rodolfoVisuals.large
+        super(scene, x, y, owner, visual.textureKey, "normal", { flipX: false, autoPlayVisual: true })
 
         this.config = config
-        this.setScale(config.scale ?? 0.7)
-        this.setCircle(6)
+        const align = waterBody(this, config.scale ?? 0.7)
+        align(0)
+        const follow = () => {
+            const { x, y } = this.body.velocity
+            if (x || y) this.setRotation(Math.atan2(y, x))
+            align(this.rotation)
+        }
+        scene.events.on("postupdate", follow)
+        this.lifecycle.track(() => scene.events.off("postupdate", follow))
         this.addLightEffect({ color: 0x66ccff, intensity: 2.5, radius: 40, minIntensity: 1.2, maxIntensity: 4, duration: 400 })
     }
 
@@ -35,6 +45,7 @@ export class WaterOrb extends Projectile {
             return
         }
 
+        new RodolfoWaterSplashFx(this.scene, target.x, target.y - 12, this.config.splashRadius)
         if (this.config.damage === undefined) {
             super.onHit(target)
             return
@@ -61,21 +72,5 @@ export class WaterOrb extends Projectile {
             const { value, crit } = this.owner.calculateDamage(splashDamage)
             enemy.takeDamage(value, this.owner, "normal", crit, true, source)
         }
-    }
-
-    private static ensureTexture(scene: Game): void {
-        if (scene.textures.exists(waterOrbTextureKey)) return
-
-        const graphic = scene.add.graphics()
-        graphic.fillStyle(0x1f6fb2, 0.9)
-        graphic.fillCircle(10, 10, 9)
-        graphic.fillStyle(0x54b8ff, 0.95)
-        graphic.fillCircle(10, 10, 6.5)
-        graphic.fillStyle(0xdff4ff, 0.95)
-        graphic.fillCircle(7, 7, 3)
-        graphic.lineStyle(1.5, 0xbfe9ff, 0.9)
-        graphic.strokeCircle(10, 10, 8)
-        graphic.generateTexture(waterOrbTextureKey, 20, 20)
-        graphic.destroy()
     }
 }

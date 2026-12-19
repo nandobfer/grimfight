@@ -39,6 +39,20 @@ function setup() {
     return { game, session, state, storage, apply, unit }
 }
 
+it('isolates Fate Sorcery from board, progress and subsequent rolls',()=>{
+ const {session,game,storage,state,apply}=setup()
+ session.apply(game as unknown as Game,arenas[0],2,false,session.appearance,true)
+ session.ready()
+ expect(areRunStorageWritesSuspended()).toBe(true)
+ state('demo')
+ expect(storage.get('progress')).toBe('{"floor":3}')
+ apply(-1)
+ session.ready()
+ expect(state()).toBe('original')
+ expect(session.active).toBe(false)
+ expect(game.saveRunBeforeArenaTest).toHaveBeenCalledOnce()
+})
+
 it("keeps the visual selection across resizes and restores the pre-test appearance", () => {
     const { session, game, apply } = setup()
     const original = session.appearance

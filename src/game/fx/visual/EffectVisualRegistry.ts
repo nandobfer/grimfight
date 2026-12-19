@@ -206,3 +206,17 @@ export const robiltonVisuals = {
     spiral: gravity('gravity-spiral', 'infall'),
 }
 for (const visual of Object.values(robiltonVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+function fateVisual(name: string, phase: string) {
+    return new JsonAtlasEffectVisualDefinition(`rodolfo-${name}`, `fx-rodolfo-${name}`, phase)
+}
+export const rodolfoVisuals = {
+    water: fateVisual('water-orb', 'flight'),
+    large: fateVisual('water-orb-large', 'flight'),
+    splash: fateVisual('water-splash', 'burst'),
+    drill: fateVisual('earth-drill', 'flight'),
+    pulse: fateVisual('chain-pulse', 'connect'),
+    ignition: fateVisual('nuclear-ignition', 'charge'),
+    blast: fateVisual('nuclear-blast', 'blast'),
+}
+for (const visual of Object.values(rodolfoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

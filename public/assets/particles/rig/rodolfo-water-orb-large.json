@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "rodolfo-water-orb-large-0": {
+      "frame": {
+        "x": 92,
+        "y": 127,
+        "w": 87,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 5,
+        "w": 87,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-1": {
+      "frame": {
+        "x": 90,
+        "y": 2,
+        "w": 84,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 4,
+        "w": 84,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-2": {
+      "frame": {
+        "x": 269,
+        "y": 188,
+        "w": 84,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 84,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-3": {
+      "frame": {
+        "x": 2,
+        "y": 65,
+        "w": 86,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 8,
+        "w": 86,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-4": {
+      "frame": {
+        "x": 176,
+        "y": 2,
+        "w": 87,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 87,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-5": {
+      "frame": {
+        "x": 2,
+        "y": 188,
+        "w": 88,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 6,
+        "w": 88,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-6": {
+      "frame": {
+        "x": 177,
+        "y": 65,
+        "w": 84,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 4,
+        "w": 84,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-7": {
+      "frame": {
+        "x": 268,
+        "y": 127,
+        "w": 84,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 6,
+        "w": 84,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-8": {
+      "frame": {
+        "x": 181,
+        "y": 127,
+        "w": 85,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 85,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 86,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 86,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-10": {
+      "frame": {
+        "x": 179,
+        "y": 188,
+        "w": 88,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 88,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-11": {
+      "frame": {
+        "x": 265,
+        "y": 2,
+        "w": 87,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 4,
+        "w": 87,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-12": {
+      "frame": {
+        "x": 263,
+        "y": 65,
+        "w": 84,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 5,
+        "w": 84,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-13": {
+      "frame": {
+        "x": 92,
+        "y": 188,
+        "w": 85,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 85,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-14": {
+      "frame": {
+        "x": 90,
+        "y": 65,
+        "w": 85,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 8,
+        "w": 85,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-water-orb-large-15": {
+      "frame": {
+        "x": 2,
+        "y": 127,
+        "w": 88,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 7,
+        "w": 88,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rodolfo-water-orb-large-0",
+      "rodolfo-water-orb-large-1",
+      "rodolfo-water-orb-large-2",
+      "rodolfo-water-orb-large-3",
+      "rodolfo-water-orb-large-4",
+      "rodolfo-water-orb-large-5",
+      "rodolfo-water-orb-large-6",
+      "rodolfo-water-orb-large-7",
+      "rodolfo-water-orb-large-8",
+      "rodolfo-water-orb-large-9",
+      "rodolfo-water-orb-large-10",
+      "rodolfo-water-orb-large-11",
+      "rodolfo-water-orb-large-12",
+      "rodolfo-water-orb-large-13",
+      "rodolfo-water-orb-large-14",
+      "rodolfo-water-orb-large-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 32,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "rodolfo-water-orb-large",
+    "version": 1,
+    "seed": 146,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.6538461538461539,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 355,
+      "h": 248
+    },
+    "logical": {
+      "w": 52,
+      "h": 36
+    },
+    "uniqueFrames": 16
+  }
+}

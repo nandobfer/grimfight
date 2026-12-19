@@ -1,6 +1,6 @@
 import Phaser from "phaser"
 import type { Game } from "../scenes/Game"
-import { lightningVisuals } from "./visual/EffectVisualRegistry"
+import { lightningVisuals, rodolfoVisuals } from "./visual/EffectVisualRegistry"
 import { FxLifecycle } from "./FxLifecycle"
 import { EventBus } from "../tools/EventBus"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
@@ -15,8 +15,14 @@ interface ChainPoint {
     y: number
 }
 
-/** Only the paths between frozen anchors depend on the board. */
+/** Preserve the captured route even when its visual endpoints move. */
 export class ChainLightningFx {
+    private readonly tracking: {
+        unit: ChainPoint & { active: boolean }
+        point: ChainPoint
+        pulse: Phaser.GameObjects.Sprite
+        offset: number
+    }[] = []
     private readonly paths: ChainPoint[][]
     private readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
@@ -41,6 +47,7 @@ export class ChainLightningFx {
         private readonly scene: Game,
         caster: ChainPoint,
         targets: ChainPoint[],
+        fate?: { follow: (ChainPoint & { active: boolean })[] },
     ) {
         const anchors = [{ x: caster.x, y: caster.y - 20 }, ...targets.map((target) => ({ x: target.x, y: target.y - 14 }))]
 
@@ -58,9 +65,10 @@ export class ChainLightningFx {
         this.graphic.once("destroy", () => this.cleanup(false))
         scene.events.once("shutdown", this.stop)
         this.lifecycle.addDisposer(() => scene.events.off("shutdown", this.stop))
-        const visual = lightningVisuals.chainlightning
-        for (const point of anchors) {
+        const visual = fate ? rodolfoVisuals.pulse : lightningVisuals.chainlightning
+        for (const [index, point] of anchors.entries()) {
             const pulse = scene.add.sprite(point.x, point.y, visual.textureKey, visual.firstFrame)
+            if (fate) this.tracking.push({ unit: fate.follow[index], point, pulse, offset: index ? 14 : 20 })
             pulse.setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
             pulse.play(visual.createAnimation(pulse))
             let destroyed = false
@@ -85,22 +93,45 @@ export class ChainLightningFx {
         }
 
         this.draw(0)
+        let progress = 0
+        if (fate) {
+            // Arcade commits body displacement to sprites after the tween update.
+            const follow = () => this.draw(progress, true)
+            scene.events.on("postupdate", follow)
+            this.lifecycle.addDisposer(() => scene.events.off("postupdate", follow))
+        }
 
         this.tween = this.scene.tweens.addCounter({
             from: 0,
             to: 1,
             duration: totalMs,
             ease: "Linear",
-            onUpdate: (activeTween: Phaser.Tweens.Tween) => this.draw(activeTween.getValue() as number),
+            onUpdate: (activeTween: Phaser.Tweens.Tween) => {
+                progress = activeTween.getValue() as number
+                if (!fate) this.draw(progress)
+            },
             onComplete: () => this.cleanup(),
             onStop: () => this.cleanup(),
         })
     }
 
-    private draw(progress: number): void {
+    private draw(progress: number, follow = false): void {
         if (this.lifecycle.isReleased) return
 
         this.graphic.clear()
+        const fate = this.tracking.length > 0
+        if (follow) {
+            for (const { unit, point, pulse, offset } of this.tracking) {
+                if (!unit.active) continue
+                point.x = pulse.x = unit.x
+                point.y = pulse.y = unit.y - offset
+            }
+            const first = this.tracking[1]?.point
+            if (first && this.light) {
+                this.light.x = first.x
+                this.light.y = first.y
+            }
+        }
 
         // Hold bright, then fade out over the last third.
         const fade = progress < 0.66 ? 1 : 1 - (progress - 0.66) / 0.34
@@ -110,12 +141,23 @@ export class ChainLightningFx {
             const points = this.paths[i]
             this.buildBolt(points, jitter, i + 1 + Math.floor(progress * 24) * 101)
 
-            this.graphic.lineStyle(7, chainColorDark, 0.3 * fade)
+            this.graphic.lineStyle(7, fate ? 0x6624ed : chainColorDark, 0.3 * fade)
             this.strokePoints(points)
-            this.graphic.lineStyle(3, chainColorMid, 0.8 * fade)
+            this.graphic.lineStyle(3, fate ? 0x855fff : chainColorMid, 0.8 * fade)
             this.strokePoints(points)
             this.graphic.lineStyle(1.2, chainColorBright, 0.95 * fade)
             this.strokePoints(points)
+            if (fate) {
+                const mid = points[Math.floor(points.length / 2)]
+                const dx = mid.x - points[0].x,
+                    dy = mid.y - points[0].y
+                this.graphic.lineStyle(1, 0xbad8ff, 0.85 * fade)
+                this.graphic.beginPath()
+                this.graphic.moveTo(mid.x, mid.y)
+                this.graphic.lineTo(mid.x - dy * 0.3, mid.y + dx * 0.3)
+                this.graphic.lineTo(mid.x - dy * 0.38 + dx * 0.22, mid.y + dx * 0.38 + dy * 0.22)
+                this.graphic.strokePath()
+            }
         }
     }
 
@@ -151,6 +193,7 @@ export class ChainLightningFx {
         if (this.lifecycle.isReleased) return
         this.lifecycle.release()
         this.paths.length = 0
+        this.tracking.length = 0
 
         if (this.tween) {
             this.tween.stop()

@@ -69,6 +69,7 @@ import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAY
 import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
 import { RunCatalog, SavedAugment, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
 import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
+import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
 
 export type GameState = "fighting" | "idle"
 
@@ -113,6 +114,26 @@ const registryCatalog: RunCatalog = {
 export class Game extends Scene {
     version = "v1.1.0"
     readonly arenaDebug = new ArenaDebugSession()
+    rodolfoDemo?: RodolfoFxScenario
+
+    previewFate(action: FatePreview, group: boolean) {
+        if (this.arenaDebug.changing) return
+        if (this.rodolfoDemo) {
+            this.resetFloor()
+            this.rodolfoDemo.play(action, group)
+            return
+        }
+        if (this.arenaDebug.active) return
+        this.arenaDebug.apply(this, this.arena.definition, this.manualGameSpeed, false, this.arenaDebug.appearance, true)
+        this.rodolfoDemo = new RodolfoFxScenario(this, action, group)
+    }
+
+    closeFatePreview() {
+        if (!this.rodolfoDemo || this.arenaDebug.changing) return
+        this.resetFloor()
+        this.rodolfoDemo = undefined
+        this.applyArena(null)
+    }
     private configuration = readConfiguration(undefined).value
     private runArena: ArenaGeometry
     get arena() { return this.arenaDebug?.active ? this.arenaDebug.geometry : this.runArena }
@@ -438,6 +459,7 @@ export class Game extends Scene {
         this.arenaDebug?.ready()
 
         this.installSceneBindings()
+        this.rodolfoDemo?.play()
     }
 
     private prepareFloor(fresh: boolean, saved?: ReturnType<RunPersistence["read"]>) {
@@ -557,6 +579,7 @@ export class Game extends Scene {
         this.crowdScenario?.dispose()
         this.performanceMonitor?.dispose()
         this.arenaDebug?.dispose()
+        if (!this.arenaDebug?.changing) this.rodolfoDemo = undefined
         this.soakSession = undefined
         this.crowdSession = undefined
         this.combatProximity?.clear()
@@ -770,7 +793,7 @@ export class Game extends Scene {
 
     /** The soak script or the crowd scenario owns the run: no manual rounds, rewards or records. */
     isDebugSessionActive() {
-        return Boolean(this.soakSession || this.crowdSession)
+        return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo)
     }
 
     private shouldCollideWithArenaWall(_wall: unknown, object: unknown): boolean {

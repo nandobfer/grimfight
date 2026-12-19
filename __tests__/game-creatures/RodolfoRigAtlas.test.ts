@@ -40,6 +40,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { RODOLFO_OUTCOMES, RODOLFO_OUTCOME_BANDS } from "../../src/game/creature/classes/RodolfoDestiny"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { createCombatArena } from "../support/combatArena"
+import { SorcererTrait } from "../../src/game/systems/Traits/SorcererTrait"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 const registered = CreatureVisualRegistry.get("rodolfo")!
@@ -64,6 +65,30 @@ function setup() {
 }
 
 describe("Rodolfo", () => {
+    it("refills, consumes mana twice and retargets the Sorcerer recast without charging again", () => {
+        const { unit, scene, arena, target } = setup()
+        const next = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 76, 48)
+        const trait = new SorcererTrait([unit.name])
+        trait.activeStage = Math.min(...trait.stages.keys())
+        trait.tryApply(unit)
+        const schedule = vi.spyOn(scene, "scheduleRoundCall")
+        const rolls = vi.spyOn(unit, "rollDestiny").mockReturnValue(RODOLFO_OUTCOME_BANDS.water.min)
+        const refill = () => unit.regenMana(Math.ceil(1000 * unit.maxMana / unit.manaPerSecond))
+        refill()
+        expect(unit.mana).toBe(0)
+        expect(fx.fire.mock.lastCall?.[0]).toBe(target)
+        target.active = false
+        const [delay] = schedule.mock.calls[0]
+        arena.frame(delay)
+        expect(rolls).toHaveBeenCalledTimes(2)
+        expect(fx.fire.mock.lastCall?.[0]).toBe(next)
+        expect(schedule).toHaveBeenCalledOnce()
+        trait.removeFrom(unit)
+        refill()
+        expect(rolls).toHaveBeenCalledTimes(3)
+        expect(unit.mana).toBe(0)
+    })
+
     it("preserves each weighted draw, subsequent loot and one Water Orb per SVG impact", () => {
         const { unit, target, anims, arena } = setup()
         // Independent reference stream: one weighted choice, then one loot draw per strike.
@@ -127,6 +152,7 @@ describe("Rodolfo", () => {
                     { x: target.x, y: target.y },
                     { x: next.x, y: next.y },
                 ],
+                { follow: [unit, target, next] },
             ])
             expect(first).toHaveBeenCalledOnce()
             expect(second).toHaveBeenCalledOnce()
