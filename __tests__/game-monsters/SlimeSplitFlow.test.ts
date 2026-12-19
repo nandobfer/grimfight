@@ -328,6 +328,40 @@ describe("Slime split limit", () => {
         expect(active.size).toBe(0)
     })
 
+    it.each(["missing atlas", "missing frame"])("unlocks both halves after damage with a %s", failure => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const { active, sprite } = trackSplitFx(arena.scene)
+        Object.assign(arena.scene, {
+            textures: permissive({
+                get(key: string) {
+                    if (key !== "fx-slime-split-splash") return fxTextures.get(key)
+                    if (failure === "missing atlas") return { customData: {} }
+                    return { ...fxTextures.get(key), has: () => false }
+                },
+            }),
+        })
+
+        arena.crossThreshold(root)
+        const halves = [root, ...arena.clones()]
+        expect(halves).toHaveLength(2)
+        expect(sprite).toHaveBeenCalledTimes(2)
+        for (const { value } of sprite.mock.results) expect(value.active).toBe(false)
+        expect(active.size).toBe(0)
+        const expectLocks = (locked: boolean) => {
+            for (const half of halves) {
+                expect(half.isInvulnerable).toBe(locked)
+                expect(half.canBeTargeted).toBe(!locked)
+                expect(half.attackLocked).toBe(locked)
+                expect(half.moveLocked).toBe(locked)
+                expect(half.manaLocked).toBe(locked)
+            }
+        }
+        expectLocks(true)
+        arena.settle()
+        expectLocks(false)
+    })
+
     it('emits nothing when the arena cannot fit a clone', () => {
         const arena = createArena()
         const root = arena.addSlime()

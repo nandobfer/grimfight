@@ -77,6 +77,7 @@ class AnimatedSprite extends Phaser.GameObjects.Sprite {
 it.each(["stop", "destroy", "idle", "shutdown", "death"])("releases exactly once on %s", (reason) => {
     const { owner, events } = setup()
     const fx = SlimeSplitSplashFx.play(owner, 90)
+    if (!fx) throw new Error("Expected a splash with the committed atlas")
     const done = vi.fn()
     fx.on("destroy", done)
     if (reason === "stop") fx.anims.stop()
@@ -101,6 +102,7 @@ it.each([
     const duration = (1000 * clip.count) / clip.fps
     scene.setManualGameSpeed(initial)
     const fx = SlimeSplitSplashFx.play(owner, 90)
+    if (!fx) throw new Error("Expected a splash with the committed atlas")
     let elapsed = 0
     const change = 15 * step
     const expected = change + (duration - initial * change) / next

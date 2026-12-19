@@ -4,11 +4,23 @@ import { slimeVisuals } from "./visual/EffectVisualRegistry"
 
 /** One fixed footprint per half. The split timer belongs entirely to Slime. */
 export class SlimeSplitSplashFx {
-    static play(owner: Creature, groundY: number): Phaser.GameObjects.Sprite {
-        const { scene, x, y, scaleY } = owner
+    static play(owner: Creature, groundY: number): Phaser.GameObjects.Sprite | undefined {
         const visual = slimeVisuals.splitSplash
-        const sprite = scene.add.sprite(x, groundY, visual.textureKey, visual.firstFrame)
-        const key = visual.createAnimation(sprite)
+        let sprite: Phaser.GameObjects.Sprite | undefined
+        try {
+            sprite = owner.scene.add.sprite(owner.x, groundY, visual.textureKey, visual.firstFrame)
+            this.start(owner, sprite)
+            return sprite
+        } catch {
+            // A missing or invalid atlas must never interrupt either half's split timer.
+            sprite?.destroy()
+            return undefined
+        }
+    }
+
+    private static start(owner: Creature, sprite: Phaser.GameObjects.Sprite) {
+        const { scene, x, y, scaleY } = owner
+        const key = slimeVisuals.splitSplash.createAnimation(sprite)
         // A newly teleported clone hasn't run Creature.updateDepth yet.
         const row = scene.grid.worldToCell(x, y)?.row ?? owner.depth
         sprite.setDepth(row - 0.25)
@@ -25,6 +37,5 @@ export class SlimeSplitSplashFx {
         scene.perRoundFx.add(sprite)
         life.start()
         sprite.play(key)
-        return sprite
     }
 }

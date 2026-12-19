@@ -288,6 +288,7 @@ export class Slime extends Monster {
     private playSplitSplashFx(): void {
         this.clearSplash()
         const splash = SlimeSplitSplashFx.play(this, this.groundY())
+        if (!splash) return
         this.splitSplash = splash
         splash.once("destroy", () => {
             if (this.splitSplash === splash) this.splitSplash = undefined
