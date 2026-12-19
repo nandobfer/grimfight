@@ -8,9 +8,12 @@ export function barrel(length: number, rear: number, front: number, metal: Mater
 }
 
 export function muzzle(rx: number, ry: number, rim: number, metal: Material) {
+    // Perspective can consume at most half the remaining vertical opening.
+    const innerY = ry - rim
+    const depth = Math.min(rim, 2 * innerY)
     return `<ellipse rx="${rx}" ry="${ry}" stroke="#14091d" stroke-width="2" fill="url(#${metal})"/>
         <ellipse rx="${rx-rim}" ry="${ry-rim}" fill="#713022"/>
-        <ellipse cx="${rim*.32}" cy="${rim*.35}" rx="${rx-rim*.98}" ry="${ry-rim*1.25}" fill="#070618"/>
+        <ellipse cx="${depth*.32}" cy="${depth*.35}" rx="${rx-rim*.98}" ry="${innerY-depth*.25}" fill="#070618"/>
         <path d="M-${rx*.92} -${ry*.12}Q-${rx*.7} -${ry} ${rx*.14} -${ry*.9}" fill="none" stroke="#fffde1" stroke-width="${rim*.43}"/>`
 }
 

@@ -15,6 +15,14 @@ it('varies bore, flare and barrel length independently', () => {
     expect(barrel(50,5,5,'steel')).toContain('M0 -5L50 -5V5L0 5Z')
 })
 
+it.each([8, 9, 9.99])('keeps the dark opening visible with a thick rim of %s', rim => {
+    const svg = muzzle(12, 10, rim, 'steel')
+    const opening = svg.match(/<ellipse [^>]*cy="([^"]+)"[^>]*ry="([^"]+)"[^>]*>/)
+    const radius = Number(opening?.[2])
+    expect(radius).toBeGreaterThan(0)
+    expect(Number(opening?.[1])).toBeLessThan(10 - rim)
+})
+
 // Isolate the equipment before the opaque background, shadow, rim and gleam.
 async function silhouette({ svg, x, y, angle, scale = 1 }: Part, size: number, space: 'local' | 'final') {
     // The longest unrotated blade extends to x=58.
