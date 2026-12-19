@@ -1,5 +1,7 @@
 # Arena Rig — autoria e integração
 
+O `Preloader` solicita o PNG e o JSON de cada tema pelo `versionRuntimeAsset`, com a mesma versão do build. Preserve as duas URLs versionadas ao modificar a pré-carga: um JSON anterior pode omitir peças obrigatórias e interromper a criação da cena, e um PNG anterior pode deslocar recortes mesmo com metadados válidos. As chaves das texturas continuam sendo os IDs dos temas.
+
 Em preparação, no console com a instância `game` da cena Game:
 
 ```ts
@@ -47,3 +49,8 @@ pieces.stone20 = await sharp(pieces.stone3).flop().composite([{
 Em `src/game/systems/Arena/themes/DarkDungeon.ts`, passe `stones` para `21`. Execute `pnpm atlas:arenas`, `pnpm atlas:arenas --check` e `pnpm test game-arena`. Recarregue o jogo para atualizar o atlas e alterne seeds no painel. O tema infernal só sorteia a nova peça se também aumentar sua contagem.
 
 Para outro tema siga `themes/InfernalThrone.ts`: exporte a definição tipada, declare as chaves opcionais `crown`, `column`, `garland`, `river`, adicione a definição à lista de `ArenaThemeRegistry.ts` e a fonte ao mapa de `scripts/build-arena-atlases.ts`. Preloader e painel percorrem a mesma lista. Confira todos os tamanhos com e sem efeitos, em preparação e combate, como nas [evidências](evidence/gri-109/README.md).
+## Autoria da Necrópole
+
+`assets-src/arenas/necropolis/necropolis.ts` reúne o piso, as quatro direções de alvenaria, o mausoléu e os ciclos de névoa e almas. O campo opcional `riverBed` coloca a peça estática `soulNiche` (cavidade e moldura) no mesmo retângulo de cada segmento de `souls`. Os quadros transparentes animam apenas a luz e os fios. Mantenha as pontas do canal invariáveis em RGBA e a cor do reflexo em `Necropolis.ts`. Os cantos recebem alvenaria sem halos; a luz das peças vem dos recortes funcionais. O portal faz parte da fachada estática.
+
+Na autoria offline, `paint` aceita gradientes (`materials`), balcão (`counter`), acessórios (`accessories`) e funções de desenho (`gesture`, `entrance`, `slide`). As duas primeiras recebem fase em radianos e o estado de destaque. `slide` recebe a tampa e a abertura normalizada; na Necrópole só a translação vertical varia. Omissão preserva os padrões da GRI-173. Tamanho, pivô, nomes, sombra e sequência continuam compartilhados. [Conferência no jogo](evidence/gri-155/README.md).

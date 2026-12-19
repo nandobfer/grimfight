@@ -1,0 +1,53 @@
+{
+  "before": {
+    "gold": 50,
+    "items": 4,
+    "bench": 2,
+    "open": false
+  },
+  "bought": {
+    "gold": 49,
+    "items": 4,
+    "bench": 2,
+    "open": false
+  },
+  "after": {
+    "gold": 50,
+    "items": 6,
+    "bench": 3,
+    "open": false
+  },
+  "deliveries": [
+    {
+      "role": "tavern",
+      "deposits": 1,
+      "counts": [
+        4,
+        5
+      ],
+      "states": [
+        false
+      ],
+      "copies": 1,
+      "visible": false,
+      "slot": null
+    },
+    {
+      "role": "shopkeeper",
+      "deposits": 1,
+      "counts": [
+        5,
+        6
+      ],
+      "states": [
+        true
+      ],
+      "copies": 1,
+      "visible": true,
+      "slot": {
+        "category": "component",
+        "index": 5
+      }
+    }
+  ]
+}

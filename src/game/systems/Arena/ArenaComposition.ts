@@ -80,7 +80,11 @@ export function compose(a: ArenaGeometry, v: ArenaAppearance) {
         }
         if (theme.river) {
             const count = Math.ceil(span / 96)
-            for (let i = 0; i < count; i++) loop(theme.river, x + sign * 37 - 12, b.top + (i * span) / count, 24, span / count)
+            for (let i = 0; i < count; i++) {
+                const segment = [x + sign * 37 - 12, b.top + (i * span) / count, 24, span / count] as const
+                if (theme.riverBed) place(theme.riverBed, ...segment)
+                loop(theme.river, ...segment)
+            }
         }
         const n = Math.floor(span / 170)
         if (theme.column) for (let i = 0; i < n; i++) place(theme.column, x - 30, b.top + (span * (i + 0.5)) / n - 50, 60, 100)

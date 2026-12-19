@@ -101,7 +101,7 @@ for (const webgl of [false, true]) {
             } else if (index < 0) await page.evaluate(() => switchArena(-1))
             const results = await page.evaluate(() => {
                 const counts = []
-                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'dark-dungeon']) {
+                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'necropolis', 'dark-dungeon']) {
                     for (const [seed, preset] of ['high', 'normal', 'low'].entries()) {
                         scene.graphicsQuality.setPreset(preset)
                         scene.applyArenaTheme({theme, seed})
@@ -130,6 +130,37 @@ for (const webgl of [false, true]) {
         await page.getByRole('button', {name:'Fechar Menu'}).click()
     })
 }
+
+for (const webgl of [false, true])
+test(`versioned arena catalog bypasses obsolete necropolis files (webgl=${webgl})`, async t => {
+    const errors = [], requests = []
+    const page = await start(t, -1, !webgl, async page => {
+        page.on('pageerror', error => errors.push(error.message))
+        await page.route('**/assets/arenas/*', async route => {
+            const url = new URL(route.request().url())
+            requests.push(url)
+            if (url.searchParams.get('v') || !url.pathname.endsWith('.json')) return route.continue()
+            const response = await route.fetch()
+            const json = await response.json()
+            if (url.pathname.endsWith('/necropolis.json')) delete json.frames.soulNiche
+            else delete json.frames['shop-base']
+            return route.fulfill({ response, json })
+        })
+    })
+    const ids = await page.evaluate(async () => (await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')).themes.map(t => t.id))
+    assert.deepEqual(requests.map(u => u.pathname).sort(), ids.flatMap(id => ['png','json'].map(ext => `/assets/arenas/${id}.${ext}`)).sort())
+    const version = requests[0].searchParams.get('v')
+    assert.ok(version && requests.every(u => u.searchParams.get('v') === version))
+    await page.getByLabel('Open debug menu').click()
+    await page.locator('#arena-theme').selectOption('necropolis')
+    await page.getByRole('button', { name: 'Aplicar arena' }).click()
+    assert.ok(await page.evaluate(webgl => !!scene.game.renderer.gl === webgl && scene.canPrepare() &&
+        scene.playerTeam.getLength() && scene.enemyTeam.getLength() && scene.arenaDebug.appearance.theme === 'necropolis' &&
+        [scene.shopkeeper, scene.tavern, scene.inventoryBag.bag].every(o => o.visible && o.texture.key === 'necropolis'), webgl))
+    await page.getByRole('button', { name: /^fight$/i }).click()
+    await page.waitForFunction(() => scene.state === 'fighting')
+    assert.deepEqual(errors, [])
+})
 
 test("scene survives visual edits, twenty swaps, refusal and another tab", async (t) => {
     const page = await start(t)
@@ -165,7 +196,7 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
         for (let i = 0; i < 22; i++) {
             scene.graphicsQuality.setPreset(["normal", "low", "high"][i % 3])
             const start = performance.now()
-            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest"][i % 4], seed: i })
+            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest", "necropolis"][i % 5], seed: i })
             times.push(performance.now() - start)
             if (counts().rooms !== 1) throw Error("abandoned texture")
         }
@@ -329,6 +360,7 @@ for (const webgl of [false, true]) for (const index of [0, 1, 2])
         assert.deepEqual(one.events, two.events)
         assert.deepEqual(await run("frozen-cathedral"), one)
         assert.deepEqual(await run("forgotten-forest"), one)
+        assert.deepEqual(await run("necropolis"), one)
     })
 
 for (const floor of [5, 10]) {
@@ -413,6 +445,7 @@ async function readyForInput(page) {
 
 test("touch deposits: equipped units reach tavern and shop once at normal and accelerated speed", async (t) => {
     const page = await start(t)
+    await page.evaluate(() => scene.applyArenaTheme({theme:'necropolis', seed:42}))
     await page.evaluate(() => switchArena(2, true))
     await page.setViewportSize({ width: 390, height: 844 })
     await readyForInput(page)
@@ -533,7 +566,7 @@ for (const webgl of [false, true])
             await page.screenshot({ path: `${process.env.ARENA_SHOTS}/lighting-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
     })
 
-for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest']) {
+for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis']) {
 test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)
     await page.evaluate((theme) => {
@@ -621,13 +654,125 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
 
 }
 
-test("9×8: select and swap occupied edge cells with the store open after resize", async (t) => {
+for (const preset of [0, 1, 2]) for (const destination of ['necropolis', 'dark-dungeon'])
+test(`necropolis: projected controls, drops and concurrent flights after swaps (${preset}) to ${destination}`, async t => {
     const page = await start(t)
-    await page.evaluate(() => scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 }))
+    if (preset) await page.evaluate(i => switchArena(i, true), preset)
+    else await page.evaluate(async () => {
+        // The classic board cannot load the twelve-unit demo.
+        const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
+        const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+        const pos = scene.grid.cellToCenter(0,2)
+        const u = CharacterRegistry.create('ymir',scene,'demo',pos.x,pos.y)
+        scene.playerTeam.add(u)
+        scene.playerTeam.placeAt(u,pos)
+        scene.playerTeam.reset()
+        for (const key of ['vest','tear']) scene.inventory.add(ItemRegistry.create(key,scene),{animate:false})
+    })
+    await readyForInput(page)
+    const points = await page.evaluate(async destination => {
+        const { compose } = await import('/src/game/systems/Arena/ArenaComposition.ts')
+        const atlas = scene.textures.get('necropolis'), has = atlas.has, get = atlas.get
+        const room = scene.background, bag = scene.inventoryBag
+        const controls = [scene.shopkeeper,scene.tavern,bag.bag]
+        for (const missing of [true,false]) {
+            atlas.has = key => !(missing && key === 'chest-active2') && has.call(atlas,key)
+            atlas.get = key => key === 'chest-active2' ? {cutWidth: 147, cutHeight:148} : get.call(atlas,key)
+            try {
+                scene.applyArenaTheme({theme:'necropolis',seed:42})
+                throw Error('accepted a broken lid')
+            } catch (error) {
+                if (!error.message.includes('chest-active2')) throw error
+            } finally {
+                atlas.has = has
+                atlas.get = get
+            }
+            if (scene.background !== room || controls.some(o=>!o.active || o.texture.key !== 'dark-dungeon')) throw Error('partial swap')
+        }
+        if (destination === 'dark-dungeon') {
+            scene.applyArenaTheme({theme:'necropolis',seed:42})
+            if (controls.some(o => o.texture.key !== 'necropolis')) throw Error('missing intermediate theme')
+        }
+        const origin = bag.deliveryPoint(), size = scene.inventory.size
+        for (const item of [...scene.inventory].slice(0,2)) bag.flyToBag(item,origin)
+        scene.applyArenaTheme({theme:destination,seed:42})
+        if (bag.flying.size !== 2 || controls.some(o=>o.texture.key !== destination)) throw Error('lost flights or controls')
+        // Reference the painted bases and the authored sockets, independently of the live controls.
+        const plan = compose(scene.arena,{theme:destination,seed:42})
+        const targets = {}
+        for (const [i,role] of ['shop','tavern','chest'].entries()) {
+            const piece = plan.theme.interactives[role]
+            const base = plan.pieces.find(p=>p.frame===piece.base)
+            const object = controls[i], hit = object.input.hitArea
+            const x = base.x + base.w/2, y = base.y + base.h/2
+            if (Math.abs(object.x-x)+Math.abs(object.y-y)>1e-5 || hit.x || hit.y ||
+                hit.width*object.scaleX!==base.w || hit.height*object.scaleY!==base.h) throw Error(`misaligned ${role} hit area`)
+            targets[role] = {x,y}
+            if (role==='chest') {
+                if (!bag.badge.visible || bag.badge.x!==base.x+piece.badge.x || bag.badge.y!==base.y+piece.badge.y) throw Error('stale badge')
+                window.landings=[]
+                for (const {image} of bag.flying.values()) image.once('destroy',()=>landings.push({x:image.x,y:image.y}))
+                targets.mouth={x:base.x+piece.mouth.x,y:base.y+piece.mouth.y}
+            } else {
+                const label = role==='shop'?scene.shopkeeper.costText:scene.tavern.text
+                if (!object.input.dropZone || !label.visible || label.x!==x || label.y!==base.y+piece.labelY) throw Error(`stale ${role} label`)
+                targets[role+'Label']={x,y:base.y+piece.labelY}
+            }
+        }
+        window.delivered=()=>!bag.flying.size && scene.inventory.size===size && bag.bag.frame.name==='chest-active0'
+        window.panels=[]
+        const recordStore=()=>panels.push('store'), recordBench=()=>panels.push('bench')
+        bus.on('toggle-store',recordStore)
+        bus.on('toggle-bench',recordBench)
+        window.stopPanels=()=>{bus.off('toggle-store',recordStore);bus.off('toggle-bench',recordBench)}
+        return targets
+    }, destination)
+    await page.waitForFunction(()=>delivered())
+    const landings=await page.evaluate(()=>window.landings)
+    // Opening or closing the store reframes the camera, even at a fixed viewport.
+    const project=role=>page.evaluate(({x,y})=>scene.grid.worldToReact(x,y),points[role])
+    assert.equal(landings.length,2)
+    for (const pos of landings) assert.ok(Math.hypot(pos.x-points.mouth.x,pos.y-points.mouth.y)<1e-5)
+    for (const open of [true,false]) {
+        const {x,y}=await project('chest')
+        await page.mouse.click(x,y)
+        await page.waitForFunction(open=>scene.inventoryBag.opened===open,open)
+    }
+    for (const role of ['tavern','shop']) {
+        const from=await page.evaluate(()=>{
+            const u=scene.playerTeam.getChildren()[0]
+            return {...scene.grid.worldToReact(u.boardX,u.boardY-8),gold:scene.playerGold,cost:scene.playerTeam.store.getCost(u.level),bench:scene.playerTeam.bench.characters.length}
+        })
+        await page.mouse.move(from.x,from.y)
+        await page.mouse.down()
+        const {x,y}=await project(role)
+        await page.mouse.move(x,y,{steps:15})
+        await settle(page)
+        await page.evaluate(({shopLabel,tavernLabel})=>{
+            const {costText:price,coinSprite:coin}=scene.shopkeeper
+            const label=scene.tavern.text
+            if (!coin.visible || price.y!==shopLabel.y || price.x!==shopLabel.x-10 || coin.y!==price.y ||
+                coin.x!==price.x+price.displayWidth/2+11 || label.x!==tavernLabel.x || label.y!==tavernLabel.y) throw Error('misaligned price or label')
+        },points)
+        await page.mouse.up()
+        await page.waitForFunction(({role,from})=>role==='shop'?scene.playerGold===from.gold+from.cost:scene.playerTeam.bench.characters.length===from.bench+1,{role,from},{timeout:5000})
+    }
+    for (const role of ['shop','tavern']) {
+        await readyForInput(page)
+        const {x,y}=await project(role)
+        await page.mouse.click(x,y)
+        await settle(page)
+    }
+    assert.deepEqual(await page.evaluate(()=>{stopPanels();return panels}),['store','bench'])
+})
+
+for (const theme of ['frozen-cathedral','necropolis'])
+test(`${theme} 9×8: select and swap occupied edge cells with the store open after resize`, async (t) => {
+    const page = await start(t)
+    await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }),theme)
     await page.evaluate(() => switchArena(2, true))
     await page.waitForFunction(() => scene.grid.cols === 9 && scene.camera.scrollY > 0)
     await page.evaluate(() => {
-        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
         window.cells = [

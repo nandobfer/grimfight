@@ -21,7 +21,7 @@ it('keeps the dungeon corners free of baked orange light even in Canvas', async 
     }
 })
 
-it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-forest','rootGlow']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
+it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-forest','rootGlow'],['necropolis','souls']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
     const path = 'public/assets/arenas/' + theme
     const { frames } = JSON.parse(readFileSync(path + '.json', 'utf8'))
     const { data, info } = await sharp(path + '.png').ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -31,7 +31,8 @@ it.each([['infernal-throne','lava'],['frozen-cathedral','crystal'],['forgotten-f
         return data.subarray(start, start + w * info.channels)
     }
     const profile = row(0, false)
-    expect(new Set(profile).size).toBeGreaterThan(4)
+    if (channel === 'souls') expect(profile.every(v => v === 0)).toBe(true)
+    else expect(new Set(profile).size).toBeGreaterThan(4)
     for (let phase = 0; phase < ATMOSPHERE_FRAMES; phase++) {
         expect(row(phase, true).equals(profile), `bottom ${phase}`).toBe(true)
         expect(row(phase, false).equals(profile), `top ${phase}`).toBe(true)
@@ -47,6 +48,7 @@ it.each(themes)("validates pixels, padding and all references for $id", async (t
         .raw()
         .toBuffer({ resolveWithObject: true })
     expect(meta.size).toEqual({ w: info.width, h: info.height })
+    expect(Math.max(info.width, info.height)).toBeLessThanOrEqual(2048)
     for (let i = 0; i < theme.stones; i++) expect(frames["stone" + i]).toBeDefined()
     for (const id of Object.keys(frames)) {
         const { x, y, w, h } = frames[id].frame
@@ -56,7 +58,7 @@ it.each(themes)("validates pixels, padding and all references for $id", async (t
             for (let i = -1; i <= w; i++) {
                 const alpha = data[(y + j) * info.width + x + i]
                 if (j < 0 || i < 0 || i === w || j === h) spill += alpha
-                else if (alpha) opaque++
+                else if (id.startsWith('stone') ? alpha === 255 : alpha > 0) opaque++
             }
         expect(spill, id).toBe(0)
         expect(opaque, id).toBeGreaterThan(0)

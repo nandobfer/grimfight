@@ -27,6 +27,12 @@ export function paint(
         box: string
         lid: string
         trim: string
+        materials?: string
+        counter?: string
+        accessories?: string
+        gesture?: (merchant: string, tool: string, angle: number, active: boolean) => string
+        entrance?: (ambient: string, angle: number, active: boolean) => string
+        slide?: (lid: string, open: number) => string
         wares?: string
         casks?: string
         ambient: (t: number) => string
@@ -48,30 +54,33 @@ export function paint(
             `<ellipse cx="${17 + (i % 4) * 3}" cy="${66 - Math.floor(i / 4) * 2}" rx="4" ry="1.8" fill="#ffc635" stroke="#943a11"/><path d="M${14 + (i % 4) * 3} ${65 - Math.floor(i / 4) * 2}h5" stroke="#fffcac"/>`,
     )
     const bases = {
-        shop: shadow + art.shop + counter + coins,
-        tavern: shadow + art.tavern + `<g transform="translate(5 66)">${barrel}</g><g transform="translate(72 68) scale(.92)">${barrel}</g>`,
+        shop: shadow + art.shop + (art.counter ?? counter) + coins,
+        tavern: shadow + art.tavern + (art.accessories ?? `<g transform="translate(5 66)">${barrel}</g><g transform="translate(72 68) scale(.92)">${barrel}</g>`),
         chest: `<ellipse cx="37" cy="63" rx="36" ry="8" fill="#080510" opacity=".88"/>${art.box}<path d="M7 43L13 31H61L67 43Z" stroke="${art.trim}" stroke-width="3" fill="url(#inside)"/>`,
     }
     for (const role of roles) {
         const p = set[role]
-        const frame = (body: string) => svg(p.size, p.size, defs + body)
+        const frame = (body: string) => svg(p.size, p.size, defs + (art.materials ?? "") + body)
         pieces[p.base] = frame(bases[role] + (role === "shop" ? (art.wares ?? "") : ""))
         for (const state of role === "chest" ? (["active"] as const) : (["idle", "active"] as const)) {
             p[state].forEach((name, i) => {
-                const t = Math.sin((i * Math.PI * 2) / phases),
+                const angle = (i * Math.PI * 2) / phases,
+                    t = Math.sin(angle),
                     action = state === "active",
                     lift = action ? 0.8 + t * 0.2 : 0
-                if (role === "shop")
+                if (role === "shop" && art.gesture) pieces[name] = frame(art.gesture(art.merchant, art.tool, angle, action))
+                else if (role === "shop")
                     pieces[name] = frame(
                         `<g transform="translate(0 ${t * 1.25}) rotate(${t * 2} 48 58)">${art.merchant}<g transform="rotate(${lift * 44 + t * 4} 58 52)">${art.tool}</g></g>${action ? `<path d="M8 68H88V72H8Z" fill="${c}" stroke="#fff8cb" stroke-width="2"/>` : ""}`,
                     )
-                if (role === "tavern")
+                if (role === "tavern" && art.entrance) pieces[name] = frame(art.entrance(art.ambient(t), angle, action))
+                else if (role === "tavern")
                     pieces[name] =
                         frame(`${art.ambient(t)}${action ? `<path d="${opening}" stroke="${c}" stroke-width="4" fill="${c}" fill-opacity=".23"/><path d="M39 51L48 59L57 51M39 60L48 68L57 60" fill="none" stroke="#fff9cf" stroke-width="4"/>` : ""}
  <g transform="rotate(${t * (action ? 9 : 4)} 21 25)"><path d="M21 24V38" stroke="url(#iron)" stroke-width="4"/><circle cx="21" cy="44" r="15" fill="#341a14" stroke="url(#gold)" stroke-width="3"/><path d="M26 41Q39 41 26 50" stroke="#ffedbd" stroke-width="3" fill="none"/><path d="M14 39H26V52H14Z" fill="#e98c19" stroke="#fff6cc" stroke-width="2"/><path d="M18 42V49M22 42V49" stroke="#ffe07b"/><path d="M14 39Q13 35 18 36Q20 32 24 36Q29 36 26 39Z" fill="white"/></g>`)
                 if (role === "chest") {
                     const open = i / (phases - 1)
-                    pieces[name] = frame(
+                    pieces[name] = frame(art.slide?.(art.lid, open) ??
                         `<g transform="translate(0 ${-open * 4}) scale(1 ${1 - open * 0.36})">${art.lid}</g>${open > 0.65 ? `<ellipse cx="37" cy="38" rx="20" ry="5" fill="${c}" opacity=".7"/>` : ""}`,
                     )
                 }
