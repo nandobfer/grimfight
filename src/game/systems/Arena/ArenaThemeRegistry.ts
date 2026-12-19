@@ -4,7 +4,8 @@ import type { ArenaTheme } from "./ArenaTheme"
 import { cathedral } from "./themes/FrozenCathedral.ts"
 import { forest } from "./themes/ForgottenForest.ts"
 import { necropolis } from "./themes/Necropolis.ts"
-export const themes = [dungeon, palace, cathedral, forest, necropolis]
+import { celestialTemple } from "./themes/CelestialTemple.ts"
+export const themes = [dungeon, palace, cathedral, forest, necropolis, celestialTemple]
 export type ArenaThemeId = (typeof themes)[number]["id"]
 export interface ArenaAppearance {
     readonly theme: ArenaThemeId

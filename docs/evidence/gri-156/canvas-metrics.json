@@ -1,0 +1,149 @@
+{
+  "before": {
+    "rooms": 1,
+    "textures": 214,
+    "animations": 456,
+    "objects": 227,
+    "sprites": 49,
+    "lights": 0,
+    "timers": 0,
+    "tweens": 0,
+    "listeners": 71
+  },
+  "after": {
+    "rooms": 1,
+    "textures": 214,
+    "animations": 456,
+    "objects": 227,
+    "sprites": 49,
+    "lights": 0,
+    "timers": 0,
+    "tweens": 0,
+    "listeners": 71
+  },
+  "times": [
+    {
+      "theme": "dark-dungeon",
+      "ms": 8.899999998509884
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 7.099999997764826
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 5.599999997764826
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 55.400000002235174
+    },
+    {
+      "theme": "necropolis",
+      "ms": 7.399999998509884
+    },
+    {
+      "theme": "celestial-temple",
+      "ms": 2.800000000745058
+    },
+    {
+      "theme": "dark-dungeon",
+      "ms": 4.700000002980232
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 3.300000000745058
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 3.300000000745058
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 3.099999997764826
+    },
+    {
+      "theme": "necropolis",
+      "ms": 3.099999997764826
+    },
+    {
+      "theme": "celestial-temple",
+      "ms": 4.399999998509884
+    },
+    {
+      "theme": "dark-dungeon",
+      "ms": 9.600000001490116
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 69.80000000074506
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 93.80000000074506
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 107.5
+    },
+    {
+      "theme": "necropolis",
+      "ms": 8.800000000745058
+    },
+    {
+      "theme": "celestial-temple",
+      "ms": 7.300000000745058
+    },
+    {
+      "theme": "dark-dungeon",
+      "ms": 4
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 3.300000000745058
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 58.80000000074506
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 3.800000000745058
+    },
+    {
+      "theme": "necropolis",
+      "ms": 6.199999999254942
+    },
+    {
+      "theme": "celestial-temple",
+      "ms": 3.099999997764826
+    }
+  ],
+  "reapply": 0.10000000149011612,
+  "samples": [
+    {
+      "profile": "low",
+      "mean": 30.1375,
+      "fps": 33.18125259228536,
+      "p95": 66.70000000000073,
+      "p99": 66.70000000000073
+    },
+    {
+      "profile": "normal",
+      "mean": 24.999166666666678,
+      "fps": 40.00133337777924,
+      "p95": 50,
+      "p99": 50.10000000000218
+    },
+    {
+      "profile": "high",
+      "mean": 27.360000000000035,
+      "fps": 36.54970760233913,
+      "p95": 50.099999999998545,
+      "p99": 83.29999999999563
+    }
+  ],
+  "dpr": 1,
+  "webgl": false,
+  "renderer": "Canvas"
+}

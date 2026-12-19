@@ -2,6 +2,8 @@
 
 O `Preloader` percorre o catálogo e aplica `versionRuntimeAsset` ao PNG e ao JSON de cada arena. Ambos usam a versão do build para que uma publicação renove o par e a mesma publicação possa reutilizar o cache. `ArenaRig` mantém a validação das peças antes de compor o cenário.
 
+Templo Celestial (`celestial-temple`) mantém `sunDisc`, `marbleColumn`, `blueDrape` e `skyGallery` na camada fixa. `ArenaAtmosphere` controla `clouds`, `dust` dourado e `sunbeams`. `CelestialTemple.ts` declara o reflexo azul, as placas e os encaixes do relicário. Loja, taverna e bolsa reutilizam os controladores comuns; a tampa gira nos quadros exportados, com o destino `mouth` fixo durante o voo.
+
 Necrópole (`necropolis`) declara `mausoleum`, `ossuary` e `fetters` na composição fixa. `dust` reproduz a névoa e `river` anima `souls` sobre o reflexo verde de `riverGlow`. O mercador, a cripta e o sarcófago usam os controladores comuns; a translação rígida da tampa já está nos quadros exportados. O destino do voo é o ponto `mouth` da base, independente da posição da tampa.
 
 A Floresta Esquecida (`forgotten-forest`) usa `dust` para folhas, `river` para raízes com vaga-lumes, `riverGlow` para os reflexos e `crownLight` para a luz da copa. `ArenaAtmosphere` controla as fases e o descarte. A decoração fica no perímetro e não cria luzes individuais, corpos ou áreas de interação.

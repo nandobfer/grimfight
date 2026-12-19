@@ -49,6 +49,12 @@ pieces.stone20 = await sharp(pieces.stone3).flop().composite([{
 Em `src/game/systems/Arena/themes/DarkDungeon.ts`, passe `stones` para `21`. Execute `pnpm atlas:arenas`, `pnpm atlas:arenas --check` e `pnpm test game-arena`. Recarregue o jogo para atualizar o atlas e alterne seeds no painel. O tema infernal só sorteia a nova peça se também aumentar sua contagem.
 
 Para outro tema siga `themes/InfernalThrone.ts`: exporte a definição tipada, declare as chaves opcionais `crown`, `column`, `garland`, `river`, adicione a definição à lista de `ArenaThemeRegistry.ts` e a fonte ao mapa de `scripts/build-arena-atlases.ts`. Preloader e painel percorrem a mesma lista. Confira todos os tamanhos com e sem efeitos, em preparação e combate, como nas [evidências](evidence/gri-109/README.md).
+## Autoria do Templo Celestial
+
+`assets-src/arenas/celestial-temple/temple.ts` reúne mármore, fissuras e desgaste, colunatas, frisos e peças funcionais. Em `architecture.ts`, o centro do disco fica em (89, 36) na fachada de 178 × 77. `sunbeams` usa meia resolução para a luz difusa, com as coordenadas da fachada reduzidas em conjunto. `skyGallery` mantém céu e parapeitos na camada fixa. O recorte de `clouds` reserva quatro pixels lógicos de cada lado e extremidades transparentes para unir fases diferentes. `dust` e `crack` vêm das fontes locais.
+
+`paint` compõe o balcão, o pavilhão e o relicário. As correntes da balança seguem a inclinação do braço. A tampa projeta a borda frontal em torno da dobradiça fixa na linha 31; confira a abertura, o contador e a entrega em [GRI-156](evidence/gri-156/README.md).
+
 ## Autoria da Necrópole
 
 `assets-src/arenas/necropolis/necropolis.ts` reúne o piso, as quatro direções de alvenaria, o mausoléu e os ciclos de névoa e almas. O campo opcional `riverBed` coloca a peça estática `soulNiche` (cavidade e moldura) no mesmo retângulo de cada segmento de `souls`. Os quadros transparentes animam apenas a luz e os fios. Mantenha as pontas do canal invariáveis em RGBA e a cor do reflexo em `Necropolis.ts`. Os cantos recebem alvenaria sem halos; a luz das peças vem dos recortes funcionais. O portal faz parte da fachada estática.
