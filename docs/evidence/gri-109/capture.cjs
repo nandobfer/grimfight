@@ -20,7 +20,9 @@ async function benchmark(page, theme, cycle = ['infernal-throne', 'dark-dungeon'
         // Count the uniform submitted by LightPipeline after culling, not registered objects.
         let count = 0
         let fixed = 0
-        const torches = new Set((s.arenaRig?.torches ?? s.fireEffects.getChildren()).map(t => t.light))
+        // Only historical baselines have fixed flames. This encounter has no Banguela.
+        const flames = () => s.children.list.filter(t => /^(fire\d+|fx-torch)$/.test(t.texture?.key ?? ''))
+        const torches = new Set(flames().map(t => t.light))
         if (gl) {
             const select = lights.getLights
             lights.getLights = function (camera) {
@@ -55,7 +57,7 @@ async function benchmark(page, theme, cycle = ['infernal-throne', 'dark-dungeon'
             rooms: s.textures.getTextureKeys().filter(k => k.startsWith('room:')).length,
             textures: s.textures.getTextureKeys().length, objects: s.children.length,
             registered: lights.getLightCount(), rendered: count, fixed,
-            torchObjects: lights.lights.filter(l => torches.has(l)).length,
+            torchObjects: flames().length, budget: s.graphicsQuality.lightBudget.inUse,
             scene: s.events.eventNames().reduce((n, k) => n + s.events.listenerCount(k), 0),
             bus: bus.eventNames().reduce((n, k) => n + bus.listenerCount(k), 0),
         })
@@ -115,19 +117,22 @@ async function benchmark(page, theme, cycle = ['infernal-throne', 'dark-dungeon'
     assert.equal(result.frame.samples, 240)
     assert.equal(result.combat.simulatedMs, 4000)
     assert.ok(result.combat.events.some(e => e[0] > 30 && e[2] === 'takeDamage'))
-    assert.equal(result.idle.torchObjects, 4)
-    assert.equal(result.idle.rendered > 0, webgl)
-    if (webgl) assert.ok(!result.histogram[0])
+    if (theme !== 'before') {
+        assert.equal(result.idle.torchObjects, 0)
+        assert.deepEqual(Object.keys(result.fixedHistogram), ['0'])
+    }
+    if (!webgl) assert.equal(result.idle.rendered, 0)
     if (result.swaps.length) {
         // Transient lights can expire or be reclaimed on the low preset.
-        const { registered, rendered, ...initial } = result.swaps[0]
-        const { registered: endRegistered, rendered: endRendered, ...final } = result.swaps.at(-1)
+        const { registered, rendered, budget, ...initial } = result.swaps[0]
+        const { registered: endRegistered, rendered: endRendered, budget: endBudget, ...final } = result.swaps.at(-1)
         assert.deepEqual(final, initial)
-        assert.ok(endRegistered <= registered && endRendered <= rendered)
+        assert.ok(endRegistered <= registered && endRendered <= rendered && endBudget <= budget)
         for (const r of result.swaps) {
             assert.equal(r.rooms, 1)
-            assert.equal(r.torchObjects, 4)
-            if (webgl) assert.ok(r.rendered >= r.fixed && r.fixed > 0 && r.fixed <= 4)
+            assert.equal(r.torchObjects, 0)
+            assert.equal(r.registered, r.budget)
+            assert.equal(r.fixed, 0)
         }
     }
     return { load: [load, os.loadavg()[0]], ...result }

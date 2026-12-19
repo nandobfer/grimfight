@@ -128,7 +128,7 @@ Na criacao da cena:
 - configura overlaps e colliders;
 - carrega progresso salvo;
 - carrega personagens salvos;
-- cria tochas e luzes da arena;
+- habilita a luz ambiente e monta a atmosfera do tema;
 - constroi o floor atual;
 - instala hotkeys e bridges com a UI;
 - emite `game-ready`.

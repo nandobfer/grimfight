@@ -20,10 +20,6 @@ export function arenaAnchors(a: ArenaGeometry) {
     const { left, right, top, bottom } = edge
     return {
         ...edge,
-        torches: [left + 83, right - 83].flatMap((x) => [
-            { x, y: top + 100 },
-            { x, y: bottom - 90 },
-        ]),
         throne: { x: a.x, y: a.bounds.top - 14 },
         timerBesideThrone: -a.width * 0.3,
         cornerWidth: Math.min(a.bounds.left - left, right - a.bounds.right),

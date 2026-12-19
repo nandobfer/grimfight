@@ -57,11 +57,11 @@ describe("Game scene wiring of the graphics quality", () => {
         const quality = create.indexOf("this.createGraphicsQuality()")
         expect(quality).toBeGreaterThan(-1)
         expect(quality).toBeLessThan(create.indexOf("this.createBackground()"))
-        expect(create).toContain('this.arenaRig?.light()')
-        expect(create.indexOf("this.connectGraphicsQuality()")).toBeGreaterThan(create.indexOf("this.arenaRig?.light()"))
+        expect(create).toContain('this.createLight()')
+        expect(create.indexOf("this.connectGraphicsQuality()")).toBeGreaterThan(create.indexOf("this.createBackground()"))
     })
 
-    it("registers torches, particles and NPC glows and re-applies to every creature", () => {
+    it("registers arena atmosphere, particles and NPC glows and re-applies to every creature", () => {
         const connect = methodBody(game, "private connectGraphicsQuality()")
         for (const consumer of ["this.particleBursts", "this.arenaRig", "this.shopkeeper.npcGlow", "this.tavern.npcGlow"]) {
             expect(connect).toContain(`quality.register(${consumer})`)

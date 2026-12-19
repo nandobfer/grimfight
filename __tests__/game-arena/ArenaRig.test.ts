@@ -1,18 +1,58 @@
 import { it, expect, vi } from "vitest"
 import type { Game } from "../../src/game/scenes/Game"
 import { ArenaRig } from "../../src/game/systems/Arena/ArenaRig"
-import { classic } from "../../src/game/systems/Arena/ArenaPresets"
+import { arenas, classic } from "../../src/game/systems/Arena/ArenaPresets"
+import { GRAPHICS_PRESETS, resolveGraphicsProfile } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
-import { initialAppearance } from "../../src/game/systems/Arena/ArenaThemeRegistry"
-vi.mock("../../src/game/fx/FireEffect", () => ({
-    FireEffect: class {
-        setDepth() {
-            return this
-        }
-        destroy() {}
-    },
-}))
+import { initialAppearance, themes } from "../../src/game/systems/Arena/ArenaThemeRegistry"
+import { FireEffect } from "../../src/game/fx/FireEffect"
+vi.mock("../../src/game/fx/FireEffect", () => ({ FireEffect: vi.fn() }))
 vi.mock("../../src/game/systems/Arena/ArenaRenderer", () => ({ renderArena: () => ({ destroy: vi.fn() }) }))
+it("creates only atmospheric sprites across swaps, profile switches and restarts", () => {
+    const extra = vi.fn()
+    const live = new Set<{ timeScale?: number }>()
+    const scene = {
+        textures: { remove: vi.fn(), get: () => ({ has: () => true }) },
+        anims: { exists: () => true },
+        lights: { addLight: extra },
+        time: { addEvent: extra },
+        tweens: { add: extra },
+        add: {
+            sprite: (_x: number, _y: number, key: string) => {
+                expect(themes.some((t) => t.id === key)).toBe(true)
+                const anims = {}
+                live.add(anims)
+                return {
+                    anims,
+                    setOrigin: vi.fn().mockReturnThis(),
+                    setDisplaySize: vi.fn().mockReturnThis(),
+                    setDepth: vi.fn().mockReturnThis(),
+                    setVisible: vi.fn().mockReturnThis(),
+                    setActive: vi.fn(),
+                    play: vi.fn(),
+                    destroy: () => live.delete(anims),
+                }
+            },
+        },
+    } as unknown as Game
+    for (const def of [...arenas, classic]) {
+        const rig = new ArenaRig(scene, new ArenaGeometry(def))
+        for (const { id: theme } of themes)
+            for (const seed of [42, 73]) {
+                rig.apply({ theme, seed })
+                expect(live.size).toBeGreaterThan(0)
+                for (const preset of GRAPHICS_PRESETS) {
+                    const profile = resolveGraphicsProfile(preset, { webgl: true })
+                    rig.applyGraphicsProfile(profile)
+                    for (const anims of live) expect(anims.timeScale).toBe(profile.arena.speed)
+                }
+            }
+        rig.dispose()
+        expect(live.size).toBe(0)
+        expect(extra).not.toHaveBeenCalled()
+        expect(FireEffect).not.toHaveBeenCalled()
+    }
+})
 it("retains the last room on failure, frees textures on swap and dispose", () => {
     const remove = vi.fn(),
         sprite = vi.fn()

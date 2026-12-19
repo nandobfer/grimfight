@@ -21,19 +21,15 @@ export const DEFAULT_GRAPHICS_PRESET: GraphicsPreset = "normal"
 /** Own key, outside the run keys: a new run never clears it and the soak never suspends it. */
 export const GRAPHICS_PRESET_STORAGE_KEY = "graphics-preset"
 
-export type TorchFlicker = "tween" | "stepped" | "static"
 export type BossAuraMode = "pulse" | "static" | "off"
 
 export interface GraphicsProfile {
     arena: { speed: number; motes: number }
     lights: {
-        /** Concurrent dynamic lights for FX and projectiles (the fixed arena torches are not counted). */
+        /** Concurrent budgeted lights for FX, creatures and projectiles. */
         maxDynamicLights: number
         /** Whether dynamic lights get their radius/intensity tween. */
         animateDynamicLights: boolean
-        torchFlicker: TorchFlicker
-        /** Interval of the shared torch timer in `stepped` mode. */
-        torchStepMs: number
     }
     glow: {
         bossAura: BossAuraMode
@@ -65,21 +61,21 @@ export interface GraphicsProfile {
 
 export const GRAPHICS_PROFILES: Record<GraphicsPreset, GraphicsProfile> = {
     high: {
-        lights: { maxDynamicLights: Number.POSITIVE_INFINITY, animateDynamicLights: true, torchFlicker: "tween", torchStepMs: 0 },
+        lights: { maxDynamicLights: Number.POSITIVE_INFINITY, animateDynamicLights: true },
         glow: { bossAura: "pulse", idleNpcGlow: true, hoverGlow: true, flashGlow: true },
         arena: { speed: 1, motes: 4 },
         particles: { quantityScale: 1, maxAliveParticles: 400 },
         dranho: { beamStrands: 5, beamLayers: 3, pathSteps: 10, orbitMotes: 7, allyFlowSources: 5, allyFlowParticles: 3, decorIntervalMs: 0 },
     },
     normal: {
-        lights: { maxDynamicLights: 6, animateDynamicLights: true, torchFlicker: "stepped", torchStepMs: 120 },
+        lights: { maxDynamicLights: 6, animateDynamicLights: true },
         glow: { bossAura: "static", idleNpcGlow: true, hoverGlow: true, flashGlow: true },
         arena: { speed: 0.7, motes: 2 },
         particles: { quantityScale: 0.6, maxAliveParticles: 200 },
         dranho: { beamStrands: 3, beamLayers: 2, pathSteps: 8, orbitMotes: 4, allyFlowSources: 3, allyFlowParticles: 2, decorIntervalMs: 33 },
     },
     low: {
-        lights: { maxDynamicLights: 0, animateDynamicLights: false, torchFlicker: "static", torchStepMs: 0 },
+        lights: { maxDynamicLights: 0, animateDynamicLights: false },
         glow: { bossAura: "off", idleNpcGlow: false, hoverGlow: true, flashGlow: false },
         arena: { speed: 0, motes: 0 },
         particles: { quantityScale: 0.3, maxAliveParticles: 80 },
@@ -105,7 +101,7 @@ export function resolveGraphicsProfile(preset: GraphicsPreset, capabilities: Gra
     if (capabilities.webgl) return base
 
     return {
-        lights: { ...base.lights, maxDynamicLights: 0, animateDynamicLights: false, torchFlicker: "static" },
+        lights: { maxDynamicLights: 0, animateDynamicLights: false },
         glow: { bossAura: "off", idleNpcGlow: false, hoverGlow: false, flashGlow: false },
         arena: { ...base.arena },
         particles: { ...base.particles },

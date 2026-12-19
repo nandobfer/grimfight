@@ -42,7 +42,6 @@ const workBudgets: Array<[string, (profile: GraphicsProfile) => number]> = [
 ]
 
 const bossAuraCost = { off: 0, static: 1, pulse: 2 } as const
-const torchCost = { static: 0, stepped: 1, tween: 2 } as const
 
 describe("graphics quality presets", () => {
     it("exposes three presets with a valid default", () => {
@@ -61,14 +60,12 @@ describe("graphics quality presets", () => {
         expect(normal.dranho.decorIntervalMs).toBeGreaterThanOrEqual(high.dranho.decorIntervalMs)
     })
 
-    it("glow, aura and torch flicker are cheaper or equal in cheaper presets", () => {
+    it("glow, aura and light animation are cheaper or equal in cheaper presets", () => {
         const flags = (p: GraphicsProfile) => [Number(p.glow.idleNpcGlow), Number(p.glow.flashGlow), Number(p.lights.animateDynamicLights)]
         flags(low).forEach((value, index) => expect(value).toBeLessThanOrEqual(flags(normal)[index]))
         flags(normal).forEach((value, index) => expect(value).toBeLessThanOrEqual(flags(high)[index]))
         expect(bossAuraCost[low.glow.bossAura]).toBeLessThanOrEqual(bossAuraCost[normal.glow.bossAura])
         expect(bossAuraCost[normal.glow.bossAura]).toBeLessThanOrEqual(bossAuraCost[high.glow.bossAura])
-        expect(torchCost[low.lights.torchFlicker]).toBeLessThanOrEqual(torchCost[normal.lights.torchFlicker])
-        expect(torchCost[normal.lights.torchFlicker]).toBeLessThanOrEqual(torchCost[high.lights.torchFlicker])
     })
 
     it("keeps the Dranho beam itself in every preset (combat signal)", () => {
@@ -89,7 +86,6 @@ describe("graphics quality presets", () => {
             const profile = resolveGraphicsProfile(preset, { webgl: false })
             expect(profile.lights.maxDynamicLights).toBe(0)
             expect(profile.lights.animateDynamicLights).toBe(false)
-            expect(profile.lights.torchFlicker).toBe("static")
             expect(profile.glow).toEqual({ bossAura: "off", idleNpcGlow: false, hoverGlow: false, flashGlow: false })
             expect(profile.particles).toEqual(GRAPHICS_PROFILES[preset].particles)
             expect(profile.dranho).toEqual(GRAPHICS_PROFILES[preset].dranho)

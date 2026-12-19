@@ -41,7 +41,6 @@ export function renderArena(scene: Game, a: ArenaGeometry, key: string, plan: Re
             ctx.drawImage(image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, X(p.x), Y(p.y), X(p.x + p.w) - X(p.x), Y(p.y + p.h) - Y(p.y))
         }
         ctx.shadowBlur = 0
-        for (const t of anchors.torches) glow(t.x, t.y, 97, theme.halo)
         texture.refresh()
         return scene.add.image(a.x, a.y, key).setDisplaySize(a.width, a.height).setDepth(-2).setPipeline("Light2D")
     } catch (e) {

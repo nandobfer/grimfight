@@ -543,6 +543,7 @@ describe("Banguela flaming orbs lifecycle", () => {
             s.banguela.active = false
             s.banguela.emit("died")
         }],
+        ["Banguela is destroyed", (s: ReturnType<typeof createBanguelaScenario>) => s.banguela.emit("destroy")],
         ["the round returns to idle", () => EventBus.emit("gamestate", "idle")],
     ])("releases every prepared orb immediately when %s", (_label, interrupt) => {
         const scenario = createBanguelaScenario()

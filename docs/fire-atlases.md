@@ -1,6 +1,6 @@
 # Fire atlases (GRI-24)
 
-Historical pipeline. Only the torch flame (also used by Banguela's orbs) still loads from these three CraftPix atlases. Fireball, FireHit and Explosion now use [FX Rig](fx-rig.md). The following describes the original GRI-24 baseline, retained for reproduction.
+Only Banguela's orbs still use the CraftPix `fx-torch` atlas. `Preloader` loads it once; `FireEffect` registers the animation on first use. Fireball, FireHit and Explosion use [FX Rig](fx-rig.md). The following describes the original GRI-24 baseline, retained for reproduction.
 
 | Item | Path |
 | --- | --- |
