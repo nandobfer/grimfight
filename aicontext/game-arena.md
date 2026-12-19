@@ -1,5 +1,7 @@
 # Arena
 
+Vazio Abissal (`abyssal-void`) usa um perímetro estrelado com plataforma de basalto, `shatteredRing`, `floatingMonolith` e `orbitingShards`. `ArenaAtmosphere` anima `dust`, `voidCurrent` sobre `starfield` e `riftLight`. O reflexo do canal e os encaixes vêm de `AbyssalVoid.ts`. As placas do cofre se afastam nos quadros exportados; `ChestAnimation` conduz a abertura reversível e `InventoryBag` mantém a entrega na boca fixa.
+
 O `Preloader` percorre o catálogo e aplica `versionRuntimeAsset` ao PNG e ao JSON de cada arena. Ambos usam a versão do build para que uma publicação renove o par e a mesma publicação possa reutilizar o cache. `ArenaRig` mantém a validação das peças antes de compor o cenário.
 
 Templo Celestial (`celestial-temple`) mantém `sunDisc`, `marbleColumn`, `blueDrape` e `skyGallery` na camada fixa. `ArenaAtmosphere` controla `clouds`, `dust` dourado e `sunbeams`. `CelestialTemple.ts` declara o reflexo azul, as placas e os encaixes do relicário. Loja, taverna e bolsa reutilizam os controladores comuns; a tampa gira nos quadros exportados, com o destino `mouth` fixo durante o voo.
