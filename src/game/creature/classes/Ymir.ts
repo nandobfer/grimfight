@@ -10,7 +10,7 @@ import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-const novaDuration = 4000
+const novaDuration = 420
 const novaRadius = 260
 const freezeDuration = 1000
 const shieldRatio = 0.75
@@ -34,7 +34,7 @@ export class Ymir extends Character {
     static override describeAbility(sheet: CharacterSheet): string {
         return `Passive: When attacked, has a 10% chance to freeze the attacker for 1 second.
 
-Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezing each enemy it reaches for ${freezeDuration / 1000} second. Immediately gains a shield that absorbs [success.main:${Math.round(
+Releases a freezing wave that expands around you, freezing each enemy it reaches for ${freezeDuration / 1000} second. Immediately gains a shield that absorbs [success.main:${Math.round(
             sheet.abilityPower * shieldRatio
         )}] [info.main:(${shieldRatio * 100}% AP)] for each enemy frozen by the wave.`
     }
@@ -81,7 +81,7 @@ Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezi
             from: 0,
             to: novaRadius,
             duration: novaDuration,
-            ease: "Sine.easeOut",
+            ease: "Cubic.easeOut",
             onUpdate: (tween: Phaser.Tweens.Tween) => {
                 if (lifetime.disposed) return
                 const radius = tween.getValue() as number

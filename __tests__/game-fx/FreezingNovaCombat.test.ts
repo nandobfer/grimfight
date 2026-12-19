@@ -157,9 +157,9 @@ it("renders the counter radius and selects the frame by elapsed progress during 
     const setFrame = vi.fn()
     Object.assign(front, { setFrame })
     const { frames, animations } = fxTextures.get("fx-freezing-nova")!.customData
-    expect(wave).toMatchObject({ from: 0, to: 260, duration: 4000, ease: "Sine.easeOut" })
+    expect(wave).toMatchObject({ from: 0, to: 260, duration: 420, ease: "Cubic.easeOut" })
     for (const progress of [0.12, 0.37, 0.5, 0.89]) {
-        const radius = wave.to * Math.sin(progress * Math.PI / 2)
+        const radius = wave.to * (1 - (1 - progress) ** 3)
         wave.onUpdate({ getValue: () => radius, progress })
         const frame = animations.play[Math.floor(progress * animations.play.length)]
         expect(setFrame).toHaveBeenLastCalledWith(frame)
