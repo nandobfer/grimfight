@@ -211,10 +211,25 @@ export class Character extends Creature {
             this.levelBadge.setDepth(depth + 4)
 
             this.dropToBench = false
-            // ---- NEW: forward to window so we still track when pointer leaves canvas
             this.globalDragCtrl?.abort()
             const ctrl = new AbortController()
             this.globalDragCtrl = ctrl
+
+            // Phaser receives mousemove on the canvas only. DOM overlays block drops,
+            // but the sprite must keep following the original grab point underneath.
+            if (!pointer.wasTouch) {
+                const { game, scale, camera } = this.scene
+                window.addEventListener("mousemove", (event) => {
+                    if (event.target === game.canvas || !this.dragSession.canMove()) return
+                    const x = scale.transformX(event.pageX)
+                    const y = scale.transformY(event.pageY)
+                    const world = camera.getWorldPoint(x, y)
+                    this.setPosition(world.x - input.dragX, world.y - input.dragY)
+                    this.updateCharUi()
+                    this.scene.preparation?.indicate("board", "block")
+                    this.scene.grid.hideHighlight()
+                }, { capture: true, signal: ctrl.signal })
+            }
 
             const finish = (ev?: Event) => {
                 const cancelled = isCancelledDragEvent(ev)

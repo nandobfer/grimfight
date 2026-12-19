@@ -726,6 +726,46 @@ for (const [width, height, touch] of [[1920,1080,false],[1280,720,false],[390,84
     })
 }
 
+test("board drag follows the mouse across the open damage chart and rejects release there", async (t) => {
+    const page = await start(t, -1, false)
+    await readyForInput(page)
+    await page.getByRole("button", { name: "Expand damage chart" }).click()
+    const startPoint = await page.evaluate(() => {
+        const team = scene.playerTeam
+        const unit = team.getChildren()[0]
+        const save = team.saveCurrentCharacters.bind(team)
+        window.writes = 0
+        team.saveCurrentCharacters = () => { window.writes++; save() }
+        return { ...scene.grid.worldToReact(unit.x, unit.y - 8), id: unit.id, boardX: unit.boardX, boardY: unit.boardY }
+    })
+    await page.mouse.move(startPoint.x, startPoint.y)
+    await page.mouse.down()
+    await page.mouse.move(startPoint.x + 80, startPoint.y, { steps: 5 })
+    for (const tab of ["damage", "heal"]) {
+        const box = await page.locator(`button[value="${tab}"]`).boundingBox()
+        const x = box.x + box.width / 2, y = box.y + box.height / 2
+        await page.mouse.move(x, y, { steps: 6 })
+        await settle(page)
+        const state = await page.evaluate(({ id, x, y }) => {
+            const unit = scene.playerTeam.getById(id)
+            const aligned = [unit.levelBadge, unit.hud.healthBar, unit.hud.resourceBar].every(bar =>
+                bar.elements.every(e => Math.abs(e.x - unit.x - bar.offsetX) < 0.01 && Math.abs(e.y - unit.y - bar.offsetY) < 0.01))
+            return { ...scene.grid.worldToReact(unit.x, unit.y - 8), aligned, active: unit.dragSession.isActive,
+                target: scene.preparation.targetAt(x, y), tab: document.elementFromPoint(x, y)?.closest("button")?.value }
+        }, { id: startPoint.id, x, y })
+        assert.equal(state.tab, tab)
+        assert.equal(state.target, "block")
+        assert.ok(state.active && state.aligned)
+        assert.ok(Math.hypot(state.x - x, state.y - y) < 3, JSON.stringify({ x, y, state }))
+    }
+    await page.mouse.up()
+    await settle(page)
+    assert.deepEqual(await page.evaluate(id => {
+        const unit = scene.playerTeam.getById(id)
+        return [unit.x, unit.y, unit.boardX, unit.boardY, unit.dragSession.isActive, unit.body.enable, window.writes]
+    }, startPoint.id), [startPoint.boardX, startPoint.boardY, startPoint.boardX, startPoint.boardY, false, true, 0])
+})
+
 test("640×140: inspect and drag the fifth recruit by the head below the damage chart", async (t) => {
     const page = await start(t)
     await page.setViewportSize({ width: 640, height: 140 })
