@@ -2,6 +2,10 @@
 
 ## Features
 
+### Rodolfo — Fate Sorcery
+
+`Rodolfo` seleciona o alvo e resolve `rollDestiny` pelas faixas de `RodolfoDestiny`. Água e terra usam projéteis. A corrente resolve os contatos imediatamente por `ChainLightning.strike`, com pulsos de Rodolfo e acompanhamento visual dos pontos ainda ativos. O Statikk usa os pontos fixos originais. `RodolfoNukeFx` captura o centro na conjuração, consulta as vítimas na detonação e continua após a morte do conjurador enquanto a luta durar. O contador interpolado decide a passagem da preparação para a detonação, inclusive se o sprite se perder. `Game.onHitFx` continua responsável por `FireHit` e `LightningHit`.
+
 ### Mordred
 `Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
 

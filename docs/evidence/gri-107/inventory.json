@@ -699,7 +699,56 @@
       "json": 5059,
       "w": 88,
       "h": 63
+    },
+    "rodolfo-water-orb": {
+      "rgba": 213696,
+      "png": 40275,
+      "json": 6567,
+      "w": 159,
+      "h": 336
+    },
+    "rodolfo-water-orb-large": {
+      "rgba": 352160,
+      "png": 87184,
+      "json": 6757,
+      "w": 355,
+      "h": 248
+    },
+    "rodolfo-water-splash": {
+      "rgba": 621376,
+      "png": 81308,
+      "json": 5239,
+      "w": 266,
+      "h": 584
+    },
+    "rodolfo-earth-drill": {
+      "rgba": 405504,
+      "png": 49446,
+      "json": 4366,
+      "w": 704,
+      "h": 144
+    },
+    "rodolfo-chain-pulse": {
+      "rgba": 230272,
+      "png": 72145,
+      "json": 7752,
+      "w": 56,
+      "h": 1028
+    },
+    "rodolfo-nuclear-ignition": {
+      "rgba": 476760,
+      "png": 140208,
+      "json": 6035,
+      "w": 435,
+      "h": 274
+    },
+    "rodolfo-nuclear-blast": {
+      "rgba": 2029184,
+      "png": 460532,
+      "json": 5642,
+      "w": 1328,
+      "h": 382
     }
   },
-  "runtimeRgba": 50285468
+  "runtimeRgba": 54614420
 }

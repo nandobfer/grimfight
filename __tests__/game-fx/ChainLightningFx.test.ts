@@ -4,7 +4,31 @@ import { installChainScene } from "../support/chainScene"
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 const { ChainLightningFx } = await import("../../src/game/fx/ChainLightningFx")
 
+it("connects every Rodolfo link immediately and retains the last valid contact", () => {
+    const draws = vi.spyOn(Phaser.Math.RND, "between")
+    const scene = new FakeScene(),
+        fx = installChainScene(scene)
+    const follow = [0, 60, 120].map((x) => ({ x, y: 20, active: true }))
+    new ChainLightningFx(scene as never, follow[0], follow.slice(1), { follow })
+    expect(fx.lines).toHaveLength(8)
+    expect(fx.lines[0].slice(-2)).toEqual([60, 6])
+    expect(fx.lines[4].slice(-2)).toEqual([120, 6])
+    expect(fx.pulses.every((p) => p.texture === "fx-rodolfo-chain-pulse")).toBe(true)
+    follow[1].x = 80
+    follow[2].active = false
+    follow[2].x = -1
+    fx.counter().onUpdate({ getValue: () => 0.5 })
+    expect(fx.lines[0].slice(-2)).toEqual([80, 6])
+    expect(fx.lines[4].slice(0, 2)).toEqual([80, 6])
+    expect(fx.lines[4].slice(-2)).toEqual([120, 6])
+    expect(fx.pulses.map((p) => p.x)).toEqual([0, 80, 120])
+    expect(draws).not.toHaveBeenCalled()
+    draws.mockRestore()
+    fx.counter().onComplete()
+})
+
 it("draws every link at once, including coincident and short links, without random draws", () => {
+    const draws = vi.spyOn(Phaser.Math.RND, "between")
     const scene = new FakeScene(),
         fx = installChainScene(scene)
     const random = vi.spyOn(Math, "random")
@@ -39,6 +63,8 @@ it("draws every link at once, including coincident and short links, without rand
         })
     }
     expect(random).not.toHaveBeenCalled()
+    expect(draws).not.toHaveBeenCalled()
+    draws.mockRestore()
     random.mockRestore()
     fx.counter().onComplete()
 })

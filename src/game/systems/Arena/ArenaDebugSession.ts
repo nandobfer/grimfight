@@ -81,7 +81,7 @@ export class ArenaDebugSession {
             throw new Error("Aguarde o fim da operação ou da luta.")
     }
 
-    apply(game: Game, definition: ArenaDefinition | null, speed: number, demo = false, appearance = this.appearance) {
+    apply(game: Game, definition: ArenaDefinition | null, speed: number, demo = false, appearance = this.appearance, fatePreview = false) {
         this.assertReady(game)
         resolveTheme(appearance)
         if (!definition) {
@@ -99,7 +99,7 @@ export class ArenaDebugSession {
             const arena = new ArenaGeometry(definition)
             if (demo && (definition.capacity.allies < 12 || definition.capacity.enemies < 9)) throw new Error("Selecione uma arena ampliada.")
             const scenario = demo ? arenaDemo(arena) : undefined
-            const snapshot = this.encode(scenario ?? this.capture(game, arena))
+            const snapshot = this.encode(fatePreview ? { characters: [], bench: [], store: [] } : scenario ?? this.capture(game, arena))
             if (!this.original) {
                 if (!game.saveRunBeforeArenaTest()) throw new Error("Não foi possível salvar a partida.")
                 this.original = {
@@ -111,13 +111,13 @@ export class ArenaDebugSession {
                     choices: captureChoices(game),
                 }
             }
-            this.choices = scenario ? undefined : captureChoices(game)
+            this.choices = scenario || fatePreview ? undefined : captureChoices(game)
             this.snapshot = snapshot
             this.geometry = arena
             this.appearance = { ...appearance }
             if (scenario) Phaser.Math.RND.sow(["arena-demo"])
             this.resumeRandom = Phaser.Math.RND.state()
-            this.replay = scenario ? { seed: scenario.seed, limit: 9, random: this.resumeRandom, demo: true } : game.encounterReplay
+            this.replay = fatePreview ? {seed:146, limit:1, random:this.resumeRandom} : scenario ? { seed: scenario.seed, limit: 9, random: this.resumeRandom, demo: true } : game.encounterReplay
         }
         this.changing = true
         setRunStorageWritesSuspended(true)

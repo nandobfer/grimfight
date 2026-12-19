@@ -1,5 +1,13 @@
 # FX Rig 2D
 
+## Rodolfo — Fate Sorcery (GRI-146)
+
+`rodolfoVisuals` registra sete atlas. Os três voos apontam para a direita. As camadas de `parts/water.ts` distinguem a esfera básica das cristas e da hélice da conjuração. `parts/earth-drill.ts` desloca os sulcos por uma volta dentro do recorte da rocha. O Arcade mantém o corpo alinhado aos eixos; `RodolfoCombatGeometry` converte as dimensões de origem e compensa o pivô da água em função do ângulo.
+
+O respingo tem frente de raio 63 no quadro lógico de 144. O pulso elétrico segue cada contato de `ChainLightningFx`; o traço, os ramos e os pontos intermediários dependem das posições no tabuleiro. A primeira geometria vem da captura anterior ao dano. Só a apresentação de Rodolfo acompanha os contatos ativos durante a dissipação.
+
+`RodolfoNukeFx` mantém o centro da conjuração. Uma zona sem física pertence a `perRoundFx` e encerra o contador mesmo em limpeza direta. O sprite amostra ignição e explosão conforme o valor interpolado do contador. O anel principal se expande até o raio lógico 80 no quadro de 192. [Comparações e reprodução](evidence/gri-146/README.md).
+
 ## Rokmora — Círculo das Estrelas (GRI-144)
 
 `rokmoraVisuals` reúne nove atlas. As estrelas têm paletas pré-renderizadas em violeta, âmbar e esmeralda para Canvas e WebGL. A carga mantém o anel violeta até a soltura, inclusive durante a troca de fase. As figuras de `parts/celestial.ts` ficam à esquerda do centro da órbita para deixar o rosto e o indicador de nível visíveis. A troca mistura duas figuras pelo progresso da transição e espalha estrelas reutilizáveis conforme o preset. Os segmentos entre astros orbitais são recalculados juntos. O desenho interno de cada figura tem coordenadas locais e partículas semeadas offline.

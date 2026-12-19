@@ -191,3 +191,17 @@ export const rokmoraVisuals = {
     chargedStar: new JsonAtlasEffectVisualDefinition('rokmora-star-charge', 'fx-rokmora-star-charge', 'orbit'),
 }
 for (const visual of Object.values(rokmoraVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+function fateVisual(name: string, phase: string) {
+    return new JsonAtlasEffectVisualDefinition(`rodolfo-${name}`, `fx-rodolfo-${name}`, phase)
+}
+export const rodolfoVisuals = {
+    water: fateVisual('water-orb', 'flight'),
+    large: fateVisual('water-orb-large', 'flight'),
+    splash: fateVisual('water-splash', 'burst'),
+    drill: fateVisual('earth-drill', 'flight'),
+    pulse: fateVisual('chain-pulse', 'connect'),
+    ignition: fateVisual('nuclear-ignition', 'charge'),
+    blast: fateVisual('nuclear-blast', 'blast'),
+}
+for (const visual of Object.values(rodolfoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

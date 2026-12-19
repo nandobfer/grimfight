@@ -1,5 +1,9 @@
 # Game Projectiles
 
+### Rodolfo — água e terra
+
+`WaterOrb` aceita a primeira colisão válida com inimigo ou invocação. O básico chama `Projectile.onHit`; a versão ampliada resolve o contato e depois `applySplash`, excluindo a vítima principal. A ruptura visual acontece uma vez por impacto. `EarthDrill` perfura e usa o registro de atingidos do projétil. Parede, prazo, morte ou destruição do proprietário encerram a broca. `RodolfoCombatGeometry` preserva os limites físicos desde o lançamento; o acompanhamento em `postupdate` orienta a arte sem alterar a velocidade. A luz opcional é liberada pelo ciclo comum de projéteis.
+
 ### Estrela de Rokmora
 
 O ataque captura o alvo. A estrela temporária parte da posição orbital calculada na soltura e segue em linha reta mesmo durante a troca de fase. A `Zone` testa somente o alvo original e as paredes. `RokmoraStarFlightFx` e a luz opcional acompanham a zona após a física. A animação pode parar sem cancelar a colisão. O acerto passa por `takeDamage` sagrado e `onHit`, com o contato compartilhado de `HolyHit`. Descarte da zona, morte, parede, prazo e fim da rodada liberam os recursos do disparo.

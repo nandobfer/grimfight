@@ -94,7 +94,7 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
             return
         }
         // Pressure peaks before switching to the separate burst atlas.
-        if (rig.id === "frozen" || rig.id === "maricuri-flask-small" || rig.id === "maricuri-flask-large") {
+        if (rig.id === "frozen" || rig.id === "maricuri-flask-small" || rig.id === "maricuri-flask-large" || rig.id === "rodolfo-nuclear-ignition") {
             expect(energies.at(-1)!).toBeGreaterThan(energies[0])
             return
         }

@@ -1,0 +1,319 @@
+{
+  "frames": {
+    "rodolfo-nuclear-blast-0": {
+      "frame": {
+        "x": 952,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-1": {
+      "frame": {
+        "x": 382,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-2": {
+      "frame": {
+        "x": 192,
+        "y": 192,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-3": {
+      "frame": {
+        "x": 382,
+        "y": 192,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-4": {
+      "frame": {
+        "x": 572,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-5": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-6": {
+      "frame": {
+        "x": 762,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-7": {
+      "frame": {
+        "x": 762,
+        "y": 192,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-8": {
+      "frame": {
+        "x": 572,
+        "y": 192,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-9": {
+      "frame": {
+        "x": 192,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-10": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 188,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-11": {
+      "frame": {
+        "x": 952,
+        "y": 192,
+        "w": 186,
+        "h": 186
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 186,
+        "h": 186
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-blast-12": {
+      "frame": {
+        "x": 1140,
+        "y": 192,
+        "w": 186,
+        "h": 186
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 186,
+        "h": 186
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rodolfo-nuclear-blast-0",
+      "rodolfo-nuclear-blast-1",
+      "rodolfo-nuclear-blast-2",
+      "rodolfo-nuclear-blast-3",
+      "rodolfo-nuclear-blast-4",
+      "rodolfo-nuclear-blast-5",
+      "rodolfo-nuclear-blast-6",
+      "rodolfo-nuclear-blast-7",
+      "rodolfo-nuclear-blast-8",
+      "rodolfo-nuclear-blast-9",
+      "rodolfo-nuclear-blast-10",
+      "rodolfo-nuclear-blast-11",
+      "rodolfo-nuclear-blast-12"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 13,
+      "fps": 65,
+      "loop": false,
+      "phases": [
+        [
+          "blast",
+          0
+        ],
+        [
+          "ash",
+          0.62
+        ]
+      ],
+      "duration": 200
+    }
+  },
+  "meta": {
+    "id": "rodolfo-nuclear-blast",
+    "version": 1,
+    "seed": 146,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1328,
+      "h": 382
+    },
+    "logical": {
+      "w": 192,
+      "h": 192
+    },
+    "uniqueFrames": 13
+  }
+}

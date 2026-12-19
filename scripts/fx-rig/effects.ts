@@ -161,4 +161,12 @@ export const effects = [
     chainSource, chainLink, chainHook, chainContact, chainPulse,
     archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
     dragonStar, chaliceStar, chargedStar,
+    waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
 ]
+import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'
+import {waterOrbLarge} from '../../assets-src/fx/rodolfo-water-orb-large/rodolfo-water-orb-large.fx.ts'
+import {waterSplash} from '../../assets-src/fx/rodolfo-water-splash/rodolfo-water-splash.fx.ts'
+import {earthDrill} from '../../assets-src/fx/rodolfo-earth-drill/rodolfo-earth-drill.fx.ts'
+import {fatePulse} from '../../assets-src/fx/rodolfo-chain-pulse/rodolfo-chain-pulse.fx.ts'
+import {ignition} from '../../assets-src/fx/rodolfo-nuclear-ignition/rodolfo-nuclear-ignition.fx.ts'
+import {blast} from '../../assets-src/fx/rodolfo-nuclear-blast/rodolfo-nuclear-blast.fx.ts'
