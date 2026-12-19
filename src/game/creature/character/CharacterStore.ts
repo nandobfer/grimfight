@@ -8,9 +8,10 @@ import { CharacterRegistry } from "../CharacterRegistry"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
 import { PAID_REROLL_COST } from "./StoreReroll"
-import { cellToCenter, confirmedCell, isAllowedCell, sameCell, type BoardCell } from "./BoardPlacement"
+import { cellToCenter, confirmedCell, isAllowedCell, sameCell } from "./BoardPlacement"
+import { purchasePlacement, type PurchaseDestination } from "./PurchasePlacement"
 
-export type PurchaseDestination = { kind: "board"; cell: BoardCell } | { kind: "bench" }
+export type { PurchaseDestination } from "./PurchasePlacement"
 
 const MAX_ITEMS_IN_STORE = 5
 
@@ -119,32 +120,20 @@ export class CharacterStore {
         if (!item || item.sold || !isPreparing(this.scene) || this.isConsumed(item) || this.scene.playerGold < item.cost) return
         const { name, level } = item.character
         const { bench } = this.team
-        let result = level
-        let onBoard = false
-        while (true) {
-            const match = bench.wouldLevelUp(name, result, id)
-            if (!match.wouldLevelUp) break
-            if (match.matchingCharsInBoard.length) {
-                onBoard = true
-                break
-            }
-            result++
-        }
-        const merge = onBoard || result !== level
-        if (destination?.kind === "bench") return !merge && bench.isFull() ? undefined : { item, merge, point: undefined }
-        if (destination?.kind !== "board" || !destination.cell) return
-        const { cell } = destination,
-            geometry = this.scene.grid.geometry(),
-            units = this.team.getChildren()
-        if (
-            !Number.isInteger(cell.col) ||
-            !Number.isInteger(cell.row) ||
-            !isAllowedCell(geometry, cell) ||
-            units.some((u) => sameCell(cell, confirmedCell(geometry, u.boardX, u.boardY)))
-        )
-            return
-        if (!onBoard && units.length + 1 > this.team.maxBoardWith({ adding: { level: result } })) return
-        return { item, merge, point: cellToCenter(geometry, cell) }
+        if (destination?.kind !== "board" && destination?.kind !== "bench") return
+        const merge = bench.wouldLevelUp(name, level, id).wouldLevelUp
+        const cell = destination.kind === "board" ? destination.cell : undefined
+        const geometry = cell && this.scene.grid.geometry()
+        const effective = purchasePlacement(destination, {
+            freeAlliedCell: !!cell && !!geometry && Number.isInteger(cell.col) && Number.isInteger(cell.row) &&
+                isAllowedCell(geometry, cell) && !this.team.getChildren().some((u) => sameCell(cell, confirmedCell(geometry, u.boardX, u.boardY))),
+            boardFull: destination.kind === "board" && this.team.isBoardFull(),
+            benchFull: bench.isFull(),
+            merge,
+        })
+        if (!effective) return
+        const point = effective.kind === "board" && geometry ? cellToCenter(geometry, effective.cell) : undefined
+        return { item, merge, destination: effective, point }
     }
 
     buy(id: string, destination: PurchaseDestination): boolean {

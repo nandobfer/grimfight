@@ -15,6 +15,7 @@ import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../Creatur
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { isCancelledDragEvent } from "./DragEnd"
 import { DragSession } from "./DragSession"
+import { confirmedCell, sameCell } from "./BoardPlacement"
 import { PlayerTeam } from "./PlayerTeam"
 import { isPreparing } from "../../systems/Run/Preparation"
 
@@ -32,6 +33,7 @@ export interface CharacterDto {
 export class Character extends Creature {
     declare team: PlayerTeam
     private levelBadge!: LevelBadge
+    private readonly badgeDepth: number
     private levelBadgeDestroyed = false
 
     /** Hover glow, attached only while visible (no permanent post FX pass per character). */
@@ -41,6 +43,9 @@ export class Character extends Creature {
     /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
     private readonly dragSession = new DragSession({
         isIdle: () => isPreparing(this.scene),
+        suspendPhysics: () => {
+            if (this.body) this.body.enable = false
+        },
         clearFeedback: () => this.finishDragVisuals(),
         restorePresence: () => {
             this.setVisible(true)
@@ -72,6 +77,7 @@ export class Character extends Creature {
         super(scene, name, id)
 
         this.levelBadge = new LevelBadge(this, { offsetX: 22, offsetY: -30 })
+        this.badgeDepth = this.depth + 101
         this.levelBadge.setValue(this.level)
         this.boardX = boardX || 0
         this.boardY = boardY || 0
@@ -183,6 +189,14 @@ export class Character extends Creature {
 
             // remember original pos in case drop is invalid
             this.preDrag = { x: this.x, y: this.y }
+            // Phaser measures the grab offset when the drag threshold is crossed. Anchor it
+            // to the original press instead, including the first move on a fast swipe.
+            const press = this.scene.camera.getWorldPoint(pointer.downX, pointer.downY)
+            const input = this.input!
+            input.dragX = press.x - this.x
+            input.dragY = press.y - this.y
+            this.setPosition(pointer.worldX - input.dragX, pointer.worldY - input.dragY)
+            this.updateCharUi()
             // show allowed tiles overlay immediately
             this.scene.grid.showDropOverlay()
             this.scene.shopkeeper.onCharacterDragGlow(true)
@@ -191,7 +205,10 @@ export class Character extends Creature {
             this.scene.tavern.onCharacterDragGlow(true)
             this.scene.tavern.renderStoreLabel()
             this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
-            this.setDepth(this.depth + 1000)
+            const depth = (this.scene.preparation?.root.depth ?? this.depth) + 1
+            this.setDepth(depth)
+            this.hud?.setDragDepth(depth + 1)
+            this.levelBadge.setDepth(depth + 4)
 
             this.dropToBench = false
             // ---- NEW: forward to window so we still track when pointer leaves canvas
@@ -206,6 +223,7 @@ export class Character extends Creature {
             }
             window.addEventListener("pointerup", finish, { signal: ctrl.signal })
             window.addEventListener("pointercancel", finish, { signal: ctrl.signal })
+            window.addEventListener("touchcancel", finish, { signal: ctrl.signal })
             window.addEventListener("blur", finish, { signal: ctrl.signal })
             document.addEventListener(
                 "visibilitychange",
@@ -219,6 +237,7 @@ export class Character extends Creature {
         this.inputListeners.on(this, "drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
             if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
+            this.updateCharUi()
             const target = this.scene.preparation?.targetAt(pointer.x, pointer.y)
             this.scene.preparation?.indicate("board", target)
             if (target) this.scene.grid.hideHighlight()
@@ -242,6 +261,11 @@ export class Character extends Creature {
                 return
             }
 
+            const grid = this.scene.grid
+            if (sameCell(confirmedCell(grid.geometry(), this.boardX, this.boardY), grid.worldToCell(pointer.worldX, pointer.worldY))) {
+                this.returnToBoardPosition()
+                return
+            }
             const snapped = this.scene.grid.snapCharacter(this, pointer.worldX, pointer.worldY)
             if (snapped) {
                 this.onPlacementChange()
@@ -252,6 +276,7 @@ export class Character extends Creature {
             }
 
             this.updateDepth()
+            this.updateCharUi()
             this.emit("move", this)
         })
 
@@ -285,6 +310,7 @@ export class Character extends Creature {
 
     /** Drag handlers live in `inputListeners` too, so `resetMouseEvents` never stacks duplicate drags. */
     override clearMouseEvents(): void {
+        this.cancelPendingDrag()
         super.clearMouseEvents()
         this.globalDragCtrl?.abort()
         this.globalDragCtrl = undefined
@@ -312,6 +338,8 @@ export class Character extends Creature {
         this.scene.tavern.hideStoreLabel()
         this.scene.grid.hideHighlight()
         this.scene.grid.hideDropOverlay()
+        this.hud?.setDragDepth(undefined)
+        this.levelBadge.setDepth(this.badgeDepth)
         this.updateDepth()
     }
 
@@ -322,6 +350,7 @@ export class Character extends Creature {
         this.setPosition(target.x, target.y)
         this.body?.reset(target.x, target.y)
         this.updateDepth()
+        this.updateCharUi()
     }
 
     private animateGlow(targetStrength: number) {
@@ -483,6 +512,7 @@ export class Character extends Creature {
     }
 
     override destroy(fromScene?: boolean): void {
+        if (this.dragSession.isActive && !fromScene) this.cancelPendingDrag()
         super.destroy(fromScene)
         this.destroyUi()
     }
