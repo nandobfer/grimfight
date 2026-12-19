@@ -1,0 +1,239 @@
+{
+  "frames": {
+    "poison-bubble-trail-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 32,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 11,
+        "w": 32,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-1": {
+      "frame": {
+        "x": 36,
+        "y": 2,
+        "w": 32,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 13,
+        "w": 32,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-2": {
+      "frame": {
+        "x": 70,
+        "y": 54,
+        "w": 33,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 14,
+        "w": 33,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-3": {
+      "frame": {
+        "x": 2,
+        "y": 54,
+        "w": 34,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 15,
+        "w": 34,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-4": {
+      "frame": {
+        "x": 70,
+        "y": 2,
+        "w": 33,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 33,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-5": {
+      "frame": {
+        "x": 38,
+        "y": 54,
+        "w": 30,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 18,
+        "w": 30,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-6": {
+      "frame": {
+        "x": 2,
+        "y": 30,
+        "w": 29,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 19,
+        "w": 29,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-7": {
+      "frame": {
+        "x": 33,
+        "y": 30,
+        "w": 23,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 20,
+        "w": 23,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-trail-8": {
+      "frame": {
+        "x": 58,
+        "y": 30,
+        "w": 21,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 21,
+        "w": 21,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "poison-bubble-trail-0",
+      "poison-bubble-trail-1",
+      "poison-bubble-trail-2",
+      "poison-bubble-trail-3",
+      "poison-bubble-trail-4",
+      "poison-bubble-trail-5",
+      "poison-bubble-trail-6",
+      "poison-bubble-trail-7",
+      "poison-bubble-trail-8"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 9,
+      "fps": 25,
+      "loop": false,
+      "phases": [
+        [
+          "stretch",
+          0
+        ],
+        [
+          "detach",
+          0.32
+        ],
+        [
+          "fade",
+          0.6
+        ]
+      ],
+      "duration": 360
+    }
+  },
+  "meta": {
+    "id": "poison-bubble-trail",
+    "version": 1,
+    "seed": 133,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 105,
+      "h": 77
+    },
+    "logical": {
+      "w": 32,
+      "h": 24
+    },
+    "uniqueFrames": 9
+  }
+}
