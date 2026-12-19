@@ -69,6 +69,8 @@ O summon recebe atributos derivados do estado atual do caster e é integrado ao 
 
 O Necromancer alterna os ataques por instância, sem consumir RNG. O impacto de `Deathbolt` vem do JSON. A invocação e o círculo mágico não aguardam a animação.
 
+`VitalDrainChannel` liga a vítima original ao Drainer mesmo após troca de mira. Cada canal libera suas peças na expiração, na perda de uma extremidade ou no fim da rodada. A morte do conjurador encerra o feixe e preserva a duração independente do `Dot`. Cada pulso lógico procura novamente o aliado com menor proporção de vida. `SoulParticles` aparece na posição da cura; os traits Cleric e Death Eater reutilizam o atlas no clérigo beneficiado e no local da ressurreição, respectivamente.
+
 ### SkeletonDrainer
 `SkeletonDrainer` alterna os gestos de `Deathbolt` por instância no atlas. Life Drain inicia `VitalDrainChannel` e o `Dot` sombrio imediatamente. Se já houver um ataque em curso, só a troca de pose espera o fim desse ataque. A canalização mantém os pés parados, usa `casting` na direção do alvo e libera os bloqueios quando termina o último dreno. O visual das invocações e dos chefes vem do mesmo registro.
 
