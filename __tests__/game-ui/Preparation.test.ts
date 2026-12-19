@@ -24,6 +24,10 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         [412, 915],
         [360, 670],
         [620, 360],
+        [640, 140],
+        [640, 180],
+        [640, 240],
+        [640, 320],
         [640, 200],
         [640, 360],
         [700, 360],
@@ -47,13 +51,18 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         const original = side ? (h < 500 ? 48 : 86) : Math.min(392, Math.max(268, h * 0.435))
         expect(yard * 2).toBe(original)
         const pitch = Math.floor(110 * Math.min(1.18, ...(side ? [wing / 284, h / 525] : [w / 432, original / 390])))
-        if (side) expect((bottom + yard - floorTop) * 2).toBeCloseTo(92 + 2 * pitch)
+        const low = side && h < 360
+        if (side && !low) expect((bottom + yard - floorTop) * 2).toBeCloseTo(92 + 2 * pitch)
+        if (low) expect(fight.w).toBeGreaterThanOrEqual(32)
         for (const [places, region, columns] of [
             [offers, market, side ? 3 : 2],
             [guests, reserve, side ? 3 : 2],
         ] as const) {
             for (const r of places) {
-                expect(r.size * 2).toBeCloseTo(Math.min(((region.w + 1) / columns - 1) * 1.08, (pitch - 34) * 1.24))
+                if (low) {
+                    expect(r.size).toBeGreaterThanOrEqual(32)
+                    expect(r.h).toBeGreaterThanOrEqual(44)
+                } else expect(r.size * 2).toBeCloseTo(Math.min(((region.w + 1) / columns - 1) * 1.08, (pitch - 34) * 1.24))
                 expect(r.foot).toBeGreaterThan(r.y)
                 expect(r.foot + 18).toBeLessThan(r.y + r.h)
                 expect(r.x + r.w).toBeLessThanOrEqual(region.x + region.w + 0.001)

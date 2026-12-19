@@ -607,6 +607,25 @@ for (const touch of [false, true])
         }
     })
 
+for (const open of [true, false]) {
+    test(`640×140: battle starts with the store open=${open}`, async (t) => {
+        const page = await start(t)
+        await page.setViewportSize({ width: 640, height: 140 })
+        await readyForInput(page)
+        await page.waitForFunction(() => scene.preparation.layout.h === 140 && !scene.preparation.motion)
+        assert.equal(await page.evaluate(() => scene.grid.cols), 5)
+        if (!open) {
+            const { x, y } = await page.evaluate(() => scene.preparation.layout.shop)
+            await page.touchscreen.tap(x, y)
+            await page.waitForFunction(() => !scene.preparation.store.isOpen && !scene.preparation.motion)
+        }
+        const point = await page.evaluate(() => scene.preparation.controlCenter("fight"))
+        if (open) await page.touchscreen.tap(...point)
+        else await page.mouse.click(...point)
+        await page.waitForFunction(() => scene.state === "fighting")
+    })
+}
+
 test("640×200: the rectangular arena keeps the bell price and coin fully visible", async (t) => {
     const page = await start(t)
     await page.evaluate(() => switchArena(2, true))

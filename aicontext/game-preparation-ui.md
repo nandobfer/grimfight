@@ -2,9 +2,11 @@
 
 O pátio compacto separa a escala da figura da área de toque. `PlaceRect` ancora a sombra e a figura pelos pés e reserva espaço para a identificação dentro do alvo. `market` e `reserve` incluem os intervalos entre as figuras. A venda abrange também os lugares vendidos. O piso da loja só aceita vendas com o grupo aberto e sem transição. `PreparationHud.targetAt` consulta a interface, inventário, controles, fachadas e pisos antes de liberar a grade. O mesmo destino orienta o realce e a soltura.
 
+Em paisagem baixa, o pátio usa a largura lateral e reserva espaço próprio para a silhueta acima das legendas. Quando só cabe uma fileira, o sino fica acima da loja e o estandarte permanece entre as fachadas. Ao retomar a partida, `CharacterStore.load` limita as ofertas válidas à capacidade do sorteio, preservando ordem e lugares vendidos, e persiste o reparo antes da apresentação.
+
 Uma notificação de escala com o mesmo tamanho lógico arredondado mantém piso, gestos, figuras e animações. Mudanças reais cancelam o gesto antes do reenquadramento. O grupo reposiciona os ocupantes por identidade, encerra caminhadas interrompidas e preserva o repouso. Abrir a loja ou receber novas ofertas inicia a caminhada pela fachada.
 
-Cada nova abertura pela figura da taverna consulta a primeira cópia de maior nível. O arraste direto continua usando a destacada, inclusive após fechar a ficha. No toque, o texto da linha seleciona em `pointerup` e permite rolagem vertical; a alça inicia o arraste pelo ID da linha. O clique de compatibilidade do navegador não repete a seleção. Pressão longa parada não aciona controles; o movimento ainda pode iniciar arraste.
+Cada nova abertura pela figura da taverna consulta a primeira cópia de maior nível. O arraste direto continua usando a destacada, inclusive após fechar a ficha. No toque, o texto da linha seleciona em `pointerup` somente se a soltura ocorrer na mesma linha ou em um dos seus filhos. O texto permite rolagem vertical; a alça inicia o arraste pelo ID da linha. O clique de compatibilidade do navegador não repete a seleção. Pressão longa parada não aciona controles; o movimento ainda pode iniciar arraste.
 
 Cada fachada chama ou recolhe seu grupo. `CourtyardGroup` mantém os sprites por oferta ou tipo de reserva, ordenados pela altura dos pés. Só registra gestos após a chegada. O sino é desabilitado no recolhimento e na substituição das ofertas. Reserva e estandarte continuam disponíveis. Os lugares do pátio são transitórios e não entram no save.
 

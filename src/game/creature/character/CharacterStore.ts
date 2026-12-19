@@ -81,8 +81,9 @@ export class CharacterStore {
             const sanitized = catalog
                 ? sanitizeStoreItems(saved.value, catalog)
                 : { value: Array.isArray(saved.value) ? (saved.value as StoreItem[]) : [], changed: false }
-            this.items = sanitized.value
-            repaired = sanitized.changed
+            // Keep the original order and sold slots, just as in a normal roll.
+            this.items = sanitized.value.slice(0, MAX_ITEMS_IN_STORE)
+            repaired = sanitized.changed || sanitized.value.length > MAX_ITEMS_IN_STORE
         }
 
         if (this.items.length === 0) {

@@ -208,8 +208,7 @@ export class PreparationHud {
         return [x, y]
     }
     startCopy(e: PointerEvent, target: Element, dto: CharacterDto, tapOnly: boolean) {
-        const { w, h } = this.layout
-        this.drag.start(e, { rect: { x: 0, y: 0, w, h }, source: "bench", dto, tapOnly, tap: () => this.inspect("bench", dto) }, target)
+        this.drag.start(e, { source: "bench", dto, tapOnly, tap: () => this.inspect("bench", dto) }, target)
     }
     private inspect(source: "store" | "bench", dto: CharacterDto) {
         EventBus.emit("select-char", source === "store" ? { source, offerId: dto.id } : { source, characterId: dto.id })

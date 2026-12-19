@@ -21,9 +21,16 @@ Mesmo conjunto de recrutas nas duas versões. A coluna figura mede a projeção 
 | 640 × 200 | 48 → 24 | 174 → 87 | 8,68 → 4,34 | [v2](v2-640-200.png) · [v3](v3-640-200.png) |
 | 1280 × 720 | 86 → 43 | 340 → 170 | 108,5616 → 54,2808 | [v2](v2-1280-720.png) · [v3](v3-1280-720.png) |
 
-Em 640 × 200 a escala pedida deixa a silhueta com poucos pixels. Nome, preço e alvo de toque mantêm dimensões próprias. Em retrato a largura limita o zoom do campo; a composição fica centralizada verticalmente.
+### Rodada 1 — correções da v3
 
-`bounds.cjs` mede após o desenho os retângulos de nome, preço e moeda das cinco ofertas e a moeda do sino. Verifica também o destino no centro de cada alvo comercial nas doze resoluções dos tabuleiros 5 × 5, 7 × 7 e 9 × 8. Passaram as 36 combinações em [Canvas](bounds-canvas.json) e as 36 em [WebGL](bounds-webgl.json). Em 360 × 800 o alvo mede 62,6 × 70 px. A altura cai para 36,5 px em 640 × 360 e 31 px em 640 × 200. As capturas `canvas-*` e `webgl-*` percorrem os oito temas, com a reserva cheia e paginação.
+A tabela acima registra a entrega anterior à revisão. Em paisagem lateral abaixo de 360 px de altura, a escala das figuras e a profundidade das laterais agora priorizam a leitura. A reserva vertical adicional segue em 24 px. Em 640 × 200, o quadro passou de 4,34 para 36 px, a profundidade lateral de 87 para 147 px e o alvo de toque de 31 para 51 px de altura. Conferi as silhuetas no tamanho de jogo e o avanço do quadro de repouso dos cinco recrutas em Chromium:
+
+- 640 × 200: [primeiro quadro observado](paisagem-200.png) e [repouso](paisagem-200-idle.png), em duas fileiras.
+- 640 × 140: [primeiro quadro observado](paisagem-140.png) e [repouso](paisagem-140-idle.png), em uma fileira. O sino passa para a lateral e Lutar tem 44 px de largura. O teste iniciou combate por toque com loja aberta e por clique com loja recolhida.
+
+O roteiro `../touch.cjs` cruza a borda de B para C em 6 px de deslocamento e exige que A continue selecionada antes de testar consulta e arraste por ID. `RunSceneFlows` retoma seis ofertas válidas duas vezes, confere as cinco primeiras em ordem com o lugar vendido e uma única escrita de reparo.
+
+`bounds.cjs` mede após o desenho os retângulos de nome, preço e moeda das cinco ofertas e a moeda do sino. Verifica também o destino no centro de cada alvo comercial nas treze resoluções dos tabuleiros 5 × 5, 7 × 7 e 9 × 8. Passaram as 39 combinações em [Canvas](bounds-canvas.json) e as 39 em [WebGL](bounds-webgl.json). As capturas `canvas-*` e `webgl-*` percorrem os oito temas, com a reserva cheia e paginação.
 
 ## Operações
 

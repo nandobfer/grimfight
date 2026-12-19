@@ -102,6 +102,14 @@ module.exports = async function portrait(p, frames, shot) {
         await tap(group)
         await frames(20)
         await selected("A")
+        // A captured press on B ends inside C, below the touch drag threshold.
+        const b = await row("B").boundingBox()
+        const x = b.x + b.width / 2
+        await touch("touchStart", { x, y: b.y + b.height - 3 })
+        await touch("touchMove", { x, y: b.y + b.height + 3 })
+        await touch("touchEnd")
+        await frames()
+        await selected("A")
         // Suppress the compatibility click: selection must already happen on pointerup.
         await row("B").evaluate((el) => el.addEventListener("click", (e) => e.stopPropagation(), { once: true }))
         await tap(await center(row("B").locator("span:not([data-grip])").last()))

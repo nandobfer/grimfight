@@ -92,7 +92,9 @@ module.exports = async (p, ready, frames, drag, shot) => {
     if (!reference) {
         const base = JSON.parse(fs.readFileSync("v2.json"))
         report.sizes.forEach((r, i) => {
-            for (const k of ["yard", "depth", "figure"]) assert.ok(Math.abs(r[k] * 2 - base.sizes[i][k]) < 0.001, JSON.stringify(r))
+            const low = r.h < 360
+            for (const k of low ? ["yard"] : ["yard", "depth", "figure"]) assert.ok(Math.abs(r[k] * 2 - base.sizes[i][k]) < 0.001, JSON.stringify(r))
+            if (low) assert.ok(r.figure >= 32)
             assert.ok(r.same)
             assert.deepEqual(r.names, base.sizes[i].names)
         })

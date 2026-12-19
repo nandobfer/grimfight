@@ -10,7 +10,7 @@ import type { PreparationHud } from "./PreparationHud"
 type Source = "store" | "bench"
 export const LONG_PRESS_MS = 500
 export type Zone = {
-    rect: Rect
+    rect?: Rect // DOM copy rows use their live element at release.
     tap: () => void
     source?: Source
     dto?: CharacterDto
@@ -192,7 +192,9 @@ export class PreparationDragController {
             { dto, source } = a.zone
         this.release(a)
         if (a.state === "pressed") {
-            if (e.timeStamp - a.startedAt < LONG_PRESS_MS && inside(a.zone.rect, p.x, p.y)) a.zone.tap()
+            if (e.timeStamp - a.startedAt >= LONG_PRESS_MS) return
+            // Pointer capture keeps event.target on the pressed row even after crossing its edge.
+            if (a.zone.rect ? inside(a.zone.rect, p.x, p.y) : a.target.contains(document.elementFromPoint(e.clientX, e.clientY))) a.zone.tap()
         } else if (a.state === "scroll") this.hud.page(Math.sign(this.hud.layout.side ? a.y - e.clientY : a.x - e.clientX))
         else if (dto && source) {
             const success = this.resolve(dto, source, p, e)?.commit()

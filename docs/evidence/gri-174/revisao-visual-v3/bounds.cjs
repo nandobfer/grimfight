@@ -29,10 +29,17 @@ async function measure() {
         for (let i = 0; i < 3; i++) {
             if (i) await p.evaluate((i) => change(i), i)
             await ready()
-            for (const { w, h } of JSON.parse(fs.readFileSync("v3.json")).sizes) {
+            for (const { w, h } of [...JSON.parse(fs.readFileSync("v3.json")).sizes, { w: 640, h: 140 }]) {
                 await p.setViewportSize({ width: w, height: h })
                 await p.waitForFunction(([w, h]) => hud.layout.w === w && hud.layout.h === h, [w, h])
                 await ready()
+                if (h <= 200 && !i && !webgl) {
+                    const frames = () => p.evaluate(() => [...hud.recruits.guests.values()].map(({ sprite }) => sprite.frame.name))
+                    const initial = await frames()
+                    await p.screenshot({ path: `paisagem-${h}.png` })
+                    await p.waitForFunction((first) => [...hud.recruits.guests.values()].every(({ sprite }, j) => sprite.frame.name !== first[j]), initial)
+                    await p.screenshot({ path: `paisagem-${h}-idle.png` })
+                }
                 const report = await p.evaluate(async () => {
                     await new Promise((resolve) => s.game.events.once("postrender", () => resolve(true)))
                     const l = hud.layout
