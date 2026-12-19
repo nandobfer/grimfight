@@ -14,7 +14,7 @@ try {
             if(this.scene && this.anims && this.textures) window.game=this
         }})
     })
-    await page.goto(`http://127.0.0.1:${label==='before'?18135:18134}`)
+    await page.goto(`http://127.0.0.1:${label==='before'?19135:19134}`)
     await page.getByRole('button',{name:'Nova Masmorra'}).evaluate(button=>button.click())
     await page.waitForFunction(()=>window.game?.scene.getScene('Game')?.playerTeam)
     const {frames,...data}=await page.evaluate(async ({label,mode})=>{
@@ -25,7 +25,7 @@ try {
         const {SAULO_GAS_RADIUS:radius,SAULO_GAS_CLOUD_DURATION_MS:life}=await import('/src/game/creature/classes/SauloPoisonGas.ts')
         const {themes}=await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')
         const s=game.scene.getScene('Game'), after=label==='after', key='fx-saulo-poison-gas'
-        if(!!game.renderer.gl!==(mode==='webgl') || s.textures.exists(key)!==after) throw Error('renderer or revision')
+        if(!!game.renderer.gl!==(mode==='webgl') || !s.textures.exists(key)) throw Error('renderer or atlas')
         s.graphicsQuality.setPreset(mode==='canvas'?'low':'normal')
         if(mode==='webgl')s.applyArenaTheme({theme:themes[2].id,seed:42})
         for(const team of [s.playerTeam,s.enemyTeam]) for(const u of [...team.getChildren()]) team.remove(u,true,true)
@@ -83,9 +83,11 @@ try {
                 const counts=collectGameCounts(s)
                 resources.push([step,clouds.length,parts.length,...['updateListeners','timers','tweens','lights','physicsBodies'].map(k=>counts[k].value)])
             }
-            if(after && (parts.length!==clouds.length || clouds.some(p=>!parts.some(o=>o.x===p.x&&o.y===p.y))))throw Error('cloud mismatch '+step)
-            if(after)for(const owner of owners)for(const cloud of owner.gasClouds){
+            if(parts.length!==clouds.length)throw Error('cloud mismatch '+step)
+            for(const owner of owners)for(const cloud of owner.gasClouds){
+                if(!!owner.gasFx.outline===after)throw Error('unexpected revision')
                 const {sprite}=owner.gasFx.entries.get(cloud)
+                if(!parts.includes(sprite)||sprite.x!==cloud.x||sprite.y!==cloud.y)throw Error('position '+step)
                 const frames=s.textures.get(key).customData.animations.play
                 if(sprite.frame.name!==frames[Math.floor(cloud.age/life*frames.length)])throw Error('frame mismatch '+step)
             }

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { effects } from '../../scripts/fx-rig/effects'
+import { compose } from '../../scripts/fx-rig/compose'
 import { checkAtlas, render } from '../../scripts/fx-rig/render'
 import { SAULO_GAS_RADIUS } from '../../src/game/creature/classes/SauloPoisonGas'
 import { SAULO_GAS_ATLAS_SPAN, SAULO_GAS_ATLAS_MARGIN } from '../../src/game/fx/SauloPoisonGasGeometry'
@@ -8,7 +9,8 @@ import { EffectVisualRegistry, poisonVisuals } from '../../src/game/fx/visual/Ef
 
 const visual = poisonVisuals.gas
 
-it('registers one deterministic, unclipped radial atlas with transparent margin and four phases', async () => {
+// Two offline renders with turbulence and blur can exceed the default timeout on shared CPUs.
+it('registers one deterministic, unclipped radial atlas with transparent margin and four phases', { timeout: 60000 }, async () => {
     const rig = effects.find(item => item.id === visual.id)!
     expect(new Set(effects.map(item => item.id)).size).toBe(effects.length)
     expect(EffectVisualRegistry.get(visual.textureKey)).toBe(visual)
@@ -27,19 +29,40 @@ it('registers one deterministic, unclipped radial atlas with transparent margin 
     expect(rows).toHaveLength(rig.clip.count)
     await checkAtlas(`public/assets/particles/rig/${visual.id}`, atlas)
     const w = rig.width * rig.resolution, h = rig.height * rig.resolution
+    const mass: number[] = []
     rows.forEach(({ rect, rgba }, index) => {
+        expect(compose(rig, index)).not.toMatch(/<circle\b|\bstroke=|gasEdge|gasPool/)
+        if (index) expect(rgba.equals(rows[index - 1].rgba)).toBe(false)
         expect(rgba.equals(repeat.rows[index].rgba)).toBe(true)
         expect(Math.min(rect.x, rect.y, w - rect.x - rect.width, h - rect.y - rect.height)).toBeGreaterThan(0)
         let maxRadius = 0
+        const sectors = Array<number>(8).fill(0)
+        const bands = [0, 0, 0], counts = [0, 0, 0]
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
-                if (rgba[(y * w + x) * 4 + 3] <= 8) continue
-                const distance = Math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2)
+                const alpha = rgba[(y * w + x) * 4 + 3]
+                const dx = x + .5 - w / 2, dy = y + .5 - h / 2
+                const distance = Math.hypot(dx, dy) / rig.resolution
+                const fraction = distance / SAULO_GAS_RADIUS
+                const band = fraction < .5 ? 0 : fraction < .8 ? 1 : 2
+                bands[band] += alpha
+                counts[band]++
+                sectors[Math.floor(Math.atan2(dy, dx) * 4 / Math.PI) + 4] += alpha
+                if (alpha <= 8) continue
                 if (distance > maxRadius) maxRadius = distance
             }
         }
         expect(maxRadius, `frame ${index} exceeds the contaminated radius`).toBeLessThanOrEqual(SAULO_GAS_RADIUS + 1)
+        expect(maxRadius).toBeGreaterThan(.7 * SAULO_GAS_RADIUS)
+        const [core, middle, fringe] = bands.map((value, i) => value / counts[i])
+        expect(core).toBeGreaterThan(middle)
+        expect(middle).toBeGreaterThan(fringe)
+        expect(Math.max(...sectors)).toBeGreaterThan(1.2 * Math.min(...sectors))
+        mass.push(bands.reduce((a, b) => a + b))
     })
+    const fade = rig.clip.phases.find(([name]) => name === 'dissipation')![1]
+    for (let i = Math.ceil(rows.length * fade); i < rows.length; i++) expect(mass[i]).toBeLessThan(mass[i-1])
+    expect(mass.at(-1)!).toBeGreaterThan(.1 * Math.max(...mass))
     const centerAlpha = (index: number) => rows[index].rgba[(Math.floor(h / 2) * w + Math.floor(w / 2)) * 4 + 3]
     expect(centerAlpha(0)).toBeGreaterThan(0)
     expect(centerAlpha(Math.floor(rows.length / 2))).toBeGreaterThan(0)

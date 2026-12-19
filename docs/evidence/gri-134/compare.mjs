@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-const dir = process.argv[2] ?? '/tmp/opencode/gri134'
-const output = name => fileURLToPath(new URL(name, import.meta.url))
+const dir = process.argv[2] ?? '/tmp/opencode/gri134-v2'
+const output = name => fileURLToPath(new URL(`v2/${name}`, import.meta.url))
 const summary = {}
 for (const mode of process.argv[3] ? [process.argv[3]] : ['canvas', 'webgl']) {
     const traces = await Promise.all(['before','after'].map(async label =>

@@ -1,5 +1,28 @@
 # GRI-134 · Poison Gas do Saulo
 
+## Versão 2 — névoa sem demarcação
+
+À esquerda, `90253174`; à direita, a nova fumaça. Os círculos rosa aparecem exclusivamente nos diagnósticos. A área de perigo é indicada pela densidade do vapor, com periferia difusa. As cinco camadas se deformam durante a exportação, sem filtros no jogo. Cada emissão mantém um único sprite, inclusive ao trocar o preset.
+
+| Cena | Em movimento | Diagnóstico | Medições |
+| --- | --- | --- | --- |
+| Masmorra, Canvas | [comparação](v2/canvas.webp) | [raios](v2/radius-canvas.png) | [dados](v2/canvas.json) |
+| Catedral Congelada, WebGL | [comparação](v2/webgl.webp) | [raios](v2/radius-webgl.png) | [dados](v2/webgl.json) |
+
+[Rastro](v2/after-canvas-6.png) · [Cruzamento](v2/after-canvas-25.png) · [Dissipação após a morte](v2/after-canvas-71.png) · Nuvem isolada nos 20 quadros: [1×](v2/saulo-poison-gas-1.png) e [4×](v2/saulo-poison-gas-4.png).
+
+Todos os contratos de combate descritos abaixo foram preservados, incluindo `applyGasPulse`. A comparação usa a mesma cena e os mesmos controles nas duas revisões. `reset.mjs` confirmou quatro ciclos de 14 nuvens, pausa sem avanço, zero resíduos e zero ouvintes adicionais. O diagnóstico de raio permite observar a transição de transparência perto do limite lógico, que continua inclusivo.
+
+Página 314 × 382, 202.095 bytes PNG e 8.172 bytes JSON. RGBA do gás: 567.944 → 479.792 bytes. Total: 37.349.700 → 37.261.548 bytes (35,54 MiB), ainda acima da referência de 30 MiB. Um pedido de cada arquivo. Sem novas pré-cargas ou remoções nesta revisão. Os demais atlas permaneceram idênticos.
+
+Para reproduzir, siga a seção Reprodução abaixo com `90253174` em 19135, a versão 2 em 19134, diretório temporário `/tmp/opencode/gri134-v2` e os scripts atuais. A comparação grava em `v2/`. Para reproduzir os dados históricos de 18135/18134, use os scripts de `90253174`.
+
+Nas duas cenas houve igualdade nos 480 passos, 143 emissões e 407 eventos de dano (201 de gás, 1.105,5 de dano). Com pico de 41 nuvens, `perRoundFx` caiu de 46 para 43 objetos. Passo médio em Canvas: 3,48 → 11,27 ms; em WebGL SwiftShader: 16,27 → 10,05 ms. As execuções tiveram concorrência variável no servidor, incluindo testes e exportações. Os tempos incluem agendamento e excluem leitura para captura; não isolam o efeito nem medem GPU física. Os JSON acima incluem p95 e p99.
+
+Passaram os 88 arquivos da suíte indicada abaixo e `pnpm atlas:fx --check`. Em cópia isolada, as nove mutações foram detectadas: recriar Graphics, adicionar sprite auxiliar, sobrescrever escala com largura recortada, duplicar aplicação, pulsar na expiração, terminar no último quadro, limpar ao morrer, usar RNG global e omitir a remoção do grupo.
+
+## Histórico — migração inicial
+
 Legado à esquerda (`18327402`), rig à direita. Recorte de 560 × 300 de cada tabuleiro sem redimensionar. A linha rosa dos diagnósticos é o raio do combate projetado pela câmera e só existe no roteiro.
 
 | Cena | Em movimento | Diagnóstico | Medições |
@@ -55,7 +78,9 @@ As capturas e os tempos de quadro completo desta página comparam o legado com `
 ```sh
 mkdir -p /tmp/opencode/gri134/review-base
 git archive fa7b9052 src/game/fx/SauloPoisonGasGeometry.ts src/game/creature/classes/SauloPoisonGas.ts src/game/tools/PeriodicTicks.ts | tar -x -C /tmp/opencode/gri134/review-base
-pnpm exec node docs/evidence/gri-134/outline.mjs /tmp/opencode/gri134/review-base
+mkdir -p /tmp/opencode/gri134/review-fixed
+git archive 90253174 src | tar -x -C /tmp/opencode/gri134/review-fixed
+pnpm exec node docs/evidence/gri-134/outline.mjs /tmp/opencode/gri134/review-base /tmp/opencode/gri134/review-fixed
 ```
 
 ## Verificações

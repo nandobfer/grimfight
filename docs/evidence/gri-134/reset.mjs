@@ -9,7 +9,7 @@ try {
         Object.defineProperty(this,'removeCanvas',{value,writable:true,configurable:true})
         if(this.scene && this.anims && this.textures) window.game=this
     }}))
-    await page.goto('http://127.0.0.1:18134')
+    await page.goto('http://127.0.0.1:19134')
     await page.getByRole('button',{name:'Nova Masmorra'}).evaluate(button=>button.click())
     await page.waitForFunction(()=>window.game?.scene.getScene('Game')?.playerTeam)
     const results = await page.evaluate(async () => {
@@ -36,7 +36,8 @@ try {
                 owner.gasEmitElapsed+=interval
                 owner.tryEmitGasCloud()
                 const controller=owner.gasFx
-                fx.push(controller.outline,...[...controller.entries.values()].map(e=>e.sprite))
+                if(controller.outline)throw Error('unexpected outline')
+                fx.push(...[...controller.entries.values()].map(e=>e.sprite))
                 peak=Math.max(peak,controller.entries.size)
                 if(controller.entries.size!==owner.gasClouds.length)throw Error('multiplicity')
             }

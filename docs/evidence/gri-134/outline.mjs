@@ -3,8 +3,9 @@ import { pathToFileURL } from 'node:url'
 import Commands from 'phaser/src/gameobjects/graphics/Commands.js'
 import render from 'phaser/src/gameobjects/graphics/GraphicsWebGLRenderer.js'
 import Matrix from 'phaser/src/gameobjects/components/TransformMatrix.js'
-import { drawGasOutline, gasUnionOutline } from '../../../src/game/fx/SauloPoisonGasGeometry.ts'
-import { GRAPHICS_PROFILES } from '../../../src/game/systems/Graphics/GraphicsQuality.ts'
+// Historical comparison only: both contour implementations live in archived revisions.
+const {drawGasOutline, gasUnionOutline} = await import(pathToFileURL(`${process.argv[3]}/src/game/fx/SauloPoisonGasGeometry.ts`))
+const {GRAPHICS_PROFILES} = await import(pathToFileURL(`${process.argv[3]}/src/game/systems/Graphics/GraphicsQuality.ts`))
 
 const previous = await import(pathToFileURL(`${process.argv[2]}/src/game/fx/SauloPoisonGasGeometry.ts`))
 // WebGL trace, step 302: the three trails at peak occupancy, rounded to 0.01 px.

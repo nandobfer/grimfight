@@ -20,50 +20,46 @@ function setup() {
                 setScale: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis(),
                 destroy: vi.fn(function(this: {scene: unknown}) { this.scene = undefined }),
             })),
-            graphics: vi.fn(() => ({ scene: {}, active: true, clear: vi.fn(), setDepth: vi.fn(), destroy: vi.fn(),
-                lineStyle: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), strokePath: vi.fn() })),
+            graphics: vi.fn(),
         },
     }
     const fx = new SauloPoisonGasFx(scene as never)
     const a = { x: 11, y: 17, age: 0, alive: true }, b = { ...a, x: a.x + radius }
     fx.add(a)
     fx.add(b)
-    return { fx, a, b, objects, anims, scene, sprites: scene.add.sprite.mock.results.map(r => r.value),
-        outline: scene.add.graphics.mock.results[0].value }
+    return { fx, a, b, objects, anims, scene, sprites: scene.add.sprite.mock.results.map(r => r.value) }
 }
 
-it('updates only decoration on resume with a changed preset and stationary clouds', () => {
-    const {fx, a, b, scene, outline, sprites} = setup()
-    const repaint = (profile: typeof GRAPHICS_PROFILES.high) => {
-        for (const spy of [outline.clear, outline.moveTo, outline.lineTo, outline.lineStyle]) spy.mockClear()
+it('uses one stationary sprite per cloud across presets, even at coincident and separate centers', () => {
+    const {fx, a, b, scene, objects} = setup()
+    const clouds = [a, b, {...a}, {...a, x: a.x + 4 * radius}]
+    for (const cloud of clouds) fx.add(cloud)
+    for (const profile of Object.values(GRAPHICS_PROFILES)) {
         scene.graphicsQuality.profile = profile
-        fx.sync([a, b])
-        fx.sync([a, b])
-        expect(outline.clear).toHaveBeenCalledOnce()
-        const decoration = outline.lineStyle.mock.invocationCallOrder[1]
-        const border = (spy: typeof outline.lineTo) => spy.mock.calls.filter((_, i) => spy.mock.invocationCallOrder[i] < decoration)
-        const starts = border(outline.moveTo)
-        return {starts, vertices: border(outline.lineTo), dashes: outline.moveTo.mock.calls.length - starts.length}
+        fx.sync(clouds)
+        expect(scene.add.graphics).not.toHaveBeenCalled()
+        expect(scene.add.sprite).toHaveBeenCalledTimes(clouds.length)
+        expect(objects.size).toBe(clouds.length)
+        clouds.forEach(({x,y}, i) => {
+            const sprite = scene.add.sprite.mock.results[i].value
+            expect(objects.has(sprite)).toBe(true)
+            expect(sprite).toMatchObject({x, y, key: 'fx-saulo-poison-gas'})
+            expect(sprite.setFrame).not.toHaveBeenCalled()
+            expect(sprite.setScale).toHaveBeenLastCalledWith(1 / atlas.meta.resolution)
+        })
     }
-    const low = repaint(GRAPHICS_PROFILES.low)
-    const high = repaint(GRAPHICS_PROFILES.high)
-    expect(low.starts.length).toBeGreaterThan(0)
-    expect(low.starts).toEqual(high.starts)
-    expect(low.vertices).toEqual(high.vertices)
-    expect(low.dashes).toBeLessThan(high.dashes)
-    expect(scene.add.graphics).toHaveBeenCalledOnce()
-    for (const sprite of sprites) expect(sprite.setFrame).not.toHaveBeenCalled()
+    fx.destroy()
+    expect(objects.size).toBe(0)
 })
 
-it('samples once per changed frame, revealing the surviving perimeter on expiry', () => {
+it('samples once per changed frame and removes only the expired cloud', () => {
     const random = vi.spyOn(Math, 'random')
     try {
-        const { fx, a, b, objects, anims, sprites, outline } = setup()
-        expect(objects.size).toBe(3)
+        const { fx, a, b, objects, anims, sprites } = setup()
+        expect(objects.size).toBe(2)
         expect(anims.createCalls).toBe(1)
         const frames = atlas.animations.play
         expect(sprites[0]).toMatchObject({x:a.x,y:a.y,frame:frames[0]})
-        outline.clear.mockClear()
         for (let i = 0; i < frames.length; i++) {
             a.age = life * (i + .5) / frames.length
             fx.sync([a,b])
@@ -71,25 +67,20 @@ it('samples once per changed frame, revealing the surviving perimeter on expiry'
         }
         expect(sprites[0].setFrame.mock.calls).toEqual(frames.slice(1).map(f => [f]))
         expect(sprites[1].setFrame).not.toHaveBeenCalled()
-        expect(outline.clear).not.toHaveBeenCalled()
-        outline.moveTo.mockClear()
         fx.remove(a)
         fx.sync([b])
-        expect(outline.moveTo.mock.calls[0]).toEqual([b.x + radius,b.y])
-        expect(objects.size).toBe(2)
+        expect([...objects]).toEqual([sprites[1]])
         fx.destroy()
         fx.destroy()
-        expect(outline.destroy).toHaveBeenCalledOnce()
         expect(objects.size).toBe(0)
         expect(random).not.toHaveBeenCalled()
     } finally { random.mockRestore() }
 })
 
 it('tolerates a round group cleared before controller disposal', () => {
-    const {fx, objects, sprites, outline, a, b} = setup()
+    const {fx, objects, sprites, a, b} = setup()
     objects.clear()
     for (const sprite of sprites) sprite.destroy()
-    outline.scene = undefined
     fx.remove(a)
     fx.sync([b])
     fx.destroy()

@@ -4,7 +4,7 @@
 
 `poisonVisuals.gas` usa o atlas radial `saulo-poison-gas`. Cada emissão fixa um sprite entre a atmosfera e as criaturas, com rotação determinística e composição normal. A idade de combate seleciona o quadro de emissão, expansão, permanência ou dissipação; o clipe não toca sozinho. O Phaser recompõe a origem pelos metadados de recorte. A escala usa a resolução original.
 
-Um `Graphics` por Saulo marca o raio ativo até a expiração. `gasUnionOutline` subtrai os intervalos angulares cobertos pelos vizinhos na entrada ou saída de nuvens. Só os traços decorativos variam com o preset. [Comparações, custos e reprodução](evidence/gri-134/README.md).
+A densidade do vapor indica a área ativa em todos os presets. Volumes com fases próprias se deformam e dispersam durante o clipe. Turbulência e desfoque são aplicados na exportação. No tabuleiro há somente um sprite por nuvem, sem contorno ou conexão entre centros. [Comparações, custos e reprodução](evidence/gri-134/README.md).
 
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 
