@@ -4,6 +4,11 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Melo e luz sagrada
+`Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` preserva o círculo deslocado em coordenadas de mundo. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. O projétil recebe iluminação ambiente e não solicita luz própria.
+
+`HolyHeal` mostra uma bênção fixa no ponto de cada cura. Healing Prayer e o trait Holy criam a bênção após curar; o voto traseiro de Lalatina a cria antes. As curas permanecem independentes inclusive quando coincidem. `FxSprite` controla reprodução, orçamento de luz e limpeza. Interromper a animação não altera a vida do aliado.
+
 ### Flechas em atlas
 `Arrow` compartilha `fx-arrow` entre Laherce (inclusive cada trajetória da saraivada), Nala, Helyna humana, Vania e Skeleton Archer. O clipe segue a velocidade, sem governar o voo. `ArrowCombatGeometry` aplica a variante básica ou ampliada de Piercing Shot depois da escala nativa e reconstrói o círculo Arcade e seu deslocamento no mundo. Na parede, a flecha para no primeiro quadro, sem rastro, antes do fade comum. `SoulKnife` ainda depende da chave estática `arrow` do Preloader.
 

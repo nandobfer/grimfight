@@ -171,6 +171,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { Holybolt } from "../../src/game/objects/Projectile/Holybolt"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
@@ -468,10 +469,10 @@ describe("Projectile walls", () => {
         expect(live()).toEqual(clean)
     })
 
-    it("IceShard shatters on the first wall contact", () => {
+    it.each([IceShard,Holybolt])("%s shatters on the first wall contact", (Kind) => {
         const { scene, live, hitWall } = makeScene()
         const owner = makeOwner(scene)
-        const shard = new IceShard(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const shard = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
 
         hitWall(shard)
 
@@ -483,6 +484,7 @@ describe("Projectile walls", () => {
     it.each([
         ["Arrow", Arrow],
         ["IceShard", IceShard],
+        ["Holybolt", Holybolt],
         ["SoulKnife", SoulKnife],
     ] as const)("%s that misses is discarded by the flight limit while combat goes on", (_name, Kind) => {
         const { scene, advance, live } = makeScene()
@@ -500,7 +502,7 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
-    it("Edno intercepts an animated Arrow and releases its flight resources while the shield is still up", () => {
+    it.each([Arrow,Holybolt])("Edno intercepts %s and releases its flight resources while the shield is still up", (Kind) => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
         Object.assign(scene.add, {
@@ -511,7 +513,7 @@ describe("Projectile hits and trajectory", () => {
         const owner = Object.assign(makeOwner(scene, [edno]), { team: {} })
         const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
         const shieldOnly = live()
-        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const arrow = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
         expect(arrow.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(arrow)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
@@ -530,11 +532,11 @@ describe("Projectile hits and trajectory", () => {
         expect(live()).toEqual(clean)
     })
 
-    it("keeps flying after the clip stops and turns with a deflection without changing velocity", () => {
+    it.each([Arrow,Holybolt])("%s keeps flying after the clip stops and turns with a deflection without changing velocity", (Kind) => {
         const { scene, hit, live } = makeScene()
         const enemy = makeEnemy(100)
         const owner = makeOwner(scene, [enemy])
-        const arrow = new Arrow(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const arrow = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
         arrow.anims.stop()
         Object.assign(arrow.body.velocity, { x: -120, y: 160 })
         arrow.preUpdate(100, 16)

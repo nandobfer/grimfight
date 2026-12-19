@@ -90,7 +90,21 @@
       "json": 7425,
       "w": 372,
       "h": 1584
+    },
+    "holybolt": {
+      "rgba": 280120,
+      "png": 65812,
+      "json": 3419,
+      "w": 149,
+      "h": 470
+    },
+    "holy-heal": {
+      "rgba": 1486464,
+      "png": 325399,
+      "json": 4854,
+      "w": 316,
+      "h": 1176
     }
   },
-  "includingTorch": 12648076
+  "includingTorch": 14414660
 }

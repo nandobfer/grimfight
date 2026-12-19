@@ -1,0 +1,210 @@
+{
+  "frames": {
+    "holybolt-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 145,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 8,
+        "w": 145,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-1": {
+      "frame": {
+        "x": 2,
+        "y": 68,
+        "w": 145,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 145,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-2": {
+      "frame": {
+        "x": 2,
+        "y": 196,
+        "w": 142,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 142,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-3": {
+      "frame": {
+        "x": 2,
+        "y": 365,
+        "w": 145,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 14,
+        "w": 145,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-4": {
+      "frame": {
+        "x": 2,
+        "y": 312,
+        "w": 145,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 13,
+        "w": 145,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-5": {
+      "frame": {
+        "x": 2,
+        "y": 418,
+        "w": 145,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 15,
+        "w": 145,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-6": {
+      "frame": {
+        "x": 2,
+        "y": 254,
+        "w": 141,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 12,
+        "w": 141,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holybolt-7": {
+      "frame": {
+        "x": 2,
+        "y": 132,
+        "w": 145,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 145,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "holybolt-0",
+      "holybolt-1",
+      "holybolt-2",
+      "holybolt-3",
+      "holybolt-4",
+      "holybolt-5",
+      "holybolt-6",
+      "holybolt-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 8,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "holybolt",
+    "version": 1,
+    "seed": 117,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.7,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 149,
+      "h": 470
+    },
+    "logical": {
+      "w": 80,
+      "h": 40
+    },
+    "uniqueFrames": 8
+  }
+}

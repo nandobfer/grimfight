@@ -1,35 +1,23 @@
-// src/game/FireHit.ts
-import { Creature } from "../../creature/Creature"
-import { Game } from "../../scenes/Game"
+import type { Creature } from "../../creature/Creature"
+import type { Game } from "../../scenes/Game"
+import { configureHolybolt } from "../../fx/HolyCombatGeometry"
+import { holyVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
-const animKey = "holybolt"
-const sprite = "holybolt"
-
 export class Holybolt extends Projectile {
-    animKey = animKey
-    speed = 400
-    destroyOnWallHit: boolean = true
+    override speed = 400
+    override destroyOnWallHit = true
 
     constructor(scene: Game, x: number, y: number, owner: Creature) {
-        super(scene, x, y, owner, sprite, "holy")
-        this.toggleFlipY()
-        this.toggleFlipX()
-        this.setScale(0.35)
-        this.initAnimation()
+        super(scene, x, y, owner, holyVisuals.bolt.textureKey, "holy", {
+            autoPlayVisual: true, flipX: false, animation: { yoyo: true },
+        })
+        configureHolybolt(this)
     }
 
-    initAnimation() {
-        if (!this.scene.anims.exists(animKey)) {
-            this.scene.anims.create({
-                key: animKey,
-                frames: this.anims.generateFrameNumbers(sprite, { start: 0, end: 7 }),
-                frameRate: 15,
-                repeat: -1,
-                yoyo: true,
-            })
-        }
-
-        this.play(animKey)
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        const velocity = this.body?.velocity
+        if (velocity && (velocity.x || velocity.y)) this.setRotation(Math.atan2(velocity.y, velocity.x))
     }
 }

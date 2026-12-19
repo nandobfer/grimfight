@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Luz sagrada (GRI-117)
+
+`holyVisuals` mantém as texturas `holybolt` e `holy_beam`. O disparo usa oito quadros a 15 FPS com `yoyo` configurado por `Holybolt`; a bênção usa onze a 15 FPS uma única vez. Em `parts/holy.ts`, o emissor com subida zero cintila em posição fixa para não inverter o fluxo no retorno do projétil. Na cura, as partículas sobem pelas laterais e a escala de cada consumidor multiplica a compensação de densidade. A posição do aliado é amostrada somente ao criar o efeito.
+
+O Arcade legado arredonda a meia largura do círculo para zero e desloca o centro em −22,4 px nos dois eixos de mundo. `HolyCombatGeometry` reproduz esse deslocamento após a aplicação da âncora e escala. A ponta gira com a velocidade e não controla o contato. Veja [comparação em combate](evidence/gri-117/README.md).
+
 ## Criar um efeito
 
 1. Crie `assets-src/fx/<id>/<id>.fx.ts` exportando `FxRigDefinition`. Veja `firehit` para um único impacto, `fireball` para loop direcional e `explosion` para fases sobrepostas. `width` e `height` são pixels do mundo; `resolution` multiplica a densidade do atlas. A âncora normalizada é o ponto colocado em `(x,y)` e a origem local dos desenhos. Oriente projéteis para a direita.

@@ -38,7 +38,11 @@ export const lightningVisuals = {
     chainlightning: new JsonAtlasEffectVisualDefinition("chainlightning", "fx-chainlightning", "connection"),
     lightninghit: new JsonAtlasEffectVisualDefinition("lightninghit", "fx-lightninghit", "contact"),
 }
-for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals]) {
+export const holyVisuals = {
+    bolt: new JsonAtlasEffectVisualDefinition("holybolt", "holybolt", "flight"),
+    heal: new JsonAtlasEffectVisualDefinition("holy-heal", "holy_beam", "healing"),
+}
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, holyVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
 
