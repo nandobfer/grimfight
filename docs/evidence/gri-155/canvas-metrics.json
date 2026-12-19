@@ -1,0 +1,130 @@
+{
+  "before": {
+    "rooms": 1,
+    "textures": 205,
+    "objects": 226,
+    "sprites": 48,
+    "lights": 0,
+    "timers": 0,
+    "tweens": 0,
+    "listeners": 71
+  },
+  "after": {
+    "rooms": 1,
+    "textures": 205,
+    "objects": 226,
+    "sprites": 48,
+    "lights": 0,
+    "timers": 0,
+    "tweens": 0,
+    "listeners": 71
+  },
+  "times": [
+    {
+      "theme": "dark-dungeon",
+      "ms": 16.800000000745058
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 9
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 70.19999999925494
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 6.699999999254942
+    },
+    {
+      "theme": "necropolis",
+      "ms": 23.300000000745058
+    },
+    {
+      "theme": "dark-dungeon",
+      "ms": 63
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 9.199999999254942
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 7.300000000745058
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 5.900000002235174
+    },
+    {
+      "theme": "necropolis",
+      "ms": 65.69999999925494
+    },
+    {
+      "theme": "dark-dungeon",
+      "ms": 21.100000001490116
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 14.800000000745058
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 166.79999999701977
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 130.60000000149012
+    },
+    {
+      "theme": "necropolis",
+      "ms": 95.39999999850988
+    },
+    {
+      "theme": "dark-dungeon",
+      "ms": 89.89999999850988
+    },
+    {
+      "theme": "infernal-throne",
+      "ms": 101.89999999850988
+    },
+    {
+      "theme": "frozen-cathedral",
+      "ms": 18.199999999254942
+    },
+    {
+      "theme": "forgotten-forest",
+      "ms": 56.29999999701977
+    },
+    {
+      "theme": "necropolis",
+      "ms": 7.5
+    }
+  ],
+  "reapply": 0.19999999925494194,
+  "samples": [
+    {
+      "profile": "low",
+      "mean": 33.471666666666714,
+      "fps": 29.876014539660368,
+      "p95": 66.70000000000437,
+      "p99": 83.39999999999418
+    },
+    {
+      "profile": "normal",
+      "mean": 31.109166666666656,
+      "fps": 32.144866196994464,
+      "p95": 66.70000000000437,
+      "p99": 99.90000000000146
+    },
+    {
+      "profile": "high",
+      "mean": 36.66500000000003,
+      "fps": 27.273966998499912,
+      "p95": 66.70000000000437,
+      "p99": 166.59999999999854
+    }
+  ],
+  "dpr": 1,
+  "webgl": false
+}

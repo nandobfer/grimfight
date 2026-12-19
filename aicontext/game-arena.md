@@ -1,5 +1,7 @@
 # Arena
 
+Necrópole (`necropolis`) declara `mausoleum`, `ossuary` e `fetters` na composição fixa. `dust` reproduz a névoa e `river` anima `souls` sobre o reflexo verde de `riverGlow`. O mercador, a cripta e o sarcófago usam os controladores comuns; a translação rígida da tampa já está nos quadros exportados. O destino do voo é o ponto `mouth` da base, independente da posição da tampa.
+
 A Floresta Esquecida (`forgotten-forest`) usa `dust` para folhas, `river` para raízes com vaga-lumes, `riverGlow` para os reflexos e `crownLight` para a luz da copa. `ArenaAtmosphere` controla as fases e o descarte. A decoração fica no perímetro e não cria luzes individuais, corpos ou áreas de interação.
 
 A Catedral Congelada (`frozen-cathedral`) usa o catálogo compartilhado, neve em `dust`, cristais em `river` e luz filtrada em `crownLight`. A luz acompanha o recorte de `crown` e o ciclo de qualidade e descarte de `ArenaAtmosphere`. `riverGlow` afeta a composição estática.

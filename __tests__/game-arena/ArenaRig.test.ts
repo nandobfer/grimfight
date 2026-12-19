@@ -108,5 +108,6 @@ it("rejects a mismatched interactive frame before binding the new controllers", 
     }
     const rig = new ArenaRig({ textures: { get: () => invalid } } as unknown as Game, new ArenaGeometry(classic))
     expect(() => rig.apply(initialAppearance, bind)).toThrow("chest-active1")
+    expect(() => rig.apply({theme:"necropolis",seed:73}, bind)).toThrow("chest-active1")
     expect(bind).not.toHaveBeenCalled()
 })

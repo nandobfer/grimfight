@@ -39,12 +39,13 @@ for (const theme of themes)
             } else expect(y + h).toBeLessThan(area.bounds.top)
         })
     }
-it("ships distinct bases, gestures and lid silhouettes for all four themes", async () => {
+it("ships distinct bases, gestures and lid silhouettes for every theme", async () => {
     const images = new Set<string>()
     for (const theme of themes) {
         const file = `public/assets/arenas/${theme.id}`
         const { frames } = JSON.parse(readFileSync(file + ".json", "utf8"))
         validatePieces(theme, (key, size) => !!frames[key] && (!size || (frames[key].frame.w === size * 2 && frames[key].frame.h === size * 2)))
+        expect(Object.keys(frames).filter(key => /^(shop|tavern|chest)-/.test(key))).toHaveLength(33)
         const { data: pixels, info } = await sharp(file + ".png")
             .ensureAlpha()
             .raw()

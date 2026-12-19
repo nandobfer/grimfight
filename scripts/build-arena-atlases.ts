@@ -1,3 +1,4 @@
+import { necropolisArt } from '../assets-src/arenas/necropolis/necropolis.ts'
 import {themes} from '../src/game/systems/Arena/ArenaThemeRegistry.ts'
 import {validatePieces} from '../src/game/systems/Arena/ArenaTheme.ts'
 import {dungeonArt} from '../assets-src/arenas/dark-dungeon/interactives.ts'
@@ -26,6 +27,7 @@ const sources={
     'infernal-throne': {...await palace(base),...infernalArt()},
     'frozen-cathedral': {...cathedral(),...frozenArt()},
     'forgotten-forest': {...forest(),...forestArt()},
+    necropolis: necropolisArt(),
 }
 for (const theme of themes) {
     const name=theme.id

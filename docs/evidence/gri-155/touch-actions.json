@@ -1,0 +1,20 @@
+{
+  "before": {
+    "gold": 50,
+    "items": 4,
+    "bench": 2,
+    "open": false
+  },
+  "bought": {
+    "gold": 49,
+    "items": 4,
+    "bench": 2,
+    "open": false
+  },
+  "after": {
+    "gold": 50,
+    "items": 6,
+    "bench": 3,
+    "open": false
+  }
+}

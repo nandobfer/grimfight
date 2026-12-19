@@ -1,0 +1,252 @@
+const { chromium } = require("playwright-core")
+const fs = require("node:fs")
+const assert = require("node:assert/strict")
+process.chdir(__dirname)
+const mode = process.argv[2] || "canvas"
+const desktop = { width: 1280, height: 720 }
+const sizes = [desktop, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 360, height: 800 }]
+const themes = ["dark-dungeon", "infernal-throne", "frozen-cathedral", "forgotten-forest", "necropolis"]
+async function capture(browser, index) {
+    const video = mode === "video" || mode === "touch"
+    const p = await browser.newPage({ hasTouch: mode !== "webgl", viewport: desktop, ...(video ? { recordVideo: { dir: ".", size: desktop } } : {}) })
+    p.setDefaultTimeout(60000)
+    p.on("pageerror", console.error)
+    await p.addInitScript(() => {
+        let n = 104
+        Math.random = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
+        Date.now = () => 1730000000000
+    })
+    await p.goto(process.env.PREVIEW_URL || "http://127.0.0.1:7655", { waitUntil: "domcontentloaded" })
+    await p.evaluate(async () => {
+        window.bus = (await import("/src/game/tools/EventBus.ts")).EventBus
+        bus.on("game-ready", (scene) => (window.s = scene))
+    })
+    await p.getByRole("button", { name: /Nova Masmorra/i }).click()
+    await p.locator("#arena-store").waitFor()
+    await p.evaluate(async (i) => {
+        Date.now = () => 1730000000000 + performance.now()
+        if (i) {
+            const { arenas } = await import("/src/game/systems/Arena/ArenaPresets.ts")
+            await new Promise((resolve) => {
+                bus.once("game-ready", () => resolve())
+                s.applyArena(arenas[i], true)
+            })
+        } else {
+            const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
+            const pos = s.grid.cellToCenter(0, 2)
+            const u = CharacterRegistry.create("ymir", s, "demo", pos.x, pos.y)
+            s.playerTeam.add(u)
+            s.playerTeam.placeAt(u, pos)
+            s.playerTeam.reset()
+        }
+    }, index)
+    await p.mouse.move(3, 3)
+    const pause = (ms = 400) => p.waitForTimeout(ms)
+    const shot = (name) => p.screenshot({ path: `${mode}-${index}-${name}.jpg`, quality: 91 })
+    const apply = (theme = "necropolis", seed = 42) => p.evaluate((v) => s.applyArenaTheme(v), { theme, seed })
+    await pause(700)
+    assert.equal(await p.evaluate(() => !!s.game.renderer.gl), mode === "webgl")
+    for (const theme of themes) {
+        await apply(theme)
+        await pause()
+        if (mode === "canvas" && index === 2) await shot(theme)
+    }
+    await apply("necropolis", 73)
+    await pause()
+    await apply()
+    await pause(850)
+    if (index === 2 && !video) {
+        // Let transient lights settle and use the same profile at both endpoints.
+        await p.evaluate(() => {
+            s.graphicsQuality.setPreset("low")
+            s.graphicsQuality.setPreset("normal")
+        })
+        await pause(1000)
+        const stats = await p.evaluate(async () => {
+            const count = () => ({
+                rooms: s.textures.getTextureKeys().filter((k) => k.startsWith("room:")).length,
+                textures: s.textures.getTextureKeys().length,
+                objects: s.children.length,
+                sprites: s.children.list.filter((o) => o instanceof Phaser.GameObjects.Sprite).length,
+                lights: s.lights.lights.length,
+                timers: s.time._active.length + s.time._pendingInsertion.length,
+                tweens: s.tweens.getTweens().length,
+                listeners: s.events.eventNames().reduce((sum, key) => sum + s.events.listenerCount(key), 0),
+            })
+            const before = count(),
+                times = []
+            for (let i = 0; i < 20; i++) {
+                s.graphicsQuality.setPreset(["low", "normal", "high"][i % 3])
+                const theme = ["dark-dungeon", "infernal-throne", "frozen-cathedral", "forgotten-forest", "necropolis"][i % 5]
+                const start = performance.now()
+                s.applyArenaTheme({ theme, seed: i })
+                times.push({ theme, ms: performance.now() - start })
+                if (count().rooms !== 1) throw Error("room leak")
+            }
+            s.applyArenaTheme({ theme: "necropolis", seed: 42 })
+            s.graphicsQuality.setPreset("normal")
+            const after = count(),
+                samples = []
+            const start = performance.now()
+            s.applyArenaTheme({ theme: "necropolis", seed: 42 })
+            const reapply = performance.now() - start
+            for (const profile of ["low", "normal", "high"]) {
+                s.graphicsQuality.setPreset(profile)
+                const frame = () => new Promise((r) => requestAnimationFrame(r))
+                let prev = await frame()
+                const d = []
+                for (let j = 0; j < 130; j++) {
+                    const now = await frame()
+                    if (j >= 10) d.push(now - prev)
+                    prev = now
+                }
+                d.sort((a, b) => a - b)
+                const mean = d.reduce((a, b) => a + b) / d.length
+                samples.push({ profile, mean, fps: 1000 / mean, p95: d[113], p99: d[118] })
+            }
+            return { before, after, times, reapply, samples, dpr: devicePixelRatio, webgl: !!s.game.renderer.gl }
+        })
+        fs.writeFileSync(`${mode}-metrics.json`, JSON.stringify(stats, null, 2))
+        assert.deepEqual(stats.after, stats.before)
+        for (const q of ["high", "low", "normal"]) {
+            await p.evaluate((q) => s.graphicsQuality.setPreset(q), q)
+            await pause()
+            await shot(q)
+        }
+        await p.evaluate(() => s.arenaRig.current.fx.sprites.forEach(({ sprite }) => sprite.setVisible(false)))
+        await pause()
+        await shot("static")
+        await apply("necropolis", 73)
+        await apply()
+    }
+    if (video && index === 2) await interactions(p, shot, pause, apply)
+    for (const state of ["idle", "fight"]) {
+        if (state === "fight") {
+            await p.evaluate(() => s.requestStartRound())
+            await p.waitForFunction(() => s.state === "fighting" && s.combatClock.nowMs > 450)
+            if (index === 2 && !video) {
+                await p.evaluate(async () => {
+                    const { Summon } = await import("/src/game/systems/Summon.ts")
+                    const master = s.enemyTeam.getChildren()[0]
+                    const archer = Summon.summon("skeleton_archer", master, { scale: 0.65 })
+                    if (!archer) throw Error("missing summon")
+                    archer.landAttack(s.playerTeam.getChildren()[0])
+                })
+                await pause(120)
+                await shot("summon")
+            }
+        }
+        if (video) {
+            await pause(3200)
+            continue
+        }
+        for (const size of mode === "canvas" ? sizes : [desktop]) {
+            await p.setViewportSize(size)
+            await pause()
+            await shot(`${state}-${size.width}`)
+        }
+        await p.setViewportSize(desktop)
+        await pause()
+    }
+    await p.close()
+    if (video) await p.video().saveAs(`${mode}-${index}.webm`)
+    if (video) await p.video().delete()
+}
+
+async function interactions(p, shot, pause, apply) {
+    const mobile = mode === "touch"
+    if (mobile) await p.setViewportSize(sizes[1])
+    await pause(750)
+    const tap = async (point) => (mobile ? p.touchscreen.tap(point.x, point.y) : p.mouse.click(point.x, point.y))
+    const point = (role) =>
+        p.evaluate((role) => {
+            const o = role === "chest" ? s.inventoryBag.bag : s[role]
+            return s.grid.worldToReact(o.x, o.y)
+        }, role)
+    const measure = () =>
+        p.evaluate(() => ({ gold: s.playerGold, items: s.inventory.size, bench: s.playerTeam.bench.characters.length, open: s.inventoryBag.opened }))
+    const before = await measure()
+    const cost = await p.evaluate(() => s.playerTeam.store.items[0].cost)
+    const buy = p.locator("#arena-store button").first()
+    if (mobile) await buy.tap()
+    else await buy.click()
+    await pause(700)
+    const bought = await measure()
+    assert.equal(bought.gold, before.gold - cost)
+    await shot("buy")
+    // A purchase can select the new character. Dismiss its sheet before tapping the chest behind it.
+    const close = p.locator('button:visible:has([data-testid="CloseIcon"])').first()
+    if (mobile && (await close.isVisible())) {
+        await close.tap()
+        await pause()
+    }
+    const session = await p.context().newCDPSession(p)
+    const touch = (type, ...touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints })
+    for (const role of ["tavern", "shopkeeper"]) {
+        const start = await p.evaluate(() => {
+            const u = s.playerTeam.getChildren().find((u) => u.items.size)
+            return s.grid.worldToReact(u.boardX, u.boardY - 8)
+        })
+        const end = await point(role)
+        if (mobile) {
+            await touch("touchStart", start)
+            for (let i = 1; i <= 15; i++)
+                await touch("touchMove", { x: start.x + ((end.x - start.x) * i) / 15, y: start.y + ((end.y - start.y) * i) / 15 })
+        } else {
+            await p.mouse.move(start.x, start.y)
+            await p.mouse.down()
+            await p.mouse.move(end.x, end.y, { steps: 15 })
+        }
+        await pause(650)
+        await shot(role)
+        assert.ok(await p.evaluate(() => s.shopkeeper.costText.text.startsWith("SELL") && s.shopkeeper.coinSprite.visible))
+        if (mobile) await touch("touchEnd")
+        else await p.mouse.up()
+        await pause(700)
+        await shot(role + "-after")
+        await tap(await point("chest"))
+        await pause(500)
+        assert.equal((await measure()).open, role === "tavern")
+    }
+    const after = await measure()
+    assert.equal(after.items, bought.items + 2)
+    assert.equal(after.bench, bought.bench + 1)
+    assert.ok(after.gold > bought.gold)
+    fs.writeFileSync(`${mode}-actions.json`, JSON.stringify({ before, bought, after }, null, 2))
+    await apply("infernal-throne")
+    await pause()
+    await p.evaluate(() => {
+        const b = s.inventoryBag
+        for (const item of [...s.inventory].slice(0, 2)) b.flyToBag(item, b.deliveryPoint())
+        s.applyArenaTheme({ theme: "necropolis", seed: 42 })
+        if (b.flying.size !== 2) throw Error("deliveries")
+    })
+    await shot("flight")
+    await pause(700)
+    await tap(await point("chest"))
+    await pause(500)
+    await shot("open")
+    await tap(await point("chest"))
+    await pause(500)
+    await p.evaluate(() => {
+        s.setManualGameSpeed(0.25)
+    })
+    await tap(await point("chest"))
+    await p.waitForFunction(() => ["chest-active2", "chest-active3"].includes(s.inventoryBag.bag.frame.name), null, { timeout: 3000 })
+    await shot("partial")
+    await pause(800)
+    await tap(await point("chest"))
+    await p.evaluate(() => s.setManualGameSpeed(1))
+    if (mobile) {
+        await p.setViewportSize(sizes[2])
+        await pause(1000)
+    }
+    await session.detach()
+}
+chromium.launch({ args: ["--enable-unsafe-swiftshader"] }).then(async (b) => {
+    try {
+        for (const i of process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [2, 0, 1]) await capture(b, i)
+    } finally {
+        await b.close()
+    }
+})

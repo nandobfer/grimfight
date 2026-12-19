@@ -61,7 +61,7 @@ for (const webgl of [false, true]) {
             } else if (index < 0) await page.evaluate(() => switchArena(-1))
             const results = await page.evaluate(() => {
                 const counts = []
-                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'dark-dungeon']) {
+                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'necropolis', 'dark-dungeon']) {
                     for (const [seed, preset] of ['high', 'normal', 'low'].entries()) {
                         scene.graphicsQuality.setPreset(preset)
                         scene.applyArenaTheme({theme, seed})
@@ -125,7 +125,7 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
         for (let i = 0; i < 22; i++) {
             scene.graphicsQuality.setPreset(["normal", "low", "high"][i % 3])
             const start = performance.now()
-            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest"][i % 4], seed: i })
+            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest", "necropolis"][i % 5], seed: i })
             times.push(performance.now() - start)
             if (counts().rooms !== 1) throw Error("abandoned texture")
         }
@@ -289,6 +289,7 @@ for (const webgl of [false, true]) for (const index of [0, 1, 2])
         assert.deepEqual(one.events, two.events)
         assert.deepEqual(await run("frozen-cathedral"), one)
         assert.deepEqual(await run("forgotten-forest"), one)
+        assert.deepEqual(await run("necropolis"), one)
     })
 
 for (const floor of [5, 10]) {
@@ -373,6 +374,7 @@ async function readyForInput(page) {
 
 test("touch deposits: equipped units reach tavern and shop once at normal and accelerated speed", async (t) => {
     const page = await start(t)
+    await page.evaluate(() => scene.applyArenaTheme({theme:'necropolis', seed:42}))
     await page.evaluate(() => switchArena(2, true))
     await page.setViewportSize({ width: 390, height: 844 })
     await readyForInput(page)
@@ -493,7 +495,7 @@ for (const webgl of [false, true])
             await page.screenshot({ path: `${process.env.ARENA_SHOTS}/lighting-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
     })
 
-for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest']) {
+for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis']) {
 test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)
     await page.evaluate((theme) => {
@@ -581,13 +583,62 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
 
 }
 
-test("9×8: select and swap occupied edge cells with the store open after resize", async (t) => {
+test('necropolis: failed swaps preserve controls; mouse clicks fire once and concurrent flights retarget', async t => {
     const page = await start(t)
-    await page.evaluate(() => scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 }))
+    await page.evaluate(() => switchArena(2, true))
+    await readyForInput(page)
+    await page.evaluate(() => {
+        const atlas = scene.textures.get('necropolis'), has = atlas.has, get = atlas.get
+        const room = scene.background, bag = scene.inventoryBag
+        const controls = [scene.shopkeeper,scene.tavern,bag.bag]
+        for (const missing of [true,false]) {
+            atlas.has = key => !(missing && key === 'chest-active2') && has.call(atlas,key)
+            atlas.get = key => key === 'chest-active2' ? {cutWidth: 147, cutHeight:148} : get.call(atlas,key)
+            try {
+                scene.applyArenaTheme({theme:'necropolis',seed:42})
+                throw Error('accepted a broken lid')
+            } catch (error) {
+                if (!error.message.includes('chest-active2')) throw error
+            } finally {
+                atlas.has = has
+                atlas.get = get
+            }
+            if (scene.background !== room || controls.some(o=>!o.active || o.texture.key !== 'dark-dungeon')) throw Error('partial swap')
+        }
+        const origin = bag.deliveryPoint(), size = scene.inventory.size
+        for (const item of [...scene.inventory].slice(0,2)) bag.flyToBag(item,origin)
+        scene.applyArenaTheme({theme:'necropolis',seed:42})
+        if (bag.flying.size !== 2 || controls.some(o=>o.texture.key !== 'necropolis')) throw Error('lost flights or controls')
+        bag.animate(16)
+        for (const flight of bag.flying.values()) {
+            const {x,y}=bag.anchor.mouth
+            const dx=flight.image.x-origin.x, dy=flight.image.y-origin.y
+            if (Math.hypot(dx,dy)===0 || Math.abs(dx*(y-origin.y)-dy*(x-origin.x))>1e-6) throw Error('wrong destination')
+        }
+        window.delivered=()=>!bag.flying.size && scene.inventory.size===size && bag.bag.frame.name==='chest-active0'
+        window.panels=[]
+        const recordStore=()=>panels.push('store'), recordBench=()=>panels.push('bench')
+        bus.on('toggle-store',recordStore)
+        bus.on('toggle-bench',recordBench)
+        window.stopPanels=()=>{bus.off('toggle-store',recordStore);bus.off('toggle-bench',recordBench)}
+    })
+    await page.waitForFunction(()=>delivered())
+    for (const role of ['shopkeeper','tavern']) {
+        await readyForInput(page)
+        const {x,y}=await page.evaluate(key=>scene.grid.worldToReact(scene[key].x,scene[key].y),role)
+        await page.mouse.click(x,y)
+        await settle(page)
+    }
+    assert.deepEqual(await page.evaluate(()=>{stopPanels();return panels}),['store','bench'])
+})
+
+for (const theme of ['frozen-cathedral','necropolis'])
+test(`${theme} 9×8: select and swap occupied edge cells with the store open after resize`, async (t) => {
+    const page = await start(t)
+    await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }),theme)
     await page.evaluate(() => switchArena(2, true))
     await page.waitForFunction(() => scene.grid.cols === 9 && scene.camera.scrollY > 0)
     await page.evaluate(() => {
-        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
         window.cells = [
