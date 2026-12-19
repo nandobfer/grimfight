@@ -26,7 +26,11 @@ Banguela é um personagem jogável registrado como `banguela`. Ele usa `Fireball
 
 Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via cálculo padrão de dano e destrói o projétil ao acertar. Os orbes entram no grupo de FX por rodada para limpeza junto ao combate.
 
-Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
+Cada preparação mantém `FlamingOrbFx` fixo no ponto sorteado. O `Lifetime` reúne o sprite, o tween de formação, a Fireball oculta e o timer individual. Ao vencer o timer, `resolveBanguelaOrbTarget` exige Banguela e alvo atual ativos. Com alvo válido, a Fireball sai do `Lifetime` e parte desse ponto sob o ciclo de `Projectile`. Sem alvo, a preparação inteira é descartada. Morte ou destruição do dono, mudança de estado e `Game.onRoundDispose` cancelam preparações pendentes. A morte do dono preserva os disparos em voo. O ataque básico mantém dano `normal`.
+
+Na saída de Flaming Orbs, o sprite radial acompanha o núcleo em `postupdate` e perde opacidade conforme a Fireball avança e revela a cauda. Esse trecho visual fica ligado ao voo e termina também na destruição do projétil ou no descarte da rodada.
+
+O ataque básico e Flaming Orbs usam a mesma escala reduzida de voo. No básico, `basicAttackHitFx` troca a reação normal por `FireHit` apenas no acerto principal. Bloqueios e danos secundários seguem o tipo resolvido. O dano de fogo da habilidade já produz o impacto pelo fluxo comum de `CreatureCombat.takeDamage`.
 
 Banguela voa em todas as ações, com sombra no chão. Alterna os ataques por unidade sem consumir RNG de gameplay.
 

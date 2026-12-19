@@ -308,6 +308,13 @@
       "w": 278,
       "h": 210
     },
+    "flaming-orb": {
+      "rgba": 202368,
+      "png": 60066,
+      "json": 9200,
+      "w": 186,
+      "h": 272
+    },
     "melisandre-fire-aura": {
       "rgba": 2671200,
       "png": 740866,
@@ -316,5 +323,5 @@
       "h": 1484
     }
   },
-  "includingTorch": 35303928
+  "runtimeRgba": 32951480
 }

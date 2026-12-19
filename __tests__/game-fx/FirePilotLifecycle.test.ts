@@ -3,6 +3,7 @@ import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { fxTextures } from "../support/fxTextures"
 import { EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
+import { fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 vi.mock("../../src/game/tools/EventBus", async () => ({ EventBus: new (await import("../support/fakePhaser")).FakeEmitter() }))
 const { Explosion } = await import("../../src/game/fx/Explosion")
@@ -76,6 +77,20 @@ it.each(["stop", "idle", "early completion", "smoke"])("releases both groups, li
     }
     expect(fx.active).toBe(false)
     expect(scene.snapshot()).toEqual(baseline)
+})
+it.each([undefined, 0.65])("keeps world dimensions at visual scale %s", (scale) => {
+    const { scene, caster } = setup()
+    const size = vi.spyOn(Fireball.prototype, "setSize")
+    try {
+        const shot = new Fireball(scene as never, 0, 0, caster as never, scale)
+        const [width, height] = size.mock.calls.at(-1)!
+        expect(shot.scaleX).toBe((scale ?? 1) / fxTextures.get(shot.sprite)!.customData.meta.resolution)
+        expect(width * shot.scaleX).toBeCloseTo(fireballBounds.width, 8)
+        expect(height * shot.scaleY).toBeCloseTo(fireballBounds.height, 8)
+        shot.destroy()
+    } finally {
+        size.mockRestore()
+    }
 })
 it.each([0, Math.PI / 2, -Math.PI / 2, Math.PI, Math.PI / 4])("tracks velocity after firing at %d and releases on wall", (angle) => {
     const { scene, caster, baseline } = setup()

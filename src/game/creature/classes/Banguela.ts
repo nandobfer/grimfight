@@ -1,14 +1,18 @@
-import { FireEffect } from "../../fx/FireEffect"
+import { FlamingOrbFx } from "../../fx/FlamingOrbFx"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { Lifetime } from "../../tools/Lifetime"
+import type { DamageType } from "../../ui/DamageNumbers"
 import { resolveBanguelaOrbTarget } from "./BanguelaOrbs"
 import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
 export class Banguela extends AlternatingAttackCharacter {
+    private static readonly FIREBALL_VISUAL_SCALE = 0.65
+    private static readonly ORB_EXIT_DISTANCE = 48
+
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 1,
         baseAttackRange: 3,
@@ -29,15 +33,23 @@ export class Banguela extends AlternatingAttackCharacter {
         )} (100% AD)] damage.`
     }
 
+    override get basicAttackHitFx(): DamageType {
+        return "fire"
+    }
+
+    private createFireball() {
+        return new Fireball(this.scene, this.x, this.y, this, Banguela.FIREBALL_VISUAL_SCALE)
+    }
+
     override landAttack() {
         if (!this.target || !this?.active) return
 
-        const fireball = new Fireball(this.scene, this.x, this.y, this)
+        const fireball = this.createFireball()
         fireball.damageType = "normal"
         fireball.fire(this.target)
     }
 
-    override castAbility(multiplier = 1): void {
+    override castAbility(_multiplier = 1): void {
         this.casting = true
 
         const fireballsCount = Math.floor(this.abilityPower * 0.05)
@@ -50,7 +62,7 @@ export class Banguela extends AlternatingAttackCharacter {
     }
 
     /**
-     * Each prepared orb owns its spinning sprite, light, rotation tween, hidden fireball and
+     * Each prepared orb owns its charge sprite, growth tween, hidden fireball and
      * launch timer. If the target is lost, Banguela dies or the round ends before launch,
      * everything is released without firing.
      */
@@ -58,7 +70,7 @@ export class Banguela extends AlternatingAttackCharacter {
         const { x, y } = this.randomPointAround()
         const lifetime = new Lifetime()
 
-        const fireball = new Fireball(this.scene, this.x, this.y, this)
+        const fireball = this.createFireball()
         const releaseFireball = () => fireball.destroy(true)
         lifetime.add(releaseFireball)
 
@@ -68,16 +80,19 @@ export class Banguela extends AlternatingAttackCharacter {
             target.takeDamage(value, this, "fire", crit, true, this.abilityName)
         }
 
-        const orb = new FireEffect(this.scene, x, y)
-        orb.setApparentScale(0.075)
-        orb.setOrigin(0.5, 0.5)
+        const orb = new FlamingOrbFx(this.scene, x, y)
+        orb.setDepth(fireball.depth)
+        fireball.light?.setPosition(x, y)
         this.scene.perRoundFx.add(orb)
-        lifetime.add(() => {
-            this.scene?.perRoundFx?.remove(orb, false, false)
+        const group = this.scene.perRoundFx
+        const releaseOrb = () => {
+            group.remove(orb, false, false)
             orb.destroy(true)
-        })
+        }
+        lifetime.add(releaseOrb)
 
-        lifetime.addTween(this.scene.tweens.add({ targets: orb, duration: 45, angle: 360, repeat: -1, yoyo: false }))
+        lifetime.addTween(orb.form())
+        lifetime.add(this.scene.onRoundDispose(() => lifetime.dispose()))
 
         lifetime.addTimer(
             this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 1200), () => {
@@ -88,8 +103,31 @@ export class Banguela extends AlternatingAttackCharacter {
                 }
 
                 lifetime.release(releaseFireball)
+                lifetime.release(releaseOrb)
                 lifetime.dispose()
                 fireball.fire(target, x, y)
+                if (!fireball.active) return releaseOrb()
+
+                // Follow the actual physics displacement, including accelerated combat.
+                const exit = new Lifetime()
+                exit.add(releaseOrb)
+                exit.add(() => { fireball.alpha = 1 })
+                exit.bindTo(fireball)
+                exit.add(this.scene.onRoundDispose(() => exit.dispose()))
+                fireball.alpha = 0
+                // At 10× a single physics step can cover the entire exit before the first render.
+                let blendRendered = false
+                exit.on(this.scene.events, "render", () => {
+                    if (fireball.alpha > 0 && orb.alpha > 0) blendRendered = true
+                })
+                exit.on(this.scene.events, "postupdate", () => {
+                    const travelled = Math.hypot(fireball.x - x, fireball.y - y) / Banguela.ORB_EXIT_DISTANCE
+                    const progress = blendRendered ? travelled : Math.min(travelled, 0.5)
+                    if (progress >= 1) return exit.dispose()
+                    orb.setPosition(fireball.x, fireball.y)
+                    orb.alpha = 1 - progress * progress
+                    fireball.alpha = progress
+                })
             })
         )
 

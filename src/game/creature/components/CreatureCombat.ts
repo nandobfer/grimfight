@@ -137,7 +137,8 @@ export class CreatureCombat {
         owner.hud?.showHealth()
         owner.hud?.showShield()
 
-        scene.onHitFx(type, owner.x, owner.y, owner)
+        const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
+        scene.onHitFx(hitFxType, owner.x, owner.y, owner)
 
         if (attacker?.lifesteal > 0 && finalDamage > 0) {
             attacker.heal(finalDamage * (attacker.lifesteal / 100), { healer: attacker, source: "Lifesteal" })

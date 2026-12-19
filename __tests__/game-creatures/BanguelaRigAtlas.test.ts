@@ -71,7 +71,11 @@ describe("Banguela's rig combat visual", () => {
         for (const spy of random) expect(spy).not.toHaveBeenCalled()
         expect(warn.mock.calls.flat().join(" ")).not.toContain("Missing creature animation")
         // Each Fireball leaves Banguela's position.
-        for (const fireball of fireballs()) expect(fireball.owner).toBe(banguela)
+        for (const fireball of fireballs()) {
+            expect(fireball.owner).toBe(banguela)
+            expect(fireball.damageType).toBe("normal")
+            expect([fireball.scaleX, fireball.scaleY]).toEqual([0.65, 0.65])
+        }
     })
 
 })

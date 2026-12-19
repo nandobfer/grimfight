@@ -48,3 +48,9 @@ const svg = string(frame) + bow({ ...frame, bend: 23, thickness: 9, material: 'y
 ```
 
 `bend` desloca a empunhadura para cima, `thickness` dá massa aos braços, `hook` curva as pontas e `laminated` acrescenta lâminas sobrepostas. Para a besta use `crossbow(frame)` de `rig/crossbows.ts`, que inclui trilho, coronha e braços em metal `marine`. `arrow` recebe o encaixe, ponta (`leaf`, `crescent`, `bolt` ou `harpoon`), comprimento, largura da haste e cor. O arpão dispensa penas. Reserve a primeira peça para a arma inteira e separe o brilho em outra para a [comparação das silhuetas](evidence/gri-161/README.md).
+
+## Armas mecânicas — GRI-162
+
+Em `assets-src/items/firearms/`, o eixo local +X acompanha o cano. `rig/firearms.ts` fornece `barrel(length, rear, front, metal)` com raios independentes na base e na ponta. Na ponta, translade `muzzle(rx, ry, rim, metal)` pelo comprimento do cano; mantenha a espessura do aro menor que os raios. `retainingRing(x, radius, width, metal)` envolve um tubo ou o feixe inteiro. `mechanicalPlate(path, metal, bolts)` recebe o contorno e os pares `[x,y]` dos rebites. `energyChamber(x, y, radius, metal, color)` encaixa um núcleo facetado no aro.
+
+O Gold Collector alarga o cano até a boca. O Rapid Fire Cannon repete tubos espaçados e prende o conjunto com dois anéis. A Hextech Gun Blade combina um cano curto com `forged` e um guarda-mato aberto. Mantenha a arma em `parts[0]` e os reflexos e circuitos nas peças seguintes. Confira o [comparativo local e no jogo](evidence/gri-162/README.md).
