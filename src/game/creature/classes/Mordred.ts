@@ -1,5 +1,6 @@
 import { Game } from "../../scenes/Game"
 import { ShadowStepSmokeFx } from "../../fx/ShadowStepSmokeFx"
+import { replayTeleportSmoke } from "../../fx/Blood"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -32,6 +33,7 @@ export class Rogue extends Character {
             this.target = target
             const direction = target.getOppositeDirection()
             const directionFactor = (target.avoidanceRange - 15) * (direction === "down" || direction === "right" ? 1 : -1)
+            replayTeleportSmoke(this.scene)
             const smoke = new ShadowStepSmokeFx(this.scene, this)
             this.teleportTo(target.x + directionFactor, target.y + directionFactor)
             // Faces the target from behind right away: the pose shown when the damage lands already looks at it.
@@ -39,6 +41,7 @@ export class Rogue extends Character {
             this.faceCurrentDirection()
             const damage = this.calculateDamage(this.attackDamage * 4)
             target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
+            replayTeleportSmoke(this.scene)
             smoke.arrive(this)
         }
 

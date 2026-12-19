@@ -31,7 +31,9 @@ FX, projectiles and creatures use `acquireDynamicLight` / `releaseDynamicLight` 
 ### Shared Particles
 `ParticleBurstPool` keeps one reusable emitter per burst style (blood, bone, smoke) per scene, created on first use, with an alive-particle cap from the profile. Normal hits, skeleton hits and threshold protection use `burstParticles`; scenes without the pool fall back to a short-lived emitter. The pool is disposed with the scene bindings.
 
-Shadow Step reserves both atlas phases against the smoke cap before teleporting. Live protection particles and outstanding reservations share that cap. Under saturation the pair is skipped; lowering the preset revokes the oldest reservations first. Each sprite releases its share on destruction. Scenes without the pool play both atlas clips directly.
+Shadow Step reserves both atlas phases against the smoke cap before teleporting. Live protection particles and outstanding reservations share that cap. Under saturation the pair is skipped; protection triggered during the hit can reclaim the newest pair before rendering. Lowering the preset revokes the oldest reservations first. Each sprite releases its share on destruction. Scenes without the pool play both atlas clips directly.
+
+At each original teleport emission point, `replayTeleportSmoke` preserves the Phaser particle draws shared with combat. The pool tracks legacy expiry times on the combat clock separately from the atlas reservations, so animation completion and admission do not decide which damage roll is used.
 
 ### Dranho Channel Visuals
 `DranhoChannelFx.ts` (pure) turns the profile into a drawing plan (beam strands and layers, path steps, orbiting motes, ally AP flow) and writes curve points into a reused buffer. The beam is drawn every frame on its own `Graphics` and always ends on the current channel target; the decoration (halo, motes, ally flow) is drawn on a second `Graphics` at the profile's interval. The ally list used by the decoration is cached and rebuilt on a fixed interval instead of being filtered and sorted every frame. The beam always keeps at least one strand and its core layer. `cleanupChannel` destroys both graphics.

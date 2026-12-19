@@ -1,5 +1,5 @@
 import { chromium } from "playwright"
-import { writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import assert from "node:assert/strict"
 
 const [, , revision, mode = "canvas"] = process.argv
@@ -11,6 +11,7 @@ try {
     page.setDefaultTimeout(120000)
     page.on("pageerror", console.error)
     await page.addInitScript((mode) => {
+        performance.setResourceTimingBufferSize(4096)
         localStorage.setItem("graphics-preset", mode === "canvas" ? "low" : "normal")
         Object.defineProperty(Object.prototype, "removeCanvas", {
             configurable: true,
@@ -23,7 +24,7 @@ try {
     await page.goto(process.env.GF_URL ?? "http://localhost:17436/")
     await page.getByRole("button", { name: "Nova Masmorra" }).click()
     await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam)
-    const { frames, ...report } = await page.evaluate(async (extra) => {
+    const { frames, ...report } = await page.evaluate(async ({ extra, rng }) => {
         const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
         const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
         const { default: Phaser } = await import(performance.getEntriesByType("resource").find((e) => e.name.includes("/phaser.js?")).name)
@@ -60,7 +61,7 @@ try {
                 const hp = u.health,
                     result = take(value, owner, type, crit, emit, name, ...rest)
                 if (
-                    name === "Shadow Step" &&
+                    !rng && name === "Shadow Step" &&
                     !numbers().some(
                         (o) =>
                             !previous.includes(o) &&
@@ -81,6 +82,30 @@ try {
         }
         for (let i = 0; i < 5; i++) tick()
         Phaser.Math.RND.sow(["136"])
+        if (rng) {
+            a.teleportTo(280, 490)
+            t.teleportTo(455, 270)
+            v.canBeTargeted = false
+            t.facing = "down"
+            if (a.minDamageMultiplier === a.maxDamageMultiplier) throw Error("constant damage")
+            const original = Math.random
+            let draws = 0
+            Math.random = () => ((++draws * 173) % 65537) / 65537
+            try {
+                for (let i = 0; i < 13; i++) {
+                    // Include partial and complete expiry of the original particle population.
+                    if (i === 10 || i === 12) for (let step = 0; step < (i === 10 ? 24 : 60); step++) tick()
+                    phase = `rng-${i}`
+                    a.castAbility()
+                    const afterCast = draws
+                    const next = a.calculateDamage(a.attackDamage)
+                    rolls.push({ afterCast, next, draws })
+                }
+            } finally {
+                Math.random = original
+            }
+            return { frames, hits, rolls }
+        }
         // Replay the same combat draws regardless of the old emitter's random particle speeds.
         Phaser.Math.Between = (lo, hi) => {
             rolls.push([lo, hi])
@@ -215,9 +240,14 @@ try {
             particles: s.particleBursts.aliveParticles,
             reserved: s.particleBursts.reservedSmoke ?? 0,
         }
-    }, revision === "protection")
+    }, { extra: revision === "protection", rng: revision.startsWith("rng-") })
     console.log(report)
-    if (revision === "protection") {
+    if (revision.startsWith("rng-")) {
+        assert.equal(report.hits.length, 13)
+        assert.ok(new Set(report.hits.map(hit => hit[7])).size > 1)
+        writeFileSync(`${revision}-${mode}.json`, JSON.stringify(report, null, 2) + "\n")
+        if (revision === "rng-after") assert.deepEqual(report, JSON.parse(readFileSync(`rng-before-${mode}.json`)))
+    } else if (revision === "protection") {
         writeFileSync("protection.png", Buffer.from(frames[0], "base64"))
     } else {
         assert.equal(report.webgl, mode === "webgl")

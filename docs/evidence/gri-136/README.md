@@ -47,6 +47,19 @@ Nos JSON, `casts` traz cenário, passo, posição, mana e possibilidade de ser a
 
 O mesmo cenário avança `RoundFlow.tick` até a prorrogação, dispara outro salto e desloca e mata o atacante e o alvo. As duas nuvens mantêm suas posições e a última termina em 10 passos a 60 Hz, conforme a escala global. No passo 96, o segundo Mordred elimina o último esqueleto: `idle` imediato, dois sprites no instante do golpe e zero sprites e reservas depois do quadro renderizado.
 
+## Revisão 1 — sorteios, proteção e morte do conjurador
+
+Para comparar a sequência real, execute com os mesmos servidores e diretório `D` da reprodução acima:
+
+```sh
+docker run --rm --network host -i -e GF_URL=http://localhost:17437 -v "$D:/pw" -w /pw mcr.microsoft.com/playwright:v1.65.1-noble node --input-type=module - rng-before < docs/evidence/gri-136/combat-check.mjs
+docker run --rm --network host -i -v "$D:/pw" -w /pw mcr.microsoft.com/playwright:v1.65.1-noble node --input-type=module - rng-after < docs/evidence/gri-136/combat-check.mjs
+```
+
+O teste de Canvas mantém `Between` e `FloatBetween` originais e fornece uma sequência de valores distintos a `Math.random`. Compara por igualdade exata a vida perdida, alvo, crítico, total de sorteios e o próximo `calculateDamage` após cada salto. São dez saltos sem intervalo até saturar, dois após 24 passos e um após mais 60. Os 13 resultados coincidiram com `ef95db67` (1.330 sorteios). Antes da correção, o primeiro impacto tirava 96,253414 de vida e consumia 69 sorteios até o fim da conjuração. Na referência e após a correção, foram 98,787555 e 109 sorteios; a próxima rolagem resultou em 13,758060, sem crítico.
+
+Na textura `blood` usada pelo Phaser 3.90, cada partícula sorteava quadro, duração, velocidade e ângulo. O pool guarda apenas os vencimentos simulados para reproduzir o limite do emissor original, sem atrelar sorteios aos sprites. No Econômico, com 70 de 80 vagas ocupadas, a proteção recebe cinco partículas e o par de atlas é cancelado antes de renderizar. `CreatureCombatFlow.test.ts` verifica a emissão efetiva para Night Edge e Sniper e a permanência das nuvens após a morte de Mordred com a rodada ativa, até a liberação independente de cada reserva.
+
 ## Integração e auditoria
 
 - `shadow-step-departure` (598.496 bytes RGBA) e `shadow-step-arrival` (655.936) acrescentam 1.254.432 bytes. O inventário passa de 36.781.756 para 38.036.188 bytes (36,27 MiB), acima da referência histórica de 30 MiB. Os atlas anteriores permanecem intactos. A cena passa de 215 para 217 texturas. Cada novo atlas recebe uma chamada de pré-carga PNG + JSON e nenhuma quando residente.
@@ -54,4 +67,4 @@ O mesmo cenário avança `RoundFlow.tick` até a prorrogação, dispara outro sa
 - Preservados `gainMana`, `startCastingAbility`, `refreshStats`, `removeFromEnemyTarget`, `getFartestEnemy`, `getOppositeDirection`, `teleportTo`, `updateFacingDirection`, `faceCurrentDirection`, `calculateDamage`, `takeDamage`, `publishCast` e `triggerThresholdUntargetable`. A única mudança em `castAbility` é a substituição das emissões. Nenhum collider, timer, tween ou luz adicional.
 - Mutação: retirar a liberação no `destroy` manteve 30 unidades reservadas quando o teste esperava 15 após `animationstop` e zero após `shutdown`. O código foi restaurado. A redução de preset revoga pares inteiros, com liberação independente ao fim normal.
 - `pnpm atlas:fx` e `pnpm atlas:fx --check` passaram. `pnpm exec tsc --noEmit --pretty false` mantém os mesmos diagnósticos da referência (saídas idênticas).
-- Vitest: 803 testes passaram em 87 arquivos (`fx-rig`, `game-fx`, `MordredRigCombatFlow`, `CreatureCombatFlow`, `GraphicsQualityController`, `Ionicspark` e `BattleEndCleanup`). O teste geral de recorte detectou o pico de opacidade cedo demais na primeira versão; a curva de saída agora atinge o pico durante a contração.
+- Vitest após revisão: 809 testes passaram em 87 arquivos (`fx-rig`, `game-fx`, `MordredRigCombatFlow`, `CreatureCombatFlow`, `GraphicsQualityController`, `Ionicspark` e `BattleEndCleanup`). O teste geral de recorte detectou o pico de opacidade cedo demais na primeira versão; a curva de saída agora atinge o pico durante a contração.

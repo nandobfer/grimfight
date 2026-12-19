@@ -7,7 +7,7 @@ import { SMOKE_BURST_PARTICLES } from "../../src/game/fx/Blood"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 
-const { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_PRESET_STORAGE_KEY, resolveGraphicsProfile } =
+const { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_PRESET_STORAGE_KEY, resolveGraphicsProfile, scaleParticleQuantity } =
     await import("../../src/game/systems/Graphics/GraphicsQuality")
 const { LightBudget } = await import("../../src/game/systems/Graphics/LightBudget")
 const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EVENT, UI_GRAPHICS_PRESET_EVENT } =
@@ -422,6 +422,32 @@ describe("shared particle bursts", () => {
         expect(pool.emitterCount).toBe(2)
         expect(created.every((emitter) => emitter.maxAliveParticles === GRAPHICS_PROFILES[preset].particles.maxAliveParticles)).toBe(true)
         expect(pool.aliveParticles).toBeLessThanOrEqual(GRAPHICS_PROFILES[preset].particles.maxAliveParticles * created.length)
+    })
+
+    it.each(GRAPHICS_PRESETS)("%s preserves legacy draws through saturation and expiry independently of atlas playback", (preset) => {
+        const profile = GRAPHICS_PROFILES[preset]
+        const cap = profile.particles.maxAliveParticles
+        const cost = scaleParticleQuantity(SMOKE_BURST_PARTICLES, profile)
+        let now = 0
+        const pool = new ParticleBurstPool(
+            () => { throw Error("unexpected legacy emitter") },
+            () => profile,
+            () => now
+        )
+        let draws = 0
+        const random = vi.spyOn(Math, "random").mockImplementation(() => ++draws / 10000)
+        try {
+            for (let i = 0; i < Math.ceil(cap / cost) + 1; i++) pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            const saturated = draws
+            now = 1000
+            pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            const next = Math.random()
+            expect(saturated).toBe(4 * cap)
+            expect(next).toBe((4 * (cap + cost) + 1) / 10000)
+        } finally {
+            random.mockRestore()
+            pool.dispose()
+        }
     })
 
     it.each(GRAPHICS_PRESETS)("%s shares capacity between smoke pairs and protection", (preset) => {

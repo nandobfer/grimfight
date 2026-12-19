@@ -30,7 +30,8 @@ import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { SniperTrait } from "../../src/game/systems/Traits/SniperTrait"
 import { Rogue } from "../../src/game/creature/classes/Mordred"
 import { ParticleBurstPool } from "../../src/game/fx/ParticleBurstPool"
-import { GRAPHICS_PROFILES } from "../../src/game/systems/Graphics/GraphicsQuality"
+import { GRAPHICS_PROFILES, scaleParticleQuantity } from "../../src/game/systems/Graphics/GraphicsQuality"
+import { SMOKE_BURST_PARTICLES } from "../../src/game/fx/Blood"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { createCombatArena, type CombatArena } from "../support/combatArena"
 
@@ -96,7 +97,7 @@ describe("Giantslayer damage", () => {
         expect(victim.canBeTargeted).toBe(false)
     })
 
-    it.each(["Night Edge", "Sniper"])("keeps one %s burst separate from both Shadow Step phases", (protection) => {
+    it("keeps both clouds at the cast positions after Mordred dies during combat", () => {
         const arena = createCombatArena({ state: "idle" })
         const { scene } = arena
         const pool = new ParticleBurstPool(
@@ -104,8 +105,59 @@ describe("Giantslayer damage", () => {
             () => GRAPHICS_PROFILES.normal
         )
         Object.assign(scene, { particleBursts: pool, events: new Phaser.Events.EventEmitter() })
-        const burst = vi.spyOn(pool, "burst")
+        const caster = arena.addPlayer(new Rogue(scene, "rogue"), 400, 300)
+        const ally = ranged(arena, 240, 260)
+        const victim = melee(arena, 120, 100)
+        victim.health = victim.maxHealth = 50000
         const sprite = vi.spyOn(scene.add, "sprite")
+        scene.state = "fighting"
+        const origin = { x: caster.x, y: caster.y }
+        caster.castAbility()
+        const destination = { x: caster.x, y: caster.y }
+        const clouds = sprite.mock.calls.flatMap((args, i) =>
+            String(args[2]).startsWith("fx-shadow-step") ? [sprite.mock.results[i].value as Phaser.GameObjects.Sprite] : []
+        )
+        const reserved = pool.reservedSmoke
+        expect(reserved).toBeGreaterThan(0)
+        caster.teleportTo(300, 400)
+        caster.takeDamage(caster.health * 2, victim, "true")
+        expect(caster.active).toBe(false)
+        expect(ally.active && victim.active).toBe(true)
+        expect(scene.state).toBe("fighting")
+        expect(clouds).toMatchObject([{ ...origin, active: true }, { ...destination, active: true }])
+        expect(pool.reservedSmoke).toBe(reserved)
+        clouds[1].emit("animationcomplete")
+        expect(pool.reservedSmoke).toBe(reserved / 2)
+        clouds[0].emit("animationcomplete")
+        expect(pool.reservedSmoke).toBe(0)
+        pool.dispose()
+    })
+
+    it.each([
+        ["Night Edge", "normal"],
+        ["Sniper", "normal"],
+        ["Night Edge", "low"],
+        ["Sniper", "low"],
+    ] as const)("preserves one effective %s puff on %s (low starts two bursts below cap)", (protection, preset) => {
+        const arena = createCombatArena({ state: "idle" })
+        const { scene } = arena
+        const profile = GRAPHICS_PROFILES[preset]
+        const cap = profile.particles.maxAliveParticles
+        const cost = scaleParticleQuantity(SMOKE_BURST_PARTICLES, profile)
+        let alive = 0
+        const smoke = vi.fn((count: number) => {
+            alive += count
+        })
+        const pool = new ParticleBurstPool(
+            (style) => ({
+                explode: style === "smoke" ? smoke : vi.fn(),
+                destroy: vi.fn(),
+                getAliveParticleCount: () => (style === "smoke" ? alive : 0),
+                maxAliveParticles: cap,
+            }),
+            () => profile
+        )
+        Object.assign(scene, { particleBursts: pool, events: new Phaser.Events.EventEmitter() })
         const victim = ranged(arena, 120, 100)
         Object.assign(arena.enemyTeam, { activeTraits: [] })
         const caster = arena.addEnemy(new Rogue(scene, "rogue"), 400, 300)
@@ -115,15 +167,25 @@ describe("Giantslayer damage", () => {
         modifier.applyModifier(victim)
         modifier.cleanup(victim)
         modifier.applyModifier(victim)
+        if (preset === "low") {
+            pool.burst("smoke", 0, 0, Math.round((cap - 2 * cost) / profile.particles.quantityScale))
+            expect(alive).toBe(cap - 2 * cost)
+            smoke.mockClear()
+        }
+        const sprite = vi.spyOn(scene.add, "sprite")
+        const burst = vi.spyOn(pool, "burst")
         vi.spyOn(caster, "calculateDamage").mockReturnValue({ value: victim.maxHealth * 10, crit: false })
         scene.state = "fighting"
         caster.castAbility()
         expect(victim.canBeTargeted).toBe(false)
-        expect(burst.mock.calls.filter(([style]) => style === "smoke")).toEqual([["smoke", victim.x, victim.y, expect.any(Number)]])
-        expect(sprite.mock.calls.map((c) => c[2]).filter((k) => String(k).startsWith("fx-shadow-step"))).toEqual([
-            "fx-shadow-step-departure",
-            "fx-shadow-step-arrival",
-        ])
+        expect(smoke.mock.calls).toEqual([[cost, victim.x, victim.y]])
+        expect(burst.mock.calls.filter(([style]) => style === "smoke")).toEqual([["smoke", victim.x, victim.y, SMOKE_BURST_PARTICLES]])
+        const active = sprite.mock.calls.flatMap((args, i) =>
+            String(args[2]).startsWith("fx-shadow-step") && sprite.mock.results[i].value.active ? [args[2]] : []
+        )
+        expect(active).toEqual(preset === "low" ? [] : ["fx-shadow-step-departure", "fx-shadow-step-arrival"])
+        expect(pool.reservedSmoke).toBe(active.length * cost)
+        expect(alive + pool.reservedSmoke).toBeLessThanOrEqual(cap)
         modifier.cleanup(victim)
         pool.dispose()
     })

@@ -10,6 +10,20 @@ export interface ParticleBurstStyleConfig {
     config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig
 }
 
+const smokeLifetime = { min: 300, max: 600 }
+
+// Phaser 3.90's blood texture picks a frame before lifespan, speed and angle.
+// Replay only those draws: combat uses the same Math.random stream. No sprite or emitter.
+export function replaySmokeDraws(count: number, now: number, expires?: number[]) {
+    for (let i = 0; i < count; i++) {
+        Math.random() // frame
+        const life = smokeLifetime.min + Math.random() * (smokeLifetime.max - smokeLifetime.min)
+        Math.random() // speed
+        Math.random() // angle
+        expires?.push(now + life)
+    }
+}
+
 export const PARTICLE_BURST_STYLES: Record<ParticleBurstStyle, ParticleBurstStyleConfig> = {
     blood: {
         texture: "blood",
@@ -22,7 +36,7 @@ export const PARTICLE_BURST_STYLES: Record<ParticleBurstStyle, ParticleBurstStyl
     smoke: {
         texture: "blood",
         config: {
-            lifespan: { min: 300, max: 600 },
+            lifespan: smokeLifetime,
             speed: { min: 20, max: 60 },
             scale: { start: 0.4, end: 0 },
             alpha: { start: 0.8, end: 0 },
@@ -49,6 +63,23 @@ export interface BurstEmitter {
 export class ParticleBurstPool implements GraphicsQualityConsumer {
     private readonly emitters = new Map<ParticleBurstStyle, BurstEmitter>()
     private disposed = false
+    // Legacy particles outlive the atlas clips. Only their deadlines affect later draws.
+    private readonly smokeExpiries: number[] = []
+
+    private legacyCapacity(profile: GraphicsProfile, now: number) {
+        let alive = 0
+        for (const expiry of this.smokeExpiries) if (expiry > now) this.smokeExpiries[alive++] = expiry
+        this.smokeExpiries.length = alive
+        return profile.particles.maxAliveParticles - alive - (this.emitters.get("smoke")?.getAliveParticleCount() ?? 0)
+    }
+
+    replayTeleportBurst(baseCount: number) {
+        if (this.disposed) return
+        const profile = this.readProfile()
+        const now = this.now()
+        const count = Math.min(scaleParticleQuantity(baseCount, profile), this.legacyCapacity(profile, now))
+        replaySmokeDraws(count, now, this.smokeExpiries)
+    }
     private readonly smokePairs = new Set<{ remaining: number; revoke: () => void }>()
 
     get reservedSmoke() {
@@ -91,7 +122,8 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
 
     constructor(
         private readonly createEmitter: (style: ParticleBurstStyle, maxAliveParticles: number) => BurstEmitter,
-        private readonly readProfile: () => GraphicsProfile
+        private readonly readProfile: () => GraphicsProfile,
+        private readonly now: () => number = () => 0
     ) {}
 
     get emitterCount(): number {
@@ -109,7 +141,19 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
         if (this.disposed) return 0
         const profile = this.readProfile()
         let count = scaleParticleQuantity(baseCount, profile)
-        if (style === "smoke") count = Math.min(count, this.availableSmoke(profile))
+        if (style === "smoke") {
+            count = Math.min(count, this.legacyCapacity(profile, this.now()))
+            // Protection used to fire before arrival. If necessary surrender the newest
+            // pair before rendering, so protection gets its slots without a half jump.
+            if (count > 0 && this.smokeExpiries.length && count > this.availableSmoke(profile)) {
+                for (const pair of [...this.smokePairs].reverse()) {
+                    this.smokePairs.delete(pair)
+                    pair.revoke()
+                    if (count <= this.availableSmoke(profile)) break
+                }
+            }
+            count = Math.min(count, this.availableSmoke(profile))
+        }
         if (count <= 0) return 0
 
         let emitter = this.emitters.get(style)
@@ -129,6 +173,7 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
     dispose(): void {
         if (this.disposed) return
         this.disposed = true
+        this.smokeExpiries.length = 0
         this.trimSmoke()
         for (const emitter of this.emitters.values()) {
             try {

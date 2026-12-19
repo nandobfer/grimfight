@@ -650,7 +650,8 @@ export class Game extends Scene {
                 const { texture, config } = PARTICLE_BURST_STYLES[style]
                 return this.add.particles(0, 0, texture, { ...config, frequency: -1, emitting: false, maxAliveParticles })
             },
-            () => quality.profile
+            () => quality.profile,
+            () => this.combatClock.nowMs
         )
     }
 
