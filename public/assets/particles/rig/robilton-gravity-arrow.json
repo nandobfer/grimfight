@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "robilton-gravity-arrow-0": {
+      "frame": {
+        "x": 2,
+        "y": 162,
+        "w": 87,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 13,
+        "w": 87,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-1": {
+      "frame": {
+        "x": 2,
+        "y": 130,
+        "w": 87,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 13,
+        "w": 87,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-2": {
+      "frame": {
+        "x": 92,
+        "y": 66,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-3": {
+      "frame": {
+        "x": 92,
+        "y": 34,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-5": {
+      "frame": {
+        "x": 91,
+        "y": 130,
+        "w": 87,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 13,
+        "w": 87,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-6": {
+      "frame": {
+        "x": 91,
+        "y": 162,
+        "w": 87,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 13,
+        "w": 87,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-7": {
+      "frame": {
+        "x": 92,
+        "y": 98,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-8": {
+      "frame": {
+        "x": 92,
+        "y": 2,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-9": {
+      "frame": {
+        "x": 2,
+        "y": 34,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-10": {
+      "frame": {
+        "x": 2,
+        "y": 66,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-arrow-11": {
+      "frame": {
+        "x": 2,
+        "y": 98,
+        "w": 88,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 88,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-gravity-arrow-0",
+      "robilton-gravity-arrow-1",
+      "robilton-gravity-arrow-2",
+      "robilton-gravity-arrow-3",
+      "robilton-gravity-arrow-4",
+      "robilton-gravity-arrow-5",
+      "robilton-gravity-arrow-6",
+      "robilton-gravity-arrow-7",
+      "robilton-gravity-arrow-8",
+      "robilton-gravity-arrow-9",
+      "robilton-gravity-arrow-10",
+      "robilton-gravity-arrow-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "robilton-gravity-arrow",
+    "version": 1,
+    "seed": 145,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.75,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 182,
+      "h": 194
+    },
+    "logical": {
+      "w": 48,
+      "h": 28
+    },
+    "uniqueFrames": 12
+  }
+}

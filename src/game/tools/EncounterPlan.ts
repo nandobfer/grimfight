@@ -105,7 +105,7 @@ function pickBoss(rng: RNG, definitions: readonly EncounterMonsterDefinition[], 
  * scaling or discarding. `rng` is consumed in the same order as the live encounter, so the
  * caller can keep using it (item rolls) after instantiating the plan.
  */
-export function planEncounter(floor: number, rng: RNG, definitions: readonly EncounterMonsterDefinition[], hardMax = ENCOUNTER_MAX_MONSTERS): EncounterPlan {
+export function planEncounter(floor: number, rng: RNG, definitions: readonly EncounterMonsterDefinition[], hardMax = ENCOUNTER_MAX_MONSTERS, reserveAtCap = true): EncounterPlan {
     const targetCR = encounterTargetCR(floor)
 
     if (isBossFloor(floor)) {
@@ -139,6 +139,11 @@ export function planEncounter(floor: number, rng: RNG, definitions: readonly Enc
         }
         count = lo + Math.min(idx, n - 1)
     }
+
+    // Scaling also increases health, so the final CR correction routinely drops one
+    // candidate. Only a roll for the full group can draft a spare, and only within
+    // budget. The scripted demo already includes its spare in the supplied count.
+    if (reserveAtCap && hardMax > 1 && count === hardMax && (count + 1) * minCR <= targetCR + tol) count++
 
     // ---- split targetCR into `count` shares, each ≥ minCR ----
     while (count > 1 && minCR * count > targetCR + tol) count--
@@ -193,19 +198,17 @@ export function planEncounter(floor: number, rng: RNG, definitions: readonly Enc
     const last = out[out.length - 1]
     if (last) {
         const delta = targetCR - sum
-        if (delta > tol) {
-            scaleDraftToCR(last, last.challengeRating + delta)
-        } else if (delta < -tol && out.length > 1) {
-            // overshot too much: drop the smallest and push that CR to the last
+        if (out.length > hardMax || (delta < -tol && out.length > 1)) {
+            // A spare and a CR overshoot share one cut. Rebalance only the published group.
             out.sort((a, b) => a.challengeRating - b.challengeRating)
             out.shift()
             const need = targetCR - out.reduce((acc, m) => acc + m.challengeRating, 0)
             const last2 = out[out.length - 1]
             if (last2 && need > 0) scaleDraftToCR(last2, last2.challengeRating + need)
+        } else if (delta > tol) {
+            scaleDraftToCR(last, last.challengeRating + delta)
         }
     }
-
-    while (out.length > hardMax) out.pop()
 
     return { isBoss: false, targetCR, monsters: out.map(publish) }
 }

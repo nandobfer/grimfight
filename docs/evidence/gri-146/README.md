@@ -31,6 +31,8 @@ Uma transformação temporária do Vitest congelou as pontas, substituiu a varia
 
 O [inventário](../gri-107/inventory.json) passou de 50.285.468 para 54.614.420 bytes RGBA (47,96 → 52,08 MiB). Acréscimo de 4.328.952 bytes. A referência histórica de 30 MiB já estava excedida. `FxContracts` verifica uma carga para cada chave `fx-rodolfo-*` ausente e zero se residente. Os outros atlas permaneceram idênticos.
 
+Após integrar a `main` com os oito atlas de Robilton (GRI-145), o total passou de 53.383.356 bytes RGBA na base para 57.712.308 bytes RGBA com Rodolfo. O acréscimo dos sete atlas de Rodolfo permanece o mesmo.
+
 | Atlas (prefixo `rodolfo-`) | Bytes RGBA |
 | --- | ---: |
 | water-orb | 213.696 |

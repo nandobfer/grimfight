@@ -461,10 +461,11 @@ describe("loading a save written by version 1.13.2", () => {
 
         expect(hydratingWhile).toEqual([true, true])
 
-        // the board positions and the bench items were fixed; progress and store were complete
-        expect(writesPerKey()).toEqual({ characters: 1, bench: 1 })
+        // Legacy progress receives the default arena alongside the board and bench repairs.
+        expect(writesPerKey()).toEqual({ characters: 1, bench: 1, progress: 1 })
         // the repaired board is the loaded board, not a half-built one
         const board = JSON.parse(localData.get("characters")!) as CharacterDto[]
+        expect(JSON.parse(localData.get("progress")!).record.comp).toEqual(board)
         expect(board.map((dto) => dto.id).sort()).toEqual(runState(game).board.map((unit) => unit.id))
         expect(game.isHydratingSavedRun).toBe(false)
         expect(game.runPersistence.isBatching).toBe(false)
@@ -652,7 +653,11 @@ describe("incomplete saves keep every valid record", () => {
         expect(localData.get("bench")).toBe("{broken")
         expect(state.store.length).toBeGreaterThan(0)
         expect(JSON.parse(localData.get("store")!)).toEqual(state.store)
-        expect(JSON.parse(localData.get("progress")!)).toEqual(JSON.parse(fixture("progress")))
+        const original = JSON.parse(fixture("progress"))
+        const repaired = JSON.parse(localData.get("progress")!)
+        expect(repaired).toMatchObject({ ...original, configuration: { arenaSizeId: 'classic' },
+            record: { floor: original.floor, finishedAt: 0, augments: original.playerAugments } })
+        expect(repaired.record.comp).toHaveLength(state.board.length)
     })
 
     it("keeps an intentionally empty board on an arena replay without granting a random unit", () => {
@@ -701,9 +706,11 @@ describe("incomplete saves keep every valid record", () => {
 })
 
 describe("round transitions through the scene", () => {
+    const configuration = { mode: 'infinite-tower', arenaSizeId: 'expanded', appearance: { theme: 'abyssal-void', seed: 83 } }
     function started(options: { floor?: number; lives?: number } = {}) {
         loadFixtureSave()
         const progress = JSON.parse(fixture("progress"))
+        progress.configuration = configuration
         if (options.floor !== undefined) progress.floor = options.floor
         if (options.lives !== undefined) progress.playerLives = options.lives
         localData.set("progress", JSON.stringify(progress))
@@ -806,6 +813,7 @@ describe("round transitions through the scene", () => {
         frame()
 
         expect(gameOvers).toHaveBeenCalledTimes(1)
+        expect(JSON.parse(localData.get('progress')!).configuration).toEqual(configuration)
         expect(JSON.parse(localData.get("gamerecords")!)).toHaveLength(1)
         expect(runState(game).progress).toEqual({ floor: 1, gold: STARTING_PLAYER_GOLD, lives: STARTING_PLAYER_LIVES, claimed: [] })
         expect(game.inventory.serialize()).toEqual([])
@@ -1130,11 +1138,18 @@ describe("a failed write never leaves a half-saved run", () => {
 
         // after a page reload, the player picks New Game in the main menu
         failingKeys.clear()
-        new RunPersistence().clearRun()
+        const next = createScene()
+        next.game.runPersistence.recover()
+        next.game.runPersistence.batch(() => {
+            next.game.playerTeam.bench.save()
+            next.game.playerTeam.store.shuffle()
+            next.game.generateFirstCharacter()
+            next.game.saveProgress()
+        })
 
         expect((JSON.parse(localData.get("gamerecords")!) as Array<{ floor: number }>).map((record) => record.floor)).toEqual([progress.floor])
-        expect([...localData.keys()]).toEqual(["gamerecords"])
-        expect(readFileSync(join(process.cwd(), "src/ui/MainMenu/MainMenu.tsx"), "utf8")).toContain("new RunPersistence().clearRun()")
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(false)
+        expect(JSON.parse(localData.get("progress")!).floor).toBe(next.game.floor)
     })
 
     it("a run end that fails records nothing, and the retried end records the run once", () => {

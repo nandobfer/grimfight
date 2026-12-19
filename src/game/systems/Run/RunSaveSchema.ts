@@ -2,6 +2,7 @@ import type { CharacterDto } from "../../creature/character/Character"
 import type { StoreItem } from "../../creature/character/CharacterStore"
 import type { Augment } from "../Augment/Augment"
 import type { GameRecord } from "../GameRecord"
+import { readConfiguration, type RunConfiguration } from "./RunConfiguration"
 import { STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "./RunProgression"
 
 /**
@@ -33,6 +34,7 @@ export interface Sanitized<T> {
 export type SavedAugment = { name: string } & Partial<Pick<Augment, "description" | "chosenFloor" | "values" | "descriptionValues" | "color">>
 
 export interface SavedProgress {
+    configuration: RunConfiguration
     playerLives: number
     playerGold: number
     floor: number
@@ -51,6 +53,7 @@ export const FIRST_FLOOR = 1
 /** Values used for a progress field that is missing or invalid. */
 export function defaultProgress(): SavedProgress {
     return {
+        configuration: readConfiguration(undefined).value,
         floor: FIRST_FLOOR,
         playerGold: STARTING_PLAYER_GOLD,
         playerLives: STARTING_PLAYER_LIVES,
@@ -181,7 +184,9 @@ export function sanitizeProgress(raw: unknown, catalog: RunCatalog): Sanitized<S
         return { value, changed: raw !== undefined && raw !== null, dropped }
     }
 
-    let changed = false
+    const configuration = readConfiguration(raw.configuration)
+    value.configuration = configuration.value
+    let changed = configuration.changed
     const numeric: Array<["floor" | "playerLives" | "playerGold", (input: unknown) => input is number]> = [
         ["floor", isPositiveInteger],
         ["playerLives", isPositiveInteger],

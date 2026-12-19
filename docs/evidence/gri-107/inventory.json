@@ -700,6 +700,62 @@
       "w": 88,
       "h": 63
     },
+    "robilton-gravity-arrow": {
+      "rgba": 141232,
+      "png": 14077,
+      "json": 5148,
+      "w": 182,
+      "h": 194
+    },
+    "robilton-gravity-orb": {
+      "rgba": 57408,
+      "png": 12420,
+      "json": 5086,
+      "w": 104,
+      "h": 138
+    },
+    "robilton-neutron-core": {
+      "rgba": 204304,
+      "png": 57854,
+      "json": 6657,
+      "w": 226,
+      "h": 226
+    },
+    "robilton-accretion-ring": {
+      "rgba": 173472,
+      "png": 22131,
+      "json": 6760,
+      "w": 104,
+      "h": 417
+    },
+    "robilton-neutron-trail": {
+      "rgba": 104176,
+      "png": 22147,
+      "json": 3632,
+      "w": 68,
+      "h": 383
+    },
+    "robilton-neutron-explosion": {
+      "rgba": 1017328,
+      "png": 319687,
+      "json": 5434,
+      "w": 1742,
+      "h": 146
+    },
+    "robilton-black-hole": {
+      "rgba": 501264,
+      "png": 122655,
+      "json": 6591,
+      "w": 354,
+      "h": 354
+    },
+    "robilton-gravity-spiral": {
+      "rgba": 898704,
+      "png": 382242,
+      "json": 6829,
+      "w": 474,
+      "h": 474
+    },
     "rodolfo-water-orb": {
       "rgba": 213696,
       "png": 40275,
@@ -750,5 +806,5 @@
       "h": 382
     }
   },
-  "runtimeRgba": 54614420
+  "runtimeRgba": 57712308
 }

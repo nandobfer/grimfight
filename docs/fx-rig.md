@@ -8,6 +8,12 @@ O respingo tem frente de raio 63 no quadro lógico de 144. O pulso elétrico seg
 
 `RodolfoNukeFx` mantém o centro da conjuração. Uma zona sem física pertence a `perRoundFx` e encerra o contador mesmo em limpeza direta. O sprite amostra ignição e explosão conforme o valor interpolado do contador. O anel principal se expande até o raio lógico 80 no quadro de 192. [Comparações e reprodução](evidence/gri-146/README.md).
 
+## Robilton — Estrela de Nêutrons (GRI-145)
+
+`robiltonVisuals` registra oito atlas. `parts/gravity.ts` produz a lente escura, o horizonte e as partículas convergentes. A flecha aponta para +X e tem a ponta centrada no corpo Arcade. Flecha e estrela acompanham as respectivas zonas em `postupdate`. O anel se sobrepõe ao núcleo durante carga e voo. O rastro amostra posições anteriores em um conjunto limitado de sprites; a idade escolhe o quadro. Cada marca ganha um sprite orbital próprio.
+
+Na detonação, o primeiro quadro do clarão já cobre a área de dano. O vórtice nasce no mesmo passo e contrai com o tempo da atração. O perfil gráfico ajusta a quantidade de rastros e a espiral secundária. Os brilhos vêm das texturas, em composição normal inclusive no Canvas. `RobiltonFx` agrupa o descarte dos sprites com `FxLifecycle` e `perRoundFx`; destruir o visual deixa a resolução do disparo e a atração com o personagem. [Comparações, custos e reprodução](evidence/gri-145/README.md).
+
 ## Rokmora — Círculo das Estrelas (GRI-144)
 
 `rokmoraVisuals` reúne nove atlas. As estrelas têm paletas pré-renderizadas em violeta, âmbar e esmeralda para Canvas e WebGL. A carga mantém o anel violeta até a soltura, inclusive durante a troca de fase. As figuras de `parts/celestial.ts` ficam à esquerda do centro da órbita para deixar o rosto e o indicador de nível visíveis. A troca mistura duas figuras pelo progresso da transição e espalha estrelas reutilizáveis conforme o preset. Os segmentos entre astros orbitais são recalculados juntos. O desenho interno de cada figura tem coordenadas locais e partículas semeadas offline.

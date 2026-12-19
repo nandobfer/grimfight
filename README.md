@@ -12,7 +12,9 @@ Merge components into powerful items, pick augments every few floors, and climb 
 
 Lightweight 2D action built with Phaser + React, shipped as a static web build.
 
-Try **Masmorra**, **Trono Infernal**, [Catedral Congelada](docs/evidence/gri-153/README.md), [Floresta Esquecida](docs/evidence/gri-154/README.md), [Necrópole](docs/evidence/gri-155/README.md), [Templo Celestial](docs/evidence/gri-156/README.md), [Vazio Abissal](docs/evidence/gri-157/README.md) or [Covil do Dragão](docs/evidence/gri-158/README.md) in Debug → Arena during preparation. See [board sizes](docs/arenas.md) and [Arena Rig authoring](docs/arena-rig.md).
+Choose **Jogar → Torre Infinita**, pick a [board size](docs/arenas.md) and tap an arena to start. **Continuar** restores your run, including its board and theme. Browsing previews keeps your save intact.
+
+Try **Masmorra**, **Trono Infernal**, [Catedral Congelada](docs/evidence/gri-153/README.md), [Floresta Esquecida](docs/evidence/gri-154/README.md), [Necrópole](docs/evidence/gri-155/README.md), [Templo Celestial](docs/evidence/gri-156/README.md), [Vazio Abissal](docs/evidence/gri-157/README.md) or [Covil do Dragão](docs/evidence/gri-158/README.md). See [Arena Rig authoring](docs/arena-rig.md).
 
 ## Features
 

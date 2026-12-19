@@ -2,6 +2,8 @@
 
 `EncounterPlan` recebe o teto de comuns da [arena](game-arena.md). `EnemyPlacement` distribui preferências e excedentes na zona inimiga sem sortear vagas. Chefes e invocações têm regras próprias.
 
+Quando o sorteio pede um grupo no teto e o orçamento comporta uma reserva, o planejamento inclui um candidato extra antes da correção de CR. Só o grupo final limitado é instanciado e recebe equipamentos. O roteiro de demonstração já inclui sua reserva e mantém o sorteio anterior.
+
 ## Features
 
 ### Monster

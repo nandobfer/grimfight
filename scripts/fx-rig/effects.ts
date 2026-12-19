@@ -99,6 +99,14 @@ import { chalice } from '../../assets-src/fx/rokmora-chalice/rokmora-chalice.fx.
 import { orbitalStar, dragonStar, chaliceStar, chargedStar } from '../../assets-src/fx/rokmora-star/rokmora-star.fx.ts'
 import { starFlight } from '../../assets-src/fx/rokmora-star-flight/rokmora-star-flight.fx.ts'
 import { chaliceWave } from '../../assets-src/fx/rokmora-chalice-wave/rokmora-chalice-wave.fx.ts'
+import { arrow as gravityArrow } from '../../assets-src/fx/robilton-gravity-arrow/robilton-gravity-arrow.fx.ts'
+import { orb as gravityOrb } from '../../assets-src/fx/robilton-gravity-orb/robilton-gravity-orb.fx.ts'
+import { core as neutronCore } from '../../assets-src/fx/robilton-neutron-core/robilton-neutron-core.fx.ts'
+import { ring as accretionRing } from '../../assets-src/fx/robilton-accretion-ring/robilton-accretion-ring.fx.ts'
+import { trail as neutronTrail } from '../../assets-src/fx/robilton-neutron-trail/robilton-neutron-trail.fx.ts'
+import { explosion as neutronExplosion } from '../../assets-src/fx/robilton-neutron-explosion/robilton-neutron-explosion.fx.ts'
+import { hole as blackHole } from '../../assets-src/fx/robilton-black-hole/robilton-black-hole.fx.ts'
+import { spiral as gravitySpiral } from '../../assets-src/fx/robilton-gravity-spiral/robilton-gravity-spiral.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -161,6 +169,7 @@ export const effects = [
     chainSource, chainLink, chainHook, chainContact, chainPulse,
     archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
     dragonStar, chaliceStar, chargedStar,
+    gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

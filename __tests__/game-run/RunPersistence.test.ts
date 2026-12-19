@@ -25,6 +25,36 @@ function recordingStorage(initial: Record<string, string> = {}) {
 afterEach(() => setRunStorageWritesSuspended(false))
 
 describe("RunPersistence", () => {
+    it('replaces all four run keys while a record is still waiting for recovery', () => {
+        const history = JSON.stringify([{ floor: 18, finishedAt: 1, comp: [], augments: [] }])
+        const { data, storage } = recordingStorage({
+            progress: 'previous', characters: 'previous', bench: 'previous', store: 'previous',
+            [RUN_JOURNAL_KEY]: JSON.stringify({ gamerecords: history, progress: 'pending' }),
+        })
+        const blocked = new RunPersistence(() => ({ ...storage,
+            setItem: (key, value) => key === GAME_RECORDS_KEY ? quota() : storage.setItem(key, value),
+        }))
+        blocked.recover()
+        const next = { progress: '{"configuration":{"arenaSizeId":"expanded"}}', characters: '[1]', store: '[2]', bench: '[]' }
+        blocked.batch(() => {
+            for (const key of ['characters', 'progress', 'store', 'bench'] as const) blocked.request(key, () => next[key])
+        })
+        new RunPersistence(() => storage).recover()
+        expect(Object.fromEntries(data)).toEqual({ ...next, gamerecords: history })
+    })
+
+    it("does not expose any key from an incomplete new arena", () => {
+        const old = {progress:'{"floor":8}',characters:'[1]',bench:'[2]',store:'[3]',gamerecords:'[4]'}
+        const {data,persistence} = recordingStorage(old)
+        expect(() => persistence.batch(() => {
+            persistence.request('bench', () => '[]')
+            persistence.request('store', () => '[5]')
+            persistence.request('characters', () => '[6]')
+            persistence.request('progress', () => '{"configuration":{"arenaSizeId":"expanded"}}')
+            throw Error('floor unavailable')
+        })).toThrow('floor unavailable')
+        expect(Object.fromEntries(data)).toEqual(old)
+    })
     it("confirms the arena checkpoint only when the entire save reaches storage", () => {
         const { data, storage, persistence } = recordingStorage({ progress: "1" })
         const write = storage.setItem

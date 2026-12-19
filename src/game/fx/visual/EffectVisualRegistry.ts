@@ -192,6 +192,21 @@ export const rokmoraVisuals = {
 }
 for (const visual of Object.values(rokmoraVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+function gravity(id: string, purpose: string) {
+    return new JsonAtlasEffectVisualDefinition(`robilton-${id}`, `fx-robilton-${id}`, purpose)
+}
+export const robiltonVisuals = {
+    arrow: gravity('gravity-arrow', 'flight'),
+    orb: gravity('gravity-orb', 'orbit'),
+    core: gravity('neutron-core', 'star'),
+    ring: gravity('accretion-ring', 'accretion'),
+    trail: gravity('neutron-trail', 'trail'),
+    explosion: gravity('neutron-explosion', 'impact'),
+    hole: gravity('black-hole', 'horizon'),
+    spiral: gravity('gravity-spiral', 'infall'),
+}
+for (const visual of Object.values(robiltonVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
 function fateVisual(name: string, phase: string) {
     return new JsonAtlasEffectVisualDefinition(`rodolfo-${name}`, `fx-rodolfo-${name}`, phase)
 }

@@ -16,7 +16,7 @@ async function run(b) {
         window.bus = (await import("/src/game/tools/EventBus.ts")).EventBus
         bus.on("game-ready", (s) => (window.s = s))
     })
-    await p.getByRole("button", { name: /Nova Masmorra/i }).click()
+    for (const name of ["Jogar", "Torre Infinita", "Masmorra"]) await p.getByRole("button", { name }).click()
     await p.locator("#arena-store").waitFor()
     await p.evaluate(async () => {
         const { arenas } = await import("/src/game/systems/Arena/ArenaPresets.ts")

@@ -23,8 +23,10 @@ import { Game } from "../../src/game/scenes/Game"
 import { Creature } from "../../src/game/creature/Creature"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { generateEncounter, planFloorEncounter } from "../../src/game/tools/Encounter"
-import { ENCOUNTER_BOSS_FLOOR_INTERVAL, ENCOUNTER_MAX_MONSTERS, encounterTargetCR, isBossFloor } from "../../src/game/tools/EncounterPlan"
+import { ENCOUNTER_BOSS_FLOOR_INTERVAL, ENCOUNTER_CR_TOLERANCE, ENCOUNTER_MAX_MONSTERS, encounterTargetCR, isBossFloor, planEncounter } from "../../src/game/tools/EncounterPlan"
 import { createCreatureScene } from "../support/creatureWorld"
+import { RNG } from "../../src/game/tools/RNG"
+import { computeCR } from "../../src/game/tools/ChallengeRating"
 
 void Game
 
@@ -33,6 +35,34 @@ const floors = Array.from({ length: ENCOUNTER_BOSS_FLOOR_INTERVAL * 4 }, (_, ind
 afterEach(() => vi.restoreAllMocks())
 
 describe("encounter planning from monster definitions", () => {
+    it('returns the spare skeleton’s budget to the published classic group', () => {
+        const rng = new RNG(1)
+        vi.spyOn(rng, 'next').mockReturnValue(0.999)
+        // Use the CR calibration profile so all eight equal shares fit without scaling.
+        const stats = () => ({ ...MonsterRegistry.definition('skeleton').stats(), ...MonsterRegistry.getBaseStats('skeleton') })
+        const skeleton = { name: 'skeleton', stats, challengeRating: computeCR(stats()) }
+        expect(skeleton.challengeRating).toBeCloseTo(1, 12)
+        const plan = planEncounter(8, rng, [skeleton])
+        expect(plan.monsters).toHaveLength(ENCOUNTER_MAX_MONSTERS)
+        const total = plan.monsters.reduce((sum, monster) => sum + monster.challengeRating, 0)
+        expect(Math.abs(plan.targetCR - total)).toBeLessThanOrEqual(ENCOUNTER_CR_TOLERANCE)
+    })
+
+    it.each([7,9,12])('reaches the final cap of %i after CR corrections', limit => {
+        let reached = false
+        const seed = 1337
+        for (let floor = 1; floor <= 300 && !reached; floor++) {
+            const plan = planFloorEncounter(floor, seed, limit)
+            expect(plan.monsters.length).toBeLessThanOrEqual(limit)
+            if (plan.monsters.length === limit) {
+                const { scene } = createCreatureScene()
+                Object.defineProperty(scene, 'arena', {value: {definition:{capacity:{enemies:limit}}}})
+                expect(generateEncounter(scene, floor, seed).monsters.map(m => m.name)).toEqual(plan.monsters.map(m => m.name))
+                reached = true
+            }
+        }
+        expect(reached).toBe(true)
+    })
     it('keeps the classic sequence, preserves bosses and supports larger common groups',()=>{
         let largest=0
         for(const floor of floors){

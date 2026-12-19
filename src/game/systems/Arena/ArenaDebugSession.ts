@@ -35,6 +35,7 @@ export class ArenaDebugSession {
     appearance = initialAppearance
     get restoreAppearance(){return this.original?.appearance??this.appearance}
     private original?: {
+        geometry: ArenaGeometry
         appearance: ArenaAppearance
         random: string
         replay?: EncounterReplay
@@ -89,7 +90,7 @@ export class ArenaDebugSession {
             this.appearance = this.original.appearance
             const sameRun = this.original.progress === localStorage.getItem("progress")
             this.snapshot = undefined
-            this.geometry = new ArenaGeometry(classic)
+            this.geometry = this.original.geometry
             this.zones = false
             game.setManualGameSpeed(this.original.speed)
             this.resumeRandom = this.original.random
@@ -103,6 +104,7 @@ export class ArenaDebugSession {
             if (!this.original) {
                 if (!game.saveRunBeforeArenaTest()) throw new Error("Não foi possível salvar a partida.")
                 this.original = {
+                    geometry: this.geometry,
                     appearance: this.appearance,
                     random: Phaser.Math.RND.state(),
                     speed,
@@ -153,11 +155,11 @@ export class ArenaDebugSession {
         if (this.changing || !this.original) return
         Phaser.Math.RND.state(this.original.random)
         this.appearance = this.original.appearance
+        this.geometry = this.original.geometry
         setRunStorageWritesSuspended(false)
         this.snapshot = undefined
         this.original = undefined
         this.choices = undefined
-        this.geometry = new ArenaGeometry(classic)
         this.zones = false
     }
 }

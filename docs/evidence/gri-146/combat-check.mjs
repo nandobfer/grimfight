@@ -24,7 +24,16 @@ try {
             }
         })
     })
-    await page.getByRole("button", { name: "Nova Masmorra" }).click()
+    const legacyStart = page.getByRole("button", { name: "Nova Masmorra", exact: true })
+    const play = page.getByRole("button", { name: "Jogar", exact: true })
+    await legacyStart.or(play).waitFor()
+    if (await legacyStart.isVisible()) await legacyStart.click()
+    else {
+        await play.click()
+        await page.getByRole("button", { name: "Torre Infinita", exact: true }).click()
+        await page.getByRole("button", { name: label === "menu" ? /Ampliado/ : /Clássico/ }).click()
+        await page.getByRole("button", { name: label === "menu" ? "Catedral Congelada" : "Masmorra", exact: true }).click()
+    }
     await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam, null, { timeout: 180000 })
     if (label === "menu") {
         const open = () => page.getByRole("button", { name: "Open debug menu" }).click()
@@ -38,6 +47,8 @@ try {
                     s.playerGold,
                     s.playerLives,
                     s.playerTeam.getChildren().map((c) => c.id),
+                    s.arena.definition.id,
+                    s.appearance,
                     P.Math.RND.state(),
                     localStorage.progress,
                 ]

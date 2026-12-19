@@ -1,4 +1,5 @@
 import { Boot } from "./scenes/Boot"
+import type { RunLaunch } from "./systems/Run/RunConfiguration"
 import { Game as MainGame } from "./scenes/Game"
 import { AUTO, CANVAS, Game } from "phaser"
 import { Preloader } from "./scenes/Preloader"
@@ -78,7 +79,6 @@ const config: Phaser.Types.Core.GameConfig = {
     height: 768,
     parent: "game-container",
     // backgroundColor: '#028af8',
-    scene: [Boot, Preloader, MainGame],
     physics: {
         default: "arcade",
         // Starting step only: the Game scene matches it to the measured display rate.
@@ -99,8 +99,8 @@ const config: Phaser.Types.Core.GameConfig = {
     fps: gameFpsConfig(),
 }
 
-const StartGame = (parent: string) => {
-    return new Game({ ...config, parent })
+const StartGame = (parent: string, launch: RunLaunch) => {
+    return new Game({ ...config, parent, scene: [Boot, Preloader, new MainGame(launch)] })
 }
 
 export default StartGame
