@@ -1,0 +1,15 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "version": "159.0.8154.6",
+  "renderer": 2,
+  "state": "fighting",
+  "canMove": false,
+  "bagOpen": false,
+  "temporary": [
+    "hextechgunblade",
+    "spiritvisage"
+  ]
+}

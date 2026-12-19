@@ -80,6 +80,14 @@ it.each([['rod','tear','archangelstaff'], ['bow','tear','voidstaff'], ['rod','bo
     }
 )
 
+it.each([
+    ['gloves','gloves','thiefsgloves'], ['rod','gloves','jeweledgauntlet'],
+    ['tear','gloves','handofjustice'], ['sword','belt','sterak'],
+])('previews the gauntlet recipe %s + %s in either order', (a,b,result) => {
+    expect(ItemRegistry.combinationResultFor(a,b)).toBe(result)
+    expect(ItemRegistry.combinationResultFor(b,a)).toBe(result)
+})
+
 it('shows the same gun blade for both component orders', () => {
     expect(ItemRegistry.combinationResultFor('sword', 'rod')).toBe('hextechgunblade')
     expect(ItemRegistry.combinationResultFor('rod', 'sword')).toBe('hextechgunblade')
