@@ -6,7 +6,6 @@ vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaser
 vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: { preloadVisuals() {} } }))
 vi.mock("../../src/game/creature/monsters/MonsterRegistry", () => ({ MonsterRegistry: { preloadVisuals() {} } }))
 vi.mock("../../src/game/systems/Items/ItemRegistry", () => ({ ItemRegistry: { entries: () => [] } }))
-vi.mock("../../src/game/objects/Projectile/DarkCleave", () => ({ DarkCleave: { preload() {} } }))
 
 afterEach(() => vi.unstubAllGlobals())
 
