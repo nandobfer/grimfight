@@ -1,4 +1,10 @@
 import type { Projectile } from "../objects/Projectile/Projectile"
+import { applyCombatBounds } from "./CombatGeometry"
+
+// First Arcade step of the 128 px legacy sheet, independently of the wake and spin.
+export function configureHolyShield(sprite: Phaser.Physics.Arcade.Sprite) {
+    applyCombatBounds(sprite, { width: 5.44, height: 5.44, dx: 0, dy: 0 })
+}
 
 const HOLYBOLT_VISUAL_SCALE = 0.5
 const HOLYBOLT_DIAMETER = 1.4
