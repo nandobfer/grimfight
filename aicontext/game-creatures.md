@@ -300,7 +300,9 @@ Ymir é um personagem jogável registrado como `ymir`. Ele possui passiva de con
 
 `castAbility` solta a onda imediatamente na posição de lançamento. Se houver um ataque em curso, apenas o clipe de conjuração aguarda o fim do ataque. Ao terminar ou interromper o clipe, Ymir volta a andar, atacar e regenerar mana, mesmo com escudo ativo.
 
-Cada onda usa seu próprio contador para desenhar `FreezingNovaFx` e consultar os inimigos no raio atual. Cada alvo recebe congelamento e contato uma vez por onda. Enquanto vivo, Ymir recebe escudo com base no AP atual a cada congelamento da onda. A morte encerra a conjuração e preserva as ondas em curso. A conclusão ou parada do contador libera apenas a respectiva onda; a mudança de estado, o descarte da rodada e o encerramento da cena limpam os recursos pendentes. O listener de dano recebido é removido quando Ymir é destruído.
+A passiva escuta `freeze-applied` no próprio Ymir. Em combate, enquanto vivo, ele ganha escudo pelo AP atual a cada `Freeze` que aplica a um inimigo ou invocação inimiga, inclusive em alvos já congelados. Isso vale para a reação ao dano, a onda e Winter. `gainShield` registra a proteção em Freezing Nova. A destruição de Ymir remove os ouvintes de dano recebido e congelamento aplicado.
+
+Cada onda usa seu próprio contador para desenhar `FreezingNovaFx` e consultar os inimigos no raio atual. Cada alvo recebe congelamento e contato uma vez por onda. A morte encerra a conjuração e preserva as ondas em curso. A conclusão ou parada do contador libera apenas a respectiva onda; a mudança de estado, o descarte da rodada e o encerramento da cena limpam os recursos pendentes.
 
 ### Yue
 Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e `Incendiary`. Ela usa os assets duplicados de Megumin como base visual, usa mana para conjurar sua habilidade e mantém um ataque básico à distância com `Fireball`.

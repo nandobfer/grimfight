@@ -25,6 +25,11 @@ export class Freeze extends Condition {
         })
     }
 
+    override onApply(): void {
+        super.onApply()
+        this.user.emit("freeze-applied", this.target)
+    }
+
     override onExpire() {
         const shell = Freeze.shells.get(this.target)
         if (shell && shell.sprite === this.fxSprite) {
