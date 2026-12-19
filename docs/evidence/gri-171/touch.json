@@ -1,0 +1,41 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "version": "159.0.8154.6",
+  "renderer": 1,
+  "state": "fighting",
+  "canMove": false,
+  "bagOpen": false,
+  "equipped": [
+    [
+      [
+        "dragonclaw",
+        16
+      ],
+      [
+        "nashor",
+        16
+      ],
+      [
+        "prowlersclaw",
+        16
+      ]
+    ],
+    [
+      [
+        "sword",
+        16
+      ],
+      [
+        "deathblade",
+        16
+      ],
+      [
+        "trinityforce",
+        16
+      ]
+    ]
+  ]
+}

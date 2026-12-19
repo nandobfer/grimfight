@@ -129,3 +129,15 @@ Em `assets-src/items/polearms/`, a origem local é a junta da cabeça com o cabo
 - `rig/polearms.ts`: `haft(length, diameter, metal, socket)` acrescenta ao `shaft` dos cajados uma virola de meia largura `socket` e realces na empunhadura. `spearhead(metal)` e `axeWings(span, metal)` usam `forged` para separar o fio da espinha. `span` é a meia abertura do machado. Para acender o fio da lança, aplique `energyArc` a `spearEdge` na pose da ponta.
 - `rig/impactHeads.ts`: `hammer(span, metal)` dimensiona a meia largura da cabeça com placas e cintas de `firearms.ts`. `flailWeight(radius, metal)` tem a origem no centro do peso e raio nominal até as pontas.
 - `rig/chains.ts`: `chainArc(radius, sweep, count, metal)` parte da junta em direção a +X e gira `sweep` graus em torno de `(0, radius)`. Use uma contagem ímpar para terminar com um elo aberto. Para prender o peso, repita a rotação inicial da corrente, gire pelo arco completo em torno do mesmo centro e desloque o peso em +X local até sobrepor o último elo.
+
+## Garras, presas e lâminas orgânicas — GRI-171
+
+Em `assets-src/items/organicBlades/`, a raiz fica em `(0,0)` e a ponta avança para −Y. Monte em `parts[0]` a estrutura completa, incluindo a gema ou a argola. Repita a pose nos brilhos locais. Confira o vão do gancho e os cantos da moldura na [folha e nas capturas](evidence/gri-171/README.md).
+
+Em `rig/organicBlades.ts`, `fang` recebe material, meia largura da raiz, ponta e três pares de controles Bézier cúbicos. Informe cada par no sentido raiz → ponta: dorso externo, recorte interno e limite da sombra. O fio segue o dorso. Exemplo da presa:
+
+```ts
+const tooth = fang('gold', 20, [1,-81], [[16,-34],[-13,-39]], [[-30,-28],[-14,-54]], [[-13,-31],[-10,-49]])
+```
+
+`vein(path, color, width, opacity)` traça uma nervura com contorno. Passe a `barbs` uma tupla `[x,y,ângulo,comprimento,largura,desvio]` por farpa. `socket(span, depth, rim, metal)` combina a meia abertura, a flecha do arco e a espessura do aro. Posicione `ring(radius, thickness, tilt)` com `at`: `tilt` multiplica o raio vertical. Mantenha espaço livre no centro ao reduzir a 16 px.

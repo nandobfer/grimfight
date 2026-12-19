@@ -85,13 +85,13 @@ it('declares each authored key once before object evaluation', () => {
         gloves thiefsgloves jeweledgauntlet handofjustice sterak seekersarmguard vest bramblevest gargoylestoneplate warmog spiritvisage unendingdespair
         cloak belt nightedge quicksilver rabadon sunfire
         titanresolve adaptivehelm crownguard protectorsvow evenshroud steadfastheart
-        shojin hullcrusher titanichydra strikersflail`.split(/\s+/).sort())
+        shojin hullcrusher titanichydra strikersflail dragonclaw nashor prowlersclaw`.split(/\s+/).sort())
     expect(() => registerRigs({ sword }, { sword: deathblade })).toThrow('Duplicate item rig: sword')
 })
 
 it.each([
     ['sword','vest','nightedge'], ['cloak','gloves','quicksilver'], ['rod','rod','rabadon'],
-    ['sword','tear','shojin'], ['belt','gloves','strikersflail'],
+    ['sword','tear','shojin'], ['belt','gloves','strikersflail'], ['cloak','cloak','dragonclaw'],
     ['belt','vest','sunfire'], ['sword','cloak','bloodthirster'],
     ['bow','vest','titanresolve'], ['tear','cloak','adaptivehelm'], ['rod','vest','crownguard'],
     ['tear','vest','protectorsvow'], ['belt','cloak','evenshroud'], ['vest','gloves','steadfastheart'],
@@ -118,6 +118,13 @@ it.each([
 it('shows the same gun blade for both component orders', () => {
     expect(ItemRegistry.combinationResultFor('sword', 'rod')).toBe('hextechgunblade')
     expect(ItemRegistry.combinationResultFor('rod', 'sword')).toBe('hextechgunblade')
+})
+
+it('keeps Prowler’s Claw exclusive to artifacts', () => {
+    expect(ItemRegistry.artifacts()).toContain('prowlersclaw')
+    for (const a of ItemRegistry.components()) for (const b of ItemRegistry.components()) {
+        expect(ItemRegistry.combinationResultFor(a,b)).not.toBe('prowlersclaw')
+    }
 })
 
 it("shares one output for two recipes with the same result", () => {
