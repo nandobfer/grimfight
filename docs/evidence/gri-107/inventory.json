@@ -455,6 +455,20 @@
       "w": 332,
       "h": 442
     },
+    "edno-spectral-shield": {
+      "rgba": 448944,
+      "png": 125288,
+      "json": 6714,
+      "w": 282,
+      "h": 398
+    },
+    "edno-spectral-impact": {
+      "rgba": 78080,
+      "png": 18135,
+      "json": 4076,
+      "w": 305,
+      "h": 64
+    },
     "antonio-egg": {
       "rgba": 24552,
       "png": 7677,
@@ -477,5 +491,5 @@
       "h": 56
     }
   },
-  "runtimeRgba": 40471180
+  "runtimeRgba": 40998204
 }

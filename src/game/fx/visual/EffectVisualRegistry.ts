@@ -132,6 +132,12 @@ for (const visual of Object.values(shadowStepVisuals)) EffectVisualRegistry.regi
 export const iagoWhirlwindVisual = new JsonAtlasEffectVisualDefinition('iago-whirlwind', 'fx-iago-whirlwind', 'storm')
 EffectVisualRegistry.register(iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual)
 
+export const ednoVisuals = {
+    shield: new JsonAtlasEffectVisualDefinition('edno-spectral-shield', 'fx-edno-spectral-shield', 'body'),
+    impact: new JsonAtlasEffectVisualDefinition('edno-spectral-impact', 'fx-edno-spectral-impact', 'contact'),
+}
+for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
 export const antonioVisuals = {
     egg: new JsonAtlasEffectVisualDefinition('antonio-egg', 'fx-antonio-egg', 'incubation'),
     hatch: new JsonAtlasEffectVisualDefinition('antonio-hatch', 'fx-antonio-hatch', 'rupture'),

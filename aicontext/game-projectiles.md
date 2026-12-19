@@ -1,5 +1,9 @@
 # Game Projectiles
 
+### Interceptação pela égide de Edno
+
+O overlap da zona única com `scene.projectiles` identifica a zona pela referência em qualquer ordem. Disparos do time protegido e de suas invocações atravessam. Para um disparo hostil, `Game.onHitFx` recebe o contato elemental de `projectileContactPosition`; `EdnoSpectralImpactFx` mostra um clarão na borda mais próxima do centro físico, preservando o contato de entrada nos ricochetes sagrados. A projeção é apenas visual. O disparo libera seus recursos por `destroy(true)` no próprio passo, mesmo se o feedback falhar. O clarão pode concluir após a expiração da zona e é removido no descarte da rodada.
+
 O alcance de segurança do voo considera a diagonal de mundo da [arena](game-arena.md), independentemente do zoom.
 
 ## Features

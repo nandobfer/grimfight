@@ -4,6 +4,12 @@
 
 `antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).
 
+## Edno — Spectral Aegis (GRI-139)
+
+`ednoVisuals.shield` reproduz `edno-spectral-shield` em loop, um sprite por ponto do dado. A face convexa aponta para +X no atlas; `EdnoSpectralShieldFx` aplica a rotação da conjuração, ordena os planos e distribui as fases iniciais pelo clipe compartilhado. O relógio da cena escala as animações. A zona única de `EdnoSpectralShield` usa somente as dimensões de `EdnoAegis`, inclusive nos cantos transparentes.
+
+`parts/spectral.ts` traça o arco frontal com Bézier quadrática. `spectralContact` avalia a mesma parábola na ordenada transversal limitada às pontas, escolhe o arco mais próximo e gira `ednoVisuals.impact` segundo a normal local. O contato sagrado usa a posição de entrada do ricochete. O clarão `edno-spectral-impact` vive em `perRoundFx` até completar, ser interrompido ou a rodada terminar. Veja [capturas, reprodução e orçamento](evidence/gri-139/README.md).
+
 ## Mordred — Shadow Step (GRI-136)
 
 `shadowStepVisuals.departure` recolhe a sombra e `shadowStepVisuals.arrival` abre o centro para o golpe. Os dois atlas radiais usam `parts/shadow-smoke.ts` e sementes locais. `ShadowStepSmokeFx` fixa cada sprite na posição de emissão, logo abaixo da fileira da unidade. O par é admitido junto pelo orçamento de fumaça; cada clipe termina por conta própria. Se o golpe encerra a rodada, o evento `render` encerra o par após o quadro do impacto. [Capturas e reprodução](evidence/gri-136/README.md).

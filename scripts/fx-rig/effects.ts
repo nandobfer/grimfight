@@ -67,6 +67,8 @@ import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/
 import { shadowDeparture } from '../../assets-src/fx/shadow-step-departure/shadow-step-departure.fx.ts'
 import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-step-arrival.fx.ts'
 import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
+import { spectralShield } from '../../assets-src/fx/edno-spectral-shield/edno-spectral-shield.fx.ts'
+import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-spectral-impact.fx.ts'
 import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
 import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
 import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
@@ -124,5 +126,6 @@ export const effects = [
     sauloPoisonGasFront,
     shadowDeparture, shadowArrival,
     whirlwind,
+    spectralShield, spectralImpact,
     antonioEgg, antonioHatch, antonioAntling,
 ]
