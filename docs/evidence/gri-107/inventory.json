@@ -202,7 +202,35 @@
       "json": 4312,
       "w": 162,
       "h": 155
+    },
+    "holy-shield": {
+      "rgba": 963072,
+      "png": 214652,
+      "json": 6563,
+      "w": 608,
+      "h": 396
+    },
+    "holy-shield-aura": {
+      "rgba": 247752,
+      "png": 91202,
+      "json": 6628,
+      "w": 333,
+      "h": 186
+    },
+    "holy-swords": {
+      "rgba": 240672,
+      "png": 86097,
+      "json": 6460,
+      "w": 327,
+      "h": 184
+    },
+    "holy-cross": {
+      "rgba": 157760,
+      "png": 50352,
+      "json": 4256,
+      "w": 68,
+      "h": 580
     }
   },
-  "includingTorch": 29341916
+  "includingTorch": 30951172
 }

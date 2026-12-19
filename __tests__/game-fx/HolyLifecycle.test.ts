@@ -6,6 +6,8 @@ import { Game } from "../../src/game/scenes/Game"
 import { HolyHeal } from "../../src/game/fx/HolyHeal"
 import { HolyHit } from "../../src/game/fx/HolyHit"
 import { Holybolt } from "../../src/game/objects/Projectile/Holybolt"
+import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
+import { HolyShieldFx } from "../../src/game/fx/HolyShieldFx"
 import type { Creature } from "../../src/game/creature/Creature"
 import { EventBus } from "../../src/game/tools/EventBus"
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
@@ -32,6 +34,28 @@ function lighting(webgl: boolean, preset: "normal" | "high" | "low") {
     const fire = () => new Holybolt(game, 40, 80, owner).fireAtAngle(0, 40, 80)
     return { scene, quality, game, fire }
 }
+
+it("keeps the flying shield and announcements alive through exhaustion and revocation", () => {
+    const { scene, quality, game } = lighting(true, "normal")
+    const baseline = scene.snapshot()
+    const owner = { getEnemyTeam: () => ({}) } as unknown as Creature
+    const fire = () => new HolyShield(game, 0, 0, owner).fireAtAngle(0, 0, 0)
+    const first = fire()
+    const announcements = Array.from({length: quality.lightBudget.capacity}, () => new HolyShieldFx(game, 0, 0))
+    const last = fire()
+    expect(first.light).toBeDefined()
+    expect(last.light).toBeUndefined()
+    expect(scene.snapshot().tweens).toBe(1)
+    quality.setPreset("low")
+    expect(scene.events.listenerCount("postupdate")).toBe(0)
+    for (const fx of [first, last, ...announcements]) {
+        expect(fx.active).toBe(true)
+        expect(fx.light).toBeUndefined()
+    }
+    EventBus.emit("gamestate", "idle")
+    expect(scene.snapshot()).toEqual(baseline)
+    quality.dispose()
+})
 
 it.each([1, 2])("tracks a single pulsing golden light through turns at %dx", (speed) => {
     const { scene, quality, fire } = lighting(true, "high")
