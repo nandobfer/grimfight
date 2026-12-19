@@ -11,6 +11,8 @@ import { chainlightning } from "../../assets-src/fx/chainlightning/chainlightnin
 import { lightninghit } from "../../assets-src/fx/lightninghit/lightninghit.fx.ts"
 import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
+import { darkSlash } from "../../assets-src/fx/dark-slash/dark-slash.fx.ts"
+import { magicCircle } from "../../assets-src/fx/magic-circle/magic-circle.fx.ts"
 import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
 import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
 import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
@@ -30,6 +32,8 @@ export const effects = [
     lightninghit,
     arrow,
     magicShield,
+    darkSlash,
+    magicCircle,
     froststrike,
     froststrikeWide,
     icespike,

@@ -91,6 +91,20 @@
       "w": 372,
       "h": 1584
     },
+    "dark-slash": {
+      "rgba": 474784,
+      "png": 48172,
+      "json": 3333,
+      "w": 148,
+      "h": 802
+    },
+    "magic-circle": {
+      "rgba": 1368576,
+      "png": 320363,
+      "json": 7117,
+      "w": 192,
+      "h": 1782
+    },
     "froststrike": {
       "rgba": 1649472,
       "png": 305182,
@@ -120,5 +134,5 @@
       "h": 774
     }
   },
-  "includingTorch": 19214020
+  "includingTorch": 21057380
 }
