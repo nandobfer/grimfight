@@ -1,5 +1,6 @@
 // src/objects/Arrow.ts
 import Phaser from "phaser"
+import { flightPosition } from "../../systems/Adventure/AdventureFlight"
 import { Game } from "../../scenes/Game"
 import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
@@ -89,6 +90,17 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.lifecycle.track(() => this.releaseLight())
         this.lifecycle.track(() => this.stopFade())
 
+        // Training shots travel in straight lines. Sweep each completed Arcade step,
+        // including substeps in which a thin corner fell between collider checks.
+        if (owner.control && scene.usesBoard === false) {
+            const world = scene.physics.world
+            const sweep = () => {
+                if (this.active && !this.clearFlight()) this.onHitWall()
+            }
+            world.on('worldstep', sweep)
+            this.lifecycle.track(() => world.off('worldstep', sweep))
+        }
+
         if (visualOptions.autoPlayVisual) {
             this.playRegisteredVisual(visualOptions.animation)
         }
@@ -108,9 +120,29 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         return !this.lifecycle.disposed && this.active && !!enemy?.active && this.scene?.state === "fighting"
     }
 
+    private contact() {
+        const { prevFrame, position } = this.body
+        return flightPosition(this, prevFrame, position)
+    }
+
+    private clearFlight() {
+        return this.owner.control?.clearLine({ x: this.startX, y: this.startY }, this.contact())
+    }
+
     private handleOverlap(enemy: Creature) {
         if (!this.canHit(enemy)) return
         if (this.alreadyOverlaped.has(enemy)) return
+        if (this.owner.control) {
+            const origin = { x: this.startX, y: this.startY }
+            if (!this.owner.control.clearLine(origin, enemy) || !this.clearFlight()) {
+                this.onHitWall()
+                return
+            }
+            // Every training projectile is consumed on impact, before Arcade's
+            // postUpdate. Synchronize its final pose before handing off damage.
+            const contact = this.contact()
+            this.setPosition(contact.x, contact.y)
+        }
 
         this.alreadyOverlaped.add(enemy)
 

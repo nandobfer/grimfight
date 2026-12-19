@@ -1,5 +1,7 @@
 # Game Creature Core
 
+`Creature.control` é opcional. Na [Aventura](game-adventure.md) decide o movimento e o alvo, fornece o callback de impacto e autoriza conjuração antes de consumir mana. A Torre continua usando `newTarget`, `withTargetUpdate` e `landAttack` diretamente. Os dois modos passam por `selfUpdate` e pelo relógio de combate.
+
 ## Features
 
 ### Creature

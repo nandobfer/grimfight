@@ -1,5 +1,6 @@
 import { Boot } from "./scenes/Boot"
-import type { RunLaunch } from "./systems/Run/RunConfiguration"
+import type { Launch } from "./systems/Adventure/AdventureTypes"
+import { AdventureScene } from './scenes/AdventureScene'
 import { Game as MainGame } from "./scenes/Game"
 import { AUTO, CANVAS, Game } from "phaser"
 import { Preloader } from "./scenes/Preloader"
@@ -99,8 +100,10 @@ const config: Phaser.Types.Core.GameConfig = {
     fps: gameFpsConfig(),
 }
 
-const StartGame = (parent: string, launch: RunLaunch) => {
-    return new Game({ ...config, parent, scene: [Boot, Preloader, new MainGame(launch)] })
+const StartGame = (parent: string, launch: Launch) => {
+    const adventure = launch.kind === 'adventure'
+    const scene = adventure ? new AdventureScene(launch.hero) : new MainGame(launch)
+    return new Game({ ...config, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game'), scene] })
 }
 
 export default StartGame

@@ -39,6 +39,11 @@ export class PlayerTeam extends CreatureGroup {
         return super.getChildren(minions, activeOnly) as Character[]
     }
 
+    /** Join a live encounter without board placement, merging or persistence. */
+    addCombatant(child: Character) {
+        return super.add(child)
+    }
+
     getById(id: string) {
         return this.getChildren().find((character) => character.id === id)
     }

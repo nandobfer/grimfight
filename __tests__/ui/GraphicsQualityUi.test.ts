@@ -63,11 +63,11 @@ describe("Game scene wiring of the graphics quality", () => {
     })
 
     it("registers arena atmosphere, particles and NPC glows and re-applies to every creature", () => {
-        const connect = methodBody(game, "private connectGraphicsQuality()")
+        const connect = methodBody(game, "protected connectGraphicsQuality()")
         for (const consumer of ["this.particleBursts", "this.arenaRig", "this.shopkeeper.npcGlow", "this.tavern.npcGlow"]) {
             expect(connect).toContain(`quality.register(${consumer})`)
         }
-        expect(methodBody(game, "private createGraphicsQuality()")).toContain("collectDynamicConsumers: () => this.collectGraphicsCreatures()")
+        expect(methodBody(game, "protected createGraphicsQuality()")).toContain("collectDynamicConsumers: () => this.collectGraphicsCreatures()")
     })
 
     it("never disables the lights manager (Light2D objects would disappear)", () => {

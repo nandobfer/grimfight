@@ -147,6 +147,7 @@ export class Character extends Creature {
     }
 
     handleMouseEvents(): void {
+        if (this.scene.usesBoard === false) return
         super.handleMouseEvents()
 
         // Created once: resetMouseEvents re-runs this method and must not stack glows.

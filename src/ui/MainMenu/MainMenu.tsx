@@ -5,7 +5,8 @@ import { Logo } from "../components/Logo"
 import { RecordHistory } from "../GameMenu/RecordHistory/RecordHistory"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { RUN_STORAGE_KEYS } from "../../game/tools/RunStorage"
-import type { RunLaunch } from "../../game/systems/Run/RunConfiguration"
+import type { Launch } from '../../game/systems/Adventure/AdventureTypes'
+import { AdventureHeroSelection } from './AdventureHeroSelection'
 import { classic } from "../../game/systems/Arena/ArenaPresets"
 import { ModeSelection } from "./ModeSelection"
 import { ArenaSelection } from "./ArenaSelection"
@@ -15,7 +16,8 @@ const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(ke
 interface MainMenuProps {
     saveFailed?: boolean
     isLoading?: boolean
-    onLaunch: (request: RunLaunch) => void
+    heroes?: boolean
+    onLaunch: (request: Launch) => void
 }
 
 export const MainMenu: React.FC<MainMenuProps> = (props) => {
@@ -51,15 +53,15 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
         }
     }, [props.isLoading])
 
-    const [step, setStep] = useState<"menu" | "mode" | "arena">("menu")
+    const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes ? 'heroes' : 'menu')
     const [size, setSize] = useState(classic.id)
     const starting = useRef(false)
-    const launch = (request: RunLaunch) => {
+    const launch = (request: Launch) => {
         if (starting.current || props.isLoading) return
         starting.current = true
         props.onLaunch(request)
     }
-    const choosing = step === "arena" && !props.isLoading
+    const choosing = (step === "arena" || step === 'heroes') && !props.isLoading
 
     return (
         <ThemeProvider theme={theme}>
@@ -149,10 +151,12 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                         }}
                     >
                         {!choosing && <Logo size={{ xs: 220, sm: 360 }} />}
-                        {props.isLoading ? null : choosing ? (
+                        {props.isLoading ? null : step === 'heroes' ? (
+                            <AdventureHeroSelection back={() => setStep('mode')} start={hero => launch({kind:'adventure',hero})} />
+                        ) : choosing ? (
                             <ArenaSelection size={size} onSize={setSize} back={() => setStep("mode")} onPlay={configuration => launch({kind:"new", configuration})} />
                         ) : step === "mode" ? (
-                            <ModeSelection back={() => setStep("menu")} next={() => setStep("arena")} />
+                            <ModeSelection adventure={() => setStep('heroes')} back={() => setStep("menu")} next={() => setStep("arena")} />
                         ) : <>
                         {props.saveFailed && <Typography role="alert" color="error.light" align="center">
                             Não foi possível salvar a nova partida. Verifique o espaço disponível no navegador e tente novamente.

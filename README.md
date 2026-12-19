@@ -4,6 +4,12 @@ A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item 
 
 Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. Tap either doorway to call the heroes outside or send them back inside. Ring the merchant’s bell to refresh recruits and tap the battle standard to fight. [Screenshots and interaction video](docs/evidence/gri-173/README.md).
 
+## Adventure training (desktop)
+
+Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, and click **Iniciar aventura**. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Keep aiming while retreating, and use stone walls to break line of sight. Head east to find the skeletons and their archer.
+
+**Esc** pauses or resumes. Leaving the window pauses play until you resume. Press **R** after victory or defeat to retry. Training is temporary and leaves your Infinite Tower save intact.
+
 ## TL;DR
 
 Build a team, place them on a tactical grid, and hit Space to watch the chaos.

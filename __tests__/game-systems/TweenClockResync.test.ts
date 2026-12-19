@@ -153,7 +153,7 @@ describe("TweenClockResync", () => {
         const game = readFileSync("src/game/scenes/Game.ts", "utf8")
         const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
         expect(create).toContain("this.installTweenClockResync()")
-        const install = game.slice(game.indexOf("    private installTweenClockResync() {"), game.indexOf("    private hasLivePlayerTeam() {"))
+        const install = game.slice(game.indexOf("    protected installTweenClockResync() {"), game.indexOf("    private hasLivePlayerTeam() {"))
         expect(install).toContain("new TweenClockResync(this.game.events, () => this.tweens)")
         expect(install).toContain("resync.bindLifecycle(this.sys.events)")
     })

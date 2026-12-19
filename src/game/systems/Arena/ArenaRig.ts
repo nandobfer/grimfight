@@ -25,7 +25,7 @@ export class ArenaRig {
         const key = compositionKey(this.geometry, v)
         this.validate(v)
         if (this.current?.key === key) return this.current.image
-        const plan = compose(this.geometry, v)
+        const plan = compose(this.geometry, v, this.scene.usesBoard !== false)
         const image = renderArena(this.scene, this.geometry, key, plan)
         let fx: ArenaAtmosphere | undefined
         try {
