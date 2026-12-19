@@ -6,7 +6,7 @@ import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
 import { compose } from "../../src/game/systems/Arena/ArenaComposition"
 import { resolveGraphicsProfile } from "../../src/game/systems/Graphics/GraphicsQuality"
 
-it("limits animated layers and keeps lava visible even at rest", () => {
+it.each(["infernal-throne", "frozen-cathedral"] as const)("limits animated layers and keeps architecture visible at rest: %s", (theme) => {
     class Sprite {
         visible = false
         active = false
@@ -42,7 +42,7 @@ it("limits animated layers and keeps lava visible even at rest", () => {
             },
         },
     } as unknown as Game
-    const plan = compose(new ArenaGeometry(classic), { theme: "infernal-throne", seed: 8 })
+    const plan = compose(new ArenaGeometry(classic), { theme, seed: 8 })
     const fx = new ArenaAtmosphere(scene, plan)
     const counts = (["low", "normal", "high"] as const).map((p) => {
         fx.applyGraphicsProfile(resolveGraphicsProfile(p, { webgl: false }))

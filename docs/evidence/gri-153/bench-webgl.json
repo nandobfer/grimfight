@@ -1,0 +1,5007 @@
+{
+  "dark-dungeon": {
+    "ms": 0.2999997138977051,
+    "load": [
+      20.23,
+      1.29
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "combat": {
+      "simulatedMs": 4000,
+      "events": [
+        [
+          31,
+          12,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          31,
+          0,
+          "takeDamage",
+          12,
+          13.611043853673355
+        ],
+        [
+          31,
+          14,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          31,
+          1,
+          "takeDamage",
+          14,
+          18.62603732164627
+        ],
+        [
+          32,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          32,
+          14,
+          "takeDamage",
+          1,
+          31.35130846570246
+        ],
+        [
+          32,
+          1,
+          "heal",
+          14,
+          3.135130846570246
+        ],
+        [
+          39,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          39,
+          20,
+          "takeDamage",
+          2,
+          18.05025724787265
+        ],
+        [
+          42,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          42,
+          12,
+          "takeDamage",
+          0,
+          19.372305878810582
+        ],
+        [
+          42,
+          6,
+          "heal",
+          12,
+          1.9372305878810583
+        ],
+        [
+          49,
+          0,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          49,
+          12,
+          "takeDamage",
+          0,
+          44.819289442151785
+        ],
+        [
+          49,
+          0,
+          "heal",
+          12,
+          8.963857888430358
+        ],
+        [
+          49,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          49,
+          20,
+          "takeDamage",
+          2,
+          34.721197647973895
+        ],
+        [
+          60,
+          20,
+          "takeDamage",
+          2,
+          175.71825251430275
+        ],
+        [
+          60,
+          3,
+          "heal",
+          20,
+          17.571825251430276
+        ],
+        [
+          68,
+          7,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          68,
+          14,
+          "takeDamage",
+          1,
+          48.61114372499287
+        ],
+        [
+          70,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          70,
+          14,
+          "takeDamage",
+          1,
+          34.45788608887233
+        ],
+        [
+          70,
+          1,
+          "heal",
+          14,
+          3.445788608887233
+        ],
+        [
+          70,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          70,
+          1,
+          "takeDamage",
+          14,
+          28.23633614333356
+        ],
+        [
+          77,
+          15,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          77,
+          1,
+          "takeDamage",
+          14,
+          26.47033505243573
+        ],
+        [
+          77,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          77,
+          12,
+          "takeDamage",
+          0,
+          16.05870082844049
+        ],
+        [
+          77,
+          6,
+          "heal",
+          12,
+          1.605870082844049
+        ],
+        [
+          79,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          79,
+          1,
+          "takeDamage",
+          14,
+          36.22313536907312
+        ],
+        [
+          81,
+          20,
+          "onAttackLand",
+          2,
+          null
+        ],
+        [
+          81,
+          2,
+          "takeDamage",
+          20,
+          29.591102450269094
+        ],
+        [
+          84,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          84,
+          20,
+          "takeDamage",
+          2,
+          17.372805183939636
+        ],
+        [
+          84,
+          3,
+          "heal",
+          20,
+          1.7372805183939637
+        ],
+        [
+          87,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          87,
+          0,
+          "takeDamage",
+          12,
+          17.65438729510009
+        ],
+        [
+          88,
+          4,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          88,
+          14,
+          "takeDamage",
+          1,
+          50.24626190509648
+        ],
+        [
+          92,
+          17,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          92,
+          4,
+          "takeDamage",
+          13,
+          25.43329595558164
+        ],
+        [
+          92,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          92,
+          20,
+          "takeDamage",
+          2,
+          23.25882008522749
+        ],
+        [
+          101,
+          12,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          101,
+          0,
+          "takeDamage",
+          12,
+          16.02086304794237
+        ],
+        [
+          102,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          102,
+          20,
+          "takeDamage",
+          2,
+          12.989859066903591
+        ],
+        [
+          110,
+          1,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          110,
+          15,
+          "takeDamage",
+          1,
+          53.700789880938835
+        ],
+        [
+          110,
+          1,
+          "heal",
+          15,
+          5.3700789880938835
+        ],
+        [
+          112,
+          12,
+          "takeDamage",
+          0,
+          56.46327103655785
+        ],
+        [
+          112,
+          6,
+          "heal",
+          12,
+          5.646327103655786
+        ],
+        [
+          116,
+          4,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          116,
+          13,
+          "takeDamage",
+          0,
+          26.293643049895763
+        ],
+        [
+          121,
+          1,
+          "takeDamage",
+          15,
+          22.053533309251
+        ],
+        [
+          121,
+          12,
+          "heal",
+          0,
+          22.053533309251
+        ],
+        [
+          124,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          124,
+          20,
+          "takeDamage",
+          2,
+          17.580858293920755
+        ],
+        [
+          129,
+          0,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          129,
+          12,
+          "takeDamage",
+          0,
+          74.56308251619339
+        ],
+        [
+          129,
+          0,
+          "heal",
+          12,
+          14.912616503238679
+        ],
+        [
+          129,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          129,
+          20,
+          "takeDamage",
+          2,
+          34.523476283065975
+        ],
+        [
+          131,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          131,
+          20,
+          "takeDamage",
+          2,
+          18.216882896237077
+        ],
+        [
+          131,
+          3,
+          "heal",
+          20,
+          1.8216882896237079
+        ],
+        [
+          137,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          137,
+          0,
+          "takeDamage",
+          12,
+          16.936489984605714
+        ],
+        [
+          137,
+          15,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          137,
+          1,
+          "takeDamage",
+          15,
+          20.387834696747472
+        ],
+        [
+          139,
+          16,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          139,
+          0,
+          "takeDamage",
+          12,
+          30.112276614913586
+        ],
+        [
+          145,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          145,
+          20,
+          "takeDamage",
+          2,
+          25.188420991785826
+        ],
+        [
+          147,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          147,
+          12,
+          "takeDamage",
+          0,
+          20.669441876001656
+        ],
+        [
+          147,
+          6,
+          "heal",
+          12,
+          2.0669441876001655
+        ],
+        [
+          147,
+          12,
+          "die",
+          0,
+          null
+        ],
+        [
+          150,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          150,
+          1,
+          "takeDamage",
+          15,
+          33.176148183779986
+        ],
+        [
+          153,
+          7,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          153,
+          15,
+          "takeDamage",
+          1,
+          55.40408971253783
+        ],
+        [
+          159,
+          1,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          159,
+          15,
+          "takeDamage",
+          1,
+          33.09349996317178
+        ],
+        [
+          159,
+          1,
+          "heal",
+          15,
+          3.309349996317178
+        ],
+        [
+          159,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          159,
+          1,
+          "takeDamage",
+          15,
+          58.034768862369425
+        ],
+        [
+          159,
+          20,
+          "takeDamage",
+          2,
+          38.93928633630276
+        ],
+        [
+          161,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          161,
+          20,
+          "takeDamage",
+          2,
+          12.822542642243207
+        ],
+        [
+          165,
+          1,
+          "takeDamage",
+          15,
+          20.43369857797067
+        ],
+        [
+          165,
+          15,
+          "heal",
+          1,
+          20.43369857797067
+        ],
+        [
+          165,
+          15,
+          "takeDamage",
+          1,
+          46.522271476686
+        ],
+        [
+          166,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          166,
+          20,
+          "takeDamage",
+          2,
+          21.803162736818194
+        ],
+        [
+          169,
+          4,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          169,
+          13,
+          "takeDamage",
+          0,
+          45.879056033603845
+        ],
+        [
+          171,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          171,
+          20,
+          "takeDamage",
+          2,
+          20.97537381146103
+        ],
+        [
+          171,
+          3,
+          "heal",
+          20,
+          2.097537381146103
+        ],
+        [
+          173,
+          17,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          173,
+          4,
+          "takeDamage",
+          13,
+          30.376313598486536
+        ],
+        [
+          179,
+          14,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          179,
+          1,
+          "takeDamage",
+          14,
+          19.528324379223616
+        ],
+        [
+          182,
+          20,
+          "onAttackLand",
+          2,
+          null
+        ],
+        [
+          182,
+          2,
+          "takeDamage",
+          20,
+          56.16044721506473
+        ],
+        [
+          186,
+          6,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          186,
+          13,
+          "takeDamage",
+          0,
+          15.605317362584174
+        ],
+        [
+          186,
+          6,
+          "heal",
+          13,
+          1.5605317362584175
+        ],
+        [
+          192,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          192,
+          14,
+          "takeDamage",
+          1,
+          35.114193758694455
+        ],
+        [
+          192,
+          1,
+          "heal",
+          14,
+          3.511419375869446
+        ],
+        [
+          196,
+          0,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          196,
+          13,
+          "takeDamage",
+          0,
+          46.07353961467743
+        ],
+        [
+          196,
+          0,
+          "heal",
+          13,
+          9.214707922935487
+        ],
+        [
+          198,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          198,
+          20,
+          "takeDamage",
+          2,
+          25.119416414760053
+        ],
+        [
+          202,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          202,
+          20,
+          "takeDamage",
+          2,
+          19.539374290034175
+        ],
+        [
+          202,
+          20,
+          "takeDamage",
+          2,
+          43.538253591395915
+        ],
+        [
+          202,
+          14,
+          "takeDamage",
+          1,
+          24.465183469001204
+        ],
+        [
+          202,
+          19,
+          "takeDamage",
+          1,
+          7.321376837790012
+        ],
+        [
+          202,
+          17,
+          "takeDamage",
+          1,
+          2.53652443701867
+        ],
+        [
+          204,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          204,
+          20,
+          "takeDamage",
+          2,
+          20.79579475298524
+        ],
+        [
+          204,
+          3,
+          "heal",
+          20,
+          2.0795794752985244
+        ],
+        [
+          207,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          207,
+          0,
+          "takeDamage",
+          13,
+          17.9796451828098
+        ],
+        [
+          209,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          209,
+          20,
+          "takeDamage",
+          2,
+          35.807369962334626
+        ],
+        [
+          210,
+          1,
+          "takeDamage",
+          13,
+          25.005441699709984
+        ],
+        [
+          210,
+          13,
+          "heal",
+          0,
+          25.005441699709984
+        ],
+        [
+          210,
+          13,
+          "takeDamage",
+          0,
+          155.26535835117102
+        ],
+        [
+          210,
+          13,
+          "die",
+          0,
+          null
+        ],
+        [
+          227,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          227,
+          1,
+          "takeDamage",
+          -1,
+          35.717890439916786
+        ],
+        [
+          229,
+          14,
+          "takeDamage",
+          1,
+          49.23509914847091
+        ],
+        [
+          229,
+          15,
+          "takeDamage",
+          1,
+          54.208334250375636
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          10.841666850075129
+        ],
+        [
+          229,
+          19,
+          "takeDamage",
+          1,
+          46.99423730769195
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.39884746153839
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.839923994522543
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.339434534683823
+        ],
+        [
+          230,
+          20,
+          "takeDamage",
+          2,
+          29.574899671259338
+        ],
+        [
+          235,
+          19,
+          "takeDamage",
+          1,
+          47.094266820792114
+        ],
+        [
+          235,
+          6,
+          "heal",
+          15,
+          4.7094266820792114
+        ],
+        [
+          235,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          235,
+          1,
+          "takeDamage",
+          15,
+          37.49540495109094
+        ],
+        [
+          239,
+          10,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          239,
+          20,
+          "takeDamage",
+          2,
+          16.192316144239157
+        ],
+        [
+          240,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          240,
+          20,
+          "takeDamage",
+          2,
+          44.88579591289163
+        ],
+        [
+          240,
+          15,
+          "takeDamage",
+          1,
+          75.07043658290058
+        ],
+        [
+          240,
+          14,
+          "takeDamage",
+          1,
+          56.047728848643594
+        ],
+        [
+          244,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          244,
+          20,
+          "takeDamage",
+          2,
+          22.796463947743177
+        ],
+        [
+          244,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          244,
+          20,
+          "takeDamage",
+          2,
+          17.405938843265176
+        ],
+        [
+          250,
+          16,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          250,
+          0,
+          "takeDamage",
+          19,
+          27.20853244506335
+        ],
+        [
+          251,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          251,
+          20,
+          "takeDamage",
+          2,
+          46.17046214461327
+        ],
+        [
+          251,
+          3,
+          "heal",
+          20,
+          4.617046214461327
+        ],
+        [
+          251,
+          20,
+          "takeDamage",
+          2,
+          9.234092428922654
+        ],
+        [
+          251,
+          3,
+          "heal",
+          20,
+          0.9234092428922654
+        ],
+        [
+          255,
+          1,
+          "takeDamage",
+          19,
+          23.68843284920863
+        ],
+        [
+          255,
+          20,
+          "heal",
+          2,
+          23.68843284920863
+        ],
+        [
+          259,
+          16,
+          "takeDamage",
+          0,
+          40.29846438695677
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          8.059692877391354
+        ],
+        [
+          259,
+          17,
+          "takeDamage",
+          1,
+          55.842551805544645
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          11.168510361108929
+        ],
+        [
+          259,
+          18,
+          "takeDamage",
+          1,
+          47.1116980954539
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          9.422339619090781
+        ],
+        [
+          259,
+          19,
+          "takeDamage",
+          1,
+          43.86570746451616
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          8.773141492903234
+        ]
+      ],
+      "creatures": 29,
+      "projectiles": 0
+    },
+    "idle": {
+      "active": 4,
+      "visible": 4,
+      "rooms": 1,
+      "textures": 192,
+      "objects": 228,
+      "registered": 10,
+      "rendered": 10,
+      "fixed": 4,
+      "torchObjects": 4,
+      "scene": 73,
+      "bus": 80
+    },
+    "swaps": [],
+    "histogram": {
+      "6": 22,
+      "7": 59,
+      "8": 75,
+      "9": 38,
+      "10": 46
+    },
+    "fixedHistogram": {
+      "4": 240
+    },
+    "elapsed": 156768,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 1.5306737451823638
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 3.343382088693397,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 653.3070833333334
+      },
+      "p95": {
+        "status": "measured",
+        "value": 1299.8999999999942
+      },
+      "p99": {
+        "status": "measured",
+        "value": 2466.600000000006
+      },
+      "max": {
+        "status": "measured",
+        "value": 3349.899999999994
+      },
+      "samples": 240
+    },
+    "renderCpu": {
+      "average": {
+        "status": "measured",
+        "value": 13.64458332657814,
+        "note": "CPU time to submit the frame; WebGL executes asynchronously"
+      },
+      "p95": {
+        "status": "measured",
+        "value": 62.5,
+        "note": "CPU time to submit the frame; WebGL executes asynchronously"
+      }
+    },
+    "counts": {
+      "creatures": {
+        "status": "measured",
+        "value": 29,
+        "note": "Creature objects on the display list (alive or dead, any team)"
+      },
+      "playerCreatures": {
+        "status": "measured",
+        "value": 14
+      },
+      "enemyCreatures": {
+        "status": "measured",
+        "value": 13
+      },
+      "projectiles": {
+        "status": "measured",
+        "value": 0
+      },
+      "displayObjects": {
+        "status": "measured",
+        "value": 337
+      },
+      "updateListObjects": {
+        "status": "measured",
+        "value": 68
+      },
+      "physicsBodies": {
+        "status": "measured",
+        "value": 45
+      },
+      "colliders": {
+        "status": "measured",
+        "value": 10
+      },
+      "timers": {
+        "status": "measured",
+        "value": 14
+      },
+      "tweens": {
+        "status": "measured",
+        "value": 51
+      },
+      "preUpdateListeners": {
+        "status": "measured",
+        "value": 4
+      },
+      "updateListeners": {
+        "status": "measured",
+        "value": 8
+      },
+      "postUpdateListeners": {
+        "status": "measured",
+        "value": 2
+      },
+      "eventBusListeners": {
+        "status": "measured",
+        "value": 80
+      },
+      "sceneEventListeners": {
+        "status": "measured",
+        "value": 77
+      },
+      "creatureListeners": {
+        "status": "measured",
+        "value": 289,
+        "note": "listeners on Creature objects of the display list"
+      },
+      "modifierScopes": {
+        "status": "measured",
+        "value": 17,
+        "note": "item, trait and aura resource scopes held by those creatures"
+      },
+      "lights": {
+        "status": "measured",
+        "value": 9
+      },
+      "dynamicLights": {
+        "status": "measured",
+        "value": 5,
+        "note": "FX/projectile lights within the graphics preset budget"
+      },
+      "postFxObjects": {
+        "status": "measured",
+        "value": 1,
+        "note": "display objects with a post FX (glow) attached"
+      },
+      "particleEmitters": {
+        "status": "measured",
+        "value": 3,
+        "note": "particle emitters on the display list"
+      },
+      "aliveParticles": {
+        "status": "measured",
+        "value": 24,
+        "note": "alive particles of those emitters"
+      },
+      "textures": {
+        "status": "measured",
+        "value": 278
+      },
+      "inventoryItems": {
+        "status": "measured",
+        "value": 4
+      }
+    },
+    "memory": {
+      "textureRgbaBytes": {
+        "status": "estimated",
+        "value": 152443464,
+        "note": "282 sources, width × height × 4; excludes mipmaps and driver memory"
+      },
+      "heapUsedBytes": {
+        "status": "measured",
+        "value": 109000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapTotalBytes": {
+        "status": "measured",
+        "value": 123000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapLimitBytes": {
+        "status": "measured",
+        "value": 3760000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      }
+    }
+  },
+  "infernal-throne": {
+    "ms": 96.09999990463257,
+    "load": [
+      1.09,
+      8.88
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "combat": {
+      "simulatedMs": 4000,
+      "events": [
+        [
+          31,
+          12,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          31,
+          0,
+          "takeDamage",
+          12,
+          13.611043853673355
+        ],
+        [
+          31,
+          14,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          31,
+          1,
+          "takeDamage",
+          14,
+          18.62603732164627
+        ],
+        [
+          32,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          32,
+          14,
+          "takeDamage",
+          1,
+          31.35130846570246
+        ],
+        [
+          32,
+          1,
+          "heal",
+          14,
+          3.135130846570246
+        ],
+        [
+          39,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          39,
+          20,
+          "takeDamage",
+          2,
+          18.05025724787265
+        ],
+        [
+          42,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          42,
+          12,
+          "takeDamage",
+          0,
+          19.372305878810582
+        ],
+        [
+          42,
+          6,
+          "heal",
+          12,
+          1.9372305878810583
+        ],
+        [
+          49,
+          0,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          49,
+          12,
+          "takeDamage",
+          0,
+          44.819289442151785
+        ],
+        [
+          49,
+          0,
+          "heal",
+          12,
+          8.963857888430358
+        ],
+        [
+          49,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          49,
+          20,
+          "takeDamage",
+          2,
+          34.721197647973895
+        ],
+        [
+          60,
+          20,
+          "takeDamage",
+          2,
+          175.71825251430275
+        ],
+        [
+          60,
+          3,
+          "heal",
+          20,
+          17.571825251430276
+        ],
+        [
+          68,
+          7,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          68,
+          14,
+          "takeDamage",
+          1,
+          48.61114372499287
+        ],
+        [
+          70,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          70,
+          14,
+          "takeDamage",
+          1,
+          34.45788608887233
+        ],
+        [
+          70,
+          1,
+          "heal",
+          14,
+          3.445788608887233
+        ],
+        [
+          70,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          70,
+          1,
+          "takeDamage",
+          14,
+          28.23633614333356
+        ],
+        [
+          77,
+          15,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          77,
+          1,
+          "takeDamage",
+          14,
+          26.47033505243573
+        ],
+        [
+          77,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          77,
+          12,
+          "takeDamage",
+          0,
+          16.05870082844049
+        ],
+        [
+          77,
+          6,
+          "heal",
+          12,
+          1.605870082844049
+        ],
+        [
+          79,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          79,
+          1,
+          "takeDamage",
+          14,
+          36.22313536907312
+        ],
+        [
+          81,
+          20,
+          "onAttackLand",
+          2,
+          null
+        ],
+        [
+          81,
+          2,
+          "takeDamage",
+          20,
+          29.591102450269094
+        ],
+        [
+          84,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          84,
+          20,
+          "takeDamage",
+          2,
+          17.372805183939636
+        ],
+        [
+          84,
+          3,
+          "heal",
+          20,
+          1.7372805183939637
+        ],
+        [
+          87,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          87,
+          0,
+          "takeDamage",
+          12,
+          17.65438729510009
+        ],
+        [
+          88,
+          4,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          88,
+          14,
+          "takeDamage",
+          1,
+          50.24626190509648
+        ],
+        [
+          92,
+          17,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          92,
+          4,
+          "takeDamage",
+          13,
+          25.43329595558164
+        ],
+        [
+          92,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          92,
+          20,
+          "takeDamage",
+          2,
+          23.25882008522749
+        ],
+        [
+          101,
+          12,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          101,
+          0,
+          "takeDamage",
+          12,
+          16.02086304794237
+        ],
+        [
+          102,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          102,
+          20,
+          "takeDamage",
+          2,
+          12.989859066903591
+        ],
+        [
+          110,
+          1,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          110,
+          15,
+          "takeDamage",
+          1,
+          53.700789880938835
+        ],
+        [
+          110,
+          1,
+          "heal",
+          15,
+          5.3700789880938835
+        ],
+        [
+          112,
+          12,
+          "takeDamage",
+          0,
+          56.46327103655785
+        ],
+        [
+          112,
+          6,
+          "heal",
+          12,
+          5.646327103655786
+        ],
+        [
+          116,
+          4,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          116,
+          13,
+          "takeDamage",
+          0,
+          26.293643049895763
+        ],
+        [
+          121,
+          1,
+          "takeDamage",
+          15,
+          22.053533309251
+        ],
+        [
+          121,
+          12,
+          "heal",
+          0,
+          22.053533309251
+        ],
+        [
+          124,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          124,
+          20,
+          "takeDamage",
+          2,
+          17.580858293920755
+        ],
+        [
+          129,
+          0,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          129,
+          12,
+          "takeDamage",
+          0,
+          74.56308251619339
+        ],
+        [
+          129,
+          0,
+          "heal",
+          12,
+          14.912616503238679
+        ],
+        [
+          129,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          129,
+          20,
+          "takeDamage",
+          2,
+          34.523476283065975
+        ],
+        [
+          131,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          131,
+          20,
+          "takeDamage",
+          2,
+          18.216882896237077
+        ],
+        [
+          131,
+          3,
+          "heal",
+          20,
+          1.8216882896237079
+        ],
+        [
+          137,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          137,
+          0,
+          "takeDamage",
+          12,
+          16.936489984605714
+        ],
+        [
+          137,
+          15,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          137,
+          1,
+          "takeDamage",
+          15,
+          20.387834696747472
+        ],
+        [
+          139,
+          16,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          139,
+          0,
+          "takeDamage",
+          12,
+          30.112276614913586
+        ],
+        [
+          145,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          145,
+          20,
+          "takeDamage",
+          2,
+          25.188420991785826
+        ],
+        [
+          147,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          147,
+          12,
+          "takeDamage",
+          0,
+          20.669441876001656
+        ],
+        [
+          147,
+          6,
+          "heal",
+          12,
+          2.0669441876001655
+        ],
+        [
+          147,
+          12,
+          "die",
+          0,
+          null
+        ],
+        [
+          150,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          150,
+          1,
+          "takeDamage",
+          15,
+          33.176148183779986
+        ],
+        [
+          153,
+          7,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          153,
+          15,
+          "takeDamage",
+          1,
+          55.40408971253783
+        ],
+        [
+          159,
+          1,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          159,
+          15,
+          "takeDamage",
+          1,
+          33.09349996317178
+        ],
+        [
+          159,
+          1,
+          "heal",
+          15,
+          3.309349996317178
+        ],
+        [
+          159,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          159,
+          1,
+          "takeDamage",
+          15,
+          58.034768862369425
+        ],
+        [
+          159,
+          20,
+          "takeDamage",
+          2,
+          38.93928633630276
+        ],
+        [
+          161,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          161,
+          20,
+          "takeDamage",
+          2,
+          12.822542642243207
+        ],
+        [
+          165,
+          1,
+          "takeDamage",
+          15,
+          20.43369857797067
+        ],
+        [
+          165,
+          15,
+          "heal",
+          1,
+          20.43369857797067
+        ],
+        [
+          165,
+          15,
+          "takeDamage",
+          1,
+          46.522271476686
+        ],
+        [
+          166,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          166,
+          20,
+          "takeDamage",
+          2,
+          21.803162736818194
+        ],
+        [
+          169,
+          4,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          169,
+          13,
+          "takeDamage",
+          0,
+          45.879056033603845
+        ],
+        [
+          171,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          171,
+          20,
+          "takeDamage",
+          2,
+          20.97537381146103
+        ],
+        [
+          171,
+          3,
+          "heal",
+          20,
+          2.097537381146103
+        ],
+        [
+          173,
+          17,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          173,
+          4,
+          "takeDamage",
+          13,
+          30.376313598486536
+        ],
+        [
+          179,
+          14,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          179,
+          1,
+          "takeDamage",
+          14,
+          19.528324379223616
+        ],
+        [
+          182,
+          20,
+          "onAttackLand",
+          2,
+          null
+        ],
+        [
+          182,
+          2,
+          "takeDamage",
+          20,
+          56.16044721506473
+        ],
+        [
+          186,
+          6,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          186,
+          13,
+          "takeDamage",
+          0,
+          15.605317362584174
+        ],
+        [
+          186,
+          6,
+          "heal",
+          13,
+          1.5605317362584175
+        ],
+        [
+          192,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          192,
+          14,
+          "takeDamage",
+          1,
+          35.114193758694455
+        ],
+        [
+          192,
+          1,
+          "heal",
+          14,
+          3.511419375869446
+        ],
+        [
+          196,
+          0,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          196,
+          13,
+          "takeDamage",
+          0,
+          46.07353961467743
+        ],
+        [
+          196,
+          0,
+          "heal",
+          13,
+          9.214707922935487
+        ],
+        [
+          198,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          198,
+          20,
+          "takeDamage",
+          2,
+          25.119416414760053
+        ],
+        [
+          202,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          202,
+          20,
+          "takeDamage",
+          2,
+          19.539374290034175
+        ],
+        [
+          202,
+          20,
+          "takeDamage",
+          2,
+          43.538253591395915
+        ],
+        [
+          202,
+          14,
+          "takeDamage",
+          1,
+          24.465183469001204
+        ],
+        [
+          202,
+          19,
+          "takeDamage",
+          1,
+          7.321376837790012
+        ],
+        [
+          202,
+          17,
+          "takeDamage",
+          1,
+          2.53652443701867
+        ],
+        [
+          204,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          204,
+          20,
+          "takeDamage",
+          2,
+          20.79579475298524
+        ],
+        [
+          204,
+          3,
+          "heal",
+          20,
+          2.0795794752985244
+        ],
+        [
+          207,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          207,
+          0,
+          "takeDamage",
+          13,
+          17.9796451828098
+        ],
+        [
+          209,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          209,
+          20,
+          "takeDamage",
+          2,
+          35.807369962334626
+        ],
+        [
+          210,
+          1,
+          "takeDamage",
+          13,
+          25.005441699709984
+        ],
+        [
+          210,
+          13,
+          "heal",
+          0,
+          25.005441699709984
+        ],
+        [
+          210,
+          13,
+          "takeDamage",
+          0,
+          155.26535835117102
+        ],
+        [
+          210,
+          13,
+          "die",
+          0,
+          null
+        ],
+        [
+          227,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          227,
+          1,
+          "takeDamage",
+          -1,
+          35.717890439916786
+        ],
+        [
+          229,
+          14,
+          "takeDamage",
+          1,
+          49.23509914847091
+        ],
+        [
+          229,
+          15,
+          "takeDamage",
+          1,
+          54.208334250375636
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          10.841666850075129
+        ],
+        [
+          229,
+          19,
+          "takeDamage",
+          1,
+          46.99423730769195
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.39884746153839
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.839923994522543
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.339434534683823
+        ],
+        [
+          230,
+          20,
+          "takeDamage",
+          2,
+          29.574899671259338
+        ],
+        [
+          235,
+          19,
+          "takeDamage",
+          1,
+          47.094266820792114
+        ],
+        [
+          235,
+          6,
+          "heal",
+          15,
+          4.7094266820792114
+        ],
+        [
+          235,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          235,
+          1,
+          "takeDamage",
+          15,
+          37.49540495109094
+        ],
+        [
+          239,
+          10,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          239,
+          20,
+          "takeDamage",
+          2,
+          16.192316144239157
+        ],
+        [
+          240,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          240,
+          20,
+          "takeDamage",
+          2,
+          44.88579591289163
+        ],
+        [
+          240,
+          15,
+          "takeDamage",
+          1,
+          75.07043658290058
+        ],
+        [
+          240,
+          14,
+          "takeDamage",
+          1,
+          56.047728848643594
+        ],
+        [
+          244,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          244,
+          20,
+          "takeDamage",
+          2,
+          22.796463947743177
+        ],
+        [
+          244,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          244,
+          20,
+          "takeDamage",
+          2,
+          17.405938843265176
+        ],
+        [
+          250,
+          16,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          250,
+          0,
+          "takeDamage",
+          19,
+          27.20853244506335
+        ],
+        [
+          251,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          251,
+          20,
+          "takeDamage",
+          2,
+          46.17046214461327
+        ],
+        [
+          251,
+          3,
+          "heal",
+          20,
+          4.617046214461327
+        ],
+        [
+          251,
+          20,
+          "takeDamage",
+          2,
+          9.234092428922654
+        ],
+        [
+          251,
+          3,
+          "heal",
+          20,
+          0.9234092428922654
+        ],
+        [
+          255,
+          1,
+          "takeDamage",
+          19,
+          23.68843284920863
+        ],
+        [
+          255,
+          20,
+          "heal",
+          2,
+          23.68843284920863
+        ],
+        [
+          259,
+          16,
+          "takeDamage",
+          0,
+          40.29846438695677
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          8.059692877391354
+        ],
+        [
+          259,
+          17,
+          "takeDamage",
+          1,
+          55.842551805544645
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          11.168510361108929
+        ],
+        [
+          259,
+          18,
+          "takeDamage",
+          1,
+          47.1116980954539
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          9.422339619090781
+        ],
+        [
+          259,
+          19,
+          "takeDamage",
+          1,
+          43.86570746451616
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          8.773141492903234
+        ]
+      ],
+      "creatures": 29,
+      "projectiles": 0
+    },
+    "idle": {
+      "active": 16,
+      "visible": 16,
+      "rooms": 1,
+      "textures": 192,
+      "objects": 240,
+      "registered": 10,
+      "rendered": 10,
+      "fixed": 4,
+      "torchObjects": 4,
+      "scene": 73,
+      "bus": 80
+    },
+    "swaps": [],
+    "histogram": {
+      "6": 22,
+      "7": 59,
+      "8": 75,
+      "9": 38,
+      "10": 46
+    },
+    "fixedHistogram": {
+      "4": 240
+    },
+    "elapsed": 70858.09999990463,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 3.3915646135453437
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 2.6485023262184684,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 294.8491666666667
+      },
+      "p95": {
+        "status": "measured",
+        "value": 433.40000000000146
+      },
+      "p99": {
+        "status": "measured",
+        "value": 583.3999999999942
+      },
+      "max": {
+        "status": "measured",
+        "value": 816.6999999999971
+      },
+      "samples": 240
+    },
+    "renderCpu": {
+      "average": {
+        "status": "measured",
+        "value": 4.514166676998139,
+        "note": "CPU time to submit the frame; WebGL executes asynchronously"
+      },
+      "p95": {
+        "status": "measured",
+        "value": 10,
+        "note": "CPU time to submit the frame; WebGL executes asynchronously"
+      }
+    },
+    "counts": {
+      "creatures": {
+        "status": "measured",
+        "value": 29,
+        "note": "Creature objects on the display list (alive or dead, any team)"
+      },
+      "playerCreatures": {
+        "status": "measured",
+        "value": 14
+      },
+      "enemyCreatures": {
+        "status": "measured",
+        "value": 13
+      },
+      "projectiles": {
+        "status": "measured",
+        "value": 0
+      },
+      "displayObjects": {
+        "status": "measured",
+        "value": 349
+      },
+      "updateListObjects": {
+        "status": "measured",
+        "value": 80
+      },
+      "physicsBodies": {
+        "status": "measured",
+        "value": 45
+      },
+      "colliders": {
+        "status": "measured",
+        "value": 10
+      },
+      "timers": {
+        "status": "measured",
+        "value": 14
+      },
+      "tweens": {
+        "status": "measured",
+        "value": 51
+      },
+      "preUpdateListeners": {
+        "status": "measured",
+        "value": 4
+      },
+      "updateListeners": {
+        "status": "measured",
+        "value": 8
+      },
+      "postUpdateListeners": {
+        "status": "measured",
+        "value": 2
+      },
+      "eventBusListeners": {
+        "status": "measured",
+        "value": 80
+      },
+      "sceneEventListeners": {
+        "status": "measured",
+        "value": 77
+      },
+      "creatureListeners": {
+        "status": "measured",
+        "value": 289,
+        "note": "listeners on Creature objects of the display list"
+      },
+      "modifierScopes": {
+        "status": "measured",
+        "value": 17,
+        "note": "item, trait and aura resource scopes held by those creatures"
+      },
+      "lights": {
+        "status": "measured",
+        "value": 9
+      },
+      "dynamicLights": {
+        "status": "measured",
+        "value": 5,
+        "note": "FX/projectile lights within the graphics preset budget"
+      },
+      "postFxObjects": {
+        "status": "measured",
+        "value": 1,
+        "note": "display objects with a post FX (glow) attached"
+      },
+      "particleEmitters": {
+        "status": "measured",
+        "value": 3,
+        "note": "particle emitters on the display list"
+      },
+      "aliveParticles": {
+        "status": "measured",
+        "value": 24,
+        "note": "alive particles of those emitters"
+      },
+      "textures": {
+        "status": "measured",
+        "value": 278
+      },
+      "inventoryItems": {
+        "status": "measured",
+        "value": 4
+      }
+    },
+    "memory": {
+      "textureRgbaBytes": {
+        "status": "estimated",
+        "value": 152443464,
+        "note": "282 sources, width × height × 4; excludes mipmaps and driver memory"
+      },
+      "heapUsedBytes": {
+        "status": "measured",
+        "value": 139000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapTotalBytes": {
+        "status": "measured",
+        "value": 188000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapLimitBytes": {
+        "status": "measured",
+        "value": 3760000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      }
+    }
+  },
+  "frozen-cathedral": {
+    "ms": 41,
+    "load": [
+      9.29,
+      21.04
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "combat": {
+      "simulatedMs": 4000,
+      "events": [
+        [
+          31,
+          12,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          31,
+          0,
+          "takeDamage",
+          12,
+          13.611043853673355
+        ],
+        [
+          31,
+          14,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          31,
+          1,
+          "takeDamage",
+          14,
+          18.62603732164627
+        ],
+        [
+          32,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          32,
+          14,
+          "takeDamage",
+          1,
+          31.35130846570246
+        ],
+        [
+          32,
+          1,
+          "heal",
+          14,
+          3.135130846570246
+        ],
+        [
+          39,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          39,
+          20,
+          "takeDamage",
+          2,
+          18.05025724787265
+        ],
+        [
+          42,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          42,
+          12,
+          "takeDamage",
+          0,
+          19.372305878810582
+        ],
+        [
+          42,
+          6,
+          "heal",
+          12,
+          1.9372305878810583
+        ],
+        [
+          49,
+          0,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          49,
+          12,
+          "takeDamage",
+          0,
+          44.819289442151785
+        ],
+        [
+          49,
+          0,
+          "heal",
+          12,
+          8.963857888430358
+        ],
+        [
+          49,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          49,
+          20,
+          "takeDamage",
+          2,
+          34.721197647973895
+        ],
+        [
+          60,
+          20,
+          "takeDamage",
+          2,
+          175.71825251430275
+        ],
+        [
+          60,
+          3,
+          "heal",
+          20,
+          17.571825251430276
+        ],
+        [
+          68,
+          7,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          68,
+          14,
+          "takeDamage",
+          1,
+          48.61114372499287
+        ],
+        [
+          70,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          70,
+          14,
+          "takeDamage",
+          1,
+          34.45788608887233
+        ],
+        [
+          70,
+          1,
+          "heal",
+          14,
+          3.445788608887233
+        ],
+        [
+          70,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          70,
+          1,
+          "takeDamage",
+          14,
+          28.23633614333356
+        ],
+        [
+          77,
+          15,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          77,
+          1,
+          "takeDamage",
+          14,
+          26.47033505243573
+        ],
+        [
+          77,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          77,
+          12,
+          "takeDamage",
+          0,
+          16.05870082844049
+        ],
+        [
+          77,
+          6,
+          "heal",
+          12,
+          1.605870082844049
+        ],
+        [
+          79,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          79,
+          1,
+          "takeDamage",
+          14,
+          36.22313536907312
+        ],
+        [
+          81,
+          20,
+          "onAttackLand",
+          2,
+          null
+        ],
+        [
+          81,
+          2,
+          "takeDamage",
+          20,
+          29.591102450269094
+        ],
+        [
+          84,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          84,
+          20,
+          "takeDamage",
+          2,
+          17.372805183939636
+        ],
+        [
+          84,
+          3,
+          "heal",
+          20,
+          1.7372805183939637
+        ],
+        [
+          87,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          87,
+          0,
+          "takeDamage",
+          12,
+          17.65438729510009
+        ],
+        [
+          88,
+          4,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          88,
+          14,
+          "takeDamage",
+          1,
+          50.24626190509648
+        ],
+        [
+          92,
+          17,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          92,
+          4,
+          "takeDamage",
+          13,
+          25.43329595558164
+        ],
+        [
+          92,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          92,
+          20,
+          "takeDamage",
+          2,
+          23.25882008522749
+        ],
+        [
+          101,
+          12,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          101,
+          0,
+          "takeDamage",
+          12,
+          16.02086304794237
+        ],
+        [
+          102,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          102,
+          20,
+          "takeDamage",
+          2,
+          12.989859066903591
+        ],
+        [
+          110,
+          1,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          110,
+          15,
+          "takeDamage",
+          1,
+          53.700789880938835
+        ],
+        [
+          110,
+          1,
+          "heal",
+          15,
+          5.3700789880938835
+        ],
+        [
+          112,
+          12,
+          "takeDamage",
+          0,
+          56.46327103655785
+        ],
+        [
+          112,
+          6,
+          "heal",
+          12,
+          5.646327103655786
+        ],
+        [
+          116,
+          4,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          116,
+          13,
+          "takeDamage",
+          0,
+          26.293643049895763
+        ],
+        [
+          121,
+          1,
+          "takeDamage",
+          15,
+          22.053533309251
+        ],
+        [
+          121,
+          12,
+          "heal",
+          0,
+          22.053533309251
+        ],
+        [
+          124,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          124,
+          20,
+          "takeDamage",
+          2,
+          17.580858293920755
+        ],
+        [
+          129,
+          0,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          129,
+          12,
+          "takeDamage",
+          0,
+          74.56308251619339
+        ],
+        [
+          129,
+          0,
+          "heal",
+          12,
+          14.912616503238679
+        ],
+        [
+          129,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          129,
+          20,
+          "takeDamage",
+          2,
+          34.523476283065975
+        ],
+        [
+          131,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          131,
+          20,
+          "takeDamage",
+          2,
+          18.216882896237077
+        ],
+        [
+          131,
+          3,
+          "heal",
+          20,
+          1.8216882896237079
+        ],
+        [
+          137,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          137,
+          0,
+          "takeDamage",
+          12,
+          16.936489984605714
+        ],
+        [
+          137,
+          15,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          137,
+          1,
+          "takeDamage",
+          15,
+          20.387834696747472
+        ],
+        [
+          139,
+          16,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          139,
+          0,
+          "takeDamage",
+          12,
+          30.112276614913586
+        ],
+        [
+          145,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          145,
+          20,
+          "takeDamage",
+          2,
+          25.188420991785826
+        ],
+        [
+          147,
+          6,
+          "onAttackLand",
+          12,
+          null
+        ],
+        [
+          147,
+          12,
+          "takeDamage",
+          0,
+          20.669441876001656
+        ],
+        [
+          147,
+          6,
+          "heal",
+          12,
+          2.0669441876001655
+        ],
+        [
+          147,
+          12,
+          "die",
+          0,
+          null
+        ],
+        [
+          150,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          150,
+          1,
+          "takeDamage",
+          15,
+          33.176148183779986
+        ],
+        [
+          153,
+          7,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          153,
+          15,
+          "takeDamage",
+          1,
+          55.40408971253783
+        ],
+        [
+          159,
+          1,
+          "onAttackLand",
+          15,
+          null
+        ],
+        [
+          159,
+          15,
+          "takeDamage",
+          1,
+          33.09349996317178
+        ],
+        [
+          159,
+          1,
+          "heal",
+          15,
+          3.309349996317178
+        ],
+        [
+          159,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          159,
+          1,
+          "takeDamage",
+          15,
+          58.034768862369425
+        ],
+        [
+          159,
+          20,
+          "takeDamage",
+          2,
+          38.93928633630276
+        ],
+        [
+          161,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          161,
+          20,
+          "takeDamage",
+          2,
+          12.822542642243207
+        ],
+        [
+          165,
+          1,
+          "takeDamage",
+          15,
+          20.43369857797067
+        ],
+        [
+          165,
+          15,
+          "heal",
+          1,
+          20.43369857797067
+        ],
+        [
+          165,
+          15,
+          "takeDamage",
+          1,
+          46.522271476686
+        ],
+        [
+          166,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          166,
+          20,
+          "takeDamage",
+          2,
+          21.803162736818194
+        ],
+        [
+          169,
+          4,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          169,
+          13,
+          "takeDamage",
+          0,
+          45.879056033603845
+        ],
+        [
+          171,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          171,
+          20,
+          "takeDamage",
+          2,
+          20.97537381146103
+        ],
+        [
+          171,
+          3,
+          "heal",
+          20,
+          2.097537381146103
+        ],
+        [
+          173,
+          17,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          173,
+          4,
+          "takeDamage",
+          13,
+          30.376313598486536
+        ],
+        [
+          179,
+          14,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          179,
+          1,
+          "takeDamage",
+          14,
+          19.528324379223616
+        ],
+        [
+          182,
+          20,
+          "onAttackLand",
+          2,
+          null
+        ],
+        [
+          182,
+          2,
+          "takeDamage",
+          20,
+          56.16044721506473
+        ],
+        [
+          186,
+          6,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          186,
+          13,
+          "takeDamage",
+          0,
+          15.605317362584174
+        ],
+        [
+          186,
+          6,
+          "heal",
+          13,
+          1.5605317362584175
+        ],
+        [
+          192,
+          1,
+          "onAttackLand",
+          14,
+          null
+        ],
+        [
+          192,
+          14,
+          "takeDamage",
+          1,
+          35.114193758694455
+        ],
+        [
+          192,
+          1,
+          "heal",
+          14,
+          3.511419375869446
+        ],
+        [
+          196,
+          0,
+          "onAttackLand",
+          13,
+          null
+        ],
+        [
+          196,
+          13,
+          "takeDamage",
+          0,
+          46.07353961467743
+        ],
+        [
+          196,
+          0,
+          "heal",
+          13,
+          9.214707922935487
+        ],
+        [
+          198,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          198,
+          20,
+          "takeDamage",
+          2,
+          25.119416414760053
+        ],
+        [
+          202,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          202,
+          20,
+          "takeDamage",
+          2,
+          19.539374290034175
+        ],
+        [
+          202,
+          20,
+          "takeDamage",
+          2,
+          43.538253591395915
+        ],
+        [
+          202,
+          14,
+          "takeDamage",
+          1,
+          24.465183469001204
+        ],
+        [
+          202,
+          19,
+          "takeDamage",
+          1,
+          7.321376837790012
+        ],
+        [
+          202,
+          17,
+          "takeDamage",
+          1,
+          2.53652443701867
+        ],
+        [
+          204,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          204,
+          20,
+          "takeDamage",
+          2,
+          20.79579475298524
+        ],
+        [
+          204,
+          3,
+          "heal",
+          20,
+          2.0795794752985244
+        ],
+        [
+          207,
+          13,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          207,
+          0,
+          "takeDamage",
+          13,
+          17.9796451828098
+        ],
+        [
+          209,
+          2,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          209,
+          20,
+          "takeDamage",
+          2,
+          35.807369962334626
+        ],
+        [
+          210,
+          1,
+          "takeDamage",
+          13,
+          25.005441699709984
+        ],
+        [
+          210,
+          13,
+          "heal",
+          0,
+          25.005441699709984
+        ],
+        [
+          210,
+          13,
+          "takeDamage",
+          0,
+          155.26535835117102
+        ],
+        [
+          210,
+          13,
+          "die",
+          0,
+          null
+        ],
+        [
+          227,
+          18,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          227,
+          1,
+          "takeDamage",
+          -1,
+          35.717890439916786
+        ],
+        [
+          229,
+          14,
+          "takeDamage",
+          1,
+          49.23509914847091
+        ],
+        [
+          229,
+          15,
+          "takeDamage",
+          1,
+          54.208334250375636
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          10.841666850075129
+        ],
+        [
+          229,
+          19,
+          "takeDamage",
+          1,
+          46.99423730769195
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.39884746153839
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.839923994522543
+        ],
+        [
+          229,
+          0,
+          "heal",
+          -1,
+          9.339434534683823
+        ],
+        [
+          230,
+          20,
+          "takeDamage",
+          2,
+          29.574899671259338
+        ],
+        [
+          235,
+          19,
+          "takeDamage",
+          1,
+          47.094266820792114
+        ],
+        [
+          235,
+          6,
+          "heal",
+          15,
+          4.7094266820792114
+        ],
+        [
+          235,
+          19,
+          "onAttackLand",
+          1,
+          null
+        ],
+        [
+          235,
+          1,
+          "takeDamage",
+          15,
+          37.49540495109094
+        ],
+        [
+          239,
+          10,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          239,
+          20,
+          "takeDamage",
+          2,
+          16.192316144239157
+        ],
+        [
+          240,
+          5,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          240,
+          20,
+          "takeDamage",
+          2,
+          44.88579591289163
+        ],
+        [
+          240,
+          15,
+          "takeDamage",
+          1,
+          75.07043658290058
+        ],
+        [
+          240,
+          14,
+          "takeDamage",
+          1,
+          56.047728848643594
+        ],
+        [
+          244,
+          8,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          244,
+          20,
+          "takeDamage",
+          2,
+          22.796463947743177
+        ],
+        [
+          244,
+          11,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          244,
+          20,
+          "takeDamage",
+          2,
+          17.405938843265176
+        ],
+        [
+          250,
+          16,
+          "onAttackLand",
+          0,
+          null
+        ],
+        [
+          250,
+          0,
+          "takeDamage",
+          19,
+          27.20853244506335
+        ],
+        [
+          251,
+          3,
+          "onAttackLand",
+          20,
+          null
+        ],
+        [
+          251,
+          20,
+          "takeDamage",
+          2,
+          46.17046214461327
+        ],
+        [
+          251,
+          3,
+          "heal",
+          20,
+          4.617046214461327
+        ],
+        [
+          251,
+          20,
+          "takeDamage",
+          2,
+          9.234092428922654
+        ],
+        [
+          251,
+          3,
+          "heal",
+          20,
+          0.9234092428922654
+        ],
+        [
+          255,
+          1,
+          "takeDamage",
+          19,
+          23.68843284920863
+        ],
+        [
+          255,
+          20,
+          "heal",
+          2,
+          23.68843284920863
+        ],
+        [
+          259,
+          16,
+          "takeDamage",
+          0,
+          40.29846438695677
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          8.059692877391354
+        ],
+        [
+          259,
+          17,
+          "takeDamage",
+          1,
+          55.842551805544645
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          11.168510361108929
+        ],
+        [
+          259,
+          18,
+          "takeDamage",
+          1,
+          47.1116980954539
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          9.422339619090781
+        ],
+        [
+          259,
+          19,
+          "takeDamage",
+          1,
+          43.86570746451616
+        ],
+        [
+          259,
+          0,
+          "heal",
+          19,
+          8.773141492903234
+        ]
+      ],
+      "creatures": 29,
+      "projectiles": 0
+    },
+    "idle": {
+      "active": 17,
+      "visible": 17,
+      "rooms": 1,
+      "textures": 192,
+      "objects": 241,
+      "registered": 6,
+      "rendered": 6,
+      "fixed": 4,
+      "torchObjects": 4,
+      "scene": 73,
+      "bus": 80
+    },
+    "swaps": [
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 10,
+        "rendered": 10,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 20,
+        "visible": 20,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 240,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      },
+      {
+        "active": 0,
+        "visible": 0,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 228,
+        "registered": 4,
+        "rendered": 4,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 71,
+        "bus": 80
+      },
+      {
+        "active": 17,
+        "visible": 17,
+        "rooms": 1,
+        "textures": 192,
+        "objects": 241,
+        "registered": 6,
+        "rendered": 6,
+        "fixed": 4,
+        "torchObjects": 4,
+        "scene": 73,
+        "bus": 80
+      }
+    ],
+    "histogram": {
+      "6": 22,
+      "7": 59,
+      "8": 75,
+      "9": 38,
+      "10": 46
+    },
+    "fixedHistogram": {
+      "4": 240
+    },
+    "elapsed": 162388.39999961853,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 1.4778916643831188
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 1.9824386402620413,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 676.6395833333333
+      },
+      "p95": {
+        "status": "measured",
+        "value": 1399.9000000000015
+      },
+      "p99": {
+        "status": "measured",
+        "value": 1950
+      },
+      "max": {
+        "status": "measured",
+        "value": 2299.9000000000015
+      },
+      "samples": 240
+    },
+    "renderCpu": {
+      "average": {
+        "status": "measured",
+        "value": 14.237083333730698,
+        "note": "CPU time to submit the frame; WebGL executes asynchronously"
+      },
+      "p95": {
+        "status": "measured",
+        "value": 62.299999713897705,
+        "note": "CPU time to submit the frame; WebGL executes asynchronously"
+      }
+    },
+    "counts": {
+      "creatures": {
+        "status": "measured",
+        "value": 29,
+        "note": "Creature objects on the display list (alive or dead, any team)"
+      },
+      "playerCreatures": {
+        "status": "measured",
+        "value": 14
+      },
+      "enemyCreatures": {
+        "status": "measured",
+        "value": 13
+      },
+      "projectiles": {
+        "status": "measured",
+        "value": 0
+      },
+      "displayObjects": {
+        "status": "measured",
+        "value": 350
+      },
+      "updateListObjects": {
+        "status": "measured",
+        "value": 81
+      },
+      "physicsBodies": {
+        "status": "measured",
+        "value": 45
+      },
+      "colliders": {
+        "status": "measured",
+        "value": 10
+      },
+      "timers": {
+        "status": "measured",
+        "value": 14
+      },
+      "tweens": {
+        "status": "measured",
+        "value": 51
+      },
+      "preUpdateListeners": {
+        "status": "measured",
+        "value": 4
+      },
+      "updateListeners": {
+        "status": "measured",
+        "value": 8
+      },
+      "postUpdateListeners": {
+        "status": "measured",
+        "value": 2
+      },
+      "eventBusListeners": {
+        "status": "measured",
+        "value": 80
+      },
+      "sceneEventListeners": {
+        "status": "measured",
+        "value": 77
+      },
+      "creatureListeners": {
+        "status": "measured",
+        "value": 289,
+        "note": "listeners on Creature objects of the display list"
+      },
+      "modifierScopes": {
+        "status": "measured",
+        "value": 17,
+        "note": "item, trait and aura resource scopes held by those creatures"
+      },
+      "lights": {
+        "status": "measured",
+        "value": 9
+      },
+      "dynamicLights": {
+        "status": "measured",
+        "value": 5,
+        "note": "FX/projectile lights within the graphics preset budget"
+      },
+      "postFxObjects": {
+        "status": "measured",
+        "value": 1,
+        "note": "display objects with a post FX (glow) attached"
+      },
+      "particleEmitters": {
+        "status": "measured",
+        "value": 3,
+        "note": "particle emitters on the display list"
+      },
+      "aliveParticles": {
+        "status": "measured",
+        "value": 24,
+        "note": "alive particles of those emitters"
+      },
+      "textures": {
+        "status": "measured",
+        "value": 278
+      },
+      "inventoryItems": {
+        "status": "measured",
+        "value": 4
+      }
+    },
+    "memory": {
+      "textureRgbaBytes": {
+        "status": "estimated",
+        "value": 152443464,
+        "note": "282 sources, width × height × 4; excludes mipmaps and driver memory"
+      },
+      "heapUsedBytes": {
+        "status": "measured",
+        "value": 139000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapTotalBytes": {
+        "status": "measured",
+        "value": 199000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      },
+      "heapLimitBytes": {
+        "status": "measured",
+        "value": 3760000000,
+        "note": "reported by the browser (Chromium only, quantized)"
+      }
+    }
+  }
+}
