@@ -371,7 +371,7 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
-for (const theme of ['frozen-cathedral', 'forgotten-forest']) {
+for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest']) {
 test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)
     await page.evaluate((theme) => {
@@ -490,7 +490,7 @@ test("9×8: select and swap occupied edge cells with the store open after resize
                 Math.abs(canvas.height - innerHeight) < 2 &&
                 camera.zoom < 1 &&
                 camera.scrollY > 0 &&
-                Math.abs(bottom.y - store.top - (24 * canvas.height) / camera.height) < 2
+                Math.abs(bottom.y - store.top) < 2
             )
         })
         await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))

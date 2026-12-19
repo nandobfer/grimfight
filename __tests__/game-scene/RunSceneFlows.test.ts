@@ -279,7 +279,7 @@ function createScene() {
         battleTimer: new BattleTimer(defaultBattleTimerOptions),
         battleTimerHud: { update: vi.fn() },
         goldCoinFx: { explodeCameraCenterToCounter: vi.fn() },
-        shopkeeper: { onCharacterDragGlow: vi.fn(), hideCharacterCost: vi.fn() },
+        shopkeeper: { animate:vi.fn(), onCharacterDragGlow: vi.fn(), hideCharacterCost: vi.fn() },
         grid: {
             geometry: () => geometry,
             updateCharacterCount: vi.fn(),

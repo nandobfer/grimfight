@@ -333,6 +333,7 @@ export function createSceneDouble() {
     }
 
     const scene = {
+        arenaDebug:{appearance:{theme:'dark-dungeon',seed:42}},
         background: { getBounds: () => ({ ...REGION }) },
         cameras: { main: { width: VIEWPORT.width, height: VIEWPORT.height } },
         sys: { game: { device: { os: { android: false, iOS: false } } } },

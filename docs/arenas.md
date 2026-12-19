@@ -1,5 +1,7 @@
 # Arenas — tabuleiro e cenário
 
+Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até a loja à direita para vendê-la pelo preço exibido. Clique ou toque nos estabelecimentos para acessar os painéis. O baú no alto à direita recebe os itens e abre o inventário. [Comparação dos quatro conjuntos](evidence/gri-173/README.md).
+
 **Tema** escolhe entre Masmorra, Trono Infernal, [Catedral Congelada](evidence/gri-153/README.md) e [Floresta Esquecida](evidence/gri-154/README.md). **Seed visual** controla detalhes das pedras e dos efeitos. Alterar apenas esses campos troca o cenário no lugar, inclusive com zonas visíveis. A seleção acompanha mudanças de tamanho e volta ao valor de entrada ao sair do teste temporário. Recarregar inicia na Masmorra. Veja o [guia de autoria](arena-rig.md).
 
 Em preparação, abra `</>` → **Arena**, selecione o tamanho e use **Aplicar arena**. **Mostrar zonas** marca as linhas inimigas em vermelho e as aliadas em azul. O limite mostrado é o efetivo; o teto aparece entre parênteses.

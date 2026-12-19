@@ -26,7 +26,6 @@ import {
     GridMetrics,
     scrollbarGeometry,
     scrollOffsetFromThumb,
-    topRightAnchor,
     Rect,
     ScrollbarGeometry,
 } from "../systems/Items/InventoryBagLayout"
@@ -43,11 +42,10 @@ import type { InventoryDeposit } from "../systems/Items/ItemDeposit"
 import { ITEM_SLOT_SIZE as SLOT_SIZE } from "../systems/Items/ItemIconLayout"
 import { EventBus } from "../tools/EventBus"
 
-const BAG_TEXTURE = "inventory-bag"
-
-const BAG_DISPLAY_SIZE = 74
-const BADGE_OFFSET_X = 24
-const BADGE_OFFSET_Y = 24
+import { chestLayout } from '../systems/Arena/ArenaInteractiveLayout'
+import { ChestAnimation } from '../systems/Arena/ChestAnimation'
+import { resolveTheme } from '../systems/Arena/ArenaThemeRegistry'
+import type {ArenaTheme} from '../systems/Arena/ArenaTheme'
 
 const PANEL_PADDING = 12
 const PANEL_RADIUS = 10
@@ -57,7 +55,6 @@ const TITLE_ROW_HEIGHT = 22
 const LEGEND_ROW_HEIGHT = 18
 /** Title plus the compact category legend that replaced the old divider rows. */
 const HEADER_HEIGHT = TITLE_ROW_HEIGHT + LEGEND_ROW_HEIGHT
-const ARENA_MARGIN = 6
 
 /** The one and only spacing of the grid: columns, rows and categories share it. */
 const SLOT_GAP = 6
@@ -120,6 +117,9 @@ function legendLabel(category: InventoryCategory): string {
 }
 
 export class InventoryBag {
+    private readonly lid=new ChestAnimation()
+    private theme:ArenaTheme
+    private anchor: ReturnType<typeof chestLayout>
     private readonly scene: Game
     private readonly inventory: ItemInventory
     private readonly metrics: GridMetrics = {
@@ -208,17 +208,21 @@ export class InventoryBag {
         this.inventory = inventory
         this.layout = bagContentLayout({ artifact: 0, completed: 0, component: 0 }, this.metrics)
 
-        const anchor = topRightAnchor(this.region(), this.bagSize(), ARENA_MARGIN)
+        this.theme=resolveTheme(scene.arenaDebug.appearance)
+        const chest=this.theme.interactives.chest
+        this.anchor=chestLayout(this.region(),chest)
+        const anchor=this.anchor.center
 
         this.bag = scene.add
-            .image(anchor.x, anchor.y, BAG_TEXTURE)
-            .setDisplaySize(BAG_DISPLAY_SIZE, BAG_DISPLAY_SIZE)
+            .image(anchor.x, anchor.y, this.theme.id,chest.active[0])
+            .setDisplaySize(chest.size,chest.size)
             .setDepth(BAG_DEPTH)
             .setInteractive({ useHandCursor: true })
 
         this.badge = scene.add
-            .text(anchor.x + BADGE_OFFSET_X, anchor.y + BADGE_OFFSET_Y, "", {
-                fontSize: "15px",
+            .text(this.anchor.badge.x, this.anchor.badge.y, "", {
+                fontSize: "19px",
+                fontStyle:'bold',
                 fontFamily: "Arial",
                 color: "#2a1e10",
                 backgroundColor: "#ffd98a",
@@ -302,8 +306,15 @@ export class InventoryBag {
         EventBus.on("inventory-deposit", this.onDeposit)
     }
 
-    private bagSize(): { width: number; height: number } {
-        return { width: BAG_DISPLAY_SIZE, height: BAG_DISPLAY_SIZE }
+    applyTheme(theme:ArenaTheme){
+        this.theme=theme
+        this.bag.setTexture(theme.id,theme.interactives.chest.active[this.lid.index])
+    }
+
+    animate(delta:number){
+        this.lid.tick(delta,this.opened,this.flying.size>0)
+        const frame=this.theme.interactives.chest.active[this.lid.index]
+        if(this.bag.frame.name!==frame)this.bag.setFrame(frame)
     }
 
     /** Playable map area: the bag is anchored to its top-right corner. */
@@ -485,16 +496,18 @@ export class InventoryBag {
 
         this.scene.tweens.add({
             targets: image,
-            x: this.bag.x,
-            y: this.bag.y,
+            x: this.anchor.mouth.x,
+            y: this.anchor.mouth.y,
             duration: FLY_DURATION,
             ease: "Cubic.easeIn",
-            onComplete: () => this.landItem(item),
+            onComplete: () => this.landItem(item,image),
         })
     }
 
-    private landItem(item: Item) {
-        this.flying.get(item)?.destroy()
+    private landItem(item: Item,image:Phaser.GameObjects.Image) {
+        if(this.flying.get(item)!==image)return
+        this.lid.land()
+        image.destroy()
         this.flying.delete(item)
 
         if (this.disposed) return
@@ -504,6 +517,7 @@ export class InventoryBag {
 
     /** Drops every in-flight copy, used when the run is reset and on teardown. */
     cancelFlights() {
+        this.lid.cancel()
         for (const image of this.flying.values()) {
             this.scene.tweens.killTweensOf(image)
             image.destroy()
@@ -658,17 +672,18 @@ export class InventoryBag {
     }
 
     /** Places the icon, the panel, the scroll surface and the scrollbar. */
-    reframe(){ if(this.layout) this.layoutPanel() }
+    reframe(){ if(this.opened)this.refresh();else this.layoutPanel() }
 
     private reposition() {
-        const anchor = topRightAnchor(this.region(), this.bagSize(), ARENA_MARGIN)
+        this.anchor=chestLayout(this.region(),this.theme.interactives.chest)
+        const anchor=this.anchor.center
 
         this.bag.setPosition(anchor.x, anchor.y)
-        this.badge.setPosition(anchor.x + BADGE_OFFSET_X, anchor.y + BADGE_OFFSET_Y)
+        this.badge.setPosition(this.anchor.badge.x,this.anchor.badge.y)
 
         const position = attachedPanelPosition(
             anchor,
-            this.bagSize(),
+            this.anchor.size,
             this.viewport(),
             { width: this.panelWidth, height: this.panelHeight },
             PANEL_GAP,
@@ -852,7 +867,7 @@ export class InventoryBag {
 
     private updateBadge() {
         const total = this.inventory.size
-        this.badge.setText(String(total)).setPosition(this.bag.x + BADGE_OFFSET_X, this.bag.y + BADGE_OFFSET_Y)
+        this.badge.setText(String(total)).setPosition(this.anchor.badge.x,this.anchor.badge.y)
         this.badge.setVisible(total > 0)
     }
 

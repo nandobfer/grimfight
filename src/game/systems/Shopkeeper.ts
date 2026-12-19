@@ -1,39 +1,33 @@
-import { perimeter } from './Arena/ArenaAnchors'
+import { ArenaEstablishment } from "./Arena/ArenaInteractiveVisuals"
 import { Character } from "../creature/character/Character"
 import { CharacterStore } from "../creature/character/CharacterStore"
 import { Game } from "../scenes/Game"
 import { EventBus } from "../tools/EventBus"
-import { NpcGlow } from "../fx/NpcGlow"
 
-export class Shopkeeper extends Phaser.GameObjects.Image {
+export class Shopkeeper extends ArenaEstablishment {
     declare scene: Game
     private costText: Phaser.GameObjects.Text
     private coinSprite: Phaser.GameObjects.Sprite
-    readonly npcGlow: NpcGlow
     store: CharacterStore
     private onSellCharacter?: (character: Character) => void
 
     constructor(scene: Game) {
-        const { x, y } = perimeter(scene.arena).shop
-        super(scene, x, y, "shopkeeper")
-        this.scene = scene
-        this.setPipeline("Light2D")
-        scene.add.existing(this)
-        this.setScale(0.2)
-        this.npcGlow = new NpcGlow(this, 0xf0f000)
+        super(scene, "shop", () => EventBus.emit("toggle-store"))
         this.store = this.scene.playerTeam.store
 
         this.costText = this.scene.add
-            .text(this.x, this.y-80, "", {
+            .text(this.x, this.labelY, "", {
                 fontFamily: "Georgia, 'Times New Roman', serif",
-                fontSize: "16px",
+                fontSize: "20px",
+                fontStyle: "bold",
                 color: "#ffffff",
                 stroke: "#000000",
                 strokeThickness: 6,
             })
             .setOrigin(0.5)
             .setVisible(true)
-            .setShadow(2, 2, "#000", 4, true, true).setPipeline('Light2D')
+            .setShadow(2, 2, "#000", 4, true, true)
+            .setDepth(10001)
 
         if (!this.scene.anims.exists("gold-coin")) {
             this.scene.anims.create({
@@ -45,8 +39,9 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
         }
 
         this.coinSprite = this.scene.add
-            .sprite(this.x + 40, this.y - 80, "goldcoin")
-            .setScale(0.5)
+            .sprite(this.x + 36, this.labelY, "goldcoin")
+            .setDisplaySize(17, 17)
+            .setDepth(10001)
             .setVisible(false)
             .play("gold-coin")
 
@@ -55,26 +50,10 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
     }
 
     handleMouseEvents(): void {
-        this.setInteractive({ useHandCursor: true, dropZone: true })
-        // this.scene.input.enableDebug(this);
         this.onSellCharacter = (character: Character) => {
             this.store.sell(character)
         }
         EventBus.on("sell-character-shopkeeper", this.onSellCharacter)
-
-        this.on("pointerover", () => {
-            // if (this.scene.state === "idle") {
-            this.onHoverGlow()
-            // }
-        })
-
-        this.on("pointerout", () => {
-            this.onHoverGlow(false)
-        })
-
-        this.on("pointerup", () => {
-            EventBus.emit("toggle-store")
-        })
     }
 
     dispose() {
@@ -82,6 +61,7 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
             EventBus.off("sell-character-shopkeeper", this.onSellCharacter)
             this.onSellCharacter = undefined
         }
+        this.npcGlow.glow.dispose()
         this.removeAllListeners()
     }
 
@@ -92,27 +72,19 @@ export class Shopkeeper extends Phaser.GameObjects.Image {
         super.destroy(fromScene)
     }
 
-    onHoverGlow(active = true) {
-        this.npcGlow.hover(active)
-    }
-
-    onCharacterDragGlow(active = true) {
-        this.npcGlow.drag(active)
-    }
-
     renderCharacterCost(character: Character) {
         const cost = this.scene.playerTeam.store.getCost(character.level)
-        this.costText.setText(`SELL FOR  ${cost}`)
+        this.costText.setText(`SELL ${cost}`).setPosition(this.x - 10, this.labelY)
+        this.costText.setScale(Math.min(1, 70 / this.costText.width))
         this.costText.setVisible(true)
 
         // Position coin to the right of text
-        const textWidth = this.costText.width
-        this.coinSprite.setPosition(this.x + textWidth / 2 + 20, this.y - 80)
+        this.coinSprite.setPosition(this.costText.x + this.costText.displayWidth / 2 + 11, this.labelY)
         this.coinSprite.setVisible(true)
     }
 
     hideCharacterCost() {
-        this.costText.setText(`SHOP`)
+        this.costText.setText(`SHOP`).setScale(1).setPosition(this.x, this.labelY)
         this.coinSprite.setVisible(false)
     }
 }

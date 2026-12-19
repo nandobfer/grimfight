@@ -26,7 +26,7 @@ describe("InventoryBag initialization", () => {
         const bag = new InventoryBag(scene, createInventoryDouble([]))
 
         const sprite = bagSprite(created)
-        expect(sprite.textureKey).toBe("inventory-bag")
+        expect(sprite.textureKey).toBe("dark-dungeon")
         expect(sprite.displayWidth).toBeGreaterThan(0)
         expect(sprite.displayHeight).toBeGreaterThan(0)
 
@@ -83,7 +83,7 @@ describe("InventoryBag fly-in animation", () => {
     const from = { x: REGION.x + 20, y: REGION.y + REGION.height - 20 }
 
     function flights(created: FakeGameObject[]) {
-        return created.filter((object) => object.kind === "image" && object.textureKey !== "inventory-bag")
+        return created.filter((object) => object.kind === "image" && object !== bagSprite(created))
     }
 
     it("flies a deposited item from its origin and lands it in a slot", () => {
@@ -111,7 +111,7 @@ describe("InventoryBag fly-in animation", () => {
         const tween = tweens[tweens.length - 1]
         expect(tween.targets).toBe(flight)
         expect(tween.x).toBe(bagSprite(created).x)
-        expect(tween.y).toBe(bagSprite(created).y)
+        expect(tween.y).toBe(bagSprite(created).y+3)
         expect(tween.scale).toBeUndefined()
         expect(flight.scale).toBe(1)
 
@@ -135,6 +135,24 @@ describe("InventoryBag fly-in animation", () => {
 
         expect(flights(created)).toHaveLength(1)
 
+        bag.dispose()
+    })
+
+    it('ignores a stale arrival even after another flight starts for the same item',()=>{
+        const {scene,tweens,created}=createSceneDouble()
+        const item=fakeItem('component',0)
+        const bag=new InventoryBag(scene,createInventoryDouble([item]))
+        bag.open()
+        bag.flyToBag(item,from)
+        const stale=tweens.at(-1)!
+        bag.cancelFlights()
+        bag.flyToBag(item,from)
+        stale.stopped=false // simulate an already queued completion
+        stale.complete()
+        expect(flights(created).at(-1)?.destroyed).toBe(false)
+        expect(item.stored).toBe(true)
+        tweens.at(-1)!.complete()
+        expect(item.stored).toBe(false)
         bag.dispose()
     })
 

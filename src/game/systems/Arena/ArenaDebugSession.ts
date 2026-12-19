@@ -33,6 +33,7 @@ type Choices = ReturnType<typeof captureChoices>
 /** Phaser keeps this controller across scene.restart. No experimental key is stored in the browser. */
 export class ArenaDebugSession {
     appearance = initialAppearance
+    get restoreAppearance(){return this.original?.appearance??this.appearance}
     private original?: {
         appearance: ArenaAppearance
         random: string

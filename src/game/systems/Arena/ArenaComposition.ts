@@ -1,5 +1,6 @@
 import { RNG } from "../../tools/RNG"
 import { arenaAnchors } from "./ArenaAnchors"
+import {chestLayout} from './ArenaInteractiveLayout'
 import { ATMOSPHERE_FRAMES } from "./ArenaTheme"
 import type { ArenaGeometry } from "./ArenaGeometry"
 import { resolveTheme, type ArenaAppearance } from "./ArenaThemeRegistry"
@@ -86,5 +87,12 @@ export function compose(a: ArenaGeometry, v: ArenaAppearance) {
         for (let i = 0; i < 4; i++) loop("dust", x + sign * 32 - 22, b.top + ((span - 74) * (i + air.next())) / 4, 44, 74)
     }
     if (theme.crownLight) loop(theme.crownLight, facade.x, facade.y, facade.w, facade.h)
+    for(const role of ['shop','tavern'] as const){
+        const p=theme.interactives[role]
+        place(p.base,anchors[role].x-p.pivot.x,anchors[role].y-p.pivot.y,p.size,p.size)
+    }
+    const chest=theme.interactives.chest
+    const spot=chestLayout({x:left,y:top,width:a.width,height:a.height},chest)
+    place(chest.base,spot.x,spot.y,chest.size,chest.size)
     return { theme, anchors, pieces, effects, floorEnd, decorStart }
 }

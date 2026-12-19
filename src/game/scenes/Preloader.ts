@@ -29,7 +29,6 @@ export class Preloader extends Scene {
         this.load.setPath("assets")
 
         for (const { id } of themes) this.load.atlas(id, `arenas/${id}.png`, `arenas/${id}.json`)
-        this.load.svg("inventory-bag", "ui/backpack.svg", { width: 96, height: 96 })
 
         CharacterRegistry.preloadVisuals(this)
         MonsterRegistry.preloadVisuals(this)
@@ -46,7 +45,6 @@ export class Preloader extends Scene {
 
     loadExtraSprites() {
         this.load.spritesheet("goldcoin", `gold.png`, { frameWidth: 60, frameHeight: 64 })
-        this.load.image("shopkeeper", "shopkeeper.webp")
     }
 
     loadItems() {
