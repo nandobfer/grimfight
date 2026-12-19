@@ -66,9 +66,13 @@ export class EdnoSpectralShield {
 
         try {
             const contact = projectileContactPosition(projectile)
-            // Holy ricochets may already have relaunched. Keep the incoming snapshot.
-            const position = projectile.damageType === "holy" ? contact : (projectile.body?.center ?? contact)
-            const point = spectralContact(this.shieldCenters, this.angle, position, projectile.body?.velocity)
+            // HolyShield may already have relaunched. Use the same incoming displacement as projectileContactPosition.
+            const { body, damageType } = projectile
+            const position = damageType === "holy" ? contact : (body?.center ?? contact)
+            const incoming = damageType === "holy" && body?.prevFrame
+                ? { x: body.position.x - body.prevFrame.x, y: body.position.y - body.prevFrame.y }
+                : body?.velocity
+            const point = spectralContact(this.shieldCenters, this.angle, position, incoming)
             try {
                 this.scene.onHitFx(projectile.damageType, contact.x, contact.y)
             } finally {

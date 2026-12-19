@@ -3,7 +3,7 @@ import { createRequire } from "node:module"
 import { vi } from "vitest"
 import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
-import { ednoVisuals, arrowVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { ednoVisuals, arrowVisual, paladinVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import type { Creature, Direction } from "../../src/game/creature/Creature"
 import { EventBus } from "../../src/game/tools/EventBus"
 
@@ -18,7 +18,7 @@ export function ednoArena(count: number, facing: Direction, reverse = false) {
         arrowVisual.textureKey,
         atlas(arrowVisual.id),
         false,
-        Object.fromEntries(Object.values(ednoVisuals).map((v) => [v.textureKey, atlas(v.id)])),
+        Object.fromEntries([...Object.values(ednoVisuals), paladinVisuals.flight].map((v) => [v.textureKey, atlas(v.id)])),
     )
     const events = new Emitter()
     Object.assign(scene.sys, { events })
