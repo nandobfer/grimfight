@@ -186,6 +186,7 @@ export class Character extends Creature {
             // show allowed tiles overlay immediately
             this.scene.grid.showDropOverlay()
             this.scene.shopkeeper.onCharacterDragGlow(true)
+            this.scene.preparation?.indicate("board")
             this.scene.shopkeeper.renderCharacterCost(this)
             this.scene.tavern.onCharacterDragGlow(true)
             this.scene.tavern.renderStoreLabel()
@@ -218,7 +219,10 @@ export class Character extends Creature {
         this.inputListeners.on(this, "drag", (pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
             if (!this.dragSession.canMove()) return
             this.setPosition(dragX, dragY)
-            this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
+            const target = this.scene.preparation?.targetAt(pointer.x, pointer.y)
+            this.scene.preparation?.indicate("board", target)
+            if (target) this.scene.grid.hideHighlight()
+            else this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
         })
 
         this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => {
@@ -229,23 +233,11 @@ export class Character extends Creature {
             // round owns the position; "revert": cancelled gesture, already back on its cell.
             if (outcome !== "drop") return
 
-            const panel = this.scene.preparation?.panelAt(pointer.x, pointer.y)
-            if (panel || this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY)) {
+            const panel = this.scene.preparation?.targetAt(pointer.x, pointer.y)
+            if (panel) {
                 if (panel === "bench") EventBus.emit("bench-character-tavern", this)
-                if (this.scene) this.returnToBoardPosition()
-                return
-            }
-            const shopkeeperBounds = this.scene.shopkeeper.getBounds()
-            if (shopkeeperBounds.contains(pointer.worldX, pointer.worldY)) {
-                EventBus.emit("sell-character-shopkeeper", this)
+                if (panel === "store") EventBus.emit("sell-character-shopkeeper", this)
                 // Still alive means the sale was refused: go back to the confirmed cell.
-                if (this.scene) this.returnToBoardPosition()
-                return
-            }
-
-            const tavernBounds = this.scene.tavern.getBounds()
-            if (tavernBounds.contains(pointer.worldX, pointer.worldY)) {
-                EventBus.emit("bench-character-tavern", this)
                 if (this.scene) this.returnToBoardPosition()
                 return
             }
@@ -314,6 +306,7 @@ export class Character extends Creature {
         this.globalDragCtrl = undefined
 
         this.scene.shopkeeper.onCharacterDragGlow(false)
+        this.scene.preparation?.indicate()
         this.scene.shopkeeper.hideCharacterCost()
         this.scene.tavern.onCharacterDragGlow(false)
         this.scene.tavern.hideStoreLabel()

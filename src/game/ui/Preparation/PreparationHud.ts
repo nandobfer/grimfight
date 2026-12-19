@@ -12,6 +12,7 @@ import { courtyard } from "../../systems/Arena/ArenaPreparationComposition"
 import { CourtyardGroup, inscription, type Place } from "./CourtyardGroup"
 
 const changes = ["characters-change", "gold-change", "character-store", "character-bench"]
+export type PreparationTarget = "store" | "bench" | "block" | undefined
 export class PreparationHud {
     readonly root: Phaser.GameObjects.Container
     private fixtures: Phaser.GameObjects.Container
@@ -51,21 +52,25 @@ export class PreparationHud {
         EventBus.on("toggle-bench", this.toggle)
         EventBus.on("select-char", this.select)
         for (const type of changes) EventBus.on(type, this.refresh)
-        scene.scale.on("resize", this.resize)
+        scene.scale.on("resize", this.onScale)
         scene.events.on("pause", this.cancel)
         this.resize()
     }
-    private clear() {
+    private clear(keepGroups = false) {
         this.cancel()
         this.floor?.()
         this.floor = undefined
-        this.guests?.dispose()
-        this.recruits?.dispose()
-        this.guests = this.recruits = undefined
+        if (!keepGroups) {
+            this.guests?.dispose()
+            this.recruits?.dispose()
+            this.guests = this.recruits = undefined
+            this.root.removeAll(false)
+        }
         this.fixtures.removeAll(true)
-        this.root.removeAll(false)
+        if (this.glow.active) this.glow.clear()
         this.flag = this.bell = undefined
         this.zones = []
+        this.hovered?.figure?.clearTint()
         this.hovered = undefined
         for (const sprite of this.returns) {
             this.scene.tweens.killTweensOf(sprite)
@@ -73,21 +78,35 @@ export class PreparationHud {
         }
         this.returns.clear()
     }
+    // DOM bounds can change without changing the projected arena. Theme and
+    // phase changes explicitly call resize even at the same resolution.
+    private onScale = () => {
+        const { width, height } = this.scene.scale
+        if (this.layout?.w === Math.round(width) && this.layout.h === Math.round(height)) return
+        this.resize()
+    }
     resize = () => {
+        const width = Math.round(this.scene.scale.width),
+            height = Math.round(this.scene.scale.height)
+        if (!(width > 0 && height > 0)) return
         if (this.scene.preparation && this.scene.state === "idle") {
             this.scene.cancelPendingDrags()
             this.scene.cancelItemDrags()
         }
-        this.clear()
-        const { width, height } = this.scene.scale
+        this.clear(this.scene.state === "idle" && !!this.recruits)
         const l = (this.layout = preparationLayout(width, height, this.scene.arena))
         this.root.setPosition(l.origin.x, l.origin.y).setScale(1 / l.zoom)
         if (this.scene.state === "idle") {
             this.floor = courtyard(this.scene, l)
-            this.root.add(this.glow)
-            this.recruits = new CourtyardGroup(this.scene, this.root, "store", l.shop, this.refresh)
-            this.guests = new CourtyardGroup(this.scene, this.root, "bench", l.tavern, this.refresh)
-            this.root.add(this.fixtures)
+            if (this.recruits && this.guests) {
+                this.recruits.reflow(l.shop)
+                this.guests.reflow(l.tavern)
+            } else {
+                this.root.add(this.glow)
+                this.recruits = new CourtyardGroup(this.scene, this.root, "store", l.shop, this.refresh)
+                this.guests = new CourtyardGroup(this.scene, this.root, "bench", l.tavern, this.refresh)
+                this.root.add(this.fixtures)
+            }
         }
         if (this.scene.preparation) this.reframe()
         this.refresh()
@@ -154,17 +173,35 @@ export class PreparationHud {
         if (this.blocked(x, y)) return "block"
         const z = this.zones.find((z) => inside(z.rect, x, y))
         if (z && !z.dto && !z.scroll) return "block"
-        const { offers, guests } = this.layout
-        if (this.bench && guests.some((r) => inside(r, x, y))) return "bench"
-        if (this.store.isOpen && offers.some((r) => inside(r, x, y))) return this.recruits?.moving ? "block" : "store"
+        const { market, reserve } = this.layout
+        if (this.bench && inside(reserve, x, y)) return "bench"
+        if (this.store.isOpen && inside(market, x, y)) return this.recruits?.moving ? "block" : "store"
         return undefined
     }
-    indicate(source?: "store" | "bench") {
+    targetAt(x: number, y: number): PreparationTarget {
+        const { w, h } = this.layout
+        if (x < 0 || y < 0 || x >= w || y >= h || !this.scene.canPrepare() || this.scene.game.isPaused) return "block"
+        const canvas = this.scene.game.canvas,
+            bounds = canvas.getBoundingClientRect()
+        if (document.elementFromPoint(bounds.left + (x * bounds.width) / w, bounds.top + (y * bounds.height) / h) !== canvas) return "block"
+        const panel = this.panelAt(x, y)
+        if (panel === "block") return panel
+        const world = this.scene.camera.getWorldPoint(x, y)
+        if (this.scene.shopkeeper.getBounds().contains(world.x, world.y)) return "store"
+        if (this.scene.tavern.getBounds().contains(world.x, world.y)) return "bench"
+        return panel
+    }
+    indicate(source?: "store" | "bench" | "board", over?: PreparationTarget) {
         this.glow.clear()
-        if (!source || !(source === "store" ? this.bench : this.store.isOpen)) return
-        this.glow.fillStyle(source === "store" ? 0x64dfbd : 0xffca50, 0.23)
-        for (const r of source === "store" ? this.layout.guests : this.layout.offers)
-            this.glow.fillEllipse(center(r).x, r.y + r.h - 29, r.w * 0.88, 20)
+        if (!source) return
+        if (source !== "bench" && this.bench) {
+            this.glow.fillStyle(0x64dfbd, over === "bench" ? 0.55 : 0.23)
+            for (const r of this.layout.guests) this.glow.fillEllipse(center(r).x, r.foot, r.shadow * 0.88, 10)
+        }
+        if (source !== "store" && this.store.isOpen && !this.recruits?.moving) {
+            const r = this.layout.market
+            this.glow.fillStyle(0xffca50, over === "store" ? 0.24 : 0.1).fillRoundedRect(r.x, r.y, r.w, r.h, 10)
+        }
     }
     controlCenter(key: "fight" | "reroll") {
         const { x, y } = center(this.layout[key])
@@ -264,7 +301,7 @@ export class PreparationHud {
                 disabled,
             )
             const { x, y } = center(l.reroll)
-            inscription(this.fixtures, x, y + l.reroll.h * 0.24, Math.min(15, l.reroll.w * 0.155))
+            inscription(this.fixtures, x, y + Math.min(l.reroll.h * 0.24, l.reroll.h * 0.42 - 15), Math.min(15, l.reroll.w * 0.155))
                 .setText("Atualizar loja")
                 .setColor("#ffeac0")
             inscription(this.fixtures, x + 8, y + l.reroll.h * 0.42, 14)
@@ -273,10 +310,8 @@ export class PreparationHud {
             this.fixtures.add(new Phaser.GameObjects.Image(s, x - 8, y + l.reroll.h * 0.42, "goldcoin").setDisplaySize(14, 14))
         }
         if (this.bench) {
-            const first = l.guests[0],
-                last = l.guests[l.count - 1]
             this.zones.push({
-                rect: { x: first.x, y: first.y - 4, w: last.x + last.w - first.x, h: last.y + last.h - first.y + 12 },
+                rect: l.reserve,
                 scroll: true,
                 tap: () => {},
             })
@@ -307,7 +342,7 @@ export class PreparationHud {
         this.clear()
         this.unsubscribe()
         this.scene.events.off("pause", this.cancel)
-        this.scene.scale.off("resize", this.resize)
+        this.scene.scale.off("resize", this.onScale)
         EventBus.off("toggle-bench", this.toggle)
         EventBus.off("select-char", this.select)
         for (const type of changes) EventBus.off(type, this.refresh)

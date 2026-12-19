@@ -453,6 +453,160 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test("courtyard preserves an arriving offer and a live press on equivalent scale events", async (t) => {
+    const page = await start(t)
+    await readyForInput(page)
+    await page.evaluate(() => scene.preparation.store.closeStore())
+    await page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty)
+    await page.evaluate(() => {
+        const hud = scene.preparation
+        hud.store.openStore()
+        window.guest = [...hud.recruits.guests.values()][0]
+        if (!guest.motion) throw Error("expected an arrival")
+        const walk = guest.motion
+        for (let i = 0; i < 10; i++) scene.scale.refresh()
+        if (guest.motion !== walk || !guest.sprite.active) throw Error("restarted arrival")
+    })
+    await readyForInput(page)
+    await page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty)
+    const pos = await page.evaluate(() => {
+        const hud = scene.preparation
+        window.floor = hud.floor
+        window.zones = hud.zones
+        const r = zones.find((z) => z.figure === guest.sprite).rect
+        return [r.x + r.w / 2, r.y + r.h / 2]
+    })
+    await page.mouse.move(...pos)
+    await page.mouse.down()
+    assert.ok(
+        await page.evaluate(() => {
+            const hud = scene.preparation
+            scene.scale.refresh()
+            return hud.zones === zones && hud.floor === floor && hud.drag.press?.zone.figure === guest.sprite
+        }),
+    )
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.waitForFunction(() => scene.preparation.layout.w === 360)
+    await page.mouse.up()
+    assert.ok(
+        await page.evaluate(() => {
+            const hud = scene.preparation
+            return !hud.drag.press && hud.floor !== floor && hud.zones.some((z) => z.figure === guest.sprite) && !guest.motion
+        }),
+    )
+})
+
+for (const touch of [false, true])
+    test(`courtyard sales preserve offers and return equipped items (touch=${touch})`, async (t) => {
+        const output = process.env.COURT_REPORT
+        const context = await browser.newContext({
+            hasTouch: true,
+            viewport: { width: 390, height: 844 },
+            ...(output ? { recordVideo: { dir: output, size: { width: 390, height: 844 } } } : {}),
+        })
+        t.after(() => context.close())
+        const page = await context.newPage()
+        page.on("pageerror", (e) => t.diagnostic(e.stack))
+        await page.goto(process.env.PREVIEW_URL ?? "http://localhost:8080", { timeout: 90000 })
+        await page.evaluate(async () => {
+            window.bus = (await import("/src/game/tools/EventBus.ts")).EventBus
+            window.registry = (await import("/src/game/systems/Items/ItemRegistry.ts")).ItemRegistry
+            bus.on("game-ready", (s) => {
+                window.scene = s
+                window.team = s.playerTeam
+                window.hud = s.preparation
+            })
+            window.snapshot = () => ({
+                gold: scene.playerGold,
+                board: team.getChildren().map((c) => c.id),
+                inventory: [...scene.inventory].map((i) => i.key),
+                offers: team.store.items.map((i) => [i.character.id, i.sold]),
+                bench: team.bench.characters.map((c) => c.id),
+            })
+        })
+        await page.getByRole("button", { name: /Nova Masmorra/i }).click()
+        const ready = () =>
+            page.waitForFunction(() => window.hud && !hud.disposed && !hud.motion && !hud.dirty && hud.zones.length > 1, null, { timeout: 90000 })
+        await ready()
+        const cdp = await context.newCDPSession(page)
+        const dispatch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints })
+        const records = []
+        for (const dest of ["bell", "flag", "cancel", "refused", "closed", "opening", "inventory", "offer", "sold", "gap", "door"]) {
+            if (dest === "closed") {
+                await page.evaluate(() => hud.store.closeStore())
+                await ready()
+            }
+            const { from, to, before, cost, id } = await page.evaluate((dest) => {
+                const l = hud.layout
+                if (dest === "bell") scene.changePlayerGold(100)
+                if (["sold", "gap", "door"].includes(dest)) {
+                    const item = team.store.items.find((o) => !o.sold)
+                    if (!team.store.buy(item.character.id, { kind: "board", cell: { col: 0, row: 4 } })) throw Error("purchase failed")
+                }
+                const u = team.getChildren()[0]
+                if (!u.items.size) u.equipItem(registry.create("vest", scene))
+                if (!u.items.size) throw Error("missing equipment")
+                if (dest === "refused") team.canRemove = () => false
+                const r = dest === "flag" ? l.fight : dest === "bell" ? l.reroll : l.offers[0]
+                const to = dest === "door" ? l.shop : { x: r.x + (dest === "gap" ? r.w + 0.5 : r.w / 2), y: r.y + r.h / 2 }
+                if (dest === "inventory") scene.inventoryBag.blocksPoint = () => true
+                return { from: scene.grid.worldToReact(u.boardX, u.boardY - 8), to, before: snapshot(), id: u.id, cost: team.store.getCost(u.level) }
+            }, dest)
+            await ready()
+            if (touch) await dispatch("touchStart", from)
+            else {
+                await page.mouse.move(from.x, from.y)
+                await page.mouse.down()
+            }
+            for (let i = 1; i <= 10; i++) {
+                const point = { x: from.x + ((to.x - from.x) * i) / 10, y: from.y + ((to.y - from.y) * i) / 10 }
+                if (touch) await dispatch("touchMove", point)
+                else await page.mouse.move(point.x, point.y)
+            }
+            await settle(page)
+            assert.ok(await page.evaluate(() => team.getChildren()[0].dragSession.isActive), dest)
+            if (dest === "opening")
+                await page.evaluate(() => {
+                    hud.store.openStore()
+                    // Hold this transition until the release is processed, even on slow renderers.
+                    for (const guest of hud.recruits.guests.values()) guest.motion?.pause()
+                })
+            if (touch) await dispatch(dest === "cancel" ? "touchCancel" : "touchEnd")
+            else {
+                if (dest === "cancel") await page.evaluate(() => window.dispatchEvent(new Event("blur")))
+                await page.mouse.up()
+            }
+            await settle(page)
+            const after = await page.evaluate((dest) => {
+                delete team.canRemove
+                if (dest === "inventory") delete scene.inventoryBag.blocksPoint
+                if (dest === "opening") for (const guest of hud.recruits.guests.values()) guest.motion?.resume()
+                return snapshot()
+            }, dest)
+            await ready()
+            records.push({ dest, before, after, id })
+            if (["offer", "sold", "gap", "door"].includes(dest)) {
+                assert.deepEqual(after, { ...before, gold: before.gold + cost, board: [], inventory: [...before.inventory, "vest"] }, dest)
+            } else assert.deepEqual(after, before, dest)
+        }
+        await page.keyboard.press("Escape")
+        await page.getByRole("button", { name: "Sair", exact: true }).click()
+        await page.getByRole("button", { name: "Continuar", exact: true }).click()
+        await ready()
+        // Game.loadPlayerCharacters grants a new starter when continuing an empty board.
+        const resumed = await page.evaluate(() => snapshot())
+        assert.equal(resumed.board.length, 1)
+        assert.ok(!records.some((r) => resumed.board.includes(r.id)))
+        assert.deepEqual({ ...resumed, board: [] }, records.at(-1).after)
+        if (output) {
+            const name = `${output}/venda-${touch ? "toque" : "mouse"}`
+            require("node:fs").writeFileSync(name + ".json", JSON.stringify({ records, resumed }, null, 2))
+            await context.close()
+            await page.video().saveAs(name + ".webm")
+            await page.video().delete()
+        }
+    })
+
 test("640×200: the rectangular arena keeps the bell price and coin fully visible", async (t) => {
     const page = await start(t)
     await page.evaluate(() => switchArena(2, true))

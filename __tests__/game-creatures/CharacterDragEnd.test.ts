@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { hydrateOrDiscard } from "../../src/game/creature/character/CharacterHydration"
 import { isCancelEventType, isCancelledDragEvent } from "../../src/game/creature/character/DragEnd"
+import { DragSession } from "../../src/game/creature/character/DragSession"
 
 describe("hydrateOrDiscard", () => {
     it("discards a unit whose loading fails after it was created, then rethrows", () => {
@@ -28,6 +29,16 @@ describe("hydrateOrDiscard", () => {
 })
 
 describe("drag end outcome", () => {
+    it.each(["mouseup", "touchend", "pointerup", "pointercancel", "touchcancel", "blur", "unknown"])("consumes %s over a merchant only once", type => {
+        const host = { isIdle: () => true, clearFeedback: vi.fn(), restorePresence: vi.fn(), returnToBoard: vi.fn(), notifyCancelled: vi.fn() }
+        const session = new DragSession(host)
+        session.start()
+        const voluntary = ["mouseup", "touchend", "pointerup"].includes(type)
+        expect(session.end({ cancelled: isCancelledDragEvent({ type }) })).toBe(voluntary ? "drop" : "revert")
+        expect(session.end({ cancelled: false })).toBe("ignore")
+        expect(host.returnToBoard).toHaveBeenCalledTimes(voluntary ? 0 : 1)
+        expect(host.clearFeedback).toHaveBeenCalledOnce()
+    })
     it("treats cancel, blur and hidden-tab endings as cancelled, releases as real drops", () => {
         for (const type of ["pointercancel", "touchcancel", "blur", "visibilitychange"]) {
             expect(isCancelledDragEvent({ type })).toBe(true)

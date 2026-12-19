@@ -21,6 +21,8 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         [1920, 1080],
         [390, 844],
         [360, 800],
+        [412, 915],
+        [360, 670],
         [620, 360],
         [640, 200],
         [640, 360],
@@ -41,6 +43,22 @@ describe.each(arenas)("courtyard: $name", (preset) => {
             { x: (g.left - origin.x) * zoom, y: (g.top - origin.y) * zoom, w: (g.right - g.left) * zoom, h: (g.bottom - g.top) * zoom },
         ]
         expect(offers).toHaveLength(5)
+        const { yard, side, market, reserve, bottom, floorTop, wing } = preparationLayout(w, h, arena)
+        const original = side ? (h < 500 ? 48 : 86) : Math.min(392, Math.max(268, h * 0.435))
+        expect(yard * 2).toBe(original)
+        const pitch = Math.floor(110 * Math.min(1.18, ...(side ? [wing / 284, h / 525] : [w / 432, original / 390])))
+        if (side) expect((bottom + yard - floorTop) * 2).toBeCloseTo(92 + 2 * pitch)
+        for (const [places, region, columns] of [
+            [offers, market, side ? 3 : 2],
+            [guests, reserve, side ? 3 : 2],
+        ] as const) {
+            for (const r of places) {
+                expect(r.size * 2).toBeCloseTo(Math.min(((region.w + 1) / columns - 1) * 1.08, (pitch - 34) * 1.24))
+                expect(r.foot).toBeGreaterThan(r.y)
+                expect(r.foot + 18).toBeLessThan(r.y + r.h)
+                expect(r.x + r.w).toBeLessThanOrEqual(region.x + region.w + 0.001)
+            }
+        }
         for (const r of rects) {
             expect(r.w).toBeGreaterThan(0)
             expect(r.h).toBeGreaterThan(0)
@@ -86,7 +104,8 @@ function setup() {
         },
         tavern: { getBounds: () => ({ contains: () => false }), onCharacterDragGlow: vi.fn(), hideStoreLabel: vi.fn() },
     }
-    const hud = { root: { add: vi.fn() }, indicate: vi.fn(), hover: vi.fn(), panelAt: vi.fn(), returnFigure: vi.fn() }
+    const targetAt = vi.fn((x: number): string | undefined => (blocked() ? "block" : x > 50 ? "store" : undefined))
+    const hud = { layout: { guests: [{ size: 32 }] }, root: { add: vi.fn() }, indicate: vi.fn(), hover: vi.fn(), targetAt, returnFigure: vi.fn() }
     const controller = new PreparationDragController(scene as never, hud as never)
     let now = 0
     function event(type: string, x = 180) {
@@ -114,17 +133,17 @@ describe("real pointer release handlers", () => {
         send("pointermove")
         send("pointerup")
         expect(overlay).toHaveBeenCalledWith(180, 20)
-        expect(hud.panelAt).not.toHaveBeenCalled()
+        expect(hud.targetAt).not.toHaveBeenCalled()
         expect(settle).not.toHaveBeenCalled()
         controller.dispose()
     })
     it("accepts an open commercial floor, refuses an interactive fixture at the same point", () => {
         const { controller, press, send, hud, settle } = setup()
-        hud.panelAt.mockReturnValue("block")
+        hud.targetAt.mockReturnValue("block")
         send("pointermove", 90)
         send("pointerup", 90)
         expect(settle).not.toHaveBeenCalled()
-        hud.panelAt.mockReturnValue("store")
+        hud.targetAt.mockReturnValue("store")
         press()
         send("pointermove", 90)
         send("pointerup", 90)
@@ -151,10 +170,10 @@ describe("real pointer release handlers", () => {
     it.each([...CANCEL_EVENT_TYPES].filter((t) => t !== "mousecancel"))("cancels %s over a merchant before the next destination lookup", (type) => {
         const { controller, send, settle, hud } = setup()
         send("pointermove")
-        hud.panelAt.mockClear()
+        hud.targetAt.mockClear()
         send(type)
         send("pointerup")
-        expect(hud.panelAt).not.toHaveBeenCalled()
+        expect(hud.targetAt).not.toHaveBeenCalled()
         expect(settle).not.toHaveBeenCalled()
         controller.dispose()
     })

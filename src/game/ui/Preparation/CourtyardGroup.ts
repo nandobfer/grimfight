@@ -1,6 +1,6 @@
 import type { Game } from "../../scenes/Game"
 import type { CharacterDto } from "../../creature/character/Character"
-import { center, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
+import { center, type PlaceRect } from "../../systems/Arena/ArenaPreparationLayout"
 import { colorFromLevel, convertColorToString } from "../../tools/RarityColors"
 import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import type { Zone } from "./PreparationDragController"
@@ -20,7 +20,7 @@ export function inscription(parent: Phaser.GameObjects.Container, x: number, y: 
 }
 export type Place = {
     key: string
-    rect: Rect
+    rect: PlaceRect
     dto: CharacterDto
     sub: string
     owned?: boolean
@@ -36,6 +36,7 @@ class Guest {
     private sub: Phaser.GameObjects.Text
     private coin: Phaser.GameObjects.Image
     private ring: Phaser.GameObjects.Ellipse
+    private shadow?: Phaser.GameObjects.Ellipse
     private pulse?: Phaser.Tweens.Tween
     motion?: Phaser.Tweens.Tween
     readonly home: Point
@@ -52,21 +53,40 @@ class Guest {
         index: number,
     ) {
         const { rect, dto, sold } = place
-        const foot = rect.y + rect.h - 29
+        const foot = rect.foot
         this.home = { x: center(rect).x, y: foot }
         this.root = new Phaser.GameObjects.Container(scene, this.home.x, foot)
         group.add(this.root)
-        this.ring = new Phaser.GameObjects.Ellipse(scene, 0, 0, rect.w * 0.72, 11, 0xffae37, 0.32).setStrokeStyle(1.5, 0xffd05a)
-        if (!sold) this.root.add(new Phaser.GameObjects.Ellipse(scene, 0, 0, rect.w * 0.65, 10, 0x050311, 0.64))
+        this.ring = new Phaser.GameObjects.Ellipse(scene, 0, 0, rect.shadow * 0.72, 5.5, 0xffae37, 0.32).setStrokeStyle(1, 0xffd05a)
+        if (!sold) {
+            this.shadow = new Phaser.GameObjects.Ellipse(scene, 0, 0, rect.shadow * 0.65, 5, 0x050311, 0.64)
+            this.root.add(this.shadow)
+        }
         this.root.add(this.ring)
         if (!sold) {
-            this.sprite = new PreparationCharacterSprite(scene, dto.name, 0, 0, Math.min(rect.w * 1.08, (rect.h - 27) * 1.24), index)
+            this.sprite = new PreparationCharacterSprite(scene, dto.name, 0, 0, rect.size, index)
             this.root.add(this.sprite)
         }
-        this.name = inscription(this.root, 0, 9, Math.min(16, Math.max(12, rect.w * 0.16)))
-        this.sub = inscription(this.root, 0, 24, 13)
-        this.coin = new Phaser.GameObjects.Image(scene, -10, 24, "goldcoin").setDisplaySize(13, 13)
+        this.name = inscription(this.root, 0, 6, 12)
+        this.sub = inscription(this.root, 0, 18, 11)
+        this.coin = new Phaser.GameObjects.Image(scene, -8, 18, "goldcoin").setDisplaySize(10, 10)
         this.root.add(this.coin)
+    }
+    position(rect: PlaceRect, settle: boolean) {
+        const x = center(rect).x
+        if (!settle && x === this.home.x && rect.foot === this.home.y) return
+        if (this.motion) {
+            this.detach(this.motion)
+            this.motion = undefined
+            this.sprite?.rest()
+            this.name.visible = this.sub.visible = true
+        }
+        this.home.x = x
+        this.home.y = rect.foot
+        this.root.setPosition(x, rect.foot).setAlpha(1)
+        this.sprite?.setScale(rect.size / 64)
+        this.shadow?.setDisplaySize(rect.shadow * 0.65, 5)
+        this.ring.setDisplaySize(rect.shadow * 0.72, 5.5)
     }
     sync(p: Place, store: boolean) {
         const { dto, sub, rect, poor, sold, owned, match } = p
@@ -77,7 +97,11 @@ class Guest {
             .setText(sold ? "" : sub)
             .setColor(poor ? "#ff8374" : "#ffe590")
             .setX(store ? 8 : 0)
-        for (const t of [this.name, this.sub]) t.setScale(Math.min(1, (rect.w - 3) / Math.max(1, t.width)), 1)
+        const small = rect.h < 40
+        this.name.setFontSize(small ? 10 : Math.min(14, Math.max(11, rect.w * 0.16)))
+        this.sub.setFontSize(small ? 10 : 11).setY(small ? 16 : 18)
+        this.coin.setPosition(-this.sub.width / 2, this.sub.y)
+        for (const t of [this.name, this.sub]) t.setScale(Math.min(1, (rect.w - 2) / Math.max(1, t.width)))
         this.coin.setVisible(store && !sold).setAlpha(poor ? 0.38 : 1)
         this.ring.setVisible(!!owned && !sold)
         if (match && !this.pulse) this.pulse = this.scene.tweens.add({ targets: this.ring, alpha: 0.38, duration: 530, yoyo: true, repeat: -1 })
@@ -138,11 +162,19 @@ export class CourtyardGroup {
     get moving() {
         return this.leaving.size > 0 || [...this.guests.values()].some((g) => g.motion)
     }
+    private reposition = false
+    reflow(door: Point) {
+        this.door = door
+        this.reposition = true
+        for (const g of this.leaving) g.dispose()
+        this.leaving.clear()
+    }
     sync(places: Place[], zones: Zone[]) {
         for (const [key, g] of this.guests) {
-            if (places.some((p) => p.key === key && center(p.rect).x === g.home.x && p.rect.y + p.rect.h - 29 === g.home.y)) continue
+            if (places.some((p) => p.key === key)) continue
             this.guests.delete(key)
             if (
+                this.reposition ||
                 !g.sprite ||
                 places.some((p) => p.sold && p.dto.id === key) ||
                 (this.source === "bench" && this.scene.playerTeam.bench.characters.every((u) => u.name !== key))
@@ -163,12 +195,15 @@ export class CourtyardGroup {
             if (!guest) {
                 guest = new Guest(this.scene, this.group, p, i)
                 this.guests.set(p.key, guest)
-                if (!p.sold) guest.travel(this.door, false, i * 37, this.refresh)
+                if (!p.sold && !this.reposition) guest.travel(this.door, false, i * 37, this.refresh)
             }
+            guest.position(p.rect, this.reposition)
             if (guest.motion) return
             guest.sync(p, this.source === "store")
             if (!p.sold) zones.push({ rect: p.rect, dto: p.dto, source: this.source, tap: p.tap, figure: guest.sprite })
         })
+        if (this.reposition) this.group.sort("y")
+        this.reposition = false
     }
     dispose() {
         for (const g of [...this.guests.values(), ...this.leaving]) g.dispose()

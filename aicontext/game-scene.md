@@ -66,6 +66,8 @@ O tamanho permitido do board do jogador nao progride pelo `floor`; a cena expoe 
 ### Preparação e arraste
 O [pátio de preparação](game-preparation-ui.md) pertence à cena. A ficha compartilha a captura de ponteiro com as figuras da taverna. O inventário tem prioridade sobre o tabuleiro. A mudança de fase cancela os arrastes de personagens e itens, descarta a apresentação do pátio e reenquadra o campo. Apenas uma soltura válida instancia o personagem de uma cópia guardada.
 
+`PreparationHud` filtra notificações de escala equivalentes. Tema e fase são atualizados explicitamente mesmo com o mesmo tamanho de canvas. O reenquadramento real cancela arrastes antes de reposicionar as figuras.
+
 ### Persistence
 O estado global da run (ouro, andar, vidas, augments ativos, itens disponíveis) é mantido sincronizado com `localStorage` através das funções `saveProgress` e `loadProgress`. O histórico de runs é registrado em `saveRecord`. Toda escrita das chaves da run passa pelo `RunPersistence` (ver `game-run-flow.md`): `saveProgress` e `savePlayerCharacters` são pedidos, gravados na hora fora de um lote e uma vez por chave no fim de um lote. Vitória, derrota, fim de partida, escolhas, compra, venda, troca e fusão rodam em lote; se o lote falha, nada é gravado.
 

@@ -121,7 +121,8 @@ export class PreparationDragController {
             if (a.zone.tapOnly || !dto || !source) return this.cancel()
             a.state = "drag"
             EventBus.emit("preparation-drag", true)
-            a.figure = new PreparationCharacterSprite(this.scene, dto.name, p.x, p.y, 88, 0)
+            const size = a.zone.figure ? a.zone.figure.scaleX * 64 : this.hud.layout.guests[0].size
+            a.figure = new PreparationCharacterSprite(this.scene, dto.name, p.x, p.y, size, 0)
             a.figure.cameraFilter = 0
             this.hud.root.add(a.figure)
             a.zone.figure?.setAlpha(0.14)
@@ -142,7 +143,7 @@ export class PreparationDragController {
             }
         }
         if (!a.figure || !dto || !source) return
-        a.figure.setPosition(p.x, p.y + (e.pointerType === "touch" ? -18 : 26))
+        a.figure.setPosition(p.x, p.y + (e.pointerType === "touch" ? -18 : a.figure.scaleX * 24))
         const result = this.resolve(dto, source, p, e)
         if (result?.cell) this.scene.grid.showHighlightAtWorld(result.world.x, result.world.y)
         else this.scene.grid.hideHighlight()
@@ -152,14 +153,14 @@ export class PreparationDragController {
     private resolve(dto: CharacterDto, source: Source, p: { x: number; y: number }, e: PointerEvent) {
         // Pointer capture keeps dispatching to the origin even when a modal covers the destination.
         if (document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY) !== this.scene.game.canvas) return
-        const { camera, playerTeam: team, grid, inventoryBag, shopkeeper, tavern } = this.scene
+        const { camera, playerTeam: team, grid } = this.scene
         const world = camera.getWorldPoint(p.x, p.y),
             { x, y } = world
         if (p.x < 0 || p.y < 0 || p.x >= camera.width || p.y >= camera.height) return
-        const panel = this.hud.panelAt(p.x, p.y)
-        if (panel === "block" || inventoryBag?.blocksPoint(x, y)) return
-        const shop = panel ? panel === "store" : shopkeeper.getBounds().contains(x, y)
-        const bench = panel ? panel === "bench" : tavern.getBounds().contains(x, y)
+        const panel = this.hud.targetAt(p.x, p.y)
+        if (panel === "block") return
+        const shop = panel === "store"
+        const bench = panel === "bench"
         const cell = shop || bench ? null : allowedCellAt(grid.geometry(), x, y)
         if (source === "store") {
             const dest = bench ? { kind: "bench" as const } : cell ? { kind: "board" as const, cell } : undefined

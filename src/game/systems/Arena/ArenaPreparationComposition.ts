@@ -17,7 +17,7 @@ const light: Record<ArenaThemeId, string> = {
 export function courtyard(scene: Game, l: Court) {
     const appearance = scene.arenaDebug.appearance,
         theme = resolveTheme(appearance)
-    const { left, right, bottom, side, unit, w, h, wing, offers, guests } = l
+    const { left, right, bottom, side, unit, w, h, wing, guests } = l
     const key = "courtyard-floor"
     const texture = scene.textures.createCanvas(key, Math.ceil(w), Math.ceil(h))
     if (!texture) throw Error("Unable to allocate courtyard")
@@ -30,9 +30,9 @@ export function courtyard(scene: Game, l: Court) {
     }
     const x0 = side ? left - wing : guests[0].x - 4,
         x1 = w - x0,
-        y0 = side ? offers[0].y - 68 : bottom - 14,
+        y0 = l.floorTop,
         y1 = bottom + l.yard
-    const r = 22 * unit
+    const r = 11 * unit
     ctx.save()
     ctx.beginPath()
     for (const [x, dx] of [
@@ -73,14 +73,14 @@ export function courtyard(scene: Game, l: Court) {
     ctx.fillRect(0, 0, w, h)
     for (const door of [l.shop, l.tavern]) {
         const x = door.x + (side ? Math.sign(door.x - w / 2) * wing * 0.48 : 0)
-        const y = side ? door.y - 40 : bottom + 85
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, 220 * unit)
+        const y = (y0 + y1) / 2
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, 134 * unit)
         glow.addColorStop(0, light[appearance.theme] + "59")
         glow.addColorStop(1, "transparent")
         ctx.fillStyle = glow
         ctx.fillRect(0, 0, w, h)
     }
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
         const width = (i + 7) * 17 * unit,
             y = bottom + i * 8 * unit
         draw("stone" + (i % theme.stones), w / 2 - width / 2, y, width, 9 * unit)
@@ -99,18 +99,18 @@ export function courtyard(scene: Game, l: Court) {
             const span = (wing - 2 * r) / 5
             for (let k = 0; k < 5; k++) draw("n" + (k % 4), 2 * r + k * span, 0, span + 1, r * 1.25)
             if (theme.column) draw(theme.column, 2 * r, 0, r * 1.7, r * 2.7)
-            for (let k = 0; k < 3; k++) draw("stone" + k, wing - 14 - k * 7, bottom - y0 - 78 + k * 6, 8, 72 - k * 4)
+            for (let k = 0; k < 3; k++) draw("stone" + k, wing - 7 - k * 4, bottom - y0 - 39 + k * 3, 4, 36 - k * 2)
         }
         const count = Math.ceil((y1 - y0 - 4 * r) / tile)
         const dy = (y1 - y0 - 4 * r) / count
         for (let k = 0; k < count; k++) draw(dx > 0 ? "w" + (k % 4) : "e" + (k % 4), 0, 2 * r + k * dy, r * 0.65, dy + 1)
         ctx.restore()
     }
-    const fade = ctx.createLinearGradient(0, y1 - 24, 0, y1)
+    const fade = ctx.createLinearGradient(0, y1 - 12, 0, y1)
     fade.addColorStop(0, "transparent")
     fade.addColorStop(1, "#020108ee")
     ctx.fillStyle = fade
-    ctx.fillRect(x0, y1 - 24, x1 - x0, 24)
+    ctx.fillRect(x0, y1 - 12, x1 - x0, 12)
     ctx.restore()
     texture.refresh()
     const floor = scene.add
@@ -124,8 +124,8 @@ export function courtyard(scene: Game, l: Court) {
         .setDepth(-1)
     const inset = side ? wing * 0.49 : 64 * unit
     for (const [i, x] of [x0 + inset, x1 - inset].entries()) {
-        const y = side ? y0 + 54 * unit : bottom + 54
-        decor.add(new Phaser.GameObjects.Image(scene, x, y, "courtyard", 16 + i).setOrigin(0.5, 0.9).setScale(0.33 * unit))
+        const y = side ? y0 + 27 * unit : bottom + 24
+        decor.add(new Phaser.GameObjects.Image(scene, x, y, "courtyard", 16 + i).setOrigin(0.5, 0.9).setScale(0.165 * unit))
     }
     return () => {
         decor.destroy()

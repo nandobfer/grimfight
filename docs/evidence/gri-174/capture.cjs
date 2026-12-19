@@ -6,11 +6,18 @@ async function run() {
     const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] })
     try {
         const context = await browser.newContext({
-            viewport: process.env.TOUCH ? { width: 360, height: 800 } : { width: 1280, height: 720 },
+            viewport: process.env.TOUCH || process.env.COMPACT ? { width: 360, height: 800 } : { width: 1280, height: 720 },
             hasTouch: !webgl,
             ...(process.env.RECORD ? { recordVideo: { dir: ".", size: { width: 1280, height: 720 } } } : {}),
         })
         const p = await context.newPage()
+        if (process.env.COMPACT)
+            await p.addInitScript(() => {
+                let seed = 104
+                const started = performance.now()
+                Date.now = () => 1730000000000 + Math.floor(performance.now() - started)
+                Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+            })
         let errors = []
         p.on("pageerror", (e) => {
             if (errors.length < 2) console.log(e.stack)
@@ -55,7 +62,7 @@ async function run() {
         await p.getByRole("button", { name: /Nova Masmorra/i }).click()
         const ready = () =>
             p.waitForFunction(() => window.hud && !hud.disposed && !hud.dirty && !hud.motion && hud.zones.length > 1 && s.sys.isActive(), null, {
-                timeout: 45000,
+                timeout: webgl ? 150000 : 90000,
             })
         await ready()
         const frames = (n = 5) =>
@@ -82,6 +89,12 @@ async function run() {
             if (cancel) await p.evaluate(() => window.dispatchEvent(new Event("blur")))
             await p.mouse.up()
             await frames()
+        }
+        if (process.env.COMPACT) {
+            await require("./revisao-visual-v3/compact.cjs")(p, ready, frames, drag, shot)
+            assert.deepEqual(errors, [])
+            await context.close()
+            return
         }
         if (!process.env.MATRIX && !process.env.MERGES && !process.env.TOUCH) await shot(webgl ? "webgl" : "loja")
         const crowd = async () => {
@@ -130,6 +143,7 @@ async function run() {
                 await ready()
                 await crowd()
                 await shot(`${webgl ? "webgl" : "canvas"}-${i}-${width}`)
+                console.log(`Captured ${webgl ? "webgl" : "canvas"} theme ${i}`)
             }
         } else if (process.env.MERGES) {
             const cases = []
