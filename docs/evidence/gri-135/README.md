@@ -22,14 +22,16 @@ Na execução WebGL simultânea à exportação e aos testes, o preset Alto regi
 
 ## Reprodução
 
-Use `pnpm install --frozen-lockfile` e `pnpm dev-nolog --host 127.0.0.1 --port 7535 --strictPort` na revisão em teste. Guarde os scripts desta pasta para as duas revisões. Na raiz da versão final, com `playwright@1.65.1` instalado via pnpm numa pasta externa `$PW` e `$FRAMES` apontando para uma pasta temporária vazia:
+Use `pnpm install --frozen-lockfile` e `pnpm dev-nolog --host 127.0.0.1 --port 7535 --strictPort` na revisão em teste. Execute os comandos abaixo na raiz da versão final, com `playwright@1.65.1` instalado via pnpm numa pasta externa `$PW`. Mantenha a mesma pasta temporária para as duas revisões: o comparador lê dela os JSON e os PNG e recebe o caminho do WebP separadamente. Os arquivos versionados ficam intactos.
 
 ```sh
-OUT="$PWD/docs/evidence/gri-135"
+SCRIPTS="$PWD/docs/evidence/gri-135"
+CAPTURES=$(mktemp -d)
+WEBP="$CAPTURES/combat.webp"
 capture() {
   docker run --rm --network host --ipc=host -i -v "$PW/node_modules:/node_modules:ro" \
-    -v "$FRAMES:/pw" -v "$OUT:/out" -w /pw mcr.microsoft.com/playwright:v1.65.1-noble \
-    node --input-type=module - "$1" "$2" < "$OUT/combat.mjs"
+    -v "$CAPTURES:/pw" -w /pw mcr.microsoft.com/playwright:v1.65.1-noble \
+    node --input-type=module - "$1" "$2" < "$SCRIPTS/combat.mjs"
 }
 # Com a referência servida:
 capture before canvas
@@ -40,9 +42,8 @@ capture after webgl
 capture unlit webgl
 capture repeat webgl
 capture light canvas
-cp "$FRAMES/light-32.png" "$FRAMES/light-64.png" "$OUT/"
-pnpm exec node "$OUT/compare.mjs" "$FRAMES"
-pnpm atlas:fx --check --sheet "$FRAMES/sheets"
+pnpm exec node "$SCRIPTS/compare.mjs" "$CAPTURES" "$WEBP"
+pnpm atlas:fx --check --sheet "$CAPTURES/sheets"
 ```
 
 Para a avaliação artística, abrir Nova Masmorra e adicionar duas Maricuris pelo debug. Observar o giro e a pressurização em velocidade normal, atravessar os círculos com inimigos, conferir as bordas em sobreposição e encerrar durante o voo. Repetir com a dona derrotada e um aliado ainda vivo. A aprovação visual na prévia cabe ao responsável pela tarefa.

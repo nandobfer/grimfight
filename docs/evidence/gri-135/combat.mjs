@@ -127,7 +127,7 @@ const { frames, ...data } = await page.evaluate(async ({mode,label}) => {
     if (live().length) throw Error('leak')
     return {frames,events,samples,path,remaining:live().length}
 }, {mode,label})
-writeFileSync(`/out/${label}-${mode}.json`,JSON.stringify({requests,...data},null,2)+'\n')
+writeFileSync(`${label}-${mode}.json`,JSON.stringify({requests,...data},null,2)+'\n')
 frames.forEach((png,i) => writeFileSync(`${label}-${i}.png`,Buffer.from(png,'base64')))
 console.log(data.samples,data.events.length)
 await browser.close()

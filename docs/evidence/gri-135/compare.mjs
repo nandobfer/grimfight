@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
 
-const dir = import.meta.dirname
+const [, , dir, output] = process.argv
+assert.ok(dir && output, 'Uso: compare.mjs <pasta-das-capturas> <saída.webp>')
 for (const mode of ['canvas', 'webgl']) {
     const read = label => JSON.parse(readFileSync(`${dir}/${label}-${mode}.json`, 'utf8'))
     const before = read('before'), after = read('after')
@@ -28,9 +29,9 @@ for (const mode of ['canvas', 'webgl']) {
 const frames = []
 for (let i = 0; i < 125; i++) {
     const frame = await sharp({create:{width:1024,height:384,channels:3,background:'black'}})
-        .composite(['before','after'].map((label,index) => ({input:`${process.argv[2]}/${label}-${i}.png`,left:index*512,top:0})))
+        .composite(['before','after'].map((label,index) => ({input:`${dir}/${label}-${i}.png`,left:index*512,top:0})))
         .removeAlpha().raw().toBuffer()
     frames.push(frame)
 }
 await sharp(Buffer.concat(frames), {raw:{width:1024,height:384*frames.length,pageHeight:384,channels:3}})
-    .webp({quality:90,loop:0,delay:50}).toFile(`${dir}/combat.webp`)
+    .webp({quality:90,loop:0,delay:50}).toFile(output)

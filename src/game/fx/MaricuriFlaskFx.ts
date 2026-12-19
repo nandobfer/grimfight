@@ -72,7 +72,6 @@ export class MaricuriFlaskFx extends AlchemyFx {
                 burst.createAnimation(this.sprite)
                 this.atlas = this.sprite.scene.textures.get(burst.textureKey).customData as Atlas
                 this.sprite.setScale(1 / this.atlas.meta.resolution)
-                return
             }
             this.frame(progress)
         } else {
