@@ -413,6 +413,20 @@
       "w": 195,
       "h": 179
     },
+    "saulo-poison-gas": {
+      "rgba": 658720,
+      "png": 317207,
+      "json": 8143,
+      "w": 460,
+      "h": 358
+    },
+    "saulo-poison-gas-front": {
+      "rgba": 156312,
+      "png": 69508,
+      "json": 8414,
+      "w": 234,
+      "h": 167
+    },
     "iago-whirlwind": {
       "rgba": 586976,
       "png": 217272,
@@ -421,5 +435,5 @@
       "h": 442
     }
   },
-  "runtimeRgba": 37368732
+  "runtimeRgba": 38183764
 }

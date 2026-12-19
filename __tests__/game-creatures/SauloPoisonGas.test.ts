@@ -156,6 +156,11 @@ describe("Saulo gas pulses within a frame", () => {
     const tick = SAULO_GAS_DOT_TICK_RATE_MS
     const life = SAULO_GAS_CLOUD_DURATION_MS
 
+    it('excludes the exact expiration instant, even with a pending remainder', () => {
+        const offset = Math.min(tick, life) / 2
+        expect(planSauloGasPulses([life-offset, life-offset-1], tick-offset, offset).pulses).toEqual([[1]])
+    })
+
     it("a cloud expiring later in the frame still takes the pulse due before its expiration (reviewer scenario)", () => {
         // Cloud: a short time left; pulse due sooner than that; one frame crosses both instants.
         const lifeLeft = Math.min(tick, life) / 50
