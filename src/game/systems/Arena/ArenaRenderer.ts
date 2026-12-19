@@ -37,7 +37,7 @@ export function renderArena(scene: Game, a: ArenaGeometry, key: string, plan: Re
                 ctx.shadowBlur = 22
             }
             if (i === plan.decorStart && theme.river)
-                for (const p of plan.effects) if (p.frame === theme.river) glow(p.x + 12, p.y + p.h / 2, 115, "#ff290029")
+                for (const p of plan.effects) if (p.frame === theme.river) glow(p.x + 12, p.y + p.h / 2, 115, theme.riverGlow ?? "#ff290029")
             ctx.drawImage(image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, X(p.x), Y(p.y), X(p.x + p.w) - X(p.x), Y(p.y + p.h) - Y(p.y))
         }
         ctx.shadowBlur = 0

@@ -22,11 +22,12 @@ it.each([1, 2, 5])('fits both chains and the architecture inside the perimeter w
     }
 })
 
-it.each([...arenas, { ...classic, cols: 6, margins: { ...classic.margins, left: 1.5 } }])("fits the architecture outside $cols columns", (def) => {
+for (const [theme, crown] of [['infernal-throne','throne'],['frozen-cathedral','roseWindow']] as const)
+it.each([...arenas, { ...classic, cols: 6, margins: { ...classic.margins, left: 1.5 } }])(theme + " fits the architecture outside $cols columns", (def) => {
     const a = new ArenaGeometry(def),
         b = a.bounds
-    const plan = compose(a, { theme: "infernal-throne", seed: 0 })
-    const throne = plan.pieces.find((p) => p.frame === "throne")!
+    const plan = compose(a, { theme, seed: 0 })
+    const throne = plan.pieces.find((p) => p.frame === crown)!
     expect(throne.x + throne.w / 2).toBeCloseTo(a.x)
     expect(a.x + plan.anchors.timerBesideThrone + 40).toBeLessThan(throne.x)
     expect(plan.anchors.torches).toHaveLength(4)

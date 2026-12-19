@@ -7,12 +7,12 @@ import { compose } from "../../src/game/systems/Arena/ArenaComposition"
 import { themes } from "../../src/game/systems/Arena/ArenaThemeRegistry"
 import { ATMOSPHERE_FRAMES, validatePieces } from "../../src/game/systems/Arena/ArenaTheme"
 
-it('joins the RGBA profiles of lava segments in any pair of phases', async () => {
-    const path = 'public/assets/arenas/infernal-throne'
+it.each([['infernal-throne','lava'],['frozen-cathedral','crystal']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
+    const path = 'public/assets/arenas/' + theme
     const { frames } = JSON.parse(readFileSync(path + '.json', 'utf8'))
     const { data, info } = await sharp(path + '.png').ensureAlpha().raw().toBuffer({ resolveWithObject: true })
     const row = (phase: number, bottom: boolean) => {
-        const { x, y, w, h } = frames[`lava${phase}`].frame
+        const { x, y, w, h } = frames[channel + phase].frame
         const start = ((y + (bottom ? h - 1 : 0)) * info.width + x) * info.channels
         return data.subarray(start, start + w * info.channels)
     }
