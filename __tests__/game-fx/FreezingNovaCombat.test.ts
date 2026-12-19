@@ -12,6 +12,8 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { RNG } from "../../src/game/tools/RNG"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { NOVA_FRONT_RATIO } from "../../src/game/fx/NovaGeometry"
+import { fxTextures } from "../support/fxTextures"
 
 interface Counter {
     to: number
@@ -138,6 +140,21 @@ it("resolves exactly once even when the sprite is destroyed before contact", () 
     expect(ymir.casting || ymir.moveLocked).toBe(false)
 })
 
+it("renders the counter radius and selects the frame by elapsed progress during the cast", () => {
+    const { sprites, wave } = cast()
+    const front = sprites[0]
+    const setFrame = vi.fn()
+    Object.assign(front, { setFrame })
+    const { frames, animations } = fxTextures.get("fx-freezing-nova")!.customData
+    for (const [radius, progress] of [[wave.to / 2, 0.2], [wave.to * 0.9, 0.55]]) {
+        wave.onUpdate({ getValue: () => radius, progress })
+        const frame = animations.play[Math.floor(progress * animations.play.length)]
+        expect(setFrame).toHaveBeenLastCalledWith(frame)
+        expect(front.scale * frames[frame].sourceSize.w * NOVA_FRONT_RATIO).toBeCloseTo(radius)
+    }
+    wave.onComplete()
+})
+
 it("keeps the released wave alive on death and uses the counter value at the current position", () => {
     const { ymir, sprites, wave, enemy } = cast()
     const target = enemy(wave.to)
@@ -154,21 +171,36 @@ it("keeps the released wave alive on death and uses the counter value at the cur
 it.each(["shutdown", "destroy", "dispose", "idle"])("ends pending work on %s", (end) => {
     const { arena, sprites, wave, advance, events, enemy, ymir, stop, gain } = cast()
     const target = enemy(1)
+    const front = sprites[0]
+    if (end === "dispose") arena.scene.disposeRoundResources()
     if (end === "destroy") ymir.destroy()
     if (end === "shutdown") events.emit("shutdown")
     if (end === "idle") {
         arena.scene.state = "idle"
         events.emit("gamestate", "idle")
     }
-    arena.scene.disposeRoundResources()
     expect(stop).toHaveBeenCalledTimes(1)
-    expect(events.listenerCount("gamestate") + events.listenerCount("shutdown")).toBe(0)
-    expect(ymir.listenerCount("shield-broken")).toBe(0)
+    expect(front.active).toBe(false)
+    expect(events.listenerCount("gamestate")).toBe(0)
+    // Idle resolves the cast, leaving the mana lock until shield break or round disposal.
+    const resolved = end === "idle" ? 1 : 0
+    expect(events.listenerCount("shutdown")).toBe(resolved)
+    expect(ymir.listenerCount("shield-broken")).toBe(resolved)
+    expect(gain).toHaveBeenCalledTimes(resolved)
     expect(ymir.casting || ymir.moveLocked).toBe(false)
+    const spriteCount = sprites.length
     arena.scene.state = "fighting"
     advance(wave.to)
     wave.onComplete()
+    wave.onStop()
     expect(target.frozen).toBeFalsy()
-    expect(sprites).toHaveLength(0)
-    expect(gain).toHaveBeenCalledTimes(end === "idle" ? 1 : 0)
+    expect(sprites).toHaveLength(spriteCount)
+    expect(gain).toHaveBeenCalledTimes(resolved)
+    if (end === "idle") {
+        arena.scene.disposeRoundResources()
+        expect(ymir.listenerCount("shield-broken")).toBe(0)
+        expect(events.listenerCount("shutdown")).toBe(0)
+    }
+    if (end === "dispose" || end === "idle") expect(sprites).toHaveLength(0)
+    expect(sprites.every((sprite) => !sprite.active)).toBe(true)
 })
