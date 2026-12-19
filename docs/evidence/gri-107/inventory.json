@@ -804,7 +804,42 @@
       "json": 5642,
       "w": 1328,
       "h": 382
+    },
+    "deathbolt": {
+      "rgba": 281000,
+      "png": 53211,
+      "json": 3432,
+      "w": 125,
+      "h": 562
+    },
+    "vital-drain-source": {
+      "rgba": 393680,
+      "png": 84206,
+      "json": 5081,
+      "w": 370,
+      "h": 266
+    },
+    "vital-drain-pulse": {
+      "rgba": 108000,
+      "png": 8195,
+      "json": 5017,
+      "w": 675,
+      "h": 40
+    },
+    "vital-drain-receiver": {
+      "rgba": 461824,
+      "png": 124654,
+      "json": 6682,
+      "w": 656,
+      "h": 176
+    },
+    "soul-particles": {
+      "rgba": 317376,
+      "png": 58742,
+      "json": 4766,
+      "w": 232,
+      "h": 342
     }
   },
-  "runtimeRgba": 57712308
+  "runtimeRgba": 59274188
 }

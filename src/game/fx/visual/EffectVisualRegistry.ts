@@ -59,6 +59,11 @@ export const necromancyVisuals = {
     slash: new JsonAtlasEffectVisualDefinition("dark-slash", "dark_slash", "contact"),
     circle: new JsonAtlasEffectVisualDefinition("magic-circle", "magic_circle2", "summon"),
     cleave: new JsonAtlasEffectVisualDefinition("dark-cleave", "clover-dark-cleave", "flight"),
+    bolt: new JsonAtlasEffectVisualDefinition("deathbolt", "deathbolt", "flight"),
+    drainSource: new JsonAtlasEffectVisualDefinition("vital-drain-source", "fx-vital-drain-source", "source"),
+    drainPulse: new JsonAtlasEffectVisualDefinition("vital-drain-pulse", "fx-vital-drain-pulse", "flow"),
+    drainReceiver: new JsonAtlasEffectVisualDefinition("vital-drain-receiver", "fx-vital-drain-receiver", "receiver"),
+    souls: new JsonAtlasEffectVisualDefinition("soul-particles", "fx-soul-particles", "recovery"),
 }
 export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),

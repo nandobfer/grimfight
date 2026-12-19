@@ -1,0 +1,210 @@
+{
+  "frames": {
+    "deathbolt-0": {
+      "frame": {
+        "x": 2,
+        "y": 220,
+        "w": 121,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 6,
+        "w": 121,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-1": {
+      "frame": {
+        "x": 2,
+        "y": 76,
+        "w": 118,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 118,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 119,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 119,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-3": {
+      "frame": {
+        "x": 2,
+        "y": 148,
+        "w": 118,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 118,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-4": {
+      "frame": {
+        "x": 2,
+        "y": 290,
+        "w": 121,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 6,
+        "w": 121,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-5": {
+      "frame": {
+        "x": 2,
+        "y": 428,
+        "w": 120,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 7,
+        "w": 120,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-6": {
+      "frame": {
+        "x": 2,
+        "y": 496,
+        "w": 115,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 8,
+        "w": 115,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "deathbolt-7": {
+      "frame": {
+        "x": 2,
+        "y": 360,
+        "w": 120,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 7,
+        "w": 120,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "deathbolt-0",
+      "deathbolt-1",
+      "deathbolt-2",
+      "deathbolt-3",
+      "deathbolt-4",
+      "deathbolt-5",
+      "deathbolt-6",
+      "deathbolt-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 8,
+      "fps": 15,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "deathbolt",
+    "version": 1,
+    "seed": 147,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.6875,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 125,
+      "h": 562
+    },
+    "logical": {
+      "w": 64,
+      "h": 40
+    },
+    "uniqueFrames": 8
+  }
+}

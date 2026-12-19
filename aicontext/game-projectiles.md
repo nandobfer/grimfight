@@ -1,5 +1,9 @@
 # Game Projectiles
 
+### Deathbolt dos esqueletos
+
+Drainer e Necromancer usam o mesmo `Projectile` sombrio. `fire` mira a partir da posição original; `DeathboltCombatGeometry` compensa o deslocamento legado após a mira e converte o raio pelo tamanho de exibição. O núcleo acompanha o centro físico. O primeiro inimigo ou invocado elegível intercepta o ataque e recebe o acerto via `owner.onAttackLand`. Parede, égide, prazo e fim de rodada descartam o disparo independentemente da animação.
+
 ### Rodolfo — água e terra
 
 `WaterOrb` aceita a primeira colisão válida com inimigo ou invocação. O básico chama `Projectile.onHit`; a versão ampliada resolve o contato e depois `applySplash`, excluindo a vítima principal. A ruptura visual acontece uma vez por impacto. `EarthDrill` perfura e usa o registro de atingidos do projétil. Parede, prazo, morte ou destruição do proprietário encerram a broca. `RodolfoCombatGeometry` preserva os limites físicos desde o lançamento; o acompanhamento em `postupdate` orienta a arte sem alterar a velocidade. A luz opcional é liberada pelo ciclo comum de projéteis.
