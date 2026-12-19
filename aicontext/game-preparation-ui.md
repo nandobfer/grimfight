@@ -18,8 +18,10 @@ Cada fachada chama ou recolhe seu grupo. `CourtyardGroup` mantém os sprites por
 
 | Origem | Casa livre | Ocupada | Taverna ou reserva | Mercador | Recrutas |
 |---|---|---|---|---|---|
-| Loja | Compra | Recusa | Compra para reserva | Recusa | Recusa |
+| Loja | Compra para a casa; com campo cheio, para a reserva | Recusa | Compra para reserva | Recusa | Recusa |
 | Reserva ou ficha | Invoca | Troca válida | Recusa | Vende | Vende |
 | Campo | Move | Troca | Guarda | Vende | Vende |
 
 Inventário e controles bloqueiam o mundo. A prévia consulta o mesmo plano da soltura. A criação da unidade da reserva acontece após validar a soltura e o ID. `PlayerTeam.enterFromBench` mantém o ocupante equipado até confirmar a troca. A compra planeja capacidade e posição, agrupa as gravações e restaura o banco em falha. `Bench.add` devolve a identidade após evolução na reserva, inclusive em cadeia. Havendo sobrevivente em campo, sua posição prevalece. `Lutar` e Espaço passam por `requestStartRound`; `shuffle(false)` valida ouro e fase antes de sortear.
+
+Na compra redirecionada, as casas livres continuam elegíveis. A prévia destaca a reserva e exibe **Vai para a taverna** junto à oferta, inclusive com a reserva recolhida. A casa não recebe o destaque de posicionamento. Ao sair do destino, soltar ou cancelar, o aviso desaparece.

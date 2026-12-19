@@ -1,7 +1,8 @@
 # Deploy e CI/CD
 
 - `.github/workflows/ci-cd.yml`: testes Vitest em PRs e main; build da imagem Docker
-  somente no runner do GitHub após testes; deploy automático somente em main.
+  somente no runner do GitHub, em paralelo com os testes; deploy automático somente em
+  main e só depois de `Test` e `Build image` verdes.
 - Actions fixadas por SHA, permissões mínimas, credenciais apenas no Environment
   `production`, SSH com host keys fixadas. A proteção de main é configurada no GitHub,
   não pelo YAML; o check obrigatório é o job `Test` do workflow `CI/CD`.

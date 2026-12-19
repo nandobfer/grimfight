@@ -135,6 +135,45 @@ function setup() {
     return { controller, press, send, settle, tap, scene, blocked, hud, advance }
 }
 describe("real pointer release handlers", () => {
+    it("previews the reserve, clears the cell and revalidates the requested cell on release", () => {
+        const { controller, scene, hud, send } = setup()
+        controller.cancel()
+        const dto = { id: "offer", name: "clover" }
+        const buy = vi.fn(() => true)
+        const plan = vi.fn(() => ({ destination: { kind: "bench" } }))
+        Object.assign(scene.playerTeam, { store: { items: [{ character: dto }], plan, buy } })
+        Object.assign(scene.grid, { geometry: () => ({ left: 0, top: 0, cellW: 20, cellH: 20, cols: 5, rows: 5, allowedRowStart: 0 }) })
+        Object.assign(scene.tavern, { renderStoreLabel: vi.fn() })
+        const hint = vi.fn()
+        Object.assign(hud, { showReserveHint: hint })
+        const pressOffer = () => controller.start(
+            { button: 0, pointerId: 1, clientX: 180, clientY: 20 } as PointerEvent,
+            { source: "store", dto: dto as never, tap: vi.fn() },
+            scene.game.canvas as never,
+        )
+        pressOffer()
+        send("pointermove", 60)
+        expect(hint).toHaveBeenLastCalledWith(expect.anything())
+        expect(hud.indicate).toHaveBeenLastCalledWith("store", "bench")
+        expect(scene.grid.hideHighlight).toHaveBeenCalled()
+        send("pointermove", 180)
+        expect(hint).toHaveBeenLastCalledWith(undefined)
+        send("pointermove", 60)
+        expect(hint).toHaveBeenLastCalledWith(expect.anything())
+        send("pointercancel", 60)
+        expect(hint).toHaveBeenLastCalledWith()
+        pressOffer()
+        send("pointermove", 60)
+        hud.targetAt.mockReturnValueOnce("block")
+        send("pointerup", 60)
+        expect(buy).not.toHaveBeenCalled()
+        pressOffer()
+        send("pointermove", 60)
+        send("pointerup", 60)
+        expect(buy).toHaveBeenCalledExactlyOnceWith(dto.id, { kind: "board", cell: { col: 1, row: 0 } })
+        expect(hint).toHaveBeenLastCalledWith()
+        controller.dispose()
+    })
     it("refuses a drop on an overlay even when the pointer remains captured by the canvas", () => {
         const { controller, send, hud, settle } = setup()
         const overlay = vi.fn(() => new EventTarget())

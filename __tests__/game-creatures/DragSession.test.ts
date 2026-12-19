@@ -16,6 +16,7 @@ function makeUnit() {
     }
     const host: DragSessionHost = {
         isIdle: () => unit.phase === "idle",
+        suspendPhysics: () => void (unit.bodyEnabled = false),
         clearFeedback: () => void (unit.feedbackOn = false),
         restorePresence: () => {
             unit.visible = true
@@ -42,11 +43,13 @@ describe("DragSession", () => {
     it("starting the round mid-drag ends the drag, and a later blur never teleports the fighting unit", () => {
         const { unit, cell, session, startDrag, dragTo, fightMoveTo } = makeUnit()
         expect(startDrag()).toBe(true)
+        expect(unit.bodyEnabled).toBe(false)
         dragTo(99, 99)
 
         // Phase change: the scene cancels pending drags while still preparing, then fights.
         session.cancel({ notify: true })
         unit.phase = "fighting"
+        expect(unit.bodyEnabled).toBe(true)
         expect(unit.position).toEqual(cell)
         expect(unit.feedbackOn).toBe(false)
         expect(unit.notifications).toBe(1)
@@ -83,6 +86,7 @@ describe("DragSession", () => {
 
         expect(unit.position).not.toEqual({ x: 99, y: 99 })
         expect(session.end({ cancelled: false })).toBe("abort")
+        expect(unit.bodyEnabled).toBe(true)
         expect(unit.feedbackOn).toBe(false)
     })
 
@@ -109,6 +113,7 @@ describe("DragSession", () => {
         const dropping = makeUnit()
         dropping.startDrag()
         expect(dropping.session.end({ cancelled: false })).toBe("drop")
+        expect(dropping.unit.bodyEnabled).toBe(true)
 
         const reverting = makeUnit()
         reverting.startDrag()

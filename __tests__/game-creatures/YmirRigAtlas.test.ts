@@ -21,6 +21,8 @@ vi.mock("phaser", () => {
 
 import { Game } from "../../src/game/scenes/Game"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { RNG } from "../../src/game/tools/RNG"
+import { characterSheetFrom } from "../../src/game/creature/character/CharacterSheet"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Ymir } from "../../src/game/creature/classes/Ymir"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
@@ -52,6 +54,25 @@ afterEach(() => {
 })
 
 describe("Ymir plays his rig atlas (GRI-64)", () => {
+    it("describes the shield as passive and grants it without playing the casting clip", () => {
+        const arena = createCombatArena()
+        const ymir = arena.addPlayer(new Ymir(arena.scene, "passive"))
+        const attacker = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene))
+        ymir.addStatValue("abilityPower", 73)
+        const [passive, wave] = Ymir.describeAbility(characterSheetFrom(ymir)).split("\n\n")
+        expect(passive).toContain("Whenever Ymir freezes an enemy")
+        expect(passive).toContain(`[success.main:${Math.round(ymir.abilityPower * 0.75)}] [info.main:(75% AP)]`)
+        expect(wave).not.toContain("shield")
+        const play = vi.spyOn(ymir, "play")
+        vi.spyOn(RNG, "chance").mockReturnValue(0)
+        const health = ymir.health
+        ymir.takeDamage(1, attacker, "true")
+        expect(ymir.health).toBe(health - 1)
+        expect(attacker.frozen).toBe(true)
+        expect(ymir.shield).toBeCloseTo(ymir.abilityPower * 0.75)
+        expect(play).not.toHaveBeenCalled()
+    })
+
     it("repeated units share every animation definition, all built from the ymir texture", () => {
         const { scene, anims } = createCreatureScene()
         CharacterRegistry.create("ymir", scene, "ymir-1")
@@ -86,10 +107,12 @@ describe("Ymir plays his rig atlas (GRI-64)", () => {
         expect(ymir.casting).toBe(true)
         expect(ymir.moveLocked).toBe(true)
         expect(counters).toHaveLength(1)
+        expect(ymir.shield).toBe(0)
 
         const nova = counters[0] as { to: number; onUpdate: (tween: { getValue: () => number }) => void; onComplete: () => void }
         nova.onUpdate({ getValue: () => Phaser.Math.Distance.Between(ymir.x, ymir.y, near.x, near.y) })
         expect(near.frozen).toBe(true)
+        expect(ymir.shield).toBeCloseTo(ymir.abilityPower * 0.75)
         expect(far.frozen).toBeFalsy()
 
         ymir.emit("animationcomplete", { key: creatureAnimationKey("ymir", "casting", ymir.facing) })

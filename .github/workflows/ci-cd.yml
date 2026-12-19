@@ -85,9 +85,9 @@ jobs:
       - name: Exigir sucesso de todos os testes
         run: test "${{ needs.checks.result }}" = success
 
+  # Em paralelo com os testes: o deploy só sai com os dois verdes.
   build:
     name: Build image
-    needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -120,7 +120,7 @@ jobs:
 
   deploy:
     name: Deploy production
-    needs: build
+    needs: [test, build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30

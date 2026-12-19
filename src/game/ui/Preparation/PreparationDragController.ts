@@ -145,6 +145,10 @@ export class PreparationDragController {
         if (!a.figure || !dto || !source) return
         a.figure.setPosition(p.x, p.y + (e.pointerType === "touch" ? -18 : a.figure.scaleX * 24))
         const result = this.resolve(dto, source, p, e)
+        if (source === "store") {
+            this.hud.indicate(source, result?.reserve ? "bench" : undefined)
+            this.hud.showReserveHint(result?.redirected ? a.figure : undefined)
+        }
         if (result?.cell) this.scene.grid.showHighlightAtWorld(result.world.x, result.world.y)
         else this.scene.grid.hideHighlight()
         if (result) a.figure.clearTint()
@@ -164,8 +168,11 @@ export class PreparationDragController {
         const cell = shop || bench ? null : allowedCellAt(grid.geometry(), x, y)
         if (source === "store") {
             const dest = bench ? { kind: "bench" as const } : cell ? { kind: "board" as const, cell } : undefined
-            if (dest && team.store.plan(dto.id, dest)) return { world, cell, commit: () => team.store.buy(dto.id, dest) }
-            return
+            if (!dest) return
+            const plan = team.store.plan(dto.id, dest)
+            if (!plan) return
+            const reserve = plan.destination.kind === "bench"
+            return { world, cell: reserve ? null : cell, reserve, redirected: reserve && !!cell, commit: () => team.store.buy(dto.id, dest) }
         }
         if (!shop && !cell) return
         const placement = grid.planCharacterDrop(dto, x, y, true)
@@ -218,6 +225,7 @@ export class PreparationDragController {
         tavern.hideStoreLabel()
         EventBus.emit("preparation-drag", false)
         this.hud.indicate()
+        if (a.zone.source === "store") this.hud.showReserveHint()
         if (a.zone.figure?.active) a.zone.figure.setAlpha(1)
         if (success) figure.destroy()
         else this.hud.returnFigure(figure, this.point({ clientX: a.x, clientY: a.y }))

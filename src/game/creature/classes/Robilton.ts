@@ -462,6 +462,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
     }
 
     private readonly shutdownFx = () => {
+        // Scene shutdown can still dispatch a listener removed by destroy() during the same emit.
+        if (!this.scene) return
         this.cleanupActiveFx()
         this.clearGravityOrbs()
     }
