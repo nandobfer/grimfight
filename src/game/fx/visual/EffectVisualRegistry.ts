@@ -60,3 +60,6 @@ EffectVisualRegistry.register(arrowVisual.textureKey, arrowVisual)
 
 export const magicShieldVisual = new JsonAtlasEffectVisualDefinition("magic-shield", "magic_shield", "activation")
 EffectVisualRegistry.register(magicShieldVisual.textureKey, magicShieldVisual)
+
+export const soulKnifeVisual = new JsonAtlasEffectVisualDefinition("soul-knife", "fx-soul-knife", "flight")
+EffectVisualRegistry.register(soulKnifeVisual.textureKey, soulKnifeVisual)

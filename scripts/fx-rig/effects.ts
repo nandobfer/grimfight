@@ -21,6 +21,7 @@ import { snowball } from "../../assets-src/fx/snowball/snowball.fx.ts"
 import { protectiveFrost } from "../../assets-src/fx/protective-frost/protective-frost.fx.ts"
 
 import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
+import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 
 export const effects = [
     fireball,
@@ -45,4 +46,5 @@ export const effects = [
     freezingNova,
     snowball,
     protectiveFrost,
+    soulKnife,
 ]
