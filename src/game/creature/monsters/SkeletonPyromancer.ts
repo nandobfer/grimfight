@@ -5,6 +5,9 @@ import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
+// Original 256 px frame at double scale, 80% of the half-width.
+const PUMPKIN_RADIUS = 204.8
+
 export class SkeletonPyromancer extends Skeleton {
     static override readonly profile: CreatureProfileOverrides = {
         baseMaxHealth: 400,
@@ -36,20 +39,15 @@ export class SkeletonPyromancer extends Skeleton {
 
         this.casting = true
 
-        const randomPositionAroundTarget = this.target.randomPointAround()
-
-        const pumpkin = new ExplosivePumpkinFx(this.scene, randomPositionAroundTarget.x, randomPositionAroundTarget.y, 1)
+        const { x, y } = this.target.randomPointAround()
+        const pumpkin = new ExplosivePumpkinFx(this.scene, x, y, 1)
         pumpkin.onExplode = () => {
             const enemyTeam = this.getEnemyTeam()
             const enemies = enemyTeam.getChildren(true, true)
 
-            const explosionRadius = (pumpkin.displayWidth / 2) * 0.8
-
             for (const enemy of enemies) {
-                const distance = Phaser.Math.Distance.Between(pumpkin.x, pumpkin.y, enemy.x, enemy.y)
-                if (distance <= explosionRadius) {
-                    // inside the explosion radius
-
+                const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
+                if (distance <= PUMPKIN_RADIUS) {
                     const damage = this.calculateDamage(this.abilityPower * 2)
                     enemy.takeDamage(damage.value, this, "fire", damage.crit, true, this.abilityName)
                 }

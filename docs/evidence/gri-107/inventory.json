@@ -804,7 +804,14 @@
       "json": 5642,
       "w": 1328,
       "h": 382
+    },
+    "explosive-pumpkin": {
+      "rgba": 3404352,
+      "png": 923115,
+      "json": 19052,
+      "w": 1043,
+      "h": 816
     }
   },
-  "runtimeRgba": 57712308
+  "runtimeRgba": 61116660
 }
