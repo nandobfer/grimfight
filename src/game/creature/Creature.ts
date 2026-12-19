@@ -294,10 +294,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     // ---- stats and refresh ----
 
+    /** Multiplicative trait contribution, independent of the current form and growth. */
+    traitScale = 1
+
     reset() {
         // Effects end before the stats are rebuilt, so their restorations never overwrite fresh values.
         this.expireStatusEffects()
         this.calculateStats()
+        this.traitScale = 1
         this.setScale(this.baseScale)
 
         this.health = this.maxHealth

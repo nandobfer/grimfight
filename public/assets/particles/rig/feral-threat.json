@@ -1,0 +1,260 @@
+{
+  "frames": {
+    "feral-threat-0": {
+      "frame": {
+        "x": 2,
+        "y": 136,
+        "w": 75,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 16,
+        "w": 75,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-1": {
+      "frame": {
+        "x": 2,
+        "y": 70,
+        "w": 77,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 14,
+        "w": 77,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 78,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 13,
+        "w": 78,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-3": {
+      "frame": {
+        "x": 82,
+        "y": 2,
+        "w": 78,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 13,
+        "w": 78,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-4": {
+      "frame": {
+        "x": 81,
+        "y": 70,
+        "w": 77,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 14,
+        "w": 77,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-5": {
+      "frame": {
+        "x": 2,
+        "y": 201,
+        "w": 75,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 17,
+        "w": 75,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-6": {
+      "frame": {
+        "x": 77,
+        "y": 265,
+        "w": 73,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 23,
+        "w": 73,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-7": {
+      "frame": {
+        "x": 79,
+        "y": 136,
+        "w": 72,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 72,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-8": {
+      "frame": {
+        "x": 79,
+        "y": 201,
+        "w": 72,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 18,
+        "w": 72,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "feral-threat-9": {
+      "frame": {
+        "x": 2,
+        "y": 265,
+        "w": 73,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 23,
+        "w": 73,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "feral-threat-0",
+      "feral-threat-1",
+      "feral-threat-2",
+      "feral-threat-3",
+      "feral-threat-4",
+      "feral-threat-5",
+      "feral-threat-6",
+      "feral-threat-7",
+      "feral-threat-8",
+      "feral-threat-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 19,
+      "loop": true,
+      "phases": [
+        [
+          "stalk",
+          0
+        ],
+        [
+          "flare",
+          0.25
+        ],
+        [
+          "recoil",
+          0.62
+        ]
+      ],
+      "duration": 526.3157894736842
+    }
+  },
+  "meta": {
+    "id": "feral-threat",
+    "version": 1,
+    "seed": 1511,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 162,
+      "h": 324
+    },
+    "logical": {
+      "w": 84,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

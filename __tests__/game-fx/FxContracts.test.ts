@@ -6,6 +6,7 @@ import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, shadowStepV
 import { maricuriVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { dranhoVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { rokmoraVisuals, robiltonVisuals, rodolfoVisuals, slimeVisuals, physicalImpactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { feralThreatVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -90,9 +91,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
     expect(requests().filter(([, key]) => key === "blood")).toEqual([["image", "blood", "particles/blood.png"]])
-    expect(requests().filter(([, key]) => key === "death_particles")).toEqual([
-        ["spritesheet", "death_particles", "particles/death_particles.png", { frameWidth: 192 }],
-    ])
+    expect(requests().some(([, key, path]) => key === "death_particles" || path === "particles/death_particles.png")).toBe(false)
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
     for (const retired of ["thunder", "wind", "wind2", "purple_channeling", "explosive_pumpkin"]) {
@@ -136,6 +135,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(rodolfoVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(slimeVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(physicalImpactVisuals).map(v => [v.textureKey, v.id]),
+        [feralThreatVisual.textureKey, feralThreatVisual.id],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -172,6 +172,7 @@ it.each([
     ...Object.values(rodolfoVisuals),
     ...Object.values(slimeVisuals),
     ...Object.values(physicalImpactVisuals),
+    feralThreatVisual,
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
@@ -188,7 +189,7 @@ it.each([
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
     const loopingPurposes = ["flight", "storm", "source", "flow", "receiver", "preparation", "empowerment", "body", "incubation", "march",
-        "link", "constellation", "orbit", "star", "accretion", "horizon", "infall"]
+        "link", "constellation", "orbit", "star", "accretion", "horizon", "infall", "threat"]
     expect(anims.get(key).repeat).toBe(loopingPurposes.includes(visual.purpose) ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
