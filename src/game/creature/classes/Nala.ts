@@ -138,6 +138,8 @@ class NalaHomingSerpent {
     }
 
     private onHit(target: Creature): void {
+        // Arcade resolves overlaps before postUpdate synchronizes the Zone.
+        const { x, y } = this.hitbox.body!.center
         const impact = this.owner.calculateDamage(calculateNalaSerpentImpactDamage(this.owner.attackDamage, this.owner.abilityPower, this.multiplier))
         target.takeDamage(impact.value, this.owner, "poison", impact.crit, true, this.owner.abilityName)
 
@@ -151,7 +153,7 @@ class NalaHomingSerpent {
             abilityName: this.owner.abilityName,
         }).start()
 
-        new NalaSerpentSplashFx(this.scene, this.hitbox.x, this.hitbox.y, this.currentAngle, this.owner.depth + 11)
+        new NalaSerpentSplashFx(this.scene, x, y, this.currentAngle, this.owner.depth + 11)
         this.cleanup()
     }
 

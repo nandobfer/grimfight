@@ -8,7 +8,7 @@ const out = name => fileURLToPath(new URL(name, import.meta.url))
 for (const mode of ['canvas', 'webgl']) {
     const runs = ['before','after'].map(label => JSON.parse(readFileSync(`${root}/${label}-${mode}.json`)))
     const [before, after] = runs
-    for (const key of ['events','flight']) {
+    for (const key of ['events','flight','contacts','poisons']) {
         assert.equal(before[key].length, after[key].length, `${mode}: ${key}`)
         before[key].forEach((row,i)=>assert.deepEqual(row,after[key][i],`${mode}: ${key} ${i}`))
     }
@@ -16,7 +16,7 @@ for (const mode of ['canvas', 'webgl']) {
     assert.equal(new Set(after.requests).size, 8)
     const { events, flight, requests } = after
     console.log(mode, events.length, flight.length, events.filter(e=>e[2]==='Serpent Volley').length)
-    writeFileSync(out(`${mode}.json`), JSON.stringify({ events, flight, requests, peak: after.peak }))
+    writeFileSync(out(`${mode}.json`), JSON.stringify({ events, flight, requests, peak: after.peak, contacts: after.contacts, poisons: after.poisons }))
     const frames = []
     for (let i=0; i<60; i++) {
         const inputs = ['before','after'].map((label,j)=>({input:`${root}/${label}-${mode}-${i}.png`,left:j*480,top:0}))

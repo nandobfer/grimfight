@@ -89,7 +89,9 @@ it.each([false, true])('intercepts once, with independent poison pulses and loca
         expect(target.health).toBe(adjacent)
     }
     for (const z of zones.slice(0, 2)) {
-        z.setPosition(199, 2)
+        // Arcade runs overlaps before syncing the Zone in postUpdate.
+        z.setPosition(194, -1)
+        Object.assign(z.body!, { center: { x: 199, y: 2 } })
         const routes = overlaps.filter(o => o.projectile === z)
         expect(routes).toHaveLength(2)
         expect(routes.some(o => o.group === scene.playerTeam)).toBe(false)

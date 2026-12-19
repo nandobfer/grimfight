@@ -8,7 +8,7 @@
 
 ![Contato em câmera lenta](impact.webp)
 
-O primeiro ataque é uma flecha. A primeira salva segue um esqueleto em movimento e muda de direção quando ele morre. Na segunda parte duas Nalas disparam junto com a Fireball e a Explosion da Megumin. A velocidade passa para 2× durante o voo. A concentração das cabeças na aproximação do alvo reflete a convergência das trajetórias; os corpos podem se sobrepor nesse trecho. O respingo usa a posição da Zone no callback de contato. `PoisonHit` permanece centrado no alvo.
+O primeiro ataque é uma flecha. A primeira salva segue um esqueleto em movimento e muda de direção quando ele morre. Na segunda parte duas Nalas disparam junto com a Fireball e a Explosion da Megumin. A velocidade passa para 2× durante o voo. A concentração das cabeças na aproximação do alvo reflete a convergência das trajetórias; os corpos podem se sobrepor nesse trecho. O respingo usa o centro do corpo Arcade capturado no callback de contato. `PoisonHit` permanece centrado no alvo.
 
 ## Fontes e folhas
 
@@ -25,12 +25,17 @@ O primeiro ataque é uma flecha. A primeira salva segue um esqueleto em moviment
 
 | Execução | Amostras de voo | Chamadas de dano | Serpent Volley | Vida perdida pela habilidade |
 |---|---:|---:|---:|---:|
-| [Canvas](canvas.json) | 610 | 68 | 65 | 451,806906 |
-| [WebGL](webgl.json) | 612 | 68 | 65 | 454,786321 |
+| [Canvas](canvas.json) | 610 | 78 | 75 | 497,279817 |
+| [WebGL](webgl.json) | 612 | 78 | 75 | 505,968456 |
 
 Cada linha compara a mesma configuração antes e depois. Os dois renderizadores têm sequências próprias. `compare.mjs` exige igualdade exata entre revisões para cada `flight` (passo, índice, x, y, vx, vy, raio) e `events` (passo, vítima, origem, elemento, entrada, retorno de `takeDamage`, perda de vida). Os JSON guardam a série comum a cada par. Cada execução acompanhou 15 Zones de raio 7. A cabeça deve coincidir com o centro após cada passo com tolerância inferior a 0,001 px. A simulação dura 315 passos; o vídeo mostra os primeiros 180, com uma amostra a cada três passos. Os eventos contabilizam a janela simulada. O teste de combate avança os venenos até a expiração e confere texto frontal e de fundo, posição, visibilidade e perda de vida em cada pulso.
 
 Regras preservadas: `Nala.landAttack` e `castAbility`, `NalaHomingSerpent.update`, `getHomingTarget`, `addOverlap` e `onHit`, `calculateNalaSerpentImpactDamage`, `calculateNalaSerpentDotTickDamage`, `CreatureCombat.takeDamage`, `Dot.advance` e `tick`, `Game.onHitFx`. O primeiro inimigo elegível, inclusive minion, pode interceptar o voo. A interceptação por minion é exercitada em `NalaCombatFlow.test.ts` por callback de overlap, fora do vídeo. Os testes de ciclo de vida cobrem interrupção, expiração, descarte repetido, dono, estado e cena.
+
+### Correções da revisão 1
+
+- **Contato:** `combat.mjs` intercepta o callback de overlap do Arcade, captura o centro antes da aplicação de dano e confere o único respingo criado antes de retornar à física. Na revisão `af370a43`, o teste falhou no passo 84 do Canvas, com atraso de 5,67 px. A correção exige igualdade exata nos dois eixos, inclusive em passos acelerados com a Zone até 11,33 px atrás. `contacts` registra passo, índice da serpente, centro x/y e distância até a Zone ainda sem sincronização.
+- **Veneno:** a reprodução mantém `CreatureGroup.preUpdate → Creature.update → selfUpdate → status.tick`. O cenário controla as decisões de alvo e inicia as unidades sem mana para evitar conjurações adicionais durante a medição. O observador verifica o delta recebido por cada `Dot` a 60 Hz e a transição para 2× no passo 146. `poisons` registra início, vítima, passos dos pulsos e expiração por aplicação. No Canvas, por exemplo, a aplicação do passo 84 pulsou em 85, 144, 175 e 205 e expirou em 235. `compare.mjs` compara também `contacts` e `poisons` integralmente entre revisões.
 
 ## Pré-carga
 
@@ -49,7 +54,7 @@ Somando os atlas e essas quatro folhas, o custo passou de 44.480.500 para 35.002
 
 ## Verificações
 
-`pnpm atlas:fx --check` passou. A execução conjunta de `__tests__/fx-rig`, `__tests__/game-fx`, `NalaSerpents`, `NalaRigAtlas`, `NalaCombatFlow`, `PoisonCombatFlow`, `Dot` e `BattleEndCleanup` passou com 638 testes em 79 arquivos. Como controle negativo, o cenário de teste avançou temporariamente o `Dot` ao adicionar `NalaSerpentSplashFx` à cena. Os dois casos de interceptação falharam por exibir dois números de dano no lugar de um. A mutação foi retirada.
+`pnpm atlas:fx --check` passou. A execução conjunta de `__tests__/fx-rig`, `__tests__/game-fx`, `NalaSerpents`, `NalaRigAtlas`, `NalaCombatFlow`, `PoisonCombatFlow`, `Dot`, `CombatClock` e `BattleEndCleanup` passou com 651 testes em 80 arquivos. Como controle negativo, o cenário de teste avançou temporariamente o `Dot` ao adicionar `NalaSerpentSplashFx` à cena. Os dois casos de interceptação falharam por exibir dois números de dano no lugar de um. A mutação foi retirada.
 
 ## Reprodução
 
