@@ -23,6 +23,10 @@
     "flame-slash-10",
     "flame-slash-11"
   ],
+  "lethalContact": {
+    "step": 81,
+    "frame": "flame-slash-6"
+  },
   "events": [
     [
       31,

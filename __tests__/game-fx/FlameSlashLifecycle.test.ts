@@ -124,6 +124,35 @@ it.each(["died", "destroy", "gamestate", "shutdown", "dispose", "stop", "sprite"
     }
 })
 
+it.each(["render", "shutdown", "gamestate", "dispose", "destroy"])("releases lethal contact on %s without extending combat", (end) => {
+    const { scene, hero, target, events, advance, sprites, counters, stop } = slashArena()
+    const hit = vi.spyOn(target, "takeDamage").mockImplementation(() => {
+        events.emit("gamestate", "idle")
+        return 1
+    })
+    hero.castAbility()
+    const sprite = sprites[0]
+    const destroy = vi.spyOn(sprite, "destroy")
+    const frame = vi.fn()
+    Object.assign(sprite, { setFrame: frame })
+    if (end === "shutdown") counters[0].onComplete() // fallback without an intermediate sample
+    else advance(impact)
+    expect(hero.casting).toBe(false)
+    expect(stop).toHaveBeenCalledOnce()
+    expect(sprite.active).toBe(true)
+    advance(1)
+    counters[0].onComplete()
+    expect(hit).toHaveBeenCalledOnce()
+    expect(frame).toHaveBeenLastCalledWith("flame-slash-6")
+    if (end === "dispose") scene.disposeRoundResources()
+    else if (end === "destroy") sprite.destroy()
+    else events.emit(end, "fighting")
+    expect(sprite.active).toBe(false)
+    for (const event of ["render", "shutdown", "gamestate"]) expect(events.listenerCount(event)).toBe(0)
+    events.emit("render")
+    expect(destroy).toHaveBeenCalledOnce()
+})
+
 it.each([true, false])("revalidates a lost target on landing (replacement %s)", (replacement) => {
     const { hero, target, enemy, land, counters, sprites } = slashArena("right", 2, true)
     hero.castAbility()

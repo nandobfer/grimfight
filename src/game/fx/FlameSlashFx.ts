@@ -44,6 +44,19 @@ export class FlameSlashFx {
         scene.perRoundFx.add(sprite)
     }
 
+    destroyAfterRender() {
+        const { events } = this.sprite.scene
+        const finish = () => this.sprite.destroy()
+        events.once("render", finish)
+        events.once("shutdown", finish)
+        events.once("gamestate", finish)
+        this.sprite.once("destroy", () => {
+            events.off("render", finish)
+            events.off("shutdown", finish)
+            events.off("gamestate", finish)
+        })
+    }
+
     sample(progress: number) {
         const offset = 2 * progress - 1
         this.sprite.setPosition(this.x + offset * this.dx, this.y + offset * this.dy)

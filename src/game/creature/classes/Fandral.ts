@@ -245,13 +245,24 @@ export class Fandral extends Character {
 
         let cleaned = false
         let impacted = false
+        let applyingImpact = false
         let tween: Phaser.Tweens.Tween | undefined
+
+        const applyImpact = () => {
+            impacted = true
+            applyingImpact = true
+            try {
+                onImpact()
+            } finally {
+                applyingImpact = false
+            }
+        }
 
         const cleanup = (destroySprite = true) => {
             if (cleaned) return
             cleaned = true
 
-            this.scene.events.off("gamestate", stopSlash)
+            this.scene.events.off("gamestate", onStateChange)
             this.scene.events.off("shutdown", stopSlash)
             releaseRound()
             this.off("died", stopSlash)
@@ -269,6 +280,13 @@ export class Fandral extends Character {
         }
 
         const stopSlash = () => cleanup()
+        const onStateChange = (state: string) => {
+            // The last kill switches to idle synchronously, before the camera draws this frame.
+            if (applyingImpact && state === "idle") {
+                cleanup(false)
+                fx.destroyAfterRender()
+            } else stopSlash()
+        }
         const releaseRound = this.scene.onRoundDispose(stopSlash)
         this.scene.events.once("shutdown", stopSlash)
         fx.sprite.once("destroy", () => cleanup(false))
@@ -285,20 +303,20 @@ export class Fandral extends Character {
                 const progress = activeTween.getValue() as number
                 fx.sample(progress)
 
-                if (!impacted && progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) {
-                    impacted = true
-                    onImpact()
-                }
+                if (!impacted && progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) applyImpact()
             },
             onComplete: () => {
                 if (cleaned) return
-                if (!impacted) onImpact()
+                if (!impacted) {
+                    fx.sample(FANDRAL_FLAME_SLASH_IMPACT_PROGRESS)
+                    applyImpact()
+                }
                 cleanup()
             },
             onStop: () => cleanup(),
         })
 
-        this.scene.events.once("gamestate", stopSlash)
+        this.scene.events.once("gamestate", onStateChange)
     }
 
     private getFlameSlashBounds(cells: FandralGridCell[]): FandralFlameSlashBounds {

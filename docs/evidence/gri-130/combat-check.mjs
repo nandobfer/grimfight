@@ -127,6 +127,7 @@ try {
                     if (config.ease === "Sine.easeInOut") counters.push(tw)
                     return tw
                 }
+                let lethalContact
                 for (; step < 112; step++) {
                     if ([2, 20, 70].includes(step)) cat.castAbility()
                     if (step === 9) counters[0].stop()
@@ -135,10 +136,19 @@ try {
                         target.expireStatusEffects()
                         target.health = 1
                     }
-                    window.draw = step % 2 === 0
+                    // Observe the camera before the slash's one-shot render cleanup.
+                    window.draw = step % 2 === (step >= 70 ? 1 : 0)
+                    if (step >= 70 && window.draw) s.events.once("render", () => {
+                        if (contacts.at(-1)?.[0] !== step) return
+                        const slash = s.cameras.main.renderList.find(o => o.texture?.key === "fx-flame-slash")
+                        if (s.state !== "idle" || target.active || cat.casting || (label === "after" && slash?.frame.name !== "flame-slash-6"))
+                            throw Error(`lethal contact at ${step}: ${slash?.frame.name}, state=${s.state}, casting=${cat.casting}`)
+                        if (slash) lethalContact = {step, frame: slash.frame.name}
+                    })
                     clock += dt
                     game.step(time += dt, dt)
                     const sprites = s.children.list.filter(o => o.active && o.texture?.key === "fx-flame-slash")
+                    if (lethalContact && sprites.length) throw Error("slash survived lethal render")
                     if (step >= 9 && step < 20 && (cat.casting || sprites.length)) throw Error("preparation cleanup")
                     for (const o of sprites) seen.add(o.frame.name)
                     if (window.draw) {
@@ -148,7 +158,8 @@ try {
                 }
                 const cleanup = { state: s.state, casting: cat.casting, residual: s.perRoundFx.getLength() }
                 if (cleanup.state !== "idle" || cleanup.casting || cleanup.residual || contacts.length !== 2) throw Error(JSON.stringify({cleanup,contacts}))
-                return { frames, seen: [...seen], events, contacts, feedback, cleanup }
+                if (label === "after" && !lethalContact) throw Error("missing lethal render")
+                return { frames, seen: [...seen], events, contacts, feedback, cleanup, lethalContact }
             }
             for (; step < 550; step++) {
                 if (step === 3 || step === 45) {

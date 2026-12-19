@@ -6,7 +6,8 @@ const [, , folder, mode] = process.argv
 const dir = import.meta.dirname
 const metrics = (label) => JSON.parse(readFileSync(`${folder}/${label}-${mode}.json`, "utf8"))
 const { seen: legacy, ...before } = metrics("before")
-const { seen, ...after } = metrics("after")
+const { seen, lethalContact, ...after } = metrics("after")
+if (mode === "edge") assert.deepEqual(lethalContact, { step: after.contacts.at(-1)[0], frame: "flame-slash-6" })
 assert.deepEqual(legacy, [])
 assert.ok(seen.includes("flame-slash-6"))
 assert.deepEqual(after, before)
@@ -21,7 +22,7 @@ assert.deepEqual(
 assert.ok(!after.events.some((e) => e[1] === 5))
 const counts = Object.fromEntries(Object.entries(Object.groupBy(after.events, (e) => e[2])).map(([k, v]) => [k, v.length]))
 console.log(mode, counts, seen)
-writeFileSync(`${dir}/${mode}.json`, JSON.stringify({ identical: Object.keys(after), counts, seen, ...after }, null, 2) + "\n")
+writeFileSync(`${dir}/${mode}.json`, JSON.stringify({ identical: Object.keys(after), counts, seen, lethalContact, ...after }, null, 2) + "\n")
 const width = 1080,
     height = 400
 const frames = []
