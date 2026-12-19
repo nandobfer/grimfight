@@ -39,15 +39,24 @@ export class CreatureAnimator {
     }
 
     idle() {
+        if (this.owner.frozen) return
         this.owner.play(this.keyFor("idle"), true)
     }
 
     walk() {
+        if (this.owner.frozen) return
         this.owner.play(this.keyFor("walking"), true)
     }
 
     stop() {
         this.owner.anims.stop()
+    }
+
+    freeze() {
+        this.owner.anims?.pause?.()
+        const play = this.oneShot
+        play?.detach()
+        play?.onCleanup?.()
     }
 
     /**
@@ -72,7 +81,7 @@ export class CreatureAnimator {
     private startOneShot(key: string, executeOnFrame: number, callback: Function, onCleanup: Function | undefined, config: Phaser.Types.Animations.PlayAnimationConfig & { frameRate: number }, ignoreIfPlaying: boolean) {
         const owner = this.owner
         const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
-            if (animation.key !== key) return
+            if (owner.frozen || this.oneShot !== play || animation.key !== key) return
 
             if (frame.index === executeOnFrame) {
                 callback()
@@ -86,6 +95,7 @@ export class CreatureAnimator {
             if (this.oneShot === play) this.oneShot = undefined
         }
         const cleanup = () => {
+            if (this.oneShot !== play) return
             detach()
             onCleanup?.()
         }
@@ -109,6 +119,7 @@ export class CreatureAnimator {
      * still subtracts the tick that brought the frame once the listeners return).
      */
     faceCurrentDirection() {
+        if (this.owner.frozen) return
         const owner = this.owner
         const current = owner.anims?.currentAnim
         const frame = owner.anims?.currentFrame

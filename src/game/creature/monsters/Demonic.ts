@@ -2,6 +2,7 @@ import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
 import { Monster } from "./Monster"
+import { prepareStrike } from "../components/PreparedStrike"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class Demonic extends Monster {
@@ -34,7 +35,7 @@ export class Demonic extends Monster {
         const enemies = this.scene.playerTeam.getChildren(true, true)
 
         for (let i = 1; i <= targets; i++) {
-            this.scene.scheduleRoundCall(i * 200, () => {
+            prepareStrike(this, i * 200, () => {
                 const target = RNG.pick(enemies)
                 if (!target || !this?.active) return
                 const fireball = new Fireball(this.scene, this.x, this.y, this)

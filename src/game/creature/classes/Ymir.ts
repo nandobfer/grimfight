@@ -43,7 +43,7 @@ Releases a freezing wave that expands around you, freezing each enemy it reaches
         // A lethal basic attack can still grant its victim mana after death.
         if (!this.active || this.health <= 0) return false
 
-        const cast = this.roundEffect().bindTo(this, ["died", "destroy"])
+        const cast = this.roundEffect().bindTo(this, ["died", "destroy", "frozen"])
         this.casting = true
         this.moveLocked = true
         this.stopMoving()

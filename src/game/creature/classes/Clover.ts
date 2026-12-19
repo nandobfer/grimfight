@@ -84,6 +84,7 @@ export class Clover extends Character {
         const finish = () => {
             this.off(`animationcomplete-${key}`, finish)
             this.off("animationstop", finish)
+            this.off("frozen", finish)
             this.off("died", finish)
             this.off("destroy", finish)
             scene.events.off("gamestate", finish)
@@ -94,6 +95,7 @@ export class Clover extends Character {
         this.finishCast = finish
         this.once(`animationcomplete-${key}`, finish)
         this.once("animationstop", finish)
+        this.once("frozen", finish)
         this.once("died", finish)
         this.once("destroy", finish)
         scene.events.once("gamestate", finish)

@@ -53,6 +53,29 @@ interface Hit {
 }
 
 describe("Frozen Blades hits (GRI-63)", () => {
+    it("cancels the chain without returning or landing queued blows", () => {
+        const arena = createCombatArena()
+        const hero = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "ice"))
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 160, 70)
+        hero.target = target
+        const dashes: Dash[] = []
+        const stop = vi.fn()
+        Object.assign(arena.scene.tweens, {
+            chain: (config: { onStart(): void; onStop(): void }) => ({
+                add: (list: Dash[]) => dashes.push(...list), play: config.onStart, stop: stop.mockImplementation(config.onStop),
+            }),
+        })
+        hero.regenMana(1e6)
+        expect(dashes.length).toBeGreaterThan(0)
+        hero.frozen = true
+        expect(stop).toHaveBeenCalledOnce()
+        expect(hero.casting || hero.manaLocked).toBe(false)
+        hero.frozen = false
+        for (const dash of dashes) dash.onComplete()
+        expect(target.health).toBe(target.maxHealth)
+        expect(arena.tweens.some(t => t.config.targets === hero && "x" in t.config)).toBe(false)
+    })
+
     it("shows one cold impact for the passive on a basic attack", () => {
         const arena = createCombatArena()
         const rukia = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "rukia-basic"), 0, 0)

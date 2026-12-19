@@ -1,5 +1,6 @@
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
+import { Lifetime } from "../../tools/Lifetime"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -40,7 +41,14 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
     }
 
     override castAbility(): void {
+        if (this.frozen || !this.active || this.health <= 0) return
         this.casting = true
+        const life = new Lifetime().bindTo(this, ["frozen", "died", "destroy"]).bindTo(this.scene.events, ["gamestate", "shutdown"])
+        const unlock = () => {
+            this.casting = false
+            this.manaLocked = false
+        }
+        life.add(unlock)
 
         const originalTarget = this.target
         const enemies = this.scene.enemyTeam.getChildren(true, true)
@@ -52,22 +60,27 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
         }
 
         const returnToTarget = () => {
-            this.casting = false
-            this.manaLocked = false
+            if (life.disposed) return
+            life.release(stopChain).release(unlock)
+            unlock()
             const target = originalTarget?.randomPointAround()
-            if (target) {
-                this.scene.tweens.add({
-                    targets: this,
-                    x: target.x,
-                    y: target.y,
-                    repeat: 0,
-                    ease: "Sine.easeOut",
-                    duration: dashDuration(target),
-                    onComplete: () => {
-                        this.emit("move", this, target.x, target.y)
-                    },
-                })
-            }
+            if (!target) return life.dispose()
+            const back = this.scene.tweens.add({
+                targets: this,
+                x: target.x,
+                y: target.y,
+                repeat: 0,
+                ease: "Sine.easeOut",
+                duration: dashDuration(target),
+                onStop: () => life.release(stopReturn).dispose(),
+                onComplete: () => {
+                    if (life.disposed) return
+                    life.release(stopReturn).dispose()
+                    this.emit("move", this, target.x, target.y)
+                },
+            })
+            function stopReturn() { back.stop() }
+            life.add(stopReturn)
         }
 
         const tweenChain = this.scene.tweens.chain({
@@ -75,9 +88,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
             tweens: [{}],
             paused: true,
             onComplete: () => returnToTarget(),
-            onStop: () => returnToTarget(),
+            onStop: () => life.release(stopChain).dispose(),
             onStart: () => {
-                this.manaLocked = true
+                if (!life.disposed) this.manaLocked = true
             },
         })
 
@@ -96,7 +109,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
                     y: position.y,
                     ease: "Expo.easeOut",
                     onComplete: () => {
+                        if (life.disposed) return
                         this.emit("move", this, position.x, position.y)
+                        if (life.disposed) return
                         const physicalDamage = this.calculateDamage(this.attackDamage)
                         const coldDamage = this.calculateDamage(this.abilityPower * 0.1)
                         target.takeDamage(physicalDamage.value, this, "normal", physicalDamage.crit, true, this.abilityName)
@@ -107,11 +122,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
             ])
         }
 
+        function stopChain() { tweenChain.stop() }
+        life.add(stopChain)
         tweenChain.play()
-
-        this.scene.events.once("gamestate", () => {
-            tweenChain.stop()
-        })
     }
 
     override refreshStats(): void {

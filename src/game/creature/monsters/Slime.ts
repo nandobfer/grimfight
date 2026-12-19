@@ -238,7 +238,6 @@ export class Slime extends Monster {
         this.attackLocked = false
         this.moveLocked = false
         this.manaLocked = false
-        this.frozen = false
         this.body.enable = true
         this.body.stop()
         this.setScale(splitScale)

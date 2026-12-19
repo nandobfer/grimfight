@@ -245,7 +245,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             const { value, crit } = this.calculateDamage(calculateSilviaChainDamage(this.abilityPower, multiplier))
             target.takeDamage(value, this, "dark", crit, true, this.abilityName)
             this.onHit(target)
-            if (target.active && this.active && this.scene.state === "fighting") {
+            if (!target.frozen && target.active && this.active && this.scene.state === "fighting") {
                 transferred = true
                 this.pullTargetToFront(target, fx)
             }
@@ -355,6 +355,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             this.scene.events.off("gamestate", stopPull)
             target.off("destroy", stopPull)
             target.off("died", stopPull)
+            target.off("frozen", stopPull)
             this.activeFxCleanups.delete(stopPull)
             unregister()
             this.off("died", hideChains)
@@ -367,7 +368,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             if (target.active) {
                 target.moveLocked = previousMoveLocked
                 target.body?.reset(target.x, target.y)
-                target.emit("move", target, target.x, target.y)
+                if (!target.frozen) target.emit("move", target, target.x, target.y)
                 if (complete) this.taunt(target)
             }
         }
@@ -378,6 +379,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         this.scene.events.once("gamestate", stopPull)
         target.once("destroy", stopPull)
         target.once("died", stopPull)
+        target.once("frozen", stopPull)
         this.activeFxCleanups.add(stopPull)
 
         tween = this.scene.tweens.add({
@@ -387,6 +389,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             duration: SILVIA_PULL_DURATION_MS,
             ease: "Cubic.easeOut",
             onUpdate: (current: Phaser.Tweens.Tween) => {
+                if (cleaned) return
                 target.body?.reset(target.x, target.y)
                 fx.pull(this.getHandAnchor(-1), this.getHandAnchor(1), this.getTargetAnchor(target), current.progress)
             },

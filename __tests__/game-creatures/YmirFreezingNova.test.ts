@@ -10,6 +10,7 @@ import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { EventBus } from "../../src/game/tools/EventBus"
 
 interface Wave {
+    duration: number
     onUpdate(t: { getValue(): number; progress: number }): void
     onComplete(): void
     onStop(): void
@@ -160,6 +161,17 @@ it("rejects a second nova when a lethal basic attack fills mana after death", ()
     expect(target.frozen).toBe(true)
     expect(shields()).toHaveLength(0)
     first.onComplete()
+})
+
+it("keeps a released wave when freeze interrupts the casting pose", () => {
+    const { ymir, charge, advance, target } = setup()
+    const wave = charge()
+    new Freeze(ymir, target, wave.duration).start()
+    expect(ymir.casting || ymir.moveLocked).toBe(false)
+    advance(wave, Math.abs(target.x - ymir.x))
+    expect(target.frozen).toBe(true)
+    expect(ymir.shield).toBeGreaterThan(0)
+    wave.onComplete()
 })
 
 it("continues freezing after death while another ally fights", () => {

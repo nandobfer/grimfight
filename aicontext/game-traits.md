@@ -1,5 +1,7 @@
 # Game Traits
 
+`WinterTrait` usa o mesmo `Freeze` das habilidades. `SorcererTrait` consulta `frozen` no instante da repetição: se o portador estiver congelado, descarta a conjuração extra sem reagendá-la. Tempestades já criadas seguem seu ciclo independente.
+
 ## Features
 
 ### Arcanist

@@ -6,6 +6,25 @@ import { robiltonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ROBILTON_ATTACK_PROJECTILE_SPEED } from "../../src/game/creature/classes/RobiltonNeutronStar"
 import { calculateRobiltonExplosionRadius, calculateRobiltonCastDuration } from "../../src/game/creature/classes/RobiltonNeutronStar"
 
+it("cancels star preparation without disabling an existing hole for other enemies", () => {
+    const { r, counters, overlaps, target, enemy } = arena()
+    r.regenMana(1e6)
+    expect(r.casting).toBe(true)
+    const release = counters.at(-1)!.onComplete!
+    const shots = overlaps.length
+    r.frozen = true
+    expect(r.casting).toBe(false)
+    r.frozen = false
+    Reflect.apply(release, null, [])
+    expect(overlaps.length).toBe(shots)
+    const other = enemy(target.x + 1)
+    target.frozen = true
+    const x = target.x
+    r["pullEnemiesToBlackHole"](x + 10, target.y, 100, 16)
+    expect(target.x).toBe(x)
+    expect(other.x).toBeGreaterThan(x + 1)
+})
+
 it.each(["explosion", "orbs"])("renders one final frame when %s wins the round, without starting gravity", (lethal) => {
     const { r, s, target, sprites, overlaps, counters } = arena()
     Object.assign(s, { combatClock: new CombatClock(), particleBursts: undefined })
