@@ -4,7 +4,10 @@ export interface ArenaCapacity {
     enemies: number
 }
 
+export type ArenaSizeId = "classic" | "expanded" | "rectangular"
+
 export interface ArenaDefinition {
+    id: ArenaSizeId
     name: string
     cols: number
     rows: number

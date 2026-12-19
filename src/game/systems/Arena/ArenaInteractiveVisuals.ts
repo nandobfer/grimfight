@@ -16,7 +16,7 @@ export abstract class ArenaEstablishment extends Phaser.GameObjects.Image {
     private readonly role: "shop" | "tavern"
     constructor(scene: Game, role: "shop" | "tavern", toggle: () => void) {
         const { x, y } = perimeter(scene.arena)[role]
-        const theme = resolveTheme(scene.arenaDebug.appearance)
+        const theme = resolveTheme(scene.appearance ?? scene.arenaDebug.appearance)
         super(scene, x, y, theme.id, theme.interactives[role].idle[0])
         this.theme = theme
         this.role = role

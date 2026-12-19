@@ -11,7 +11,7 @@ export function DebugArena({ game, close }: { game: Game; close: () => void }) {
     const [theme, setTheme] = useState(session.appearance.theme)
     const [seed, setSeed] = useState(String(session.appearance.seed))
     const unchanged = theme === session.appearance.theme && Number(seed) === session.appearance.seed
-    const [index, select] = useState(arenas.indexOf(current))
+    const [index, select] = useState(arenas.findIndex(a => a.id === current.id))
     const [error, setError] = useState("")
     const [zones, setZones] = useState(session.zones)
     const idle = useGameState(game.state) === "idle"
@@ -85,13 +85,13 @@ export function DebugArena({ game, close }: { game: Game; close: () => void }) {
                     />
                 }
             />
-            <Button variant="outlined" disabled={!idle || (selected === current && unchanged)} onClick={() => apply("apply")}>
+            <Button variant="outlined" disabled={!idle || (selected.id === current.id && unchanged)} onClick={() => apply("apply")}>
                 Aplicar arena
             </Button>
             <Button disabled={!idle || selected.capacity.allies < 12} onClick={() => apply("demo")}>
                 Montar confronto ampliado
             </Button>
-            {session.active && (
+            {game.hasArenaOverride && (
                 <Button color="warning" disabled={!idle} onClick={() => apply("leave")}>
                     Sair do teste e restaurar partida
                 </Button>

@@ -3,6 +3,7 @@ import { IRefPhaserGame, PhaserGame } from "./PhaserGame"
 import { Ui } from "./ui/Ui"
 import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
+import type { RunLaunch } from "./game/systems/Run/RunConfiguration"
 import { PreviewPage } from "./preview/PreviewPage"
 import { isPreviewRoute } from "./preview/previewRoute"
 
@@ -18,6 +19,7 @@ function App() {
 
 function GameApp() {
     const [appState, setAppState] = useState<AppState>("menu")
+    const [launch, setLaunch] = useState<RunLaunch>({ kind: "continue" })
     //  References to the PhaserGame component (game and scene are exposed)
     const phaserRef = useRef<IRefPhaserGame | null>(null)
 
@@ -33,23 +35,22 @@ function GameApp() {
             setAppState((current) => (current === "loading" ? "playing" : current))
         }
         EventBus.on("quit-to-menu", quitToMenu)
-        EventBus.on("load-complete", finishLoading)
+        EventBus.on("game-ready", finishLoading)
 
         return () => {
             EventBus.off("quit-to-menu", quitToMenu)
-            EventBus.off("load-complete", finishLoading)
+            EventBus.off("game-ready", finishLoading)
         }
     }, [])
 
     return (
         <div id="app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>
-            {(appState === "loading" || appState === "playing") && <PhaserGame key="phaser-game" ref={phaserRef} currentActiveScene={currentScene} />}
+            {(appState === "loading" || appState === "playing") && <PhaserGame launch={launch} key="phaser-game" ref={phaserRef} currentActiveScene={currentScene} />}
             {(appState === "menu" || appState === "loading") && (
                 <MainMenu
                     key="main-menu"
                     isLoading={appState === "loading"}
-                    onNewGame={() => setAppState("loading")}
-                    onContinue={() => setAppState("loading")}
+                    onLaunch={request => { setLaunch(request); setAppState("loading") }}
                 />
             )}
             {(appState === "loading" || appState === "playing") && <Ui />}

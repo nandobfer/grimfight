@@ -29,8 +29,17 @@ const unit = (id: string, overrides: Record<string, unknown> = {}) => ({
 })
 
 describe("progress sanitizer", () => {
+    it("retains valid size and seed when the selected theme was removed", () => {
+        const progress = {...defaultProgress(),floor:14,playerGold:42}
+        const configuration = {...progress.configuration,arenaSizeId:'expanded',appearance:{theme:'removed',seed:123}}
+        const first = sanitizeProgress({...progress,configuration},catalog)
+        expect(first.changed).toBe(true)
+        expect(first.value).toEqual({...progress,configuration:{...configuration,appearance:{theme:'dark-dungeon',seed:123}}})
+        expect(sanitizeProgress(first.value,catalog).changed).toBe(false)
+    })
     it("keeps a complete save as it is", () => {
         const saved = {
+            configuration: defaultProgress().configuration,
             floor: 7,
             playerGold: 12,
             playerLives: 4,
@@ -107,7 +116,9 @@ describe("progress sanitizer", () => {
     it("treats missing optional lists as empty without reporting a repair", () => {
         const result = sanitizeProgress({ floor: 3, playerGold: 1, playerLives: 2 }, catalog)
 
-        expect(result.changed).toBe(false)
+        expect(result.changed).toBe(true)
+        expect(result.value.configuration).toEqual(defaultProgress().configuration)
+        expect(sanitizeProgress(result.value,catalog).changed).toBe(false)
         expect(result.value.availableItems).toEqual([])
         expect(result.value.claimedItemChoiceFloors).toEqual([])
     })

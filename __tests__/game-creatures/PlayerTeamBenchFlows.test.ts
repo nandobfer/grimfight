@@ -4,6 +4,8 @@ import type { CharacterDto } from "../../src/game/creature/character/Character"
 import type { StoreItem } from "../../src/game/creature/character/CharacterStore"
 import { BoardGeometry, cellToCenter, playerCellOrder, worldToCell } from "../../src/game/creature/character/BoardPlacement"
 import { calculateMaxCharactersInBoard } from "../../src/game/creature/character/boardLimit"
+import { arenas } from "../../src/game/systems/Arena/ArenaPresets"
+import { readConfiguration, towerArena } from "../../src/game/systems/Run/RunConfiguration"
 
 // Exercises the real PlayerTeam / Bench / CharacterStore flows that move units and items,
 // with Phaser replaced by a minimal Group and plain fake units.
@@ -348,8 +350,9 @@ describe("entering from the bench onto an occupied cell", () => {
         expect(team.maxBoardWith({ adding: incoming as never })).toBe(calculateMaxCharactersInBoard(3))
     })
 
-    it('refuses selling, storing or replacing the only unit supporting the formation',()=>{
+    it.each(arenas)('$id: refuses selling, storing or replacing the only unit supporting the formation',({id})=>{
         const {scene,team}=setup()
+        Object.assign(scene, { arena: { definition: towerArena(readConfiguration({arenaSizeId:id}).value) } })
         const top=addToBoard(team,makeUnit(scene,{id:'top',level:3,cell:0,items:[item('bow')]}))
         const limit=team.getMaxBoardCharacters()
         for(let i=1;i<limit;i++) addToBoard(team,makeUnit(scene,{id:`low${i}`,cell:i}))

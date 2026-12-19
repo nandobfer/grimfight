@@ -18,7 +18,8 @@ export function setup() {
     Object.assign(scene, {
         events,
         combatClock: clock,
-        arenaDebug: { geometry: new ArenaGeometry(classic) },
+        arenaDebug: { active: false },
+        runArena: new ArenaGeometry(classic),
         perRoundFx: {
             add(o: Phaser.GameObjects.Sprite) {
                 live.add(o)

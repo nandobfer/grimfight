@@ -33,6 +33,21 @@ const floors = Array.from({ length: ENCOUNTER_BOSS_FLOOR_INTERVAL * 4 }, (_, ind
 afterEach(() => vi.restoreAllMocks())
 
 describe("encounter planning from monster definitions", () => {
+    it.each([7,9,12])('reaches the final cap of %i after CR corrections', limit => {
+        let reached = false
+        const seed = 1337
+        for (let floor = 1; floor <= 300 && !reached; floor++) {
+            const plan = planFloorEncounter(floor, seed, limit)
+            expect(plan.monsters.length).toBeLessThanOrEqual(limit)
+            if (plan.monsters.length === limit) {
+                const { scene } = createCreatureScene()
+                Object.defineProperty(scene, 'arena', {value: {definition:{capacity:{enemies:limit}}}})
+                expect(generateEncounter(scene, floor, seed).monsters.map(m => m.name)).toEqual(plan.monsters.map(m => m.name))
+                reached = true
+            }
+        }
+        expect(reached).toBe(true)
+    })
     it('keeps the classic sequence, preserves bosses and supports larger common groups',()=>{
         let largest=0
         for(const floor of floors){

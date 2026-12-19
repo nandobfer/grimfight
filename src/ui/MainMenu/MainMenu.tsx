@@ -1,23 +1,20 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Box, Button, GlobalStyles, LinearProgress, Paper, Stack, ThemeProvider, Typography } from "@mui/material"
 import { EventBus } from "../../game/tools/EventBus"
 import { Logo } from "../components/Logo"
 import { RecordHistory } from "../GameMenu/RecordHistory/RecordHistory"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { RUN_STORAGE_KEYS } from "../../game/tools/RunStorage"
-import { RunPersistence } from "../../game/systems/Run/RunPersistence"
+import type { RunLaunch } from "../../game/systems/Run/RunConfiguration"
+import { classic } from "../../game/systems/Arena/ArenaPresets"
+import { ModeSelection } from "./ModeSelection"
+import { ArenaSelection } from "./ArenaSelection"
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 
-/** New Game: the run writer drops the run keys, keeping the history of a pending commit. */
-export const clearSavedRun = () => {
-    new RunPersistence().clearRun()
-}
-
 interface MainMenuProps {
     isLoading?: boolean
-    onNewGame: () => void
-    onContinue: () => void
+    onLaunch: (request: RunLaunch) => void
 }
 
 export const MainMenu: React.FC<MainMenuProps> = (props) => {
@@ -37,7 +34,9 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
     }, [])
 
     useEffect(() => {
-        const updateProgress = (value: number) => setProgress(value)
+        const updateProgress = (value: number) => {
+            if (typeof value === "number") setProgress(value)
+        }
         EventBus.on("load-progress", updateProgress)
 
         return () => {
@@ -51,11 +50,15 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
         }
     }, [props.isLoading])
 
-    const startNewGame = () => {
-        clearSavedRun()
-        setCanContinue(false)
-        props.onNewGame()
+    const [step, setStep] = useState<"menu" | "mode" | "arena">("menu")
+    const [size, setSize] = useState(classic.id)
+    const starting = useRef(false)
+    const launch = (request: RunLaunch) => {
+        if (starting.current || props.isLoading) return
+        starting.current = true
+        props.onLaunch(request)
     }
+    const choosing = step === "arena" && !props.isLoading
 
     return (
         <ThemeProvider theme={theme}>
@@ -83,7 +86,9 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                     alignItems: "center",
                     justifyContent: "center",
                     px: { xs: 2, sm: 4 },
-                    py: 4,
+                    py: 1,
+                    boxSizing: "border-box",
+                    "& button:focus-visible": { outline: "2px solid #ffda80", outlineOffset: 2 },
                     background:
                         "radial-gradient(circle at 20% 18%, rgba(127, 29, 29, 0.52), transparent 30%), radial-gradient(circle at 78% 18%, rgba(88, 28, 135, 0.45), transparent 28%), linear-gradient(145deg, #050409 0%, #0b0712 42%, #17080b 100%)",
                     color: "common.white",
@@ -118,18 +123,23 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                         animation: "grimMenuPulse 7s ease-in-out infinite",
                     }}
                 />
-                <Box sx={{ position: "relative", zIndex: 1, flexDirection: "column", alignItems: "center", gap: 2, width: { xs: "min(86vw, 340px)", sm: "min(92vw, 520px)" } }}>
+                <Box sx={{ position: "relative", zIndex: 1, flexDirection: "column", alignItems: "center", gap: 2, width: choosing ? "min(94vw, 1080px)" : { xs: "min(86vw, 340px)", sm: "min(92vw, 520px)" } }}>
                     <Paper
+                        key={step}
                         elevation={18}
                         sx={{
                             position: "relative",
                             display: "flex",
                             flexDirection: "column",
                             alignItems: "center",
-                            gap: { xs: 1.25, sm: 3 },
+                            gap: choosing ? 1 : { xs: 1.25, sm: 3 },
+                            boxSizing: "border-box",
+                            maxHeight: props.isLoading ? "72dvh" : "94dvh",
+                            overflowY: "auto",
                             width: 1,
-                            px: { xs: 2, sm: 6 },
-                            py: { xs: 2.5, sm: 5 },
+                            px: choosing ? {xs: 1, sm: 3} : { xs: 2, sm: 6 },
+                            py: choosing ? 2 : { xs: 2.5, sm: 5 },
+                            "& > *": { flexShrink: 0 },
                             border: "1px solid rgba(250, 204, 21, 0.22)",
                             background:
                                 "linear-gradient(180deg, rgba(20, 14, 23, 0.86), rgba(7, 6, 10, 0.94)), radial-gradient(circle at top, rgba(127, 29, 29, 0.38), transparent 52%)",
@@ -137,21 +147,27 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             backdropFilter: "blur(18px)",
                         }}
                     >
-                        <Logo size={{ xs: 220, sm: 360 }} />
+                        {!choosing && <Logo size={{ xs: 220, sm: 360 }} />}
+                        {props.isLoading ? null : choosing ? (
+                            <ArenaSelection size={size} onSize={setSize} back={() => setStep("mode")} onPlay={configuration => launch({kind:"new", configuration})} />
+                        ) : step === "mode" ? (
+                            <ModeSelection back={() => setStep("menu")} next={() => setStep("arena")} />
+                        ) : <>
                         <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.7)", letterSpacing: { xs: 1.5, sm: 3 }, fontSize: { xs: "0.7rem", sm: "0.875rem" }, textTransform: "uppercase", textAlign: "center" }}>
-                            Enfrente a masmorra infinita
+                            Conquiste a Torre Infinita
                         </Typography>
                         <Stack sx={{ width: 1, gap: { xs: 1, sm: 1.5 } }}>
-                            <Button size="large" variant="contained" disabled={props.isLoading} onClick={startNewGame}>
-                                Nova Masmorra
+                            <Button size="large" variant="contained" onClick={() => { setSize(classic.id); setStep("mode") }}>
+                                Jogar
                             </Button>
-                            <Button size="large" variant="outlined" disabled={props.isLoading || !canContinue} onClick={props.onContinue}>
+                            <Button size="large" variant="outlined" disabled={!canContinue} onClick={() => launch({kind:"continue"})}>
                                 Continuar
                             </Button>
                             <RecordHistory buttonLabel="Histórico" buttonVariant="text" disabled={props.isLoading} />
                         </Stack>
+                        </>}
                     </Paper>
-                    <Box
+                    {props.isLoading && <Box
                         sx={{
                             width: 1,
                             flexDirection: "column",
@@ -173,9 +189,9 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             }}
                         />
                         <Typography variant="caption" sx={{ width: 1, textAlign: "center", color: "rgba(255,255,255,0.72)", letterSpacing: 1 }}>
-                            Carregando masmorra
+                            Carregando partida
                         </Typography>
-                    </Box>
+                    </Box>}
                 </Box>
             </Box>
         </ThemeProvider>
