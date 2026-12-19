@@ -1,4 +1,5 @@
 import { EffectVisualDefinition } from "./EffectVisualDefinition"
+import { SORITA_DIE_FACES } from "../../creature/classes/SoritaDice"
 import { JsonAtlasEffectVisualDefinition } from "./JsonAtlasEffectVisualDefinition"
 
 export class EffectVisualRegistry {
@@ -144,6 +145,30 @@ export const antonioVisuals = {
     antling: new JsonAtlasEffectVisualDefinition('antonio-antling', 'fx-antonio-antling', 'march'),
 }
 for (const visual of Object.values(antonioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const soritaVisuals = Array.from({ length: SORITA_DIE_FACES }, (_, index) => {
+    const id = `sorita-dice-${index + 1}`
+    return new JsonAtlasEffectVisualDefinition(id, `fx-${id}`, "roll")
+})
+for (const visual of soritaVisuals) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const maricuriVisuals = {
+    small: new JsonAtlasEffectVisualDefinition('maricuri-flask-small', 'fx-maricuri-flask-small', 'throw'),
+    large: new JsonAtlasEffectVisualDefinition('maricuri-flask-large', 'fx-maricuri-flask-large', 'throw'),
+    smallBurst: new JsonAtlasEffectVisualDefinition('maricuri-burst-small', 'fx-maricuri-burst-small', 'burst'),
+    largeBurst: new JsonAtlasEffectVisualDefinition('maricuri-burst-large', 'fx-maricuri-burst-large', 'burst'),
+    gas: new JsonAtlasEffectVisualDefinition('maricuri-gas-cloud', 'fx-maricuri-gas-cloud', 'flow'),
+}
+for (const visual of Object.values(maricuriVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const dranhoVisuals = {
+    ally: new JsonAtlasEffectVisualDefinition('dranho-ally-flow', 'fx-dranho-ally-flow', 'flow'),
+    core: new JsonAtlasEffectVisualDefinition('dranho-arcane-core', 'fx-dranho-arcane-core', 'source'),
+    mote: new JsonAtlasEffectVisualDefinition('dranho-arcane-mote', 'fx-dranho-arcane-mote', 'flow'),
+    pulse: new JsonAtlasEffectVisualDefinition('dranho-beam-pulse', 'fx-dranho-beam-pulse', 'flow'),
+    receiver: new JsonAtlasEffectVisualDefinition('dranho-beam-receiver', 'fx-dranho-beam-receiver', 'receiver'),
+}
+for (const visual of Object.values(dranhoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
 export const rokmoraVisuals = {
     archer: new JsonAtlasEffectVisualDefinition('rokmora-archer', 'fx-rokmora-archer', 'constellation'),

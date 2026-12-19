@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "dranho-beam-receiver-0": {
+      "frame": {
+        "x": 52,
+        "y": 155,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-1": {
+      "frame": {
+        "x": 105,
+        "y": 2,
+        "w": 48,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-2": {
+      "frame": {
+        "x": 102,
+        "y": 155,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-3": {
+      "frame": {
+        "x": 54,
+        "y": 55,
+        "w": 49,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 49,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-4": {
+      "frame": {
+        "x": 152,
+        "y": 105,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-5": {
+      "frame": {
+        "x": 105,
+        "y": 55,
+        "w": 49,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 49,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-6": {
+      "frame": {
+        "x": 2,
+        "y": 55,
+        "w": 50,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 50,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-7": {
+      "frame": {
+        "x": 156,
+        "y": 55,
+        "w": 49,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 49,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-8": {
+      "frame": {
+        "x": 155,
+        "y": 2,
+        "w": 50,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 7,
+        "w": 50,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-9": {
+      "frame": {
+        "x": 52,
+        "y": 2,
+        "w": 51,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 51,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-10": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 48,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 5,
+        "w": 48,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-11": {
+      "frame": {
+        "x": 52,
+        "y": 105,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-12": {
+      "frame": {
+        "x": 2,
+        "y": 155,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-13": {
+      "frame": {
+        "x": 102,
+        "y": 105,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-14": {
+      "frame": {
+        "x": 2,
+        "y": 105,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-receiver-15": {
+      "frame": {
+        "x": 152,
+        "y": 155,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dranho-beam-receiver-0",
+      "dranho-beam-receiver-1",
+      "dranho-beam-receiver-2",
+      "dranho-beam-receiver-3",
+      "dranho-beam-receiver-4",
+      "dranho-beam-receiver-5",
+      "dranho-beam-receiver-6",
+      "dranho-beam-receiver-7",
+      "dranho-beam-receiver-8",
+      "dranho-beam-receiver-9",
+      "dranho-beam-receiver-10",
+      "dranho-beam-receiver-11",
+      "dranho-beam-receiver-12",
+      "dranho-beam-receiver-13",
+      "dranho-beam-receiver-14",
+      "dranho-beam-receiver-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 20,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "dranho-beam-receiver",
+    "version": 1,
+    "seed": 1435,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 207,
+      "h": 205
+    },
+    "logical": {
+      "w": 32,
+      "h": 32
+    },
+    "uniqueFrames": 16
+  }
+}

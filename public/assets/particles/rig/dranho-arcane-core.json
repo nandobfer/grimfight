@@ -1,0 +1,546 @@
+{
+  "frames": {
+    "dranho-arcane-core-0": {
+      "frame": {
+        "x": 70,
+        "y": 77,
+        "w": 64,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 5,
+        "w": 64,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-1": {
+      "frame": {
+        "x": 2,
+        "y": 77,
+        "w": 66,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 5,
+        "w": 66,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-2": {
+      "frame": {
+        "x": 2,
+        "y": 433,
+        "w": 67,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 67,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-3": {
+      "frame": {
+        "x": 2,
+        "y": 223,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-4": {
+      "frame": {
+        "x": 72,
+        "y": 573,
+        "w": 68,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 68,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-5": {
+      "frame": {
+        "x": 72,
+        "y": 711,
+        "w": 68,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 8,
+        "w": 68,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-6": {
+      "frame": {
+        "x": 71,
+        "y": 779,
+        "w": 67,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 67,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-7": {
+      "frame": {
+        "x": 2,
+        "y": 711,
+        "w": 68,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 68,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-8": {
+      "frame": {
+        "x": 2,
+        "y": 573,
+        "w": 68,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 68,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-9": {
+      "frame": {
+        "x": 2,
+        "y": 293,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 10,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-10": {
+      "frame": {
+        "x": 71,
+        "y": 363,
+        "w": 67,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 11,
+        "w": 67,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-11": {
+      "frame": {
+        "x": 71,
+        "y": 433,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 11,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-12": {
+      "frame": {
+        "x": 2,
+        "y": 642,
+        "w": 64,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 12,
+        "w": 64,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-13": {
+      "frame": {
+        "x": 2,
+        "y": 503,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 11,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-14": {
+      "frame": {
+        "x": 2,
+        "y": 363,
+        "w": 67,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 11,
+        "w": 67,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-15": {
+      "frame": {
+        "x": 72,
+        "y": 223,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-16": {
+      "frame": {
+        "x": 70,
+        "y": 503,
+        "w": 68,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 10,
+        "w": 68,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-17": {
+      "frame": {
+        "x": 72,
+        "y": 293,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 10,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-18": {
+      "frame": {
+        "x": 2,
+        "y": 779,
+        "w": 67,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 10,
+        "w": 67,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-19": {
+      "frame": {
+        "x": 68,
+        "y": 642,
+        "w": 68,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 8,
+        "w": 68,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-20": {
+      "frame": {
+        "x": 72,
+        "y": 151,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 7,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-21": {
+      "frame": {
+        "x": 2,
+        "y": 151,
+        "w": 68,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 6,
+        "w": 68,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-22": {
+      "frame": {
+        "x": 70,
+        "y": 2,
+        "w": 67,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 5,
+        "w": 67,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-core-23": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 66,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 84,
+        "h": 84
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 5,
+        "w": 66,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dranho-arcane-core-0",
+      "dranho-arcane-core-1",
+      "dranho-arcane-core-2",
+      "dranho-arcane-core-3",
+      "dranho-arcane-core-4",
+      "dranho-arcane-core-5",
+      "dranho-arcane-core-6",
+      "dranho-arcane-core-7",
+      "dranho-arcane-core-8",
+      "dranho-arcane-core-9",
+      "dranho-arcane-core-10",
+      "dranho-arcane-core-11",
+      "dranho-arcane-core-12",
+      "dranho-arcane-core-13",
+      "dranho-arcane-core-14",
+      "dranho-arcane-core-15",
+      "dranho-arcane-core-16",
+      "dranho-arcane-core-17",
+      "dranho-arcane-core-18",
+      "dranho-arcane-core-19",
+      "dranho-arcane-core-20",
+      "dranho-arcane-core-21",
+      "dranho-arcane-core-22",
+      "dranho-arcane-core-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 24,
+      "fps": 18,
+      "loop": true,
+      "phases": [
+        [
+          "source",
+          0
+        ]
+      ],
+      "duration": 1333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "dranho-arcane-core",
+    "version": 1,
+    "seed": 1432,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 142,
+      "h": 845
+    },
+    "logical": {
+      "w": 42,
+      "h": 42
+    },
+    "uniqueFrames": 24
+  }
+}
