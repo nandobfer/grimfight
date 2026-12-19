@@ -24,6 +24,10 @@ import { bluebuff } from './crystals/bluebuff.ts'
 import { redbuff } from './crystals/redbuff.ts'
 import { ionicspark } from './crystals/ionicspark.ts'
 import { talismanofascension } from './crystals/talismanofascension.ts'
+import { morello } from './relics/morello.ts'
+import { manazane } from './relics/manazane.ts'
+import { dawncore } from './relics/dawncore.ts'
+import { innervatinglocket } from './relics/innervatinglocket.ts'
 
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
@@ -32,4 +36,5 @@ export const itemRigs: Readonly<Record<string, ItemRig>> = {
     goldcollector, rapidfirecannon, hextechgunblade,
     rod, archangelstaff, voidstaff, ludenstempest,
     tear, bluebuff, redbuff, talismanofascension, ionicspark,
+    morello, manazane, dawncore, innervatinglocket,
 }

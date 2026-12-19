@@ -75,3 +75,11 @@ Exemplo de encaixe do Ionic Spark, antes de aplicar a pose ao conjunto:
 const contacts = electrode(32, 'gold') + `<g transform="rotate(180)">${electrode(30, 'gold')}</g>`
 const body = prism(14, 24, 9, 'amethyst') + contacts
 ```
+
+## Relíquias arcanas — GRI-165
+
+Em `assets-src/items/relics/`, a primeira peça reúne a estrutura física em torno da origem local. Aplique a mesma pose ao núcleo ou à runa. Reserve os reflexos em coordenadas do quadro para a última camada. Confira a [folha de contato e o roteiro](evidence/gri-165/README.md).
+
+- `rig/grimoires.ts`: `grimoire(cover, trim, fan)` combina capa, lombada, ferragens e fecho. `fan` desloca a borda de cada página em relação à anterior.
+- `rig/relics.ts`: `enamelSpindle(length, trim)` dimensiona o eixo esmaltado com faces de `facet`. `solarArc(span, bend, metal)` controla meia largura e altura do arco; combine uma cópia girada em 180° e mantenha espaço livre ao redor do núcleo. `pendant(radius, rim, metal)` combina elo e `bezel`, com centro do aro em `(0, 9)`.
+- `rig/settings.ts`: `jewel(width, height, stone, metal)` envolve um `prism` de meia largura e meia altura especificadas. Por exemplo, `enamelSpindle(111, 'gold') + jewel(12, 18, 'frost', 'gold')` compõe o corpo de Manazane. O pingente desloca o engaste e `core` juntos até o centro do aro.
