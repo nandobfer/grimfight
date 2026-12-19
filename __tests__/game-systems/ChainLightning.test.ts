@@ -50,6 +50,26 @@ it("freezes the route before damage, includes summons once, breaks ties by team 
     ])
 })
 
+it("tracks only actual Rodolfo contacts without reordering the frozen route", () => {
+    const { primary, summon, tie, caster, config, scene } = setup()
+    primary.takeDamage.mockImplementation(() => {
+        summon.active = false
+        tie.x = 400
+    })
+    ChainLightning.strike(caster as never, primary as never, { ...config, visual: "rodolfo" })
+    expect(ChainLightningFx).toHaveBeenLastCalledWith(
+        scene,
+        { x: 0, y: 20 },
+        [
+            { x: 50, y: 0 },
+            { x: 40, y: 0 },
+        ],
+        { follow: [caster, primary, tie] },
+    )
+    expect(summon.takeDamage).not.toHaveBeenCalled()
+    expect(tie.takeDamage).toHaveBeenCalledOnce()
+})
+
 it("skips deactivated links and stops immediately when damage ends combat", () => {
     const { primary, summon, tie, far, scene, config, run } = setup()
     config.limit = 4

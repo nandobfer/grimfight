@@ -1,0 +1,336 @@
+{
+  "frames": {
+    "rodolfo-nuclear-ignition-0": {
+      "frame": {
+        "x": 90,
+        "y": 104,
+        "w": 89,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 89,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-1": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 87,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 16,
+        "w": 87,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-2": {
+      "frame": {
+        "x": 181,
+        "y": 104,
+        "w": 83,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 19,
+        "w": 83,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-3": {
+      "frame": {
+        "x": 350,
+        "y": 104,
+        "w": 83,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 83,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-4": {
+      "frame": {
+        "x": 250,
+        "y": 192,
+        "w": 82,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 20,
+        "w": 82,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-5": {
+      "frame": {
+        "x": 334,
+        "y": 192,
+        "w": 77,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 77,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-6": {
+      "frame": {
+        "x": 171,
+        "y": 192,
+        "w": 77,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 19,
+        "w": 77,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-7": {
+      "frame": {
+        "x": 91,
+        "y": 192,
+        "w": 78,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 78,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-8": {
+      "frame": {
+        "x": 266,
+        "y": 104,
+        "w": 82,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 15,
+        "w": 82,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-9": {
+      "frame": {
+        "x": 2,
+        "y": 104,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-10": {
+      "frame": {
+        "x": 296,
+        "y": 2,
+        "w": 88,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 88,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-11": {
+      "frame": {
+        "x": 202,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-12": {
+      "frame": {
+        "x": 104,
+        "y": 2,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-nuclear-ignition-13": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 100,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 100,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rodolfo-nuclear-ignition-0",
+      "rodolfo-nuclear-ignition-1",
+      "rodolfo-nuclear-ignition-2",
+      "rodolfo-nuclear-ignition-3",
+      "rodolfo-nuclear-ignition-4",
+      "rodolfo-nuclear-ignition-5",
+      "rodolfo-nuclear-ignition-6",
+      "rodolfo-nuclear-ignition-7",
+      "rodolfo-nuclear-ignition-8",
+      "rodolfo-nuclear-ignition-9",
+      "rodolfo-nuclear-ignition-10",
+      "rodolfo-nuclear-ignition-11",
+      "rodolfo-nuclear-ignition-12",
+      "rodolfo-nuclear-ignition-13"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 14,
+      "fps": 35,
+      "loop": false,
+      "phases": [
+        [
+          "charge",
+          0
+        ]
+      ],
+      "duration": 400
+    }
+  },
+  "meta": {
+    "id": "rodolfo-nuclear-ignition",
+    "version": 1,
+    "seed": 146,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 435,
+      "h": 274
+    },
+    "logical": {
+      "w": 112,
+      "h": 112
+    },
+    "uniqueFrames": 14
+  }
+}

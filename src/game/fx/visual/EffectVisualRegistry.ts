@@ -30,6 +30,7 @@ export const fireVisuals = {
     raySource: new JsonAtlasEffectVisualDefinition("fire-ray-source", "fx-fire-ray-source", "ignition"),
     raySegment: new JsonAtlasEffectVisualDefinition("fire-ray-segment", "fx-fire-ray-segment", "flow"),
     rayTip: new JsonAtlasEffectVisualDefinition("fire-ray-tip", "fx-fire-ray-tip", "discharge"),
+    pumpkin: new JsonAtlasEffectVisualDefinition("explosive-pumpkin", "fx-explosive-pumpkin", "burst"),
 }
 export const iceVisuals = {
     iceshard: new JsonAtlasEffectVisualDefinition("iceshard", "fx-iceshard", "flight"),
@@ -59,6 +60,12 @@ export const necromancyVisuals = {
     slash: new JsonAtlasEffectVisualDefinition("dark-slash", "dark_slash", "contact"),
     circle: new JsonAtlasEffectVisualDefinition("magic-circle", "magic_circle2", "summon"),
     cleave: new JsonAtlasEffectVisualDefinition("dark-cleave", "clover-dark-cleave", "flight"),
+    bolt: new JsonAtlasEffectVisualDefinition("deathbolt", "deathbolt", "flight"),
+    drainSource: new JsonAtlasEffectVisualDefinition("vital-drain-source", "fx-vital-drain-source", "source"),
+    drainPulse: new JsonAtlasEffectVisualDefinition("vital-drain-pulse", "fx-vital-drain-pulse", "flow"),
+    drainReceiver: new JsonAtlasEffectVisualDefinition("vital-drain-receiver", "fx-vital-drain-receiver", "receiver"),
+    souls: new JsonAtlasEffectVisualDefinition("soul-particles", "fx-soul-particles", "recovery"),
+    skull: new JsonAtlasEffectVisualDefinition("death-skull", "fx-death-skull", "death"),
 }
 export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
@@ -191,3 +198,53 @@ export const rokmoraVisuals = {
     chargedStar: new JsonAtlasEffectVisualDefinition('rokmora-star-charge', 'fx-rokmora-star-charge', 'orbit'),
 }
 for (const visual of Object.values(rokmoraVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+function gravity(id: string, purpose: string) {
+    return new JsonAtlasEffectVisualDefinition(`robilton-${id}`, `fx-robilton-${id}`, purpose)
+}
+export const robiltonVisuals = {
+    arrow: gravity('gravity-arrow', 'flight'),
+    orb: gravity('gravity-orb', 'orbit'),
+    core: gravity('neutron-core', 'star'),
+    ring: gravity('accretion-ring', 'accretion'),
+    trail: gravity('neutron-trail', 'trail'),
+    explosion: gravity('neutron-explosion', 'impact'),
+    hole: gravity('black-hole', 'horizon'),
+    spiral: gravity('gravity-spiral', 'infall'),
+}
+for (const visual of Object.values(robiltonVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+function fateVisual(name: string, phase: string) {
+    return new JsonAtlasEffectVisualDefinition(`rodolfo-${name}`, `fx-rodolfo-${name}`, phase)
+}
+export const rodolfoVisuals = {
+    water: fateVisual('water-orb', 'flight'),
+    large: fateVisual('water-orb-large', 'flight'),
+    splash: fateVisual('water-splash', 'burst'),
+    drill: fateVisual('earth-drill', 'flight'),
+    pulse: fateVisual('chain-pulse', 'connect'),
+    ignition: fateVisual('nuclear-ignition', 'charge'),
+    blast: fateVisual('nuclear-blast', 'blast'),
+}
+for (const visual of Object.values(rodolfoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const slimeVisuals = {
+    splitSplash: new JsonAtlasEffectVisualDefinition('slime-split-splash', 'fx-slime-split-splash', 'split'),
+}
+for (const visual of Object.values(slimeVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const physicalImpactVisuals = {
+    blood: new JsonAtlasEffectVisualDefinition('blood-drop', 'fx-blood-drop', 'particle'),
+    bone: new JsonAtlasEffectVisualDefinition('bone-shard', 'fx-bone-shard', 'particle'),
+    pool: new JsonAtlasEffectVisualDefinition('blood-pool', 'fx-blood-pool', 'settle'),
+}
+for (const visual of Object.values(physicalImpactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const feralThreatVisual = new JsonAtlasEffectVisualDefinition("feral-threat", "fx-feral-threat", "threat")
+EffectVisualRegistry.register(feralThreatVisual.textureKey, feralThreatVisual)
+
+export const artifactVisuals = {
+    mana: new JsonAtlasEffectVisualDefinition('ludens-tempest', 'fx-ludens-tempest', 'burst'),
+    cone: new JsonAtlasEffectVisualDefinition('titanic-hydra', 'fx-titanic-hydra', 'cleave'),
+}
+for (const visual of Object.values(artifactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

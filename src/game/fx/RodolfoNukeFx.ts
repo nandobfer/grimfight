@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import { rodolfoVisuals } from "./visual/EffectVisualRegistry"
+import { FxLifecycle } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
@@ -6,10 +8,7 @@ import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } 
 const chargeMs = 320
 const totalMs = 620
 
-/**
- * Nuclear fireball drawn entirely with Phaser Graphics. It charges for a short
- * window, then detonates once: every enemy inside the radius takes fire damage.
- */
+/** A round-owned counter controls damage independently of the sampled artwork. */
 export class RodolfoNukeFx {
     private readonly scene: Game
     private readonly caster: Creature
@@ -19,7 +18,10 @@ export class RodolfoNukeFx {
     private readonly radius: number
     private readonly source: string
 
-    private readonly graphic: Phaser.GameObjects.Graphics
+    private readonly controller: Phaser.GameObjects.Zone
+    private readonly lifecycle: FxLifecycle
+    private readonly sprite: Phaser.GameObjects.Sprite
+    private frames: string[] = []
     private light?: Phaser.GameObjects.Light
     private tween?: Phaser.Tweens.Tween
     private lightTween?: Phaser.Tweens.Tween
@@ -48,8 +50,18 @@ export class RodolfoNukeFx {
         this.source = source
 
         const depth = (this.scene.grid.worldToCell(x, y)?.row ?? 0) + 2
-        this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
-        this.scene.perRoundFx.add(this.graphic)
+        this.controller = this.scene.add.zone(x, y, 1, 1)
+        this.scene.perRoundFx.add(this.controller)
+        this.lifecycle = new FxLifecycle(this.scene.events, () => {
+            if (!this.damaged || !this.scene.roundFlow?.isEnding) return this.cleanup()
+            // A lethal detonation enters idle synchronously, before the camera draws the blast.
+            this.scene.events.once("render", this.stop)
+            this.lifecycle.addDisposer(() => this.scene.events.off("render", this.stop))
+        })
+        this.lifecycle.start()
+        const visual = rodolfoVisuals.ignition
+        this.sprite = this.scene.add.sprite(x, y, visual.textureKey, visual.firstFrame).setDepth(depth)
+        this.phase(visual, 1)
 
         this.light = acquireDynamicLight(this.scene, x, y, radius, 0xa855f7, 2, this.onLightRevoked)
         if (this.light && shouldAnimateDynamicLights(this.scene)) {
@@ -62,8 +74,8 @@ export class RodolfoNukeFx {
             })
         }
 
-        this.scene.events.once("gamestate", this.stop)
-        this.graphic.once("destroy", () => this.cleanup(false))
+        this.scene.events.once("shutdown", this.stop)
+        this.controller.once("destroy", () => this.cleanup(false))
 
         this.tween = this.scene.tweens.addCounter({
             from: 0,
@@ -76,49 +88,24 @@ export class RodolfoNukeFx {
         })
     }
 
+    private phase(visual: typeof rodolfoVisuals.ignition, scale: number) {
+        if (!this.sprite.scene) return
+        this.sprite.setTexture(visual.textureKey, visual.firstFrame)
+        visual.createAnimation(this.sprite)
+        this.sprite.setScale(this.sprite.scaleX * scale)
+        this.frames = (this.scene.textures.get(visual.textureKey).customData as { animations: { play: string[] } }).animations.play
+    }
+
     private draw(progress: number): void {
         if (this.cleaned) return
-
-        this.graphic.clear()
-
         const chargeRatio = chargeMs / totalMs
-
-        if (progress < chargeRatio) {
-            const charge = progress / chargeRatio
-            this.graphic.fillStyle(0xd8b4fe, 0.25 + charge * 0.5)
-            this.graphic.fillCircle(this.x, this.y, 6 + charge * 18)
-            return
+        if (!this.damaged && progress >= chargeRatio) {
+            this.phase(rodolfoVisuals.blast, this.radius / 80)
+            this.damageEnemies()
         }
-
-        if (!this.damaged) this.damageEnemies()
-
-        const t = (progress - chargeRatio) / (1 - chargeRatio)
-        const eased = Phaser.Math.Easing.Cubic.Out(t)
-        const ringRadius = this.radius * eased
-
-        // Shockwave rings
-        this.graphic.lineStyle(6 * (1 - t) + 1, 0xa855f7, 0.8 * (1 - t))
-        this.graphic.strokeCircle(this.x, this.y, ringRadius)
-        this.graphic.lineStyle(2, 0xe9d5ff, 0.9 * (1 - t))
-        this.graphic.strokeCircle(this.x, this.y, ringRadius * 0.7)
-
-        // Fireball core
-        const coreRadius = this.radius * 0.55 * (1 - t)
-        this.graphic.fillStyle(0x7c3aed, 0.5 * (1 - t))
-        this.graphic.fillCircle(this.x, this.y, coreRadius)
-        this.graphic.fillStyle(0xc084fc, 0.7 * (1 - t))
-        this.graphic.fillCircle(this.x, this.y, coreRadius * 0.6)
-        this.graphic.fillStyle(0xf3e8ff, 0.9 * (1 - t))
-        this.graphic.fillCircle(this.x, this.y, coreRadius * 0.28)
-
-        // Embers flying outwards
-        const sparks = 10
-        for (let i = 0; i < sparks; i++) {
-            const angle = (Math.PI * 2 * i) / sparks + t * 1.5
-            const distance = ringRadius * 0.8
-            this.graphic.fillStyle(0xd8b4fe, 0.7 * (1 - t))
-            this.graphic.fillCircle(this.x + Math.cos(angle) * distance, this.y + Math.sin(angle) * distance, 3 * (1 - t) + 1)
-        }
+        if (!this.sprite.scene) return
+        const t = this.damaged ? (progress - chargeRatio) / (1 - chargeRatio) : progress / chargeRatio
+        this.sprite.setFrame(this.frames[Math.min(this.frames.length - 1, Math.floor(t * this.frames.length))])
     }
 
     private damageEnemies(): void {
@@ -133,11 +120,13 @@ export class RodolfoNukeFx {
         }
     }
 
-    private cleanup(destroyGraphic = true): void {
+    private cleanup(destroyController = true): void {
         if (this.cleaned) return
 
         this.cleaned = true
-        this.scene.events.off("gamestate", this.stop)
+        this.lifecycle.release()
+        this.scene.events.off("shutdown", this.stop)
+        this.sprite.destroy()
 
         if (this.tween) {
             this.tween.stop()
@@ -156,8 +145,8 @@ export class RodolfoNukeFx {
             this.light = undefined
         }
 
-        if (destroyGraphic && this.graphic.active) {
-            this.graphic.destroy(true)
+        if (destroyController) {
+            this.controller.destroy(true)
         }
     }
 }

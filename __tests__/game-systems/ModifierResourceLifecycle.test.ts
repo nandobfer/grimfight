@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { FakeEmitter, FakeScene } from "../support/fakePhaser"
+import { FakeEmitter, FakeScene, FakeSprite } from "../support/fakePhaser"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 // Visual feedback is outside these flows: the effects are replaced by inert stand-ins.
@@ -31,46 +31,17 @@ type TraitLike = InstanceType<typeof ClericTrait> | InstanceType<typeof DeathEat
 
 const COMBAT_EVENTS = ["damage-taken", "basic-attack-taken", "dealt-damage", "dealt-damage-crit", "healed", "cast", "kill", "died", "gain-shield", "shield-broken", "destroy"]
 
-/** Graphics stand-in for the Feral threatened visual. */
-class FakeGraphics {
-    active = true
-    setBlendMode() {
-        return this
-    }
-    setDepth() {
-        return this
-    }
-    clear() {
-        return this
-    }
-    lineStyle() {
-        return this
-    }
-    strokeEllipse() {
-        return this
-    }
-    fillStyle() {
-        return this
-    }
-    fillCircle() {
-        return this
-    }
-    destroy() {
-        this.active = false
-    }
-}
-
 function createScene() {
     const scene = new FakeScene()
-    const graphics: FakeGraphics[] = []
+    const sprites: FakeSprite[] = []
     Object.assign(scene.add, {
-        graphics: () => {
-            const graphic = new FakeGraphics()
-            graphics.push(graphic)
-            return graphic
+        sprite: (x: number, y: number, key: string) => {
+            const sprite = new FakeSprite(scene, x, y, key)
+            sprites.push(sprite)
+            return sprite
         },
     })
-    return { scene, graphics }
+    return { scene, sprites }
 }
 
 /** Real Creature (base class logic) on the fake Phaser runtime, without its UI or physics. */
@@ -292,20 +263,20 @@ describe("each source triggers once and stops when removed", () => {
     })
 
     it("a new Feral instance stops the threatened visual left by the previous instance", () => {
-        const { scene, graphics } = createScene()
+        const { scene, sprites } = createScene()
         const { creature } = createCreature(scene, "feral")
         Object.assign(creature, { health: 1 })
 
         activeTrait(FeralTrait, "feral").tryApply(creature as never)
-        expect(scene.events.listenerCount("update")).toBe(1)
+        expect(scene.events.listenerCount("postupdate")).toBe(1)
 
         activeTrait(FeralTrait, "feral").tryApply(creature as never)
-        expect(scene.events.listenerCount("update")).toBe(1)
-        expect(graphics.filter((graphic) => graphic.active)).toHaveLength(1)
+        expect(scene.events.listenerCount("postupdate")).toBe(1)
+        expect(sprites.filter(sprite => sprite.active)).toHaveLength(1)
 
         creature.destroy()
-        expect(scene.events.listenerCount("update")).toBe(0)
-        expect(graphics.filter((graphic) => graphic.active)).toHaveLength(0)
+        expect(scene.events.listenerCount("postupdate")).toBe(0)
+        expect(sprites.filter(sprite => sprite.active)).toHaveLength(0)
     })
 
     it("a pending revive survives a stat refresh but not the unit going away", () => {

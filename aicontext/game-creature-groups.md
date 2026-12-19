@@ -2,6 +2,8 @@
 
 `PlayerTeam.maxBoardWith` considera a composição resultante e a política da [arena](game-arena.md). `EnemyTeam` aplica um plano completo de células exclusivas antes de sincronizar itens.
 
+Na Torre Infinita todos os tamanhos usam a política por nível do Clássico. Apenas personagens posicionados participam. Os limites fixos das arenas maiores pertencem aos testes temporários de debug.
+
 ## Features
 
 ### CreatureGroup

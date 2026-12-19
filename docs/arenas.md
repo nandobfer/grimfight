@@ -1,8 +1,14 @@
 # Arenas — tabuleiro e cenário
 
-Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até o mercador à direita para vendê-la. Toque nas fachadas para chamar ou recolher os grupos do [pátio](evidence/gri-174/revisao-visual-v3/README.md). Com os recrutas em posição, solte a unidade do campo ou da reserva sobre qualquer oferta, lugar vendido ou espaço entre recrutas para vendê-la. As portas continuam recebendo unidades quando os grupos se recolhem. Toque no sino para renovar as ofertas e no estandarte para lutar. O baú no alto à direita recebe os itens e abre o inventário.
+Em **Jogar → Torre Infinita**, escolha o tamanho e toque na imagem da arena para começar. Você pode voltar e explorar as opções sem perder a partida anterior. **Continuar** recupera tamanho, tema e seed da partida salva. Saves anteriores à seleção abrem na Masmorra clássica. [Capturas e testes](evidence/gri-110/README.md).
 
-**Tema** escolhe entre Masmorra, Trono Infernal, [Catedral Congelada](evidence/gri-153/README.md), [Floresta Esquecida](evidence/gri-154/README.md), [Necrópole](evidence/gri-155/README.md), [Templo Celestial](evidence/gri-156/README.md), [Vazio Abissal](evidence/gri-157/README.md) e [Covil do Dragão](evidence/gri-158/README.md). **Seed visual** controla detalhes das pedras e dos efeitos. Alterar apenas esses campos troca o cenário no lugar, inclusive com zonas visíveis. A seleção acompanha mudanças de tamanho e volta ao valor de entrada ao sair do teste temporário. Recarregar inicia na Masmorra. Veja o [guia de autoria](arena-rig.md).
+Nos três tamanhos, a mesa vazia aceita um aliado. Depois, o limite é o maior nível na mesa mais três, até dez. Banco e invocações ficam fora do cálculo. O tema muda apenas a aparência.
+
+Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até o mercador à direita para vendê-la. Toque nas fachadas para chamar ou recolher os grupos do [pátio](evidence/gri-174/revisao-visual-v3/README.md). Com os recrutas em posição, solte a unidade do campo ou da reserva sobre qualquer oferta, lugar vendido ou espaço entre recrutas para vendê-la. As portas continuam recebendo unidades quando os grupos se recolhem. Toque no sino para renovar as ofertas e no estandarte para lutar. O baú no alto à direita recebe os itens e abre o inventário. [Comparação dos quatro conjuntos](evidence/gri-173/README.md).
+
+## Experimentos em Debug → Arena
+
+**Tema** escolhe entre Masmorra, Trono Infernal, [Catedral Congelada](evidence/gri-153/README.md), [Floresta Esquecida](evidence/gri-154/README.md), [Necrópole](evidence/gri-155/README.md), [Templo Celestial](evidence/gri-156/README.md), [Vazio Abissal](evidence/gri-157/README.md) e [Covil do Dragão](evidence/gri-158/README.md). **Seed visual** controla detalhes das pedras e dos efeitos. Alterar apenas esses campos troca o cenário no lugar. Sair do teste restaura as escolhas salvas. Veja o [guia de autoria](arena-rig.md).
 
 No **Covil do Dragão**, procure a balança do comerciante no canto inferior direito e a placa de caneca à esquerda. Arraste um herói equipado até a entrada iluminada para guardá-lo. O baú com fecho de garra no alto à direita recebe os itens. O ouro e as gemas nas paredes fazem parte do cenário.
 
@@ -14,13 +20,13 @@ Em **Debug → Arena**, selecione **Necrópole** na preparação. Arraste uma un
 
 Em preparação, abra `</>` → **Arena**, selecione o tamanho e use **Aplicar arena**. **Mostrar zonas** marca as linhas inimigas em vermelho e as aliadas em azul. O limite mostrado é o efetivo; o teto aparece entre parênteses.
 
-| Preset | Linhas inimigas / aliadas | Limite aliado | Inimigos comuns |
+| Preset | Linhas inimigas / aliadas | Limite aliado no teste temporário | Inimigos comuns na Torre e no teste |
 |---|---|---|---|
 | Clássico 5×5 | 2 / 3 | maior nível + 3, até 10 (1 sem unidades) | 7 |
 | Ampliado 7×7 | 3 / 4 | 12 | 9 |
 | Retangular 9×8 | 4 / 4 | 15 | 12 |
 
-O clássico mantém a origem (206,8; 236,8) e casas de 70,48 × 66,48 px. As demais arenas usam casas de 64 × 64 px. A unidade de alcance permanece 64 px. `boardX` e `boardY` continuam posições de mundo; só a preparação clássica é persistida. Os limites de inimigos são de formação inicial, sem contar invocações.
+O clássico mantém a origem (206,8; 236,8) e casas de 70,48 × 66,48 px. As demais arenas usam casas de 64 × 64 px. A unidade de alcance permanece 64 px. `boardX` e `boardY` continuam posições de mundo em qualquer tamanho. Os limites de inimigos são de formação inicial, sem contar invocações.
 
 ## Roteiro de aceite
 

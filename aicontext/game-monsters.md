@@ -2,6 +2,8 @@
 
 `EncounterPlan` recebe o teto de comuns da [arena](game-arena.md). `EnemyPlacement` distribui preferências e excedentes na zona inimiga sem sortear vagas. Chefes e invocações têm regras próprias.
 
+Quando o sorteio pede um grupo no teto e o orçamento comporta uma reserva, o planejamento inclui um candidato extra antes da correção de CR. Só o grupo final limitado é instanciado e recebe equipamentos. O roteiro de demonstração já inclui sua reserva e mantém o sorteio anterior.
+
 ## Features
 
 ### Monster
@@ -37,6 +39,9 @@ A lista ponderada de esqueletos serve como fonte para summons que invocam varian
 O visual do skeleton usa o atlas do rig de criaturas. O atlas `monsters/skeleton-rig.{png,json}` é compartilhado por todas as instâncias. O esqueleto é leve e chacoalhante: postura ereta, passo curto e seco, uma estocada com o braço e um golpe de garra por cima. Os ataques mantêm o momento de impacto. A ação `casting` existe no atlas (poeira de osso), embora a habilidade não toque essa animação. O Slam continua sendo um tween de escala sobre o mesmo sprite, mas cresce sobre os pés: enquanto o tween roda, a criatura move a origem para que a linha dos pés do atlas fique parada e compensa o deslocamento do corpo, então posição, hitbox e momento do dano não mudam (`FeetAnchor`, `Creature.anchorScaleOnFeet`). O esqueleto guarda os tweens do Slam em andamento e os para ao ser destruído (por exemplo na limpeza do floor), o que devolve origem e corpo ao repouso antes de o sprite sair, sem callbacks depois disso. Os esqueletos invocados (por Zairon, com tint, e pelo Skeleton Necromancer) e os chefes usam o mesmo atlas, sem textura nem animação nova. Cada variante da família tem seu próprio atlas.
 
 ### Slime
+
+Cada metade entra no estado de divisão após a resolução do spawn e emite um `SlimeSplitSplashFx` na própria linha dos pés e escala. O atlas fica fixo no piso, atrás da fileira, inclusive quando a profundidade do clone ainda não foi atualizada. Conclusão, interrupção, morte, reset ou fim da rodada descartam o sprite sem liberar travas de combate. `playBloom` usa o piso anterior ao crescimento e continua independente desses respingos.
+
 `Slime` é um monstro frontal com atlas do rig gelatinoso. Ao dividir, Ooze Bloom reproduz `casting` na direção atual. O volume que cresceu derrete sobre a linha dos pés durante o splash, enquanto as metades já existem. Na cura sem divisão, um brilho acompanha a unidade sem interromper o ataque em curso. Divisão por dano só produz o splash. O reset e a destruição descartam os efeitos; os clones compartilham texturas e animações.
 
 Sua passiva divide o slime quando ele cruza o limite de vida definido pela regra da criatura sem morrer. A vida atual vira a nova vida máxima das duas metades, ambas reduzem o tamanho visual, e o slime deixa de dividir ao atingir o tamanho mínimo. A divisão chama `removeFromEnemyTarget` para permitir que os inimigos redistribuam alvo entre as metades. A nova metade sempre nasce como o slime azul original, herda os stats base de encontro do pai (já escalonados por mini-boss/boss, sem herdar a flag de boss, a aura nem o CR), recebe cópias independentes dos itens do original e passa pelo mesmo pipeline de stats do pai (`refreshStats`: base, itens, augments e auras) antes de receber a vida e o tamanho da divisão.
@@ -67,6 +72,8 @@ O summon recebe atributos derivados do estado atual do caster e é integrado ao 
 
 O Necromancer alterna os ataques por instância, sem consumir RNG. O impacto de `Deathbolt` vem do JSON. A invocação e o círculo mágico não aguardam a animação.
 
+`VitalDrainChannel` liga a vítima original ao Drainer mesmo após troca de mira. Cada canal libera suas peças na expiração, na perda de uma extremidade ou no fim da rodada. A morte do conjurador encerra o feixe e preserva a duração independente do `Dot`. Cada pulso lógico procura novamente o aliado com menor proporção de vida. `SoulParticles` aparece na posição da cura; os traits Cleric e Death Eater reutilizam o atlas no clérigo beneficiado e no local da ressurreição, respectivamente.
+
 ### SkeletonDrainer
 `SkeletonDrainer` alterna os gestos de `Deathbolt` por instância no atlas. Life Drain inicia `VitalDrainChannel` e o `Dot` sombrio imediatamente. Se já houver um ataque em curso, só a troca de pose espera o fim desse ataque. A canalização mantém os pés parados, usa `casting` na direção do alvo e libera os bloqueios quando termina o último dreno. O visual das invocações e dos chefes vem do mesmo registro.
 
@@ -75,7 +82,7 @@ A cada tick do status, a habilidade cura o aliado de menor vida do time do caste
 ### SkeletonPyromancer
 `SkeletonPyromancer` é uma variante de fogo da família de esqueletos. Seu ataque básico usa `Fireball`, e sua habilidade cria `ExplosivePumpkinFx` em uma posição ao redor do alvo.
 
-Quando o pumpkin explode, a habilidade busca inimigos dentro da área visual de explosão, aplica dano fire pelo cálculo padrão e usa o nome da habilidade como fonte.
+A abóbora permanece no ponto sorteado mesmo quando o alvo se move ou o conjurador morre. Na detonação, `SkeletonPyromancer` consulta os adversários ativos, incluindo invocações, dentro do círculo de combate (borda inclusiva). Cada vítima recebe seu próprio cálculo de dano de fogo com a habilidade como fonte. O raio independe da textura. `ExplosivePumpkinTiming` preserva o marco de combate e `FxLifecycle` cancela a resolução pendente quando a rodada ou o efeito é interrompido.
 
 ### SkeletonCryomancer
 O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. O clipe de conjuração só existe no atlas e não condiciona os disparos de Frost Barrage. As invocações usam o visual registrado pelo `MonsterRegistry`.

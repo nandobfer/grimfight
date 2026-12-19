@@ -19,7 +19,7 @@ for (const reroll of [true, false]) {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
             EventBus.once("game-ready", scene => { window.scene = scene })
         })
-        await page.getByRole("button", { name: /Nova Masmorra/i }).tap()
+        for (const name of ['Jogar','Torre Infinita','Masmorra']) await page.getByRole('button', {name}).tap()
         await page.waitForFunction(() => !!window.scene, null, { timeout: 60000 })
 
         // Fix only the draws in this isolated page. The scene owns the offer and validates the pick.

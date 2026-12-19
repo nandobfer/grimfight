@@ -1,3 +1,10 @@
+import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
+import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
+import { bloodDrop } from '../../assets-src/fx/blood-drop/blood-drop.fx.ts'
+import { deathSkull } from '../../assets-src/fx/death-skull/death-skull.fx.ts'
+import { feralThreat } from '../../assets-src/fx/feral-threat/feral-threat.fx.ts'
+import { boneShard } from '../../assets-src/fx/bone-shard/bone-shard.fx.ts'
+import { bloodPool } from '../../assets-src/fx/blood-pool/blood-pool.fx.ts'
 import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
 import { firehit } from "../../assets-src/fx/firehit/firehit.fx.ts"
@@ -99,6 +106,21 @@ import { chalice } from '../../assets-src/fx/rokmora-chalice/rokmora-chalice.fx.
 import { orbitalStar, dragonStar, chaliceStar, chargedStar } from '../../assets-src/fx/rokmora-star/rokmora-star.fx.ts'
 import { starFlight } from '../../assets-src/fx/rokmora-star-flight/rokmora-star-flight.fx.ts'
 import { chaliceWave } from '../../assets-src/fx/rokmora-chalice-wave/rokmora-chalice-wave.fx.ts'
+import { arrow as gravityArrow } from '../../assets-src/fx/robilton-gravity-arrow/robilton-gravity-arrow.fx.ts'
+import { orb as gravityOrb } from '../../assets-src/fx/robilton-gravity-orb/robilton-gravity-orb.fx.ts'
+import { core as neutronCore } from '../../assets-src/fx/robilton-neutron-core/robilton-neutron-core.fx.ts'
+import { ring as accretionRing } from '../../assets-src/fx/robilton-accretion-ring/robilton-accretion-ring.fx.ts'
+import { trail as neutronTrail } from '../../assets-src/fx/robilton-neutron-trail/robilton-neutron-trail.fx.ts'
+import { explosion as neutronExplosion } from '../../assets-src/fx/robilton-neutron-explosion/robilton-neutron-explosion.fx.ts'
+import { hole as blackHole } from '../../assets-src/fx/robilton-black-hole/robilton-black-hole.fx.ts'
+import { spiral as gravitySpiral } from '../../assets-src/fx/robilton-gravity-spiral/robilton-gravity-spiral.fx.ts'
+import { deathbolt } from '../../assets-src/fx/deathbolt/deathbolt.fx.ts'
+import { drainSource } from '../../assets-src/fx/vital-drain-source/vital-drain-source.fx.ts'
+import { drainPulse } from '../../assets-src/fx/vital-drain-pulse/vital-drain-pulse.fx.ts'
+import { drainReceiver } from '../../assets-src/fx/vital-drain-receiver/vital-drain-receiver.fx.ts'
+import { soulParticles } from '../../assets-src/fx/soul-particles/soul-particles.fx.ts'
+import { ludensTempest } from '../../assets-src/fx/ludens-tempest/ludens-tempest.fx.ts'
+import { titanicHydra } from '../../assets-src/fx/titanic-hydra/titanic-hydra.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -161,4 +183,19 @@ export const effects = [
     chainSource, chainLink, chainHook, chainContact, chainPulse,
     archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
     dragonStar, chaliceStar, chargedStar,
+    gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
+    waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
+    explosivePumpkin,
+    deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,
+    slimeSplitSplash,
+    bloodDrop, boneShard, bloodPool,
+    deathSkull, feralThreat,
+    ludensTempest, titanicHydra,
 ]
+import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'
+import {waterOrbLarge} from '../../assets-src/fx/rodolfo-water-orb-large/rodolfo-water-orb-large.fx.ts'
+import {waterSplash} from '../../assets-src/fx/rodolfo-water-splash/rodolfo-water-splash.fx.ts'
+import {earthDrill} from '../../assets-src/fx/rodolfo-earth-drill/rodolfo-earth-drill.fx.ts'
+import {fatePulse} from '../../assets-src/fx/rodolfo-chain-pulse/rodolfo-chain-pulse.fx.ts'
+import {ignition} from '../../assets-src/fx/rodolfo-nuclear-ignition/rodolfo-nuclear-ignition.fx.ts'
+import {blast} from '../../assets-src/fx/rodolfo-nuclear-blast/rodolfo-nuclear-blast.fx.ts'

@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "vital-drain-pulse-0": {
+      "frame": {
+        "x": 621,
+        "y": 2,
+        "w": 52,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 52,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-1": {
+      "frame": {
+        "x": 233,
+        "y": 2,
+        "w": 55,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 55,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-2": {
+      "frame": {
+        "x": 567,
+        "y": 2,
+        "w": 52,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 52,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-3": {
+      "frame": {
+        "x": 513,
+        "y": 2,
+        "w": 52,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 52,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-4": {
+      "frame": {
+        "x": 290,
+        "y": 2,
+        "w": 55,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 55,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-5": {
+      "frame": {
+        "x": 404,
+        "y": 2,
+        "w": 53,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 4,
+        "w": 53,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-6": {
+      "frame": {
+        "x": 118,
+        "y": 2,
+        "w": 56,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 56,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-7": {
+      "frame": {
+        "x": 60,
+        "y": 2,
+        "w": 56,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 56,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-8": {
+      "frame": {
+        "x": 347,
+        "y": 2,
+        "w": 55,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 55,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 56,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 56,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-10": {
+      "frame": {
+        "x": 459,
+        "y": 2,
+        "w": 52,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 4,
+        "w": 52,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "vital-drain-pulse-11": {
+      "frame": {
+        "x": 176,
+        "y": 2,
+        "w": 55,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 55,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "vital-drain-pulse-0",
+      "vital-drain-pulse-1",
+      "vital-drain-pulse-2",
+      "vital-drain-pulse-3",
+      "vital-drain-pulse-4",
+      "vital-drain-pulse-5",
+      "vital-drain-pulse-6",
+      "vital-drain-pulse-7",
+      "vital-drain-pulse-8",
+      "vital-drain-pulse-9",
+      "vital-drain-pulse-10",
+      "vital-drain-pulse-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 24,
+      "count": 12,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "vital-drain-pulse",
+    "version": 1,
+    "seed": 150,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.6875,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 675,
+      "h": 40
+    },
+    "logical": {
+      "w": 32,
+      "h": 22
+    },
+    "uniqueFrames": 12
+  }
+}

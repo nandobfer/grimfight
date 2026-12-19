@@ -1,0 +1,302 @@
+{
+  "frames": {
+    "robilton-neutron-explosion-0": {
+      "frame": {
+        "x": 742,
+        "y": 2,
+        "w": 146,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 146,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-1": {
+      "frame": {
+        "x": 150,
+        "y": 2,
+        "w": 146,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 146,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-2": {
+      "frame": {
+        "x": 446,
+        "y": 2,
+        "w": 146,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 146,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 146,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 146,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-4": {
+      "frame": {
+        "x": 298,
+        "y": 2,
+        "w": 146,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 146,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-5": {
+      "frame": {
+        "x": 594,
+        "y": 2,
+        "w": 146,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 146,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-6": {
+      "frame": {
+        "x": 890,
+        "y": 2,
+        "w": 142,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 142,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-7": {
+      "frame": {
+        "x": 1034,
+        "y": 2,
+        "w": 140,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 140,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-8": {
+      "frame": {
+        "x": 1460,
+        "y": 2,
+        "w": 140,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 140,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-9": {
+      "frame": {
+        "x": 1318,
+        "y": 2,
+        "w": 140,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 140,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-10": {
+      "frame": {
+        "x": 1176,
+        "y": 2,
+        "w": 140,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 140,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-explosion-11": {
+      "frame": {
+        "x": 1602,
+        "y": 2,
+        "w": 138,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 152
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 138,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-neutron-explosion-0",
+      "robilton-neutron-explosion-1",
+      "robilton-neutron-explosion-2",
+      "robilton-neutron-explosion-3",
+      "robilton-neutron-explosion-4",
+      "robilton-neutron-explosion-5",
+      "robilton-neutron-explosion-6",
+      "robilton-neutron-explosion-7",
+      "robilton-neutron-explosion-8",
+      "robilton-neutron-explosion-9",
+      "robilton-neutron-explosion-10",
+      "robilton-neutron-explosion-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 37.5,
+      "loop": false,
+      "phases": [
+        [
+          "impact",
+          0
+        ],
+        [
+          "collapse",
+          0.25
+        ],
+        [
+          "fade",
+          0.7
+        ]
+      ],
+      "duration": 320
+    }
+  },
+  "meta": {
+    "id": "robilton-neutron-explosion",
+    "version": 1,
+    "seed": 145,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1742,
+      "h": 146
+    },
+    "logical": {
+      "w": 152,
+      "h": 152
+    },
+    "uniqueFrames": 12
+  }
+}

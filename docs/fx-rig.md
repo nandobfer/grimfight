@@ -1,5 +1,55 @@
 # FX Rig 2D
 
+## Artefatos (GRI-152)
+
+`artifactVisuals` registra `fx-ludens-tempest` (burst, 14 quadros) e `fx-titanic-hydra` (cleave, 10 quadros). Ambos rodam uma vez a 40 fps, com alcance visível no quadro zero. Os materiais em `parts/artifact-impact.ts` são compostos offline. A pré-carga é exclusiva do registro. Para regenerar, use `pnpm atlas:fx` e `pnpm atlas:fx --check`.
+
+O círculo de mana tem origem central. `LudensTempestFx` ajusta o raio da arte ao recebido do item depois da compensação de resolução. O corte de cobre aponta à direita: a composição deriva abertura, recorte e raio de um `TitanicHydraCone` horizontal. `TitanicHydraFx` aplica o vértice e o ângulo já resolvidos no impacto. Nas duas composições a âncora pertence ao quadro inteiro, mesmo quando o atlas remove transparência.
+
+Os sprites ficam imóveis e usam a velocidade global. Conclusão, interrupção, destruição e shutdown liberam recursos. O descarte de rodada e `idle` encerram os efeitos comuns. Quando o bônus da Hydra já encerrou a luta, o cone nasce fora do grupo da rodada e ignora novos `idle`, com limite de segurança pelo relógio da cena. [Comparação em combate e reprodução](evidence/gri-152/README.md).
+
+## Traits (GRI-151)
+
+`necromancyVisuals.skull` reproduz `death-skull` uma vez no ponto da morte. Death Eater e Cleric compartilham `necromancyVisuals.souls` com Skeleton Drainer. `feralThreatVisual` registra o loop `feral-threat`; `FeralThreatFx` acompanha a criatura entre os eventos de entrada e saída da ameaça. A arte de `parts/trait-effects.ts` usa a paleta espectral de `vital-drain` e emissores determinísticos do exportador. [Comparações e medições](evidence/gri-151/README.md).
+
+## Impactos físicos (GRI-150)
+
+`physicalImpactVisuals` fornece `blood-drop` e `bone-shard` como variantes independentes. O emissor escolhe o quadro no sorteio de textura do Phaser e orienta a arte pela velocidade inicial. `parts/physical-impact.ts` compartilha material e gotas entre o impacto e `blood-pool`; as lascas usam faces de fratura e o fragmento de `parts/necromancy.ts`. As cores estão na arte para funcionar também em Canvas.
+
+`BloodPoolFx` acompanha o tween de entrada e mantém o último quadro até a limpeza da rodada. `Skeleton` e suas subclasses só emitem lascas. A fumaça de proteção por limiar ainda precisa de `blood.png`. [Comparação em combate](evidence/gri-150/README.md).
+
+## Slime — divisão (GRI-149)
+
+`slimeVisuals.splitSplash` registra `slime-split-splash`. `parts/slime.ts` compõe lábios de gel e filetes que se rompem na trajetória das gotas. A fábrica `drop` e os gradientes de `parts/poison.ts` recebem a paleta do Slime. As gotas achatam na linha da âncora e recuperam parte do volume. A iluminação e as variações por semente são exportadas na textura.
+
+`SlimeSplitSplashFx` fixa um sprite por metade em `(x, groundY())` depois da divisão, atrás da fileira determinada pela posição de cada unidade. A escala da metade multiplica a compensação da resolução do atlas. O clipe é compartilhado, sem física ou luz própria. `FxLifecycle` e `perRoundFx` cuidam do descarte; o timer de divisão é independente. [Comparação e reprodução](evidence/gri-149/README.md).
+
+## Esqueletos — Deathbolt, drenagem e almas (GRI-147)
+
+`necromancyVisuals` fornece cinco atlas. `deathbolt` aponta para a direita, com pivô no núcleo e reprodução em ida e volta. `VitalDrainChannel` posiciona `vital-drain-source` na vítima e `vital-drain-receiver` no conjurador. O traço é reconstruído em `postupdate` com os pontos de `VitalDrainGeometry`; `vital-drain-pulse` percorre a mesma curva pela tangente, no tempo de combate. Os presets reduzem os fios e pulsos visíveis. `soul-particles` toca uma vez no destinatário, em escala definida pelo consumidor. [Comparação em Canvas e WebGL](evidence/gri-147/README.md).
+
+## Skeleton Pyromancer — Explosive Pumpkin (GRI-148)
+
+`fireVisuals.pumpkin` carrega o atlas radial `explosive-pumpkin`. O clipe divide a entrada, a carga e a antecipação da casca das fases de ruptura, frente de fogo e dispersão. `parts/pumpkin.ts` desenha a casca, as faces cortadas dos fragmentos e as labaredas; o exportador gera todas as partículas offline.
+
+`ExplosivePumpkinFx` mantém a animação compartilhada com avanço automático desativado na instância. `ExplosivePumpkinTiming` avança `LegacyFrameWindow` no `preUpdate`. Ao entrar no antigo quadro 24, o efeito enfileira uma chamada de atraso zero em `FxLifecycle`. Só no despacho ele seleciona `rupture`, dobra a escala, aciona o tremor e chama a resolução do monstro. O restante do clipe acompanha o relógio de combate. A posição e o raio da habilidade independem das dimensões do atlas. [Comparação e reprodução](evidence/gri-148/README.md).
+
+Se a mesma atualização atravessar o quadro 24 e o fim do clipe antigo, a abóbora é descartada sem detonar. Esse limite deixa de valer depois do despacho, preservando a duração da dispersão do novo atlas.
+
+## Rodolfo — Fate Sorcery (GRI-146)
+
+`rodolfoVisuals` registra sete atlas. Os três voos apontam para a direita. As camadas de `parts/water.ts` distinguem a esfera básica das cristas e da hélice da conjuração. `parts/earth-drill.ts` desloca os sulcos por uma volta dentro do recorte da rocha. O Arcade mantém o corpo alinhado aos eixos; `RodolfoCombatGeometry` converte as dimensões de origem e compensa o pivô da água em função do ângulo.
+
+O respingo tem frente de raio 63 no quadro lógico de 144. O pulso elétrico segue cada contato de `ChainLightningFx`; o traço, os ramos e os pontos intermediários dependem das posições no tabuleiro. A primeira geometria vem da captura anterior ao dano. Só a apresentação de Rodolfo acompanha os contatos ativos durante a dissipação.
+
+`RodolfoNukeFx` mantém o centro da conjuração. Uma zona sem física pertence a `perRoundFx` e encerra o contador mesmo em limpeza direta. O sprite amostra ignição e explosão conforme o valor interpolado do contador. O anel principal se expande até o raio lógico 80 no quadro de 192. [Comparações e reprodução](evidence/gri-146/README.md).
+
+## Robilton — Estrela de Nêutrons (GRI-145)
+
+`robiltonVisuals` registra oito atlas. `parts/gravity.ts` produz a lente escura, o horizonte e as partículas convergentes. A flecha aponta para +X e tem a ponta centrada no corpo Arcade. Flecha e estrela acompanham as respectivas zonas em `postupdate`. O anel se sobrepõe ao núcleo durante carga e voo. O rastro amostra posições anteriores em um conjunto limitado de sprites; a idade escolhe o quadro. Cada marca ganha um sprite orbital próprio.
+
+Na detonação, o primeiro quadro do clarão já cobre a área de dano. O vórtice nasce no mesmo passo e contrai com o tempo da atração. O perfil gráfico ajusta a quantidade de rastros e a espiral secundária. Os brilhos vêm das texturas, em composição normal inclusive no Canvas. `RobiltonFx` agrupa o descarte dos sprites com `FxLifecycle` e `perRoundFx`; destruir o visual deixa a resolução do disparo e a atração com o personagem. [Comparações, custos e reprodução](evidence/gri-145/README.md).
+
 ## Rokmora — Círculo das Estrelas (GRI-144)
 
 `rokmoraVisuals` reúne nove atlas. As estrelas têm paletas pré-renderizadas em violeta, âmbar e esmeralda para Canvas e WebGL. A carga mantém o anel violeta até a soltura, inclusive durante a troca de fase. As figuras de `parts/celestial.ts` ficam à esquerda do centro da órbita para deixar o rosto e o indicador de nível visíveis. A troca mistura duas figuras pelo progresso da transição e espalha estrelas reutilizáveis conforme o preset. Os segmentos entre astros orbitais são recalculados juntos. O desenho interno de cada figura tem coordenadas locais e partículas semeadas offline.

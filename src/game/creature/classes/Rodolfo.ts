@@ -121,6 +121,7 @@ ${rows.join("\n")}
             case "chain": {
                 const damage = rodolfoOutcomeDamage(this.abilityPower, "chain", multiplier)
                 ChainLightning.strike(this, target, {
+                    visual: 'rodolfo',
                     source: RODOLFO_OUTCOME_NAME.chain, damage, limit: RODOLFO_CHAIN_TARGETS, ratio: RODOLFO_CHAIN_JUMP_RATIO,
                 })
                 break

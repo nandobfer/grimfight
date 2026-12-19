@@ -9,7 +9,8 @@ import { resolveTheme,type ArenaAppearance } from '../systems/Arena/ArenaThemeRe
 import {frameArena} from '../systems/Arena/ArenaProjection'
 import { Grid } from "../tools/Grid"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
-import { PARTICLE_BURST_STYLES, ParticleBurstPool } from "../fx/ParticleBurstPool"
+import { ParticleBurstPool } from "../fx/ParticleBurstPool"
+import { createBurstEmitter } from '../fx/Blood'
 import { GraphicsQualityController } from "../systems/Graphics/GraphicsQualityController"
 import { generateEncounter } from "../tools/Encounter"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
@@ -62,10 +63,13 @@ import { CrowdScenario } from "../systems/Performance/CrowdScenario"
 import { GameCrowdPort } from "../systems/Performance/GameCrowdPort"
 import { Lifetime } from "../tools/Lifetime"
 import { RunPersistence } from "../systems/Run/RunPersistence"
+import { readConfiguration, towerArena, type RunLaunch, type RunConfiguration } from "../systems/Run/RunConfiguration"
+import { ArenaGeometry } from "../systems/Arena/ArenaGeometry"
 import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "../systems/Run/RunProgression"
 import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
 import { RunCatalog, SavedAugment, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
 import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
+import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
 
 export type GameState = "fighting" | "idle"
 
@@ -91,6 +95,7 @@ export interface GameProgressDto {
     record?: GameRecord
     /** Identity of the run, so its record is kept once. */
     runId?: string
+    configuration: RunConfiguration
 }
 
 export const starting_player_lives = STARTING_PLAYER_LIVES
@@ -109,7 +114,34 @@ const registryCatalog: RunCatalog = {
 export class Game extends Scene {
     version = "v1.1.0"
     readonly arenaDebug = new ArenaDebugSession()
-    get arena(){return this.arenaDebug?.geometry}
+    rodolfoDemo?: RodolfoFxScenario
+
+    previewFate(action: FatePreview, group: boolean) {
+        if (this.arenaDebug.changing) return
+        if (this.rodolfoDemo) {
+            this.resetFloor()
+            this.rodolfoDemo.play(action, group)
+            return
+        }
+        if (this.arenaDebug.active) return
+        this.arenaDebug.apply(this, this.arena.definition, this.manualGameSpeed, false, this.arenaDebug.appearance, true)
+        this.rodolfoDemo = new RodolfoFxScenario(this, action, group)
+    }
+
+    closeFatePreview() {
+        if (!this.rodolfoDemo || this.arenaDebug.changing) return
+        this.resetFloor()
+        this.rodolfoDemo = undefined
+        this.applyArena(null)
+    }
+    private configuration = readConfiguration(undefined).value
+    private runArena: ArenaGeometry
+    get arena() { return this.arenaDebug?.active ? this.arenaDebug.geometry : this.runArena }
+    get appearance() { return this.arenaDebug.appearance }
+    get hasArenaOverride() {
+        const original = this.configuration.appearance
+        return this.arenaDebug.active || original.theme !== this.appearance.theme || original.seed !== this.appearance.seed
+    }
     encounterReplay?:EncounterReplay
     applyArenaTheme(appearance: ArenaAppearance) {
         this.arenaDebug.assertReady(this)
@@ -128,7 +160,8 @@ export class Game extends Scene {
     }
 
     applyArena(definition: ArenaDefinition | null, demo = false, appearance = this.arenaDebug.appearance) {
-        if (definition === this.arena.definition && !demo) return this.applyArenaTheme(appearance)
+        if (!definition && !this.arenaDebug.active) return this.applyArenaTheme(this.configuration.appearance)
+        if (definition?.id === this.arena.definition.id && !demo) return this.applyArenaTheme(appearance)
         this.arenaRig.validate(definition?appearance:this.arenaDebug.restoreAppearance)
         this.arenaDebug.apply(this, definition, this.manualGameSpeed, demo, appearance)
     }
@@ -220,7 +253,7 @@ export class Game extends Scene {
     /** Combat timers of the current battle; disposed by every battle ending. */
     private roundLifetime?: Lifetime
 
-    constructor() {
+    constructor(private launch: RunLaunch = { kind: "continue" }) {
         super("Game")
     }
 
@@ -358,6 +391,19 @@ export class Game extends Scene {
         this.installTweenClockResync()
         if(this.arenaDebug?.changing) this.runPersistenceInstance=this.arenaDebug.writer()
         this.resetRuntimeRunState()
+        const launch = this.launch
+        this.launch = { kind: "continue" }
+        this.runPersistence.discardPending()
+        this.runPersistence.recover()
+        const fresh = launch?.kind === "new"
+        const saved = fresh ? undefined : this.runPersistence.read("progress")
+        if (this.arenaDebug && !this.arenaDebug.active) {
+            const raw = fresh ? launch.configuration : (saved?.value as { configuration?: unknown } | undefined)?.configuration
+            this.configuration = readConfiguration(raw).value
+            this.runArena = new ArenaGeometry(towerArena(this.configuration))
+            this.arenaDebug.geometry = this.runArena
+            this.arenaDebug.appearance = { ...this.configuration.appearance }
+        }
         this.combatProximity = new CombatProximity<Creature>({
             currentFrame: () => this.game.loop.frame,
             forEachCombatant: (visit) => this.forEachCombatant(visit),
@@ -389,7 +435,29 @@ export class Game extends Scene {
 
         this.enemyTeam.reset()
 
-        this.loadRun()
+        // Publish the replacement only after the entire first floor has been built.
+        if (fresh) {
+            if (!this.runPersistence.persist(() => this.prepareFloor(true))) {
+                this.runPersistence.discardPending()
+                this.disposeSceneBindings()
+                this.scene.stop()
+                EventBus.emit("run-save-failed")
+                return
+            }
+        } else this.runPersistence.batch(() => this.prepareFloor(false, saved))
+        this.arenaDebug?.ready()
+
+        this.installSceneBindings()
+        this.rodolfoDemo?.play()
+    }
+
+    private prepareFloor(fresh: boolean, saved?: ReturnType<RunPersistence["read"]>) {
+        if (fresh) {
+            this.playerTeam.bench.save()
+            this.playerTeam.store.shuffle()
+            this.generateFirstCharacter()
+            this.saveProgress()
+        } else this.loadRun(saved)
         const choices = this.arenaDebug?.choices
         if (choices && choices.floor === this.floor) {
             if (choices.items.length) this.runProgression.offerItemChoice(choices.items)
@@ -407,8 +475,9 @@ export class Game extends Scene {
         this.connectGraphicsQuality()
         this.buildFloor(this.arenaDebug?.replay)
         if (this.arenaDebug?.zones) this.grid.showZones(true)
-        this.arenaDebug?.ready()
+    }
 
+    private installSceneBindings() {
         this.onKeyD = () => {
             const debugGraphic = this.physics.world.debugGraphic ?? this.physics.world.createDebugGraphic()
             const nextDebugState = !this.physics.world.drawDebug
@@ -485,6 +554,7 @@ export class Game extends Scene {
         this.crowdScenario?.dispose()
         this.performanceMonitor?.dispose()
         this.arenaDebug?.dispose()
+        if (!this.arenaDebug?.changing) this.rodolfoDemo = undefined
         this.soakSession = undefined
         this.crowdSession = undefined
         this.combatProximity?.clear()
@@ -620,10 +690,7 @@ export class Game extends Scene {
 
         const quality = this.graphicsQuality
         this.particleBursts = new ParticleBurstPool(
-            (style, maxAliveParticles) => {
-                const { texture, config } = PARTICLE_BURST_STYLES[style]
-                return this.add.particles(0, 0, texture, { ...config, frequency: -1, emitting: false, maxAliveParticles })
-            },
+            (style, maxAliveParticles) => createBurstEmitter(this, style, 0, 0, maxAliveParticles),
             () => quality.profile
         )
     }
@@ -651,7 +718,7 @@ export class Game extends Scene {
 
     createBackground() {
         this.arenaRig = new ArenaRig(this, this.arena)
-        this.background = this.arenaRig.apply(this.arenaDebug.appearance)
+        this.background = this.arenaRig.apply(this.appearance)
         this.physics.world.setBounds(0, 0, this.arena.x * 2, this.arena.y * 2)
         this.walls = this.physics.add.staticGroup()
         for (const { x, y, width, height } of this.arena.walls) {
@@ -697,7 +764,7 @@ export class Game extends Scene {
 
     /** The soak script or the crowd scenario owns the run: no manual rounds, rewards or records. */
     isDebugSessionActive() {
-        return Boolean(this.soakSession || this.crowdSession)
+        return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo)
     }
 
     private shouldCollideWithArenaWall(_wall: unknown, object: unknown): boolean {
@@ -868,6 +935,7 @@ export class Game extends Scene {
         this.endRoundTimersAndStatuses()
         this.projectiles?.clear(true, true)
         this.perRoundFx?.clear(true, true)
+        this.particleBursts?.hideImpacts()
     }
 
     private endRoundTimersAndStatuses() {
@@ -1143,16 +1211,18 @@ export class Game extends Scene {
      * partial save, and only the repairs of the loaded data are written, once, at the end. The
      * order (bench, store, progress, board) is the order the random offers always used.
      */
-    loadRun() {
+    loadRun(saved?: ReturnType<RunPersistence["read"]>) {
         // the run is rebuilt from storage: writes kept in memory for the replaced run are dropped,
         // and a commit interrupted by a failed write is completed before anything is read
-        this.runPersistence.discardPending()
-        this.runPersistence.recover()
+        if (!saved) {
+            this.runPersistence.discardPending()
+            this.runPersistence.recover()
+        }
         this.runPersistence.batch(() => {
             this.runPersistence.hydrate(() => {
                 this.playerTeam.bench.load((name) => registryCatalog.hasCharacter(name))
                 this.playerTeam.store.load(registryCatalog)
-                this.loadProgress()
+                this.loadProgress(saved)
             })
             this.loadPlayerCharacters()
             this.playerTeam.store.finishLoad()
@@ -1227,14 +1297,17 @@ export class Game extends Scene {
 
     /** Persists the run progress (once per batch, never while a saved run is loading). */
     saveProgress() {
-        this.runPersistence.request("progress", (charactersJson) => {
-            const characters: CharacterDto[] | undefined = charactersJson === undefined ? undefined : JSON.parse(charactersJson)
-            return JSON.stringify(this.getProgress(characters))
-        })
+        this.runPersistence.request("progress", charactersJson => this.serializeProgress(charactersJson))
+    }
+
+    private serializeProgress(charactersJson?: string) {
+        const characters: CharacterDto[] | undefined = charactersJson === undefined ? undefined : JSON.parse(charactersJson)
+        return JSON.stringify(this.getProgress(characters))
     }
 
     getProgress(characters?: CharacterDto[]) {
         const progress: GameProgressDto = {
+            configuration: this.configuration,
             floor: this.floor,
             playerGold: this.playerGold,
             playerLives: this.playerLives,
@@ -1264,11 +1337,11 @@ export class Game extends Scene {
      * fields fall back to the new-run values and only the entries that no longer exist are dropped;
      * a save that needed fixing is rewritten once the run is loaded.
      */
-    loadProgress() {
-        const saved = this.runPersistence.read("progress")
+    loadProgress(saved = this.runPersistence.read("progress")) {
         if (saved.status !== "ok") return
 
         const { value: progress, changed } = sanitizeProgress(saved.value, registryCatalog)
+        if (!this.arenaDebug?.active) this.configuration = progress.configuration
         let repaired = changed
 
         this.runProgression.restore(progress)
@@ -1299,7 +1372,7 @@ export class Game extends Scene {
         this.playerTeam.emitAugments()
         this.inventory.emit()
 
-        if (repaired) this.runPersistence.repair("progress", () => JSON.stringify(this.getProgress()))
+        if (repaired) this.runPersistence.repair("progress", charactersJson => this.serializeProgress(charactersJson))
     }
 
     emitProgress() {

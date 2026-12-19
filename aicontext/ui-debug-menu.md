@@ -1,5 +1,9 @@
 # UI Debug Menu
 
+### Rodolfo — Fate Sorcery
+
+Durante a preparação, escolha **Alvo único** ou **Grupo** e uma ação. `Game.previewFate` abre uma sessão temporária de `ArenaDebugSession`. `RodolfoFxScenario` posiciona combatentes reais e controla apenas a rolagem da instância de demonstração. No básico a mana fica bloqueada. Nas demais ações a regeneração e o consumo acionam a conjuração; a sequência repete os resultados na ordem de `RODOLFO_OUTCOMES`. É possível mudar a velocidade e repetir a cena pelo menu. **Encerrar demonstração** reinicia a cena com a partida, as escolhas pendentes, a velocidade e o estado do gerador anteriores.
+
 `DebugArena` envia tamanho, tema e seed para `Game.applyArena` e mostra limites, ocupação, zonas e erros da transição. Mantendo o tamanho, a cena delega a `applyArenaTheme` sem reiniciar a partida. O confronto de demonstração sempre reconstrói a preparação. [Roteiro de experimentação](../docs/arenas.md).
 
 ## Features

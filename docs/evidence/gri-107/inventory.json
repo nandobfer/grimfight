@@ -699,7 +699,210 @@
       "json": 5059,
       "w": 88,
       "h": 63
+    },
+    "robilton-gravity-arrow": {
+      "rgba": 141232,
+      "png": 14077,
+      "json": 5148,
+      "w": 182,
+      "h": 194
+    },
+    "robilton-gravity-orb": {
+      "rgba": 57408,
+      "png": 12420,
+      "json": 5086,
+      "w": 104,
+      "h": 138
+    },
+    "robilton-neutron-core": {
+      "rgba": 204304,
+      "png": 57854,
+      "json": 6657,
+      "w": 226,
+      "h": 226
+    },
+    "robilton-accretion-ring": {
+      "rgba": 173472,
+      "png": 22131,
+      "json": 6760,
+      "w": 104,
+      "h": 417
+    },
+    "robilton-neutron-trail": {
+      "rgba": 104176,
+      "png": 22147,
+      "json": 3632,
+      "w": 68,
+      "h": 383
+    },
+    "robilton-neutron-explosion": {
+      "rgba": 1017328,
+      "png": 319687,
+      "json": 5434,
+      "w": 1742,
+      "h": 146
+    },
+    "robilton-black-hole": {
+      "rgba": 501264,
+      "png": 122655,
+      "json": 6591,
+      "w": 354,
+      "h": 354
+    },
+    "robilton-gravity-spiral": {
+      "rgba": 898704,
+      "png": 382242,
+      "json": 6829,
+      "w": 474,
+      "h": 474
+    },
+    "rodolfo-water-orb": {
+      "rgba": 213696,
+      "png": 40275,
+      "json": 6567,
+      "w": 159,
+      "h": 336
+    },
+    "rodolfo-water-orb-large": {
+      "rgba": 352160,
+      "png": 87184,
+      "json": 6757,
+      "w": 355,
+      "h": 248
+    },
+    "rodolfo-water-splash": {
+      "rgba": 621376,
+      "png": 81308,
+      "json": 5239,
+      "w": 266,
+      "h": 584
+    },
+    "rodolfo-earth-drill": {
+      "rgba": 405504,
+      "png": 49446,
+      "json": 4366,
+      "w": 704,
+      "h": 144
+    },
+    "rodolfo-chain-pulse": {
+      "rgba": 230272,
+      "png": 72145,
+      "json": 7752,
+      "w": 56,
+      "h": 1028
+    },
+    "rodolfo-nuclear-ignition": {
+      "rgba": 476760,
+      "png": 140208,
+      "json": 6035,
+      "w": 435,
+      "h": 274
+    },
+    "rodolfo-nuclear-blast": {
+      "rgba": 2029184,
+      "png": 460532,
+      "json": 5642,
+      "w": 1328,
+      "h": 382
+    },
+    "explosive-pumpkin": {
+      "rgba": 3404352,
+      "png": 923115,
+      "json": 19052,
+      "w": 1043,
+      "h": 816
+    },
+    "deathbolt": {
+      "rgba": 281000,
+      "png": 53211,
+      "json": 3432,
+      "w": 125,
+      "h": 562
+    },
+    "vital-drain-source": {
+      "rgba": 393680,
+      "png": 84206,
+      "json": 5081,
+      "w": 370,
+      "h": 266
+    },
+    "vital-drain-pulse": {
+      "rgba": 108000,
+      "png": 8195,
+      "json": 5017,
+      "w": 675,
+      "h": 40
+    },
+    "vital-drain-receiver": {
+      "rgba": 461824,
+      "png": 124654,
+      "json": 6682,
+      "w": 656,
+      "h": 176
+    },
+    "soul-particles": {
+      "rgba": 317376,
+      "png": 58742,
+      "json": 4766,
+      "w": 232,
+      "h": 342
+    },
+    "slime-split-splash": {
+      "rgba": 1011840,
+      "png": 158042,
+      "json": 9855,
+      "w": 372,
+      "h": 680
+    },
+    "blood-drop": {
+      "rgba": 31200,
+      "png": 6581,
+      "json": 2702,
+      "w": 100,
+      "h": 78
+    },
+    "bone-shard": {
+      "rgba": 45264,
+      "png": 7390,
+      "json": 2705,
+      "w": 246,
+      "h": 46
+    },
+    "blood-pool": {
+      "rgba": 708288,
+      "png": 46374,
+      "json": 4981,
+      "w": 1581,
+      "h": 112
+    },
+    "death-skull": {
+      "rgba": 482232,
+      "png": 105401,
+      "json": 2955,
+      "w": 142,
+      "h": 849
+    },
+    "feral-threat": {
+      "rgba": 209952,
+      "png": 36424,
+      "json": 4302,
+      "w": 162,
+      "h": 324
+    },
+    "ludens-tempest": {
+      "rgba": 2121600,
+      "png": 505478,
+      "json": 5944,
+      "w": 390,
+      "h": 1360
+    },
+    "titanic-hydra": {
+      "rgba": 385632,
+      "png": 76401,
+      "json": 4406,
+      "w": 412,
+      "h": 234
     }
   },
-  "runtimeRgba": 50285468
+  "runtimeRgba": 67674548
 }

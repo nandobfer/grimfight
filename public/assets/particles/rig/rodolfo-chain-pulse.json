@@ -1,0 +1,445 @@
+{
+  "frames": {
+    "rodolfo-chain-pulse-0": {
+      "frame": {
+        "x": 2,
+        "y": 596,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-1": {
+      "frame": {
+        "x": 2,
+        "y": 866,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-2": {
+      "frame": {
+        "x": 2,
+        "y": 974,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-3": {
+      "frame": {
+        "x": 2,
+        "y": 812,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-4": {
+      "frame": {
+        "x": 2,
+        "y": 650,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-6": {
+      "frame": {
+        "x": 2,
+        "y": 704,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-7": {
+      "frame": {
+        "x": 2,
+        "y": 488,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-8": {
+      "frame": {
+        "x": 2,
+        "y": 272,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-9": {
+      "frame": {
+        "x": 2,
+        "y": 758,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-10": {
+      "frame": {
+        "x": 2,
+        "y": 920,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-11": {
+      "frame": {
+        "x": 2,
+        "y": 218,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-12": {
+      "frame": {
+        "x": 2,
+        "y": 164,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-13": {
+      "frame": {
+        "x": 2,
+        "y": 434,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-14": {
+      "frame": {
+        "x": 2,
+        "y": 326,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-15": {
+      "frame": {
+        "x": 2,
+        "y": 110,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-16": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-17": {
+      "frame": {
+        "x": 2,
+        "y": 542,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rodolfo-chain-pulse-18": {
+      "frame": {
+        "x": 2,
+        "y": 380,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rodolfo-chain-pulse-0",
+      "rodolfo-chain-pulse-1",
+      "rodolfo-chain-pulse-2",
+      "rodolfo-chain-pulse-3",
+      "rodolfo-chain-pulse-4",
+      "rodolfo-chain-pulse-5",
+      "rodolfo-chain-pulse-6",
+      "rodolfo-chain-pulse-7",
+      "rodolfo-chain-pulse-8",
+      "rodolfo-chain-pulse-9",
+      "rodolfo-chain-pulse-10",
+      "rodolfo-chain-pulse-11",
+      "rodolfo-chain-pulse-12",
+      "rodolfo-chain-pulse-13",
+      "rodolfo-chain-pulse-14",
+      "rodolfo-chain-pulse-15",
+      "rodolfo-chain-pulse-16",
+      "rodolfo-chain-pulse-17",
+      "rodolfo-chain-pulse-18"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 19,
+      "fps": 50,
+      "loop": false,
+      "phases": [
+        [
+          "connect",
+          0
+        ],
+        [
+          "fade",
+          0.66
+        ]
+      ],
+      "duration": 380
+    }
+  },
+  "meta": {
+    "id": "rodolfo-chain-pulse",
+    "version": 1,
+    "seed": 146,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 56,
+      "h": 1028
+    },
+    "logical": {
+      "w": 56,
+      "h": 56
+    },
+    "uniqueFrames": 19
+  }
+}

@@ -17,22 +17,12 @@ import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { CombatClock } from "../../src/game/systems/CombatClock"
-import { permissive } from "../support/phaserRuntimeStub"
+import { fxTextures } from "../support/fxTextures"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { LudensTempest } from "../../src/game/systems/Items/artifact/LudensTempest"
 import { createCombatArena } from "../support/combatArena"
 
 void Game
-
-class BurstGraphic extends Phaser.GameObjects.Sprite {
-    clear = vi.fn().mockReturnThis()
-    fillStyle = vi.fn().mockReturnThis()
-    fillCircle = vi.fn().mockReturnThis()
-    lineStyle = vi.fn().mockReturnThis()
-    strokeCircle = vi.fn().mockReturnThis()
-    lineBetween = vi.fn().mockReturnThis()
-    fillTriangle = vi.fn().mockReturnThis()
-}
 
 class TextLayer extends Phaser.GameObjects.Sprite {
     text = ""
@@ -65,18 +55,16 @@ function setup() {
         caster.emit("cast")
     }
     const group = new Phaser.GameObjects.Group(scene)
-    const bursts = () => group.getChildren().filter((child): child is BurstGraphic => child instanceof BurstGraphic)
-    Object.assign(scene, {
-        perRoundFx: group,
-        add: permissive({ graphics: () => new BurstGraphic(scene, 0, 0, "") }),
-    })
+    const bursts = () => group.getChildren().filter((child): child is Phaser.GameObjects.Sprite => child instanceof Phaser.GameObjects.Sprite && child.depth === 1000)
+    scene.perRoundFx = group
+    const sprites = vi.spyOn(scene.add, 'sprite')
     onTestFinished(() => { for (const graphic of bursts()) graphic.destroy() })
-    return { ...arena, caster, target, item, enemy, ap, regen, damage, cast, bursts }
+    return { ...arena, caster, target, item, enemy, ap, regen, damage, cast, bursts, sprites }
 }
 
 describe("Ludens Tempest", () => {
     it("resolves and draws a fresh hit at the target on each of two mana-driven casts", () => {
-        const { caster, target, scene, item, bursts } = setup()
+        const { caster, target, scene, item, bursts, sprites } = setup()
         const clock = new CombatClock()
         const numbers: (Phaser.GameObjects.Sprite & { layers: TextLayer[] })[] = []
         Object.assign(scene.add, {
@@ -97,7 +85,7 @@ describe("Ludens Tempest", () => {
         })
         // Snapshot after Lizwan's own poison, immediately before the cast listeners run.
         const ability = caster.castAbility.bind(caster)
-        const snapshots: { hp: number; texts: number; graphics: Set<BurstGraphic> }[] = []
+        const snapshots: { hp: number; texts: number; graphics: Set<Phaser.GameObjects.Sprite> }[] = []
         vi.spyOn(caster, "castAbility").mockImplementation(() => {
             const result = ability()
             snapshots.push({ hp: target.health, texts: numbers.length, graphics: new Set(bursts()) })
@@ -127,9 +115,8 @@ describe("Ludens Tempest", () => {
             }
             const fresh = bursts().filter(g => !before.graphics.has(g))
             expect(fresh).toHaveLength(1)
-            expect(fresh[0]).toMatchObject({ x: target.x, y: target.y, visible: true, alpha: 1, scale: 1 })
-            expect(fresh[0].fillCircle).toHaveBeenCalledWith(0, 0, expect.any(Number))
-            expect(fresh[0].strokeCircle).toHaveBeenCalled()
+            expect(fresh[0]).toMatchObject({ x: target.x, y: target.y, visible: true, alpha: 1, scale: 1 / fxTextures.get('fx-ludens-tempest')!.customData.meta.resolution })
+            expect(sprites).toHaveBeenCalledWith(target.x,target.y,'fx-ludens-tempest','ludens-tempest-0')
         }
     })
 

@@ -3,6 +3,7 @@ import { ChainLightningFx } from "../../fx/ChainLightningFx"
 import { chainDamage, orderChainTargets } from "./ChainLightningRules"
 
 interface ChainConfig {
+    visual?: "rodolfo"
     source: string
     damage: number
     limit: number
@@ -25,13 +26,17 @@ export class ChainLightning {
         const start = { x: caster.x, y: caster.y }
         const points = targets.map(({ x, y }) => ({ x, y }))
         const contacts = []
+        const follow = config.visual === "rodolfo" ? [caster] : undefined
         for (const [index, target] of targets.entries()) {
             if (scene.state !== "fighting") return
             if (!target.active) continue
             const { value, crit } = caster.calculateDamage(chainDamage(config.damage, index, config.ratio))
             contacts.push(points[index])
+            follow?.push(target)
             target.takeDamage(value, caster, "lightning", crit, true, config.source)
         }
-        if (scene.state === "fighting" && contacts.length) new ChainLightningFx(scene, start, contacts)
+        if (scene.state !== "fighting" || !contacts.length) return
+        if (follow) new ChainLightningFx(scene, start, contacts, { follow })
+        else new ChainLightningFx(scene, start, contacts)
     }
 }

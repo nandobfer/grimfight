@@ -3,6 +3,7 @@ import { Box, Button, ClickAwayListener, IconButton, Paper, Popper, Tooltip, Typ
 import { Game } from "../../game/scenes/Game"
 import { DebugFloor } from "./DebugFloor"
 import { DebugArena } from "./DebugArena"
+import { DebugRodolfoFx } from './DebugRodolfoFx'
 import { DebugGold } from "./DebugGold"
 import { Code } from "@mui/icons-material"
 import { DebugCharacter } from "./DebugCharacter"
@@ -50,7 +51,9 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
                 {/* Above the floating performance panel, which can overlap the menu on short screens. */}
                 <Popper open={!!anchorEl} anchorEl={anchorEl} placement="auto" sx={{ zIndex: theme => theme.zIndex.drawer + 1 }}>
                     <Paper sx={{ display: "flex", flexDirection: "column", maxHeight:"85dvh",overflowY:"auto",gap: 1, padding: 1, width: { xs: 260, sm: 300 } }}>
-                        <Box
+                        <DebugRodolfoFx game={game} close={closeMenu}/>
+                        {game.rodolfoDemo && <DebugSpeed game={game} closeMenu={closeMenu} />}
+                        {!game.rodolfoDemo && <Box
                             component="fieldset"
                             disabled={soakRunning}
                             data-testid="debug-run-controls"
@@ -71,8 +74,8 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
                             </Box>
                             <DebugCharacter game={game} closeMenu={closeMenu} />
                             <DebugItems game={game} closeMenu={closeMenu} />
-                        </Box>
-                        <DebugPerformance game={game} />
+                        </Box>}
+                        {!game.rodolfoDemo && <DebugPerformance game={game} />}
                         <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
                             {debugMenuVersionLabel}
                         </Typography>

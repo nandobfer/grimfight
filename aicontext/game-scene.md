@@ -1,13 +1,15 @@
 # Game Scene
 
+`disposeRoundResources()` destrói as poças de `perRoundFx`, interrompendo qualquer formação pendente, e chama `ParticleBurstPool.hideImpacts()`. Partículas físicas tornam-se transparentes até expirar para preservar a capacidade ocupada e os sorteios da próxima rodada. O encerramento da cena descarta o pool.
+
 `Game` seleciona a [arena](game-arena.md), constrói mundo e colliders a partir de `ArenaGeometry` e reenquadra câmera e HUD quando o espaço da loja muda.
 
 ## Features
 
 ### Application Entry Flow
-O app React inicia na tela de menu principal. Quando o jogador escolhe nova run ou continuar uma run salva, o app entra em estado de carregamento, mantém o menu principal visível e monta `PhaserGame` em segundo plano para carregar os assets. O progresso emitido pelo preloader via `load-progress` é exibido no próprio menu principal. A `Ui` também é montada durante o carregamento para escutar `game-ready`, mas o menu principal fica acima dela até `load-complete`.
+Em **Jogar → Torre Infinita** o menu mantém o tamanho escolhido enquanto o jogador navega entre os modos e as arenas. Clicar na arena ou em **Continuar** transmite `RunLaunch` por `App`, `PhaserGame` e `StartGame` à instância da cena. O menu mostra `load-progress` e aguarda `game-ready` com a `Ui` já montada.
 
-Iniciar uma nova run limpa apenas as chaves locais da sessão atual, preservando o histórico de recordes.
+`Game.create` consome a intenção uma vez e resolve a geometria antes da grade e da hidratação. Reinícios da cena seguem a retomada. A primeira preparação substitui a partida anterior em lote e preserva o histórico.
 
 O menu in-game pode emitir `quit-to-menu` pelo `EventBus`. Antes de sair, a cena salva o progresso atual e, quando está em `idle`, também persiste a composição atual do jogador. Ao voltar para o menu principal, o React desmonta a instância Phaser; ao continuar, uma nova instância é criada e a cena carrega o estado local existente.
 

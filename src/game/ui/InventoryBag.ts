@@ -208,7 +208,7 @@ export class InventoryBag {
         this.inventory = inventory
         this.layout = bagContentLayout({ artifact: 0, completed: 0, component: 0 }, this.metrics)
 
-        this.theme=resolveTheme(scene.arenaDebug.appearance)
+        this.theme=resolveTheme(scene.appearance ?? scene.arenaDebug.appearance)
         const chest=this.theme.interactives.chest
         this.anchor=chestLayout(this.region(),chest)
         const anchor=this.anchor.center

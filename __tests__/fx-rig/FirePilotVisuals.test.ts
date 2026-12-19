@@ -89,12 +89,22 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
         return energy
     })
     if (!rig.clip.loop) {
+        // Emitter frames are independent variants, not stages of a fade.
+        if (rig.id === 'blood-drop' || rig.id === 'bone-shard') {
+            expect(json.meta.uniqueFrames).toBe(rig.clip.count)
+            expect(Math.min(...energies)).toBeGreaterThan(0)
+            return
+        }
+        if (rig.id === 'blood-pool') {
+            expect(energies.at(-1)).toBeGreaterThan(energies[0])
+            return
+        }
         if (rig.id === "fire-ray-tip") {
             expect(energies.at(-1)!).toBeGreaterThan(Math.max(...energies.slice(0, -1)))
             return
         }
         // Pressure peaks before switching to the separate burst atlas.
-        if (rig.id === "frozen" || rig.id === "maricuri-flask-small" || rig.id === "maricuri-flask-large") {
+        if (rig.id === "frozen" || rig.id === "maricuri-flask-small" || rig.id === "maricuri-flask-large" || rig.id === "rodolfo-nuclear-ignition") {
             expect(energies.at(-1)!).toBeGreaterThan(energies[0])
             return
         }

@@ -1,6 +1,7 @@
 import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 import { scaleParticleQuantity } from "../systems/Graphics/GraphicsQuality"
-import { PARTICLE_BURST_STYLES, ParticleBurstPool, ParticleBurstStyle, replaySmokeDraws } from "./ParticleBurstPool"
+import { smokeBurst, ParticleBurstPool, ParticleBurstStyle, replaySmokeDraws, type ParticleBurstStyleConfig } from "./ParticleBurstPool"
+import { physicalImpactVisuals } from "./visual/EffectVisualRegistry"
 
 export const BLOOD_BURST_PARTICLES = 10
 export const BONE_BURST_PARTICLES = 3
@@ -15,9 +16,39 @@ export function replayTeleportSmoke(scene: BurstScene) {
 }
 
 interface BurstScene {
+    textures: Phaser.Textures.TextureManager
     particleBursts?: ParticleBurstPool
     add: Phaser.GameObjects.GameObjectFactory
     time: Phaser.Time.Clock
+}
+
+function burstStyle(scene: BurstScene, style: ParticleBurstStyle): ParticleBurstStyleConfig {
+    if (style === "smoke") return smokeBurst
+    const visual = physicalImpactVisuals[style]
+    const { names, meta } = visual.atlas(scene.textures)
+    // Keep random frame selection on the emitter; it precedes the speed and angle rolls.
+    if (names.length < 2) throw Error(`Missing particle variants: ${visual.id}`)
+    return {
+        texture: visual.textureKey,
+        config: {
+            frame: names,
+            lifespan: 600,
+            speed: { min: 30, max: 80 },
+            scale: { start: 1 / meta.resolution, end: 0 },
+            emitCallback(particle: Phaser.GameObjects.Particles.Particle) {
+                particle.rotation = Math.atan2(particle.velocityY, particle.velocityX)
+                particle.angle = (particle.rotation * 180) / Math.PI
+            },
+        },
+    }
+}
+
+export function createBurstEmitter(scene: BurstScene, style: ParticleBurstStyle, x: number, y: number, maxAliveParticles = 0) {
+    const { texture, config } = burstStyle(scene, style)
+    const emitter = scene.add.particles(x, y, texture, { ...config, frequency: -1, emitting: false, maxAliveParticles })
+    // Above creature rows, below the damage text.
+    if (style !== "smoke") emitter.setDepth(100)
+    return emitter
 }
 
 /**
@@ -30,10 +61,10 @@ export const burstParticles = (scene: BurstScene, style: ParticleBurstStyle, x: 
         return
     }
 
-    const { texture, config } = PARTICLE_BURST_STYLES[style]
-    const particles = scene.add.particles(x, y, texture, { ...config, frequency: -1, emitting: false })
+    const particles = createBurstEmitter(scene, style, x, y)
     particles.explode(scaleParticleQuantity(baseCount, graphicsProfileOf(scene)))
-    scene.time.delayedCall(FALLBACK_EMITTER_LIFETIME_MS, () => particles.destroy())
+    const timer = scene.time.delayedCall(FALLBACK_EMITTER_LIFETIME_MS, () => particles.destroy())
+    particles.once("destroy", () => timer.remove())
 }
 
 export const burstBlood = (scene: BurstScene, x: number, y: number) => burstParticles(scene, "blood", x, y, BLOOD_BURST_PARTICLES)

@@ -1,0 +1,180 @@
+{
+  "frames": {
+    "death-skull-0": {
+      "frame": {
+        "x": 2,
+        "y": 429,
+        "w": 138,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 27,
+        "w": 138,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "death-skull-1": {
+      "frame": {
+        "x": 2,
+        "y": 289,
+        "w": 138,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 27,
+        "w": 138,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "death-skull-2": {
+      "frame": {
+        "x": 2,
+        "y": 709,
+        "w": 138,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 27,
+        "w": 138,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "death-skull-3": {
+      "frame": {
+        "x": 2,
+        "y": 569,
+        "w": 138,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 27,
+        "w": 138,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "death-skull-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 138,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 21,
+        "w": 138,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "death-skull-5": {
+      "frame": {
+        "x": 2,
+        "y": 148,
+        "w": 134,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 24,
+        "w": 134,
+        "h": 139
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "death-skull-0",
+      "death-skull-1",
+      "death-skull-2",
+      "death-skull-3",
+      "death-skull-4",
+      "death-skull-5"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 6,
+      "fps": 15,
+      "loop": false,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "reveal",
+          0.16666666666666666
+        ],
+        [
+          "glare",
+          0.5
+        ],
+        [
+          "ashes",
+          0.6666666666666666
+        ]
+      ],
+      "duration": 400
+    }
+  },
+  "meta": {
+    "id": "death-skull",
+    "version": 1,
+    "seed": 1510,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 142,
+      "h": 849
+    },
+    "logical": {
+      "w": 192,
+      "h": 192
+    },
+    "uniqueFrames": 6
+  }
+}

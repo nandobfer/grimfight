@@ -5,7 +5,9 @@ import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningV
 import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, shadowStepVisuals, ednoVisuals, antonioVisuals, soritaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { maricuriVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { dranhoVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { rokmoraVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { rokmoraVisuals, robiltonVisuals, rodolfoVisuals, slimeVisuals, physicalImpactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { feralThreatVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { artifactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -90,9 +92,10 @@ it("preloads registered atlases once through the scene, never the retired sheets
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
     expect(requests().filter(([, key]) => key === "blood")).toEqual([["image", "blood", "particles/blood.png"]])
+    expect(requests().some(([, key, path]) => key === "death_particles" || path === "particles/death_particles.png")).toBe(false)
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
-    for (const retired of ["thunder", "wind", "wind2", "purple_channeling"]) {
+    for (const retired of ["thunder", "wind", "wind2", "purple_channeling", "explosive_pumpkin"]) {
         expect(requests().some(([, key]) => key === retired)).toBe(false)
     }
     expect(poisonVisuals.gas).toMatchObject({ id: "saulo-poison-gas", textureKey: "fx-saulo-poison-gas", purpose: "field" })
@@ -106,8 +109,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
     for (const [key, id] of [
         ...Object.values(poisonVisuals).map(v => [v.textureKey, v.id]), ["magic_shield", "magic-shield"],
-        ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
-        ["clover-dark-cleave", "dark-cleave"],
+        ...Object.values(necromancyVisuals).map(v => [v.textureKey, v.id]),
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
         ["fx-freezing-nova", "freezing-nova"],
         ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],
@@ -130,6 +132,12 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(maricuriVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(dranhoVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(rokmoraVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(robiltonVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(rodolfoVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(slimeVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(physicalImpactVisuals).map(v => [v.textureKey, v.id]),
+        [feralThreatVisual.textureKey, feralThreatVisual.id],
+        ...Object.values(artifactVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -139,6 +147,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     scene.preload()
     expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(cached.size)
     expect(requests().flat()).not.toContain("particles/arrow.webp")
+    expect(requests().flat()).not.toContain("particles/explosive_pumpkin.png")
     expect(requests().some(([, key]) => key === "arrow")).toBe(false)
     for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
     for (const key of ["ice1", "ice_slash", "fog", "heal", "poison_magic", "magic_circle", "levelup_fx", "dark_particles"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
@@ -161,6 +170,12 @@ it.each([
     ...Object.values(maricuriVisuals),
     ...Object.values(dranhoVisuals),
     ...Object.values(rokmoraVisuals),
+    ...Object.values(robiltonVisuals),
+    ...Object.values(rodolfoVisuals),
+    ...Object.values(slimeVisuals),
+    ...Object.values(physicalImpactVisuals),
+    feralThreatVisual,
+    ...Object.values(artifactVisuals),
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
@@ -176,7 +191,8 @@ it.each([
     expect(sprite.setScale).toHaveBeenCalledWith(1 / customData.meta.resolution)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    const loopingPurposes = ["flight", "storm", "source", "flow", "receiver", "preparation", "empowerment", "body", "incubation", "march", "link", "constellation", "orbit"]
+    const loopingPurposes = ["flight", "storm", "source", "flow", "receiver", "preparation", "empowerment", "body", "incubation", "march",
+        "link", "constellation", "orbit", "star", "accretion", "horizon", "infall", "threat"]
     expect(anims.get(key).repeat).toBe(loopingPurposes.includes(visual.purpose) ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)

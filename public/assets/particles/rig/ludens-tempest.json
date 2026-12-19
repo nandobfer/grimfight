@@ -1,0 +1,348 @@
+{
+  "frames": {
+    "ludens-tempest-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-1": {
+      "frame": {
+        "x": 2,
+        "y": 196,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-2": {
+      "frame": {
+        "x": 196,
+        "y": 196,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-3": {
+      "frame": {
+        "x": 2,
+        "y": 1166,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-4": {
+      "frame": {
+        "x": 2,
+        "y": 972,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-5": {
+      "frame": {
+        "x": 196,
+        "y": 2,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-6": {
+      "frame": {
+        "x": 196,
+        "y": 390,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-7": {
+      "frame": {
+        "x": 196,
+        "y": 778,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-8": {
+      "frame": {
+        "x": 2,
+        "y": 778,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-9": {
+      "frame": {
+        "x": 196,
+        "y": 584,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-10": {
+      "frame": {
+        "x": 2,
+        "y": 390,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-11": {
+      "frame": {
+        "x": 2,
+        "y": 584,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-12": {
+      "frame": {
+        "x": 196,
+        "y": 1166,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ludens-tempest-13": {
+      "frame": {
+        "x": 196,
+        "y": 972,
+        "w": 192,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 204,
+        "h": 204
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 192,
+        "h": 192
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "ludens-tempest-0",
+      "ludens-tempest-1",
+      "ludens-tempest-2",
+      "ludens-tempest-3",
+      "ludens-tempest-4",
+      "ludens-tempest-5",
+      "ludens-tempest-6",
+      "ludens-tempest-7",
+      "ludens-tempest-8",
+      "ludens-tempest-9",
+      "ludens-tempest-10",
+      "ludens-tempest-11",
+      "ludens-tempest-12",
+      "ludens-tempest-13"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 14,
+      "fps": 40,
+      "loop": false,
+      "phases": [
+        [
+          "impact",
+          0
+        ],
+        [
+          "surge",
+          0.12
+        ],
+        [
+          "fracture",
+          0.48
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 350
+    }
+  },
+  "meta": {
+    "id": "ludens-tempest",
+    "version": 1,
+    "seed": 152,
+    "resolution": 0.75,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 390,
+      "h": 1360
+    },
+    "logical": {
+      "w": 272,
+      "h": 272
+    },
+    "uniqueFrames": 14
+  }
+}

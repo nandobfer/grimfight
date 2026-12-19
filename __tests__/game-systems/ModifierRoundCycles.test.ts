@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { FakeEmitter, FakeScene } from "../support/fakePhaser"
+import { FakeEmitter, FakeScene, FakeSprite } from "../support/fakePhaser"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 // Visual and status feedback is outside these flows: inert stand-ins.
@@ -258,6 +258,30 @@ function roundTriggers(characters: Array<CharacterInstance & { shields: number[]
 }
 
 describe("fixed composition and equipment over 100 rounds", () => {
+    it("releases Feral on each real trait rebuild and preserves nonuniform scale", () => {
+        const scene = new FakeScene()
+        Object.assign(scene.add, { sprite: (x: number, y: number, key: string) => new FakeSprite(scene, x, y, key) })
+        const team = createTeam(scene)
+        const nala = createCharacter(scene, team, "nala")
+        createCharacter(scene, team, "helyna")
+        const game = createGame(scene, team)
+        game.resetFloor()
+        for (let i = 0; i < 5; i++) {
+            nala.setScale(1.25, 1.75)
+            nala.health = 1
+            nala.emit("damage-taken", 0)
+            expect(scene.events.listenerCount("postupdate")).toBe(1)
+            nala.health = nala.maxHealth
+            nala.emit("healed", 0)
+            expect(nala.scaleX).toBeCloseTo(1.25)
+            expect(nala.scaleY).toBeCloseTo(1.75)
+            nala.health = 1
+            nala.emit("damage-taken", 0)
+            team.resetTraits()
+            expect(scene.events.listenerCount("postupdate")).toBe(0)
+        }
+    })
+
     it("listeners on creatures, team, scene and EventBus, timers and scopes return to the warm-up level, and each source triggers once per round", () => {
         const board = buildBoard()
         const { scene, team, characters } = board
