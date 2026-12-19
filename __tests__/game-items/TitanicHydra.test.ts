@@ -120,7 +120,7 @@ describe("Titanic Hydra", () => {
 
     it("uses the current max HP and forwards crit without reacting to invalid hits", () => {
         const { holder, victim, roll, scene } = setup()
-        holder.emit("afterAttack")
+        holder.emit("attack-impact")
         holder.onHit(holder)
         scene.state = "idle"
         holder.onHit(victim)
@@ -162,7 +162,7 @@ describe("Titanic Hydra", () => {
         expect(hit).toHaveBeenCalledTimes(1)
         expect(hit.mock.calls[0][1]).toBe(next)
         next.destroy()
-        expect(next.listenerCount("afterAttack")).toBe(0)
+        expect(next.listenerCount("attack-impact")).toBe(0)
     })
 
     it("keeps independent copies on the opposing team", () => {

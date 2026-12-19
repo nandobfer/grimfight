@@ -11,6 +11,7 @@ import { slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slim
 import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { Blizzard } from "../../src/game/fx/Blizzard"
+import { TitanicHydra } from "../../src/game/systems/Items/artifact/TitanicHydra"
 import { WinterTrait } from "../../src/game/systems/Traits/WinterTrait"
 import { RNG } from "../../src/game/tools/RNG"
 import { EventBus } from "../../src/game/tools/EventBus"
@@ -186,6 +187,28 @@ it.each(["ymir", "jacrost"])("includes a summon born during %s but respects the 
     scene.disposeRoundResources()
 })
 
+it.each(["ymir", "jacrost"])("%s directly freezes an existing clone for the same time as a common enemy", (name) => {
+    const { hero, scene, opponent, charge, frame, split } = setup(name)
+    const root = opponent(MonsterRegistry.create("slime", scene), 330, 300)
+    const clone = split(root)
+    expect(clone.isClone).toBe(true)
+    for (let i = 0; i < 100 && clone.isInvulnerable; i++) frame(25)
+    expect(clone.isInvulnerable).toBe(false)
+    expect(clone.frozen).toBe(false)
+    clone.teleportTo(330, 300)
+    const control = opponent(MonsterRegistry.create("zombie", scene), 300, 330)
+    hero.target = control
+    charge(hero)
+    for (let i = 0; i < 100 && !control.frozen && !clone.frozen; i++) frame(16)
+    expect([control.frozen, clone.frozen]).toEqual([true, true])
+    const ice = [...control.statusEffects].find((s) => s instanceof Freeze && s.user === hero)!
+    frame(ice.duration - ice.totalTimePassed - 1)
+    expect([control.frozen, clone.frozen]).toEqual([true, true])
+    frame(1)
+    expect([control.frozen, clone.frozen]).toEqual([false, false])
+    scene.disposeRoundResources()
+})
+
 it("does not reward or renew an inherited contact during the same Nova", () => {
     const { hero, scene, opponent, charge, frame, split } = setup("ymir")
     const root = opponent(MonsterRegistry.create("slime", scene), 310, 300)
@@ -199,6 +222,40 @@ it("does not reward or renew an inherited contact during the same Nova", () => {
     frame(200)
     expect(shield).toHaveBeenCalledTimes(1)
     expect(clone.statusEffects.size).toBe(1)
+})
+
+it("resolves Titanic Hydra on a launched arrow while Jacrost blocks the archer's mana and reactions", () => {
+    const { hero, scene, addPlayer, addEnemy, playAnimation, resolveProjectiles, charge, frame } = setup("jacrost", true)
+    scene.state = "idle"
+    Object.assign(scene.playerTeam, { saveCurrentCharacters() {} })
+    Object.assign(scene, { saveProgress() {} })
+    const archer = addPlayer(CharacterRegistry.create("laherce", scene, "holder"), 180, 300)
+    const hydra = new TitanicHydra(scene)
+    expect(archer.requestEquip(hydra)).toBe(hydra)
+    const behind = addEnemy(MonsterRegistry.create("zombie", scene), 325, 300)
+    scene.state = "fighting"
+    archer.target = hero
+    hero.target = archer
+    archer.startAttack()
+    playAnimation(archer)
+    charge(hero)
+    for (let i = 0; i < 100 && !archer.frozen; i++) frame(16)
+    expect(archer.frozen).toBe(true)
+    const mana = archer.mana
+    const victimHp = hero.health + hero.shield
+    const behindHp = behind.health + behind.shield
+    const primary = vi.spyOn(hero, "takeDamage")
+    const secondary = vi.spyOn(behind, "takeDamage")
+    resolveProjectiles()
+    expect(primary.mock.calls.map((args) => args[5])).toEqual(["Attack", hydra.name])
+    expect(secondary.mock.calls.map((args) => args[5])).toEqual([hydra.name])
+    expect(primary.mock.results[1].value).toBeGreaterThan(0)
+    expect(secondary.mock.results[0].value).toBeGreaterThan(0)
+    expect(hero.health + hero.shield).toBeLessThan(victimHp)
+    expect(behind.health + behind.shield).toBeLessThan(behindHp)
+    expect(archer.mana).toBe(mana)
+    expect(archer.frozen).toBe(true)
+    scene.disposeRoundResources()
 })
 
 it("keeps a launched arrow in flight without triggering the frozen summon’s post-attack reactions", () => {

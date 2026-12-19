@@ -98,14 +98,13 @@ export class CreatureCombat {
         return total
     }
 
-    /** Mana from a hit for both sides, then the post-attack event. */
+    /** Resolve the landed hit even when its owner can no longer react. */
     onHit(target: Creature | undefined) {
         const owner = this.owner
         target?.gainMana(target.manaOnHit)
-        // A projectile can arrive after its owner froze, including on this very hit.
-        if (owner.frozen) return
         owner.gainMana(owner.manaPerAttack)
-        owner.emit("afterAttack", target)
+        owner.emit("attack-impact", target)
+        if (!owner.frozen) owner.emit("afterAttack", target)
     }
 
     takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {

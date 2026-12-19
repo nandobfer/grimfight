@@ -27,7 +27,7 @@ export class TitanicHydra extends Item {
 
         const scope = this.modifierScope(creature)
 
-        scope.on(creature, "afterAttack", (victim?: Creature) => {
+        scope.on(creature, "attack-impact", (victim?: Creature) => {
             if (!victim || creature.scene.state !== "fighting") return
             const enemies = creature.getEnemyTeam()
             if (victim.team !== enemies && victim.team !== enemies.minions) return

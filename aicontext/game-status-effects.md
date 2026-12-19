@@ -27,7 +27,7 @@ O tempo dos status effects é o tempo de combate (`CombatClock`), entregue por `
 ### Freeze
 `Freeze` é uma `Condition` estrutural que aplica `frozen` pelo `ConditionLedger`. A primeira aplicação interrompe a ação e fixa corpo e pose. Sobreposições compartilham a casca de gelo e só a última expiração libera a criatura. Dano, cura, escudo, morte e avanço dos status pelo relógio de combate continuam durante o gelo.
 
-Um projétil já disparado ainda pode atingir a vítima. Se o autor estiver congelado ao resolver o acerto, `CreatureCombat.onHit` preserva a mana da vítima pelo impacto e suprime o ganho do autor e seu evento `afterAttack`.
+Um projétil já disparado ainda pode atingir a vítima. `CreatureCombat.onHit` emite `attack-impact` para resolver o dano vinculado ao golpe, como o cone da Titanic Hydra. Se o autor estiver congelado, `gainMana` bloqueia o ganho dele e `onHit` suprime `afterAttack`. A vítima mantém sua regra normal de ganho de mana.
 
 Após uma aplicação ofensiva, `Freeze.onApply` emite `freeze-applied` no autor (`user`), com o alvo como argumento. Cada aplicação conta mesmo quando compartilha a prisão visual com outra. Chamar `start()` novamente na mesma instância ativa não repete o evento.
 
