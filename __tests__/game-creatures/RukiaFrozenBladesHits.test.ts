@@ -54,7 +54,7 @@ interface Hit {
 }
 
 describe("Frozen Blades hits (GRI-63)", () => {
-    it("stops at the physical hit when Ymir freezes Rukia in retaliation", () => {
+    it.each(["normal", "cold"] as const)("stops at the %s hit when Ymir freezes Rukia in retaliation", freezeOn => {
         const arena = createCombatArena()
         const hero = arena.addPlayer(CharacterRegistry.create("rukia", arena.scene, "ice"))
         Object.assign(arena.enemyTeam, { activeTraits: [] })
@@ -70,7 +70,8 @@ describe("Frozen Blades hits (GRI-63)", () => {
         const afterAttack = vi.fn()
         hero.on("afterAttack", afterAttack)
         hero.gainMana(hero.maxMana)
-        const roll = vi.spyOn(RNG, "chance").mockReturnValue(0)
+        // Select the retaliation by damage type, independently of Rukia's critical rolls.
+        const roll = vi.spyOn(RNG, "chance").mockImplementation(() => hit.mock.calls.at(-1)?.[2] === freezeOn ? 0 : 100)
         try {
             dashes[0].onComplete()
         } finally {
@@ -79,7 +80,7 @@ describe("Frozen Blades hits (GRI-63)", () => {
         expect(hero.frozen).toBe(true)
         expect(target.health).toBeGreaterThan(0)
         expect(target.health).toBeLessThan(target.maxHealth)
-        expect(hit.mock.calls.map(args => args[2])).toEqual(["normal"])
+        expect(hit.mock.calls.map(args => args[2])).toEqual(freezeOn === "cold" ? ["normal", "cold"] : ["normal"])
         expect(afterAttack).not.toHaveBeenCalled()
     })
 
