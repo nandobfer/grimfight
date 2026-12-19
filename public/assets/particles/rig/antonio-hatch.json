@@ -1,0 +1,260 @@
+{
+  "frames": {
+    "antonio-hatch-0": {
+      "frame": {
+        "x": 2,
+        "y": 120,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 24,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-1": {
+      "frame": {
+        "x": 36,
+        "y": 86,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 24,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-2": {
+      "frame": {
+        "x": 70,
+        "y": 86,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 24,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-3": {
+      "frame": {
+        "x": 2,
+        "y": 86,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 24,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-4": {
+      "frame": {
+        "x": 72,
+        "y": 120,
+        "w": 30,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 25,
+        "w": 30,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-5": {
+      "frame": {
+        "x": 36,
+        "y": 120,
+        "w": 34,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 27,
+        "w": 34,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-6": {
+      "frame": {
+        "x": 44,
+        "y": 46,
+        "w": 38,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 27,
+        "w": 38,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-7": {
+      "frame": {
+        "x": 2,
+        "y": 46,
+        "w": 40,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 26,
+        "w": 40,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 44,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 26,
+        "w": 44,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-hatch-9": {
+      "frame": {
+        "x": 48,
+        "y": 2,
+        "w": 47,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 31,
+        "w": 47,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "antonio-hatch-0",
+      "antonio-hatch-1",
+      "antonio-hatch-2",
+      "antonio-hatch-3",
+      "antonio-hatch-4",
+      "antonio-hatch-5",
+      "antonio-hatch-6",
+      "antonio-hatch-7",
+      "antonio-hatch-8",
+      "antonio-hatch-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 32,
+      "loop": false,
+      "phases": [
+        [
+          "split",
+          0
+        ],
+        [
+          "scatter",
+          0.3
+        ],
+        [
+          "fade",
+          0.65
+        ]
+      ],
+      "duration": 312.5
+    }
+  },
+  "meta": {
+    "id": "antonio-hatch",
+    "version": 1,
+    "seed": 141,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 104,
+      "h": 154
+    },
+    "logical": {
+      "w": 38,
+      "h": 40
+    },
+    "uniqueFrames": 10
+  }
+}

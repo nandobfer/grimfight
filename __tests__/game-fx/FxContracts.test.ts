@@ -2,7 +2,7 @@ import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, antonioVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -115,6 +115,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(fireVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(ragnarosVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(nalaVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(antonioVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -137,6 +138,7 @@ it.each([
     ...Object.values(chichiVisuals),
     ...Object.values(ragnarosVisuals),
     ...Object.values(nalaVisuals),
+    ...Object.values(antonioVisuals),
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
@@ -152,7 +154,7 @@ it.each([
     expect(sprite.setScale).toHaveBeenCalledWith(1 / customData.meta.resolution)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    const loopingPurposes = ["flight", "storm", "source", "flow", "receiver", "preparation", "empowerment", "body"]
+    const loopingPurposes = ["flight", "storm", "source", "flow", "receiver", "preparation", "empowerment", "body", "incubation", "march"]
     expect(anims.get(key).repeat).toBe(loopingPurposes.includes(visual.purpose) ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)

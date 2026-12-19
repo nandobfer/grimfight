@@ -420,6 +420,27 @@
       "w": 195,
       "h": 179
     },
+    "antonio-egg": {
+      "rgba": 24552,
+      "png": 7677,
+      "json": 4926,
+      "w": 62,
+      "h": 99
+    },
+    "antonio-hatch": {
+      "rgba": 64064,
+      "png": 14551,
+      "json": 4318,
+      "w": 104,
+      "h": 154
+    },
+    "antonio-antling": {
+      "rgba": 33376,
+      "png": 8323,
+      "json": 3560,
+      "w": 149,
+      "h": 56
+    },
     "saulo-poison-gas": {
       "rgba": 658720,
       "png": 317207,
@@ -435,5 +456,5 @@
       "h": 167
     }
   },
-  "runtimeRgba": 38482820
+  "runtimeRgba": 38604812
 }
