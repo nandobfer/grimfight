@@ -161,7 +161,7 @@ function fight(mode: "normal" | "stop" | "retime") {
     const result = { log: [...log], rolls: roll.mock.calls.length }
     // An independent impact with a different center can reach the former outsider.
     enemies[7].setPosition(429, 300)
-    caster.emit("attack-impact", enemies[6])
+    caster.emit("afterAttack", enemies[6])
     expect(enemies[7].takeDamage).toHaveBeenCalledOnce()
     for (const sprite of scene.perRoundFx.getChildren()) sprite.destroy()
     return result

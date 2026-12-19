@@ -103,8 +103,7 @@ export class CreatureCombat {
         const owner = this.owner
         target?.gainMana(target.manaOnHit)
         owner.gainMana(owner.manaPerAttack)
-        owner.emit("attack-impact", target)
-        if (!owner.frozen) owner.emit("afterAttack", target)
+        owner.emit(owner.frozen ? "attack-impact" : "afterAttack", target)
     }
 
     takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {

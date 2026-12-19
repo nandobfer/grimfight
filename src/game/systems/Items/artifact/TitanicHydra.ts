@@ -27,7 +27,7 @@ export class TitanicHydra extends Item {
 
         const scope = this.modifierScope(creature)
 
-        scope.on(creature, "attack-impact", (victim?: Creature) => {
+        const cleave = (victim?: Creature) => {
             if (!victim || creature.scene.state !== "fighting") return
             const enemies = creature.getEnemyTeam()
             if (victim.team !== enemies && victim.team !== enemies.minions) return
@@ -47,6 +47,9 @@ export class TitanicHydra extends Item {
             }
             // A killing bonus emits idle synchronously. Draw after it so the final hit can render.
             new TitanicHydraFx(creature.scene, cone)
-        })
+        }
+        // Normal hits retain listener order; frozen owners only emit the impact.
+        scope.on(creature, "afterAttack", cleave)
+        scope.on(creature, "attack-impact", cleave)
     }
 }

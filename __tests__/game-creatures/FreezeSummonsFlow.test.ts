@@ -224,6 +224,31 @@ it("does not reward or renew an inherited contact during the same Nova", () => {
     expect(clone.statusEffects.size).toBe(1)
 })
 
+it("resolves Frozen Blades before Titanic Hydra splits the Slime on Rukia's basic attack", () => {
+    const { hero: rukia, scene, addEnemy, enemyTeam } = setup("rukia")
+    const slime = addEnemy(MonsterRegistry.create("slime", scene), 320, 300)
+    const hydra = new TitanicHydra(scene)
+    hydra.reapply(rukia)
+    vi.spyOn(rukia, "calculateDamage").mockImplementation((value) => ({ value, crit: false }))
+    rukia.maxHealth = 2000
+    slime.armor = slime.shield = 0
+    const threshold = slime.maxHealth * slimeSplitHealthThreshold
+    const hp = threshold + rukia.attackDamage + 20
+    slime.health = hp
+    const hits = vi.spyOn(slime, "takeDamage")
+    rukia.target = slime
+    rukia.landAttack()
+    expect(hits.mock.calls.map((args) => args[5])).toEqual(["Attack", `${rukia.abilityName}: Passive`, hydra.name])
+    const [basic, passive, cone] = hits.mock.results.map((result) => result.value as number)
+    expect(passive).toBeGreaterThan(0)
+    expect(hp - basic - passive).toBeGreaterThan(threshold)
+    expect(hp - basic - cone).toBeLessThanOrEqual(threshold)
+    const halves = enemyTeam.getChildren()
+    expect(halves).toHaveLength(2)
+    for (const half of halves) expect(half.health).toBeCloseTo(hp - basic - passive - cone)
+    scene.disposeRoundResources()
+})
+
 it("resolves Titanic Hydra on a launched arrow while Jacrost blocks the archer's mana and reactions", () => {
     const { hero, scene, addPlayer, addEnemy, playAnimation, resolveProjectiles, charge, frame } = setup("jacrost", true)
     scene.state = "idle"
