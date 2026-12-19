@@ -1,4 +1,10 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+import { FakeScene } from "../support/fakePhaser"
+import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
+import { HolyShieldFx } from "../../src/game/fx/HolyShieldFx"
+import type { Creature } from "../../src/game/creature/Creature"
+import type { Game } from "../../src/game/scenes/Game"
+vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 import { readdirSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
 
@@ -38,17 +44,21 @@ describe("FX and projectile animation keys", () => {
         expect(owners.size).toBeGreaterThan(0)
     })
 
-    it("HolyShield projectile and HolyShieldFx share the texture but not the animation", () => {
-        const projectile = readFileSync(join(root, "src/game/objects/Projectile/HolyShield.ts"), "utf8")
-        const fx = readFileSync(join(root, "src/game/fx/HolyShieldFx.ts"), "utf8")
-
-        expect(projectile).toContain('const sprite = "holy_shield"')
-        expect(fx).toContain('const sprite = "holy_shield"')
-
-        const [projectileKey] = literalAnimationKeys(projectile)
-        const [fxKey] = literalAnimationKeys(fx)
-        expect(projectileKey).toBeTruthy()
-        expect(fxKey).toBeTruthy()
-        expect(projectileKey).not.toBe(fxKey)
+    it.each([true, false])("keeps shield sequences independent (flight first: %s)", (first) => {
+        const scene = new FakeScene() as unknown as Game
+        const owner = { getEnemyTeam: () => ({}) } as unknown as Creature
+        const fire = () => new HolyShield(scene, 20, 20, owner).fireAtAngle(0, 20, 20)
+        const announce = () => new HolyShieldFx(scene, 20, 20)
+        const [shot, fx] = first ? [fire(), announce()] : [announce(), fire()].reverse()
+        const flight = scene.anims.get("rig:holy_shield:flight")
+        const aura = scene.anims.get("rig:fx-holy-shield-aura:announcement")
+        expect(flight.repeat).toBe(-1)
+        expect(aura.repeat).toBe(0)
+        expect(flight.frames[0].textureFrame).toBe("holy-shield-0")
+        expect(aura.frames[0].textureFrame).toBe("holy-shield-aura-0")
+        fx.emit("animationcomplete")
+        expect(fx.active).toBe(false)
+        expect(shot.active).toBe(true)
+        shot.destroy()
     })
 })

@@ -9,6 +9,7 @@ import { HolyHit } from "../../src/game/fx/HolyHit"
 import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 import { EventEmitter } from "node:events"
 import hitAtlas from "../../public/assets/particles/rig/holy-hit.json"
+import shieldAtlas from "../../public/assets/particles/rig/holy-shield.json"
 
 it.each(["wall", "interception"])("anchors %s at the current Arcade step before postUpdate", (surface) => {
     const { scene, world } = projectileScene("holybolt", atlas, false)
@@ -66,9 +67,7 @@ it.each(["wall", "interception"])("anchors %s at the current Arcade step before 
 })
 
 it("anchors Edno's interception to the incoming HolyShield when it bounces during the same Arcade step", () => {
-    const { scene, world } = projectileScene("holy_shield", { ...atlas, frames: {}, meta: { size: { w: 1024, h: 128 } } }, false)
-    const texture = scene.textures.get("holy_shield")
-    for (let i = 0; i < 8; i++) texture.add(i, 0, i * 128, 0, 128, 128)
+    const { scene, world } = projectileScene("holy_shield", shieldAtlas, false)
     const victim = Object.assign(new Zone(scene, 130, 208, 22, 30), { takeDamage: vi.fn() })
     world.enable(victim, 1)
     const next = { x: 130, y: 300, takeDamage: vi.fn() }

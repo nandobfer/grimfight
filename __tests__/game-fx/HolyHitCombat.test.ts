@@ -123,6 +123,36 @@ it("renders the last Holybolt contact before resolving victory", () => {
     expect(outcomes).toEqual(["victory"])
 })
 
+it("requires a target, then heals the wounded ally on the confirmed Guardian row", () => {
+    const { lala, victim, melo, overlaps } = combat()
+    Object.defineProperty(lala, "aura", { value: { placement: "back" } })
+    melo.health = 1
+    const heal = vi.spyOn(melo, "heal")
+    lala.target = undefined
+    lala.castAbility()
+    expect(heal).not.toHaveBeenCalled()
+    expect(overlaps.some(o => o.projectile instanceof HolyShield)).toBe(false)
+    lala.target = victim
+    lala.castAbility()
+    expect(heal).toHaveBeenCalledOnce()
+    expect(melo.health).toBeGreaterThan(1)
+    expect(overlaps.some(o => o.projectile instanceof HolyShield)).toBe(true)
+})
+
+it("delivers Smite and burn once per victim even with a duplicate overlap", () => {
+    const { lala, victim, overlaps, damage } = combat()
+    Object.defineProperty(lala, "aura", { value: { placement: "middle" } })
+    lala.target = victim
+    lala.castAbility()
+    const { projectile, callback } = overlaps.find(o => o.projectile instanceof HolyShield)!
+    const burn = vi.spyOn(projectile as HolyShield, "burn")
+    callback(projectile, victim)
+    callback(projectile, victim)
+    expect(burn).toHaveBeenCalledExactlyOnceWith(victim)
+    expect(damage).toHaveBeenCalledOnce()
+    expect(damage.mock.calls[0][3]).toBe(true)
+})
+
 it("shows each bounce and independent smite without merging coincident contacts", () => {
     const { scene, addEnemy, melo, lala, victim, contacts, damage } = combat()
     const next = addEnemy(MonsterRegistry.create("skeleton", scene), 80, 50)

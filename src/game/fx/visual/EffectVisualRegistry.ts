@@ -61,7 +61,13 @@ export const holyVisuals = {
     heal: new JsonAtlasEffectVisualDefinition("holy-heal", "holy_beam", "healing"),
     hit: new JsonAtlasEffectVisualDefinition("holy-hit", "fx-holyhit", "contact"),
 }
-for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals, holyVisuals]) {
+export const paladinVisuals = {
+    flight: new JsonAtlasEffectVisualDefinition("holy-shield", "holy_shield", "flight"),
+    shield: new JsonAtlasEffectVisualDefinition("holy-shield-aura", "fx-holy-shield-aura", "announcement"),
+    swords: new JsonAtlasEffectVisualDefinition("holy-swords", "holy_swords", "announcement"),
+    cross: new JsonAtlasEffectVisualDefinition("holy-cross", "holy_cross", "announcement"),
+}
+for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals, holyVisuals, paladinVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
 

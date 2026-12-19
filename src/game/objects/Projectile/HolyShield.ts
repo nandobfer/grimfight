@@ -1,57 +1,35 @@
-// src/game/FireHit.ts
-import { Creature } from "../../creature/Creature"
-import { Game } from "../../scenes/Game"
+import Phaser from "phaser"
+import type { Creature } from "../../creature/Creature"
+import type { Game } from "../../scenes/Game"
+import { configureHolyShield } from "../../fx/HolyCombatGeometry"
+import { paladinVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Dot } from "../StatusEffect/Dot"
 import { Projectile } from "./Projectile"
 
-const animKey = "holy_shield-projectile"
-const sprite = "holy_shield"
-
 export class HolyShield extends Projectile {
-    animKey = animKey
-    speed = 350
+    protected override readonly lightUpdateEvent = "postupdate"
+    override speed = 350
     bounces = 3
     applyBurn = false
     critGuaranteed = false
-    destroyOnWallHit: boolean = true
+    override destroyOnWallHit = true
 
     constructor(scene: Game, x: number, y: number, owner: Creature) {
-        super(scene, x, y, owner, sprite, "holy")
-        // this.toggleFlipY()
-        this.setScale(0.85)
-        this.initAnimation()
-        this.setSize(this.width * 0.05, this.height * 0.05)
-        this.addLightEffect({ color: 0xfff176, intensity: 3, radius: 50 })
+        super(scene, x, y, owner, paladinVisuals.flight.textureKey, "holy", { autoPlayVisual: true, flipX: false })
+        configureHolyShield(this)
+        this.addLightEffect({
+            color: 0xfff176, intensity: 3, radius: 50, minRadius: 45, maxRadius: 55,
+            minIntensity: 2, maxIntensity: 3, duration: 240,
+        })
     }
 
-    override fire(target: Creature, startX?: number, startY?: number) {
-        // Call parent fire method first
-        super.fire(target, startX, startY)
-        if (!this.active) return this
-
-        // Adjust rotation so the bottom of the shield points toward the enemy
-        // Add 90 degrees (π/2 radians) to make the bottom edge the "head" of the projectile
-        const currentRotation = this.rotation
-        this.setRotation(currentRotation - Math.PI / 2)
-
-        return this
+    override preUpdate(time: number, delta: number) {
+        super.preUpdate(time, delta)
+        const velocity = this.body?.velocity
+        if (velocity && (velocity.x || velocity.y)) this.setRotation(Math.atan2(velocity.y, velocity.x))
     }
 
-    initAnimation() {
-        if (!this.scene.anims.exists(animKey)) {
-            this.scene.anims.create({
-                key: animKey,
-                frames: this.anims.generateFrameNumbers(sprite, { start: 3, end: 7 }),
-                frameRate: 15,
-                repeat: -1,
-                yoyo: true,
-            })
-        }
-
-        this.play(animKey)
-    }
-
-    onHit(target: Creature): void {
+    override onHit(target: Creature): void {
         const { value, crit } = this.owner.calculateDamage(this.owner.attackDamage * 0.5 + this.owner.abilityPower * 0.5, this.critGuaranteed)
         target.takeDamage(value, this.owner, "holy", crit, true, this.owner.abilityName)
 

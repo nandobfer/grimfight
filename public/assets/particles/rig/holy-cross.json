@@ -1,0 +1,260 @@
+{
+  "frames": {
+    "holy-cross-0": {
+      "frame": {
+        "x": 2,
+        "y": 540,
+        "w": 38,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 38,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-1": {
+      "frame": {
+        "x": 2,
+        "y": 256,
+        "w": 60,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 12,
+        "w": 60,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-2": {
+      "frame": {
+        "x": 2,
+        "y": 68,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-4": {
+      "frame": {
+        "x": 2,
+        "y": 132,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-5": {
+      "frame": {
+        "x": 2,
+        "y": 196,
+        "w": 60,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 11,
+        "w": 60,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-6": {
+      "frame": {
+        "x": 2,
+        "y": 314,
+        "w": 60,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 12,
+        "w": 60,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-7": {
+      "frame": {
+        "x": 2,
+        "y": 486,
+        "w": 60,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 14,
+        "w": 60,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-8": {
+      "frame": {
+        "x": 2,
+        "y": 372,
+        "w": 60,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 60,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-cross-9": {
+      "frame": {
+        "x": 2,
+        "y": 429,
+        "w": 60,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 60,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "holy-cross-0",
+      "holy-cross-1",
+      "holy-cross-2",
+      "holy-cross-3",
+      "holy-cross-4",
+      "holy-cross-5",
+      "holy-cross-6",
+      "holy-cross-7",
+      "holy-cross-8",
+      "holy-cross-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 10,
+      "loop": false,
+      "phases": [
+        [
+          "open",
+          0
+        ],
+        [
+          "pulse",
+          0.4
+        ],
+        [
+          "fade",
+          0.7
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "holy-cross",
+    "version": 1,
+    "seed": 127,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 68,
+      "h": 580
+    },
+    "logical": {
+      "w": 80,
+      "h": 80
+    },
+    "uniqueFrames": 10
+  }
+}
