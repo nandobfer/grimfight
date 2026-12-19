@@ -561,7 +561,7 @@ describe("Projectile hits and trajectory", () => {
         { name: "Holybolt", Kind: Holybolt },
     ])("Edno intercepts $name and releases its flight resources while the shield is still up", ({ Kind, visual }) => {
         const { scene, live, recordsOf } = makeScene()
-        const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
+        const zone = Object.assign(new EventEmitter(), { destroy: vi.fn(() => zone.emit('destroy')) })
         Object.assign(scene.add, {
             graphics: () => permissive(Object.assign(new EventEmitter(), { destroy: vi.fn() })),
             zone: () => zone,
@@ -589,6 +589,9 @@ describe("Projectile hits and trajectory", () => {
         expect(shot.scene).toBeUndefined()
         expect(edno.takeDamage).not.toHaveBeenCalled()
         expect(owner.onAttackLand).not.toHaveBeenCalled()
+        const impact = scene.perRoundFx.entries.find(member => member !== zone)!
+        expect(live()).toEqual({ ...shieldOnly, gamestateListeners: shieldOnly.gamestateListeners + 1, perRoundFx: shieldOnly.perRoundFx + 1 })
+        impact.emit('animationcomplete')
         expect(live()).toEqual(shieldOnly)
         shield.cleanup()
         expect(live()).toEqual(clean)

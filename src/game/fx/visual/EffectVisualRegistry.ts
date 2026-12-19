@@ -122,3 +122,9 @@ export const nalaVisuals = {
     splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const ednoVisuals = {
+    shield: new JsonAtlasEffectVisualDefinition('edno-spectral-shield', 'fx-edno-spectral-shield', 'body'),
+    impact: new JsonAtlasEffectVisualDefinition('edno-spectral-impact', 'fx-edno-spectral-impact', 'contact'),
+}
+for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

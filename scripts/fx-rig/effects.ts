@@ -64,6 +64,8 @@ import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-
 import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
 import { sauloPoisonGas } from '../../assets-src/fx/saulo-poison-gas/saulo-poison-gas.fx.ts'
 import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/saulo-poison-gas-front.fx.ts'
+import { spectralShield } from '../../assets-src/fx/edno-spectral-shield/edno-spectral-shield.fx.ts'
+import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-spectral-impact.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -116,4 +118,5 @@ export const effects = [
     serpentHead, serpentBody, serpentTail, serpentSplash,
     sauloPoisonGas,
     sauloPoisonGasFront,
+    spectralShield, spectralImpact,
 ]

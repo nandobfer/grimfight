@@ -42,7 +42,7 @@ function combat() {
     melo.target = victim
     victim.health = victim.maxHealth = 5000
     const created: FxSprite[] = []
-    Object.assign(scene, { onHitFx: Game.prototype.onHitFx, add: permissive({ existing: (fx: FxSprite) => created.push(fx) }) })
+    Object.assign(scene, { onHitFx: Game.prototype.onHitFx, add: permissive({ sprite: scene.add.sprite, existing: (fx: FxSprite) => created.push(fx) }) })
     const contacts = () => created.filter((f) => f.sprite === "fx-holyhit")
     const damage = vi.spyOn(victim, "takeDamage")
     return { ...arena, melo, lala, victim, contacts, damage }

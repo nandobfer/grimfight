@@ -1,0 +1,239 @@
+{
+  "frames": {
+    "edno-spectral-impact-0": {
+      "frame": {
+        "x": 270,
+        "y": 2,
+        "w": 33,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 20,
+        "w": 33,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-1": {
+      "frame": {
+        "x": 235,
+        "y": 2,
+        "w": 33,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 11,
+        "w": 33,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-2": {
+      "frame": {
+        "x": 200,
+        "y": 2,
+        "w": 33,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 7,
+        "w": 33,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-3": {
+      "frame": {
+        "x": 172,
+        "y": 2,
+        "w": 26,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 5,
+        "w": 26,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-4": {
+      "frame": {
+        "x": 112,
+        "y": 2,
+        "w": 30,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 4,
+        "w": 30,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-5": {
+      "frame": {
+        "x": 77,
+        "y": 2,
+        "w": 33,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 4,
+        "w": 33,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 36,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 4,
+        "w": 36,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-7": {
+      "frame": {
+        "x": 40,
+        "y": 2,
+        "w": 35,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 4,
+        "w": 35,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-impact-8": {
+      "frame": {
+        "x": 144,
+        "y": 2,
+        "w": 26,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 68
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 4,
+        "w": 26,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "edno-spectral-impact-0",
+      "edno-spectral-impact-1",
+      "edno-spectral-impact-2",
+      "edno-spectral-impact-3",
+      "edno-spectral-impact-4",
+      "edno-spectral-impact-5",
+      "edno-spectral-impact-6",
+      "edno-spectral-impact-7",
+      "edno-spectral-impact-8"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 9,
+      "fps": 36,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "scatter",
+          0.22
+        ],
+        [
+          "fade",
+          0.6
+        ]
+      ],
+      "duration": 250
+    }
+  },
+  "meta": {
+    "id": "edno-spectral-impact",
+    "version": 1,
+    "seed": 1391,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 305,
+      "h": 64
+    },
+    "logical": {
+      "w": 60,
+      "h": 68
+    },
+    "uniqueFrames": 9
+  }
+}

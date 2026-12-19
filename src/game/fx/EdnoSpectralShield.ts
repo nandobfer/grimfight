@@ -1,14 +1,17 @@
-import Phaser from "phaser"
+import type Phaser from "phaser"
+import { spectralContact } from "./EdnoSpectralGeometry"
+import { EdnoSpectralImpactFx } from "./EdnoSpectralImpactFx"
+import { EdnoSpectralShieldFx } from "./EdnoSpectralShieldFx"
+import { ednoVisuals } from "./visual/EffectVisualRegistry"
 import type { Game } from "../scenes/Game"
 import type { Creature, Direction } from "../creature/Creature"
 import type { Projectile } from "../objects/Projectile/Projectile"
 import { EventBus } from "../tools/EventBus"
 import { projectileContactPosition } from "./HolyCombatGeometry"
-import { combatDelta, combatNow } from "../systems/CombatClock"
+import { combatDelta } from "../systems/CombatClock"
 import {
     EDNO_AEGIS_DURATION_MS,
     EDNO_SHIELD_BULGE,
-    EDNO_SHIELD_DEPTH,
     EDNO_SHIELD_FRONT_DISTANCE,
     EDNO_SHIELD_STACK_OFFSET,
     EDNO_SHIELD_WIDTH,
@@ -30,13 +33,6 @@ const FACING_ANGLES: Record<Direction, number> = {
     up: -Math.PI / 2,
 }
 
-const SPECTRAL_FILL = 0x63e6d6
-const SPECTRAL_RIM = 0xbdf6ff
-const SPECTRAL_GOLD = 0xd8b24a
-const SPECTRAL_GEM = 0x9cff6a
-
-const CRESCENT_STEPS = 14
-
 /**
  * A conjured spectral aegis: one translucent crescent shield per pip of Edno's
  * fate die, stacked one in front of the other, bulging toward the enemy. While
@@ -48,7 +44,9 @@ export class EdnoSpectralShield {
     private readonly scene: Game
     private readonly ownerTeam: Creature["team"]
     private readonly onCleanup: () => void
-    private readonly graphic: Phaser.GameObjects.Graphics
+    private readonly visual?: EdnoSpectralShieldFx
+    private readonly releaseRound?: () => void
+    private readonly depth: number
     private readonly hitbox: Phaser.GameObjects.Zone
     private readonly shieldCenters: Array<{ x: number; y: number }>
     private readonly angle: number
@@ -58,34 +56,41 @@ export class EdnoSpectralShield {
 
     private readonly onGameState = () => this.cleanup()
 
-    private readonly onProjectileHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_hitbox, shot) => {
+    private readonly onProjectileHit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (a, b) => {
+        if (this.cleaned) return
+        const shot = a === this.hitbox ? b : b === this.hitbox ? a : undefined
+        if (!shot || !("owner" in shot)) return
         const projectile = shot as Projectile
-        if (!projectile || !projectile.active || !projectile.owner) return
+        if (!projectile.active || !projectile.owner) return
         if (this.isAlly(projectile.owner)) return
 
         try {
             const contact = projectileContactPosition(projectile)
-            this.scene.onHitFx(projectile.damageType, contact.x, contact.y)
-        } catch {}
-
-        projectile.destroy(true)
+            // Holy ricochets may already have relaunched. Keep the incoming snapshot.
+            const position = projectile.damageType === "holy" ? contact : (projectile.body?.center ?? contact)
+            const point = spectralContact(this.shieldCenters, this.angle, position, projectile.body?.velocity)
+            try {
+                this.scene.onHitFx(projectile.damageType, contact.x, contact.y)
+            } finally {
+                if (this.visual) new EdnoSpectralImpactFx(this.scene, point, this.depth + 1)
+            }
+        } catch {
+            // As with the original elemental feedback, presentation cannot interrupt Arcade.
+        } finally {
+            projectile.destroy(true)
+        }
     }
 
     private readonly update = (_time: number, delta: number) => {
         if (this.cleaned) return
 
-        if (!this.graphic.active || this.scene.state !== "fighting") {
+        if (this.scene.state !== "fighting") {
             this.cleanup()
             return
         }
 
         this.age += combatDelta(this.scene, delta)
-        if (this.age >= EDNO_AEGIS_DURATION_MS) {
-            this.cleanup()
-            return
-        }
-
-        this.draw()
+        if (this.age >= EDNO_AEGIS_DURATION_MS) this.cleanup()
     }
 
     constructor(owner: Creature, roll: number, onCleanup: () => void) {
@@ -114,10 +119,7 @@ export class EdnoSpectralShield {
         const boxWidth = Math.abs(axial.x) * axialExtent + Math.abs(perpendicular.x) * EDNO_SHIELD_WIDTH
         const boxHeight = Math.abs(axial.y) * axialExtent + Math.abs(perpendicular.y) * EDNO_SHIELD_WIDTH
 
-        this.graphic = this.scene.add.graphics()
-        this.graphic.setDepth(owner.depth + 2)
-        this.graphic.setBlendMode(Phaser.BlendModes.ADD)
-        this.scene.perRoundFx.add(this.graphic)
+        this.depth = owner.depth + 2
 
         this.hitbox = this.scene.add.zone((firstCenter.x + lastCenter.x) / 2, (firstCenter.y + lastCenter.y) / 2, boxWidth, boxHeight)
         this.scene.physics.add.existing(this.hitbox, true)
@@ -130,7 +132,15 @@ export class EdnoSpectralShield {
         this.scene.events.on("update", this.update)
         EventBus.once("gamestate", this.onGameState)
 
-        this.draw()
+        this.releaseRound = this.scene.onRoundDispose?.(this.onGameState)
+        const { textureKey, firstFrame } = ednoVisuals.shield
+        if (this.scene.textures?.get(textureKey)?.has?.(firstFrame) === true) {
+            try {
+                this.visual = new EdnoSpectralShieldFx(this.scene, this.shieldCenters, this.angle, this.depth)
+            } catch (error) {
+                console.warn("Spectral Aegis: unable to play shield atlas", error)
+            }
+        }
     }
 
     cleanup(): void {
@@ -147,8 +157,9 @@ export class EdnoSpectralShield {
             this.overlap = undefined
         }
 
-        this.destroyRoundFx(this.graphic)
-        this.destroyRoundFx(this.hitbox)
+        this.releaseRound?.()
+        this.visual?.destroy()
+        this.hitbox.destroy()
 
         this.onCleanup()
     }
@@ -158,67 +169,5 @@ export class EdnoSpectralShield {
 
         const minions = (this.ownerTeam as unknown as { minions?: unknown }).minions
         return Boolean(minions) && shooter.team === minions
-    }
-
-    private draw(): void {
-        const graphic = this.graphic
-        graphic.clear()
-
-        const pulse = 0.5 + 0.5 * Math.sin(combatNow(this.scene, this.scene.time.now) * 0.006)
-        const lastIndex = this.shieldCenters.length - 1
-
-        this.shieldCenters.forEach((center, index) => {
-            const frontBoost = index === lastIndex ? 1 : 0.8
-            this.drawCrescent(center.x, center.y, (0.16 + pulse * 0.06) * frontBoost, (0.5 + pulse * 0.15) * frontBoost, 0.5 + pulse * 0.3)
-        })
-    }
-
-    /** Draws a single crescent shield centered on (cx, cy), bulging toward the facing direction. */
-    private drawCrescent(cx: number, cy: number, faceAlpha: number, rimAlpha: number, gemAlpha: number): void {
-        const graphic = this.graphic
-        const span = EDNO_SHIELD_WIDTH / 2
-        const halfBulge = EDNO_SHIELD_BULGE / 2
-        const innerBulge = EDNO_SHIELD_BULGE - EDNO_SHIELD_DEPTH
-
-        graphic.save()
-        graphic.translateCanvas(cx, cy)
-        graphic.rotateCanvas(this.angle)
-
-        graphic.fillStyle(SPECTRAL_FILL, faceAlpha)
-        graphic.beginPath()
-
-        for (let step = 0; step <= CRESCENT_STEPS; step++) {
-            const s = -1 + (2 * step) / CRESCENT_STEPS
-            const x = EDNO_SHIELD_BULGE * (1 - s * s) - halfBulge
-            const y = s * span
-            if (step === 0) graphic.moveTo(x, y)
-            else graphic.lineTo(x, y)
-        }
-
-        for (let step = CRESCENT_STEPS; step >= 0; step--) {
-            const s = -1 + (2 * step) / CRESCENT_STEPS
-            const x = innerBulge * (1 - s * s) - halfBulge
-            const y = s * span
-            graphic.lineTo(x, y)
-        }
-
-        graphic.closePath()
-        graphic.fillPath()
-
-        graphic.lineStyle(4, SPECTRAL_RIM, rimAlpha * 0.45)
-        graphic.strokePath()
-        graphic.lineStyle(1.5, SPECTRAL_GOLD, rimAlpha)
-        graphic.strokePath()
-
-        const gemX = EDNO_SHIELD_BULGE - EDNO_SHIELD_DEPTH / 2 - halfBulge
-        graphic.fillStyle(SPECTRAL_GEM, gemAlpha)
-        graphic.fillCircle(gemX, 0, 3)
-
-        graphic.restore()
-    }
-
-    private destroyRoundFx(object: Phaser.GameObjects.GameObject): void {
-        this.scene.perRoundFx.remove(object)
-        object.destroy()
     }
 }

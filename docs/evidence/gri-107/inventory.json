@@ -433,7 +433,21 @@
       "json": 8414,
       "w": 234,
       "h": 167
+    },
+    "edno-spectral-shield": {
+      "rgba": 448944,
+      "png": 125288,
+      "json": 6714,
+      "w": 282,
+      "h": 398
+    },
+    "edno-spectral-impact": {
+      "rgba": 78080,
+      "png": 18135,
+      "json": 4076,
+      "w": 305,
+      "h": 64
     }
   },
-  "runtimeRgba": 38482820
+  "runtimeRgba": 39009844
 }

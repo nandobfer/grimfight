@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Edno — Spectral Aegis (GRI-139)
+
+`ednoVisuals.shield` reproduz `edno-spectral-shield` em loop, um sprite por ponto do dado. A face convexa aponta para +X no atlas; `EdnoSpectralShieldFx` aplica a rotação da conjuração, ordena os planos e distribui as fases iniciais pelo clipe compartilhado. O relógio da cena escala as animações. A zona única de `EdnoSpectralShield` usa somente as dimensões de `EdnoAegis`, inclusive nos cantos transparentes.
+
+`parts/spectral.ts` traça o arco frontal com Bézier quadrática. `spectralContact` avalia a mesma parábola na ordenada transversal limitada às pontas, escolhe o arco mais próximo e gira `ednoVisuals.impact` segundo a normal local. O contato sagrado usa a posição de entrada do ricochete. O clarão `edno-spectral-impact` vive em `perRoundFx` até completar, ser interrompido ou a rodada terminar. Veja [capturas, reprodução e orçamento](evidence/gri-139/README.md).
+
 ## Saulo — Poison Gas (GRI-134)
 
 `poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
