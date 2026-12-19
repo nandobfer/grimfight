@@ -71,20 +71,72 @@ it("renders immediately, reuses all pieces through preset changes and follows th
     quality.dispose()
 })
 
-it("leaves ticks independent of the caster visual and stops further pulses on lethal damage", () => {
-    const { target, caster, events, quality } = setup()
+function startDrain() {
+    const { arena, target, caster, events, quality } = setup()
+    const { scene } = arena
+    // Keep a lethal tick from ending the round through a team wipe.
+    arena.addPlayer(new Necromancer(scene, "survivor"), 360, 200)
+    const group = new Phaser.GameObjects.Group(scene)
+    Object.assign(scene, { perRoundFx: group })
+    const create = vi.spyOn(scene.add, "sprite")
+    const before = events.listenerCount("postupdate")
     caster.castAbility()
     const dot = [...target.statusEffects].find((s) => s instanceof Dot)!
-    // Node's EventEmitter ignores Phaser's listener context. Run the target's death cleanup explicitly.
-    const hit = vi.spyOn(target, "takeDamage").mockImplementation(() => {
-        target.expireStatusEffects()
-        target.emit("died", target)
-        return 0
-    })
-    caster.emit("died", caster)
-    expect(events.listenerCount("postupdate")).toBe(0)
+    const beam = group.getChildren().find((o) => o instanceof VitalDrainChannel)!
+    const parts = create.mock.results.map((r) => r.value as Phaser.GameObjects.Sprite)
+    const keys = create.mock.calls.map(([, , key]) => key)
+    expect(keys).toEqual(expect.arrayContaining(["fx-vital-drain-source", "fx-vital-drain-receiver", "fx-vital-drain-pulse"]))
+    expect(beam.active).toBe(true)
+    expect(parts.every((part) => part.active && part.visible)).toBe(true)
+    expect(events.listenerCount("postupdate")).toBe(before + 1)
+    expect(caster).toMatchObject({ casting: true, attackLocked: true, moveLocked: true, manaLocked: true })
+    const expectReleased = () => {
+        expect(beam.active).toBe(false)
+        for (const part of parts) expect(part.active).toBe(false)
+        expect(events.listenerCount("postupdate")).toBe(before)
+    }
+    return { scene, caster, target, dot, quality, expectReleased }
+}
+
+it("ends a live channel on lethal Life Drain damage and drops subsequent pulses", () => {
+    const { scene, target, caster, dot, quality, expectReleased } = startDrain()
+    target.health = 1
+    const died = vi.fn()
+    target.once("died", died)
+    const tick = vi.spyOn(dot, "tick")
+    dot.update(dot.tickRate)
+    expect(target.health).toBeLessThanOrEqual(0)
+    expect(died).toHaveBeenCalledOnce()
+    expect(target.active).toBe(false)
+    expect(scene.state).toBe("fighting")
+    expect(dot.isActive).toBe(false)
+    expect(target.statusEffects.has(dot)).toBe(false)
+    expectReleased()
+    expect(caster).toMatchObject({ active: true, casting: false, attackLocked: false, moveLocked: false, manaLocked: false })
     dot.update(dot.duration)
-    expect(hit).toHaveBeenCalledOnce()
-    expect(caster.casting).toBe(false)
+    expect(tick).toHaveBeenCalledOnce()
+    quality.dispose()
+})
+
+it("releases the visible channel on round end while both endpoints are alive", () => {
+    const { scene, target, caster, dot, quality, expectReleased } = startDrain()
+    scene.changeState("idle")
+    expectReleased()
+    scene.disposeRoundResources()
+    expectReleased()
+    expect(scene.perRoundFx.getLength()).toBe(0)
+    expect(dot.isActive).toBe(false)
+    expect(target.active && caster.active).toBe(true)
+    quality.dispose()
+})
+
+it("keeps the status ticking after the caster's death releases the visual", () => {
+    const { target, caster, dot, quality, expectReleased } = startDrain()
+    caster.emit("died", caster)
+    expectReleased()
+    const health = target.health
+    dot.update(1)
+    expect(target.health).toBeLessThan(health)
+    dot.expire()
     quality.dispose()
 })
