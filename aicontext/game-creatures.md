@@ -2,6 +2,9 @@
 
 ## Features
 
+### Mordred
+`Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
+
 ### Antonio
 Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
 
@@ -320,7 +323,7 @@ Iago é um personagem jogável registrado como `iago`, ligado às identidades de
 
 Sua habilidade é composta por duas passivas, sem cast ativo e com mana travada. A primeira faz sua chance de crítico ser guiada pelo destino: o fluxo de rolagem do destino é aplicado ao próprio teste de crítico, de modo que a chance efetiva corresponde à probabilidade de ao menos uma das rolagens do destino acertar, crescendo conforme a trait `Destiny` fornece mais rolagens. A segunda faz cada ataque básico rolar um dado de vinte lados pelo mesmo fluxo de destino; a face máxima libera um furacão de vento em linha reta na direção do alvo, causando dano a todos os inimigos que ele cruza, escalado por dano de ataque e poder de habilidade. Assim como o crítico, a chance de disparar o furacão cresce conforme a trait `Destiny` fornece mais rolagens.
 
-O furacão é desenhado inteiramente com `Graphics`, avança em linha reta a partir de Iago na direção do alvo, atinge cada inimigo uma única vez e para ao sair da arena. Ele entra no grupo de FX por rodada e limpa tweens, luz, `Graphics` e listeners de `update` e `gamestate` ao terminar, ao mudar o estado da rodada ou ao destruir Iago.
+O tornado mantém a direção do disparo e atinge cada inimigo elegível uma única vez, inclusive na origem. `IagoWhirlwindFx` move o centro pelo relógio de combate e testa o dano independentemente do loop do atlas `iago-whirlwind`. A morte de Iago ou do alvo inicial não cancela o tornado lançado. O fim do percurso, a saída da arena, a interrupção ou o encerramento da rodada ou cena liberam sprite, luz, tween e listeners.
 
 As fórmulas puras do dado, do gatilho do furacão, do dano escalado e da chance efetiva de crítico ficam em `src/game/creature/classes/IagoDice.ts` para manter a regra testável sem instanciar Phaser.
 

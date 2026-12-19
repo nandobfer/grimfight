@@ -124,6 +124,15 @@ export const nalaVisuals = {
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const shadowStepVisuals = {
+    departure: new JsonAtlasEffectVisualDefinition('shadow-step-departure', 'fx-shadow-step-departure', 'departure'),
+    arrival: new JsonAtlasEffectVisualDefinition('shadow-step-arrival', 'fx-shadow-step-arrival', 'arrival'),
+}
+for (const visual of Object.values(shadowStepVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const iagoWhirlwindVisual = new JsonAtlasEffectVisualDefinition('iago-whirlwind', 'fx-iago-whirlwind', 'storm')
+EffectVisualRegistry.register(iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual)
+
 export const soritaVisuals = Array.from({ length: SORITA_DIE_FACES }, (_, index) => {
     const id = `sorita-dice-${index + 1}`
     return new JsonAtlasEffectVisualDefinition(id, `fx-${id}`, "roll")

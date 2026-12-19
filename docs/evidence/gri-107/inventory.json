@@ -434,6 +434,27 @@
       "w": 234,
       "h": 167
     },
+    "shadow-step-departure": {
+      "rgba": 598496,
+      "png": 168901,
+      "json": 5287,
+      "w": 1268,
+      "h": 118
+    },
+    "shadow-step-arrival": {
+      "rgba": 655936,
+      "png": 146279,
+      "json": 4434,
+      "w": 592,
+      "h": 277
+    },
+    "iago-whirlwind": {
+      "rgba": 586976,
+      "png": 217272,
+      "json": 5077,
+      "w": 332,
+      "h": 442
+    },
     "sorita-dice-1": {
       "rgba": 581584,
       "png": 108502,
@@ -477,5 +498,5 @@
       "h": 504
     }
   },
-  "runtimeRgba": 42467284
+  "runtimeRgba": 44308692
 }

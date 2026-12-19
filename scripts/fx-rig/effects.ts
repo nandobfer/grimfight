@@ -64,6 +64,9 @@ import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-
 import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
 import { sauloPoisonGas } from '../../assets-src/fx/saulo-poison-gas/saulo-poison-gas.fx.ts'
 import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/saulo-poison-gas-front.fx.ts'
+import { shadowDeparture } from '../../assets-src/fx/shadow-step-departure/shadow-step-departure.fx.ts'
+import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-step-arrival.fx.ts'
+import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
 import { die1 } from '../../assets-src/fx/sorita-dice-1/sorita-dice-1.fx.ts'
 import { die2 } from '../../assets-src/fx/sorita-dice-2/sorita-dice-2.fx.ts'
 import { die3 } from '../../assets-src/fx/sorita-dice-3/sorita-dice-3.fx.ts'
@@ -122,5 +125,7 @@ export const effects = [
     serpentHead, serpentBody, serpentTail, serpentSplash,
     sauloPoisonGas,
     sauloPoisonGasFront,
+    shadowDeparture, shadowArrival,
+    whirlwind,
     die1, die2, die3, die4, die5, die6,
 ]

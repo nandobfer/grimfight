@@ -3,14 +3,15 @@ import { EventEmitter } from "node:events"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vitest"
 import { FakeLight, FakeLights, FakeScene, FakeSprite } from "../support/fakePhaser"
+import { SMOKE_BURST_PARTICLES } from "../../src/game/fx/Blood"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 
-const { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_PRESET_STORAGE_KEY, resolveGraphicsProfile } = await import("../../src/game/systems/Graphics/GraphicsQuality")
+const { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_PRESET_STORAGE_KEY, resolveGraphicsProfile, scaleParticleQuantity } =
+    await import("../../src/game/systems/Graphics/GraphicsQuality")
 const { LightBudget } = await import("../../src/game/systems/Graphics/LightBudget")
-const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EVENT, UI_GRAPHICS_PRESET_EVENT } = await import(
-    "../../src/game/systems/Graphics/GraphicsQualityController"
-)
+const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EVENT, UI_GRAPHICS_PRESET_EVENT } =
+    await import("../../src/game/systems/Graphics/GraphicsQualityController")
 const { acquireDynamicLight, releaseDynamicLight, graphicsProfileOf } = await import("../../src/game/systems/Graphics/SceneGraphics")
 const { FireEffect } = await import("../../src/game/fx/FireEffect")
 const { NpcGlow } = await import("../../src/game/fx/NpcGlow")
@@ -83,7 +84,10 @@ function finishTweens(scene: FakeScene) {
 describe("LightBudget", () => {
     function budget(limit: number) {
         const lights = new FakeLights()
-        return { lights, budget: new LightBudget<FakeLight>({ add: () => lights.addLight(), remove: (light) => lights.removeLight(light) }, limit) }
+        return {
+            lights,
+            budget: new LightBudget<FakeLight>({ add: () => lights.addLight(), remove: (light) => lights.removeLight(light) }, limit),
+        }
     }
 
     it("never hands out more lights than its cap and frees a slot on release", () => {
@@ -243,7 +247,7 @@ describe("SceneGraphics without a controller", () => {
 describe("historical CraftPix FireEffect", () => {
     it("keeps its own light and tween until destroyed", () => {
         const scene = new FakeScene()
-        const { controller } = createController(scene, { preset: 'high' })
+        const { controller } = createController(scene, { preset: "high" })
         const orb = new FireEffect(scene as never, 0, 0)
         for (const preset of GRAPHICS_PRESETS) {
             controller.setPreset(preset)
@@ -418,6 +422,74 @@ describe("shared particle bursts", () => {
         expect(pool.emitterCount).toBe(2)
         expect(created.every((emitter) => emitter.maxAliveParticles === GRAPHICS_PROFILES[preset].particles.maxAliveParticles)).toBe(true)
         expect(pool.aliveParticles).toBeLessThanOrEqual(GRAPHICS_PROFILES[preset].particles.maxAliveParticles * created.length)
+    })
+
+    it.each(GRAPHICS_PRESETS)("%s preserves legacy draws through saturation and expiry independently of atlas playback", (preset) => {
+        const profile = GRAPHICS_PROFILES[preset]
+        const cap = profile.particles.maxAliveParticles
+        const cost = scaleParticleQuantity(SMOKE_BURST_PARTICLES, profile)
+        const pool = new ParticleBurstPool(
+            () => { throw Error("unexpected legacy emitter") },
+            () => profile
+        )
+        let draws = 0
+        const random = vi.spyOn(Math, "random").mockImplementation(() => ++draws / 10000)
+        try {
+            for (let i = 0; i < Math.ceil(cap / cost) + 1; i++) pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            const saturated = draws
+            pool.advanceSmoke(1000)
+            pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            const next = Math.random()
+            expect(saturated).toBe(4 * cap)
+            expect(next).toBe((4 * (cap + cost) + 1) / 10000)
+        } finally {
+            random.mockRestore()
+            pool.dispose()
+        }
+    })
+
+    it("starts smoke at 1x even in overtime and applies later speed changes to the shared emitter", () => {
+        const { pool, created } = createPool("low")
+        const profile = GRAPHICS_PROFILES.low
+        const cap = profile.particles.maxAliveParticles
+        const cost = scaleParticleQuantity(SMOKE_BURST_PARTICLES, profile)
+        const random = vi.spyOn(Math, "random").mockReturnValue(0.5) // 450 ms lifespan
+        try {
+            pool.setSmokeSpeed(2)
+            for (let i = 0; i < cap; i += cost) pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            random.mockClear()
+            pool.advanceSmoke(350)
+            pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            expect(random).not.toHaveBeenCalled()
+            pool.setSmokeSpeed(1.5)
+            pool.advanceSmoke(70)
+            pool.replayTeleportBurst(SMOKE_BURST_PARTICLES)
+            expect(random).toHaveBeenCalledTimes(cost * 4)
+            pool.burst("smoke", 1, 2, SMOKE_BURST_PARTICLES)
+            expect(created[0]).toMatchObject({ timeScale: 1.5 })
+        } finally {
+            random.mockRestore()
+            pool.dispose()
+        }
+    })
+
+    it.each(GRAPHICS_PRESETS)("%s shares capacity between smoke pairs and protection", (preset) => {
+        const { pool, created } = createPool(preset)
+        const revoke = vi.fn()
+        const pair = pool.reserveSmokePair(SMOKE_BURST_PARTICLES, revoke)!
+        const reserved = pool.reservedSmoke
+        expect(reserved).toBeGreaterThan(0)
+        const cap = GRAPHICS_PROFILES[preset].particles.maxAliveParticles
+        expect(pool.burst("smoke", 1, 2, 10000)).toBe(cap - reserved)
+        expect(pool.reserveSmokePair(SMOKE_BURST_PARTICLES, revoke)).toBeUndefined()
+        pair.departure()
+        pair.departure()
+        expect(pool.reservedSmoke).toBe(reserved / 2)
+        pair.arrival()
+        expect(pool.reservedSmoke).toBe(0)
+        expect(created).toHaveLength(1)
+        pool.dispose()
+        expect(revoke).not.toHaveBeenCalled()
     })
 
     it("a preset switch updates the cap in place and dispose destroys the emitters", () => {
