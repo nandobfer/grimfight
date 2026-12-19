@@ -83,7 +83,7 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
     function setup(definition = classic) {
         const arena = createCombatArena()
         const geometry = new ArenaGeometry(definition)
-        Object.assign(arena.scene, { arenaDebug: { geometry }, arenaBounds: geometry.bounds })
+        Object.assign(arena.scene, { arenaDebug: { active: false }, runArena: geometry, arenaBounds: geometry.bounds })
         const unit = arena.addPlayer(buildMaricuri(arena.scene), 0, 0) as Maricuri
         unit.target = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 40, 0)
         // Observe launch, leaving target selection, play and hit dispatch live.

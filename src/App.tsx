@@ -3,10 +3,11 @@ import { IRefPhaserGame, PhaserGame } from "./PhaserGame"
 import { Ui } from "./ui/Ui"
 import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
+import type { RunLaunch } from "./game/systems/Run/RunConfiguration"
 import { PreviewPage } from "./preview/PreviewPage"
 import { isPreviewRoute } from "./preview/previewRoute"
 
-type AppState = "menu" | "loading" | "playing"
+type AppState = "menu" | "loading" | "playing" | "save-failed"
 
 function App() {
     if (isPreviewRoute(window.location.pathname)) {
@@ -18,6 +19,7 @@ function App() {
 
 function GameApp() {
     const [appState, setAppState] = useState<AppState>("menu")
+    const [launch, setLaunch] = useState<RunLaunch>({ kind: "continue" })
     //  References to the PhaserGame component (game and scene are exposed)
     const phaserRef = useRef<IRefPhaserGame | null>(null)
 
@@ -32,24 +34,27 @@ function GameApp() {
         const finishLoading = () => {
             setAppState((current) => (current === "loading" ? "playing" : current))
         }
+        const saveFailed = () => setAppState("save-failed")
+        EventBus.on("run-save-failed", saveFailed)
         EventBus.on("quit-to-menu", quitToMenu)
-        EventBus.on("load-complete", finishLoading)
+        EventBus.on("game-ready", finishLoading)
 
         return () => {
+            EventBus.off("run-save-failed", saveFailed)
             EventBus.off("quit-to-menu", quitToMenu)
-            EventBus.off("load-complete", finishLoading)
+            EventBus.off("game-ready", finishLoading)
         }
     }, [])
 
     return (
         <div id="app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>
-            {(appState === "loading" || appState === "playing") && <PhaserGame key="phaser-game" ref={phaserRef} currentActiveScene={currentScene} />}
-            {(appState === "menu" || appState === "loading") && (
+            {(appState === "loading" || appState === "playing") && <PhaserGame launch={launch} key="phaser-game" ref={phaserRef} currentActiveScene={currentScene} />}
+            {appState !== "playing" && (
                 <MainMenu
-                    key="main-menu"
+                    key={appState === "save-failed" ? "save-failed" : "main-menu"}
+                    saveFailed={appState === "save-failed"}
                     isLoading={appState === "loading"}
-                    onNewGame={() => setAppState("loading")}
-                    onContinue={() => setAppState("loading")}
+                    onLaunch={request => { setLaunch(request); setAppState("loading") }}
                 />
             )}
             {(appState === "loading" || appState === "playing") && <Ui />}

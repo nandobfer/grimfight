@@ -184,9 +184,10 @@ describe("Game Scene contracts", () => {
         const source = readSource(join(sceneDir, "Game.ts"))
 
         expect(source).toContain("saveProgress()")
-        expect(source).toContain('this.runPersistence.request("progress", (charactersJson) => {')
+        expect(source).toContain('this.runPersistence.request("progress",')
+        expect(source).toContain('this.runPersistence.repair("progress",')
         expect(source).toContain("return JSON.stringify(this.getProgress(characters))")
-        expect(source).toContain("loadProgress()")
+        expect(source).toContain("this.loadProgress(saved)")
         expect(source).toContain('this.runPersistence.read("progress")')
         expect(source).toContain("sanitizeProgress(saved.value, registryCatalog)")
         expect(source).toContain("claimedItemChoiceFloors")
@@ -201,7 +202,8 @@ describe("Game Scene contracts", () => {
         expect(source).toContain("get isHydratingSavedRun(): boolean")
         expect(source).toContain("hydrateOrDiscard(character, dto)")
         expect(source).toContain("this.playerTeam.add(character)")
-        expect(source).toContain("this.loadRun()")
+        expect(source.indexOf("new ArenaGeometry(towerArena")).toBeLessThan(source.indexOf("this.createBackground()"))
+        expect(source).toContain("this.loadRun(saved)")
     })
 
     it("marks floor item choices as claimed after the chosen item is accepted", () => {

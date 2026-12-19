@@ -46,7 +46,9 @@ function instantiatePlannedMonster(scene: Game, planned: PlannedMonster): Monste
  */
 export function generateEncounter(scene: Game, floor: number, seedBase = 1337, limit?: number, demo = false): Encounter {
     const rng = encounterRng(floor, seedBase)
-    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.definitions(), demo ? 10 : limit)
+    const selected = scene.arena?.definition.capacity.enemies
+    const capacity = limit ?? (Number.isSafeInteger(selected) ? selected : undefined)
+    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.definitions(), demo ? 10 : capacity, !demo)
     const monsters = plan.monsters.map((planned) => instantiatePlannedMonster(scene, planned))
 
     for (const monster of monsters) {

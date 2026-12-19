@@ -31,6 +31,7 @@
         "atlas:items": "node scripts/build-item-atlases.ts",
         "atlas:fx": "node scripts/build-fx-atlases.ts",
         "atlas:arenas": "node scripts/build-arena-atlases.ts",
+        "previews:arenas": "node scripts/build-arena-previews.cjs",
         "atlas:creatures": "node scripts/build-creature-atlases.ts"
     },
     "dependencies": {
@@ -53,6 +54,7 @@
         "eslint-plugin-react-hooks": "^5.2.0",
         "eslint-plugin-react-refresh": "^0.4.19",
         "globals": "^16.0.0",
+        "playwright-core": "^1.66.1",
         "sharp": "~0.34.5",
         "terser": "^5.28.1",
         "typescript": "~5.7.2",

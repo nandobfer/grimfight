@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import StartGame from './game/main';
+import type { RunLaunch } from './game/systems/Run/RunConfiguration'
 import { EventBus } from "./game/tools/EventBus"
 
 export interface IRefPhaserGame
@@ -10,19 +11,21 @@ export interface IRefPhaserGame
 
 interface IProps
 {
+    launch: RunLaunch
     currentActiveScene?: (scene_instance: Phaser.Scene) => void
 }
 
-export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame({ currentActiveScene }, ref)
+export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame({ currentActiveScene, launch }, ref)
 {
     const game = useRef<Phaser.Game | null>(null!);
 
     useLayoutEffect(() =>
     {
-        if (game.current === null)
-        {
-
-            game.current = StartGame("game-container");
+        // StrictMode immediately cleans up the trial mount before the microtask runs.
+        let cancelled = false
+        queueMicrotask(() => {
+            if (cancelled || game.current) return
+            game.current = StartGame("game-container", launch);
 
             if (typeof ref === 'function')
             {
@@ -32,10 +35,10 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
                 ref.current = { game: game.current, scene: null };
             }
 
-        }
-
+        })
         return () =>
         {
+            cancelled = true
             if (game.current)
             {
                 game.current.destroy(true);
@@ -45,7 +48,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
                 }
             }
         }
-    }, [ref]);
+    }, [ref, launch]);
 
     useEffect(() =>
     {

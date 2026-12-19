@@ -17,7 +17,7 @@ export function arenaDemo(arena: ArenaGeometry) {
         seed = 1
     const definitions = MonsterRegistry.normalDefinitions()
     // This seeded draft sheds its lowest CR member during the planner's final correction.
-    const plan = planEncounter(floor, encounterRng(floor, seed), definitions, 10)
+    const plan = planEncounter(floor, encounterRng(floor, seed), definitions, 10, false)
     if (plan.isBoss || plan.monsters.length !== 9) throw new Error("Encontro de demonstração indisponível")
     return {
         seed,

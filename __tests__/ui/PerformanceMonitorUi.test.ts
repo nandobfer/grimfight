@@ -90,8 +90,8 @@ describe("performance monitor wiring", () => {
         const game = read("src/game/scenes/Game.ts")
         const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
 
-        expect(create.indexOf("this.loadRun()")).toBeGreaterThan(-1)
-        expect(create.indexOf("this.emitProgress()")).toBeGreaterThan(create.indexOf("this.loadRun()"))
+        expect(create.indexOf("this.loadRun(saved)")).toBeGreaterThan(-1)
+        expect(create.indexOf("this.emitProgress()")).toBeGreaterThan(create.indexOf("this.loadRun(saved)"))
         expect(read("src/ui/hooks/usePlayerProgress.ts")).toContain('EventBus.on("load-progress"')
     })
 
