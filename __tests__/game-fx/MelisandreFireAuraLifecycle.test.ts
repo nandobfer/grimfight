@@ -2,6 +2,7 @@ import { natureArena } from "../support/natureArena"
 import { EventEmitter } from "node:events"
 import { expect, it, vi } from "vitest"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 import { FireEmpowerment } from "../../src/game/objects/StatusEffect/FireEmpowerment"
 import { fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { fxTextures } from "../support/fxTextures"
@@ -14,14 +15,40 @@ function start() {
     const { animations, clips, meta } = fxTextures.get(fireVisuals.empowerment.textureKey)!.customData
     const effect = new FireEmpowerment(hero, hero, clips.play.duration * 4, 0.1, 0.2)
     const initial = EventBus.listenerCount("gamestate")
+    const baseSpeed = hero.attackSpeed
     effect.start()
     const sprite = add.mock.calls[0][0] as Phaser.GameObjects.Sprite
     const setFrame = vi.fn().mockReturnValue(sprite)
     sprite.setFrame = setFrame
-    return { scene, hero, effect, events, sprite, setFrame, frames: animations.play, clip: clips.play, meta, initial }
+    return { scene, hero, effect, events, sprite, setFrame, frames: animations.play, clip: clips.play, meta, initial, baseSpeed }
 }
 
-it("samples combat time once, including wrap, pause, refresh and changes in speed", () => {
+it("advances the aura and expires the bonus through the group's combat clock after switching to 2x", () => {
+    const { scene, hero, effect, setFrame, frames, clip, sprite, baseSpeed } = start()
+    const clock = new CombatClock()
+    scene.combatClock = clock
+    let now = 0
+    const step = (rawDelta: number) => {
+        now += rawDelta
+        clock.advance(rawDelta)
+        scene.playerTeam.preUpdate(now, rawDelta)
+    }
+    const dt = 1000 / clip.fps
+    step(1.25 * dt)
+    expect(setFrame).toHaveBeenLastCalledWith(frames[1])
+    clock.setSpeed(2)
+    step(dt)
+    expect(setFrame).toHaveBeenLastCalledWith(frames[3])
+    step((effect.duration - clock.nowMs - dt) / 2)
+    expect(sprite.active).toBe(true)
+    expect(hero.attackSpeed).toBeGreaterThan(baseSpeed)
+    step(dt / 2)
+    expect(effect.isActive).toBe(false)
+    expect(sprite.active).toBe(false)
+    expect(hero.attackSpeed).toBeCloseTo(baseSpeed)
+})
+
+it("samples combat time once, including wrap, pause and refresh", () => {
     const pick = vi.spyOn(Phaser.Math.RND, "pick"),
         weighted = vi.spyOn(Phaser.Math.RND, "weightedPick")
     const { effect, sprite, setFrame, frames, clip } = start()
