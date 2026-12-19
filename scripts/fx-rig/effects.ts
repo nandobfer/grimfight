@@ -48,6 +48,9 @@ import { receiver } from '../../assets-src/fx/renewing-mist-receiver/renewing-mi
 import { flamingOrb } from '../../assets-src/fx/flaming-orb/flaming-orb.fx.ts'
 import { flameSlash } from '../../assets-src/fx/flame-slash/flame-slash.fx.ts'
 
+import { ragnarosLava } from '../../assets-src/fx/ragnaros-lava/ragnaros-lava.fx.ts'
+import { ragnarosLavaCone } from '../../assets-src/fx/ragnaros-lava-cone/ragnaros-lava-cone.fx.ts'
+
 export const effects = [
     fireball,
     firehit,
@@ -90,4 +93,6 @@ export const effects = [
     flamingOrb,
     melisandreFireAura,
     flameSlash,
+    ragnarosLava,
+    ragnarosLavaCone,
 ]

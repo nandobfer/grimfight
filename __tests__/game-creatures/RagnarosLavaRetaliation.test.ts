@@ -4,10 +4,25 @@ import {
     getRagnarosLavaConePoints,
     isPointInsideRagnarosLavaCone,
     RAGNAROS_LAVA_RETALIATION_COOLDOWN_MS,
+    RAGNAROS_LAVA_RETALIATION_HALF_ANGLE as half,
     RAGNAROS_LAVA_RETALIATION_RANGE,
 } from "../../src/game/creature/classes/RagnarosLavaRetaliation"
 
 describe("Ragnaros Lava Retaliation", () => {
+    it("includes the apex, both boundaries and the far arc without widening the sector", () => {
+        const r = RAGNAROS_LAVA_RETALIATION_RANGE
+        const origin = { x: 0, y: 0 }
+        const contains = (x: number, y: number) => isPointInsideRagnarosLavaCone(origin, { x, y }, 0)
+        expect(contains(0, 0)).toBe(true)
+        expect(contains(r, 0)).toBe(true)
+        expect(contains(r + .001, 0)).toBe(false)
+        for (const sign of [-1, 1]) {
+            const edge = Math.tan(half) * r / 2
+            expect(contains(r / 2, sign * edge)).toBe(true)
+            expect(contains(r / 2, sign * (edge + .001))).toBe(false)
+            expect(contains(r / 2, sign * (edge - .001))).toBe(true)
+        }
+    })
     it("calculates finite AP-based retaliation damage", () => {
         const abilityPower = 120
         const baseDamage = calculateRagnarosLavaRetaliationDamage(abilityPower)

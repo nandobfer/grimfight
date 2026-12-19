@@ -46,6 +46,7 @@ export function createCreatureScene(overrides: Record<string, unknown> = {}) {
     const anims = new FakeAnimationManager()
     const scene = permissive(Object.create(Game.prototype) as Game & Record<string, unknown>)
     Object.assign(scene, {
+        add: permissive({ sprite: (x: number, y: number, key: string, frame: string) => new Phaser.GameObjects.Sprite(scene, x, y, key, frame) }),
         anims,
         textures: permissive(fxTextures),
         cache: permissive({ json: permissive({ get: committedAtlasCache() }) }),
