@@ -1,5 +1,13 @@
 # FX Rig 2D
 
+## Artefatos (GRI-152)
+
+`artifactVisuals` registra `fx-ludens-tempest` (burst, 14 quadros) e `fx-titanic-hydra` (cleave, 10 quadros). Ambos rodam uma vez a 40 fps, com alcance visível no quadro zero. Os materiais em `parts/artifact-impact.ts` são compostos offline. A pré-carga é exclusiva do registro. Para regenerar, use `pnpm atlas:fx` e `pnpm atlas:fx --check`.
+
+O círculo de mana tem origem central. `LudensTempestFx` ajusta o raio da arte ao recebido do item depois da compensação de resolução. O corte de cobre aponta à direita: a composição deriva abertura, recorte e raio de um `TitanicHydraCone` horizontal. `TitanicHydraFx` aplica o vértice e o ângulo já resolvidos no impacto. Nas duas composições a âncora pertence ao quadro inteiro, mesmo quando o atlas remove transparência.
+
+Os sprites ficam imóveis e usam a velocidade global. Conclusão, interrupção, destruição e shutdown liberam recursos. O descarte de rodada e `idle` encerram os efeitos comuns. Quando o bônus da Hydra já encerrou a luta, o cone nasce fora do grupo da rodada e ignora novos `idle`, com limite de segurança pelo relógio da cena. [Comparação em combate e reprodução](evidence/gri-152/README.md).
+
 ## Traits (GRI-151)
 
 `necromancyVisuals.skull` reproduz `death-skull` uma vez no ponto da morte. Death Eater e Cleric compartilham `necromancyVisuals.souls` com Skeleton Drainer. `feralThreatVisual` registra o loop `feral-threat`; `FeralThreatFx` acompanha a criatura entre os eventos de entrada e saída da ameaça. A arte de `parts/trait-effects.ts` usa a paleta espectral de `vital-drain` e emissores determinísticos do exportador. [Comparações e medições](evidence/gri-151/README.md).

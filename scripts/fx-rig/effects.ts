@@ -119,6 +119,8 @@ import { drainSource } from '../../assets-src/fx/vital-drain-source/vital-drain-
 import { drainPulse } from '../../assets-src/fx/vital-drain-pulse/vital-drain-pulse.fx.ts'
 import { drainReceiver } from '../../assets-src/fx/vital-drain-receiver/vital-drain-receiver.fx.ts'
 import { soulParticles } from '../../assets-src/fx/soul-particles/soul-particles.fx.ts'
+import { ludensTempest } from '../../assets-src/fx/ludens-tempest/ludens-tempest.fx.ts'
+import { titanicHydra } from '../../assets-src/fx/titanic-hydra/titanic-hydra.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -188,6 +190,7 @@ export const effects = [
     slimeSplitSplash,
     bloodDrop, boneShard, bloodPool,
     deathSkull, feralThreat,
+    ludensTempest, titanicHydra,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'
 import {waterOrbLarge} from '../../assets-src/fx/rodolfo-water-orb-large/rodolfo-water-orb-large.fx.ts'

@@ -242,3 +242,9 @@ for (const visual of Object.values(physicalImpactVisuals)) EffectVisualRegistry.
 
 export const feralThreatVisual = new JsonAtlasEffectVisualDefinition("feral-threat", "fx-feral-threat", "threat")
 EffectVisualRegistry.register(feralThreatVisual.textureKey, feralThreatVisual)
+
+export const artifactVisuals = {
+    mana: new JsonAtlasEffectVisualDefinition('ludens-tempest', 'fx-ludens-tempest', 'burst'),
+    cone: new JsonAtlasEffectVisualDefinition('titanic-hydra', 'fx-titanic-hydra', 'cleave'),
+}
+for (const visual of Object.values(artifactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

@@ -1,57 +1,46 @@
-import { EventEmitter } from "node:events"
-import { expect, it, vi } from "vitest"
+import { expect, it } from "vitest"
+import { FakeScene } from "../support/fakePhaser"
+import { installChainScene } from "../support/chainScene"
 import { TitanicHydraFx } from "../../src/game/fx/TitanicHydraFx"
 import { TitanicHydraCone } from "../../src/game/systems/Items/TitanicHydraCone"
 
-it.each(["complete", "idle", "shutdown", "destroy", "timeout"])("draws one fixed sector and releases it on %s", reason => {
-    const events = new EventEmitter()
-    const children = new Set<EventEmitter>()
-    const graphic = Object.assign(new EventEmitter(), {
-        destroy: vi.fn(() => {
-            children.delete(graphic)
-            graphic.emit("destroy")
-        }),
-        setRotation: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis(), setName: vi.fn().mockReturnThis(),
-        beginPath: vi.fn().mockReturnThis(), closePath: vi.fn().mockReturnThis(), moveTo: vi.fn().mockReturnThis(),
-        lineTo: vi.fn().mockReturnThis(), arc: vi.fn().mockReturnThis(), fillTriangle: vi.fn().mockReturnThis(),
-        fillStyle: vi.fn().mockReturnThis(), lineStyle: vi.fn().mockReturnThis(),
-        fillPath: vi.fn().mockReturnThis(), strokePath: vi.fn().mockReturnThis(),
-    })
-    const graphics = vi.fn((_position: { x: number; y: number }) => {
-        children.add(graphic)
-        return graphic
-    })
-    const timer = { remove: vi.fn() }
-    const tween = { stop: vi.fn(), remove: vi.fn() }
-    const add = vi.fn((_config: { onComplete: () => void }) => tween)
-    const delayedCall = vi.fn((_delay: number, _end: () => void) => timer)
-    const scene = { events, add: { graphics }, time: { delayedCall }, tweens: { add } }
-    const victim = { x: 150, y: 110 }
-    const cone = new TitanicHydraCone({ x: 180, y: 200 }, victim)
-    new TitanicHydraFx(scene as unknown as Phaser.Scene, cone)
-    victim.x += 100
-    expect(children.size).toBe(1)
-    expect(graphics).toHaveBeenCalledExactlyOnceWith({ x: cone.x, y: cone.y })
-    expect(graphic.setRotation).toHaveBeenCalledWith(cone.angle)
-    expect(graphic.arc).toHaveBeenCalledWith(0, 0, cone.radius, -cone.halfAngle, cone.halfAngle)
-    expect(graphic.fillStyle.mock.calls[0][1]).toBeGreaterThan(0)
-    expect(graphic.fillPath).toHaveBeenCalledOnce()
-    expect(graphic.strokePath).toHaveBeenCalledTimes(3)
-    for (const [width, , alpha = 1] of graphic.lineStyle.mock.calls) {
-        expect(width).toBeGreaterThan(0)
-        expect(alpha).toBeGreaterThan(0)
-    }
-    if (reason === "complete") add.mock.calls[0][0].onComplete()
-    if (reason === "timeout") delayedCall.mock.calls[0][1]()
-    if (reason === "destroy") graphic.destroy()
-    if (reason === "shutdown") events.emit("shutdown")
-    if (reason === "idle") events.emit("gamestate", "idle")
-    expect(children.size).toBe(0)
-    events.emit("shutdown")
-    events.emit("gamestate", "idle")
-    expect(graphic.destroy).toHaveBeenCalledOnce()
-    expect(events.eventNames()).toEqual([])
-    expect(tween.stop).toHaveBeenCalledOnce()
-    expect(tween.remove).toHaveBeenCalledOnce()
-    expect(timer.remove).toHaveBeenCalledOnce()
+it.each(["animationcomplete", "timeout", "shutdown"])("survives floor preparation but releases the final blow on %s", (reason) => {
+    const scene = new FakeScene()
+    scene.state = "idle"
+    const { pulses } = installChainScene(scene)
+    new TitanicHydraFx(scene as never, new TitanicHydraCone({ x: 1, y: 0 }, { x: 0, y: 0 }))
+    scene.events.emit("gamestate", "idle")
+    scene.perRoundFx.clear(true, true)
+    expect(pulses[0].active).toBe(true)
+    if (reason === "timeout") scene.time.advance(500)
+    else if (reason === "shutdown") scene.events.emit(reason)
+    else pulses[0].emit(reason)
+    expect(pulses[0].destroyed).toBe(true)
+    expect(scene.time.pending).toBe(0)
+    expect(scene.events.listenerCount("shutdown")).toBe(0)
 })
+
+it.each(["animationcomplete", "animationstop", "idle", "shutdown", "destroy", "timeout", "discard"])(
+    "keeps a fixed cone until %s",
+    (reason) => {
+        const scene = new FakeScene()
+        const { pulses } = installChainScene(scene)
+        const victim = { x: 150, y: 110 }
+        const cone = new TitanicHydraCone({ x: 180, y: 200 }, victim)
+        new TitanicHydraFx(scene as never, cone)
+        victim.x += 100
+        const [sprite] = pulses
+        expect(scene.perRoundFx.getChildren()).toEqual([sprite])
+        expect(sprite).toMatchObject({ x: cone.x, y: cone.y, rotation: cone.angle, depth: 9000, playing: "rig:fx-titanic-hydra:cleave" })
+        if (reason === "idle") scene.events.emit("gamestate", "idle")
+        else if (reason === "shutdown") scene.events.emit(reason)
+        else if (reason === "timeout") scene.time.advance(500)
+        else if (reason === "discard") scene.perRoundFx.clear(true, true)
+        else if (reason === "destroy") sprite.destroy()
+        else sprite.emit(reason)
+        expect(sprite.destroyed).toBe(true)
+        expect(scene.time.pending).toBe(0)
+        expect(scene.events.listenerCount("shutdown")).toBe(0)
+        expect(scene.events.listenerCount("gamestate")).toBe(0)
+    },
+)
