@@ -20,6 +20,8 @@ const { Dot } = await import("../../src/game/objects/StatusEffect/Dot")
 const { Hot } = await import("../../src/game/objects/StatusEffect/Hot")
 const { BattleTimer } = await import("../../src/game/systems/BattleTimer")
 const { ChainLightningFx } = await import("../../src/game/fx/ChainLightningFx")
+const { Arthas } = await import("../../src/game/creature/classes/Arthas")
+const { FrostStrike } = await import("../../src/game/fx/FrostStrike")
 
 const FRAME_MS = 16
 /** Scenario timings (fixtures, not game balance), derived from the frame step. */
@@ -229,6 +231,17 @@ beforeEach(() => {
 })
 
 describe("Battle endings release every round resource", () => {
+    it("cancels Arthas' pending second cut when the round ends", () => {
+        const { scene, game, units, end, baseline } = createScenario()
+        const target = Object.assign(units.enemy, { team: game.enemyTeam })
+        Arthas.prototype.castAbility.call({ scene: game, target, castsCount: 0, attackDamage: 10, abilityPower: 10 } as never)
+        expect(scene.snapshot().colliders).toBe(2)
+        end("victory")
+        scene.frame(1000)
+        expect([...scene.displayList].filter(item => item instanceof FrostStrike)).toHaveLength(1)
+        expect(scene.snapshot()).toEqual(baseline)
+    })
+
     it.each(["victory", "defeat", "game over", "restart"] as const)("after a %s", (ending) => {
         const scenario = createScenario()
         const armed = armBattle(scenario)

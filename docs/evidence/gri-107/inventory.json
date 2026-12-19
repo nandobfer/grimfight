@@ -90,7 +90,28 @@
       "json": 7425,
       "w": 372,
       "h": 1584
+    },
+    "froststrike": {
+      "rgba": 1649472,
+      "png": 304657,
+      "json": 6614,
+      "w": 528,
+      "h": 781
+    },
+    "froststrike-wide": {
+      "rgba": 1643688,
+      "png": 423201,
+      "json": 6781,
+      "w": 1234,
+      "h": 333
+    },
+    "icespike": {
+      "rgba": 876480,
+      "png": 184746,
+      "json": 3547,
+      "w": 1245,
+      "h": 176
     }
   },
-  "includingTorch": 12648076
+  "includingTorch": 16817716
 }

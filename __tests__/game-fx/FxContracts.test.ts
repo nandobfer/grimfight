@@ -83,7 +83,8 @@ it("preloads poison and shield atlases once through the scene, never the retired
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"]]) {
+    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
+        ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"]]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
         ])
@@ -92,6 +93,7 @@ it("preloads poison and shield atlases once through the scene, never the retired
     scene.preload()
     expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(cached.size)
     for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
+    for (const key of ["ice1", "ice_slash"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
 it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
