@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Steel Tempest de Iago (GRI-137)
+
+`iago-whirlwind` (`storm`) combina as lâminas de `ki.ts` com duas faces de uma hélice projetada em `parts/steel-tempest.ts`. A face distante passa atrás do funil, a próxima recebe um fio branco. Base, crista, reflexos e lascas são locais e periódicos. O eixo fica vertical em qualquer direção. A cadência deriva da rotação procedural de referência; não há quadro de impacto.
+
+`IagoWhirlwindFx` posiciona um único sprite sem corpo físico e a luz opcional. O registro aplica a âncora e a resolução ao criar a animação compartilhada. O controlador mantém a amostragem discreta do centro, inclusive na origem e no passo de saída, e o conjunto de vítimas por disparo. A revogação da luz mantém o voo. Ver [capturas e reprodução](evidence/gri-137/README.md).
+
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 
 `poisonVisuals.bubble` anima a película em loop; o ângulo de disparo seleciona a fase inicial. O mesmo clipe atende a Nova. `poisonVisuals.trail` fornece gotas independentes, amostradas por distância depois do passo Arcade. `poisonVisuals.burst` rompe a película em uma única reprodução, sem collider. A textura física continua invisível e separada da arte. `poisonVisuals.hit` continua responsável pelo contato de veneno. [Comparações e reprodução](evidence/gri-132/README.md).

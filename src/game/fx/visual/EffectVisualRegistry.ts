@@ -119,3 +119,6 @@ export const nalaVisuals = {
     splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const iagoWhirlwindVisual = new JsonAtlasEffectVisualDefinition('iago-whirlwind', 'fx-iago-whirlwind', 'storm')
+EffectVisualRegistry.register(iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual)

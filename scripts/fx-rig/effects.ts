@@ -61,6 +61,7 @@ import { serpentHead } from '../../assets-src/fx/nala-serpent-head/nala-serpent-
 import { serpentBody } from '../../assets-src/fx/nala-serpent-body/nala-serpent-body.fx.ts'
 import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-tail.fx.ts'
 import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
+import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -110,4 +111,5 @@ export const effects = [
     poisonBubbleBurst,
     fireRaySource, fireRaySegment, fireRayTip,
     serpentHead, serpentBody, serpentTail, serpentSplash,
+    whirlwind,
 ]
