@@ -8,8 +8,13 @@ import { guinsoo } from "./blades/guinsoo.ts"
 import { lichbane } from "./blades/lichbane.ts"
 import { flickerblade } from "./blades/flickerblade.ts"
 import { witsend } from "./blades/witsend.ts"
+import { bow } from "./pilots/bow.ts"
+import { lastwhisper } from "./pilots/lastwhisper.ts"
+import { giantslayer } from "./pilots/giantslayer.ts"
+import { krakenslayer } from "./pilots/krakenslayer.ts"
 
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
     bloodthirster, infinityedge, guinsoo, lichbane, flickerblade, witsend,
+    bow, lastwhisper, giantslayer, krakenslayer,
 }

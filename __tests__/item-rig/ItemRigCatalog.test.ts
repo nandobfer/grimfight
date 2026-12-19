@@ -4,6 +4,10 @@ import { itemRigs } from "../../assets-src/items/index.ts"
 import { sword } from "../../assets-src/items/pilots/sword.ts"
 import { deathblade } from "../../assets-src/items/pilots/deathblade.ts"
 import { trinityforce } from "../../assets-src/items/pilots/trinityforce.ts"
+import { bow } from "../../assets-src/items/pilots/bow.ts"
+import { lastwhisper } from "../../assets-src/items/pilots/lastwhisper.ts"
+import { giantslayer } from "../../assets-src/items/pilots/giantslayer.ts"
+import { krakenslayer } from "../../assets-src/items/pilots/krakenslayer.ts"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import type { Game } from "../../src/game/scenes/Game"
 
@@ -25,6 +29,11 @@ it("exports exactly the live registry and keeps anvil data free of sprites", () 
 
 it.each(Object.entries({ sword, deathblade, trinityforce }))("keeps the original pilot for %s", (key, rig) => {
     expect(itemRigs[key]).toBe(rig)
+})
+
+it.each(Object.entries({ bow, lastwhisper, giantslayer, krakenslayer }))("keeps the authored rig for %s", (key, rig) => {
+    expect(itemRigs[key]).toBe(rig)
+    expect(rig.category).toBe(key === "bow" ? "component" : "completed")
 })
 
 it("shares one output for two recipes with the same result", () => {
