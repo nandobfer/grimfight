@@ -1,6 +1,9 @@
 import { expect, it, vi } from "vitest"
 import { catalog } from "../../scripts/item-rig/catalog.ts"
 import { itemRigs } from "../../assets-src/items/index.ts"
+import { sword } from "../../assets-src/items/pilots/sword.ts"
+import { deathblade } from "../../assets-src/items/pilots/deathblade.ts"
+import { trinityforce } from "../../assets-src/items/pilots/trinityforce.ts"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import type { Game } from "../../src/game/scenes/Game"
 
@@ -18,6 +21,10 @@ it("exports exactly the live registry and keeps anvil data free of sprites", () 
     for (const [key, rig] of Object.entries(itemRigs)) expect(keys.get(key)).toBe(rig.category)
     expect(keys.has("table")).toBe(false)
     expect(keys.has("dragonsclaw")).toBe(false)
+})
+
+it.each(Object.entries({ sword, deathblade, trinityforce }))("keeps the original pilot for %s", (key, rig) => {
+    expect(itemRigs[key]).toBe(rig)
 })
 
 it("shares one output for two recipes with the same result", () => {

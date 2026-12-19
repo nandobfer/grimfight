@@ -1,7 +1,6 @@
 /**
  * Caps the concurrent dynamic lights of FX and projectiles. Pure: the scene's light manager
  * is reached through a small factory, so the budget is testable without Phaser.
- * The fixed arena torches do not go through the budget.
  */
 
 export interface LightFactory<L> {

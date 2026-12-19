@@ -1,6 +1,6 @@
 /**
  * Scene-owned graphics quality state. Holds the selected preset and the effective profile,
- * persists the choice and re-applies it in place to every registered consumer (torches,
+ * persists the choice and re-applies it in place to every registered consumer (arena atmosphere,
  * NPC glows, creature auras, the shared particle pool, the dynamic light budget).
  * Nothing is recreated on a switch, so presets never stack lights, particles or filters.
  */

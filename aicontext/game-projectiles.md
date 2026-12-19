@@ -20,7 +20,7 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 `SoulKnife` usa `fx-soul-knife`. `SoulKnifeCombatGeometry` preserva o círculo legado em coordenadas do mundo após a aplicação da escala e da âncora. A lâmina acompanha a velocidade atual, conserva a última orientação quando para e repousa no primeiro quadro durante o fade na parede. A luz psíquica usa o orçamento da cena; o rastro já faz parte do atlas. `Freud.landAttack` mantém o acerto, o crítico e o escudo da Mente Afiada. Mente Ágil muda o próximo ataque sem redirecionar as lâminas em voo.
 
-Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A Vania seleciona `fx-silver-bolt` independentemente da variante física e pede uma luz opcional. `Arrow.preUpdate` acompanha a luz enquanto disponível. Na parede, a flecha mantém o primeiro quadro do atlas escolhido e `Projectile` libera a luz. Canvas exibe o brilho e o rastro incorporados à textura.
+Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A Vania seleciona `fx-silver-bolt` independentemente da variante física e pede uma luz opcional. `Arrow.preUpdate` acompanha a luz enquanto disponível. Na parede, a flecha mantém o primeiro quadro do atlas escolhido e `Projectile` libera a luz. Canvas exibe o brilho e o rastro incorporados à textura.
 
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.
@@ -66,7 +66,7 @@ Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam
 ### Fire Atlases
 `Fireball`, `FireHit` e `Explosion` usam o FX Rig (`docs/fx-rig.md`, `pnpm atlas:fx`). `EffectVisualRegistry` centraliza o preload e a reprodução. `FireCombatGeometry` mantém os corpos no mundo independentes do recorte e da resolução. A Fireball acompanha a velocidade; FireHit apenas indica contato. A Megumin captura o alvo antes do dano direto; `ExplosionDamageWindow` exclui esse alvo, deduplica secundários entre grupos por conjuração e fecha a colisão pelo relógio de combate. Fumaça pode continuar sem dano; interrupção encerra tudo.
 
-`FireTextures.ts` descreve as sequências históricas CraftPix. Apenas `FireEffect` (tochas e orbes do Banguela) ainda carrega sua sequência.
+`FireTextures.ts` descreve as sequências históricas CraftPix. O `Preloader` mantém `fx-torch` para os orbes do Banguela (`FireEffect`).
 
 Os frames originais ficam em `assets-src/` e nunca entram no bundle nem na carga do jogo. `pnpm atlas:fire` (`scripts/build-fire-atlases.ts`, com sharp) reduz cada frame inteiro, apara a transparência, junta frames idênticos, empacota uma página por sequência em `public/assets/particles/fire/` e falha se a soma RGBA das páginas passar do orçamento definido em `scripts/fire-atlas/budget.ts`. `pnpm atlas:fire --check` confere se os arquivos commitados batem com o gerador. Detalhes em `docs/fire-atlases.md`.
 

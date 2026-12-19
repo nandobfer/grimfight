@@ -1,5 +1,5 @@
 // GRI-25 evidence run: drives the real UI in headless Chromium against the Vite dev server.
-// Same seeded scene for every run: boss floor, arena torches and Dranho channelling with allies.
+// Same seeded scene for every run: boss floor and Dranho channelling with allies.
 //
 // The same in-page instrument is used for the base build and for this branch: an init script
 // exposes the running Phaser game, and the measurement window listens to the game loop
@@ -133,7 +133,7 @@ const readScene = () =>
  * classified by the scene state and by the reference scene:
  * - `combat`: frames drawn while `scene.state === "fighting"`. An interval enters only when both
  *   frames of the pair are combat frames, so frames of the preparation after the fight never mix in.
- * - `reference`: combat frames with the boss alive, the four torches on stage and Dranho's beam
+ * - `reference`: combat frames with the boss alive and Dranho's beam
  *   active; intervals again only from consecutive reference pairs.
  * - `overall`: the whole window, whatever the phase (kept for completeness, mixed phases).
  */
@@ -143,7 +143,6 @@ const measureWindow = (ms) =>
         const scene = game.scene.getScene("Game")
         const dranho = scene.playerTeam.getChildren().find((creature) => creature.name === "dranho")
         const boss = scene.enemyTeam.getChildren().find((monster) => monster.boss)
-        const torches = scene.children.list.filter((child) => /^(fire\d+|fx-torch)$/.test(child.texture?.key ?? ""))
         const all = { intervals: [], renderCpu: [] }
         const combat = { intervals: [], renderCpu: [] }
         const reference = { intervals: [], renderCpu: [], commands: [] }
@@ -177,7 +176,7 @@ const measureWindow = (ms) =>
 
             const channelling = Boolean(dranho?.channeling && dranho.channelGraphic?.active)
             if (channelling) channelFrames += 1
-            const full = fighting && channelling && Boolean(boss?.active) && torches.length === 4 && torches.every((torch) => torch.active)
+            const full = fighting && channelling && Boolean(boss?.active)
             const previousWasReference = lastWasReference
             lastWasReference = full
             if (!full) return

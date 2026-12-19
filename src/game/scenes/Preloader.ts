@@ -69,7 +69,7 @@ export class Preloader extends Scene {
         this.load.spritesheet("purple_channeling", "particles/purple_channeling.png", { frameWidth: 128 })
         this.load.spritesheet("explosive_pumpkin", "particles/explosive_pumpkin.png", { frameWidth: 256, frameHeight: 128 })
 
-        // Only torches and Banguela's orbiting flames still use the CraftPix atlas.
+        // Banguela's flaming orbs use the CraftPix atlas.
         const sequence = FIRE_SEQUENCES.torch
         this.load.atlas(sequence.key, sequence.texturePath, sequence.atlasPath)
 

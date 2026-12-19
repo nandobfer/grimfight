@@ -320,6 +320,8 @@ alive particles (`emitters / particles`). The soak report records the preset in
 
 ### Evidence GRI-25
 
+Historical measurements below include four fixed lights, removed in [GRI-172](evidence/gri-172/README.md). Current runs identify reference frames by the live boss and active beam. Compare total lights and budget use separately; combat effects can add lights even without scenery lights.
+
 Recorded on 2026-12-15 by driving the real UI with Playwright (`docs/evidence/gri-25/evidence.mjs`,
 run with `run-in-docker.sh` inside `mcr.microsoft.com/playwright:v1.65.1-noble` against the Vite
 dev server). **Before** is `origin/main` at `937c138` (no presets), checked out in a separate

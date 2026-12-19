@@ -199,17 +199,21 @@ try {
                 measure("single", [p])
                 p.destroy()
                 if (label === "lighting-mutation") return { frames, lit }
-                const torch = s.fireEffects.getChildren()[0]
-                lit.torch = [torch.x, torch.y]
-                const bolt = new Arrow(s, torch.x + 260, torch.y + 20, a).fireAtAngle(Math.PI, torch.x + 260, torch.y + 20)
-                for (let i = 0; i < 54 && bolt.scene; i++) {
-                    tick(i % 2 === 0 ? "torch" : undefined)
-                    if (!bolt.active && bolt.scene && bolt.alpha < 1 && !lit.pipeline.wall) {
-                        record("wall", [bolt])
-                        lit.fade = [bolt.alpha, bolt.x, bolt.y, bolt.frame.name]
+                const { left, top } = s.arenaBounds
+                const bolt = new Arrow(s, left + 240, top + 20, a).fireAtAngle(Math.PI, left + 240, top + 20)
+                const probe = s.lights.addLight(left, top, 150, 0xff6600, 2.5)
+                try {
+                    for (let i = 0; i < 54 && bolt.scene; i++) {
+                        tick(i % 2 === 0 ? 'lamp' : undefined)
+                        if (!bolt.active && bolt.scene && bolt.alpha < 1 && !lit.pipeline.wall) {
+                            record('wall', [bolt])
+                            lit.fade = [bolt.alpha, bolt.x, bolt.y, bolt.frame.name]
+                        }
                     }
+                } finally {
+                    s.lights.removeLight(probe)
+                    bolt.destroy()
                 }
-                bolt.destroy()
             }
             for (let i = 0; i < 8; i++) {
                 const p = shot((i * Math.PI) / 4)

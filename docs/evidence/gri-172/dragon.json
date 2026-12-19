@@ -1,0 +1,39 @@
+{
+  "casts": [
+    {
+      "tick": 329,
+      "mana": 125,
+      "max": 125,
+      "target": "skeleton",
+      "state": "fighting",
+      "remaining": 0,
+      "orbs": 2
+    },
+    {
+      "tick": 754,
+      "mana": 125,
+      "max": 125,
+      "target": "skeleton_archer",
+      "state": "fighting",
+      "remaining": 0,
+      "orbs": 2
+    }
+  ],
+  "hits": [
+    {
+      "tick": 788,
+      "enemy": "skeleton_necromancer",
+      "hp": 57.73374454783531,
+      "after": 32.696330194960105
+    },
+    {
+      "tick": 800,
+      "enemy": "skeleton_necromancer",
+      "hp": 32.696330194960105,
+      "after": 0.05795051869259993
+    }
+  ],
+  "tick": 888,
+  "state": "idle",
+  "remaining": 0
+}

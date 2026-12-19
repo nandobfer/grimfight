@@ -6,12 +6,14 @@ const { chromium } = require("playwright-core")
 
 let browser
 before(async () => {
-    browser = await chromium.launch()
+    browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 })
 after(async () => browser?.close())
 
-async function start(t, controlledPreset = -1) {
-    const context = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 720 } })
+async function start(t, controlledPreset = -1, hasTouch = true) {
+    const context = await browser.newContext({ hasTouch, viewport: { width: 1280, height: 720 } })
+    // Cold Vite module loads and software WebGL can exceed Playwright's default on shared runners.
+    context.setDefaultNavigationTimeout(90000)
     const page = await context.newPage()
     page.on("pageerror", (error) => t.diagnostic(error.stack))
     t.after(() => context.close())
@@ -41,8 +43,52 @@ async function start(t, controlledPreset = -1) {
     const startButton = page.getByRole("button", { name: /Nova Masmorra/i })
     await startButton.waitFor()
     await startButton.click()
-    await page.locator("#arena-store").waitFor()
+    await page.locator("#arena-store").waitFor({ timeout: 90000 })
     return page
+}
+
+for (const webgl of [false, true]) {
+    test(`no fixed flames or lights on scene rebuilds (webgl=${webgl})`, async t => {
+        const page = await start(t, -1, !webgl)
+        assert.equal(await page.evaluate(() => !!scene.game.renderer.gl), webgl)
+        // Keep the starter team: no signature lights or combat effects in preparation.
+        for (const index of [0, 1, 2, -1]) {
+            if (index > 0) {
+                await page.getByLabel('Open debug menu').click()
+                await page.locator('#arena-size').selectOption(String(index))
+                await page.getByRole('button', {name:'Aplicar arena'}).click()
+                await page.waitForFunction(i => scene.arena.definition === presets[i] && scene.canPrepare(), index)
+            } else if (index < 0) await page.evaluate(() => switchArena(-1))
+            const results = await page.evaluate(() => {
+                const counts = []
+                for (const theme of ['infernal-throne', 'frozen-cathedral', 'dark-dungeon']) {
+                    for (const [seed, preset] of ['high', 'normal', 'low'].entries()) {
+                        scene.graphicsQuality.setPreset(preset)
+                        scene.applyArenaTheme({theme, seed})
+                        counts.push({
+                            flames: scene.children.list.filter(o => o.texture?.key === 'fx-torch').length,
+                            lights: scene.lights.getLightCount() - scene.graphicsQuality.lightBudget.inUse,
+                            rooms: scene.textures.getTextureKeys().filter(k => k.startsWith('room:')).length,
+                        })
+                    }
+                }
+                return counts
+            })
+            for (const counts of results) assert.deepEqual(counts, { flames: 0, lights: 0, rooms: 1 })
+        }
+        await page.evaluate(() => scene.requestStartRound())
+        await page.waitForFunction(() => scene.state === 'fighting')
+        await page.keyboard.press('Escape')
+        for (const name of ['Alto', 'Econômico', 'Normal']) {
+            await page.getByRole('button', { name, exact: true }).click()
+            const counts = await page.evaluate(() => ({
+                flames: scene.children.list.filter(o => o.texture?.key === 'fx-torch').length,
+                lights: scene.lights.getLightCount() - scene.graphicsQuality.lightBudget.inUse,
+            }))
+            assert.deepEqual(counts, { flames: 0, lights: 0 })
+        }
+        await page.getByRole('button', {name:'Fechar Menu'}).click()
+    })
 }
 
 test("scene survives visual edits, twenty swaps, refusal and another tab", async (t) => {
@@ -146,10 +192,11 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
     await other.close()
 })
 
-for (const index of [0, 1, 2])
-    test(`controlled combat is identical across themes: ${index}`, async (t) => {
+for (const webgl of [false, true]) for (const index of [0, 1, 2])
+    test(`controlled combat is identical across themes: ${index} (webgl=${webgl})`, async (t) => {
         const run = async (theme) => {
-            const page = await start(t, index)
+            const page = await start(t, index, !webgl)
+            assert.equal(await page.evaluate(() => !!scene.game.renderer.gl), webgl)
             if (index) await page.evaluate((i) => switchArena(i, true), index)
             const result = await page.evaluate((theme) => {
                 const game = scene.game
@@ -189,7 +236,16 @@ for (const index of [0, 1, 2])
                         }
                     }
                 })
+                // This seeded encounter has no Banguela. Creature and projectile lights use the budget.
+                if (units.some(u => u.name === "banguela")) throw Error("Unexpected orb caster in lighting fixture")
+                function checkLighting() {
+                    const extra = scene.lights.getLightCount() - scene.graphicsQuality.lightBudget.inUse
+                    const flame = scene.children.list.some(o => o.texture?.key === "fx-torch")
+                    if (extra !== 0 || flame) throw Error(`${theme} frame ${frame}: ${extra} unbudgeted lights, flame=${flame}`)
+                }
                 scene.requestStartRound()
+                if (scene.state !== "fighting") throw Error("Combat did not start")
+                checkLighting()
                 let blocked = false
                 try {
                     scene.applyArenaTheme({ theme, seed: 4 })
@@ -199,6 +255,7 @@ for (const index of [0, 1, 2])
                 for (; frame < 3600 && !scene.canPrepare(); frame++) {
                     time += 1000 / 60
                     game.headlessStep(game.loop.now + (frame * 1000) / 60, 1000 / 60)
+                    if (scene.state === "fighting") checkLighting()
                 }
                 return {
                     initial,
@@ -444,6 +501,7 @@ test("9×8: select and swap occupied edge cells with the store open after resize
         await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y) === scene.game.canvas, from, { timeout: 4000 })
         await page.mouse.move(from.x, from.y)
         await page.mouse.down()
+        await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))
         await page.mouse.move(to.x, to.y, { steps: 10 })
         await settle(page)
         await page.mouse.up()

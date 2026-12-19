@@ -1,4 +1,7 @@
 const metals = {
+    obsidian: ["#100e29", "#645684", "#211631", "#08071c", "#a74135"],
+    frost: ["#152268", "#187ecd", "#dcffff", "#40fff0", "#206ebb"],
+    amethyst: ["#22094f", "#a327ed", "#ffe2ff", "#ac56ff", "#4224b0"],
     steel: ["#142038", "#6786aa", "#faffff", "#95c5ea", "#263f61", "#bed9fb"],
     silver: ["#240e24", "#a884a0", "#fff7df", "#edf8ff", "#63567c", "#ffcbca"],
     gold: ["#481429", "#cf5e12", "#fffda7", "#ffbd2b", "#853409", "#fff090"],

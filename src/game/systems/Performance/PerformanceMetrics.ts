@@ -85,7 +85,7 @@ export interface ResourceCounts {
     /** Modifier resource scopes (items, traits, auras) held by those creatures. */
     modifierScopes: MetricValue
     lights: MetricValue
-    /** Lights held by the FX/projectile budget of the graphics preset (torches excluded). */
+    /** Lights held by the graphics preset's dynamic light budget. */
     dynamicLights: MetricValue
     /** Display objects with at least one post pipeline (post FX such as glow) attached. */
     postFxObjects: MetricValue
