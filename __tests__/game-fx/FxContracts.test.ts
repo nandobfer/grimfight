@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { EffectVisualRegistry, arrowVisual, fireVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, soulKnifeVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EffectVisualRegistry, arrowVisual, fireVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -88,6 +88,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
         ["fx-freezing-nova", "freezing-nova"],
+        ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],
         ["fx-soul-knife", "soul-knife"], ["fx-arrow", "arrow"],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
@@ -103,7 +104,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     for (const key of ["ice1", "ice_slash"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
-it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual, ...Object.values(necromancyVisuals), soulKnifeVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual, ...Object.values(necromancyVisuals), ...Object.values(snowVisuals), soulKnifeVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
         texture = { customData, has: (name: string) => name in customData.frames }
@@ -118,7 +119,7 @@ it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Obje
     expect(sprite.setScale).toHaveBeenCalledWith(1 / customData.meta.resolution)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    expect(anims.get(key).repeat).toBe(visual.purpose === "flight" ? -1 : 0)
+    expect(anims.get(key).repeat).toBe(["flight", "storm"].includes(visual.purpose) ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
     expect(() => visual.createAnimation(sprite, { yoyo: true })).toThrow(/Conflicting/)

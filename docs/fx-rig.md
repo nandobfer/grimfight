@@ -13,6 +13,12 @@
 - O corte começa no contato, atravessa o alvo e se divide em lascas ao longo de sete quadros. A origem é (0,5; 0,75) e a escala aparente é 0,4. Só a posição acompanha o alvo, via `FxSprite`.
 - O selo mantém origem central, escala aparente 0,5 e ponto fixo por 17 quadros. Gire os traços dentro da projeção elíptica e concentre o brilho nos anéis: o sprite mantém a profundidade de FX, acima da fileira. A iluminação opcional complementa o contraste do atlas.
 
+## Jacrost (GRI-121)
+
+`parts/snow.ts` combina pó emitido em ciclos inteiros com curvas de vento e os cristais de `parts/ice.ts`. No atlas `snowball`, o núcleo gira sob o reflexo e a esteira aponta para trás. O sprite auxiliar segue a velocidade em `postupdate`; a textura `snowball-projectile-hitbox` continua independente, inclusive o deslocamento original do círculo Arcade.
+
+`protective-frost` é uma rajada em loop. `ProtectiveFrostFx` distribui as fases pela arena; a primeira faixa pertence a `perRoundFx` e o descarte de qualquer faixa encerra o conjunto. Jacrost mantém o tween, o impacto global e a interrupção. O fim do clipe não aplica estados. Contato, proteção e prisão continuam em `ColdHit`, `MagicShieldFx` e `Frozen`. [Comparação e reprodução](evidence/gri-121/README.md).
+
 ## Criar um efeito
 
 1. Crie `assets-src/fx/<id>/<id>.fx.ts` exportando `FxRigDefinition`. Veja `firehit` para um único impacto, `fireball` para loop direcional e `explosion` para fases sobrepostas. `width` e `height` são pixels do mundo; `resolution` multiplica a densidade do atlas. A âncora normalizada é o ponto colocado em `(x,y)` e a origem local dos desenhos. Oriente projéteis para a direita.

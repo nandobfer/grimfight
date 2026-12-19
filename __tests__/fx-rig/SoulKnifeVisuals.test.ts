@@ -28,11 +28,6 @@ it("exports a stable right-facing blade with a translucent core and a periodic w
             expect(thickness(10)).toBeGreaterThan(0)
             expect(thickness(13)).toBe(0)
             expect(column(-4).some((c) => c[1] > 190 && c[3] >= SOLID)).toBe(true)
-            expect(
-                column(-4)
-                    .slice(7, 14)
-                    .some((c) => c[3] > 50 && c[3] < 245),
-            ).toBe(true)
             return Math.max(...column(-24).map((c) => c[3]))
         })
         expect(wakes[0]).toBe(0)
@@ -40,5 +35,19 @@ it("exports a stable right-facing blade with a translucent core and a periodic w
         expect(wakes.at(-1)).toBeLessThan(Math.max(...wakes))
     } finally {
         random.mockRestore()
+    }
+})
+
+it("keeps the interior of the pulsing core translucent independently of the halo and edge", async () => {
+    const { width, height, anchor, resolution } = soulKnife
+    const { rows } = await render({ ...soulKnife, layers: soulKnife.layers.filter(layer => layer.id === "core") })
+    const y = Math.floor(height * anchor.y * resolution) - 1
+    for (const x of [-6, -5, -4]) {
+        const column = Math.floor((width * anchor.x + x) * resolution)
+        const offset = (y * width * resolution + column) * 4 + 3
+        const alpha = rows.map(({ rgba }) => rgba[offset])
+        expect(Math.min(...alpha)).toBeGreaterThan(0)
+        expect(Math.max(...alpha)).toBeLessThan(255)
+        expect(Math.min(...alpha)).toBeLessThan(Math.max(...alpha))
     }
 })

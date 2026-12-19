@@ -90,6 +90,7 @@ describe("Psychic Blades land on the target (GRI-68)", () => {
         freud.landAttack()
         const knife = arena.overlaps.find(o => o.projectile instanceof SoulKnife)!.projectile as SoulKnife
         const { x, y } = knife.body.velocity
+        const fire = vi.spyOn(SoulKnife.prototype, "fire")
         const start = vi.spyOn(freud, "startAttack")
         vi.spyOn(freud, "getAdjacentEnemies").mockReturnValue([near])
         freud.frozen = true
@@ -102,8 +103,26 @@ describe("Psychic Blades land on the target (GRI-68)", () => {
         near.emit("move")
         expect(freud.target === near).toBe(true)
         expect(start).toHaveBeenCalledOnce()
+        const key = arena.lastPlay(freud)!
+        const action = (["attacking1", "attacking2"] as const).find(a => key === creatureAnimationKey(name, a, freud.facing))!
+        expect(action).toBeDefined()
+        const impact = freud.getAttackAnimationImpactFrame(action)
+        const count = arena.scene.anims.get(key).frames.length
+        expect(fire).not.toHaveBeenCalled()
+        for (let index = 1; index <= count; index++) {
+            freud.emit("animationupdate", { key }, { index })
+            expect(fire).toHaveBeenCalledTimes(index < impact ? 0 : 1)
+        }
+        freud.emit("animationcomplete", { key })
+        expect(fire).toHaveBeenCalledExactlyOnceWith(near)
+        const reactive = fire.mock.contexts[0]
+        expect(reactive).not.toBe(knife)
+        expect(reactive.active).toBe(true)
+        expect(reactive.body.velocity.x).toBeCloseTo(0, 6)
+        expect(reactive.body.velocity.y).toBeCloseTo(reactive.speed, 6)
         expect(knife.body.velocity).toMatchObject({ x, y })
         expect(knife.active).toBe(true)
+        reactive.destroy()
         knife.destroy()
         if (end === "idle") arena.scene.events.emit("gamestate", "idle")
         else if (end === "refresh") freud.refreshStats()

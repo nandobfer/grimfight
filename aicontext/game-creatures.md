@@ -165,7 +165,7 @@ Sua habilidade escolhe aliados ativos priorizando menor proporção de vida e re
 ### Jacrost
 Jacrost é um personagem jogável registrado como `jacrost`, ligado às identidades de suporte, neve e controle. Ele usa `Snowball` no ataque básico à distância e participa das traits `Cleric` e `Winter`.
 
-Sua habilidade `Geada Protetora` cria uma rajada visual de névoa, neve e vento atravessando o board. No meio da animação, aliados ativos recebem escudo calculado pelo fluxo padrão de dano do caster para preservar AP atual, variação e crítico, enquanto inimigos ativos recebem `Freeze` temporário. O FX deve limpar graphic, tween e listeners ao completar, ao ser interrompido por mudança de estado ou quando Jacrost deixa o combate.
+Na `Geada Protetora`, Jacrost controla o tween e consulta os dois times, incluindo invocações, uma única vez ao cruzar o meio da conjuração. Aliados ativos recebem escudos individuais pelo cálculo padrão de AP, variação e crítico; inimigos ativos recebem `Freeze`. `ProtectiveFrostFx` posiciona rajadas do atlas conforme a arena e o progresso. A frente de neve não escolhe alvos. Interromper a conjuração libera faixas, tween, listeners e travas sem desfazer os estados já aplicados.
 
 O visual de Jacrost vem do atlas do rig de criaturas. Ele alterna os dois ataques padrão do atlas por unidade (`attackVariantAt`), sem consumir o gerador de gameplay; a `Snowball` sai no quadro de impacto que o visual ativo declara.
 

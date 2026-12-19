@@ -171,6 +171,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { LAHERCE_VOLLEY_ARROWS, LAHERCE_VOLLEY_DAMAGE_RATIO } from "../../src/game/creature/classes/LaherceVolley"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { Snowball } from "../../src/game/objects/Projectile/Snowball"
 import { EarthDrill } from "../../src/game/objects/Projectile/EarthDrill"
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
@@ -255,7 +256,10 @@ function makeScene() {
                 return { remove: () => timers.delete(timer) }
             },
         },
-        add: { existing: () => undefined },
+        add: {
+            existing: () => undefined,
+            sprite: (x: number, y: number, key: string): Phaser.GameObjects.Sprite => new Phaser.Physics.Arcade.Sprite(scene as never, x, y, key),
+        },
         physics: {
             add: {
                 existing(object: { body?: unknown }) {
@@ -488,6 +492,7 @@ describe("Projectile walls", () => {
         ["Arrow", Arrow],
         ["IceShard", IceShard],
         ["SoulKnife", SoulKnife],
+        ["Snowball", Snowball],
     ] as const)("%s that misses is discarded by the flight limit while combat goes on", (_name, Kind) => {
         const { scene, advance, live } = makeScene()
         const owner = makeOwner(scene)
@@ -504,7 +509,7 @@ describe("Projectile walls", () => {
 })
 
 describe("Projectile hits and trajectory", () => {
-    it.each([Arrow, SoulKnife])("Edno intercepts %s and releases its flight resources while the shield is still up", Kind => {
+    it.each([Arrow, Snowball, SoulKnife])("Edno intercepts %s and releases its flight resources while the shield is still up", Kind => {
         const { scene, live, recordsOf } = makeScene()
         const zone = Object.assign(new EventEmitter(), { destroy: vi.fn() })
         Object.assign(scene.add, {
@@ -516,7 +521,7 @@ describe("Projectile hits and trajectory", () => {
         const shield = new EdnoSpectralShield(edno as unknown as Creature, 1, () => {})
         const shieldOnly = live()
         const arrow = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
-        expect(arrow.anims.isPlaying).toBe(true)
+        if (arrow instanceof Arrow || arrow instanceof SoulKnife) expect(arrow.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(arrow)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
         expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
@@ -714,6 +719,32 @@ describe("Projectile light under a graphics preset switch", () => {
         Object.assign(scene, { graphicsQuality: controller })
         return controller
     }
+
+    it.each(["wall", "minion", "team", "clear"])("snowball keeps flying after light revocation until %s", async (end) => {
+        const { scene, live, recordsOf, hitWall } = makeScene()
+        const controller = await attachController(scene, "high")
+        const enemy = makeEnemy(100), owner = makeOwner(scene, [enemy])
+        const shot = new Snowball(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0)
+        owner.emit("died")
+        expect(live().lights).toBe(1)
+        controller.setPreset("low")
+        expect(live()).toMatchObject({ lights: 0, tweens: 0, updateHandlers: 1 })
+        expect(shot.active).toBe(true)
+        if (end === "wall") {
+            hitWall(shot)
+            hitWall(shot)
+            expect(scene.onHitFx).toHaveBeenCalledOnce()
+        } else if (end === "clear") scene.clearFloor()
+        else {
+            const contact = recordsOf(shot, "overlap")[end === "team" ? 0 : 1].callback
+            contact(shot, enemy)
+            contact(shot, enemy)
+            expect(owner.onAttackLand).toHaveBeenCalledWith("cold", enemy)
+            expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        }
+        expect(live()).toEqual(clean)
+        controller.dispose()
+    })
 
     it("arrows receive scene light without leasing a light across presets", async () => {
         const { scene, live } = makeScene()

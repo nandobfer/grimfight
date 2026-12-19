@@ -140,6 +140,20 @@
       "w": 1467,
       "h": 590
     },
+    "snowball": {
+      "rgba": 479232,
+      "png": 41618,
+      "json": 6334,
+      "w": 1872,
+      "h": 64
+    },
+    "protective-frost": {
+      "rgba": 1534272,
+      "png": 310153,
+      "json": 6615,
+      "w": 488,
+      "h": 786
+    },
     "soul-knife": {
       "rgba": 238928,
       "png": 36260,
@@ -148,5 +162,5 @@
       "h": 274
     }
   },
-  "includingTorch": 24758428
+  "includingTorch": 26771932
 }
