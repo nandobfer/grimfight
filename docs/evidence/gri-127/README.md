@@ -1,5 +1,27 @@
 # GRI-127 · Preparação dos Flaming Orbs
 
+## Revisão 2 · Voo e FireHit
+
+[Canvas](v2-canvas.webp) · [WebGL](v2-webgl.webp) · [Medições](v2-measurements.json). Esquerda: `5e8bf234`. Direita: correção. No passo 35 o básico causa 25 de dano normal e abre `firehit-0` no alvo. Os três disparos de Flaming Orbs mantêm 25 de dano de fogo cada, nos passos 95, 110 e 111, com um impacto por acerto. A quarta preparação é cancelada. As quatro Fireballs do Banguela voam a 65% e a da Megumin a 100%. A preparação permanece em escala integral.
+
+Reproduza com o roteiro abaixo usando os rótulos `v1` e `v2`, reiniciando o Vite entre revisões. Use `pnpm exec node docs/evidence/gri-127/compare.mjs "$out" --revision`. Se o diretório temporário pertencer a um workspace pnpm, monte também o `node_modules` compartilhado no caminho relativo correspondente no contêiner. As evidências da migração original ficam preservadas abaixo.
+
+`original` e `flights` guardam os disparos antes e depois. `first` registra o corpo no primeiro `worldstep`, e `pos` a posição do sprite no `postupdate` correspondente. Em 2× pode haver vários passos físicos no mesmo quadro. Por isso a revisão compara o primeiro passo entre versões e, separadamente, `renderedCenter` (centro geométrico após os passos do quadro) com a âncora desenhada, com tolerância de 0,000001 px. O campo `center` é o valor interno do Arcade, que arredonda as meias dimensões. `contact` é lido na entrada de `onHit`, antes da destruição. `previous` e `impacts` registram o retorno de `Game.onHitFx`, incluindo efeitos da Megumin.
+
+### Revisão adversarial · Saída e números de dano
+
+[Onze quadros consecutivos no Canvas sem luz dinâmica](exit-canvas.png), passos 66 a 76. Em cima, a troca imediata da primeira implementação a 65%; embaixo, a saída corrigida. O segundo quadro é o disparo. O sprite radial acompanha o núcleo durante os primeiros 48 px, perdendo opacidade enquanto a cauda aparece. O deslocamento vem da posição do projétil após a física. A transição termina também no contato antecipado ou descarte da rodada.
+
+Em Canvas e WebGL o roteiro lê `front.text`, `front.tintTopLeft`, visibilidade e posição do contêiner criado ou reutilizado no processamento de cada acerto. `numbers` registra a perda de vida, o número e a posição original do alvo. No básico o número é branco quente (`f2eee3`); nos orbes é vermelho (`ff6b6b`). Cada número aparece 18 px acima do alvo, com até 2 px de variação horizontal e `firehit-0` no mesmo passo e alvo.
+
+Para reproduzir os comparativos atualizados, mantenha a referência `v1`, use `exit-before` no Canvas da revisão anterior à transição e `exit-after` na correção com ambos os renderizadores. Execute `pnpm exec node docs/evidence/gri-127/compare.mjs "$out" --exit`. O contador de tweens da cena inclui as animações de texto e interface; o avanço manual dos passos não fixa o relógio interno dos tweens. O teste `EffectLifecycleFlows` verifica separadamente o descarte do sprite e da inscrição em `postupdate`.
+
+### Rodada 2 · Saída a 10×
+
+Com `combat-check.mjs exit-10x canvas`, os quatro disparos avançaram 66,67 px no primeiro quadro a 60 FPS. [Passos 49, 50 e 51](exit-10x.png): preparação, mistura e voo. No evento `render` do primeiro avanço, o orbe estava sobre o projétil com opacidade de 75% e a Fireball com 50%. No avanço seguinte, só a Fireball estava visível, a 100%. O descarte por distância aguarda um quadro misto renderizado. Contato e descarte da rodada continuam imediatos.
+
+## Migração original
+
 Base `237f453e` à esquerda e FX Rig à direita. Abra a 100%: cada metade mostra um recorte de 460 × 400 do canvas, sem redimensionamento. A GRI-172 já havia retirado as quatro tochas da arena nessa base. A chama CraftPix aparece na preparação à esquerda. Para ver também as tochas nos cantos, consulte a [captura histórica da GRI-107](../gri-107/orbs.webp). Após as capturas, a revisão retirou `fx-torch` da pré-carga e preservou os arquivos históricos.
 
 - [Canvas sem WebGL](canvas.webp) · [WebGL via SwiftShader](webgl.webp) · [Medições](measurements.json)

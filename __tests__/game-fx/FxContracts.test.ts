@@ -64,7 +64,7 @@ it.each([
     [explosionBounds, -69.125, -65, 55.3, 52],
     [fireballBounds, -4.37325, -2.80875, 8.7465, 5.6175],
 ] as const)("preserves measured Arcade bounds at arbitrary resolution: %j", (bounds, x, y, w, h) => {
-    for (const scale of [0.25, 1, 2.5]) {
+    for (const scale of [0.25, 0.65 / 2, 0.65, 1, 2.5]) {
         const sprite = { displayOriginX: 92, displayOriginY: 51, scaleX: scale, scaleY: scale, setSize: vi.fn(), setOffset: vi.fn() }
         applyFireBounds(sprite as unknown as Phaser.Physics.Arcade.Sprite, bounds)
         const [dx, dy] = sprite.setOffset.mock.calls[0],

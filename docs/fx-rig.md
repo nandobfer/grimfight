@@ -59,6 +59,8 @@ O projétil reutiliza a haste de `parts/arrow.ts` com paleta metálica e peças 
 
 ## Flaming Orbs (GRI-127)
 
+O Banguela exibe a Fireball a 65% nos dois disparos, mantendo a preparação em escala integral. O básico usa `basicAttackHitFx` para exibir `FireHit` com dano normal; Flaming Orbs já produz `FireHit` pelo tipo de dano. A cena cria o impacto uma vez por acerto, após a mitigação.
+
 `fireVisuals.flamingOrb` registra `flaming-orb` como `fx-flaming-orb` para `preparation`. O ciclo radial de 24 quadros a 30 FPS combina duas camadas de chamas tangenciais, núcleo e brasas semeadas. `FlamingOrbFx.form()` expande o sprite uma vez, preservando a escala do atlas. A luz opcional pertence à Fireball. O timer de cada preparação transfere o voo ao projétil na âncora central, independentemente do quadro. [Comparação e reprodução](evidence/gri-127/README.md).
 
 ## Flecha física direcional

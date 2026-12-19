@@ -7,8 +7,9 @@ import { Projectile } from "./Projectile"
 export class Fireball extends Projectile {
     override speed = 400
     override destroyOnWallHit = true
-    constructor(scene: Game, x: number, y: number, owner: Creature) {
+    constructor(scene: Game, x: number, y: number, owner: Creature, visualScale = 1) {
         super(scene, x, y, owner, fireVisuals.fireball.textureKey, "fire", { flipX: false, autoPlayVisual: true })
+        this.setScale(this.scaleX * visualScale, this.scaleY * visualScale)
         applyFireBounds(this, fireballBounds)
         this.addLightEffect({
             color: 0xff6600,

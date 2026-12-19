@@ -987,6 +987,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return this.combat.takeDamage(damage, attacker, type, crit, emit, source, origin)
     }
 
+    /** Optional visual replacement for a normal basic hit, independent of damage and events. */
+    get basicAttackHitFx(): DamageType | undefined {
+        return undefined
+    }
+
     onNormalHit() {
         burstBlood(this.scene, this.x, this.y)
     }

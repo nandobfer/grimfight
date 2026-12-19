@@ -74,6 +74,7 @@ describe("Banguela's rig combat visual", () => {
         for (const fireball of fireballs()) {
             expect(fireball.owner).toBe(banguela)
             expect(fireball.damageType).toBe("normal")
+            expect([fireball.scaleX, fireball.scaleY]).toEqual([0.65, 0.65])
         }
     })
 

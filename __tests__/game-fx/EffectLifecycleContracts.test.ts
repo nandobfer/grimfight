@@ -94,7 +94,7 @@ describe("Temporary effect lifecycle contracts", () => {
         })
 
         it("hands the fireball to its own lifecycle only when it fires", () => {
-            expect(prepare).toMatch(/lifetime\.release\(releaseFireball\)\s*lifetime\.dispose\(\)\s*fireball\.fire\(target, x, y\)/)
+            expect(prepare).toMatch(/lifetime\.release\(releaseFireball\)\s*lifetime\.release\(releaseOrb\)\s*lifetime\.dispose\(\)\s*fireball\.fire\(target, x, y\)/)
         })
 
         it("releases prepared orbs on Banguela death, destruction and round changes", () => {

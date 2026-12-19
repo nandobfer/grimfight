@@ -28,6 +28,10 @@ Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via
 
 Cada preparação mantém `FlamingOrbFx` fixo no ponto sorteado. O `Lifetime` reúne o sprite, o tween de formação, a Fireball oculta e o timer individual. Ao vencer o timer, `resolveBanguelaOrbTarget` exige Banguela e alvo atual ativos. Com alvo válido, a Fireball sai do `Lifetime` e parte desse ponto sob o ciclo de `Projectile`. Sem alvo, a preparação inteira é descartada. Morte ou destruição do dono, mudança de estado e `Game.onRoundDispose` cancelam preparações pendentes. A morte do dono preserva os disparos em voo. O ataque básico mantém dano `normal`.
 
+Na saída de Flaming Orbs, o sprite radial acompanha o núcleo em `postupdate` e perde opacidade conforme a Fireball avança e revela a cauda. Esse trecho visual fica ligado ao voo e termina também na destruição do projétil ou no descarte da rodada.
+
+O ataque básico e Flaming Orbs usam a mesma escala reduzida de voo. No básico, `basicAttackHitFx` troca a reação normal por `FireHit` apenas no acerto principal. Bloqueios e danos secundários seguem o tipo resolvido. O dano de fogo da habilidade já produz o impacto pelo fluxo comum de `CreatureCombat.takeDamage`.
+
 Banguela voa em todas as ações, com sombra no chão. Alterna os ataques por unidade sem consumir RNG de gameplay.
 
 ### Barbarian

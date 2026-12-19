@@ -494,21 +494,29 @@ function createBanguelaScenario(options: { abilityPower?: number; scene?: FakeSc
 }
 
 function preparedResources(scene: FakeScene) {
-    const orbs = [...scene.perRoundFx.children] as FakeSprite[]
-    const fireballs = [...scene.projectiles.children] as (FakeSprite & { light?: { x: number; y: number }; startX: number; startY: number })[]
+    const orbs = [...scene.perRoundFx.children] as (FakeSprite & { alpha: number })[]
+    const fireballs = [...scene.projectiles.children] as (FakeSprite & { alpha: number; light?: { x: number; y: number }; startX: number; startY: number })[]
     return { orbs, fireballs }
 }
 
 /** Advances the scene until every prepared orb has reached its launch moment (fired or released). */
-function runTimers(scene: FakeScene, orbs: unknown[]) {
-    for (let guard = 0; guard < 500 && orbs.some((orb) => !(orb as { destroyed: boolean }).destroyed); guard++) {
+function runTimers(scene: FakeScene, orbs: FakeSprite[]) {
+    const { fireballs } = preparedResources(scene)
+    for (let guard = 0; guard < 500 && orbs.some((orb) => !orb.destroyed); guard++) {
         scene.frame(FRAME_MS)
+        for (const p of fireballs) {
+            if (p.active) p.setPosition(p.x + p.body.velocity.x * FRAME_MS / 1000, p.y + p.body.velocity.y * FRAME_MS / 1000)
+        }
+        scene.events.emit("postupdate")
+        scene.events.emit("render")
     }
 }
 
 function expectFullyReleased(scenario: ReturnType<typeof createBanguelaScenario>) {
     const { scene, banguela, baseline, gameStateListeners } = scenario
     expect(scene.snapshot()).toEqual(baseline)
+    expect(scene.events.listenerCount("postupdate")).toBe(0)
+    expect(scene.events.listenerCount("render")).toBe(0)
     expect(EventBus.listenerCount("gamestate")).toBe(gameStateListeners)
     expect(banguela.listenerCount("died")).toBe(0)
     expect(banguela.listenerCount("destroy")).toBe(0)
@@ -564,6 +572,7 @@ describe("Banguela flaming orbs lifecycle", () => {
             const growth = scene.tweens.getTweens().filter(t => t.config.targets === orb)
             expect(growth).toHaveLength(1)
             expect(growth[0].config.scaleX).toBeGreaterThan(orb.scaleX)
+            expect(growth[0].config.scaleX).toBe(1 / fxTextures.get("fx-flaming-orb")!.customData.meta.resolution)
             expect(growth[0].config.repeat).not.toBe(-1)
         }
         scenario.game.disposeRoundResources()
@@ -678,6 +687,68 @@ describe("Banguela flaming orbs lifecycle", () => {
         expect(scenario.target.damageTaken).toHaveLength(0)
     })
 
+    it.each(["render", "contact", "round"])("keeps a blended frame when the first step exceeds the exit distance until %s", end => {
+        const scenario = createBanguelaScenario()
+        const { scene, enemies, target, game } = scenario
+        const { orbs, fireballs } = preparedResources(scene)
+        scene.frame(Math.max(...scene.time.timers.map(t => t.due)))
+        const [shot] = fireballs
+        const [orb] = orbs
+        const velocity = { x: shot.body.velocity.x, y: shot.body.velocity.y }
+        const advance = (frames: number) => {
+            const seconds = frames * 10 / 60
+            shot.setPosition(shot.startX + velocity.x * seconds, shot.startY + velocity.y * seconds)
+            scene.events.emit("postupdate")
+            expect(shot.body.velocity).toMatchObject(velocity)
+        }
+        for (const frames of [1, 2]) {
+            advance(frames)
+            expect(orb).toMatchObject({ active: true, visible: true, x: shot.x, y: shot.y })
+            for (const alpha of [orb.alpha, shot.alpha]) {
+                expect(alpha).toBeGreaterThan(0)
+                expect(alpha).toBeLessThan(1)
+            }
+        }
+        if (end === "render") {
+            scene.events.emit("render")
+            advance(3)
+            expect(orb.destroyed).toBe(true)
+            expect(shot.alpha).toBe(1)
+        }
+        if (end === "round") game.disposeRoundResources()
+        else scene.world.overlap(enemies, target)
+        expect(target.damageTaken).toHaveLength(end === "round" ? 0 : fireballs.length)
+        expectFullyReleased(scenario)
+    })
+
+    it("crossfades at the moving core and releases the radial sprite after takeoff", () => {
+        const scenario = createBanguelaScenario()
+        const { scene, enemies, target } = scenario
+        const { orbs, fireballs } = preparedResources(scene)
+        scene.frame(Math.max(...scene.time.timers.map(t => t.due)))
+        for (const distance of [0, 8, 24, 64]) {
+            const previous = fireballs.map(p => p.alpha)
+            for (const p of fireballs) p.setPosition(p.startX, p.startY - distance)
+            scene.events.emit("postupdate")
+            for (const [i, p] of fireballs.entries()) {
+                const orb = orbs[i]
+                if (distance > 0) expect(p.alpha).toBeGreaterThan(previous[i])
+                if (distance === 64) {
+                    expect(p.alpha).toBe(1)
+                    expect(orb.destroyed).toBe(true)
+                } else {
+                    expect(orb).toMatchObject({ active: true, visible: true, x: p.x, y: p.y })
+                    expect(orb.alpha).toBeGreaterThan(0)
+                    expect(p.alpha).toBeLessThan(1)
+                    expect(orb.alpha + p.alpha).toBeGreaterThanOrEqual(1)
+                }
+            }
+            scene.events.emit("render")
+        }
+        scene.world.overlap(enemies, target)
+        expectFullyReleased(scenario)
+    })
+
     it("fires every orb at a valid target and hands each fireball to its own lifecycle", () => {
         const scenario = createBanguelaScenario()
         const { scene, enemies, target, baseline } = scenario
@@ -687,6 +758,7 @@ describe("Banguela flaming orbs lifecycle", () => {
 
         expect(orbs.every((orb) => (orb as { destroyed: boolean }).destroyed)).toBe(true)
         expect(fireballs.every((fireball) => fireball.active && fireball.visible && fireball.body.velocity.x > 0)).toBe(true)
+        for (const shot of fireballs) expect([shot.scaleX, shot.scaleY]).toEqual([0.65, 0.65])
         expect(scene.perRoundFx.children.size).toBe(baseline.perRoundFx)
         expect(scenario.banguela.listenerCount("died")).toBe(0)
 
