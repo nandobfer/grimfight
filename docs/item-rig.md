@@ -36,3 +36,15 @@ Revisar no [jogo e na folha de contato](evidence/gri-111/README.md). Verificar v
 Em `assets-src/items/blades/`, cada equipamento combina peças locais na origem da guarda. `forged(metal, outline, edge, spine, inlay)` recebe três caminhos SVG (contorno, fio iluminado e espinha sombreada) e um fragmento de incrustação. `crescent(metal, side, reach)` espelha um fio recortado com `side` igual a 1 ou −1 e ajusta o alcance longitudinal. Combine dois com comprimentos diferentes para manter o vão visível na redução.
 
 `wingGuard(metal, span, left, right)` controla a largura e a elevação de cada braço. `engraving(path, color, width)` contorna as runas ou entalhes para separá-los do metal. `energyArc(path, color, width)` sobrepõe halo, faixa e fio de luz. Os materiais `obsidian`, `amethyst` e `frost` usam a mesma iluminação dos pilotos. Mantenha os brilhos decorativos separados da peça principal para conferir a [silhueta e a leitura no jogo](evidence/gri-160/README.md).
+
+## Arcos e bestas — GRI-161
+
+Em `assets-src/items/pilots/`, os quatro rigs usam o mesmo referencial local: o projétil aponta para cima, as pontas dos braços ficam em `(±span, 0)` e a corda encontra a haste em `(0, draw)`. Aplique rotação, escala e deslocamento ao conjunto. Exemplo de composição, com as funções de `rig/strings.ts`, `rig/bows.ts` e `rig/arrows.ts`:
+
+```ts
+const frame = { span: 51, draw: 43 }
+const svg = string(frame) + bow({ ...frame, bend: 23, thickness: 9, material: 'yew', edge: '#ffdd83' })
+    + arrow(frame, 'leaf', 96, 4, '#ffac36')
+```
+
+`bend` desloca a empunhadura para cima, `thickness` dá massa aos braços, `hook` curva as pontas e `laminated` acrescenta lâminas sobrepostas. Para a besta use `crossbow(frame)` de `rig/crossbows.ts`, que inclui trilho, coronha e braços em metal `marine`. `arrow` recebe o encaixe, ponta (`leaf`, `crescent`, `bolt` ou `harpoon`), comprimento, largura da haste e cor. O arpão dispensa penas. Reserve a primeira peça para a arma inteira e separe o brilho em outra para a [comparação das silhuetas](evidence/gri-161/README.md).

@@ -8,5 +8,6 @@ import { validate } from "../../scripts/item-rig/validate.ts"
 it.each(Object.keys(itemRigs))("renders %s reproducibly from its rig", async key => {
     const expected = await render(itemRigs[key])
     await validate(expected, await render(itemRigs[key]))
+    await validate(expected, readFileSync(`public/assets/items/${key}.png`))
     expect(expected.equals(await normalize(readFileSync(`assets-src/items/legacy/${key}.png`)))).toBe(false)
 })
