@@ -17,6 +17,8 @@ import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
 import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
 import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
 import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-rim.fx.ts"
+import { snowball } from "../../assets-src/fx/snowball/snowball.fx.ts"
+import { protectiveFrost } from "../../assets-src/fx/protective-frost/protective-frost.fx.ts"
 
 import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
 
@@ -41,4 +43,6 @@ export const effects = [
     icespike,
     froststrikeRim,
     freezingNova,
+    snowball,
+    protectiveFrost,
 ]
