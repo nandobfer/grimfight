@@ -84,7 +84,12 @@ it("preloads registered atlases once through the scene, never the retired sheets
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
+    expect(requests().filter(([, key]) => key === "fx-torch")).toEqual([
+        ["atlas", "fx-torch", "particles/fire/torch.png", "particles/fire/torch.json"],
+    ])
+    cached.add("fx-torch")
     for (const [key, id] of [
+        ["fx-flaming-orb", "flaming-orb"],
         ["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
         ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
@@ -128,7 +133,7 @@ it.each([
     expect(sprite.setScale).toHaveBeenCalledWith(1 / customData.meta.resolution)
     expect(visual.createAnimation(sprite)).toBe(key)
     expect(anims.createCalls).toBe(1)
-    expect(anims.get(key).repeat).toBe(["flight", "storm"].includes(visual.purpose) ? -1 : 0)
+    expect(anims.get(key).repeat).toBe(["flight", "storm", "preparation"].includes(visual.purpose) ? -1 : 0)
     expect(anims.get(key).frameRate).toBe(customData.clips.play.fps)
     expect(anims.get(key).frames.map((f) => f.textureFrame)).toEqual(customData.animations.play)
     expect(() => visual.createAnimation(sprite, { yoyo: true })).toThrow(/Conflicting/)

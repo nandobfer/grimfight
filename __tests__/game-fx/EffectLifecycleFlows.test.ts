@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ArcadeWorldMirror, TweenManagerMirror } from "../support/phaserTimingMirrors"
-import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
+import { FakeEmitter, FakeGroup, FakeScene, type FakeSprite } from "../support/fakePhaser"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { fxTextures } from "../support/fxTextures"
+import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 
 const freezes = vi.hoisted(() => [] as { target: unknown; duration: number }[])
 
@@ -459,9 +460,11 @@ describe("Game combat clock wiring", () => {
     })
 })
 
-function createBanguelaScenario(options: { abilityPower?: number } = {}) {
-    const scene = new FakeScene()
+function createBanguelaScenario(options: { abilityPower?: number; scene?: FakeScene } = {}) {
+    const scene = options.scene ?? new FakeScene()
     const enemies = createTeam()
+    const game = createGame(scene, enemies, "victory")
+    Object.assign(scene, { onRoundDispose: game.onRoundDispose.bind(game) })
     const target = new FakeUnit(scene, 300, 0)
     Object.assign(scene, { anims: new FakeAnimationManager(), textures: fxTextures })
     enemies.add(target)
@@ -486,12 +489,12 @@ function createBanguelaScenario(options: { abilityPower?: number } = {}) {
     const gameStateListeners = EventBus.listenerCount("gamestate")
     banguela.castAbility()
 
-    return { scene, enemies, target, banguela, baseline, gameStateListeners }
+    return { scene, game, enemies, target, banguela, baseline, gameStateListeners }
 }
 
 function preparedResources(scene: FakeScene) {
-    const orbs = [...scene.perRoundFx.children]
-    const fireballs = [...scene.projectiles.children] as { active: boolean; visible: boolean; destroyed: boolean; body: { velocity: { x: number } } }[]
+    const orbs = [...scene.perRoundFx.children] as FakeSprite[]
+    const fireballs = [...scene.projectiles.children] as (FakeSprite & { light?: { x: number; y: number }; startX: number; startY: number })[]
     return { orbs, fireballs }
 }
 
@@ -508,24 +511,114 @@ function expectFullyReleased(scenario: ReturnType<typeof createBanguelaScenario>
     expect(EventBus.listenerCount("gamestate")).toBe(gameStateListeners)
     expect(banguela.listenerCount("died")).toBe(0)
     expect(banguela.listenerCount("destroy")).toBe(0)
+    expect(Reflect.get(scenario.game, "roundLifetime")?.size ?? 0).toBe(0)
 }
 
 describe("Banguela flaming orbs lifecycle", () => {
-    it("prepares orbs with light, rotation and a hidden fireball each", () => {
-        const { scene, baseline } = createBanguelaScenario()
+    it("allocates nothing for an empty volley", () => {
+        expectFullyReleased(createBanguelaScenario({ abilityPower: 0 }))
+    })
+
+    it("forms each stationary sprite with only its hidden projectile's light", () => {
+        const scenario = createBanguelaScenario()
+        const { scene, baseline } = scenario
         const { orbs, fireballs } = preparedResources(scene)
 
         expect(orbs.length).toBeGreaterThan(0)
         expect(fireballs).toHaveLength(orbs.length)
         expect(fireballs.every((fireball) => !fireball.active && !fireball.visible)).toBe(true)
-        expect(scene.snapshot().lights).toBeGreaterThan(baseline.lights)
-        expect(scene.snapshot().tweens).toBeGreaterThan(baseline.tweens)
+        expect(scene.snapshot().lights - baseline.lights).toBe(orbs.length)
+        for (const [i, orb] of orbs.entries()) {
+            expect(orb.texture).toBe("fx-flaming-orb")
+            expect(orb.body).toBeUndefined()
+            expect(fireballs[i].light).toMatchObject({ x: orb.x, y: orb.y })
+            const growth = scene.tweens.getTweens().filter(t => t.config.targets === orb)
+            expect(growth).toHaveLength(1)
+            expect(growth[0].config.scaleX).toBeGreaterThan(orb.scaleX)
+            expect(growth[0].config.repeat).not.toBe(-1)
+        }
+        scenario.game.disposeRoundResources()
+        scenario.game.disposeRoundResources()
+        scene.frame(10000)
+        expectFullyReleased(scenario)
+    })
+
+    it("keeps all charges and launches when the budget runs out and remaining lights are revoked", () => {
+        const scene = new FakeScene()
+        const quality = new GraphicsQualityController({
+            capabilities: { webgl: true }, bus: new FakeEmitter(),
+            storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+            lights: { add: () => scene.lights.addLight(), remove: light => scene.lights.removeLight(light as never) },
+        })
+        Object.assign(scene, { graphicsQuality: quality })
+        const scenario = createBanguelaScenario({ scene, abilityPower: 400 })
+        const { orbs, fireballs } = preparedResources(scene)
+        expect(orbs.length).toBeGreaterThan(quality.profile.lights.maxDynamicLights)
+        expect(scene.lights.active.size).toBe(quality.profile.lights.maxDynamicLights)
+        quality.setPreset("low")
+        expect(scene.lights.active.size).toBe(0)
+        expect(orbs.every(o => o.active && o.visible)).toBe(true)
+        expect(fireballs.every(p => !p.light)).toBe(true)
+        runTimers(scene, orbs)
+        scene.world.overlap(scenario.enemies, scenario.target)
+        expect(scenario.target.damageTaken).toHaveLength(orbs.length)
+        expectFullyReleased(scenario)
+        quality.dispose()
+    })
+
+    it.each(["death", "retarget"])("keeps individual origins and deadlines through speed change and %s", (event) => {
+        const draws = vi.spyOn(Phaser.Math, "FloatBetween")
+        let index = 0
+        draws.mockImplementation((min, max) => {
+            const draw = index++
+            if (draw < 2) return min
+            return draw % 2 ? max : (min + max) / 2
+        })
+        const scenario = createBanguelaScenario()
+        draws.mockRestore()
+        const { scene, banguela, enemies, target } = scenario
+        const { orbs, fireballs } = preparedResources(scene)
+        expect(index).toBe(2 * orbs.length)
+        const positions = orbs.map(o => [o.x, o.y])
+        expect(positions[0]).not.toEqual(positions[1])
+        const [first, last] = scene.time.timers.map(t => t.due)
+        expect(last).toBeGreaterThan(first)
+        expect(scene.tweens.getTweens().find(t => t.config.targets === orbs[0])!.config.duration).toBeLessThan(first)
+        banguela.x += 500
+        scene.frame(first - 1)
+        expect(fireballs.every(p => !p.active)).toBe(true)
+        expect(orbs.map(o => [o.x, o.y])).toEqual(positions)
+        scene.frame(1)
+        expect(fireballs.filter(p => p.active)).toEqual([fireballs[0]])
+        expect([fireballs[0].startX, fireballs[0].startY]).toEqual(positions[0])
+        const replacement = new FakeUnit(scene, -300, 0)
+        enemies.add(replacement)
+        if (event === "death") {
+            banguela.active = false
+            banguela.emit("died")
+        } else Object.assign(banguela, { target: replacement })
+        scene.setGameSpeed(2)
+        scene.frame((last - first - 2) / 2)
+        expect(fireballs.filter(p => p.active)).toHaveLength(1)
+        scene.frame(1)
+        expect(fireballs[0].active).toBe(true)
+        for (const [i, p] of fireballs.entries()) {
+            if (!i) continue
+            if (event === "death") expect(p.destroyed).toBe(true)
+            else {
+                expect([p.startX, p.startY]).toEqual(positions[i])
+                expect(p.body.velocity.x).toBeLessThan(0)
+            }
+        }
+        scene.world.overlap(enemies, event === "death" ? target : replacement)
+        expect((event === "death" ? target : replacement).damageTaken).toHaveLength(event === "death" ? 1 : orbs.length)
+        expectFullyReleased(scenario)
     })
 
     it.each([
         ["the target is removed", (s: ReturnType<typeof createBanguelaScenario>) => (s.banguela.target = undefined)],
         ["the target becomes inactive", (s: ReturnType<typeof createBanguelaScenario>) => (s.target.active = false)],
-    ])("releases orb, light, rotation and hidden fireball without firing when %s", (_label, loseTarget) => {
+    ])("releases formation and hidden fireball without firing when %s", (_label, loseTarget) => {
         const scenario = createBanguelaScenario()
         const { orbs, fireballs } = preparedResources(scenario.scene)
 

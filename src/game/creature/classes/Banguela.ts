@@ -1,4 +1,4 @@
-import { FireEffect } from "../../fx/FireEffect"
+import { FlamingOrbFx } from "../../fx/FlamingOrbFx"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
@@ -50,7 +50,7 @@ export class Banguela extends AlternatingAttackCharacter {
     }
 
     /**
-     * Each prepared orb owns its spinning sprite, light, rotation tween, hidden fireball and
+     * Each prepared orb owns its charge sprite, growth tween, hidden fireball and
      * launch timer. If the target is lost, Banguela dies or the round ends before launch,
      * everything is released without firing.
      */
@@ -68,16 +68,17 @@ export class Banguela extends AlternatingAttackCharacter {
             target.takeDamage(value, this, "fire", crit, true, this.abilityName)
         }
 
-        const orb = new FireEffect(this.scene, x, y)
-        orb.setApparentScale(0.075)
-        orb.setOrigin(0.5, 0.5)
+        const orb = new FlamingOrbFx(this.scene, x, y)
+        orb.setDepth(fireball.depth)
+        fireball.light?.setPosition(x, y)
         this.scene.perRoundFx.add(orb)
         lifetime.add(() => {
             this.scene?.perRoundFx?.remove(orb, false, false)
             orb.destroy(true)
         })
 
-        lifetime.addTween(this.scene.tweens.add({ targets: orb, duration: 45, angle: 360, repeat: -1, yoyo: false }))
+        lifetime.addTween(orb.form())
+        lifetime.add(this.scene.onRoundDispose(() => lifetime.dispose()))
 
         lifetime.addTimer(
             this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 1200), () => {

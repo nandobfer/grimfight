@@ -78,9 +78,9 @@ export class Preloader extends Scene {
         this.load.spritesheet("explosive_pumpkin", "particles/explosive_pumpkin.png", { frameWidth: 256, frameHeight: 128 })
         this.loadHealFx()
 
-        // Banguela's flaming orbs use the CraftPix atlas.
+        // Keep the historical FireEffect available separately from the registered orb.
         const sequence = FIRE_SEQUENCES.torch
-        this.load.atlas(sequence.key, sequence.texturePath, sequence.atlasPath)
+        if (!this.textures.exists(sequence.key)) this.load.atlas(sequence.key, sequence.texturePath, sequence.atlasPath)
 
         this.textures.exists("parry") ||
             (() => {

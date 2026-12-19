@@ -1,5 +1,5 @@
 /**
- * Historical CraftPix export manifest. Only Banguela's orb sequence is still loaded.
+ * Historical CraftPix export manifest. Only the legacy FireEffect texture is still loaded.
  * The flight and impact clips now come from the FX rig via EffectVisualRegistry.
  *
  * Phaser-free: used by the Preloader, the FX classes, the offline generator

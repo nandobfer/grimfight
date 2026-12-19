@@ -33,6 +33,7 @@ import { holyShield } from '../../assets-src/fx/holy-shield/holy-shield.fx.ts'
 import { holyShieldAura } from '../../assets-src/fx/holy-shield-aura/holy-shield-aura.fx.ts'
 import { holySwords } from '../../assets-src/fx/holy-swords/holy-swords.fx.ts'
 import { holyCross } from '../../assets-src/fx/holy-cross/holy-cross.fx.ts'
+import { flamingOrb } from "../../assets-src/fx/flaming-orb/flaming-orb.fx.ts"
 export const effects = [
     fireball,
     firehit,
@@ -67,4 +68,5 @@ export const effects = [
     holyShieldAura,
     holySwords,
     holyCross,
+    flamingOrb,
 ]

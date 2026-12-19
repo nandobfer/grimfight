@@ -26,7 +26,7 @@ Banguela é um personagem jogável registrado como `banguela`. Ele usa `Fireball
 
 Cada fireball da habilidade define seu próprio `onHit`, aplica dano de fogo via cálculo padrão de dano e destrói o projétil ao acertar. Os orbes entram no grupo de FX por rodada para limpeza junto ao combate.
 
-Cada orbe preparado tem um `Lifetime` próprio (`src/game/tools/Lifetime.ts`) que reúne o sprite do orbe com sua luz, o tween de rotação, o fireball ainda oculto e o timer de disparo. No momento do disparo, `resolveBanguelaOrbTarget` (`BanguelaOrbs.ts`, sem Phaser) exige Banguela ativo e alvo atual ativo: sem isso o orbe é liberado inteiro sem disparar. Com alvo válido, o fireball sai do `Lifetime` e passa a seguir o ciclo de `Projectile`, enquanto orbe, rotação e timer são liberados. A morte ou destruição de Banguela e qualquer mudança de estado da rodada (vitória, derrota, volta a `idle`) também liberam os orbes ainda não disparados; fireballs já disparados seguem normalmente.
+Cada preparação mantém `FlamingOrbFx` fixo no ponto sorteado. O `Lifetime` reúne o sprite, o tween de formação, a Fireball oculta e o timer individual. Ao vencer o timer, `resolveBanguelaOrbTarget` exige Banguela e alvo atual ativos. Com alvo válido, a Fireball sai do `Lifetime` e parte desse ponto sob o ciclo de `Projectile`. Sem alvo, a preparação inteira é descartada. Morte ou destruição do dono, mudança de estado e `Game.onRoundDispose` cancelam preparações pendentes. A morte do dono preserva os disparos em voo. O ataque básico mantém dano `normal`.
 
 Banguela voa em todas as ações, com sombra no chão. Alterna os ataques por unidade sem consumir RNG de gameplay.
 

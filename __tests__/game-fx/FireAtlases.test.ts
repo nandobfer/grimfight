@@ -116,7 +116,7 @@ describe("fire atlases integrity", () => {
         expect(FIRE_SEQUENCES.fireHit.frameCount).toBeLessThan(readdirSync(join(root, FIRE_SEQUENCES.fireHit.sourceDir)).length)
     })
 
-    it("an alternative apparent scale (Banguela orb) is compensated proportionally", () => {
+    it("an alternative legacy flame scale is compensated proportionally", () => {
         const torch = FIRE_SEQUENCES.torch
         const half = fireSpriteScale(torch, torch.displayScale / 2)
         const full = fireSpriteScale(torch)
@@ -227,10 +227,10 @@ describe("fire textures source contracts", () => {
         expect(offenders).toEqual([])
     })
 
-    it("fire classes use the atlas manifest and Banguela keeps the orb apparent scale", () => {
+    it("keeps the historical flame separate from Banguela's charge", () => {
         expect(read("src/game/fx/FireEffect.ts")).toContain("FIRE_SEQUENCES.torch")
         const banguela = read("src/game/creature/classes/Banguela.ts")
-        expect(banguela).toContain("orb.setApparentScale(")
-        expect(banguela).not.toContain("orb.setScale(")
+        expect(banguela).not.toMatch(/FireEffect|setApparentScale/)
+        expect(banguela).toContain("new FlamingOrbFx(")
     })
 })
