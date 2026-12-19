@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "antonio-egg-0": {
+      "frame": {
+        "x": 38,
+        "y": 77,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-1": {
+      "frame": {
+        "x": 2,
+        "y": 77,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-2": {
+      "frame": {
+        "x": 21,
+        "y": 53,
+        "w": 16,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 16,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-3": {
+      "frame": {
+        "x": 2,
+        "y": 53,
+        "w": 17,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 17,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-4": {
+      "frame": {
+        "x": 2,
+        "y": 28,
+        "w": 18,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 18,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 18,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 18,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-6": {
+      "frame": {
+        "x": 22,
+        "y": 2,
+        "w": 18,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 18,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-7": {
+      "frame": {
+        "x": 42,
+        "y": 2,
+        "w": 18,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 18,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-8": {
+      "frame": {
+        "x": 22,
+        "y": 28,
+        "w": 18,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 18,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-9": {
+      "frame": {
+        "x": 42,
+        "y": 28,
+        "w": 17,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 17,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-10": {
+      "frame": {
+        "x": 39,
+        "y": 53,
+        "w": 16,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 16,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "antonio-egg-11": {
+      "frame": {
+        "x": 20,
+        "y": 77,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 28,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "antonio-egg-0",
+      "antonio-egg-1",
+      "antonio-egg-2",
+      "antonio-egg-3",
+      "antonio-egg-4",
+      "antonio-egg-5",
+      "antonio-egg-6",
+      "antonio-egg-7",
+      "antonio-egg-8",
+      "antonio-egg-9",
+      "antonio-egg-10",
+      "antonio-egg-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 14,
+      "loop": true,
+      "phases": [
+        [
+          "swell",
+          0
+        ],
+        [
+          "settle",
+          0.5
+        ]
+      ],
+      "duration": 857.1428571428571
+    }
+  },
+  "meta": {
+    "id": "antonio-egg",
+    "version": 1,
+    "seed": 141,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 62,
+      "h": 99
+    },
+    "logical": {
+      "w": 14,
+      "h": 16
+    },
+    "uniqueFrames": 12
+  }
+}

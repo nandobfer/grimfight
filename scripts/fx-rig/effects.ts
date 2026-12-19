@@ -13,6 +13,7 @@ import { lightninghit } from "../../assets-src/fx/lightninghit/lightninghit.fx.t
 import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
 import { darkSlash } from "../../assets-src/fx/dark-slash/dark-slash.fx.ts"
+import { darkCleave } from "../../assets-src/fx/dark-cleave/dark-cleave.fx.ts"
 import { magicCircle } from "../../assets-src/fx/magic-circle/magic-circle.fx.ts"
 import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
 import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
@@ -63,6 +64,20 @@ import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-
 import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
 import { sauloPoisonGas } from '../../assets-src/fx/saulo-poison-gas/saulo-poison-gas.fx.ts'
 import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/saulo-poison-gas-front.fx.ts'
+import { shadowDeparture } from '../../assets-src/fx/shadow-step-departure/shadow-step-departure.fx.ts'
+import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-step-arrival.fx.ts'
+import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
+import { spectralShield } from '../../assets-src/fx/edno-spectral-shield/edno-spectral-shield.fx.ts'
+import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-spectral-impact.fx.ts'
+import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
+import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
+import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
+import { die1 } from '../../assets-src/fx/sorita-dice-1/sorita-dice-1.fx.ts'
+import { die2 } from '../../assets-src/fx/sorita-dice-2/sorita-dice-2.fx.ts'
+import { die3 } from '../../assets-src/fx/sorita-dice-3/sorita-dice-3.fx.ts'
+import { die4 } from '../../assets-src/fx/sorita-dice-4/sorita-dice-4.fx.ts'
+import { die5 } from '../../assets-src/fx/sorita-dice-5/sorita-dice-5.fx.ts'
+import { die6 } from '../../assets-src/fx/sorita-dice-6/sorita-dice-6.fx.ts'
 import { smallFlask } from '../../assets-src/fx/maricuri-flask-small/maricuri-flask-small.fx.ts'
 import { largeFlask } from '../../assets-src/fx/maricuri-flask-large/maricuri-flask-large.fx.ts'
 import { smallBurst } from '../../assets-src/fx/maricuri-burst-small/maricuri-burst-small.fx.ts'
@@ -84,6 +99,7 @@ export const effects = [
     magicShield,
     darkSlash,
     magicCircle,
+    darkCleave,
     froststrike,
     froststrikeWide,
     icespike,
@@ -119,5 +135,10 @@ export const effects = [
     serpentHead, serpentBody, serpentTail, serpentSplash,
     sauloPoisonGas,
     sauloPoisonGasFront,
+    shadowDeparture, shadowArrival,
+    whirlwind,
+    spectralShield, spectralImpact,
+    antonioEgg, antonioHatch, antonioAntling,
+    die1, die2, die3, die4, die5, die6,
     smallFlask, largeFlask, smallBurst, largeBurst, maricuriGas,
 ]

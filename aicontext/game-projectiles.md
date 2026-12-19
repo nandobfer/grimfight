@@ -1,5 +1,9 @@
 # Game Projectiles
 
+### Interceptação pela égide de Edno
+
+O overlap da zona única com `scene.projectiles` identifica a zona pela referência em qualquer ordem. Disparos do time protegido e de suas invocações atravessam. Para um disparo hostil, `Game.onHitFx` recebe o contato elemental de `projectileContactPosition`; `EdnoSpectralImpactFx` mostra um clarão na borda mais próxima do centro físico, preservando o contato de entrada nos ricochetes sagrados. A projeção é apenas visual. O disparo libera seus recursos por `destroy(true)` no próprio passo, mesmo se o feedback falhar. O clarão pode concluir após a expiração da zona e é removido no descarte da rodada.
+
 O alcance de segurança do voo considera a diagonal de mundo da [arena](game-arena.md), independentemente do zoom.
 
 ## Features
@@ -87,7 +91,7 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 
 ### Types Of Projectiles
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.
-*   **Piercing slash:** `DarkCleave` usa uma textura de meia-lua gerada por `Graphics` no preload. A colisão varre o deslocamento entre frames, limita o percurso à primeira parede e aplica o fluxo de dano da habilidade de Clover uma única vez por inimigo ou minion. A morte do alvo original não interrompe o voo; encerramento de combate, morte ou destruição do dono e shutdown da cena limpam o disparo.
+*   **Piercing slash:** `DarkCleave` toca `necromancyVisuals.cleave` em loop. `configureDarkCleave` preserva o círculo Arcade original para interceptação externa, inclusive seu deslocamento em relação à âncora. A colisão com criaturas varre o deslocamento entre frames, limita o percurso à primeira parede e aplica o fluxo de dano da habilidade de Clover uma única vez por inimigo ou minion. A morte do alvo original não interrompe o voo; encerramento de combate, morte ou destruição do dono e shutdown da cena limpam o disparo e seu rastro.
 *   **Snowball:** o `Projectile` invisível mantém textura física própria e o contato frio. O sprite do FX Rig recebe a iluminação da cena, segue a origem após o passo Arcade e aponta no sentido da velocidade. Giro e pó já estão no atlas. `ProjectileLifecycle` libera o sprite, o listener de `postupdate` e a iluminação ao fim do voo, mesmo quando o conjurador já morreu.
 *   **Bounce:** `HolyShield` consulta `getRemainingTargets()` após o impacto, redireciona o voo para o inimigo ativo mais próximo e desconta um ricochete.
 *   **Eletricidade:** a cadeia de Statikk e Rodolfo é instantânea, sem corpo de projétil (ver `game-creatures.md`). `Game.onHitFx` centraliza `LightningHit` para as fontes elétricas. O clarão pertence a `perRoundFx` e não resolve dano.

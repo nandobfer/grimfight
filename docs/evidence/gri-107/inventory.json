@@ -105,6 +105,13 @@
       "w": 192,
       "h": 1782
     },
+    "dark-cleave": {
+      "rgba": 886032,
+      "png": 100795,
+      "json": 6455,
+      "w": 378,
+      "h": 586
+    },
     "froststrike": {
       "rgba": 1649472,
       "png": 305182,
@@ -427,6 +434,104 @@
       "w": 234,
       "h": 167
     },
+    "shadow-step-departure": {
+      "rgba": 598496,
+      "png": 168901,
+      "json": 5287,
+      "w": 1268,
+      "h": 118
+    },
+    "shadow-step-arrival": {
+      "rgba": 655936,
+      "png": 146279,
+      "json": 4434,
+      "w": 592,
+      "h": 277
+    },
+    "iago-whirlwind": {
+      "rgba": 586976,
+      "png": 217272,
+      "json": 5077,
+      "w": 332,
+      "h": 442
+    },
+    "edno-spectral-shield": {
+      "rgba": 448944,
+      "png": 125288,
+      "json": 6714,
+      "w": 282,
+      "h": 398
+    },
+    "edno-spectral-impact": {
+      "rgba": 78080,
+      "png": 18135,
+      "json": 4076,
+      "w": 305,
+      "h": 64
+    },
+    "antonio-egg": {
+      "rgba": 24552,
+      "png": 7677,
+      "json": 4926,
+      "w": 62,
+      "h": 99
+    },
+    "antonio-hatch": {
+      "rgba": 89024,
+      "png": 24350,
+      "json": 4373,
+      "w": 104,
+      "h": 214
+    },
+    "antonio-antling": {
+      "rgba": 33376,
+      "png": 8323,
+      "json": 3560,
+      "w": 149,
+      "h": 56
+    },
+    "sorita-dice-1": {
+      "rgba": 581584,
+      "png": 108502,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-2": {
+      "rgba": 581584,
+      "png": 110990,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-3": {
+      "rgba": 581584,
+      "png": 113831,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-4": {
+      "rgba": 581584,
+      "png": 116419,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-5": {
+      "rgba": 581584,
+      "png": 119036,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-6": {
+      "rgba": 1076544,
+      "png": 242872,
+      "json": 10441,
+      "w": 534,
+      "h": 504
+    },
     "maricuri-flask-small": {
       "rgba": 521472,
       "png": 109522,
@@ -463,5 +568,5 @@
       "h": 735
     }
   },
-  "runtimeRgba": 40522460
+  "runtimeRgba": 47908340
 }

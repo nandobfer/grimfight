@@ -1,0 +1,310 @@
+[
+  {
+    "id": "before-canvas-single",
+    "peaks": {
+      "ants": 4,
+      "sprites": 0,
+      "lights": 0,
+      "tweens": 16,
+      "listeners": 1
+    },
+    "residue": 0,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 54.82565441888259
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 50,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 18.23963636365804
+      },
+      "p95": {
+        "status": "measured",
+        "value": 17
+      },
+      "p99": {
+        "status": "measured",
+        "value": 69.89999999850988
+      },
+      "max": {
+        "status": "measured",
+        "value": 127
+      },
+      "samples": 275
+    },
+    "phases": {
+      "logic": {
+        "average": {
+          "status": "measured",
+          "value": 0.43963636384768917
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.8000000044703484
+        }
+      },
+      "physics": {
+        "average": {
+          "status": "measured",
+          "value": 0.10363636379892176
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.20000000298023224
+        }
+      },
+      "renderCpu": {
+        "average": {
+          "status": "measured",
+          "value": 0.5221818181330508,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.7000000029802322,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        }
+      },
+      "gpu": {
+        "status": "unavailable",
+        "reason": "GPU timing is not exposed to the page; use the DevTools Performance GPU track"
+      }
+    }
+  },
+  {
+    "id": "after-canvas-single",
+    "peaks": {
+      "ants": 4,
+      "sprites": 9,
+      "lights": 0,
+      "tweens": 16,
+      "listeners": 2
+    },
+    "residue": 0,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 50.46334526103312
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 49.75,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 19.816363636363636
+      },
+      "p95": {
+        "status": "measured",
+        "value": 55
+      },
+      "p99": {
+        "status": "measured",
+        "value": 98.79999999701977
+      },
+      "max": {
+        "status": "measured",
+        "value": 174.39999999850988
+      },
+      "samples": 275
+    },
+    "phases": {
+      "logic": {
+        "average": {
+          "status": "measured",
+          "value": 0.47163636351173577
+        },
+        "p95": {
+          "status": "measured",
+          "value": 1
+        }
+      },
+      "physics": {
+        "average": {
+          "status": "measured",
+          "value": 0.10836363637989217
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.20000000298023224
+        }
+      },
+      "renderCpu": {
+        "average": {
+          "status": "measured",
+          "value": 0.57927272726189,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.8000000044703484,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        }
+      },
+      "gpu": {
+        "status": "unavailable",
+        "reason": "GPU timing is not exposed to the page; use the DevTools Performance GPU track"
+      }
+    }
+  },
+  {
+    "id": "before-canvas-multi",
+    "peaks": {
+      "ants": 17,
+      "sprites": 0,
+      "lights": 0,
+      "tweens": 93,
+      "listeners": 1
+    },
+    "residue": 0,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 53.928970642824574
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 49.5,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 18.54290909097953
+      },
+      "p95": {
+        "status": "measured",
+        "value": 20.200000002980232
+      },
+      "p99": {
+        "status": "measured",
+        "value": 76.20000000298023
+      },
+      "max": {
+        "status": "measured",
+        "value": 127.79999999701977
+      },
+      "samples": 275
+    },
+    "phases": {
+      "logic": {
+        "average": {
+          "status": "measured",
+          "value": 0.6385454544425011
+        },
+        "p95": {
+          "status": "measured",
+          "value": 1
+        }
+      },
+      "physics": {
+        "average": {
+          "status": "measured",
+          "value": 0.11527272714809939
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.29999999701976776
+        }
+      },
+      "renderCpu": {
+        "average": {
+          "status": "measured",
+          "value": 0.7938181818344376,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 1.3999999985098839,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        }
+      },
+      "gpu": {
+        "status": "unavailable",
+        "reason": "GPU timing is not exposed to the page; use the DevTools Performance GPU track"
+      }
+    }
+  },
+  {
+    "id": "after-canvas-multi",
+    "peaks": {
+      "ants": 17,
+      "sprites": 34,
+      "lights": 0,
+      "tweens": 93,
+      "listeners": 3
+    },
+    "residue": 0,
+    "frame": {
+      "fps": {
+        "status": "measured",
+        "value": 54.64372292626022
+      },
+      "loopFps": {
+        "status": "measured",
+        "value": 60,
+        "note": "Phaser loop smoothed rate"
+      },
+      "average": {
+        "status": "measured",
+        "value": 18.300363636450335
+      },
+      "p95": {
+        "status": "measured",
+        "value": 17.100000001490116
+      },
+      "p99": {
+        "status": "measured",
+        "value": 73.19999999552965
+      },
+      "max": {
+        "status": "measured",
+        "value": 102.19999999552965
+      },
+      "samples": 275
+    },
+    "phases": {
+      "logic": {
+        "average": {
+          "status": "measured",
+          "value": 0.5549090911312536
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.8000000044703484
+        }
+      },
+      "physics": {
+        "average": {
+          "status": "measured",
+          "value": 0.11054545459422198
+        },
+        "p95": {
+          "status": "measured",
+          "value": 0.29999999701976776
+        }
+      },
+      "renderCpu": {
+        "average": {
+          "status": "measured",
+          "value": 0.7192727274244481,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        },
+        "p95": {
+          "status": "measured",
+          "value": 1.2000000029802322,
+          "note": "CPU time to submit the frame; WebGL executes asynchronously"
+        }
+      },
+      "gpu": {
+        "status": "unavailable",
+        "reason": "GPU timing is not exposed to the page; use the DevTools Performance GPU track"
+      }
+    }
+  }
+]

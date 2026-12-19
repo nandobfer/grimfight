@@ -1,5 +1,23 @@
 # FX Rig 2D
 
+## Sorita — Loaded Dice (GRI-140)
+
+`parts/sorita-dice.ts` projeta as posições de `soritaDicePips` sobre a tampa isométrica. Cada entrada de `soritaVisuals` corresponde à face `índice + 1`, com um clipe de 26 quadros em 1.060 ms, pivô central e resolução 2×. A estrela, facetas e pulso pertencem ao seis. Corpo, sombra, reflexos e centelhas são locais ao atlas. `SoritaDiceFx` seleciona o quadro pelo mesmo tween que move o contêiner e seu número. O ponto e o impacto continuam sob controle da conjuração. [Comparações, memória e reprodução](evidence/gri-140/README.md).
+
+## Antonio — Enxame Devorador (GRI-141)
+
+`antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).
+
+## Edno — Spectral Aegis (GRI-139)
+
+`ednoVisuals.shield` reproduz `edno-spectral-shield` em loop, um sprite por ponto do dado. A face convexa aponta para +X no atlas; `EdnoSpectralShieldFx` aplica a rotação da conjuração, ordena os planos e distribui as fases iniciais pelo clipe compartilhado. O relógio da cena escala as animações. A zona única de `EdnoSpectralShield` usa somente as dimensões de `EdnoAegis`, inclusive nos cantos transparentes.
+
+`parts/spectral.ts` traça o arco frontal com Bézier quadrática. `spectralContact` avalia a mesma parábola na ordenada transversal limitada às pontas, escolhe o arco mais próximo e gira `ednoVisuals.impact` segundo a normal local. O contato sagrado usa a posição de entrada do ricochete. O clarão `edno-spectral-impact` vive em `perRoundFx` até completar, ser interrompido ou a rodada terminar. Veja [capturas, reprodução e orçamento](evidence/gri-139/README.md).
+
+## Mordred — Shadow Step (GRI-136)
+
+`shadowStepVisuals.departure` recolhe a sombra e `shadowStepVisuals.arrival` abre o centro para o golpe. Os dois atlas radiais usam `parts/shadow-smoke.ts` e sementes locais. `ShadowStepSmokeFx` fixa cada sprite na posição de emissão, logo abaixo da fileira da unidade. O par é admitido junto pelo orçamento de fumaça; cada clipe termina por conta própria. Se o golpe encerra a rodada, o evento `render` encerra o par após o quadro do impacto. [Capturas e reprodução](evidence/gri-136/README.md).
+
 ## Maricuri — Acid Flask e Alchemical Detonation (GRI-135)
 
 `maricuriVisuals` registra dois frascos (`throw`), duas rupturas (`burst`) e um gás periódico (`flow`). Os clipes são compartilhados; `MaricuriFlaskFx` amostra voo e preparação pelo marco `prime`, depois troca a textura no mesmo sprite. A ruptura tem resolução própria. A posição no mundo vem do lançamento, inclusive durante a preparação. O Phaser restaura o deslocamento dos quadros recortados.
@@ -15,6 +33,12 @@ O Econômico desenha todas as massas posteriores e até duas frentes por região
 A vizinhança entre emissores da cena é calculada na criação; só frentes visíveis atenuam as vizinhas. Essa influência decresce com os quadros de dissipação do atlas até zerar no último quadro. Se um passo longo pular esse quadro, a frente sobrevivente recupera a opacidade gradualmente conforme sua própria idade avança. A expiração remove imediatamente os dois sprites e os vínculos da nuvem nos dois sentidos.
 
 A idade lógica seleciona os quadros dos dois planos em todos os presets. Fragmentos com densidades diferentes sugerem o limite do campo. Turbulência e desfoque são aplicados na exportação. Ambos os sprites ficam no ponto de emissão com composição normal e descarte por rodada. [Comparações, custos e reprodução](evidence/gri-134/README.md).
+
+## Steel Tempest de Iago (GRI-137)
+
+`iago-whirlwind` (`storm`) combina as lâminas de `ki.ts` com duas faces de uma hélice projetada em `parts/steel-tempest.ts`. A face distante passa atrás do funil, a próxima recebe um fio branco. Base, crista, reflexos e lascas são locais e periódicos. O eixo fica vertical em qualquer direção. A cadência deriva da rotação procedural de referência; não há quadro de impacto.
+
+`IagoWhirlwindFx` posiciona um único sprite sem corpo físico e a luz opcional. O registro aplica a âncora e a resolução ao criar a animação compartilhada. O controlador mantém a amostragem discreta do centro, inclusive na origem e no passo de saída, e o conjunto de vítimas por disparo. A revogação da luz mantém o voo. Ver [capturas e reprodução](evidence/gri-137/README.md).
 
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 
@@ -87,6 +111,12 @@ O projétil reutiliza a haste de `parts/arrow.ts` com paleta metálica e peças 
 ## Lâmina psíquica de Freud (GRI-123)
 
 `soulKnifeVisual` registra `soul-knife` como `fx-soul-knife` para voo. A adaga aponta para a direita e ocupa um quadro lógico de 56 × 20 a 2×, com âncora (0,75; 0,5). O ciclo de 16 quadros a 30 FPS combina facetas, fio, núcleo pulsante e rastro semeado em `parts/psychic.ts`. O quadro zero também é a pose cravada, sem rastro. A rotação segue a velocidade e o círculo de contato permanece no eixo do mundo, independente da arte e de `fx-arrow`. [Comparações e reprodução](evidence/gri-123/README.md).
+
+## Onda de Clover (GRI-138)
+
+`assets-src/fx/dark-cleave/dark-cleave.fx.ts` compõe `parts/dark-cleave.ts` com a paleta e as lascas de `parts/necromancy.ts`. O gume convexo aponta para a direita em todos os quadros. O movimento percorre o gume e a face interna; as lascas e a esteira local dissipam para trás. A âncora assimétrica acompanha o quadro lógico inteiro, inclusive ao trocar de recorte.
+
+`necromancyVisuals.cleave` carrega `clover-dark-cleave` e compartilha a animação de voo. A duração do loop independe do alcance. `DarkCleave` continua orientando e movendo o sprite, varrendo os segmentos e encerrando o voo na primeira parede. O círculo Arcade para interceptação externa conserva o deslocamento medido no procedural. Ver [medição e comparações](evidence/gri-138/README.md).
 
 ## Necromancia (GRI-118)
 

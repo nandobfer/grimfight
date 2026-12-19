@@ -2,14 +2,17 @@
 
 ## Features
 
+### Mordred
+`Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
+
 ### Antonio
 Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
 
-Passiva: cada ataque básico injeta ovos de formiga no alvo atingido. Acertos críticos injetam mais ovos, de acordo com o multiplicador de crítico arredondado para baixo. Os ovos persistem no alvo até serem consumidos, até o alvo morrer ou ser destruído, até Antonio resetar stats ou até Antonio ser destruído. Enquanto existirem, Antonio desenha com `Graphics` ovos verdes grudados em cada alvo afetado.
+Passiva: ataques básicos implantam ovos por hospedeiro e por Antonio. Críticos podem aumentar a quantidade. `AntonioInfestationFx` prende os ovos às laterais do alvo depois da física. O limite visual preserva a contagem integral. O consumo rompe as cascas; morte e destruição do alvo removem os ovos silenciosamente.
 
 Ativa: Antonio morde o alvo, injetando sempre um ovo extra antes de chocar a ninhada. A mordida consome todos os ovos do alvo, cura Antonio por ovo consumido de forma proporcional à própria vida máxima e invoca formiguinhas gráficas equivalentes ao número de ovos. Cada formiguinha dura poucos segundos, persegue o alvo e causa dano de veneno híbrido continuamente enquanto viva.
 
-As formiguinhas são desenhadas com `Phaser.GameObjects.Graphics`, atualizadas por Antonio em um único laço por frame e limpas ao expirar, quando o alvo morre ou é destruído, quando a rodada sai de combate, quando Antonio reseta stats ou é destruído. O dano de veneno das formiguinhas é creditado a Antonio, integrando com as traits acionadas por dano causado. As fórmulas puras de ovos por acerto, dano por tick das formiguinhas e cura por ovo ficam em `src/game/creature/classes/AntonioAnts.ts` para permitir testes sem carregar Phaser.
+`AntonioAntling` parte de Antonio, conserva o alvo original e calcula movimento, expiração e pulsos no tempo de combate. `AntonioAntlingFx` acompanha posição e ângulo. Interromper o sprite preserva o dano de veneno creditado a Antonio e a integração com traits. A morte do dono oculta a ninhada enquanto o grupo suspende suas atualizações; reviver restaura a apresentação. Reset, descarte de rodada, destruição e shutdown liberam os vínculos. As fórmulas ficam em `src/game/creature/classes/AntonioAnts.ts`.
 
 ### Archer
 Archer é um personagem jogável registrado como `laherce`. Ele mantém ataque básico à distância usando `Arrow` e sua habilidade dispara uma rajada em cone na direção do alvo atual ou da direção em que está virado.
@@ -53,7 +56,7 @@ Na posição frontal, o clone atua como tanque e pode receber cura dos ataques d
 ### Clover
 Clover é um personagem jogável registrado como `clover`, ligado às identidades de atacante e feitiçaria. Ele atua como lutador corpo a corpo híbrido, usando ataques físicos e uma habilidade de corte sombrio que escala com o dano de ataque atual.
 
-Ao conjurar `Dark Cleave`, Clover mantém o alvo atual ou retargeta pelo fluxo padrão e lança um projétil em linha reta com pequena variação aleatória limitada pela área de acerto do alvo. O visual de lâmina em meia-lua é gerado com `Graphics` no preload e reutilizado como textura compartilhada. O projétil atravessa inimigos e minions, causando dano sombrio uma única vez por inimigo, e continua após a morte do alvo original. O estado de conjuração termina com a animação de Clover, independentemente do tempo de voo.
+Ao conjurar `Dark Cleave`, Clover mantém o alvo atual ou retargeta pelo fluxo padrão e lança um projétil em linha reta com pequena variação aleatória limitada pela área de acerto do alvo. A meia-lua de necromancia usa o atlas compartilhado `dark-cleave` do FX Rig e repete o clipe durante o voo. O projétil atravessa inimigos e minions, causando dano sombrio uma única vez por inimigo, e continua após a morte do alvo original. O estado de conjuração termina com a animação de Clover, independentemente do tempo de voo.
 
 `DarkCleave` estende `Projectile` e verifica a área percorrida entre frames, encerrando na primeira parede e impedindo dano além dela. O projétil limpa timers, colliders e listeners ao bater em parede, mudar de rodada, Clover morrer ou ser destruído, ou ocorrer shutdown da cena. Um timer de segurança limpa disparos que escapem da arena. A fórmula pura de dano e helpers de geometria ficam em `src/game/creature/classes/CloverDarkCleave.ts` para permitir testes sem carregar Phaser.
 
@@ -312,7 +315,9 @@ A esfera de água e a broca são projéteis próprios desenhados com `Graphics`,
 ### Sorita
 Sorita é uma personagem jogável registrada como `sorita`, ligada às identidades de assassina e destino. Ela usa atlas e portrait do rig, luta corpo a corpo com uma adaga e carrega vários dados como elemento icônico.
 
-Sua habilidade ativa rola um dado de seis lados pelo fluxo de destino da criatura e golpeia imediatamente o alvo atual, causando dano físico proporcional ao dano de ataque e ao valor rolado, com um piso de dano de ataque mesmo no menor resultado. A face máxima transforma o golpe em crítico garantido e em dano verdadeiro. Se o alvo atual estiver inválido, ela retargeta para o inimigo válido mais próximo; sem alvo válido, o cast aborta sem publicar gatilhos de conjuração. Ao conjurar, o resultado aparece como um dado isométrico desenhado com `Graphics` em um ponto aleatório ao redor de Sorita, com os pips da face sorteada no topo e o número em destaque ao lado; a face crítica recebe destaque dourado com estrela. O efeito entra no grupo de FX por rodada e limpa tweens, `Graphics`, texto e listeners ao terminar, ao mudar o estado da rodada ou ao destruir Sorita.
+Sua habilidade ativa rola um dado de seis lados pelo fluxo de destino da criatura e golpeia imediatamente o alvo atual, causando dano físico proporcional ao dano de ataque e ao valor rolado, com um piso de dano de ataque mesmo no menor resultado. A face máxima transforma o golpe em crítico garantido e em dano verdadeiro. Se o alvo atual estiver inválido, ela retargeta para o inimigo válido mais próximo; sem alvo válido, o cast aborta sem publicar gatilhos de conjuração.
+
+`SoritaDiceFx` recebe o resultado e o ponto sorteado ao redor de Sorita. O atlas de `soritaVisuals` mostra os pontos desde a entrada e o texto Phaser acompanha o dado. Só o resultado máximo recebe ouro e estrela, mesmo que outro golpe seja crítico. `FxLifecycle` e `perRoundFx` encerram a apresentação na conclusão, interrupção, morte ou destruição de Sorita e na limpeza da rodada ou cena. A morte isolada do alvo preserva o resultado visível.
 
 Sua passiva observa as mortes de criaturas de encontro do time oposto enquanto Sorita está viva, ignorando invocações com master e cópias temporárias de clone. A cada morte válida, ela rola um dado de cem lados pelo mesmo fluxo de destino e só dropa algo quando o resultado cai exatamente em uma das faces premiadas da tabela: a face perfeita dropa um artefato aleatório, uma faixa de faces altas específicas dropa um item completo e faces baixas específicas dropam um componente. A maioria dos resultados não dropa nada, então a passiva é um payoff raro. Os drops entram no estoque de itens disponíveis da run pelo fluxo de spawn da cena e são salvos junto ao progresso. O observer de morte é removido quando Sorita é destruída.
 
@@ -323,11 +328,14 @@ Iago é um personagem jogável registrado como `iago`, ligado às identidades de
 
 Sua habilidade é composta por duas passivas, sem cast ativo e com mana travada. A primeira faz sua chance de crítico ser guiada pelo destino: o fluxo de rolagem do destino é aplicado ao próprio teste de crítico, de modo que a chance efetiva corresponde à probabilidade de ao menos uma das rolagens do destino acertar, crescendo conforme a trait `Destiny` fornece mais rolagens. A segunda faz cada ataque básico rolar um dado de vinte lados pelo mesmo fluxo de destino; a face máxima libera um furacão de vento em linha reta na direção do alvo, causando dano a todos os inimigos que ele cruza, escalado por dano de ataque e poder de habilidade. Assim como o crítico, a chance de disparar o furacão cresce conforme a trait `Destiny` fornece mais rolagens.
 
-O furacão é desenhado inteiramente com `Graphics`, avança em linha reta a partir de Iago na direção do alvo, atinge cada inimigo uma única vez e para ao sair da arena. Ele entra no grupo de FX por rodada e limpa tweens, luz, `Graphics` e listeners de `update` e `gamestate` ao terminar, ao mudar o estado da rodada ou ao destruir Iago.
+O tornado mantém a direção do disparo e atinge cada inimigo elegível uma única vez, inclusive na origem. `IagoWhirlwindFx` move o centro pelo relógio de combate e testa o dano independentemente do loop do atlas `iago-whirlwind`. A morte de Iago ou do alvo inicial não cancela o tornado lançado. O fim do percurso, a saída da arena, a interrupção ou o encerramento da rodada ou cena liberam sprite, luz, tween e listeners.
 
 As fórmulas puras do dado, do gatilho do furacão, do dano escalado e da chance efetiva de crítico ficam em `src/game/creature/classes/IagoDice.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Edno
+
+`EdnoSpectralShield` fixa a pilha na orientação e posição da conjuração. `EdnoSpectralShieldFx` usa o atlas compartilhado de `ednoVisuals` com fases defasadas por índice. O dano desgasta a proteção pessoal, e a zona continua interceptando mesmo quando ela se esgota. Nenhuma barreira é consumida por disparo. A vida lógica da égide independe dos sprites e termina também no descarte direto da rodada.
+
 Edno é um personagem jogável registrado como `edno`, ligado às identidades de destino e resistência colossal. Ele usa atlas e portrait do rig, luta corpo a corpo com um escudo lendário e atua como tanque de linha de frente.
 
 Ao conjurar, Edno ergue uma égide espectral e rola um dado de destino de poucas faces. Cada ponto sorteado conjura um escudo espectral largo e fino à sua frente, empilhado um na frente do outro, e concede a Edno um escudo temporário proporcional ao valor sorteado e à própria vida máxima. A trait `Destiny` aplica sua rolagem de múltiplas tentativas ao mesmo dado, tornando faces altas mais prováveis conforme a composição.

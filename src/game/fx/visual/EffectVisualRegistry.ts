@@ -1,4 +1,5 @@
 import { EffectVisualDefinition } from "./EffectVisualDefinition"
+import { SORITA_DIE_FACES } from "../../creature/classes/SoritaDice"
 import { JsonAtlasEffectVisualDefinition } from "./JsonAtlasEffectVisualDefinition"
 
 export class EffectVisualRegistry {
@@ -57,6 +58,7 @@ export const lightningVisuals = {
 export const necromancyVisuals = {
     slash: new JsonAtlasEffectVisualDefinition("dark-slash", "dark_slash", "contact"),
     circle: new JsonAtlasEffectVisualDefinition("magic-circle", "magic_circle2", "summon"),
+    cleave: new JsonAtlasEffectVisualDefinition("dark-cleave", "clover-dark-cleave", "flight"),
 }
 export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
@@ -121,6 +123,34 @@ export const nalaVisuals = {
     splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const shadowStepVisuals = {
+    departure: new JsonAtlasEffectVisualDefinition('shadow-step-departure', 'fx-shadow-step-departure', 'departure'),
+    arrival: new JsonAtlasEffectVisualDefinition('shadow-step-arrival', 'fx-shadow-step-arrival', 'arrival'),
+}
+for (const visual of Object.values(shadowStepVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const iagoWhirlwindVisual = new JsonAtlasEffectVisualDefinition('iago-whirlwind', 'fx-iago-whirlwind', 'storm')
+EffectVisualRegistry.register(iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual)
+
+export const ednoVisuals = {
+    shield: new JsonAtlasEffectVisualDefinition('edno-spectral-shield', 'fx-edno-spectral-shield', 'body'),
+    impact: new JsonAtlasEffectVisualDefinition('edno-spectral-impact', 'fx-edno-spectral-impact', 'contact'),
+}
+for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const antonioVisuals = {
+    egg: new JsonAtlasEffectVisualDefinition('antonio-egg', 'fx-antonio-egg', 'incubation'),
+    hatch: new JsonAtlasEffectVisualDefinition('antonio-hatch', 'fx-antonio-hatch', 'rupture'),
+    antling: new JsonAtlasEffectVisualDefinition('antonio-antling', 'fx-antonio-antling', 'march'),
+}
+for (const visual of Object.values(antonioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const soritaVisuals = Array.from({ length: SORITA_DIE_FACES }, (_, index) => {
+    const id = `sorita-dice-${index + 1}`
+    return new JsonAtlasEffectVisualDefinition(id, `fx-${id}`, "roll")
+})
+for (const visual of soritaVisuals) EffectVisualRegistry.register(visual.textureKey, visual)
 
 export const maricuriVisuals = {
     small: new JsonAtlasEffectVisualDefinition('maricuri-flask-small', 'fx-maricuri-flask-small', 'throw'),
