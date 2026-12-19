@@ -490,6 +490,83 @@
       "w": 149,
       "h": 56
     },
+    "sorita-dice-1": {
+      "rgba": 581584,
+      "png": 108502,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-2": {
+      "rgba": 581584,
+      "png": 110990,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-3": {
+      "rgba": 581584,
+      "png": 113831,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-4": {
+      "rgba": 581584,
+      "png": 116419,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-5": {
+      "rgba": 581584,
+      "png": 119036,
+      "json": 10367,
+      "w": 326,
+      "h": 446
+    },
+    "sorita-dice-6": {
+      "rgba": 1076544,
+      "png": 242872,
+      "json": 10441,
+      "w": 534,
+      "h": 504
+    },
+    "maricuri-flask-small": {
+      "rgba": 521472,
+      "png": 109522,
+      "json": 9725,
+      "w": 776,
+      "h": 168
+    },
+    "maricuri-flask-large": {
+      "rgba": 598272,
+      "png": 130270,
+      "json": 9718,
+      "w": 608,
+      "h": 246
+    },
+    "maricuri-burst-small": {
+      "rgba": 170520,
+      "png": 51008,
+      "json": 4465,
+      "w": 210,
+      "h": 203
+    },
+    "maricuri-burst-large": {
+      "rgba": 565248,
+      "png": 140270,
+      "json": 4525,
+      "w": 384,
+      "h": 368
+    },
+    "maricuri-gas-cloud": {
+      "rgba": 1070160,
+      "png": 635958,
+      "json": 7414,
+      "w": 364,
+      "h": 735
+    },
     "silvia-chain-source": {
       "rgba": 129200,
       "png": 35270,
@@ -526,5 +603,5 @@
       "h": 290
     }
   },
-  "runtimeRgba": 41685492
+  "runtimeRgba": 48595628
 }

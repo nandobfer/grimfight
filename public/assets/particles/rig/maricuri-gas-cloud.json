@@ -1,0 +1,420 @@
+{
+  "frames": {
+    "maricuri-gas-cloud-0": {
+      "frame": {
+        "x": 2,
+        "y": 615,
+        "w": 116,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 116,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-1": {
+      "frame": {
+        "x": 242,
+        "y": 495,
+        "w": 116,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 116,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-2": {
+      "frame": {
+        "x": 120,
+        "y": 615,
+        "w": 115,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 3,
+        "w": 115,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-3": {
+      "frame": {
+        "x": 237,
+        "y": 615,
+        "w": 117,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 117,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-4": {
+      "frame": {
+        "x": 2,
+        "y": 495,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 118,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-5": {
+      "frame": {
+        "x": 2,
+        "y": 374,
+        "w": 120,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 120,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-6": {
+      "frame": {
+        "x": 122,
+        "y": 251,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-7": {
+      "frame": {
+        "x": 122,
+        "y": 127,
+        "w": 119,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 119,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-8": {
+      "frame": {
+        "x": 243,
+        "y": 2,
+        "w": 119,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 119,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-9": {
+      "frame": {
+        "x": 123,
+        "y": 2,
+        "w": 118,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 1,
+        "w": 118,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-10": {
+      "frame": {
+        "x": 2,
+        "y": 127,
+        "w": 118,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 118,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 119,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 119,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-12": {
+      "frame": {
+        "x": 2,
+        "y": 251,
+        "w": 118,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 118,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-13": {
+      "frame": {
+        "x": 243,
+        "y": 127,
+        "w": 118,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 118,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-14": {
+      "frame": {
+        "x": 244,
+        "y": 251,
+        "w": 118,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 118,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-15": {
+      "frame": {
+        "x": 124,
+        "y": 374,
+        "w": 118,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 118,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-16": {
+      "frame": {
+        "x": 244,
+        "y": 374,
+        "w": 118,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 118,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "maricuri-gas-cloud-17": {
+      "frame": {
+        "x": 122,
+        "y": 495,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 118,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "maricuri-gas-cloud-0",
+      "maricuri-gas-cloud-1",
+      "maricuri-gas-cloud-2",
+      "maricuri-gas-cloud-3",
+      "maricuri-gas-cloud-4",
+      "maricuri-gas-cloud-5",
+      "maricuri-gas-cloud-6",
+      "maricuri-gas-cloud-7",
+      "maricuri-gas-cloud-8",
+      "maricuri-gas-cloud-9",
+      "maricuri-gas-cloud-10",
+      "maricuri-gas-cloud-11",
+      "maricuri-gas-cloud-12",
+      "maricuri-gas-cloud-13",
+      "maricuri-gas-cloud-14",
+      "maricuri-gas-cloud-15",
+      "maricuri-gas-cloud-16",
+      "maricuri-gas-cloud-17"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 18,
+      "fps": 15,
+      "loop": true,
+      "phases": [
+        [
+          "drift",
+          0
+        ]
+      ],
+      "duration": 1200
+    }
+  },
+  "meta": {
+    "id": "maricuri-gas-cloud",
+    "version": 1,
+    "seed": 135,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 364,
+      "h": 735
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 18
+  }
+}

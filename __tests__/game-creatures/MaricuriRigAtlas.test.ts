@@ -28,7 +28,6 @@ vi.mock("phaser", () => {
 import { Game } from "../../src/game/scenes/Game"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { RNG } from "../../src/game/tools/RNG"
-import { permissive } from "../support/phaserRuntimeStub"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Maricuri } from "../../src/game/creature/classes/Maricuri"
 import { MARICURI_RELEASE_POINTS } from "../../src/game/creature/classes/MaricuriAlchemy"
@@ -87,7 +86,7 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
         Object.assign(arena.scene, { arenaDebug: { geometry }, arenaBounds: geometry.bounds })
         const unit = arena.addPlayer(buildMaricuri(arena.scene), 0, 0) as Maricuri
         unit.target = arena.addEnemy(MonsterRegistry.create("skeleton", arena.scene), 40, 0)
-        // Observe the boundary to Graphics, leaving target selection, play and hit dispatch live.
+        // Observe launch, leaving target selection, play and hit dispatch live.
         const launch = vi.spyOn(unit as unknown as { throwFlask: () => void }, "throwFlask").mockImplementation(() => {})
         return { arena, unit, launch }
     }
@@ -145,17 +144,17 @@ describe("Maricuri on the rig atlas (GRI-82)", () => {
     it("ending the round releases a flask still in flight", () => {
         const { arena: { scene }, unit, launch } = setup()
         launch.mockRestore()
-        const destroy = vi.fn()
-        const graphic = permissive({ scene, active: true, destroy, setDepth() { return this }, setBlendMode() { return this } })
+        const sprite = new Phaser.GameObjects.Sprite(scene, 0, 0, 'fx-maricuri-flask-large')
+        const destroy = vi.spyOn(sprite, 'destroy')
         const remove = vi.fn()
-        Object.assign(scene, { add: { graphics: () => graphic }, perRoundFx: { add: vi.fn(), remove }, events: new Phaser.Events.EventEmitter() })
+        Object.assign(scene, { add: { sprite: () => sprite }, perRoundFx: { add: vi.fn(), remove }, events: new Phaser.Events.EventEmitter() })
         const before = EventBus.listenerCount("gamestate")
         unit.castAbility()
         expect(EventBus.listenerCount("gamestate")).toBe(before + 1)
         expect(scene.events.listenerCount("update")).toBe(1)
         EventBus.emit("gamestate", "idle")
         expect(destroy).toHaveBeenCalledOnce()
-        expect(remove).toHaveBeenCalledWith(graphic, false, false)
+        expect(remove).toHaveBeenCalledWith(sprite, false, false)
         expect(scene.events.listenerCount("update")).toBe(0)
         expect(EventBus.listenerCount("gamestate")).toBe(before)
     })
