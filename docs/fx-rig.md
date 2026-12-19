@@ -4,6 +4,10 @@
 
 `antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).
 
+## Mordred — Shadow Step (GRI-136)
+
+`shadowStepVisuals.departure` recolhe a sombra e `shadowStepVisuals.arrival` abre o centro para o golpe. Os dois atlas radiais usam `parts/shadow-smoke.ts` e sementes locais. `ShadowStepSmokeFx` fixa cada sprite na posição de emissão, logo abaixo da fileira da unidade. O par é admitido junto pelo orçamento de fumaça; cada clipe termina por conta própria. Se o golpe encerra a rodada, o evento `render` encerra o par após o quadro do impacto. [Capturas e reprodução](evidence/gri-136/README.md).
+
 ## Saulo — Poison Gas (GRI-134)
 
 `poisonVisuals.gas` (`saulo-poison-gas`) fica acima da atmosfera e abaixo das criaturas. `poisonVisuals.gasFront` (`saulo-poison-gas-front`) sobe das pernas à cintura, acima da última fileira alcançada pelo raio inclusivo. Os dois planos usam a paleta `poison`. A orientação do fundo e a largura, altura, intensidade, deriva e reflexão horizontal da frente variam deterministicamente. A frente mantém o eixo vertical. O Phaser recompõe as origens pelos metadados de recorte. A escala usa a resolução de cada atlas.
@@ -13,6 +17,12 @@ O Econômico desenha todas as massas posteriores e até duas frentes por região
 A vizinhança entre emissores da cena é calculada na criação; só frentes visíveis atenuam as vizinhas. Essa influência decresce com os quadros de dissipação do atlas até zerar no último quadro. Se um passo longo pular esse quadro, a frente sobrevivente recupera a opacidade gradualmente conforme sua própria idade avança. A expiração remove imediatamente os dois sprites e os vínculos da nuvem nos dois sentidos.
 
 A idade lógica seleciona os quadros dos dois planos em todos os presets. Fragmentos com densidades diferentes sugerem o limite do campo. Turbulência e desfoque são aplicados na exportação. Ambos os sprites ficam no ponto de emissão com composição normal e descarte por rodada. [Comparações, custos e reprodução](evidence/gri-134/README.md).
+
+## Steel Tempest de Iago (GRI-137)
+
+`iago-whirlwind` (`storm`) combina as lâminas de `ki.ts` com duas faces de uma hélice projetada em `parts/steel-tempest.ts`. A face distante passa atrás do funil, a próxima recebe um fio branco. Base, crista, reflexos e lascas são locais e periódicos. O eixo fica vertical em qualquer direção. A cadência deriva da rotação procedural de referência; não há quadro de impacto.
+
+`IagoWhirlwindFx` posiciona um único sprite sem corpo físico e a luz opcional. O registro aplica a âncora e a resolução ao criar a animação compartilhada. O controlador mantém a amostragem discreta do centro, inclusive na origem e no passo de saída, e o conjunto de vítimas por disparo. A revogação da luz mantém o voo. Ver [capturas e reprodução](evidence/gri-137/README.md).
 
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 

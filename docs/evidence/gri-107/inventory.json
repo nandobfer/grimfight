@@ -420,6 +420,41 @@
       "w": 195,
       "h": 179
     },
+    "saulo-poison-gas": {
+      "rgba": 658720,
+      "png": 317207,
+      "json": 8143,
+      "w": 460,
+      "h": 358
+    },
+    "saulo-poison-gas-front": {
+      "rgba": 156312,
+      "png": 69508,
+      "json": 8414,
+      "w": 234,
+      "h": 167
+    },
+    "shadow-step-departure": {
+      "rgba": 598496,
+      "png": 168901,
+      "json": 5287,
+      "w": 1268,
+      "h": 118
+    },
+    "shadow-step-arrival": {
+      "rgba": 655936,
+      "png": 146279,
+      "json": 4434,
+      "w": 592,
+      "h": 277
+    },
+    "iago-whirlwind": {
+      "rgba": 586976,
+      "png": 217272,
+      "json": 5077,
+      "w": 332,
+      "h": 442
+    },
     "antonio-egg": {
       "rgba": 24552,
       "png": 7677,
@@ -440,21 +475,7 @@
       "json": 3560,
       "w": 149,
       "h": 56
-    },
-    "saulo-poison-gas": {
-      "rgba": 658720,
-      "png": 317207,
-      "json": 8143,
-      "w": 460,
-      "h": 358
-    },
-    "saulo-poison-gas-front": {
-      "rgba": 156312,
-      "png": 69508,
-      "json": 8414,
-      "w": 234,
-      "h": 167
     }
   },
-  "runtimeRgba": 38629772
+  "runtimeRgba": 40471180
 }
