@@ -583,11 +583,24 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
 
 }
 
-test('necropolis: failed swaps preserve controls; mouse clicks fire once and concurrent flights retarget', async t => {
+for (const preset of [0, 1, 2])
+test(`necropolis: projected controls, drops and concurrent flights after swaps (${preset})`, async t => {
     const page = await start(t)
-    await page.evaluate(() => switchArena(2, true))
+    if (preset) await page.evaluate(i => switchArena(i, true), preset)
+    else await page.evaluate(async () => {
+        // The classic board cannot load the twelve-unit demo.
+        const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
+        const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+        const pos = scene.grid.cellToCenter(0,2)
+        const u = CharacterRegistry.create('ymir',scene,'demo',pos.x,pos.y)
+        scene.playerTeam.add(u)
+        scene.playerTeam.placeAt(u,pos)
+        scene.playerTeam.reset()
+        for (const key of ['vest','tear']) scene.inventory.add(ItemRegistry.create(key,scene),{animate:false})
+    })
     await readyForInput(page)
-    await page.evaluate(() => {
+    const points = await page.evaluate(async () => {
+        const { compose } = await import('/src/game/systems/Arena/ArenaComposition.ts')
         const atlas = scene.textures.get('necropolis'), has = atlas.has, get = atlas.get
         const room = scene.background, bag = scene.inventoryBag
         const controls = [scene.shopkeeper,scene.tavern,bag.bag]
@@ -609,11 +622,27 @@ test('necropolis: failed swaps preserve controls; mouse clicks fire once and con
         for (const item of [...scene.inventory].slice(0,2)) bag.flyToBag(item,origin)
         scene.applyArenaTheme({theme:'necropolis',seed:42})
         if (bag.flying.size !== 2 || controls.some(o=>o.texture.key !== 'necropolis')) throw Error('lost flights or controls')
-        bag.animate(16)
-        for (const flight of bag.flying.values()) {
-            const {x,y}=bag.anchor.mouth
-            const dx=flight.image.x-origin.x, dy=flight.image.y-origin.y
-            if (Math.hypot(dx,dy)===0 || Math.abs(dx*(y-origin.y)-dy*(x-origin.x))>1e-6) throw Error('wrong destination')
+        // Reference the painted bases and the authored sockets, independently of the live controls.
+        const plan = compose(scene.arena,{theme:'necropolis',seed:42})
+        const targets = {}
+        for (const [i,role] of ['shop','tavern','chest'].entries()) {
+            const piece = plan.theme.interactives[role]
+            const base = plan.pieces.find(p=>p.frame===piece.base)
+            const object = controls[i], hit = object.input.hitArea
+            const x = base.x + base.w/2, y = base.y + base.h/2
+            if (Math.abs(object.x-x)+Math.abs(object.y-y)>1e-5 || hit.x || hit.y ||
+                hit.width*object.scaleX!==base.w || hit.height*object.scaleY!==base.h) throw Error(`misaligned ${role} hit area`)
+            targets[role] = {x,y}
+            if (role==='chest') {
+                if (!bag.badge.visible || bag.badge.x!==base.x+piece.badge.x || bag.badge.y!==base.y+piece.badge.y) throw Error('stale badge')
+                window.landings=[]
+                for (const {image} of bag.flying.values()) image.once('destroy',()=>landings.push({x:image.x,y:image.y}))
+                targets.mouth={x:base.x+piece.mouth.x,y:base.y+piece.mouth.y}
+            } else {
+                const label = role==='shop'?scene.shopkeeper.costText:scene.tavern.text
+                if (!object.input.dropZone || !label.visible || label.x!==x || label.y!==base.y+piece.labelY) throw Error(`stale ${role} label`)
+                targets[role+'Label']={x,y:base.y+piece.labelY}
+            }
         }
         window.delivered=()=>!bag.flying.size && scene.inventory.size===size && bag.bag.frame.name==='chest-active0'
         window.panels=[]
@@ -621,11 +650,41 @@ test('necropolis: failed swaps preserve controls; mouse clicks fire once and con
         bus.on('toggle-store',recordStore)
         bus.on('toggle-bench',recordBench)
         window.stopPanels=()=>{bus.off('toggle-store',recordStore);bus.off('toggle-bench',recordBench)}
+        return targets
     })
     await page.waitForFunction(()=>delivered())
-    for (const role of ['shopkeeper','tavern']) {
+    const landings=await page.evaluate(()=>window.landings)
+    // Opening or closing the store reframes the camera, even at a fixed viewport.
+    const project=role=>page.evaluate(({x,y})=>scene.grid.worldToReact(x,y),points[role])
+    assert.equal(landings.length,2)
+    for (const pos of landings) assert.ok(Math.hypot(pos.x-points.mouth.x,pos.y-points.mouth.y)<1e-5)
+    for (const open of [true,false]) {
+        const {x,y}=await project('chest')
+        await page.mouse.click(x,y)
+        await page.waitForFunction(open=>scene.inventoryBag.opened===open,open)
+    }
+    for (const role of ['tavern','shop']) {
+        const from=await page.evaluate(()=>{
+            const u=scene.playerTeam.getChildren()[0]
+            return {...scene.grid.worldToReact(u.boardX,u.boardY-8),gold:scene.playerGold,cost:scene.playerTeam.store.getCost(u.level),bench:scene.playerTeam.bench.characters.length}
+        })
+        await page.mouse.move(from.x,from.y)
+        await page.mouse.down()
+        const {x,y}=await project(role)
+        await page.mouse.move(x,y,{steps:15})
+        await settle(page)
+        await page.evaluate(({shopLabel,tavernLabel})=>{
+            const {costText:price,coinSprite:coin}=scene.shopkeeper
+            const label=scene.tavern.text
+            if (!coin.visible || price.y!==shopLabel.y || price.x!==shopLabel.x-10 || coin.y!==price.y ||
+                coin.x!==price.x+price.displayWidth/2+11 || label.x!==tavernLabel.x || label.y!==tavernLabel.y) throw Error('misaligned price or label')
+        },points)
+        await page.mouse.up()
+        await page.waitForFunction(({role,from})=>role==='shop'?scene.playerGold===from.gold+from.cost:scene.playerTeam.bench.characters.length===from.bench+1,{role,from},{timeout:5000})
+    }
+    for (const role of ['shop','tavern']) {
         await readyForInput(page)
-        const {x,y}=await page.evaluate(key=>scene.grid.worldToReact(scene[key].x,scene[key].y),role)
+        const {x,y}=await project(role)
         await page.mouse.click(x,y)
         await settle(page)
     }

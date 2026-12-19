@@ -16,5 +16,38 @@
     "items": 6,
     "bench": 3,
     "open": false
-  }
+  },
+  "deliveries": [
+    {
+      "role": "tavern",
+      "deposits": 1,
+      "counts": [
+        4,
+        5
+      ],
+      "states": [
+        false
+      ],
+      "copies": 1,
+      "visible": false,
+      "slot": null
+    },
+    {
+      "role": "shopkeeper",
+      "deposits": 1,
+      "counts": [
+        5,
+        6
+      ],
+      "states": [
+        true
+      ],
+      "copies": 1,
+      "visible": true,
+      "slot": {
+        "category": "component",
+        "index": 5
+      }
+    }
+  ]
 }

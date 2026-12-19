@@ -78,6 +78,9 @@ ${repeat(2, (i) => `<g transform="translate(${59 + i * 60} 43)">${skull}<g trans
 ${repeat(3, (i) => `<path d="M${51 - 7 * i} ${62 + i * 5}h${76 + 14 * i}l6 5H${45 - 7 * i}Z" fill="url(#ash)" stroke="#171121"/>`)}`,
 )
 
+const soulNiche = svg(24, 96, `<path d="M4 0H20V96H4Z" fill="#120e21"/><path d="M5 0V96M19 0V96" stroke="#746887" stroke-width="2"/>
+    <path transform="translate(12 80)" d="M-8 5V-7Q0-19 8-7V5Z" fill="#070913" stroke="#9585a3"/>`)
+
 export function architecture() {
     const fetters = svg(
         87,
@@ -89,7 +92,7 @@ export function architecture() {
                     `<ellipse transform="translate(${4 + i * 5.6} ${5 + 22 * Math.sin((i * Math.PI) / 14)}) rotate(${48 * Math.cos((i * Math.PI) / 14)})" rx="5" ry="${i % 2 ? 1.7 : 3}" stroke="url(#bronze)" stroke-width="1.7" fill="none"/>`,
             ),
     )
-    const pieces: Record<string, Buffer> = { mausoleum, ossuary, fetters }
+    const pieces: Record<string, Buffer> = { mausoleum, ossuary, fetters, soulNiche }
     for (const side of ["n", "s", "e", "w"]) for (let i = 0; i < 4; i++) pieces[side + i] = wall(side, i)
     for (const side of ["nw", "ne", "sw", "se"]) pieces[side] = wall(side, 4)
     return pieces

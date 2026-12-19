@@ -31,9 +31,30 @@ Perfis no retangular: Canvas [Econômico](canvas-2-low.jpg), [Normal](canvas-2-n
 - [Toque e rotação](touch-2.webm) · [contagens](touch-actions.json). Em 390×844, a compra abre a ficha da unidade sobre o canto superior direito. A primeira tentativa de tocar o sarcófago com a ficha aberta atingiu o painel. O roteiro fecha a ficha pelo X antes de tocar o baú. O painel preexistente continua recebendo os eventos nessa área enquanto aberto.
 - Arraste com a loja aberta: arquivos `<índice>-drag-<largura>.jpg`, para os três tamanhos (0, 1, 2) e larguras 1280, 390 e 844.
 
+## Revisão 1
+
+**F1.** Compare as molduras, o vão escuro e o arco de cada nicho lateral com e sem atmosfera. A pedra fica no cenário mesmo quando todos os sprites atmosféricos estão ocultos.
+
+| Tabuleiro | Com atmosfera | Sem atmosfera |
+|---|---|---|
+| 5×5 | [Ligada](niches-0-lit.jpg) | [Desligada](niches-0-static.jpg) |
+| 7×7 | [Ligada](niches-1-lit.jpg) | [Desligada](niches-1-static.jpg) |
+| 9×8 | [Ligada](canvas-2-necropolis.jpg) | [Desligada](canvas-2-static.jpg) |
+
+**F2.** Os três casos `projected controls` passaram em Chromium. Após trocar para Necrópole, o teste usa as bases da composição para projetar cliques e solturas, mede as áreas interativas, as placas, a moeda e o contador e observa onde as duas imagens de entrega são destruídas. A projeção é recalculada após o reenquadramento da câmera ao fechar a loja.
+
+**F3.** As gravações usam velocidade de 0,25× durante o depósito para mostrar o trajeto. O roteiro acompanha a instância equipada, o evento de depósito, as mudanças do contador e o estado do painel a cada quadro até depois do pouso. Na reserva o contador passou de 4 para 5 com o painel fechado. Na venda passou de 5 para 6 com o painel aberto. Houve um depósito e uma cópia por devolução. O sexto componente ficou visível e `slotAt` encontrou o próprio equipamento na posição do sprite. A simulação posterior de dois voos serve apenas para a troca de tema.
+
+| Entrada | Reserva, fechado | Venda, aberto | Após a venda |
+|---|---|---|---|
+| [Mouse](video-actions.json) | [Voo](video-2-tavern-deposit.jpg) | [Voo](video-2-shopkeeper-deposit.jpg) | [Slot](video-2-shopkeeper-after.jpg) |
+| [Toque](touch-actions.json) | [Voo](touch-2-tavern-deposit.jpg) | [Voo](touch-2-shopkeeper-deposit.jpg) | [Slot](touch-2-shopkeeper-after.jpg) |
+
+As demais capturas e medições de desempenho são da entrega inicial.
+
 ## Integridade e custo
 
-Base `2929bd1e`. [Hashes SHA-256](sha256.json) conferidos com a base: os oito arquivos anteriores permaneceram idênticos. [Inventário gerado](../gri-109/inventory.json): 41,04 → 51,33 MiB RGBA. Necrópole: 1774 × 1520, PNG 1.323.734 bytes, JSON 38.277 bytes, **10,29 MiB** RGBA. Referências: Masmorra 9,36; Trono 9,78; Catedral 10,55; Floresta 11,35 MiB. O teste compara RGBA de `souls`, `dust` e `crack` com suas fontes locais após composição sobre transparência. A Masmorra mantém os padrões de `shared/art.ts`.
+Base `2929bd1e`. [Hashes SHA-256](sha256.json) conferidos com a base: os oito arquivos anteriores permaneceram idênticos. [Inventário gerado](../gri-109/inventory.json): 41,04 → 51,39 MiB RGBA. Necrópole: 1784 × 1520, PNG 1.329.616 bytes, JSON 38.615 bytes, **10,34 MiB** RGBA. Referências: Masmorra 9,36; Trono 9,78; Catedral 10,55; Floresta 11,35 MiB. O teste compara RGBA de `souls`, `dust` e `crack` com suas fontes locais após composição sobre transparência. A Masmorra mantém os padrões de `shared/art.ts`.
 
 O teste de troca no navegador alterna os cinco temas 22 vezes. Ao retornar, registrou 1 composição, 237 objetos, 12 timers, nenhum tween ou luz, 71 ouvintes na cena e 80 no EventBus, antes e depois. Os seis cenários de combate controlado (três tamanhos × dois renderizadores) retornaram resultados iguais entre temas, incluindo a sequência de eventos e o próximo sorteio. Os contextos descartáveis não usam perfil de jogador.
 
@@ -57,7 +78,7 @@ Medições separadas da gravação, no retangular em 1280×720, com 10 intervalo
 ## Validação
 
 - Exportação e `--check` passaram, bem como o TypeScript estrito das fontes da arena com tipos Node externos.
-- Vitest: 190 testes em 14 arquivos. As máscaras da arquitetura e das peças são comparadas após recorte e normalização. A tampa preserva os pixels de sua máscara em todos os quadros.
+- Vitest: 191 testes em 14 arquivos após a revisão. As máscaras da arquitetura e das peças são comparadas após recorte e normalização. A tampa preserva os pixels de sua máscara em todos os quadros.
 - Chromium: 27 cenários distintos aprovados. A execução inicial de 25 casos foi complementada pela execução de três casos (troca em casas ocupadas da Catedral, repetida na Necrópole, e falhas de troca com validação de cliques e voos). O teste de falha simula ausência e dimensão incorreta do recorte, depois troca para o atlas válido durante dois voos. O teste de última casa foi repetido após o ajuste de arte, com as capturas em disco.
 
 ## Reprodução
@@ -74,6 +95,7 @@ pnpm exec node docs/evidence/gri-155/capture.cjs canvas
 pnpm exec node docs/evidence/gri-155/capture.cjs webgl
 pnpm exec node docs/evidence/gri-155/capture.cjs video
 pnpm exec node docs/evidence/gri-155/capture.cjs touch 2
+pnpm exec node docs/evidence/gri-155/capture.cjs niches
 pnpm exec node docs/evidence/gri-155/details.cjs
 ```
 

@@ -16,13 +16,18 @@ it("registers Necrópole once and validates even unused art", () => {
     expect(initialAppearance.theme).toBe("dark-dungeon")
     for (const seed of [0, 0xffffffff]) expect(resolveTheme({ theme, seed }).label).toBe("Necrópole")
     for (const seed of [-1, 0.5, 2 ** 32]) expect(() => resolveTheme({ theme, seed })).toThrow()
-    for (const key of ["mausoleum", "ossuary", "fetters", "souls15", "dust15", "crack3", "stone19"])
+    for (const key of ["mausoleum", "ossuary", "fetters", "soulNiche", "souls15", "dust15", "crack3", "stone19"])
         expect(() => validatePieces(necropolis, (k) => k !== key)).toThrow(key)
 })
 it.each(arenas)("restores masonry and margin phases on $name", (def) => {
     const a = new ArenaGeometry(def)
     const room = (seed: number) => compose(a, { theme, seed })
     const first = room(42)
+    const niches = first.pieces.filter((p) => p.frame === "soulNiche")
+    expect(niches.length).toBeGreaterThan(0)
+    expect(first.effects.filter((p) => p.frame === "souls").map(({ x, y, w, h }) => ({ x, y, w, h }))).toEqual(
+        niches.map(({ x, y, w, h }) => ({ x, y, w, h })),
+    )
     expect(room(73).effects).not.toEqual(first.effects)
     expect(room(42)).toEqual(first)
     for (const p of first.effects) expect(p.x + p.w <= a.bounds.left || p.x >= a.bounds.right).toBe(true)
@@ -42,7 +47,6 @@ it("packs the authored wisps, fog and fractures with distinct phases", async () 
     ] as const) {
         const phases = new Set<string>()
         for (let i = 0; i < count; i++) {
-            // The lights move inside an opaque recess, so its alpha alone is stationary.
             const {
                 data: rgba,
                 info: { width, height },
@@ -56,10 +60,26 @@ it("packs the authored wisps, fog and fractures with distinct phases", async () 
                 .raw()
                 .toBuffer()
             expect(rgba.equals(source), prefix + i).toBe(true)
+            if (prefix === "souls") {
+                for (let offset = 0; offset < rgba.length; offset += 4) {
+                    if (rgba[offset + 3] > 30 && rgba[offset + 1] < 150) throw Error(`Masonry in souls${i}`)
+                }
+            }
             phases.add(rgba.toString("base64"))
         }
         expect(phases.size).toBe(count)
     }
+})
+it("keeps both stone rails and the recessed opening in the static atlas piece", async () => {
+    const { data, info } = await crop(theme, "soulNiche").ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const pixel = (x: number, y: number) => data.readUInt32BE((y * info.width + x) * 4)
+    for (const x of [10, 38]) {
+        expect(pixel(x, 0)).toBe(pixel(x, info.height - 1))
+        expect(pixel(x, 0) & 255).toBe(255)
+        expect(pixel(x, 0)).not.toBe(pixel(24, 0))
+    }
+    expect(pixel(24, 160) & 255).toBe(255)
+    expect(pixel(24, 160)).not.toBe(pixel(24, 0))
 })
 it("slides the same solid lid without shrinking or clipping it", async () => {
     let previous = Infinity,

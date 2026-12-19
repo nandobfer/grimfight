@@ -19,8 +19,7 @@ export function souls(frame: number) {
     return svg(
         24,
         96,
-        `${materials}<path d="M4 0H20V96H4Z" fill="#120e21"/><path d="M5 0V96M19 0V96" stroke="#746887" stroke-width="2"/>
-        <g transform="translate(12 80)"><path d="M-8 5V-7Q0-19 8-7V5Z" fill="#070913" stroke="#9585a3"/><ellipse rx="12" ry="21" cy="-7" fill="url(#ghost)" opacity="${0.79 + 0.15 * Math.cos(t)}"/>
+        `${materials}<g transform="translate(12 80)"><ellipse rx="12" ry="21" cy="-7" fill="url(#ghost)" opacity="${0.79 + 0.15 * Math.cos(t)}"/>
         <path d="M0-3Q${drift * 3}-18 0-34T${drift}-69Q${-drift}-47 3-34T0-3" fill="#71ffc3" opacity=".66"/>
         ${repeat(5, (k) => {
             const u = (frame / 16 + k / 5) % 1

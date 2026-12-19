@@ -46,6 +46,17 @@ async function capture(browser, index) {
     const apply = (theme = "necropolis", seed = 42) => p.evaluate((v) => s.applyArenaTheme(v), { theme, seed })
     await pause(700)
     assert.equal(await p.evaluate(() => !!s.game.renderer.gl), mode === "webgl")
+    if (mode === "niches") {
+        await apply()
+        await pause()
+        if (index === 2) await p.screenshot({ path: "canvas-2-necropolis.jpg", quality: 91 })
+        else await shot("lit")
+        await p.evaluate(() => s.arenaRig.current.fx.sprites.forEach(({ sprite }) => sprite.setVisible(false)))
+        await pause()
+        if (index === 2) await p.screenshot({ path: "canvas-2-static.jpg", quality: 91 })
+        else await shot("static")
+        return p.close()
+    }
     for (const theme of themes) {
         await apply(theme)
         await pause()
@@ -182,9 +193,11 @@ async function interactions(p, shot, pause, apply) {
     }
     const session = await p.context().newCDPSession(p)
     const touch = (type, ...touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints })
+    const deliveries = []
     for (const role of ["tavern", "shopkeeper"]) {
         const start = await p.evaluate(() => {
             const u = s.playerTeam.getChildren().find((u) => u.items.size)
+            window.equipment = [...u.items][0]
             return s.grid.worldToReact(u.boardX, u.boardY - 8)
         })
         const end = await point(role)
@@ -200,9 +213,61 @@ async function interactions(p, shot, pause, apply) {
         await pause(650)
         await shot(role)
         assert.ok(await p.evaluate(() => s.shopkeeper.costText.text.startsWith("SELL") && s.shopkeeper.coinSprite.visible))
+        const open = role === "shopkeeper"
+        const initial = await measure()
+        assert.equal(initial.open, open)
+        await p.evaluate(() => {
+            const b = s.inventoryBag
+            if (s.inventory.has(equipment)) throw Error("Equipment already in bag")
+            const audit = (window.audit = { deposits: 0, counts: [], states: [] })
+            const observe = () => {
+                const count = Number(b.badge.text)
+                if (audit.counts.at(-1) !== count) audit.counts.push(count)
+                if (audit.states.at(-1) !== b.opened) audit.states.push(b.opened)
+            }
+            const deposit = ({ item }) => {
+                if (item === equipment) audit.deposits++
+            }
+            observe()
+            bus.on("inventory-deposit", deposit)
+            s.events.on("postupdate", observe)
+            window.finishAudit = () => {
+                observe()
+                bus.off("inventory-deposit", deposit)
+                s.events.off("postupdate", observe)
+                const { x, y, visible } = equipment.sprite
+                const slot = b.slotAt(x, y)
+                return {
+                    ...audit,
+                    copies: [...s.inventory].filter((i) => i === equipment).length,
+                    visible,
+                    slot: slot?.item === equipment ? { category: slot.category, index: slot.index } : null,
+                }
+            }
+            s.setManualGameSpeed(0.25)
+        })
         if (mobile) await touch("touchEnd")
         else await p.mouse.up()
-        await pause(700)
+        await p.waitForFunction(
+            () => {
+                const f = s.inventoryBag.flying.get(equipment)
+                return f?.image.visible && Math.hypot(f.x - f.image.x, f.y - f.image.y) > 25 && !equipment.sprite.visible
+            },
+            null,
+            { timeout: 6000 },
+        )
+        await shot(role + "-deposit")
+        await p.waitForFunction(() => !s.inventoryBag.flying.size)
+        await p.evaluate(() => s.setManualGameSpeed(1))
+        await pause(500)
+        const audit = await p.evaluate(() => finishAudit())
+        assert.deepEqual(audit.counts, [initial.items, initial.items + 1])
+        assert.deepEqual(audit.states, [open])
+        assert.equal(audit.deposits, 1)
+        assert.equal(audit.copies, 1)
+        assert.equal(audit.visible, open)
+        assert.equal(!!audit.slot, open)
+        deliveries.push({ role, ...audit })
         await shot(role + "-after")
         await tap(await point("chest"))
         await pause(500)
@@ -212,7 +277,7 @@ async function interactions(p, shot, pause, apply) {
     assert.equal(after.items, bought.items + 2)
     assert.equal(after.bench, bought.bench + 1)
     assert.ok(after.gold > bought.gold)
-    fs.writeFileSync(`${mode}-actions.json`, JSON.stringify({ before, bought, after }, null, 2))
+    fs.writeFileSync(`${mode}-actions.json`, JSON.stringify({ before, bought, after, deliveries }, null, 2))
     await apply("infernal-throne")
     await pause()
     await p.evaluate(() => {

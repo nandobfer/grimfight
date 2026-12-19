@@ -10,6 +10,7 @@ export interface ArenaTheme {
     column?: string
     garland?: string
     river?: string
+    riverBed?: string
 }
 
 export const ATMOSPHERE_FRAMES = 16
@@ -28,6 +29,10 @@ export function validatePieces(theme: ArenaTheme, has: (frame: string, size?:num
     sequence("dust", ATMOSPHERE_FRAMES)
     sequence("crack", 4)
     if (theme.river) sequence(theme.river, ATMOSPHERE_FRAMES)
+    if (theme.riverBed) {
+        if (!theme.river) throw Error("Leito sem canal")
+        requireFrame(theme.riverBed)
+    }
     if (theme.crownLight) {
         if (!theme.crown) throw Error("Luz sem fachada")
         sequence(theme.crownLight, ATMOSPHERE_FRAMES)

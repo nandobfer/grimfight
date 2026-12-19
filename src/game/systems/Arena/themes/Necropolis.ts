@@ -10,6 +10,7 @@ export const necropolis = {
     column: "ossuary",
     garland: "fetters",
     river: "souls",
+    riverBed: "soulNiche",
     riverGlow: "#42f9ad21",
     interactives: {
         shop: { ...pieces.shop, labelY: 8 },
