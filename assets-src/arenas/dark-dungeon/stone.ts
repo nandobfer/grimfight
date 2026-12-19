@@ -3,6 +3,22 @@ import { svg, repeat } from "../shared/art.ts"
 
 export const painting = "public/assets/dark_arena_2.png"
 const crop = (left: number, top: number, width: number, height: number) => sharp(painting).extract({ left, top, width, height })
+
+// The source painting already has orange light in its four corner blocks. Recover the
+// stone shading from the blue channel, which picks up the least light from the flame.
+async function unlitCorner(section: sharp.Sharp) {
+    const { data, info } = await section.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    for (let i = 0; i < data.length; i += 4) {
+        const blue = data[i + 2]
+        if (data[i] <= blue) continue
+        const stone = Math.min(blue, 18)
+        data[i] = Math.round(stone * 0.8)
+        data[i + 1] = Math.round(stone * 0.9)
+        data[i + 2] = stone
+    }
+    return sharp(data, { raw: info }).png().toBuffer()
+}
+
 export async function stones() {
     const pieces: Record<string, Buffer> = {}
     const xs = [216, 333, 452, 570, 686, 802],
@@ -31,8 +47,7 @@ export async function stones() {
             if (!side && !row) continue
             const key = row && side ? row + side : (row || side) + ((row ? i : j) - 1)
             const section = crop(X[i], Y[j], X[i + 1] - X[i], Y[j + 1] - Y[j])
-            if (!(row && side)) section.modulate({ saturation: 0.26 }).linear(0.86, 0)
-            pieces[key] = await section.png().toBuffer()
+            pieces[key] = row && side ? await unlitCorner(section) : await section.modulate({ saturation: 0.26 }).linear(0.86, 0).png().toBuffer()
         }
     pieces.wear = svg(
         64,

@@ -30,7 +30,7 @@ it.each([...arenas, { ...classic, cols: 6, margins: { ...classic.margins, left: 
     const throne = plan.pieces.find((p) => p.frame === crown)!
     expect(throne.x + throne.w / 2).toBeCloseTo(a.x)
     expect(a.x + plan.anchors.timerBesideThrone + 40).toBeLessThan(throne.x)
-    expect(plan.anchors.torches).toHaveLength(4)
+    expect(plan.anchors).not.toHaveProperty('torches')
     for (const p of [...plan.pieces.slice(plan.floorEnd), ...plan.effects]) {
         expect(p.x + p.w <= b.left + 0.001 || p.x >= b.right - 0.001 || p.y + p.h <= b.top + 0.001 || p.y >= b.bottom - 0.001, p.frame).toBe(true)
     }

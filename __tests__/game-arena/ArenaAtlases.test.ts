@@ -7,6 +7,20 @@ import { compose } from "../../src/game/systems/Arena/ArenaComposition"
 import { themes } from "../../src/game/systems/Arena/ArenaThemeRegistry"
 import { ATMOSPHERE_FRAMES, validatePieces } from "../../src/game/systems/Arena/ArenaTheme"
 
+it('keeps the dungeon corners free of baked orange light even in Canvas', async () => {
+    const path = 'public/assets/arenas/dark-dungeon'
+    const { frames } = JSON.parse(readFileSync(path + '.json', 'utf8'))
+    for (const key of ['nw', 'ne', 'sw', 'se']) {
+        const { x, y, w, h } = frames[key].frame
+        const pixels = await sharp(path + '.png').extract({ left: x, top: y, width: w, height: h }).ensureAlpha().raw().toBuffer()
+        let orange = 0
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i] > 80 && pixels[i] > 2 * pixels[i + 2]) orange++
+        }
+        expect(orange, key).toBe(0)
+    }
+})
+
 it.each([['infernal-throne','lava'],['frozen-cathedral','crystal']])('joins the RGBA profiles of %s segments in any pair of phases', async (theme, channel) => {
     const path = 'public/assets/arenas/' + theme
     const { frames } = JSON.parse(readFileSync(path + '.json', 'utf8'))

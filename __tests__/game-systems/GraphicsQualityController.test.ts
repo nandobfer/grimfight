@@ -13,7 +13,6 @@ const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EV
 )
 const { acquireDynamicLight, releaseDynamicLight, graphicsProfileOf } = await import("../../src/game/systems/Graphics/SceneGraphics")
 const { FireEffect } = await import("../../src/game/fx/FireEffect")
-const { TorchLighting } = await import("../../src/game/fx/TorchLighting")
 const { NpcGlow } = await import("../../src/game/fx/NpcGlow")
 const { ParticleBurstPool } = await import("../../src/game/fx/ParticleBurstPool")
 const { FollowingLight } = await import("../../src/game/fx/FollowingLight")
@@ -241,56 +240,18 @@ describe("SceneGraphics without a controller", () => {
     })
 })
 
-describe("arena torches", () => {
-    function createTorches(scene: FakeScene) {
-        const torches = [0, 1, 2, 3].map((index) => new FireEffect(scene as never, index * 10, 0))
-        return { torches, lighting: new TorchLighting(scene.time, torches, () => 0.5) }
-    }
-
-    it("switching presets repeatedly keeps one light per torch and no accumulated tweens, timers or update listeners", () => {
+describe("Banguela's flaming orb", () => {
+    it("keeps its own light and tween until destroyed", () => {
         const scene = new FakeScene()
-        const { controller } = createController(scene, { preset: "high" })
-        const updateListeners = scene.events.listenerCount("update")
-        const { torches, lighting } = createTorches(scene)
-        controller.register(lighting)
-
-        for (let cycle = 0; cycle < 10; cycle++) {
-            for (const preset of GRAPHICS_PRESETS) {
-                controller.setPreset(preset)
-                const profile = controller.profile
-                expect(scene.lights.active.size).toBe(torches.length)
-                expect(scene.events.listenerCount("update")).toBe(updateListeners)
-                expect(scene.tweens.active.size).toBe(profile.lights.torchFlicker === "tween" ? torches.length : 0)
-                expect(scene.time.pending).toBe(profile.lights.torchFlicker === "stepped" ? 1 : 0)
-                expect(torches.every((torch) => torch.flicker === profile.lights.torchFlicker)).toBe(true)
-            }
+        const { controller } = createController(scene, { preset: 'high' })
+        const orb = new FireEffect(scene as never, 0, 0)
+        for (const preset of GRAPHICS_PRESETS) {
+            controller.setPreset(preset)
+            expect(scene.lights.active.size).toBe(1)
+            expect(scene.tweens.active.size).toBe(1)
+            expect(scene.time.pending).toBe(0)
         }
-    })
-
-    it("the stepped mode drives every torch from one shared timer", () => {
-        const scene = new FakeScene()
-        const { controller } = createController(scene, { preset: "normal" })
-        const { lighting } = createTorches(scene)
-        controller.register(lighting)
-        expect(GRAPHICS_PROFILES.normal.lights.torchFlicker).toBe("stepped")
-
-        const lights = [...scene.lights.active] as Array<FakeLight & { intensity?: number }>
-        lights.forEach((light) => (light.intensity = -1))
-        scene.time.advance(GRAPHICS_PROFILES.normal.lights.torchStepMs)
-        expect(lights.every((light) => (light.intensity ?? -1) >= 0)).toBe(true)
-        expect(scene.time.pending).toBe(1)
-
-        lighting.dispose()
-        expect(scene.time.pending).toBe(0)
-    })
-
-    it("destroying a torch removes its light and tween", () => {
-        const scene = new FakeScene()
-        createController(scene, { preset: "high" })
-        const torch = new FireEffect(scene as never, 0, 0)
-        expect(scene.lights.active.size).toBe(1)
-        expect(scene.tweens.active.size).toBe(1)
-        torch.destroy()
+        orb.destroy()
         expect(scene.lights.active.size).toBe(0)
         expect(scene.tweens.active.size).toBe(0)
     })

@@ -411,7 +411,6 @@ export class Game extends Scene {
             this.scale.on('resize',this.reframe)
             EventBus.on('arena-reframe',this.reframe)
         }
-        this.arenaRig?.light()
         this.connectGraphicsQuality()
         this.buildFloor(this.arenaDebug?.replay)
         if (this.arenaDebug?.zones) this.grid.showZones(true)

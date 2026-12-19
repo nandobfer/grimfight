@@ -2,7 +2,6 @@ export interface ArenaTheme {
     id: string
     label: string
     stones: number
-    halo: string
     crown?: string
     crownLight?: string
     riverGlow?: string

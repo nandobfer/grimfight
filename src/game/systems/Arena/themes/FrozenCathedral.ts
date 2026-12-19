@@ -4,7 +4,6 @@ export const cathedral = {
     id: "frozen-cathedral",
     label: "Catedral Congelada",
     stones: 20,
-    halo: "#ffc48a17",
     crown: "roseWindow",
     crownLight: "rays",
     column: "buttress",

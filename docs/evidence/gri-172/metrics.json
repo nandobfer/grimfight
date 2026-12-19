@@ -1,0 +1,2630 @@
+{
+  "canvas-0-dark-dungeon": {
+    "units": [
+      [
+        [
+          "saulo",
+          383,
+          535.96
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          312.52,
+          336.52
+        ],
+        [
+          "skeleton",
+          383,
+          336.52
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 56,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 56,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 56,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 65,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 65,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 65,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 52,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 52,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 52,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 61,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 61,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 61,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      }
+    }
+  },
+  "canvas-0-infernal-throne": {
+    "units": [
+      [
+        [
+          "saulo",
+          383,
+          535.96
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          312.52,
+          336.52
+        ],
+        [
+          "skeleton",
+          383,
+          336.52
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 66,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 66,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 66,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 75,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 75,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 75,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 62,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 62,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 62,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 71,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 71,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 71,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      }
+    }
+  },
+  "canvas-1-dark-dungeon": {
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 249,
+        "timers": 7,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 249,
+        "timers": 7,
+        "tweens": 25,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 251,
+        "timers": 7,
+        "tweens": 24,
+        "textures": 235
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 245,
+        "timers": 7,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 245,
+        "timers": 7,
+        "tweens": 25,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 247,
+        "timers": 7,
+        "tweens": 24,
+        "textures": 235
+      }
+    }
+  },
+  "canvas-1-infernal-throne": {
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 240,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 240,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 240,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 261,
+        "timers": 7,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 261,
+        "timers": 7,
+        "tweens": 25,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 263,
+        "timers": 7,
+        "tweens": 24,
+        "textures": 235
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 236,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 236,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 236,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 257,
+        "timers": 7,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 257,
+        "timers": 7,
+        "tweens": 25,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 259,
+        "timers": 7,
+        "tweens": 24,
+        "textures": 235
+      }
+    }
+  },
+  "canvas-2-dark-dungeon": {
+    "units": [
+      [
+        [
+          "arthas",
+          290,
+          448
+        ],
+        [
+          "grok",
+          418,
+          448
+        ],
+        [
+          "lalatina",
+          546,
+          448
+        ],
+        [
+          "mordred",
+          290,
+          512
+        ],
+        [
+          "fandral",
+          418,
+          512
+        ],
+        [
+          "helyna",
+          546,
+          512
+        ],
+        [
+          "vania",
+          290,
+          576
+        ],
+        [
+          "reno",
+          418,
+          576
+        ],
+        [
+          "statikk",
+          546,
+          576
+        ],
+        [
+          "megumin",
+          290,
+          640
+        ],
+        [
+          "ymir",
+          418,
+          640
+        ],
+        [
+          "zairon",
+          546,
+          640
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          290,
+          384
+        ],
+        [
+          "skeleton",
+          354,
+          384
+        ],
+        [
+          "slime",
+          418,
+          384
+        ],
+        [
+          "slime",
+          482,
+          384
+        ],
+        [
+          "skeleton_necromancer",
+          354,
+          192
+        ],
+        [
+          "skeleton_drainer",
+          418,
+          192
+        ],
+        [
+          "skeleton_archer",
+          482,
+          192
+        ],
+        [
+          "skeleton_pyromancer",
+          418,
+          256
+        ],
+        [
+          "zombie",
+          546,
+          384
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 246,
+        "timers": 6,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 246,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 248,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 242,
+        "timers": 6,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 242,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 244,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      }
+    }
+  },
+  "canvas-2-infernal-throne": {
+    "units": [
+      [
+        [
+          "arthas",
+          290,
+          448
+        ],
+        [
+          "grok",
+          418,
+          448
+        ],
+        [
+          "lalatina",
+          546,
+          448
+        ],
+        [
+          "mordred",
+          290,
+          512
+        ],
+        [
+          "fandral",
+          418,
+          512
+        ],
+        [
+          "helyna",
+          546,
+          512
+        ],
+        [
+          "vania",
+          290,
+          576
+        ],
+        [
+          "reno",
+          418,
+          576
+        ],
+        [
+          "statikk",
+          546,
+          576
+        ],
+        [
+          "megumin",
+          290,
+          640
+        ],
+        [
+          "ymir",
+          418,
+          640
+        ],
+        [
+          "zairon",
+          546,
+          640
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          290,
+          384
+        ],
+        [
+          "skeleton",
+          354,
+          384
+        ],
+        [
+          "slime",
+          418,
+          384
+        ],
+        [
+          "slime",
+          482,
+          384
+        ],
+        [
+          "skeleton_necromancer",
+          354,
+          192
+        ],
+        [
+          "skeleton_drainer",
+          418,
+          192
+        ],
+        [
+          "skeleton_archer",
+          482,
+          192
+        ],
+        [
+          "skeleton_pyromancer",
+          418,
+          256
+        ],
+        [
+          "zombie",
+          546,
+          384
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 242,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 242,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 242,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 260,
+        "timers": 6,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 260,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 262,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 238,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 238,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 238,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 256,
+        "timers": 6,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 256,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 258,
+        "timers": 6,
+        "tweens": 20,
+        "textures": 231
+      }
+    }
+  },
+  "webgl-0-dark-dungeon": {
+    "units": [
+      [
+        [
+          "saulo",
+          383,
+          535.96
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          312.52,
+          336.52
+        ],
+        [
+          "skeleton",
+          383,
+          336.52
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 56,
+        "timers": 1,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 56,
+        "timers": 0,
+        "tweens": 4,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 56,
+        "timers": 1,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 65,
+        "timers": 1,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 65,
+        "timers": 0,
+        "tweens": 5,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 65,
+        "timers": 1,
+        "tweens": 1,
+        "textures": 186
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 52,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 52,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 52,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 61,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 61,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 61,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      }
+    }
+  },
+  "webgl-0-infernal-throne": {
+    "units": [
+      [
+        [
+          "saulo",
+          383,
+          535.96
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          312.52,
+          336.52
+        ],
+        [
+          "skeleton",
+          383,
+          336.52
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 66,
+        "timers": 1,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 66,
+        "timers": 0,
+        "tweens": 4,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 66,
+        "timers": 1,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 75,
+        "timers": 1,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 75,
+        "timers": 0,
+        "tweens": 5,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 75,
+        "timers": 1,
+        "tweens": 1,
+        "textures": 186
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 62,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 62,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 62,
+        "timers": 0,
+        "tweens": 0,
+        "textures": 184
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 71,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 71,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 71,
+        "timers": 0,
+        "tweens": 1,
+        "textures": 186
+      }
+    }
+  },
+  "webgl-1-dark-dungeon": {
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 13,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 6,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 228,
+        "timers": 13,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 249,
+        "timers": 8,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 249,
+        "timers": 7,
+        "tweens": 31,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 7,
+        "budget": 3,
+        "objects": 251,
+        "timers": 8,
+        "tweens": 26,
+        "textures": 235
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 245,
+        "timers": 7,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 245,
+        "timers": 7,
+        "tweens": 27,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 3,
+        "budget": 3,
+        "objects": 247,
+        "timers": 7,
+        "tweens": 26,
+        "textures": 235
+      }
+    }
+  },
+  "webgl-1-infernal-throne": {
+    "units": [
+      [
+        [
+          "arthas",
+          255,
+          403
+        ],
+        [
+          "grok",
+          383,
+          403
+        ],
+        [
+          "lalatina",
+          511,
+          403
+        ],
+        [
+          "mordred",
+          255,
+          467
+        ],
+        [
+          "fandral",
+          383,
+          467
+        ],
+        [
+          "helyna",
+          511,
+          467
+        ],
+        [
+          "vania",
+          255,
+          531
+        ],
+        [
+          "reno",
+          383,
+          531
+        ],
+        [
+          "statikk",
+          511,
+          531
+        ],
+        [
+          "megumin",
+          255,
+          595
+        ],
+        [
+          "ymir",
+          383,
+          595
+        ],
+        [
+          "zairon",
+          511,
+          595
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          255,
+          339
+        ],
+        [
+          "skeleton",
+          319,
+          339
+        ],
+        [
+          "slime",
+          383,
+          339
+        ],
+        [
+          "slime",
+          447,
+          339
+        ],
+        [
+          "skeleton_necromancer",
+          319,
+          211
+        ],
+        [
+          "skeleton_drainer",
+          383,
+          211
+        ],
+        [
+          "skeleton_archer",
+          447,
+          211
+        ],
+        [
+          "skeleton_pyromancer",
+          383,
+          275
+        ],
+        [
+          "zombie",
+          511,
+          339
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 240,
+        "timers": 13,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 240,
+        "timers": 12,
+        "tweens": 6,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 240,
+        "timers": 13,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 261,
+        "timers": 8,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 261,
+        "timers": 7,
+        "tweens": 31,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 7,
+        "budget": 3,
+        "objects": 263,
+        "timers": 8,
+        "tweens": 26,
+        "textures": 235
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 236,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 236,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 236,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 257,
+        "timers": 7,
+        "tweens": 23,
+        "textures": 231
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 257,
+        "timers": 7,
+        "tweens": 27,
+        "textures": 235
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 3,
+        "budget": 3,
+        "objects": 259,
+        "timers": 7,
+        "tweens": 26,
+        "textures": 235
+      }
+    }
+  },
+  "webgl-2-dark-dungeon": {
+    "units": [
+      [
+        [
+          "arthas",
+          290,
+          448
+        ],
+        [
+          "grok",
+          418,
+          448
+        ],
+        [
+          "lalatina",
+          546,
+          448
+        ],
+        [
+          "mordred",
+          290,
+          512
+        ],
+        [
+          "fandral",
+          418,
+          512
+        ],
+        [
+          "helyna",
+          546,
+          512
+        ],
+        [
+          "vania",
+          290,
+          576
+        ],
+        [
+          "reno",
+          418,
+          576
+        ],
+        [
+          "statikk",
+          546,
+          576
+        ],
+        [
+          "megumin",
+          290,
+          640
+        ],
+        [
+          "ymir",
+          418,
+          640
+        ],
+        [
+          "zairon",
+          546,
+          640
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          290,
+          384
+        ],
+        [
+          "skeleton",
+          354,
+          384
+        ],
+        [
+          "slime",
+          418,
+          384
+        ],
+        [
+          "slime",
+          482,
+          384
+        ],
+        [
+          "skeleton_necromancer",
+          354,
+          192
+        ],
+        [
+          "skeleton_drainer",
+          418,
+          192
+        ],
+        [
+          "skeleton_archer",
+          482,
+          192
+        ],
+        [
+          "skeleton_pyromancer",
+          418,
+          256
+        ],
+        [
+          "zombie",
+          546,
+          384
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 228,
+        "timers": 13,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 228,
+        "timers": 12,
+        "tweens": 6,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 228,
+        "timers": 13,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 246,
+        "timers": 7,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 246,
+        "timers": 6,
+        "tweens": 26,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 7,
+        "budget": 3,
+        "objects": 248,
+        "timers": 7,
+        "tweens": 22,
+        "textures": 231
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 224,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 242,
+        "timers": 6,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 242,
+        "timers": 6,
+        "tweens": 22,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 3,
+        "budget": 3,
+        "objects": 244,
+        "timers": 6,
+        "tweens": 22,
+        "textures": 231
+      }
+    }
+  },
+  "webgl-2-infernal-throne": {
+    "units": [
+      [
+        [
+          "arthas",
+          290,
+          448
+        ],
+        [
+          "grok",
+          418,
+          448
+        ],
+        [
+          "lalatina",
+          546,
+          448
+        ],
+        [
+          "mordred",
+          290,
+          512
+        ],
+        [
+          "fandral",
+          418,
+          512
+        ],
+        [
+          "helyna",
+          546,
+          512
+        ],
+        [
+          "vania",
+          290,
+          576
+        ],
+        [
+          "reno",
+          418,
+          576
+        ],
+        [
+          "statikk",
+          546,
+          576
+        ],
+        [
+          "megumin",
+          290,
+          640
+        ],
+        [
+          "ymir",
+          418,
+          640
+        ],
+        [
+          "zairon",
+          546,
+          640
+        ]
+      ],
+      [
+        [
+          "skeleton",
+          290,
+          384
+        ],
+        [
+          "skeleton",
+          354,
+          384
+        ],
+        [
+          "slime",
+          418,
+          384
+        ],
+        [
+          "slime",
+          482,
+          384
+        ],
+        [
+          "skeleton_necromancer",
+          354,
+          192
+        ],
+        [
+          "skeleton_drainer",
+          418,
+          192
+        ],
+        [
+          "skeleton_archer",
+          482,
+          192
+        ],
+        [
+          "skeleton_pyromancer",
+          418,
+          256
+        ],
+        [
+          "zombie",
+          546,
+          384
+        ]
+      ]
+    ],
+    "before": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 242,
+        "timers": 13,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 242,
+        "timers": 12,
+        "tweens": 6,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 242,
+        "timers": 13,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 4,
+        "budget": 0,
+        "objects": 260,
+        "timers": 7,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 6,
+        "budget": 2,
+        "objects": 260,
+        "timers": 6,
+        "tweens": 26,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 4,
+        "lights": 7,
+        "budget": 3,
+        "objects": 262,
+        "timers": 7,
+        "tweens": 22,
+        "textures": 231
+      }
+    },
+    "after": {
+      "idle-low": {
+        "tick": 21,
+        "state": "idle",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 238,
+        "timers": 12,
+        "tweens": 0,
+        "textures": 195
+      },
+      "idle-high": {
+        "tick": 22,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 238,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "idle-normal": {
+        "tick": 23,
+        "state": "idle",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 238,
+        "timers": 12,
+        "tweens": 2,
+        "textures": 195
+      },
+      "fight-low": {
+        "tick": 114,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 0,
+        "budget": 0,
+        "objects": 256,
+        "timers": 6,
+        "tweens": 19,
+        "textures": 229
+      },
+      "fight-high": {
+        "tick": 115,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 2,
+        "budget": 2,
+        "objects": 256,
+        "timers": 6,
+        "tweens": 22,
+        "textures": 231
+      },
+      "fight-normal": {
+        "tick": 116,
+        "state": "fighting",
+        "flames": 0,
+        "lights": 3,
+        "budget": 3,
+        "objects": 258,
+        "timers": 6,
+        "tweens": 22,
+        "textures": 231
+      }
+    }
+  }
+}
