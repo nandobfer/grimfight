@@ -453,6 +453,26 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test("640×200: the rectangular arena keeps the bell price and coin fully visible", async (t) => {
+    const page = await start(t)
+    await page.evaluate(() => switchArena(2, true))
+    await page.setViewportSize({ width: 640, height: 200 })
+    await readyForInput(page)
+    await page.waitForFunction(() => scene.grid.cols === 9 && scene.preparation.layout.h === 200 && !scene.preparation.motion)
+    const bounds = await page.evaluate(async () => {
+        const { PAID_REROLL_COST } = await import("/src/game/creature/character/StoreReroll.ts")
+        const { fixtures } = scene.preparation
+        const price = fixtures.list.find(o => o.text === String(PAID_REROLL_COST))
+        const coin = fixtures.list.find(o => o.texture?.key === "goldcoin")
+        return [price, coin].map(o => {
+            const { centerX, bottom } = o.getBounds()
+            return scene.grid.worldToReact(centerX, bottom).y
+        })
+    })
+    t.diagnostic(`Price and coin bottom edges: ${bounds.join(", ")}`)
+    for (const bottom of bounds) assert.ok(bottom > 0 && bottom <= 200)
+})
+
 test("640×360: touching the shop toggles recruits for free and dropping a guest there sells it", async (t) => {
     const page = await start(t)
     await page.setViewportSize({ width: 640, height: 360 })

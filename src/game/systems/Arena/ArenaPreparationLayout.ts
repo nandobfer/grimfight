@@ -46,9 +46,11 @@ export function preparationLayout(w: number, h: number, a: ArenaGeometry) {
         : [...row(start, base, span, 2), ...row(start, base + unitH, span, 2), ...row(start + span / 4, base + 2 * unitH, span / 2, 1)]
     const n = side ? 3 : 2
     const guests = [...row(reserveX, base + (side ? 0 : unitH), reserveW, n), ...row(reserveX, base + (side ? unitH : 2 * unitH), reserveW, n)]
-    const flagHeight = side ? Math.min(128, Math.max(77, zoom * 105 + yard * 0.18)) : Math.min(98, base - bottom + 24)
-    const gridBottom = project({ x: a.x, y: a.gridBounds.bottom }).y
-    const cy = side ? Math.max(bottom + yard * 0.25, gridBottom + 2 + flagHeight * 0.6) : bottom + 12
+    const controlsTop = project({ x: a.x, y: a.gridBounds.bottom }).y + 2
+    // The fixed-size price and coin extend below the bell on short landscape screens.
+    const controlsBottom = h - 6
+    const flagHeight = side ? Math.min(128, controlsBottom - controlsTop, Math.max(77, zoom * 105 + yard * 0.18)) : Math.min(98, base - bottom + 24)
+    const cy = side ? Math.min(controlsBottom - flagHeight * 0.4, Math.max(bottom + yard * 0.25, controlsTop + flagHeight * 0.6)) : bottom + 12
     const rw = Math.min(110, Math.max(76, width * 0.225))
     // Reserve both 96px doorways. On narrow wings slide the standard left with the bell.
     const clearance = 49 * zoom

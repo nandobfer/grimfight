@@ -22,6 +22,7 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         [390, 844],
         [360, 800],
         [620, 360],
+        [640, 200],
         [640, 360],
         [700, 360],
         [800, 360],
@@ -41,6 +42,8 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         ]
         expect(offers).toHaveLength(5)
         for (const r of rects) {
+            expect(r.w).toBeGreaterThan(0)
+            expect(r.h).toBeGreaterThan(0)
             expect(r.x).toBeGreaterThanOrEqual(0)
             expect(r.y).toBeGreaterThanOrEqual(0)
             expect(r.x + r.w).toBeLessThanOrEqual(w)
