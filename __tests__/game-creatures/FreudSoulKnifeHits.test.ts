@@ -34,6 +34,7 @@ import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visua
 import { SoulKnife } from "../../src/game/objects/Projectile/SoulKnife"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { createCombatArena } from "../support/combatArena"
+import { createRequire } from "node:module"
 
 void Game
 
@@ -47,6 +48,68 @@ afterEach(() => {
 })
 
 describe("Psychic Blades land on the target (GRI-68)", () => {
+    it.each(["normal", "critical", "lethal", "absorbed"])("resolves %s contact once, shielding only actual bonus damage", (kind) => {
+        const arena = createCombatArena()
+        const freud = arena.addPlayer(CharacterRegistry.create(name, arena.scene, name))
+        const target = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 100, 0)
+        freud.target = target
+        freud.attributes.power.reset(30)
+        vi.spyOn(freud, "tryCrit").mockReturnValue(kind !== "normal")
+        if (kind === "lethal") target.health = 1
+        const take = target.takeDamage.bind(target)
+        const hits = vi.spyOn(target, "takeDamage").mockImplementation((...args) =>
+            kind === "absorbed" && args[5] === "Mente Afiada" ? 0 : take(...args))
+        const shield = vi.spyOn(freud, "gainShield")
+        const onHit = vi.spyOn(freud, "onHit")
+        freud.landAttack()
+        const overlap = arena.overlaps.find(o => o.projectile instanceof SoulKnife)!
+        arena.resolveProjectiles()
+        overlap.callback(overlap.projectile, target)
+        const bonus = kind === "critical" || kind === "absorbed"
+        expect(hits.mock.calls.map(c => [c[2], c[3], c[5]])).toEqual([
+            ["normal", kind !== "normal", "Attack"], ...(bonus ? [["dark", true, "Mente Afiada"]] : []),
+        ])
+        expect(onHit).toHaveBeenCalledExactlyOnceWith(target)
+        expect(shield).toHaveBeenCalledTimes(kind === "critical" ? 1 : 0)
+        if (kind === "critical") {
+            expect(shield.mock.calls[0][0]).toBeGreaterThan(0)
+            expect(shield.mock.calls[0][0]).toBe(hits.mock.results[1].value)
+        }
+    })
+
+    it.each(["idle", "refresh", "destroy"])("reacts to movement without steering an earlier shot; removes observers on %s", (end) => {
+        const arena = createCombatArena()
+        const Emitter = createRequire(import.meta.url)("phaser/src/events/EventEmitter.js") as typeof Phaser.Events.EventEmitter
+        Object.assign(arena.scene, { events: new Emitter() })
+        const freud = arena.addPlayer(CharacterRegistry.create(name, arena.scene, name))
+        const far = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 180, 0)
+        const near = arena.addEnemy(MonsterRegistry.create("zombie", arena.scene), 0, 48)
+        const before = near.listenerCount("move")
+        arena.scene.events.emit("gamestate", "fighting")
+        freud.target = far
+        freud.landAttack()
+        const knife = arena.overlaps.find(o => o.projectile instanceof SoulKnife)!.projectile as SoulKnife
+        const { x, y } = knife.body.velocity
+        const start = vi.spyOn(freud, "startAttack")
+        vi.spyOn(freud, "getAdjacentEnemies").mockReturnValue([near])
+        freud.frozen = true
+        near.emit("move")
+        freud.frozen = false
+        near.setActive(false)
+        near.emit("move")
+        expect(start).not.toHaveBeenCalled()
+        near.setActive(true)
+        near.emit("move")
+        expect(freud.target === near).toBe(true)
+        expect(start).toHaveBeenCalledOnce()
+        expect(knife.body.velocity).toMatchObject({ x, y })
+        expect(knife.active).toBe(true)
+        knife.destroy()
+        if (end === "idle") arena.scene.events.emit("gamestate", "idle")
+        else if (end === "refresh") freud.refreshStats()
+        else freud.destroy()
+        expect(near.listenerCount("move")).toBe(before)
+    })
     it.each(["atlas"] as const)("%s: each attack's Soul Knife flies to the target, takes health and shows its damage number there", (visual) => {
         expect(CreatureVisualRegistry.get(name)).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
 

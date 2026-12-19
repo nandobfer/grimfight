@@ -139,7 +139,14 @@
       "json": 4409,
       "w": 1467,
       "h": 590
+    },
+    "soul-knife": {
+      "rgba": 238928,
+      "png": 36260,
+      "json": 6343,
+      "w": 218,
+      "h": 274
     }
   },
-  "includingTorch": 24519500
+  "includingTorch": 24758428
 }

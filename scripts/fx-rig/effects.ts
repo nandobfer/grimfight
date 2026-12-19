@@ -19,6 +19,7 @@ import { icespike } from "../../assets-src/fx/icespike/icespike.fx.ts"
 import { froststrikeRim } from "../../assets-src/fx/froststrike-rim/froststrike-rim.fx.ts"
 
 import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
+import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 
 export const effects = [
     fireball,
@@ -41,4 +42,5 @@ export const effects = [
     icespike,
     froststrikeRim,
     freezingNova,
+    soulKnife,
 ]

@@ -2,6 +2,10 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Lâmina psíquica de Freud (GRI-123)
+
+`soulKnifeVisual` registra `soul-knife` como `fx-soul-knife` para voo. A adaga aponta para a direita e ocupa um quadro lógico de 56 × 20 a 2×, com âncora (0,75; 0,5). O ciclo de 16 quadros a 30 FPS combina facetas, fio, núcleo pulsante e rastro semeado em `parts/psychic.ts`. O quadro zero também é a pose cravada, sem rastro. A rotação segue a velocidade e o círculo de contato permanece no eixo do mundo, independente da arte e de `fx-arrow`. [Comparações e reprodução](evidence/gri-123/README.md).
+
 ## Necromancia (GRI-118)
 
 `necromancyVisuals` registra `dark-slash` (`dark_slash`, contato) e `magic-circle` (`magic_circle2`, invocação). Os dois usam peças de `assets-src/fx/parts/necromancy.ts`, variações semeadas offline, quadro lógico de 192 × 192 e reprodução única a 15 FPS. [Capturas e medições](evidence/gri-118/README.md).

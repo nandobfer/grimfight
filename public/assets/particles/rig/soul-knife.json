@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "soul-knife-0": {
+      "frame": {
+        "x": 109,
+        "y": 240,
+        "w": 68,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 4,
+        "w": 68,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-1": {
+      "frame": {
+        "x": 2,
+        "y": 240,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-2": {
+      "frame": {
+        "x": 110,
+        "y": 36,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-3": {
+      "frame": {
+        "x": 110,
+        "y": 70,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-4": {
+      "frame": {
+        "x": 2,
+        "y": 104,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-6": {
+      "frame": {
+        "x": 2,
+        "y": 36,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-7": {
+      "frame": {
+        "x": 110,
+        "y": 104,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-8": {
+      "frame": {
+        "x": 110,
+        "y": 2,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-9": {
+      "frame": {
+        "x": 2,
+        "y": 70,
+        "w": 106,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 106,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-10": {
+      "frame": {
+        "x": 109,
+        "y": 206,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-11": {
+      "frame": {
+        "x": 109,
+        "y": 138,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-12": {
+      "frame": {
+        "x": 109,
+        "y": 172,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-13": {
+      "frame": {
+        "x": 2,
+        "y": 206,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-14": {
+      "frame": {
+        "x": 2,
+        "y": 172,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-knife-15": {
+      "frame": {
+        "x": 2,
+        "y": 138,
+        "w": 105,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 105,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "soul-knife-0",
+      "soul-knife-1",
+      "soul-knife-2",
+      "soul-knife-3",
+      "soul-knife-4",
+      "soul-knife-5",
+      "soul-knife-6",
+      "soul-knife-7",
+      "soul-knife-8",
+      "soul-knife-9",
+      "soul-knife-10",
+      "soul-knife-11",
+      "soul-knife-12",
+      "soul-knife-13",
+      "soul-knife-14",
+      "soul-knife-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 30,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "soul-knife",
+    "version": 1,
+    "seed": 123,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.75,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 218,
+      "h": 274
+    },
+    "logical": {
+      "w": 56,
+      "h": 20
+    },
+    "uniqueFrames": 16
+  }
+}
