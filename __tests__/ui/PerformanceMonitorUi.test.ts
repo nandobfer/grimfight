@@ -75,9 +75,9 @@ describe("performance monitor wiring", () => {
         expect(install).toContain("dispatcher.bindLifecycle(this.sys.events")
     })
 
-    it("keeps the soak session (and the crowd scenario) out of rewards, milestones and the run history", () => {
+    it("keeps the soak, crowd and Rodolfo debug sessions out of rewards, milestones and the run history", () => {
         const game = read("src/game/scenes/Game.ts")
-        expect(game).toContain("return Boolean(this.soakSession || this.crowdSession)")
+        expect(game).toContain("return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo)")
         const progression = read("src/game/systems/Run/RunProgression.ts")
         expect(progression).toContain("if (!host.isDebugSessionActive()) {\n            grantVictoryLoot(")
         for (const method of ["handleEnemiesAugments() {", "handleAugmentsFloor() {", "handleArtifactsFloor() {", "saveRecord() {"]) {

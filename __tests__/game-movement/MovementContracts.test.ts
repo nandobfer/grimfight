@@ -90,8 +90,8 @@ describe("movement contracts", () => {
         expect(methodBody(game, "gameOver(saveRecord = true) {")).toContain("this.clearFloor()")
     })
 
-    it("keeps the crowd scenario isolated like the soak: no manual rounds, rewards or records", () => {
-        expect(game).toContain("return Boolean(this.soakSession || this.crowdSession)")
+    it("keeps the crowd and Rodolfo scenarios isolated like the soak: no manual rounds, rewards or records", () => {
+        expect(methodBody(game, "isDebugSessionActive() {")).toContain("return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo)")
         // victory loot is skipped by the progression itself while a debug session owns the run
         const progression = read("src/game/systems/Run/RunProgression.ts")
         expect(methodBody(progression, "completeFloor(fastVictory: boolean): void {")).toContain("if (!host.isDebugSessionActive())")
