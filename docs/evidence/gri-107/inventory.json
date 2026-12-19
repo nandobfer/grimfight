@@ -314,7 +314,14 @@
       "json": 9200,
       "w": 186,
       "h": 272
+    },
+    "melisandre-fire-aura": {
+      "rgba": 2671200,
+      "png": 740866,
+      "json": 9996,
+      "w": 450,
+      "h": 1484
     }
   },
-  "runtimeRgba": 30280280
+  "runtimeRgba": 32951480
 }

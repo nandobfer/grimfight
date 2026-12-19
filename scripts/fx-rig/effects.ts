@@ -1,3 +1,4 @@
+import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
 import { firehit } from "../../assets-src/fx/firehit/firehit.fx.ts"
 import { explosion } from "../../assets-src/fx/explosion/explosion.fx.ts"
@@ -86,4 +87,5 @@ export const effects = [
     bearCleave,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
+    melisandreFireAura,
 ]
