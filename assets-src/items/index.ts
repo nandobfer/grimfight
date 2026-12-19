@@ -12,9 +12,13 @@ import { bow } from "./pilots/bow.ts"
 import { lastwhisper } from "./pilots/lastwhisper.ts"
 import { giantslayer } from "./pilots/giantslayer.ts"
 import { krakenslayer } from "./pilots/krakenslayer.ts"
+import { goldcollector } from './firearms/goldcollector.ts'
+import { rapidfirecannon } from './firearms/rapidfirecannon.ts'
+import { hextechgunblade } from './firearms/hextechgunblade.ts'
 
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
     bloodthirster, infinityedge, guinsoo, lichbane, flickerblade, witsend,
     bow, lastwhisper, giantslayer, krakenslayer,
+    goldcollector, rapidfirecannon, hextechgunblade,
 }

@@ -8,6 +8,9 @@ import { bow } from "../../assets-src/items/pilots/bow.ts"
 import { lastwhisper } from "../../assets-src/items/pilots/lastwhisper.ts"
 import { giantslayer } from "../../assets-src/items/pilots/giantslayer.ts"
 import { krakenslayer } from "../../assets-src/items/pilots/krakenslayer.ts"
+import { goldcollector } from '../../assets-src/items/firearms/goldcollector.ts'
+import { rapidfirecannon } from '../../assets-src/items/firearms/rapidfirecannon.ts'
+import { hextechgunblade } from '../../assets-src/items/firearms/hextechgunblade.ts'
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import type { Game } from "../../src/game/scenes/Game"
 
@@ -34,6 +37,16 @@ it.each(Object.entries({ sword, deathblade, trinityforce }))("keeps the original
 it.each(Object.entries({ bow, lastwhisper, giantslayer, krakenslayer }))("keeps the authored rig for %s", (key, rig) => {
     expect(itemRigs[key]).toBe(rig)
     expect(rig.category).toBe(key === "bow" ? "component" : "completed")
+})
+
+it.each(Object.entries({ goldcollector, rapidfirecannon, hextechgunblade }))('keeps the authored mechanism for %s', (key, rig) => {
+    expect(itemRigs[key]).toBe(rig)
+    expect(rig.category).toBe(key === 'hextechgunblade' ? 'completed' : 'artifact')
+})
+
+it('shows the same gun blade for both component orders', () => {
+    expect(ItemRegistry.combinationResultFor('sword', 'rod')).toBe('hextechgunblade')
+    expect(ItemRegistry.combinationResultFor('rod', 'sword')).toBe('hextechgunblade')
 })
 
 it("shares one output for two recipes with the same result", () => {
