@@ -1,0 +1,511 @@
+{
+  "before": [
+    {
+      "stale": "both",
+      "renderer": "Canvas",
+      "samples": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "starter": false,
+      "fight": false,
+      "servedOld": [
+        "png",
+        "json"
+      ],
+      "errors": [
+        "Peça inválida em dark-dungeon: shop/shop-base"
+      ],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png",
+          200
+        ]
+      ]
+    },
+    {
+      "stale": "none",
+      "renderer": "Canvas",
+      "samples": [
+        1655,
+        1655,
+        1655,
+        1655,
+        1655
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png",
+          200
+        ]
+      ]
+    }
+  ],
+  "after": [
+    {
+      "stale": "both",
+      "renderer": "Canvas",
+      "samples": [
+        1657,
+        1657,
+        1657,
+        1657,
+        1659
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "fighting": true
+    },
+    {
+      "stale": "png",
+      "renderer": "Canvas",
+      "samples": [
+        1654,
+        1654,
+        1654,
+        1656,
+        1656
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "fighting": true
+    },
+    {
+      "stale": "json",
+      "renderer": "Canvas",
+      "samples": [
+        1657,
+        1657,
+        1657,
+        1657,
+        1657
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "fighting": true
+    },
+    {
+      "stale": "none",
+      "renderer": "Canvas",
+      "samples": [
+        1657,
+        1657,
+        1657,
+        1657,
+        1657
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "reused": 8,
+      "fighting": true
+    },
+    {
+      "stale": "both",
+      "renderer": "WebGL",
+      "samples": [
+        677,
+        677,
+        677,
+        677,
+        677
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "fighting": true
+    },
+    {
+      "stale": "png",
+      "renderer": "WebGL",
+      "samples": [
+        682,
+        673,
+        673,
+        673,
+        673
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "fighting": true
+    },
+    {
+      "stale": "json",
+      "renderer": "WebGL",
+      "samples": [
+        666,
+        666,
+        666,
+        666,
+        666
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "fighting": true
+    },
+    {
+      "stale": "none",
+      "renderer": "WebGL",
+      "samples": [
+        679,
+        671,
+        671,
+        671,
+        671
+      ],
+      "starter": true,
+      "fight": true,
+      "servedOld": [],
+      "errors": [],
+      "requests": [
+        [
+          "/assets/arenas/dark-dungeon.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/dark-dungeon.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/forgotten-forest.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/frozen-cathedral.png?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.json?v=mxuffmid",
+          200
+        ],
+        [
+          "/assets/arenas/infernal-throne.png?v=mxuffmid",
+          200
+        ]
+      ],
+      "reused": 8,
+      "fighting": true
+    }
+  ]
+}

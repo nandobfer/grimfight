@@ -1,5 +1,41 @@
 # GRI-133 · Serpent Volley
 
+## Cache das arenas
+
+Na prévia `:7003` da revisão `14de3669`, o Chromium recebeu o PNG e o JSON da masmorra anteriores à GRI-173 em resposta às URLs sem versão. A simulação reproduziu `Peça inválida em dark-dungeon: shop/shop-base`: cinco amostras pretas, sem personagem ou botão de combate. Com cache limpo, o mesmo build abriu a partida. A simulação usa um contexto isolado e não acessa o cache do jogador.
+
+Portamos da GRI-129 (`1fffd08d`) a chamada a `versionRuntimeAsset` para os dois arquivos de cada tema e os testes compartilhados. `validatePieces` continua verificando o atlas. O teste de pré-carga rejeitou as cinco variações: URLs sem versão, só PNG ou só JSON versionado, versões divergentes e tema omitido.
+
+| Cache histórico simulado | Evidência no Chromium móvel |
+|---|---|
+| Antes | [Tela preta](arena-cache-before.png) |
+| Depois | [Nova Masmorra](arena-cache-after.png) |
+
+Oito cenários passaram no build corrigido servido localmente com nginx: Canvas com toque e WebGL com clique, cada um com o par antigo, só PNG antigo, só JSON antigo e cache limpo. Em cada caso a partida abriu, recebeu oito URLs distintas com a mesma versão e HTTP 200, ignorou os arquivos históricos e entrou em `fighting` sem exceções. Nos dois controles limpos, Continuar recuperou o personagem e reutilizou os oito recursos. O teste automatizado local não atualiza a prévia pública.
+
+Em outra execução com dois builds de produção no mesmo endereço nginx, Nova Masmorra transferiu os oito arquivos de `mxuffmid`. Após substituir o conteúdo publicado por `mxufhp7u`, Continuar transferiu os oito arquivos novos e recuperou o mesmo ID de personagem. Nova Masmorra no segundo build criou outro ID e reutilizou os oito recursos sem transferência.
+
+### Reprodução da regressão
+
+Em uma pasta temporária `$DEST` com Playwright e Chromium, copie `arena-cache-check.mjs` desta pasta. Extraia o par antigo a partir da raiz do projeto:
+
+```sh
+git archive 4d5251b4^ public/assets/arenas/dark-dungeon.json public/assets/arenas/dark-dungeon.png | tar -x --strip-components=3 -C "$DEST"
+```
+
+Sirva os builds de `pnpm build-nolog` com o `nginx.conf` do projeto. Dentro de `$DEST`, rode em sequência:
+
+```sh
+pnpm exec node arena-cache-check.mjs before "$URL_ANTERIOR"
+pnpm exec node arena-cache-check.mjs after "$URL_CORRIGIDA"
+```
+
+O roteiro intercepta somente URLs sem versão para servir o par histórico ou uma das partes. O controle limpo desliga a interceptação para medir o cache HTTP ao continuar. [Resultados por cenário](arena-cache-results.json).
+
+## Combate da Nala
+
+A repetição de `combat.mjs` após a correção coincidiu com `14de3669` em Canvas e WebGL para todas as amostras de voo, contatos, eventos de dano, pulsos, expirações e pico de sprites. As capturas abaixo documentam a migração visual original.
+
 À esquerda, `origin/main` em `fe632ded`. À direita, a GRI-133 sobre a mesma revisão. Cada lado é um recorte de 480 × 360 do canvas, sem redimensionamento. Os círculos magenta são uma sobreposição de diagnóstico aplicada só na captura, com o centro e o raio do Arcade.
 
 ![Canvas, Econômico](canvas.webp)
