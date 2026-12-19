@@ -28,7 +28,7 @@ export class ProwlersClaw extends Item {
         creature.addStatPercent("attackDamage", 30)
         creature.addStatValue("critDamageMultiplier", 0.35)
 
-        const canStrike = () => creature.active && creature.health > 0 && creature.scene.state === "fighting"
+        const canStrike = () => !creature.frozen && creature.active && creature.health > 0 && creature.scene.state === "fighting"
         const validEnemy = (enemy: Creature) =>
             enemy.active && enemy.canBeTargeted && enemy.health > 0 && enemy.maxHealth > 0 && Number.isFinite(enemy.maxHealth)
 
@@ -45,7 +45,7 @@ export class ProwlersClaw extends Item {
             scope.add(cancel)
             strike.add(() => scope.release(cancel))
             strike.bindTo(target, ["died", "destroy"])
-            strike.bindTo(creature, ["died", "destroy"])
+            strike.bindTo(creature, ["died", "destroy", "frozen"])
             strike.bindTo(creature.scene.events, ["gamestate"])
 
             const stillValid = () => {

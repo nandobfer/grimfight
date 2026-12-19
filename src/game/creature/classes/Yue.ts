@@ -81,6 +81,7 @@ export class Yue extends Character {
         cast.add(discard)
         cast.add(() => { this.casting = false })
         const interrupt = () => ray.interrupt()
+        cast.bindTo(this, ["frozen"])
         for (const unit of [this, target]) {
             cast.on(unit, "died", interrupt)
             cast.on(unit, "destroy", interrupt)

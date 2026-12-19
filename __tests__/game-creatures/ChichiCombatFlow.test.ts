@@ -71,6 +71,19 @@ it.each(["round", "expiry", "destroy"])("cancels the pending orb on %s even acro
     expect(hero.clone).toBe(next)
 })
 
+it("freezing a summoned clone discards its pending orb and leaves the summon alive", () => {
+    const { hero, clone, scene, frame } = setup("middle")
+    const launch = vi.spyOn(WindRazor.prototype, "fire")
+    const schedule = vi.spyOn(scene, "scheduleRoundCall")
+    hero.landAttack()
+    clone.frozen = true
+    clone.frozen = false
+    frame(schedule.mock.calls[0][0])
+    expect(launch).not.toHaveBeenCalled()
+    expect(hero.clone).toBe(clone)
+    expect(clone.active).toBe(true)
+})
+
 it("launches a prepared Ki Orb if the clone dies but its invocation and target remain", () => {
     const { hero, clone, scene, frame, victim } = setup("middle")
     clone.target = victim

@@ -90,6 +90,7 @@ export class Jacrost extends Character {
         cast.once(this.scene.events, "gamestate", finish)
         cast.once(this.scene.events, "shutdown", finish)
         cast.once(this, "died", finish)
+        cast.once(this, "frozen", finish)
         cast.once(this, "destroy", finish)
         const tween = this.scene.tweens.addCounter({
             from: 0,

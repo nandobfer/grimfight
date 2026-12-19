@@ -2,6 +2,7 @@ import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
 import { attackVariantAt } from "../AttackVariant"
 import { Skeleton } from "./Skeleton"
+import { prepareStrike } from "../components/PreparedStrike"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
 export class SkeletonCryomancer extends Skeleton {
@@ -52,14 +53,14 @@ export class SkeletonCryomancer extends Skeleton {
                 shard.destroy(true)
             }
 
-            this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 1500), () => {
+            prepareStrike(this, Phaser.Math.FloatBetween(200, 1500), () => {
                 if (!this.target) {
                     shard.destroy(true)
                     return
                 }
 
                 shard.fire(this.target, x, y)
-            })
+            }, () => shard.destroy(true))
         }
 
         this.casting = false

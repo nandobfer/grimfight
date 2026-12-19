@@ -528,6 +528,16 @@ describe("Sorcerer extra cast belongs to the application that scheduled it", () 
         return { scene, unit, trait }
     }
 
+    it("drops an extra cast due during freeze without replaying it later", () => {
+        const { scene, unit } = sorcerer()
+        unit.emit("cast")
+        Object.assign(unit, { frozen: true })
+        scene.time.advance(1000)
+        Object.assign(unit, { frozen: false })
+        scene.time.advance(1000)
+        expect(unit.extraCasts).toBe(0)
+    })
+
     it("a pending extra cast is cancelled when the trait is removed", () => {
         const { scene, unit, trait } = sorcerer()
         unit.emit("cast")

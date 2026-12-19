@@ -1,6 +1,6 @@
 import { Game } from "../../scenes/Game"
-import { Lifetime } from "../../tools/Lifetime"
 import { RNG } from "../../tools/RNG"
+import { Lifetime } from "../../tools/Lifetime"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
@@ -43,8 +43,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
     override castAbility(): boolean | void {
         const scene = this.scene
         if (scene?.state !== "fighting") return false
+        if (this.frozen || !this.active || this.health <= 0) return false
 
-        const cast = new Lifetime().bindTo(scene.events, ["gamestate", "shutdown", "destroy"]).bindTo(this)
+        const cast = new Lifetime().bindTo(scene.events, ["gamestate", "shutdown", "destroy"]).bindTo(this, ["frozen", "died", "destroy"])
         cast.add(scene.onRoundDispose(() => cast.dispose()))
         const running = () => !cast.disposed && scene.state === "fighting"
         const unlock = () => {

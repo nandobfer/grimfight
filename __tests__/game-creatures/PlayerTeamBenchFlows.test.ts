@@ -520,6 +520,80 @@ describe("sell, rebuy and automatic merge", () => {
 })
 
 describe("buying from the store", () => {
+    function fullBoard() {
+        const { scene, team } = setup()
+        for (let i = 0; i < team.getMaxBoardCharacters(); i++) addToBoard(team, makeUnit(scene, { id: `unit-${i}`, cell: i }))
+        return { scene, team, request: { kind: "board" as const, cell: cells[cells.length - 1] } }
+    }
+
+    it("checks the displayed limit before a higher level recruit can raise it", () => {
+        const { scene, team, request } = fullBoard()
+        const offer = team.store.items[0]
+        offer.character.level = team.getHighestLevelChar() + 1
+        offer.cost = team.store.getCost(offer.character.level)
+        scene.playerGold = offer.cost
+        const before = savedBoard(scene)
+        const random = vi.spyOn(RNG, "uuid")
+        expect(team.store.plan("offer", request)?.destination.kind).toBe("bench")
+        expect(random).not.toHaveBeenCalled()
+        expect(scene.changePlayerGold).not.toHaveBeenCalled()
+        expect(team.bench.characters).toEqual([])
+        expect(team.store.buy("offer", request)).toBe(true)
+        expect(team.store.buy("offer", request)).toBe(false)
+        expect(scene.changePlayerGold).toHaveBeenCalledExactlyOnceWith(0)
+        expect(savedBoard(scene)).toEqual(before)
+        expect(persisted(scene).bench).toMatchObject([{ id: "offer", boardX: 0, boardY: 0, items: [] }])
+        expect(registry.load).not.toHaveBeenCalled()
+    })
+
+    it("never routes an invalid cell, failed transaction or unavailable offer to the reserve", () => {
+        const { scene, team, request } = fullBoard()
+        for (const cell of [cells[0], { col: -1, row: 0 }, { col: 0, row: 0 }, { ...request.cell, col: 0.1 }, { ...request.cell, col: geometry.cols }]) {
+            expect(team.store.buy("offer", { kind: "board", cell })).toBe(false)
+        }
+        scene.playerGold = 0
+        expect(team.store.buy("offer", request)).toBe(false)
+        scene.playerGold = team.store.items[0].cost
+        scene.max_bench_size = 0
+        expect(team.store.buy("offer", request)).toBe(false)
+        scene.max_bench_size = 1
+        scene.state = "fighting"
+        expect(team.store.buy("offer", request)).toBe(false)
+        scene.state = "idle"
+        vi.spyOn(team.bench, "add").mockImplementationOnce((dto) => {
+            team.bench.characters.push(dto)
+            return false
+        })
+        expect(team.store.buy("offer", request)).toBe(false)
+        expect(team.store.items[0].sold).toBe(false)
+        expect(team.bench.characters).toEqual([])
+        expect(scene.changePlayerGold).not.toHaveBeenCalled()
+    })
+
+    it("keeps a chain merge in a full reserve even when it would raise capacity", () => {
+        const { scene, team, request } = fullBoard()
+        vi.spyOn(RNG, "uuid").mockReturnValueOnce("next").mockReturnValueOnce("final")
+        registry.definition.mockReturnValue({ offerDto: (id: string, level: number) => dtoFor(id, "offered", level) })
+        team.bench.characters = [1, 1, 2, 2].map((level, i) => dtoFor(`copy-${i}`, "offered", level))
+        scene.max_bench_size = team.bench.characters.length
+        expect(team.store.buy("offer", request)).toBe(true)
+        expect(team.bench.characters).toMatchObject([{ id: "final", level: 3 }])
+        expect(registry.load).not.toHaveBeenCalled()
+    })
+
+    it("preserves a field keeper on a redirected merge", () => {
+        const { scene, team, request } = fullBoard()
+        const keeper = team.getChildren()[0]
+        const { boardX, boardY, level } = keeper
+        team.store.items[0].character.name = keeper.name
+        team.bench.characters = [dtoFor("copy", keeper.name)]
+        registry.load.mockImplementation((dto: CharacterDto) => makeUnit(scene, dto))
+        expect(team.store.buy("offer", request)).toBe(true)
+        flushTweens(scene)
+        expect(keeper).toMatchObject({ boardX, boardY, level: level + 1 })
+        expect(team.bench.characters).toEqual([])
+    })
+
     it("places only the final identity after successive reserve triplets", () => {
         const { scene, team } = setup()
         const { store, bench } = team

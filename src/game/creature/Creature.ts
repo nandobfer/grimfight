@@ -184,7 +184,41 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     manaLocked = false
     attackLocked = false
     moveLocked = false
-    frozen = false
+    private frozenState = false
+    private previousMotion?: { moves: boolean; immovable: boolean }
+
+    get frozen() {
+        return this.frozenState === true
+    }
+
+    set frozen(value: boolean) {
+        if (this.frozen === value) return
+        this.frozenState = value
+        if (value) {
+            const { x, y } = this
+            this.animator.freeze()
+            this.emit("frozen")
+            this.onFrozen()
+            if (this.body) {
+                this.previousMotion = { moves: this.body.moves, immovable: this.body.immovable }
+                this.stopMoving()
+                this.body.reset(x, y)
+                this.body.moves = false
+                this.body.immovable = true
+            }
+        } else {
+            if (this.body && this.previousMotion) Object.assign(this.body, this.previousMotion)
+            this.previousMotion = undefined
+            this.anims?.stop?.()
+            this.onThawed()
+            if (this.active && this.health > 0 && this.scene?.state === "fighting") this.idle()
+        }
+        this.markMovedOutsidePhysics()
+    }
+
+    protected onFrozen(): void {}
+    protected onThawed(): void {}
+
     /** True while a refresh pass runs (items and traits skip nested refreshes). */
     isRefreshing = false
 
@@ -446,6 +480,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     spendResource(value: number): boolean {
+        if (this.frozen) return false
         if (this.resourceType === "rage") {
             if (this.rage < value) return false
             this.rage = Phaser.Math.Clamp(this.rage - value, 0, this.maxRage)
@@ -473,31 +508,39 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     gainEnergy(energyGained: number) {
+        if (this.frozen) return
         if (this.resourceType !== "energy") return
         this.energy = Phaser.Math.Clamp(this.energy + energyGained, 0, this.maxEnergy)
         this.updateResourceUi()
     }
 
     gainMana(manaGained: number) {
+        if (this.frozen) return
         if (this.resourceType !== "mana") return
         if (this.manaLocked) return
 
         this.mana = Phaser.Math.Clamp(this.mana + manaGained, 0, this.maxMana)
         this.hud?.showResource(this.mana, this.maxMana)
 
-        if (this.mana === this.maxMana && !this.casting && !this.frozen) {
+        this.tryFullManaCast()
+    }
+
+    private tryFullManaCast() {
+        if (this.active && this.health > 0 && this.maxMana > 0 && this.mana === this.maxMana && !this.casting && this.scene.state === "fighting") {
             this.startCastingAbility()
         }
     }
 
     regenMana(delta: number) {
-        if (this.casting) return
+        if (this.casting || this.frozen || this.manaLocked) return
         if (this.resourceType !== "mana") return
+        if (this.mana === this.maxMana) return this.tryFullManaCast()
 
         this.gainMana(calculateResourceRegen(this.manaPerSecond, delta))
     }
 
     regenEnergy(delta: number) {
+        if (this.frozen) return
         if (this.resourceType !== "energy") return
         if (this.casting) return
 
@@ -505,6 +548,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     startCastingAbility() {
+        if (this.frozen || !this.active || this.health <= 0) return
         const positions = this.captureCastPositions()
         this.mana = 0
         this.hud?.showResource(this.mana, this.maxMana)
@@ -540,6 +584,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     // ---- movement ----
 
     teleportTo(x: number, y: number) {
+        if (this.frozen) return
         if(Number.isFinite(this.scene.arenaBounds?.left) && this.scene.state==='fighting') ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
@@ -550,9 +595,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     dashTo(x: number, y: number, onComplete?: Function, speed = 200) {
+        if (this.frozen) return
         if(Number.isFinite(this.scene.arenaBounds?.left)) ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.markMovedOutsidePhysics()
-        this.scene.tweens.add({
+        const life = new Lifetime().bindTo(this, ["destroy", "died", "frozen"]).bindTo(this.scene.events, ["gamestate"])
+        const tween = this.scene.tweens.add({
             targets: this,
             duration: speed,
             repeat: 0,
@@ -560,17 +607,21 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             x: x,
             y: y,
             ease: "Expo.easeOut",
+            onStop: () => life.dispose(),
             onComplete: () => {
+                if (life.disposed) return
+                life.release(cancel).dispose()
                 this.markMovedOutsidePhysics()
                 this.emit("move", this, x, y)
-                try {
-                    onComplete?.()
-                } catch (error) {}
+                if (!this.frozen) onComplete?.()
             },
         })
+        function cancel() { tween.stop() }
+        life.add(cancel)
     }
 
     pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {
+        if (this.frozen) return () => {}
         const followTarget = followRange !== undefined
         const position = target.randomPointAround()
         // A transformation can resize the holder between launch and impact.
@@ -619,6 +670,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
             this.scene.events.off("gamestate", stopPounce)
             this.off("died", stopPounce)
+            this.off("frozen", stopPounce)
             this.off("destroy", stopPounce)
 
             if (tween) {
@@ -632,6 +684,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
         this.scene.events.once("gamestate", stopPounce)
         this.once("died", stopPounce)
+        this.once("frozen", stopPounce)
         this.once("destroy", stopPounce)
 
         this.markMovedOutsidePhysics()
@@ -660,7 +713,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
                 this.body?.reset(x, y)
                 this.markMovedOutsidePhysics()
                 this.emit("move", this, x, y)
-                onComplete?.()
+                if (!this.frozen) onComplete?.()
             },
             onStop: () => cleanup(),
         })
@@ -813,6 +866,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     newTarget() {
+        if (this.frozen) return
         this.stopMoving()
         this.idle()
 
@@ -1246,6 +1300,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             return
         }
 
+        if (this.frozen) {
+            this.selfUpdate(delta)
+            return
+        }
         if (this.target) {
             this.withTargetUpdate()
         } else {

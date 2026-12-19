@@ -34,6 +34,7 @@ export class PreparationHud {
     private bell?: Phaser.GameObjects.Image
     private ringAt = -Infinity
     private glow: Phaser.GameObjects.Graphics
+    private reserveHint?: Phaser.GameObjects.Text
     private hovered?: Zone
     layout!: Court
     get motion() {
@@ -194,6 +195,10 @@ export class PreparationHud {
     indicate(source?: "store" | "bench" | "board", over?: PreparationTarget) {
         this.glow.clear()
         if (!source) return
+        if (source === "store" && over === "bench") {
+            const { tavern, zoom } = this.layout
+            this.glow.lineStyle(2, 0x94ffda, 0.9).strokeCircle(tavern.x, tavern.y, 32 * zoom)
+        }
         if (source !== "bench" && this.bench) {
             this.glow.fillStyle(0x64dfbd, over === "bench" ? 0.55 : 0.23)
             for (const r of this.layout.guests) this.glow.fillEllipse(center(r).x, r.foot, r.shadow * 0.88, 10)
@@ -202,6 +207,25 @@ export class PreparationHud {
             const r = this.layout.market
             this.glow.fillStyle(0xffca50, over === "store" ? 0.24 : 0.1).fillRoundedRect(r.x, r.y, r.w, r.h, 10)
         }
+    }
+    showReserveHint(figure?: PreparationCharacterSprite) {
+        if (!figure) {
+            this.reserveHint?.destroy()
+            this.reserveHint = undefined
+            return
+        }
+        if (!this.reserveHint) {
+            this.reserveHint = this.scene.add.text(0, 0, "Vai para a taverna", {
+                fontFamily: "Georgia, serif", fontSize: "15px", fontStyle: "bold", color: "#94ffda",
+                backgroundColor: "#102521", padding: { x: 8, y: 4 },
+            }).setOrigin(0.5, 1)
+            this.root.add(this.reserveHint)
+        }
+        const label = this.reserveHint
+        const margin = label.width / 2 + 4
+        const above = figure.y - 64 * figure.scaleY - 4
+        const bottom = above >= label.height + 2 ? above : Math.min(this.layout.h - 2, figure.y + 56 + label.height)
+        label.setPosition(Math.max(margin, Math.min(this.layout.w - margin, figure.x)), bottom)
     }
     controlCenter(key: "fight" | "reroll") {
         const { x, y } = center(this.layout[key])

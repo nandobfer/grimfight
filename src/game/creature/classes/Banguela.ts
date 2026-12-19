@@ -92,10 +92,12 @@ export class Banguela extends AlternatingAttackCharacter {
         lifetime.add(releaseOrb)
 
         lifetime.addTween(orb.form())
+        lifetime.bindTo(this, ["frozen"])
         lifetime.add(this.scene.onRoundDispose(() => lifetime.dispose()))
 
         lifetime.addTimer(
             this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 1200), () => {
+                if (lifetime.disposed) return
                 const target = resolveBanguelaOrbTarget(this.active, this.target)
                 if (!target) {
                     lifetime.dispose()

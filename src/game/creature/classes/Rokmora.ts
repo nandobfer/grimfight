@@ -134,7 +134,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
     }
 
     private fireStarArrow(target: Creature) {
-        if (!target.active) return
+        if (this.frozen || !target.active) return
 
         const star = this.createOrbitingArcherStar(target)
         star.timer = this.scene.time.delayedCall(ROKMORA_ARCHER_STAR_DELAY_MS, () => {
@@ -155,6 +155,10 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         }
 
         return damageTaken
+    }
+
+    protected override onFrozen(): void {
+        this.clearOrbitingArcherStars()
     }
 
     override refreshStats(): void {

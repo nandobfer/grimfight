@@ -30,7 +30,9 @@ export class SorcererTrait extends Trait {
             // Also bound to the battle: any battle ending cancels it (scheduleRoundCall).
             const scene = character.scene
             if (!scene) return
-            scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 500, () => character.castAbility(values.apMultiplier))
+            scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 500, () => {
+                if (!character.frozen) character.castAbility(values.apMultiplier)
+            })
         }
 
         scope.on(character, "cast", castHandler)

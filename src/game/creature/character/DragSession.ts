@@ -7,7 +7,9 @@ export interface DragSessionHost {
     isIdle(): boolean
     /** Clears drag feedback: item visibility, overlays, glows, global listeners, depth. */
     clearFeedback(): void
-    /** Makes the unit visible again and re-enables its body (the bench hover hides both). */
+    /** Keep the sprite under pointer control until the gesture ends. */
+    suspendPhysics(): void
+    /** Restore the live unit before committing or reverting the drop. */
     restorePresence(): void
     /** Moves the sprite and body back to the confirmed board cell. */
     returnToBoard(): void
@@ -28,8 +30,9 @@ export class DragSession {
     }
 
     start(): boolean {
-        if (!this.host.isIdle()) return false
+        if (this.active || !this.host.isIdle()) return false
         this.active = true
+        this.host.suspendPhysics()
         return true
     }
 
@@ -45,18 +48,21 @@ export class DragSession {
      */
     cancel({ notify }: { notify: boolean }) {
         if (!this.active) return
-        this.active = false
+        this.finish()
         if (notify) this.host.notifyCancelled()
+        if (this.host.isIdle()) this.host.returnToBoard()
+    }
+
+    private finish() {
+        this.active = false
         this.host.clearFeedback()
         this.host.restorePresence()
-        if (this.host.isIdle()) this.host.returnToBoard()
     }
 
     /** Phaser dragend: decides whether the drop may be committed. */
     end({ cancelled }: { cancelled: boolean }): DragEndOutcome {
         if (!this.active) return "ignore"
-        this.active = false
-        this.host.clearFeedback()
+        this.finish()
         if (!this.host.isIdle()) return "abort"
         if (cancelled) {
             this.host.returnToBoard()

@@ -221,6 +221,7 @@ ${human}`
     }
 
     private clearTransformationTimer() {
+        this.returnPending = false
         this.transformationTimer?.remove(false)
         this.transformationTimer = undefined
 
@@ -230,7 +231,13 @@ ${human}`
         }
     }
 
+    private returnPending = false
+
     private returnToHuman() {
+        if (this.frozen && this.scene.state === "fighting") {
+            this.returnPending = true
+            return
+        }
         if (this.druidForm === "human") return
 
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
@@ -448,6 +455,7 @@ ${human}`
             this.scene.events.off("gamestate", stopSlash)
             this.scene.events.off("shutdown", stopSlash)
             this.off("died", stopSlash)
+            this.off("frozen", stopSlash)
             this.off("destroy", stopSlash)
 
             if (tween) {
@@ -464,6 +472,7 @@ ${human}`
         const stopSlash = () => cleanup()
         graphic.once("destroy", () => cleanup(false))
         this.once("died", stopSlash)
+        this.once("frozen", stopSlash)
         this.once("destroy", stopSlash)
 
         tween = this.scene.tweens.addCounter({
@@ -539,9 +548,10 @@ ${human}`
     }
 
     override update(time: number, delta: number): void {
+        if (this.returnPending && !this.frozen) this.returnToHuman()
         super.update(time, delta)
 
-        if (this.scene.state === "idle" || !this.active) return
+        if (this.frozen || this.scene.state === "idle" || !this.active) return
 
         if (this.rakeCooldownMs > 0) {
             this.rakeCooldownMs = Math.max(0, this.rakeCooldownMs - delta)

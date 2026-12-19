@@ -42,7 +42,9 @@ export class CreatureCombat {
         owner.onAnimationFrame(
             animationKey,
             owner.getAttackAnimationImpactFrame(attackingAnimation),
-            () => owner.landAttack(),
+            () => {
+                if (!owner.frozen) owner.landAttack()
+            },
             () => (owner.attacking = false)
         )
     }
