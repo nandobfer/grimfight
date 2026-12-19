@@ -40,10 +40,11 @@ it("retains the last room on failure, frees textures on swap and dispose", () =>
     sprite.mockImplementationOnce(() => {
         throw Error("failed")
     })
-    expect(() => rig.apply({ ...initialAppearance, seed: 23 })).toThrow("failed")
+    expect(() => rig.apply({ theme: 'frozen-cathedral', seed: 23 })).toThrow("failed")
     expect(first.destroy).not.toHaveBeenCalled()
     expect(remove).toHaveBeenCalledTimes(1)
-    const last = rig.apply({ ...initialAppearance, seed: 8 })
+    const last = rig.apply({ theme: 'frozen-cathedral', seed: 8 })
+    expect(rig.apply({ theme: 'frozen-cathedral', seed: 8 })).toBe(last)
     expect(first.destroy).toHaveBeenCalledTimes(1)
     rig.dispose()
     rig.dispose()

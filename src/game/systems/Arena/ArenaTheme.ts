@@ -4,6 +4,8 @@ export interface ArenaTheme {
     stones: number
     halo: string
     crown?: string
+    crownLight?: string
+    riverGlow?: string
     column?: string
     garland?: string
     river?: string
@@ -24,6 +26,10 @@ export function validatePieces(theme: ArenaTheme, has: (frame: string) => boolea
     sequence("dust", ATMOSPHERE_FRAMES)
     sequence("crack", 4)
     if (theme.river) sequence(theme.river, ATMOSPHERE_FRAMES)
+    if (theme.crownLight) {
+        if (!theme.crown) throw Error("Luz sem fachada")
+        sequence(theme.crownLight, ATMOSPHERE_FRAMES)
+    }
     for (const side of ["n", "s", "e", "w"]) sequence(side, 4)
     for (const piece of ["nw", "ne", "sw", "se", "wear", theme.crown, theme.column, theme.garland]) {
         if (piece) requireFrame(piece)

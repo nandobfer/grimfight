@@ -1,5 +1,7 @@
 # Arena
 
+A Catedral Congelada (`frozen-cathedral`) usa o catálogo compartilhado, neve em `dust`, cristais em `river` e luz filtrada em `crownLight`. A luz acompanha o recorte de `crown` e o ciclo de qualidade e descarte de `ArenaAtmosphere`. `riverGlow` afeta a composição estática. As fontes de luz continuam sob responsabilidade das tochas do rig.
+
 `ArenaRig` recebe `ArenaGeometry` e a aparência de `ArenaDebugSession`. `Game.applyArenaTheme` valida a preparação e troca apenas composição e atmosfera. O tamanho controla o contador. O tema determina o espaço reservado ao cronômetro. Encaixes de NPCs, arquitetura e tochas vêm de `ArenaAnchors`. Tema e seed são locais à sessão, independentes de saves e do RNG de gameplay. Ver [Arena Rig](../docs/arena-rig.md).
 
 `systems/Arena/ArenaDefinition` separa aparência, dimensões e política de capacidade. A divisão horizontal `enemyRows` é exclusiva: as primeiras linhas são inimigas, todas as outras são aliadas. `ArenaGeometry` deriva as faces internas, paredes e o `BoardGeometry` consumido por `Grid`, `BoardPlacement` e `EnemyPlacement`. A textura é saída do renderizador. Câmera e tamanho CSS só afetam apresentação e entrada. Use a posição confirmada para faixas de preparação e a posição atual para consultas de combate.
