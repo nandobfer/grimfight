@@ -170,6 +170,15 @@ export const dranhoVisuals = {
 }
 for (const visual of Object.values(dranhoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const silviaVisuals = {
+    source: new JsonAtlasEffectVisualDefinition('silvia-chain-source', 'fx-silvia-chain-source', 'release'),
+    link: new JsonAtlasEffectVisualDefinition('silvia-chain-link', 'fx-silvia-chain-link', 'link'),
+    hook: new JsonAtlasEffectVisualDefinition('silvia-chain-hook', 'fx-silvia-chain-hook', 'hook'),
+    contact: new JsonAtlasEffectVisualDefinition('silvia-chain-contact', 'fx-silvia-chain-contact', 'contact'),
+    pulse: new JsonAtlasEffectVisualDefinition('silvia-chain-pulse', 'fx-silvia-chain-pulse', 'tension'),
+}
+for (const visual of Object.values(silviaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
 export const rokmoraVisuals = {
     archer: new JsonAtlasEffectVisualDefinition('rokmora-archer', 'fx-rokmora-archer', 'constellation'),
     dragon: new JsonAtlasEffectVisualDefinition('rokmora-dragon', 'fx-rokmora-dragon', 'constellation'),

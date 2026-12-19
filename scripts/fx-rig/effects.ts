@@ -88,6 +88,11 @@ import { arcaneCore } from '../../assets-src/fx/dranho-arcane-core/dranho-arcane
 import { arcaneMote } from '../../assets-src/fx/dranho-arcane-mote/dranho-arcane-mote.fx.ts'
 import { beamPulse } from '../../assets-src/fx/dranho-beam-pulse/dranho-beam-pulse.fx.ts'
 import { beamReceiver } from '../../assets-src/fx/dranho-beam-receiver/dranho-beam-receiver.fx.ts'
+import { chainSource } from '../../assets-src/fx/silvia-chain-source/silvia-chain-source.fx.ts'
+import { chainLink } from '../../assets-src/fx/silvia-chain-link/silvia-chain-link.fx.ts'
+import { chainHook } from '../../assets-src/fx/silvia-chain-hook/silvia-chain-hook.fx.ts'
+import { chainContact } from '../../assets-src/fx/silvia-chain-contact/silvia-chain-contact.fx.ts'
+import { chainPulse } from '../../assets-src/fx/silvia-chain-pulse/silvia-chain-pulse.fx.ts'
 import { archer } from '../../assets-src/fx/rokmora-archer/rokmora-archer.fx.ts'
 import { dragon } from '../../assets-src/fx/rokmora-dragon/rokmora-dragon.fx.ts'
 import { chalice } from '../../assets-src/fx/rokmora-chalice/rokmora-chalice.fx.ts'
@@ -153,6 +158,7 @@ export const effects = [
     die1, die2, die3, die4, die5, die6,
     smallFlask, largeFlask, smallBurst, largeBurst, maricuriGas,
     allyFlow, arcaneCore, arcaneMote, beamPulse, beamReceiver,
+    chainSource, chainLink, chainHook, chainContact, chainPulse,
     archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
     dragonStar, chaliceStar, chargedStar,
 ]
