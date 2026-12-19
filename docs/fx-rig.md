@@ -39,6 +39,12 @@ O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle`
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).
 
+### Arthas
+
+`froststrike` e `froststrike-wide` compartilham o corte de `parts/froststrike.ts`. A segunda composição acrescenta um contra-arco e fraturas mais densas. A lâmina gira e o sprite auxiliar `froststrike-rim` permanece alinhado aos eixos até o descarte do corte amplo. Ele sinaliza os quatro lados sem corpo físico ou luz adicional. `applyCombatBounds` fixa o quadrado de mundo no ponto da conjuração, depois da correção de resolução. O relógio dos overlaps reproduz os passos do clipe antigo, inclusive nas entradas tardias. Cada instância mantém seu próprio conjunto de atingidos, compartilhado pelos dois grupos.
+
+`icespike` aponta para a direita na fonte e gira para cima em `IceSpike`. Dimensione pelos dois eixos do alvo antes da rotação. O dano continua na conjuração, inclusive em sorteios repetidos. [Reprodução e comparação no tabuleiro](evidence/gri-119/README.md).
+
 ## Veneno: aplicação e contato
 
 `assets-src/fx/parts/poison.ts` reúne os gradientes e as fábricas de gota, filete, bolha, respingo e vapor. `poison-attack` combina filetes verticais e gotas que se desprendem; `poison-hit` rompe uma bolha menor, sem luz própria. As partículas são amostradas pelo `emit` na exportação. Preserve a diferença de silhueta: o primeiro pulso pode coincidir com a aplicação. Ambos são clipes únicos no ponto do evento, sem área de dano. [Comparação na arena](evidence/gri-114/README.md).

@@ -28,7 +28,7 @@ it("keeps IceSpike on its independent one-shot alongside the looping projectile"
     const baseline = scene.snapshot()
     const shard = new IceShard(scene as never, 30, 40, owner)
     const spike = new IceSpike(scene as never, owner)
-    expect(scene.anims.get("ice1").repeat).toBe(0)
+    expect(scene.anims.get("rig:fx-icespike:eruption").repeat).toBe(0)
     expect(scene.anims.get("rig:fx-iceshard:flight").repeat).toBe(-1)
     spike.emit("animationcomplete")
     shard.destroy()

@@ -1,0 +1,390 @@
+{
+  "frames": {
+    "froststrike-0": {
+      "frame": {
+        "x": 435,
+        "y": 643,
+        "w": 64,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 64,
+        "y": 46,
+        "w": 64,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-1": {
+      "frame": {
+        "x": 2,
+        "y": 498,
+        "w": 143,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 19,
+        "w": 143,
+        "h": 143
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-2": {
+      "frame": {
+        "x": 172,
+        "y": 176,
+        "w": 163,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 16,
+        "w": 163,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-3": {
+      "frame": {
+        "x": 178,
+        "y": 2,
+        "w": 172,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 172,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 174,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 174,
+        "h": 172
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-5": {
+      "frame": {
+        "x": 352,
+        "y": 2,
+        "w": 174,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 12,
+        "w": 174,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-6": {
+      "frame": {
+        "x": 2,
+        "y": 176,
+        "w": 168,
+        "h": 164
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 14,
+        "w": 168,
+        "h": 164
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-7": {
+      "frame": {
+        "x": 337,
+        "y": 176,
+        "w": 161,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 16,
+        "w": 161,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-8": {
+      "frame": {
+        "x": 2,
+        "y": 342,
+        "w": 154,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 19,
+        "w": 154,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-9": {
+      "frame": {
+        "x": 158,
+        "y": 342,
+        "w": 152,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 21,
+        "w": 152,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-10": {
+      "frame": {
+        "x": 312,
+        "y": 342,
+        "w": 157,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 23,
+        "w": 157,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-11": {
+      "frame": {
+        "x": 147,
+        "y": 498,
+        "w": 163,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 26,
+        "w": 163,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-12": {
+      "frame": {
+        "x": 312,
+        "y": 498,
+        "w": 168,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 28,
+        "w": 168,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-13": {
+      "frame": {
+        "x": 153,
+        "y": 643,
+        "w": 143,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 30,
+        "w": 143,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-14": {
+      "frame": {
+        "x": 2,
+        "y": 643,
+        "w": 149,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 27,
+        "w": 149,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "froststrike-15": {
+      "frame": {
+        "x": 298,
+        "y": 643,
+        "w": 135,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 39,
+        "y": 32,
+        "w": 135,
+        "h": 131
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "froststrike-0",
+      "froststrike-1",
+      "froststrike-2",
+      "froststrike-3",
+      "froststrike-4",
+      "froststrike-5",
+      "froststrike-6",
+      "froststrike-7",
+      "froststrike-8",
+      "froststrike-9",
+      "froststrike-10",
+      "froststrike-11",
+      "froststrike-12",
+      "froststrike-13",
+      "froststrike-14",
+      "froststrike-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 16,
+      "loop": false,
+      "phases": [
+        [
+          "strike",
+          0
+        ],
+        [
+          "sweep",
+          0.125
+        ],
+        [
+          "split",
+          0.25
+        ],
+        [
+          "thaw",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "froststrike",
+    "version": 1,
+    "seed": 1191,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 528,
+      "h": 781
+    },
+    "logical": {
+      "w": 192,
+      "h": 192
+    },
+    "uniqueFrames": 16
+  }
+}

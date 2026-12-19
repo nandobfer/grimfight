@@ -104,7 +104,35 @@
       "json": 7117,
       "w": 192,
       "h": 1782
+    },
+    "froststrike": {
+      "rgba": 1649472,
+      "png": 305182,
+      "json": 6614,
+      "w": 528,
+      "h": 781
+    },
+    "froststrike-wide": {
+      "rgba": 1643688,
+      "png": 413020,
+      "json": 6783,
+      "w": 1234,
+      "h": 333
+    },
+    "icespike": {
+      "rgba": 876480,
+      "png": 184746,
+      "json": 3547,
+      "w": 1245,
+      "h": 176
+    },
+    "froststrike-rim": {
+      "rgba": 2396304,
+      "png": 46400,
+      "json": 2112,
+      "w": 774,
+      "h": 774
     }
   },
-  "includingTorch": 14491436
+  "includingTorch": 21057380
 }
