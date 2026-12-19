@@ -1,3 +1,4 @@
+import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
 import { firehit } from "../../assets-src/fx/firehit/firehit.fx.ts"
@@ -176,6 +177,7 @@ export const effects = [
     dragonStar, chaliceStar, chargedStar,
     gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
+    explosivePumpkin,
     deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

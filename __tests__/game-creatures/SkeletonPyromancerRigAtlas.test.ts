@@ -97,20 +97,23 @@ describe("Skeleton Pyromancer (atlas)", () => {
     })
 
     it("plants the pumpkin immediately but damages only on its own FX callback", () => {
-        const { caster, target, flushTimers } = setup()
+        const { scene, caster, target, flushTimers } = setup()
+        const add = vi.fn()
+        Object.assign(scene, { perRoundFx: { add }, combatClock: undefined })
         const point = new Phaser.Math.Vector2(target.x + 1, target.y)
         vi.spyOn(target, "randomPointAround").mockReturnValue(point)
-        const init = vi.spyOn(ExplosivePumpkinFx.prototype, "initAnimation").mockImplementation(() => {})
         const damage = vi.spyOn(target, "takeDamage")
+        const before = target.health
         caster.castAbility()
         expect(caster.casting).toBe(false)
-        expect(init).toHaveBeenCalledOnce()
-        const pumpkin = init.mock.contexts[0] as ExplosivePumpkinFx
+        expect(add).toHaveBeenCalledOnce()
+        const pumpkin = add.mock.calls[0][0] as ExplosivePumpkinFx
         expect([pumpkin.x, pumpkin.y]).toEqual([point.x, point.y])
-        Object.assign(pumpkin, { displayWidth: 64 })
-        pumpkin.emit("animationupdate", {}, { index: pumpkin.frameIndexCallback })
+        pumpkin.preUpdate(0, 1550)
         expect(damage).not.toHaveBeenCalled()
+        expect(target.health).toBe(before)
         flushTimers()
+        expect(target.health).toBeLessThan(before)
         flushTimers()
         expect(damage).toHaveBeenCalledOnce()
         expect(damage.mock.calls[0][0]).toBeGreaterThan(0)

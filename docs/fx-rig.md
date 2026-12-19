@@ -4,6 +4,14 @@
 
 `necromancyVisuals` fornece cinco atlas. `deathbolt` aponta para a direita, com pivô no núcleo e reprodução em ida e volta. `VitalDrainChannel` posiciona `vital-drain-source` na vítima e `vital-drain-receiver` no conjurador. O traço é reconstruído em `postupdate` com os pontos de `VitalDrainGeometry`; `vital-drain-pulse` percorre a mesma curva pela tangente, no tempo de combate. Os presets reduzem os fios e pulsos visíveis. `soul-particles` toca uma vez no destinatário, em escala definida pelo consumidor. [Comparação em Canvas e WebGL](evidence/gri-147/README.md).
 
+## Skeleton Pyromancer — Explosive Pumpkin (GRI-148)
+
+`fireVisuals.pumpkin` carrega o atlas radial `explosive-pumpkin`. O clipe divide a entrada, a carga e a antecipação da casca das fases de ruptura, frente de fogo e dispersão. `parts/pumpkin.ts` desenha a casca, as faces cortadas dos fragmentos e as labaredas; o exportador gera todas as partículas offline.
+
+`ExplosivePumpkinFx` mantém a animação compartilhada com avanço automático desativado na instância. `ExplosivePumpkinTiming` avança `LegacyFrameWindow` no `preUpdate`. Ao entrar no antigo quadro 24, o efeito enfileira uma chamada de atraso zero em `FxLifecycle`. Só no despacho ele seleciona `rupture`, dobra a escala, aciona o tremor e chama a resolução do monstro. O restante do clipe acompanha o relógio de combate. A posição e o raio da habilidade independem das dimensões do atlas. [Comparação e reprodução](evidence/gri-148/README.md).
+
+Se a mesma atualização atravessar o quadro 24 e o fim do clipe antigo, a abóbora é descartada sem detonar. Esse limite deixa de valer depois do despacho, preservando a duração da dispersão do novo atlas.
+
 ## Rodolfo — Fate Sorcery (GRI-146)
 
 `rodolfoVisuals` registra sete atlas. Os três voos apontam para a direita. As camadas de `parts/water.ts` distinguem a esfera básica das cristas e da hélice da conjuração. `parts/earth-drill.ts` desloca os sulcos por uma volta dentro do recorte da rocha. O Arcade mantém o corpo alinhado aos eixos; `RodolfoCombatGeometry` converte as dimensões de origem e compensa o pivô da água em função do ângulo.

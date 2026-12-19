@@ -95,7 +95,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     ])
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
-    for (const retired of ["thunder", "wind", "wind2", "purple_channeling"]) {
+    for (const retired of ["thunder", "wind", "wind2", "purple_channeling", "explosive_pumpkin"]) {
         expect(requests().some(([, key]) => key === retired)).toBe(false)
     }
     expect(poisonVisuals.gas).toMatchObject({ id: "saulo-poison-gas", textureKey: "fx-saulo-poison-gas", purpose: "field" })
@@ -143,6 +143,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     scene.preload()
     expect(requests().filter(([, key]) => cached.has(key))).toHaveLength(cached.size)
     expect(requests().flat()).not.toContain("particles/arrow.webp")
+    expect(requests().flat()).not.toContain("particles/explosive_pumpkin.png")
     expect(requests().some(([, key]) => key === "arrow")).toBe(false)
     for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
     for (const key of ["ice1", "ice_slash", "fog", "heal", "poison_magic", "magic_circle", "levelup_fx", "dark_particles"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)

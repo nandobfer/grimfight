@@ -1,0 +1,213 @@
+{
+  "casts": [
+    {
+      "x": 340,
+      "y": 400,
+      "start": [
+        45,
+        0,
+        1,
+        256,
+        0
+      ],
+      "arm": [
+        136,
+        23,
+        1,
+        256,
+        1533.3333333333353
+      ],
+      "hit": [
+        137,
+        23,
+        2,
+        512,
+        1550.0000000000018
+      ],
+      "end": 148
+    },
+    {
+      "x": 335,
+      "y": 402,
+      "start": [
+        182,
+        0,
+        1,
+        256,
+        0
+      ],
+      "arm": [
+        273,
+        23,
+        1,
+        256,
+        1533.3333333333326
+      ],
+      "hit": [
+        274,
+        23,
+        2,
+        512,
+        1549.9999999999995
+      ],
+      "end": 285
+    },
+    {
+      "x": 446,
+      "y": 427,
+      "start": [
+        182,
+        0,
+        1,
+        256,
+        0
+      ],
+      "arm": [
+        273,
+        23,
+        1,
+        256,
+        1533.3333333333326
+      ],
+      "hit": [
+        274,
+        23,
+        2,
+        512,
+        1549.9999999999995
+      ],
+      "end": 285
+    },
+    {
+      "x": 55,
+      "y": 430,
+      "start": [
+        302,
+        0,
+        1,
+        256,
+        0
+      ],
+      "end": 337
+    },
+    {
+      "x": 350,
+      "y": 456,
+      "start": [
+        381,
+        0,
+        1,
+        256,
+        0
+      ],
+      "arm": [
+        492,
+        23,
+        1,
+        256,
+        1533.3333333333057
+      ],
+      "hit": [
+        493,
+        23,
+        2,
+        512,
+        1549.9999999999718
+      ],
+      "end": 504
+    }
+  ],
+  "events": [
+    {
+      "step": 30,
+      "i": 0,
+      "type": "fire",
+      "crit": false,
+      "name": "Attack",
+      "loss": 32.432689832523465
+    },
+    {
+      "step": 137,
+      "i": 0,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 109.64753217995167
+    },
+    {
+      "step": 137,
+      "i": 1,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 84.2622184380889
+    },
+    {
+      "step": 137,
+      "i": 2,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 89.84139872714877
+    },
+    {
+      "step": 267,
+      "i": 3,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosion",
+      "loss": 128.3540083374828
+    },
+    {
+      "step": 274,
+      "i": 0,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 92.18203751370311
+    },
+    {
+      "step": 274,
+      "i": 1,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 105.53828941658139
+    },
+    {
+      "step": 274,
+      "i": 0,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 99.92189472541213
+    },
+    {
+      "step": 274,
+      "i": 1,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 84.59501422941685
+    },
+    {
+      "step": 274,
+      "i": 2,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 87.68338048830628
+    },
+    {
+      "step": 493,
+      "i": 0,
+      "type": "fire",
+      "crit": false,
+      "name": "Explosive Pumpkin",
+      "loss": 95.7404418848455
+    }
+  ],
+  "peak": 0,
+  "mode": "canvas",
+  "label": "before"
+}
