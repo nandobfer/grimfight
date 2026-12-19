@@ -1,5 +1,13 @@
 # GRI-140 · Loaded Dice
 
+## F1 · Golpe que encerra a rodada
+
+Quando a rodada termina antes da primeira renderização, o dado sai de `perRoundFx` e exibe o quadro de leitura até `postrender`. Dados já exibidos continuam sendo descartados na transição para `idle`.
+
+![Último golpe no Canvas](last-hit.png)
+
+Captura em Chromium com uma Sorita e um único zumbi com 1 de vida. O roteiro externo controlou o resultado e a posição. No passo de física 360, a mana passou de 60 a zero, a vida do alvo caiu para −127,73 e o jogo exibiu 129 de dano. O quadro `sorita-dice-6-13` e o número 6 chegaram ao Canvas. Ao retornar do mesmo passo, contêiner, sprite e texto estavam inativos. `SoritaDiceCombat.test.ts` reproduz a morte e a vitória; `SoritaDiceLifecycle.test.ts` cobre o descarte de dados já exibidos.
+
 Referência `c5e35c37` à esquerda, FX Rig à direita. As três primeiras faces ficam na linha de cima. Compare cinco e seis na linha de baixo, ao lado da explosão da Megumin.
 
 | Renderização | Em movimento | Quadro em tamanho real |

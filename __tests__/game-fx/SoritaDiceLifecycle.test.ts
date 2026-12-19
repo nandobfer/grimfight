@@ -47,6 +47,8 @@ function fixture() {
     const add = vi.fn((config: Config) => ({ config, stop: vi.fn(config.onStop) }))
     const remove = vi.fn()
     const scene = {
+        game: { events: new EventEmitter() },
+        roundFlow: { isEnding: false },
         events,
         anims,
         textures: fxTextures,
@@ -86,8 +88,18 @@ function fixture() {
         }
         return { group, die, number, tween, sample }
     }
-    return { cast, events, anims, caster, remove }
+    return { cast, events, anims, caster, remove, render: scene.game.events, roundFlow: scene.roundFlow }
 }
+
+it("immediately releases dice already shown when a later hit ends the round", () => {
+    const { cast, events, render, roundFlow } = fixture()
+    const { group } = cast(5)
+    render.emit("postrender")
+    roundFlow.isEnding = true
+    events.emit("gamestate", "idle")
+    expect(group.active).toBe(false)
+    expect(render.listenerCount("postrender")).toBe(0)
+})
 
 it.each([1, 2, 3, 4, 5, 6])("isolates the presentation of face %i from gameplay randomness", (face) => {
     const { cast } = fixture()
@@ -134,7 +146,7 @@ it("shares definitions, never instances, and samples the scaled tween once", () 
 })
 
 it.each(["complete", "stop", "sprite", "container", "died", "destroy", "idle", "shutdown"])("releases every resource once on %s", (reason) => {
-    const { cast, caster, events, remove } = fixture()
+    const { cast, caster, events, remove, render } = fixture()
     for (const [index, time] of [60, 480, 910].entries()) {
         const { group, tween, die, number, sample } = cast(6)
         sample(time)
@@ -165,6 +177,7 @@ it.each(["complete", "stop", "sprite", "container", "died", "destroy", "idle", "
         expect([...caster.eventNames(), ...events.eventNames(), ...die.eventNames(), ...group.eventNames()]).toEqual([])
         tween.config.onComplete()
         expect(tween.stop).toHaveBeenCalledTimes(1)
+        expect(render.listenerCount("postrender")).toBe(0)
         expect(remove).toHaveBeenCalledTimes(index + 1)
     }
 })

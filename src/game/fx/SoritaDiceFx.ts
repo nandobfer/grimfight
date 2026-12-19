@@ -31,7 +31,10 @@ export class SoritaDiceFx {
         const clock = { ms: 0 }
         const duration = entry + hold + fade
         let current = 0
+        let rendered = false
+        let finalFrame = false
         const sample = () => {
+            if (finalFrame) return
             const index = Math.min(frames.length - 1, Math.floor((clock.ms * frames.length) / duration))
             if (current !== index) die.setFrame(frames[index].textureFrame)
             current = index
@@ -48,7 +51,20 @@ export class SoritaDiceFx {
             life.release()
             group.destroy()
         }
-        const life = new FxLifecycle(scene.events, stop)
+        const onFirstRender = () => {
+            rendered = true
+            if (finalFrame) stop()
+        }
+        const life = new FxLifecycle(scene.events, () => {
+            if (rendered || !scene.roundFlow.isEnding) return stop()
+            // A lethal cast can enter idle before the first draw. Give the renderer
+            // ownership of one fully legible frame, even if round cleanup runs first.
+            scene.perRoundFx.remove(group)
+            clock.ms = duration / 2
+            sample()
+            finalFrame = true
+        })
+        scene.game.events.once("postrender", onFirstRender)
         life.start()
         const release = () => life.release()
         // Container.preDestroy destroys children while they are still listed. Only an
@@ -63,6 +79,7 @@ export class SoritaDiceFx {
         scene.events.once("shutdown", stop)
         const tween = scene.tweens.add({ targets: clock, ms: duration, duration, onUpdate: sample, onComplete: stop, onStop: stop })
         life.addDisposer(() => {
+            scene.game.events.off("postrender", onFirstRender)
             group.off("destroy", release)
             die.off("destroy", onDieDestroyed)
             caster.off("destroy", stop)
