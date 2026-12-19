@@ -70,6 +70,20 @@ it.each(["animationcomplete", "animationstop", "idle", "shutdown", "died", "dest
     },
 )
 
+it.each(["shutdown", "destroy"])("cancels a pending lethal contact on %s before render", (end) => {
+    const { victim, scene } = natureArena()
+    const events = new EventEmitter()
+    Object.assign(scene, { events })
+    const bite = new RakeBiteFx(victim)
+    victim.setActive(false)
+    EventBus.emit("gamestate", "idle")
+    expect(bite.active).toBe(true)
+    if (end === "shutdown") events.emit("shutdown")
+    else bite.destroy()
+    expect(bite.active).toBe(false)
+    expect(events.listenerCount("render") + events.listenerCount("shutdown")).toBe(0)
+})
+
 it("keeps both heals and leaves contact effects at their original point without lights", () => {
     const { hero, scene } = natureArena()
     Object.assign(scene, { events: new EventEmitter(), lights: null })

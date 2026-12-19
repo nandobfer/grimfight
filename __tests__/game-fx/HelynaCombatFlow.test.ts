@@ -119,6 +119,35 @@ it("pounces without damage and leaves one independent bleed after returning", ()
     expect(hit.mock.calls.reduce((sum, [value]) => sum + value, 0)).toBeCloseTo(total)
 })
 
+it("renders the lethal first Rake tick once after the last enemy triggers idle", () => {
+    const { hero, victim, scene, frame } = natureArena()
+    const events = new EventEmitter()
+    Object.assign(scene, { events })
+    vi.spyOn(hero, "getPlacement").mockReturnValue("middle")
+    vi.spyOn(hero, "isInAttackRange").mockReturnValue(true)
+    vi.spyOn(hero, "withTargetUpdate").mockImplementation(() => {})
+    vi.spyOn(victim, "withTargetUpdate").mockImplementation(() => {})
+    const hit = vi.spyOn(victim, "takeDamage")
+    const bite = vi.spyOn(RakeBiteFx.prototype, "initAnimation")
+    hero.castAbility()
+    victim.health = 1
+    frame(1000 / 60)
+    expect(hit).toHaveBeenCalledOnce()
+    expect(hit.mock.calls[0][5]).toBe("Rake")
+    expect(victim.active).toBe(false)
+    expect(scene.state).toBe("idle")
+    expect(bite).toHaveBeenCalledOnce()
+    const fx = bite.mock.contexts[0] as RakeBiteFx
+    expect(fx.active && fx.visible).toBe(true)
+    const destroyed = vi.fn()
+    fx.on("destroy", destroyed)
+    events.emit("render") // Phaser emits this after the cameras have drawn the scene.
+    expect(fx.active).toBe(false)
+    expect(events.listenerCount("render")).toBe(0)
+    events.emit("render")
+    expect(destroyed).toHaveBeenCalledOnce()
+})
+
 it("restores mana and scale after bear regeneration and timed return", () => {
     const { hero, frame } = natureArena()
     const scale = hero.scale

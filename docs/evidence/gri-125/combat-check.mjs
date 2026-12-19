@@ -1,6 +1,7 @@
 import { chromium } from "playwright"
 import { writeFileSync } from "node:fs"
 const [, , label, mode = "canvas"] = process.argv
+const lethal = process.argv[4] === "lethal"
 const browser = await chromium.launch({
     args: mode === "canvas" ? ["--disable-webgl"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 })
@@ -28,7 +29,7 @@ try {
     await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam)
     await page.waitForTimeout(1800)
     const { frames, ...metrics } = await page.evaluate(
-        async ({ label, mode }) => {
+        async ({ label, mode, lethal }) => {
             game.loop.sleep()
             const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
             const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
@@ -45,6 +46,7 @@ try {
                 u.refreshStats()
                 return u
             })
+            if (lethal) for (const extra of units.splice(6)) s.enemyTeam.remove(extra, true, true)
             s.roundFlow.start()
             const [human, cat, bear, rock, ally, prey, main] = units
             const events = [],
@@ -112,15 +114,31 @@ try {
                     cat.animator.idle()
                     bear.animator.idle()
                 }
-                if (step === 9) {
+                if (!lethal && step === 9) {
                     human.castAbility()
                     human.landAttack()
                     ally.setVelocityX(100)
                 }
-                if (step === 14) bear.landAttack()
+                if (!lethal && step === 14) bear.landAttack()
                 if (step === 22) {
                     cat.body.reset(245, 360)
-                    cat.castRake()
+                    if (lethal) {
+                        prey.health = 1
+                        // Run the lethal tick inside Phaser's update, after this step's timer dispatch.
+                        // Applying it before game.step would run the next round's deferred clear first.
+                        s.events.once("update", (now, delta) => {
+                            cat.withTargetUpdate = () => {}
+                            Object.getPrototypeOf(cat).update.call(cat, now, delta)
+                            Object.getPrototypeOf(prey).selfUpdate.call(prey, delta)
+                        })
+                        // Observe the camera's actual draw list before the bite's render listener runs.
+                        s.events.once("render", () => {
+                            const bite = s.cameras.main.renderList.find((o) => o.texture?.key === "fx-rake-bite")
+                            if (s.state !== "idle" || prey.active || bite?.frame.name !== "rake-bite-0")
+                                throw Error(`lethal contact: ${s.state}, prey active=${prey.active}, frame=${bite?.frame.name}`)
+                            seen.add(bite.frame.name)
+                        })
+                    } else cat.castRake()
                 }
                 if (step === 66) {
                     ally.setVelocityX(-75)
@@ -137,7 +155,7 @@ try {
                     s.disposeRoundResources()
                 }
                 for (const u of units) for (const status of u.statusEffects) status.update(1000 / 60)
-                window.draw = step % (mode === "canvas" ? 3 : 9) === 0
+                window.draw = lethal ? step === 22 : step % (mode === "canvas" ? 3 : 9) === 0
                 clock += 1000 / 60
                 game.step((time += 1000 / 60), 1000 / 60)
                 const active = s.children.list.filter(
@@ -159,13 +177,18 @@ try {
                 if (window.draw) {
                     canvas.getContext("2d").drawImage(game.canvas, -124, -230)
                     frames.push(canvas.toDataURL().split(",")[1])
+                    if (lethal) {
+                        if (!seen.has("rake-bite-0") || active.some((o) => o.texture.key === "fx-rake-bite"))
+                            throw Error("missing contact or sprite not disposed after rendering")
+                        break
+                    }
                 }
             }
             return { frames, events, peak, lights, seen: [...seen] }
         },
-        { label, mode },
+        { label, mode, lethal },
     )
-    const base = `/out/${label}-${mode}`
+    const base = `/out/${lethal ? "lethal" : label}-${mode}`
     frames.forEach((data, i) => writeFileSync(`${base}-${i}.png`, Buffer.from(data, "base64")))
     writeFileSync(`${base}.json`, JSON.stringify({ ...metrics, count: frames.length }, null, 2))
     console.log(metrics)
