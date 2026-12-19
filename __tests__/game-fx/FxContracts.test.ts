@@ -83,7 +83,7 @@ it("preloads poison, shield and necromancy atlases once through the scene, never
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"], ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"]]) {
+    for (const [key, id] of [["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"], ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"], ["fx-freezing-nova", "freezing-nova"]]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
         ])

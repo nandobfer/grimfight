@@ -45,6 +45,10 @@ Projéteis podem optar pelo sistema de visual registrado usando `EffectVisualReg
 
 O comportamento legado permanece como padrão. Classes existentes que criam animações manualmente ou usam imagens estáticas não precisam migrar até que seus assets sejam substituídos por SVGs padronizados.
 
+### Freezing Nova
+
+`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso do contador de Ymir. A escala acompanha o raio real em coordenadas de mundo. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato, `Freeze` administra a prisão compartilhada de `Frozen` e `MagicShieldFx` marca a resolução. A habilidade mantém a seleção e as travas.
+
 ### Feedback de proteção mágica
 
 Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam `MagicShieldFx` na posição de cada destinatário. A chave `magic_shield` resolve o atlas `magic-shield` pelo `EffectVisualRegistry`. Cada pulso usa a escala do chamador, não segue o alvo e termina pelo ciclo normal de `FxSprite`, independentemente das outras ativações. `CreatureCombat` controla ganho, absorção e quebra; o desbloqueio da mana continua nas habilidades. O clipe não cria área de bloqueio ou luz dinâmica.

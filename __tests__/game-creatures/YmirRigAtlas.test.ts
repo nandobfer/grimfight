@@ -20,6 +20,7 @@ vi.mock("phaser", () => {
 })
 
 import { Game } from "../../src/game/scenes/Game"
+import { EventBus } from "../../src/game/tools/EventBus"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { Ymir } from "../../src/game/creature/classes/Ymir"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
@@ -45,7 +46,10 @@ function expectYmirAtlasAnimations(anims: FakeAnimationManager) {
     }
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+    EventBus.emit("gamestate", "idle")
+    vi.restoreAllMocks()
+})
 
 describe("Ymir plays his rig atlas (GRI-64)", () => {
     it("repeated units share every animation definition, all built from the ymir texture", () => {

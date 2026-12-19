@@ -1071,6 +1071,13 @@ export class Game extends Scene {
         return creatures
     }
 
+    /** Also covers direct round disposal without a state transition. */
+    onRoundDispose(dispose: () => void) {
+        const lifetime = (this.roundLifetime ??= new Lifetime())
+        lifetime.add(dispose)
+        return () => lifetime.release(dispose)
+    }
+
     /**
      * Schedules a combat callback bound to the current battle: any battle ending cancels it, so it
      * never fires between battles or in the next one.

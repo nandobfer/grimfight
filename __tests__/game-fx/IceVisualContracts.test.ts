@@ -5,11 +5,11 @@ import { fxTextures } from "../support/fxTextures"
 import { applyCombatBounds } from "../../src/game/fx/CombatGeometry"
 import { shardBounds, largeShardBounds, stormBounds } from "../../src/game/fx/IceCombatGeometry"
 
-it("loads the four complete clips once and rejects mismatched definitions", () => {
+it("loads the ice clips once and rejects mismatched definitions", () => {
     const atlas = vi.fn(),
         anims = new FakeAnimationManager()
     EffectVisualRegistry.preload({ textures: { exists: () => false }, load: { atlas } } as unknown as Phaser.Scene)
-    const timings = { iceshard: [3, 5, -1], coldhit: [4, 15, 0], blizzard: [5, 15, -1], frozen: [9, 15, 0] }
+    const timings = { iceshard: [3, 5, -1], coldhit: [4, 15, 0], blizzard: [5, 15, -1], frozen: [9, 15, 0], "freezing-nova": [10, 24, 0] }
     for (const visual of Object.values(iceVisuals)) {
         expect(atlas.mock.calls.filter(([key]) => key === visual.textureKey)).toHaveLength(1)
         const texture = fxTextures.get(visual.textureKey)!
@@ -31,7 +31,7 @@ it("loads the four complete clips once and rejects mismatched definitions", () =
         delete texture.customData.frames[visual.firstFrame]
         expect(() => visual.createAnimation(sprite)).toThrow(/Invalid/)
     }
-    expect(anims.createCalls).toBe(4)
+    expect(anims.createCalls).toBe(Object.keys(timings).length)
 })
 
 it.each([0.25, 1, 1.75])("preserves measured world edges at scale %s", (scale) => {

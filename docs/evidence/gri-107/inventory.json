@@ -104,7 +104,14 @@
       "json": 7117,
       "w": 192,
       "h": 1782
+    },
+    "freezing-nova": {
+      "rgba": 3462120,
+      "png": 734109,
+      "json": 4409,
+      "w": 1467,
+      "h": 590
     }
   },
-  "includingTorch": 14491436
+  "includingTorch": 17953556
 }
