@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Mordred — Shadow Step (GRI-136)
+
+`shadowStepVisuals.departure` recolhe a sombra e `shadowStepVisuals.arrival` abre o centro para o golpe. Os dois atlas radiais usam `parts/shadow-smoke.ts` e sementes locais. `ShadowStepSmokeFx` fixa cada sprite na posição de emissão, logo abaixo da fileira da unidade. O par é admitido junto pelo orçamento de fumaça; cada clipe termina por conta própria. Se o golpe encerra a rodada, o evento `render` encerra o par após o quadro do impacto. [Capturas e reprodução](evidence/gri-136/README.md).
+
 ## Lucio — Poison Bubble e Poison Nova (GRI-132)
 
 `poisonVisuals.bubble` anima a película em loop; o ângulo de disparo seleciona a fase inicial. O mesmo clipe atende a Nova. `poisonVisuals.trail` fornece gotas independentes, amostradas por distância depois do passo Arcade. `poisonVisuals.burst` rompe a película em uma única reprodução, sem collider. A textura física continua invisível e separada da arte. `poisonVisuals.hit` continua responsável pelo contato de veneno. [Comparações e reprodução](evidence/gri-132/README.md).

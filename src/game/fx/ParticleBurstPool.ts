@@ -49,6 +49,45 @@ export interface BurstEmitter {
 export class ParticleBurstPool implements GraphicsQualityConsumer {
     private readonly emitters = new Map<ParticleBurstStyle, BurstEmitter>()
     private disposed = false
+    private readonly smokePairs = new Set<{ remaining: number; revoke: () => void }>()
+
+    get reservedSmoke() {
+        let total = 0
+        for (const pair of this.smokePairs) total += pair.remaining
+        return total
+    }
+
+    private availableSmoke(profile: GraphicsProfile) {
+        const live = this.emitters.get("smoke")?.getAliveParticleCount() ?? 0
+        return profile.particles.maxAliveParticles - live - this.reservedSmoke
+    }
+
+    /** Admit both fixed sprites before teleport, even if protection triggers between them. */
+    reserveSmokePair(baseCount: number, revoke: () => void) {
+        const profile = this.readProfile()
+        const cost = scaleParticleQuantity(baseCount, profile)
+        if (this.disposed || !cost || this.availableSmoke(profile) < cost * 2) return
+        const pair = { remaining: cost * 2, revoke }
+        this.smokePairs.add(pair)
+        const releasePhase = () => {
+            let released = false
+            return () => {
+                if (released) return
+                released = true
+                pair.remaining -= cost
+                if (!pair.remaining) this.smokePairs.delete(pair)
+            }
+        }
+        return { departure: releasePhase(), arrival: releasePhase() }
+    }
+
+    private trimSmoke(profile?: GraphicsProfile) {
+        for (const pair of this.smokePairs) {
+            if (profile && this.availableSmoke(profile) >= 0) break
+            this.smokePairs.delete(pair)
+            pair.revoke()
+        }
+    }
 
     constructor(
         private readonly createEmitter: (style: ParticleBurstStyle, maxAliveParticles: number) => BurstEmitter,
@@ -69,7 +108,8 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
     burst(style: ParticleBurstStyle, x: number, y: number, baseCount: number): number {
         if (this.disposed) return 0
         const profile = this.readProfile()
-        const count = scaleParticleQuantity(baseCount, profile)
+        let count = scaleParticleQuantity(baseCount, profile)
+        if (style === "smoke") count = Math.min(count, this.availableSmoke(profile))
         if (count <= 0) return 0
 
         let emitter = this.emitters.get(style)
@@ -82,12 +122,14 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
     }
 
     applyGraphicsProfile(profile: GraphicsProfile): void {
+        this.trimSmoke(profile)
         for (const emitter of this.emitters.values()) emitter.maxAliveParticles = profile.particles.maxAliveParticles
     }
 
     dispose(): void {
         if (this.disposed) return
         this.disposed = true
+        this.trimSmoke()
         for (const emitter of this.emitters.values()) {
             try {
                 emitter.destroy()

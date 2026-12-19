@@ -3,14 +3,15 @@ import { EventEmitter } from "node:events"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vitest"
 import { FakeLight, FakeLights, FakeScene, FakeSprite } from "../support/fakePhaser"
+import { SMOKE_BURST_PARTICLES } from "../../src/game/fx/Blood"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 
-const { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_PRESET_STORAGE_KEY, resolveGraphicsProfile } = await import("../../src/game/systems/Graphics/GraphicsQuality")
+const { GRAPHICS_PRESETS, GRAPHICS_PROFILES, GRAPHICS_PRESET_STORAGE_KEY, resolveGraphicsProfile } =
+    await import("../../src/game/systems/Graphics/GraphicsQuality")
 const { LightBudget } = await import("../../src/game/systems/Graphics/LightBudget")
-const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EVENT, UI_GRAPHICS_PRESET_EVENT } = await import(
-    "../../src/game/systems/Graphics/GraphicsQualityController"
-)
+const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EVENT, UI_GRAPHICS_PRESET_EVENT } =
+    await import("../../src/game/systems/Graphics/GraphicsQualityController")
 const { acquireDynamicLight, releaseDynamicLight, graphicsProfileOf } = await import("../../src/game/systems/Graphics/SceneGraphics")
 const { FireEffect } = await import("../../src/game/fx/FireEffect")
 const { NpcGlow } = await import("../../src/game/fx/NpcGlow")
@@ -83,7 +84,10 @@ function finishTweens(scene: FakeScene) {
 describe("LightBudget", () => {
     function budget(limit: number) {
         const lights = new FakeLights()
-        return { lights, budget: new LightBudget<FakeLight>({ add: () => lights.addLight(), remove: (light) => lights.removeLight(light) }, limit) }
+        return {
+            lights,
+            budget: new LightBudget<FakeLight>({ add: () => lights.addLight(), remove: (light) => lights.removeLight(light) }, limit),
+        }
     }
 
     it("never hands out more lights than its cap and frees a slot on release", () => {
@@ -243,7 +247,7 @@ describe("SceneGraphics without a controller", () => {
 describe("historical CraftPix FireEffect", () => {
     it("keeps its own light and tween until destroyed", () => {
         const scene = new FakeScene()
-        const { controller } = createController(scene, { preset: 'high' })
+        const { controller } = createController(scene, { preset: "high" })
         const orb = new FireEffect(scene as never, 0, 0)
         for (const preset of GRAPHICS_PRESETS) {
             controller.setPreset(preset)
@@ -418,6 +422,25 @@ describe("shared particle bursts", () => {
         expect(pool.emitterCount).toBe(2)
         expect(created.every((emitter) => emitter.maxAliveParticles === GRAPHICS_PROFILES[preset].particles.maxAliveParticles)).toBe(true)
         expect(pool.aliveParticles).toBeLessThanOrEqual(GRAPHICS_PROFILES[preset].particles.maxAliveParticles * created.length)
+    })
+
+    it.each(GRAPHICS_PRESETS)("%s shares capacity between smoke pairs and protection", (preset) => {
+        const { pool, created } = createPool(preset)
+        const revoke = vi.fn()
+        const pair = pool.reserveSmokePair(SMOKE_BURST_PARTICLES, revoke)!
+        const reserved = pool.reservedSmoke
+        expect(reserved).toBeGreaterThan(0)
+        const cap = GRAPHICS_PROFILES[preset].particles.maxAliveParticles
+        expect(pool.burst("smoke", 1, 2, 10000)).toBe(cap - reserved)
+        expect(pool.reserveSmokePair(SMOKE_BURST_PARTICLES, revoke)).toBeUndefined()
+        pair.departure()
+        pair.departure()
+        expect(pool.reservedSmoke).toBe(reserved / 2)
+        pair.arrival()
+        expect(pool.reservedSmoke).toBe(0)
+        expect(created).toHaveLength(1)
+        pool.dispose()
+        expect(revoke).not.toHaveBeenCalled()
     })
 
     it("a preset switch updates the cap in place and dispose destroys the emitters", () => {

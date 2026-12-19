@@ -28,6 +28,9 @@ import { Archer } from "../../src/game/creature/classes/Archer"
 import { Summon } from "../../src/game/systems/Summon"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { SniperTrait } from "../../src/game/systems/Traits/SniperTrait"
+import { Rogue } from "../../src/game/creature/classes/Mordred"
+import { ParticleBurstPool } from "../../src/game/fx/ParticleBurstPool"
+import { GRAPHICS_PROFILES } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { createCombatArena, type CombatArena } from "../support/combatArena"
 
@@ -91,6 +94,38 @@ describe("Giantslayer damage", () => {
         expect(victim.shield).toBe(0)
         expect(victim.health).toBeCloseTo(120, 12)
         expect(victim.canBeTargeted).toBe(false)
+    })
+
+    it.each(["Night Edge", "Sniper"])("keeps one %s burst separate from both Shadow Step phases", (protection) => {
+        const arena = createCombatArena({ state: "idle" })
+        const { scene } = arena
+        const pool = new ParticleBurstPool(
+            () => ({ explode: vi.fn(), destroy: vi.fn(), getAliveParticleCount: () => 0, maxAliveParticles: 0 }),
+            () => GRAPHICS_PROFILES.normal
+        )
+        Object.assign(scene, { particleBursts: pool, events: new Phaser.Events.EventEmitter() })
+        const burst = vi.spyOn(pool, "burst")
+        const sprite = vi.spyOn(scene.add, "sprite")
+        const victim = ranged(arena, 120, 100)
+        Object.assign(arena.enemyTeam, { activeTraits: [] })
+        const caster = arena.addEnemy(new Rogue(scene, "rogue"), 400, 300)
+        const sniper = new SniperTrait([victim.name])
+        sniper.activeStage = sniper.maxStage
+        const modifier = protection === "Sniper" ? sniper : ItemRegistry.create("nightedge", scene)
+        modifier.applyModifier(victim)
+        modifier.cleanup(victim)
+        modifier.applyModifier(victim)
+        vi.spyOn(caster, "calculateDamage").mockReturnValue({ value: victim.maxHealth * 10, crit: false })
+        scene.state = "fighting"
+        caster.castAbility()
+        expect(victim.canBeTargeted).toBe(false)
+        expect(burst.mock.calls.filter(([style]) => style === "smoke")).toEqual([["smoke", victim.x, victim.y, expect.any(Number)]])
+        expect(sprite.mock.calls.map((c) => c[2]).filter((k) => String(k).startsWith("fx-shadow-step"))).toEqual([
+            "fx-shadow-step-departure",
+            "fx-shadow-step-arrival",
+        ])
+        modifier.cleanup(victim)
+        pool.dispose()
     })
 
     it.each(["Night Edge", "Sniper"])("stops at the %s threshold and triggers untargetability", (protection) => {
@@ -315,7 +350,7 @@ describe("single impact per attack", () => {
         const damage = vi.fn()
         target.on("basic-attack-taken", hits)
         target.on("damage-taken", damage)
-        attacker.pendingAttackBonuses.set("bonus", victim => victim.takeDamage(1, attacker, "normal"))
+        attacker.pendingAttackBonuses.set("bonus", (victim) => victim.takeDamage(1, attacker, "normal"))
         target.takeDamage(1, attacker, "fire", false, false, "Attack", "basic-attack")
         attacker.onAttackLand("cold", target, 5)
         expect(damage).toHaveBeenCalledTimes(2)
@@ -386,9 +421,18 @@ describe("damage, shield and healing", () => {
         expect(bare.health).toBe(bare.maxHealth - bareDamage)
         expect(armoredDamage).toBeLessThan(bareDamage)
         expect(trueDamage).toBe(100)
-        expect(dealt).toHaveBeenCalledWith(bare, bareDamage, "normal", "Attack", expect.objectContaining({
-            healthBefore: bare.maxHealth, damage: 100, armor: bare.armor, shield: 0,
-        }))
+        expect(dealt).toHaveBeenCalledWith(
+            bare,
+            bareDamage,
+            "normal",
+            "Attack",
+            expect.objectContaining({
+                healthBefore: bare.maxHealth,
+                damage: 100,
+                armor: bare.armor,
+                shield: 0,
+            })
+        )
         expect(taken).toHaveBeenCalledWith(bareDamage, attacker)
     })
 
@@ -517,7 +561,15 @@ describe("reset", () => {
         skeleton.gainShield(20)
         skeleton.startChanneling()
         skeleton.frozen = true
-        const dot = new Dot({ abilityName: "test", damageType: "poison", duration: 100_000, target: skeleton, tickDamage: 1, tickRate: 1_000, user: archer })
+        const dot = new Dot({
+            abilityName: "test",
+            damageType: "poison",
+            duration: 100_000,
+            target: skeleton,
+            tickDamage: 1,
+            tickRate: 1_000,
+            user: archer,
+        })
         dot.start()
         expect(skeleton.statusEffects.size).toBe(1)
         expect(skeleton.target).toBe(archer)

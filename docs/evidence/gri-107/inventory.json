@@ -412,7 +412,21 @@
       "json": 5576,
       "w": 195,
       "h": 179
+    },
+    "shadow-step-departure": {
+      "rgba": 598496,
+      "png": 168901,
+      "json": 5287,
+      "w": 1268,
+      "h": 118
+    },
+    "shadow-step-arrival": {
+      "rgba": 655936,
+      "png": 146279,
+      "json": 4434,
+      "w": 592,
+      "h": 277
     }
   },
-  "runtimeRgba": 36781756
+  "runtimeRgba": 38036188
 }
