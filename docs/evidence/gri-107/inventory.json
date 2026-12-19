@@ -601,7 +601,42 @@
       "json": 6611,
       "w": 207,
       "h": 205
+    },
+    "silvia-chain-source": {
+      "rgba": 129200,
+      "png": 35270,
+      "json": 4399,
+      "w": 190,
+      "h": 170
+    },
+    "silvia-chain-link": {
+      "rgba": 6384,
+      "png": 1716,
+      "json": 1371,
+      "w": 38,
+      "h": 42
+    },
+    "silvia-chain-hook": {
+      "rgba": 84224,
+      "png": 16175,
+      "json": 3597,
+      "w": 56,
+      "h": 376
+    },
+    "silvia-chain-contact": {
+      "rgba": 379320,
+      "png": 98899,
+      "json": 4456,
+      "w": 327,
+      "h": 290
+    },
+    "silvia-chain-pulse": {
+      "rgba": 88160,
+      "png": 13003,
+      "json": 3613,
+      "w": 76,
+      "h": 290
     }
   },
-  "runtimeRgba": 48805120
+  "runtimeRgba": 49492408
 }

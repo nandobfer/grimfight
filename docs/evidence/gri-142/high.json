@@ -1,0 +1,94 @@
+{
+  "summary": {
+    "simultaneous": {
+      "peak": 157,
+      "finalPosition": [
+        440.02118874847343,
+        494.06894606606585,
+        327.568504120285,
+        455.70747048452347
+      ]
+    }
+  },
+  "hits": [
+    [
+      "simultaneous",
+      null,
+      2,
+      5,
+      150,
+      150
+    ],
+    [
+      "simultaneous",
+      26,
+      1,
+      3,
+      96.1875,
+      96.1875
+    ],
+    [
+      "simultaneous",
+      27,
+      0,
+      4,
+      96.1875,
+      96.1875
+    ],
+    [
+      "simultaneous",
+      28,
+      2,
+      3,
+      50,
+      50
+    ],
+    [
+      "simultaneous",
+      29,
+      2,
+      5,
+      75,
+      75
+    ],
+    [
+      "simultaneous",
+      29,
+      2,
+      3,
+      50,
+      50
+    ],
+    [
+      "simultaneous",
+      30,
+      2,
+      3,
+      10,
+      10
+    ],
+    [
+      "simultaneous",
+      30,
+      2,
+      4,
+      50,
+      50
+    ],
+    [
+      "simultaneous",
+      30,
+      2,
+      4,
+      50,
+      50
+    ]
+  ],
+  "previousRemaining": 0,
+  "remaining": 0,
+  "webgl": true,
+  "medianMs": [
+    5.899999998509884,
+    9.399999998509884
+  ]
+}

@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Silvia — Correntes da Matriarca (GRI-142)
+
+`silviaVisuals` reúne cinco atlas. A emissão (`source`) e o gancho (`hook`) acompanham as tangentes nas extremidades. O clipe `link` alterna as vistas frontal e de perfil **por índice do elo**, contando a partir do gancho. O comprimento acumulado da Bézier em `SilviaChainGeometry` determina quantos elos cabem e onde girar cada um. O selo da mão cobre a sobra. A trajetória muda a cada quadro; o metal conserva a escala.
+
+`SilviaChainsFx` compõe o par. No primeiro acerto, um clarão radial (`contact`) marca o engate e os ganchos se fecham. O progresso do tween do alvo reduz a curvatura, recolhe os elos e envia `pulse` em direção às mãos. O preset Alto acrescenta um segundo pulso. O brilho está nos atlas. `Lifetime` libera todas as peças de uma conjuração em conjunto. [Comparações na arena, reprodução e orçamento](evidence/gri-142/README.md).
+
 ## Arcane Communion (GRI-143)
 
 `dranhoVisuals` compartilha os materiais de `parts/arcane.ts`. O glifo e o receptor acompanham as extremidades do canal. Os cristais seguem dos aliados para Dranho e as lanças de plasma percorrem os fios ofensivos na direção oposta. Desenhe ambos para a direita: `ArcanePath.sample` orienta as peças pela tangente da mesma curva quadrática usada no traço. O brilho está no atlas. `DranhoArcaneChannelFx` lê o tempo simulado entregue por `CreatureGroup`, acompanha a física em `postupdate` e libera o conjunto com `FxLifecycle` e `perRoundFx`. A duração dos loops é independente do dano. [Comparações e reprodução](evidence/gri-143/README.md).
