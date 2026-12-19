@@ -3,6 +3,7 @@ import { FakeScene, FakeSprite } from "../support/fakePhaser"
 import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
+import { scaleParticleQuantity } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { FakeEmitter } from "../support/fakePhaser"
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 vi.mock("../../src/game/tools/EventBus", async () => ({ EventBus: new (await import("../support/fakePhaser")).FakeEmitter() }))
@@ -55,10 +56,20 @@ it.each(["wall", "destroy", "timeout", "idle"])("recycles trail and releases fli
     const { scene, game, sprites, graphicsQuality } = setup()
     graphicsQuality.setPreset("high")
     const shot = new PoisonBubble(game, 0, 0, { getEnemyTeam: () => ({}) } as Creature, "Poison Nova").fireAtAngle(0, 0, 0)
+    const activeDrops = () => sprites.filter((sprite) => sprite.texture === "fx-poison-bubble-trail" && sprite.active).length
+    let limit = 0
     for (let i = 1; i <= 50; i++) {
         Object.assign(shot.body, { center: { x: 13 + i * 15, y: 13 } })
         scene.events.emit("postupdate")
-        if (i === 30) graphicsQuality.setPreset("low")
+        if (i === 30) {
+            const high = activeDrops()
+            graphicsQuality.setPreset("low")
+            limit = scaleParticleQuantity(high, graphicsQuality.profile)
+            expect(high).toBeGreaterThan(limit)
+            scene.events.emit("postupdate") // The preset also applies while stationary.
+            expect(activeDrops()).toBeLessThanOrEqual(limit)
+        }
+        if (i > 30) expect(activeDrops()).toBeLessThanOrEqual(limit)
     }
     expect(sprites.length).toBeGreaterThan(1)
     expect(sprites.length).toBeLessThanOrEqual(5)

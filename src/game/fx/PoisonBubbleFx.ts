@@ -45,14 +45,15 @@ export class PoisonBubbleFx {
         const { x, y } = body.center
         this.film.setPosition(x, y)
         light?.setPosition(x, y)
+        const profile = this.scene.graphicsQuality?.profile
+        const limit = profile ? scaleParticleQuantity(this.capacity, profile) : this.capacity
+        while (this.beads.length > limit) this.beads.pop()?.sprite.destroy()
         for (const bead of this.beads) if (bead?.sprite.visible && !bead.sprite.anims.isPlaying) bead.sprite.setVisible(false)
         if (body.velocity.x || body.velocity.y) this.film.setRotation(Math.atan2(body.velocity.y, body.velocity.x))
         const dx = x - this.previousX,
             dy = y - this.previousY
         const length = Math.hypot(dx, dy)
         if (!length) return
-        const profile = this.scene.graphicsQuality?.profile
-        const limit = profile ? scaleParticleQuantity(this.capacity, profile) : this.capacity
         const step = (spacing * this.capacity) / limit
         // Skip excess samples after a large jump and never draw a chord across a turn.
         this.distance = (this.distance % step) + length

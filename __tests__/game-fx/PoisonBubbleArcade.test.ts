@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { expect, it, vi } from "vitest"
 import atlas from "../../public/assets/particles/rig/poison-bubble.json"
 import trail from "../../public/assets/particles/rig/poison-bubble-trail.json"
+import burst from "../../public/assets/particles/rig/poison-bubble-burst.json"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 import { PoisonBubble } from "../../src/game/objects/Projectile/PoisonBubble"
@@ -58,13 +59,13 @@ const AnimationManager = require("phaser/src/animations/AnimationManager.js") as
 const Emitter = require("phaser/src/events/EventEmitter.js") as typeof Phaser.Events.EventEmitter
 
 // The invisible generated texture and the trimmed atlas must be distinct in this scene.
-function setup() {
+function setup(withWall = false) {
     const manager = {} as Phaser.Textures.TextureManager
     const core = new Texture(manager, "poison-bubble-hitbox", [])
     core.source.push({ width: 16, height: 16 } as Phaser.Textures.TextureSource)
     core.add("__BASE", 0, 0, 0, 16, 16)
     const pages = new Map([[core.key, core]])
-    for (const page of [atlas, trail]) {
+    for (const page of [atlas, trail, burst]) {
         const texture = new Texture(manager, `fx-${page.meta.id}`, [])
         texture.source.push({ width: page.meta.size.w, height: page.meta.size.h } as Phaser.Textures.TextureSource)
         require("phaser/src/textures/parsers/JSONHash.js")(texture, 0, page)
@@ -92,9 +93,23 @@ function setup() {
         },
     } as unknown as Game
     const world = new World(scene, {})
+    const wall = withWall ? new Zone(scene, 410, 333, 20, 100) : undefined
+    if (wall) world.enable(wall, 1) // Arcade STATIC_BODY
+    const contacts: [number, number][] = []
+    const bursts: Phaser.GameObjects.Sprite[] = []
     Object.assign(scene, {
+        walls: wall,
+        perRoundFx: { add: (sprite: Phaser.GameObjects.Sprite) => bursts.push(sprite) },
         physics: {
-            add: { existing: (s: PoisonBubble) => world.enable(s), collider() {}, overlap() {} },
+            add: {
+                existing: (s: PoisonBubble) => world.enable(s),
+                collider: (s: PoisonBubble, obstacle: Phaser.GameObjects.Zone, callback: () => void) =>
+                    obstacle && world.addCollider(s, obstacle, () => {
+                        contacts.push([s.body.center.x, s.body.center.y])
+                        callback()
+                    }),
+                overlap() {},
+            },
             velocityFromRotation: (a: number, s: number, v: Phaser.Math.Vector2) => v.setToPolar(a, s),
         },
     })
@@ -102,8 +117,34 @@ function setup() {
     const shot = new PoisonBubble(scene, 320, 320, owner, "Poison Nova")
     const probe = new Zone(scene, 0, 0, 1, 1)
     world.enable(probe)
-    return { world, events, shot, probe, sprites }
+    return { world, events, shot, probe, sprites, wall, contacts, bursts }
 }
+
+it("bursts exactly once at the physical center on a static wall collision", () => {
+    const { world, events, shot, probe, sprites, wall, contacts, bursts } = setup(true)
+    shot.fireAtAngle(0, 320, 320)
+    try {
+        const dt = 1000 / 60
+        for (let i = 1; i <= 40; i++) {
+            world.update(i * dt, dt)
+            world.postUpdate()
+            events.emit("postupdate")
+        }
+        expect(contacts).toHaveLength(1)
+        expect(bursts).toHaveLength(1)
+        expect(bursts[0].texture.key).toBe("fx-poison-bubble-burst")
+        expect([bursts[0].x, bursts[0].y]).toEqual(contacts[0])
+        expect(shot.active).toBe(false)
+        expect(sprites.filter((sprite) => sprite.active)).toEqual(bursts)
+        expect(events.listenerCount("postupdate")).toBe(0)
+    } finally {
+        if (shot.active) shot.destroy()
+        for (const sprite of bursts) sprite.destroy()
+        wall?.destroy()
+        probe.destroy()
+        world.destroy()
+    }
+})
 
 it.each(Array.from({ length: 24 }, (_, i) => i))("preserves the measured circle and heading at angle %i", (index) => {
     const { world, events, shot, probe, sprites } = setup()
