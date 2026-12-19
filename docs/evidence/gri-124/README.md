@@ -21,9 +21,17 @@ Folhas do exportador (escala lógica; os anúncios recebem ainda a escala do con
 
 O [relatório](measurements.json) registra `paths` (passo, x/y do sprite, x/y do retângulo, largura, altura, meia largura inteira, velocidade x/y), `maxDeviation` por coluna, `hits` (passo, índice da vítima, entrada de dano, elemento, crítico, fonte), `vows` (passo, índice, método, valor), `announcements` (fileira e posições) e `resources`/`legacyResources` (passo, projéteis, anúncios ativos, luz do escudo). Índices: Lalatina, Melo, Maximus, Megumin e três esqueletos, a partir de zero. A comparação usa os valores originais antes do arredondamento do relatório.
 
-O cenário fixa a fileira confirmada, as posições, as rolagens comuns e o passo de física. Desliga a IA e chama `castAbility` no jogo. `calculateDamage`, `takeDamage`, `burn`, `gainShield` e `heal` continuam no fluxo de combate. Compara contatos, críticos, entradas de dano, cura, escudos e posições dos anúncios. A aplicação da queimadura é verificada separadamente em Vitest; a captura não acompanha todos os pulsos do Dot. A troca por arraste, a interceptação e a revogação de luz não são encenadas nos vídeos.
+Antes de cada combate, `PlayerTeam.placeAt` confirma o centro da célula em `idle`. Lalatina resolve a fileira pela grade e ativa a aura. `launches` e `legacyLaunches` registram a célula (índices a partir de zero), o centro confirmado e a origem do projétil logo após `castAbility`, antes do primeiro passo físico. O comparador exige três alturas distintas, origens coincidentes com os centros e anúncios nos deslocamentos esperados.
 
-No primeiro passo de voo, a placa está em (360; 524,16667) e o corpo começa em (357,28; 521,44667), com 5,44 px de lado. O teste de mutação de `HolyShieldArcade` trocou `postupdate` por `update`: nas três densidades a luz ficou em x=100 enquanto o sprite foi para x=105,83333. Restaurado o evento, as três passaram.
+| Fileira | Coluna, linha | Lançamento (x; y) | Anúncio (x; y) |
+| --- | --- | --- | --- |
+| Frente | 2, 2 | 383; 403 | 415; 339 |
+| Meio | 2, 3 | 383; 469,48 | 415; 405,48 |
+| Trás | 2, 4 | 383; 535,96 | 415; 471,96 |
+
+O cenário fixa as rolagens comuns e o passo de física e desliga a IA. `calculateDamage`, `takeDamage`, `burn`, `gainShield` e `heal` continuam no fluxo de combate. Compara contatos, críticos, entradas de dano, cura, escudos e posições dos anúncios. A aplicação da queimadura é verificada separadamente em Vitest; a captura não acompanha todos os pulsos do Dot. A troca por arraste, a interceptação e a revogação de luz não são encenadas nos vídeos. `PaladinAnnouncementLifecycle.test.ts` cobre a troca de Protection para Smite durante o primeiro clipe, incluindo a remoção de `perRoundFx` e a liberação das luzes.
+
+No primeiro passo de voo da frente, a placa está em (382,32692; 397,20563) e o corpo começa em (379,60692; 394,48563), com 5,44 px de lado. O teste de mutação de `HolyShieldArcade` trocou `postupdate` por `update`: nas três densidades a luz ficou em x=100 enquanto o sprite foi para x=105,83333. Restaurado o evento, as três passaram.
 
 `pnpm atlas:fx --check` conferiu o inventário e os 33 atlas. Os quatro novos somam 1.609.256 bytes RGBA. Total com a tocha: 30.951.172 bytes, 506.108 abaixo de 30 MiB. Nenhum atlas anterior mudou. `FxContracts.test.ts` passou com pré-carga única, reutilização de clipes e rejeição de assinaturas incompatíveis.
 

@@ -43,11 +43,16 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
                     throw Error("renderer/revision")
                 Phaser.Math.RND.sow(["124"])
                 for (const team of [s.playerTeam, s.enemyTeam]) for (const u of [...team.getChildren()]) team.remove(u, true, true)
-                const coords = [
-                    [360, 530],
-                    [430, 530],
-                    [250, 530],
-                    [510, 530],
+                const { allowedRowStart, rows, cols } = s.grid.geometry()
+                const col = Math.floor(cols / 2)
+                const cells = [allowedRowStart, allowedRowStart + 1, rows - 1].map((row) => s.grid.cellToCenter(col, row))
+                const allies = [
+                    cells[0],
+                    s.grid.cellToCenter(col + 1, allowedRowStart),
+                    s.grid.cellToCenter(0, rows - 1),
+                    s.grid.cellToCenter(cols - 1, rows - 1),
+                ]
+                const enemies = [
                     [360, 205],
                     [490, 235],
                     [245, 260],
@@ -55,13 +60,14 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
                 const units = ["lalatina", "melo", "maximus", "megumin", "skeleton", "skeleton", "skeleton"].map((name, i) => {
                     const u = i < 4 ? CharacterRegistry.create(name, s, "u" + i) : MonsterRegistry.create(name, s)
                     ;(i < 4 ? s.playerTeam : s.enemyTeam).add(u)
-                    u.body.reset(...coords[i])
+                    if (i < 4) s.playerTeam.placeAt(u, allies[i])
+                    else u.body.reset(...enemies[i - 4])
                     u.refreshStats()
                     return u
                 })
                 const [lala, melo, max, meg, target] = units
-                s.requestStartRound()
                 const frames = [],
+                    launches = [],
                     hits = [],
                     paths = [],
                     vows = [],
@@ -75,10 +81,7 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
                     u.manaLocked = true
                     u.tryCrit = () => false
                     Object.defineProperties(u, { minDamageMultiplier: { value: 1 }, maxDamageMultiplier: { value: 1 } })
-                    u.body.reset(...coords[i])
                     u.health = u.maxHealth = 50000
-                    u.boardX = u.x
-                    u.boardY = u.y
                     for (const key of ["takeDamage", "gainShield", "heal"]) {
                         const fn = u[key].bind(u)
                         u[key] = (value, ...args) => {
@@ -98,15 +101,23 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
                 for (const [row, placement] of ["front", "middle", "back"].entries()) {
                     s.graphicsQuality.setPreset(["normal", "low", "high"][row])
                     s.setManualGameSpeed(1)
-                    lala.auraController.release(false)
-                    lala.getConfirmedPlacement = () => placement
-                    lala.onPlacementChange()
+                    if (row) s.changeState("idle")
+                    s.playerTeam.placeAt(lala, cells[row])
+                    const center = [lala.boardX, lala.boardY]
+                    const cell = s.grid.worldToCell(...center)
+                    if (s.state !== "idle" || lala.getConfirmedPlacement() !== placement || lala.aura?.placement !== placement)
+                        throw Error(`Invalid placement ${placement}: ${JSON.stringify(cell)}, ${s.state}, ${lala.aura?.placement}`)
+                    s.requestStartRound()
+                    if (s.state !== "fighting") throw Error(`Round did not start: ${placement}`)
+                    units.slice(4).forEach((u, i) => u.body.reset(...enemies[i]))
                     units.slice(4).forEach((u, i) => u.setActive(i < 3 - row).setVisible(i < 3 - row))
                     melo.health = melo.maxHealth / 2
                     for (let j = 0; j < 205; j++) {
                         if (j === 22) {
                             lala.target = target
                             lala.castAbility()
+                            const shot = s.projectiles.getChildren().find((p) => p.sprite === "holy_shield")
+                            launches.push({ placement: lala.aura.placement, cell, center, origin: [shot.x, shot.y], step })
                         }
                         if (row === 1 && j === 42) s.setManualGameSpeed(2)
                         if (row === 2 && j === 24) {
@@ -134,7 +145,7 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
                         if (j % 20 === 0) resources.push([step, s.projectiles.getLength(), lala.aura.activeFx.size, !!shot?.light])
                     }
                 }
-                return { frames, hits, paths, vows, resources, announcements }
+                return { frames, hits, paths, vows, resources, announcements, launches }
             },
             { label, webgl },
         )

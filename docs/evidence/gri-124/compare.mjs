@@ -9,7 +9,23 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
     const get = (label) => JSON.parse(readFileSync(`${process.argv[2]}/${label}-${mode}.json`))
     const before = get("before"),
         { frames, ...after } = get("after")
-    for (const key of ["hits", "vows", "announcements"]) assert.deepEqual(after[key], before[key], key)
+    for (const key of ["hits", "vows", "announcements", "launches"]) assert.deepEqual(after[key], before[key], key)
+    assert.deepEqual(
+        after.launches.map((l) => l.placement),
+        ["front", "middle", "back"],
+    )
+    assert.deepEqual(
+        after.launches.map((l) => l.cell.row),
+        [2, 3, 4],
+    )
+    assert.equal(new Set(after.launches.map((l) => l.origin[1])).size, 3)
+    for (const [i, { placement, center, origin, step }] of after.launches.entries()) {
+        assert.deepEqual(origin, center, `launch outside confirmed cell: ${placement}`)
+        const [x, y] = center
+        assert.deepEqual(after.announcements[i].slice(0, 2), [placement, [x + 32, y - 64]])
+        const sample = after.paths.find((p) => p[0] === step + 1)
+        assert.ok(sample && Math.hypot(sample[1] - x, sample[2] - y) > 0, `no flight: ${placement}`)
+    }
     assert.equal(after.paths.length, before.paths.length)
     assert.ok(after.paths.length > 0)
     after.paths.forEach((row, i) => row.forEach((v, j) => assert.ok(Math.abs(v - before.paths[i][j]) < 1e-8, `path ${i} field ${j}`)))
@@ -23,6 +39,7 @@ for (const mode of process.argv.slice(3).length ? process.argv.slice(3) : ["canv
         ...after,
         paths: after.paths.map((row) => row.map((n) => +n.toFixed(5))),
         legacyResources: before.resources,
+        legacyLaunches: before.launches,
         maxDeviation,
     }
     const pages = []
