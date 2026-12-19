@@ -103,7 +103,8 @@ describe("aura FX and cleanup contracts", () => {
     it("FxSprite delegates round end, lifetime and light/tween release to FxLifecycle (exercised in FxLifecycle.test.ts)", () => {
         const source = readSource("src/game/fx/FxSprite.ts")
         expect(source).not.toContain('EventBus.once("gamestate"')
-        expect(source).toContain("new FxLifecycle(EventBus, () => this.cleanup())")
+        expect(source).toContain("new FxLifecycle(EventBus, () => this.onLifecycleEnd())")
+        expect(methodBody(source, "protected onLifecycleEnd()")).toContain("this.cleanup()")
         expect(source).toContain("this.lifecycle.start()")
         expect(methodBody(source, "override destroy(")).toContain("this.lifecycle.release()")
         expect(methodBody(source, "addLightEffect(")).toContain("registerLightResources(this.lifecycle, this.scene, light, lightTween, undefined")
