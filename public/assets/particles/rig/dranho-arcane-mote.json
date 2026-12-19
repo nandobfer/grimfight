@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "dranho-arcane-mote-0": {
+      "frame": {
+        "x": 20,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-2": {
+      "frame": {
+        "x": 20,
+        "y": 56,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-3": {
+      "frame": {
+        "x": 56,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-4": {
+      "frame": {
+        "x": 56,
+        "y": 56,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-5": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-6": {
+      "frame": {
+        "x": 56,
+        "y": 20,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-7": {
+      "frame": {
+        "x": 38,
+        "y": 38,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-8": {
+      "frame": {
+        "x": 38,
+        "y": 56,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-9": {
+      "frame": {
+        "x": 2,
+        "y": 20,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-10": {
+      "frame": {
+        "x": 38,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-11": {
+      "frame": {
+        "x": 56,
+        "y": 38,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-12": {
+      "frame": {
+        "x": 20,
+        "y": 20,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-13": {
+      "frame": {
+        "x": 38,
+        "y": 20,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-14": {
+      "frame": {
+        "x": 2,
+        "y": 38,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-arcane-mote-15": {
+      "frame": {
+        "x": 20,
+        "y": 38,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dranho-arcane-mote-0",
+      "dranho-arcane-mote-1",
+      "dranho-arcane-mote-2",
+      "dranho-arcane-mote-3",
+      "dranho-arcane-mote-4",
+      "dranho-arcane-mote-5",
+      "dranho-arcane-mote-6",
+      "dranho-arcane-mote-7",
+      "dranho-arcane-mote-8",
+      "dranho-arcane-mote-9",
+      "dranho-arcane-mote-10",
+      "dranho-arcane-mote-11",
+      "dranho-arcane-mote-12",
+      "dranho-arcane-mote-13",
+      "dranho-arcane-mote-14",
+      "dranho-arcane-mote-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 20,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "dranho-arcane-mote",
+    "version": 1,
+    "seed": 1433,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 74,
+      "h": 74
+    },
+    "logical": {
+      "w": 10,
+      "h": 10
+    },
+    "uniqueFrames": 16
+  }
+}

@@ -161,6 +161,15 @@ export const maricuriVisuals = {
 }
 for (const visual of Object.values(maricuriVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const dranhoVisuals = {
+    ally: new JsonAtlasEffectVisualDefinition('dranho-ally-flow', 'fx-dranho-ally-flow', 'flow'),
+    core: new JsonAtlasEffectVisualDefinition('dranho-arcane-core', 'fx-dranho-arcane-core', 'source'),
+    mote: new JsonAtlasEffectVisualDefinition('dranho-arcane-mote', 'fx-dranho-arcane-mote', 'flow'),
+    pulse: new JsonAtlasEffectVisualDefinition('dranho-beam-pulse', 'fx-dranho-beam-pulse', 'flow'),
+    receiver: new JsonAtlasEffectVisualDefinition('dranho-beam-receiver', 'fx-dranho-beam-receiver', 'receiver'),
+}
+for (const visual of Object.values(dranhoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
 export const silviaVisuals = {
     source: new JsonAtlasEffectVisualDefinition('silvia-chain-source', 'fx-silvia-chain-source', 'release'),
     link: new JsonAtlasEffectVisualDefinition('silvia-chain-link', 'fx-silvia-chain-link', 'link'),

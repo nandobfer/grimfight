@@ -1,5 +1,5 @@
 import { registerFixtureVisual } from "../support/fixtureVisual"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 // Real Dranho, Creature/Character/Monster, Slime, Night Edge, Bramble Vest and the
 // Game round-resolution methods run here. Only the Phaser engine is replaced by a
@@ -29,7 +29,7 @@ import { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { Dranho } from "../../src/game/creature/classes/Dranho"
-import { DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
+import { calculateDranhoChannelDamage, DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
 import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
 import { Monster } from "../../src/game/creature/monsters/Monster"
 import { BattleTimer } from "../../src/game/systems/BattleTimer"
@@ -40,6 +40,13 @@ import { GRAPHICS_PRESET_STORAGE_KEY, GRAPHICS_PRESETS, GRAPHICS_PROFILES } from
 import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 import { DRANHO_ALLY_FLOW_REFRESH_MS } from "../../src/game/creature/classes/DranhoChannelFx"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { fxTextures } from "../support/fxTextures"
+import { EventEmitter } from "node:events"
+import { EventBus } from "../../src/game/tools/EventBus"
+
+afterEach(() => {
+    EventBus.emit("gamestate", "idle")
+})
 
 type Timer = { at: number; callback: () => void; removed: boolean }
 
@@ -55,6 +62,7 @@ class TestMonster extends Monster {
 
 function createGraphic(): FakeGraphic & Record<string, unknown> {
     const graphic = permissive({
+        once: vi.fn(),
         destroyed: false,
         draws: 0,
         setDepth: () => graphic,
@@ -89,8 +97,12 @@ function createScene() {
         battleTimerHud: { update() {} },
         // Shared creature animations live in the game-wide manager.
         anims: new FakeAnimationManager(),
+        textures: permissive(fxTextures),
+        events: new EventEmitter(),
+        perRoundFx: permissive({ add: vi.fn(), clear: vi.fn() }),
         grid: permissive({ worldToCell: () => undefined, updateCharacterCount() {} }),
         add: permissive({
+            sprite: (x: number, y: number, key: string, frame: string) => new Phaser.GameObjects.Sprite(scene, x, y, key, frame),
             // Dranho's beam is the bare `add.graphics()` created during his own update;
             // bars, badges and splash FX are left out of the tracked list.
             graphics: (...args: unknown[]) => {
@@ -138,6 +150,7 @@ function createScene() {
                 updatingDranho = false
             }
         }
+        scene.events.emit("postupdate")
     }
 
     const addEnemy = <T extends Monster>(enemy: T) => {
@@ -380,7 +393,11 @@ function useGraphicsPreset(arena: Arena, preset: Preset) {
     const controller = new GraphicsQualityController({
         capabilities: { webgl: true },
         bus: { on() {}, off() {}, emit() {} },
-        storage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => void store.set(key, value), removeItem: (key) => void store.delete(key) },
+        storage: {
+            getItem: (key) => store.get(key) ?? null,
+            setItem: (key, value) => void store.set(key, value),
+            removeItem: (key) => void store.delete(key),
+        },
         lights: { add: () => undefined, remove() {} },
     })
     Object.assign(arena.scene, { graphicsQuality: controller })
@@ -404,6 +421,51 @@ function trackBeamEnds(arena: Arena) {
 }
 
 describe("Dranho channel under graphics presets (visual only)", () => {
+    it("stops just beyond the range boundary and resumes with a fresh cadence", () => {
+        const arena = createScene()
+        const { dranho, frame } = arena
+        const enemy = arena.addEnemy(new TestMonster(arena.scene, 100_000))
+        dranho.target = enemy
+        const edge = dranho.x + dranho.calculateAttackRange()
+        enemy.teleportTo(edge, dranho.y)
+        frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(currentBeam(arena)?.destroyed).toBe(false)
+        enemy.teleportTo(edge + 0.01, dranho.y)
+        frame(DRANHO_CHANNEL_TICK_MS)
+        expectChannelReleased(arena)
+        enemy.teleportTo(edge, dranho.y)
+        frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(totalDamage(enemy)).toBe(0)
+        frame(DRANHO_CHANNEL_TICK_MS / 2)
+        expect(totalDamage(enemy)).toBeGreaterThan(0)
+    })
+
+    it.each(GRAPHICS_PRESETS)("%s: includes every active teammate even beyond the drawing cap", (preset) => {
+        const arena = createScene()
+        useGraphicsPreset(arena, preset)
+        const { scene, dranho, frame } = arena
+        const enemy = arena.addEnemy(new TestMonster(scene, 100_000))
+        dranho.target = enemy
+        const allies = Array.from({ length: GRAPHICS_PROFILES.high.dranho.allyFlowSources + 2 }, (_, i) => {
+            const unit = new TestMonster(scene, 100)
+            dranho.team.add(unit)
+            unit.addStatValue("abilityPower", 10 * (i + 1))
+            unit.update = () => {}
+            return unit
+        })
+        const summon = new TestMonster(scene, 100)
+        scene.playerTeam.minions.add(summon)
+        summon.addStatValue("abilityPower", 9999)
+        const damage = vi.spyOn(dranho, "calculateDamage")
+        for (let i = 0; i < 2; i++) {
+            frame(DRANHO_CHANNEL_TICK_MS)
+            const active = allies.filter((a) => a.active)
+            const average = active.reduce((s, a) => s + a.abilityPower, 0) / active.length
+            expect(damage.mock.calls[i][0]).toBeCloseTo(calculateDranhoChannelDamage(dranho.abilityPower, average))
+            allies[0].addStatValue("abilityPower", 3)
+            allies[1].active = false
+        }
+    })
     function runChannel(preset: Preset) {
         const arena = createScene()
         useGraphicsPreset(arena, preset)
