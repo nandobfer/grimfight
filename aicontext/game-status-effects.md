@@ -28,7 +28,9 @@ O tempo dos status effects é o tempo de combate (`CombatClock`), entregue por `
 Opera como uma `Condition` estrutural, assinalando o modificador específico de `frozen` na criatura, o que, por padrão nos sistemas de core, interrompe sua capacidade de caminhar, atacar e acumular manas.
 
 ### FireEmpowerment
-Status temporário usado por Melisandre para fortalecer aliados. Ao aplicar, ele adiciona cadência de ataque, registra um gatilho de pós ataque para causar dano de fogo calculado pela conjuradora e creditado ao aliado empoderado, além de criar uma aura flamejante desenhada com `Graphics`.
+Status temporário usado por Melisandre para fortalecer aliados. Ao aplicar, ele aumenta a cadência e registra um gatilho de pós-ataque para causar dano de fogo calculado pela conjuradora e creditado ao aliado fortalecido.
+
+`MelisandreFireAura` amostra o loop de `fireVisuals.empowerment` pelo tempo acumulado do status. O `postupdate` sincroniza posição, escala e profundidade após a física. `onExpire` destrói a aura; `FxLifecycle` também solta as assinaturas na destruição externa, em `idle` e no shutdown. A interrupção visual não cancela o bônus.
 
 Ao expirar, remove o bônus, desregistra o gatilho e destrói o visual. O fim da batalha e o reset da criatura o expiram pelo caminho comum, sem ouvinte próprio de estado da rodada.
 

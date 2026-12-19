@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Fire Empowerment (GRI-128)
+
+`melisandre-fire-aura` combina os materiais de `parts/fire.ts` com arcos abertos, chamas laterais e brasas de `parts/fire-aura.ts`. Todos os movimentos locais são periódicos e pré-renderizados. O centro aberto deixa o aliado visível durante impactos. O brilho está no PNG, sem uso de luz dinâmica.
+
+O registro `fireVisuals.empowerment` usa a pré-carga comum. `MelisandreFireAura` compartilha a definição global, mas escolhe o quadro pelo tempo de `FireEmpowerment`, sem `play` autônomo. A escala inicial já compensa a resolução. A transformação do aliado é sincronizada no `postupdate`; o descarte pelo status, pela rodada ou pela cena libera o acompanhamento uma única vez. [Comparações no tabuleiro](evidence/gri-128/README.md).
+
 ## Ki Clone (GRI-126)
 
 `parts/ki.ts` fornece folhas, fitas, arcos e núcleos de energia. `chichiVisuals` reúne `ki-clone-arrival`, `ki-clone-departure`, `wind-razor`, `wind-breeze` e `renewing-mist-{source,pulse,receiver}`. Os realces estão na arte. Só o orbe pede luz dinâmica; a atualização acompanha o sprite depois da física. O canal mantém as curvas e a posição dos pulsos em runtime. As texturas antigas `wind` e `wind2` continuam disponíveis para `SoothingMist` e `WindProjectileFx`.

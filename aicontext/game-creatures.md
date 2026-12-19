@@ -164,7 +164,7 @@ Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ata
 ### Melisandre
 Melisandre é uma personagem jogável registrada como `melisandre`, ligada às identidades de suporte, cleric e incendiary. Ela usa `Fireball` no ataque básico à distância e começa o combate com mana inicial pelo fluxo padrão de ganho de mana.
 
-Sua habilidade escolhe aliados ativos priorizando menor proporção de vida e resolve empates por ordem aleatorizada. Os aliados afetados recebem um status temporário de fortalecimento flamejante que aumenta a cadência de ataques e faz ataques causarem dano adicional de fogo atribuído à Melisandre. O status também controla o visual de aura flamejante em `Graphics` e limpa bônus, listeners e desenho ao expirar, quando o alvo sai de combate ou quando a rodada termina.
+Sua habilidade prioriza aliados ativos com menor proporção de vida, com desempate aleatório, incluindo invocações e a própria Melisandre. O bônus temporário de cadência depende do poder mágico da conjuradora. Ela calcula o dano de fogo adicional, e o aliado que atacou recebe o crédito. Se a conjuradora ficar inativa, cessam os novos danos adicionais dessa fonte, mas a cadência e a aura do atlas `melisandre-fire-aura` continuam até o término do status.
 
 ### Jacrost
 Jacrost é um personagem jogável registrado como `jacrost`, ligado às identidades de suporte, neve e controle. Ele usa `Snowball` no ataque básico à distância e participa das traits `Cleric` e `Winter`.
