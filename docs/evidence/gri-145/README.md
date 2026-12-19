@@ -44,6 +44,8 @@ A matriz da GRI-145 passou com 1.083 testes em 116 arquivos. `pnpm exec tsc --no
 
 `pnpm atlas:fx` e `pnpm atlas:fx --check` geraram e conferiram o [inventário](../gri-107/inventory.json). Total RGBA: 48.805.120 → 51.903.008 bytes (+3.097.888). O catálogo completo já excedia a referência de 30 MiB da família de fogo. Nenhum atlas anterior mudou. `FxContracts` cobre uma carga por textura em cena fria e zero com a textura residente.
 
+Após integrar `main` (`5cc7035c`), o inventário preservou os atlas de Silvia e Rokmora: 108 páginas, somando 53.383.356 bytes RGBA. A regeneração não alterou nenhum PNG ou JSON de atlas já versionado em qualquer dos lados.
+
 | Atlas `robilton-` | Bytes RGBA |
 |---|---:|
 | gravity-arrow | 141232 |

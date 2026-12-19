@@ -79,7 +79,7 @@ export function createCombatArena(options: ArenaOptions = {}) {
             delayedCall: (delay: number, callback: () => void) => {
                 const timer: Timer = { at: now + delay, callback, removed: false }
                 timers.push(timer)
-                return { remove: () => (timer.removed = true) }
+                return { remove: () => (timer.removed = true), getProgress: () => Math.min(1, 1 - (timer.at - now) / delay) }
             },
         }),
         tweens: permissive({

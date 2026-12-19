@@ -6,6 +6,18 @@
 
 Na detonação, o primeiro quadro do clarão já cobre a área de dano. O vórtice nasce no mesmo passo e contrai com o tempo da atração. O perfil gráfico ajusta a quantidade de rastros e a espiral secundária. Os brilhos vêm das texturas, em composição normal inclusive no Canvas. `RobiltonFx` agrupa o descarte dos sprites com `FxLifecycle` e `perRoundFx`; destruir o visual deixa a resolução do disparo e a atração com o personagem. [Comparações, custos e reprodução](evidence/gri-145/README.md).
 
+## Rokmora — Círculo das Estrelas (GRI-144)
+
+`rokmoraVisuals` reúne nove atlas. As estrelas têm paletas pré-renderizadas em violeta, âmbar e esmeralda para Canvas e WebGL. A carga mantém o anel violeta até a soltura, inclusive durante a troca de fase. As figuras de `parts/celestial.ts` ficam à esquerda do centro da órbita para deixar o rosto e o indicador de nível visíveis. A troca mistura duas figuras pelo progresso da transição e espalha estrelas reutilizáveis conforme o preset. Os segmentos entre astros orbitais são recalculados juntos. O desenho interno de cada figura tem coordenadas locais e partículas semeadas offline.
+
+`rokmora-star-flight` aponta para a direita; a origem fica no núcleo, com folga para a cauda à esquerda. A `Zone` mantém a física, e `postupdate` alinha sprite e luz. Em `rokmora-chalice-wave` a frente fica a 50 unidades do centro no quadro lógico de 120. `RokmoraChaliceWaveFx` converte esse raio pela resolução e amostra os quadros pelo contador de expansão. [Comparações e reprodução](evidence/gri-144/README.md).
+
+## Silvia — Correntes da Matriarca (GRI-142)
+
+`silviaVisuals` reúne cinco atlas. A emissão (`source`) e o gancho (`hook`) acompanham as tangentes nas extremidades. O clipe `link` alterna as vistas frontal e de perfil **por índice do elo**, contando a partir do gancho. O comprimento acumulado da Bézier em `SilviaChainGeometry` determina quantos elos cabem e onde girar cada um. O selo da mão cobre a sobra. A trajetória muda a cada quadro; o metal conserva a escala.
+
+`SilviaChainsFx` compõe o par. No primeiro acerto, um clarão radial (`contact`) marca o engate e os ganchos se fecham. O progresso do tween do alvo reduz a curvatura, recolhe os elos e envia `pulse` em direção às mãos. O preset Alto acrescenta um segundo pulso. O brilho está nos atlas. `Lifetime` libera todas as peças de uma conjuração em conjunto. [Comparações na arena, reprodução e orçamento](evidence/gri-142/README.md).
+
 ## Arcane Communion (GRI-143)
 
 `dranhoVisuals` compartilha os materiais de `parts/arcane.ts`. O glifo e o receptor acompanham as extremidades do canal. Os cristais seguem dos aliados para Dranho e as lanças de plasma percorrem os fios ofensivos na direção oposta. Desenhe ambos para a direita: `ArcanePath.sample` orienta as peças pela tangente da mesma curva quadrática usada no traço. O brilho está no atlas. `DranhoArcaneChannelFx` lê o tempo simulado entregue por `CreatureGroup`, acompanha a física em `postupdate` e libera o conjunto com `FxLifecycle` e `perRoundFx`. A duração dos loops é independente do dano. [Comparações e reprodução](evidence/gri-143/README.md).

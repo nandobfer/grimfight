@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "rokmora-star-0": {
+      "frame": {
+        "x": 46,
+        "y": 2,
+        "w": 20,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 20,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-1": {
+      "frame": {
+        "x": 24,
+        "y": 2,
+        "w": 20,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 20,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-2": {
+      "frame": {
+        "x": 68,
+        "y": 2,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-3": {
+      "frame": {
+        "x": 42,
+        "y": 24,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-4": {
+      "frame": {
+        "x": 62,
+        "y": 24,
+        "w": 17,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 17,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-5": {
+      "frame": {
+        "x": 39,
+        "y": 44,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-6": {
+      "frame": {
+        "x": 57,
+        "y": 44,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-7": {
+      "frame": {
+        "x": 21,
+        "y": 44,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-8": {
+      "frame": {
+        "x": 2,
+        "y": 44,
+        "w": 17,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 17,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-9": {
+      "frame": {
+        "x": 22,
+        "y": 24,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-10": {
+      "frame": {
+        "x": 2,
+        "y": 24,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 20,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 20,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-star-0",
+      "rokmora-star-1",
+      "rokmora-star-2",
+      "rokmora-star-3",
+      "rokmora-star-4",
+      "rokmora-star-5",
+      "rokmora-star-6",
+      "rokmora-star-7",
+      "rokmora-star-8",
+      "rokmora-star-9",
+      "rokmora-star-10",
+      "rokmora-star-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "rokmora-star",
+    "version": 1,
+    "seed": 1444,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 88,
+      "h": 63
+    },
+    "logical": {
+      "w": 26,
+      "h": 26
+    },
+    "uniqueFrames": 12
+  }
+}

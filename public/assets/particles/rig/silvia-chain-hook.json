@@ -1,0 +1,214 @@
+{
+  "frames": {
+    "silvia-chain-hook-0": {
+      "frame": {
+        "x": 2,
+        "y": 206,
+        "w": 47,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 47,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-1": {
+      "frame": {
+        "x": 2,
+        "y": 108,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-3": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-4": {
+      "frame": {
+        "x": 2,
+        "y": 160,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 48,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-5": {
+      "frame": {
+        "x": 2,
+        "y": 294,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 10,
+        "w": 48,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-6": {
+      "frame": {
+        "x": 2,
+        "y": 336,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 11,
+        "w": 48,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silvia-chain-hook-7": {
+      "frame": {
+        "x": 2,
+        "y": 252,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 10,
+        "w": 48,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "silvia-chain-hook-0",
+      "silvia-chain-hook-1",
+      "silvia-chain-hook-2",
+      "silvia-chain-hook-3",
+      "silvia-chain-hook-4",
+      "silvia-chain-hook-5",
+      "silvia-chain-hook-6",
+      "silvia-chain-hook-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 8,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "hook",
+          0
+        ],
+        [
+          "locked",
+          0.5
+        ]
+      ],
+      "duration": 266.6666666666667
+    }
+  },
+  "meta": {
+    "id": "silvia-chain-hook",
+    "version": 1,
+    "seed": 142,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 56,
+      "h": 376
+    },
+    "logical": {
+      "w": 32,
+      "h": 30
+    },
+    "uniqueFrames": 8
+  }
+}
