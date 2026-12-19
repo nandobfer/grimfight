@@ -61,7 +61,10 @@ it("packs the temple sources and preserves shared dungeon fallbacks", async () =
     const hashes = new Map<string, string>()
     const path = `public/assets/arenas/${theme}`
     const { frames } = JSON.parse(readFileSync(path + ".json", "utf8"))
-    const atlas = await sharp(path + ".png").ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const atlas = await sharp(path + ".png")
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true })
     async function verify(key: string, input: Buffer, dungeon = false) {
         const { x, y, w: width, h: height } = frames[key].frame
         const data = dungeon ? await crop("dark-dungeon", key).raw().toBuffer() : Buffer.alloc(width * height * 4)
@@ -81,12 +84,6 @@ it("packs the temple sources and preserves shared dungeon fallbacks", async () =
     for (const [name, input] of Object.entries(art)) {
         const data = await verify(name, input)
         hashes.set(name, createHash("sha256").update(data).digest("hex"))
-        if (/^clouds/.test(name)) {
-            for (let i = 3; i < data.length; i += 4) {
-                const x = Math.floor(i / 4) % 48
-                if ((x < 8 || x >= 40) && data[i]) throw Error(`${name} covers a rail`)
-            }
-        }
     }
     for (const [prefix, length] of [
         ["clouds", ATMOSPHERE_FRAMES],
@@ -106,6 +103,50 @@ it("packs the temple sources and preserves shared dungeon fallbacks", async () =
     await verify("dust0", dust(0, false), true)
     await verify("crack0", fracture(0), true)
 }, 15000)
+
+it("drifts across the opening in one direction even from the last frame to the first", async () => {
+    const frames = await Promise.all(
+        Array.from({ length: ATMOSPHERE_FRAMES }, (_, i) =>
+            crop(theme, `clouds${i}`).extractChannel("alpha").raw().toBuffer({ resolveWithObject: true }),
+        ),
+    )
+    const { width, height } = frames[0].info
+    for (const [phase, { data }] of frames.entries()) {
+        const next = frames[(phase + 1) % frames.length].data
+        let forward = 0,
+            backward = 0
+        for (let y = 0; y < height; y++)
+            for (let x = 12; x < width - 12; x++) {
+                const k = y * width + x
+                forward += Math.abs(data[k] - next[k + 4])
+                backward += Math.abs(data[k] - next[k - 4])
+            }
+        expect(forward, `phase ${phase}`).toBeLessThan(backward * 0.05)
+    }
+})
+
+it.each(arenas)("keeps the cloud path clear of balusters and the clock clear of gold on $name", async (def) => {
+    const a = new ArenaGeometry(def)
+    const { pieces, effects, anchors } = compose(a, { theme, seed: 42 })
+    for (const cloud of effects.filter((p) => p.frame === temple.river)) {
+        const inset = Math.min(cloud.x - anchors.left, anchors.right - cloud.x - cloud.w)
+        expect(inset).toBeGreaterThan(66) // outermost tip of the brass finial
+        expect(inset + cloud.w).toBeLessThanOrEqual(91) // inner marble jamb
+    }
+    const clockX = a.x + anchors.timerBesideThrone
+    for (const panel of pieces.filter((p) => /^n\d$/.test(p.frame))) {
+        const {
+            data,
+            info: { width, height },
+        } = await crop(theme, panel.frame).raw().toBuffer({ resolveWithObject: true })
+        for (let x = 0; x < width; x++) {
+            if (Math.abs(panel.x + ((x + 0.5) * panel.w) / width - clockX) > 24) continue
+            for (let y = 8; y < height * 0.68; y++) {
+                if (data[(y * width + x) * 4 + 1] > 90) throw Error(`Bright detail behind the clock at ${panel.frame} ${x},${y}`)
+            }
+        }
+    }
+})
 
 it("keeps the hinge fixed and progressively uncovers the delivery point", async () => {
     const { mouth, active } = temple.interactives.chest

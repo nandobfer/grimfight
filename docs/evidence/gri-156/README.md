@@ -12,7 +12,13 @@ Os índices 0, 1 e 2 nos nomes representam Clássico, Ampliado e Retangular. `id
 | 7×7 | [Preparação](canvas-1-idle-1280.jpg) · [Combate](canvas-1-fight-1280.jpg) | [Preparação](webgl-1-idle-1280.jpg) · [Combate](webgl-1-fight-1280.jpg) | [Retrato](canvas-1-fight-390.jpg) · [Paisagem](canvas-1-idle-844.jpg) |
 | 9×8 | [Preparação](canvas-2-idle-1280.jpg) · [Combate](canvas-2-fight-1280.jpg) | [Preparação](webgl-2-idle-1280.jpg) · [Combate](webgl-2-fight-1280.jpg) | [Retrato](canvas-2-fight-360.jpg) · [Paisagem](canvas-2-idle-844.jpg) |
 
-Compare [Templo](canvas-2-celestial-temple.jpg), [Catedral](canvas-2-frozen-cathedral.jpg), [Trono](canvas-2-infernal-throne.jpg) e [Masmorra](canvas-2-dark-dungeon.jpg). O disco e as colunas ficam visíveis [sem atmosfera](canvas-2-static.jpg). O canal é estreito e o movimento das nuvens é sutil, especialmente no celular. A luz no templo vem dos recortes e da cena. A Masmorra conserva o tratamento do brilho legado; nos dois cenários, os cantos não exibem um segundo halo atrás dos estabelecimentos. O templo não adiciona chamas ou luzes globais.
+Compare [Templo](canvas-2-celestial-temple.jpg), [Catedral](canvas-2-frozen-cathedral.jpg), [Trono](canvas-2-infernal-throne.jpg) e [Masmorra](canvas-2-dark-dungeon.jpg). A luz no templo vem dos recortes e da cena. A Masmorra conserva o tratamento do brilho legado; nos dois cenários, os cantos não exibem um segundo halo atrás dos estabelecimentos. O templo não adiciona chamas ou luzes globais.
+
+### Revisão 1 — céu e relógio
+
+- **F1:** montanhas, horizonte iluminado e bancos de nuvens ocupam os vãos laterais [mesmo sem atmosfera](canvas-2-static.jpg). A camada móvel atravessa o vão interno de 24 px do rig da esquerda para a direita. Os balaústres terminam antes dessa abertura. O teste compara o deslocamento dos pixels nas 16 transições, incluindo a volta ao início. [Clássico em 360 × 800](canvas-0-idle-360.jpg).
+- **F2:** o primeiro painel superior tem fundo azul escuro e a ornamentação fica abaixo dos dígitos. Combate em 844 × 390: [Clássico](canvas-0-fight-844.jpg), [Ampliado](canvas-1-fight-844.jpg), [Retangular](canvas-2-fight-844.jpg).
+- Para repetir apenas as capturas de preparação, combate e arquitetura estática, use `REVIEW=1` nos comandos de `capture.cjs` em `canvas` e `webgl`. Vídeos, medições, perfis e interações abaixo são registros da rodada inicial, anteriores à revisão da arte.
 
 Perfis: [Econômico](canvas-2-low.jpg), [Normal](canvas-2-normal.jpg), [Alto](canvas-2-high.jpg). Na preparação, observe a balança e a placa de caneca; em combate, compare [a invocação](canvas-2-summon.jpg) com [o mesmo cenário em WebGL](webgl-2-summon.jpg).
 
@@ -30,10 +36,10 @@ Na execução completa, 43 dos 44 casos passaram. O outro encontrou `EACCES` ao 
 
 ## Atlas e regressão
 
-- [Inventário](../gri-109/inventory.json): 1692 × 1634, 10,55 MiB RGBA adicionais, 61,93 MiB no catálogo. O PNG tem 1.330.390 bytes. Os feixes difusos usam a mesma resolução reduzida da Catedral. Os 33 recortes funcionais têm resolução dupla.
+- [Inventário](../gri-109/inventory.json): 1952 × 1510, 11,24 MiB RGBA adicionais, 62,63 MiB no catálogo. O PNG tem 1.159.622 bytes. Os feixes difusos usam a mesma resolução reduzida da Catedral. Os 33 recortes funcionais têm resolução dupla.
 - [SHA-256](sha256.json): comparação binária contra `18327402` sem alterações nos dez PNG/JSON existentes. `CelestialTemple.test.ts` compara os recortes RGBA às fontes, inclusive `dust` de `atmosphere.ts` e `crack` de `floor.ts`. Na Masmorra, `dust0` e `crack0` correspondem a `dust` e `fracture` de `shared/art.ts`.
 - O teste de cache intercepta os pedidos e oferece JSON sem peça para URLs antigas sem versão. Os dois renderizadores pediram uma vez cada um dos doze arquivos versionados, abriram partida, aplicaram o Templo pelo debug, exibiram os três controles e iniciaram o combate sem exceção. Ambiente Vite, sem alteração de versão ou implantação em produção.
-- `pnpm atlas:arenas --check` passou. Vitest: 220 testes de arena e 1.021 das suítes relacionadas. A verificação TypeScript isolada das fontes passou com tipos Node fornecidos fora do projeto. `pnpm exec tsc --noEmit` ainda relata erros em outros módulos, incluindo declarações sem uso em Dracula e Necromancer.
+- `pnpm atlas:arenas --check` passou. Vitest: 224 testes de arena na revisão e 1.021 das suítes relacionadas na rodada inicial. A verificação TypeScript isolada das fontes passou com tipos Node fornecidos fora do projeto. `pnpm exec tsc --noEmit` ainda relata erros em outros módulos, incluindo declarações sem uso em Dracula e Necromancer.
 
 ## Medições em preparação, 9×8
 

@@ -4,7 +4,6 @@ export const materials = `<defs>
  <linearGradient id="marble" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#fffaf0"/><stop offset=".3" stop-color="#ded9d1"/><stop offset=".66" stop-color="#a9a7aa"/><stop offset="1" stop-color="#666b78"/></linearGradient>
  <linearGradient id="marbleCool" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#d5e4ee"/><stop offset=".4" stop-color="#93aabd"/><stop offset="1" stop-color="#4b617a"/></linearGradient>
  <linearGradient id="skyOpen" x2="0" y2="1"><stop stop-color="#f4fcff"/><stop offset=".44" stop-color="#b9ddf2"/><stop offset="1" stop-color="#5c8fb9"/></linearGradient>
- <linearGradient id="skyStrip" x2="1" y2="0"><stop stop-color="#d4edff"/><stop offset=".48" stop-color="#93c4e7"/><stop offset="1" stop-color="#5c92c0"/></linearGradient>
  <linearGradient id="lapis" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#5284cf"/><stop offset=".3" stop-color="#2453a1"/><stop offset=".75" stop-color="#122b67"/><stop offset="1" stop-color="#091737"/></linearGradient>
  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4bd"/><stop offset=".25" stop-color="#f1cd76"/><stop offset=".58" stop-color="#b68036"/><stop offset="1" stop-color="#5e3819"/></linearGradient>
  <linearGradient id="sunGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7c8"/><stop offset=".35" stop-color="#ffdf87"/><stop offset=".7" stop-color="#dca247"/><stop offset="1" stop-color="#895525"/></linearGradient>
@@ -82,7 +81,7 @@ const sunDisc = svg(
 const column = svg(
     60,
     100,
-    `${materials}<g>
+    `${materials}<g transform="translate(6 0) scale(.8 1)">
  <path d="M4 92H56L59 97H1Z" fill="#33465e" opacity=".44"/>
  <path d="M7 86H53L57 92H3Z" fill="url(#marble)" stroke="#172438" stroke-width="1.8"/>
  <path d="M11 80H49L53 86H7Z" fill="url(#marbleCool)" stroke="#172438" stroke-width="1.7"/>
@@ -115,24 +114,40 @@ const blueDrape = svg(
 </g>`,
 )
 
-// The fixed aperture behind the animated clouds: continuing sky and side rails, opaque.
+// This layer and the clouds share a pitch. The wide horizon behind them
+// uses the wall pitch, which differs on each board.
 const skyGallery = svg(
     24,
     96,
-    `${materials}<g>
- <rect x="0" y="0" width="24" height="96" fill="url(#skyStrip)"/>
- <path d="M3 12Q8 6 13 10T21 7V15Q16 19 11 15T3 18Z" fill="#ffffff" opacity=".28"/>
- <path d="M1 44Q6 39 11 42T23 40V48Q19 52 13 48T1 51Z" fill="#ffffff" opacity=".24"/>
- <path d="M2 75Q8 70 13 73T22 71V79Q16 82 11 79T2 83Z" fill="#ffffff" opacity=".24"/>
- <path d="M1 0V96M23 0V96" stroke="#dadeeb" stroke-width="3"/>
- <path d="M3 0V96M21 0V96" stroke="#c69755" stroke-width="1.2"/>
- ${[18, 66].map((y) => `<g transform="translate(12 ${y})" opacity=".62"><circle r="3.4" fill="url(#brass)" stroke="#60401d" stroke-width=".7"/><circle r="1.7" fill="#fff2b5"/>${repeat(8, (i) => `<path transform="rotate(${i * 45})" d="M0 -4.6V-6.1" stroke="#ffe59a" stroke-width=".7"/>`)}</g>`).join("")}
-</g>`,
+    `${materials}<ellipse cx="12" cy="33" rx="12" ry="7" fill="url(#cloudTint)"/>
+    <ellipse cx="10" cy="84" rx="10" ry="4" fill="url(#cloudTint)"/>`,
 )
 
-function wallCourse(seed: number, style: number, rotation = 0) {
-    const north = style === 0,
-        drapeColor = seed % 2 ? "#2454a3" : "#1c448f",
+function skyBay(i: number, east: boolean) {
+    return svg(
+        97,
+        96,
+        `${materials}<defs>
+      <linearGradient id="horizon" x2="0" y2="1"><stop stop-color="#2363ac"/><stop offset=".38" stop-color="#82cff8"/><stop offset=".51" stop-color="#fff3ca"/><stop offset="1" stop-color="#537fc4"/></linearGradient>
+      <linearGradient id="cumulus" x2="0" y2="1"><stop stop-color="#fffef4"/><stop offset=".35" stop-color="#e7f6ff"/><stop offset="1" stop-color="#86acd9"/></linearGradient>
+    </defs><g ${east ? 'transform="translate(97) scale(-1 1)"' : ""}>
+    <rect width="97" height="96" fill="url(#horizon)"/>
+    <path d="M3 47L${15 + i * 4} 29L30 44L42 38L54 46L70 32L81 44L96 36V64H3Z" fill="#769dd0" opacity=".72"/>
+    <path d="M0 53Q4 45 12 47C15 39 28 40 31 49Q41 45 46 52C52 40 65 42 68 48Q75 45 79 51Q92 43 97 47V71H0Z" fill="url(#cumulus)"/>
+    <g transform="translate(${i * 3 - 6} ${i * 2})"><path d="M-8 71Q-4 58 10 59C14 47 34 47 37 64Q47 60 51 68Q60 55 71 61C74 50 89 49 93 59Q104 54 112 65V85H-8Z" fill="url(#cumulus)"/>
+    <path d="M4 25Q9 19 15 21Q22 8 32 21Q39 19 46 25Z" fill="#f8fcff" opacity=".8"/></g>
+    <path d="M0 0H6V96H0ZM91 0H97V96H91Z" fill="url(#marble)" stroke="#172337" stroke-width="2"/>
+    <path d="M0 0H65V3H0ZM0 76H65V96H0Z" fill="url(#lapis)" stroke="#172337" stroke-width="1.5"/>
+    ${repeat(6, (j) => `<path transform="translate(${8 + 10 * j} 77)" d="M-4 0H4L2 4Q6 9 2 12L4 15H-4L-2 12Q-6 9 -2 4Z" fill="url(#marble)" stroke="#172337"/>`)}
+    <path d="M0 74H65V79H0ZM0 90H65V96H0Z" fill="url(#marble)" stroke="#203550" stroke-width="1.5"/>
+    <path d="M0 2H65M0 76H65M0 93H65" stroke="#efc473" stroke-width="1.5"/>
+    <path d="M60 74L63 69L66 74V96H60Z" fill="url(#brass)" stroke="#172337"/>
+    </g>`,
+    )
+}
+
+function wallCourse(seed: number) {
+    const drapeColor = seed % 2 ? "#2454a3" : "#1c448f",
         gold = (seed + 1) % 3 === 0,
         fold = 4 + (seed % 4) * 1.8,
         cloudShift = 5 + (seed % 4) * 8,
@@ -145,7 +160,7 @@ function wallCourse(seed: number, style: number, rotation = 0) {
     return svg(
         64,
         64,
-        `${materials}${rotation ? `<g transform="rotate(${rotation} 32 32)">` : ""}
+        `${materials}
  <rect width="64" height="64" fill="#14243a"/>
  <rect x="6" y="10" width="52" height="38" fill="url(#skyOpen)"/>
  <g opacity=".66">
@@ -156,7 +171,6 @@ function wallCourse(seed: number, style: number, rotation = 0) {
  </g>
  <rect x="5" y="10" width="54" height="39" fill="none" stroke="#192b43" stroke-width="1.4"/>
  <path d="M6 12H58M6 47H58" stroke="url(#brass)" stroke-width="1.25"/>
- ${north ? "" : `<path d="M8 39H56V47H8Z" fill="url(#marble)" stroke="#1a293d" stroke-width="1.2"/><path d="M10 42H54M12 45H52" stroke="#f1c978" stroke-width=".68" opacity=".7"/>`}
  ${repeat(15, (i) => `<circle cx="${8 + i * 3.45}" cy="13.3" r=".88" fill="url(#brass)" stroke="#5c3d1c" stroke-width=".25"/>`)}
  ${pillarX.map((x) => `<g>${columnShaft(x + 1.5, 9, 6.5, 40)}<path d="M${x} 10H${x + 9.5}L${x + 8.3} 6.8H${x + 1.2}Z" fill="url(#brass)" stroke="#513519" stroke-width=".8"/><path d="M${x + 0.4} 49H${x + 9.1}L${x + 10.2} 52H${x - 0.8}Z" fill="url(#brass)" stroke="#513519" stroke-width=".8"/><path d="M${x + 2.8} 16V42M${x + 6.6} 16V42" stroke="#f8f1e4" stroke-width=".55" opacity=".5"/></g>`).join("")}
  <path d="M10 11H54V${16 + (seed % 2)}Q${48 - fold * 0.3} ${23 + fold} 32 ${19 + (seed % 3)}Q${16 + fold * 0.3} ${23 + fold} 10 ${16 + (seed % 2)}Z" fill="${drapeColor}" stroke="#0c1c41" stroke-width="1.1"/>
@@ -178,7 +192,8 @@ function wallCourse(seed: number, style: number, rotation = 0) {
  <g>${balusters}</g>
  <rect x="0" y="50" width="64" height="2.1" fill="url(#marble)" stroke="#1a293d" stroke-width=".7"/>
  <rect x="0" y="58.9" width="64" height="1.9" fill="url(#marble)" stroke="#1a293d" stroke-width=".7"/>
- ${repeat(3, (i) => `<path d="M${3 + i * 23} 10.9H${16 + i * 21}V12.6H${3 + i * 23}Z" fill="#e8b75e" opacity="${seed % 2 ? 0.38 : 0.52}"/>`)}${rotation ? "</g>" : ""}`,
+  ${repeat(3, (i) => `<path d="M${3 + i * 23} 10.9H${16 + i * 21}V12.6H${3 + i * 23}Z" fill="#e8b75e" opacity="${seed % 2 ? 0.38 : 0.52}"/>`)}
+  <path d="M0 0H5V52H0Z" fill="#17243b"/>`,
     )
 }
 
@@ -221,8 +236,22 @@ function wall(side: string, i: number) {
         const rotation = { nw: 0, ne: 90, se: 180, sw: 270 }[side as "nw" | "ne" | "se" | "sw"]
         return svg(64, 64, `${materials}<g transform="rotate(${rotation} 32 32)">${northWestCorner()}</g>`)
     }
-    const offset = side === "n" ? 0 : side === "s" ? 4 : side === "e" ? 8 : 12,
-        rotation = side === "e" ? 90 : side === "w" ? -90 : 0
+    if (side === "e" || side === "w") return skyBay(i, side === "e")
+    // n0 always follows the northwest corner. The clock crosses the top
+    // edge in classic landscape and moves right in the wider presets.
+    if (side === "n" && i === 0)
+        return svg(
+            64,
+            64,
+            `${materials}
+       <rect width="64" height="64" fill="#101e39"/>
+       <path d="M0 0H64V49H0Z" fill="url(#lapis)" opacity=".28"/>
+       <path d="M1 51V3H63V51Z M3 50V9L9 5H55L61 9V50" fill="none" stroke="#394358" stroke-width="1.2"/>
+       <path d="M0 1H64M0 51H64" stroke="#685539" stroke-width="1.6"/>
+       <path d="M0 54H64V64H0Z" fill="url(#marble)" stroke="#172337"/>
+       <path d="M0 54H64M0 62H64" stroke="#edc579" stroke-width="1.6"/>
+       ${repeat(8, (j) => `<path d="M${j * 8} 55h8l-4 5Z" fill="url(#brass)" stroke="#48445a"/>`)}`,
+        )
     if (side === "s")
         return svg(
             64,
@@ -240,7 +269,7 @@ function wall(side: string, i: number) {
         ${repeat(2, (j) => `<path transform="translate(${j * 64} 32) scale(${j ? -1 : 1} 1)" d="M0 0H22M6 0l6 -5 6 5 -6 5Z" fill="url(#brass)" stroke="#f7d685"/>`)}
         <g transform="translate(32 32)">${repeat(12, (j) => ray(j * 30, 7, j % 2 ? 11 : 13, 2))}<circle r="8" fill="url(#sunCore)" stroke="#72461f"/><circle r="5" fill="none" stroke="#fff3b5"/></g>`,
         )
-    return wallCourse(offset + i, side.startsWith("n") ? 0 : 1, rotation)
+    return wallCourse(i)
 }
 
 export function architecture() {

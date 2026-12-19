@@ -46,6 +46,33 @@ async function capture(browser, index) {
     const apply = (theme = "celestial-temple", seed = 42) => p.evaluate((v) => s.applyArenaTheme(v), { theme, seed })
     await pause(700)
     assert.equal(await p.evaluate(() => !!s.game.renderer.gl), mode === "webgl")
+    if (process.env.REVIEW) {
+        await apply()
+        await pause()
+        if (index === 2) {
+            await shot('celestial-temple')
+            await p.evaluate(() => s.arenaRig.current.fx.sprites.forEach(({sprite}) => sprite.setVisible(false)))
+            await pause()
+            await shot('static')
+            await apply('celestial-temple',73)
+            await apply()
+        }
+        for (const state of ['idle','fight']) {
+            if (state === 'fight') {
+                await p.evaluate(() => s.requestStartRound())
+                await p.waitForFunction(() => s.state === 'fighting')
+            }
+            for (const size of sizes) {
+                await p.setViewportSize(size)
+                await pause()
+                if (state === 'fight') assert.equal(await p.evaluate(() => s.battleTimerHud.label.visible),true)
+                await shot(`${state}-${size.width}`)
+            }
+            await p.setViewportSize(desktop)
+            await pause()
+        }
+        return p.close()
+    }
     for (const theme of themes) {
         await apply(theme)
         await pause()
