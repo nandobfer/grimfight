@@ -68,6 +68,7 @@ Após o nono golpe, o roteiro muda para 1,5× e avança quatro passos de 60 Hz: 
 
 ## Integração e auditoria
 
+- Após integrar a `main` no PR #384, o inventário conjunto registra 38.851.220 bytes RGBA (37,05 MiB), incluindo os dois atlas de Poison Gas de Saulo. A regeneração manteve os PNG e JSON de ambos os lados byte a byte.
 - `shadow-step-departure` (598.496 bytes RGBA) e `shadow-step-arrival` (655.936) acrescentam 1.254.432 bytes. O inventário passa de 36.781.756 para 38.036.188 bytes (36,27 MiB), acima da referência histórica de 30 MiB. Os atlas anteriores permanecem intactos. A cena passa de 215 para 217 texturas. Cada novo atlas recebe uma chamada de pré-carga PNG + JSON e nenhuma quando residente.
 - Nenhum legado removido. Busca das chaves de `Preloader.loadParticles` em `src/game`: `blood` continua em `ParticleBurstPool` e poças; `thunder` em `ThornsFx`; `death_particles` em `SoulParticles`, `Xfx` e `DeathSkullFx`; `wind`/`wind2` em `SoothingMist`/`WindProjectileFx`; `deathbolt` em `Deathbolt`; `purple_channeling` em `LifeDrain`; `explosive_pumpkin` em `ExplosivePumpkinFx`.
 - Preservados `gainMana`, `startCastingAbility`, `refreshStats`, `removeFromEnemyTarget`, `getFartestEnemy`, `getOppositeDirection`, `teleportTo`, `updateFacingDirection`, `faceCurrentDirection`, `calculateDamage`, `takeDamage`, `publishCast` e `triggerThresholdUntargetable`. A única mudança em `castAbility` é a substituição das emissões. Nenhum collider, timer, tween ou luz adicional.

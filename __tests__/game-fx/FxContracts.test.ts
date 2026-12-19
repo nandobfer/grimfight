@@ -88,6 +88,11 @@ it("preloads registered atlases once through the scene, never the retired sheets
     expect(requests().filter(([, key]) => key === "blood")).toEqual([["image", "blood", "particles/blood.png"]])
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
+    for (const retired of ["thunder", "wind", "wind2", "purple_channeling"]) {
+        expect(requests().some(([, key]) => key === retired)).toBe(false)
+    }
+    expect(poisonVisuals.gas).toMatchObject({ id: "saulo-poison-gas", textureKey: "fx-saulo-poison-gas", purpose: "field" })
+    expect(poisonVisuals.gasFront).toMatchObject({ id: "saulo-poison-gas-front", textureKey: "fx-saulo-poison-gas-front", purpose: "field" })
     const { inventory, runtimeRgba } = JSON.parse(readFileSync("docs/evidence/gri-107/inventory.json", "utf8")) as {
         inventory: Record<string, { w: number; h: number }>
         runtimeRgba: number
