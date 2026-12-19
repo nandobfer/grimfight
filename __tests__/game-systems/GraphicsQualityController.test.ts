@@ -506,6 +506,25 @@ describe("shared particle bursts", () => {
         expect(created).toHaveLength(1)
     })
 
+    it.each(['blood', 'bone'] as const)('keeps %s occupancy across preset changes and resets', style => {
+        const { pool, created, setProfile } = createPool('high')
+        const cap = GRAPHICS_PROFILES.high.particles.maxAliveParticles
+        pool.burst(style, 0, 0, cap - 1)
+        pool.burst(style, 0, 0, 3)
+        expect(pool.aliveParticles).toBe(cap)
+        pool.hideImpacts()
+        for (const preset of ['low', 'normal', 'high'] as const) {
+            setProfile(preset)
+            pool.applyGraphicsProfile(GRAPHICS_PROFILES[preset])
+            expect(created[0].maxAliveParticles).toBe(GRAPHICS_PROFILES[preset].particles.maxAliveParticles)
+            expect(pool.aliveParticles).toBe(cap)
+        }
+        created[0].alive = 0
+        pool.burst(style, 0, 0, 3)
+        expect(created).toHaveLength(1)
+        expect(pool.aliveParticles).toBe(scaleParticleQuantity(3, GRAPHICS_PROFILES.high))
+    })
+
     it("cheaper presets emit fewer or equal particles per burst", () => {
         const counts = GRAPHICS_PRESETS.map((preset) => createPool(preset).pool.burst("blood", 0, 0, 10))
         const [low, normal, high] = counts

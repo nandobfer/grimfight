@@ -135,6 +135,7 @@ function createGame(scene: FakeScene, units: { player: Unit; enemy: Unit; summon
         physics: scene.physics,
         events: scene.events,
         perRoundFx: scene.perRoundFx,
+        particleBursts: { hideImpacts: vi.fn(), dispose: vi.fn(), setSmokeSpeed: vi.fn() },
         projectiles: scene.projectiles,
         enemyTeam,
         playerTeam,
@@ -229,6 +230,7 @@ function expectNoLeftovers(scenario: ReturnType<typeof createScenario>, armed: R
     for (const fx of armed.fxs) expect(fx.cleanup).toHaveBeenCalledTimes(1)
     expect(scene.snapshot()).toEqual(baseline)
     expect(scene.perRoundFx.children.size).toBe(0)
+    expect(game.particleBursts?.hideImpacts).toHaveBeenCalled()
     expect(scene.projectiles.children.size).toBe(0)
     expect(EventBus.listenerCount("gamestate")).toBe(gameStateListeners)
 

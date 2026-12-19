@@ -8,7 +8,8 @@ import { resolveTheme,type ArenaAppearance } from '../systems/Arena/ArenaThemeRe
 import {frameArena} from '../systems/Arena/ArenaProjection'
 import { Grid } from "../tools/Grid"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
-import { PARTICLE_BURST_STYLES, ParticleBurstPool } from "../fx/ParticleBurstPool"
+import { ParticleBurstPool } from "../fx/ParticleBurstPool"
+import { createBurstEmitter } from '../fx/Blood'
 import { GraphicsQualityController } from "../systems/Graphics/GraphicsQualityController"
 import { generateEncounter } from "../tools/Encounter"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
@@ -716,10 +717,7 @@ export class Game extends Scene {
 
         const quality = this.graphicsQuality
         this.particleBursts = new ParticleBurstPool(
-            (style, maxAliveParticles) => {
-                const { texture, config } = PARTICLE_BURST_STYLES[style]
-                return this.add.particles(0, 0, texture, { ...config, frequency: -1, emitting: false, maxAliveParticles })
-            },
+            (style, maxAliveParticles) => createBurstEmitter(this, style, 0, 0, maxAliveParticles),
             () => quality.profile
         )
     }
@@ -1122,6 +1120,7 @@ export class Game extends Scene {
         this.endRoundTimersAndStatuses()
         this.projectiles?.clear(true, true)
         this.perRoundFx?.clear(true, true)
+        this.particleBursts?.hideImpacts()
     }
 
     private endRoundTimersAndStatuses() {

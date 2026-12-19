@@ -5,6 +5,7 @@ import { DamageType } from "../ui/DamageNumbers"
 import { CreatureGroup } from "./CreatureGroup"
 import { Heal } from "../fx/Heal"
 import { burstBlood } from "../fx/Blood"
+import { BloodPoolFx } from '../fx/BloodPoolFx'
 import { StatusEffect } from "../objects/StatusEffect/StatusEffect"
 import { ConditionLedger } from "../objects/StatusEffect/ConditionLedger"
 import { Item } from "../systems/Items/Item"
@@ -1049,25 +1050,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     onDieFx() {
-        const poolSize = Phaser.Math.FloatBetween(0.3, 0.8)
-
-        const bloodPool = new Phaser.GameObjects.Image(this.scene, this.x, this.y + 10, "blood")
-        this.scene.perRoundFx.add(bloodPool, true)
-
-        bloodPool
-            .setDepth(this.depth - 1)
-            .setScale(poolSize)
-            .setAlpha(0)
-            .setRotation(Phaser.Math.FloatBetween(0, 2 * 3.14))
-        bloodPool.setPipeline("Light2D")
-        bloodPool.state = this.scene.floor
-
-        this.scene.tweens.add({
-            targets: bloodPool,
-            alpha: 0.95,
-            duration: Phaser.Math.FloatBetween(500, 1000),
-            ease: "Sine.easeIn",
-        })
+        new BloodPoolFx(this.scene, this.x, this.y, this.depth)
     }
 
     // ---- items ----

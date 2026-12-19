@@ -1,5 +1,7 @@
 # Game Graphics Quality
 
+`createBurstEmitter` configura sangue e ossos pelo atlas de `physicalImpactVisuals`, tanto no pool quanto no caminho temporário. Os presets controlam quantidade e teto por estilo. A orientação usa a velocidade já sorteada. A poça recebe a iluminação da cena e pertence à rodada; nenhum desses efeitos cria luz. A fumaça por limiar conserva sua textura e reserva próprias.
+
 ## Features
 
 ### Presets

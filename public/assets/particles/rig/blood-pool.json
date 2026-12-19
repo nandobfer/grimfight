@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "blood-pool-0": {
+      "frame": {
+        "x": 1531,
+        "y": 2,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 72,
+        "y": 49,
+        "w": 48,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-1": {
+      "frame": {
+        "x": 1443,
+        "y": 2,
+        "w": 86,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 25,
+        "w": 86,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-2": {
+      "frame": {
+        "x": 1322,
+        "y": 2,
+        "w": 119,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 53,
+        "y": 13,
+        "w": 119,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-3": {
+      "frame": {
+        "x": 1187,
+        "y": 2,
+        "w": 133,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 10,
+        "w": 133,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-4": {
+      "frame": {
+        "x": 1048,
+        "y": 2,
+        "w": 137,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 8,
+        "w": 137,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-5": {
+      "frame": {
+        "x": 905,
+        "y": 2,
+        "w": 141,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 8,
+        "w": 141,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-6": {
+      "frame": {
+        "x": 758,
+        "y": 2,
+        "w": 145,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 8,
+        "w": 145,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-7": {
+      "frame": {
+        "x": 609,
+        "y": 2,
+        "w": 147,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 8,
+        "w": 147,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-8": {
+      "frame": {
+        "x": 458,
+        "y": 2,
+        "w": 149,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 8,
+        "w": 149,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 150,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 8,
+        "w": 150,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-10": {
+      "frame": {
+        "x": 306,
+        "y": 2,
+        "w": 150,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 8,
+        "w": 150,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "blood-pool-11": {
+      "frame": {
+        "x": 154,
+        "y": 2,
+        "w": 150,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 132
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 8,
+        "w": 150,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "blood-pool-0",
+      "blood-pool-1",
+      "blood-pool-2",
+      "blood-pool-3",
+      "blood-pool-4",
+      "blood-pool-5",
+      "blood-pool-6",
+      "blood-pool-7",
+      "blood-pool-8",
+      "blood-pool-9",
+      "blood-pool-10",
+      "blood-pool-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 16,
+      "loop": false,
+      "phases": [
+        [
+          "spread",
+          0
+        ],
+        [
+          "settle",
+          0.65
+        ]
+      ],
+      "duration": 750
+    }
+  },
+  "meta": {
+    "id": "blood-pool",
+    "version": 1,
+    "seed": 152,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1581,
+      "h": 112
+    },
+    "logical": {
+      "w": 96,
+      "h": 66
+    },
+    "uniqueFrames": 12
+  }
+}

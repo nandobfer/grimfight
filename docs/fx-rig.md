@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Impactos físicos (GRI-150)
+
+`physicalImpactVisuals` fornece `blood-drop` e `bone-shard` como variantes independentes. O emissor escolhe o quadro no sorteio de textura do Phaser e orienta a arte pela velocidade inicial. `parts/physical-impact.ts` compartilha material e gotas entre o impacto e `blood-pool`; as lascas usam faces de fratura e o fragmento de `parts/necromancy.ts`. As cores estão na arte para funcionar também em Canvas.
+
+`BloodPoolFx` acompanha o tween de entrada e mantém o último quadro até a limpeza da rodada. `Skeleton` e suas subclasses só emitem lascas. A fumaça de proteção por limiar ainda precisa de `blood.png`. [Comparação em combate](evidence/gri-150/README.md).
+
 ## Esqueletos — Deathbolt, drenagem e almas (GRI-147)
 
 `necromancyVisuals` fornece cinco atlas. `deathbolt` aponta para a direita, com pivô no núcleo e reprodução em ida e volta. `VitalDrainChannel` posiciona `vital-drain-source` na vítima e `vital-drain-receiver` no conjurador. O traço é reconstruído em `postupdate` com os pontos de `VitalDrainGeometry`; `vital-drain-pulse` percorre a mesma curva pela tangente, no tempo de combate. Os presets reduzem os fios e pulsos visíveis. `soul-particles` toca uma vez no destinatário, em escala definida pelo consumidor. [Comparação em Canvas e WebGL](evidence/gri-147/README.md).

@@ -226,3 +226,10 @@ export const rodolfoVisuals = {
     blast: fateVisual('nuclear-blast', 'blast'),
 }
 for (const visual of Object.values(rodolfoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const physicalImpactVisuals = {
+    blood: new JsonAtlasEffectVisualDefinition('blood-drop', 'fx-blood-drop', 'particle'),
+    bone: new JsonAtlasEffectVisualDefinition('bone-shard', 'fx-bone-shard', 'particle'),
+    pool: new JsonAtlasEffectVisualDefinition('blood-pool', 'fx-blood-pool', 'settle'),
+}
+for (const visual of Object.values(physicalImpactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

@@ -25,30 +25,21 @@ export function replaySmokeDraws(count: number, now: number, expires?: number[])
     }
 }
 
-export const PARTICLE_BURST_STYLES: Record<ParticleBurstStyle, ParticleBurstStyleConfig> = {
-    blood: {
-        texture: "blood",
-        config: { lifespan: 600, speed: { min: 30, max: 80 }, scale: { start: 0.15, end: 0 } },
-    },
-    bone: {
-        texture: "blood",
-        config: { lifespan: 600, speed: { min: 30, max: 80 }, scale: { start: 0.15, end: 0 }, tint: 0xfff },
-    },
-    smoke: {
-        texture: "blood",
-        config: {
-            lifespan: smokeLifetime,
-            speed: { min: 20, max: 60 },
-            scale: { start: 0.4, end: 0 },
-            alpha: { start: 0.8, end: 0 },
-            tint: 0xffffff,
-            angle: { min: 0, max: 360 },
-            gravityY: -20,
-        },
+export const smokeBurst: ParticleBurstStyleConfig = {
+    texture: "blood",
+    config: {
+        lifespan: smokeLifetime,
+        speed: { min: 20, max: 60 },
+        scale: { start: 0.4, end: 0 },
+        alpha: { start: 0.8, end: 0 },
+        tint: 0xffffff,
+        angle: { min: 0, max: 360 },
+        gravityY: -20,
     },
 }
 
 export interface BurstEmitter {
+    forEachAlive?(visit: (particle: Phaser.GameObjects.Particles.Particle) => void, context: object): unknown
     timeScale?: number
     explode(count: number, x: number, y: number): unknown
     maxAliveParticles: number
@@ -135,7 +126,7 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
 
     constructor(
         private readonly createEmitter: (style: ParticleBurstStyle, maxAliveParticles: number) => BurstEmitter,
-        private readonly readProfile: () => GraphicsProfile
+        private readonly readProfile: () => GraphicsProfile,
     ) {}
 
     get emitterCount(): number {
@@ -183,6 +174,16 @@ export class ParticleBurstPool implements GraphicsQualityConsumer {
     applyGraphicsProfile(profile: GraphicsProfile): void {
         this.trimSmoke(profile)
         for (const emitter of this.emitters.values()) emitter.maxAliveParticles = profile.particles.maxAliveParticles
+    }
+
+    /** Keep occupied slots until expiry: early recycling changes the next combat rolls. */
+    hideImpacts(): void {
+        for (const [style, emitter] of this.emitters) {
+            if (style !== "smoke")
+                emitter.forEachAlive?.((particle) => {
+                    particle.alpha = 0
+                }, this)
+        }
     }
 
     dispose(): void {

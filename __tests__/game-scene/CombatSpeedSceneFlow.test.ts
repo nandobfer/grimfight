@@ -1,3 +1,4 @@
+import { fxTextures } from '../support/fxTextures'
 import { registerFixtureVisual } from "../support/fixtureVisual"
 import { EventEmitter } from "node:events"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -116,6 +117,7 @@ function createArena(hz: number, battleDurationMs: number) {
         tweens,
         physics: permissive({ world }),
         perRoundFx: permissive({}),
+        textures: fxTextures,
         onHitFx() {},
         onFloorDefeated: () => outcomes.push("victory"),
         onPlayerDefeated: () => outcomes.push("defeat"),
@@ -163,6 +165,19 @@ describe("combat speed through the real scene, creatures and dash", () => {
     })
     afterEach(() => {
         vi.useRealTimers()
+    })
+
+    it('only changes the time scale of already created particle emitters', () => {
+        const {scene} = createArena(60, defaultBattleTimerOptions.durationMs)
+        scene.setManualGameSpeed(2)
+        const physical = {type: 'ParticleEmitter', timeScale: 1}
+        scene.children.list.push(physical as Phaser.GameObjects.Particles.ParticleEmitter)
+        expect(physical.timeScale).toBe(1)
+        scene.setManualGameSpeed(3)
+        expect(physical.timeScale).toBe(scene.tweens.timeScale)
+        expect(physical.timeScale).toBe(3)
+        scene.setManualGameSpeed(1)
+        expect(physical.timeScale).toBe(1)
     })
 
     it.each([60, 144])(
