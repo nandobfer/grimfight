@@ -1,5 +1,23 @@
 # GRI-157 · Vazio Abissal
 
+## Revisão 1
+
+- **Céu:** a sombra do relógio se dissipa antes das juntas. Compare os segmentos superiores com a atmosfera oculta, seed 42: [5×5](canvas-0-static.jpg), [7×7](canvas-1-static.jpg) e [9×8](canvas-2-static.jpg).
+- **Taverna:** o canto sudoeste e o primeiro segmento sul mostram partes da mesma ponte. [Clássico em 360×800](canvas-0-idle-360.jpg) e [durante o arraste](video-2-tavern.jpg). O arco e os dois apoios ficam à direita da fachada. O alvo interativo permanece na taverna.
+- **Iluminação:** [Canvas](lighting-abyssal-void-canvas.jpg) e [WebGL](lighting-abyssal-void-webgl.jpg). O teste verifica a seleção, as texturas dos três controles, os deslocamentos das placas e a correspondência com o pipeline do fundo em cada tema. `ARENA_THEME` filtra as capturas salvas. A Catedral continua na matriz de testes.
+- `pnpm atlas:arenas --check`, 259 testes do Arena Rig e [casos de navegador afetados](browser-review.txt). Os doze arquivos dos seis temas anteriores conservaram os hashes. Os resultados completos, métricas e vídeos de toque da primeira entrega permanecem como histórico.
+
+Para reproduzir as conferências específicas, com o ambiente descrito abaixo:
+
+```sh
+D=docs/evidence/gri-157
+REVIEW=1 sh "$D/chromium.sh" "$D/capture.cjs" canvas
+REVIEW=1 sh "$D/chromium.sh" "$D/capture.cjs" webgl
+sh "$D/chromium.sh" --test --test-name-pattern='interactive lighting|abyssal-void' __tests__/game-arena/Arena.browser.test.cjs
+```
+
+## Comparação
+
 Base: `a4061626`. Em **Debug → Arena**, escolha **Vazio Abissal**, informe `42` em **Seed visual** e aplique na preparação. Para reproduzir a comparação, alterne para Masmorra e Trono Infernal mantendo o tamanho, a formação e a seed.
 
 ![Masmorra, Trono Infernal e Vazio Abissal na mesma formação](comparison.webp)
@@ -34,7 +52,7 @@ A compra reduz o ouro de 50 para 49. Enviar uma unidade equipada à taverna aume
 
 - `pnpm atlas:arenas --check` passou. Vitest: 257 casos do Arena Rig e 1.022 de regressão. [Chromium: 52 casos aprovados](browser.txt), incluindo os seis confrontos controlados (três tamanhos em dois renderizadores). Os sete temas reproduziram formação, equipamento, eventos, alvos, dano, resultado, inventário e próxima extração do RNG. A troca em combate foi bloqueada. A suíte começou antes do ajuste visual do fecho; as capturas, vídeos e testes de pixels foram refeitos após a correção.
 - Os WebM foram compactados em VP9 a 18 FPS. A captura de mouse pausa a cena no quadro intermediário para que a codificação da imagem não perca a abertura parcial.
-- [Hashes SHA-256](sha256.json) e [inventário](../gri-109/inventory.json). Os doze PNG/JSON dos temas anteriores conservaram os hashes da base. A página nova mede 1832×1786, com margem de 2 px entre recortes, PNG de 990.969 bytes e JSON de 44.188 bytes. Custo RGBA: 62,63 + 12,48 = 75,11 MiB.
+- [Hashes SHA-256](sha256.json) e [inventário](../gri-109/inventory.json). Os doze PNG/JSON dos temas anteriores conservaram os hashes da base. A página nova mede 1832×1786, com margem de 2 px entre recortes, PNG de 1.013.735 bytes e JSON de 44.188 bytes. Custo RGBA: 62,63 + 12,48 = 75,11 MiB.
 - Os cantos do Vazio usam céu e pedra próprios, sem halo embutido. A Masmorra mantém o tratamento dos cantos iluminados. Compare o canto da loja nas duas extremidades da imagem inicial. O exportador manteve a atribuição de peças por tema e os padrões de poeira e fissura.
 - `Arena.browser.test.cjs` intercepta URLs sem versão com um atlas obsoleto. PNG e JSON das sete arenas chegaram com a mesma versão de build em Canvas e WebGL. A seleção pelo menu abriu uma partida com os três controles e iniciou combate sem tela preta ou erro de peça ausente.
 - [Canvas](canvas-metrics.json) e [WebGL](webgl-metrics.json): 24 trocas de tema, seed e qualidade, retorno ao Normal e comparação das contagens. As durações individuais estão em `times` (ms); `reapply` mede a reaplicação da mesma configuração. Coleta sem gravação na página medida, com 10 quadros de aquecimento e 120 intervalos de `requestAnimationFrame` por perfil. O host compartilhado também executou testes em paralelo. O desempenho de dispositivos físicos e de GPU dedicada permanece sem medição.

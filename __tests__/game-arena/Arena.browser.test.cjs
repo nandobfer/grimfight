@@ -543,11 +543,12 @@ test("touch deposits: equipped units reach tavern and shop once at normal and ac
 })
 
 for (const webgl of [false, true])
-    test(`interactive lighting and theme anchors (webgl=${webgl})`, async (t) => {
+for (const selected of ['frozen-cathedral', 'abyssal-void'])
+    test(`interactive lighting and theme anchors: ${selected} (webgl=${webgl})`, async (t) => {
         const page = await start(t, -1, !webgl)
         await readyForInput(page)
-        const result = await page.evaluate(() => {
-            scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
+        const result = await page.evaluate((selected) => {
+            scene.applyArenaTheme({ theme: selected, seed: 42 })
             const { shopkeeper: shop, tavern, inventoryBag: bag, background } = scene
             const theme = structuredClone(bag.theme)
             theme.interactives.shop.labelY += 4
@@ -562,13 +563,14 @@ for (const webgl of [false, true])
                 webgl: !!scene.game.renderer.gl,
                 shift,
                 same: [shop, tavern, bag.bag].every((o) => o.pipeline === background.pipeline),
+                selected: [shop, tavern, bag.bag].every(o => o.texture.key === selected) && scene.arenaDebug.appearance.theme === selected,
                 lit: background.pipeline?.name === "Light2D",
             }
-        })
-        assert.deepEqual(result, { webgl, shift: [4, 4, -5], same: true, lit: webgl })
+        }, selected)
+        assert.deepEqual(result, { webgl, shift: [4, 4, -5], same: true, selected: true, lit: webgl })
         await settle(page)
-        if (process.env.ARENA_SHOTS)
-            await page.screenshot({ path: `${process.env.ARENA_SHOTS}/lighting-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
+        if (process.env.ARENA_SHOTS && (!process.env.ARENA_THEME || process.env.ARENA_THEME === selected))
+            await page.screenshot({ path: `${process.env.ARENA_SHOTS}/lighting-${selected}-${webgl ? "webgl" : "canvas"}.jpg`, quality: 94 })
     })
 
 for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void']) {

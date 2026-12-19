@@ -1,0 +1,20 @@
+✔ versioned arena catalog bypasses obsolete abyssal-void files (webgl=false) (10740.798791ms)
+✔ versioned arena catalog bypasses obsolete abyssal-void files (webgl=true) (11606.568261ms)
+✔ interactive lighting and theme anchors: frozen-cathedral (webgl=false) (10887.034117ms)
+✔ interactive lighting and theme anchors: abyssal-void (webgl=false) (15120.258161ms)
+✔ interactive lighting and theme anchors: frozen-cathedral (webgl=true) (18600.670647ms)
+✔ interactive lighting and theme anchors: abyssal-void (webgl=true) (16613.161947ms)
+✔ abyssal-void: bag, shopkeeper and tavern receive taps (10897.603557ms)
+✔ abyssal-void: drag to the last cell at each size (19810.646706ms)
+✔ projected controls, drops and concurrent flights after swaps (0) to abyssal-void (8502.903282ms)
+✔ projected controls, drops and concurrent flights after swaps (1) to abyssal-void (7085.424184ms)
+✔ projected controls, drops and concurrent flights after swaps (2) to abyssal-void (6445.226658ms)
+✔ abyssal-void 9×8: select and swap occupied edge cells with the store open after resize (4752.929061ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141737.814212

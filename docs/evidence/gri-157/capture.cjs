@@ -51,18 +51,23 @@ async function capture(browser, index) {
         await pause()
         if (index === 2) {
             await shot('abyssal-void')
-            await p.evaluate(() => s.arenaRig.current.fx.sprites.forEach(({sprite}) => sprite.setVisible(false)))
-            await pause()
-            await shot('static')
-            await apply('abyssal-void',73)
-            await apply()
+            for (const profile of ['high', 'low', 'normal']) {
+                await p.evaluate(q => s.graphicsQuality.setPreset(q), profile)
+                await pause()
+                await shot(profile)
+            }
         }
+        await p.evaluate(() => s.arenaRig.current.fx.sprites.forEach(({sprite}) => sprite.setVisible(false)))
+        await pause()
+        await shot('static')
+        await apply('abyssal-void',73)
+        await apply()
         for (const state of ['idle','fight']) {
             if (state === 'fight') {
                 await p.evaluate(() => s.requestStartRound())
                 await p.waitForFunction(() => s.state === 'fighting')
             }
-            for (const size of sizes) {
+            for (const size of mode === 'webgl' ? [desktop] : sizes) {
                 await p.setViewportSize(size)
                 await pause()
                 if (state === 'fight') assert.equal(await p.evaluate(() => s.battleTimerHud.label.visible),true)

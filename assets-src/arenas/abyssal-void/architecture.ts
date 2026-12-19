@@ -6,13 +6,14 @@ export const light = `<defs>
 <linearGradient id="cliff" x2=".12" y2="1"><stop stop-color="#444479"/><stop offset=".25" stop-color="#1e183c"/><stop offset="1" stop-color="#030419"/></linearGradient>
 <linearGradient id="rim"><stop stop-color="#161532"/><stop offset=".6" stop-color="#35355c"/><stop offset="1" stop-color="#8577d8"/></linearGradient></defs>`
 
-function sky(seed: number) {
+function sky(seed: number, width: number, height: number) {
     const r = stream(seed * 27331 + 69)
-    return `${light}<rect width="100%" height="100%" fill="#040822"/>
-    <ellipse cx="49" cy="47" rx="50" ry="45" fill="url(#aura)" opacity=".17"/>
+    return `${light}<rect width="100%" height="100%" fill="#040615"/>
+    <ellipse cx="48" cy="47" rx="47" ry="45" fill="url(#aura)" opacity=".17"/>
     ${repeat(135, (j) => {
-        const x = r() * 97,
-            y = r() * 115
+        const inset = j % 33 ? 2 : 4
+        const x = inset + r() * (width - 2 * inset),
+            y = inset + r() * (height - 2 * inset)
         return `<g transform="translate(${x} ${y})" opacity="${0.25 + r() * 0.75}"><circle r="${0.18 + r() * 0.57}" fill="#c0d8ff"/>${j % 33 ? "" : '<path d="M0 -3L.5 -.5 3 0 .5 .5 0 3 -.5 .5 -3 0 -.5 -.5Z" fill="#d6eaff"/>'}</g>`
     })}`
 }
@@ -57,6 +58,21 @@ function ring() {
     )
 }
 
+const timerShade = `<defs><radialGradient id="shade"><stop stop-color="#040615" stop-opacity=".94"/>
+    <stop offset=".45" stop-color="#040615" stop-opacity=".8"/><stop offset="1" stop-color="#040615" stop-opacity="0"/>
+    </radialGradient></defs><ellipse cx="48" cy="26" rx="47" ry="45" fill="url(#shade)"/>`
+
+// One span, clipped at the shared edge of the corner and the first south segment.
+const tavernBridge = `<path d="M76 77L142 8 172 7V68L161 76C153 31 121 53 107 94L103 98 82 94Z" fill="url(#cliff)" stroke="#10112a" stroke-width="3"/>
+    <path d="M104 96C121 46 158 23 166 74" stroke="#a79dd4" stroke-width="9" fill="none"/>
+    <path d="M110 64L120 76M125 49L134 63M144 40L146 57M164 44L154 58" stroke="#383460" stroke-width="3"/>
+    <path d="M76 78L139 2H171L103 83Z" fill="#686996" stroke="#c9baff" stroke-width="3"/>
+    <path d="M90 64L114 69M101 51L125 56M112 38L136 43M123 25L147 30M134 12L158 17" stroke="#262449" stroke-width="3"/>
+    <path d="M82 74L140 4M104 78L167 4" stroke="#ebd4ac" stroke-width="3"/>
+    <path d="M93 74H108V94L99 100 93 96ZM159 8H175V67L167 76 160 71Z" fill="url(#rim)" stroke="#bda7ff" stroke-width="2"/>
+    <path d="M160 29H175M160 44H175M160 59H175" stroke="#352c61" stroke-width="3"/>
+    <path d="M91 73H110V80H91ZM157 6H177V13H157Z" fill="#ffce83" stroke="#663f52"/>`
+
 export function architecture() {
     const pieces: Record<string, Buffer> = {
         shatteredRing: svg(178, 77, ring()),
@@ -71,19 +87,20 @@ export function architecture() {
     }
     for (let i = 0; i < 4; i++) {
         const debris = shard(27 + i * 10, 65, 12, 18, 24) + shard(84 - i * 16, 85, 7, 11, -28)
-        pieces["s" + i] = svg(96, 115, sky(i) + ledge(i) + debris)
+        const span = i === 0 ? `<g transform="translate(-97 0)">${tavernBridge}</g>` : debris
+        pieces["s" + i] = svg(96, 115, sky(i, 96, 115) + ledge(i) + span)
         pieces["n" + i] = svg(
             96,
             93,
-            sky(i + 4) +
-                (i === 0 ? '<rect width="96" height="59" fill="#040822" opacity=".85"/>' : shard(22, 40, 9, 16, 23)) +
+            sky(i + 4, 96, 93) +
+                (i === 0 ? timerShade : shard(22, 40, 9, 16, 23)) +
                 `<g transform="translate(0 93) scale(1 -.45)">${ledge(i)}</g>`,
         )
         for (const side of ["w", "e"]) {
             pieces[side + i] = svg(
                 97,
                 96,
-                sky(i + 8) +
+                sky(i + 8, 97, 96) +
                     `<g transform="${side === "w" ? "translate(97 0) rotate(90)" : "translate(0 96) rotate(-90)"} scale(1 .39)">${ledge(i)}</g>` +
                     shard(side === "w" ? 10 : 86, 20 + i * 13, 9, 14, 16),
             )
@@ -91,9 +108,9 @@ export function architecture() {
     }
     const bridge = `<path d="M58 45Q72 1 98 1V40Q81 16 71 54Z" fill="url(#rim)" stroke="#b099fe" stroke-width="2"/>
         <path d="M64 40Q79 4 97 9M78 9L85 26M89 4L94 29" stroke="#686b9d" stroke-width="3" fill="none"/>`
-    pieces.sw = svg(97, 115, sky(12) + bridge + shard(50, 81, 43, 33, 0))
-    pieces.se = svg(97, 115, sky(13) + `<g transform="translate(97 0) scale(-1 1)">${bridge}</g>` + shard(47, 83, 51, 31, 0))
-    pieces.nw = svg(97, 93, sky(14) + shard(42, 15, 24, 48, -18) + shard(21, 54, 11, 21, 23))
-    pieces.ne = svg(97, 93, sky(15) + shard(55, 54, 70, 39, 0))
+    pieces.sw = svg(97, 115, sky(12, 97, 115) + tavernBridge + shard(50, 81, 43, 33, 0))
+    pieces.se = svg(97, 115, sky(13, 97, 115) + `<g transform="translate(97 0) scale(-1 1)">${bridge}</g>` + shard(47, 83, 51, 31, 0))
+    pieces.nw = svg(97, 93, sky(14, 97, 93) + shard(42, 15, 24, 48, -18) + shard(21, 54, 11, 21, 23))
+    pieces.ne = svg(97, 93, sky(15, 97, 93) + shard(55, 54, 70, 39, 0))
     return pieces
 }

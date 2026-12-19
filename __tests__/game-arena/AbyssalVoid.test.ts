@@ -76,6 +76,41 @@ it("packs local sources, preserves dungeon defaults and closes each atmospheric 
     }
 }, 20000)
 
+it("keeps the clock shade inside the sky and joins the north segments without seams", async () => {
+    for (const key of ["nw", "n0", "n1", "n2", "n3", "ne"]) {
+        const { data, info } = await crop(theme.id, key).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        const columns = key === "nw" ? [info.width - 1] : key === "ne" ? [0] : [0, info.width - 1]
+        for (const x of columns) {
+            const edge = Array.from({ length: 120 }, (_, y) => data.readUInt32BE(4 * (y * info.width + x)))
+            expect(new Set(edge), key).toEqual(new Set([0x040615ff]))
+        }
+        if (key === "n0") {
+            // A hard cut at y=59 changes a whole row at once. Ignore isolated stars.
+            for (let y = 90; y < 130; y++) {
+                let jumps = 0
+                for (let x = 0; x < info.width; x++) {
+                    const i = 4 * (y * info.width + x) + 2
+                    if (Math.abs(data[i] - data[i - 4 * info.width]) > 5) jumps++
+                }
+                expect(jumps / info.width).toBeLessThan(0.15)
+            }
+        }
+    }
+})
+
+it("extends the stone crossing past the tavern silhouette onto the first south ledge", async () => {
+    for (const [key, points] of [
+        ["sw", [[95, 76]]],
+        ["s0", [[6, 76], [21, 48], [41, 24], [69, 10]]],
+    ] as const) {
+        const { data, info } = await crop(theme.id, key).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        for (const [x, y] of points) {
+            const pixel = 4 * (2 * y * info.width + 2 * x)
+            expect(data[pixel], `${key} (${x},${y})`).toBeGreaterThan(85)
+        }
+    }
+})
+
 it("shows both amethyst facets above the plates when closed", async () => {
     const { active, pivot } = theme.interactives.chest
     const { data, info } = await crop(theme.id, active[0]).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
