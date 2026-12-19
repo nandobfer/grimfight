@@ -1,5 +1,14 @@
 # GRI-134 · Poison Gas do Saulo
 
+## Revisão da v4 — rodada 2
+
+Referência: `27f34581`. Os dois novos casos de `SauloPoisonGasLifecycle.test.ts` reproduziram os achados nessa revisão:
+
+- **F2:** no salto de 2.350 para 2.510 ms, a frente vizinha passava de 0,830 a 0,909 no descarte. Agora os dois sprites expirados saem imediatamente. A vizinha mantém a opacidade naquele instante e recupera a diferença conforme sua idade avança, em pelo menos quatro atualizações com progresso. Repetir a mesma idade mantém a opacidade.
+- **F4:** ao receber uma terceira emissão no Econômico, a primeira frente desaparecia mesmo em plena permanência. Agora as duas mantêm a visibilidade e a opacidade. A terceira aguarda vaga e assume o quadro da idade atual quando a primeira sai, inclusive se outro emissor liberar a vaga depois da atualização da terceira.
+
+Repetindo a comparação Canvas abaixo contra `27f34581`, o pico manteve 41 massas posteriores e 15 frentes visíveis, com contraste em 198/248 colunas. As 18 medições de silhueta de `coverage.mjs` coincidiram com `v4/v4-coverage.json` (campo `report`). Os quatro ciclos de `reset.mjs` chegaram a 14 nuvens cada e terminaram sem resíduos ou ouvintes extras. As imagens da primeira rodada abaixo documentam a seleção anterior.
+
 ## Revisão da v4 — Econômico, dissipação e descarte
 
 **F1.** No passo 302, após mudar de Alto para Econômico no passo 290, as 41 nuvens mantiveram 82 sprites registrados. O Canvas desenhou os 41 posteriores e 15 frontais (56 visíveis, 26 a menos). Em cada região de meio raio de lado e mesma profundidade, ficam visíveis as duas frentes mais recentes. As demais retomam pela idade lógica quando voltam a aparecer. [Composição](v4/review/both.png) · [frentes](v4/review/front.png) · [raios](v4/review/crossing-radius.png) · [sem gás](v4/review/hidden.png). O contraste do arco superior permaneceu em 198/248 colunas. As 18 medições de silhueta com emissão isolada foram idênticas às de `2423e760`.

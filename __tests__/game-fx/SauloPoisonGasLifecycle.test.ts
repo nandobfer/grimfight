@@ -72,26 +72,89 @@ it('skips redundant fronts on low and catches up immediately when switching back
     const other = new SauloPoisonGasFx(scene as never)
     const overlapping = [{...a},{...a}]
     for (const c of overlapping) other.add(c)
+    const waiting = scene.add.sprite.mock.results.at(-1)!.value
     const visible = () => scene.add.sprite.mock.results.filter(r=>r.value.visible).length
     expect(visible()).toBe(objects.size)
     scene.graphicsQuality.preset = 'low'
-    a.age = life / 2
     fx.sync([a,b])
+    overlapping[1].age = life / 2
+    other.sync(overlapping)
     expect(visible()).toBe(objects.size - 1)
     expect(sprites[0].visible).toBe(true)
-    expect(sprites[1].visible).toBe(false)
-    expect(sprites[1].setFrame).not.toHaveBeenCalled()
+    expect(waiting.visible).toBe(false)
+    expect(waiting.setFrame).not.toHaveBeenCalled()
     expect(sprites[3].visible).toBe(true)
     scene.graphicsQuality.preset = 'high'
     fx.sync([a,b])
     expect(visible()).toBe(objects.size)
-    expect(sprites[1].setFrame).toHaveBeenCalledWith(front.animations.play[Math.floor(front.animations.play.length/2)])
+    expect(waiting.setFrame).toHaveBeenCalledWith(front.animations.play[Math.floor(front.animations.play.length/2)])
     scene.graphicsQuality.preset = 'low'
     other.add({...a,age:0})
     expect(visible()).toBe(objects.size - 2)
     other.destroy()
     expect(sprites[1].visible).toBe(true)
     fx.destroy()
+    expect(objects.size).toBe(0)
+})
+
+it('keeps both dense fronts when a third emitter arrives on low and promotes at current age', () => {
+    const {fx,a,b,scene,sprites,objects} = setup()
+    fx.remove(b)
+    scene.graphicsQuality.preset = 'low'
+    const second = new SauloPoisonGasFx(scene as never)
+    const third = new SauloPoisonGasFx(scene as never)
+    const middle = {...a, age: life / 3}, newest = {...a}
+    a.age = life / 2
+    fx.sync([a])
+    second.add(middle)
+    const firstFront = sprites[1], secondFront = scene.add.sprite.mock.results.at(-1)!.value
+    const opacity = [firstFront.alpha,secondFront.alpha]
+    third.add(newest)
+    const waiting = scene.add.sprite.mock.results.at(-1)!.value
+    expect([firstFront.visible,secondFront.visible,waiting.visible]).toEqual([true,true,false])
+    expect([firstFront.alpha,secondFront.alpha]).toEqual(opacity)
+    newest.age = life / 3
+    third.sync([newest])
+    expect(waiting.setFrame).not.toHaveBeenCalled()
+    a.age = life
+    fx.remove(a)
+    expect(objects.size).toBe(4)
+    expect(waiting.visible).toBe(true)
+    expect(waiting.setFrame).toHaveBeenLastCalledWith(front.animations.play[Math.floor(front.animations.play.length/3)])
+    fx.destroy(); second.destroy(); third.destroy()
+    expect(objects.size).toBe(0)
+})
+
+it('smooths residual attenuation when a long step skips the last frame at expiry', () => {
+    const {fx,a,b,scene,objects} = setup()
+    fx.remove(b)
+    const young = new SauloPoisonGasFx(scene as never)
+    const fresh = {...a, age: life / 3}
+    const step = life / front.animations.play.length
+    a.age = life - 1.2 * step
+    fx.sync([a])
+    young.add(fresh)
+    const survivor = scene.add.sprite.mock.results.at(-1)!.value
+    const base = gasFrontPlacement(gasVisualRotation(0,a.x,a.y),a.y,scene.grid.geometry()).alpha
+    const before = survivor.alpha
+    expect(before).toBeLessThan(base)
+    a.age += 1.28 * step
+    fresh.age += 1.28 * step
+    fx.remove(a)
+    expect(objects.size).toBe(2)
+    expect(survivor.alpha).toBe(before)
+    young.sync([fresh])
+    expect(survivor.alpha).toBeLessThan((base + before) / 2)
+    const paused = survivor.alpha
+    young.sync([fresh])
+    expect(survivor.alpha).toBe(paused)
+    for (let i = 0; i < 4; i++) {
+        fresh.age += step / 4
+        young.sync([fresh])
+        if (!i) expect(survivor.alpha).toBeGreaterThan(paused)
+    }
+    expect(survivor.alpha).toBeCloseTo(base,8)
+    young.destroy(); fx.destroy()
     expect(objects.size).toBe(0)
 })
 

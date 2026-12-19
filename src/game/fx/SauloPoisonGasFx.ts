@@ -38,10 +38,12 @@ class FrontDensity {
     private readonly col: number
     private readonly row: number
     private weight = 0
+    private recoveryAge = 0
+    private recoveryLeft = 0
 
     private readonly sprite: Phaser.GameObjects.Sprite
 
-    constructor(scene: Game, front: GasPlane, private readonly alpha: number, cloud: SauloGasCloud) {
+    constructor(scene: Game, private readonly front: GasPlane, private readonly alpha: number, private readonly cloud: SauloGasCloud) {
         const {sprite, data, frames, frame} = front
         this.sprite = sprite
         this.cells = FrontDensity.scenes.get(scene) ?? new Map()
@@ -54,7 +56,7 @@ class FrontDensity {
         this.fadeStart = clip.phases.find(([name]) => name === 'dissipation')![1]
         this.low = scene.graphicsQuality?.preset === 'low'
         this.fading = this.frameStrength(frame, frames.length)
-        // Keep the two most recent banks in each small patch at the same depth.
+        // Two stable slots per patch and depth; arrivals wait for a free slot.
         const patch = SAULO_GAS_RADIUS / 2
         this.bankKey = `front:${sprite.depth}:${Math.floor(cloud.x / patch)}:${Math.floor(cloud.y / patch)}`
         this.bank = this.cells.get(this.bankKey) ?? new Set<FrontDensity>()
@@ -67,8 +69,31 @@ class FrontDensity {
         this.apply()
     }
 
-    private apply() {
-        if (this.sprite.scene) this.sprite.alpha = this.alpha / Math.min(2.6, 1 + .42 * Math.max(0, this.weight))
+    private get targetAlpha() {
+        return this.alpha / Math.min(2.6, 1 + .42 * Math.max(0, this.weight))
+    }
+
+    private apply(recover = false) {
+        if (!this.sprite.scene) return
+        const target = this.targetAlpha
+        if (recover && target > this.sprite.alpha) {
+            // The expired sprite is gone. Only the survivor's alpha needs to catch up.
+            this.recoveryAge = this.cloud.age
+            this.recoveryLeft = 1
+        }
+        if (target <= this.sprite.alpha) this.recoveryLeft = 0
+        if (!this.recoveryLeft) this.sprite.alpha = target
+    }
+
+    recoverOpacity() {
+        if (!this.recoveryLeft || !this.sprite.scene) return
+        const elapsed = this.cloud.age - this.recoveryAge
+        if (elapsed <= 0) return
+        this.recoveryAge = this.cloud.age
+        // Spread recovery over one atlas interval, even when combat skips frames.
+        const step = Math.min(this.recoveryLeft, .25, elapsed * this.front.frames.length / SAULO_GAS_CLOUD_DURATION_MS)
+        this.sprite.alpha += (this.targetAlpha - this.sprite.alpha) * step / this.recoveryLeft
+        this.recoveryLeft -= step
     }
 
     private link() {
@@ -92,25 +117,37 @@ class FrontDensity {
         return Math.min(1, (1 - (frame + 1) / count) / (1 - this.fadeStart))
     }
 
-    private contribute(value: number) {
+    private contribute(value: number, recover = false) {
         const delta = value - this.strength
         if (!delta) return
         this.strength = value
         for (const [other, factor] of this.neighbors) {
             other.weight += delta * factor
-            other.apply()
+            other.apply(recover)
         }
     }
 
     private refreshBank() {
-        let remaining = this.bank.size
+        let slots = 2
         for (const member of this.bank) {
-            const visible = !this.low || remaining <= 2
+            if (!member.sprite.scene || member.sprite.active === false) continue
+            const visible = !this.low || slots > 0
             member.low = this.low
-            if (member.sprite.scene) member.sprite.visible = visible
+            if (visible && !member.sprite.visible) member.resumeFrame()
+            member.sprite.visible = visible
             member.contribute(visible ? member.fading : 0)
-            remaining--
+            slots--
         }
+    }
+
+    // Another emitter may free a slot after this cloud's sync in the same step.
+    private resumeFrame() {
+        const {frames} = this.front
+        const frame = gasFrameIndex(this.cloud.age, SAULO_GAS_CLOUD_DURATION_MS, frames.length)
+        if (frame === this.front.frame) return
+        this.front.frame = frame
+        this.sprite.setFrame(frames[frame])
+        this.fading = this.frameStrength(frame, frames.length)
     }
 
     syncPreset(low: boolean) {
@@ -124,12 +161,12 @@ class FrontDensity {
         this.contribute(this.fading)
     }
 
-    release() {
+    release(expired = false) {
         const key = `${this.col}:${this.row}`
         const cell = this.cells.get(key)
         if (!cell?.delete(this)) return
         if (!cell.size) this.cells.delete(key)
-        this.contribute(0)
+        this.contribute(0, expired)
         for (const other of this.neighbors.keys()) other.neighbors.delete(this)
         this.neighbors.clear()
         this.bank.delete(this)
@@ -159,7 +196,8 @@ export class SauloPoisonGasFx {
         const front = this.plane(poisonVisuals.gasFront, x + placement.offsetX, y + placement.offsetY, cloud.age, placement.width, placement.height)
         front.sprite.setDepth(placement.depth)
         front.sprite.flipX = placement.flip
-        this.entries.set(cloud, [back, {...front, density: new FrontDensity(this.scene, front, placement.alpha, cloud)}])
+        const density = new FrontDensity(this.scene, front, placement.alpha, cloud)
+        this.entries.set(cloud, [back, Object.assign(front, {density})])
     }
 
     private plane(visual: typeof poisonVisuals.gas, x: number, y: number, age: number, width = 1, height = 1): GasPlane {
@@ -182,6 +220,7 @@ export class SauloPoisonGasFx {
             if (!entry) continue
             const front = entry[1]
             front.density.syncPreset(low)
+            front.density.recoverOpacity()
             for (const plane of entry) {
                 if (plane.sprite.active === false || !plane.sprite.scene) continue
                 if (plane === front && !plane.sprite.visible) continue
@@ -199,7 +238,7 @@ export class SauloPoisonGasFx {
         const entry = this.entries.get(cloud)
         if (entry) {
             this.entries.delete(cloud)
-            entry[1].density.release()
+            entry[1].density.release(cloud.age >= SAULO_GAS_CLOUD_DURATION_MS)
             for (const plane of entry) this.release(plane.sprite)
         }
     }
