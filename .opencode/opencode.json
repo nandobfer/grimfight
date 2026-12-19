@@ -4,10 +4,12 @@
     "opencode-antigravity-auth@latest"
   ],
   "mcp": {
-    "mongodb": {
-      "type": "local",
-      "command": ["true"],
-      "enabled": false
+    "servers": {
+      "mongodb": {
+        "type": "local",
+        "command": ["true"],
+        "disabled": true
+      }
     }
   }
 }
