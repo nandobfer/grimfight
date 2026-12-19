@@ -13,6 +13,16 @@ export class Holybolt extends Projectile {
             autoPlayVisual: true, flipX: false, animation: { yoyo: true },
         })
         configureHolybolt(this)
+        this.addLightEffect({
+            color: 0xfff176,
+            radius: 90,
+            intensity: 1.7,
+            minRadius: 70,
+            maxRadius: 100,
+            minIntensity: 1.4,
+            maxIntensity: 2,
+            duration: 300,
+        })
     }
 
     override preUpdate(time: number, delta: number) {

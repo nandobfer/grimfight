@@ -14,6 +14,70 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
+function lighting(webgl: boolean, preset: "normal" | "high" | "low") {
+    const scene = new FakeScene()
+    const quality = new GraphicsQualityController({
+        capabilities: { webgl }, bus: new FakeEmitter(),
+        lights: {
+            add: (x, y, radius, color, intensity) => Object.assign(scene.lights.addLight(), { x, y, radius, color, intensity }),
+            remove: (light) => scene.lights.removeLight(light),
+        },
+    })
+    Object.assign(scene, { graphicsQuality: quality })
+    quality.setPreset(preset)
+    const owner = { getEnemyTeam: () => ({ minions: {} }) } as unknown as Creature
+    const game = scene as unknown as Game
+    const fire = () => new Holybolt(game, 40, 80, owner).fireAtAngle(0, 40, 80)
+    return { scene, quality, game, fire }
+}
+
+it.each([1, 2])("tracks a single pulsing golden light through turns at %dx", (speed) => {
+    const { scene, quality, fire } = lighting(true, "high")
+    scene.setGameSpeed(speed)
+    const baseline = scene.snapshot()
+    const bolt = fire()
+    const light = bolt.light
+    expect(light).toMatchObject({ x: 40, y: 80, color: 0xfff176 })
+    expect(light!.radius).toBeGreaterThan(0)
+    expect(light!.intensity).toBeGreaterThan(0)
+    const [pulse] = scene.tweens.getTweens()
+    expect(pulse.config.targets).toBe(light)
+    expect(pulse.config).toMatchObject({ yoyo: true, repeat: -1 })
+    for (const range of [pulse.config.radius, pulse.config.intensity]) {
+        expect(range.from).toBeGreaterThan(0)
+        expect(range.to).toBeGreaterThan(range.from)
+    }
+    for (const [x, y] of [[100, 80], [100, 130], [65, 95]]) {
+        bolt.setPosition(x, y)
+        scene.frame(16)
+        expect(light).toMatchObject({ x, y })
+        expect(bolt.light).toBe(light)
+        expect(quality.lightBudget.inUse).toBe(1)
+    }
+    bolt.destroy()
+    bolt.destroy()
+    expect(quality.lightBudget.inUse).toBe(0)
+    expect(scene.snapshot()).toEqual(baseline)
+    quality.dispose()
+})
+
+it.each([[true, "normal"], [false, "high"], [true, "low"]] as const)("shares the light budget: WebGL %s, %s", (webgl, preset) => {
+    const { scene, quality, game, fire } = lighting(webgl, preset)
+    const baseline = scene.snapshot()
+    const limit = quality.lightBudget.capacity
+    if (!webgl || preset === "low") expect(limit).toBe(0)
+    else expect(limit).toBeGreaterThan(1)
+    const heal = new HolyHeal(game, 20, 30)
+    const bolts = Array.from({ length: limit + 1 }, fire)
+    expect(Boolean(heal.light)).toBe(limit > 0)
+    expect(bolts.filter((bolt) => bolt.light)).toHaveLength(Math.max(0, limit - 1))
+    expect(bolts.every((bolt) => bolt.active)).toBe(true)
+    expect(scene.snapshot()).toMatchObject({ lights: limit, tweens: limit })
+    EventBus.emit("gamestate", "idle")
+    expect(scene.snapshot()).toEqual(baseline)
+    quality.dispose()
+})
+
 it.each([1, 2])("restarts with no pending flight or blessing resources at %dx", (speed) => {
     const owner = { getEnemyTeam: () => ({ minions: {} }) } as unknown as Creature
     const listeners = EventBus.listenerCount("gamestate")
@@ -28,6 +92,7 @@ it.each([1, 2])("restarts with no pending flight or blessing resources at %dx", 
         const heal = new HolyHeal(game, 0, 0)
         scene.frame(16)
         expect(bolt.active && heal.active).toBe(true)
+        expect(bolt.light).toBeDefined()
         expect(scene.snapshot().colliders).toBeGreaterThan(0)
         if (scene === first) {
             bolt.destroy(true)

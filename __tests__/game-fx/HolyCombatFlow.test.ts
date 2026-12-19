@@ -16,6 +16,7 @@ vi.mock(
         ),
 )
 import { createCombatArena } from "../support/combatArena"
+import { fxTextures } from "../support/fxTextures"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { HolyHeal } from "../../src/game/fx/HolyHeal"
@@ -26,6 +27,13 @@ afterEach(() => {
     EventBus.emit("gamestate", "idle")
     vi.restoreAllMocks()
 })
+
+const resolution = fxTextures.get("holy_beam")!.customData.meta.resolution
+
+function expectBlessingScale(fx: HolyHeal, scale: number) {
+    expect(fx.scaleX * resolution).toBeCloseTo(scale, 10)
+    expect(fx.scaleY * resolution).toBeCloseTo(scale, 10)
+}
 
 function setup() {
     const arena = createCombatArena()
@@ -53,7 +61,10 @@ it.each([0, 1, 2, 3])("prays once per available unit (%i), including self", (cou
             .reverse()
             .map((u) => [u.x, u.y]),
     )
-    effects.forEach((f) => f.emit("animationstop"))
+    effects.forEach((f) => {
+        expectBlessingScale(f, 0.7)
+        f.emit("animationstop")
+    })
     calls.forEach((spy, i) => {
         expect(spy).toHaveBeenCalledTimes(Number(i < count))
         if (i < count) {
@@ -88,8 +99,9 @@ it.each(["front", "middle", "back"])("Lalatina: %s vow", (placement) => {
     expect(spy).toHaveBeenCalledTimes(effects.length)
     if (placement === "back") {
         expect(init).toHaveBeenCalledBefore(spy)
-        expect(spy).toHaveBeenCalledWith(expect.any(Number), { healer: lala, source: lala.abilityName })
+        expect(spy).toHaveBeenCalledWith(lala.abilityPower * 1.75, { healer: lala, source: lala.abilityName })
         expect(effects[0]).toMatchObject({ x: other.x, y: other.y })
+        expectBlessingScale(effects[0], 0.5)
     }
 })
 
@@ -107,9 +119,12 @@ it.each([...new HolyTrait([]).stages])("Holy stage %i: independent cast listener
     melo.emit("cast")
     expect(heal).toHaveBeenCalledWith(missing * values.healingFactor, { healer: melo, source: "Trait: Holy" })
     expect(effects).toHaveLength(1)
+    expectBlessingScale(effects[0], 0.5)
     expect(heal).toHaveBeenCalledBefore(init)
     melo.startCastingAbility()
     expect(effects).toHaveLength(5)
+    effects.slice(1, 4).forEach((fx) => expectBlessingScale(fx, 0.7))
+    expectBlessingScale(effects[4], 0.5)
     expect(effects.filter((f) => f.x === lala.x)).toHaveLength(3)
     trait.removeFrom(melo)
     melo.emit("cast")

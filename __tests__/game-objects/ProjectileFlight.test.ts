@@ -474,6 +474,7 @@ describe("Projectile walls", () => {
         const owner = makeOwner(scene)
         const shard = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
 
+        expect(live()).toMatchObject({ lights: 1, tweens: 1, updateHandlers: 1 })
         hitWall(shard)
 
         expect(shard.scene).toBeUndefined()
@@ -493,6 +494,7 @@ describe("Projectile walls", () => {
 
         advance(flightLimit(projectile) - 1)
         expect(projectile.active).toBe(true)
+        if (projectile instanceof Holybolt) expect(projectile.light).toBeDefined()
 
         advance(1)
         expect(scene.state).toBe("fighting")
@@ -517,6 +519,7 @@ describe("Projectile hits and trajectory", () => {
         expect(arrow.anims.isPlaying).toBe(true)
         expect(scene.projectiles.entries).toContain(arrow)
         expect(live().timers).toBeGreaterThan(shieldOnly.timers)
+        if (arrow instanceof Holybolt) expect(live().lights).toBe(shieldOnly.lights + 1)
         expect(live().colliders).toBeGreaterThan(shieldOnly.colliders)
         expect(live().gamestateListeners).toBeGreaterThan(shieldOnly.gamestateListeners)
 
@@ -543,6 +546,7 @@ describe("Projectile hits and trajectory", () => {
         expect(arrow.rotation).toBeCloseTo(Math.atan2(160, -120))
         expect(arrow.pipeline).toBe("Light2D")
         expect(arrow.body.velocity).toEqual({ x: -120, y: 160 })
+        if (arrow instanceof Holybolt) expect(arrow.light).toBeDefined()
         hit(arrow, enemy)
         expect(owner.onAttackLand).toHaveBeenCalledOnce()
         expect(live()).toEqual(clean)
@@ -711,12 +715,12 @@ describe("Projectile light under a graphics preset switch", () => {
         controller.dispose()
     })
 
-    it("Alto → Econômico mid-flight removes light, tween and update listener; the projectile keeps flying and hitting", async () => {
+    it.each([SoulKnife, Holybolt])("%s: Alto → Econômico releases light, tween and listener without interrupting flight", async (Kind) => {
         const { scene, live, hit } = makeScene()
         const controller = await attachController(scene, "high")
         const enemy = makeEnemy(100)
         const owner = makeOwner(scene, [enemy])
-        const knife = new SoulKnife(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
+        const knife = new Kind(scene as unknown as Game, 0, 0, owner as unknown as Creature).fireAtAngle(0, 0, 0)
 
         expect(live().lights).toBe(1)
         expect(live().tweens).toBe(1)

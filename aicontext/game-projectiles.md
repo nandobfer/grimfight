@@ -5,7 +5,7 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 ## Features
 
 ### Melo e luz sagrada
-`Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` preserva o círculo deslocado em coordenadas de mundo. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. O projétil recebe iluminação ambiente e não solicita luz própria.
+`Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` preserva o círculo deslocado em coordenadas de mundo. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. `Projectile.addLightEffect` solicita uma luz dourada pulsante no centro visual do disparo. A luz compartilha o orçamento dos demais efeitos e pode ser revogada durante o voo sem interromper o ataque.
 
 `HolyHeal` mostra uma bênção fixa no ponto de cada cura. Healing Prayer e o trait Holy criam a bênção após curar; o voto traseiro de Lalatina a cria antes. As curas permanecem independentes inclusive quando coincidem. `FxSprite` controla reprodução, orçamento de luz e limpeza. Interromper a animação não altera a vida do aliado.
 

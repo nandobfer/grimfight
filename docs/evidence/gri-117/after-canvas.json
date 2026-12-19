@@ -951,21 +951,27 @@
       "speed": 1,
       "peak": 11,
       "lights": 0,
-      "stepMs": 5.394444456806889
+      "used": 0,
+      "capacity": 0,
+      "stepMs": 3.110185177237899
     },
     {
       "preset": "low",
       "speed": 2,
       "peak": 15,
       "lights": 0,
-      "stepMs": 3.592857156481062
+      "used": 0,
+      "capacity": 0,
+      "stepMs": 2.9857142993382046
     },
     {
       "preset": "high",
       "speed": 1,
       "peak": 15,
       "lights": 0,
-      "stepMs": 2.2645833492279053
+      "used": 0,
+      "capacity": 0,
+      "stepMs": 1.0645833412806194
     }
   ],
   "path": [
@@ -2015,5 +2021,7 @@
     ]
   ],
   "theme": "dark-dungeon",
-  "remaining": 0
+  "remaining": 0,
+  "illumination": [],
+  "remainingLights": 0
 }

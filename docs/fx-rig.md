@@ -8,6 +8,8 @@
 
 O Arcade legado arredonda a meia largura do círculo para zero e desloca o centro em −22,4 px nos dois eixos de mundo. `HolyCombatGeometry` reproduz esse deslocamento após a aplicação da âncora e escala. A ponta gira com a velocidade e não controla o contato. Veja [comparação em combate](evidence/gri-117/README.md).
 
+Quando há vaga no orçamento WebGL, `Holybolt` ilumina o piso com uma luz dourada pulsante. `Projectile` sincroniza a luz com a posição do sprite no `update`, antes de o Arcade aplicar o deslocamento do passo em `postUpdate`. A revogação ou o descarte libera luz, tween e listener. No Canvas, no Econômico ou sem vaga, permanece o halo do atlas.
+
 ## Criar um efeito
 
 1. Crie `assets-src/fx/<id>/<id>.fx.ts` exportando `FxRigDefinition`. Veja `firehit` para um único impacto, `fireball` para loop direcional e `explosion` para fases sobrepostas. `width` e `height` são pixels do mundo; `resolution` multiplica a densidade do atlas. A âncora normalizada é o ponto colocado em `(x,y)` e a origem local dos desenhos. Oriente projéteis para a direita.
