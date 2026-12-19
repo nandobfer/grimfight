@@ -25,7 +25,10 @@ try {
         const {SAULO_GAS_RADIUS:radius,SAULO_GAS_CLOUD_DURATION_MS:life}=await import('/src/game/creature/classes/SauloPoisonGas.ts')
         const {themes}=await import('/src/game/systems/Arena/ArenaThemeRegistry.ts')
         const s=game.scene.getScene('Game'), after=label==='after', key='fx-saulo-poison-gas'
-        if(!!game.renderer.gl!==(mode==='webgl') || !s.textures.exists(key)) throw Error('renderer or atlas')
+        const legacy = !after && !s.textures.exists(key)
+        if(!!game.renderer.gl!==(mode==='webgl')) throw Error('wrong renderer')
+        if(after && (!s.textures.exists(key) || !s.textures.exists(key+'-front'))) throw Error('missing gas atlas')
+        const graphics = new Set()
         s.graphicsQuality.setPreset(mode==='canvas'?'low':'normal')
         if(mode==='webgl')s.applyArenaTheme({theme:themes[2].id,seed:42})
         for(const team of [s.playerTeam,s.enemyTeam]) for(const u of [...team.getChildren()]) team.remove(u,true,true)
@@ -87,7 +90,20 @@ try {
             }
             show(3)
             const crossing=shot(parts)
-            const layers=[1,2,3].map(mask=>{show(mask);return shot([])[0]})
+            const layers=[1,2,3,0].map(mask=>{show(mask);return shot([])[0]})
+            show(3)
+            // Compare the actual upper edge of the union with the same floor without vapor.
+            const centers=parts.map(p=>s.camera.matrix.transformPoint(p.x-s.camera.scrollX,p.y-s.camera.scrollY))
+            const extent=radius*s.camera.zoom
+            const upper=[]
+            for(let x=0;x<canvas.width;x++){
+                let top=Infinity
+                for(const p of centers){
+                    const dx=x+104+.5-p.x
+                    if(Math.abs(dx)<extent)top=Math.min(top,p.y-240-Math.sqrt(extent**2-dx**2))
+                }
+                if(Number.isFinite(top))upper.push([x,Math.ceil(top)])
+            }
             const subject=units.find(u=>u.active && parts.some(p=>Math.hypot(p.x-u.x,p.y-u.y)<30))
             const sample=parts.find(p=>Math.hypot(p.x-subject.x,p.y-subject.y)<30)
             const entry=owners.flatMap(o=>[...o.gasFx.entries.values()]).find(e=>e[0].sprite===sample)
@@ -106,7 +122,7 @@ try {
                 const v=pairs.map(p=>p[m]).sort((a,b)=>a-b)
                 return {mean:v.reduce((a,b)=>a+b)/v.length,median:median(v),p95:v[22],p99:v[23],delta:median(pairs.map(p=>p[m]-p[0]))}
             })
-            return {step,count:parts.length,preset:'low',depth,order,stats,pairs}
+            return {step,count:parts.length,preset:'low',depth,order,stats,pairs,upper}
         }
         units.forEach((u,i)=>{
             if(i>=3)u.withTargetUpdate=u.newTarget=()=>{}
@@ -149,8 +165,13 @@ try {
                 const counts=collectGameCounts(s)
                 resources.push([step,clouds.length,parts.length,...['updateListeners','timers','tweens','lights','physicsBodies'].map(k=>counts[k].value)])
             }
-            if(parts.length!==clouds.length)throw Error('cloud mismatch '+step)
+            if(!legacy && parts.length!==clouds.length)throw Error('cloud mismatch '+step)
             for(const owner of owners)for(const cloud of owner.gasClouds){
+                if(legacy){
+                    if(!cloud.graphic?.active || !s.perRoundFx.contains(cloud.graphic))throw Error('missing legacy graphic '+step)
+                    graphics.add(cloud.graphic)
+                    continue
+                }
                 const entry=owner.gasFx.entries.get(cloud)
                 const {sprite}=after?entry[0]:entry
                 if(after){
@@ -179,7 +200,8 @@ try {
         }
         if(!events.length || !peak || owners.some(u=>u.gasClouds.length))throw Error('combat or expiry')
         s.disposeRoundResources()
-        if(s.children.list.some(o=>o.texture?.key===key))throw Error('leak')
+        if(legacy && (graphics.size!==emissions.length || [...graphics].some(g=>g.scene || s.perRoundFx.contains(g))))throw Error('legacy graphic mismatch or leak')
+        if(s.children.list.some(o=>o.texture?.key===key || o.texture?.key===key+'-front'))throw Error('leak')
         const requests=performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(x=>x.includes('/particles/rig/saulo-'))
         const metrics=samples[0].map((_,i)=>{
             const v=samples.map(row=>row[i]).sort((a,b)=>a-b)
@@ -190,7 +212,7 @@ try {
     },{label,mode})
     const path=`/out/${label}-${mode}`
     if(data.coverage){
-        const names=['isolated','isolated-radius','crossing','crossing-radius','back','front','both']
+        const names=['isolated','isolated-radius','crossing','crossing-radius','back','front','both','hidden']
         data.coverage.forEach((f,i)=>writeFileSync(`/out/${names[i]}.png`,Buffer.from(f,'base64')))
         delete data.coverage
         console.log(data.peakCost)

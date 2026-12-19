@@ -20,19 +20,26 @@ export const sauloPoisonGas: FxRigDefinition = {
     anchor: { x: 0.5, y: 0.5 },
     orientation: "radial",
     palette: poison,
-    defs: gasDefs,
+    defs: p => `${gasDefs(p)}
+        <filter id="edgeDrift">
+            <feTurbulence type="fractalNoise" baseFrequency=".085" numOctaves="3" seed="134" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+            <feGaussianBlur stdDeviation="1"/>
+        </filter>`,
     clip: {
         count: 20, fps: 20, loop: false,
         phases: [["emission", 0], ["expansion", .08], ["hold", .28], ["dissipation", .78]],
     },
     layers: [{
         id: 'fragments',
-        opacity: [[0, .2], [.55, .19], [.78, .18], [.95, .12], [1, 0]],
-        draw: (t, random) => `<g filter="url(#drift)">${Array.from({length: 32}, (_, i) => {
+        opacity: [[0, .22], [.55, .2], [.78, .19], [.95, .13], [1, 0]],
+        draw: (t, random) => `<g filter="url(#edgeDrift)">${Array.from({length: 36}, (_, i) => {
             const phase = random() * 6 + t * 5
-            const angle = i * 360 / 32 + 6 * Math.sin(phase)
-            const offset = r * (.58 + random() * .22 + .05 * Math.cos(phase))
-            return `<ellipse transform="rotate(${angle})" cx="${offset}" rx="${9 + Math.sin(phase)}" ry="${8 + 6 * random()}" fill="url(#smoke)"/>`
+            const angle = i * 10 + 3 * Math.sin(phase)
+            // Let neighboring wisps reach the edge at different times, with gaps between their tips.
+            const offset = r * (.73 + random() * .105 + .025 * Math.cos(phase))
+            const density = .74 - .26 * Math.sin(t * 2 + angle * Math.PI / 90)
+            return `<ellipse transform="rotate(${angle})" cx="${offset}" rx="${10 + Math.sin(phase)}" ry="${10 + 5 * random()}" opacity="${density}" fill="url(#veil)"/>`
         }).join('')}</g>`,
     }, {
         id: 'vapor',

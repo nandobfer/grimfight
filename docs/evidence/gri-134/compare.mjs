@@ -4,7 +4,7 @@ import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const dir = process.argv[2] ?? '/tmp/opencode/gri134-v3'
-const output = name => fileURLToPath(new URL(`v3/${name}`, import.meta.url))
+const output = name => process.argv[4] ? `${process.argv[4]}/${name}` : fileURLToPath(new URL(`v3/${name}`, import.meta.url))
 const summary = {}
 for (const mode of process.argv[3] ? [process.argv[3]] : ['canvas', 'webgl']) {
     const traces = await Promise.all(['before','after'].map(async label =>
@@ -16,6 +16,25 @@ for (const mode of process.argv[3] ? [process.argv[3]] : ['canvas', 'webgl']) {
     }
     const gas = after.events.filter(row => row[3] === 'Poison Gas')
     assert.ok(gas.length)
+    if(mode === 'canvas' && after.peakCost?.upper){
+        // Sample the first four pixels inside the upper envelope without the diagnostic strokes.
+        const {upper} = after.peakCost
+        const [hidden,both] = await Promise.all(['hidden','both'].map(name =>
+            sharp(`${dir}/${name}.png`).removeAlpha().raw().toBuffer({resolveWithObject:true})))
+        let visible = 0
+        for(const [x,y] of upper){
+            let green = 0
+            for(let j=0;j<4;j++){
+                const i = ((y+j)*both.info.width+x)*3+1
+                green += both.data[i]-hidden.data[i]
+            }
+            if(green/4 >= 10)visible++
+        }
+        // The rear plane may be occluded by units and HUD. Require broad coverage despite that.
+        assert.ok(visible >= upper.length * .7 && visible > 0, `upper vapor ${visible}/${upper.length}`)
+        after.peakCost.upperCoverage = { visible, columns: upper.length }
+        delete after.peakCost.upper
+    }
     const stats = ({peak,peakObjects,requests,metrics,resources,peakCost}) => ({peak,peakObjects,requests,metrics,resources,peakCost})
     summary[mode] = { frames: after.route.length, emissions: after.emissions.length, hits: after.events.length,
         gasHits: gas.length, gasDamage: gas.reduce((sum,row)=>sum+row[5],0), before: stats(before), after: stats(after) }

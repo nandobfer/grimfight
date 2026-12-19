@@ -414,11 +414,11 @@
       "h": 179
     },
     "saulo-poison-gas": {
-      "rgba": 602040,
-      "png": 289751,
+      "rgba": 658720,
+      "png": 328565,
       "json": 8143,
-      "w": 435,
-      "h": 346
+      "w": 460,
+      "h": 358
     },
     "saulo-poison-gas-front": {
       "rgba": 145488,
@@ -428,5 +428,5 @@
       "h": 84
     }
   },
-  "runtimeRgba": 37529284
+  "runtimeRgba": 37585964
 }
