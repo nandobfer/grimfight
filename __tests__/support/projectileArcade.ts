@@ -31,11 +31,19 @@ const parseAtlas = require("phaser/src/textures/parsers/JSONHash.js") as (
 ) => void
 const AnimationManager = require("phaser/src/animations/AnimationManager.js") as typeof Phaser.Animations.AnimationManager
 
-export function projectileScene(key: string, atlas: { meta: { size: { w: number; h: number } } }, webgl = true) {
+type Atlas = { meta: { size: { w: number; h: number } } }
+function loadTexture(key: string, atlas: Atlas) {
     const texture = new Texture({} as Phaser.Textures.TextureManager, key, [])
     texture.source.push({ width: atlas.meta.size.w, height: atlas.meta.size.h } as Phaser.Textures.TextureSource)
     parseAtlas(texture, 0, atlas)
-    const textures = { get: () => texture, exists: () => true, getFrame: (_key: string, frame: string) => texture.get(frame) }
+    return texture
+}
+
+export function projectileScene(key: string, atlas: Atlas, webgl = true, extra: Record<string, Atlas> = {}) {
+    const texture = loadTexture(key, atlas)
+    const others = new Map(Object.entries(extra).map(([name, data]) => [name, loadTexture(name, data)]))
+    const get = (name: string) => others.get(name) ?? texture
+    const textures = { get, exists: () => true, getFrame: (name: string, frame: string) => get(name).get(frame) }
     const events = new EventEmitter()
     const anims = new AnimationManager({ events, textures } as unknown as Phaser.Game)
     events.emit("boot")

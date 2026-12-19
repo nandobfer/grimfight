@@ -326,6 +326,9 @@ O tornado mantém a direção do disparo e atinge cada inimigo elegível uma ún
 As fórmulas puras do dado, do gatilho do furacão, do dano escalado e da chance efetiva de crítico ficam em `src/game/creature/classes/IagoDice.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Edno
+
+`EdnoSpectralShield` fixa a pilha na orientação e posição da conjuração. `EdnoSpectralShieldFx` usa o atlas compartilhado de `ednoVisuals` com fases defasadas por índice. O dano desgasta a proteção pessoal, e a zona continua interceptando mesmo quando ela se esgota. Nenhuma barreira é consumida por disparo. A vida lógica da égide independe dos sprites e termina também no descarte direto da rodada.
+
 Edno é um personagem jogável registrado como `edno`, ligado às identidades de destino e resistência colossal. Ele usa atlas e portrait do rig, luta corpo a corpo com um escudo lendário e atua como tanque de linha de frente.
 
 Ao conjurar, Edno ergue uma égide espectral e rola um dado de destino de poucas faces. Cada ponto sorteado conjura um escudo espectral largo e fino à sua frente, empilhado um na frente do outro, e concede a Edno um escudo temporário proporcional ao valor sorteado e à própria vida máxima. A trait `Destiny` aplica sua rolagem de múltiplas tentativas ao mesmo dado, tornando faces altas mais prováveis conforme a composição.
