@@ -307,7 +307,14 @@
       "json": 5149,
       "w": 278,
       "h": 210
+    },
+    "flaming-orb": {
+      "rgba": 202368,
+      "png": 60066,
+      "json": 9200,
+      "w": 186,
+      "h": 272
     }
   },
-  "includingTorch": 32632728
+  "runtimeRgba": 30280280
 }

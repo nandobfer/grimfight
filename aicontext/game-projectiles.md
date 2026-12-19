@@ -72,7 +72,9 @@ Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam
 ### Fire Atlases
 `Fireball`, `FireHit` e `Explosion` usam o FX Rig (`docs/fx-rig.md`, `pnpm atlas:fx`). `EffectVisualRegistry` centraliza o preload e a reprodução. `FireCombatGeometry` mantém os corpos no mundo independentes do recorte e da resolução. A Fireball acompanha a velocidade; FireHit apenas indica contato. A Megumin captura o alvo antes do dano direto; `ExplosionDamageWindow` exclui esse alvo, deduplica secundários entre grupos por conjuração e fecha a colisão pelo relógio de combate. Fumaça pode continuar sem dano; interrupção encerra tudo.
 
-`FireTextures.ts` descreve as sequências históricas CraftPix. O `Preloader` mantém `fx-torch` para os orbes do Banguela (`FireEffect`).
+`Fireball` aceita uma escala visual por instância. Ela multiplica a escala do atlas antes de `applyFireBounds`, mantendo o corpo centrado no núcleo e com dimensões mundiais constantes. Banguela usa uma escala menor nos dois disparos; os demais consumidores mantêm a escala original.
+
+`FireTextures.ts` descreve as sequências históricas CraftPix. Com a retirada das tochas fixas e a migração do último consumidor, `fx-torch` saiu da pré-carga. Banguela usa `fireVisuals.flamingOrb` na preparação sem física. O projétil oculto fornece a luz opcional e assume o voo na mesma âncora quando o timer autoriza o lançamento.
 
 Os frames originais ficam em `assets-src/` e nunca entram no bundle nem na carga do jogo. `pnpm atlas:fire` (`scripts/build-fire-atlases.ts`, com sharp) reduz cada frame inteiro, apara a transparência, junta frames idênticos, empacota uma página por sequência em `public/assets/particles/fire/` e falha se a soma RGBA das páginas passar do orçamento definido em `scripts/fire-atlas/budget.ts`. `pnpm atlas:fire --check` confere se os arquivos commitados batem com o gerador. Detalhes em `docs/fire-atlases.md`.
 

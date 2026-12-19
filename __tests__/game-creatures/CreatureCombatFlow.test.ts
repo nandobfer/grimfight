@@ -47,6 +47,17 @@ function ranged(arena: CombatArena, x = 0, y = 0, id = `archer-${Math.random()}`
     return noCasts(arena.addPlayer(new Archer(arena.scene, id), x, y))
 }
 
+it("keeps default basic feedback and respects resolved blocks", () => {
+    const arena = createCombatArena()
+    const attacker = ranged(arena)
+    const victim = melee(arena, 42, 0)
+    const fx = vi.spyOn(arena.scene, "onHitFx")
+    victim.takeDamage(1, attacker, "normal", false, true, "Attack", "basic-attack")
+    expect(fx).toHaveBeenLastCalledWith("normal", victim.x, victim.y, victim)
+    victim.takeDamage(0, attacker, "normal", false, true, "Attack", "basic-attack")
+    expect(fx).toHaveBeenLastCalledWith("block", victim.x, victim.y, victim)
+})
+
 function summonFor(arena: CombatArena, master: Creature) {
     const summon = noCasts(arena.record(Summon.summon("skeleton", master)))
     summon.refreshStats()
