@@ -1,5 +1,33 @@
 # GRI-135 · Maricuri
 
+## V2 · Vapor sem marcação de área
+
+[Comparação animada em tamanho real](v2/combat.webp): `0b5f5745` à esquerda, v2 à direita. [Centro claro](v2/light-32.png) · [parede](v2/after-64.png) · [canto](v2/light-64.png) · [sobreposição e recast](v2/after-110.png). [Folha 1×](v2/maricuri-gas-cloud-1.png) · [4×](v2/maricuri-gas-cloud-4.png).
+
+| Referência de acabamento | Acid Flask | Alchemical Detonation | Dissipação |
+|---|---|---|---|
+| ![Saulo](../gri-134/v4/v4-both.png) | ![Pequena](v2/isolated-4.png) | ![Grande](v2/isolated-16.png) | ![Final](v2/isolated-24.png) |
+
+O gás usa os volumes e a turbulência offline do Saulo. Saíram os três traçados, a base em disco e o recorte circular. As bolhas continuam dentro do vapor. Na primeira passagem, as nuvens sobrepostas escondiam os esqueletos; reduzi a opacidade das massas e mantive as pontas próximas ao raio nominal. Cada nuvem continua com um sprite, sem luz própria ou sorteio adicional no jogo.
+
+**[Cobertura por quadro](v2/coverage.json).** `measureGas` amostra 180 direções a partir do centro. A ponta é a última amostra de alfa acima de 8 ligada ao corpo (até um pixel de intervalo). Nos 18 quadros, 80–87,8% das direções alcançaram pelo menos 90% do raio. A média de alfa na faixa externa ficou entre 37 e 42, contra 132–137 no núcleo. Nenhum pico estreito de alfa se repetiu ao longo de uma circunferência. `MaricuriVisuals.test.ts` aplica seis alterações em cópias dos pixels e exige que a validação rejeite o tracejado, o anel contínuo, o disco uniforme, o corte abrupto, o encolhimento e os pontos regulares.
+
+**Dissipação.** [Canvas](v2/isolated-canvas.json) e [WebGL](v2/isolated-webgl.json) coincidiram nas 181 amostras por lançamento, alfa de 0,90 a 0,42 em ordem decrescente até a remoção natural. [Quadro WebGL](v2/webgl.png). O cenário `isolated` mede apenas apresentação.
+
+**Combate.** `compare.mjs` confirmou 88 eventos de dano e 416 posições idênticas por renderizador, inclusive na repetição e sem orçamento de luz. Zero sprites restantes após o reset. A simulação e o encaminhamento do dano descritos na v1 permaneceram intactos. As execuções concorrentes em SwiftShader tiveram tempos altos no preset Alto (355–486 ms por passo na v2); não servem para aferir FPS em GPU física.
+
+**Custos.** A página passou de 374 × 746 para 364 × 735. O PNG passou de 566.255 para 635.958 bytes. A memória RGBA caiu de 1.116.016 para 1.070.160 bytes, e o catálogo de 40.568.316 para 40.522.460 bytes. A referência de 30 MiB já era excedida. Nenhuma textura adicionada ou retirada e nenhum outro atlas alterado.
+
+**Reprodução da v2.** Use a função `capture` da seção Reprodução abaixo com os scripts atuais. Sirva `0b5f5745` para `before` e a v2 para `after`, `repeat`, `unlit` e `light`. Para comparar o canto, rode também `capture light canvas` na referência em uma pasta separada. Os registros [anterior](v2/before-light-canvas.json) e [atual](v2/light-canvas.json) coincidiram nos 70 eventos e nas 416 posições. Com a v2 servida:
+
+```sh
+capture isolated canvas
+capture isolated webgl
+pnpm exec node "$SCRIPTS/v2/coverage.mjs" "$CAPTURES/coverage.json"
+```
+
+## V1 · Migração de Graphics para atlas (histórico)
+
 Referência: `7cb9c1e7` (origin/main com Saulo). Resultado: árvore da GRI-135. Na [comparação animada](combat.webp), a esquerda mostra Graphics e a direita mostra o FX Rig. Recortes de 512 × 384 sem zoom, na Masmorra. Sequência: dois tamanhos no centro, parede em velocidade dupla e sobreposição com recast. As nuvens anteriores persistem na passagem entre cenários. No Templo Celestial: [centro](light-32.png) e [canto](light-64.png).
 
 | Peça | Folhas de contato | RGBA (bytes) |

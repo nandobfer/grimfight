@@ -93,6 +93,30 @@ const { frames, ...data } = await page.evaluate(async ({mode,label}) => {
     const tick = () => game.step(time += 1000/60,1000/60)
     for(let i=0;i<8;i++) tick()
     const left = s.arena.gridBounds.left
+    if (label === 'isolated') {
+        // One cloud at a time, from formation until natural expiry, with no overlap.
+        for (const caster of [small, large]) {
+            destination = {x: 380, y: 326}
+            a.body.reset(380, 326)
+            if (caster === small) small.landAttack()
+            else large.castAbility()
+            const alpha = []
+            for (let i = 0; live().length && i < 600; i++) {
+                tick()
+                const cloud = live().find(o => o.texture.key.includes('gas-cloud'))
+                if (!cloud) continue
+                alpha.push(cloud.alpha)
+                if (alpha.length === 1 || alpha.length % 15 === 0) {
+                    crop.getContext('2d').drawImage(game.canvas,-124,-134)
+                    frames.push(crop.toDataURL().split(',')[1])
+                }
+            }
+            if (live().length || !alpha.length || alpha.at(-1) >= alpha[0] || alpha.some((a,i) => i && a > alpha[i-1])) throw Error('fade')
+            samples.push({caster:caster.id,alpha})
+        }
+        s.resetFloor()
+        return {frames,events,samples,path,remaining:live().length}
+    }
     for(const [preset,speed] of [['normal',1],['low',2],['high',1]]) {
         s.graphicsQuality.setPreset(preset)
         if (label==='unlit') s.graphicsQuality.lightBudget.setLimit(0)

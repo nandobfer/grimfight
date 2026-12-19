@@ -1,4 +1,4 @@
-// Radius of the centerline of the rim, relative to the untrimmed frame.
+// Nominal vapor reach relative to the untrimmed frame, independent of individual wisps.
 export const GAS_RADIUS_RATIO = 60 / 128
 
 export function gasScale(radius: number, logicalWidth: number, resolution: number) {

@@ -4,7 +4,7 @@
 
 `maricuriVisuals` registra dois frascos (`throw`), duas rupturas (`burst`) e um gás periódico (`flow`). Os clipes são compartilhados; `MaricuriFlaskFx` amostra voo e preparação pelo marco `prime`, depois troca a textura no mesmo sprite. A ruptura tem resolução própria. A posição no mundo vem do lançamento, inclusive durante a preparação. O Phaser restaura o deslocamento dos quadros recortados.
 
-`MaricuriGasCloudFx` amostra o vapor pela idade da área com defasagem determinística por posição. O filete fica em `GAS_RADIUS_RATIO` da largura original, escalado pelo raio real da nuvem. Os brilhos estão nos atlas. Os efeitos funcionam sem luz, física ou reprodução automática. [Comparação, custos e reprodução](evidence/gri-135/README.md).
+`MaricuriGasCloudFx` amostra o vapor pela idade da área com defasagem determinística por posição. `GAS_RADIUS_RATIO` referencia o alcance nominal na largura original, escalado pelo raio real. A densidade cai nas pontas irregulares do vapor. Como no gás do Saulo, a turbulência é aplicada durante a exportação; o jogo usa um sprite por nuvem, sem marcador de área. Os brilhos estão nos atlas. [Comparação, custos e reprodução](evidence/gri-135/README.md).
 
 ## Saulo — Poison Gas (GRI-134)
 

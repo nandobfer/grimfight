@@ -143,6 +143,8 @@ O visual de Nala vem do atlas do rig de criaturas (`characters/nala.{png,json}`,
 
 ### Maricuri
 
+As duas nuvens compartilham o atlas de vapor alquímico. A fumaça se desfaz em pontas difusas, sem linhas ou partículas demarcando o alcance. A silhueta varia ao longo do loop; a elegibilidade continua definida pela distância ao centro.
+
 `MaricuriFlaskThrow` conserva origem, destino e relógio da detonação. `MaricuriGasCloud` consome o tempo ativo restante antes de expirar, reavalia a área circular inclusiva e aplica `Dot` independentes. Os sprites amostrados em `MaricuriFlaskFx` e `MaricuriGasCloudFx` podem desaparecer sem cancelar esses processos. A morte da dona preserva os efeitos lançados. Descarte de rodada, atualização de atributos, destruição da dona ou fim da cena liberam os controladores, seus ouvintes e os sprites restantes. Ver `docs/evidence/gri-135/README.md`.
 
 Maricuri é uma personagem jogável registrada como `maricuri`, ligada às traits `Poisoner` e `Sorcerer`. A alquimista usa o atlas do rig e o portrait do repouso frontal. Os frascos na mão e os brilhos do rig fazem parte da pose: a classe lança o frasco pequeno no impacto do ataque e o grande na entrada da conjuração, inclusive no recast.
