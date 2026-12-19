@@ -103,21 +103,29 @@ class Dummy extends Monster {
     }
 }
 
-/** A fight scene: a grid that maps y to rows (draw order), timers that never fire, particle bursts recorded. */
+/** Record actual atlas emissions, independently of the victim's blood particles. */
 function arena() {
-    const bursts: { x: number; y: number }[] = []
+    const bursts: Phaser.GameObjects.Sprite[] = []
     const { scene, anims } = createCreatureScene({
         state: "fighting",
-        grid: permissive({ worldToCell: (_x: number, y: number) => (y < 0 ? null : { row: rowOf(y), col: 1 }), getBandForRow: () => null, updateCharacterCount() {} }),
-        add: permissive({
-            particles: (x: number, y: number) => {
-                bursts.push({ x, y })
-                return permissive({ explode() {}, destroy() {} })
-            },
+        grid: permissive({
+            worldToCell: (_x: number, y: number) => (y < 0 ? null : { row: rowOf(y), col: 1 }),
+            getBandForRow: () => null,
+            updateCharacterCount() {},
         }),
+        events: new Phaser.Events.EventEmitter(),
         time: permissive({ timeScale: 1, delayedCall: () => permissive({ remove() {} }) }),
         onHitFx() {},
     })
+    const sprite = scene.add.sprite
+    scene.add.sprite = (x, y, key, frame) => {
+        const fx = sprite.call(scene.add, x, y, key, frame)
+        if (typeof key === "string" && key.startsWith("fx-shadow-step")) {
+            fx.texture.key = key
+            bursts.push(fx)
+        }
+        return fx
+    }
     const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
     playerTeam.activeTraits = []
     const enemyTeam = new CreatureGroup(scene, true)
@@ -143,7 +151,9 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         const visual = CreatureVisualRegistry.get("mordred")
         expect(visual).toBeInstanceOf(JsonAtlasCreatureVisualDefinition)
         const loaded: string[] = []
-        visual!.preload({ load: { atlas: (_key: string, texture: string) => loaded.push(texture), json: () => undefined } } as unknown as Phaser.Scene)
+        visual!.preload({
+            load: { atlas: (_key: string, texture: string) => loaded.push(texture), json: () => undefined },
+        } as unknown as Phaser.Scene)
         expect(loaded[0].split("?")[0]).toBe(migration.texturePath)
         expect(loaded[0]).not.toContain("characters/mordred.png")
     })
@@ -164,7 +174,9 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         { reason: "missing the animations object", data: { frames: atlas.frames } },
     ])("fails explicitly when the loaded atlas metadata is $reason", ({ data }) => {
         const { scene } = createCreatureScene({ cache: { json: { get: () => data } } })
-        expect(() => CharacterRegistry.create("mordred", scene, "mordred-invalid")).toThrow('Atlas animation metadata not found for "mordred"')
+        expect(() => CharacterRegistry.create("mordred", scene, "mordred-invalid")).toThrow(
+            'Atlas animation metadata not found for "mordred"'
+        )
     })
 
     it("Shadow Step: smoke where he leaves and where he lands, behind the farthest enemy, hit, facing it and drawn on its row at once", () => {
@@ -185,12 +197,65 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         expect(near.health).toBe(health.near)
 
         expect(bursts).toHaveLength(2)
-        expect(bursts[0]).toEqual(start)
-        expect(bursts[1]).toEqual({ x: mordred.x, y: mordred.y })
+        expect(bursts[0]).toMatchObject({ ...start, texture: { key: "fx-shadow-step-departure" } })
+        expect(bursts[1]).toMatchObject({ x: mordred.x, y: mordred.y, texture: { key: "fx-shadow-step-arrival" } })
 
         expect(mordred.facing).toBe(facingFromAngle(Math.atan2(far.y - mordred.y, far.x - mordred.x)))
         expect(mordred.depth).toBe(rowOf(mordred.y))
         expect(mordred.casting).toBe(false)
+    })
+
+    it("regenerates for two independent casts with the actual wall-clamped landing", () => {
+        const { scene, mordred, addEnemy, bursts } = arena()
+        const enemy = addEnemy(5 * CELL, 5 * CELL)
+        enemy.facing = "up"
+        scene.arenaBounds = { left: 0, top: 0, right: enemy.x, bottom: enemy.y }
+        const begin = mordred.startCastingAbility.bind(mordred)
+        const start = vi.spyOn(mordred, "startCastingAbility").mockImplementation(() => {
+            expect(mordred.mana).toBe(mordred.maxMana)
+            begin()
+        })
+        const published = vi.fn()
+        scene.events.on("creature-cast", published)
+        const mana: number[] = []
+        const original = mordred.castAbility.bind(mordred)
+        vi.spyOn(mordred, "castAbility").mockImplementation(() => {
+            mana.push(mordred.mana)
+            original()
+        })
+        const hit = vi.spyOn(enemy, "takeDamage")
+        for (let i = 0; i < 2; i++) {
+            const hp = enemy.health
+            const from = { x: mordred.x, y: mordred.y }
+            const remaining = ((mordred.maxMana - mordred.mana) * 1000) / mordred.manaPerSecond
+            mordred.regenMana(remaining - 1)
+            expect(start).toHaveBeenCalledTimes(i)
+            mordred.regenMana(2)
+            expect(mana[i]).toBe(0)
+            expect(hit).toHaveBeenCalledTimes(i + 1)
+            expect(published).toHaveBeenCalledTimes(i + 1)
+            expect(published.mock.calls[i][0]).toBe(mordred)
+            expect(enemy.health).toBeLessThan(hp)
+            expect(mordred.y).toBeLessThanOrEqual(enemy.y)
+            expect(bursts[2 * i]).toMatchObject(from)
+            expect(bursts[2 * i + 1]).toMatchObject({ x: mordred.x, y: mordred.y })
+        }
+        expect(new Set(bursts).size).toBe(4)
+        scene.events.off("creature-cast", published)
+    })
+
+    it("drops enemy targets even when no enemy can be selected", () => {
+        const { mordred, addEnemy, bursts } = arena()
+        const enemy = addEnemy(CELL, CELL)
+        enemy.target = mordred
+        enemy.canBeTargeted = false
+        const start = [mordred.x, mordred.y, enemy.health]
+        mordred.castAbility()
+        expect(enemy.target).toBeUndefined()
+        expect(mordred.canBeTargeted).toBe(false)
+        expect(mordred.casting).toBe(false)
+        expect([mordred.x, mordred.y, enemy.health]).toEqual(start)
+        expect(bursts).toHaveLength(0)
     })
 
     it("Shadow Step onto the first board row draws him on row 0 at once, not on the row he left", () => {
@@ -244,7 +309,12 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
         expect(impact).toBeGreaterThan(2)
         const hits: number[] = []
         let ended = 0
-        mordred.onAnimationFrame(before, impact, () => hits.push(sprite.frame), () => (ended += 1))
+        mordred.onAnimationFrame(
+            before,
+            impact,
+            () => hits.push(sprite.frame),
+            () => (ended += 1)
+        )
         sprite.advanceTo(2)
 
         mordred.castAbility()
@@ -302,22 +372,31 @@ describe("Mordred on his rig atlas (GRI-47)", () => {
             while (timeline.end < 0 && clock.now < 10_000) {
                 clock.step(STEP)
                 // Mana fills mid wind-up: one frame before the impact, a few steps into it.
-                if (trigger === "before the impact" && !timeline.turnedTo && clock.state.currentFrame!.index === impact - 1 && clock.state.accumulator >= 2 * STEP) cast()
+                if (
+                    trigger === "before the impact" &&
+                    !timeline.turnedTo &&
+                    clock.state.currentFrame!.index === impact - 1 &&
+                    clock.state.accumulator >= 2 * STEP
+                )
+                    cast()
             }
             return { ...timeline, impact }
         }
 
-        it.each<Trigger>(["before the impact", "inside the impact"])("cast %s: the turned strike lands and ends exactly when the same strike would without the teleport", (trigger) => {
-            const plain = strikeTimeline("none")
-            const turned = strikeTimeline(trigger)
+        it.each<Trigger>(["before the impact", "inside the impact"])(
+            "cast %s: the turned strike lands and ends exactly when the same strike would without the teleport",
+            (trigger) => {
+                const plain = strikeTimeline("none")
+                const turned = strikeTimeline(trigger)
 
-            expect(plain.impacts).toHaveLength(1)
-            expect(plain.end).toBeGreaterThan(plain.impacts[0])
-            expect(turned.facing).not.toBe("right")
-            expect(turned.turnedTo).toBe(creatureAnimationKey("mordred", "attacking1", turned.facing))
-            expect(turned.impacts).toEqual(plain.impacts)
-            expect(turned.end).toBe(plain.end)
-        })
+                expect(plain.impacts).toHaveLength(1)
+                expect(plain.end).toBeGreaterThan(plain.impacts[0])
+                expect(turned.facing).not.toBe("right")
+                expect(turned.turnedTo).toBe(creatureAnimationKey("mordred", "attacking1", turned.facing))
+                expect(turned.impacts).toEqual(plain.impacts)
+                expect(turned.end).toBe(plain.end)
+            }
+        )
     })
 
     it("repeated Mordreds share one texture and one set of animations", () => {

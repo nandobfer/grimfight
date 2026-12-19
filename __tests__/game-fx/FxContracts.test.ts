@@ -2,7 +2,7 @@ import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, shadowStepVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -85,6 +85,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
+    expect(requests().filter(([, key]) => key === "blood")).toEqual([["image", "blood", "particles/blood.png"]])
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
     for (const retired of ["thunder", "wind", "wind2", "purple_channeling"]) {
@@ -116,6 +117,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(fireVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(ragnarosVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(nalaVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(shadowStepVisuals).map(v => [v.textureKey, v.id]),
         [iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual.id],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
@@ -139,6 +141,7 @@ it.each([
     ...Object.values(chichiVisuals),
     ...Object.values(ragnarosVisuals),
     ...Object.values(nalaVisuals),
+    ...Object.values(shadowStepVisuals),
     iagoWhirlwindVisual,
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))

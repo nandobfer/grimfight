@@ -434,6 +434,20 @@
       "w": 234,
       "h": 167
     },
+    "shadow-step-departure": {
+      "rgba": 598496,
+      "png": 168901,
+      "json": 5287,
+      "w": 1268,
+      "h": 118
+    },
+    "shadow-step-arrival": {
+      "rgba": 655936,
+      "png": 146279,
+      "json": 4434,
+      "w": 592,
+      "h": 277
+    },
     "iago-whirlwind": {
       "rgba": 586976,
       "png": 217272,
@@ -442,5 +456,5 @@
       "h": 442
     }
   },
-  "runtimeRgba": 39069796
+  "runtimeRgba": 40324228
 }
