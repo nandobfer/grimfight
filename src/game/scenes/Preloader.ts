@@ -7,7 +7,6 @@ import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
-import { DarkCleave } from "../objects/Projectile/DarkCleave"
 
 export class Preloader extends Scene {
     constructor() {
@@ -36,7 +35,6 @@ export class Preloader extends Scene {
         MonsterRegistry.preloadVisuals(this)
         this.loadExtraSprites()
         EffectVisualRegistry.preload(this)
-        DarkCleave.preload(this)
         this.loadParticles()
         this.loadItems()
     }
