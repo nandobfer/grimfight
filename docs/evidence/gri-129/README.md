@@ -1,5 +1,39 @@
 # Fire Ray da Yue — GRI-129
 
+## Cache das arenas
+
+Na revisão `da7b3f48`, simular as duas entradas de cache da masmorra anteriores à GRI-173 interrompeu `Game.createBackground()` com `Peça inválida em dark-dungeon: shop/shop-base`. O carregador já tinha encerrado e o menu desaparecido. As cinco amostras do canvas saíram pretas. No mesmo build, com arquivos atuais, a partida abriu. O teste reproduz a incompatibilidade em um navegador isolado; não acessa o cache do jogador.
+
+| Mesmo cenário em Chromium móvel | Resultado |
+| --- | --- |
+| [Antes](arena-cache-before.png) | Sem personagem inicial nem botão de combate |
+| [Depois](arena-cache-after.png) | Personagem, inimigos, loja, taverna, baú e botão de combate visíveis |
+
+O PNG e o JSON de cada tema agora recebem `?v=` do build. Dois builds de produção servidos localmente com o `nginx.conf` do projeto usaram `mxuecw3i` e `mxueke1p`. No segundo, sair e continuar recuperou o mesmo ID de personagem; sair e iniciar outra masmorra gerou um novo ID. A validação das peças permanece ativa.
+
+Os oito cenários passaram: Canvas com toque e WebGL com clique, cada um com o par antigo, apenas uma das partes antigas (PNG ou JSON) e cache limpo. Cada partida solicitou os oito arquivos versionados com HTTP 200. Nos dois controles sem interceptação, continuar após recarregar reutilizou os oito arquivos sem transferência. Os testes detectaram as cinco mutações de versão (ausente em ambos, só PNG, só JSON, versões divergentes ou um tema excluído). A reprodução anterior confirmou a falha com o par antigo.
+
+Passaram 969 testes Vitest de arena, inventário, FX, personagens e regressão de combate, além de `pnpm atlas:arenas --check` e `pnpm atlas:fx --check`. A repetição de `combat-check.mjs` em Canvas e WebGL preservou as conjurações e os acertos de `combat-after.json`, inclusive os seis acertos da Yue e a descarga letal. Nenhum efeito restou no grupo após a limpeza.
+
+### Reprodução
+
+Em uma pasta temporária com Playwright e Chromium disponíveis, copie `arena-cache-check.mjs`. Extraia o par histórico a partir da raiz do repositório, substituindo `$DEST` pela pasta temporária:
+
+```sh
+git archive 4d5251b4^ public/assets/arenas/dark-dungeon.json public/assets/arenas/dark-dungeon.png | tar -x --strip-components=3 -C "$DEST"
+```
+
+Dentro dessa pasta, execute em sequência contra o build anterior e o corrigido, servidos com nginx:
+
+```sh
+pnpm exec node arena-cache-check.mjs before "$URL_ANTERIOR"
+pnpm exec node arena-cache-check.mjs after "$URL_CORRIGIDA"
+```
+
+O roteiro entrega arquivos antigos apenas para URLs sem versão. Os casos com roteamento simulam a resposta do cache antigo para o par, só PNG ou só JSON. O caso limpo desliga a interceptação e mede a reutilização real pelo navegador ao continuar. [Resultados e URLs](arena-cache-results.json).
+
+## Combate da Yue
+
 À esquerda, `b9073ad5`; à direita, a composição de três atlas. Recortes de 440 × 400 por lado, sem redimensionar o tabuleiro. Os WebP mostram cada quadro por 50 ms para facilitar a inspeção. A simulação avança a 60 Hz.
 
 | Cenário | WebGL (SwiftShader) | Canvas |

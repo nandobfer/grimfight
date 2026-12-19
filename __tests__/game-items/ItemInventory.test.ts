@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import { themes } from "../../src/game/systems/Arena/ArenaThemeRegistry"
 import {
     INVENTORY_CATEGORIES,
     emptyGroups,
@@ -313,11 +314,9 @@ describe("Game scene inventory wiring", () => {
         expect(fightingBranch).toContain("this.cancelItemDrags()")
     })
 
-    it("loads the themed chest through the arena atlas", () => {
-        const source = readSource(join(root, "src/game/scenes/Preloader.ts"))
-
-        expect(source).toContain('this.load.atlas(id, `arenas/${id}.png`')
-        expect(existsSync(join(root, 'public/assets/arenas/dark-dungeon.json'))).toBe(true)
+    it.each(themes)("ships the inventory chest in the $id arena atlas", ({ id, interactives }) => {
+        const { frames } = JSON.parse(readSource(join(root, `public/assets/arenas/${id}.json`)))
+        expect(frames).toHaveProperty(interactives.chest.base)
     })
 })
 
