@@ -121,3 +121,11 @@ Em `assets-src/items/protection/`, mantenha o conjunto físico em `parts[0]` e r
 ```ts
 const body = heartGem(34, 35, 17) + paired(at(0, 31, 0, guardFlap(46, 39, 26, 43)))
 ```
+
+## Armas pesadas e de haste — GRI-170
+
+Em `assets-src/items/polearms/`, a origem local é a junta da cabeça com o cabo. A haste desce em +Y. Coloque a estrutura inteira em `parts[0]` e reserve as camadas seguintes para luz. Veja as [comparações e capturas no jogo](evidence/gri-170/README.md).
+
+- `rig/polearms.ts`: `haft(length, diameter, metal, socket)` acrescenta ao `shaft` dos cajados uma virola de meia largura `socket` e realces na empunhadura. `spearhead(metal)` e `axeWings(span, metal)` usam `forged` para separar o fio da espinha. `span` é a meia abertura do machado. Para acender o fio da lança, aplique `energyArc` a `spearEdge` na pose da ponta.
+- `rig/impactHeads.ts`: `hammer(span, metal)` dimensiona a meia largura da cabeça com placas e cintas de `firearms.ts`. `flailWeight(radius, metal)` tem a origem no centro do peso e raio nominal até as pontas.
+- `rig/chains.ts`: `chainArc(radius, sweep, count, metal)` parte da junta em direção a +X e gira `sweep` graus em torno de `(0, radius)`. Use uma contagem ímpar para terminar com um elo aberto. Para prender o peso, repita a rotação inicial da corrente, gire pelo arco completo em torno do mesmo centro e desloque o peso em +X local até sobrepor o último elo.

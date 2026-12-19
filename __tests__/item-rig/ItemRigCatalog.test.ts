@@ -84,12 +84,14 @@ it('declares each authored key once before object evaluation', () => {
         tear bluebuff redbuff talismanofascension ionicspark morello manazane dawncore innervatinglocket
         gloves thiefsgloves jeweledgauntlet handofjustice sterak seekersarmguard vest bramblevest gargoylestoneplate warmog spiritvisage unendingdespair
         cloak belt nightedge quicksilver rabadon sunfire
-        titanresolve adaptivehelm crownguard protectorsvow evenshroud steadfastheart`.split(/\s+/).sort())
+        titanresolve adaptivehelm crownguard protectorsvow evenshroud steadfastheart
+        shojin hullcrusher titanichydra strikersflail`.split(/\s+/).sort())
     expect(() => registerRigs({ sword }, { sword: deathblade })).toThrow('Duplicate item rig: sword')
 })
 
 it.each([
     ['sword','vest','nightedge'], ['cloak','gloves','quicksilver'], ['rod','rod','rabadon'],
+    ['sword','tear','shojin'], ['belt','gloves','strikersflail'],
     ['belt','vest','sunfire'], ['sword','cloak','bloodthirster'],
     ['bow','vest','titanresolve'], ['tear','cloak','adaptivehelm'], ['rod','vest','crownguard'],
     ['tear','vest','protectorsvow'], ['belt','cloak','evenshroud'], ['vest','gloves','steadfastheart'],

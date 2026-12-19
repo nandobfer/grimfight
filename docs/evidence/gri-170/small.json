@@ -1,0 +1,47 @@
+{
+  "viewport": {
+    "width": 360,
+    "height": 800
+  },
+  "version": "159.0.8154.6",
+  "renderer": 1,
+  "state": "fighting",
+  "canMove": false,
+  "bagOpen": false,
+  "equipped": [
+    [
+      [
+        "shojin",
+        16
+      ],
+      [
+        "strikersflail",
+        16
+      ]
+    ],
+    [
+      [
+        "hullcrusher",
+        16
+      ],
+      [
+        "titanichydra",
+        16
+      ]
+    ],
+    [
+      [
+        "sword",
+        16
+      ],
+      [
+        "deathblade",
+        16
+      ],
+      [
+        "trinityforce",
+        16
+      ]
+    ]
+  ]
+}
