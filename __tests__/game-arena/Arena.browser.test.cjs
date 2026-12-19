@@ -250,15 +250,18 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
     assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
     const actions = await page.evaluate(() => {
         const { store, bench } = scene.playerTeam
-        const bought = store.buy(store.items[0].character.id,{kind:"bench"}),
-            unit = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
+        const id = store.items[0].character.id
+        const bought = store.buy(id, { kind: "bench" })
+        if (!bench.getCharacter(id) || scene.playerTeam.getById(id)) return { bought }
+        bench.summon(id)
+        const unit = scene.playerTeam.getById(id)
         if (!unit) return { bought }
         const item = Array.from(scene.availableItems)[0]
         unit.equipItem(item)
         const equipped = unit.items.has(item),
             benched = unit.onBenchDrop(),
             summoned = bench.summon(unit.id)
-        const back = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
+        const back = scene.playerTeam.getById(id)
         return { bought, equipped, benched, summoned: !!summoned, sold: !!back && store.sell(back) }
     })
     assert.deepEqual(actions, { bought: true, equipped: true, benched: true, summoned: true, sold: true })
@@ -601,7 +604,7 @@ test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
         await page.waitForFunction((expected) => scene.inventoryBag.opened === expected, opened, { timeout: 2000 })
     }
     await click("shopkeeper")
-    await page.waitForFunction(() => received.includes("toggle-store"))
+    await page.waitForFunction(() => received.includes("toggle-store") && !scene.preparation.motion && !scene.preparation.dirty)
     await click("tavern")
     await page.waitForFunction(() => received.includes("toggle-bench"))
 })
