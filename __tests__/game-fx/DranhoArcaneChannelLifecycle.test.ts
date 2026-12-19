@@ -2,6 +2,8 @@ import { natureArena } from "../support/natureArena"
 import { EventEmitter } from "node:events"
 import { it, expect, vi } from "vitest"
 import { Dranho } from "../../src/game/creature/classes/Dranho"
+import { Helyna } from "../../src/game/creature/classes/Helyna"
+import { DRANHO_ALLY_FLOW_REFRESH_MS } from "../../src/game/creature/classes/DranhoChannelFx"
 import { DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
 import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 import { EventBus } from "../../src/game/tools/EventBus"
@@ -41,7 +43,7 @@ function channel() {
         events.emit("postupdate")
     }
     frame(30)
-    return { dranho, victim, hero, enemy, events, scene, graphics, quality, frame, parts }
+    return { dranho, victim, hero, enemy, events, scene, graphics, quality, frame, parts, addPlayer }
 }
 
 it.each(["idle", "shutdown", "destroy", "refresh", "dispose", "died", "caster", "target"])(
@@ -95,6 +97,41 @@ it("moves both flows forward and reuses the pool through quality switches withou
     expect(pick).not.toHaveBeenCalled()
     expect(random).not.toHaveBeenCalled()
     quality.dispose()
+})
+
+it("keeps the surviving ally's curve and crystal phase until the next cache refresh", () => {
+    const { dranho, hero, scene, addPlayer, frame, parts, quality, events } = channel()
+    addPlayer(new Helyna(scene, "second"), 150, 350)
+    hero.addStatValue("abilityPower", 100)
+    frame(30 + DRANHO_ALLY_FLOW_REFRESH_MS)
+    const refreshes = dranho.allyFlowRefreshCount
+    const count = quality.profile.dranho.allyFlowParticles
+    const crystals = () => parts("ally-flow").filter((p) => p.visible).map((p) => [p.x, p.y, p.rotation])
+    const before = crystals()
+    expect(before).toHaveLength(2 * count)
+    hero.die()
+    events.emit("postupdate")
+    expect(dranho.allyFlowRefreshCount).toBe(refreshes)
+    expect(crystals()).toEqual(before.slice(count))
+})
+
+it("releases only the FX when physics moves the victim beyond range before postupdate", () => {
+    const { dranho, victim, events, graphics, parts, frame } = channel()
+    const edge = dranho.x + dranho.calculateAttackRange()
+    const hit = vi.spyOn(victim, "takeDamage")
+    victim.setPosition(edge, dranho.y)
+    dranho.update(100, DRANHO_CHANNEL_TICK_MS / 2)
+    expect(dranho.isInAttackRange()).toBe(true)
+    victim.x = edge + 0.01
+    events.emit("postupdate")
+    expect(graphics.every((g) => !g.active)).toBe(true)
+    expect(parts().every((p) => !p.active)).toBe(true)
+    expect(events.listenerCount("postupdate")).toBe(0)
+    expect(hit).not.toHaveBeenCalled()
+    victim.x = edge
+    frame(200, DRANHO_CHANNEL_TICK_MS / 2)
+    expect(hit).toHaveBeenCalledTimes(1)
+    expect(parts("beam-receiver").filter((p) => p.active).map((p) => p.x)).toEqual([edge])
 })
 
 it("detaches the old victim and keeps damage cadence across visual disposal", () => {

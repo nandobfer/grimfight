@@ -84,6 +84,8 @@ export class DranhoArcaneChannelFx {
         const { caster, target, time, path } = this
         if (!caster.active || caster.target !== target || !target.active || !target.canBeTargeted || caster.scene.state !== "fighting")
             return this.destroy()
+        // Arcade may have moved the victim since Dranho's combat update.
+        if (!caster.isInAttackRange()) return this.destroy()
         const profile = graphicsProfileOf(caster.scene)
         if (profile !== this.profile || this.lastDecor === undefined) {
             this.profile = profile
@@ -115,11 +117,14 @@ export class DranhoArcaneChannelFx {
         decor.clear()
         decor.setDepth(depth)
         this.drawn.length = 0
-        if (plan.allyFlowSources) for (const ally of this.sources(plan.allyFlowSources)) if (ally.active) this.drawn.push(ally)
+        const sources = plan.allyFlowSources ? this.sources(plan.allyFlowSources) : undefined
+        if (sources) for (const ally of sources) if (ally.active) this.drawn.push(ally)
         this.resize(this.fragments, this.drawn.length * plan.allyFlowParticles, dranhoVisuals.ally)
+        // Keep the cached slot for bend and phase; pack only the live sprites.
         let next = 0
-        for (let i = 0; i < this.drawn.length; i++) {
-            path.ally(this.drawn[i], caster, plan, i)
+        for (let i = 0; sources && i < sources.length; i++) {
+            if (!sources[i].active) continue
+            path.ally(sources[i], caster, plan, i)
             this.stroke(decor, 1.25, 0x87ddff, 0.54)
             for (let j = 0; j < plan.allyFlowParticles; j++) {
                 const t = (time * 0.00042 + i * 0.19 + j * 0.31) % 1
