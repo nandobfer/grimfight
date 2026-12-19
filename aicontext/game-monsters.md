@@ -77,7 +77,7 @@ A cada tick do status, a habilidade cura o aliado de menor vida do time do caste
 ### SkeletonPyromancer
 `SkeletonPyromancer` é uma variante de fogo da família de esqueletos. Seu ataque básico usa `Fireball`, e sua habilidade cria `ExplosivePumpkinFx` em uma posição ao redor do alvo.
 
-Quando o pumpkin explode, a habilidade busca inimigos dentro da área visual de explosão, aplica dano fire pelo cálculo padrão e usa o nome da habilidade como fonte.
+A abóbora permanece no ponto sorteado mesmo quando o alvo se move ou o conjurador morre. Na detonação, `SkeletonPyromancer` consulta os adversários ativos, incluindo invocações, dentro do círculo de combate (borda inclusiva). Cada vítima recebe seu próprio cálculo de dano de fogo com a habilidade como fonte. O raio independe da textura. `ExplosivePumpkinTiming` preserva o marco de combate e `FxLifecycle` cancela a resolução pendente quando a rodada ou o efeito é interrompido.
 
 ### SkeletonCryomancer
 O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. O clipe de conjuração só existe no atlas e não condiciona os disparos de Frost Barrage. As invocações usam o visual registrado pelo `MonsterRegistry`.

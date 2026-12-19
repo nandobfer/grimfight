@@ -1,5 +1,13 @@
 # FX Rig 2D
 
+## Skeleton Pyromancer — Explosive Pumpkin (GRI-148)
+
+`fireVisuals.pumpkin` carrega o atlas radial `explosive-pumpkin`. O clipe divide a entrada, a carga e a antecipação da casca das fases de ruptura, frente de fogo e dispersão. `parts/pumpkin.ts` desenha a casca, as faces cortadas dos fragmentos e as labaredas; o exportador gera todas as partículas offline.
+
+`ExplosivePumpkinFx` mantém a animação compartilhada com avanço automático desativado na instância. `ExplosivePumpkinTiming` avança `LegacyFrameWindow` no `preUpdate`. Ao entrar no antigo quadro 24, o efeito enfileira uma chamada de atraso zero em `FxLifecycle`. Só no despacho ele seleciona `rupture`, dobra a escala, aciona o tremor e chama a resolução do monstro. O restante do clipe acompanha o relógio de combate. A posição e o raio da habilidade independem das dimensões do atlas. [Comparação e reprodução](evidence/gri-148/README.md).
+
+Se a mesma atualização atravessar o quadro 24 e o fim do clipe antigo, a abóbora é descartada sem detonar. Esse limite deixa de valer depois do despacho, preservando a duração da dispersão do novo atlas.
+
 ## Rodolfo — Fate Sorcery (GRI-146)
 
 `rodolfoVisuals` registra sete atlas. Os três voos apontam para a direita. As camadas de `parts/water.ts` distinguem a esfera básica das cristas e da hélice da conjuração. `parts/earth-drill.ts` desloca os sulcos por uma volta dentro do recorte da rocha. O Arcade mantém o corpo alinhado aos eixos; `RodolfoCombatGeometry` converte as dimensões de origem e compensa o pivô da água em função do ângulo.

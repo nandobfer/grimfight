@@ -30,6 +30,7 @@ export const fireVisuals = {
     raySource: new JsonAtlasEffectVisualDefinition("fire-ray-source", "fx-fire-ray-source", "ignition"),
     raySegment: new JsonAtlasEffectVisualDefinition("fire-ray-segment", "fx-fire-ray-segment", "flow"),
     rayTip: new JsonAtlasEffectVisualDefinition("fire-ray-tip", "fx-fire-ray-tip", "discharge"),
+    pumpkin: new JsonAtlasEffectVisualDefinition("explosive-pumpkin", "fx-explosive-pumpkin", "burst"),
 }
 export const iceVisuals = {
     iceshard: new JsonAtlasEffectVisualDefinition("iceshard", "fx-iceshard", "flight"),

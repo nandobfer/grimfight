@@ -1,0 +1,1070 @@
+{
+  "frames": {
+    "explosive-pumpkin-0": {
+      "frame": {
+        "x": 136,
+        "y": 724,
+        "w": 41,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 100,
+        "y": 52,
+        "w": 41,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-1": {
+      "frame": {
+        "x": 445,
+        "y": 724,
+        "w": 47,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 97,
+        "y": 63,
+        "w": 47,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-2": {
+      "frame": {
+        "x": 692,
+        "y": 724,
+        "w": 54,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 93,
+        "y": 74,
+        "w": 54,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-3": {
+      "frame": {
+        "x": 814,
+        "y": 724,
+        "w": 62,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 89,
+        "y": 86,
+        "w": 62,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-4": {
+      "frame": {
+        "x": 948,
+        "y": 724,
+        "w": 68,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 92,
+        "w": 68,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-5": {
+      "frame": {
+        "x": 878,
+        "y": 724,
+        "w": 68,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 88,
+        "w": 68,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-6": {
+      "frame": {
+        "x": 748,
+        "y": 724,
+        "w": 64,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 84,
+        "w": 64,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-7": {
+      "frame": {
+        "x": 626,
+        "y": 724,
+        "w": 64,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 79,
+        "w": 64,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-8": {
+      "frame": {
+        "x": 560,
+        "y": 724,
+        "w": 64,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 74,
+        "w": 64,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-9": {
+      "frame": {
+        "x": 494,
+        "y": 724,
+        "w": 64,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 69,
+        "w": 64,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-10": {
+      "frame": {
+        "x": 313,
+        "y": 724,
+        "w": 64,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 65,
+        "w": 64,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-11": {
+      "frame": {
+        "x": 179,
+        "y": 724,
+        "w": 64,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 60,
+        "w": 64,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-12": {
+      "frame": {
+        "x": 881,
+        "y": 618,
+        "w": 64,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 55,
+        "w": 64,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-13": {
+      "frame": {
+        "x": 614,
+        "y": 618,
+        "w": 64,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 51,
+        "w": 64,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-14": {
+      "frame": {
+        "x": 748,
+        "y": 618,
+        "w": 65,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 87,
+        "y": 53,
+        "w": 65,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-15": {
+      "frame": {
+        "x": 70,
+        "y": 724,
+        "w": 64,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 59,
+        "w": 64,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-16": {
+      "frame": {
+        "x": 815,
+        "y": 618,
+        "w": 64,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 55,
+        "w": 64,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-17": {
+      "frame": {
+        "x": 476,
+        "y": 618,
+        "w": 64,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 51,
+        "w": 64,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-18": {
+      "frame": {
+        "x": 379,
+        "y": 724,
+        "w": 64,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 88,
+        "y": 71,
+        "w": 64,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-19": {
+      "frame": {
+        "x": 245,
+        "y": 724,
+        "w": 66,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 87,
+        "y": 66,
+        "w": 66,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-20": {
+      "frame": {
+        "x": 2,
+        "y": 724,
+        "w": 66,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 87,
+        "y": 62,
+        "w": 66,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-21": {
+      "frame": {
+        "x": 680,
+        "y": 618,
+        "w": 66,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 87,
+        "y": 57,
+        "w": 66,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-22": {
+      "frame": {
+        "x": 326,
+        "y": 618,
+        "w": 66,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 87,
+        "y": 53,
+        "w": 66,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-23": {
+      "frame": {
+        "x": 947,
+        "y": 618,
+        "w": 68,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 63,
+        "w": 68,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-24": {
+      "frame": {
+        "x": 542,
+        "y": 618,
+        "w": 70,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 85,
+        "y": 58,
+        "w": 70,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-25": {
+      "frame": {
+        "x": 90,
+        "y": 618,
+        "w": 72,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 84,
+        "y": 53,
+        "w": 72,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-26": {
+      "frame": {
+        "x": 881,
+        "y": 423,
+        "w": 74,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 83,
+        "y": 49,
+        "w": 74,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-27": {
+      "frame": {
+        "x": 801,
+        "y": 423,
+        "w": 78,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 81,
+        "y": 50,
+        "w": 78,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-28": {
+      "frame": {
+        "x": 394,
+        "y": 618,
+        "w": 80,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 80,
+        "y": 61,
+        "w": 80,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-29": {
+      "frame": {
+        "x": 957,
+        "y": 423,
+        "w": 84,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 78,
+        "y": 56,
+        "w": 84,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-30": {
+      "frame": {
+        "x": 2,
+        "y": 618,
+        "w": 86,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 77,
+        "y": 59,
+        "w": 86,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-31": {
+      "frame": {
+        "x": 164,
+        "y": 618,
+        "w": 82,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 79,
+        "y": 60,
+        "w": 82,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-32": {
+      "frame": {
+        "x": 248,
+        "y": 618,
+        "w": 76,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 75,
+        "y": 55,
+        "w": 76,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-33": {
+      "frame": {
+        "x": 695,
+        "y": 423,
+        "w": 104,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 71,
+        "y": 51,
+        "w": 104,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-34": {
+      "frame": {
+        "x": 544,
+        "y": 423,
+        "w": 149,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 49,
+        "y": 39,
+        "w": 149,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-35": {
+      "frame": {
+        "x": 363,
+        "y": 423,
+        "w": 179,
+        "h": 185
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 25,
+        "w": 179,
+        "h": 185
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-36": {
+      "frame": {
+        "x": 584,
+        "y": 214,
+        "w": 195,
+        "h": 202
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 16,
+        "w": 195,
+        "h": 202
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-37": {
+      "frame": {
+        "x": 617,
+        "y": 2,
+        "w": 202,
+        "h": 209
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 13,
+        "w": 202,
+        "h": 209
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-38": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 204,
+        "h": 210
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 13,
+        "w": 204,
+        "h": 210
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-39": {
+      "frame": {
+        "x": 208,
+        "y": 2,
+        "w": 203,
+        "h": 210
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 13,
+        "w": 203,
+        "h": 210
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-40": {
+      "frame": {
+        "x": 413,
+        "y": 2,
+        "w": 202,
+        "h": 209
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 14,
+        "w": 202,
+        "h": 209
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-41": {
+      "frame": {
+        "x": 821,
+        "y": 2,
+        "w": 200,
+        "h": 208
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 15,
+        "w": 200,
+        "h": 208
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-42": {
+      "frame": {
+        "x": 2,
+        "y": 214,
+        "w": 199,
+        "h": 207
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 16,
+        "w": 199,
+        "h": 207
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-43": {
+      "frame": {
+        "x": 203,
+        "y": 214,
+        "w": 198,
+        "h": 204
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 18,
+        "w": 198,
+        "h": 204
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-44": {
+      "frame": {
+        "x": 184,
+        "y": 423,
+        "w": 177,
+        "h": 191
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 31,
+        "w": 177,
+        "h": 191
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-45": {
+      "frame": {
+        "x": 2,
+        "y": 423,
+        "w": 180,
+        "h": 193
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 25,
+        "w": 180,
+        "h": 193
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-46": {
+      "frame": {
+        "x": 781,
+        "y": 214,
+        "w": 183,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 21,
+        "w": 183,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "explosive-pumpkin-47": {
+      "frame": {
+        "x": 403,
+        "y": 214,
+        "w": 179,
+        "h": 204
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 240
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 19,
+        "w": 179,
+        "h": 204
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "explosive-pumpkin-0",
+      "explosive-pumpkin-1",
+      "explosive-pumpkin-2",
+      "explosive-pumpkin-3",
+      "explosive-pumpkin-4",
+      "explosive-pumpkin-5",
+      "explosive-pumpkin-6",
+      "explosive-pumpkin-7",
+      "explosive-pumpkin-8",
+      "explosive-pumpkin-9",
+      "explosive-pumpkin-10",
+      "explosive-pumpkin-11",
+      "explosive-pumpkin-12",
+      "explosive-pumpkin-13",
+      "explosive-pumpkin-14",
+      "explosive-pumpkin-15",
+      "explosive-pumpkin-16",
+      "explosive-pumpkin-17",
+      "explosive-pumpkin-18",
+      "explosive-pumpkin-19",
+      "explosive-pumpkin-20",
+      "explosive-pumpkin-21",
+      "explosive-pumpkin-22",
+      "explosive-pumpkin-23",
+      "explosive-pumpkin-24",
+      "explosive-pumpkin-25",
+      "explosive-pumpkin-26",
+      "explosive-pumpkin-27",
+      "explosive-pumpkin-28",
+      "explosive-pumpkin-29",
+      "explosive-pumpkin-30",
+      "explosive-pumpkin-31",
+      "explosive-pumpkin-32",
+      "explosive-pumpkin-33",
+      "explosive-pumpkin-34",
+      "explosive-pumpkin-35",
+      "explosive-pumpkin-36",
+      "explosive-pumpkin-37",
+      "explosive-pumpkin-38",
+      "explosive-pumpkin-39",
+      "explosive-pumpkin-40",
+      "explosive-pumpkin-41",
+      "explosive-pumpkin-42",
+      "explosive-pumpkin-43",
+      "explosive-pumpkin-44",
+      "explosive-pumpkin-45",
+      "explosive-pumpkin-46",
+      "explosive-pumpkin-47"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 24,
+      "count": 48,
+      "loop": false,
+      "phases": [
+        [
+          "entry",
+          0
+        ],
+        [
+          "charge",
+          0.12
+        ],
+        [
+          "warning",
+          0.48
+        ],
+        [
+          "rupture",
+          0.6666666666666666
+        ],
+        [
+          "front",
+          0.71
+        ],
+        [
+          "scatter",
+          0.84
+        ]
+      ],
+      "duration": 2000
+    }
+  },
+  "meta": {
+    "id": "explosive-pumpkin",
+    "version": 1,
+    "seed": 148,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1043,
+      "h": 816
+    },
+    "logical": {
+      "w": 240,
+      "h": 240
+    },
+    "uniqueFrames": 48
+  }
+}
