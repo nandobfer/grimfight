@@ -1,0 +1,79 @@
+{
+  "includingTorch": 32632728,
+  "canvas": {
+    "before": {
+      "peak": 6,
+      "remaining": 0,
+      "keys": [
+        "wind2",
+        "wind"
+      ],
+      "events": 53,
+      "stepsInFlight": 18
+    },
+    "after": {
+      "peak": 8,
+      "remaining": 0,
+      "keys": [
+        "fx-ki-clone-arrival",
+        "fx-wind-breeze",
+        "fx-renewing-mist-source",
+        "fx-renewing-mist-receiver",
+        "fx-renewing-mist-pulse",
+        "fx-wind-razor",
+        "fx-ki-clone-departure"
+      ],
+      "events": 53,
+      "stepsInFlight": 18
+    }
+  },
+  "interruptions": [
+    {
+      "event": "accelerated",
+      "speed": 2,
+      "overtime": false
+    },
+    {
+      "event": "retarget",
+      "speed": 2,
+      "overtime": false
+    },
+    {
+      "event": "pending",
+      "speed": 2,
+      "overtime": true
+    },
+    {
+      "event": "launched",
+      "speed": 2,
+      "overtime": true
+    }
+  ],
+  "webgl": {
+    "before": {
+      "peak": 6,
+      "remaining": 0,
+      "keys": [
+        "wind2",
+        "wind"
+      ],
+      "events": 53,
+      "stepsInFlight": 18
+    },
+    "after": {
+      "peak": 9,
+      "remaining": 0,
+      "keys": [
+        "fx-ki-clone-arrival",
+        "fx-wind-breeze",
+        "fx-renewing-mist-source",
+        "fx-renewing-mist-receiver",
+        "fx-renewing-mist-pulse",
+        "fx-wind-razor",
+        "fx-ki-clone-departure"
+      ],
+      "events": 53,
+      "stepsInFlight": 18
+    }
+  }
+}
