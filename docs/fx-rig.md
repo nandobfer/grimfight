@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Slime — divisão (GRI-149)
+
+`slimeVisuals.splitSplash` registra `slime-split-splash`. `parts/slime.ts` compõe lábios de gel e filetes que se rompem na trajetória das gotas. A fábrica `drop` e os gradientes de `parts/poison.ts` recebem a paleta do Slime. As gotas achatam na linha da âncora e recuperam parte do volume. A iluminação e as variações por semente são exportadas na textura.
+
+`SlimeSplitSplashFx` fixa um sprite por metade em `(x, groundY())` depois da divisão, atrás da fileira determinada pela posição de cada unidade. A escala da metade multiplica a compensação da resolução do atlas. O clipe é compartilhado, sem física ou luz própria. `FxLifecycle` e `perRoundFx` cuidam do descarte; o timer de divisão é independente. [Comparação e reprodução](evidence/gri-149/README.md).
+
 ## Skeleton Pyromancer — Explosive Pumpkin (GRI-148)
 
 `fireVisuals.pumpkin` carrega o atlas radial `explosive-pumpkin`. O clipe divide a entrada, a carga e a antecipação da casca das fases de ruptura, frente de fogo e dispersão. `parts/pumpkin.ts` desenha a casca, as faces cortadas dos fragmentos e as labaredas; o exportador gera todas as partículas offline.

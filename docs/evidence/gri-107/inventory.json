@@ -811,7 +811,14 @@
       "json": 19052,
       "w": 1043,
       "h": 816
+    },
+    "slime-split-splash": {
+      "rgba": 1011840,
+      "png": 158042,
+      "json": 9855,
+      "w": 372,
+      "h": 680
     }
   },
-  "runtimeRgba": 61116660
+  "runtimeRgba": 62128500
 }

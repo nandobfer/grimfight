@@ -40,6 +40,7 @@ import { Titanresolve } from "../../src/game/systems/Items/completed/Titanresolv
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { PowerfulAugment } from "../../src/game/systems/Augment/PowerfulAugment"
 import { permissive } from "../support/phaserRuntimeStub"
+import { fxTextures } from "../support/fxTextures"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { committedAtlasJson } from "../support/creatureWorld"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
@@ -72,6 +73,8 @@ function createArena() {
         battleTimerHud: { update() {} },
         // Shared creature animations live in the game-wide manager.
         anims: new FakeAnimationManager(),
+        textures: permissive(fxTextures),
+        add: permissive({ sprite: (x: number, y: number, key: string, frame: string) => new Phaser.GameObjects.Sprite(scene, x, y, key, frame) }),
         cache: { json: { get: committedAtlasJson } },
         grid: permissive({ cols: 7, worldToCell: () => undefined, cellToCenter: () => ({ x: 0, y: 0 }), updateCharacterCount() {} }),
         time: permissive({
@@ -141,7 +144,7 @@ afterEach(() => {
 
 const original = CreatureVisualRegistry.get("slime")!
 
-// Model Phaser's destroy-driven group removal and drive animation/tween completion independently.
+// Model Phaser's destroy-driven group removal and drive each clip independently.
 function trackSplitFx(scene: Game) {
     const active = new Set<Phaser.GameObjects.Sprite>()
     const sprite = vi.fn((x: number, y: number, texture: string) => {
@@ -151,18 +154,8 @@ function trackSplitFx(scene: Game) {
             play: vi.fn(),
         })
     })
-    const graphics = vi.fn(({ x, y }: { x: number; y: number }) => {
-        const fx = new Phaser.GameObjects.Sprite(scene, x, y, "")
-        return Object.assign(fx, { setBlendMode: () => fx, fillEllipse: vi.fn() })
-    })
-    const tweens = new Map<Phaser.GameObjects.Sprite, { finish: () => void; stop: ReturnType<typeof vi.fn> }>()
     Object.assign(scene, {
-        add: permissive({ sprite, graphics }),
-        tweens: { add: ({ targets, onComplete }: { targets: Phaser.GameObjects.Sprite; onComplete: () => void }) => {
-            const tween = { finish: onComplete, stop: vi.fn() }
-            tweens.set(targets, tween)
-            return tween
-        } },
+        add: permissive({ sprite }),
         perRoundFx: {
             add(fx: Phaser.GameObjects.Sprite) {
                 active.add(fx)
@@ -173,7 +166,7 @@ function trackSplitFx(scene: Game) {
             },
         },
     })
-    return { active, sprite, graphics, tweens }
+    return { active, sprite }
 }
 
 describe("Slime split limit", () => {
@@ -251,12 +244,12 @@ describe("Slime split limit", () => {
         const feet = (unit: Slime) => unit.y + (56 - unit.originY * unit.height) * unit.scaleY
         const floor = feet(root)
         const initialScale = root.scale
-        const { active, sprite, graphics, tweens } = trackSplitFx(arena.scene)
+        const { active, sprite } = trackSplitFx(arena.scene)
         root.startCastingAbility()
         const halves = [root, ...arena.clones()]
         expect(halves).toHaveLength(2)
         expect(active.size).toBe(3)
-        expect(sprite).toHaveBeenCalledOnce()
+        expect(sprite).toHaveBeenCalledTimes(3)
         const bloom = sprite.mock.results[0].value
         expect(active.has(bloom)).toBe(true)
         expect(bloom.play).toHaveBeenCalledWith({ key: root.animator.keyFor("casting"), repeat: 0 })
@@ -265,22 +258,86 @@ describe("Slime split limit", () => {
         expect(bloom.originY * bloom.height).toBeCloseTo(56)
         expect(bloom.scale).toBeGreaterThan(initialScale)
         expect(bloom.scale).toBeCloseTo(root.scale * 2)
-        const splashes = graphics.mock.results.map(result => result.value).filter(fx => active.has(fx))
+        const splashes = [...active].filter(fx => fx !== bloom)
         expect(splashes).toHaveLength(2)
         for (const [i, splash] of splashes.entries()) {
             const half = halves[i]
             expect(splash.x).toBeCloseTo(half.x)
             expect(splash.y).toBeCloseTo(feet(half))
-            expect(splash.fillEllipse).toHaveBeenCalledWith(0, 0, 64 * half.scale, 24 * half.scale)
+            expect(splash.play).toHaveBeenCalledWith('rig:fx-slime-split-splash:split')
+            expect(splash.scale * fxTextures.get('fx-slime-split-splash')!.customData.meta.resolution).toBeCloseTo(half.scale)
         }
         if (ending === "completion") {
             bloom.emit("animationcomplete")
             expect(active.has(bloom)).toBe(false)
             expect(active.size).toBe(2)
-            for (const splash of splashes) tweens.get(splash)!.finish()
+            for (const splash of splashes) splash.emit('animationcomplete')
         } else arena.scene.disposeRoundResources()
         expect(active.size).toBe(0)
-        for (const splash of splashes) expect(tweens.get(splash)!.stop).toHaveBeenCalledOnce()
+        for (const splash of splashes) expect(splash.active).toBe(false)
+    })
+
+    it.each(['left', 'right', 'up', 'down'] as const)('keeps damage split positions and locks when interrupted facing %s', facing => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.facing = facing
+        root.setPosition(180, 120)
+        root.target = arena.striker
+        const roll = vi.spyOn(root, 'randomPointAround').mockReturnValue({x: 230, y: 190})
+        Object.assign(arena.scene.grid, { worldToCell: (_x:number, y:number) => ({row: y < 150 ? 0 : 3}) })
+        const { active, sprite } = trackSplitFx(arena.scene)
+        arena.crossThreshold(root)
+        expect(roll).toHaveBeenCalledOnce()
+        expect(sprite.mock.calls.map(c => c[2])).toEqual(['fx-slime-split-splash', 'fx-slime-split-splash'])
+        const [first, second] = [...active]
+        const [clone] = arena.clones()
+        expect([clone.x,clone.y,clone.target === arena.striker]).toEqual([230,190,true])
+        expect([first.depth,second.depth]).toEqual([-.25,2.75])
+        first.emit('animationstop')
+        expect(active.size).toBe(1)
+        expect(root.isInvulnerable).toBe(true)
+        expect(root.canBeTargeted).toBe(false)
+        arena.settle()
+        expect(root.isInvulnerable).toBe(false)
+        expect(root.canBeTargeted).toBe(true)
+        expect(second.active).toBe(true)
+        clone.die()
+        expect(active.has(second)).toBe(false)
+    })
+
+    it('uses the resolved wall position and replaces only the re-splitting owner’s sprite', () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        root.setPosition(40, 140)
+        Object.assign(arena.scene, { arenaBounds: { left: 0, right: 500, top: 0, bottom: 500 } })
+        vi.spyOn(root, 'randomPointAround').mockReturnValue({ x: -40, y: 145 })
+        const { active } = trackSplitFx(arena.scene)
+        arena.crossThreshold(root)
+        const [first, other] = [...active]
+        const [clone] = arena.clones()
+        expect(other.x).toBeGreaterThan(0)
+        expect(other.x).toBe(clone.x)
+        arena.settle()
+        root.castAbility()
+        expect(first.active).toBe(false)
+        expect(other.active).toBe(true)
+        expect(active.size).toBe(4) // previous clone, Bloom, two new splashes
+        root.reset()
+        expect(active.size).toBe(2)
+        arena.scene.disposeRoundResources()
+        expect(active.size).toBe(0)
+    })
+
+    it('emits nothing when the arena cannot fit a clone', () => {
+        const arena = createArena()
+        const root = arena.addSlime()
+        const { sprite } = trackSplitFx(arena.scene)
+        Object.assign(arena.scene,{arenaBounds:{left:0,right:1,top:0,bottom:1}})
+        vi.spyOn(console,'warn').mockImplementation(()=>{})
+        arena.crossThreshold(root)
+        expect(sprite).not.toHaveBeenCalled()
+        expect(root.isInvulnerable).toBe(false)
+        expect(arena.activeClones()).toHaveLength(0)
     })
 
     it("plays Bloom facing the target, with instant split, shared frames and no cast on damage", () => {
@@ -298,7 +355,7 @@ describe("Slime split limit", () => {
         const clone = arena.clones()[0]
         expect(clone.target).toBe(root.target)
         expect(clone.scale).toBe(root.scale)
-        expect(manager.createCalls).toBe(count)
+        expect(manager.createCalls).toBe(count + 1) // one shared splash clip
         expect(root.attackLocked && root.moveLocked && root.manaLocked).toBe(true)
         arena.settle()
         expect(play).toHaveBeenLastCalledWith("slime-idle-left", true)
@@ -309,7 +366,7 @@ describe("Slime split limit", () => {
         root.reset()
         arena.settle()
         expect(root.splitGeneration).toBe(0)
-        expect(manager.createCalls).toBe(count)
+        expect(manager.createCalls).toBe(count + 1)
     })
     it("falls back on the boss when casting is missing; the clone restores only that clip", () => {
         const arena = createArena()
@@ -330,7 +387,7 @@ describe("Slime split limit", () => {
         expect(play).toHaveBeenCalledWith(root.animator.keyFor("idle"), true)
         expect(arena.clones()).toHaveLength(1)
         expect(manager.exists(key)).toBe(true)
-        expect(manager.createCalls).toBe(count + 1)
+        expect(manager.createCalls).toBe(count + 2) // restored casting and shared splash
     })
 
     it("repeated casts of one lineage never exceed the generation limit and the size stops growing", () => {

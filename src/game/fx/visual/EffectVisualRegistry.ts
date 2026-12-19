@@ -221,3 +221,8 @@ export const rodolfoVisuals = {
     blast: fateVisual('nuclear-blast', 'blast'),
 }
 for (const visual of Object.values(rodolfoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const slimeVisuals = {
+    splitSplash: new JsonAtlasEffectVisualDefinition('slime-split-splash', 'fx-slime-split-splash', 'split'),
+}
+for (const visual of Object.values(slimeVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

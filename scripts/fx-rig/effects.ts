@@ -1,3 +1,4 @@
+import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
 import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
@@ -173,6 +174,7 @@ export const effects = [
     gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
     explosivePumpkin,
+    slimeSplitSplash,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'
 import {waterOrbLarge} from '../../assets-src/fx/rodolfo-water-orb-large/rodolfo-water-orb-large.fx.ts'
