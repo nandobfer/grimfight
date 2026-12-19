@@ -88,6 +88,8 @@ Busca pelas chaves e caminhos em código, testes, scripts, documentação, inven
 
 Somando os atlas e essas quatro folhas, o custo passou de 44.480.500 para 35.002.336 bytes. Esta conta usa largura × altura × 4, sem mipmaps ou outros recursos da cena.
 
+Na integração, os atlas passaram de 36.413.136 bytes RGBA na `main` para 36.781.756 bytes com as quatro páginas da Nala. A remoção de `poison_magic.png` já feita pela GRI-132 foi preservada; `magic_circle`, `levelup_fx` e `dark_particles` continuam fora da pré-carga.
+
 ## Verificações
 
 `pnpm atlas:fx --check` passou. A execução conjunta de `__tests__/fx-rig`, `__tests__/game-fx`, `NalaSerpents`, `NalaRigAtlas`, `NalaCombatFlow`, `PoisonCombatFlow`, `Dot`, `CombatClock` e `BattleEndCleanup` passou com 651 testes em 80 arquivos. Como controle negativo, o cenário de teste avançou temporariamente o `Dot` ao adicionar `NalaSerpentSplashFx` à cena. Os dois casos de interceptação falharam por exibir dois números de dano no lugar de um. A mutação foi retirada.

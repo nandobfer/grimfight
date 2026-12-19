@@ -60,3 +60,26 @@ O Gold Collector alarga o cano até a boca. O Rapid Fire Cannon repete tubos esp
 Em `assets-src/items/staves/`, a origem local é o encaixe do topo. Use a mesma pose nas três camadas: `parts[0]` traz a haste para baixo (+Y), `parts[1]` traz a cabeça para cima (−Y) e a última camada recebe núcleos, reflexos e descargas. Essa separação permite comparar os topos no mesmo referencial, sem os brilhos nem a inclinação final.
 
 `rig/staves.ts` fornece `shaft(length, width, metal, flare)`: comprimento com empunhadura, diâmetro da haste, material e meia largura do engaste. Em `rig/staffHeads.ts`, `orbClasp(span, metal)` regula a abertura das garras do orbe, `wings(span, bend)` controla a meia envergadura e a curva inferior das asas, `brokenRing(metal)` envolve o vórtice com dois fragmentos e `crystalFork(span, metal)` abre os braços em torno da gema. Confira as [silhuetas e capturas](evidence/gri-163/README.md) antes de ajustar a escala.
+
+## Cristais e núcleos mágicos — GRI-164
+
+Em `assets-src/items/crystals/`, use o centro da gema como origem local. `parts[0]` reúne toda a estrutura física, inclusive placas soltas e suportes. As peças seguintes recebem luz, espiral e descarga. Compartilhe a pose com o corpo para efeitos alinhados ao eixo do cristal ou posicione a descarga em coordenadas do quadro para cruzar esse eixo. Veja o [comparativo a 32 e 16 px e as capturas](evidence/gri-164/README.md).
+
+- `rig/crystals.ts`: `facet(outline, ridge, refraction, material, tint)` recebe caminhos SVG para o contorno, o reflexo incidente e a face refratada. `prism(radius, halfHeight, bevel, material)` usa meia largura, meia altura e comprimento do corte das pontas. Mantenha o corte menor que a meia altura.
+- `rig/energy.ts`: `halo(color, radius, opacity)` suaviza a luz local. `vortex(radius, color)` combina esse halo com a espiral de `energyArc`. Preserve vãos escuros entre as voltas ao reduzir.
+- `rig/mounts.ts`: `bezel(radius, thickness, metal, tilt)` usa o aro de `muzzle` sobre uma base em relevo. `tilt` é a razão entre os raios vertical e horizontal. `electrode(span, metal)` regula a meia largura do contato superior; rode uma segunda cópia em 180° para o contato inferior.
+
+Exemplo de encaixe do Ionic Spark, antes de aplicar a pose ao conjunto:
+
+```ts
+const contacts = electrode(32, 'gold') + `<g transform="rotate(180)">${electrode(30, 'gold')}</g>`
+const body = prism(14, 24, 9, 'amethyst') + contacts
+```
+
+## Relíquias arcanas — GRI-165
+
+Em `assets-src/items/relics/`, a primeira peça reúne a estrutura física em torno da origem local. Aplique a mesma pose ao núcleo ou à runa. Reserve os reflexos em coordenadas do quadro para a última camada. Confira a [folha de contato e o roteiro](evidence/gri-165/README.md).
+
+- `rig/grimoires.ts`: `grimoire(cover, trim, fan)` combina capa, lombada, ferragens e fecho. `fan` desloca a borda de cada página em relação à anterior.
+- `rig/relics.ts`: `enamelSpindle(length, trim)` dimensiona o eixo esmaltado com faces de `facet`. `solarArc(span, bend, metal)` controla meia largura e altura do arco; combine uma cópia girada em 180° e mantenha espaço livre ao redor do núcleo. `pendant(radius, rim, metal)` combina elo e `bezel`, com centro do aro em `(0, 9)`.
+- `rig/settings.ts`: `jewel(width, height, stone, metal)` envolve um `prism` de meia largura e meia altura especificadas. Por exemplo, `enamelSpindle(111, 'gold') + jewel(12, 18, 'frost', 'gold')` compõe o corpo de Manazane. O pingente desloca o engaste e `core` juntos até o centro do aro.

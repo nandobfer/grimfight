@@ -1,0 +1,218 @@
+{
+  "frames": {
+    "poison-bubble-burst-0": {
+      "frame": {
+        "x": 470,
+        "y": 2,
+        "w": 40,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 30,
+        "w": 40,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-1": {
+      "frame": {
+        "x": 412,
+        "y": 2,
+        "w": 56,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 56,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-2": {
+      "frame": {
+        "x": 354,
+        "y": 2,
+        "w": 56,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 23,
+        "w": 56,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-3": {
+      "frame": {
+        "x": 288,
+        "y": 2,
+        "w": 64,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 23,
+        "w": 64,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-4": {
+      "frame": {
+        "x": 218,
+        "y": 2,
+        "w": 68,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 21,
+        "w": 68,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-5": {
+      "frame": {
+        "x": 75,
+        "y": 2,
+        "w": 70,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 21,
+        "w": 70,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 71,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 21,
+        "w": 71,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "poison-bubble-burst-7": {
+      "frame": {
+        "x": 147,
+        "y": 2,
+        "w": 69,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 100
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 22,
+        "w": 69,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "poison-bubble-burst-0",
+      "poison-bubble-burst-1",
+      "poison-bubble-burst-2",
+      "poison-bubble-burst-3",
+      "poison-bubble-burst-4",
+      "poison-bubble-burst-5",
+      "poison-bubble-burst-6",
+      "poison-bubble-burst-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 8,
+      "fps": 25,
+      "loop": false,
+      "phases": [
+        [
+          "break",
+          0
+        ],
+        [
+          "spray",
+          0.15
+        ],
+        [
+          "fade",
+          0.55
+        ]
+      ],
+      "duration": 320
+    }
+  },
+  "meta": {
+    "id": "poison-bubble-burst",
+    "version": 1,
+    "seed": 134,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 512,
+      "h": 75
+    },
+    "logical": {
+      "w": 100,
+      "h": 100
+    },
+    "uniqueFrames": 8
+  }
+}

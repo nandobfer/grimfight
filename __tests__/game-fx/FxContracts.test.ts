@@ -86,6 +86,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
+    expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
     const { inventory, runtimeRgba } = JSON.parse(readFileSync("docs/evidence/gri-107/inventory.json", "utf8")) as {
         inventory: Record<string, { w: number; h: number }>
         runtimeRgba: number
@@ -94,7 +95,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     expect(pages.sort()).toEqual(Object.keys(inventory).map(id => `particles/rig/${id}.png`).sort())
     expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
     for (const [key, id] of [
-        ["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
+        ...Object.values(poisonVisuals).map(v => [v.textureKey, v.id]), ["magic_shield", "magic-shield"],
         ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
         ["fx-freezing-nova", "freezing-nova"],

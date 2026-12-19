@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "fire-ray-segment-0": {
+      "frame": {
+        "x": 2,
+        "y": 338,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-2": {
+      "frame": {
+        "x": 2,
+        "y": 394,
+        "w": 128,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-3": {
+      "frame": {
+        "x": 2,
+        "y": 449,
+        "w": 128,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-4": {
+      "frame": {
+        "x": 2,
+        "y": 226,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-5": {
+      "frame": {
+        "x": 2,
+        "y": 114,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-6": {
+      "frame": {
+        "x": 2,
+        "y": 282,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-7": {
+      "frame": {
+        "x": 2,
+        "y": 608,
+        "w": 128,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 128,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-8": {
+      "frame": {
+        "x": 2,
+        "y": 556,
+        "w": 128,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 12,
+        "w": 128,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-9": {
+      "frame": {
+        "x": 2,
+        "y": 504,
+        "w": 128,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 12,
+        "w": 128,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-10": {
+      "frame": {
+        "x": 2,
+        "y": 58,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "fire-ray-segment-11": {
+      "frame": {
+        "x": 2,
+        "y": 170,
+        "w": 128,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "fire-ray-segment-0",
+      "fire-ray-segment-1",
+      "fire-ray-segment-2",
+      "fire-ray-segment-3",
+      "fire-ray-segment-4",
+      "fire-ray-segment-5",
+      "fire-ray-segment-6",
+      "fire-ray-segment-7",
+      "fire-ray-segment-8",
+      "fire-ray-segment-9",
+      "fire-ray-segment-10",
+      "fire-ray-segment-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 60,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 200
+    }
+  },
+  "meta": {
+    "id": "fire-ray-segment",
+    "version": 1,
+    "seed": 1292,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 132,
+      "h": 659
+    },
+    "logical": {
+      "w": 72,
+      "h": 36
+    },
+    "uniqueFrames": 12
+  }
+}

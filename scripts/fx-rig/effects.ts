@@ -47,9 +47,15 @@ import { pulse } from '../../assets-src/fx/renewing-mist-pulse/renewing-mist-pul
 import { receiver } from '../../assets-src/fx/renewing-mist-receiver/renewing-mist-receiver.fx.ts'
 import { flamingOrb } from '../../assets-src/fx/flaming-orb/flaming-orb.fx.ts'
 import { flameSlash } from '../../assets-src/fx/flame-slash/flame-slash.fx.ts'
+import { fireRaySource } from '../../assets-src/fx/fire-ray-source/fire-ray-source.fx.ts'
+import { fireRaySegment } from '../../assets-src/fx/fire-ray-segment/fire-ray-segment.fx.ts'
+import { fireRayTip } from '../../assets-src/fx/fire-ray-tip/fire-ray-tip.fx.ts'
 
 import { ragnarosLava } from '../../assets-src/fx/ragnaros-lava/ragnaros-lava.fx.ts'
 import { ragnarosLavaCone } from '../../assets-src/fx/ragnaros-lava-cone/ragnaros-lava-cone.fx.ts'
+import { poisonBubble } from '../../assets-src/fx/poison-bubble/poison-bubble.fx.ts'
+import { poisonBubbleTrail } from '../../assets-src/fx/poison-bubble-trail/poison-bubble-trail.fx.ts'
+import { poisonBubbleBurst } from '../../assets-src/fx/poison-bubble-burst/poison-bubble-burst.fx.ts'
 
 import { serpentHead } from '../../assets-src/fx/nala-serpent-head/nala-serpent-head.fx.ts'
 import { serpentBody } from '../../assets-src/fx/nala-serpent-body/nala-serpent-body.fx.ts'
@@ -99,5 +105,9 @@ export const effects = [
     flameSlash,
     ragnarosLava,
     ragnarosLavaCone,
+    poisonBubble,
+    poisonBubbleTrail,
+    poisonBubbleBurst,
+    fireRaySource, fireRaySegment, fireRayTip,
     serpentHead, serpentBody, serpentTail, serpentSplash,
 ]

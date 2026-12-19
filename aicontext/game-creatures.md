@@ -128,7 +128,7 @@ Lucio é um personagem jogável registrado como `lucio`, ligado a veneno e morte
 
 A colisão da bolha básica emite `basic-attack-taken` sem dano direto, ativando os espinhos do Bramble Vest no contato. As bolhas de `Poison Nova` e os pulsos de veneno de ambas as origens não emitem essa reação.
 
-Cada bolha venenosa é um projétil desenhado com `Graphics`, usando um hitbox físico mínimo, luz própria e rastro pegajoso temporário. Ao colidir com um inimigo, a bolha aplica um `Dot` poison que escala com AP de Lucio e credita o dano no damage chart como fonte de ataque básico. Ao colidir com parede ou terminar seu ciclo, limpa gráficos, rastro, listener de update, luz, tween e colliders pelo fluxo de `Projectile`.
+`PoisonBubble` usa a direção inicial da mira e pode atingir o primeiro inimigo ou minion elegível no caminho. A bolha continua após a morte de Lucio enquanto houver combate. O contato básico emite o evento de ataque com dano zero e aplica um `Dot` de veneno que escala com AP e credita o ataque básico. O FX Rig compartilha película, gotas e ruptura entre os disparos; o ângulo diferencia as fases na Nova. `PoisonHit` acompanha os pulsos e a interceptação pelo escudo de Edno.
 
 Ao conjurar `Poison Nova`, Lucio dispara bolhas venenosas simultâneas ao redor de si. As bolhas da habilidade usam a mesma regra de dano das bolhas de ataque básico, mas creditam o `Dot` no damage chart como fonte da habilidade para manter a leitura separada.
 
@@ -287,7 +287,9 @@ Cada onda usa seu próprio contador para desenhar `FreezingNovaFx` e consultar o
 ### Yue
 Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e `Incendiary`. Ela usa os assets duplicados de Megumin como base visual, usa mana para conjurar sua habilidade e mantém um ataque básico à distância com `Fireball`.
 
-A habilidade `Fire Ray` escolhe um inimigo ativo e alvejável aleatório, define esse inimigo como alvo atual da Yue para manter traits acionadas por cast alinhadas ao mesmo alvo, desenha uma linha de fogo reta até ele e aplica dano de fogo ao final da animação. O dano passa pelo cálculo padrão de dano/crit do `Creature`. O raio é apenas visual, sem colisão física, e cria uma luz laranja pulsante equivalente ao perfil visual do `Fireball` enquanto cresce.
+A habilidade `Fire Ray` sorteia um inimigo ativo e alvejável, incluindo invocações, e define o alvo atual da Yue para as traits de conjuração. O contador conserva a referência sorteada. Se ambos estiverem ativos na conclusão, aplica um único dano de fogo pelo cálculo padrão de dano e crítico de `Creature`. O contato continua pelo `FireHit` de `Game.onHitFx`.
+
+`FireRayFx` acompanha as duas unidades com emissor, trechos e ponta do FX Rig, sem colisão. A luz dinâmica é opcional. A morte interrompe a apresentação sem adiantar o fim da conjuração. O descarte da rodada cancela a formação; uma descarga já confirmada permanece até a renderização do acerto.
 
 ### Rodolfo
 Rodolfo é um personagem jogável registrado como `rodolfo`, ligado às identidades de feitiçaria e destino. Ele usa atlas e portrait do rig e atua como caster de longo alcance, com ataque básico de projétil de água e participação na trait `Sorcerer`.

@@ -343,6 +343,48 @@
       "w": 961,
       "h": 164
     },
+    "poison-bubble": {
+      "rgba": 530480,
+      "png": 197930,
+      "json": 6558,
+      "w": 190,
+      "h": 698
+    },
+    "poison-bubble-trail": {
+      "rgba": 32340,
+      "png": 10003,
+      "json": 4060,
+      "w": 105,
+      "h": 77
+    },
+    "poison-bubble-burst": {
+      "rgba": 153600,
+      "png": 29868,
+      "json": 3704,
+      "w": 512,
+      "h": 75
+    },
+    "fire-ray-source": {
+      "rgba": 397208,
+      "png": 106261,
+      "json": 6241,
+      "w": 574,
+      "h": 173
+    },
+    "fire-ray-segment": {
+      "rgba": 347952,
+      "png": 76406,
+      "json": 5026,
+      "w": 132,
+      "h": 659
+    },
+    "fire-ray-tip": {
+      "rgba": 317840,
+      "png": 60852,
+      "json": 6541,
+      "w": 145,
+      "h": 548
+    },
     "nala-serpent-head": {
       "rgba": 106392,
       "png": 8249,
@@ -372,5 +414,5 @@
       "h": 179
     }
   },
-  "runtimeRgba": 35002336
+  "runtimeRgba": 36781756
 }
