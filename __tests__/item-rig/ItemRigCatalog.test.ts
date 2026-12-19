@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest"
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { catalog } from "../../scripts/item-rig/catalog.ts"
-import { itemRigs } from "../../assets-src/items/index.ts"
+import { itemRigs, registerRigs } from "../../assets-src/items/index.ts"
 import { rod } from '../../assets-src/items/staves/rod.ts'
 import { archangelstaff } from '../../assets-src/items/staves/archangelstaff.ts'
 import { voidstaff } from '../../assets-src/items/staves/voidstaff.ts'
@@ -70,15 +70,29 @@ it('declares each authored key once before object evaluation', () => {
     for (const statement of file.statements) {
         if (!ts.isVariableStatement(statement)) continue
         for (const { name, initializer } of statement.declarationList.declarations) {
-            if (name.getText(file) !== 'itemRigs' || !initializer || !ts.isObjectLiteralExpression(initializer)) continue
-            for (const property of initializer.properties) {
-                const key = property.name
-                if (!key || !(ts.isIdentifier(key) || ts.isStringLiteral(key))) throw Error('Expected explicit item rig key')
-                keys.push(key.text)
+            if (name.getText(file) !== 'itemRigs' || !initializer || !ts.isCallExpression(initializer)) continue
+            for (const entry of initializer.arguments) {
+                if (!ts.isObjectLiteralExpression(entry) || entry.properties.length !== 1 || !ts.isShorthandPropertyAssignment(entry.properties[0])) throw Error('Expected one explicit rig per entry')
+                keys.push(entry.properties[0].name.text)
             }
         }
     }
-    expect(keys).toEqual(Object.keys(itemRigs))
+    const sortedKeys = keys.sort()
+    expect(sortedKeys).toEqual(Object.keys(itemRigs).sort())
+    expect(sortedKeys).toEqual(`sword deathblade trinityforce bloodthirster infinityedge guinsoo lichbane flickerblade witsend
+        bow lastwhisper giantslayer krakenslayer goldcollector rapidfirecannon hextechgunblade rod archangelstaff voidstaff ludenstempest
+        tear bluebuff redbuff talismanofascension ionicspark morello manazane dawncore innervatinglocket
+        gloves thiefsgloves jeweledgauntlet handofjustice sterak seekersarmguard vest bramblevest gargoylestoneplate warmog spiritvisage unendingdespair
+        cloak belt nightedge quicksilver rabadon sunfire`.split(/\s+/).sort())
+    expect(() => registerRigs({ sword }, { sword: deathblade })).toThrow('Duplicate item rig: sword')
+})
+
+it.each([
+    ['sword','vest','nightedge'], ['cloak','gloves','quicksilver'], ['rod','rod','rabadon'],
+    ['belt','vest','sunfire'], ['sword','cloak','bloodthirster'],
+])('previews %s + %s as %s in either order', (a,b,result) => {
+    expect(ItemRegistry.combinationResultFor(a,b)).toBe(result)
+    expect(ItemRegistry.combinationResultFor(b,a)).toBe(result)
 })
 
 it.each([['rod','tear','archangelstaff'], ['bow','tear','voidstaff'], ['rod','bow','nashor'], ['rod','belt','morello']])(

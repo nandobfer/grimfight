@@ -98,3 +98,13 @@ Em `assets-src/items/armor/`, situe o esterno na origem, os ombros em −Y e a c
 - `rig/armor.ts`: `breastplate(w, waist, height, neck, cut, bias, metal)` recebe meias larguras superior e da cintura, altura, profundidade da gola, extensão inferior, desvio do eixo e material. `pauldron(w, h, lift, round, metal)` desenha o ombro direito com largura, altura, elevação e topo curvo ou angular. Combine `at` de `hands.ts` com `paired` para espelhar um conjunto em torno do esterno.
 - `collar(w, depth, rim, metal)` controla meia abertura, profundidade e espessura. `strap(path, width, boltY, trim)` acompanha um caminho de couro, com rebite sobre o eixo local na altura indicada e acabamento `trim`.
 - `rig/armorDetails.ts`: `scaleMail(rows, columns, pitch, metal)` intercala fileiras de escamas com passo horizontal `pitch`. `thorn(length, width, bend)` ajusta a largura e o desvio da ponta de `claw`. `leafPlate(w, length, bend)` curva o relevo e a nervura dourada até a ponta. `coldFlame(height)` produz a chama estática da camada de luz.
+
+## Tecidos e couro — GRI-168
+
+Em `assets-src/items/textiles/`, a origem fica no centro da peça, com a gola em −Y e a barra em +Y. Mantenha o corpo em `parts[0]` e aplique a mesma pose aos efeitos locais. Veja o [comparativo e o roteiro no jogo](evidence/gri-168/README.md).
+
+- `rig/textiles.ts`: `panel(outline, fill, lining)` recebe o contorno, a pintura e o caminho do forro. `hem(path, paint, width)` acompanha a bainha. Posicione `fold(dx, length, width, bow, light, shade)` com `at` no ponto de onde parte a prega: `dx` desloca a ponta e `bow` curva a crista iluminada. Alterne larguras e comprimentos para seguir o recorte da barra.
+- `hood(w, depth)` controla meia abertura e altura do capuz. `band(span, rise, thickness, taper, material)` liga as extremidades em ±`span`, desloca o centro em `rise` e diminui a espessura à direita em `taper`. Combine arcos de sinais opostos para abrir espaço entre frente e verso.
+- `rig/textileDetails.ts`: `buckle(w, h)` usa meias dimensões; `eyelet(radius)` marca o couro e `stitches(path, color)` segue a costura. `clasp(radius, rays)` acrescenta raios ao engaste quando solicitado. Distribua `flame(height, lean)` pela bainha com a origem na base de cada labareda e o desvio lateral na ponta.
+
+Registre cada importação nomeada em um argumento próprio de `registerRigs`, por exemplo `{cloak}, {belt}`. A função rejeita chaves repetidas antes de gravar a segunda entrada. Atualize a lista ordenada em `ItemRigCatalog.test.ts` junto com o índice.
