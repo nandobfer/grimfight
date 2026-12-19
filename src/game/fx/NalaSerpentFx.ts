@@ -13,14 +13,19 @@ export class NalaSerpentFx {
     constructor(scene: Game, x: number, y: number, angle: number, index: number, depth: number) {
         this.geometry = new NalaSerpentGeometry(x, y, angle, index)
         const last = this.geometry.parts.length - 1
-        for (let i = last; i >= 0; i--) {
-            const visual = i === 0 ? nalaVisuals.head : i === last ? nalaVisuals.tail : nalaVisuals.body
-            const sprite = scene.add.sprite(x, y, visual.textureKey, visual.firstFrame)
-            sprite.play(visual.createAnimation(sprite))
-            sprite.setDepth(depth + (last - i) * .01)
-            if (visual === nalaVisuals.body) sprite.setScale(sprite.scaleX, sprite.scaleY * (1 - .07 * i))
-            this.sprites[i] = sprite
-            this.lifecycle.addDisposer(() => sprite.destroy())
+        try {
+            for (let i = last; i >= 0; i--) {
+                const visual = i === 0 ? nalaVisuals.head : i === last ? nalaVisuals.tail : nalaVisuals.body
+                const sprite = scene.add.sprite(x, y, visual.textureKey, visual.firstFrame)
+                this.lifecycle.addDisposer(() => sprite.destroy())
+                sprite.play(visual.createAnimation(sprite))
+                sprite.setDepth(depth + (last - i) * .01)
+                if (visual === nalaVisuals.body) sprite.setScale(sprite.scaleX, sprite.scaleY * (1 - .07 * i))
+                this.sprites[i] = sprite
+            }
+        } catch (error) {
+            this.destroy()
+            throw error
         }
         // The owning Zone already forwards gamestate and scene disposal to destroy().
         this.update(x, y, angle, 0)

@@ -93,8 +93,12 @@ class NalaHomingSerpent {
         EventBus.once("gamestate", this.onRoundStateChange)
         owner.once("destroy", this.onOwnerDestroy)
 
-        this.visual = new NalaSerpentFx(scene, x, y, angle, index, owner.depth + 10)
-        scene.events.on('postupdate', this.present)
+        try {
+            this.visual = new NalaSerpentFx(scene, x, y, angle, index, owner.depth + 10)
+        } catch {
+            // Missing flight art must not cancel an armed Zone or the rest of the volley.
+        }
+        if (this.visual) scene.events.on('postupdate', this.present)
         scene.events.once('shutdown', this.onRoundStateChange)
         scene.events.once('destroy', this.onRoundStateChange)
         this.hitbox.once('destroy', this.onZoneDestroy)
@@ -153,8 +157,13 @@ class NalaHomingSerpent {
             abilityName: this.owner.abilityName,
         }).start()
 
-        new NalaSerpentSplashFx(this.scene, x, y, this.currentAngle, this.owner.depth + 11)
-        this.cleanup()
+        try {
+            new NalaSerpentSplashFx(this.scene, x, y, this.currentAngle, this.owner.depth + 11)
+        } catch {
+            // The hit and poison are complete even if the contact atlas is unavailable.
+        } finally {
+            this.cleanup()
+        }
     }
 
     private getHomingTarget(): Creature | undefined {

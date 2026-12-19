@@ -4,6 +4,7 @@ import { EventBus } from '../../src/game/tools/EventBus'
 import { Dot } from '../../src/game/objects/StatusEffect/Dot'
 import { PoisonHit } from '../../src/game/fx/PoisonHit'
 import { NalaSerpentSplashFx } from '../../src/game/fx/NalaSerpentSplashFx'
+import { nalaVisuals } from '../../src/game/fx/visual/EffectVisualRegistry'
 import { NALA_SERPENT_COUNT, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_SPAWN_RISE } from '../../src/game/creature/classes/NalaSerpents'
 
 afterEach(() => {
@@ -44,8 +45,24 @@ it('releases one zone per roll, turns towards the current target and reacquires 
     expect(parts.every(p => !p.active)).toBe(true)
 })
 
-it.each([false, true])('intercepts once, with independent poison pulses and localized spray (summon %s)', summon => {
-    const { scene, target, enemy, zones, overlaps, impacts } = nalaArena()
+it.each([
+    { summon: false, failure: undefined },
+    { summon: true, failure: undefined },
+    { summon: false, failure: 'head' },
+    { summon: false, failure: 'tail' },
+    { summon: true, failure: 'splash' },
+] as const)('intercepts once with independent poison pulses (summon $summon, failed atlas $failure)', ({ summon, failure }) => {
+    if (failure) vi.spyOn(nalaVisuals[failure], 'createAnimation').mockImplementation(() => { throw new Error('missing atlas frame') })
+    const { scene, target, enemy, zones, overlaps, impacts, parts, timers, events } = nalaArena()
+    expect(zones).toHaveLength(NALA_SERPENT_COUNT)
+    if (failure === 'head' || failure === 'tail') {
+        expect(parts.length).toBeGreaterThan(0)
+        expect(parts.every(p => !p.active)).toBe(true)
+        expect(events.listenerCount('postupdate')).toBe(0)
+        target.y = 200
+        events.emit('update', 0, NALA_SERPENT_HOMING_DELAY_MS)
+        expect(zones.every(z => z.active && z.body!.velocity.y > 0)).toBe(true)
+    }
     const victim = enemy()
     if (summon) {
         scene.enemyTeam.remove(victim)
@@ -80,7 +97,10 @@ it.each([false, true])('intercepts once, with independent poison pulses and loca
         expect(hits[0].scaleX).toBeGreaterThan(0)
         const sprays = added.filter(o => o instanceof NalaSerpentSplashFx)
         expect(sprays).toHaveLength(contact ? 1 : 0)
-        if (contact) {
+        if (contact && failure === 'splash') {
+            expect(sprays[0].active).toBe(false)
+            expect(sprays[0].lifecycle.isReleased).toBe(true)
+        } else if (contact) {
             expect(sprays[0]).toMatchObject({ visible:true, x:199, y:2, alpha:1 })
             expect(sprays[0].scaleX).toBeGreaterThan(0)
             sprays[0].emit('animationcomplete')
@@ -98,6 +118,8 @@ it.each([false, true])('intercepts once, with independent poison pulses and loca
         const route = routes.find(o => o.group?.contains(victim))!
         check(() => { route.callback(z, victim); routes[0].callback(z, target) }, true)
         expect(routes.every(o => o.destroyed)).toBe(true)
+        expect(z.active).toBe(false)
+        expect(timers[zones.indexOf(z)].remove).toHaveBeenCalledExactlyOnceWith(false)
     }
     const dots = [...victim.statusEffects].filter(e => e instanceof Dot)
     expect(dots).toHaveLength(2)
@@ -107,4 +129,7 @@ it.each([false, true])('intercepts once, with independent poison pulses and loca
         dot.update(dot.tickRate / 2)
         expect(dot.active).toBe(false)
     }
+    events.emit('shutdown')
+    expect([...zones, ...parts].every(o => !o.active)).toBe(true)
+    for (const key of ['update', 'postupdate', 'shutdown', 'destroy']) expect(events.listenerCount(key)).toBe(0)
 })
