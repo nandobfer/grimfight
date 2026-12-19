@@ -4,7 +4,7 @@ Referência `ff3fcee1` de `origin/main`, contra a mesma cena com os dois atlas. 
 
 | Cena | Canvas, Templo Celestial | WebGL, Masmorra |
 | --- | --- | --- |
-| Mana de Lizwan | [Explosão](canvas-mana.webp) | [Explosão](webgl-mana.webp) |
+| Lizwan só com Ludens, duas conjurações | [Explosões](canvas-mana.webp) | [Explosões](webgl-mana.webp) |
 | Impacto de Laherce | [Cone](canvas-cone.webp) | [Cone](webgl-cone.webp) |
 | Mesmo ataque completa a mana | [Sobreposição](canvas-both.webp) | [Sobreposição](webgl-both.webp) |
 | Barras no pico da sobreposição | [HUD](canvas-hud.webp) | [HUD](webgl-hud.webp) |
@@ -15,6 +15,15 @@ Referência `ff3fcee1` de `origin/main`, contra a mesma cena com os dois atlas. 
 | Setor horizontal e círculo | [Geometria](canvas-geometry-1.webp) | [Geometria](webgl-geometry-1.webp) |
 
 O traço branco marca a consulta do cone, o ciano marca o raio do Ludens. Verde indica centro atingido pela Hydra, vermelho indica centro fora dela. O esqueleto no extremo direito recebe apenas o Ludens. A espessura de um contorno ou o tamanho do corpo podem tocar uma unidade cujo centro ficou fora. O teste de pixels tolera 1,5 px lógicos de antialiasing. O teste do combate usa os limites originais. A opacidade máxima no núcleo e a média na silhueta são avaliadas depois de compor as camadas. A primeira versão encobria em média 71% da silhueta na sobreposição; o limite de 62% motivou a redução do preenchimento e da largura dos fios laterais.
+
+## Conferências adicionais da revisão
+
+[Dados do Canvas](canvas-checks.json) e [dados do WebGL](webgl-checks.json):
+
+- `solo`: o equipamento de Lizwan contém apenas Ludens nas duas revisões. Cada execução começa com o ataque que aplica veneno e inclui duas conjurações por regeneração. O comparativo de mana exige os mesmos eventos, dano positivo em ambas e ausência de Hydra.
+- `angles`: depois da flecha letal, cada painel mostra oito alvos de prova nas mesmas coordenadas usadas para o dano. Na ordem de `targets`: atrás do vértice, 3 px antes do arco, no arco, 3 px além dele e dois pares a 3 px de cada lateral (distância medida ao longo do arco de raio 60). Cada registro contém posição, inclusão e vida anterior e posterior. Verde indica um acerto com perda de vida; vermelho, nenhum acerto e vida intacta.
+- `rim`: antes de desenhar os marcadores, a análise procura o cobre da borda (vermelho menos azul acima de 80) na captura de combate, ao longo de 55 cortes por lado e no arco (`side: 0`). Registra quantos cortes mostram a borda, a mediana e o deslocamento mais externo em pixels. Exige pelo menos dez cortes visíveis por borda, mediana a até 2 px do limite e nenhum avanço de 3 px. O método tolera a oclusão parcial pelos números de dano e vale para as duas arenas fixadas aqui.
+- `hud` e `trim`: o Playwright desloca `spriteSourceSize.x` do primeiro quadro em um pixel na resposta HTTP antes do carregamento. O sprite deve usar o mesmo objeto `Frame` da animação e da textura. O deslocamento observado é 6 → 7 no Ludens e 8 → 9 na Hydra, mantendo FPS, sequência de combate, vida e descarte. A prova de FPS é independente em `ArtifactFxIntegration.test.ts`.
 
 ## Comparação de combate
 
@@ -37,7 +46,7 @@ Inventário global: 64.475.132 → 66.982.364 bytes (+2.507.232, 2,39 MiB). O co
 
 ## Reprodução
 
-Execute `pnpm dev-nolog --port 18152 --strictPort` com a revisão correspondente a cada captura. Guarde o script desta versão separado da árvore de referência. No exemplo, `$OUT` é um diretório temporário absoluto com `playwright@1.65.1` instalado via `pnpm --dir "$OUT" add playwright@1.65.1`. Execute o comando Docker com `REV=before` na base e depois com `REV=after`, `REV=angles` e `REV=hud` nesta revisão. Execute os outros comandos uma vez ao final.
+Execute `pnpm dev-nolog --port 18152 --strictPort` com a revisão correspondente a cada captura. Guarde o script desta versão separado da árvore de referência. No exemplo, `$OUT` é um diretório temporário absoluto com `playwright@1.65.1` instalado via `pnpm --dir "$OUT" add playwright@1.65.1`. Execute o comando Docker para cada `REV`: `before` e `solo-before` na base; `after`, `solo-after`, `angles`, `hud` e `trim` nesta revisão. Para repetir só um renderizador, acrescente a URL e `canvas` ou `webgl` após `"$REV"`. Execute os outros comandos uma vez ao final.
 
 ```sh
 docker run --rm -i --network host --shm-size=1g -v "$OUT:/out" -w /out mcr.microsoft.com/playwright:v1.65.1-noble node --input-type=module - "$REV" < docs/evidence/gri-152/combat-check.mjs

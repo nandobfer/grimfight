@@ -27,6 +27,20 @@ import { fxTextures } from "../support/fxTextures"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 void Game
 
+class TextLayer extends Phaser.GameObjects.Sprite {
+    text = ""
+    setText(text: string) {
+        this.text = text
+        return this
+    }
+    setOrigin() {
+        return this
+    }
+    setShadow() {
+        return this
+    }
+}
+
 function fight(mode: "normal" | "stop" | "retime") {
     const { scene, addEnemy, addPlayer, overlaps, playerTeam } = createCombatArena({ state: "idle" })
     Object.assign(playerTeam, { saveCurrentCharacters() {} })
@@ -48,13 +62,39 @@ function fight(mode: "normal" | "stop" | "retime") {
         [429, 300],
     ]
     const log: unknown[][] = []
+    const numbers: (Phaser.GameObjects.Sprite & { layers: TextLayer[] })[] = []
+    Object.assign(scene.add, {
+        text: () => new TextLayer(scene, 0, 0, ""),
+        container: (x: number, y: number, layers: TextLayer[]) => {
+            const entry = Object.assign(new Phaser.GameObjects.Sprite(scene, x, y, ""), { layers })
+            numbers.push(entry)
+            return entry
+        },
+    })
+    const losses = positions.map(() => 0)
     const enemies = positions.map(([x, y], i) => {
         const enemy = addEnemy(new Skeleton(scene, "skeleton"), x, y)
         enemy.health = enemy.maxHealth = 5000
         const take = enemy.takeDamage.bind(enemy)
         vi.spyOn(enemy, "takeDamage").mockImplementation((...args) => {
+            const before = enemy.health,
+                start = numbers.length
             const loss = take(...args)
-            if (args[5] === mana.name || args[5] === hydra.name) log.push([i, args[5], args[3], loss, enemy.health, args[4]])
+            if (args[5] === mana.name || args[5] === hydra.name) {
+                const delta = before - enemy.health
+                expect(delta).toBeGreaterThan(0)
+                expect(delta).toBeCloseTo(loss)
+                losses[i] += delta
+                if (i === 0) {
+                    const emitted = numbers.slice(start)
+                    expect(emitted).toHaveLength(1)
+                    expect(emitted[0]).toMatchObject({ x: enemy.x, y: enemy.y - 18, visible: true, alpha: 1 })
+                    expect(emitted[0].layers).toHaveLength(2)
+                    for (const layer of emitted[0].layers)
+                        expect(layer).toMatchObject({ text: String(Math.round(delta)), visible: true, alpha: 1 })
+                }
+                log.push([i, args[5], args[3], loss, enemy.health, args[4]])
+            }
             return loss
         })
         return enemy
@@ -64,6 +104,7 @@ function fight(mode: "normal" | "stop" | "retime") {
     scene.state = "fighting"
     caster.landAttack() // Lizwan's poison is a prerequisite for her real cast.
     log.length = 0
+    losses.fill(0)
     roll.mockClear()
     const sprites: Phaser.GameObjects.Sprite[] = []
     const add = scene.perRoundFx.add.bind(scene.perRoundFx)
@@ -79,21 +120,31 @@ function fight(mode: "normal" | "stop" | "retime") {
             }
         return result
     })
+    const animations = new FakeAnimationManager()
     if (mode === "retime")
         Object.assign(scene, {
             textures: {
                 get(key: string) {
                     const texture = fxTextures.get(key)!
                     texture.customData.clips.play.fps *= 2
-                    texture.customData.frames[texture.customData.animations.play[0]].spriteSourceSize.x++
                     return texture
                 },
             },
-            anims: new FakeAnimationManager(),
+            anims: animations,
         })
     caster.regenMana((1000 * (caster.maxMana - caster.mana - caster.manaPerAttack / 2)) / caster.manaPerSecond)
     expect(log).toEqual([])
+    const initial = enemies.map((enemy) => enemy.health)
     caster.onAttackLand("normal", enemies[0])
+    // Only the primary also takes the basic attack and Lizwan's own ability.
+    for (let i = 1; i < enemies.length; i++) expect(initial[i] - enemies[i].health).toBeCloseTo(losses[i])
+    expect(enemies[7].health).toBe(initial[7])
+    if (mode === "retime") {
+        for (const key of ["fx-ludens-tempest", "fx-titanic-hydra"]) {
+            const clip = [...animations.animations.values()].find((a) => a.frames[0].textureKey === key)
+            expect(clip?.frameRate).toBe(2 * fxTextures.get(key)!.customData.clips.play.fps)
+        }
+    }
     expect(log.map((e) => e.slice(0, 2))).toEqual([
         ["sprite", 1000],
         ...[0, 1, 2, 3, 4, 5, 6].map((i) => [i, mana.name]),

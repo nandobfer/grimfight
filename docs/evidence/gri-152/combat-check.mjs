@@ -2,7 +2,7 @@ import { chromium } from "playwright"
 import { writeFileSync } from "node:fs"
 
 const revision = process.argv[2]
-for (const mode of ["canvas", "webgl"]) {
+for (const mode of process.argv[4] ? [process.argv[4]] : ["canvas", "webgl"]) {
     const browser = await chromium.launch({
         args: mode === "canvas" ? ["--disable-webgl"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     })
@@ -20,7 +20,15 @@ for (const mode of ["canvas", "webgl"]) {
                 },
             })
         })
-        await page.goto("http://localhost:18152")
+        if (revision === "trim") {
+            await page.route(/\/(ludens-tempest|titanic-hydra)\.json(\?|$)/, async (route) => {
+                const response = await route.fetch()
+                const json = await response.json()
+                json.frames[json.animations.play[0]].spriteSourceSize.x++
+                await route.fulfill({ response, json })
+            })
+        }
+        await page.goto(process.argv[3] ?? "http://localhost:18152")
         for (const name of ["Jogar", "Torre Infinita", /Clássico/, "Masmorra"])
             await page.getByRole("button", { name, exact: true }).click()
         await page.waitForFunction(() => window.game?.scene.getScene("Game")?.playerTeam)
@@ -37,7 +45,8 @@ for (const mode of ["canvas", "webgl"]) {
                     events = [],
                     probes = [],
                     counts = []
-                if (!!game.renderer.gl !== (mode === "webgl") || s.textures.exists("fx-titanic-hydra") !== (revision !== "before"))
+                const isolated = revision.startsWith("solo-")
+                if (!!game.renderer.gl !== (mode === "webgl") || s.textures.exists("fx-titanic-hydra") !== !revision.endsWith("before"))
                     throw Error("revision")
                 if (mode === "canvas") s.applyArenaTheme({ theme: "celestial-temple", seed: 42 })
                 s.graphicsQuality.setPreset(mode === "canvas" ? "low" : "normal")
@@ -52,6 +61,7 @@ for (const mode of ["canvas", "webgl"]) {
                     [488, 360],
                     [359, 489],
                 ]
+                if (revision === "angles") positions.push([700, 200], [700, 260], [700, 320], [700, 380])
                 const units = positions.map(([x, y], i) => {
                     const u = i < 2 ? CharacterRegistry.create(i ? "laherce" : "lizwan", s, "p" + i) : MonsterRegistry.create("skeleton", s)
                     ;(i < 2 ? s.playerTeam : s.enemyTeam).add(u)
@@ -60,11 +70,7 @@ for (const mode of ["canvas", "webgl"]) {
                     return u
                 })
                 const [a, b, target] = units
-                for (const [u, key] of [
-                    [a, "ludenstempest"],
-                    [a, "titanichydra"],
-                    [b, "titanichydra"],
-                ])
+                for (const [u, key] of [[a, "ludenstempest"], ...(isolated ? [] : [[a, "titanichydra"]]), [b, "titanichydra"]])
                     if (!u.requestEquip(ItemRegistry.create(key, s))) throw Error(key)
                 s.requestStartRound()
                 let step = 0,
@@ -122,7 +128,17 @@ for (const mode of ["canvas", "webgl"]) {
                         targets: units.slice(2).map((u) => [u.x, u.y, c.contains(u)]),
                     })
                 }
-                if (revision === "hud") {
+                if (isolated) {
+                    const equipment = [...a.items].map((item) => item.name)
+                    a.landAttack()
+                    for (let j = 0; j < 35; j++) tick(false)
+                    for (let i = 0; i < 2; i++) {
+                        a.regenMana((1000 * (a.maxMana - a.mana)) / a.manaPerSecond + 1)
+                        clip()
+                    }
+                    return { frames, events, counts, equipment, remaining: live().length, mode, revision }
+                }
+                if (revision === "hud" || revision === "trim") {
                     for (const u of units) {
                         u.hud.updatePosition()
                         u.hud.redrawHealth()
@@ -131,10 +147,15 @@ for (const mode of ["canvas", "webgl"]) {
                     for (let j = 0; j < 35; j++) tick(false)
                     a.regenMana((1000 * (a.maxMana - a.mana - a.manaPerAttack / 2)) / a.manaPerSecond)
                     a.onAttackLand("normal", target)
+                    const clips = live().map((sprite) => {
+                        const { frame, anims, texture } = sprite
+                        if (frame !== anims.currentFrame.frame || frame !== texture.get(frame.name)) throw Error("frame")
+                        return { key: texture.key, name: frame.name, x: frame.x, fps: anims.currentAnim.frameRate }
+                    })
                     tick(false)
                     tick(true)
                     s.resetFloor()
-                    return { frames, events, counts, remaining: live().length, mode, revision }
+                    return { frames, events, counts, clips, remaining: live().length, mode, revision }
                 }
                 if (revision === "angles") {
                     // Real Arcade flight and a lethal basic hit while other enemies live.
@@ -148,10 +169,25 @@ for (const mode of ["canvas", "webgl"]) {
                     for (let j = 0; j < 25; j++) tick(false)
                     for (const angle of [Math.PI / 4, Math.PI / 2, Math.PI, -Math.PI / 7]) {
                         const victim = units[3]
+                        victim.teleportTo(360, 360)
                         b.teleportTo(victim.x - 150 * Math.cos(angle), victim.y - 150 * Math.sin(angle))
+                        const c = new TitanicHydraCone(b, victim)
+                        const points = [
+                            [-8, 0],
+                            [c.radius - 3, 0],
+                            [c.radius, 0],
+                            [c.radius + 3, 0],
+                        ]
+                        for (const sign of [-1, 1]) for (const offset of [-3, 3]) points.push([60, sign * (c.halfAngle + offset / 60)])
+                        const targets = points.map(([d, t], j) => {
+                            const u = units[4 + j]
+                            u.teleportTo(c.x + d * Math.cos(c.angle + t), c.y + d * Math.sin(c.angle + t))
+                            return { id: j + 4, x: u.x, y: u.y, inside: c.contains(u), before: u.health }
+                        })
                         b.onAttackLand("normal", victim)
                         const [sprite] = live()
-                        const c = new TitanicHydraCone(b, victim)
+                        for (const p of targets) p.after = units[p.id].health
+                        probes.push({ step, x: c.x, y: c.y, angle: c.angle, r: c.radius, half: c.halfAngle, targets })
                         if (!sprite || Math.cos(sprite.rotation - c.angle) < 0.999999 || sprite.x !== c.x || sprite.y !== c.y)
                             throw Error("pivot " + JSON.stringify([sprite?.x, sprite?.y, sprite?.rotation, c]))
                         tick(true)
@@ -159,7 +195,7 @@ for (const mode of ["canvas", "webgl"]) {
                         if (live().length) throw Error("orphan")
                     }
                     s.resetFloor()
-                    return { frames, events, counts, remaining: live().length, mode, revision }
+                    return { frames, events, counts, probes, remaining: live().length, mode, revision }
                 }
                 a.landAttack()
                 for (let j = 0; j < 35; j++) tick(false)
