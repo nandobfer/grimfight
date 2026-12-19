@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "snowball-0": {
+      "frame": {
+        "x": 1424,
+        "y": 2,
+        "w": 113,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 6,
+        "w": 113,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-1": {
+      "frame": {
+        "x": 1654,
+        "y": 2,
+        "w": 107,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 6,
+        "w": 107,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-2": {
+      "frame": {
+        "x": 361,
+        "y": 2,
+        "w": 117,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 117,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-3": {
+      "frame": {
+        "x": 1192,
+        "y": 2,
+        "w": 114,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 6,
+        "w": 114,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-4": {
+      "frame": {
+        "x": 242,
+        "y": 2,
+        "w": 117,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 117,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 118,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 118,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-6": {
+      "frame": {
+        "x": 718,
+        "y": 2,
+        "w": 117,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 117,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-7": {
+      "frame": {
+        "x": 1074,
+        "y": 2,
+        "w": 116,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 6,
+        "w": 116,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-8": {
+      "frame": {
+        "x": 1539,
+        "y": 2,
+        "w": 113,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 6,
+        "w": 113,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-9": {
+      "frame": {
+        "x": 1763,
+        "y": 2,
+        "w": 107,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 6,
+        "w": 107,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-10": {
+      "frame": {
+        "x": 480,
+        "y": 2,
+        "w": 117,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 117,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-11": {
+      "frame": {
+        "x": 1308,
+        "y": 2,
+        "w": 114,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 6,
+        "w": 114,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-12": {
+      "frame": {
+        "x": 599,
+        "y": 2,
+        "w": 117,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 117,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-13": {
+      "frame": {
+        "x": 122,
+        "y": 2,
+        "w": 118,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 118,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-14": {
+      "frame": {
+        "x": 837,
+        "y": 2,
+        "w": 117,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 6,
+        "w": 117,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "snowball-15": {
+      "frame": {
+        "x": 956,
+        "y": 2,
+        "w": 116,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 6,
+        "w": 116,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "snowball-0",
+      "snowball-1",
+      "snowball-2",
+      "snowball-3",
+      "snowball-4",
+      "snowball-5",
+      "snowball-6",
+      "snowball-7",
+      "snowball-8",
+      "snowball-9",
+      "snowball-10",
+      "snowball-11",
+      "snowball-12",
+      "snowball-13",
+      "snowball-14",
+      "snowball-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 30,
+      "loop": true,
+      "phases": [
+        [
+          "roll",
+          0
+        ],
+        [
+          "turn",
+          0.5
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "snowball",
+    "version": 1,
+    "seed": 121,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.75,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 1872,
+      "h": 64
+    },
+    "logical": {
+      "w": 64,
+      "h": 36
+    },
+    "uniqueFrames": 16
+  }
+}

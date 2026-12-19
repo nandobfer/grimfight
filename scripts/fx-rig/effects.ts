@@ -13,5 +13,7 @@ import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
 import { darkSlash } from "../../assets-src/fx/dark-slash/dark-slash.fx.ts"
 import { magicCircle } from "../../assets-src/fx/magic-circle/magic-circle.fx.ts"
+import { snowball } from "../../assets-src/fx/snowball/snowball.fx.ts"
+import { protectiveFrost } from "../../assets-src/fx/protective-frost/protective-frost.fx.ts"
 
-export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield, darkSlash, magicCircle]
+export const effects = [fireball, firehit, explosion, iceshard, coldhit, blizzard, frozen, poisonAttack, poisonHit, chainlightning, lightninghit, arrow, magicShield, darkSlash, magicCircle, snowball, protectiveFrost]

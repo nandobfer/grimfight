@@ -20,7 +20,7 @@ function setup(name = "maximus") {
     const enemy = addEnemy(MonsterRegistry.create("armored_skeleton", scene), 240, 200)
     hero.target = enemy
     const effects: MagicShieldFx[] = []
-    Object.assign(scene, { add: permissive({ existing: (object: unknown) => {
+    Object.assign(scene, { add: permissive({ sprite: (x:number,y:number,key:string) => new Phaser.Physics.Arcade.Sprite(scene,x,y,key), existing: (object: unknown) => {
         if (object instanceof MagicShieldFx) effects.push(object)
         return object
     } }) })
@@ -77,7 +77,7 @@ it.each(["ymir", "jacrost"])("separates %s's freezing targets from protected all
     const ally = addPlayer(CharacterRegistry.create("maximus", scene, "other"), 220, 240)
     type Counter = { to: number; onUpdate(t: {getValue(): number}): void; onComplete(): void }
     let counter!: Counter
-    Object.assign(scene.tweens, { addCounter: (config: Counter) => { counter = config; return {stop() {}} } })
+    Object.assign(scene.tweens, { addCounter: (config: Counter) => { counter = config; return {stop() {}, remove() {}} } })
     hero.castAbility()
     expect(effects).toHaveLength(0)
     counter.onUpdate({ getValue: () => counter.to })

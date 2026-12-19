@@ -20,6 +20,7 @@ const { Dot } = await import("../../src/game/objects/StatusEffect/Dot")
 const { Hot } = await import("../../src/game/objects/StatusEffect/Hot")
 const { BattleTimer } = await import("../../src/game/systems/BattleTimer")
 const { ChainLightningFx } = await import("../../src/game/fx/ChainLightningFx")
+const { ProtectiveFrostFx } = await import("../../src/game/fx/ProtectiveFrostFx")
 
 const FRAME_MS = 16
 /** Scenario timings (fixtures, not game balance), derived from the frame step. */
@@ -187,6 +188,8 @@ function armBattle(scenario: ReturnType<typeof createScenario>) {
     game.scheduleRoundCall(EFFECT_MS / 2, timerCallback)
     Object.assign(scene, { onHitFx: Game.prototype.onHitFx })
     installChainScene(scene)
+    Object.assign(scene, { arena: { x: 400, y: 300, width: 800, height: 600 } })
+    new ProtectiveFrostFx(scene as never, 100, () => {}).update(.3,.5)
     new ChainLightningFx(scene as never, { x: 0, y: 0 }, [{ x: 40, y: 40 }])
     Game.prototype.onHitFx.call(scene as never, "lightning", 40, 40)
 
