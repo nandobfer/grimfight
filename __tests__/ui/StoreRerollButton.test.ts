@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { PAID_REROLL_COST } from "../../src/game/creature/character/StoreReroll"
-import { StoreDrawerVisibility } from "../../src/ui/CharacterStoreDrawer/storeDrawerVisibility"
-import { isStoreRerollDisabled, shouldShowStoreReroll, subscribeStoreOpen } from "../../src/ui/GameStateButtons/storeRerollButton"
+import { StoreDrawerVisibility } from "../../src/game/ui/Preparation/storeDrawerVisibility"
+import { isStoreRerollDisabled, shouldShowStoreReroll, subscribeStoreOpen } from "../../src/game/ui/Preparation/storeRerollButton"
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8")
 
@@ -88,44 +88,13 @@ describe("store reroll button follows the store drawer", () => {
     it("is wired to the real drawer and button components", () => {
         expect(read("src/game/systems/Shopkeeper.ts")).toContain('EventBus.emit("toggle-store")')
 
-        const drawer = read("src/ui/CharacterStoreDrawer/CharacterStoreDrawer.tsx")
-        expect(drawer).toContain("new StoreDrawerVisibility(EventBus, setOpen)")
-        expect(drawer).toContain("useEffect(() => visibility.subscribe(), [visibility])")
-        expect(drawer).toContain("onOpen={openStore}")
-        expect(drawer).toContain("onClose={closeStore}")
-        expect(drawer).not.toContain("setOpen(false)")
-        expect(drawer).not.toContain("setOpen(true)")
-
-        const buttons = read("src/ui/GameStateButtons/GameStateButtons.tsx")
-        expect(buttons).toContain("useEffect(() => subscribeStoreOpen(EventBus, setStoreOpen), [])")
+        const hud=read("src/game/ui/Preparation/PreparationHud.ts")
+        expect(hud).toContain('new StoreDrawerVisibility')
+        expect(hud).toContain('shouldShowStoreReroll(')
+        expect(hud).toContain('isStoreRerollDisabled(')
+        expect(hud).toContain('store.shuffle(false)')
+        expect(hud).toContain('Atualizar loja')
     })
-})
-
-describe("store reroll button placement", () => {
-    it("sits beside the fight button, gated by the pure rules", () => {
-        const source = read("src/ui/GameStateButtons/GameStateButtons.tsx")
-
-        expect(source).toContain('from "./storeRerollButton"')
-        expect(source).toContain("shouldShowStoreReroll(gameState, storeOpen) &&")
-        expect(source).toContain("isStoreRerollDisabled(gameState, playerGold)")
-        expect(source).toContain("store.shuffle(false)")
-        expect(source).toContain("<Refresh />")
-        expect(source).toContain("<GoldCoin quantity={PAID_REROLL_COST}")
-        expect(source).toContain('flexDirection: "row"')
-        expect(source).toContain('aria-label="Atualizar loja"')
-        // same group as fight, above the drawer while it is open
-        expect(source).toContain("bottom: storeOpen ? { xs: 132, sm: 124 }")
-        expect(source).toContain("zIndex: 2")
-    })
-
-    it("is no longer inside the store drawer", () => {
-        const source = read("src/ui/CharacterStoreDrawer/CharacterStoreDrawer.tsx")
-
-        expect(source).not.toContain("Refresh")
-        expect(source).not.toContain("shuffle(")
-        expect(source).not.toContain("GoldCoin")
-    })
-
     it("charges the shared paid reroll cost in the store", () => {
         const source = read("src/game/creature/character/CharacterStore.ts")
 

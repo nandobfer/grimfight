@@ -1,0 +1,758 @@
+{
+  "records": [
+    {
+      "dest": "bell",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "flag",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "cancel",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "refused",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "closed",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "opening",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "inventory",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "offer",
+      "before": {
+        "gold": 100,
+        "board": [
+          "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+        ],
+        "inventory": [],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 101,
+        "board": [],
+        "inventory": [
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            false
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "e40cf2c3-da3e-42a9-895d-5835d760e0b3"
+    },
+    {
+      "dest": "sold",
+      "before": {
+        "gold": 100,
+        "board": [
+          "fce30497-082b-49e6-81e2-8afd0234e019"
+        ],
+        "inventory": [
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            true
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 101,
+        "board": [],
+        "inventory": [
+          "vest",
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            true
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            false
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "fce30497-082b-49e6-81e2-8afd0234e019"
+    },
+    {
+      "dest": "gap",
+      "before": {
+        "gold": 100,
+        "board": [
+          "adbf586e-9f89-4131-b046-d59a96e606d6"
+        ],
+        "inventory": [
+          "vest",
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            true
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            true
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 101,
+        "board": [],
+        "inventory": [
+          "vest",
+          "vest",
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            true
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            true
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            false
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "adbf586e-9f89-4131-b046-d59a96e606d6"
+    },
+    {
+      "dest": "door",
+      "before": {
+        "gold": 100,
+        "board": [
+          "d4e9c44f-7a6a-46c7-b433-52b84b864740"
+        ],
+        "inventory": [
+          "vest",
+          "vest",
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            true
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            true
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            true
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "after": {
+        "gold": 101,
+        "board": [],
+        "inventory": [
+          "vest",
+          "vest",
+          "vest",
+          "vest"
+        ],
+        "offers": [
+          [
+            "fce30497-082b-49e6-81e2-8afd0234e019",
+            true
+          ],
+          [
+            "adbf586e-9f89-4131-b046-d59a96e606d6",
+            true
+          ],
+          [
+            "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+            true
+          ],
+          [
+            "1b873d5a-b432-4942-86f3-d41e8557cb42",
+            false
+          ],
+          [
+            "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+            false
+          ]
+        ],
+        "bench": []
+      },
+      "id": "d4e9c44f-7a6a-46c7-b433-52b84b864740"
+    }
+  ],
+  "resumed": {
+    "gold": 101,
+    "board": [
+      "a6eb286f-eee6-4a07-b8e3-d53995d36790"
+    ],
+    "inventory": [
+      "vest",
+      "vest",
+      "vest",
+      "vest"
+    ],
+    "offers": [
+      [
+        "fce30497-082b-49e6-81e2-8afd0234e019",
+        true
+      ],
+      [
+        "adbf586e-9f89-4131-b046-d59a96e606d6",
+        true
+      ],
+      [
+        "d4e9c44f-7a6a-46c7-b433-52b84b864740",
+        true
+      ],
+      [
+        "1b873d5a-b432-4942-86f3-d41e8557cb42",
+        false
+      ],
+      [
+        "e1641e2d-4814-45c7-9686-ba0ca31716c6",
+        false
+      ]
+    ],
+    "bench": []
+  }
+}

@@ -4,7 +4,7 @@ Em **Jogar → Torre Infinita**, escolha o tamanho e toque na imagem da arena pa
 
 Nos três tamanhos, a mesa vazia aceita um aliado. Depois, o limite é o maior nível na mesa mais três, até dez. Banco e invocações ficam fora do cálculo. O tema muda apenas a aparência.
 
-Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até a loja à direita para vendê-la pelo preço exibido. Clique ou toque nos estabelecimentos para acessar os painéis. O baú no alto à direita recebe os itens e abre o inventário. [Comparação dos quatro conjuntos](evidence/gri-173/README.md).
+Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até o mercador à direita para vendê-la. Toque nas fachadas para chamar ou recolher os grupos do [pátio](evidence/gri-174/revisao-visual-v3/README.md). Com os recrutas em posição, solte a unidade do campo ou da reserva sobre qualquer oferta, lugar vendido ou espaço entre recrutas para vendê-la. As portas continuam recebendo unidades quando os grupos se recolhem. Toque no sino para renovar as ofertas e no estandarte para lutar. O baú no alto à direita recebe os itens e abre o inventário. [Comparação dos quatro conjuntos](evidence/gri-173/README.md).
 
 ## Experimentos em Debug → Arena
 
@@ -31,7 +31,7 @@ O clássico mantém a origem (206,8; 236,8) e casas de 70,48 × 66,48 px. As dem
 ## Roteiro de aceite
 
 1. Continue um save e anote composição, itens, banco, loja, ouro, vidas e andar. Mova unidades entre as três linhas, lute e volte à preparação.
-2. Aplique 7×7 e confira as zonas. Arraste uma unidade até a taverna, abra o grupo e arraste **⠿ Lv** para uma casa livre ou ocupada. Confira a bolsa após a troca. Experimente vender, comprar e equipar nas bordas.
+2. Aplique 7×7 e confira as zonas. Arraste uma unidade até a taverna, toque na figura do grupo e arraste **⠿** na ficha para uma casa livre ou ocupada. Confira a bolsa após a troca. Experimente vender, comprar e equipar nas bordas. Ao comprar, solte numa casa aliada livre ou na taverna. Uma casa ocupada recusa a compra. [Roteiro integrado](evidence/gri-174/README.md).
 3. Selecione 9×8 e clique em **Montar confronto ampliado**. O mesmo botão funciona em 7×7 e substitui a preparação temporária. São quatro trios de nível 1: Arthas, Grok, Lalatina; Mordred, Fandral, Helyna; Vania, Reno, Statikk; Megumin, Ymir, Zairon. Arthas leva `vest`, Megumin `tear`; Jadis e Frank ficam no banco. Há 50 de ouro e quatro componentes na bolsa.
 4. O planejador usa o registro comum, andar 11 e semente 1. A correção de CR reduz o rascunho de dez para nove antes de criar os monstros. Aplique o clássico: a redução deve ser recusada. Inicie com **fight** ou Espaço e observe projéteis, invocações e o retorno à preparação. Repita a demonstração para reiniciar o confronto.
 5. **Sair do teste e restaurar partida** volta diretamente ao save real mesmo com excesso de unidades. Aplicar o clássico mantém o teste. Recarregar abandona o teste. Jogue outra rodada normal e recarregue para conferir a persistência.

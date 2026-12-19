@@ -88,7 +88,7 @@ export class Grid {
         this.characterCountLabel = new CharacterCountLabel(this.characterCountText)
     }
 
-    private redrawOverlay() {
+    private redrawOverlay(eligible?: (col:number,row:number)=>boolean) {
         this.overlay.clear()
         this.overlay.fillStyle(0xfff2a6, 0.12)
         this.overlay.lineStyle(1, 0xffffff, 0.2)
@@ -99,6 +99,7 @@ export class Grid {
 
         for (let row = this.allowedRowStart; row < this.rows; row++) {
             for (let col = 0; col < this.cols; col++) {
+                if(eligible&&!eligible(col,row))continue
                 const { x, y } = this.cellToTopLeft(col, row)
                 const rx = x + inset / 2
                 const ry = y + inset / 2
@@ -167,7 +168,7 @@ export class Grid {
      * checked against the composition that would result (the board limit follows the highest
      * level, so replacing the top unit may lower it).
      */
-    planCharacterDrop(character: Character, wx: number, wy: number, fromBench = false): { plan: DropPlan; occupant?: Character } {
+    planCharacterDrop(character: Pick<Character,"boardX"|"boardY"|"level">, wx: number, wy: number, fromBench = false): { plan: DropPlan; occupant?: Character } {
         const team = this.scene.playerTeam
         const geometry = this.geometry()
         const target = allowedCellAt(geometry, wx, wy)
@@ -217,7 +218,8 @@ export class Grid {
         this.scene.invalidateCharacterCount()
     }
 
-    showDropOverlay() {
+    showDropOverlay(eligible?: (col:number,row:number)=>boolean) {
+        this.redrawOverlay(eligible)
         this.overlay.setVisible(true)
         this.updateCharacterCount()
     }

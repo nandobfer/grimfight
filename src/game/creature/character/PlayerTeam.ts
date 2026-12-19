@@ -1,3 +1,4 @@
+import { CharacterRegistry } from "../CharacterRegistry"
 import { Game } from "../../scenes/Game"
 import { Augment } from "../../systems/Augment/Augment"
 import { Trait } from "../../systems/Traits/Trait"
@@ -26,7 +27,7 @@ export class PlayerTeam extends CreatureGroup {
         scene: Game,
         minions?: boolean,
         children?: Character[] | Phaser.Types.GameObjects.Group.GroupConfig | Phaser.Types.GameObjects.Group.GroupCreateConfig,
-        config?: Phaser.Types.GameObjects.Group.GroupConfig | Phaser.Types.GameObjects.Group.GroupCreateConfig
+        config?: Phaser.Types.GameObjects.Group.GroupConfig | Phaser.Types.GameObjects.Group.GroupCreateConfig,
     ) {
         super(scene, minions, children, config)
         this.damageChart = new DamageChart(this)
@@ -78,8 +79,12 @@ export class PlayerTeam extends CreatureGroup {
      * unit keeps its confirmed cell only when it is allowed and free, else it takes the next
      * free cell; with no free cell the add throws so the caller can roll it back.
      */
-    add(child: Character, addToScene?: boolean): this {
-        if (!this.scene.isHydratingSavedRun && !this.bench.isMergeDonor?.(child.id) && this.getChildren().length >= this.maxBoardWith({ adding: child }))
+    add(child: Character, addToScene?: boolean, exact = false): this {
+        if (
+            !this.scene.isHydratingSavedRun &&
+            !this.bench.isMergeDonor?.(child.id) &&
+            this.getChildren().length >= this.maxBoardWith({ adding: child })
+        )
             throw new Error("Sem vaga no tabuleiro")
         super.add(child, addToScene)
         this.boardChanged()
@@ -89,7 +94,7 @@ export class PlayerTeam extends CreatureGroup {
             return this
         }
 
-        if (!this.placeCharacter(child)) {
+        if (!this.placeCharacter(child, exact)) {
             throw new Error(`No free board cell for ${child.name}`)
         }
 
@@ -101,7 +106,7 @@ export class PlayerTeam extends CreatureGroup {
     }
 
     /** Confirms the unit on its own cell when allowed and free, otherwise on the next free cell. */
-    placeCharacter(child: Character): boolean {
+    placeCharacter(child: Character, exact = false): boolean {
         const grid = this.scene.grid
         if (!grid) return true
 
@@ -114,6 +119,7 @@ export class PlayerTeam extends CreatureGroup {
         }
 
         const current = confirmedCell(geometry, child.boardX, child.boardY)
+        if (exact && (!current || occupied.has(cellKey(current)))) return false
         const cell = current && !occupied.has(cellKey(current)) ? current : findOpenCell(geometry, occupied)
         if (!cell) return false
 
@@ -350,7 +356,9 @@ export class PlayerTeam extends CreatureGroup {
     recoverToBench(character: Character) {
         const dto = toBenchDto(character.getDto())
         for (const item of Array.from(character.items)) if (!item.temporarySource) character.unequipItem(item)
-        this.scene.runPersistence.repair("progress", (characters) => JSON.stringify(this.scene.getProgress(characters ? JSON.parse(characters) : undefined)))
+        this.scene.runPersistence.repair("progress", (characters) =>
+            JSON.stringify(this.scene.getProgress(characters ? JSON.parse(characters) : undefined)),
+        )
         character.destroy(true)
         this.bench.characters = this.bench.characters.filter((c) => c.id !== dto.id)
         this.bench.characters.push(dto)
@@ -393,7 +401,7 @@ export class PlayerTeam extends CreatureGroup {
         if (adding) levels.push(adding.level)
         return calculateMaxCharactersInBoard(
             levels.reduce((highest, level) => Math.max(highest, level), 0),
-            this.scene.arena?.definition.capacity
+            this.scene.arena?.definition.capacity,
         )
     }
 
@@ -424,7 +432,7 @@ export class PlayerTeam extends CreatureGroup {
         character.boardY = point.y
 
         try {
-            this.add(character)
+            this.add(character, undefined, true)
         } catch (error) {
             console.error("Error placing bench character:", error)
             // Restore the original link directly (its cell and items never changed) instead of
@@ -439,43 +447,29 @@ export class PlayerTeam extends CreatureGroup {
         return true
     }
 
-    /**
-     * Settles the end of a bench (UI) drag. A cancelled gesture is resolved first and only
-     * discards the ghost: no sale, no entry, no swap, whatever lies under the pointer.
-     * Destinations are evaluated lazily, only for a voluntary release.
-     */
+    /** Resolve the stored ID before constructing a unit, only for a valid board drop. */
     settleBenchGhost(
-        ghost: Character,
+        id: string,
         drop: {
             cancelled: boolean
             overShopkeeper: () => boolean
             plan: () => { plan: DropPlan; occupant?: Character }
             cellCenter: (cell: BoardCell) => BoardPoint
-        }
+        },
     ): "cancelled" | "sold" | "discarded" | "entered" {
-        if (drop.cancelled) {
-            this.discardCharacter(ghost)
-            return "cancelled"
-        }
-
-        if (drop.overShopkeeper()) {
-            // The ghost is a bench unit: sell the bench entry, never the ghost itself.
-            this.bench.sell(ghost.id)
-            this.discardCharacter(ghost)
-            return "sold"
-        }
-
-        const stillStored = Boolean(this.bench.getCharacter(ghost.id)) && !this.getById(ghost.id)
-        // Cell and capacity of the resulting composition are validated before anything changes.
+        if (drop.cancelled) return "cancelled"
+        const dto = this.bench.getCharacter(id)
+        if (!dto || this.getById(id) || !isPreparing(this.scene)) return "discarded"
+        if (drop.overShopkeeper()) return this.bench.sell(id) ? "sold" : "discarded"
         const { plan, occupant } = drop.plan()
-        if (!isPreparing(this.scene) || !stillStored || plan.kind === "reject") {
-            this.discardCharacter(ghost)
+        if (plan.kind === "reject" || (plan.kind === "benchOccupant" && (!occupant || occupant.merging))) return "discarded"
+        let unit: Character
+        try {
+            unit = CharacterRegistry.load(toBenchDto(dto), this.scene)
+        } catch {
             return "discarded"
         }
-
-        if (ghost.body) ghost.body.enable = true
-        ghost.resetMouseEvents()
-        const entered = this.enterFromBench(ghost, drop.cellCenter(plan.cell), plan.kind === "benchOccupant" ? occupant : undefined)
+        const entered = this.enterFromBench(unit, drop.cellCenter(plan.cell), plan.kind === "benchOccupant" ? occupant : undefined)
         return entered ? "entered" : "discarded"
     }
 

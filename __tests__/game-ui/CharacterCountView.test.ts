@@ -98,8 +98,6 @@ describe("board counter invalidation (source contracts; the classes load Phaser)
     it("every scene entry point that changes the board invalidates the counter", () => {
         expect(slice("    changeState(state: GameState) {", "    invalidateCharacterCount() {")).toContain("this.invalidateCharacterCount()")
         expect(slice("    generateFirstCharacter() {", "\n    }\n")).toContain("this.invalidateCharacterCount()")
-        expect(slice("this.onUiDragEnd = ", 'EventBus.on("ui-drag-end"')).toContain('if (outcome === "entered") this.invalidateCharacterCount()')
-        expect(slice("this.onBenchDrop = ", 'EventBus.on("bench-drop"')).toContain("this.invalidateCharacterCount()")
         expect(slice("    private resetRuntimeRunState() {", "\n    }\n")).toContain("this.characterCountRefresh = new CharacterCountRefresh()")
         // No direct per-call redraw is left outside the flush and the grid itself.
         expect(game.match(/updateCharacterCount\(\)/g)).toHaveLength(1)

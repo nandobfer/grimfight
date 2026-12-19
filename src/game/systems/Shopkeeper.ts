@@ -77,7 +77,7 @@ export class Shopkeeper extends ArenaEstablishment {
         super.destroy(fromScene)
     }
 
-    renderCharacterCost(character: Character) {
+    renderCharacterCost(character: Pick<Character,"level">) {
         const cost = this.scene.playerTeam.store.getCost(character.level)
         this.costText.setText(`SELL ${cost}`).setPosition(this.x - 10, this.labelY)
         this.costText.setScale(Math.min(1, 70 / this.costText.width))

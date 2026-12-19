@@ -47,7 +47,7 @@ async function start(t, controlledPreset = -1, hasTouch = true, setup) {
     await startButton.waitFor()
     if (hasTouch && setup) await startButton.tap()
     else await startButton.click()
-    await page.locator("#arena-store").waitFor({ timeout: 90000 })
+    await page.waitForFunction(()=>window.scene?.preparation, null, { timeout: 90000 })
     return page
 }
 
@@ -85,7 +85,7 @@ for (const webgl of [false, true]) {
             }))
             return ctx.getImageData(0, 0, 48, 48).data.some((v, i) => i % 4 !== 3 && v > 18)
         }, webgl))
-        await page.getByRole('button', { name: /^fight$/i }).click()
+        await page.mouse.click(...await page.evaluate(()=>scene.preparation.controlCenter("fight")))
         await page.waitForFunction(() => scene.state === 'fighting')
         assert.deepEqual(errors, [])
     })
@@ -161,7 +161,7 @@ test(`versioned arena catalog bypasses obsolete ${selected} files (webgl=${webgl
     assert.ok(await page.evaluate(({webgl,selected}) => !!scene.game.renderer.gl === webgl && scene.canPrepare() &&
         scene.playerTeam.getLength() && scene.enemyTeam.getLength() && scene.arenaDebug.appearance.theme === selected &&
         [scene.shopkeeper, scene.tavern, scene.inventoryBag.bag].every(o => o.visible && o.texture.key === selected), {webgl,selected}))
-    await page.getByRole('button', { name: /^fight$/i }).click()
+    await page.mouse.click(...await page.evaluate(()=>scene.preparation.controlCenter("fight")))
     await page.waitForFunction(() => scene.state === 'fighting')
     assert.deepEqual(errors, [])
 })
@@ -252,15 +252,18 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
     assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
     const actions = await page.evaluate(() => {
         const { store, bench } = scene.playerTeam
-        const bought = store.buy(store.items[0]),
-            unit = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
+        const id = store.items[0].character.id
+        const bought = store.buy(id, { kind: "bench" })
+        if (!bench.getCharacter(id) || scene.playerTeam.getById(id)) return { bought }
+        bench.summon(id)
+        const unit = scene.playerTeam.getById(id)
         if (!unit) return { bought }
         const item = Array.from(scene.availableItems)[0]
         unit.equipItem(item)
         const equipped = unit.items.has(item),
             benched = unit.onBenchDrop(),
             summoned = bench.summon(unit.id)
-        const back = scene.playerTeam.getChildren().find((u) => u.name === "lizwan")
+        const back = scene.playerTeam.getById(id)
         return { bought, equipped, benched, summoned: !!summoned, sold: !!back && store.sell(back) }
     })
     assert.deepEqual(actions, { bought: true, equipped: true, benched: true, summoned: true, sold: true })
@@ -440,7 +443,7 @@ async function readyForInput(page) {
             const scale = scene.scale.canvasBounds
             return (
                 scene.input.enabled &&
-                Math.abs(bounds.height - Math.min(innerWidth, innerHeight)) < 2 &&
+                Math.abs(bounds.height - innerHeight) < 2 &&
                 Math.abs(bounds.left - scale.x) < 2 &&
                 Math.abs(bounds.top - scale.y) < 2 &&
                 Math.abs(bounds.width - scale.width) < 2
@@ -451,6 +454,274 @@ async function readyForInput(page) {
     )
     await page.mouse.move(4, 4)
 }
+
+test("courtyard preserves an arriving offer and a live press on equivalent scale events", async (t) => {
+    const page = await start(t)
+    await readyForInput(page)
+    await page.evaluate(() => scene.preparation.store.closeStore())
+    await page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty)
+    await page.evaluate(() => {
+        const hud = scene.preparation
+        hud.store.openStore()
+        window.guest = [...hud.recruits.guests.values()][0]
+        if (!guest.motion) throw Error("expected an arrival")
+        const walk = guest.motion
+        for (let i = 0; i < 10; i++) scene.scale.refresh()
+        if (guest.motion !== walk || !guest.sprite.active) throw Error("restarted arrival")
+    })
+    await readyForInput(page)
+    await page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty)
+    const pos = await page.evaluate(() => {
+        const hud = scene.preparation
+        window.floor = hud.floor
+        window.zones = hud.zones
+        const r = zones.find((z) => z.figure === guest.sprite).rect
+        return [r.x + r.w / 2, r.y + r.h / 2]
+    })
+    await page.mouse.move(...pos)
+    await page.mouse.down()
+    assert.ok(
+        await page.evaluate(() => {
+            const hud = scene.preparation
+            scene.scale.refresh()
+            return hud.zones === zones && hud.floor === floor && hud.drag.press?.zone.figure === guest.sprite
+        }),
+    )
+    await page.setViewportSize({ width: 360, height: 800 })
+    await page.waitForFunction(() => scene.preparation.layout.w === 360)
+    await page.mouse.up()
+    assert.ok(
+        await page.evaluate(() => {
+            const hud = scene.preparation
+            return !hud.drag.press && hud.floor !== floor && hud.zones.some((z) => z.figure === guest.sprite) && !guest.motion
+        }),
+    )
+})
+
+for (const touch of [false, true])
+    test(`courtyard sales preserve offers and return equipped items (touch=${touch})`, async (t) => {
+        const output = process.env.COURT_REPORT
+        const context = await browser.newContext({
+            hasTouch: true,
+            viewport: { width: 390, height: 844 },
+            ...(output ? { recordVideo: { dir: output, size: { width: 390, height: 844 } } } : {}),
+        })
+        t.after(() => context.close())
+        const page = await context.newPage()
+        page.on("pageerror", (e) => t.diagnostic(e.stack))
+        await page.goto(process.env.PREVIEW_URL ?? "http://localhost:8080", { timeout: 90000 })
+        await page.evaluate(async () => {
+            window.bus = (await import("/src/game/tools/EventBus.ts")).EventBus
+            window.registry = (await import("/src/game/systems/Items/ItemRegistry.ts")).ItemRegistry
+            bus.on("game-ready", (s) => {
+                window.scene = s
+                window.team = s.playerTeam
+                window.hud = s.preparation
+            })
+            window.snapshot = () => ({
+                gold: scene.playerGold,
+                board: team.getChildren().map((c) => c.id),
+                inventory: [...scene.inventory].map((i) => i.key),
+                offers: team.store.items.map((i) => [i.character.id, i.sold]),
+                bench: team.bench.characters.map((c) => c.id),
+            })
+        })
+        await page.getByRole("button", { name: /Nova Masmorra/i }).click()
+        const ready = () =>
+            page.waitForFunction(() => window.hud && !hud.disposed && !hud.motion && !hud.dirty && hud.zones.length > 1, null, { timeout: 90000 })
+        await ready()
+        const cdp = await context.newCDPSession(page)
+        const dispatch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints })
+        const records = []
+        for (const dest of ["bell", "flag", "cancel", "refused", "closed", "opening", "inventory", "offer", "sold", "gap", "door"]) {
+            if (dest === "closed") {
+                await page.evaluate(() => hud.store.closeStore())
+                await ready()
+            }
+            const { from, to, before, cost, id } = await page.evaluate((dest) => {
+                const l = hud.layout
+                if (dest === "bell") scene.changePlayerGold(100)
+                if (["sold", "gap", "door"].includes(dest)) {
+                    const item = team.store.items.find((o) => !o.sold)
+                    if (!team.store.buy(item.character.id, { kind: "board", cell: { col: 0, row: 4 } })) throw Error("purchase failed")
+                }
+                const u = team.getChildren()[0]
+                if (!u.items.size) u.equipItem(registry.create("vest", scene))
+                if (!u.items.size) throw Error("missing equipment")
+                if (dest === "refused") team.canRemove = () => false
+                const r = dest === "flag" ? l.fight : dest === "bell" ? l.reroll : l.offers[0]
+                const to = dest === "door" ? l.shop : { x: r.x + (dest === "gap" ? r.w + 0.5 : r.w / 2), y: r.y + r.h / 2 }
+                if (dest === "inventory") scene.inventoryBag.blocksPoint = () => true
+                return { from: scene.grid.worldToReact(u.boardX, u.boardY - 8), to, before: snapshot(), id: u.id, cost: team.store.getCost(u.level) }
+            }, dest)
+            await ready()
+            if (touch) await dispatch("touchStart", from)
+            else {
+                await page.mouse.move(from.x, from.y)
+                await page.mouse.down()
+            }
+            for (let i = 1; i <= 10; i++) {
+                const point = { x: from.x + ((to.x - from.x) * i) / 10, y: from.y + ((to.y - from.y) * i) / 10 }
+                if (touch) await dispatch("touchMove", point)
+                else await page.mouse.move(point.x, point.y)
+            }
+            await settle(page)
+            assert.ok(await page.evaluate(() => team.getChildren()[0].dragSession.isActive), dest)
+            if (dest === "opening")
+                await page.evaluate(() => {
+                    hud.store.openStore()
+                    // Hold this transition until the release is processed, even on slow renderers.
+                    for (const guest of hud.recruits.guests.values()) guest.motion?.pause()
+                })
+            if (touch) await dispatch(dest === "cancel" ? "touchCancel" : "touchEnd")
+            else {
+                if (dest === "cancel") await page.evaluate(() => window.dispatchEvent(new Event("blur")))
+                await page.mouse.up()
+            }
+            await settle(page)
+            const after = await page.evaluate((dest) => {
+                delete team.canRemove
+                if (dest === "inventory") delete scene.inventoryBag.blocksPoint
+                if (dest === "opening") for (const guest of hud.recruits.guests.values()) guest.motion?.resume()
+                return snapshot()
+            }, dest)
+            await ready()
+            records.push({ dest, before, after, id })
+            if (["offer", "sold", "gap", "door"].includes(dest)) {
+                assert.deepEqual(after, { ...before, gold: before.gold + cost, board: [], inventory: [...before.inventory, "vest"] }, dest)
+            } else assert.deepEqual(after, before, dest)
+        }
+        await page.keyboard.press("Escape")
+        await page.getByRole("button", { name: "Sair", exact: true }).click()
+        await page.getByRole("button", { name: "Continuar", exact: true }).click()
+        await ready()
+        // Game.loadPlayerCharacters grants a new starter when continuing an empty board.
+        const resumed = await page.evaluate(() => snapshot())
+        assert.equal(resumed.board.length, 1)
+        assert.ok(!records.some((r) => resumed.board.includes(r.id)))
+        assert.deepEqual({ ...resumed, board: [] }, records.at(-1).after)
+        if (output) {
+            const name = `${output}/venda-${touch ? "toque" : "mouse"}`
+            require("node:fs").writeFileSync(name + ".json", JSON.stringify({ records, resumed }, null, 2))
+            await context.close()
+            await page.video().saveAs(name + ".webm")
+            await page.video().delete()
+        }
+    })
+
+test("640×140: inspect and drag the fifth recruit by the head below the damage chart", async (t) => {
+    const page = await start(t)
+    await page.setViewportSize({ width: 640, height: 140 })
+    await readyForInput(page)
+    await page.waitForFunction(() => scene.preparation.layout.h === 140 && !scene.preparation.motion)
+    const { head, top, id, gold, cost, destination } = await page.evaluate(() => {
+        const { offers, reserve } = scene.preparation.layout
+        const r = offers[4]
+        const { character, cost } = scene.playerTeam.store.items[4]
+        scene.changePlayerGold(100)
+        bus.once("select-char", (selection) => { window.inspected = selection?.offerId })
+        return {
+            head: { x: r.x + r.w / 2, y: r.foot - r.size * 0.65 },
+            top: r.y,
+            id: character.id,
+            gold: scene.playerGold,
+            cost,
+            destination: { x: reserve.x + reserve.w / 2, y: reserve.y + reserve.h / 2 },
+        }
+    })
+    const chart = page.getByRole("button", { name: "Expand damage chart" })
+    const box = await chart.boundingBox()
+    assert.ok(box && box.y + box.height <= top, `Chart button overlaps the fifth offer: ${JSON.stringify({ box, top })}`)
+    if (process.env.ARENA_SHOTS) await page.screenshot({ path: `${process.env.ARENA_SHOTS}/paisagem-140-grafico.png` })
+    await page.touchscreen.tap(head.x, head.y)
+    await settle(page)
+    assert.equal(await page.evaluate(() => window.inspected), id)
+    assert.ok(await chart.isVisible())
+    await page.locator('.MuiDrawer-paper [data-testid="CloseIcon"]').last().tap()
+    await page.locator(".MuiDrawer-paper").last().waitFor({ state: "hidden" })
+    const session = await page.context().newCDPSession(page)
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [head] })
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [destination] })
+    assert.equal(await page.evaluate(() => scene.preparation.drag.press?.state), "drag")
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await settle(page)
+    assert.deepEqual(await page.evaluate(() => [scene.playerTeam.bench.characters.map((c) => c.id), scene.playerGold]), [[id], gold - cost])
+    await chart.tap()
+    await page.getByRole("button", { name: "Collapse damage chart" }).waitFor()
+})
+
+for (const open of [true, false]) {
+    test(`640×140: battle starts with the store open=${open}`, async (t) => {
+        const page = await start(t)
+        await page.setViewportSize({ width: 640, height: 140 })
+        await readyForInput(page)
+        await page.waitForFunction(() => scene.preparation.layout.h === 140 && !scene.preparation.motion)
+        assert.equal(await page.evaluate(() => scene.grid.cols), 5)
+        if (!open) {
+            const { x, y } = await page.evaluate(() => scene.preparation.layout.shop)
+            await page.touchscreen.tap(x, y)
+            await page.waitForFunction(() => !scene.preparation.store.isOpen && !scene.preparation.motion)
+        }
+        const point = await page.evaluate(() => scene.preparation.controlCenter("fight"))
+        if (open) await page.touchscreen.tap(...point)
+        else await page.mouse.click(...point)
+        await page.waitForFunction(() => scene.state === "fighting")
+    })
+}
+
+test("640×200: the rectangular arena keeps the bell price and coin fully visible", async (t) => {
+    const page = await start(t)
+    await page.evaluate(() => switchArena(2, true))
+    await page.setViewportSize({ width: 640, height: 200 })
+    await readyForInput(page)
+    await page.waitForFunction(() => scene.grid.cols === 9 && scene.preparation.layout.h === 200 && !scene.preparation.motion)
+    const bounds = await page.evaluate(async () => {
+        const { PAID_REROLL_COST } = await import("/src/game/creature/character/StoreReroll.ts")
+        const { fixtures } = scene.preparation
+        const price = fixtures.list.find(o => o.text === String(PAID_REROLL_COST))
+        const coin = fixtures.list.find(o => o.texture?.key === "goldcoin")
+        return [price, coin].map(o => {
+            const { centerX, bottom } = o.getBounds()
+            return scene.grid.worldToReact(centerX, bottom).y
+        })
+    })
+    t.diagnostic(`Price and coin bottom edges: ${bounds.join(", ")}`)
+    for (const bottom of bounds) assert.ok(bottom > 0 && bottom <= 200)
+})
+
+test("640×360: touching the shop toggles recruits for free and dropping a guest there sells it", async (t) => {
+    const page = await start(t)
+    await page.setViewportSize({ width: 640, height: 360 })
+    await readyForInput(page)
+    const before = await page.evaluate(() => {
+        const { store } = scene.playerTeam
+        const { character, cost } = store.items[0]
+        scene.changePlayerGold(100 + cost)
+        if (!store.buy(character.id, { kind: "bench" })) throw Error("Could not reserve recruit")
+        const { x, y } = scene.shopkeeper.getCenter()
+        return { door: scene.grid.worldToReact(x, y), id: character.id, cost: store.getCost(character.level), gold: scene.playerGold, offers: store.items }
+    })
+    const ready = () => page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty && scene.preparation.zones.some(z => z.source === "bench"))
+    await ready()
+    const { x, y } = before.door
+    for (const open of [false, true]) {
+        await page.touchscreen.tap(x, y)
+        await settle(page)
+        assert.deepEqual(await page.evaluate(() => ({ open: scene.preparation.store.isOpen, gold: scene.playerGold, offers: scene.playerTeam.store.items })),
+            { open, gold: before.gold, offers: before.offers })
+        await ready()
+    }
+    const from = await page.evaluate((id) => {
+        const r = scene.preparation.zones.find(z => z.source === "bench" && z.dto.id === id).rect
+        return { x: r.x + r.w / 2, y: r.y + r.h / 2 }
+    }, before.id)
+    const session = await page.context().newCDPSession(page)
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] })
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] })
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await settle(page)
+    assert.deepEqual(await page.evaluate(id => [scene.playerGold, !!scene.playerTeam.bench.getCharacter(id)], before.id), [before.gold + before.cost, false])
+})
 
 test("touch deposits: equipped units reach tavern and shop once at normal and accelerated speed", async (t) => {
     const page = await start(t)
@@ -603,7 +874,7 @@ test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
         await page.waitForFunction((expected) => scene.inventoryBag.opened === expected, opened, { timeout: 2000 })
     }
     await click("shopkeeper")
-    await page.waitForFunction(() => received.includes("toggle-store"))
+    await page.waitForFunction(() => received.includes("toggle-store") && !scene.preparation.motion && !scene.preparation.dirty)
     await click("tavern")
     await page.waitForFunction(() => received.includes("toggle-bench"))
 })
@@ -786,7 +1057,7 @@ test(`${theme} 9×8: select and swap occupied edge cells with the store open aft
     const page = await start(t)
     await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }),theme)
     await page.evaluate(() => switchArena(2, true))
-    await page.waitForFunction(() => scene.grid.cols === 9 && scene.camera.scrollY > 0)
+    await page.waitForFunction(() => scene.grid.cols === 9 && scene.preparation.store.isOpen)
     await page.evaluate(() => {
         const team = scene.playerTeam
         window.units = team.getChildren().slice(0, 2)
@@ -805,14 +1076,13 @@ test(`${theme} 9×8: select and swap occupied edge cells with the store open aft
         await readyForInput(page)
         await page.waitForFunction(() => {
             const canvas = scene.game.canvas.getBoundingClientRect()
-            const store = document.getElementById("arena-store").getBoundingClientRect()
+            const court=scene.preparation.layout
             const camera = scene.camera
             const bottom = scene.grid.worldToReact(scene.arena.x, scene.arena.y + scene.arena.height / 2)
             return (
                 Math.abs(canvas.height - innerHeight) < 2 &&
                 camera.zoom < 1 &&
-                camera.scrollY > 0 &&
-                Math.abs(bottom.y - store.top) < 2
+                Math.abs(bottom.y-court.bottom)<2 && !scene.preparation.motion
             )
         })
         await page.evaluate(() => new Promise((resolve) => scene.events.once("postupdate", () => resolve(true))))

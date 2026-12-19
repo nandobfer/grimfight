@@ -1,5 +1,7 @@
 # Arena
 
+`ArenaPreparationLayout` parte do perímetro e projeta as entradas no enquadramento combinado. `Game.reframe` usa a mesma câmera para campo, fachadas e pátio. Nas telas amplas, os grupos ocupam as laterais; em retrato, o piso avança abaixo da muralha. A profundidade do piso compacto e a escala das figuras são calculadas separadamente a partir da mesma referência. As ofertas ocupam duas fileiras. Abrir ou recolher grupos preserva a projeção. A extensão usa a paleta e as peças do tema ativo e não participa da física. Ver [preparação](game-preparation-ui.md).
+
 Covil do Dragão (`dragons-lair`): o crânio, as presas, as costelas e o tesouro são fixos. `ArenaAtmosphere` sobrepõe `treasureGleam` às fendas de `treasureBed` e distribui brasas em `dust`. `DragonsLair.ts` declara o reflexo dourado e os encaixes dos controles comuns. A tampa gira em torno da dobradiça sem deslocar o destino da entrega.
 
 Vazio Abissal (`abyssal-void`) usa um perímetro estrelado com plataforma de basalto, `shatteredRing`, `floatingMonolith` e `orbitingShards`. `ArenaAtmosphere` anima `dust`, `voidCurrent` sobre `starfield` e `riftLight`. O reflexo do canal e os encaixes vêm de `AbyssalVoid.ts`. As placas do cofre se afastam nos quadros exportados; `ChestAnimation` conduz a abertura reversível e `InventoryBag` mantém a entrega na boca fixa.

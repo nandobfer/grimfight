@@ -1,5 +1,9 @@
 # Arena Rig — autoria e integração
 
+## Pátio de preparação
+
+`pnpm exec node assets-src/arenas/shared/preparation.ts` gera `public/assets/ui/courtyard.png`. Acrescente `--check` para comparar a folha. Ela reúne os quadros do estandarte, a oscilação do sino, barris, mercadorias e a placa de navegação. O `Preloader` carrega a folha uma vez. `ArenaPreparationComposition` recorta lajes, fraturas, desgaste e paredes do tema atual para formar o piso e os degraus fora da grade. A textura adicional é descartada ao sair da preparação, mudar de tema ou redimensionar.
+
 ## Miniaturas de Torre Infinita
 
 Depois de gerar os atlas, execute `pnpm previews:arenas` com o Chromium da versão instalada de `playwright-core` (`pnpm exec playwright-core install chromium --only-shell`). Para conferir os arquivos versionados use `pnpm previews:arenas --check` no mesmo ambiente. O script inicia Vite em loopback, usa `compose` e `paintArena` em Chromium sem GPU e codifica WebP com Sharp. A seed inicial, os encaixes e os quadros de repouso vêm do jogo. A verificação acusa imagens ausentes, diferentes ou órfãs em `public/assets/arenas/previews/`. A tela solicita apenas as imagens do tamanho atual com a versão do build.

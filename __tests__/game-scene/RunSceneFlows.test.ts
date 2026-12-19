@@ -500,12 +500,44 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(localData.get("legacy-creature-visuals")).toBe(preference)
     })
 
+    it("repairs an oversized store once before presenting its first five valid offers", () => {
+        const original = runState(loaded().game)
+        const offer = original.store[0]
+        const six = Array.from({ length: 6 }, (_, i) => ({ ...offer, sold: i === 2, character: { ...offer.character, id: `saved-${i}` } }))
+        localData.set("store", JSON.stringify(six))
+        const before = writes.length
+        const expected = { ...original, store: six.slice(0, 5) }
+        const published: number[] = []
+        EventBus.on("character-store", (items: StoreItem[]) => published.push(items.length))
+        expect(runState(reload().game)).toEqual(expected)
+        expect(JSON.parse(localData.get("store")!)).toEqual(expected.store)
+        expect(runState(reload().game)).toEqual(expected)
+        expect(published[0]).toBe(5)
+        expect(writesPerKey(before)).toEqual({ store: 1 })
+    })
+
+    it("repairs stale unsold offers by board and bench ID once before showing the store", () => {
+        const original = runState(loaded().game)
+        const offer = original.store.find((item) => !item.sold)!
+        const stale = ["unit-nala", "bench-grok", "available"].map((id) => ({ ...offer, character: { ...offer.character, id } }))
+        localData.set("store", JSON.stringify(stale))
+        const before = writes.length
+        const expected = { ...original, store: stale.map((item) => ({ ...item, sold: item.character.id !== "available" })) }
+        const presentations: boolean[][] = []
+        EventBus.on("character-store", (items: StoreItem[]) => presentations.push(items.map((item) => item.sold)))
+        expect(runState(reload().game)).toEqual(expected)
+        expect(presentations).toEqual([[true, true, false]])
+        expect(JSON.parse(localData.get("store")!)).toEqual(expected.store)
+        expect(runState(reload().game)).toEqual(expected)
+        expect(writesPerKey(before)).toEqual({ store: 1 })
+    })
+
     it("after a purchase", () => {
         const { game } = loaded()
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!
         const gold = game.playerGold
 
-        expect(game.playerTeam.store.buy(offer)).toBe(true)
+        expect(game.playerTeam.store.buy(offer.character.id, {kind:"bench"})).toBe(true)
         const after = runState(game)
 
         expect(after.progress.gold).toBe(gold - offer.cost)
@@ -539,7 +571,7 @@ describe("reloading after each preparation action keeps the run", () => {
         team.add(makeUnit(game, { id: "clover-2", name: "clover", level: offer.character.level }) as never)
         const copies = () => team.getChildren().filter((unit) => unit.name === "clover")
 
-        game.playerTeam.store.buy(offer)
+        game.playerTeam.store.buy(offer.character.id, {kind:"bench"})
         flushTweens()
         const after = runState(game)
 
@@ -565,7 +597,7 @@ describe("reloading after each preparation action keeps the run", () => {
         }
         const rodsBefore = rods()
 
-        game.playerTeam.store.buy(offer)
+        game.playerTeam.store.buy(offer.character.id, {kind:"bench"})
         expect(savedClovers()).toEqual([level, level, level])
 
         const steps: number[][] = []
@@ -909,7 +941,7 @@ describe("preparation stays locked during combat", () => {
 
         const offer = team.store.items.find((item) => !item.sold)!
         const unit = team.getById("unit-nala")!
-        expect(team.store.buy(offer)).toBe(false)
+        expect(team.store.buy(offer.character.id, {kind:"bench"})).toBe(false)
         expect(team.store.shuffle(false)).toBe(false)
         expect(team.store.sell(unit as never)).toBe(false)
         expect(team.bench.sell("bench-grok")).toBe(false)
@@ -966,7 +998,7 @@ describe("preparation stays locked during combat", () => {
         expect(game.state).toBe("idle")
         expect(game.requestStartRound()).toBe(false)
         expect(game.canPrepare()).toBe(false)
-        expect(game.playerTeam.store.buy(offer)).toBe(false)
+        expect(game.playerTeam.store.buy(offer.character.id, {kind:"bench"})).toBe(false)
         expect(game.state).toBe("idle")
 
         frame()
@@ -983,7 +1015,7 @@ describe("preparation stays locked during combat", () => {
         game.loadRun()
         const offer = game.playerTeam.store.items.find((item) => !item.sold && item.character.name === "clover")!
         team.add(makeUnit(game, { id: "clover-2", name: "clover", level: offer.character.level }) as never)
-        game.playerTeam.store.buy(offer)
+        game.playerTeam.store.buy(offer.character.id, {kind:"bench"})
 
         expect(game.requestStartRound()).toBe(false)
         flushTweens()
@@ -999,7 +1031,7 @@ describe("a failed write never leaves a half-saved run", () => {
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!
         failingKeys.add("progress")
 
-        expect(game.playerTeam.store.buy(offer)).toBe(true)
+        expect(game.playerTeam.store.buy(offer.character.id, {kind:"bench"})).toBe(true)
         const after = runState(game)
 
         // the keys alone hold the new board and store with the old gold; the pending commit completes them
@@ -1023,7 +1055,7 @@ describe("a failed write never leaves a half-saved run", () => {
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!
         failingKeys.add(RUN_JOURNAL_KEY)
 
-        game.playerTeam.store.buy(offer)
+        game.playerTeam.store.buy(offer.character.id, {kind:"bench"})
 
         expect(storedRun()).toEqual(stored)
         failingKeys.clear()
@@ -1040,7 +1072,7 @@ describe("a failed write never leaves a half-saved run", () => {
         game.runProgression.offerAugments([augment])
         failingKeys.add(RUN_JOURNAL_KEY)
 
-        game.playerTeam.store.buy(offer)
+        game.playerTeam.store.buy(offer.character.id, {kind:"bench"})
         // the augment saves only the progress, which alone would fit
         expect(game.chooseAugment(augment)).toBe(true)
 
@@ -1057,7 +1089,7 @@ describe("a failed write never leaves a half-saved run", () => {
         const augment = AugmentsRegistry.create("colossus")
         game.runProgression.offerAugments([augment])
         failingKeys.add(RUN_JOURNAL_KEY)
-        game.playerTeam.store.buy(offer)
+        game.playerTeam.store.buy(offer.character.id, {kind:"bench"})
 
         failingKeys.clear()
         expect(game.chooseAugment(augment)).toBe(true)
@@ -1074,7 +1106,7 @@ describe("a failed write never leaves a half-saved run", () => {
         const before = JSON.parse(JSON.stringify(runState(game)))
         const offer = game.playerTeam.store.items.find((item) => !item.sold)!
         failingKeys.add(RUN_JOURNAL_KEY)
-        expect(game.playerTeam.store.buy(offer)).toBe(true)
+        expect(game.playerTeam.store.buy(offer.character.id, {kind:"bench"})).toBe(true)
         const replacedTeam = game.playerTeam
 
         // the same scene instance restarts (e.g. after a soak): runtime state reset as Game.create does,

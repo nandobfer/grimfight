@@ -2,7 +2,7 @@
 
 A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item crafting, and flashy abilities.
 
-Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. Tap to open a panel, or drag a character to the merchant to sell it or to the tavern to bench it. [Screenshots and interaction video](docs/evidence/gri-173/README.md).
+Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. Tap either doorway to call the heroes outside or send them back inside. Ring the merchant’s bell to refresh recruits and tap the battle standard to fight. [Screenshots and interaction video](docs/evidence/gri-173/README.md).
 
 ## TL;DR
 
@@ -28,9 +28,10 @@ Try **Masmorra**, **Trono Infernal**, [Catedral Congelada](docs/evidence/gri-153
 
 ## How to Play
 
-* Drag heroes from your roster/bench onto the grid.
+* Tap a hero on the board or in the courtyard to inspect it. Drag a recruit to an empty allied cell to buy it there, or to the tavern to keep it in reserve. A gold mark highlights a hero you own; ↑ indicates a merge.
+* Drag a reserved hero onto the grid to summon or swap. To sell a hero from the grid or the reserve, drop them at the merchant's door or anywhere among the recruits, including sold spots. To move a specific copy, drag its grip in the sheet. [Preparation walkthrough](docs/evidence/gri-174/revisao-visual-v3/README.md).
 * Click the chest fixed in the top-right corner of the map to open its panel to the left of the icon. The grid is split into Artifact, Completed and Component categories by a compact header legend and thin separators, grows with your loot and scrolls once it fills three rows; rows and columns always share the same spacing. Drag an item out of it onto a hero to equip or merge. Anything that lands in the backpack flies in and settles on its slot.
-* Press Space to start the round.
+* Choose **Lutar** or press Space to start the round. **Atualizar loja** spends the amount shown by the bell.
 * Press Esc for the menu. "Qualidade gráfica" switches between Econômico, Normal and Alto at any time, also mid-run, and the choice is remembered. Presets only change lights, glow, particles and decorative detail, never damage, range, speed or durations. On Canvas-only devices lights and glow are unavailable whatever the preset.
 * Win before the battle timer runs out for a gold bonus. If the timer expires, the fight continues at double speed until one side is wiped.
 * Win the floor to earn gold, loot, and augments at milestones. Lose all lives and your run ends (your record is saved).

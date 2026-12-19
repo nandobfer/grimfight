@@ -1,5 +1,4 @@
-import { ChipPropsColorOverrides } from "@mui/material"
-import { OverridableStringUnion } from "@mui/types"
+import type { ChipProps } from "@mui/material"
 
 export enum RarityColors {
     common = 0xcccccc,
@@ -18,7 +17,7 @@ export const colorFromLevel = (level: number) => {
 
 export const convertColorToString = (color: number) => `#${color.toString(16).padStart(6, "0")}`
 
-export type MuiColor = OverridableStringUnion<"default" | "primary" | "secondary" | "error" | "info" | "success" | "warning", ChipPropsColorOverrides>
+export type MuiColor = NonNullable<ChipProps['color']>
 
 /**
  * Maps MUI Chip color names to Phaser tint numbers (0xrrggbb).

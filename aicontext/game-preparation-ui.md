@@ -1,0 +1,25 @@
+# Preparação da rodada
+
+O pátio compacto separa a escala da figura da área de toque. `PlaceRect` ancora a sombra e a figura pelos pés e reserva espaço para a identificação dentro do alvo. `market` e `reserve` incluem os intervalos entre as figuras. A venda abrange também os lugares vendidos. O piso da loja só aceita vendas com o grupo aberto e sem transição. `PreparationHud.targetAt` consulta a interface, inventário, controles, fachadas e pisos antes de liberar a grade. O mesmo destino orienta o realce e a soltura.
+
+Em paisagem baixa, o pátio usa a largura lateral e reserva espaço próprio para a silhueta acima das legendas. Quando só cabe uma fileira, o sino fica acima da loja e o estandarte permanece entre as fachadas. Ao retomar a partida, `CharacterStore.load` limita as ofertas válidas à capacidade do sorteio, preservando ordem e lugares vendidos, e persiste o reparo antes da apresentação.
+
+Uma notificação de escala com o mesmo tamanho lógico arredondado mantém piso, gestos, figuras e animações. Mudanças reais cancelam o gesto antes do reenquadramento. O grupo reposiciona os ocupantes por identidade, encerra caminhadas interrompidas e preserva o repouso. Abrir a loja ou receber novas ofertas inicia a caminhada pela fachada.
+
+Cada nova abertura pela figura da taverna consulta a primeira cópia de maior nível. O arraste direto continua usando a destacada, inclusive após fechar a ficha. No toque, o texto da linha seleciona em `pointerup` somente se a soltura ocorrer na mesma linha ou em um dos seus filhos. O texto permite rolagem vertical; a alça inicia o arraste pelo ID da linha. O clique de compatibilidade do navegador não repete a seleção. Pressão longa parada não aciona controles; o movimento ainda pode iniciar arraste.
+
+Cada fachada chama ou recolhe seu grupo. `CourtyardGroup` mantém os sprites por oferta ou tipo de reserva, ordenados pela altura dos pés. Só registra gestos após a chegada. O sino é desabilitado no recolhimento e na substituição das ofertas. Reserva e estandarte continuam disponíveis. Os lugares do pátio são transitórios e não entram no save.
+
+`Game` cria e descarta `PreparationHud` junto com a cena. O contêiner de mundo aplica a transformação inversa do enquadramento calculado em `ArenaPreparationLayout`. As áreas de gesto usam os mesmos limites projetados das figuras e comandos. O controlador converte o ponteiro para o canvas e consulta o mundo com `camera.getWorldPoint`. A resolução usa a posição real do dedo mesmo quando o sprite é deslocado.
+
+`select-char` recebe `null`, `board` com a instância, `store` com `offerId` ou `bench` com `characterId`. A ficha lê a unidade viva ou a definição no nível da oferta/cópia. A seleção do grupo sobrevive a saídas de outras cópias. Quando o ID sai, a primeira das cópias de maior nível assume; sem cópias, a ficha fecha.
+
+`PreparationDragController` captura um ponteiro no canvas ou na linha da ficha. Um gesto pressionado pode terminar em consulta, virar rolagem pelo fundo ou iniciar arraste. Cancelamento, perda de foco ou captura, pausa, reenquadramento, mudança de fase, troca de oferta e descarte encerram o gesto sem consulta econômica. A soltura voluntária é consumida uma vez. A ficha fica montada durante a captura. O controlador libera ouvintes globais via `AbortController`; a cena remove assinaturas, animações e câmera no encerramento.
+
+| Origem | Casa livre | Ocupada | Taverna ou reserva | Mercador | Recrutas |
+|---|---|---|---|---|---|
+| Loja | Compra | Recusa | Compra para reserva | Recusa | Recusa |
+| Reserva ou ficha | Invoca | Troca válida | Recusa | Vende | Vende |
+| Campo | Move | Troca | Guarda | Vende | Vende |
+
+Inventário e controles bloqueiam o mundo. A prévia consulta o mesmo plano da soltura. A criação da unidade da reserva acontece após validar a soltura e o ID. `PlayerTeam.enterFromBench` mantém o ocupante equipado até confirmar a troca. A compra planeja capacidade e posição, agrupa as gravações e restaura o banco em falha. `Bench.add` devolve a identidade após evolução na reserva, inclusive em cadeia. Havendo sobrevivente em campo, sua posição prevalece. `Lutar` e Espaço passam por `requestStartRound`; `shuffle(false)` valida ouro e fase antes de sortear.

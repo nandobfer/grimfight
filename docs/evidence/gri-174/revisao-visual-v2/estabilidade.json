@@ -1,0 +1,24 @@
+{
+  "a": {
+    "objects": 73,
+    "textures": 271,
+    "sprites": 11,
+    "anims": 152,
+    "physics": 5,
+    "tweens": 0,
+    "timers": 0,
+    "listeners": 48,
+    "interactive": 9
+  },
+  "b": {
+    "objects": 73,
+    "textures": 271,
+    "sprites": 11,
+    "anims": 152,
+    "physics": 5,
+    "tweens": 0,
+    "timers": 0,
+    "listeners": 48,
+    "interactive": 9
+  }
+}

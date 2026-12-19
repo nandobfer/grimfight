@@ -28,11 +28,11 @@ export const Traits: React.FC<TraitsProps> = (props) => {
         }
     }, [])
 
-    const showTraits = !isMobile || expanded
+    const showTraits = expanded || (!isMobile && props.game.state !== 'idle')
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 1, pointerEvents: "auto" }}>
-            {isMobile && (
+            {(isMobile || props.game.state === 'idle') && (
                 <Tooltip title={expanded ? "Recolher traits" : "Expandir traits"} placement="auto">
                     <IconButton color="inherit" size="small" onClick={() => setExpanded((value) => !value)} aria-label={expanded ? "Collapse traits" : "Expand traits"}>
                         {expanded ? <Close fontSize="small" /> : <FormatListBulleted fontSize="small" />}

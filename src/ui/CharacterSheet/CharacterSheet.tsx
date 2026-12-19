@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { Badge, Box, Button, capitalize, Divider, IconButton, LinearProgress, Tooltip, Typography, useMediaQuery } from "@mui/material"
 import { CharacterAvatar } from "./CharacterAvatar"
-import { CharacterStore } from "../../game/creature/character/CharacterStore"
+import type {Preview} from './useCharacterSelection'
 import { colorFromLevel, convertColorToString } from "../../game/tools/RarityColors"
 import { Character } from "../../game/creature/character/Character"
-import { renderDescription } from "../../game/tools/TokenizedText"
-import { Game } from "../../game/scenes/Game"
 import { EventBus } from "../../game/tools/EventBus"
 import { Close } from "@mui/icons-material"
 import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
@@ -15,10 +13,8 @@ import { AbilityTooltip } from "./AbilityTooltip"
 import { Item } from "../../game/systems/Items/Item"
 
 interface CharacterSheetProps {
-    character: Character
-    store: CharacterStore
-    game: Game
-    sell: (id: string) => void
+    character: Character | Preview
+    children?:React.ReactNode
 }
 
 export interface SheetDataItem {
@@ -58,8 +54,6 @@ type Snap = {
     maxMana: number
     abilityPower: number
     ad: number
-    adMin: number
-    adMax: number
     attackSpeed: number
     attackRange: number
     critChance: number
@@ -70,7 +64,7 @@ type Snap = {
     items: Item[]
 }
 
-const makeSnap = (character: Character): Snap => ({
+const makeSnap = (character: Character | Preview): Snap => ({
     level: character.level,
     name: character.name,
     health: Math.round(character.health),
@@ -79,8 +73,6 @@ const makeSnap = (character: Character): Snap => ({
     maxMana: character.maxMana,
     abilityPower: Math.round(character.abilityPower),
     ad: Math.round(character.attackDamage),
-    adMin: Math.round(character.attackDamage * character.minDamageMultiplier),
-    adMax: Math.round(character.attackDamage * character.maxDamageMultiplier),
     attackSpeed: +character.attackSpeed.toFixed(2),
     attackRange: character.attackRange,
     critChance: character.critChance,
@@ -92,13 +84,12 @@ const makeSnap = (character: Character): Snap => ({
 })
 
 const shallowEqual = (a: Snap, b: Snap) => {
-    for (const k in a) if ((a as any)[k] !== (b as any)[k]) return false
-    return true
+    for (const k of Object.keys(a) as (keyof Snap)[]) if (k !== 'items' && a[k] !== b[k]) return false
+    return a.items.length===b.items.length && a.items.every((item,i)=>b.items[i]===item)
 }
 
 export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     const character = props.character
-    const isMobile = useMediaQuery("(orientation: portrait)")
 
     const traits = useMemo(() => TraitsRegistry.compTraits([character.name]), [character])
 
@@ -110,12 +101,16 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     const [snap, setSnap] = useState(() => makeSnap(charRef.current))
 
     useEffect(() => {
+        if(!('scene' in character)){
+            setSnap(makeSnap(character))
+            return
+        }
         const id = setInterval(() => {
             const next = makeSnap(charRef.current)
             setSnap((prev) => (shallowEqual(prev, next) ? prev : next))
         }, 100)
         return () => clearInterval(id)
-    }, [])
+    }, [character])
 
     const characterHealthPercent = useMemo(() => (snap.maxHealth > 0 ? (snap.health / snap.maxHealth) * 100 : 0), [snap.health, snap.maxHealth])
     const characterManaPercent = useMemo(() => (snap.maxMana > 0 ? (snap.mana / snap.maxMana) * 100 : 0), [snap.mana, snap.maxMana])
@@ -166,6 +161,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                 </IconButton>
             </Box>
 
+            {props.children}
             <CharacterItems items={snap.items} />
             <TraitList traits={traits} />
 
