@@ -15,10 +15,15 @@ import { krakenslayer } from "./pilots/krakenslayer.ts"
 import { goldcollector } from './firearms/goldcollector.ts'
 import { rapidfirecannon } from './firearms/rapidfirecannon.ts'
 import { hextechgunblade } from './firearms/hextechgunblade.ts'
+import { rod } from './staves/rod.ts'
+import { archangelstaff } from './staves/archangelstaff.ts'
+import { voidstaff } from './staves/voidstaff.ts'
+import { ludenstempest } from './staves/ludenstempest.ts'
 
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
     bloodthirster, infinityedge, guinsoo, lichbane, flickerblade, witsend,
     bow, lastwhisper, giantslayer, krakenslayer,
     goldcollector, rapidfirecannon, hextechgunblade,
+    rod, archangelstaff, voidstaff, ludenstempest,
 }
