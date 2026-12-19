@@ -64,6 +64,8 @@ import { serpentTail } from '../../assets-src/fx/nala-serpent-tail/nala-serpent-
 import { serpentSplash } from '../../assets-src/fx/nala-serpent-splash/nala-serpent-splash.fx.ts'
 import { sauloPoisonGas } from '../../assets-src/fx/saulo-poison-gas/saulo-poison-gas.fx.ts'
 import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/saulo-poison-gas-front.fx.ts'
+import { shadowDeparture } from '../../assets-src/fx/shadow-step-departure/shadow-step-departure.fx.ts'
+import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-step-arrival.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -116,4 +118,5 @@ export const effects = [
     serpentHead, serpentBody, serpentTail, serpentSplash,
     sauloPoisonGas,
     sauloPoisonGasFront,
+    shadowDeparture, shadowArrival,
 ]

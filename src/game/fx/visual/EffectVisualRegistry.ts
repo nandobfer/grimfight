@@ -122,3 +122,9 @@ export const nalaVisuals = {
     splash: new JsonAtlasEffectVisualDefinition('nala-serpent-splash', 'fx-nala-serpent-splash', 'contact'),
 }
 for (const visual of Object.values(nalaVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const shadowStepVisuals = {
+    departure: new JsonAtlasEffectVisualDefinition('shadow-step-departure', 'fx-shadow-step-departure', 'departure'),
+    arrival: new JsonAtlasEffectVisualDefinition('shadow-step-arrival', 'fx-shadow-step-arrival', 'arrival'),
+}
+for (const visual of Object.values(shadowStepVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
