@@ -1,0 +1,65 @@
+[
+  {
+    "effect": "Heal",
+    "mode": "normal",
+    "steps": 48,
+    "elapsed": 799.9999999999995,
+    "duration": 800
+  },
+  {
+    "effect": "Heal",
+    "mode": "fast",
+    "steps": 24,
+    "elapsed": 800.0000000000002,
+    "duration": 800
+  },
+  {
+    "effect": "Heal",
+    "mode": "switch",
+    "steps": 26,
+    "elapsed": 816.666666666667,
+    "duration": 800
+  },
+  {
+    "effect": "DruidMistFx",
+    "mode": "normal",
+    "steps": 60,
+    "elapsed": 999.9999999999991,
+    "duration": 1000
+  },
+  {
+    "effect": "DruidMistFx",
+    "mode": "fast",
+    "steps": 30,
+    "elapsed": 1000.0000000000005,
+    "duration": 1000
+  },
+  {
+    "effect": "DruidMistFx",
+    "mode": "switch",
+    "steps": 32,
+    "elapsed": 1016.6666666666672,
+    "duration": 1000
+  },
+  {
+    "effect": "RakeBiteFx",
+    "mode": "normal",
+    "steps": 14,
+    "elapsed": 233.3333333333333,
+    "duration": 220
+  },
+  {
+    "effect": "RakeBiteFx",
+    "mode": "fast",
+    "steps": 7,
+    "elapsed": 233.33333333333337,
+    "duration": 220
+  },
+  {
+    "effect": "RakeBiteFx",
+    "mode": "switch",
+    "steps": 9,
+    "elapsed": 250.00000000000006,
+    "duration": 220
+  }
+]
