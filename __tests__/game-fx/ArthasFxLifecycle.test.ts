@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest"
-import { FakeEmitter, FakeGroup, FakeScene } from "../support/fakePhaser"
+import { FakeEmitter, FakeGroup, FakeScene, FakeSprite } from "../support/fakePhaser"
 import * as graphics from "../../src/game/systems/Graphics/SceneGraphics"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
@@ -37,9 +37,11 @@ function setup(scale = 1.4) {
     return { fx, scene, baseline, target, team, tick }
 }
 
-it.each(["animationstop", "idle", "shutdown"])("releases both effects on %s", (mode) => {
+it.each(["animationstop", "idle", "shutdown"])("releases both effects and the wide strike rim on %s", (mode) => {
     const { fx, scene, baseline, target, team } = setup()
     const spike = new IceSpike(scene as never, target as never)
+    const rim = [...scene.displayList].find((obj): obj is FakeSprite => obj instanceof FakeSprite && obj.texture === "fx-froststrike-rim")
+    expect(rim?.active).toBe(true)
     if (mode === "idle") EventBus.emit("gamestate", "idle")
     else
         for (const effect of [fx, spike]) {
@@ -47,7 +49,9 @@ it.each(["animationstop", "idle", "shutdown"])("releases both effects on %s", (m
             else effect.emit(mode)
         }
     expect([fx.active, spike.active]).toEqual([false, false])
+    expect(rim?.active).toBe(false)
     scene.frame(5000)
+    expect(rim?.active).toBe(false)
     scene.world.overlap(team, target)
     expect(target.takeDamage).not.toHaveBeenCalled()
     expect(scene.snapshot()).toEqual(baseline)
