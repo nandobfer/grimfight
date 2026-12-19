@@ -1,4 +1,5 @@
 import { Creature } from "../Creature"
+import { SlimeSplitSplashFx } from "../../fx/SlimeSplitSplashFx"
 import { feetLineOffset } from "../visual/FeetAnchor"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { Game } from "../../scenes/Game"
@@ -50,7 +51,7 @@ export class Slime extends Monster {
     private isSplitting = false
     private splitSplashTimer?: Phaser.Time.TimerEvent
     private bloom?: Phaser.GameObjects.Sprite
-    private splitSplash?: Phaser.GameObjects.Graphics
+    private splitSplash?: Phaser.GameObjects.Sprite
     private originalBaseScale?: number
     private originalBaseMaxHealth?: number
 
@@ -286,33 +287,10 @@ export class Slime extends Monster {
 
     private playSplitSplashFx(): void {
         this.clearSplash()
-        const splash = this.scene.add.graphics({ x: this.x, y: this.groundY() }).setDepth(this.depth + 2).setBlendMode(Phaser.BlendModes.ADD)
+        const splash = SlimeSplitSplashFx.play(this, this.groundY())
+        if (!splash) return
         this.splitSplash = splash
-        this.scene.perRoundFx.add(splash)
-
-        splash.fillStyle(0x4dc9ff, 0.48)
-        splash.fillEllipse(0, 0, 64 * this.scale, 24 * this.scale)
-        splash.lineStyle(4, 0xa9ecff, 0.9)
-        splash.strokeEllipse(0, 0, 72 * this.scale, 28 * this.scale)
-        splash.lineStyle(2, 0xffffff, 0.7)
-        splash.strokeEllipse(0, 0, 42 * this.scale, 15 * this.scale)
-        splash.fillStyle(0xa9ecff, 0.8)
-
-        for (let i = 0; i < 12; i++) {
-            const angle = (Math.PI * 2 * i) / 12
-            splash.fillCircle(Math.cos(angle) * 22 * this.scale, Math.sin(angle) * 10 * this.scale, 3 * this.scale)
-        }
-
-        const tween = this.scene.tweens.add({
-            targets: splash,
-            alpha: 0,
-            scale: 2,
-            duration: slimeSplitSplashDurationMs,
-            ease: "Sine.easeOut",
-            onComplete: () => splash.destroy(true),
-        })
         splash.once("destroy", () => {
-            tween.stop()
             if (this.splitSplash === splash) this.splitSplash = undefined
         })
     }

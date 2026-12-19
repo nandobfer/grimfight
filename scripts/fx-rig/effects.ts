@@ -1,3 +1,4 @@
+import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
 import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { bloodDrop } from '../../assets-src/fx/blood-drop/blood-drop.fx.ts'
 import { boneShard } from '../../assets-src/fx/bone-shard/bone-shard.fx.ts'
@@ -182,6 +183,7 @@ export const effects = [
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
     explosivePumpkin,
     deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,
+    slimeSplitSplash,
     bloodDrop, boneShard, bloodPool,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

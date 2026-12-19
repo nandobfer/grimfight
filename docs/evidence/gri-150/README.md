@@ -31,7 +31,7 @@ Os relatórios [Canvas](canvas.json) e [WebGL](webgl.json) trazem os snapshots d
 
 A última amostra de Canvas foi mais lenta nas três janelas. Houve variação entre execuções: outra passagem com o roteiro de proteção concorrente mediu 53,50 FPS e 0,68 ms de CPU na saturação após a migração. Falta confirmar a magnitude da diferença em dispositivo real.
 
-Dois emissores reutilizados e nenhuma partícula viva ao final. Contadores do monitor iguais em cada janela e após limpeza, exceto as três novas texturas. O inventário global passou de 62.678.540 para 63.463.292 bytes RGBA, acima da referência histórica de 30 MiB. Acréscimo: gotas 31.200, ossos 45.264 e poça 708.288 bytes. A margem simétrica acrescentou 10.552 bytes em relação à primeira implementação. Nenhum outro atlas mudou.
+Dois emissores reutilizados e nenhuma partícula viva ao final. Contadores do monitor iguais em cada janela e após limpeza, exceto as três novas texturas. Após integrar a GRI-149, o inventário global passou de 63.690.380 para 64.475.132 bytes RGBA, acima da referência histórica de 30 MiB. Acréscimo: gotas 31.200, ossos 45.264 e poça 708.288 bytes. A margem simétrica acrescentou 10.552 bytes em relação à primeira implementação. Nenhum atlas da `main` mudou.
 
 `FxContracts.test.ts` verifica uma pré-carga por atlas novo e nenhuma recarga residente. Busca pelas chaves e caminhos das duas entradas diretas de partículas do `Preloader`: `blood` permanece para `smoke` de proteção; `death_particles` para `Xfx` e `DeathSkullFx`. Ambas continuam com uma carga. Nenhuma exclusão.
 

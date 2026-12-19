@@ -6,6 +6,12 @@
 
 `BloodPoolFx` acompanha o tween de entrada e mantém o último quadro até a limpeza da rodada. `Skeleton` e suas subclasses só emitem lascas. A fumaça de proteção por limiar ainda precisa de `blood.png`. [Comparação em combate](evidence/gri-150/README.md).
 
+## Slime — divisão (GRI-149)
+
+`slimeVisuals.splitSplash` registra `slime-split-splash`. `parts/slime.ts` compõe lábios de gel e filetes que se rompem na trajetória das gotas. A fábrica `drop` e os gradientes de `parts/poison.ts` recebem a paleta do Slime. As gotas achatam na linha da âncora e recuperam parte do volume. A iluminação e as variações por semente são exportadas na textura.
+
+`SlimeSplitSplashFx` fixa um sprite por metade em `(x, groundY())` depois da divisão, atrás da fileira determinada pela posição de cada unidade. A escala da metade multiplica a compensação da resolução do atlas. O clipe é compartilhado, sem física ou luz própria. `FxLifecycle` e `perRoundFx` cuidam do descarte; o timer de divisão é independente. [Comparação e reprodução](evidence/gri-149/README.md).
+
 ## Esqueletos — Deathbolt, drenagem e almas (GRI-147)
 
 `necromancyVisuals` fornece cinco atlas. `deathbolt` aponta para a direita, com pivô no núcleo e reprodução em ida e volta. `VitalDrainChannel` posiciona `vital-drain-source` na vítima e `vital-drain-receiver` no conjurador. O traço é reconstruído em `postupdate` com os pontos de `VitalDrainGeometry`; `vital-drain-pulse` percorre a mesma curva pela tangente, no tempo de combate. Os presets reduzem os fios e pulsos visíveis. `soul-particles` toca uma vez no destinatário, em escala definida pelo consumidor. [Comparação em Canvas e WebGL](evidence/gri-147/README.md).

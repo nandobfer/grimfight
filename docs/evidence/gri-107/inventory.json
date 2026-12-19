@@ -847,6 +847,13 @@
       "w": 232,
       "h": 342
     },
+    "slime-split-splash": {
+      "rgba": 1011840,
+      "png": 158042,
+      "json": 9855,
+      "w": 372,
+      "h": 680
+    },
     "blood-drop": {
       "rgba": 31200,
       "png": 6581,
@@ -869,5 +876,5 @@
       "h": 112
     }
   },
-  "runtimeRgba": 63463292
+  "runtimeRgba": 64475132
 }
