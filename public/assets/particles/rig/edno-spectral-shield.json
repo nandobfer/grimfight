@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "edno-spectral-shield-0": {
+      "frame": {
+        "x": 107,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-1": {
+      "frame": {
+        "x": 177,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-2": {
+      "frame": {
+        "x": 107,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-3": {
+      "frame": {
+        "x": 37,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-4": {
+      "frame": {
+        "x": 177,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-5": {
+      "frame": {
+        "x": 247,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-6": {
+      "frame": {
+        "x": 142,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-7": {
+      "frame": {
+        "x": 212,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-8": {
+      "frame": {
+        "x": 247,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-9": {
+      "frame": {
+        "x": 2,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-10": {
+      "frame": {
+        "x": 37,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-11": {
+      "frame": {
+        "x": 212,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-12": {
+      "frame": {
+        "x": 142,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-13": {
+      "frame": {
+        "x": 72,
+        "y": 200,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-14": {
+      "frame": {
+        "x": 72,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "edno-spectral-shield-15": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 33,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 33,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "edno-spectral-shield-0",
+      "edno-spectral-shield-1",
+      "edno-spectral-shield-2",
+      "edno-spectral-shield-3",
+      "edno-spectral-shield-4",
+      "edno-spectral-shield-5",
+      "edno-spectral-shield-6",
+      "edno-spectral-shield-7",
+      "edno-spectral-shield-8",
+      "edno-spectral-shield-9",
+      "edno-spectral-shield-10",
+      "edno-spectral-shield-11",
+      "edno-spectral-shield-12",
+      "edno-spectral-shield-13",
+      "edno-spectral-shield-14",
+      "edno-spectral-shield-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 16,
+      "loop": true,
+      "phases": [
+        [
+          "guard",
+          0
+        ],
+        [
+          "pulse",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "edno-spectral-shield",
+    "version": 1,
+    "seed": 139,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 282,
+      "h": 398
+    },
+    "logical": {
+      "w": 48,
+      "h": 208
+    },
+    "uniqueFrames": 16
+  }
+}

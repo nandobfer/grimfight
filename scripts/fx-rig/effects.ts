@@ -67,6 +67,8 @@ import { sauloPoisonGasFront } from '../../assets-src/fx/saulo-poison-gas-front/
 import { shadowDeparture } from '../../assets-src/fx/shadow-step-departure/shadow-step-departure.fx.ts'
 import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-step-arrival.fx.ts'
 import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
+import { spectralShield } from '../../assets-src/fx/edno-spectral-shield/edno-spectral-shield.fx.ts'
+import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-spectral-impact.fx.ts'
 import { die1 } from '../../assets-src/fx/sorita-dice-1/sorita-dice-1.fx.ts'
 import { die2 } from '../../assets-src/fx/sorita-dice-2/sorita-dice-2.fx.ts'
 import { die3 } from '../../assets-src/fx/sorita-dice-3/sorita-dice-3.fx.ts'
@@ -127,5 +129,6 @@ export const effects = [
     sauloPoisonGasFront,
     shadowDeparture, shadowArrival,
     whirlwind,
+    spectralShield, spectralImpact,
     die1, die2, die3, die4, die5, die6,
 ]
