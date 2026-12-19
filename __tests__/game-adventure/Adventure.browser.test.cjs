@@ -263,7 +263,33 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.getByText("Vitória", { exact: true }).waitFor()
         await wait(released)
         await p.screenshot()
-        if (name !== 'Maximus') {
+        if (name === 'Maximus') {
+            await p.keyboard.press('r')
+            await wait(() => starts === 3 && s.combatClock.nowMs > 0)
+            await p.evaluate(() => {
+                window.skeleton = s.enemyTeam.getChildren()[0]
+                skeleton.teleportTo(h.x + 48, h.y)
+                skeleton.target = h
+                h.attackLocked = h.manaLocked = skeleton.attackLocked = true
+                window.restPose = [skeleton.scale, skeleton.originY, skeleton.body.offset.y]
+                skeleton.castAbility()
+            })
+            await wait(() => skeleton.scale > restPose[0])
+            const lethal = await p.evaluate(() => {
+                h.health = 1
+                h.shield = 0
+                skeleton.target = h
+                skeleton.castAbility()
+                window.slams = [...skeleton.slamTweens]
+                return !h.active && slams.length > 0 && skeleton.abilityName === 'Slam'
+            })
+            assert.ok(lethal)
+            await p.getByText('Derrota', { exact: true }).waitFor()
+            await wait(() => s.scene.isPaused())
+            assert.ok(await p.evaluate(() => skeleton.active && !skeleton.slamTweens.size &&
+                slams.every(tween => !s.tweens.getTweensOf(skeleton).includes(tween)) &&
+                [skeleton.scale, skeleton.originY, skeleton.body.offset.y].every((v,i) => v === restPose[i])))
+        } else {
             await p.keyboard.press('r')
             await wait(() => starts === 3 && s.combatClock.nowMs > 0)
             await p.evaluate(observe)
@@ -307,6 +333,15 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 await wait(() => !shot.active)
                 assert.ok(await p.evaluate(() => shot.lifecycle.hasHitWall))
                 assert.equal(await p.evaluate(() => log.filter(e => e.event === 'contact').length), 1)
+                await p.evaluate(async () => {
+                    const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
+                    window.shot = new Arrow(s, 1499.9, 800, h).fireAtAngle(-Math.PI / 2, 1499.9, 800)
+                })
+                await wait(() => !shot.active || shot.body.center.y < 576)
+                const edge = await p.evaluate(() => ({ active: shot.active, wall: shot.lifecycle.hasHitWall,
+                    circle: shot.body?.isCircle, radius: shot.body?.halfWidth, center: shot.body?.center, right: shot.body?.right }))
+                t.diagnostic(JSON.stringify(edge))
+                assert.ok(edge.active && !edge.wall && edge.circle && edge.radius === 0 && edge.center.x < 1500 && edge.right > 1500)
             }
             await p.keyboard.press('Escape')
         }

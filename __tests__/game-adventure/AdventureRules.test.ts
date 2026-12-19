@@ -7,6 +7,22 @@ import { selectTarget, type Aim } from "../../src/game/systems/Adventure/Adventu
 import { cover, floor, formation, entry } from "../../src/game/systems/Adventure/TrainingRoom"
 import { clearFlight, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
 
+it("uses the Arcade circle radius when an arrow grazes the left edge of cover", () => {
+    const walls = [{ x: 1500, y: 576, width: 96, height: 184 }]
+    const arrow = { prev: { x: 1499.9, y: 800 }, position: { x: 1499.9, y: 540 }, width: 0.2, height: 0.2, isCircle: true, halfWidth: 0 }
+    expect(clearFlight(arrow, walls)).toBe(true)
+    expect(clearFlight({ ...arrow, isCircle: false }, walls)).toBe(false)
+    expect(clearFlight({ ...arrow, position: { x: 1501, y: 540 } }, walls)).toBe(false)
+})
+
+it("sweeps a nonzero circle around the rounded corner, including tangency", () => {
+    const walls = [{ x: 10, y: 10, width: 5, height: 5 }]
+    const circle = { prev: { x: 0, y: 0 }, position: { x: 1, y: 1 }, width: 10, height: 10, isCircle: true, halfWidth: 5 }
+    expect(clearFlight(circle, walls)).toBe(true)
+    expect(clearFlight({ ...circle, position: { x: 2, y: 1 } }, walls)).toBe(false)
+    expect(clearFlight({ ...circle, position: { x: 20, y: 20 } }, walls)).toBe(false)
+})
+
 it("allows interception beyond a corner even when the victim's center is hidden", () => {
     const walls = [{ x: 20, y: 20, width: 20, height: 20 }]
     const victim = { x: 50, y: 16, width: 16, height: 32 }

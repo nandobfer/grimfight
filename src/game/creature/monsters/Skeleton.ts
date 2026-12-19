@@ -27,7 +27,7 @@ export class Skeleton extends Monster {
 
     /** Origin, body offset and scale before the running Slam, restored when it ends. */
     private slamRest?: { originY: number; bodyOffsetY: number; scale: number }
-    /** Running Slam tweens: stopped when the skeleton is destroyed, so no callback touches a dead sprite. */
+    private releaseSlam?: () => void
     private readonly slamTweens = new Set<Phaser.Tweens.Tween>()
 
     constructor(scene: Game, texture?: string) {
@@ -59,6 +59,12 @@ export class Skeleton extends Monster {
             onStop: () => this.endSlam(tween),
         })
         this.slamTweens.add(tween)
+        this.releaseSlam ??= this.scene.onRoundDispose(() => {
+            for (const running of [...this.slamTweens]) {
+                running.stop()
+                this.scene.tweens.remove(running)
+            }
+        })
 
         const damage = this.calculateDamage(this.abilityPower - 10)
         this.target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
@@ -76,9 +82,12 @@ export class Skeleton extends Monster {
     private endSlam(tween: Phaser.Tweens.Tween): void {
         this.slamTweens.delete(tween)
         if (this.slamTweens.size > 0) return
+        this.releaseSlam?.()
+        this.releaseSlam = undefined
         const rest = this.slamRest
         if (!rest) return
         this.slamRest = undefined
+        this.setScale(rest.scale)
         this.setOrigin(this.originX, rest.originY)
         this.body?.setOffset(this.body.offset.x, rest.bodyOffsetY)
     }
