@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "rokmora-chalice-0": {
+      "frame": {
+        "x": 50,
+        "y": 98,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-1": {
+      "frame": {
+        "x": 50,
+        "y": 34,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-2": {
+      "frame": {
+        "x": 98,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-3": {
+      "frame": {
+        "x": 50,
+        "y": 66,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-5": {
+      "frame": {
+        "x": 2,
+        "y": 34,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-6": {
+      "frame": {
+        "x": 2,
+        "y": 98,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-7": {
+      "frame": {
+        "x": 50,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-8": {
+      "frame": {
+        "x": 2,
+        "y": 66,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-9": {
+      "frame": {
+        "x": 98,
+        "y": 34,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-10": {
+      "frame": {
+        "x": 98,
+        "y": 98,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-11": {
+      "frame": {
+        "x": 98,
+        "y": 66,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-chalice-0",
+      "rokmora-chalice-1",
+      "rokmora-chalice-2",
+      "rokmora-chalice-3",
+      "rokmora-chalice-4",
+      "rokmora-chalice-5",
+      "rokmora-chalice-6",
+      "rokmora-chalice-7",
+      "rokmora-chalice-8",
+      "rokmora-chalice-9",
+      "rokmora-chalice-10",
+      "rokmora-chalice-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "rokmora-chalice",
+    "version": 1,
+    "seed": 1443,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 146,
+      "h": 130
+    },
+    "logical": {
+      "w": 56,
+      "h": 36
+    },
+    "uniqueFrames": 12
+  }
+}

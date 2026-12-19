@@ -144,3 +144,13 @@ export const antonioVisuals = {
     antling: new JsonAtlasEffectVisualDefinition('antonio-antling', 'fx-antonio-antling', 'march'),
 }
 for (const visual of Object.values(antonioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const rokmoraVisuals = {
+    archer: new JsonAtlasEffectVisualDefinition('rokmora-archer', 'fx-rokmora-archer', 'constellation'),
+    dragon: new JsonAtlasEffectVisualDefinition('rokmora-dragon', 'fx-rokmora-dragon', 'constellation'),
+    chalice: new JsonAtlasEffectVisualDefinition('rokmora-chalice', 'fx-rokmora-chalice', 'constellation'),
+    star: new JsonAtlasEffectVisualDefinition('rokmora-star', 'fx-rokmora-star', 'orbit'),
+    flight: new JsonAtlasEffectVisualDefinition('rokmora-star-flight', 'fx-rokmora-star-flight', 'flight'),
+    wave: new JsonAtlasEffectVisualDefinition('rokmora-chalice-wave', 'fx-rokmora-chalice-wave', 'pulse'),
+}
+for (const visual of Object.values(rokmoraVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

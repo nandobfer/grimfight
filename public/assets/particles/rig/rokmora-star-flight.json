@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "rokmora-star-flight-0": {
+      "frame": {
+        "x": 38,
+        "y": 26,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-2": {
+      "frame": {
+        "x": 74,
+        "y": 26,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-3": {
+      "frame": {
+        "x": 38,
+        "y": 50,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-4": {
+      "frame": {
+        "x": 2,
+        "y": 50,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-5": {
+      "frame": {
+        "x": 38,
+        "y": 74,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-6": {
+      "frame": {
+        "x": 2,
+        "y": 74,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-7": {
+      "frame": {
+        "x": 74,
+        "y": 74,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-8": {
+      "frame": {
+        "x": 38,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-9": {
+      "frame": {
+        "x": 74,
+        "y": 50,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-10": {
+      "frame": {
+        "x": 2,
+        "y": 26,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-flight-11": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 2,
+        "w": 34,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-star-flight-0",
+      "rokmora-star-flight-1",
+      "rokmora-star-flight-2",
+      "rokmora-star-flight-3",
+      "rokmora-star-flight-4",
+      "rokmora-star-flight-5",
+      "rokmora-star-flight-6",
+      "rokmora-star-flight-7",
+      "rokmora-star-flight-8",
+      "rokmora-star-flight-9",
+      "rokmora-star-flight-10",
+      "rokmora-star-flight-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 30,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 400
+    }
+  },
+  "meta": {
+    "id": "rokmora-star-flight",
+    "version": 1,
+    "seed": 1445,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.65,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 110,
+      "h": 98
+    },
+    "logical": {
+      "w": 40,
+      "h": 26
+    },
+    "uniqueFrames": 12
+  }
+}

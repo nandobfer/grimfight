@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Rokmora — Círculo das Estrelas (GRI-144)
+
+`rokmoraVisuals` reúne seis atlas. As figuras de `parts/celestial.ts` ficam à esquerda do centro da órbita para deixar o rosto e o indicador de nível visíveis. A troca mistura duas figuras pelo progresso da transição e espalha estrelas reutilizáveis conforme o preset. Os segmentos entre astros orbitais são recalculados juntos. O desenho interno de cada figura tem coordenadas locais e partículas semeadas offline.
+
+`rokmora-star-flight` aponta para a direita; a origem fica no núcleo, com folga para a cauda à esquerda. A `Zone` mantém a física, e `postupdate` alinha sprite e luz. Em `rokmora-chalice-wave` a frente fica a 50 unidades do centro no quadro lógico de 120. `RokmoraChaliceWaveFx` converte esse raio pela resolução e amostra os quadros pelo contador de expansão. [Comparações e reprodução](evidence/gri-144/README.md).
+
 ## Antonio — Enxame Devorador (GRI-141)
 
 `antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).

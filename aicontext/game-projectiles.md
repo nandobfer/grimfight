@@ -1,5 +1,9 @@
 # Game Projectiles
 
+### Estrela de Rokmora
+
+O ataque captura o alvo. A estrela temporária parte da posição orbital calculada na soltura e segue em linha reta mesmo durante a troca de fase. A `Zone` testa somente o alvo original e as paredes. `RokmoraStarFlightFx` e a luz opcional acompanham a zona após a física. A animação pode parar sem cancelar a colisão. O acerto passa por `takeDamage` sagrado e `onHit`, com o contato compartilhado de `HolyHit`. Descarte da zona, morte, parede, prazo e fim da rodada liberam os recursos do disparo.
+
 ### Interceptação pela égide de Edno
 
 O overlap da zona única com `scene.projectiles` identifica a zona pela referência em qualquer ordem. Disparos do time protegido e de suas invocações atravessam. Para um disparo hostil, `Game.onHitFx` recebe o contato elemental de `projectileContactPosition`; `EdnoSpectralImpactFx` mostra um clarão na borda mais próxima do centro físico, preservando o contato de entrada nos ricochetes sagrados. A projeção é apenas visual. O disparo libera seus recursos por `destroy(true)` no próprio passo, mesmo se o feedback falhar. O clarão pode concluir após a expiração da zona e é removido no descarte da rodada.

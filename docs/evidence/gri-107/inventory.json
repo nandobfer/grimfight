@@ -489,7 +489,49 @@
       "json": 3560,
       "w": 149,
       "h": 56
+    },
+    "rokmora-archer": {
+      "rgba": 75920,
+      "png": 14411,
+      "json": 4936,
+      "w": 146,
+      "h": 130
+    },
+    "rokmora-dragon": {
+      "rgba": 79060,
+      "png": 20845,
+      "json": 4941,
+      "w": 295,
+      "h": 67
+    },
+    "rokmora-chalice": {
+      "rgba": 75920,
+      "png": 19293,
+      "json": 4961,
+      "w": 146,
+      "h": 130
+    },
+    "rokmora-star": {
+      "rgba": 22176,
+      "png": 4070,
+      "json": 4884,
+      "w": 88,
+      "h": 63
+    },
+    "rokmora-star-flight": {
+      "rgba": 43120,
+      "png": 6900,
+      "json": 5059,
+      "w": 110,
+      "h": 98
+    },
+    "rokmora-chalice-wave": {
+      "rgba": 430336,
+      "png": 85364,
+      "json": 4103,
+      "w": 328,
+      "h": 328
     }
   },
-  "runtimeRgba": 40998204
+  "runtimeRgba": 41724736
 }

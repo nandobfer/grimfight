@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "rokmora-dragon-0": {
+      "frame": {
+        "x": 245,
+        "y": 2,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 3,
+        "w": 48,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-1": {
+      "frame": {
+        "x": 195,
+        "y": 2,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 3,
+        "w": 48,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-2": {
+      "frame": {
+        "x": 51,
+        "y": 35,
+        "w": 47,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 47,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-3": {
+      "frame": {
+        "x": 2,
+        "y": 35,
+        "w": 47,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 47,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-4": {
+      "frame": {
+        "x": 196,
+        "y": 35,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-5": {
+      "frame": {
+        "x": 148,
+        "y": 35,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-6": {
+      "frame": {
+        "x": 244,
+        "y": 35,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-7": {
+      "frame": {
+        "x": 100,
+        "y": 35,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-8": {
+      "frame": {
+        "x": 147,
+        "y": 2,
+        "w": 46,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 46,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-9": {
+      "frame": {
+        "x": 51,
+        "y": 2,
+        "w": 46,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 46,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-10": {
+      "frame": {
+        "x": 99,
+        "y": 2,
+        "w": 46,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 2,
+        "w": 46,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-dragon-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 47,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 2,
+        "w": 47,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-dragon-0",
+      "rokmora-dragon-1",
+      "rokmora-dragon-2",
+      "rokmora-dragon-3",
+      "rokmora-dragon-4",
+      "rokmora-dragon-5",
+      "rokmora-dragon-6",
+      "rokmora-dragon-7",
+      "rokmora-dragon-8",
+      "rokmora-dragon-9",
+      "rokmora-dragon-10",
+      "rokmora-dragon-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "rokmora-dragon",
+    "version": 1,
+    "seed": 1442,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 295,
+      "h": 67
+    },
+    "logical": {
+      "w": 56,
+      "h": 36
+    },
+    "uniqueFrames": 12
+  }
+}

@@ -72,6 +72,12 @@ import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-sp
 import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
 import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
 import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
+import { archer } from '../../assets-src/fx/rokmora-archer/rokmora-archer.fx.ts'
+import { dragon } from '../../assets-src/fx/rokmora-dragon/rokmora-dragon.fx.ts'
+import { chalice } from '../../assets-src/fx/rokmora-chalice/rokmora-chalice.fx.ts'
+import { orbitalStar } from '../../assets-src/fx/rokmora-star/rokmora-star.fx.ts'
+import { starFlight } from '../../assets-src/fx/rokmora-star-flight/rokmora-star-flight.fx.ts'
+import { chaliceWave } from '../../assets-src/fx/rokmora-chalice-wave/rokmora-chalice-wave.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -128,4 +134,5 @@ export const effects = [
     whirlwind,
     spectralShield, spectralImpact,
     antonioEgg, antonioHatch, antonioAntling,
+    archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
 ]
