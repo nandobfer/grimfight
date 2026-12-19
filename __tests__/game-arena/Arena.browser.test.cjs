@@ -607,6 +607,47 @@ for (const touch of [false, true])
         }
     })
 
+test("640×140: inspect and drag the fifth recruit by the head below the damage chart", async (t) => {
+    const page = await start(t)
+    await page.setViewportSize({ width: 640, height: 140 })
+    await readyForInput(page)
+    await page.waitForFunction(() => scene.preparation.layout.h === 140 && !scene.preparation.motion)
+    const { head, top, id, gold, cost, destination } = await page.evaluate(() => {
+        const { offers, reserve } = scene.preparation.layout
+        const r = offers[4]
+        const { character, cost } = scene.playerTeam.store.items[4]
+        scene.changePlayerGold(100)
+        bus.once("select-char", (selection) => { window.inspected = selection?.offerId })
+        return {
+            head: { x: r.x + r.w / 2, y: r.foot - r.size * 0.65 },
+            top: r.y,
+            id: character.id,
+            gold: scene.playerGold,
+            cost,
+            destination: { x: reserve.x + reserve.w / 2, y: reserve.y + reserve.h / 2 },
+        }
+    })
+    const chart = page.getByRole("button", { name: "Expand damage chart" })
+    const box = await chart.boundingBox()
+    assert.ok(box && box.y + box.height <= top, `Chart button overlaps the fifth offer: ${JSON.stringify({ box, top })}`)
+    if (process.env.ARENA_SHOTS) await page.screenshot({ path: `${process.env.ARENA_SHOTS}/paisagem-140-grafico.png` })
+    await page.touchscreen.tap(head.x, head.y)
+    await settle(page)
+    assert.equal(await page.evaluate(() => window.inspected), id)
+    assert.ok(await chart.isVisible())
+    await page.locator('.MuiDrawer-paper [data-testid="CloseIcon"]').last().tap()
+    await page.locator(".MuiDrawer-paper").last().waitFor({ state: "hidden" })
+    const session = await page.context().newCDPSession(page)
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [head] })
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [destination] })
+    assert.equal(await page.evaluate(() => scene.preparation.drag.press?.state), "drag")
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await settle(page)
+    assert.deepEqual(await page.evaluate(() => [scene.playerTeam.bench.characters.map((c) => c.id), scene.playerGold]), [[id], gold - cost])
+    await chart.tap()
+    await page.getByRole("button", { name: "Collapse damage chart" }).waitFor()
+})
+
 for (const open of [true, false]) {
     test(`640×140: battle starts with the store open=${open}`, async (t) => {
         const page = await start(t)

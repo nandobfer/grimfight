@@ -32,6 +32,10 @@ O roteiro `../touch.cjs` cruza a borda de B para C em 6 px de deslocamento e exi
 
 `bounds.cjs` mede após o desenho os retângulos de nome, preço e moeda das cinco ofertas e a moeda do sino. Verifica também o destino no centro de cada alvo comercial nas treze resoluções dos tabuleiros 5 × 5, 7 × 7 e 9 × 8. Passaram as 39 combinações em [Canvas](bounds-canvas.json) e as 39 em [WebGL](bounds-webgl.json). As capturas `canvas-*` e `webgl-*` percorrem os oito temas, com a reserva cheia e paginação.
 
+### Rodada 2 — acesso ao quinto recruta
+
+Em 640 × 140, o botão recolhido do gráfico terminava em y = 94 e interceptava o toque em (600; 88,6). [Após o ajuste](paisagem-140-grafico.png), o botão termina em y = 70 e a área da oferta começa em y = 83. No Chromium com toque emulado, `Arena.browser.test.cjs` consulta a quinta oferta pela cabeça, fecha a ficha e arrasta pelo mesmo ponto até a reserva. Confere o ID, o débito e a abertura do gráfico pelo botão.
+
 ## Operações
 
 - [Compras, reserva, ficha, combate e retomada](operacoes.webm) · [Toque e seleção individual](toque.json) · [Fusões](fusoes.json).

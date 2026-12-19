@@ -45,7 +45,22 @@ export const Ui: React.FC = () => {
                             <Traits game={game} />
                             <CharacterDrawer game={game} />
                         </Box>
-                        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", marginLeft: "auto", gap: 1 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "flex-end",
+                                marginLeft: "auto",
+                                gap: 1,
+                                // Keep the collapsed damage chart above the recruits in shallow landscape.
+                                "@media (min-width: 620px) and (max-height: 220px)": {
+                                    position: "absolute",
+                                    top: 4,
+                                    right: { sm: 24, md: 40 },
+                                    gap: 0.5,
+                                },
+                            }}
+                        >
                             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: { xs: 0.5, sm: 1 }, pointerEvents: "auto" }}>
                                 <Counters game={game} />
                                 <Tooltip title="Menu" placement="auto">
