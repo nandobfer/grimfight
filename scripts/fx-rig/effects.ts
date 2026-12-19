@@ -22,6 +22,9 @@ import { protectiveFrost } from "../../assets-src/fx/protective-frost/protective
 
 import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx.ts"
 import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
+import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash.fx.ts"
+import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
+import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
 
 export const effects = [
     fireball,
@@ -47,4 +50,7 @@ export const effects = [
     snowball,
     protectiveFrost,
     soulKnife,
+    crossbowFlash,
+    silverBoltFlash,
+    silverBolt,
 ]

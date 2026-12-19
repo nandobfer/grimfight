@@ -267,7 +267,7 @@ Statikk alterna por unidade os dois golpes ampliados, sem consumir RNG. Guinsoo�
 ### Vania
 Vania é uma personagem jogável registrada como `vania`. Ela não usa mana para conjurar e conta ataques para periodicamente transformar seu projétil em `Silver Bolt`.
 
-O disparo especial configura pipeline de luz, adiciona light vinculada ao projétil, aplica dano true no `onHit`, encaminha a vítima real pelo fluxo de acerto do personagem e remove listener de update quando o projétil é destruído. `refreshStats` reseta o contador.
+`landAttack` usa o mesmo contador para escolher o atlas da `Arrow`, o clarão e a ativação de `makeSilverBolt`. O clarão marca a ponta da besta da pose atual via `vaniaShotFrame` e `vaniaMuzzle`; sem pose válida, só a flecha é lançada. A origem física continua na personagem. O disparo especial pede uma luz opcional, aplica dano verdadeiro no contato e encaminha a vítima real a `onHit`. `refreshStats` reinicia o contador.
 
 ### Ymir
 Ymir é um personagem jogável registrado como `ymir`. Ele possui passiva de congelar atacantes conforme chance configurada e uma habilidade ativa que emite uma onda congelante ao redor de si.

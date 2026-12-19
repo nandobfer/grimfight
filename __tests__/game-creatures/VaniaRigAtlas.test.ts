@@ -190,8 +190,10 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         const vania = CharacterRegistry.create("vania", scene, "vania-muzzle") as Vania
         const target = CharacterRegistry.create("vania", scene, "vania-target")
         target.setPosition(300, 260)
-        const silver = vi.spyOn(vania, "makeSilverBolt").mockImplementation(() => undefined)
-        const flashes: { at: { x: number; y: number }; silver: boolean; flash: unknown }[] = []
+        const silver = vi.spyOn(vania, "makeSilverBolt")
+        Object.assign(vania, { anims: { ...vania.anims, currentAnim: { key: "vania-idle-right" } } })
+        expect(vania.flashCrossbow(0, false)).toBeUndefined()
+        const flashes: { at: { x: number; y: number }; silver: boolean; flash: ReturnType<Vania["flashCrossbow"]> }[] = []
         const flash = vania.flashCrossbow.bind(vania)
         vi.spyOn(vania, "flashCrossbow").mockImplementation((angle, isSilver) => {
             const created = flash(angle, isSilver)
@@ -200,6 +202,7 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         })
 
         for (const attack of attacks) {
+            vania.setScale(attack === "attacking1" ? 1 : 1.5)
             for (const direction of directions) {
                 const offset = VANIA_ATLAS_MUZZLE[attack][direction]
                 const arrow = shoot(scene, vania, target, attack, direction)
@@ -209,12 +212,74 @@ describe("Vania on her rig atlas (GRI-58)", () => {
                 // ...and the drawn crossbow flashes where it fires.
                 expect(flashes.at(-1)!.flash, `${attack} ${direction}`).toBeDefined()
                 expect(flashes.at(-1)!.at, `${attack} ${direction}`).toEqual({ x: 100 + offset.x * vania.scaleX, y: 200 + offset.y * vania.scaleY })
+                const current = flashes.at(-1)!
+                expect(current.flash).toMatchObject({
+                    ...current.at,
+                    rotation: arrow.rotation,
+                    depth: vania.depth + 1,
+                    sprite: current.silver ? "fx-silver-bolt-flash" : "fx-crossbow-flash",
+                })
+                current.flash!.destroy()
+                arrow.destroy()
             }
         }
         // Every third shot is the Silver Bolt: its light rides the arrow, its flash is the silver one.
         expect(silver).toHaveBeenCalled()
         for (const call of silver.mock.calls) expect(call).toHaveLength(1)
         expect(flashes.filter((shot) => shot.silver)).toHaveLength(silver.mock.calls.length)
+    })
+
+    it("fires two independent cycles at impact, skipping interrupted attacks", () => {
+        const { scene } = createCreatureScene()
+        scene.state = "fighting"
+        const target = CharacterRegistry.create("vania", scene, "victim")
+        target.setPosition(300, 200)
+        const shooters = ["a", "b"].map((id) => CharacterRegistry.create("vania", scene, id) as Vania)
+        const fire = vi.spyOn(Arrow.prototype, "fire")
+        const impacts = getJsonAtlasImpactFrames(atlas())
+        for (const u of shooters) {
+            u.setPosition(100, 200)
+            vi.spyOn(u, "updateFacingDirection").mockImplementation(() => undefined)
+            Object.assign(u, {
+                target,
+                active: true,
+                anims: { get: () => null },
+                play: ({ key }: { key: string }) => {
+                    Object.assign(u.anims, { currentAnim: { key } })
+                    return u
+                },
+            })
+            vi.spyOn(u, "flashCrossbow")
+        }
+        for (let i = 0; i < 7; i++) for (const u of shooters) {
+            const before = fire.mock.calls.length
+            u.startAttack()
+            const key = u.anims.currentAnim!.key
+            const action = attacks[i % 2]
+            expect(key).toContain(action)
+            const index = impacts.get(action)!
+            u.emit("animationupdate", { key }, { index: index - 1 })
+            expect(fire).toHaveBeenCalledTimes(before)
+            if (i === 6) u.emit("animationstop")
+            u.emit("animationupdate", { key }, { index })
+            u.emit("animationcomplete")
+            expect(fire).toHaveBeenCalledTimes(before + Number(i < 6))
+            if (i === 6) continue
+            const silver = i % 3 === 2
+            const arrow = fire.mock.contexts.at(-1)!
+            expect(arrow.sprite).toBe(silver ? "fx-silver-bolt" : "fx-arrow")
+            expect(u.attacksCount).toBe((i + 1) % 3)
+            expect(u.flashCrossbow).toHaveBeenCalledTimes(i + 1)
+            expect(u.flashCrossbow).toHaveBeenLastCalledWith(arrow.rotation, silver)
+            vi.mocked(u.flashCrossbow).mock.results.at(-1)!.value.destroy()
+            arrow.destroy()
+        }
+        fire.mockRestore()
+        shoot(scene, shooters[0], target, "attacking1", "right").destroy()
+        expect(shooters.map(u => u.attacksCount)).toEqual([1, 0])
+        shooters[0].refreshStats()
+        expect(shooters[0].attacksCount).toBe(0)
+        vi.mocked(shooters[0].flashCrossbow).mock.results.at(-1)!.value.destroy()
     })
 
     it.each([
@@ -242,7 +307,9 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         target.setPosition(300, 200)
         if (shot === "Silver Bolt") vania.attacksCount = 2
         const before = overlaps.length
+        const flash = vi.spyOn(vania, "flashCrossbow")
         const arrow = shoot(scene, vania, target, "attacking1", "right")
+        flash.mock.results[0].value.emit("animationcomplete")
         const arrowOverlaps = overlaps.slice(before)
         expect(arrowOverlaps.length).toBeGreaterThan(0)
         const body = arrowBody(arrow)
@@ -268,12 +335,18 @@ describe("Vania on her rig atlas (GRI-58)", () => {
 
         // The contact: Arcade runs the arrow's overlap callback with the enemy it touches.
         const blockerDamage = vi.spyOn(blocker, "takeDamage").mockImplementation(() => undefined)
+        const onHit = vi.spyOn(vania, "onHit")
+        const calculate = vi.spyOn(vania, "calculateDamage")
         const targetDamage = vi.spyOn(target, "takeDamage").mockImplementation(() => undefined)
         expect(arrow.visible && arrow.alpha > 0, "seen right before the impact").toBe(true)
         arrowOverlaps[0].hit(arrow, blocker)
         expect(blockerDamage).toHaveBeenCalledTimes(1)
+        if (shot === "Silver Bolt") {
+            const { value, crit } = calculate.mock.results[0].value
+            expect(blockerDamage).toHaveBeenCalledWith(value, vania, "true", crit, true, vania.abilityName, "basic-attack")
+            expect(onHit).toHaveBeenCalledExactlyOnceWith(blocker)
+        }
         expect(blockerDamage.mock.calls[0][1]).toBe(vania)
-        if (shot === "Silver Bolt") expect(blockerDamage.mock.calls[0][2]).toBe("true")
         expect(arrow.active, "the arrow ends on the hit").toBe(false)
         // Spent on the close enemy: touching the target afterwards does nothing.
         for (const overlap of arrowOverlaps) overlap.hit(arrow, target)

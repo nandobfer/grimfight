@@ -12,7 +12,7 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 `SoulKnife` usa `fx-soul-knife`. `SoulKnifeCombatGeometry` preserva o círculo legado em coordenadas do mundo após a aplicação da escala e da âncora. A lâmina acompanha a velocidade atual, conserva a última orientação quando para e repousa no primeiro quadro durante o fade na parede. A luz psíquica usa o orçamento da cena; o rastro já faz parte do atlas. `Freud.landAttack` mantém o acerto, o crítico e o escudo da Mente Afiada. Mente Ágil muda o próximo ataque sem redirecionar as lâminas em voo.
 
-Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A emissão própria do Silver Bolt continua sob responsabilidade da Vania. Canvas exibe o atlas sem iluminação.
+Em WebGL, `Arrow` conserva o pipeline de iluminação herdado de `Projectile` durante o voo e o fade na parede. Cada flecha recebe a luz ambiente, das tochas e dos efeitos próximos sem ocupar uma vaga do `LightBudget`. A Vania seleciona `fx-silver-bolt` independentemente da variante física e pede uma luz opcional. `Arrow.preUpdate` acompanha a luz enquanto disponível. Na parede, a flecha mantém o primeiro quadro do atlas escolhido e `Projectile` libera a luz. Canvas exibe o brilho e o rastro incorporados à textura.
 
 ### Projectile Lifecycle And Safety
 A classe base `Projectile` estende Arcade Sprite e ignora a gravidade. Ela assegura que um mesmo alvo não receba danos múltiplos no mesmo frame de sobreposição mantendo um conjunto `alreadyOverlaped`.

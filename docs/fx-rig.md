@@ -2,6 +2,12 @@
 
 `pnpm atlas:fx` rasteriza as fontes de `assets-src/fx` com Sharp. Versione PNG, JSON e `docs/evidence/gri-107/inventory.json` juntos. `pnpm atlas:fx --check` compara metadados e pixels decodificados sem reescrever os atlas. Para iterar: `pnpm atlas:fx --only fireball --sheet /tmp/opencode/grimfight-fx` (folhas 1× e 4×). Finalize com a geração completa para atualizar o inventário.
 
+## Besta da Vania (GRI-122)
+
+`vaniaVisuals` registra `crossbow-flash`, `silver-bolt-flash` e `silver-bolt` com prefixo `fx-`. `CrossbowMuzzleFlash` reproduz sete quadros a 50 FPS na ponta da besta, sem colisão, tween ou luz. Os clarões usam o mesmo pivô, com estalo dourado no disparo comum e estrela prateada com arcos no especial. `FxLifecycle` trata conclusão, interrupção e troca de estado; `perRoundFx` cobre a limpeza do andar.
+
+O projétil reutiliza a haste de `parts/arrow.ts` com paleta metálica e peças próprias de `parts/silver-bolt.ts`. A cauda se retrai até as aletas no fim do ciclo. O primeiro quadro também serve para a parede. O recorte muda o offset em pixels da textura; `configureArrow` conserva o corpo em coordenadas do mundo. [Comparação em combate e medições](evidence/gri-122/README.md).
+
 ## Lâmina psíquica de Freud (GRI-123)
 
 `soulKnifeVisual` registra `soul-knife` como `fx-soul-knife` para voo. A adaga aponta para a direita e ocupa um quadro lógico de 56 × 20 a 2×, com âncora (0,75; 0,5). O ciclo de 16 quadros a 30 FPS combina facetas, fio, núcleo pulsante e rastro semeado em `parts/psychic.ts`. O quadro zero também é a pose cravada, sem rastro. A rotação segue a velocidade e o círculo de contato permanece no eixo do mundo, independente da arte e de `fx-arrow`. [Comparações e reprodução](evidence/gri-123/README.md).

@@ -1,7 +1,7 @@
 import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
-import { EffectVisualRegistry, arrowVisual, fireVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { EffectVisualRegistry, arrowVisual, fireVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -90,6 +90,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["fx-freezing-nova", "freezing-nova"],
         ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],
         ["fx-soul-knife", "soul-knife"], ["fx-arrow", "arrow"],
+        ["fx-crossbow-flash", "crossbow-flash"], ["fx-silver-bolt-flash", "silver-bolt-flash"], ["fx-silver-bolt", "silver-bolt"],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -104,7 +105,10 @@ it("preloads registered atlases once through the scene, never the retired sheets
     for (const key of ["ice1", "ice_slash"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
-it.each([...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual, ...Object.values(necromancyVisuals), ...Object.values(snowVisuals), soulKnifeVisual])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
+it.each([
+    ...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual,
+    ...Object.values(necromancyVisuals), ...Object.values(snowVisuals), soulKnifeVisual, ...Object.values(vaniaVisuals),
+])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),
         texture = { customData, has: (name: string) => name in customData.frames }

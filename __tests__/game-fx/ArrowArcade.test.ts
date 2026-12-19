@@ -1,6 +1,8 @@
 import { createRequire } from "node:module"
 import { expect, it, vi } from "vitest"
 import atlas from "../../public/assets/particles/rig/arrow.json"
+import silver from "../../public/assets/particles/rig/silver-bolt.json"
+import { arrowVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
@@ -25,12 +27,13 @@ const Texture = require("phaser/src/textures/Texture.js") as typeof Phaser.Textu
 const parseAtlas = require("phaser/src/textures/parsers/JSONHash.js") as (
     texture: Phaser.Textures.Texture,
     index: number,
-    data: typeof atlas,
+    data: typeof atlas | typeof silver,
 ) => void
 const AnimationManager = require("phaser/src/animations/AnimationManager.js") as typeof Phaser.Animations.AnimationManager
 
-function arcadeScene(webgl = true) {
-    const texture = new Texture({} as Phaser.Textures.TextureManager, "fx-arrow", [])
+function arcadeScene(webgl = true, atlasData: typeof atlas | typeof silver = atlas) {
+    const atlas = atlasData
+    const texture = new Texture({} as Phaser.Textures.TextureManager, `fx-${atlas.meta.id}`, [])
     texture.source.push({ width: atlas.meta.size.w, height: atlas.meta.size.h } as Phaser.Textures.TextureSource)
     parseAtlas(texture, 0, atlas)
     const textures = { get: () => texture, exists: () => true, getFrame: (_key: string, frame: string) => texture.get(frame) }
@@ -72,12 +75,13 @@ it("can fly without WebGL pipelines", () => {
 })
 
 it.each([
-    ["basic", -8],
-    ["piercing", -24],
-] as const)("preserves grazing hits and misses across %s flight frames", (variant, offset) => {
-    const { scene, world } = arcadeScene()
+    ["basic", -8, atlas, arrowVisual],
+    ["piercing", -24, atlas, arrowVisual],
+    ["basic", -8, silver, vaniaVisuals.bolt],
+] as const)("preserves grazing hits and misses across %s flight frames", (variant, offset, atlas, visual) => {
+    const { scene, world } = arcadeScene(true, atlas)
     const owner = { getEnemyTeam: () => ({}) } as unknown as Creature
-    const arrow = new Arrow(scene, 100, 200, owner, variant).fireAtAngle(0, 100, 200)
+    const arrow = new Arrow(scene, 100, 200, owner, variant, visual).fireAtAngle(0, 100, 200)
     const target = new Zone(scene, 0, 0, 1, 1)
     world.enable(target)
     const delta = 1000 / 60
