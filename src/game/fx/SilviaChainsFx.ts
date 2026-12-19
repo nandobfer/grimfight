@@ -19,6 +19,7 @@ export class SilviaChainsFx {
     private readonly life = new Lifetime()
     private readonly frames = new Map<Piece, string[]>()
     private readonly contact: Sprite
+    private removeContact: () => void
     private readonly strands: ReturnType<SilviaChainsFx["strand"]>[]
 
     constructor(
@@ -53,6 +54,7 @@ export class SilviaChainsFx {
         const visual = silviaVisuals[key]
         const sprite = this.scene.add.sprite(0, 0, visual.textureKey, visual.firstFrame)
         const remove = () => sprite.destroy()
+        if (key === "contact") this.removeContact = remove
         this.life.add(remove)
         this.life.once(sprite, "destroy", () => {
             if (!this.life.disposed) {
@@ -116,8 +118,20 @@ export class SilviaChainsFx {
             pulses[i].setVisible(show)
             if (!show) continue
             path.sample(path.length * (1 - phase))
-            pulses[i].setPosition(path.px, path.py).setRotation(path.angle).setFrame(this.frame("pulse", phase))
+            pulses[i].setPosition(path.px, path.py).setRotation(path.angle + Math.PI).setFrame(this.frame("pulse", phase))
         }
+    }
+
+    /** A lethal hit can end the round synchronously, before the camera draws the flash. */
+    endFlight() {
+        if (this.life.disposed) return
+        if (this.contact.visible) {
+            this.life.release(this.removeContact)
+            const flash = new Lifetime().bindTo(this.scene.events, ["render", "shutdown", "destroy"])
+            flash.add(this.removeContact)
+            flash.once(this.contact, "destroy", () => flash.release(this.removeContact).dispose())
+        }
+        this.destroy()
     }
 
     destroy() {

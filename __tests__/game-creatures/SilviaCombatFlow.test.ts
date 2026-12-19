@@ -36,7 +36,13 @@ function setup() {
         },
         sprite: (x: number, y: number, key: string, frame: string) => {
             const s = add(x, y, key, frame)
-            Object.assign(s, { texture: { key } })
+            Object.assign(s, {
+                texture: { key },
+                setFrame(name: string) {
+                    Object.assign(s, { frame: { name } })
+                    return s
+                },
+            })
             if (key.startsWith("fx-silvia-chain-")) sprites.push(s)
             return s
         },
@@ -147,11 +153,44 @@ it.each(["target", "caster", "gamestate", "dispose", "refresh", "expiry"])("stop
     if (reason === "refresh") caster.refreshStats()
     if (reason === "expiry") frame(SILVIA_CHAIN_MAX_DURATION_MS)
     expect(events.listenerCount("update")).toBe(0)
+    expect(events.listenerCount("render")).toBe(0)
     expect(overlaps.every((o) => o.destroyed)).toBe(true)
     expect(sprites.every((s) => !s.active)).toBe(true)
     expect(caster.casting).toBe(false)
     for (const o of overlaps) Reflect.apply(o.callback, undefined, [o.projectile, target])
     expect(hit).not.toHaveBeenCalled()
+})
+
+it("moves both hooks and retracts fixed-scale links on successive pull tween updates", () => {
+    const { target, start, advance, sprites, tweens } = setup()
+    start()
+    advance(SILVIA_CHAIN_TRAVEL_MS)
+    const pull = tweens.find((t) => t.config.ease === "Cubic.easeOut" && t.config.targets === target)!
+    const update = pull.config.onUpdate as (t: { progress: number }) => void
+    const visible = (part: string) => sprites.filter((s) => s.active && s.visible && s.texture.key === `fx-silvia-chain-${part}`)
+    const origin = { x: target.x, y: target.y }
+    const anchorY = visible("hook")[0].y - origin.y
+    const scale = visible("link")[0].scaleX
+    let count = visible("link").length
+    for (const progress of [0.1, 0.75]) {
+        const eased = 1 - (1 - progress) ** 3
+        target.x = origin.x + ((pull.config.x as number) - origin.x) * eased
+        target.y = origin.y + ((pull.config.y as number) - origin.y) * eased
+        update({ progress })
+        const hooks = visible("hook")
+        expect(hooks).toHaveLength(2)
+        for (const hook of hooks) {
+            expect(hook.x).toBeCloseTo(target.x)
+            expect(hook.y).toBeCloseTo(target.y + anchorY)
+        }
+        const links = visible("link")
+        expect(links.length).toBeGreaterThan(0)
+        expect(links.length).toBeLessThan(count)
+        for (const link of links) expect([link.scaleX, link.scaleY]).toEqual([scale, scale])
+        count = links.length
+    }
+    expect(visible("contact")).toHaveLength(0)
+    ;(pull.config.onComplete as () => void)()
 })
 
 it.each(["target", "caster", "stop", "dispose"])("releases an engaged pair on %s", (reason) => {
@@ -206,16 +245,31 @@ it("preserves impact timing through speed changes, pause, altered art and visual
     expect(tweens.some((t) => t.config.targets === target && t.config.ease === "Cubic.easeOut")).toBe(true)
 })
 
-it("refuses an empty cast and never pulls a lethal hit", () => {
-    const { caster, target, start, tweens, sprites, advance } = setup()
+it("refuses an empty cast", () => {
+    const { caster, target, sprites } = setup()
     target.canBeTargeted = false
     expect(caster.castAbility()).toBe(false)
     expect(sprites).toHaveLength(0)
-    target.canBeTargeted = true
+})
+
+it.each(["render", "shutdown"])("keeps only the lethal contact at impact until %s even on round disposal", (event) => {
+    const { target, start, tweens, sprites, advance, events, scene, zones, overlaps } = setup()
     target.health = 1
     start()
+    const impact = [target.x, target.y - 18]
     advance(SILVIA_CHAIN_TRAVEL_MS)
     expect(target.active).toBe(false)
     expect(tweens.some((t) => t.config.targets === target && t.config.ease === "Cubic.easeOut")).toBe(false)
+    expect(zones.every((zone) => !zone.active)).toBe(true)
+    expect(overlaps.every((o) => o.destroyed)).toBe(true)
+    scene.disposeRoundResources()
+    const remaining = sprites.filter((s) => s.active)
+    expect(remaining).toHaveLength(1)
+    const [flash] = remaining
+    expect(flash.texture.key).toBe("fx-silvia-chain-contact")
+    expect(flash.visible).toBe(true)
+    expect([flash.x, flash.y]).toEqual(impact)
+    events.emit(event)
+    expect(events.listenerCount("render")).toBe(0)
     expect(sprites.every((s) => !s.active)).toBe(true)
 })

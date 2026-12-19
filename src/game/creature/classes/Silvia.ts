@@ -289,7 +289,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
 
             this.off("died", stopChains)
             unregister()
-            if (!transferred) fx.destroy()
+            if (!transferred) fx.endFlight()
             this.activeFxCleanups.delete(stopChains)
             this.stopChanneling()
             this.casting = false

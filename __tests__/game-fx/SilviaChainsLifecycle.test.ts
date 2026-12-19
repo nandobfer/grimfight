@@ -83,6 +83,24 @@ it("renders both heads at launch and tracks moving targets without stretching or
     for (const draw of draws) expect(draw).not.toHaveBeenCalled()
 })
 
+it("points both pulses along their travel back to the hands on successive pull frames", () => {
+    const { fx, visible, chains, end } = setup()
+    const pull = (p: number) => fx.pull(chains[0].start, chains[1].start, end, p)
+    pull(0.2)
+    const previous = visible("pulse").map(({ x, y, rotation }) => ({ x, y, rotation }))
+    expect(previous).toHaveLength(2)
+    pull(0.22)
+    const pulses = visible("pulse")
+    expect(pulses).toHaveLength(2)
+    pulses.forEach(({ x, y, rotation }, i) => {
+        const from = previous[i]
+        const travel = Math.atan2(y - from.y, x - from.x)
+        expect(Math.cos(from.rotation - travel)).toBeGreaterThan(0.95)
+        expect(Math.cos(rotation - travel)).toBeGreaterThan(0.95)
+    })
+    fx.destroy()
+})
+
 it.each(["shutdown", "destroy", "piece"])("disposes the entire composition on %s", (reason) => {
     const { events, fx, chains, end, sprites } = setup()
     chains.forEach((c) => (c.progress = 0.8))
