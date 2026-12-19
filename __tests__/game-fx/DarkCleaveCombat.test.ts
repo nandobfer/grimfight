@@ -18,22 +18,35 @@ vi.mock(
 
 import "../../src/game/scenes/Game"
 import { Clover } from "../../src/game/creature/classes/Clover"
+import { CLOVER_DARK_CLEAVE_HIT_RADIUS } from "../../src/game/creature/classes/CloverDarkCleave"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { DarkCleave } from "../../src/game/objects/Projectile/DarkCleave"
 import { createCombatArena } from "../support/combatArena"
+import { createRequire } from "node:module"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
 
-it("regenerates to full before each independent launch, consuming mana before the sweep", () => {
+it("regenerates for two launches and shows each damage number over the enemy reached in flight", () => {
     const arena = createCombatArena()
     const { scene } = arena
     const a = arena.addPlayer(new Clover(scene, "a"), 100, 100)
-    const victim = arena.addEnemy(new Skeleton(scene), 110, 100)
-    victim.maxHealth = victim.health = 5000
-    a.target = victim
+    const victims = [200, 300, 400].map((x) => arena.addEnemy(new Skeleton(scene), x, a.y))
+    for (const victim of victims) victim.maxHealth = victim.health = 5000
+    a.target = victims.at(-1)!
     const shots: DarkCleave[] = [],
-        numbers: { front: { text: string } }[] = []
-    Object.assign(scene, { walls: { getChildren: () => [] }, projectiles: { add: (p: DarkCleave) => shots.push(p) } })
+        numbers: (Phaser.GameObjects.Sprite & { front: { text: string } })[] = []
+    const Emitter = createRequire(import.meta.url)("phaser/src/events/EventEmitter.js") as typeof Phaser.Events.EventEmitter
+    Object.assign(scene, {
+        events: new Emitter(),
+        walls: { getChildren: () => [] },
+        projectiles: {
+            add(shot: DarkCleave) {
+                // The arena has no Arcade world. Record the actual launch velocity for each physics step.
+                Object.assign(shot.body, { setVelocity: (x: number, y: number) => shot.setVelocity(x, y) })
+                shots.push(shot)
+            },
+        },
+    })
     Object.assign(scene.add, {
         text: () =>
             Object.assign(new Phaser.GameObjects.Sprite(scene, 0, 0, ""), {
@@ -47,7 +60,7 @@ it("regenerates to full before each independent launch, consuming mana before th
                 },
             }),
         container: () => {
-            const entry = new Phaser.GameObjects.Sprite(scene, 0, 0, "") as Phaser.GameObjects.Sprite & (typeof numbers)[number]
+            const entry = new Phaser.GameObjects.Sprite(scene, 0, 0, "") as (typeof numbers)[number]
             numbers.push(entry)
             return entry
         },
@@ -66,7 +79,7 @@ it("regenerates to full before each independent launch, consuming mana before th
     const hit = vi.spyOn(a, "onHit")
     try {
         for (let i = 0; i < 2; i++) {
-            const hp = victim.health
+            const hp = victims.map((victim) => victim.health)
             const remaining = ((a.maxMana - a.mana) * 1000) / a.manaPerSecond
             a.regenMana(remaining - 1)
             a.regenMana(0)
@@ -74,20 +87,56 @@ it("regenerates to full before each independent launch, consuming mana before th
             a.regenMana(2)
             expect(mana.slice(i * 2)).toEqual([a.maxMana, 0])
             expect(shots).toHaveLength(i + 1)
-            expect(hit).toHaveBeenCalledTimes(i + 1)
-            expect(hp - victim.health).toBeGreaterThan(0)
-            expect(numbers[i].front.text).toBe(String(Math.round(hp - victim.health)))
+            const shot = shots[i]
+            expect(victims[0].x - shot.x).toBeGreaterThan(CLOVER_DARK_CLEAVE_HIT_RADIUS)
+            expect(victims.map((victim) => victim.health)).toEqual(hp)
+            expect(numbers).toHaveLength(i * victims.length)
             a.emit("animationstop")
-            expect(shots[i].active).toBe(true)
-            expect(shots[i].visible).toBe(true)
             expect(arena.overlaps.every((o) => o.destroyed)).toBe(true)
+            for (const [index, victim] of victims.entries()) {
+                const contact = i * victims.length + index
+                expect(victim.health).toBe(hp[index])
+                for (let frame = 0; frame < 60 && victim.health === hp[index]; frame++) {
+                    const { x, y } = shot.body.velocity
+                    shot.setPosition(shot.x + x / 60, shot.y + y / 60)
+                    scene.events.emit(Phaser.Scenes.Events.POST_UPDATE)
+                }
+                const loss = hp[index] - victim.health
+                expect(loss).toBeGreaterThan(0)
+                expect(hit).toHaveBeenCalledTimes(contact + 1)
+                expect(hit).toHaveBeenLastCalledWith(victim)
+                expect(numbers).toHaveLength(contact + 1)
+                const entry = numbers[contact]
+                expect(entry.visible).toBe(true)
+                expect(entry.alpha).toBe(1)
+                expect(entry.front.text).toBe(String(Math.round(loss)))
+                expect(Math.abs(entry.x - victim.x)).toBeLessThanOrEqual(2)
+                expect(entry.y).toBe(victim.y - 18)
+                expect(shot.active && shot.visible && shot.alpha > 0).toBe(true)
+                expect(Math.hypot(shot.x - victim.x, shot.y - (victim.y - 14))).toBeLessThanOrEqual(CLOVER_DARK_CLEAVE_HIT_RADIUS)
+            }
         }
         expect(new Set(shots).size).toBe(2)
-        expect(new Set(numbers).size).toBe(2)
+        expect(new Set(numbers).size).toBe(2 * victims.length)
     } finally {
         EventBus.emit("gamestate", "idle")
     }
     expect(shots.every((p) => !p.active)).toBe(true)
+})
+
+it("still hits an enemy inside the launch radius immediately", () => {
+    const { scene, addPlayer, addEnemy } = createCombatArena()
+    const clover = addPlayer(new Clover(scene, "a"), 100, 100)
+    const victim = addEnemy(new Skeleton(scene), 110, 100)
+    clover.target = victim
+    Object.assign(scene, { walls: { getChildren: () => [] } })
+    const hp = victim.health
+    try {
+        clover.regenMana((clover.maxMana * 1000) / clover.manaPerSecond)
+        expect(victim.health).toBeLessThan(hp)
+    } finally {
+        EventBus.emit("gamestate", "idle")
+    }
 })
 
 it("intercepts one wave through Edno and clears the rest on floor teardown", () => {
