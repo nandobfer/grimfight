@@ -1,5 +1,9 @@
 # Preparação da rodada
 
+Cada nova abertura pela figura da taverna consulta a primeira cópia de maior nível. O arraste direto continua usando a destacada, inclusive após fechar a ficha. No toque, o texto da linha seleciona em `pointerup` e permite rolagem vertical; a alça inicia o arraste pelo ID da linha. O clique de compatibilidade do navegador não repete a seleção. Pressão longa parada não aciona controles; o movimento ainda pode iniciar arraste.
+
+O recolhedor tem uma coluna própria. Enquanto o balcão desliza, sua área bloqueia consulta e soltura. Reserva e controles preservam as zonas visíveis até o novo enquadramento.
+
 `Game` cria e descarta `PreparationHud` junto com a cena. Uma câmera sem entrada desenha o contêiner do HUD; a principal usa a altura útil de `preparationLayout`. As duas usam a origem do canvas. O controlador converte o ponteiro do cliente para o canvas e consulta o mundo com `camera.getWorldPoint`. A resolução usa a posição real do dedo mesmo quando o sprite é deslocado.
 
 `select-char` recebe `null`, `board` com a instância, `store` com `offerId` ou `bench` com `characterId`. A ficha lê a unidade viva ou a definição no nível da oferta/cópia. A seleção do grupo sobrevive a saídas de outras cópias. Quando o ID sai, a primeira das cópias de maior nível assume; sem cópias, a ficha fecha.

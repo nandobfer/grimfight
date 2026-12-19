@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { inside, preparationLayout } from "../../src/game/ui/Preparation/PreparationLayout"
-import { PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
+import { counterParts, inside, preparationLayout } from "../../src/game/ui/Preparation/PreparationLayout"
+import { LONG_PRESS_MS, PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
 import { CANCEL_EVENT_TYPES, isCancelledDragEvent } from "../../src/game/creature/character/DragEnd"
 
 vi.mock("../../src/game/tools/EventBus", () => ({ EventBus: { emit: vi.fn() } }))
@@ -24,6 +24,10 @@ describe("screen space preparation", () => {
     ])("keeps controls and both panels reachable at %i x %i", (w, h) => {
         const { counter, roster, fight, reroll, available } = preparationLayout(w, h, true, true)
         const rects = [counter!, roster!, fight, reroll]
+        const { offers, handle } = counterParts(counter!)
+        expect(offers).toHaveLength(5)
+        for (const offer of offers) expect(offer.x + offer.w).toBeLessThanOrEqual(handle.x)
+        expect(handle.x + handle.w).toBeLessThanOrEqual(w)
         expect(available).toBeGreaterThan(0)
         for (const r of rects) {
             expect(r.x).toBeGreaterThanOrEqual(0)
@@ -72,8 +76,10 @@ function setup() {
     }
     const hud = { root: { add: vi.fn() }, hover: vi.fn(), panelAt: vi.fn(), returnFigure: vi.fn() }
     const controller = new PreparationDragController(scene as never, hud as never)
+    let now = 0
     function event(type: string, x = 180) {
-        return Object.assign(new Event(type), { pointerId: 1, clientX: x, clientY: 20, button: 0, pointerType: "touch" })
+        const e = Object.assign(new Event(type), { pointerId: 1, clientX: x, clientY: 20, button: 0, pointerType: "touch" })
+        return Object.defineProperty(e, "timeStamp", { value: now })
     }
     const press = () =>
         controller.start(
@@ -83,9 +89,27 @@ function setup() {
         )
     const send = (type: string, x?: number) => (type === "visibilitychange" ? doc : win).dispatchEvent(event(type, x))
     press()
-    return { controller, press, send, settle, tap, scene, blocked, hud }
+    const advance = (ms: number) => { now += ms }
+    return { controller, press, send, settle, tap, scene, blocked, hud, advance }
 }
 describe("real pointer release handlers", () => {
+    it("only taps before the long press threshold and still allows a delayed drag", () => {
+        const { controller, press, send, settle, tap, advance } = setup()
+        advance(LONG_PRESS_MS - 1)
+        send("pointerup", 20)
+        expect(tap).toHaveBeenCalledOnce()
+        press()
+        advance(LONG_PRESS_MS)
+        send("pointerup", 20)
+        expect(tap).toHaveBeenCalledOnce()
+        expect(settle).not.toHaveBeenCalled()
+        press()
+        advance(LONG_PRESS_MS + 1)
+        send("pointermove")
+        send("pointerup")
+        expect(settle).toHaveBeenCalledOnce()
+        controller.dispose()
+    })
     it.each([...CANCEL_EVENT_TYPES].filter((t) => t !== "mousecancel"))("cancels %s over a merchant before the next destination lookup", (type) => {
         const { controller, send, settle, hud } = setup()
         send("pointermove")

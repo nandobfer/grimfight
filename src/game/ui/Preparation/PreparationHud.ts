@@ -6,7 +6,7 @@ import type { CharacterDto } from "../../creature/character/Character"
 import { PAID_REROLL_COST } from "../../creature/character/StoreReroll"
 import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import { PreparationDragController, type Zone } from "./PreparationDragController"
-import { preparationLayout, inside, type Rect } from "./PreparationLayout"
+import { preparationLayout, counterParts, inside, type Rect } from "./PreparationLayout"
 import { StoreDrawerVisibility } from "./storeDrawerVisibility"
 import { isStoreRerollDisabled, shouldShowStoreReroll } from "./storeRerollButton"
 
@@ -20,6 +20,7 @@ export class PreparationHud {
     private unsubscribe: () => void
     private zones: Zone[] = []
     private selected = new Map<string, string>()
+    private openGroup?: string
     private bench = false
     private offset = 0
     private dirty = true
@@ -61,6 +62,8 @@ export class PreparationHud {
         return preparationLayout(width, height, this.store.isOpen, this.bench, this.scene.state === "idle", this.scene.arena)
     }
     private resize = () => {
+        this.motion?.stop()
+        this.motion = undefined
         this.cancel()
         this.layout = this.measure()
         this.refresh()
@@ -79,11 +82,20 @@ export class PreparationHud {
         this.motion?.stop()
         const slide = (counter: Phaser.GameObjects.Container, from: number, to: number, done?: () => void) => {
             counter.y = from
-            this.motion = this.scene.tweens.add({ targets: counter, y: to, duration: 165, ease: "Sine.easeOut", onComplete: done })
+            this.motion = this.scene.tweens.add({
+                targets: counter, y: to, duration: 165, ease: "Sine.easeOut",
+                onComplete: () => {
+                    this.motion = undefined
+                    done?.()
+                },
+            })
         }
         if (!open && this.counter) {
-            this.zones = []
-            slide(this.counter, 0, 160, this.resize)
+            slide(this.counter, this.counter.y, 160, () => {
+                this.layout = this.measure()
+                this.refresh()
+                this.reframe()
+            })
             return
         }
         this.resize()
@@ -104,9 +116,11 @@ export class PreparationHud {
         this.dirty = true
     }
     private select = (s: CharacterSelection) => {
+        this.openGroup = undefined
         if (s?.source === "bench") {
             const dto = this.scene.playerTeam.bench.getCharacter(s.characterId)
             if (dto) {
+                this.openGroup = dto.name
                 this.selected.set(dto.name, dto.id)
                 this.refresh()
             }
@@ -118,7 +132,9 @@ export class PreparationHud {
             this.refresh()
         }
     }
-    hit(x: number, y: number) {
+    hit(x: number, y: number): Zone | undefined {
+        const counter = this.layout.counter
+        if (this.motion && counter && inside(counter, x, y)) return { rect: counter, disabled: true, tap: () => {} }
         return this.zones.find((z) => inside(z.rect, x, y))
     }
     hover(x: number, y: number) {
@@ -136,9 +152,9 @@ export class PreparationHud {
         const r = this.layout[key]
         return [r.x + r.w / 2, r.y + r.h / 2]
     }
-    startCopy(e: PointerEvent, target: Element, dto: CharacterDto) {
+    startCopy(e: PointerEvent, target: Element, dto: CharacterDto, tapOnly: boolean) {
         const { width: w, height: h } = this.scene.scale
-        this.drag.start(e, { rect: { x: 0, y: 0, w, h }, source: "bench", dto, tap: () => this.inspect("bench", dto) }, target)
+        this.drag.start(e, { rect: { x: 0, y: 0, w, h }, source: "bench", dto, tapOnly, tap: () => this.inspect("bench", dto) }, target)
     }
     private inspect(source: "store" | "bench", dto: CharacterDto) {
         EventBus.emit("select-char", source === "store" ? { source, offerId: dto.id } : { source, characterId: dto.id })
@@ -153,6 +169,7 @@ export class PreparationHud {
     update() {
         if (this.disposed) return
         const locked = !this.scene.canPrepare() || this.scene.playerTeam.getChildren().some((u) => u.merging)
+        if (this.motion) return
         if (!this.dirty && locked === this.locked) return
         this.dirty = false
         this.locked = locked
@@ -239,6 +256,7 @@ export class PreparationHud {
         sub: string,
         color: string,
         owned = false,
+        initial = dto,
     ) {
         const { x, y, w, h } = rect,
             cx = x + w / 2,
@@ -259,19 +277,19 @@ export class PreparationHud {
         )
         if (source === "store") this.image(parent, "goldcoin", cx - 10, foot + 30, 15, 16)
         this.label(parent, sub, cx + (source === "store" ? 7 : 0), foot + 30, 14, w - 5, color)
-        this.zones.push({ rect, dto, source, tap: () => this.inspect(source, dto) })
+        this.zones.push({ rect, dto, source, tap: () => this.inspect(source, this.openGroup === dto.name ? dto : initial) })
     }
     private drawStore(r: Rect) {
         const parent = (this.counter = new Phaser.GameObjects.Container(this.scene))
         this.surface.add(parent)
         const { x, y, w, h } = r,
-            slot = (w - 12) / 5,
+            { offers, handle } = counterParts(r),
             team = this.scene.playerTeam
         this.platform(parent, { x, y: y + h - 64, w, h: 64 })
         team.store.items.forEach(({ character: dto, sold, cost }, i) => {
-            const rect = { x: x + 6 + i * slot, y, w: slot, h }
+            const rect = offers[i]
             if (sold) {
-                this.label(parent, "Vendido", rect.x + slot / 2, y + h - 20, 14, slot - 4, "#b8a396")
+                this.label(parent, "Vendido", rect.x + rect.w / 2, y + h - 20, 14, rect.w - 4, "#b8a396")
                 return
             }
             const match = team.bench.wouldLevelUp(dto.name, dto.level, dto.id)
@@ -287,9 +305,8 @@ export class PreparationHud {
                 owned,
             )
         })
-        const handle = { x: x + w - 41, y, w: 41, h: 29 }
-        this.image(parent, "prep-emblem", handle.x + 21, y + 14, 41, 27)
-        this.label(parent, "⌄", handle.x + 21, y + 11, 22, 25)
+        this.image(parent, "prep-emblem", handle.x + 20, handle.y + 20, 39, 32)
+        this.label(parent, "⌄", handle.x + 20, handle.y + 16, 22, 25)
         this.zones.unshift({ rect: handle, tap: this.store.closeStore })
     }
     private drawRoster(r: Rect) {
@@ -314,7 +331,7 @@ export class PreparationHud {
         const step = side ? (height - (nav ? 58 : 26)) / steps : (w - 64) / count
         groups.slice(this.offset, this.offset + count).forEach(({ current, list }, i) => {
             const rect = side ? { x: x + 13, y: y + 23 + i * step, w: w - 26, h: step } : { x: x + 32 + i * step, y: y + 20, w: step, h: h - 21 }
-            this.figure(this.surface, current, rect, i, "bench", `×${list.length} · ▲${list[0].level}`, "#ffe5b1")
+            this.figure(this.surface, current, rect, i, "bench", `×${list.length} · ▲${list[0].level}`, "#ffe5b1", false, list[0])
         })
         this.zones.push({ rect: r, scroll: true, tap: () => {} })
     }

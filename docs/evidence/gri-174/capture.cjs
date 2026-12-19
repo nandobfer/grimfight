@@ -6,7 +6,7 @@ async function run() {
     const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] })
     try {
         const context = await browser.newContext({
-            viewport: { width: 1280, height: 720 },
+            viewport: process.env.TOUCH ? { width: 360, height: 800 } : { width: 1280, height: 720 },
             hasTouch: !webgl,
             ...(process.env.RECORD ? { recordVideo: { dir: ".", size: { width: 1280, height: 720 } } } : {}),
         })
@@ -52,7 +52,9 @@ async function run() {
         })
         await p.getByRole("button", { name: /Nova Masmorra/i }).click()
         const ready = () =>
-            p.waitForFunction(() => window.hud && !hud.disposed && !hud.dirty && hud.zones.length > 1 && s.sys.isActive(), null, { timeout: 45000 })
+            p.waitForFunction(() => window.hud && !hud.disposed && !hud.dirty && !hud.motion && hud.zones.length > 1 && s.sys.isActive(), null, {
+                timeout: 45000,
+            })
         await ready()
         const frames = (n = 5) =>
             p.evaluate(
@@ -79,11 +81,13 @@ async function run() {
             await p.mouse.up()
             await frames()
         }
-        if (!process.env.MATRIX && !process.env.MERGES) await shot(webgl ? "webgl" : "loja")
+        if (!process.env.MATRIX && !process.env.MERGES && !process.env.TOUCH) await shot(webgl ? "webgl" : "loja")
         console.log(
             await p.evaluate(() => [s.scale.width, s.scale.height, hud.layout, stats(), team.store.items.map((o) => o.character.name), s.playerGold]),
         )
-        if (process.env.MATRIX) {
+        if (process.env.TOUCH) {
+            await require("./touch.cjs")(p, frames, shot)
+        } else if (process.env.MATRIX) {
             for (let i = 0; i < 8; i++) {
                 const [width, height] = [
                     [1280, 720],
@@ -237,8 +241,8 @@ async function run() {
             assert.equal(await p.evaluate(() => s.playerGold), 0)
             await p.mouse.click(
                 ...(await p.evaluate(() => {
-                    const r = hud.layout.counter
-                    return [r.x + r.w - 14, r.y + 14]
+                    const r = hud.zones.find((z) => z.tap === hud.store.closeStore).rect
+                    return [r.x + r.w / 2, r.y + r.h / 2]
                 })),
             )
             await p.waitForFunction(() => !hud.layout.counter, null, { timeout: 5000 })
@@ -247,7 +251,7 @@ async function run() {
             await p.waitForFunction(() => !!hud.layout.counter, null, { timeout: 5000 })
             await frames(18)
             // Phaser removes a stopped pulse on its next tween-manager pass.
-            const settled = () => p.waitForFunction(() => !hud.dirty && s.tweens.getTweens().every(t=>t === hud.pulse),null,{timeout:5000})
+            const settled = () => p.waitForFunction(() => !hud.dirty && s.tweens.getTweens().every((t) => t === hud.pulse), null, { timeout: 5000 })
             await settled()
             const a = await p.evaluate(() => stats())
             for (let i = 0; i < 20; i++) {

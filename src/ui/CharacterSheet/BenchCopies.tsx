@@ -21,18 +21,15 @@ export function BenchCopies({ game, copies, selected }: { game: Game; copies: Ch
                         userSelect: "none",
                     }}
                     onPointerDown={(e) => {
-                        if (e.pointerType === "mouse" || (e.target as Element).closest("[data-grip]"))
-                            game.preparation?.startCopy(e.nativeEvent, e.currentTarget, dto)
+                        const tapOnly = e.pointerType !== "mouse" && !(e.target as Element).closest("[data-grip]")
+                        game.preparation?.startCopy(e.nativeEvent, e.currentTarget, dto, tapOnly)
                     }}
                     onClick={(e) => {
-                        if (
-                            e.detail === 0 ||
-                            ("pointerType" in e.nativeEvent && e.nativeEvent.pointerType !== "mouse" && !(e.target as Element).closest("[data-grip]"))
-                        )
-                            EventBus.emit("select-char", { source: "bench", characterId: dto.id })
+                        // Pointer activation was already handled on release, even for legacy MouseEvent clicks.
+                        if (e.detail === 0) EventBus.emit("select-char", { source: "bench", characterId: dto.id })
                     }}
                 >
-                    <span data-grip style={{ touchAction: "none", padding: "6px 10px", fontSize: 21 }}>
+                    <span data-grip style={{ display: "inline-block", touchAction: "none", padding: "6px 10px", fontSize: 21 }}>
                         ⠿
                     </span>
                     <Typography variant="caption">

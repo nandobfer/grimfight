@@ -1,5 +1,11 @@
 # GRI-174 — preparação da rodada
 
+## Revisão 1 — toque em retrato
+
+Execute `TOUCH=1 pnpm exec node capture.cjs` nesta pasta com a prévia e `playwright-core` configurados como abaixo. O [roteiro](touch.cjs) usa `Input.dispatchTouchEvent` no Chromium em 360×800, com toque emulado. [Balcão corrigido](toque-360.png) · [Ficha com B selecionada](toque-ficha.png) · [Estados por ID, coordenadas e saldo](toque.json). As capturas e os vídeos da seção original são anteriores à mudança de posição do recolhedor.
+
+O teste consulta o alto da quinta oferta, compra para a casa escolhida e para a taverna e prepara o grupo A/B/C (3/2/2). Seleciona B pelo texto com o clique de compatibilidade suprimido, fecha pelo X e verifica a reabertura em A. Após selecionar B de novo, cancela C sobre o mercador, vende C e invoca B pelas alças, verificando a seleção restante e os estados completos a cada operação. O roteiro também segura os dois controles, bloqueia a área das ofertas nas duas transições e toca em Lutar durante o recolhimento. O tween é pausado nos testes de transição para manter o quadro durante a entrega dos eventos.
+
 ## Evidência visual
 
 - [Balcão e compra para campo e reserva](compras.webm) · [Taverna, venda e invocação pela ficha](reserva.webm). Os vídeos são trechos da captura contínua, com movimentos do mouse no Chromium.

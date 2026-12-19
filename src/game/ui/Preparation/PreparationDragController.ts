@@ -8,17 +8,20 @@ import { inside, type Rect } from "./PreparationLayout"
 import type { PreparationHud } from "./PreparationHud"
 
 type Source = "store" | "bench"
+export const LONG_PRESS_MS = 500
 export type Zone = {
     rect: Rect
     tap: () => void
     source?: Source
     dto?: CharacterDto
     scroll?: boolean
+    tapOnly?: boolean
     disabled?: boolean
     plate?: Phaser.GameObjects.Image
 }
 type Press = {
     id: number
+    startedAt: number
     zone: Zone
     target: Element
     x: number
@@ -86,7 +89,7 @@ export class PreparationDragController {
         if (this.press || e.button !== 0 || zone.disabled || !this.scene.canPrepare() || this.scene.game.isPaused) return
         target.setPointerCapture(e.pointerId)
         zone.plate?.setTint(0xffb475)
-        this.press = { id: e.pointerId, zone, target, x: e.clientX, y: e.clientY, state: "pressed" }
+        this.press = { id: e.pointerId, startedAt: e.timeStamp, zone, target, x: e.clientX, y: e.clientY, state: "pressed" }
     }
     private valid(zone: Zone) {
         const { dto, source } = zone,
@@ -114,7 +117,7 @@ export class PreparationDragController {
                 a.state = "scroll"
                 return
             }
-            if (!dto || !source) return this.cancel()
+            if (a.zone.tapOnly || !dto || !source) return this.cancel()
             a.state = "drag"
             EventBus.emit("preparation-drag", true)
             a.figure = new PreparationCharacterSprite(this.scene, dto.name, p.x, p.y, 88, 0)
@@ -183,7 +186,7 @@ export class PreparationDragController {
             { dto, source } = a.zone
         this.release(a)
         if (a.state === "pressed") {
-            if (inside(a.zone.rect, p.x, p.y)) a.zone.tap()
+            if (e.timeStamp - a.startedAt < LONG_PRESS_MS && inside(a.zone.rect, p.x, p.y)) a.zone.tap()
         } else if (a.state === "scroll") this.hud.page(Math.sign(this.hud.layout.side ? a.y - e.clientY : a.x - e.clientX))
         else if (dto && source) {
             const success = this.resolve(dto, source, p)?.commit()

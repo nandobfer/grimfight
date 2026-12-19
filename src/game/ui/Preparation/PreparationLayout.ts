@@ -1,4 +1,9 @@
 export type Rect = { x: number; y: number; w: number; h: number }
+export function counterParts({ x, y, w, h }: Rect) {
+    const handle = { x: x + w - 41, y: y + h - 54, w: 41, h: 40 }
+    const slot = (w - handle.w - 12) / 5
+    return { handle, offers: Array.from({ length: 5 }, (_, i) => ({ x: x + 6 + i * slot, y, w: slot, h })) }
+}
 export function inside(r: Rect | undefined, x: number, y: number) {
     return !!r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h
 }
