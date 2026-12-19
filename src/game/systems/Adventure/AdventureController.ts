@@ -2,7 +2,7 @@ import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
 import { clearLine } from "./AdventureGeometry"
-import { clearFlight, type FlightBody } from "./AdventureFlight"
+import { wallContact, type FlightBody } from "./AdventureFlight"
 import { reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
 import { training, type Point, type Pilot, type Rect } from "./AdventureTypes"
 
@@ -23,8 +23,8 @@ export abstract class AdventureCombat {
     clearLine(from: Point, to: Point) {
         return clearLine(from, to, this.walls)
     }
-    clearFlight(body: FlightBody, victim?: Rect) {
-        return clearFlight(body, this.walls, victim)
+    wallContact(body: FlightBody, victim?: Rect) {
+        return wallContact(body, this.walls, victim)
     }
     private get ready() {
         const u = this.unit

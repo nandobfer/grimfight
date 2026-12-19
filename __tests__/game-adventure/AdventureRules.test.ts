@@ -5,7 +5,9 @@ import { velocity } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { selectTarget, type Aim } from "../../src/game/systems/Adventure/AdventureTargeting"
 import { cover, floor, formation, entry } from "../../src/game/systems/Adventure/TrainingRoom"
-import { clearFlight, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
+import { wallContact, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
+
+const clearFlight = (...args: Parameters<typeof wallContact>) => !wallContact(...args)
 
 it("uses the Arcade circle radius when an arrow grazes the left edge of cover", () => {
     const walls = [{ x: 1500, y: 576, width: 96, height: 184 }]
@@ -36,6 +38,7 @@ it("stops the sweep at the first contact within a single substep", () => {
     const body = { prev: { x: 0, y: 10 }, position: { x: 42, y: 10 }, width: 2, height: 2 }
     const victim = { x: 30, y: 0, width: 20, height: 20 }
     const wall = { x: 20, y: 0, width: 2, height: 20 }
+    expect(wallContact(body, [{ ...wall, x: 28 }, wall], victim)).toEqual({ position: { x: 18, y: 10 }, impact: { x: 20, y: 11 } })
     expect(clearFlight(body, [wall], victim)).toBe(false)
     expect(clearFlight(body, [{ ...wall, x: 35 }], victim)).toBe(true)
 })

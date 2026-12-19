@@ -80,7 +80,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         canCast(): boolean
         beginAttack(target: Creature): () => void
         clearLine(from: { x: number; y: number }, to: { x: number; y: number }): boolean
-        clearFlight(body: Phaser.Physics.Arcade.Body, victim?: Phaser.Physics.Arcade.Body): boolean
+        wallContact(body: Phaser.Physics.Arcade.Body, victim?: Phaser.Physics.Arcade.Body): import("../systems/Adventure/AdventureFlight").WallContact | undefined
     }
     facing: Direction = "down"
     target?: Creature

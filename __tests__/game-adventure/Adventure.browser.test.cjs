@@ -12,6 +12,8 @@ const fs = require("node:fs")
 function watchRange(scene, hero) {
     const ring = scene.rangeRing
     const reference = new ring.constructor(scene)
+    let previous
+    window.movingMarkers = 0
     const check = () => {
         if (scene.rangeRing !== ring || !ring.active || ring.input || ring.depth !== -1.2 ||
             scene.children.list.filter(g => g.depth === ring.depth && g.type === 'Graphics').length !== 1)
@@ -27,6 +29,18 @@ function watchRange(scene, hero) {
         if (reference.commandBuffer.length !== ring.commandBuffer.length ||
             reference.commandBuffer.some((value, i) => value !== ring.commandBuffer[i]))
             throw Error(`Range: expected a single outline of radius ${radius}`)
+        const target = hero.target, cmd = scene.encounter.command, cursor = scene.controls.cursor
+        if (target?.active && target.health > 0 && cursor && cmd && (cmd.aimX || cmd.aimY)) {
+            reference.clear().lineStyle(2, 0xff7642).strokeEllipse(target.x, target.y + 10, 48, 19)
+            reference.lineStyle(2, 0xffda88, 0.95).lineBetween(hero.x + cmd.aimX * 23, hero.y + cmd.aimY * 23,
+                hero.x + cmd.aimX * 37, hero.y + cmd.aimY * 37)
+            reference.lineStyle(1, 0xffffff).strokeCircle(cursor.x, cursor.y, 6)
+            const actual = scene.marker.commandBuffer
+            if (reference.commandBuffer.length !== actual.length || reference.commandBuffer.some((v,i) => v !== actual[i]))
+                throw Error(`Aim or target marker drift at ${scene.combatClock.nowMs}`)
+            if (previous?.target === target && hero.x !== previous.x && target.x !== previous.tx) movingMarkers++
+            previous = { target, x: hero.x, tx: target.x }
+        } else previous = undefined
     }
     check()
     scene.events.on('postupdate', check)
@@ -232,6 +246,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             ),
         )
         await shot("combat")
+        if (name !== 'Maximus') assert.ok(await p.evaluate(() => movingMarkers > 0))
         await p.keyboard.down("a")
         await wait(() => h.x < 645)
         await p.keyboard.up("a")
@@ -275,11 +290,24 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.keyboard.up("s")
         await wait(() => s.camera.width === 1180)
         await p.setViewportSize(viewport)
+        // Use open ground so a wall cannot mask a stuck key.
+        await p.evaluate(() => h.teleportTo(480, 800))
+        await p.keyboard.down('d')
+        await wait(() => h.body.velocity.x > 0 && h.x > 490)
         await p.evaluate(() => window.dispatchEvent(new Event("blur")))
         await wait(() => s.scene.isPaused())
-        await p.evaluate(() => checkRange())
+        const stopped = await p.evaluate(() => { checkRange(); return [h.x, h.y, s.physicsProgress.nowMs] })
         await click(/Continuar/i)
         await wait(() => !s.scene.isPaused())
+        // Simulate releasing D in a different window: no keyup reaches the game.
+        await p.waitForFunction(([x, y, step]) => {
+            if (h.x !== x || h.y !== y || h.body.velocity.x || h.body.velocity.y) throw Error('Movement stuck after blur')
+            return s.physicsProgress.nowMs > step + 100
+        }, stopped, { timeout })
+        await p.keyboard.up('d')
+        await p.keyboard.down('a')
+        await p.waitForFunction(x => h.x < x && h.body.velocity.x < 0, stopped[0], { timeout })
+        await p.keyboard.up('a')
         await p.evaluate(() => checkRange())
         // Arrange a final incoming shot without replacing the damage or death path.
         await p.evaluate(async () => {
@@ -310,7 +338,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             const restart = s.scene.restart
             s.scene.restart = function (...args) {
                 this.restart = restart
-                if (oldRing.scene || s.events.listeners('postupdate').includes(s.syncRange)) throw Error('Range: missing cleanup')
+                if (oldRing.scene || s.events.listeners('postupdate').includes(s.syncIndicators)) throw Error('Range: missing cleanup')
                 return restart.apply(this, args)
             }
         })
@@ -411,6 +439,33 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 t.diagnostic(JSON.stringify(edge))
                 assert.ok(edge.active && !edge.wall && edge.circle && edge.radius === 0 && edge.center.x < 1500 && edge.right > 1500)
             }
+            await p.evaluate(() => h.teleportTo(1400, 650))
+            await wait(() => s.camera.worldView.contains(1500, 650))
+            await p.evaluate(async (fire) => {
+                const { Fireball } = await import('/src/game/objects/Projectile/Fireball.ts')
+                const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
+                const projectile = new (fire ? Fireball : Arrow)(s, 1463, 650, h).fireAtAngle(0, 1463, 650)
+                const original = s.onHitFx
+                window.wallImpact = undefined
+                s.onHitFx = function (...args) {
+                    const fx = original.apply(this, args)
+                    if (projectile.lifecycle.hasHitWall) {
+                        s.onHitFx = original
+                        const step = s.physicsProgress.nowMs
+                        s.events.once('postupdate', () => {
+                            const visual = fire ? fx : projectile
+                            window.wallImpact = { step, x: visual.x, y: visual.y, visible: visual.visible && visual.alpha > 0,
+                                lodged: !fire && !projectile.body.enable }
+                        })
+                    }
+                    return fx
+                }
+            }, name === 'Megumin')
+            await wait(() => window.wallImpact)
+            const impact = await p.evaluate(() => wallImpact)
+            t.diagnostic(JSON.stringify(impact))
+            assert.ok(impact.visible && Math.abs(impact.x - 1500) < 1e-6 && Math.abs(impact.y - 650) < 1e-6)
+            if (name === 'Laherce') assert.ok(impact.lodged)
             await p.keyboard.press('Escape')
         }
         await click(/Trocar de herói/i)

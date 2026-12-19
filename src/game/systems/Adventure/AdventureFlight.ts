@@ -36,10 +36,32 @@ function contactFraction(body: FlightBody, rect: Rect) {
 }
 
 // Earlier substeps have already passed worldstep. A tie belongs to the wall.
-export function clearFlight(body: FlightBody, walls: readonly Rect[], victim?: Rect) {
+export function wallContact(body: FlightBody, walls: readonly Rect[], victim?: Rect) {
     const contact = victim ? Math.min(1, contactFraction(body, victim)) : 1
-    return !walls.some(wall => contactFraction(body, wall) <= contact)
+    let first = Infinity
+    let surface: Rect | undefined
+    for (const wall of walls) {
+        const t = contactFraction(body, wall)
+        if (t <= contact && t < first) {
+            first = t
+            surface = wall
+        }
+    }
+    if (!surface) return
+    const { prev, position, width, height } = body
+    const x = prev.x + first * (position.x - prev.x)
+    const y = prev.y + first * (position.y - prev.y)
+    const r = body.isCircle ? body.halfWidth ?? Math.floor(width / 2) : undefined
+    return {
+        position: { x, y },
+        impact: {
+            x: Math.max(surface.x, Math.min(surface.x + surface.width, x + (r ?? width / 2))),
+            y: Math.max(surface.y, Math.min(surface.y + surface.height, y + (r ?? height / 2))),
+        },
+    }
 }
+
+export type WallContact = NonNullable<ReturnType<typeof wallContact>>
 
 // Arcade writes the sprite only in postUpdate. At overlap time a slow frame
 // may already have advanced through several physics steps since that sprite.
