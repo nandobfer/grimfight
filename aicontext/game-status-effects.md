@@ -27,7 +27,11 @@ O tempo dos status effects é o tempo de combate (`CombatClock`), entregue por `
 ### Freeze
 `Freeze` é uma `Condition` estrutural que aplica `frozen` pelo `ConditionLedger`. A primeira aplicação interrompe a ação e fixa corpo e pose. Sobreposições compartilham a casca de gelo e só a última expiração libera a criatura. Dano, cura, escudo, morte e avanço dos status pelo relógio de combate continuam durante o gelo.
 
-Após aplicar a condição, `Freeze.onApply` emite `freeze-applied` no autor (`user`), com o alvo como argumento. Cada aplicação conta mesmo quando compartilha a prisão visual com outra. Chamar `start()` novamente na mesma instância ativa não repete o evento.
+Um projétil já disparado ainda pode atingir a vítima. `CreatureCombat.onHit` emite um único evento: `afterAttack` na ordem normal dos ouvintes ou, se o autor estiver congelado, `attack-impact` para resolver apenas o dano vinculado ao golpe, como o cone da Titanic Hydra. `gainMana` bloqueia o ganho do autor congelado. A vítima mantém sua regra normal de ganho de mana.
+
+Após uma aplicação ofensiva, `Freeze.onApply` emite `freeze-applied` no autor (`user`), com o alvo como argumento. Cada aplicação conta mesmo quando compartilha a prisão visual com outra. Chamar `start()` novamente na mesma instância ativa não repete o evento.
+
+`Freeze.inherit` preserva o autor e o contato da área sem emitir outro evento. Só o gelo é herdado. Se um pulso dividir o alvo durante a atualização dos status, `CreatureStatus.remainingAfterTick` desconta o quadro apenas das condições que ainda vão avançar no original: o clone começa a receber atualizações no quadro seguinte.
 
 Mana e energia ficam constantes, inclusive diante de drenagem e de ganhos externos. A criatura ainda recebe rage por dano, mas não pode gastá-la. A regeneração perdida não se acumula. O descongelamento não lança habilidades durante a limpeza de status.
 

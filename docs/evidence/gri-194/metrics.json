@@ -1,0 +1,1134 @@
+{
+  "beforeymir1": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 10,
+      "last": 72,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        399,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        343.0147661205097,
+        335.8335601206886,
+        false,
+        "walking_down_4",
+        8.064000000000005,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 15,
+      "last": 77,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        458.98903658298275,
+        354.02490924731546,
+        false,
+        "walking_left_3",
+        7.584000000000005,
+        50.00000000000001,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton_cryomancer",
+      "spawn": 0,
+      "first": 14,
+      "last": 76,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        479.64279795769835,
+        463.0608652635404,
+        true,
+        "walking_left_2",
+        2.4,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        479.64279795769835,
+        463.0608652635404,
+        false,
+        "attacking2_left_0",
+        15.20000000000001,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 10,
+      "last": 72,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        426.50149151477433,
+        384.1361508728307,
+        true,
+        "walking_left_1",
+        1.0559999999999998,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        391.12584710728095,
+        380.88728850709344,
+        false,
+        "attacking2_down_0",
+        6.240000000000004,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 40,
+      "first": -1,
+      "last": -1,
+      "uniqueFrozenStates": 0,
+      "atEnd": [
+        352.68602255387236,
+        366.29503213108734,
+        false,
+        "attacking1_down_0",
+        5.184000000000003,
+        0,
+        null,
+        null,
+        true
+      ]
+    }
+  ],
+  "beforeymir2": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 7,
+      "last": 38,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        399,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        363.39823508698544,
+        358.02908816920825,
+        false,
+        "walking_down_4",
+        8.064000000000004,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 10,
+      "last": 41,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        304,
+        true,
+        "idle_down_1",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        450.03950195842566,
+        348.82537509211465,
+        false,
+        "walking_left_3",
+        7.488000000000004,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton_pyromancer",
+      "spawn": 0,
+      "first": 9,
+      "last": 40,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        477.88018074924435,
+        460.4670873246372,
+        true,
+        "walking_left_3",
+        3.1999999999999997,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        462.1448897604516,
+        481.3581986041059,
+        false,
+        "attacking1_left_6",
+        16.000000000000007,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 7,
+      "last": 38,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        424.00698791111404,
+        384.3224580018375,
+        true,
+        "walking_left_2",
+        1.5359999999999998,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        381.4799155336954,
+        385.6826082763348,
+        false,
+        "walking_down_3",
+        6.720000000000003,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 22,
+      "first": -1,
+      "last": -1,
+      "uniqueFrozenStates": 0,
+      "atEnd": [
+        437.26948591758,
+        427.9148080562253,
+        false,
+        "walking_left_8",
+        5.184000000000002,
+        49.99999999999999,
+        null,
+        null,
+        true
+      ]
+    }
+  ],
+  "beforejacrost1": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        399,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        381.57496561636947,
+        302.4599586910492,
+        false,
+        "walking_left_3",
+        2.1120000000000005,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        472.8095491784422,
+        310.642236234485,
+        false,
+        "walking_left_3",
+        2.1120000000000005,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        448.50553138045956,
+        445.37232345042975,
+        true,
+        "walking_left_0",
+        9.920000000000005,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        432.2416320065879,
+        438.9120156283071,
+        false,
+        "walking_left_3",
+        13.440000000000008,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        386.85071748039354,
+        381.09074584243,
+        true,
+        "walking_left_0",
+        5.9520000000000035,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        374.05864082853344,
+        393.01104607179934,
+        false,
+        "walking_left_3",
+        8.064000000000005,
+        50.00000000000001,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 91,
+      "first": -1,
+      "last": -1,
+      "uniqueFrozenStates": 0,
+      "atEnd": [
+        344.8080797282669,
+        330.27113213179985,
+        false,
+        "walking_down_0",
+        5.184000000000003,
+        50.00000000000001,
+        null,
+        null,
+        true
+      ]
+    }
+  ],
+  "beforejacrost2": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        397.67428046661246,
+        305.01007202543815,
+        true,
+        "walking_left_0",
+        0.384,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        380.25175851690955,
+        303.4428377610798,
+        false,
+        "walking_left_3",
+        2.496,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        487.4580523027088,
+        304.6325939270938,
+        true,
+        "walking_left_0",
+        0.384,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        471.26760148115096,
+        311.2748301615788,
+        false,
+        "walking_left_3",
+        2.496,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        445.0633029632945,
+        443.44163675641965,
+        true,
+        "walking_left_1",
+        10.880000000000004,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        428.7786520452196,
+        437.0338177455212,
+        false,
+        "walking_left_3",
+        14.400000000000007,
+        50.00000000000001,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        384.1977272248706,
+        379.3768374970523,
+        true,
+        "walking_left_1",
+        6.528000000000003,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        371.6597506199738,
+        391.5631235686137,
+        false,
+        "walking_left_3",
+        8.640000000000004,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 48,
+      "first": -1,
+      "last": -1,
+      "uniqueFrozenStates": 0,
+      "atEnd": [
+        333.24370284090406,
+        334.04523567204615,
+        false,
+        "attacking1_down_2",
+        5.184000000000002,
+        0,
+        null,
+        null,
+        true
+      ]
+    }
+  ],
+  "afterymir1": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 10,
+      "last": 72,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        399,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        361.48086120404025,
+        355.6089819388717,
+        false,
+        "walking_down_4",
+        8.064000000000005,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 15,
+      "last": 77,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        444.5253919003665,
+        334.303650644104,
+        false,
+        "walking_down_0",
+        7.584000000000005,
+        50.00000000000001,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton_archer",
+      "spawn": 0,
+      "first": 15,
+      "last": 157,
+      "uniqueFrozenStates": 2,
+      "atFreeze": [
+        489,
+        469,
+        true,
+        "attacking1_left_1",
+        2.56,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        489,
+        469,
+        true,
+        "attacking2_left_5",
+        13.120000000000008,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 10,
+      "last": 72,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        427.33459675494277,
+        384.1166546360559,
+        true,
+        "walking_left_1",
+        1.0559999999999998,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        385.60012911142275,
+        383.35794317432,
+        false,
+        "walking_down_2",
+        6.240000000000004,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 40,
+      "first": 40,
+      "last": 72,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        495.3856137177893,
+        372.71230939740326,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        459.7249763557127,
+        392.0610178439376,
+        false,
+        "walking_left_8",
+        5.184000000000003,
+        50,
+        0,
+        0,
+        true
+      ]
+    }
+  ],
+  "afterymir2": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 7,
+      "last": 38,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        399,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        367.78635819730266,
+        359.72518099814465,
+        false,
+        "walking_down_4",
+        8.064000000000004,
+        61.9736436027594,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 10,
+      "last": 41,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        304,
+        true,
+        "idle_down_1",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        450.4723661087512,
+        349.27287598323164,
+        false,
+        "walking_left_5",
+        7.488000000000004,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton_archer",
+      "spawn": 0,
+      "first": 10,
+      "last": 81,
+      "uniqueFrozenStates": 2,
+      "atFreeze": [
+        489,
+        469,
+        true,
+        "attacking1_left_2",
+        3.5199999999999996,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        489,
+        469,
+        true,
+        "attacking2_left_5",
+        14.080000000000007,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 7,
+      "last": 38,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        424.8393292612327,
+        384.2818092462962,
+        true,
+        "walking_left_2",
+        1.5359999999999998,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        385.2251231174329,
+        383.20453180698007,
+        false,
+        "walking_down_5",
+        6.720000000000003,
+        46.78686308718677,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 22,
+      "first": 22,
+      "last": 38,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        390.65444946986327,
+        411.98368632438644,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        385.6890945371582,
+        411.4264295062309,
+        false,
+        "attacking1_left_6",
+        17.184,
+        0,
+        1,
+        0,
+        true
+      ]
+    }
+  ],
+  "afterjacrost1": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        399,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        385.54014799432935,
+        296.7895514498956,
+        false,
+        "walking_left_3",
+        2.1120000000000005,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        304,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        472.0385753297966,
+        310.9585331980319,
+        false,
+        "walking_left_3",
+        2.1120000000000005,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton_archer",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        469,
+        true,
+        "attacking1_left_5",
+        9.920000000000005,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        489,
+        469,
+        false,
+        "attacking2_left_2",
+        13.440000000000008,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 61,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        387.45450688093996,
+        381.6651000922029,
+        true,
+        "walking_left_0",
+        5.9520000000000035,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        373.93788376001595,
+        394.0259494607942,
+        false,
+        "walking_left_3",
+        8.064000000000005,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 91,
+      "first": 91,
+      "last": 185,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        384.83730472482904,
+        317.7186361330906,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        369.72628930638353,
+        327.29034755047917,
+        false,
+        "walking_left_3",
+        2.1120000000000005,
+        50,
+        0,
+        0,
+        true
+      ]
+    }
+  ],
+  "afterjacrost2": [
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        397.67428046661246,
+        305.01007202543815,
+        true,
+        "walking_left_0",
+        0.384,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        383.7542253660433,
+        315.6158282925386,
+        false,
+        "walking_left_3",
+        2.496,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        487.4580523027088,
+        304.6325939270938,
+        true,
+        "walking_left_0",
+        0.384,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        471.26760148115096,
+        311.2748301615788,
+        false,
+        "walking_left_3",
+        2.496,
+        49.99999999999999,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "skeleton_archer",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        489,
+        469,
+        true,
+        "attacking1_left_5",
+        10.880000000000004,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        489,
+        469,
+        false,
+        "attacking2_left_2",
+        14.400000000000007,
+        0,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 0,
+      "first": 33,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        384.3161124457489,
+        384.0588281194824,
+        true,
+        "walking_left_1",
+        6.528000000000003,
+        0,
+        0,
+        0,
+        true
+      ],
+      "atEnd": [
+        372.0231876420298,
+        383.21266611450574,
+        false,
+        "walking_left_3",
+        8.640000000000004,
+        50,
+        0,
+        0,
+        true
+      ]
+    },
+    {
+      "name": "slime",
+      "spawn": 48,
+      "first": 48,
+      "last": 95,
+      "uniqueFrozenStates": 1,
+      "atFreeze": [
+        389.66583951039325,
+        458.8677876118708,
+        true,
+        "idle_down_0",
+        0,
+        0,
+        0,
+        0,
+        false
+      ],
+      "atEnd": [
+        375.88442296733444,
+        448.0824940105499,
+        false,
+        "walking_left_3",
+        4.112,
+        50,
+        0,
+        0,
+        true
+      ]
+    }
+  ]
+}

@@ -308,6 +308,8 @@ Vania é uma personagem jogável registrada como `vania`. Ela não usa mana para
 ### Ymir
 Ymir é um personagem jogável registrado como `ymir`. Ele possui passiva de congelar atacantes conforme chance configurada e uma habilidade ativa que emite uma onda congelante ao redor de si.
 
+A onda consulta o grupo adversário e seus minions durante toda a expansão. Um clone que herda o gelo daquela onda já conta como atingido, sem novo impacto ou escudo pela divisão. Outra onda pode atingi-lo normalmente. A Geada Protetora de Jacrost considera os inimigos presentes no instante do impacto, inclusive Slimes em respingo.
+
 `castAbility` solta a onda imediatamente na posição de lançamento. Se houver um ataque em curso, apenas o clipe de conjuração aguarda o fim do ataque. Ao terminar ou interromper o clipe, Ymir volta a andar, atacar e regenerar mana, mesmo com escudo ativo.
 
 A passiva escuta `freeze-applied` no próprio Ymir. Em combate, enquanto vivo, ele ganha escudo pelo AP atual a cada `Freeze` que aplica a um inimigo ou invocação inimiga, inclusive em alvos já congelados. Isso vale para a reação ao dano, a onda e Winter. `gainShield` registra a proteção em Freezing Nova. A destruição de Ymir remove os ouvintes de dano recebido e congelamento aplicado.

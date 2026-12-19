@@ -15,6 +15,7 @@ export class Blizzard extends FxSprite {
     caster: Creature
     tickDamage: number
     damagedEnemies = new Set<Creature>()
+    private readonly frozenEnemies = new WeakSet<Creature>()
     damageDuration = 0
     freezeDuration = 0
     damageInstances = 5
@@ -43,8 +44,9 @@ export class Blizzard extends FxSprite {
             yoyo: true,
         })
 
-        this.addOverlap(this.target.team, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
-        this.addOverlap(this.target.team.minions, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
+        const enemies = this.caster.getEnemyTeam()
+        this.addOverlap(enemies, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
+        this.addOverlap(enemies.minions, (_blizzard, enemyObj) => this.onOverlap(enemyObj as Creature))
 
         // The storm has its own lifespan, independent of the damage effects applied to whoever it hits.
         // It advances with the combat clock, like status effects in Creature.selfUpdate, so the hit window
@@ -94,6 +96,7 @@ export class Blizzard extends FxSprite {
             abilityName: this.caster.abilityName,
         }).start()
 
-        new Freeze(target, this.caster, this.freezeDuration).start()
+        // A split inherits this storm's freeze contact, but not its damage.
+        if (!this.frozenEnemies.has(target)) new Freeze(target, this.caster, this.freezeDuration, this.frozenEnemies).start()
     }
 }

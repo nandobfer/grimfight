@@ -67,12 +67,11 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
 
     private releaseNova(): void {
         const { scene, x, y } = this
-        const enemies = scene.enemyTeam
-        const enemiesFrozen = new Set<Creature>()
+        const enemies = this.getEnemyTeam()
+        const enemiesFrozen = new WeakSet<Creature>()
         const lifetime = this.roundEffect()
         const wave = new FreezingNovaFx(scene, x, y, this.depth + 1)
         lifetime.add(() => wave.destroy())
-        lifetime.add(() => enemiesFrozen.clear())
 
         // Phaser retires completed/stopped counters itself. Only external teardown cancels a live one.
         const finish = () => lifetime.release(cancel).dispose()
@@ -97,8 +96,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
 
                     const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
                     if (distance <= radius) {
-                        enemiesFrozen.add(enemy)
-                        this.freezeWithNova(scene, enemy)
+                        this.freezeWithNova(scene, enemy, enemiesFrozen)
                     }
                 }
             },
@@ -108,8 +106,8 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         lifetime.add(cancel)
     }
 
-    private freezeWithNova(scene: Game, enemy: Creature): void {
-        new Freeze(enemy, this, freezeDuration).start()
+    private freezeWithNova(scene: Game, enemy: Creature, contacts: WeakSet<Creature>): void {
+        new Freeze(enemy, this, freezeDuration, contacts).start()
         scene.perRoundFx.add(new ColdHit(scene, enemy.x, enemy.y - 15).setDepth(enemy.depth + 3))
     }
 

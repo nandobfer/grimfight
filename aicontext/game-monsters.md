@@ -44,6 +44,8 @@ O visual do skeleton usa o atlas do rig de criaturas. O atlas `monsters/skeleton
 
 ### Slime
 
+Após posicionar o clone, `Slime.split` transfere a ele cada congelamento ativo pelo tempo restante. Cada metade mantém sua própria casca e pode morrer ou descongelar independentemente. O fim do respingo restaura a seleção como alvo, mas só retoma a animação se a criatura já descongelou. Descongelar durante o respingo preserva as travas da divisão. Divisões recusadas não alteram os efeitos.
+
 Cada metade entra no estado de divisão após a resolução do spawn e emite um `SlimeSplitSplashFx` na própria linha dos pés e escala. O atlas fica fixo no piso, atrás da fileira, inclusive quando a profundidade do clone ainda não foi atualizada. Conclusão, interrupção, morte, reset ou fim da rodada descartam o sprite sem liberar travas de combate. `playBloom` usa o piso anterior ao crescimento e continua independente desses respingos.
 
 `Slime` é um monstro frontal com atlas do rig gelatinoso. Ao dividir, Ooze Bloom reproduz `casting` na direção atual. O volume que cresceu derrete sobre a linha dos pés durante o splash, enquanto as metades já existem. Na cura sem divisão, um brilho acompanha a unidade sem interromper o ataque em curso. Divisão por dano só produz o splash. O reset e a destruição descartam os efeitos; os clones compartilham texturas e animações.

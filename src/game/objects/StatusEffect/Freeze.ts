@@ -6,7 +6,23 @@ export class Freeze extends Condition {
     // Overlapping conditions share one shell, without restarting its formation.
     private static readonly shells = new WeakMap<Creature, { sprite: Frozen; owners: number }>()
 
-    constructor(target: Creature, user: Creature, duration: number) {
+    /** A split continues each active layer, with a separate ledger and shell per half. */
+    static inherit(source: Creature, clone: Creature): void {
+        for (const effect of source.statusEffects) {
+            if (!(effect instanceof Freeze) || !effect.isActive) continue
+            const remaining = source.status.remainingAfterTick(effect)
+            if (remaining > 0) new Freeze(clone, effect.user, remaining, effect.contacts, true).start()
+            else effect.contacts?.add(clone)
+        }
+    }
+
+    constructor(
+        target: Creature,
+        user: Creature,
+        duration: number,
+        private readonly contacts?: WeakSet<Creature>,
+        private readonly inherited = false
+    ) {
         super({
             attributes: ["frozen"],
             values: [true],
@@ -27,7 +43,8 @@ export class Freeze extends Condition {
 
     override onApply(): void {
         super.onApply()
-        this.user.emit("freeze-applied", this.target)
+        this.contacts?.add(this.target)
+        if (!this.inherited) this.user.emit("freeze-applied", this.target)
     }
 
     override onExpire() {
