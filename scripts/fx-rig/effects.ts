@@ -109,6 +109,11 @@ import { trail as neutronTrail } from '../../assets-src/fx/robilton-neutron-trai
 import { explosion as neutronExplosion } from '../../assets-src/fx/robilton-neutron-explosion/robilton-neutron-explosion.fx.ts'
 import { hole as blackHole } from '../../assets-src/fx/robilton-black-hole/robilton-black-hole.fx.ts'
 import { spiral as gravitySpiral } from '../../assets-src/fx/robilton-gravity-spiral/robilton-gravity-spiral.fx.ts'
+import { deathbolt } from '../../assets-src/fx/deathbolt/deathbolt.fx.ts'
+import { drainSource } from '../../assets-src/fx/vital-drain-source/vital-drain-source.fx.ts'
+import { drainPulse } from '../../assets-src/fx/vital-drain-pulse/vital-drain-pulse.fx.ts'
+import { drainReceiver } from '../../assets-src/fx/vital-drain-receiver/vital-drain-receiver.fx.ts'
+import { soulParticles } from '../../assets-src/fx/soul-particles/soul-particles.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -174,6 +179,7 @@ export const effects = [
     gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
     explosivePumpkin,
+    deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,
     slimeSplitSplash,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

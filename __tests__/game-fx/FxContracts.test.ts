@@ -90,6 +90,9 @@ it("preloads registered atlases once through the scene, never the retired sheets
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
     expect(requests().filter(([, key]) => key === "blood")).toEqual([["image", "blood", "particles/blood.png"]])
+    expect(requests().filter(([, key]) => key === "death_particles")).toEqual([
+        ["spritesheet", "death_particles", "particles/death_particles.png", { frameWidth: 192 }],
+    ])
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
     for (const retired of ["thunder", "wind", "wind2", "purple_channeling", "explosive_pumpkin"]) {
@@ -106,8 +109,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
     for (const [key, id] of [
         ...Object.values(poisonVisuals).map(v => [v.textureKey, v.id]), ["magic_shield", "magic-shield"],
-        ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
-        ["clover-dark-cleave", "dark-cleave"],
+        ...Object.values(necromancyVisuals).map(v => [v.textureKey, v.id]),
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
         ["fx-freezing-nova", "freezing-nova"],
         ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],

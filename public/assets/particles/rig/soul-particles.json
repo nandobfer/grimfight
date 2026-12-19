@@ -1,0 +1,281 @@
+{
+  "frames": {
+    "soul-particles-0": {
+      "frame": {
+        "x": 157,
+        "y": 299,
+        "w": 65,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 52,
+        "y": 106,
+        "w": 65,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-1": {
+      "frame": {
+        "x": 2,
+        "y": 299,
+        "w": 88,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 97,
+        "w": 88,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-2": {
+      "frame": {
+        "x": 2,
+        "y": 243,
+        "w": 116,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 86,
+        "w": 116,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-3": {
+      "frame": {
+        "x": 109,
+        "y": 177,
+        "w": 109,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 71,
+        "w": 109,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-4": {
+      "frame": {
+        "x": 120,
+        "y": 97,
+        "w": 103,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 57,
+        "w": 103,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 112,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 27,
+        "w": 112,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-6": {
+      "frame": {
+        "x": 116,
+        "y": 2,
+        "w": 114,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 24,
+        "w": 114,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-7": {
+      "frame": {
+        "x": 2,
+        "y": 97,
+        "w": 116,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 21,
+        "w": 116,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-8": {
+      "frame": {
+        "x": 2,
+        "y": 177,
+        "w": 105,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 22,
+        "w": 105,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-9": {
+      "frame": {
+        "x": 120,
+        "y": 243,
+        "w": 85,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 39,
+        "y": 25,
+        "w": 85,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "soul-particles-10": {
+      "frame": {
+        "x": 92,
+        "y": 299,
+        "w": 63,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 168,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 53,
+        "y": 31,
+        "w": 63,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "soul-particles-0",
+      "soul-particles-1",
+      "soul-particles-2",
+      "soul-particles-3",
+      "soul-particles-4",
+      "soul-particles-5",
+      "soul-particles-6",
+      "soul-particles-7",
+      "soul-particles-8",
+      "soul-particles-9",
+      "soul-particles-10"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 11,
+      "loop": false,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "converge",
+          0.54
+        ],
+        [
+          "fade",
+          0.8
+        ]
+      ],
+      "duration": 733.3333333333334
+    }
+  },
+  "meta": {
+    "id": "soul-particles",
+    "version": 1,
+    "seed": 151,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 232,
+      "h": 342
+    },
+    "logical": {
+      "w": 168,
+      "h": 168
+    },
+    "uniqueFrames": 11
+  }
+}

@@ -26,8 +26,6 @@ afterEach(() => {
 describe("Life Drain (atlas)", () => {
     const loop = `${name}-casting-right`
     function setup() {
-        // The headless Phaser stub has no Graphics.destroy implementation.
-        vi.spyOn(VitalDrainChannel.prototype, "destroy").mockImplementation(() => {})
         const arena = createCombatArena()
         const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 140)
@@ -167,7 +165,7 @@ describe("Life Drain (atlas)", () => {
         ally.health = 1
         const heal = vi.spyOn(ally, "heal")
         const damage = vi.spyOn(target, "takeDamage")
-        const destroy = VitalDrainChannel.prototype.destroy
+        const destroy = vi.spyOn(VitalDrainChannel.prototype, "destroy")
         const play = vi.spyOn(caster, "play")
         caster.startCastingAbility()
         expect(lastPlay(caster)).toBe(loop)
@@ -204,7 +202,8 @@ describe("Life Drain (atlas)", () => {
         const listeners = () => events.map(event => caster.listenerCount(event))
         const before = listeners()
         caster.startCastingAbility()
-        expect(listeners()).toEqual(before.map(count => count + 1))
+        // The pending pose and the channel both release on caster destruction.
+        expect(listeners()).toEqual(before.map((count, i) => count + (events[i] === "destroy" ? 2 : 1)))
         target.expireStatusEffects()
         expect(listeners()).toEqual(before)
         expect(caster.attackLocked).toBe(false)
