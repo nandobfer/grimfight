@@ -1,4 +1,7 @@
 import { MagicShieldFx } from "../../fx/MagicShieldFx"
+import { FreezingNovaFx } from "../../fx/FreezingNovaFx"
+import { ColdHit } from "../../fx/ColdHit"
+import { Lifetime } from "../../tools/Lifetime"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
@@ -31,33 +34,39 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
         )}] [info.main:(75% AP)]`
     }
 
-    castAbility(): void {
+    override castAbility(): void {
         this.casting = true
         this.playCastingAnimation()
 
         const enemiesFrozen = new Set<Creature>()
 
-        const graphic = this.scene.add
-            .graphics()
-            .setDepth(this.depth + 5)
-            .setBlendMode(Phaser.BlendModes.ADD) // nice icy glow
-        const ringWidth = 16
+        const scene = this.scene
+        const cast = new Lifetime()
+        const wave = new FreezingNovaFx(scene, this.x, this.y, this.depth + 1)
+        cast.add(() => wave.destroy())
         const maxRadius = 260
         const duration = 420
 
         // keep him still during cast
         this.moveLocked = true
 
-        const resolveShield = () => {
-            graphic.destroy(true)
+        const finish = (resolve: boolean) => {
+            if (cast.disposed) return
+            cast.dispose()
             this.moveLocked = false
             this.casting = false
+            this.castingClipPending = false
+            if (!resolve) return
 
-            new MagicShieldFx(this.scene, this.x, this.y, 0.4)
+            scene.perRoundFx.add(new MagicShieldFx(scene, this.x, this.y, 0.4))
             this.gainShield(this.abilityPower * 0.75 * enemiesFrozen.size, { healer: this, source: this.abilityName })
             this.manaLocked = true
-            this.once("shield-broken", () => {
+            const lock = new Lifetime()
+            lock.bindTo(this).bindTo(scene.events, ["shutdown"])
+            lock.add(scene.onRoundDispose(() => lock.dispose()))
+            lock.once(this, "shield-broken", () => {
                 this.manaLocked = false
+                lock.dispose()
             })
         }
 
@@ -66,13 +75,10 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
             to: maxRadius,
             duration,
             ease: "Cubic.easeOut",
-            // ease: 'Expo.easeOut'
             onUpdate: (tween: Phaser.Tweens.Tween) => {
+                if (cast.disposed) return
                 const radius = tween.getValue() as number
-
-                graphic.clear()
-                graphic.lineStyle(ringWidth, 0x99ddff, 1)
-                graphic.strokeCircle(this.x, this.y, radius)
+                wave.sample(this.x, this.y, radius, tween.progress)
 
                 const enemies = this.scene.enemyTeam.getChildren(true, true)
                 for (const enemy of enemies) {
@@ -82,16 +88,23 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
                     if (distance <= radius) {
                         enemiesFrozen.add(enemy)
                         new Freeze(enemy, this, 1000).start()
+                        scene.perRoundFx.add(new ColdHit(scene, enemy.x, enemy.y - 15).setDepth(enemy.depth + 3))
                     }
                 }
             },
-            onComplete: resolveShield,
-            onStop: resolveShield,
+            onComplete: () => finish(true),
+            onStop: () => finish(true),
         })
 
-        this.scene.events.once("gamestate", () => {
+        // Stopping a live cast resolves it; teardown must never grant another shield.
+        const cancel = () => {
+            finish(false)
             tween.stop()
-        })
+        }
+        cast.once(scene.events, "gamestate", () => tween.stop())
+        cast.once(scene.events, "shutdown", cancel)
+        cast.once(this, "destroy", cancel)
+        cast.add(scene.onRoundDispose(cancel))
     }
 
     /**
@@ -125,7 +138,7 @@ Emits a freezing wave that expands around you. For each enemy hit and frozen, ga
         if (this.active && this.casting) this.play({ key: this.castingAnimationKey(), repeat: 0 }, true)
     }
 
-    tryFreezeAttacker(damage: number, attacker: Creature) {
+    tryFreezeAttacker(_damage: number, attacker: Creature) {
         if (RNG.chance() <= 10) {
             const freeze = new Freeze(attacker, this, 1000)
             freeze.start()

@@ -272,7 +272,7 @@ O disparo especial configura pipeline de luz, adiciona light vinculada ao projé
 ### Ymir
 Ymir é um personagem jogável registrado como `ymir`. Ele possui passiva de congelar atacantes conforme chance configurada e uma habilidade ativa que emite uma onda congelante ao redor de si.
 
-`castAbility` trava movimento durante a onda, congela inimigos atingidos, concede escudo ao resolver a habilidade e registra cleanup para mudança de `gamestate`. O listener de dano recebido é removido quando Ymir é destruído.
+`castAbility` trava o movimento e usa o mesmo contador para consultar os inimigos no raio atual e posicionar `FreezingNovaFx`. Cada alvo recebe congelamento e contato uma vez por onda. Conclusão e parada do contador resolvem uma única vez com os alvos já alcançados. Mesmo sem contatos, a ativação do escudo e o bloqueio de mana até a quebra ou reset permanecem. A destruição do sprite não encerra a habilidade. Destruição da unidade, descarte da rodada e shutdown cancelam trabalho pendente. O listener de dano recebido é removido quando Ymir é destruído.
 
 ### Yue
 Yue é uma personagem jogável registrada como `yue`, com os traits `Arcanist` e `Incendiary`. Ela usa os assets duplicados de Megumin como base visual, usa mana para conjurar sua habilidade e mantém um ataque básico à distância com `Fireball`.
