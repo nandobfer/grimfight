@@ -1,0 +1,386 @@
+{
+  "frames": {
+    "holy-shield-aura-0": {
+      "frame": {
+        "x": 293,
+        "y": 130,
+        "w": 38,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 38,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-1": {
+      "frame": {
+        "x": 168,
+        "y": 130,
+        "w": 70,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 15,
+        "w": 70,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-2": {
+      "frame": {
+        "x": 61,
+        "y": 68,
+        "w": 64,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 11,
+        "w": 64,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-3": {
+      "frame": {
+        "x": 198,
+        "y": 2,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-5": {
+      "frame": {
+        "x": 68,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-6": {
+      "frame": {
+        "x": 134,
+        "y": 2,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-7": {
+      "frame": {
+        "x": 262,
+        "y": 2,
+        "w": 60,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 60,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-8": {
+      "frame": {
+        "x": 187,
+        "y": 68,
+        "w": 58,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 58,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-9": {
+      "frame": {
+        "x": 127,
+        "y": 68,
+        "w": 58,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 58,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-10": {
+      "frame": {
+        "x": 58,
+        "y": 130,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-11": {
+      "frame": {
+        "x": 2,
+        "y": 130,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-12": {
+      "frame": {
+        "x": 114,
+        "y": 130,
+        "w": 52,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 52,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-13": {
+      "frame": {
+        "x": 247,
+        "y": 68,
+        "w": 54,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 12,
+        "w": 54,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-14": {
+      "frame": {
+        "x": 2,
+        "y": 68,
+        "w": 57,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 10,
+        "w": 57,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-aura-15": {
+      "frame": {
+        "x": 240,
+        "y": 130,
+        "w": 51,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 21,
+        "w": 51,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "holy-shield-aura-0",
+      "holy-shield-aura-1",
+      "holy-shield-aura-2",
+      "holy-shield-aura-3",
+      "holy-shield-aura-4",
+      "holy-shield-aura-5",
+      "holy-shield-aura-6",
+      "holy-shield-aura-7",
+      "holy-shield-aura-8",
+      "holy-shield-aura-9",
+      "holy-shield-aura-10",
+      "holy-shield-aura-11",
+      "holy-shield-aura-12",
+      "holy-shield-aura-13",
+      "holy-shield-aura-14",
+      "holy-shield-aura-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 16,
+      "loop": false,
+      "phases": [
+        [
+          "trace",
+          0
+        ],
+        [
+          "guard",
+          0.25
+        ],
+        [
+          "scatter",
+          0.7
+        ]
+      ],
+      "duration": 1066.6666666666667
+    }
+  },
+  "meta": {
+    "id": "holy-shield-aura",
+    "version": 1,
+    "seed": 125,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 333,
+      "h": 186
+    },
+    "logical": {
+      "w": 80,
+      "h": 80
+    },
+    "uniqueFrames": 16
+  }
+}

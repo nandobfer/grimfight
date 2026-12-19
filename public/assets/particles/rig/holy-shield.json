@@ -1,0 +1,390 @@
+{
+  "frames": {
+    "holy-shield-0": {
+      "frame": {
+        "x": 153,
+        "y": 102,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-1": {
+      "frame": {
+        "x": 153,
+        "y": 200,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-2": {
+      "frame": {
+        "x": 304,
+        "y": 102,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-3": {
+      "frame": {
+        "x": 304,
+        "y": 2,
+        "w": 151,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 151,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-4": {
+      "frame": {
+        "x": 455,
+        "y": 298,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-5": {
+      "frame": {
+        "x": 2,
+        "y": 298,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-6": {
+      "frame": {
+        "x": 2,
+        "y": 200,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-7": {
+      "frame": {
+        "x": 153,
+        "y": 2,
+        "w": 149,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-8": {
+      "frame": {
+        "x": 304,
+        "y": 200,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-9": {
+      "frame": {
+        "x": 457,
+        "y": 2,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-10": {
+      "frame": {
+        "x": 304,
+        "y": 298,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-11": {
+      "frame": {
+        "x": 455,
+        "y": 102,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-12": {
+      "frame": {
+        "x": 2,
+        "y": 102,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-13": {
+      "frame": {
+        "x": 153,
+        "y": 298,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-14": {
+      "frame": {
+        "x": 455,
+        "y": 200,
+        "w": 149,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 149,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "holy-shield-15": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 149,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 149,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "holy-shield-0",
+      "holy-shield-1",
+      "holy-shield-2",
+      "holy-shield-3",
+      "holy-shield-4",
+      "holy-shield-5",
+      "holy-shield-6",
+      "holy-shield-7",
+      "holy-shield-8",
+      "holy-shield-9",
+      "holy-shield-10",
+      "holy-shield-11",
+      "holy-shield-12",
+      "holy-shield-13",
+      "holy-shield-14",
+      "holy-shield-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 30,
+      "loop": true,
+      "phases": [
+        [
+          "face",
+          0
+        ],
+        [
+          "edge",
+          0.25
+        ],
+        [
+          "back",
+          0.5
+        ],
+        [
+          "return",
+          0.75
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "holy-shield",
+    "version": 1,
+    "seed": 124,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.675,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 608,
+      "h": 396
+    },
+    "logical": {
+      "w": 80,
+      "h": 56
+    },
+    "uniqueFrames": 16
+  }
+}

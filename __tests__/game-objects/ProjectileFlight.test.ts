@@ -124,7 +124,6 @@ vi.mock("phaser", async () => {
         },
         Scenes: { Events: { SHUTDOWN: "shutdown", POST_UPDATE: "postupdate" } },
     }
-    // HolyShield relies on the global Phaser namespace.
     ;(globalThis as unknown as { Phaser: typeof Phaser }).Phaser = Phaser
     return { default: Phaser, Events: Phaser.Events, Math: Phaser.Math }
 })
@@ -626,6 +625,21 @@ describe("Projectile hits and trajectory", () => {
         hit(arrow, enemy)
 
         expect(owner.onAttackLand).toHaveBeenCalledOnce()
+        expect(live()).toEqual(clean)
+    })
+
+    it("HolyShield breaks ties by team order and cannot relaunch after round cleanup", () => {
+        const { scene, hit, live } = makeScene()
+        const enemies = [makeEnemy(60, 0), makeEnemy(60, 80), makeEnemy(60, -80)]
+        const owner = makeOwner(scene, enemies)
+        const shield = new HolyShield(scene as unknown as Game, 0, 0, owner as unknown as Creature)
+        shield.fire(enemies[0] as unknown as Creature)
+        shield.setPosition(60, 0)
+        hit(shield, enemies[0])
+        expectHeading(shield, enemies[0], enemies[1])
+        EventBus.emit("gamestate", "idle")
+        shield.fire(enemies[1] as unknown as Creature)
+        expect(enemies[1].takeDamage).not.toHaveBeenCalled()
         expect(live()).toEqual(clean)
     })
 
