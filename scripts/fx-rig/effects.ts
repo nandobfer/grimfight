@@ -69,6 +69,9 @@ import { shadowArrival } from '../../assets-src/fx/shadow-step-arrival/shadow-st
 import { whirlwind } from '../../assets-src/fx/iago-whirlwind/iago-whirlwind.fx.ts'
 import { spectralShield } from '../../assets-src/fx/edno-spectral-shield/edno-spectral-shield.fx.ts'
 import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-spectral-impact.fx.ts'
+import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
+import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
+import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
 import { die1 } from '../../assets-src/fx/sorita-dice-1/sorita-dice-1.fx.ts'
 import { die2 } from '../../assets-src/fx/sorita-dice-2/sorita-dice-2.fx.ts'
 import { die3 } from '../../assets-src/fx/sorita-dice-3/sorita-dice-3.fx.ts'
@@ -130,5 +133,6 @@ export const effects = [
     shadowDeparture, shadowArrival,
     whirlwind,
     spectralShield, spectralImpact,
+    antonioEgg, antonioHatch, antonioAntling,
     die1, die2, die3, die4, die5, die6,
 ]

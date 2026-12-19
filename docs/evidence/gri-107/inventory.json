@@ -469,6 +469,27 @@
       "w": 305,
       "h": 64
     },
+    "antonio-egg": {
+      "rgba": 24552,
+      "png": 7677,
+      "json": 4926,
+      "w": 62,
+      "h": 99
+    },
+    "antonio-hatch": {
+      "rgba": 89024,
+      "png": 24350,
+      "json": 4373,
+      "w": 104,
+      "h": 214
+    },
+    "antonio-antling": {
+      "rgba": 33376,
+      "png": 8323,
+      "json": 3560,
+      "w": 149,
+      "h": 56
+    },
     "sorita-dice-1": {
       "rgba": 581584,
       "png": 108502,
@@ -512,5 +533,5 @@
       "h": 504
     }
   },
-  "runtimeRgba": 44835716
+  "runtimeRgba": 44982668
 }
