@@ -1,0 +1,185 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+
+const browser = await chromium.launch({args:[process.env.CANVAS ? '--disable-webgl' : '--enable-unsafe-swiftshader']})
+const completed = ['bloodthirster','infinityedge','guinsoo']
+const artifacts = ['lichbane','flickerblade','witsend']
+const pilots = ['deathblade','sword','trinityforce']
+const recipes = [['sword','cloak'],['sword','gloves'],['bow','bow']]
+for (const [mode,width,height] of [['touch',390,844],['desktop',1440,900],['small',360,800]]) {
+    if (process.env.MODE && process.env.MODE !== mode) continue
+    const mobile = mode !== 'desktop'
+    const viewport = {width,height}
+    const page = await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile})
+    page.on('pageerror', e => console.error(e.message))
+    // Same Phaser instance hook as GRI-111, only inside this fresh browser context.
+    await page.addInitScript(() => {
+        if (!matchMedia('(pointer: coarse)').matches) localStorage.setItem('graphics-preset','low')
+        Object.defineProperty(Object.prototype,'removeCanvas',{configurable:true,set(value){
+            Object.defineProperty(this,'removeCanvas',{value,writable:true,configurable:true})
+            if (this.anims && this.textures && this.scene) window.gf=this
+        }})
+    })
+    await page.goto(process.env.GF_URL ?? 'http://localhost:7160/')
+    const click = name => page.getByRole('button',{name,exact:true}).click()
+    await click('Nova Masmorra')
+    await page.waitForFunction(()=>window.gf?.scene.getScene('Game')?.playerTeam?.getChildren().length)
+    await page.evaluate(async()=>{
+        const {CharacterRegistry}=await import('/src/game/creature/CharacterRegistry.ts')
+        window.bus=(await import('/src/game/tools/EventBus.ts')).EventBus
+        window.s=gf.scene.getScene('Game')
+        for(const c of [...s.playerTeam.getChildren()]) s.playerTeam.remove(c,true,true)
+        window.team=['edno','iago','nala'].map((name,i)=>{
+            const c=CharacterRegistry.create(name,s,`blade-${i}`)
+            s.playerTeam.add(c)
+            const p=s.grid.cellToCenter(2+i,s.grid.rows-2)
+            c.boardX=p.x;c.boardY=p.y;c.body.reset(p.x,p.y);c.refreshStats();c.updateDepth()
+            return c
+        })
+    })
+    const wait = ms => page.waitForTimeout(ms)
+    const shot = async (name,expected) => {
+        await wait(350)
+        const images=await page.locator('img[src*="assets/items/"]:visible').evaluateAll(nodes=>nodes.map(n=>[n.alt,n.naturalWidth,n.width,n.height]))
+        for(const [, ...size] of images) assert.deepEqual(size,[32,32,32])
+        if(expected) assert.ok(images.some(([key])=>key===expected),`${name}: ${JSON.stringify(images)}`)
+        await page.screenshot({path:`${mode}-${name}.jpg`,quality:95})
+        console.log(mode,name)
+    }
+    const bag = async open => {
+        await page.evaluate(open=>open?s.inventoryBag.open():s.inventoryBag.close(),open)
+        await wait(450)
+    }
+    const point = (key,index=0) => page.evaluate(([key,index])=>{
+        const o=typeof key==='number'?team[key]:[...s.inventory].filter(i=>i.key===key)[index].sprite
+        if(!o.visible) throw Error(`Invisible ${key}`)
+        const {x,y}=s.grid.worldToReact(o.x,o.y)
+        return [x,y]
+    },[key,index])
+    const cdp=await page.context().newCDPSession(page)
+    const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y}]})
+    const selections=new Set(['bloodthirster','lichbane'])
+    async function drag(key,target,result){
+        const [x,y]=await point(key), [a,b]=await point(target,Number(target===key))
+        if(mobile) await touch('touchStart',x,y)
+        else {await page.mouse.move(x,y);await page.mouse.down()}
+        await wait(100)
+        if(selections.delete(key)) {
+            // A stationary hover can leave the border behind the bag panel.
+            // Start a real drag and return to the original slot before the shot.
+            for(const u of [x+36,x]) {
+                if(mobile) await touch('touchMove',u,y);else await page.mouse.move(u,y)
+            }
+            // Phaser preserves the pointer offset at dragstart, after the threshold.
+            const [currentX]=await point(key)
+            const aligned=x+(x-currentX)
+            if(mobile) await touch('touchMove',aligned,y);else await page.mouse.move(aligned,y)
+            await page.waitForFunction(key=>{
+                const {sprite,border}=[...s.inventory].find(o=>o.key===key)
+                return border.visible && border.alpha>.95 && border.depth>sprite.depth && border.x===sprite.x && border.y===sprite.y
+            },key)
+            assert.ok(Math.abs((await point(key))[0]-x)<2)
+            await shot(`selection-${key}`,key)
+        }
+        if(key==='cloak' && target==='sword') await shot('selection')
+        for(let i=1;i<=8;i++) {
+            const u=x+(a-x)*i/8,v=y+(b-y)*i/8
+            if(mobile) await touch('touchMove',u,v);else await page.mouse.move(u,v)
+        }
+        if(result) await shot(`${result}-${typeof target==='number'?'hero':'bag'}`,result)
+        if(mobile) await touch('touchEnd');else await page.mouse.up()
+        await wait(220)
+    }
+    async function equip(index,keys){
+        for(const key of keys) await drag(key,index)
+        const actual=await page.evaluate(i=>[...team[i].items].map(o=>[o.key,o.sprite.displayWidth]),index)
+        assert.deepEqual(actual,keys.map(k=>[k,16]))
+    }
+    async function remove(index,keys,name){
+        await bag(false)
+        if(mobile) await page.touchscreen.tap(...await point(index));else await page.mouse.click(...await point(index))
+        const icons=page.locator('.MuiDrawer-paper img[src*="assets/items/"]')
+        await icons.first().waitFor()
+        await shot(name,keys[0])
+        assert.deepEqual(await icons.evaluateAll(ns=>ns.map(n=>n.alt)),keys)
+        for(const key of keys) await page.locator(`.MuiDrawer-paper img[alt="${key}"]`).click()
+        await wait(500)
+        assert.equal(await page.evaluate(i=>team[i].items.size,index),0)
+        await page.evaluate(()=>bus.emit('select-char',null))
+        await wait(350)
+        await bag(true)
+    }
+    const startKeys=[completed[0],...pilots,...completed.slice(1),...artifacts]
+    if(mobile){
+        await click('Open debug menu')
+        const field=page.getByRole('combobox',{name:'item',exact:true})
+        for(const key of startKeys){
+            await field.fill(key)
+            await page.getByRole('option',{name:key,exact:true}).click()
+            await field.locator('xpath=ancestor::form').getByRole('button',{name:/spawn/i}).click()
+        }
+        await page.mouse.click(width-4,height/2)
+    } else {
+        await page.evaluate(keys=>keys.forEach(k=>s.spawnItem(k)),startKeys)
+        await page.waitForFunction(()=>[...s.inventory].every(o=>!s.inventoryBag.isPending(o)))
+    }
+    await bag(true)
+    if (!mobile && process.env.WEBGL_STILLS) {
+        assert.equal(await page.evaluate(()=>gf.renderer.type),2)
+        await page.screenshot({path:'webgl-bag.jpg',quality:95})
+        await page.evaluate(groups=>{
+            s.inventoryBag.close()
+            groups.forEach((keys,i)=>keys.forEach(key=>{
+                team[i].requestEquip([...s.inventory].find(o=>o.key===key))
+            }))
+        },[completed,artifacts,pilots])
+        await page.waitForFunction(()=>team.every(c=>c.items.size===3 && [...c.items].every(o=>o.sprite.displayWidth===16)))
+        await page.screenshot({path:'webgl-equipped.jpg',quality:95})
+        await page.evaluate(()=>s.startRound())
+        await page.waitForFunction(()=>s.state==='fighting' && team.some(c=>Math.abs(c.y-c.boardY)>3))
+        await page.screenshot({path:'webgl-battle.jpg',quality:95})
+        await page.close()
+        continue
+    }
+    await shot('bag')
+    await equip(0,completed)
+    await equip(1,artifacts)
+    await equip(2,pilots)
+    await bag(false)
+    await shot('equipped')
+    await remove(1,artifacts,'artifact-sheet')
+    await remove(0,completed,'completed-sheet')
+    await shot('returned')
+    await equip(1,artifacts)
+    for(const [i,[first,second]] of recipes.entries()){
+        const result=completed[i]
+        await page.evaluate(keys=>keys.forEach(k=>s.spawnItem(k)),[first,second])
+        await wait(650)
+        await drag(second,first,result)
+        await drag(first,0)
+        await drag(second,0,result)
+        assert.deepEqual(await page.evaluate(()=>[...team[0].items].map(o=>o.key)),[result])
+        await remove(0,[result],`${result}-merged`)
+        assert.equal(await page.evaluate(key=>[...s.inventory].filter(o=>o.key===key).length,result),2)
+    }
+    await equip(0,completed)
+    await remove(2,pilots,'pilots')
+    await equip(2,['bloodthirster','deathblade','sword'])
+    await bag(false)
+    await shot('comparison')
+    await page.evaluate(()=>{for(let i=0;i<16;i++) s.spawnItem('vest')})
+    await bag(true)
+    await page.evaluate(()=>s.inventoryBag.scrollBy(150))
+    await shot('scroll')
+    assert.ok(await page.evaluate(()=>s.inventoryBag.scroll>0))
+    await bag(false)
+    await page.evaluate(()=>s.startRound())
+    await shot('battle')
+    const info=await page.evaluate(()=>({renderer:gf.renderer.type,state:s.state,canMove:s.canRearrangeItems()}))
+    assert.equal(info.state,'fighting')
+    assert.equal(info.canMove,false)
+    writeFileSync(`${mode}.json`,JSON.stringify({viewport,version:browser.version(),...info},null,2))
+    await page.close()
+}
+await browser.close()
