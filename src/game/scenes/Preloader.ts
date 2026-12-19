@@ -7,7 +7,6 @@ import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
 import { DarkCleave } from "../objects/Projectile/DarkCleave"
-import { FIRE_SEQUENCES } from "../fx/FireTextures"
 
 export class Preloader extends Scene {
     constructor() {
@@ -49,13 +48,6 @@ export class Preloader extends Scene {
         this.load.image("shopkeeper", "shopkeeper.webp")
     }
 
-    loadHealFx() {
-        this.load.spritesheet("heal1", "particles/heal.png", { frameWidth: 192, startFrame: 1, endFrame: 7 })
-        this.load.spritesheet("heal2", "particles/heal.png", { frameWidth: 192, startFrame: 8, endFrame: 11 })
-        this.load.spritesheet("heal3", "particles/heal.png", { frameWidth: 192, startFrame: 12, endFrame: 18 })
-        this.load.spritesheet("heal4", "particles/heal.png", { frameWidth: 192, startFrame: 19, endFrame: 30 })
-    }
-
     loadItems() {
         for (const entry of ItemRegistry.entries()) {
             this.load.image(`item-${entry}`, itemPath(entry))
@@ -66,7 +58,6 @@ export class Preloader extends Scene {
         this.load.image("blood", "particles/blood.png")
         this.load.spritesheet("poison_magic", "particles/poison_magic.png", { frameWidth: 64 })
         this.load.spritesheet("magic_circle", "particles/magic_circle.png", { frameWidth: 192, endFrame: 16 })
-        this.load.spritesheet("fog", "particles/fog.png", { frameWidth: 192 })
         this.load.spritesheet("thunder", "particles/thunder.png", { frameWidth: 192 })
         this.load.spritesheet("death_particles", "particles/death_particles.png", { frameWidth: 192 })
         this.load.spritesheet("levelup_fx", "particles/levelup_fx.png", { frameWidth: 192 })
@@ -76,11 +67,6 @@ export class Preloader extends Scene {
         this.load.spritesheet("deathbolt", "particles/deathbolt.png", { frameWidth: 128 })
         this.load.spritesheet("purple_channeling", "particles/purple_channeling.png", { frameWidth: 128 })
         this.load.spritesheet("explosive_pumpkin", "particles/explosive_pumpkin.png", { frameWidth: 256, frameHeight: 128 })
-        this.loadHealFx()
-
-        // Keep the historical FireEffect available separately from the registered orb.
-        const sequence = FIRE_SEQUENCES.torch
-        if (!this.textures.exists(sequence.key)) this.load.atlas(sequence.key, sequence.texturePath, sequence.atlasPath)
 
         this.textures.exists("parry") ||
             (() => {

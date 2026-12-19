@@ -4,6 +4,9 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Magia natural
+`natureVisuals` registra névoa, cura, mordida e garras. `Heal(target)` sincroniza posição, profundidade e luz opcional em `postupdate` após a física, inclusive no uso pela Taça de Rokmora e por `Creature.onHealFx`. O descarte remove listeners do alvo e da cena. A névoa e a mordida ficam fixas no mundo. `BearCleaveFx` usa os limites lógicos e o progresso do contador da Helyna, sem colisão ou relógio próprio.
+
 ### Melo e luz sagrada
 `Holybolt` reproduz o atlas de voo com ida e volta e gira com a velocidade. `HolyCombatGeometry` reduz a arte e centraliza o círculo na âncora, com diâmetro independente da escala visual. `fire` vincula cada disparo ao alvo original de Melo; `canHit` ignora outras criaturas e invocações antes de registrar o contato. O voo é linear e pode errar se o alvo sair do caminho. Um lançamento direto por `fireAtAngle` remove o vínculo e permite contato livre. O contato segue por `Projectile` até `onAttackLand`; parede, interceptação, limite de voo e fim de rodada usam o descarte comum. `Projectile.addLightEffect` solicita uma luz dourada pulsante no centro visual do disparo. A luz compartilha o orçamento dos demais efeitos e pode ser revogada durante o voo sem interromper o ataque.
 
@@ -63,7 +66,7 @@ Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam
 ### Fire Atlases
 `Fireball`, `FireHit` e `Explosion` usam o FX Rig (`docs/fx-rig.md`, `pnpm atlas:fx`). `EffectVisualRegistry` centraliza o preload e a reprodução. `FireCombatGeometry` mantém os corpos no mundo independentes do recorte e da resolução. A Fireball acompanha a velocidade; FireHit apenas indica contato. A Megumin captura o alvo antes do dano direto; `ExplosionDamageWindow` exclui esse alvo, deduplica secundários entre grupos por conjuração e fecha a colisão pelo relógio de combate. Fumaça pode continuar sem dano; interrupção encerra tudo.
 
-`FireTextures.ts` descreve as sequências históricas CraftPix. O `Preloader` conserva `fx-torch` para o `FireEffect` legado. Banguela usa `fireVisuals.flamingOrb` na preparação sem física. O projétil oculto fornece a luz opcional e assume o voo na mesma âncora quando o timer autoriza o lançamento.
+`FireTextures.ts` descreve as sequências históricas CraftPix. Com a retirada das tochas fixas e a migração do último consumidor, `fx-torch` saiu da pré-carga. Banguela usa `fireVisuals.flamingOrb` na preparação sem física. O projétil oculto fornece a luz opcional e assume o voo na mesma âncora quando o timer autoriza o lançamento.
 
 Os frames originais ficam em `assets-src/` e nunca entram no bundle nem na carga do jogo. `pnpm atlas:fire` (`scripts/build-fire-atlases.ts`, com sharp) reduz cada frame inteiro, apara a transparência, junta frames idênticos, empacota uma página por sequência em `public/assets/particles/fire/` e falha se a soma RGBA das páginas passar do orçamento definido em `scripts/fire-atlas/budget.ts`. `pnpm atlas:fire --check` confere se os arquivos commitados batem com o gerador. Detalhes em `docs/fire-atlases.md`.
 

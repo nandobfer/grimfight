@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ArcadeWorldMirror, TweenManagerMirror } from "../support/phaserTimingMirrors"
 import { FakeEmitter, FakeGroup, FakeScene, type FakeSprite } from "../support/fakePhaser"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
+import { installAnimationClock } from "../support/phaserAnimationClock"
 import { fxTextures } from "../support/fxTextures"
 import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 
@@ -517,6 +518,34 @@ function expectFullyReleased(scenario: ReturnType<typeof createBanguelaScenario>
 describe("Banguela flaming orbs lifecycle", () => {
     it("allocates nothing for an empty volley", () => {
         expectFullyReleased(createBanguelaScenario({ abilityPower: 0 }))
+    })
+
+    it("plays the looping preparation on every orb and advances frames before launch", () => {
+        const scenario = createBanguelaScenario()
+        const { scene } = scenario
+        const { orbs, fireballs } = preparedResources(scene)
+        expect(orbs.length).toBeGreaterThan(0)
+        const clip = fxTextures.get("fx-flaming-orb")!.customData.clips.play
+        const clocks = orbs.map(orb => {
+            expect(orb.playing).toBe("rig:fx-flaming-orb:preparation")
+            const anim = scene.anims.get(orb.playing!)
+            expect(anim.repeat).toBe(-1)
+            const clock = installAnimationClock(orb, [{ key: anim.key, frames: anim.frames.length, frameRate: anim.frameRate, repeat: anim.repeat }])
+            clock.state.play(anim.key)
+            expect(clock.state.currentFrame.index).toBe(1)
+            return clock
+        })
+        const elapsed = 1.5 * 1000 / clip.fps
+        scene.frame(elapsed)
+        for (const clock of clocks) {
+            clock.step(elapsed)
+            expect(clock.state.isPlaying).toBe(true)
+            expect(clock.state.currentFrame.index).toBe(2)
+        }
+        expect(orbs.every(orb => orb.active && orb.visible)).toBe(true)
+        expect(fireballs.every(p => !p.active)).toBe(true)
+        scenario.game.disposeRoundResources()
+        expectFullyReleased(scenario)
     })
 
     it("forms each stationary sprite with only its hidden projectile's light", () => {

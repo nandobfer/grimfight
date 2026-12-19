@@ -1,6 +1,6 @@
 # GRI-127 · Preparação dos Flaming Orbs
 
-Base `237f453e` à esquerda e FX Rig à direita. Abra a 100%: cada metade mostra um recorte de 460 × 400 do canvas, sem redimensionamento. A GRI-172 já havia retirado as quatro tochas da arena nessa base. A chama CraftPix aparece na preparação à esquerda. Para ver também as tochas nos cantos, consulte a [captura histórica da GRI-107](../gri-107/orbs.webp). Mantivemos os arquivos históricos e a carga de `fx-torch` sem recolocar tochas na cena.
+Base `237f453e` à esquerda e FX Rig à direita. Abra a 100%: cada metade mostra um recorte de 460 × 400 do canvas, sem redimensionamento. A GRI-172 já havia retirado as quatro tochas da arena nessa base. A chama CraftPix aparece na preparação à esquerda. Para ver também as tochas nos cantos, consulte a [captura histórica da GRI-107](../gri-107/orbs.webp). Após as capturas, a revisão retirou `fx-torch` da pré-carga e preservou os arquivos históricos.
 
 - [Canvas sem WebGL](canvas.webp) · [WebGL via SwiftShader](webgl.webp) · [Medições](measurements.json)
 - [Folha 1×](flaming-orb-1.png) · [Folha 4×](flaming-orb-4.png)
@@ -39,6 +39,8 @@ No passo 48 o número de luzes caiu de quatro para zero em Canvas e de oito para
 
 ## Exportação e contratos
 
-`flaming-orb` adiciona uma página de 186 × 272 (202.368 bytes RGBA). A resolução 2× excedeu o orçamento. A exportação em 1× mantém o quadro lógico, os 24 quadros e a cadência, com 31.153.540 bytes no inventário completo, abaixo de 30 MiB. `pnpm atlas:fx --check` passou. Nenhum outro atlas mudou. `FxContracts` verifica uma carga por textura, inclusive `fx-flaming-orb` e `fx-torch`, e a reutilização da animação.
+`flaming-orb` adiciona uma página de 186 × 272 (202.368 bytes RGBA). A exportação em 1× mantém o quadro lógico, os 24 quadros e a cadência. Com os quatro efeitos da Helyna em `0ae1c45d`, manter `fx-torch` residente custaria 31.657.828 bytes no total. A retirada da pré-carga economiza 2.554.816 bytes. O inventário integrado soma 29.103.012 bytes, abaixo de 30 MiB. Nenhum outro atlas mudou. `FxContracts` compara o inventário às páginas carregadas e verifica que `fx-torch` ficou fora da carga.
+
+`EffectLifecycleFlows` verifica o clipe iniciado por cada orbe e avança o relógio de animação do Phaser antes do disparo. Manter o registro e remover apenas `play()` fez o teste falhar por ausência de clipe em reprodução.
 
 Os testes de fluxo exercitam perda e troca de alvo, destruição, descarte direto, mudança de estado, revogação de luz e atrasos extremos. A preparação não participa do cálculo de dano. `landAttack`, `castAbility`, `randomPointAround`, `resolveBanguelaOrbTarget`, o `onHit` da habilidade, `Projectile.fire`/`fireAtAngle`, `Fireball` e `Game.onHitFx` mantêm as regras da base.

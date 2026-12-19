@@ -74,7 +74,9 @@ Na posição traseira, Helyna não se transforma. Ela mantém ataque à distânc
 
 Na posição frontal, Helyna assume temporariamente a forma de urso. A transformação aumenta seus atributos defensivos e ofensivos, preserva a proporção de vida ao entrar e sair da forma, troca mana por rage e aplica `Regrowth` com `Rejuvenation` em si mesma após ganhar a vida máxima da forma. Em forma de urso, o ataque básico é substituído por um cleave físico em área usando o envelope visual do corte de Fandral sem efeitos elementais adicionais. Quando ferida e com rage suficiente, ela usa `Regeneração Frenética` para aplicar um `Hot` em si mesma.
 
-Na posição central, Helyna assume temporariamente a forma de gato. A transformação preserva a proporção de vida ao entrar e sair da forma, troca mana por energy, salta para perto do alvo sem causar dano inicial e usa `Rake` apenas quando está corpo a corpo. `Rake` consome energy, respeita cooldown próprio, desenha uma mordida com `Graphics` e aplica um `Dot` físico severo.
+Na posição central, Helyna assume temporariamente a forma de gato. A transformação preserva a proporção de vida ao entrar e sair da forma, troca mana por energy, salta para perto do alvo sem causar dano inicial e usa `Rake` apenas quando está corpo a corpo. `Rake` consome energy, respeita cooldown próprio, exibe `RakeBiteFx` uma vez no contato e aplica um `Dot` físico independente do sprite e da forma atual.
+
+`DruidMistFx` fica no ponto de entrada da transformação. O retorno é silencioso. No urso, o contador de `drawBearCleave` fornece o progresso de `BearCleaveFx` e decide quando consultar os corpos para o impacto único. A cura compartilhada acompanha o aliado; o `Hot` segue seu próprio ciclo.
 
 `refreshStats` retorna Helyna para a forma humana, remove timers de transformação, restaura caches de atributos, reseta recursos temporários e garante que a barra volte para mana. O nome de textura/animação deve refletir a forma ativa.
 

@@ -2,6 +2,7 @@ import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { natureVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -84,10 +85,14 @@ it("preloads registered atlases once through the scene, never the retired sheets
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    expect(requests().filter(([, key]) => key === "fx-torch")).toEqual([
-        ["atlas", "fx-torch", "particles/fire/torch.png", "particles/fire/torch.json"],
-    ])
-    cached.add("fx-torch")
+    expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
+    const { inventory, runtimeRgba } = JSON.parse(readFileSync("docs/evidence/gri-107/inventory.json", "utf8")) as {
+        inventory: Record<string, { w: number; h: number }>
+        runtimeRgba: number
+    }
+    const pages = load.atlas.mock.calls.map(([, path]) => String(path)).filter(path => path.startsWith("particles/rig/"))
+    expect(pages.sort()).toEqual(Object.keys(inventory).map(id => `particles/rig/${id}.png`).sort())
+    expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
     for (const [key, id] of [
         ["fx-flaming-orb", "flaming-orb"],
         ["poison_attack", "poison-attack"], ["poison", "poison-hit"], ["magic_shield", "magic-shield"],
@@ -100,6 +105,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["holybolt", "holybolt"], ["holy_beam", "holy-heal"], ["fx-holyhit", "holy-hit"],
         ["holy_shield", "holy-shield"], ["fx-holy-shield-aura", "holy-shield-aura"],
         ["holy_swords", "holy-swords"], ["holy_cross", "holy-cross"],
+        ["fx-druid-mist", "druid-mist"], ["fx-nature-heal", "nature-heal"], ["fx-rake-bite", "rake-bite"], ["fx-bear-cleave", "bear-cleave"],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
@@ -111,13 +117,14 @@ it("preloads registered atlases once through the scene, never the retired sheets
     expect(requests().flat()).not.toContain("particles/arrow.webp")
     expect(requests().some(([, key]) => key === "arrow")).toBe(false)
     for (const key of cached) expect(requests().flat()).not.toContain(`particles/${key}.png`)
-    for (const key of ["ice1", "ice_slash"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
+    for (const key of ["ice1", "ice_slash", "fog", "heal"]) expect(requests().flat()).not.toContain(`particles/${key}.png`)
 })
 
 it.each([
     ...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual,
     ...Object.values(necromancyVisuals), ...Object.values(snowVisuals), soulKnifeVisual, ...Object.values(vaniaVisuals),
     ...Object.values(holyVisuals), ...Object.values(paladinVisuals),
+    ...Object.values(natureVisuals),
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))
     const anims = new FakeAnimationManager(),

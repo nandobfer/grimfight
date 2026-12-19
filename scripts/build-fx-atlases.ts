@@ -4,7 +4,6 @@ import sharp from "sharp"
 import { withinFireBudget } from "./fire-atlas/budget.ts"
 import { render, checkAtlas } from "./fx-rig/render.ts"
 import { effects } from "./fx-rig/effects.ts"
-import { FIRE_SEQUENCES } from "../src/game/fx/FireTextures.ts"
 
 const {
     values: { check, only, sheet },
@@ -16,7 +15,7 @@ const size = async (file: string) => {
     const { width, height } = await sharp(file).metadata()
     return width * height * 4
 }
-let bytes = await size("public/assets/" + FIRE_SEQUENCES.torch.texturePath)
+let bytes = 0
 const inventory: Record<string, unknown> = {}
 const outputs = []
 for (const rig of effects) {
@@ -62,9 +61,9 @@ for (const { base, png, text } of outputs) {
 }
 if (!only) {
     const path = "docs/evidence/gri-107/inventory.json",
-        text = JSON.stringify({ inventory, includingTorch: bytes }, null, 2) + "\n"
+        text = JSON.stringify({ inventory, runtimeRgba: bytes }, null, 2) + "\n"
     if (check) {
         if ((await readFile(path, "utf8")) !== text) throw Error("Stale inventory")
     } else await writeFile(path, text)
 }
-console.log(inventory, bytes, "RGBA bytes including torch")
+console.log(inventory, bytes, "runtime RGBA bytes")

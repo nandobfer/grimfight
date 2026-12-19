@@ -210,11 +210,12 @@ describe("fire atlas packing and trimming", () => {
 })
 
 describe("fire textures source contracts", () => {
-    it("the Preloader loads the atlases from the manifest instead of the per-frame images", () => {
+    it("the Preloader uses the FX registry and skips historical fire textures", () => {
         const preloader = read("src/game/scenes/Preloader.ts")
         expect(preloader).not.toContain("particles/fx1")
         expect(preloader).not.toMatch(/`fire(ball|hit)?\$\{i\}`/)
-        expect(preloader).toMatch(/load\.atlas\(sequence\.key, sequence\.texturePath, sequence\.atlasPath\)/)
+        expect(preloader).toContain("EffectVisualRegistry.preload(this)")
+        expect(preloader).not.toContain("FireTextures")
         expect(preloader).not.toContain("particles/explosion.png")
     })
 
