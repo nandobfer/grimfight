@@ -7,7 +7,7 @@ export const rakeBite: FxRigDefinition = {
     seed: 127,
     width: 58,
     height: 60,
-    resolution: 2,
+    resolution: 1.5,
     clip: {
         count: 11,
         fps: 50,

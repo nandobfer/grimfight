@@ -6,6 +6,7 @@ import { natureVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
+import { paladinVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: { preloadVisuals() {} } }))
@@ -93,6 +94,8 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["fx-soul-knife", "soul-knife"], ["fx-arrow", "arrow"],
         ["fx-crossbow-flash", "crossbow-flash"], ["fx-silver-bolt-flash", "silver-bolt-flash"], ["fx-silver-bolt", "silver-bolt"],
         ["holybolt", "holybolt"], ["holy_beam", "holy-heal"], ["fx-holyhit", "holy-hit"],
+        ["holy_shield", "holy-shield"], ["fx-holy-shield-aura", "holy-shield-aura"],
+        ["holy_swords", "holy-swords"], ["holy_cross", "holy-cross"],
         ["fx-druid-mist", "druid-mist"], ["fx-nature-heal", "nature-heal"], ["fx-rake-bite", "rake-bite"], ["fx-bear-cleave", "bear-cleave"],
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
@@ -111,7 +114,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
 it.each([
     ...Object.values(fireVisuals), ...Object.values(poisonVisuals), ...Object.values(lightningVisuals), arrowVisual, magicShieldVisual,
     ...Object.values(necromancyVisuals), ...Object.values(snowVisuals), soulKnifeVisual, ...Object.values(vaniaVisuals),
-    ...Object.values(holyVisuals),
+    ...Object.values(holyVisuals), ...Object.values(paladinVisuals),
     ...Object.values(natureVisuals),
 ])("shares compatible $id clips and rejects missing frames and incompatible signatures", (visual) => {
     const customData = JSON.parse(readFileSync(`public/assets/particles/rig/${visual.id}.json`, "utf8"))

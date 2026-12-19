@@ -42,7 +42,7 @@ O collider de parede age uma única vez por projétil. A política vem de `destr
 Perfurações e ricochetes são preservados: quem perfura sobrescreve `onHit` sem destruir; quem ricocheteia relança pelo caminho comum.
 
 ### Animation Keys
-Cada classe de projétil ou FX usa uma chave de animação própria, mesmo quando compartilha a textura com outra classe (por exemplo, `HolyShield` e `HolyShieldFx`). Como as animações são criadas uma única vez por cena (`anims.exists`), chaves compartilhadas fariam a configuração de quem roda primeiro (repetição, frames) valer para as duas classes.
+Cada classe de projétil ou FX usa uma chave de animação própria. O voo de `HolyShield` e o anúncio de `HolyShieldFx` também usam texturas independentes. O atlas de voo contém o giro e o rastro local; a velocidade do Arcade orienta o conjunto e a luz acompanha o sprite em `postupdate`. `configureHolyShield` fixa os limites de contato em unidades de mundo após a compensação de resolução. O escudo aceita overlaps com inimigos e minions no percurso e mantém o registro de atingidos entre relançamentos.
 
 ### FX Lifecycle
 `FxSprite` termina ao completar a animação, quando a animação é interrompida antes de completar (`animationstop`, via `onAnimationInterrupted`) e também quando a rodada volta para `idle`. Essas condições ficam em `FxLifecycle` (`src/game/fx/FxLifecycle.ts`, sem Phaser), que delega os recursos a um `Lifetime` interno: escuta `gamestate` no EventBus, mantém o timer opcional de `setMaxLifetime`, o listener de `move` do alvo seguido e os recursos registrados por `addLightEffect` via `registerLightResources` (luz, tween e listener de `update`). No destroy, `release` remove tudo uma única vez.

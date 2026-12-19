@@ -7,6 +7,7 @@ export const druidMist: FxRigDefinition = {
     seed: 125,
     width: 100,
     height: 100,
+    resolution: 0.6,
     clip: {
         count: 15,
         fps: 15,

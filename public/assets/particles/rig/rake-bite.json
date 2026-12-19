@@ -2,220 +2,220 @@
   "frames": {
     "rake-bite-0": {
       "frame": {
-        "x": 196,
-        "y": 73,
-        "w": 104,
-        "h": 60
+        "x": 202,
+        "y": 56,
+        "w": 77,
+        "h": 44
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 30,
-        "w": 104,
-        "h": 60
+        "x": 5,
+        "y": 23,
+        "w": 77,
+        "h": 44
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-1": {
       "frame": {
-        "x": 302,
-        "y": 73,
-        "w": 104,
-        "h": 60
+        "x": 160,
+        "y": 106,
+        "w": 77,
+        "h": 44
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 30,
-        "w": 104,
-        "h": 60
+        "x": 5,
+        "y": 23,
+        "w": 77,
+        "h": 44
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-2": {
       "frame": {
-        "x": 408,
-        "y": 73,
-        "w": 104,
-        "h": 60
+        "x": 2,
+        "y": 106,
+        "w": 77,
+        "h": 44
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 30,
-        "w": 104,
-        "h": 60
+        "x": 5,
+        "y": 23,
+        "w": 77,
+        "h": 44
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-3": {
       "frame": {
-        "x": 90,
-        "y": 73,
-        "w": 104,
-        "h": 60
+        "x": 81,
+        "y": 106,
+        "w": 77,
+        "h": 44
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 30,
-        "w": 104,
-        "h": 60
+        "x": 5,
+        "y": 23,
+        "w": 77,
+        "h": 44
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-4": {
       "frame": {
-        "x": 462,
-        "y": 2,
-        "w": 82,
-        "h": 62
+        "x": 138,
+        "y": 56,
+        "w": 62,
+        "h": 46
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 14,
-        "y": 29,
-        "w": 82,
-        "h": 62
+        "x": 10,
+        "y": 22,
+        "w": 62,
+        "h": 46
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-5": {
       "frame": {
-        "x": 2,
-        "y": 73,
-        "w": 86,
-        "h": 61
+        "x": 72,
+        "y": 56,
+        "w": 64,
+        "h": 46
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 13,
-        "y": 27,
-        "w": 86,
-        "h": 61
+        "x": 10,
+        "y": 20,
+        "w": 64,
+        "h": 46
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-6": {
       "frame": {
-        "x": 369,
-        "y": 2,
-        "w": 91,
-        "h": 63
+        "x": 2,
+        "y": 56,
+        "w": 68,
+        "h": 48
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 9,
-        "y": 26,
-        "w": 91,
-        "h": 63
+        "x": 7,
+        "y": 19,
+        "w": 68,
+        "h": 48
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-7": {
       "frame": {
-        "x": 276,
+        "x": 210,
         "y": 2,
-        "w": 91,
-        "h": 67
+        "w": 69,
+        "h": 50
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 10,
-        "y": 24,
-        "w": 91,
-        "h": 67
+        "x": 7,
+        "y": 18,
+        "w": 69,
+        "h": 50
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-8": {
       "frame": {
-        "x": 98,
+        "x": 2,
         "y": 2,
-        "w": 86,
-        "h": 69
+        "w": 64,
+        "h": 52
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 16,
-        "y": 22,
-        "w": 86,
-        "h": 69
+        "x": 12,
+        "y": 16,
+        "w": 64,
+        "h": 52
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-9": {
       "frame": {
-        "x": 186,
+        "x": 141,
         "y": 2,
-        "w": 88,
-        "h": 68
+        "w": 67,
+        "h": 51
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 14,
-        "y": 25,
-        "w": 88,
-        "h": 68
+        "x": 10,
+        "y": 19,
+        "w": 67,
+        "h": 51
       },
       "rotated": false,
       "trimmed": true
     },
     "rake-bite-10": {
       "frame": {
-        "x": 2,
+        "x": 68,
         "y": 2,
-        "w": 94,
-        "h": 69
+        "w": 71,
+        "h": 51
       },
       "sourceSize": {
-        "w": 116,
-        "h": 120
+        "w": 87,
+        "h": 90
       },
       "spriteSourceSize": {
-        "x": 11,
-        "y": 26,
-        "w": 94,
-        "h": 69
+        "x": 8,
+        "y": 20,
+        "w": 71,
+        "h": 51
       },
       "rotated": false,
       "trimmed": true
@@ -262,15 +262,15 @@
     "id": "rake-bite",
     "version": 1,
     "seed": 127,
-    "resolution": 2,
+    "resolution": 1.5,
     "anchor": {
       "x": 0.5,
       "y": 0.5
     },
     "orientation": "radial",
     "size": {
-      "w": 546,
-      "h": 136
+      "w": 281,
+      "h": 152
     },
     "logical": {
       "w": 58,

@@ -7,6 +7,7 @@ export const bearCleave: FxRigDefinition = {
     seed: 128,
     width: 198,
     height: 84,
+    resolution: 0.5,
     clip: {
         count: 12,
         fps: 100 / 3,

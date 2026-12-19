@@ -3,19 +3,19 @@
     "nature-heal-0": {
       "frame": {
         "x": 2,
-        "y": 567,
-        "w": 26,
-        "h": 15
+        "y": 302,
+        "w": 13,
+        "h": 7
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 30,
-        "y": 57,
-        "w": 26,
-        "h": 15
+        "x": 15,
+        "y": 29,
+        "w": 13,
+        "h": 7
       },
       "rotated": false,
       "trimmed": true
@@ -23,19 +23,19 @@
     "nature-heal-1": {
       "frame": {
         "x": 2,
-        "y": 532,
-        "w": 52,
-        "h": 33
+        "y": 283,
+        "w": 27,
+        "h": 17
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 19,
-        "y": 43,
-        "w": 52,
-        "h": 33
+        "x": 9,
+        "y": 21,
+        "w": 27,
+        "h": 17
       },
       "rotated": false,
       "trimmed": true
@@ -43,19 +43,19 @@
     "nature-heal-2": {
       "frame": {
         "x": 2,
-        "y": 487,
-        "w": 62,
-        "h": 43
+        "y": 259,
+        "w": 31,
+        "h": 22
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 12,
-        "y": 35,
-        "w": 62,
-        "h": 43
+        "x": 6,
+        "y": 17,
+        "w": 31,
+        "h": 22
       },
       "rotated": false,
       "trimmed": true
@@ -63,19 +63,19 @@
     "nature-heal-3": {
       "frame": {
         "x": 2,
-        "y": 296,
-        "w": 70,
-        "h": 49
+        "y": 156,
+        "w": 35,
+        "h": 25
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 31,
-        "w": 70,
-        "h": 49
+        "x": 4,
+        "y": 15,
+        "w": 35,
+        "h": 25
       },
       "rotated": false,
       "trimmed": true
@@ -83,19 +83,19 @@
     "nature-heal-4": {
       "frame": {
         "x": 2,
-        "y": 192,
-        "w": 72,
-        "h": 51
+        "y": 101,
+        "w": 37,
+        "h": 26
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 29,
-        "w": 72,
-        "h": 51
+        "x": 3,
+        "y": 14,
+        "w": 37,
+        "h": 26
       },
       "rotated": false,
       "trimmed": true
@@ -103,19 +103,19 @@
     "nature-heal-5": {
       "frame": {
         "x": 2,
-        "y": 137,
-        "w": 72,
-        "h": 53
+        "y": 72,
+        "w": 37,
+        "h": 27
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 27,
-        "w": 72,
-        "h": 53
+        "x": 3,
+        "y": 13,
+        "w": 37,
+        "h": 27
       },
       "rotated": false,
       "trimmed": true
@@ -123,19 +123,19 @@
     "nature-heal-6": {
       "frame": {
         "x": 2,
-        "y": 73,
-        "w": 72,
-        "h": 62
+        "y": 39,
+        "w": 37,
+        "h": 31
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 18,
-        "w": 72,
-        "h": 62
+        "x": 3,
+        "y": 9,
+        "w": 37,
+        "h": 31
       },
       "rotated": false,
       "trimmed": true
@@ -144,18 +144,18 @@
       "frame": {
         "x": 2,
         "y": 2,
-        "w": 72,
-        "h": 69
+        "w": 37,
+        "h": 35
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 11,
-        "w": 72,
-        "h": 69
+        "x": 3,
+        "y": 5,
+        "w": 37,
+        "h": 35
       },
       "rotated": false,
       "trimmed": true
@@ -163,19 +163,19 @@
     "nature-heal-8": {
       "frame": {
         "x": 2,
-        "y": 245,
-        "w": 72,
-        "h": 49
+        "y": 129,
+        "w": 37,
+        "h": 25
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 14,
-        "w": 72,
-        "h": 49
+        "x": 3,
+        "y": 7,
+        "w": 37,
+        "h": 25
       },
       "rotated": false,
       "trimmed": true
@@ -183,19 +183,19 @@
     "nature-heal-9": {
       "frame": {
         "x": 2,
-        "y": 347,
-        "w": 72,
-        "h": 46
+        "y": 183,
+        "w": 37,
+        "h": 24
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 13,
-        "w": 72,
-        "h": 46
+        "x": 3,
+        "y": 6,
+        "w": 37,
+        "h": 24
       },
       "rotated": false,
       "trimmed": true
@@ -203,19 +203,19 @@
     "nature-heal-10": {
       "frame": {
         "x": 2,
-        "y": 441,
-        "w": 72,
-        "h": 44
+        "y": 234,
+        "w": 37,
+        "h": 23
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 11,
-        "w": 72,
-        "h": 44
+        "x": 3,
+        "y": 5,
+        "w": 37,
+        "h": 23
       },
       "rotated": false,
       "trimmed": true
@@ -223,19 +223,19 @@
     "nature-heal-11": {
       "frame": {
         "x": 2,
-        "y": 395,
-        "w": 72,
-        "h": 44
+        "y": 209,
+        "w": 37,
+        "h": 23
       },
       "sourceSize": {
-        "w": 86,
-        "h": 98
+        "w": 43,
+        "h": 49
       },
       "spriteSourceSize": {
-        "x": 7,
-        "y": 7,
-        "w": 72,
-        "h": 44
+        "x": 3,
+        "y": 3,
+        "w": 37,
+        "h": 23
       },
       "rotated": false,
       "trimmed": true
@@ -283,15 +283,15 @@
     "id": "nature-heal",
     "version": 1,
     "seed": 126,
-    "resolution": 1,
+    "resolution": 0.5,
     "anchor": {
       "x": 0.5,
       "y": 0.5
     },
     "orientation": "radial",
     "size": {
-      "w": 76,
-      "h": 584
+      "w": 41,
+      "h": 311
     },
     "logical": {
       "w": 86,

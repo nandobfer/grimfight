@@ -6,6 +6,14 @@
 
 `parts/nature.ts` reúne gradientes, folhas, pólen determinístico e peças dos golpes. `druid-mist`, `nature-heal` e `rake-bite` usam a animação única do `FxSprite`. O registro compensa a resolução na criação. `bear-cleave` usa a largura lógica para o eixo transversal do golpe e a altura para a profundidade. O contador em Helyna fornece a posição na varredura e o índice proporcional na sequência de quadros; o sprite não executa `play`. [Comparações no tabuleiro](evidence/gri-125/README.md).
 
+## Lalatina (GRI-124)
+
+`paladinVisuals` registra `holy-shield` (`holy_shield`, voo) e três anúncios independentes: `holy-shield-aura` (`fx-holy-shield-aura`), `holy-swords` (`holy_swords`) e `holy-cross` (`holy_cross`). As peças em `parts/paladin.ts` compartilham gradientes e centelhas com `parts/holy.ts`. As sementes pertencem ao compositor offline.
+
+O voo completa uma volta em 16 quadros a 30 FPS, sem yoyo, com a duração dos oito intervalos do pingue-pongue original. A âncora assimétrica mantém a placa no ponto de lançamento e reserva espaço atrás para o rastro. `Projectile.fireAtAngle` aponta cada trecho; `HolyShield.preUpdate` acompanha desvios. A luz opcional segue o deslocamento no `postupdate`. O retângulo de 5,44 px por lado usa o centro geométrico; a meia largura inteira do Arcade é 2 px. Não use `body.center` para recalcular esse offset.
+
+Os anúncios preservam 16, 16 e 10 quadros a 15 FPS, respectivamente, sem repetição. A escala do consumidor multiplica a compensação do atlas. Veja [capturas e medições](evidence/gri-124/README.md).
+
 ## Luz sagrada (GRI-117)
 
 `Game.onHitFx` despacha `holy` para `holyVisuals.hit` (`holy-hit` → `fx-holyhit`, `contact`). A estrela de quatro pontas aparece no primeiro quadro e se desfaz em dez quadros a 40 FPS. Anel, filetes e centelhas radiais usam as partes de `parts/holy.ts`. A âncora fica no ponto de contato. O pulso dourado usa o orçamento de `FxSprite` e pode perder a vaga para a luz do próprio projétil, ainda vivo no instante do contato. O atlas funciona sozinho nesse caso.

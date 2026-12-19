@@ -7,6 +7,7 @@ export const natureHeal: FxRigDefinition = {
     seed: 126,
     width: 86,
     height: 98,
+    resolution: 0.5,
     clip: {
         count: 12,
         fps: 15,

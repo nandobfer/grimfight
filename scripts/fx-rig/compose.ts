@@ -76,7 +76,7 @@ export function validate(rig: FxRigDefinition) {
     const { clip, width, height, anchor, layers, seed, resolution } = rig
     const positive = (x: number) => Number.isSafeInteger(x) && x > 0
     if (
-        ![width, height, resolution, clip.count].every(positive) ||
+        ![width, height, width * resolution, height * resolution, clip.count].every(positive) ||
         !(clip.fps > 0 && Number.isFinite(clip.fps)) ||
         !Number.isInteger(seed) ||
         ![anchor.x, anchor.y].every((n) => n >= 0 && n <= 1) ||

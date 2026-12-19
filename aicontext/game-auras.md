@@ -10,6 +10,8 @@
 ### PaladinAura
 `PaladinAura` é a base das auras de Lalatina. Ela guarda caster, classe de FX e a fileira (`placement`) que a originou.
 
+Os três anúncios de `PaladinAnnouncementFx` usam atlas próprios de `paladinVisuals`: escudo frontal para Protection, espadas cruzadas para Smite e cruz para Guardian. Cada anúncio ocupa uma posição fixa, admite uma luz estática do orçamento da cena e integra `perRoundFx` para descarte direto. A destruição também remove a referência em `activeFx`. O juramento continua em `Lalatina.castAbility`, separado da reprodução do símbolo.
+
 `applyModifier` aplica apenas bônus e listeners, pois roda a cada recálculo de atributos e não pode empilhar efeitos visuais. O feedback visual fica em `announce`, chamado somente quando a aura é ativada ou troca de fileira: cria um FX por aliado ativo, ancorado na casa confirmada do tabuleiro (`announcementAnchor`), com vida máxima garantida (`FxSprite.setMaxLifetime`), e guarda os FX vivos. `dismissFx` encerra esses FX quando a aura é substituída ou removida.
 
 Listeners por criatura usam o escopo de recursos da aura na criatura (`modifierScope`, chave `aura:<id>` em `Creature.resourceScopes`): reaplicar renova o escopo e descarta os registros anteriores, `removeFrom` (usado por `tryApply`, `Creature.removeAura` e `CreatureGroup.removeAura`) executa `cleanup` e libera o escopo, e a destruição da criatura libera tudo uma única vez. `cleanup` fica só para estado fora do escopo.

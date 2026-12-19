@@ -29,6 +29,10 @@ import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
 import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx.ts"
 
+import { holyShield } from '../../assets-src/fx/holy-shield/holy-shield.fx.ts'
+import { holyShieldAura } from '../../assets-src/fx/holy-shield-aura/holy-shield-aura.fx.ts'
+import { holySwords } from '../../assets-src/fx/holy-swords/holy-swords.fx.ts'
+import { holyCross } from '../../assets-src/fx/holy-cross/holy-cross.fx.ts'
 import { druidMist } from '../../assets-src/fx/druid-mist/druid-mist.fx.ts'
 import { natureHeal } from '../../assets-src/fx/nature-heal/nature-heal.fx.ts'
 import { rakeBite } from '../../assets-src/fx/rake-bite/rake-bite.fx.ts'
@@ -64,6 +68,10 @@ export const effects = [
     holybolt,
     holyHeal,
     holyHit,
+    holyShield,
+    holyShieldAura,
+    holySwords,
+    holyCross,
     druidMist,
     natureHeal,
     rakeBite,

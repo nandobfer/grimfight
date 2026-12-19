@@ -13,7 +13,9 @@ it("shows both red punctures at contact on the very first Rake frame", async () 
         let red = 0
         for (let y = -3; y <= 5; y++) {
             for (let x = 7; x <= 15; x++) {
-                const i = 4 * resolution * ((height / 2 + y) * width * resolution + width / 2 + side * x)
+                const row = Math.floor((height / 2 + y) * resolution)
+                const column = Math.floor((width / 2 + side * x) * resolution)
+                const i = 4 * (row * width * resolution + column)
                 const [r, g, b, a] = first.rgba.subarray(i, i + 4)
                 if (a > 200 && r > 200 && g < 100 && b < 120) red++
             }
