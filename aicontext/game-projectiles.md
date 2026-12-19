@@ -4,6 +4,12 @@ O alcance de segurança do voo considera a diagonal de mundo da [arena](game-are
 
 ## Features
 
+### Ki Clone
+
+`WindRazor` aparece inativo no clone. No lançamento, mira no alvo atual a partir do ponto sorteado e aplica a compensação de `WindRazorCombatGeometry` para preservar a geometria de contato do projétil legado. O primeiro inimigo ou minion elegível pode interceptar o Ki Orb. A mestre calcula o dano. Depois do disparo, a expiração do clone não interrompe o voo.
+
+`RenewingMistChannel` redesenha o percurso em `postupdate`, com extremidades e pulsos de atlas. `combatNow` controla o fluxo visual e o perfil gráfico ajusta os detalhes. A cura é independente do desenho.
+
 ### Magia natural
 `natureVisuals` registra névoa, cura, mordida e garras. `Heal(target)` sincroniza posição, profundidade e luz opcional em `postupdate` após a física, inclusive no uso pela Taça de Rokmora e por `Creature.onHealFx`. O descarte remove listeners do alvo e da cena. A névoa e a mordida ficam fixas no mundo. `BearCleaveFx` usa os limites lógicos e o progresso do contador da Helyna, sem colisão ou relógio próprio.
 

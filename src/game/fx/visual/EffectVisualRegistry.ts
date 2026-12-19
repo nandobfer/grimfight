@@ -86,3 +86,14 @@ EffectVisualRegistry.register(magicShieldVisual.textureKey, magicShieldVisual)
 
 export const soulKnifeVisual = new JsonAtlasEffectVisualDefinition("soul-knife", "fx-soul-knife", "flight")
 EffectVisualRegistry.register(soulKnifeVisual.textureKey, soulKnifeVisual)
+
+export const chichiVisuals = {
+    arrival: new JsonAtlasEffectVisualDefinition("ki-clone-arrival", "fx-ki-clone-arrival", "summon"),
+    departure: new JsonAtlasEffectVisualDefinition("ki-clone-departure", "fx-ki-clone-departure", "departure"),
+    razor: new JsonAtlasEffectVisualDefinition("wind-razor", "fx-wind-razor", "flight"),
+    breeze: new JsonAtlasEffectVisualDefinition("wind-breeze", "fx-wind-breeze", "healing"),
+    source: new JsonAtlasEffectVisualDefinition("renewing-mist-source", "fx-renewing-mist-source", "source"),
+    pulse: new JsonAtlasEffectVisualDefinition("renewing-mist-pulse", "fx-renewing-mist-pulse", "flow"),
+    receiver: new JsonAtlasEffectVisualDefinition("renewing-mist-receiver", "fx-renewing-mist-receiver", "receiver"),
+}
+for (const visual of Object.values(chichiVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

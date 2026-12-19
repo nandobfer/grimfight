@@ -1,0 +1,214 @@
+{
+  "frames": {
+    "wind-razor-0": {
+      "frame": {
+        "x": 2,
+        "y": 52,
+        "w": 56,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 4,
+        "w": 56,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-1": {
+      "frame": {
+        "x": 241,
+        "y": 2,
+        "w": 65,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 4,
+        "w": 65,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-2": {
+      "frame": {
+        "x": 86,
+        "y": 2,
+        "w": 76,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 4,
+        "w": 76,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-3": {
+      "frame": {
+        "x": 137,
+        "y": 52,
+        "w": 87,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 87,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-4": {
+      "frame": {
+        "x": 226,
+        "y": 52,
+        "w": 84,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 84,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 82,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 4,
+        "w": 82,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-6": {
+      "frame": {
+        "x": 164,
+        "y": 2,
+        "w": 75,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 4,
+        "w": 75,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-razor-7": {
+      "frame": {
+        "x": 60,
+        "y": 52,
+        "w": 75,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 5,
+        "w": 75,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "wind-razor-0",
+      "wind-razor-1",
+      "wind-razor-2",
+      "wind-razor-3",
+      "wind-razor-4",
+      "wind-razor-5",
+      "wind-razor-6",
+      "wind-razor-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 8,
+      "loop": true,
+      "phases": [
+        [
+          "charge",
+          0
+        ],
+        [
+          "cut",
+          0.25
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "wind-razor",
+    "version": 1,
+    "seed": 128,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.7083333333333334,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 312,
+      "h": 102
+    },
+    "logical": {
+      "w": 48,
+      "h": 28
+    },
+    "uniqueFrames": 8
+  }
+}

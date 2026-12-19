@@ -1,0 +1,151 @@
+{
+  "frames": {
+    "ki-clone-departure-0": {
+      "frame": {
+        "x": 465,
+        "y": 2,
+        "w": 56,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 68,
+        "y": 73,
+        "w": 56,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-departure-1": {
+      "frame": {
+        "x": 128,
+        "y": 2,
+        "w": 104,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 44,
+        "w": 104,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-departure-2": {
+      "frame": {
+        "x": 234,
+        "y": 2,
+        "w": 89,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 52,
+        "y": 44,
+        "w": 89,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-departure-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 124,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 37,
+        "w": 124,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "ki-clone-departure-4": {
+      "frame": {
+        "x": 325,
+        "y": 2,
+        "w": 138,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 25,
+        "w": 138,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "ki-clone-departure-0",
+      "ki-clone-departure-1",
+      "ki-clone-departure-2",
+      "ki-clone-departure-3",
+      "ki-clone-departure-4"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 5,
+      "loop": false,
+      "phases": [
+        [
+          "burst",
+          0
+        ],
+        [
+          "scatter",
+          0.2
+        ]
+      ],
+      "duration": 333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "ki-clone-departure",
+    "version": 1,
+    "seed": 127,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 523,
+      "h": 122
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 5
+  }
+}

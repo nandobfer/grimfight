@@ -209,6 +209,7 @@ const between = (min: number, max: number) => (min + max) / 2
 const knownMembers: Record<string, unknown> = {
     "Physics.Arcade.Sprite": StubSprite,
     "GameObjects.Sprite": StubSprite,
+    "GameObjects.Graphics": StubSprite,
     "GameObjects.Image": StubImage,
     "GameObjects.Group": StubGroup,
     "Events.EventEmitter": EventEmitter,

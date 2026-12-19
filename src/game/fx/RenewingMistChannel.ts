@@ -1,114 +1,101 @@
-import { Creature } from "../creature/Creature"
-import { Game } from "../scenes/Game"
+import type { Creature } from "../creature/Creature"
+import type { Game } from "../scenes/Game"
 import { combatNow } from "../systems/CombatClock"
+import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
+import { EventBus } from "../tools/EventBus"
+import { FxLifecycle } from "./FxLifecycle"
+import { RenewingMistGeometry } from "./RenewingMistGeometry"
+import { chichiVisuals } from "./visual/EffectVisualRegistry"
+import type { JsonAtlasEffectVisualDefinition } from "./visual/JsonAtlasEffectVisualDefinition"
 
 export class RenewingMistChannel extends Phaser.GameObjects.Graphics {
     declare scene: Game
+    private readonly pathGeometry = new RenewingMistGeometry()
+    private readonly point = { x: 0, y: 0 }
+    private readonly ahead = { x: 0, y: 0 }
+    private readonly lifecycle = new FxLifecycle(EventBus, () => this.destroy())
+    private readonly source: Phaser.GameObjects.Sprite
+    private readonly receiver: Phaser.GameObjects.Sprite
+    private readonly pulses: Phaser.GameObjects.Sprite[]
 
-    target: Creature
-    private readonly caster: Creature
-    private readonly updateFx: () => void
-
-    constructor(target: Creature, caster: Creature) {
+    constructor(
+        readonly target: Creature,
+        private readonly caster: Creature,
+    ) {
         super(caster.scene)
-
-        this.target = target
-        this.caster = caster
-        this.updateFx = () => this.updateBeamPosition()
-
-        this.scene.add.existing(this)
-        this.setBlendMode(Phaser.BlendModes.ADD)
-        this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.updateFx)
-        this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
-
+        const scene = caster.scene
+        scene.add.existing(this)
+        this.source = this.part(chichiVisuals.source)
+        this.receiver = this.part(chichiVisuals.receiver)
+        this.pulses = Array.from({ length: 3 }, () => this.part(chichiVisuals.pulse))
+        const end = () => this.destroy()
+        const redraw = () => this.updateBeamPosition()
+        scene.events.on("postupdate", redraw)
+        this.lifecycle.addDisposer(() => scene.events.off("postupdate", redraw))
+        for (const unit of [caster, target])
+            for (const event of ["died", "destroy"]) {
+                unit.once(event, end)
+                this.lifecycle.addDisposer(() => unit.off(event, end))
+            }
+        for (const event of ["shutdown", "destroy"]) {
+            scene.events.once(event, end)
+            this.lifecycle.addDisposer(() => scene.events.off(event, end))
+        }
+        this.lifecycle.start()
         this.updateBeamPosition()
     }
 
-    updateBeamPosition(): void {
-        if (!this.active || !this.caster.active || !this.target.active) {
-            this.destroy()
-            return
-        }
-
-        this.clear()
-        this.setDepth(Math.max(this.caster.depth, this.target.depth) + 8)
-
-        const time = combatNow(this.scene, this.scene.time.now)
-        const start = new Phaser.Math.Vector2(this.caster.x, this.caster.y - 18)
-        const end = new Phaser.Math.Vector2(this.target.x, this.target.y - 18)
-        const dx = end.x - start.x
-        const dy = end.y - start.y
-        const distance = Math.max(1, Math.hypot(dx, dy))
-        const normalX = -dy / distance
-        const normalY = dx / distance
-        const pulse = (Math.sin(time * 0.009) + 1) * 0.5
-
-        this.fillStyle(0x00ff88, 0.08 + pulse * 0.04)
-        this.fillCircle(start.x, start.y, 16 + pulse * 4)
-        this.fillStyle(0xb7ffd8, 0.1 + pulse * 0.06)
-        this.fillCircle(end.x, end.y, 18 + pulse * 5)
-
-        for (let i = 0; i < 6; i++) {
-            const offset = (i - 2.5) * 8
-            const drift = Math.sin(time * 0.012 + i * 1.73) * 12
-            const controlX = (start.x + end.x) * 0.5 + normalX * (offset + drift)
-            const controlY = (start.y + end.y) * 0.5 + normalY * (offset + drift) - 14 - pulse * 8
-            const alpha = 0.08 + pulse * 0.04 + i * 0.012
-
-            this.drawMistPath(start.x, start.y, controlX, controlY, end.x, end.y, 12, 0x00aa66, alpha * 0.45)
-            this.drawMistPath(start.x, start.y, controlX, controlY, end.x, end.y, 6, 0x00ff88, alpha)
-            this.drawMistPath(start.x, start.y, controlX, controlY, end.x, end.y, 2, 0xd8ffe8, Math.min(0.55, alpha + 0.12))
-        }
-
-        for (let i = 0; i < 16; i++) {
-            const progress = (time * 0.00028 + i * 0.073) % 1
-            const sway = Math.sin(time * 0.015 + i * 1.91) * 14
-            const controlX = (start.x + end.x) * 0.5 + normalX * sway
-            const controlY = (start.y + end.y) * 0.5 + normalY * sway - 18
-            const point = this.getQuadraticPoint(start.x, start.y, controlX, controlY, end.x, end.y, progress)
-            const shimmer = (Math.sin(time * 0.02 + i * 2.17) + 1) * 0.5
-            const radius = 1.4 + shimmer * 1.8 + progress * 1.2
-            const alpha = 0.18 + shimmer * 0.22 + progress * 0.16
-
-            this.fillStyle(0x00ff88, alpha * 0.35)
-            this.fillCircle(point.x, point.y, radius * 2.2)
-            this.fillStyle(i % 3 === 0 ? 0xd8ffe8 : 0x74f7b2, alpha)
-            this.fillCircle(point.x, point.y, radius)
-        }
+    private part(visual: JsonAtlasEffectVisualDefinition) {
+        const sprite = this.scene.add.sprite(0, 0, visual.textureKey, visual.firstFrame)
+        sprite.play(visual.createAnimation(sprite))
+        this.lifecycle.addDisposer(() => sprite.destroy())
+        return sprite
     }
 
-    private drawMistPath(startX: number, startY: number, controlX: number, controlY: number, endX: number, endY: number, width: number, color: number, alpha: number): void {
+    private strokeFlow(strand: number, width: number, color: number, alpha: number) {
         this.lineStyle(width, color, alpha)
-        this.drawQuadraticPath(startX, startY, controlX, controlY, endX, endY, 12)
-    }
-
-    private drawQuadraticPath(startX: number, startY: number, controlX: number, controlY: number, endX: number, endY: number, steps: number): void {
         this.beginPath()
-        this.moveTo(startX, startY)
-        for (let i = 1; i <= steps; i++) {
-            const point = this.getQuadraticPoint(startX, startY, controlX, controlY, endX, endY, i / steps)
-            this.lineTo(point.x, point.y)
+        this.moveTo(this.pathGeometry.start.x, this.pathGeometry.start.y)
+        for (let i = 1; i <= 20; i++) {
+            this.pathGeometry.sample(this.point, i / 20, strand)
+            this.lineTo(this.point.x, this.point.y)
         }
         this.strokePath()
     }
 
-    private getQuadraticPoint(startX: number, startY: number, controlX: number, controlY: number, endX: number, endY: number, progress: number): { x: number; y: number } {
-        const inverse = 1 - progress
-        const inverseSquared = inverse * inverse
-        const progressSquared = progress * progress
-
-        return {
-            x: inverseSquared * startX + 2 * inverse * progress * controlX + progressSquared * endX,
-            y: inverseSquared * startY + 2 * inverse * progress * controlY + progressSquared * endY,
+    updateBeamPosition() {
+        if (this.lifecycle.isReleased) return
+        if (!this.active || !this.caster.active || !this.target.active) return this.destroy()
+        const time = combatNow(this.scene, this.scene.time.now)
+        const density = graphicsProfileOf(this.scene).particles.quantityScale
+        const count = Math.ceil(density * 3)
+        const depth = Math.max(this.caster.depth, this.target.depth) + 8
+        this.clear()
+        this.setDepth(depth)
+        const path = this.pathGeometry
+        path.update(this.caster, this.target, time)
+        this.strokeFlow(0, 6, 0x004c3a, 0.55)
+        this.strokeFlow(0, 4, 0x00df92, 0.74)
+        this.strokeFlow(0, 1.5, 0xcbfff1, 0.95)
+        if (count > 1) this.strokeFlow(1, 1.4, 0x62ffcc, 0.8)
+        if (count > 2) this.strokeFlow(-1, 1, 0xbaff64, 0.72)
+        this.source.setPosition(path.start.x, path.start.y).setDepth(depth + 1)
+        this.receiver.setPosition(path.end.x, path.end.y).setDepth(depth + 1)
+        for (let i = 0; i < this.pulses.length; i++) {
+            const sprite = this.pulses[i]
+            sprite.setVisible(i < count)
+            if (i >= count) continue
+            const t = (time / 920 + i / count) % 1
+            path.sample(this.point, t)
+            path.sample(this.ahead, t + 0.001)
+            sprite.setPosition(this.point.x, this.point.y).setDepth(depth + 1)
+            sprite.setRotation(Math.atan2(this.ahead.y - this.point.y, this.ahead.x - this.point.x))
         }
     }
 
     override destroy(fromScene?: boolean): void {
-        if (this.scene) {
-            this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.updateFx)
-            this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this)
-        }
-
+        if (this.lifecycle.isReleased) return
+        this.lifecycle.release()
         super.destroy(fromScene)
     }
 }

@@ -44,7 +44,9 @@ Grok mantém a escolha herdada de ataques e o tint de Berserker sobre o atlas.
 ### Chichi
 Chichi é um personagem jogável registrado como `chichi`. Sua habilidade cria um clone temporário que herda estado de combate do mestre, é adicionado aos minions do time e muda o comportamento de ataque conforme a posição inicial do personagem.
 
-Na posição frontal, o clone atua como tanque e pode receber cura dos ataques do mestre. Na posição do meio, o clone avança para um inimigo distante e viabiliza disparos de `WindRazor`. Na posição traseira, o clone canaliza cura no aliado de menor vida com `SoothingMist` e `Hot`.
+Na posição frontal, o clone atua como tanque e pode receber cura dos ataques do mestre. Na posição do meio, o clone avança para um inimigo distante e viabiliza disparos de `WindRazor`. Na posição traseira, o clone canaliza no aliado com menor proporção de vida. `RenewingMistChannel` desenha o fluxo; `Hot` controla a cura periódica e cria `WindBreeze` a cada pulso. Os ataques da mestre acionam `Vivify` separadamente.
+
+`LeavesFx` distingue a entrada da saída. A invocação pertence à rodada e sobrevive à morte da mestre. Ao terminar, cancela as preparações de orbe e encerra a cura vinculada. O descarte administrativo restaura o ataque sem produzir folhas de saída.
 
 `destroyClone` remove o clone, limpa beams/status de cura, destrava mana do mestre e restaura o ataque padrão. Qualquer FX ou status criado pela habilidade deve ser limpo quando o clone termina.
 

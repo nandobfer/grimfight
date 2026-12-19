@@ -61,7 +61,7 @@ for (const webgl of [false, true]) {
             } else if (index < 0) await page.evaluate(() => switchArena(-1))
             const results = await page.evaluate(() => {
                 const counts = []
-                for (const theme of ['infernal-throne', 'frozen-cathedral', 'dark-dungeon']) {
+                for (const theme of ['infernal-throne', 'frozen-cathedral', 'forgotten-forest', 'dark-dungeon']) {
                     for (const [seed, preset] of ['high', 'normal', 'low'].entries()) {
                         scene.graphicsQuality.setPreset(preset)
                         scene.applyArenaTheme({theme, seed})
@@ -94,11 +94,11 @@ for (const webgl of [false, true]) {
 test("scene survives visual edits, twenty swaps, refusal and another tab", async (t) => {
     const page = await start(t)
     await page.getByLabel("Open debug menu").click()
-    await page.locator("#arena-theme").selectOption({ label: "Catedral Congelada" })
+    await page.locator("#arena-theme").selectOption({ label: "Floresta Esquecida" })
     await page.locator("#arena-seed").fill("73")
     await page.getByLabel("Mostrar zonas").check()
     await page.getByRole("button", { name: "Aplicar arena" }).click()
-    const original = { theme: "frozen-cathedral", seed: 73 }
+    const original = { theme: "forgotten-forest", seed: 73 }
     assert.deepEqual(await page.evaluate(() => scene.arenaDebug.appearance), original)
     await page.evaluate(() => switchArena(1, true))
     const stats = await page.evaluate(() => {
@@ -112,6 +112,8 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
         const counts = () => ({
             rooms: scene.textures.getTextureKeys().filter((k) => k.startsWith("room:")).length,
             lights: scene.lights.lights.length,
+            timers: scene.time._active.length + scene.time._pendingInsertion.length,
+            tweens: scene.tweens.getTweens().length,
             display: scene.children.length,
             scene: scene.events.eventNames().reduce((n, k) => n + scene.events.listenerCount(k), 0),
             bus: bus.eventNames().reduce((n, k) => n + bus.listenerCount(k), 0),
@@ -123,11 +125,11 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
         for (let i = 0; i < 22; i++) {
             scene.graphicsQuality.setPreset(["normal", "low", "high"][i % 3])
             const start = performance.now()
-            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral"][i % 3], seed: i })
+            scene.applyArenaTheme({ theme: ["infernal-throne", "dark-dungeon", "frozen-cathedral", "forgotten-forest"][i % 4], seed: i })
             times.push(performance.now() - start)
             if (counts().rooms !== 1) throw Error("abandoned texture")
         }
-        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 73 })
+        scene.applyArenaTheme({ theme: "forgotten-forest", seed: 73 })
         if (first !== pixels()) throw Error("composition changed")
         scene.graphicsQuality.setPreset("normal")
         const image = scene.background
@@ -156,6 +158,8 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
         }
     })
     t.diagnostic(JSON.stringify(stats))
+    if (process.env.ARENA_SHOTS && process.env.ARENA_THEME === original.theme)
+        require('node:fs').writeFileSync(`${process.env.ARENA_SHOTS}/swaps.json`, JSON.stringify(stats, null, 2) + '\n')
     assert.deepEqual(stats.before, stats.after)
     assert.ok(stats.ok)
     assert.deepEqual(stats.appearance, original)
@@ -284,6 +288,7 @@ for (const webgl of [false, true]) for (const index of [0, 1, 2])
         assert.deepEqual({ ...one, events: one.events.length }, { ...two, events: two.events.length })
         assert.deepEqual(one.events, two.events)
         assert.deepEqual(await run("frozen-cathedral"), one)
+        assert.deepEqual(await run("forgotten-forest"), one)
     })
 
 for (const floor of [5, 10]) {
@@ -366,13 +371,14 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
-test("cathedral: bag, shopkeeper and tavern receive taps", async (t) => {
+for (const theme of ['frozen-cathedral', 'forgotten-forest']) {
+test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)
-    await page.evaluate(() => {
-        scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 })
+    await page.evaluate((theme) => {
+        scene.applyArenaTheme({ theme, seed: 42 })
         window.received = []
         for (const event of ["toggle-store", "toggle-bench"]) bus.once(event, () => received.push(event))
-    })
+    }, theme)
     const click = async (key) => {
         await readyForInput(page)
         const { x, y } = await page.evaluate((key) => {
@@ -393,11 +399,11 @@ test("cathedral: bag, shopkeeper and tavern receive taps", async (t) => {
     await page.waitForFunction(() => received.includes("toggle-bench"))
 })
 
-test("cathedral: drag to the last cell at each size", async (t) => {
+test(`${theme}: drag to the last cell at each size`, async (t) => {
     const page = await start(t)
     const session = await page.context().newCDPSession(page)
     const touch = (type, ...touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints })
-    await page.evaluate(() => scene.applyArenaTheme({ theme: "frozen-cathedral", seed: 42 }))
+    await page.evaluate(theme => scene.applyArenaTheme({ theme, seed: 42 }), theme)
     for (const index of [0, 1, 2]) {
         if (index) await page.evaluate((i) => switchArena(i, true), index)
         const origin = await page.evaluate(() => {
@@ -434,7 +440,8 @@ test("cathedral: drag to the last cell at each size", async (t) => {
                 await page.mouse.move(to.x, to.y, { steps: 10 })
             }
             await settle(page)
-            if (process.env.ARENA_SHOTS) await page.screenshot({ path: `${process.env.ARENA_SHOTS}/${index}-drag-${viewport.width}.jpg` })
+            if (process.env.ARENA_SHOTS && theme === (process.env.ARENA_THEME ?? 'frozen-cathedral'))
+                await page.screenshot({ path: `${process.env.ARENA_SHOTS}/${index}-drag-${viewport.width}.jpg` })
             if (mobile) await touch("touchEnd")
             else await page.mouse.up()
             await page.waitForFunction(
@@ -449,6 +456,8 @@ test("cathedral: drag to the last cell at each size", async (t) => {
         }
     }
 })
+
+}
 
 test("9×8: select and swap occupied edge cells with the store open after resize", async (t) => {
     const page = await start(t)

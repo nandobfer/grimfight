@@ -1,0 +1,235 @@
+{
+  "frames": {
+    "wind-breeze-0": {
+      "frame": {
+        "x": 94,
+        "y": 85,
+        "w": 90,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 79,
+        "w": 90,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-1": {
+      "frame": {
+        "x": 100,
+        "y": 46,
+        "w": 95,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 69,
+        "w": 95,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-2": {
+      "frame": {
+        "x": 197,
+        "y": 46,
+        "w": 90,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 63,
+        "w": 90,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-3": {
+      "frame": {
+        "x": 186,
+        "y": 85,
+        "w": 88,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 54,
+        "w": 88,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-4": {
+      "frame": {
+        "x": 2,
+        "y": 85,
+        "w": 90,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 45,
+        "w": 90,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-5": {
+      "frame": {
+        "x": 2,
+        "y": 46,
+        "w": 96,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 36,
+        "w": 96,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-6": {
+      "frame": {
+        "x": 187,
+        "y": 2,
+        "w": 89,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 27,
+        "w": 89,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-7": {
+      "frame": {
+        "x": 99,
+        "y": 2,
+        "w": 86,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 17,
+        "w": 86,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wind-breeze-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 95,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 95,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "wind-breeze-0",
+      "wind-breeze-1",
+      "wind-breeze-2",
+      "wind-breeze-3",
+      "wind-breeze-4",
+      "wind-breeze-5",
+      "wind-breeze-6",
+      "wind-breeze-7",
+      "wind-breeze-8"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 15,
+      "count": 9,
+      "loop": false,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "fade",
+          0.5
+        ]
+      ],
+      "duration": 600
+    }
+  },
+  "meta": {
+    "id": "wind-breeze",
+    "version": 1,
+    "seed": 129,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 289,
+      "h": 122
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 9
+  }
+}
