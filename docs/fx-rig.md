@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Arcane Communion (GRI-143)
+
+`dranhoVisuals` compartilha os materiais de `parts/arcane.ts`. O glifo e o receptor acompanham as extremidades do canal. Os cristais seguem dos aliados para Dranho e as lanças de plasma percorrem os fios ofensivos na direção oposta. Desenhe ambos para a direita: `ArcanePath.sample` orienta as peças pela tangente da mesma curva quadrática usada no traço. O brilho está no atlas. `DranhoArcaneChannelFx` lê o tempo simulado entregue por `CreatureGroup`, acompanha a física em `postupdate` e libera o conjunto com `FxLifecycle` e `perRoundFx`. A duração dos loops é independente do dano. [Comparações e reprodução](evidence/gri-143/README.md).
+
 ## Sorita — Loaded Dice (GRI-140)
 
 `parts/sorita-dice.ts` projeta as posições de `soritaDicePips` sobre a tampa isométrica. Cada entrada de `soritaVisuals` corresponde à face `índice + 1`, com um clipe de 26 quadros em 1.060 ms, pivô central e resolução 2×. A estrela, facetas e pulso pertencem ao seis. Corpo, sombra, reflexos e centelhas são locais ao atlas. `SoritaDiceFx` seleciona o quadro pelo mesmo tween que move o contêiner e seu número. O ponto e o impacto continuam sob controle da conjuração. [Comparações, memória e reprodução](evidence/gri-140/README.md).

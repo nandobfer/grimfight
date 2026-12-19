@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "dranho-beam-pulse-0": {
+      "frame": {
+        "x": 74,
+        "y": 138,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-1": {
+      "frame": {
+        "x": 74,
+        "y": 104,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-2": {
+      "frame": {
+        "x": 74,
+        "y": 70,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-3": {
+      "frame": {
+        "x": 2,
+        "y": 104,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-4": {
+      "frame": {
+        "x": 74,
+        "y": 240,
+        "w": 69,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 4,
+        "w": 69,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-5": {
+      "frame": {
+        "x": 2,
+        "y": 36,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-6": {
+      "frame": {
+        "x": 2,
+        "y": 206,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-7": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-8": {
+      "frame": {
+        "x": 74,
+        "y": 36,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-9": {
+      "frame": {
+        "x": 2,
+        "y": 172,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-10": {
+      "frame": {
+        "x": 2,
+        "y": 70,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-12": {
+      "frame": {
+        "x": 74,
+        "y": 172,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-13": {
+      "frame": {
+        "x": 74,
+        "y": 206,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-14": {
+      "frame": {
+        "x": 2,
+        "y": 240,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dranho-beam-pulse-15": {
+      "frame": {
+        "x": 2,
+        "y": 138,
+        "w": 70,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 70,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dranho-beam-pulse-0",
+      "dranho-beam-pulse-1",
+      "dranho-beam-pulse-2",
+      "dranho-beam-pulse-3",
+      "dranho-beam-pulse-4",
+      "dranho-beam-pulse-5",
+      "dranho-beam-pulse-6",
+      "dranho-beam-pulse-7",
+      "dranho-beam-pulse-8",
+      "dranho-beam-pulse-9",
+      "dranho-beam-pulse-10",
+      "dranho-beam-pulse-11",
+      "dranho-beam-pulse-12",
+      "dranho-beam-pulse-13",
+      "dranho-beam-pulse-14",
+      "dranho-beam-pulse-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 20,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "dranho-beam-pulse",
+    "version": 1,
+    "seed": 1434,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.7,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 146,
+      "h": 274
+    },
+    "logical": {
+      "w": 40,
+      "h": 20
+    },
+    "uniqueFrames": 16
+  }
+}

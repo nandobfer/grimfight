@@ -83,6 +83,11 @@ import { largeFlask } from '../../assets-src/fx/maricuri-flask-large/maricuri-fl
 import { smallBurst } from '../../assets-src/fx/maricuri-burst-small/maricuri-burst-small.fx.ts'
 import { largeBurst } from '../../assets-src/fx/maricuri-burst-large/maricuri-burst-large.fx.ts'
 import { maricuriGas } from '../../assets-src/fx/maricuri-gas-cloud/maricuri-gas-cloud.fx.ts'
+import { allyFlow } from '../../assets-src/fx/dranho-ally-flow/dranho-ally-flow.fx.ts'
+import { arcaneCore } from '../../assets-src/fx/dranho-arcane-core/dranho-arcane-core.fx.ts'
+import { arcaneMote } from '../../assets-src/fx/dranho-arcane-mote/dranho-arcane-mote.fx.ts'
+import { beamPulse } from '../../assets-src/fx/dranho-beam-pulse/dranho-beam-pulse.fx.ts'
+import { beamReceiver } from '../../assets-src/fx/dranho-beam-receiver/dranho-beam-receiver.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -141,4 +146,5 @@ export const effects = [
     antonioEgg, antonioHatch, antonioAntling,
     die1, die2, die3, die4, die5, die6,
     smallFlask, largeFlask, smallBurst, largeBurst, maricuriGas,
+    allyFlow, arcaneCore, arcaneMote, beamPulse, beamReceiver,
 ]
