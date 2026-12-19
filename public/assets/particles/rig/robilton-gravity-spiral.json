@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "robilton-gravity-spiral-0": {
+      "frame": {
+        "x": 120,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-1": {
+      "frame": {
+        "x": 238,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-3": {
+      "frame": {
+        "x": 120,
+        "y": 120,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-4": {
+      "frame": {
+        "x": 120,
+        "y": 356,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-5": {
+      "frame": {
+        "x": 238,
+        "y": 238,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-6": {
+      "frame": {
+        "x": 2,
+        "y": 238,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-7": {
+      "frame": {
+        "x": 2,
+        "y": 120,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-8": {
+      "frame": {
+        "x": 356,
+        "y": 120,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-9": {
+      "frame": {
+        "x": 356,
+        "y": 238,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-10": {
+      "frame": {
+        "x": 356,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-11": {
+      "frame": {
+        "x": 356,
+        "y": 356,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-12": {
+      "frame": {
+        "x": 238,
+        "y": 356,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-13": {
+      "frame": {
+        "x": 2,
+        "y": 356,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-14": {
+      "frame": {
+        "x": 238,
+        "y": 120,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-gravity-spiral-15": {
+      "frame": {
+        "x": 120,
+        "y": 238,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-gravity-spiral-0",
+      "robilton-gravity-spiral-1",
+      "robilton-gravity-spiral-2",
+      "robilton-gravity-spiral-3",
+      "robilton-gravity-spiral-4",
+      "robilton-gravity-spiral-5",
+      "robilton-gravity-spiral-6",
+      "robilton-gravity-spiral-7",
+      "robilton-gravity-spiral-8",
+      "robilton-gravity-spiral-9",
+      "robilton-gravity-spiral-10",
+      "robilton-gravity-spiral-11",
+      "robilton-gravity-spiral-12",
+      "robilton-gravity-spiral-13",
+      "robilton-gravity-spiral-14",
+      "robilton-gravity-spiral-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "robilton-gravity-spiral",
+    "version": 1,
+    "seed": 145,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 474,
+      "h": 474
+    },
+    "logical": {
+      "w": 120,
+      "h": 120
+    },
+    "uniqueFrames": 16
+  }
+}

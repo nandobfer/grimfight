@@ -1,0 +1,210 @@
+{
+  "frames": {
+    "robilton-neutron-trail-0": {
+      "frame": {
+        "x": 2,
+        "y": 160,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 18,
+        "w": 64,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 64,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-2": {
+      "frame": {
+        "x": 2,
+        "y": 55,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 64,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-3": {
+      "frame": {
+        "x": 2,
+        "y": 108,
+        "w": 64,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 10,
+        "w": 64,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-4": {
+      "frame": {
+        "x": 2,
+        "y": 342,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 18,
+        "w": 64,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-5": {
+      "frame": {
+        "x": 2,
+        "y": 298,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 18,
+        "w": 64,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-6": {
+      "frame": {
+        "x": 2,
+        "y": 207,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 18,
+        "w": 64,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-neutron-trail-7": {
+      "frame": {
+        "x": 2,
+        "y": 253,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 18,
+        "w": 64,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-neutron-trail-0",
+      "robilton-neutron-trail-1",
+      "robilton-neutron-trail-2",
+      "robilton-neutron-trail-3",
+      "robilton-neutron-trail-4",
+      "robilton-neutron-trail-5",
+      "robilton-neutron-trail-6",
+      "robilton-neutron-trail-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 8,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "robilton-neutron-trail",
+    "version": 1,
+    "seed": 145,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 68,
+      "h": 383
+    },
+    "logical": {
+      "w": 36,
+      "h": 36
+    },
+    "uniqueFrames": 8
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "robilton-accretion-ring-0": {
+      "frame": {
+        "x": 2,
+        "y": 270,
+        "w": 100,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 7,
+        "w": 100,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-1": {
+      "frame": {
+        "x": 2,
+        "y": 165,
+        "w": 100,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 100,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 100,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 100,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-3": {
+      "frame": {
+        "x": 2,
+        "y": 30,
+        "w": 100,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 100,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-4": {
+      "frame": {
+        "x": 2,
+        "y": 138,
+        "w": 100,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 100,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-5": {
+      "frame": {
+        "x": 2,
+        "y": 244,
+        "w": 100,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 7,
+        "w": 100,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-6": {
+      "frame": {
+        "x": 2,
+        "y": 218,
+        "w": 100,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 7,
+        "w": 100,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-7": {
+      "frame": {
+        "x": 2,
+        "y": 111,
+        "w": 100,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 100,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-8": {
+      "frame": {
+        "x": 2,
+        "y": 394,
+        "w": 100,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 10,
+        "w": 100,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-9": {
+      "frame": {
+        "x": 2,
+        "y": 346,
+        "w": 100,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 9,
+        "w": 100,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-10": {
+      "frame": {
+        "x": 2,
+        "y": 321,
+        "w": 100,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 8,
+        "w": 100,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-11": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 100,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 7,
+        "w": 100,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-12": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 100,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 100,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-13": {
+      "frame": {
+        "x": 2,
+        "y": 57,
+        "w": 100,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 6,
+        "w": 100,
+        "h": 25
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-14": {
+      "frame": {
+        "x": 2,
+        "y": 370,
+        "w": 100,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 9,
+        "w": 100,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-accretion-ring-15": {
+      "frame": {
+        "x": 2,
+        "y": 296,
+        "w": 100,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 8,
+        "w": 100,
+        "h": 23
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-accretion-ring-0",
+      "robilton-accretion-ring-1",
+      "robilton-accretion-ring-2",
+      "robilton-accretion-ring-3",
+      "robilton-accretion-ring-4",
+      "robilton-accretion-ring-5",
+      "robilton-accretion-ring-6",
+      "robilton-accretion-ring-7",
+      "robilton-accretion-ring-8",
+      "robilton-accretion-ring-9",
+      "robilton-accretion-ring-10",
+      "robilton-accretion-ring-11",
+      "robilton-accretion-ring-12",
+      "robilton-accretion-ring-13",
+      "robilton-accretion-ring-14",
+      "robilton-accretion-ring-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "robilton-accretion-ring",
+    "version": 1,
+    "seed": 145,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 104,
+      "h": 417
+    },
+    "logical": {
+      "w": 104,
+      "h": 36
+    },
+    "uniqueFrames": 16
+  }
+}

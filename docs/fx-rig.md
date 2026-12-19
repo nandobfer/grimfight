@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Robilton — Estrela de Nêutrons (GRI-145)
+
+`robiltonVisuals` registra oito atlas. `parts/gravity.ts` produz a lente escura, o horizonte e as partículas convergentes. A flecha aponta para +X e tem a ponta centrada no corpo Arcade. Flecha e estrela acompanham as respectivas zonas em `postupdate`. O anel se sobrepõe ao núcleo durante carga e voo. O rastro amostra posições anteriores em um conjunto limitado de sprites; a idade escolhe o quadro. Cada marca ganha um sprite orbital próprio.
+
+Na detonação, o primeiro quadro do clarão já cobre a área de dano. O vórtice nasce no mesmo passo e contrai com o tempo da atração. O perfil gráfico ajusta a quantidade de rastros e a espiral secundária. Os brilhos vêm das texturas, em composição normal inclusive no Canvas. `RobiltonFx` agrupa o descarte dos sprites com `FxLifecycle` e `perRoundFx`; destruir o visual deixa a resolução do disparo e a atração com o personagem. [Comparações, custos e reprodução](evidence/gri-145/README.md).
+
 ## Arcane Communion (GRI-143)
 
 `dranhoVisuals` compartilha os materiais de `parts/arcane.ts`. O glifo e o receptor acompanham as extremidades do canal. Os cristais seguem dos aliados para Dranho e as lanças de plasma percorrem os fios ofensivos na direção oposta. Desenhe ambos para a direita: `ArcanePath.sample` orienta as peças pela tangente da mesma curva quadrática usada no traço. O brilho está no atlas. `DranhoArcaneChannelFx` lê o tempo simulado entregue por `CreatureGroup`, acompanha a física em `postupdate` e libera o conjunto com `FxLifecycle` e `perRoundFx`. A duração dos loops é independente do dano. [Comparações e reprodução](evidence/gri-143/README.md).

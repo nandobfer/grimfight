@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "robilton-black-hole-0": {
+      "frame": {
+        "x": 178,
+        "y": 266,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-1": {
+      "frame": {
+        "x": 2,
+        "y": 266,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-2": {
+      "frame": {
+        "x": 266,
+        "y": 178,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-3": {
+      "frame": {
+        "x": 178,
+        "y": 90,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-4": {
+      "frame": {
+        "x": 90,
+        "y": 2,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-5": {
+      "frame": {
+        "x": 90,
+        "y": 178,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-6": {
+      "frame": {
+        "x": 2,
+        "y": 90,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-7": {
+      "frame": {
+        "x": 178,
+        "y": 2,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-8": {
+      "frame": {
+        "x": 90,
+        "y": 266,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-10": {
+      "frame": {
+        "x": 266,
+        "y": 2,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-11": {
+      "frame": {
+        "x": 2,
+        "y": 178,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-12": {
+      "frame": {
+        "x": 178,
+        "y": 178,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-13": {
+      "frame": {
+        "x": 90,
+        "y": 90,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-14": {
+      "frame": {
+        "x": 266,
+        "y": 90,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "robilton-black-hole-15": {
+      "frame": {
+        "x": 266,
+        "y": 266,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 88
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "robilton-black-hole-0",
+      "robilton-black-hole-1",
+      "robilton-black-hole-2",
+      "robilton-black-hole-3",
+      "robilton-black-hole-4",
+      "robilton-black-hole-5",
+      "robilton-black-hole-6",
+      "robilton-black-hole-7",
+      "robilton-black-hole-8",
+      "robilton-black-hole-9",
+      "robilton-black-hole-10",
+      "robilton-black-hole-11",
+      "robilton-black-hole-12",
+      "robilton-black-hole-13",
+      "robilton-black-hole-14",
+      "robilton-black-hole-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "robilton-black-hole",
+    "version": 1,
+    "seed": 145,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 354,
+      "h": 354
+    },
+    "logical": {
+      "w": 88,
+      "h": 88
+    },
+    "uniqueFrames": 16
+  }
+}
