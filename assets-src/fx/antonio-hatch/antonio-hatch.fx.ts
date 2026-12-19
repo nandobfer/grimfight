@@ -1,5 +1,5 @@
 import type { FxRigDefinition } from "../../../scripts/fx-rig/compose.ts"
-import { brood, shard, droplets } from "../parts/antonio.ts"
+import { brood, shard, droplets, legs, chitin } from "../parts/antonio.ts"
 
 export const antonioHatch: FxRigDefinition = {
     ...brood,
@@ -13,6 +13,7 @@ export const antonioHatch: FxRigDefinition = {
         loop: false,
         phases: [
             ["split", 0],
+            ["emerge", 0.15],
             ["scatter", 0.3],
             ["fade", 0.65],
         ],
@@ -52,6 +53,16 @@ export const antonioHatch: FxRigDefinition = {
                 [0.65, 1],
                 [1, 0],
             ],
+        },
+        {
+            id: "hatchling",
+            draw: (t, random, p) => {
+                const scale = 0.28 + 0.62 * Math.min(1, t * 3)
+                return `<g transform="scale(${scale})">${legs(t, random, p)}${chitin(t, random, p)}</g>`
+            },
+            rotation: [[0, -90], [0.7, -62, "smooth"]],
+            y: [[0, 0], [0.65, -8], [1, -10]],
+            opacity: [[0, 0], [0.15, 1], [0.68, 1], [1, 0]],
         },
     ],
 }

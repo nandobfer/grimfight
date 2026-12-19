@@ -9,13 +9,22 @@ type Egg = { sprite: Phaser.GameObjects.Sprite; scale: number }
 /** One post-physics attachment pass for all hosts of a single Antonio. */
 export class AntonioInfestationFx {
     private readonly nests = new Map<Creature, Egg[]>()
-    private readonly shells = new Set<Phaser.GameObjects.Sprite>()
+    private readonly shells = new Map<Phaser.GameObjects.Sprite, number>()
+    private splitLimit: number = eggSlots.length
     private readonly lifetime: FxLifecycle
 
     constructor(private readonly scene: Game) {
         this.lifetime = new FxLifecycle(scene.events, () => this.destroy())
         this.lifetime.start()
         this.lifetime.addDisposer(() => scene.events.off("postupdate", this.follow))
+        const unregister = scene.graphicsQuality?.register({
+            applyGraphicsProfile: ({ particles }) => {
+                this.splitLimit = Math.max(1, Math.round(eggSlots.length * particles.quantityScale))
+                // Keep the first slots of each burst; never replay a consumed egg on upgrade.
+                for (const [shell, slot] of this.shells) if (slot >= this.splitLimit) shell.destroy()
+            },
+        })
+        if (unregister) this.lifetime.addDisposer(unregister)
     }
 
     show(target: Creature, count: number) {
@@ -58,19 +67,19 @@ export class AntonioInfestationFx {
         this.nests.delete(target)
         if (!this.nests.size) this.scene.events.off("postupdate", this.follow)
         if (hatch) this.position(eggs, target)
-        for (const { sprite, scale } of eggs) {
-            if (hatch && sprite.active) this.split(sprite, sprite.scaleX / scale)
+        for (const [slot, { sprite, scale }] of eggs.entries()) {
+            if (hatch && sprite.active && slot < this.splitLimit) this.split(sprite, sprite.scaleX / scale, slot)
             if (sprite.scene) sprite.destroy()
         }
     }
 
-    private split(egg: Phaser.GameObjects.Sprite, scale: number) {
+    private split(egg: Phaser.GameObjects.Sprite, scale: number, slot: number) {
         const visual = antonioVisuals.hatch
         const shell = this.scene.add.sprite(egg.x, egg.y, visual.textureKey, visual.firstFrame)
         const key = visual.createAnimation(shell)
         shell.setDepth(egg.depth).setScale(shell.scaleX * scale)
         this.scene.perRoundFx.add(shell)
-        this.shells.add(shell)
+        this.shells.set(shell, slot)
         shell.once("destroy", () => this.shells.delete(shell))
         shell.once("animationcomplete", () => shell.destroy())
         shell.once("animationstop", () => shell.destroy())
@@ -80,6 +89,6 @@ export class AntonioInfestationFx {
     destroy() {
         this.lifetime.release()
         for (const target of this.nests.keys()) this.remove(target)
-        for (const shell of this.shells) shell.destroy()
+        for (const shell of this.shells.keys()) shell.destroy()
     }
 }

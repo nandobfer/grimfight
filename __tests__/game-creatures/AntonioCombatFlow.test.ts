@@ -11,6 +11,7 @@ import {
     calculateAntonioHealPerEgg,
 } from "../../src/game/creature/classes/AntonioAnts"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 
 vi.mock("phaser", async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
@@ -118,9 +119,17 @@ it.each(["destroy", "disable", "hidden", "active"])("preserves poison pulses, ta
     a.emit("animationstop")
     parts("hatch")[0].emit("animationstop")
     const hp = z.health
-    a["updateAnts"](period * 0.75)
+    const clock = new CombatClock()
+    Object.assign(scene, { combatClock: clock })
+    clock.setSpeed(2)
+    const advance = (ms: number) => {
+        const raw = ms / clock.speed
+        clock.advance(raw)
+        scene.playerTeam.preUpdate(clock.nowMs / clock.speed, raw)
+    }
+    advance(period * 0.75)
     expect(damage).not.toHaveBeenCalled()
-    a["updateAnts"](period * 1.25)
+    advance(period * 1.25)
     expect(damage).toHaveBeenCalledTimes(2 * extra)
     expect(hp - z.health).toBeCloseTo(damage.mock.results.reduce((sum, r) => sum + r.value, 0))
     for (const [i, call] of damage.mock.calls.entries()) {
@@ -130,7 +139,7 @@ it.each(["destroy", "disable", "hidden", "active"])("preserves poison pulses, ta
         expect(vi.mocked(showDamageText).mock.calls[i][3]).toBe(Math.round(damage.mock.results[i].value))
         expect(contact.mock.calls[i][0]).toBe("poison")
     }
-    a["updateAnts"](duration - 2 * period)
+    advance(duration - 2 * period)
     expect(damage).toHaveBeenCalledTimes(2 * extra)
     expect(a["antlings"]).toHaveLength(0)
 })

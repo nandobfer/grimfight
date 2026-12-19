@@ -13,10 +13,16 @@ O primeiro ataque prende os ovos nas laterais dos inimigos em movimento. À dire
 | Peça | 1× | 4× | Bytes RGBA | Pré-cargas |
 |---|---|---|---:|---:|
 | Ovo | [loop](antonio-egg-1.png) | [membrana](antonio-egg-4.png) | 24.552 | 1 |
-| Eclosão | [ruptura](antonio-hatch-1.png) | [casca e fluido](antonio-hatch-4.png) | 64.064 | 1 |
+| Eclosão | [ruptura](antonio-hatch-1.png) | [formiga emergindo da casca](antonio-hatch-4.png) | 89.024 | 1 |
 | Formiga | [marcha](antonio-antling-1.png) | [patas e quitina](antonio-antling-4.png) | 33.376 | 1 |
 
-O inventário do FX Rig passou de 38.482.820 para 38.604.812 bytes RGBA (+121.992). O conjunto já excedia 30 MiB antes desta alteração. `FxContracts` confere as chaves, o carregamento repetido e a compatibilidade de clipes. Nenhum arquivo removido. Antonio desenhava com Graphics. A busca por chaves e caminhos na pré-carga legada encontrou consumidores: `blood` em Creature e ParticleBurstPool, `death_particles` em SoulParticles e DeathSkullFx, `deathbolt` em Deathbolt e `explosive_pumpkin` em ExplosivePumpkinFx. Os efeitos `wind`, `wind2`, `thunder` e `purple_channeling` também têm consumidores (SoothingMist, WindProjectileFx, ThornsFx e LifeDrain).
+O inventário do FX Rig passou de 38.482.820 para 38.629.772 bytes RGBA (+146.952). O conjunto já excedia 30 MiB antes desta alteração. `FxContracts` confere as chaves, o carregamento repetido e a compatibilidade de clipes. Nenhum arquivo removido. Antonio desenhava com Graphics. A busca por chaves e caminhos na pré-carga legada encontrou consumidores: `blood` em Creature e ParticleBurstPool, `death_particles` em SoulParticles e DeathSkullFx, `deathbolt` em Deathbolt e `explosive_pumpkin` em ExplosivePumpkinFx. Os efeitos `wind`, `wind2`, `thunder` e `purple_channeling` também têm consumidores (SoothingMist, WindProjectileFx, ThornsFx e LifeDrain).
+
+## Revisão 1
+
+O atlas mostra a formiga crescendo entre as metades da casca e saindo por cima. Essa silhueta se dissipa sem criar entidade de combate. A quantidade de rupturas por ninhada acompanha o perfil: até duas no Econômico, cinco no Normal e oito no Alto. A troca para o Econômico descarta as rupturas excedentes já ativas. Na captura da Masmorra, o pico caiu de 34 para 27 sprites da família, mantendo 17 formigas. A tabela de desempenho abaixo registra a implementação inicial (`e1dcc849`).
+
+Os quatro casos de dano agora avançam `CombatClock` e `CreatureGroup.preUpdate` em velocidade dupla. Em cópia isolada, retirar `this.updateAnts(delta)` de `Antonio.update` fez os quatro falharem com zero pulsos. Restaurada a chamada, os doze testes de combate passaram.
 
 ## Reprodução
 
@@ -40,7 +46,7 @@ pnpm atlas:fx --check
 
 `landAttack`, `castAbility`, `addEggs`, `consumeEggs`, `spawnAnts`, `AntonioAntling.update` e `tick` conservam a ordem de combate. `CreatureCombat.takeDamage` e `CreatureGroup.preUpdate` continuam responsáveis pela resolução do dano e pelo passo de combate. O fluxo Vitest também interrompe animações, esconde, desativa ou destrói o sprite e confere pulsos até a expiração. A morte do dono suspende as atualizações do grupo. Reviver retoma a apresentação sem uma segunda fonte de ataques.
 
-## Verificação
+## Verificação da implementação inicial
 
 `pnpm test --maxWorkers=5 --testTimeout=30000`: 5.349 testes passaram e 56 foram ignorados, incluindo na execução os contratos de pré-carga e inventário. Na primeira execução completa, a exportação de `saulo-poison-gas` excedeu o timeout padrão de 5 s. O arquivo `FirePilotVisuals.test.ts` passou isoladamente com o timeout padrão e na repetição completa. Nenhuma configuração de testes foi alterada.
 

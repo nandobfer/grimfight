@@ -7,6 +7,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { createPhaserRuntimeStub } from "../support/phaserRuntimeStub"
 import { fxTextures } from "../support/fxTextures"
+import { GraphicsQualityController } from "../../src/game/systems/Graphics/GraphicsQualityController"
 
 function setup() {
     const runtime = createPhaserRuntimeStub() as unknown as typeof Phaser
@@ -60,6 +61,38 @@ it("attaches once after physics and freezes each split at the consumed position"
     fx.destroy()
     expect(sprites.every((s) => !s.active)).toBe(true)
     expect(events.eventNames()).toEqual([])
+})
+
+it("trims active bursts per host on downgrade and never replays them on upgrade", () => {
+    const { host, scene, sprites, events } = setup()
+    const quality = new GraphicsQualityController({
+        bus: events, capabilities: { webgl: false }, lights: { add: vi.fn(), remove: vi.fn() },
+    })
+    Object.assign(scene, { graphicsQuality: quality })
+    quality.setPreset("high")
+    const fx = new AntonioInfestationFx(scene)
+    const burst = () => {
+        fx.show(host, 20)
+        const start = sprites.length
+        fx.remove(host, true)
+        return sprites.slice(start)
+    }
+    const first = burst(), second = burst()
+    expect(first).toHaveLength(8)
+    quality.setPreset("low")
+    const remaining = first.filter((s) => s.active)
+    expect(remaining.length).toBeGreaterThan(0)
+    expect(remaining.length).toBeLessThan(first.length)
+    expect(second.filter((s) => s.active)).toHaveLength(remaining.length)
+    expect(burst()).toHaveLength(remaining.length)
+    const count = sprites.length
+    quality.setPreset("high")
+    expect(sprites).toHaveLength(count)
+    expect(burst()).toHaveLength(first.length)
+    fx.destroy()
+    expect(quality.consumerCount).toBe(0)
+    expect(sprites.every((s) => !s.active)).toBe(true)
+    quality.dispose()
 })
 
 it("shares the gait clip with different phases and follows the logical angle without scene hooks", () => {

@@ -2,8 +2,8 @@
   "frames": {
     "antonio-hatch-0": {
       "frame": {
-        "x": 2,
-        "y": 120,
+        "x": 70,
+        "y": 178,
         "w": 32,
         "h": 32
       },
@@ -23,7 +23,7 @@
     "antonio-hatch-1": {
       "frame": {
         "x": 36,
-        "y": 86,
+        "y": 178,
         "w": 32,
         "h": 32
       },
@@ -42,10 +42,10 @@
     },
     "antonio-hatch-2": {
       "frame": {
-        "x": 70,
-        "y": 86,
+        "x": 2,
+        "y": 178,
         "w": 32,
-        "h": 32
+        "h": 34
       },
       "sourceSize": {
         "w": 76,
@@ -53,19 +53,19 @@
       },
       "spriteSourceSize": {
         "x": 22,
-        "y": 24,
+        "y": 22,
         "w": 32,
-        "h": 32
+        "h": 34
       },
       "rotated": false,
       "trimmed": true
     },
     "antonio-hatch-3": {
       "frame": {
-        "x": 2,
-        "y": 86,
+        "x": 70,
+        "y": 129,
         "w": 32,
-        "h": 32
+        "h": 40
       },
       "sourceSize": {
         "w": 76,
@@ -73,19 +73,19 @@
       },
       "spriteSourceSize": {
         "x": 22,
-        "y": 24,
+        "y": 16,
         "w": 32,
-        "h": 32
+        "h": 40
       },
       "rotated": false,
       "trimmed": true
     },
     "antonio-hatch-4": {
       "frame": {
-        "x": 72,
-        "y": 120,
+        "x": 38,
+        "y": 129,
         "w": 30,
-        "h": 30
+        "h": 43
       },
       "sourceSize": {
         "w": 76,
@@ -93,19 +93,19 @@
       },
       "spriteSourceSize": {
         "x": 23,
-        "y": 25,
+        "y": 12,
         "w": 30,
-        "h": 30
+        "h": 43
       },
       "rotated": false,
       "trimmed": true
     },
     "antonio-hatch-5": {
       "frame": {
-        "x": 36,
-        "y": 120,
+        "x": 2,
+        "y": 129,
         "w": 34,
-        "h": 31
+        "h": 47
       },
       "sourceSize": {
         "w": 76,
@@ -113,9 +113,9 @@
       },
       "spriteSourceSize": {
         "x": 21,
-        "y": 27,
+        "y": 11,
         "w": 34,
-        "h": 31
+        "h": 47
       },
       "rotated": false,
       "trimmed": true
@@ -123,9 +123,9 @@
     "antonio-hatch-6": {
       "frame": {
         "x": 44,
-        "y": 46,
+        "y": 70,
         "w": 38,
-        "h": 34
+        "h": 52
       },
       "sourceSize": {
         "w": 76,
@@ -133,9 +133,9 @@
       },
       "spriteSourceSize": {
         "x": 19,
-        "y": 27,
+        "y": 9,
         "w": 38,
-        "h": 34
+        "h": 52
       },
       "rotated": false,
       "trimmed": true
@@ -143,9 +143,9 @@
     "antonio-hatch-7": {
       "frame": {
         "x": 2,
-        "y": 46,
+        "y": 70,
         "w": 40,
-        "h": 38
+        "h": 57
       },
       "sourceSize": {
         "w": 76,
@@ -153,19 +153,19 @@
       },
       "spriteSourceSize": {
         "x": 18,
-        "y": 26,
+        "y": 7,
         "w": 40,
-        "h": 38
+        "h": 57
       },
       "rotated": false,
       "trimmed": true
     },
     "antonio-hatch-8": {
       "frame": {
-        "x": 2,
+        "x": 51,
         "y": 2,
         "w": 44,
-        "h": 42
+        "h": 62
       },
       "sourceSize": {
         "w": 76,
@@ -173,19 +173,19 @@
       },
       "spriteSourceSize": {
         "x": 16,
-        "y": 26,
+        "y": 6,
         "w": 44,
-        "h": 42
+        "h": 62
       },
       "rotated": false,
       "trimmed": true
     },
     "antonio-hatch-9": {
       "frame": {
-        "x": 48,
+        "x": 2,
         "y": 2,
         "w": 47,
-        "h": 40
+        "h": 66
       },
       "sourceSize": {
         "w": 76,
@@ -193,9 +193,9 @@
       },
       "spriteSourceSize": {
         "x": 14,
-        "y": 31,
+        "y": 5,
         "w": 47,
-        "h": 40
+        "h": 66
       },
       "rotated": false,
       "trimmed": true
@@ -226,6 +226,10 @@
           0
         ],
         [
+          "emerge",
+          0.15
+        ],
+        [
           "scatter",
           0.3
         ],
@@ -249,7 +253,7 @@
     "orientation": "radial",
     "size": {
       "w": 104,
-      "h": 154
+      "h": 214
     },
     "logical": {
       "w": 38,
