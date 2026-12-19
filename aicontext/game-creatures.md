@@ -278,7 +278,7 @@ Durante Frozen Blades, Rukia trava mana e se desloca entre os alvos. Cada invest
 
 Cada execução mantém a cadeia e o retorno em um `Lifetime`. Mudança de `gamestate`, descarte da rodada, destruição da personagem ou encerramento da cena cancelam o movimento pendente sem iniciar outro. Um golpe que encerra o combate interrompe os passos restantes do impacto. `Character.reset()` restaura a casa confirmada no tabuleiro.
 
-Auditoria de deslocamentos (GRI-193): Fandral e Silvia cancelam seus tweens na mudança de estado e no descarte da rodada. Helyna e Prowler's Claw usam `Creature.pounceToTarget`, que cancela na mudança de estado, morte ou destruição, sem vínculo direto com `onRoundDispose`. `Creature.dashTo` não cancela seu tween: há risco de movimento residual no clone descartado de Chichi e de movimento ou callback de dano tardio no Skeleton Assassin. Esses casos ficam para acompanhamento.
+Auditoria de deslocamentos por tween: Fandral e Silvia cancelam seus tweens na mudança de estado e no descarte da rodada. Helyna e Prowler's Claw usam `Creature.pounceToTarget`, que cancela na mudança de estado, morte ou destruição, sem vínculo direto com `onRoundDispose`. `Creature.dashTo` não cancela seu tween: há risco de movimento residual no clone descartado de Chichi e de movimento ou callback de dano tardio no Skeleton Assassin. Esses casos ficam para acompanhamento.
 
 Rukia mantém a animação corrente durante os dashes, sem mudar textura, origem ou corpo.
 
