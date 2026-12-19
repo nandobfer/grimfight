@@ -1,5 +1,11 @@
 # FX Rig 2D
 
+## Rokmora — Círculo das Estrelas (GRI-144)
+
+`rokmoraVisuals` reúne nove atlas. As estrelas têm paletas pré-renderizadas em violeta, âmbar e esmeralda para Canvas e WebGL. A carga mantém o anel violeta até a soltura, inclusive durante a troca de fase. As figuras de `parts/celestial.ts` ficam à esquerda do centro da órbita para deixar o rosto e o indicador de nível visíveis. A troca mistura duas figuras pelo progresso da transição e espalha estrelas reutilizáveis conforme o preset. Os segmentos entre astros orbitais são recalculados juntos. O desenho interno de cada figura tem coordenadas locais e partículas semeadas offline.
+
+`rokmora-star-flight` aponta para a direita; a origem fica no núcleo, com folga para a cauda à esquerda. A `Zone` mantém a física, e `postupdate` alinha sprite e luz. Em `rokmora-chalice-wave` a frente fica a 50 unidades do centro no quadro lógico de 120. `RokmoraChaliceWaveFx` converte esse raio pela resolução e amostra os quadros pelo contador de expansão. [Comparações e reprodução](evidence/gri-144/README.md).
+
 ## Silvia — Correntes da Matriarca (GRI-142)
 
 `silviaVisuals` reúne cinco atlas. A emissão (`source`) e o gancho (`hook`) acompanham as tangentes nas extremidades. O clipe `link` alterna as vistas frontal e de perfil **por índice do elo**, contando a partir do gancho. O comprimento acumulado da Bézier em `SilviaChainGeometry` determina quantos elos cabem e onde girar cada um. O selo da mão cobre a sobra. A trajetória muda a cada quadro; o metal conserva a escala.

@@ -1,0 +1,235 @@
+{
+  "frames": {
+    "rokmora-chalice-wave-0": {
+      "frame": {
+        "x": 110,
+        "y": 111,
+        "w": 106,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 106,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-1": {
+      "frame": {
+        "x": 110,
+        "y": 2,
+        "w": 106,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 6,
+        "w": 106,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-2": {
+      "frame": {
+        "x": 2,
+        "y": 111,
+        "w": 106,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 106,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 106,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 106,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-4": {
+      "frame": {
+        "x": 218,
+        "y": 2,
+        "w": 106,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 106,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-5": {
+      "frame": {
+        "x": 2,
+        "y": 220,
+        "w": 107,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 107,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-6": {
+      "frame": {
+        "x": 218,
+        "y": 111,
+        "w": 108,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 7,
+        "w": 108,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-7": {
+      "frame": {
+        "x": 219,
+        "y": 220,
+        "w": 106,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 106,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-chalice-wave-8": {
+      "frame": {
+        "x": 111,
+        "y": 220,
+        "w": 106,
+        "h": 106
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 120
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 106,
+        "h": 106
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-chalice-wave-0",
+      "rokmora-chalice-wave-1",
+      "rokmora-chalice-wave-2",
+      "rokmora-chalice-wave-3",
+      "rokmora-chalice-wave-4",
+      "rokmora-chalice-wave-5",
+      "rokmora-chalice-wave-6",
+      "rokmora-chalice-wave-7",
+      "rokmora-chalice-wave-8"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 9,
+      "fps": 13.846153846153845,
+      "loop": false,
+      "phases": [
+        [
+          "open",
+          0
+        ],
+        [
+          "fade",
+          0.6
+        ]
+      ],
+      "duration": 650.0000000000001
+    }
+  },
+  "meta": {
+    "id": "rokmora-chalice-wave",
+    "version": 1,
+    "seed": 1446,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 328,
+      "h": 328
+    },
+    "logical": {
+      "w": 120,
+      "h": 120
+    },
+    "uniqueFrames": 9
+  }
+}

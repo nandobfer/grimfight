@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "rokmora-star-charge-0": {
+      "frame": {
+        "x": 24,
+        "y": 2,
+        "w": 20,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 20,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-1": {
+      "frame": {
+        "x": 46,
+        "y": 2,
+        "w": 20,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 20,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-2": {
+      "frame": {
+        "x": 22,
+        "y": 24,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-3": {
+      "frame": {
+        "x": 42,
+        "y": 24,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-4": {
+      "frame": {
+        "x": 62,
+        "y": 24,
+        "w": 17,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 17,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-5": {
+      "frame": {
+        "x": 57,
+        "y": 44,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-6": {
+      "frame": {
+        "x": 21,
+        "y": 44,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-7": {
+      "frame": {
+        "x": 39,
+        "y": 44,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-8": {
+      "frame": {
+        "x": 2,
+        "y": 44,
+        "w": 17,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 17,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-9": {
+      "frame": {
+        "x": 68,
+        "y": 2,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-10": {
+      "frame": {
+        "x": 2,
+        "y": 24,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-star-charge-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 20,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 20,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-star-charge-0",
+      "rokmora-star-charge-1",
+      "rokmora-star-charge-2",
+      "rokmora-star-charge-3",
+      "rokmora-star-charge-4",
+      "rokmora-star-charge-5",
+      "rokmora-star-charge-6",
+      "rokmora-star-charge-7",
+      "rokmora-star-charge-8",
+      "rokmora-star-charge-9",
+      "rokmora-star-charge-10",
+      "rokmora-star-charge-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "rokmora-star-charge",
+    "version": 1,
+    "seed": 1444,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 88,
+      "h": 63
+    },
+    "logical": {
+      "w": 26,
+      "h": 26
+    },
+    "uniqueFrames": 12
+  }
+}

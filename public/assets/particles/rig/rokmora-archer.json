@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "rokmora-archer-0": {
+      "frame": {
+        "x": 50,
+        "y": 66,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-1": {
+      "frame": {
+        "x": 2,
+        "y": 34,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-2": {
+      "frame": {
+        "x": 50,
+        "y": 34,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-3": {
+      "frame": {
+        "x": 50,
+        "y": 98,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-5": {
+      "frame": {
+        "x": 98,
+        "y": 66,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-6": {
+      "frame": {
+        "x": 98,
+        "y": 34,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-7": {
+      "frame": {
+        "x": 98,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-8": {
+      "frame": {
+        "x": 2,
+        "y": 66,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-9": {
+      "frame": {
+        "x": 50,
+        "y": 2,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-10": {
+      "frame": {
+        "x": 2,
+        "y": 98,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "rokmora-archer-11": {
+      "frame": {
+        "x": 98,
+        "y": 98,
+        "w": 46,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 46,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "rokmora-archer-0",
+      "rokmora-archer-1",
+      "rokmora-archer-2",
+      "rokmora-archer-3",
+      "rokmora-archer-4",
+      "rokmora-archer-5",
+      "rokmora-archer-6",
+      "rokmora-archer-7",
+      "rokmora-archer-8",
+      "rokmora-archer-9",
+      "rokmora-archer-10",
+      "rokmora-archer-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "rokmora-archer",
+    "version": 1,
+    "seed": 1441,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 146,
+      "h": 130
+    },
+    "logical": {
+      "w": 56,
+      "h": 36
+    },
+    "uniqueFrames": 12
+  }
+}

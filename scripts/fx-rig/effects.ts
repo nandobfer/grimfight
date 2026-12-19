@@ -93,6 +93,12 @@ import { chainLink } from '../../assets-src/fx/silvia-chain-link/silvia-chain-li
 import { chainHook } from '../../assets-src/fx/silvia-chain-hook/silvia-chain-hook.fx.ts'
 import { chainContact } from '../../assets-src/fx/silvia-chain-contact/silvia-chain-contact.fx.ts'
 import { chainPulse } from '../../assets-src/fx/silvia-chain-pulse/silvia-chain-pulse.fx.ts'
+import { archer } from '../../assets-src/fx/rokmora-archer/rokmora-archer.fx.ts'
+import { dragon } from '../../assets-src/fx/rokmora-dragon/rokmora-dragon.fx.ts'
+import { chalice } from '../../assets-src/fx/rokmora-chalice/rokmora-chalice.fx.ts'
+import { orbitalStar, dragonStar, chaliceStar, chargedStar } from '../../assets-src/fx/rokmora-star/rokmora-star.fx.ts'
+import { starFlight } from '../../assets-src/fx/rokmora-star-flight/rokmora-star-flight.fx.ts'
+import { chaliceWave } from '../../assets-src/fx/rokmora-chalice-wave/rokmora-chalice-wave.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -153,4 +159,6 @@ export const effects = [
     smallFlask, largeFlask, smallBurst, largeBurst, maricuriGas,
     allyFlow, arcaneCore, arcaneMote, beamPulse, beamReceiver,
     chainSource, chainLink, chainHook, chainContact, chainPulse,
+    archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
+    dragonStar, chaliceStar, chargedStar,
 ]
