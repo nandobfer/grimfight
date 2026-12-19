@@ -65,6 +65,7 @@ export const necromancyVisuals = {
     drainPulse: new JsonAtlasEffectVisualDefinition("vital-drain-pulse", "fx-vital-drain-pulse", "flow"),
     drainReceiver: new JsonAtlasEffectVisualDefinition("vital-drain-receiver", "fx-vital-drain-receiver", "receiver"),
     souls: new JsonAtlasEffectVisualDefinition("soul-particles", "fx-soul-particles", "recovery"),
+    skull: new JsonAtlasEffectVisualDefinition("death-skull", "fx-death-skull", "death"),
 }
 export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
@@ -238,6 +239,9 @@ export const physicalImpactVisuals = {
     pool: new JsonAtlasEffectVisualDefinition('blood-pool', 'fx-blood-pool', 'settle'),
 }
 for (const visual of Object.values(physicalImpactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const feralThreatVisual = new JsonAtlasEffectVisualDefinition("feral-threat", "fx-feral-threat", "threat")
+EffectVisualRegistry.register(feralThreatVisual.textureKey, feralThreatVisual)
 
 export const artifactVisuals = {
     mana: new JsonAtlasEffectVisualDefinition('ludens-tempest', 'fx-ludens-tempest', 'burst'),

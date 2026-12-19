@@ -60,6 +60,24 @@ it("samples the current recipient at each tick and skips empty teams", () => {
     dot.expire()
 })
 
+it("emits once per cleric per death and keeps the bonus after interruption", () => {
+    const { unit, scene, addPlayer, souls } = setup()
+    const other = addPlayer(new Necromancer(scene, "other"), 80, 90)
+    const trait = new ClericTrait([unit.name])
+    trait.activeStage = trait.maxStage
+    for (const cleric of [unit, other, unit, other]) trait.applyModifier(cleric)
+    const before = unit.maxHealth
+    unit.team.emit("died", {})
+    unit.team.emit("died", {})
+    expect(souls.map(s => s.x)).toEqual([unit.x, other.x, unit.x, other.x])
+    const boosted = unit.maxHealth
+    expect(boosted).toBeGreaterThan(before)
+    for (const fx of souls) fx.emit("animationstop")
+    expect(unit.maxHealth).toBe(boosted)
+    trait.removeFrom(unit)
+    trait.removeFrom(other)
+})
+
 it("emits at the cleric for non-summoned allies only", () => {
     const { unit, souls } = setup()
     const trait = new ClericTrait([unit.name])

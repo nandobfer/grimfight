@@ -8,6 +8,10 @@ O círculo de mana tem origem central. `LudensTempestFx` ajusta o raio da arte a
 
 Os sprites ficam imóveis e usam a velocidade global. Conclusão, interrupção, destruição e shutdown liberam recursos. O descarte de rodada e `idle` encerram os efeitos comuns. Quando o bônus da Hydra já encerrou a luta, o cone nasce fora do grupo da rodada e ignora novos `idle`, com limite de segurança pelo relógio da cena. [Comparação em combate e reprodução](evidence/gri-152/README.md).
 
+## Traits (GRI-151)
+
+`necromancyVisuals.skull` reproduz `death-skull` uma vez no ponto da morte. Death Eater e Cleric compartilham `necromancyVisuals.souls` com Skeleton Drainer. `feralThreatVisual` registra o loop `feral-threat`; `FeralThreatFx` acompanha a criatura entre os eventos de entrada e saída da ameaça. A arte de `parts/trait-effects.ts` usa a paleta espectral de `vital-drain` e emissores determinísticos do exportador. [Comparações e medições](evidence/gri-151/README.md).
+
 ## Impactos físicos (GRI-150)
 
 `physicalImpactVisuals` fornece `blood-drop` e `bone-shard` como variantes independentes. O emissor escolhe o quadro no sorteio de textura do Phaser e orienta a arte pela velocidade inicial. `parts/physical-impact.ts` compartilha material e gotas entre o impacto e `blood-pool`; as lascas usam faces de fratura e o fragmento de `parts/necromancy.ts`. As cores estão na arte para funcionar também em Canvas.

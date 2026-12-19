@@ -1,7 +1,7 @@
 import { Character } from "../../creature/character/Character"
 import { calculateFeralStatBonus, isFeralThreatened } from "./formulas/FeralTraitFormulas"
 import { Trait } from "./Trait"
-import { combatNow } from "../CombatClock"
+import { FeralThreatFx } from "../../fx/FeralThreatFx"
 
 type TraitBoosts = "attackDamageMultiplier" | "attackSpeedMultiplier" | "healthMultiplier"
 
@@ -9,15 +9,7 @@ type FeralStage = Record<TraitBoosts, number> & {
     descriptionParams: string[]
 }
 
-type FeralThreatenedEffect = {
-    graphic: Phaser.GameObjects.Graphics
-    update: () => void
-    originalScaleX: number
-    originalScaleY: number
-    startedAt: number
-}
-
-const FERAL_THREATENED_SCALE_MULTIPLIER = 1.08
+export const FERAL_THREATENED_SCALE_MULTIPLIER = 1.08
 
 export class FeralTrait extends Trait {
     name = "Feral"
@@ -28,7 +20,7 @@ export class FeralTrait extends Trait {
     ])
 
     private threatenedCharacters = new WeakSet<Character>()
-    private threatenedEffects = new WeakMap<Character, FeralThreatenedEffect>()
+    private threatenedEffects = new WeakMap<Character, Phaser.GameObjects.Sprite>()
 
     constructor(comp: string[]) {
         super(comp)
@@ -50,7 +42,10 @@ export class FeralTrait extends Trait {
         scope.on(character, "died", updateThreatenedBonus)
         // The threatened visual belongs to this scope: a rebuilt trait instance (or the unit
         // going away) stops it even though only this instance knows about it.
-        scope.add(() => this.stopThreatenedEffect(character))
+        scope.add(() => {
+            this.stopThreatenedEffect(character)
+            this.threatenedCharacters.delete(character)
+        })
 
         this.updateThreatenedBonus(character, values)
     }
@@ -77,7 +72,6 @@ export class FeralTrait extends Trait {
 
         if (!threatened && applied) {
             this.removeThreatenedBonus(character, values)
-            this.stopThreatenedEffect(character)
             this.threatenedCharacters.delete(character)
         }
     }
@@ -104,65 +98,18 @@ export class FeralTrait extends Trait {
     private startThreatenedEffect(character: Character): void {
         if (this.threatenedEffects.has(character)) return
 
-        const graphic = character.scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD)
-        character.scene.perRoundFx.add(graphic)
-
-        const effect: FeralThreatenedEffect = {
-            graphic,
-            update: () => this.drawThreatenedEffect(character),
-            originalScaleX: character.scaleX,
-            originalScaleY: character.scaleY,
-            startedAt: combatNow(character.scene, character.scene.time.now),
-        }
-
-        this.threatenedEffects.set(character, effect)
-        character.setScale(effect.originalScaleX * FERAL_THREATENED_SCALE_MULTIPLIER, effect.originalScaleY * FERAL_THREATENED_SCALE_MULTIPLIER)
-        character.scene.events.on("update", effect.update)
-        this.drawThreatenedEffect(character)
+        character.traitScale = FERAL_THREATENED_SCALE_MULTIPLIER
+        character.setScale(character.scaleX * character.traitScale, character.scaleY * character.traitScale)
+        this.threatenedEffects.set(character, FeralThreatFx.play(character))
     }
 
     private stopThreatenedEffect(character: Character): void {
         const effect = this.threatenedEffects.get(character)
         if (!effect) return
 
-        character.scene.events.off("update", effect.update)
-        character.setScale(effect.originalScaleX, effect.originalScaleY)
-
-        if (effect.graphic.active) {
-            effect.graphic.destroy(true)
-        }
-
         this.threatenedEffects.delete(character)
-    }
-
-    private drawThreatenedEffect(character: Character): void {
-        const effect = this.threatenedEffects.get(character)
-        if (!effect?.graphic.active || !character.active) return
-
-        const elapsed = (combatNow(character.scene, character.scene.time.now) - effect.startedAt) / 1000
-        const pulse = Math.sin(elapsed * 12) * 0.5 + 0.5
-        const scale = Math.max(0.75, Math.abs(character.scaleX || character.scale || 1))
-        const x = character.x
-        const y = character.y - 18 * scale
-
-        effect.graphic.clear()
-        effect.graphic.setDepth(character.depth + 3)
-
-        effect.graphic.lineStyle(6 * scale, 0xff2a00, 0.2 + pulse * 0.1)
-        effect.graphic.strokeEllipse(x, y, 44 * scale + pulse * 8, 72 * scale + pulse * 10)
-        effect.graphic.lineStyle(2 * scale, 0xffd166, 0.45 + pulse * 0.2)
-        effect.graphic.strokeEllipse(x, y + 2 * scale, 30 * scale + pulse * 5, 54 * scale + pulse * 7)
-
-        for (let index = 0; index < 8; index++) {
-            const angle = elapsed * 3 + (index / 8) * Math.PI * 2
-            const radiusX = (22 + pulse * 5) * scale
-            const radiusY = (34 + pulse * 7) * scale
-            const sparkX = x + Math.cos(angle) * radiusX
-            const sparkY = y + Math.sin(angle) * radiusY
-            const alpha = 0.35 + pulse * 0.35
-
-            effect.graphic.fillStyle(index % 2 === 0 ? 0xff7a00 : 0xfff0a3, alpha)
-            effect.graphic.fillCircle(sparkX, sparkY, (1.5 + (index % 3) * 0.35) * scale)
-        }
+        character.setScale(character.scaleX / character.traitScale, character.scaleY / character.traitScale)
+        character.traitScale = 1
+        if (effect.active) effect.destroy()
     }
 }

@@ -1,6 +1,8 @@
 import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
 import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { bloodDrop } from '../../assets-src/fx/blood-drop/blood-drop.fx.ts'
+import { deathSkull } from '../../assets-src/fx/death-skull/death-skull.fx.ts'
+import { feralThreat } from '../../assets-src/fx/feral-threat/feral-threat.fx.ts'
 import { boneShard } from '../../assets-src/fx/bone-shard/bone-shard.fx.ts'
 import { bloodPool } from '../../assets-src/fx/blood-pool/blood-pool.fx.ts'
 import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
@@ -187,6 +189,7 @@ export const effects = [
     deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,
     slimeSplitSplash,
     bloodDrop, boneShard, bloodPool,
+    deathSkull, feralThreat,
     ludensTempest, titanicHydra,
 ]
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

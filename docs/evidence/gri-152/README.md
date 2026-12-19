@@ -44,6 +44,8 @@ As duas execuções coincidiram nos 31 eventos por renderizador e nas chamadas d
 
 Inventário global: 64.475.132 → 66.982.364 bytes (+2.507.232, 2,39 MiB). O conjunto global já ultrapassava 30 MiB; os dez atlas de `fireVisuals` continuam em 11.440.224 bytes. Nenhum outro PNG ou JSON de atlas mudou. `Preloader` delega ao registro. As duas passivas não tinham arquivos próprios de partículas. As buscas pelas chaves e caminhos das imagens avulsas encontraram `blood.png` no material de fumaça de `ParticleBurstPool` e `death_particles.png` em `DeathSkullFx` e `Xfx`. Nenhum arquivo legado removido. Ícones preservados.
 
+Na integração com a `main` (`2939bcec`), o inventário passou de 65.167.316 para 67.674.548 bytes RGBA. O incremento dos dois artefatos permanece em 2.507.232 bytes; os atlas `death-skull` e `feral-threat` da GRI-151 foram preservados byte a byte.
+
 ## Reprodução
 
 Execute `pnpm dev-nolog --port 18152 --strictPort` com a revisão correspondente a cada captura. Guarde o script desta versão separado da árvore de referência. No exemplo, `$OUT` é um diretório temporário absoluto com `playwright@1.65.1` instalado via `pnpm --dir "$OUT" add playwright@1.65.1`. Execute o comando Docker para cada `REV`: `before` e `solo-before` na base; `after`, `solo-after`, `angles`, `hud` e `trim` nesta revisão. Para repetir só um renderizador, acrescente a URL e `canvas` ou `webgl` após `"$REV"`. Execute os outros comandos uma vez ao final.
