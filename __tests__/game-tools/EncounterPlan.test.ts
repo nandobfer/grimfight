@@ -26,6 +26,7 @@ import { generateEncounter, planFloorEncounter } from "../../src/game/tools/Enco
 import { ENCOUNTER_BOSS_FLOOR_INTERVAL, ENCOUNTER_CR_TOLERANCE, ENCOUNTER_MAX_MONSTERS, encounterTargetCR, isBossFloor, planEncounter } from "../../src/game/tools/EncounterPlan"
 import { createCreatureScene } from "../support/creatureWorld"
 import { RNG } from "../../src/game/tools/RNG"
+import { computeCR } from "../../src/game/tools/ChallengeRating"
 
 void Game
 
@@ -37,7 +38,11 @@ describe("encounter planning from monster definitions", () => {
     it('returns the spare skeleton’s budget to the published classic group', () => {
         const rng = new RNG(1)
         vi.spyOn(rng, 'next').mockReturnValue(0.999)
-        const plan = planEncounter(8, rng, [MonsterRegistry.definition('skeleton')])
+        // Use the CR calibration profile so all eight equal shares fit without scaling.
+        const stats = () => ({ ...MonsterRegistry.definition('skeleton').stats(), ...MonsterRegistry.getBaseStats('skeleton') })
+        const skeleton = { name: 'skeleton', stats, challengeRating: computeCR(stats()) }
+        expect(skeleton.challengeRating).toBeCloseTo(1, 12)
+        const plan = planEncounter(8, rng, [skeleton])
         expect(plan.monsters).toHaveLength(ENCOUNTER_MAX_MONSTERS)
         const total = plan.monsters.reduce((sum, monster) => sum + monster.challengeRating, 0)
         expect(Math.abs(plan.targetCR - total)).toBeLessThanOrEqual(ENCOUNTER_CR_TOLERANCE)
