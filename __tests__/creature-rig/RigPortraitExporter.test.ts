@@ -51,13 +51,14 @@ describe("creature atlas exporter: portraits", () => {
         const inventory = join(root, INVENTORY_PATH)
         const inventoryBefore = readFileSync(inventory, "utf8")
 
-        // 1. Full export, redirected.
-        const written = exporter(publicDir, "--sheet", sheets)
+        // CI opts into a single real rig only for changes unrelated to the exporter.
+        const sample = process.env.RIG_PORTRAIT_SAMPLE === entry.name
+        const written = exporter(publicDir, "--sheet", sheets, ...(sample ? ["--only", entry.name] : []))
         expect(written.status, written.output).toBe(0)
         expect(readFileSync(inventory, "utf8")).toBe(inventoryBefore)
         expect(written.output).toContain("inventory skipped")
 
-        for (const character of CREATURE_RIGS.filter((rig) => rig.portraitPath)) {
+        for (const character of sample ? [entry] : CREATURE_RIGS.filter((rig) => rig.portraitPath)) {
             const file = join(publicDir, character.portraitPath!)
             expect(existsSync(file), character.portraitPath).toBe(true)
             const portrait = await decodePortrait(file)
