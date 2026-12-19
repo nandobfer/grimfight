@@ -48,6 +48,12 @@ import { nightedge } from './textiles/nightedge.ts'
 import { quicksilver } from './textiles/quicksilver.ts'
 import { rabadon } from './textiles/rabadon.ts'
 import { sunfire } from './textiles/sunfire.ts'
+import { titanresolve } from './protection/titanresolve.ts'
+import { adaptivehelm } from './protection/adaptivehelm.ts'
+import { crownguard } from './protection/crownguard.ts'
+import { protectorsvow } from './protection/protectorsvow.ts'
+import { evenshroud } from './protection/evenshroud.ts'
+import { steadfastheart } from './protection/steadfastheart.ts'
 
 export function registerRigs(...entries: Record<string, ItemRig>[]): Readonly<Record<string, ItemRig>> {
     const rigs: Record<string, ItemRig> = Object.create(null)
@@ -71,4 +77,5 @@ export const itemRigs = registerRigs(
     {gloves}, {thiefsgloves}, {jeweledgauntlet}, {handofjustice}, {sterak}, {seekersarmguard},
     {vest}, {bramblevest}, {gargoylestoneplate}, {warmog}, {spiritvisage}, {unendingdespair},
     {cloak}, {belt}, {nightedge}, {quicksilver}, {rabadon}, {sunfire},
+    {titanresolve}, {adaptivehelm}, {crownguard}, {protectorsvow}, {evenshroud}, {steadfastheart},
 )

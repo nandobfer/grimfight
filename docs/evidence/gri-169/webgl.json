@@ -1,0 +1,55 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "version": "159.0.8154.6",
+  "renderer": 2,
+  "state": "fighting",
+  "canMove": false,
+  "bagOpen": false,
+  "equipped": [
+    [
+      [
+        "titanresolve",
+        16
+      ],
+      [
+        "adaptivehelm",
+        16
+      ],
+      [
+        "crownguard",
+        16
+      ]
+    ],
+    [
+      [
+        "protectorsvow",
+        16
+      ],
+      [
+        "evenshroud",
+        16
+      ],
+      [
+        "steadfastheart",
+        16
+      ]
+    ],
+    [
+      [
+        "sword",
+        16
+      ],
+      [
+        "deathblade",
+        16
+      ],
+      [
+        "trinityforce",
+        16
+      ]
+    ]
+  ]
+}
