@@ -145,6 +145,8 @@ class MaricuriFlaskThrow {
             if (!this.detonated) {
                 this.detonated = true
                 this.onDetonate(this.point.x, this.point.y)
+                // This step ended priming. Render the break at age zero before advancing the spray.
+                return
             }
 
             this.burstElapsed += delta

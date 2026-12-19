@@ -82,8 +82,9 @@ it("clamps to the four arena corners without shifting the center to fit the gas"
         for (const y of [top, bottom]) {
             point.mockReturnValue({ x: x + (x === left ? -10 : 10), y: y + (y === top ? -10 : 10) })
             unit.castAbility()
+            const [flask] = live
             tick(detonation)
-            const [gas] = live
+            const gas = [...live].find((sprite) => sprite !== flask)!
             expect([gas.x, gas.y]).toEqual([x, y])
             tick(duration)
         }
@@ -148,7 +149,7 @@ it.each(Object.entries(MARICURI_RELEASE_POINTS))("launches from %s in world coor
     expect([...live][0].y).toBeCloseTo(hand!.y + 380)
 })
 
-it.each([maricuriVisuals.smallBurst, maricuriVisuals.largeBurst])("samples $id on the detonation step at 20 FPS and 2x", (burst) => {
+it.each([maricuriVisuals.smallBurst, maricuriVisuals.largeBurst])("shows $id breaking before dispersion at 20 FPS and 2x", (burst) => {
     const { unit, tick, live } = setup()
     if (burst === maricuriVisuals.smallBurst) unit.landAttack()
     else unit.castAbility()
@@ -162,9 +163,16 @@ it.each([maricuriVisuals.smallBurst, maricuriVisuals.largeBurst])("samples $id o
     tick(rawDelta, speed)
     expect(live.size).toBe(2)
     const { animations, clips } = fxTextures.get(burst.textureKey)!.customData
+    expect(setFrame).toHaveBeenLastCalledWith(burst.firstFrame)
+    setFrame.mockClear()
+    tick(rawDelta, speed)
+    expect(live.has(flask)).toBe(true)
     const index = Math.floor((rawDelta * speed * animations.play.length) / clips.play.duration)
     expect(index).toBeGreaterThan(0)
     expect(setFrame).toHaveBeenLastCalledWith(animations.play[index])
+    tick(rawDelta, speed)
+    expect(live.has(flask)).toBe(false)
+    expect(live.size).toBe(1)
 })
 
 it("deals the first Acid Flask damage only through the Dot on a live target at the center", () => {
