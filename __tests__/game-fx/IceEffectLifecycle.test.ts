@@ -77,6 +77,10 @@ it.each(["died", "destroy", "expire", "cancel"])("shares the forming prison unti
     const width = shell.scaleX
     events.emit("postupdate")
     expect([shell.x, shell.y, shell.depth, shell.scaleX]).toEqual([240, 275, 344, width])
+    target.scaleX = target.scaleY = 0.5
+    events.emit("postupdate")
+    expect(shell.scaleX).toBeCloseTo(width / 2)
+    expect(target.y - shell.y).toBeCloseTo((290 - 275) / 2)
     target.scaleX = target.scaleY = 1.4
     events.emit("postupdate")
     expect(shell.scaleX).toBeGreaterThan(width)

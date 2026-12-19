@@ -45,8 +45,9 @@ describe("Temporary effect lifecycle contracts", () => {
 
         it("registers both team and summon overlaps in the FxSprite collider cycle", () => {
             expect(source).not.toContain("physics.add.overlap")
-            expect(source).toContain("this.addOverlap(this.target.team,")
-            expect(source).toContain("this.addOverlap(this.target.team.minions,")
+            expect(source).toContain("const enemies = this.caster.getEnemyTeam()")
+            expect(source).toContain("this.addOverlap(enemies,")
+            expect(source).toContain("this.addOverlap(enemies.minions,")
         })
 
         it("expires on its own lifespan even when it hits nobody", () => {

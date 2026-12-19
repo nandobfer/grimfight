@@ -36,7 +36,10 @@ it.each(["skeleton", "skeleton_archer"])("cancels %s before impact even after th
     freeze.start()
     const mana = unit.mana
     resolveProjectiles()
-    expect(hit).toHaveBeenCalledOnce()
+    // An arrow already in flight still damages the victim, but cannot trigger
+    // post-attack passives on the immobilized archer. Melee landed before freeze.
+    expect(hero.health).toBeLessThan(health)
+    expect(hit).toHaveBeenCalledTimes(name === "skeleton_archer" ? 0 : 1)
     expect(unit.mana).toBe(mana)
 })
 

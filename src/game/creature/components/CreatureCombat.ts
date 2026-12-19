@@ -102,6 +102,8 @@ export class CreatureCombat {
     onHit(target: Creature | undefined) {
         const owner = this.owner
         target?.gainMana(target.manaOnHit)
+        // A projectile can arrive after its owner froze, including on this very hit.
+        if (owner.frozen) return
         owner.gainMana(owner.manaPerAttack)
         owner.emit("afterAttack", target)
     }

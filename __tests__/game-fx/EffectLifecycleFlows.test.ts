@@ -113,6 +113,7 @@ function createBlizzardScenario(speed: number, prepare?: (scene: FakeScene) => v
 
     const caster = Object.assign(new FakeUnit(scene), {
         abilityName: "Blizzard",
+        getEnemyTeam: () => enemies,
         stopChanneling: vi.fn(),
         calculateDamage: (value: number) => ({ value, crit: false }),
     })
