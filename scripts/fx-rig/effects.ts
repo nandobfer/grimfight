@@ -13,6 +13,7 @@ import { lightninghit } from "../../assets-src/fx/lightninghit/lightninghit.fx.t
 import { arrow } from "../../assets-src/fx/arrow/arrow.fx.ts"
 import { magicShield } from "../../assets-src/fx/magic-shield/magic-shield.fx.ts"
 import { darkSlash } from "../../assets-src/fx/dark-slash/dark-slash.fx.ts"
+import { darkCleave } from "../../assets-src/fx/dark-cleave/dark-cleave.fx.ts"
 import { magicCircle } from "../../assets-src/fx/magic-circle/magic-circle.fx.ts"
 import { froststrike } from "../../assets-src/fx/froststrike/froststrike.fx.ts"
 import { froststrikeWide } from "../../assets-src/fx/froststrike-wide/froststrike-wide.fx.ts"
@@ -79,6 +80,7 @@ export const effects = [
     magicShield,
     darkSlash,
     magicCircle,
+    darkCleave,
     froststrike,
     froststrikeWide,
     icespike,

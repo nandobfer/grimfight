@@ -82,6 +82,12 @@ O projétil reutiliza a haste de `parts/arrow.ts` com paleta metálica e peças 
 
 `soulKnifeVisual` registra `soul-knife` como `fx-soul-knife` para voo. A adaga aponta para a direita e ocupa um quadro lógico de 56 × 20 a 2×, com âncora (0,75; 0,5). O ciclo de 16 quadros a 30 FPS combina facetas, fio, núcleo pulsante e rastro semeado em `parts/psychic.ts`. O quadro zero também é a pose cravada, sem rastro. A rotação segue a velocidade e o círculo de contato permanece no eixo do mundo, independente da arte e de `fx-arrow`. [Comparações e reprodução](evidence/gri-123/README.md).
 
+## Onda de Clover (GRI-138)
+
+`assets-src/fx/dark-cleave/dark-cleave.fx.ts` compõe `parts/dark-cleave.ts` com a paleta e as lascas de `parts/necromancy.ts`. O gume convexo aponta para a direita em todos os quadros. O movimento percorre o gume e a face interna; as lascas e a esteira local dissipam para trás. A âncora assimétrica acompanha o quadro lógico inteiro, inclusive ao trocar de recorte.
+
+`necromancyVisuals.cleave` carrega `clover-dark-cleave` e compartilha a animação de voo. A duração do loop independe do alcance. `DarkCleave` continua orientando e movendo o sprite, varrendo os segmentos e encerrando o voo na primeira parede. O círculo Arcade para interceptação externa conserva o deslocamento medido no procedural. Ver [medição e comparações](evidence/gri-138/README.md).
+
 ## Necromancia (GRI-118)
 
 `necromancyVisuals` registra `dark-slash` (`dark_slash`, contato) e `magic-circle` (`magic_circle2`, invocação). Os dois usam peças de `assets-src/fx/parts/necromancy.ts`, variações semeadas offline, quadro lógico de 192 × 192 e reprodução única a 15 FPS. [Capturas e medições](evidence/gri-118/README.md).

@@ -12,7 +12,6 @@ vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaser
 vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: { preloadVisuals() {} } }))
 vi.mock("../../src/game/creature/monsters/MonsterRegistry", () => ({ MonsterRegistry: { preloadVisuals() {} } }))
 vi.mock("../../src/game/systems/Items/ItemRegistry", () => ({ ItemRegistry: { entries: () => [] } }))
-vi.mock("../../src/game/objects/Projectile/DarkCleave", () => ({ DarkCleave: { preload() {} } }))
 
 it("loads each electric atlas once and skips resident textures", () => {
     const resident = new Set<string>()
@@ -102,6 +101,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
     for (const [key, id] of [
         ...Object.values(poisonVisuals).map(v => [v.textureKey, v.id]), ["magic_shield", "magic-shield"],
         ["dark_slash", "dark-slash"], ["magic_circle2", "magic-circle"],
+        ["clover-dark-cleave", "dark-cleave"],
         ["fx-froststrike", "froststrike"], ["fx-froststrike-wide", "froststrike-wide"], ["fx-icespike", "icespike"],
         ["fx-freezing-nova", "freezing-nova"],
         ["fx-froststrike-rim", "froststrike-rim"], ["fx-snowball", "snowball"], ["fx-protective-frost", "protective-frost"],

@@ -57,6 +57,7 @@ export const lightningVisuals = {
 export const necromancyVisuals = {
     slash: new JsonAtlasEffectVisualDefinition("dark-slash", "dark_slash", "contact"),
     circle: new JsonAtlasEffectVisualDefinition("magic-circle", "magic_circle2", "summon"),
+    cleave: new JsonAtlasEffectVisualDefinition("dark-cleave", "clover-dark-cleave", "flight"),
 }
 export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),

@@ -13,6 +13,7 @@ vi.mock("../../src/game/objects/Projectile/Projectile", () => ({
         body = { setVelocity: vi.fn() }
         constructor(public scene: Game, public x: number, public y: number, public owner: Creature) { super() }
         setScale() { return this }
+        setCircle() { return this }
         setOrigin() { return this }
         setRotation(value: number) { this.rotation = value; return this }
         resetPipeline() { return this }
@@ -24,6 +25,7 @@ vi.mock("../../src/game/objects/Projectile/Projectile", () => ({
 }))
 
 import { DarkCleave } from "../../src/game/objects/Projectile/DarkCleave"
+import { CLOVER_DARK_CLEAVE_HIT_RADIUS } from "../../src/game/creature/classes/CloverDarkCleave"
 
 function makeEnemy(x: number) {
     return Object.assign(new EventEmitter(), { x, y: 14, active: true, canBeTargeted: true, takeDamage: vi.fn() })
@@ -39,7 +41,7 @@ function setup() {
         state: "fighting",
         walls: { getChildren: () => [{ body: { left: 220, right: 240, top: -100, bottom: 100 } }] },
         events: { on: vi.fn(), once: vi.fn(), off: vi.fn() },
-        time: { delayedCall: vi.fn(() => timer) },
+        time: { delayedCall: vi.fn((_delay: number, _callback: () => void) => timer) },
         perRoundFx: { add: vi.fn() },
     }
     const owner = Object.assign(new EventEmitter(), {
@@ -51,14 +53,75 @@ function setup() {
     })
     const slash = new DarkCleave(scene as unknown as Game, owner as unknown as Creature, { x: 0, y: 0 }, 0, 1)
     const update = scene.events.on.mock.calls[0][1] as () => void
-    const move = (x: number) => { slash.x = x; update.call(slash) }
+    const move = (x: number) => {
+        slash.x = x
+        update.call(slash)
+    }
     return { slash, move, owner, primary, second, minion, behindWall, timer, scene }
 }
 
 describe("DarkCleave flight", () => {
+    it("includes the exact lateral boundary and excludes the next fraction of a pixel", () => {
+        const { primary, second, move } = setup()
+        primary.y += CLOVER_DARK_CLEAVE_HIT_RADIUS
+        second.y = primary.y + 0.001
+        move(160)
+        expect(primary.takeDamage).toHaveBeenCalledOnce()
+        expect(second.takeDamage).not.toHaveBeenCalled()
+    })
+
+    it("stops immediately when the front already touches the wall", () => {
+        const { slash, owner, scene } = setup()
+        slash.destroy()
+        const shot = new DarkCleave(scene as unknown as Game, owner as unknown as Creature, { x: 210, y: 0 }, 0, 1)
+        expect(shot.active).toBe(false)
+        expect(shot.x).toBe(210)
+    })
+
+    it("visits the team before minions even on a long step, deduplicating both groups", () => {
+        const { owner, move, primary, second, minion, behindWall } = setup()
+        minion.x = 90
+        owner.getEnemyTeam = () => ({ getChildren: () => [second, primary, behindWall], minions: { getChildren: () => [primary, minion] } })
+        move(175)
+        move(0)
+        expect(owner.onHit.mock.calls.map(([target]) => target.x)).toEqual([120, 60, 90])
+    })
+
+    it("filters eligibility and stops at the projected corner even with reversed wall order", () => {
+        const { owner, scene, primary, second, minion, slash } = setup()
+        slash.destroy()
+        primary.active = false
+        second.canBeTargeted = false
+        minion.x = 60
+        minion.y = 74
+        scene.walls.getChildren = () => [220, 100].map((left) => ({ body: { left, right: left + 10, top: left, bottom: left + 10 } }))
+        const shot = new DarkCleave(scene as unknown as Game, owner as unknown as Creature, { x: 0, y: 0 }, Math.PI / 4, 1)
+        shot.setPosition(300, 300)
+        scene.events.on.mock.calls.at(-1)![1].call(shot)
+        expect(shot.x).toBeCloseTo(100 - 42 / Math.sqrt(2))
+        expect(shot.y).toBeCloseTo(shot.x)
+        expect(shot.active).toBe(false)
+        expect(owner.onHit).toHaveBeenCalledOnce()
+        expect(minion.takeDamage).toHaveBeenCalledOnce()
+    })
+
+    it.each(["shutdown", "timeout", "destroy"])("releases sweep and safety timer on %s", (reason) => {
+        const { owner, scene, slash, timer, move, primary } = setup()
+        if (reason === "shutdown") scene.events.once.mock.calls[0][1]()
+        else if (reason === "timeout") scene.time.delayedCall.mock.calls[0][1]()
+        else owner.emit("destroy")
+        move(80)
+        expect(primary.takeDamage).not.toHaveBeenCalled()
+        expect(timer.remove).toHaveBeenCalledOnce()
+        expect(owner.listenerCount("died")).toBe(0)
+        expect(scene.events.off).toHaveBeenCalledWith("postupdate", expect.any(Function), slash)
+    })
     it("pierces once per enemy and continues after the original target dies", () => {
         const { move, slash, primary, second, minion, owner } = setup()
-        primary.takeDamage.mockImplementation(() => { primary.active = false; primary.emit("died") })
+        primary.takeDamage.mockImplementation(() => {
+            primary.active = false
+            primary.emit("died")
+        })
         move(80)
         expect(primary.takeDamage).toHaveBeenCalledOnce()
         expect(slash.active).toBe(true)
