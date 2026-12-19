@@ -72,6 +72,11 @@ import { spectralImpact } from '../../assets-src/fx/edno-spectral-impact/edno-sp
 import { antonioEgg } from '../../assets-src/fx/antonio-egg/antonio-egg.fx.ts'
 import { antonioHatch } from '../../assets-src/fx/antonio-hatch/antonio-hatch.fx.ts'
 import { antonioAntling } from '../../assets-src/fx/antonio-antling/antonio-antling.fx.ts'
+import { allyFlow } from '../../assets-src/fx/dranho-ally-flow/dranho-ally-flow.fx.ts'
+import { arcaneCore } from '../../assets-src/fx/dranho-arcane-core/dranho-arcane-core.fx.ts'
+import { arcaneMote } from '../../assets-src/fx/dranho-arcane-mote/dranho-arcane-mote.fx.ts'
+import { beamPulse } from '../../assets-src/fx/dranho-beam-pulse/dranho-beam-pulse.fx.ts'
+import { beamReceiver } from '../../assets-src/fx/dranho-beam-receiver/dranho-beam-receiver.fx.ts'
 export const effects = [
     fireball,
     firehit,
@@ -128,4 +133,5 @@ export const effects = [
     whirlwind,
     spectralShield, spectralImpact,
     antonioEgg, antonioHatch, antonioAntling,
+    allyFlow, arcaneCore, arcaneMote, beamPulse, beamReceiver,
 ]

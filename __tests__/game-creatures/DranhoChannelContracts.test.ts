@@ -39,7 +39,7 @@ describe("Dranho channel source contracts", () => {
 
         expect(body).toMatch(/if \(this\.channeling\) \{\s*this\.stopChanneling\(\)/)
         expect(body).toContain("this.channel.reset()")
-        expect(body).toContain("this.channelGraphic.destroy()")
+        expect(body).toContain("this.channelFx?.destroy()")
     })
 
     it("refuses to draw the beam on an invalid target", () => {

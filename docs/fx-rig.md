@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+## Arcane Communion (GRI-143)
+
+`dranhoVisuals` compartilha os materiais de `parts/arcane.ts`. O glifo e o receptor acompanham as extremidades do canal. Os cristais seguem dos aliados para Dranho e as lanças de plasma percorrem os fios ofensivos na direção oposta. Desenhe ambos para a direita: `ArcanePath.sample` orienta as peças pela tangente da mesma curva quadrática usada no traço. O brilho está no atlas. `DranhoArcaneChannelFx` lê o tempo simulado entregue por `CreatureGroup`, acompanha a física em `postupdate` e libera o conjunto com `FxLifecycle` e `perRoundFx`. A duração dos loops é independente do dano. [Comparações e reprodução](evidence/gri-143/README.md).
+
 ## Antonio — Enxame Devorador (GRI-141)
 
 `antonioVisuals` registra `antonio-egg` (incubação), `antonio-hatch` (ruptura única) e `antonio-antling` (marcha à direita). As peças de `parts/antonio.ts` usam os gradientes de veneno e gotas semeadas na exportação. A posição dos ovos acompanha o hospedeiro em `postupdate`. A eclosão conserva as coordenadas do consumo e mostra uma formiga saindo da casca, desenhada no próprio atlas com as patas e a quitina da marcha. O enxame parte de Antonio. O perfil gráfico escala o limite de rupturas por ninhada via `particles.quantityScale`, inclusive durante a reprodução. Aumentar a qualidade só afeta as próximas rupturas. Os loops têm fases por índice e seguem a velocidade global das animações. [Reprodução e medições](evidence/gri-141/README.md).

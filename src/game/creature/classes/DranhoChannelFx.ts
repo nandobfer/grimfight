@@ -9,6 +9,46 @@ import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 /** The ally list used by the AP-flow decoration is refreshed at most this often. */
 export const DRANHO_ALLY_FLOW_REFRESH_MS = 250
 
+type Point = { x: number; y: number }
+
+/** Shared scratch curve for both the stroke and its moving atlas pieces. */
+export class ArcanePath {
+    readonly points: number[] = []
+    readonly point = { x: 0, y: 0 }
+    private cx = 0
+    private cy = 0
+
+    beam(from: Point, to: Point, plan: DranhoChannelFxPlan, i: number, time: number) {
+        const offset = (i - (plan.beamStrands - 1) / 2) * 9 + Math.sin(time * 0.025 + i * 2.31) * 10
+        this.write(from, to, 18, offset, 22 + (Math.sin(time * 0.012) + 1) * 5, plan.pathSteps)
+    }
+
+    ally(from: Point, to: Point, plan: DranhoChannelFxPlan, i: number) {
+        const distance = Math.hypot(to.x - from.x, to.y - 2 - from.y)
+        const offset = Math.min(52, Math.max(18, distance * 0.18)) * (i % 2 === 0 ? 1 : -1)
+        this.write(from, to, 20, offset, 12, Math.max(2, plan.pathSteps - 3))
+    }
+
+    private write(from: Point, to: Point, endOffset: number, offset: number, lift: number, steps: number) {
+        const y = from.y - 18,
+            end = to.y - endOffset
+        const dx = to.x - from.x,
+            dy = end - y
+        const distance = Math.max(1, Math.hypot(dx, dy))
+        this.cx = (from.x + to.x) * 0.5 - (dy / distance) * offset
+        this.cy = (y + end) * 0.5 + (dx / distance) * offset - lift
+        writeQuadraticPath(this.points, from.x, y, this.cx, this.cy, to.x, end, steps)
+    }
+
+    /** Sample position and return the forward tangent angle. */
+    sample(t: number) {
+        const p = this.points,
+            end = p.length - 2
+        quadraticPoint(p[0], p[1], this.cx, this.cy, p[end], p[end + 1], t, this.point)
+        return Math.atan2((1 - t) * (this.cy - p[1]) + t * (p[end + 1] - this.cy), (1 - t) * (this.cx - p[0]) + t * (p[end] - this.cx))
+    }
+}
+
 export interface DranhoChannelFxPlan {
     beamStrands: number
     beamLayers: number
@@ -68,7 +108,16 @@ export function writeQuadraticPath(
     return buffer
 }
 
-export function quadraticPoint(startX: number, startY: number, controlX: number, controlY: number, endX: number, endY: number, t: number, out: { x: number; y: number }) {
+export function quadraticPoint(
+    startX: number,
+    startY: number,
+    controlX: number,
+    controlY: number,
+    endX: number,
+    endY: number,
+    t: number,
+    out: { x: number; y: number }
+) {
     const inverse = 1 - t
     out.x = inverse * inverse * startX + 2 * inverse * t * controlX + t * t * endX
     out.y = inverse * inverse * startY + 2 * inverse * t * controlY + t * t * endY
