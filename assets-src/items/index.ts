@@ -28,6 +28,12 @@ import { morello } from './relics/morello.ts'
 import { manazane } from './relics/manazane.ts'
 import { dawncore } from './relics/dawncore.ts'
 import { innervatinglocket } from './relics/innervatinglocket.ts'
+import { gloves } from './gauntlets/gloves.ts'
+import { thiefsgloves } from './gauntlets/thiefsgloves.ts'
+import { jeweledgauntlet } from './gauntlets/jeweledgauntlet.ts'
+import { handofjustice } from './gauntlets/handofjustice.ts'
+import { sterak } from './gauntlets/sterak.ts'
+import { seekersarmguard } from './gauntlets/seekersarmguard.ts'
 
 export const itemRigs: Readonly<Record<string, ItemRig>> = {
     sword, deathblade, trinityforce,
@@ -37,4 +43,5 @@ export const itemRigs: Readonly<Record<string, ItemRig>> = {
     rod, archangelstaff, voidstaff, ludenstempest,
     tear, bluebuff, redbuff, talismanofascension, ionicspark,
     morello, manazane, dawncore, innervatinglocket,
+    gloves, thiefsgloves, jeweledgauntlet, handofjustice, sterak, seekersarmguard,
 }

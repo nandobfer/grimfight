@@ -83,3 +83,10 @@ Em `assets-src/items/relics/`, a primeira peça reúne a estrutura física em to
 - `rig/grimoires.ts`: `grimoire(cover, trim, fan)` combina capa, lombada, ferragens e fecho. `fan` desloca a borda de cada página em relação à anterior.
 - `rig/relics.ts`: `enamelSpindle(length, trim)` dimensiona o eixo esmaltado com faces de `facet`. `solarArc(span, bend, metal)` controla meia largura e altura do arco; combine uma cópia girada em 180° e mantenha espaço livre ao redor do núcleo. `pendant(radius, rim, metal)` combina elo e `bezel`, com centro do aro em `(0, 9)`.
 - `rig/settings.ts`: `jewel(width, height, stone, metal)` envolve um `prism` de meia largura e meia altura especificadas. Por exemplo, `enamelSpindle(111, 'gold') + jewel(12, 18, 'frost', 'gold')` compõe o corpo de Manazane. O pingente desloca o engaste e `core` juntos até o centro do aro.
+
+## Luvas e manoplas — GRI-166
+
+Em `assets-src/items/gauntlets/`, situe o pulso na origem local, com os dedos em −Y e o antebraço em +Y. Reserve `parts[0]` para a estrutura física. Aplique a pose do conjunto também aos brilhos das camadas seguintes. Veja [comparativo e capturas](evidence/gri-166/README.md).
+
+- `rig/hands.ts`: `palm(width, height, wrist, material)` recebe largura da mão, altura e meia largura do pulso. `finger(length, radius, bend, material, rim)` articula dois segmentos, com flexão em graus e reflexo lateral. Para afastar o polegar, gire o dedo inteiro na base: `at(-14, -9, -72, finger(32, 5.4, 5, 'obsidian', '#fff0ff'))`.
+- `rig/gauntlets.ts`: `cuff(top, bottom, length, shell, trim)` recebe meias larguras inicial e final, comprimento e materiais do corpo e da borda. Aumente o comprimento para formar uma braçadeira. Sobreponha `plate(w, h, metal)` (meia largura e altura) e encaixe `claw(length, hook)` com desvio lateral da ponta em unidades locais.
