@@ -30,7 +30,7 @@ describe("hydrateOrDiscard", () => {
 
 describe("drag end outcome", () => {
     it.each(["mouseup", "touchend", "pointerup", "pointercancel", "touchcancel", "blur", "unknown"])("consumes %s over a merchant only once", type => {
-        const host = { isIdle: () => true, clearFeedback: vi.fn(), restorePresence: vi.fn(), returnToBoard: vi.fn(), notifyCancelled: vi.fn() }
+        const host = { isIdle: () => true, suspendPhysics: vi.fn(), clearFeedback: vi.fn(), restorePresence: vi.fn(), returnToBoard: vi.fn(), notifyCancelled: vi.fn() }
         const session = new DragSession(host)
         session.start()
         const voluntary = ["mouseup", "touchend", "pointerup"].includes(type)
@@ -38,6 +38,8 @@ describe("drag end outcome", () => {
         expect(session.end({ cancelled: false })).toBe("ignore")
         expect(host.returnToBoard).toHaveBeenCalledTimes(voluntary ? 0 : 1)
         expect(host.clearFeedback).toHaveBeenCalledOnce()
+        expect(host.suspendPhysics).toHaveBeenCalledOnce()
+        expect(host.restorePresence).toHaveBeenCalledOnce()
     })
     it("treats cancel, blur and hidden-tab endings as cancelled, releases as real drops", () => {
         for (const type of ["pointercancel", "touchcancel", "blur", "visibilitychange"]) {

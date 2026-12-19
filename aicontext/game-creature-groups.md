@@ -70,6 +70,10 @@ DTOs do bench nunca carregam equipamento (`BenchDto.toBenchDto`). `save`, `load`
 
 A loja inteira fica fechada em `fighting`: `buy`, o reroll pago (`shuffle(false)`) e `sell` são recusados e retornam `false`; o refresh gratuito das recompensas acontece depois que a cena volta a `idle`. [A compra](game-preparation-ui.md) impede compra de item já vendido, valida saldo e destino explícito, confirma a entrada na casa escolhida ou na reserva e só então cobra e marca a oferta vendida, tudo numa única gravação por chave. Uma oferta cujo id já pertence a uma unidade do board ou do bench (por exemplo, reexibida após recarregar um save antigo) é marcada como vendida sem cobrar.
 
+`CharacterStore.plan` usa `purchasePlacement` para decidir o destino efetivo antes de cobrar. Só uma casa aliada livre permite redirecionar a compra para a reserva. Vale a capacidade anterior à compra, mesmo que o nível do recruta aumentasse o limite. A reserva recebe a compra sem coordenadas de invocação; fusões continuam em `Bench`, preservando a posição do sobrevivente em campo.
+
+Durante a preparação, `DragSession` suspende o corpo Arcade da unidade arrastada. Sprite, barras e selo atravessam as paredes sobre o pátio, mantendo as coordenadas confirmadas até a soltura. Pausa, cancelamento, reenquadramento e início do combate encerram o gesto e restauram a física. Eventos tardios não confirmam operações.
+
 `sell` só aceita unidades que estão no time e fora de merge; numa única gravação, reembolsa pela regra atual da loja, devolve itens permanentes à bolsa, destrói o personagem vendido, reseta o time, remove do bench e salva o board. `getMatchingCharacter` procura ofertas equivalentes ignorando itens vendidos e o próprio item.
 
 ## Fixes

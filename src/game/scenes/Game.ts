@@ -666,7 +666,7 @@ export class Game extends Scene {
     }
 
     onPause() {
-        this.preparation?.cancel()
+        this.cancelPendingDrags()
         this.game.pause()
         EventBus.emit("open-menu")
     }
