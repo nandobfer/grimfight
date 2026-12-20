@@ -3,7 +3,8 @@ import { cellRect, scrollbarGeometry, type Rect } from "../../Items/InventoryBag
 
 export const rect = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height })
 export function inventoryLayout(w: number, h: number, shop: boolean, scroll: number) {
-    const stacked = w < 620 && h >= 540
+    // Without the merchant, one row and the compact inspector fit in less usable height.
+    const stacked = w < 620 && h >= (shop ? 540 : 460)
     const compact = h < 585 || (stacked && h < 740)
     const top = stacked ? 148 : 54
     const width = Math.min(compact && !stacked ? 274 : 338, w - 20)

@@ -56,6 +56,15 @@ it.each([
     }
 })
 
+it.each([460, 522, 539, 540])("reserva o topo da mochila com %i px úteis em retrato", (height) => {
+    const { stacked, bag, info } = inventoryLayout(390, height, false, 0)
+    expect(stacked).toBe(true)
+    expect(bag.y).toBeGreaterThanOrEqual(48 + 96)
+    expect(info.y).toBeGreaterThan(bag.y + bag.height)
+    expect(info.height).toBeGreaterThanOrEqual(100)
+    expect(info.y + info.height).toBeLessThanOrEqual(height)
+})
+
 it("conserva a identidade individual e invalida a seleção retirada remotamente", () => {
     const m = create()
     m.sync(snapshot())

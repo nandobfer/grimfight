@@ -247,6 +247,7 @@ export class AdventureInventoryHud {
         }
         this.feedback.setPosition(this.width / 2, this.height - 34).setScale(Math.min(1, (this.width - 20) / this.feedback.width))
         if (!open) {
+            this.scene.game.canvas.removeAttribute("data-stacked-inventory")
             if (!this.icon.visible || this.opened) this.cancel()
             if (!available) {
                 this.stopFlight()
@@ -266,6 +267,7 @@ export class AdventureInventoryHud {
             this.root.sendToBack(this.panel.root)
         }
         const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll))
+        this.scene.game.canvas.toggleAttribute("data-stacked-inventory", l.stacked)
         m.scroll = l.first
         this.panel.draw(l, m, v, this.send)
         this.icon.setPosition(l.bag.x + 25, l.bag.y + 22).setDisplaySize(40, 40)
@@ -488,6 +490,7 @@ export class AdventureInventoryHud {
         this.clearTip()
     }
     dispose() {
+        this.scene.game.canvas.removeAttribute("data-stacked-inventory")
         this.abort.abort()
         this.cancel()
         this.stopFlight()
