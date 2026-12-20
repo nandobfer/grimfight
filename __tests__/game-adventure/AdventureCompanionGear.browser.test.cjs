@@ -11,8 +11,6 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
         w.inventory.push({ id: "i301", key: "sword" })
         s.economy.changed()
         const u = s.formation.npc.get(1).unit
-        u.minDamageMultiplier = u.maxDamageMultiplier = 1
-        u.critChance = -1
         u.attackLocked = u.moveLocked = u.manaLocked = true
         const target = (window.victim = s.enemyTeam.getChildren().find((e) => e.name === "skeleton"))
         target.attackLocked = target.moveLocked = target.manaLocked = true
@@ -38,6 +36,9 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
             const hp = v.health,
                 time = s.combatClock.nowMs
             u.target = v
+            // Equipment rebuilds attributes between the three comparisons.
+            u.minDamageMultiplier = u.maxDamageMultiplier = 1
+            u.critChance = -1
             u.onAttackLand("normal", v)
             const number = s.children.list.find((o) => o.front && o.visible && !shown.has(o) && o.alpha > 0 && Math.abs(o.x - v.x) <= 2 && o.y < v.y)
             const fx = particles().filter(
@@ -86,23 +87,28 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
     await p.getByRole("button", { name: /Confirmar troca.*Chão: 1/i }).click()
     await wait(p, () => !s.formation.npc.has(1) && ec.market.ground.some((d) => d.item?.id === "i301"))
     await shot(p, "devolucao")
+    const excess = Array.from({ length: 256 }, (_, index) => ({ id: `i${500 + index}`, key: "belt" }))
     const verify = async () => {
-        await wait(p, () => window.s?.floor === 2 && !s.loading && window.ec?.market)
+        await p.waitForFunction(() => window.s?.floor === 2 && !s.loading && window.ec?.market, null, { timeout: 90000 })
         const copies = await p.evaluate(() => {
             const a = s.economy.authority
             return {
                 ground: a.market.ground.filter(d => d.item).map(d => d.item),
+                pending: a.pendingReturns(),
                 held: [...ec.wallet.inventory, ...ec.wallet.equipped, ...Object.values(ec.companions).flatMap(n => n.equipped)].map(i => i.id),
                 reserved: a.reserved.has("i301"),
             }
         })
-        assert.deepEqual(copies.ground, [{ id: "i301", key: "sword" }])
+        assert.deepEqual(copies.pending, [{ id: "i301", key: "sword" }, ...excess])
+        assert.ok(copies.ground.length > 0 && copies.ground.length < copies.pending.length)
+        assert.deepEqual(copies.ground, copies.pending.slice(0, copies.ground.length))
         assert.ok(copies.reserved && !copies.held.includes("i301"))
     }
-    await p.evaluate(() => {
+    await p.evaluate(items => {
+        for (const item of items) s.economy.authority.dropCopy(item, h)
         s.economy.authority.put({kind: "item", item: {id: "i302", key: "belt"}}, h)
         s.expedition.descend(2)
-    })
+    }, excess)
     await verify()
     await p.reload({ waitUntil: "domcontentloaded" })
     await p.evaluate(async () => {
@@ -112,4 +118,13 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
     })
     for (const name of ["Jogar", "Aventura", /Continuar sozinho/i]) await p.getByRole("button", { name, exact: true }).click()
     await verify()
+    const count = await p.evaluate(() => {
+        const a = s.economy.authority
+        a.players.get("local").inventory.pop()
+        s.economy.submit({op: "use", id: a.market.ground[0].id})
+        return a.market.ground.length
+    })
+    await wait(p, () => ec.wallet.inventory.some(i => i.id === "i301"))
+    assert.deepEqual(await p.evaluate(() => s.economy.authority.pendingReturns()), excess)
+    assert.deepEqual(await p.evaluate(() => ec.market.ground.map(d => d.item)), excess.slice(0, count))
 })

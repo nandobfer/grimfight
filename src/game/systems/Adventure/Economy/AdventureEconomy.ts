@@ -45,6 +45,8 @@ export class AdventureEconomy {
     private serial = 0
     private potionSerial = 0
     private reserved = new Set<string>()
+    private entryQueue: Copy[] = []
+    private entryHead?: string
     revision = 0
     constructor(
         readonly loot: AdventureLoot,
@@ -93,6 +95,28 @@ export class AdventureEconomy {
     }
     dropCopy(item: Copy, point: Point) {
         this.put({ kind: "item", item, returned: true }, point)
+    }
+    restoreReturns(player: string, pending: Copy[], dismissed: Copy[], access: Access) {
+        const bag = this.players.get(player)!.inventory
+        const room = economy.capacity - bag.length
+        this.reserve({ inventory: pending, equipped: dismissed })
+        bag.push(...dismissed.slice(0, room))
+        const items = [...pending, ...dismissed.slice(room)]
+        for (const [index, item] of items.entries()) {
+            const point = access.place(access.position, this.market.ground)
+            if (!point) {
+                // Refill the closest spot on pickup. The spawn itself is walkable even in a crowded entrance.
+                if (!index) this.dropCopy(item, access.position)
+                this.entryHead = items[0].id
+                this.entryQueue = items.slice(Math.max(1, index)).reverse()
+                break
+            }
+            this.dropCopy(item, point)
+        }
+    }
+    pendingReturns() {
+        const visible = this.market.ground.flatMap((d) => d.kind === "item" && d.returned ? [d.item] : [])
+        return [...visible, ...this.entryQueue.slice().reverse()].map(({ id, key }) => ({ id, key }))
     }
     private put(drop: Drop, point: Point) {
         this.market.ground.push({ id: "drop:" + ++this.serial, ...drop, x: point.x, y: point.y })
@@ -154,6 +178,11 @@ export class AdventureEconomy {
             if (full) return "Mochila cheia."
             m.ground.splice(m.ground.indexOf(d), 1)
             p.inventory.push(d.item)
+            if (d.item.id === this.entryHead) {
+                const next = this.entryQueue.pop()
+                this.entryHead = next?.id
+                if (next) this.dropCopy(next, d)
+            }
             return ok("Item coletado")
         }
         if (panel !== "bag" && panel !== "shop") return "Abra a mochila."

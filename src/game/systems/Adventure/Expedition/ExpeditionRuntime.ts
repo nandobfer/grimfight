@@ -294,9 +294,7 @@ export class ExpeditionRuntime {
                     owner: this.party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
                 })),
             )
-            saved.returns = this.economy.authority!.market.ground.flatMap((d) =>
-                d.kind === "item" && d.returned ? [{ id: d.item.id, key: d.item.key }] : [],
-            )
+            saved.returns = this.economy.authority!.pendingReturns()
             new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
             this.roster.saved = saved
         } catch {

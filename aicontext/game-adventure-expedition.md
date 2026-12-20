@@ -16,4 +16,4 @@ Após o preload, antes de criar o primeiro andar retomado, `AdventureScene` conf
 
 As prévias usam chaves distintas da partida comum. As chaves da Torre não participam desse fluxo. A interface publica intenções de voto e de prévia pelo EventBus e recebe o estado em `adventure-view`.
 
-As peças devolvidas por dispensa ou substituição que ainda estão no chão passam para `Save.returns` na descida. A entrada reserva os mesmos IDs e posiciona as peças junto das novas devoluções. A coleta encerra a pendência; saque comum e descartes voluntários continuam no andar de origem. Saves sem `returns` não têm pendências.
+`Save.returns` guarda as devoluções ainda no chão e as que aguardam espaço na entrada. A autoridade reserva todos os IDs e coloca as peças que couberem. Quando falta espaço, a coleta da primeira peça libera a próxima na mesma posição. Se nenhum ponto estiver livre, a primeira peça aparece no ponto de chegada do anfitrião. A fila só avança após coleta efetiva. Saque comum e descartes voluntários continuam no andar de origem. Saves sem `returns` não têm pendências. Durante o andar, substituir um NPC ainda exige espaço para toda a devolução.

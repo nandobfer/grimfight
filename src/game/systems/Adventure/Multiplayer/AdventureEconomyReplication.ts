@@ -101,12 +101,15 @@ export class AdventureEconomyReplication {
     register(u: Creature, id: string, strong: boolean) {
         this.sources.set(u, { id, source: strong ? "strong" : "common" })
     }
-    returnEquipment(p: Participant, gear: AdventureCompanionEquipment, pending: Copy[] = []) {
+    restoreReturns(pending: Copy[], dismissed: Copy[]) {
+        this.authority!.restoreReturns(this.local.encounter.playerId, pending, dismissed, this.access(this.local.unit))
+    }
+    returnEquipment(p: Participant, gear: AdventureCompanionEquipment) {
         const a = this.authority!,
             bag = a.players.get(p.encounter.playerId)!.inventory
-        const plan = gear.plan(bag, a.market.ground, this.access(p.unit), pending)
+        const plan = gear.plan(bag, a.market.ground, this.access(p.unit))
         if (!plan) return false
-        a.reserve({ inventory: pending, equipped: gear.equipped })
+        a.reserve({ inventory: [], equipped: gear.equipped })
         bag.push(...plan.returned)
         for (const d of plan.drops) if (d.kind === "item") a.dropCopy(d.item, d)
         gear.equipped = []

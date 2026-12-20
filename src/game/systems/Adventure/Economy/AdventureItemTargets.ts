@@ -26,7 +26,7 @@ export function potionTarget(game: Game, party: AdventureParty, x: number, y: nu
         const hint = amount ? `Curar ${allyLabel(u.name, u.id)} · +${Math.ceil(amount)} PV` : u.active && u.health > 0 ? "Vida cheia" : "Aliado caído"
         result = { id: u.id, left, top, radius, hint, valid: !!amount, visible: u.visible }
     }
-    // null blocks the gesture on an enemy; undefined leaves an occupied bag slot available for a swap.
+    // A nearer enemy or a tie blocks the map gesture.
     if (!portrait) {
         for (const enemy of game.enemyTeam.getChildren()) {
             if (!enemy.active || !enemy.visible || enemy.alpha <= 0) continue

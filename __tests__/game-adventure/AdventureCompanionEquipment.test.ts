@@ -50,14 +50,28 @@ it("reserva espaço para a devolução inteira antes de alterar a formação", (
     expect(plan.drops).toMatchObject([{ item: { id: "i2" } }])
     expect(gear.plan([], [], access)?.drops).toEqual([])
 })
-it("reserva o chão da entrada para pendências e excedentes de dispensas na retomada", () => {
-    const pending = [{ ...item, id: "i3" }]
-    const gear = new AdventureCompanionEquipment([item, { ...item, id: "i2" }])
-    const bag = Array(economy.capacity - 1).fill({ key: "bow", id: "i4" })
-    const plan = gear.plan(bag, [], { ...access, place: (_, ground) => ({ x: ground.length, y: 1 }) }, pending)!
-    expect(plan.returned).toEqual([item])
-    expect(plan.drops).toMatchObject([{ x: 0, item: pending[0] }, { x: 1, item: { id: "i2" } }])
-    expect(gear.plan(bag, [], { ...access, place: (_, ground) => ground.length ? undefined : access.position }, pending)).toBeUndefined()
-    expect(gear.equipped).toHaveLength(2)
-    expect(pending).toHaveLength(1)
+it.each([0, 1, 2])("recupera todas as devoluções com %i posições livres na entrada", (spaces) => {
+    const a = new AdventureEconomy(loot, new Map(), ["host"])
+    const bag = a.players.get("host")!.inventory
+    bag.push(...Array.from({ length: economy.capacity - 1 }, (_, i) => ({ key: "bow", id: `i${100+i}` })))
+    const pending = [{ ...item, id: "i3" }, { ...item, id: "i4" }]
+    const extra = { ...item, id: "i2" }
+    a.restoreReturns("host", pending, [item, extra], {
+        ...access, place: (_, ground) => ground.length < spaces ? { x: ground.length, y: 1 } : undefined,
+    })
+    expect(bag.at(-1)).toEqual(item)
+    expect(a.pendingReturns()).toEqual([...pending, extra])
+    expect(a.market.ground).toHaveLength(Math.max(1, spaces))
+    const first = a.market.ground[0]
+    const use = (seq: number, id: string) => a.run("host", seq, { op: "use", id }, access)
+    expect(use(1, first.id)).toContain("cheia")
+    expect(a.pendingReturns()).toEqual([...pending, extra])
+    bag.splice(0, 3)
+    use(2, first.id)
+    use(3, first.id)
+    expect(a.pendingReturns()).toEqual([pending[1], extra])
+    use(4, a.market.ground[0].id)
+    use(5, a.market.ground[0].id)
+    expect(a.pendingReturns()).toEqual([])
+    expect(bag.slice(-3)).toEqual([...pending, extra])
 })
