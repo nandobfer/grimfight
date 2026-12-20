@@ -1,5 +1,7 @@
 # Preparação da rodada
 
+Na loja, `PreparationHud` resolve `offerHighlight` ao sincronizar as ofertas. A posse considera o nome no time ou em toda a reserva, inclusive recolhida. A fusão tem precedência e vem de `Bench.wouldLevelUp`; o mesmo estado comanda a seta no preço e o desenho. O saldo só afeta preço e moeda. `StoreOfferHighlightVisual` desenha o círculo e o halo atrás da figura, com pulsação exclusiva da fusão. `highlightGeometry` usa o `PlaceRect` projetado. A caminhada oculta as camadas e encerra o tween; a chegada sincroniza pelo estado atual. Vendidos e taverna ficam sem o componente.
+
 O pátio compacto separa a escala da figura da área de toque. `PlaceRect` ancora a sombra e a figura pelos pés e reserva espaço para a identificação dentro do alvo. `market` e `reserve` incluem os intervalos entre as figuras. A venda abrange também os lugares vendidos. O piso da loja só aceita vendas com o grupo aberto e sem transição. `PreparationHud.targetAt` consulta a interface, inventário, controles, fachadas e pisos antes de liberar a grade. O mesmo destino orienta o realce e a soltura.
 
 Em paisagem baixa, o pátio usa a largura lateral e reserva espaço próprio para a silhueta acima das legendas. Quando só cabe uma fileira, o sino fica acima da loja e o estandarte permanece entre as fachadas. Ao retomar a partida, `CharacterStore.load` limita as ofertas válidas à capacidade do sorteio, preservando ordem e lugares vendidos, e persiste o reparo antes da apresentação.

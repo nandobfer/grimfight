@@ -10,6 +10,7 @@ import { isStoreRerollDisabled, shouldShowStoreReroll } from "./storeRerollButto
 import { preparationLayout, center, inside, type Court, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
 import { courtyard } from "../../systems/Arena/ArenaPreparationComposition"
 import { CourtyardGroup, inscription, type Place } from "./CourtyardGroup"
+import { offerHighlight } from './StoreOfferHighlight'
 
 const changes = ["characters-change", "gold-change", "character-store", "character-bench"]
 export type PreparationTarget = "store" | "bench" | "block" | undefined
@@ -274,16 +275,15 @@ export class PreparationHud {
         const offers: Place[] = this.store.isOpen
             ? team.store.items.map(({ character: dto, sold, cost }, i) => {
                   const match = !sold && team.bench.wouldLevelUp(dto.name, dto.level, dto.id).wouldLevelUp
-                  const owned = team.bench.characters.some((u) => u.name === dto.name) || team.getChildren().some((u) => u.name === dto.name)
+                  const highlight = offerHighlight(dto.name, sold, match, team.getChildren(), team.bench.characters)
                   return {
                       key: dto.id + (sold ? ":sold" : ""),
                       rect: l.offers[i],
                       dto,
                       sold,
-                      match,
-                      owned,
+                      highlight,
                       poor: cost > s.playerGold,
-                      sub: `${cost}${match ? " ↑" : ""}`,
+                      sub: `${cost}${highlight === 'merge' ? " ↑" : ""}`,
                       tap: () => this.inspect("store", dto),
                   }
               })
