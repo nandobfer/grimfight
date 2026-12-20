@@ -46,7 +46,11 @@ function hero() {
     const { scene } = createCreatureScene({ state: "fighting", events: new Phaser.Events.EventEmitter(), combatClock: { nowMs: 0 } })
     const u = CharacterRegistry.create("maximus", scene, "a")
     u.refreshStats()
-    Object.assign(scene, { onHitFx: vi.fn(), enemyTeam: { getChildren: () => [] }, playerTeam: { contains: () => true, damageChart: { plotHealing: vi.fn() } } })
+    Object.assign(scene, {
+        onHitFx: vi.fn(),
+        enemyTeam: { getChildren: () => [] },
+        playerTeam: { contains: () => true, damageChart: { plotHealing: vi.fn() } },
+    })
     return u
 }
 it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
@@ -68,7 +72,48 @@ it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
     loot.stock()
     expect(loot.roll("strong", "one")).toEqual(before)
 })
-it("reserva ouro integral; baú, morte e disputa não duplicam a recompensa", () => {
+it("aplica as taxas D2 e gera estoque de três componentes e um completo", () => {
+    expect(loot.stock().map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
+    const rules = { common: [1, 4, 0.08, 0.01], strong: [3, 6, 0.15, 0.02], chest: [9, 16, 0.6, 0], treasure: [18, 28, 1, 0.1] }
+    for (const source of Object.keys(rules) as (keyof typeof rules)[]) {
+        const rule = economy[source]
+        expect([rule.min, rule.max, "count" in rule ? rule.count : rule.component, rule.complete]).toEqual(rules[source])
+        let components = 0,
+            completes = 0
+        const samples = 10000
+        for (let i = 0; i < samples; i++) {
+            const { gold, keys } = loot.roll(source, `sample:${i}`)
+            if (gold < rule.min || gold > rule.max || keys.length > (source === "treasure" ? 2 : 1)) throw Error(source)
+            for (const key of keys)
+                if (catalog.isComponent({ key })) components++
+                else completes++
+        }
+        expect(Math.abs(components / samples - rules[source][2])).toBeLessThan(0.02)
+        expect(Math.abs(completes / samples - rule.complete)).toBeLessThan(0.02)
+    }
+})
+it.each([
+    [1, 7, 7],
+    [2, 7, 3],
+    [3, 7, 2],
+    [3, 2, 0],
+])("divide entre %i humanos inclusive carteiras reservadas", (count, amount, share) => {
+    const a = new AdventureEconomy(loot, new Map(), ["a", "b", "c"].slice(0, count))
+    const p = a.players.get("a")!
+    while (p.inventory.length < economy.capacity) p.inventory.push({ id: `full${p.inventory.length}`, key: "rod" })
+    a.market.ground.push({ id: "coins", kind: "gold", amount, x: 0, y: 0 })
+    const use = { op: "use", id: "coins" } as const
+    expect(a.run("a", 1, use, { ...access, near: () => false })).toBe("Aproxime-se.")
+    const receipt = {}
+    a.run("a", 2, use, access, receipt)
+    expect(receipt).toEqual({ share })
+    a.run("a", 2, use, access)
+    a.run(count > 1 ? "b" : "a", 3, use, access)
+    expect(a.market.ground).toEqual([])
+    for (const wallet of a.players.values()) expect(wallet.gold).toBe(share)
+    expect(p.inventory).toHaveLength(economy.capacity)
+})
+it("baú, morte e disputa não duplicam a recompensa", () => {
     const { a, p, q, run } = setup()
     run("use", "chest")
     const state = structuredClone(a.market)
@@ -76,16 +121,20 @@ it("reserva ouro integral; baú, morte e disputa não duplicam a recompensa", ()
     expect(a.market).toEqual(state)
     expect(a.reward("common", "enemy", access)).toBe(true)
     expect(a.reward("common", "enemy", access)).toBe(false)
-    expect(p.gold).toBe(loot.roll("treasure", "chest").gold + loot.roll("common", "enemy").gold)
+    expect(p.gold).toBe(0)
+    const piles = a.market.ground.filter((d) => d.kind === "gold")
+    expect(piles.map((d) => d.amount)).toEqual([loot.roll("treasure", "chest").gold, loot.roll("common", "enemy").gold])
+    for (const pile of piles) run("use", pile.id)
+    expect(p.gold).toBe(piles.reduce((n, d) => n + Math.floor(d.amount / 2), 0))
     expect(q.gold).toBe(p.gold)
-    const d = state.ground[0]
+    const d = state.ground.find((d) => d.kind === "item")!
     run("use", d.id)
     run("use", d.id, undefined, "b")
     expect(p.inventory).toEqual([d.item])
     expect(q.inventory).toEqual([])
     run("bag")
     run("drop", d.item.id)
-    const next = a.market.ground.find((o) => o.item.id === d.item.id)!
+    const next = a.market.ground.find((o) => o.kind === "item" && o.item.id === d.item.id)!
     expect(next.id).not.toBe(d.id)
     run("use", d.id, undefined, "b")
     expect(q.inventory).toEqual([])
@@ -95,8 +144,11 @@ it("reserva ouro integral; baú, morte e disputa não duplicam a recompensa", ()
     run("sell", d.item.id)
     expect(q.inventory).toEqual([d.item])
     a.players.delete("b")
+    run("close")
     const balance = q.gold
     a.reward("common", "other", access)
+    run("use", a.market.ground.find((d) => d.kind === "gold")!.id)
+    expect(p.gold).toBe(balance + loot.roll("common", "other").gold)
     expect(q.gold).toBe(balance)
 })
 it("aplica todas as receitas nos dois sentidos, inclusive mochila cheia e componente equipado", () => {
@@ -138,7 +190,7 @@ it("recusa excesso e luvas incompatíveis sem perda", () => {
     run("remove", p.equipped[0].id)
     expect(p.equipped).toHaveLength(MAX_EQUIPPED_ITEMS)
     run("close")
-    const d = a.market.ground[0]
+    const d = a.market.ground.find((d) => d.kind === "item")!
     run("use", d.id)
     expect(a.market.ground).toContain(d)
 })
@@ -152,19 +204,22 @@ it("compra única, recusas idempotentes, saldo exato, venda sem reposição", ()
     p.gold = q.gold = o.price
     a.run("a", 3, buy, access)
     expect(p.inventory).toHaveLength(0)
-    a.run("a", 4, buy, access)
+    const receipt = {}
+    a.run("a", 4, buy, access, receipt)
+    expect(receipt).toMatchObject({ purchase: { id: p.inventory[0].id, seq: 4 } })
+    expect(a.run("a", 5, { op: "drop", id: p.inventory[0].id }, { ...access, place: () => undefined })).toBe("Sem espaço no chão.")
     a.run("b", 4, buy, access)
     expect(q.gold).toBe(o.price)
     expect(p.gold).toBe(0)
     const item = p.inventory[0]
-    a.run("a", 5, { op: "sell", id: item.id }, access)
+    a.run("a", 6, { op: "sell", id: item.id }, access)
     const gold = p.gold
-    a.run("a", 5, { op: "sell", id: item.id }, access)
+    a.run("a", 6, { op: "sell", id: item.id }, access)
     expect(p.gold).toBe(gold)
     expect(p.inventory).toHaveLength(0)
     expect(o.sold).toBe(true)
     expect(requestValid({ ...buy, id: 0 } as unknown as Action)).toBe(false)
-    expect(a.run("a", 6, buy, { ...access, near: () => false })).toMatch(/longe/)
+    expect(a.run("a", 7, buy, { ...access, near: () => false })).toMatch(/longe/)
 })
 it("transporta somente cópias permanentes e rejeita DTO adulterado", () => {
     const { a, run, p } = setup()
@@ -194,7 +249,10 @@ it("valida tentativa, vínculo da conexão e sequência antes de cobrar a oferta
     p.gold = q.gold = offer.price
     const protocol = new AdventureProtocol()
     const packet = {
-        v: version, room: "sala", attempt: "atual", kind: "economy",
+        v: version,
+        room: "sala",
+        attempt: "atual",
+        kind: "economy",
         data: { seq: 2, playerId: "b", action: { op: "buy", id: offer.id, price: 0 } },
     }
     session.onPacket = (id, msg) => {
@@ -230,7 +288,7 @@ it("não comercializa temporários e não transporta sorteios, cargas ou fontes 
     const restored = new AdventureEconomy(nextLoot, new Map(), ["a", "b"], JSON.parse(JSON.stringify(initial)))
     const u = hero()
     new AdventureEquipment(nextLoot).sync(u, restored.players.get("a")!.equipped)
-    expect([...u.items].map(i => i.key).sort()).toEqual([gloves, ...nextLoot.gloves(gloves.id)].map(i => i.key).sort())
+    expect([...u.items].map((i) => i.key).sort()).toEqual([gloves, ...nextLoot.gloves(gloves.id)].map((i) => i.key).sort())
     expect(restored.carry()).toEqual(initial)
 })
 it("projeta o catálogo sem escopos e aplica sem restaurar vida, mana ou controles", () => {
@@ -289,8 +347,10 @@ it("mantém amplificação, cargas, temporários e acúmulos durante recálculo"
     expect([...u.items].map((i) => i.key)).toEqual(keys)
 })
 it("inclui a armadura acumulada por Titan na conversão de Quicksilver ao reequipar", () => {
-    const g = new AdventureEquipment(loot), u = hero()
-    const titan = { key: "titanresolve", id: "i1" }, silver = { key: "quicksilver", id: "i2" }
+    const g = new AdventureEquipment(loot),
+        u = hero()
+    const titan = { key: "titanresolve", id: "i1" },
+        silver = { key: "quicksilver", id: "i2" }
     g.sync(u, [titan])
     u.emit("damage-taken", 1, hero())
     const expected = projectStats(u, [titan, silver], { i1: 1 })
@@ -356,9 +416,13 @@ it("preserva a carga de limiar na transferência, sem rearmar a cada troca", () 
     expect(v.shield).toBe(0)
 })
 it("preserva a retaliação de Bramble Vest em ataques básicos com Night Edge", () => {
-    const u = hero(), attacker = hero()
+    const u = hero(),
+        attacker = hero()
     u.control = new AdventureController(u, new AdventureEncounter("a", "p"), [])
-    new AdventureEquipment(loot).sync(u, [{ id: "i1", key: "nightedge" }, { id: "i2", key: "bramblevest" }])
+    new AdventureEquipment(loot).sync(u, [
+        { id: "i1", key: "nightedge" },
+        { id: "i2", key: "bramblevest" },
+    ])
     const hp = attacker.health
     u.takeDamage(1, attacker, "normal")
     expect(attacker.health).toBe(hp)

@@ -7,7 +7,7 @@ import { maricuriVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { dranhoVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { rokmoraVisuals, robiltonVisuals, rodolfoVisuals, slimeVisuals, physicalImpactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { feralThreatVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { artifactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { adventureLootVisuals, artifactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ExplosionDamageWindow, EXPLOSION_WINDOW_MS } from "../../src/game/fx/ExplosionDamageWindow"
 import { applyFireBounds, explosionBounds, fireballBounds } from "../../src/game/fx/FireCombatGeometry"
 import { Preloader } from "../../src/game/scenes/Preloader"
@@ -144,6 +144,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(physicalImpactVisuals).map(v => [v.textureKey, v.id]),
         [feralThreatVisual.textureKey, feralThreatVisual.id],
         ...Object.values(artifactVisuals).map(v => [v.textureKey, v.id]),
+        ...Object.values(adventureLootVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png?v=dev`, `particles/rig/${id}.json?v=dev`],

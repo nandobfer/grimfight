@@ -8,14 +8,16 @@ import type { Ground, Market } from "../Economy/AdventureEconomy"
 import type { DungeonVisibility } from "./DungeonVisibility"
 import type { economyLayout } from "./DungeonEconomyLayout"
 import { tile } from "./DungeonGenerator"
+import { adventureLootVisuals } from "../../../fx/visual/EffectVisualRegistry"
 
 export class DungeonObject implements Interactive {
     readonly bounds
     readonly label: string
     readonly x: number
     readonly y: number
-    private base: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle
-    private image: Phaser.GameObjects.Image
+    private base: Phaser.GameObjects.Image
+    private image: Phaser.GameObjects.Image | Phaser.GameObjects.Text
+    private loop?: { names: string[]; fps: number; scale: number }
     private elapsed = -1
     private piece?: typeof dungeon.interactives.shop | typeof dungeon.interactives.chest
     get open() {
@@ -26,21 +28,35 @@ export class DungeonObject implements Interactive {
         readonly id: number,
         readonly key: string,
         p: Point,
-        readonly item: string | undefined,
+        readonly drop: Ground | undefined,
         private use: (key: string) => void,
     ) {
         const { x, y } = p
         this.x = x
         this.y = y
         const shop = key === "shop"
-        const size = item ? 34 : shop ? 96 : 58
+        const size = drop ? 34 : shop ? 96 : 58
         this.bounds = { x: x - size / 2, y: y - size / 2, width: size, height: size }
-        if (item) {
-            this.label = "Coletar " + ItemRegistry.describe(item).name
-            this.base = scene.add
-                .rectangle(x, y, size, size, 0x120b14, 0.9)
-                .setStrokeStyle(2, ItemRegistry.components().includes(item) ? 0xc3af92 : 0xf5bc49)
-            this.image = scene.add.image(x, y, "item-" + item).setDisplaySize(32, 32)
+        if (drop) {
+            const visual =
+                drop.kind === "gold"
+                    ? adventureLootVisuals.pile
+                    : ItemRegistry.isComponent(drop.item)
+                      ? adventureLootVisuals.silver
+                      : adventureLootVisuals.gold
+            const { names, clip, meta } = visual.atlas(scene.textures)
+            this.loop = { names, fps: clip.fps, scale: 1 / meta.resolution }
+            this.base = scene.add.image(x, y, visual.textureKey, names[0]).setOrigin(meta.anchor.x, meta.anchor.y).setVisible(false)
+            if (drop.kind === "gold") {
+                this.label = `Coletar ${drop.amount} ouro`
+                this.image = scene.add
+                    .text(x, y + 11, `${drop.amount}`, { fontSize: "14px", color: "#ffdf74", stroke: "#231223", strokeThickness: 3 })
+                    .setOrigin(0.5, 0)
+            } else {
+                this.label = "Coletar " + ItemRegistry.describe(drop.item.key).name
+                this.image = scene.add.image(x, y, "item-" + drop.item.key).setDisplaySize(32, 32)
+            }
+            this.image.setVisible(false)
         } else {
             this.label = shop ? "Negociar" : "Abrir baú"
             const piece = (this.piece = shop ? dungeon.interactives.shop : dungeon.interactives.chest)
@@ -72,14 +88,21 @@ export class DungeonObject implements Interactive {
         this.image.setVisible(visible)
         const p = this.piece
         if (!visible) return
-        if (p) {
+        if (this.loop) {
+            const { names, fps, scale } = this.loop
+            const frame = names[(Math.floor((time * fps) / 1000) + this.id) % names.length]
+            if (this.base.frame.name !== frame) this.base.setFrame(frame)
+            this.base.setScale(scale * (near ? 1.12 : 1))
+            if (this.drop?.kind === "item") this.image.setDisplaySize(near ? 37 : 32, near ? 37 : 32)
+            return
+        }
+        if (p && "setFrame" in this.image) {
             const frames = near ? p.active : p.idle
             const frame =
                 this.key === "shop" ? Math.floor(time / 145) % frames.length : Math.min(frames.length - 1, Math.floor(Math.max(0, this.elapsed) / 90))
             if (this.image.frame.name !== frames[frame]) this.image.setFrame(frames[frame])
             this.image.setTint(this.open ? 0x999099 : near ? 0xffe398 : 0xffffff)
         }
-        this.base.setScale((this.bounds.width / this.base.width) * (near && this.item ? 1.12 : 1))
     }
     destroy() {
         this.base.destroy()
@@ -98,21 +121,21 @@ export class DungeonEconomyVisuals {
         this.add("shop", layout.shop)
         for (const c of layout.chests) this.add(c.id, c)
     }
-    private add(key: string, p: Point, item?: string) {
-        const o = new DungeonObject(this.scene, ++this.serial, key, p, item, this.use)
+    private add(key: string, p: Point, drop?: Ground) {
+        const o = new DungeonObject(this.scene, ++this.serial, key, p, drop, this.use)
         this.objects.set(key, o)
         this.sight.geo.interaction.elements.push(o)
     }
     sync(m: Market, instant = false) {
         const elements = this.sight.geo.interaction.elements
         for (const [key, o] of this.objects) {
-            if (o.item && !m.ground.some((d) => d.id === key)) {
+            if (o.drop && !m.ground.some((d) => d.id === key)) {
                 elements.splice(elements.indexOf(o), 1)
                 this.objects.delete(key)
                 o.destroy()
             } else o.reveal(m.opened.includes(key), instant)
         }
-        for (const d of m.ground) if (!this.objects.has(d.id)) this.add(d.id, d, d.item.key)
+        for (const d of m.ground) if (!this.objects.has(d.id)) this.add(d.id, d, d)
     }
     nearby = (u: Point, id: string) => {
         const o = this.objects.get(id)
@@ -126,7 +149,7 @@ export class DungeonEconomyVisuals {
                 const x = p.x + radius * Math.cos(angle),
                     y = p.y + radius * Math.sin(angle)
                 if (ground.some((d) => Math.hypot(x - d.x, y - d.y) < 38) || !this.sight.sees(p, { x, y })) continue
-                if ([...this.objects.values()].some((o) => !o.item && Math.hypot(o.x - x, o.y - y) < o.bounds.width / 2 + 19)) continue
+                if ([...this.objects.values()].some((o) => !o.drop && Math.hypot(o.x - x, o.y - y) < o.bounds.width / 2 + 19)) continue
                 if (freeSpawn({ x: x - 18, y: y - 18, width: 36, height: 36 }, geo.floor, geo.walls)) return { x, y }
             }
     }

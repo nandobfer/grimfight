@@ -1,0 +1,546 @@
+{
+  "frames": {
+    "adventure-gold-pile-0": {
+      "frame": {
+        "x": 134,
+        "y": 45,
+        "w": 66,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 17,
+        "w": 66,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-1": {
+      "frame": {
+        "x": 2,
+        "y": 45,
+        "w": 66,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 14,
+        "w": 66,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 66,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 11,
+        "w": 66,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-3": {
+      "frame": {
+        "x": 70,
+        "y": 2,
+        "w": 64,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 11,
+        "w": 64,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-4": {
+      "frame": {
+        "x": 136,
+        "y": 2,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 13,
+        "w": 64,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-5": {
+      "frame": {
+        "x": 70,
+        "y": 45,
+        "w": 62,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 15,
+        "w": 62,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-6": {
+      "frame": {
+        "x": 126,
+        "y": 159,
+        "w": 60,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 60,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-7": {
+      "frame": {
+        "x": 2,
+        "y": 159,
+        "w": 60,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 60,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-8": {
+      "frame": {
+        "x": 62,
+        "y": 196,
+        "w": 58,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 17,
+        "w": 58,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-9": {
+      "frame": {
+        "x": 2,
+        "y": 196,
+        "w": 58,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 17,
+        "w": 58,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-10": {
+      "frame": {
+        "x": 118,
+        "y": 270,
+        "w": 56,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 17,
+        "w": 56,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-11": {
+      "frame": {
+        "x": 120,
+        "y": 233,
+        "w": 56,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 17,
+        "w": 56,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-12": {
+      "frame": {
+        "x": 62,
+        "y": 233,
+        "w": 56,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 17,
+        "w": 56,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-13": {
+      "frame": {
+        "x": 60,
+        "y": 270,
+        "w": 56,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 17,
+        "w": 56,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-14": {
+      "frame": {
+        "x": 2,
+        "y": 270,
+        "w": 56,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 17,
+        "w": 56,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-15": {
+      "frame": {
+        "x": 2,
+        "y": 233,
+        "w": 58,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 17,
+        "w": 58,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-16": {
+      "frame": {
+        "x": 122,
+        "y": 196,
+        "w": 58,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 17,
+        "w": 58,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-17": {
+      "frame": {
+        "x": 64,
+        "y": 159,
+        "w": 60,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 60,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-18": {
+      "frame": {
+        "x": 132,
+        "y": 122,
+        "w": 60,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 60,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-19": {
+      "frame": {
+        "x": 68,
+        "y": 122,
+        "w": 62,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 62,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-20": {
+      "frame": {
+        "x": 2,
+        "y": 122,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 17,
+        "w": 64,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-21": {
+      "frame": {
+        "x": 138,
+        "y": 85,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 17,
+        "w": 64,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-22": {
+      "frame": {
+        "x": 2,
+        "y": 85,
+        "w": 66,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 17,
+        "w": 66,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-gold-pile-23": {
+      "frame": {
+        "x": 70,
+        "y": 85,
+        "w": 66,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 17,
+        "w": 66,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "adventure-gold-pile-0",
+      "adventure-gold-pile-1",
+      "adventure-gold-pile-2",
+      "adventure-gold-pile-3",
+      "adventure-gold-pile-4",
+      "adventure-gold-pile-5",
+      "adventure-gold-pile-6",
+      "adventure-gold-pile-7",
+      "adventure-gold-pile-8",
+      "adventure-gold-pile-9",
+      "adventure-gold-pile-10",
+      "adventure-gold-pile-11",
+      "adventure-gold-pile-12",
+      "adventure-gold-pile-13",
+      "adventure-gold-pile-14",
+      "adventure-gold-pile-15",
+      "adventure-gold-pile-16",
+      "adventure-gold-pile-17",
+      "adventure-gold-pile-18",
+      "adventure-gold-pile-19",
+      "adventure-gold-pile-20",
+      "adventure-gold-pile-21",
+      "adventure-gold-pile-22",
+      "adventure-gold-pile-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 24,
+      "fps": 16,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1500
+    }
+  },
+  "meta": {
+    "id": "adventure-gold-pile",
+    "version": 1,
+    "seed": 202,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.6428571428571429
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 204,
+      "h": 307
+    },
+    "logical": {
+      "w": 72,
+      "h": 56
+    },
+    "uniqueFrames": 24
+  }
+}

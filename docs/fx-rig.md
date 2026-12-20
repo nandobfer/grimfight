@@ -1,5 +1,7 @@
 # FX Rig 2D
 
+Na Aventura, `adventureLootVisuals` agrupa a pilha de moedas e os feixes prateado (componente) e dourado (completo). `DungeonObject` usa o pivô e a resolução do atlas no chão. O ciclo de desenho compartilhado seleciona os quadros em loop e controla a névoa e o destaque; o retângulo de interação permanece na base. Cada coleta destrói as duas camadas. Reflexos, partículas e pulso são gerados no exportador.
+
 ## Artefatos (GRI-152 e GRI-198)
 
 O setor da Hydra dobrou de área mantendo a abertura e o recuo. O desenho usa o raio fracionário do combate; apenas as dimensões do quadro recebem arredondamento para cima. O pivô continua no vértice do setor.

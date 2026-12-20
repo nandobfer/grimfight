@@ -12,7 +12,7 @@ const shot = async (p, name) => {
 const wait = (p, fn, arg) => p.waitForFunction(fn, arg)
 async function party(t, name, coop = false, hero) {
     const errors = []
-    const relay=[]
+    const relay = []
     async function open(hash = "") {
         const engine = hash ? firefox : chromium
         const b = await engine.launch({
@@ -20,7 +20,7 @@ async function party(t, name, coop = false, hero) {
             firefoxUserPrefs: { "webgl.disabled": true },
         })
         const viewport = hash ? { width: 1280, height: 800 } : { width: +process.env.WIDTH || 1366, height: +process.env.HEIGHT || 768 }
-        const p = await b.newPage({ viewport, recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
+        const p = await b.newPage({ viewport, hasTouch: name.startsWith("touch"), recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
         p.setDefaultTimeout(process.env.WEBGL ? 60000 : 20000)
         p.setDefaultNavigationTimeout(90000)
         p.on("pageerror", (e) => {
@@ -35,8 +35,8 @@ async function party(t, name, coop = false, hero) {
             assert.deepEqual(errors, [])
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
-        if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
-        const query=process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
+        if (process.env.LOCAL_SIGNAL && coop) await require("./partySignal.cjs")(p, relay)
+        const query = process.env.PARTY_PREVIEW ? "?preview=party" + (name === "shared" ? "&shared" : "") : ""
         await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
@@ -46,13 +46,13 @@ async function party(t, name, coop = false, hero) {
                 s.graphicsQuality.setPreset(quality)
             })
             EventBus.on("adventure-economy", (data) => (window.ec = data))
-        },process.env.PRESET||'low')
+        }, process.env.PRESET || "low")
         return p
     }
     const a = await open()
     await click(a, "Jogar")
     await click(a, "Aventura")
-    if(hero)await click(a,new RegExp(hero,'i'))
+    if (hero) await click(a, new RegExp(hero, "i"))
     await a.getByLabel("Seed", { exact: true }).fill(coop ? "182" : "42")
     const pages = [a]
     if (coop) {
@@ -64,7 +64,9 @@ async function party(t, name, coop = false, hero) {
         await click(b, /Estou pronto/i)
     }
     await click(a, /Iniciar aventura/i)
-    await Promise.all(pages.map((p) => p.waitForFunction(() => window.ec && window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })))
+    await Promise.all(
+        pages.map((p) => p.waitForFunction(() => window.ec && window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })),
+    )
     if (process.env.WEBGL) assert.equal(await a.evaluate(() => !!s.game.renderer.gl), true)
     t.diagnostic(
         JSON.stringify(
@@ -81,7 +83,7 @@ async function go(p, key) {
     await p.evaluate((key) => {
         const obj = s.economy.world.objects.get(key)
         if (!obj) throw Error("Missing " + key)
-        s.party.forEach(({ unit }, i) => unit.teleportTo(obj.x + (i ? 30 : -30), obj.y + (obj.item ? 25 : key === "shop" ? 70 : -50)))
+        s.party.forEach(({ unit }, i) => unit.teleportTo(obj.x + (i ? 30 : -30), obj.y + (obj.drop ? 25 : key === "shop" ? 70 : -50)))
         s.view = undefined
     }, key)
     await p.waitForTimeout(750)
@@ -94,9 +96,8 @@ async function trade(t, name, reconnect) {
             JSON.stringify(
                 await a.evaluate(async () => {
                     const pc = [...s.session.net.links.values()][0].pc
-                    const bytes = async () => [...(await pc.getStats()).values()]
-                        .filter((x) => x.type === "data-channel")
-                        .reduce((sum, x) => sum + x.bytesSent, 0)
+                    const bytes = async () =>
+                        [...(await pc.getStats()).values()].filter((x) => x.type === "data-channel").reduce((sum, x) => sum + x.bytesSent, 0)
                     const initial = await bytes(),
                         start = performance.now(),
                         times = []
@@ -125,7 +126,11 @@ async function trade(t, name, reconnect) {
     await contest(a, b, "chest:9")
     await wait(b, () => ec.market.ground.length >= 2)
     assert.equal(await b.evaluate(() => ec.wallet.gold), await a.evaluate(() => ec.wallet.gold))
-    const drop = await a.evaluate(() => ec.market.ground[0])
+    const pile = await a.evaluate(() => ec.market.ground.find((d) => d.kind === "gold"))
+    assert.equal(await a.evaluate(() => ec.wallet.gold), 0)
+    await contest(a, b, pile.id)
+    for (const page of [a, b]) await wait(page, (d) => ec.wallet.gold === Math.floor(d.amount / 2) && !s.economy.world.objects.has(d.id), pile)
+    const drop = await a.evaluate(() => ec.market.ground.find((d) => d.kind === "item"))
     await contest(a, b, drop.id)
     await wait(b, (id) => !ec.market.ground.some((x) => x.id === id), drop.id)
     await a.waitForTimeout(500)
@@ -133,21 +138,33 @@ async function trade(t, name, reconnect) {
     assert.equal(owners[0] + owners[1], 1)
     const [owner, other] = owners[0] ? [a, b] : [b, a]
     await owner.keyboard.press("i")
-    await owner.getByRole("dialog").getByRole("button").nth(4).click()
+    await owner.locator('[data-slot="bag:0"]').click()
     await click(owner, "Soltar")
-    await wait(other, (id) => ec.market.ground.some((x) => x.item.id === id), drop.item.id)
-    const next = await other.evaluate((id) => ec.market.ground.find((x) => x.item.id === id).id, drop.item.id)
+    await wait(other, (id) => ec.market.ground.some((x) => x.item?.id === id), drop.item.id)
+    const next = await other.evaluate((id) => ec.market.ground.find((x) => x.item?.id === id).id, drop.item.id)
     assert.notEqual(next, drop.id)
     await aim(other, next)
     await other.keyboard.press("e")
     await wait(other, (id) => ec.wallet.inventory[0]?.id === id, drop.item.id)
     await other.keyboard.press("i")
-    await other.getByRole("dialog").getByRole("button").nth(4).click()
+    await other.locator('[data-slot="bag:0"]').click()
     await click(other, "Equipar")
     await wait(other, () => ec.wallet.equipped.length === 1)
     for (const p of [a, b]) await p.keyboard.press("Escape")
     for (const p of [a, b]) await wait(p, () => !ec.panel)
     await travel([a, b], true)
+    const seven = await a.evaluate(() => {
+        const e = s.economy,
+            market = e.authority.market
+        e.authority.put({ kind: "gold", amount: 7 }, e.world.place(h, market.ground))
+        e.changed()
+        return market.ground.at(-1).id
+    })
+    await Promise.all([contest(a, b, seven), ...[a, b].map((page) => page.getByText("+3 ouro", { exact: true }).waitFor())])
+    for (const page of [a, b]) {
+        await wait(page, (balance) => ec.wallet.gold === balance, Math.floor(pile.amount / 2) + 3)
+        await aim(page, "shop")
+    }
     for (const p of [a, b]) await p.keyboard.press("e")
     for (const p of [a, b]) await wait(p, () => ec.panel === "shop")
     await measure()
@@ -170,10 +187,10 @@ async function trade(t, name, reconnect) {
             }
         })
         await b.keyboard.down("d")
-        await wait(b, () => s.replication.prediction.steps.some(step => step.x > 0))
+        await wait(b, () => s.replication.prediction.steps.some((step) => step.x > 0))
         await b.keyboard.press("i")
         await b.keyboard.up("d")
-        await wait(b, x => window.openBag && s.economy.blocked && h.x === x, x)
+        await wait(b, (x) => window.openBag && s.economy.blocked && h.x === x, x)
         await b.evaluate(() => openBag())
         await wait(b, () => ec.panel === "bag")
         assert.equal(await b.evaluate(() => s.replication.prediction.steps.length), 0)
@@ -182,7 +199,7 @@ async function trade(t, name, reconnect) {
         await b.keyboard.press("Escape")
         await wait(b, () => !ec.panel)
         await b.keyboard.down("a")
-        await wait(a, x => s.party[1].unit.x < x - 20, x)
+        await wait(a, (x) => s.party[1].unit.x < x - 20, x)
         await b.keyboard.up("a")
         assert.equal(await a.evaluate(() => ec.panel), "shop")
         await a.waitForTimeout(500)
@@ -194,14 +211,15 @@ async function trade(t, name, reconnect) {
         })
         await a.getByRole("dialog").getByRole("button", { name: "Titan's Resolve", exact: true }).last().click()
         await click(a, "Equipar")
-        await wait(a, () => ec.wallet.equipped.some(i => i.id === "fixture-titan"))
+        await wait(a, () => ec.wallet.equipped.some((i) => i.id === "fixture-titan"))
         const grown = await a.evaluate(() => {
-            const enemy = s.enemyTeam.getChildren()[0], initial = h.scale
+            const enemy = s.enemyTeam.getChildren()[0],
+                initial = h.scale
             for (let n = 0; n < 100 && h.scale === initial; n++) h.takeDamage(1, enemy, "normal")
             return h.scale
         })
         assert.ok(grown > base)
-        await wait(b, size => s.party[0].unit.scale === size, grown)
+        await wait(b, (size) => s.party[0].unit.scale === size, grown)
         // Disconnect immediately before delivery. The host never saw the request.
         const original = await b.evaluate(() => {
             const send = s.session.send
@@ -214,9 +232,11 @@ async function trade(t, name, reconnect) {
             return ec.wallet
         })
         await wait(a, () => !s.session.lobby.members[1].online)
-        await b.evaluate(() => { s.party[0].unit.scale = s.party[0].unit.baseScale })
+        await b.evaluate(() => {
+            s.party[0].unit.scale = s.party[0].unit.baseScale
+        })
         await wait(b, () => !s.session.deadline && ec.full && !ec.panel)
-        await wait(b, size => s.party[0].unit.scale === size, grown)
+        await wait(b, (size) => s.party[0].unit.scale === size, grown)
         assert.deepEqual(await b.evaluate(() => ec.wallet), original)
         assert.equal(await b.evaluate(() => ec.market.offers[0].sold), false)
         await b.keyboard.press("e")
@@ -237,23 +257,30 @@ async function trade(t, name, reconnect) {
         await wait(a, () => !s.session.lobby.members[1].online)
         const before = await a.evaluate(() => s.economy.authority.players.get(s.session.lobby.members[1].id))
         assert.equal(before.inventory.length, original.inventory.length + 1)
-        assert.equal(before.gold, original.gold - await a.evaluate(() => ec.market.offers[0].price))
-        await a.evaluate(() =>
-            s.enemyTeam
-                .getChildren()
-                .find((u) => u.active)
-                .die(),
-        )
-        await wait(b, (g) => !s.session.deadline && ec.wallet.gold > g && ec.full, before.gold)
+        assert.equal(before.gold, original.gold - (await a.evaluate(() => ec.market.offers[0].price)))
+        const remaining = await a.evaluate(() => {
+            const e = s.economy,
+                m = e.authority.market
+            e.submit({ op: "close", id: "" })
+            e.authority.put({ kind: "gold", amount: 7 }, e.world.place(h, m.ground))
+            e.changed()
+            e.submit({ op: "use", id: m.ground.at(-1).id })
+            e.authority.reward("treasure", "reserved", e.access(h))
+            e.changed()
+            return m.ground
+        })
+        await wait(b, (g) => !s.session.deadline && ec.wallet.gold === g + 3 && ec.full, before.gold)
+        assert.deepEqual(await b.evaluate(() => ec.market.ground), remaining)
         const after = await b.evaluate(() => ec)
         assert.deepEqual(after.wallet.inventory, before.inventory)
         assert.deepEqual(after.wallet.equipped, before.equipped)
         assert.equal(after.panel, "")
         assert.ok(after.market.offers[0].sold)
         assert.equal(await b.evaluate(() => s.party[0].unit.scale), grown)
+        await a.keyboard.press("i")
         await a.getByRole("dialog").getByRole("button", { name: "Titan's Resolve", exact: true }).last().click()
         await click(a, "Remover")
-        for (const page of [a, b]) await wait(page, size => s.party[0].unit.scale === size, base)
+        for (const page of [a, b]) await wait(page, (size) => s.party[0].unit.scale === size, base)
         await b.keyboard.press("i")
         await wait(b, () => ec.panel === "bag")
         await b.waitForTimeout(750)
