@@ -31,6 +31,7 @@ export class Preloader extends Scene {
         this.load.setPath("assets")
         if(this.destination==='Adventure') {
             const id='dark-dungeon-adventure'
+            for(const name of ['dark-dungeon',id])this.load.image(name+'-normal',versionRuntimeAsset(`arenas/${name}-normal.png`))
             this.load.atlas(id,versionRuntimeAsset(`arenas/${id}.png`),versionRuntimeAsset(`arenas/${id}.json`))
         }
         this.load.spritesheet('courtyard',versionRuntimeAsset('ui/courtyard.png'),{frameWidth:180,frameHeight:200})

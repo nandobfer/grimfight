@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import {fireballLight,explosionLight} from '../../../fx/FireLights'
+import {delegateLight} from '../../Graphics/SceneGraphics'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
@@ -100,7 +102,7 @@ export class AdventureCombatEvents {
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked)
-            if (o.active && o.visible && o.texture && o.frame) {
+            if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
                 shots.push([
                     id,
                     o.texture.key,
@@ -134,6 +136,10 @@ export class AdventureCombatEvents {
                 continue
             seen.add(id)
             const sprite = this.displayed.get(id) ?? this.game.add.sprite(x, y, key, frame)
+            if(!this.displayed.has(id)){
+                if(key===fireVisuals.fireball.textureKey)delegateLight(sprite,fireballLight)
+                if(key===fireVisuals.explosion.textureKey)delegateLight(sprite,explosionLight)
+            }
             this.displayed.set(id, sprite)
             sprite.setFrame(frame).setRotation(rotation).setScale(sx, sy).setFlip(fx, fy).setOrigin(ox, oy).setDepth(depth).setAlpha(alpha)
             this.targets.set(sprite, { x, y })

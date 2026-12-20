@@ -13,7 +13,9 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
         await click(p, /Equipamentos/i)
         for (let floor = 1; floor <= 2; floor++) {
             await click(p, /Antessala/i)
-            console.log(await p.evaluate(() => [h.x, h.y, s.expedition.center, s.expedition.gate.bounds, s.geometry.interaction.near?.label]))
+            console.log(
+                await p.evaluate(() => [h.x, h.y, s.expedition.center, s.expedition.gate.bounds, s.geometry.interaction.near?.label]),
+            )
             await wait(p, () => s.geometry.interaction.near?.bounds.gate)
             await p.keyboard.press("e")
             if (q && floor === 1) {
@@ -24,8 +26,37 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await click(p, coop ? /Estou pronto/i : /^Enfrentar$/i)
             if (q) await click(q, /Estou pronto/i)
             await wait(p, () => s.expedition.flow.phase === "battle")
-            await p.waitForTimeout(2200)
-            await shot(p, hero + "-" + floor)
+            if (hero === "Megumin" && process.env.LIGHT_EVIDENCE) {
+                await p.evaluate(() => {
+                    window.captures = {}
+                    const previous = new WeakMap()
+                    const capture = (key, object, value) => {
+                        const old = previous.get(object)
+                        previous.set(object, value)
+                        const k = s.expedition.king
+                        if (captures[key] || old === undefined || old === value || k.health >= k.maxHealth) return
+                        const info = { hp: k.health, maximum: k.maxHealth, old, value, clock: s.combatClock.nowMs }
+                        s.game.events.once("postrender", () => {
+                            captures[key] = { info, url: s.game.canvas.toDataURL() }
+                        })
+                    }
+                    s.events.on("postupdate", () => {
+                        const strike = s.expedition.boss.strike
+                        if (strike && s.expedition.markers.visible) capture("strike", strike, strike.remaining)
+                        for (const [o] of s.lighting.effects) {
+                            if (!o.active || !o.visible || o.cameraFilter || !o.alpha || !o.scaleX || !o.scaleY) continue
+                            if (s.game.renderer.gl && !s.lighting.simplified) {
+                                const lamp = s.lighting.lamps.get(o)
+                                if (!lamp || lamp.x !== o.x || lamp.y !== o.y) continue
+                            }
+                            if (["fx-fireball", "explosion"].includes(o.texture.key)) capture(o.texture.key, o, o.frame.name)
+                        }
+                    })
+                })
+            } else {
+                await wait(p, () => s.expedition.boss.strike && s.expedition.king.health < s.expedition.king.maxHealth)
+                await shot(p, hero + "-" + floor)
+            }
             for (let i = 0; i < 240; i++) {
                 const d = await p.evaluate(() => {
                     const k = s.expedition.king
@@ -48,10 +79,13 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
                             [0, 1, "s"],
                             [0, -1, "w"],
                         ]
-                        const safe = dirs.filter(([x, y]) => Math.max(Math.abs(h.x + x * 105 - c.x), Math.abs(h.y + y * 105 - c.y)) < 220)
+                        const safe = dirs.filter(
+                            ([x, y]) => Math.max(Math.abs(h.x + x * 105 - c.x), Math.abs(h.y + y * 105 - c.y)) < 220,
+                        )
                         const gap = ([x, y]) => Math.hypot(k.x - h.x - x * 105, k.y - h.y - y * 105)
                         return (
-                            (s.expedition.boss.strike || Math.hypot(k.x - h.x, k.y - h.y) < 125) && safe.sort((a, b) => gap(b) - gap(a))[0]?.[2]
+                            (s.expedition.boss.strike || Math.hypot(k.x - h.x, k.y - h.y) < 125) &&
+                            safe.sort((a, b) => gap(b) - gap(a))[0]?.[2]
                         )
                     })
                     if (dodge) await p.keyboard.press(dodge, { delay: 400 })
@@ -61,6 +95,17 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
                     if (Math.hypot(d[3], d[4]) > 48) await p.keyboard.press(key, { delay: 160 })
                 }
                 await p.waitForTimeout(250)
+            }
+            if (hero === "Megumin" && process.env.LIGHT_EVIDENCE) {
+                const captures = await p.evaluate(() => captures)
+                const fs = require("node:fs"),
+                    dir = process.env.LIGHT_EVIDENCE
+                fs.mkdirSync(dir, { recursive: true })
+                for (const [key, { info, url }] of Object.entries(captures)) {
+                    fs.writeFileSync(`${dir}/${floor}-${key}.png`, Buffer.from(url.split(",")[1], "base64"))
+                    t.diagnostic(JSON.stringify({ key, info }))
+                }
+                assert.deepEqual(Object.keys(captures).sort(), ["explosion", "fx-fireball", "strike"])
             }
             assert.equal(await p.evaluate(() => s.expedition.flow.phase), "won")
             await p.evaluate(() => {
@@ -138,7 +183,9 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await p.keyboard.down("s")
             try {
                 await Promise.all(
-                    clients.map((page, i) => wait(page, (y) => hostUnit.active && hostUnit.health > 0 && hostUnit.y > y + 12, before[i])),
+                    clients.map((page, i) =>
+                        wait(page, (y) => hostUnit.active && hostUnit.health > 0 && hostUnit.y > y + 12, before[i]),
+                    ),
                 )
             } finally {
                 await p.keyboard.up("s")
@@ -147,6 +194,9 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await click(p, /Queda/i)
         }
         await p.getByText(/Expedição encerrada/i).waitFor()
-        assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("grimfight:adventure:expedition:preview:expedition")).ended), true)
+        assert.equal(
+            await p.evaluate(() => JSON.parse(localStorage.getItem("grimfight:adventure:expedition:preview:expedition")).ended),
+            true,
+        )
         assert.deepEqual(await tower(), initial)
     })

@@ -1,5 +1,5 @@
 import type { Game } from "../../../scenes/Game"
-import { training, type Point, type Rect } from "../AdventureTypes"
+import { training, type Rect } from "../AdventureTypes"
 import { tile } from "./DungeonGenerator"
 import { fogSize as size, type DungeonVisibility } from "./DungeonVisibility"
 import type { DungeonRig } from "./DungeonRig"
@@ -36,14 +36,22 @@ export class DungeonFog {
             .setDepth(11500)
             .setScale(tile / size)
     }
-    sync(view: Rect, hero: Point, joint=false) {
+    private history = document.createElement("canvas")
+    private buffer = document.createElement("canvas")
+    private lastX = 0
+    private lastY = 0
+    private remaining = 0
+    sync(view: Rect, simplified = false) {
         const x0 = Math.floor(view.x / tile) - 1,
             y0 = Math.floor(view.y / tile) - 1
         const cols = Math.ceil(view.width / tile) + 3,
             rows = Math.ceil(view.height / tile) + 3
         const { sight, texture } = this
-        const key = [x0, y0, cols, rows, sight.revision].join(":")
-        if (this.key === key) return
+        const key = [x0, y0, cols, rows, sight.revision, simplified].join(":")
+        if (this.key !== key) this.remaining = 220
+        else if (this.remaining <= 0) return
+        const delta = Math.max(1, this.scene.game.loop.delta)
+        this.remaining -= delta
         this.key = key
         if (texture.width !== cols * size || texture.height !== rows * size) {
             texture.setSize(cols * size, rows * size)
@@ -52,68 +60,94 @@ export class DungeonFog {
         this.image.setPosition(x0 * tile, y0 * tile)
         const ctx = texture.context,
             map = sight.geo.map
-        const x = (hero.x * size) / tile - x0 * size,
-            y = (hero.y * size) / tile - y0 * size
-        const shade = ctx.createRadialGradient(x, y, 0, x, y, (training.sight * size) / tile)
-        shade.addColorStop(0, "#ffad421a")
-        shade.addColorStop(0.35, "#ec994406")
-        shade.addColorStop(0.74, "#100d2144")
-        shade.addColorStop(1, "#070611da")
-        ctx.fillStyle = "#05040a"
-        ctx.fillRect(0, 0, texture.width, texture.height)
-        ctx.save()
-        ctx.beginPath()
-        for (let j = 0; j < rows; j++)
-            for (let i = 0; i < cols; i++) {
-                const col = i + x0,
-                    k = (j + y0) * map.width + col
-                if (col < 0 || col >= map.width || !sight.explored[k]) continue
-                if (map.cells[k]) floorPath(ctx, sight.floorMemory, k, i * size, j * size, size)
-                else ctx.rect(i * size, j * size, size, size)
-            }
-        ctx.clip()
-        for (let j = 0; j < rows; j++)
-            for (let i = 0; i < cols; i++) {
-                const col = i + x0,
-                    row = j + y0,
-                    k = row * map.width + col
-                // Keep the exposed face of a solid tile; floor tiles can be partially shadowed.
-                if (col >= 0 && col < map.width && sight.exposedFace[k]) continue
-                const known = col >= 0 && col < map.width && sight.explored[k]
-                if (known) {
-                    ctx.globalAlpha = 0.39
-                    this.rig.recall(ctx, col, row, i * size, j * size, size)
-                    ctx.globalAlpha = 1
-                    ctx.fillStyle = "#14192e44"
-                    ctx.fillRect(i * size, j * size, size, size)
-                }
-            }
-        ctx.restore()
-        for (const d of sight.geo.doors) {
-            const r = d.bounds
-            for (let j = r.y / tile; j < (r.y + r.height) / tile; j++)
-                for (let i = r.x / tile; i < (r.x + r.width) / tile; i++) {
-                    const k = j * map.width + i
-                    if (!sight.explored[k] || sight.visible[k]) continue
-                    ctx.fillStyle = d.open ? "#387c7833" : "#59391f88"
-                    ctx.fillRect((i - x0) * size, (j - y0) * size, size, size)
-                }
+        const { width, height } = texture
+        const mask = this.buffer
+        if (mask.width !== width || mask.height !== height) {
+            mask.width = width
+            mask.height = height
         }
+        const blend = mask.getContext("2d")!
+        blend.clearRect(0, 0, width, height)
+        blend.drawImage(this.history, (this.lastX - x0) * size, (this.lastY - y0) * size)
+        this.lastX = x0
+        this.lastY = y0
+        // Decay only the illumination of recalled static terrain. Dynamic objects
+        // are covered immediately outside the current geometric clip.
+        const clip = (c: CanvasRenderingContext2D, floor: Int32Array, face: Int32Array, inverse = false) => {
+            c.beginPath()
+            if (inverse) c.rect(0, 0, width, height)
+            for (let j = 0; j < rows; j++)
+                for (let i = 0; i < cols; i++) {
+                    const col = x0 + i,
+                        k = (y0 + j) * map.width + col
+                    if (col < 0 || col >= map.width || k < 0 || k >= map.cells.length) continue
+                    floorPath(c, floor, k, i * size, j * size, size)
+                    if (!map.cells[k] || sight.geo.closedDoorAt(k)) floorPath(c, face, k, i * size, j * size, size)
+                }
+            c.clip(inverse ? "evenodd" : "nonzero")
+        }
+        blend.save()
+        clip(blend, sight.floorView, sight.faceView, true)
+        blend.globalCompositeOperation = "destination-out"
+        blend.fillStyle = `rgba(0,0,0,${this.remaining <= 0 ? 1 : 1 - Math.exp(-delta / 55)})`
+        blend.fillRect(0, 0, width, height)
+        blend.restore()
+        blend.save()
+        clip(blend, sight.floorView, sight.faceView)
+        blend.fillStyle = `rgba(255,255,255,${this.remaining <= 0 ? 1 : 1 - Math.exp(-delta / 34)})`
+        blend.fillRect(0, 0, width, height)
+        blend.restore()
+        ctx.fillStyle = "#05040a"
+        ctx.fillRect(0, 0, width, height)
         ctx.save()
-        ctx.beginPath()
+        clip(ctx, sight.floorMemory, sight.faceMemory)
+        ctx.globalAlpha = 0.32
         for (let j = 0; j < rows; j++)
             for (let i = 0; i < cols; i++) {
-                const col = i + x0,
-                    k = (j + y0) * map.width + col
-                if (col < 0 || col >= map.width || !sight.explored[k]) continue
-                if (sight.exposedFace[k]) ctx.rect(i * size, j * size, size, size)
-                else if (map.cells[k]) floorPath(ctx, sight.floorView, k, i * size, j * size, size)
+                const col = x0 + i,
+                    row = y0 + j
+                if (col >= 0 && col < map.width && sight.explored[row * map.width + col])
+                    this.rig.recall(ctx, col, row, i * size, j * size, size)
             }
-        ctx.clip()
-        ctx.clearRect(0, 0, texture.width, texture.height)
-        ctx.fillStyle = joint ? '#ffad4210' : shade
-        ctx.fillRect(0, 0, texture.width, texture.height)
+        ctx.globalAlpha = 1
+        ctx.fillStyle = "#11183144"
+        ctx.fillRect(0, 0, width, height)
+        ctx.globalAlpha = 0.075
+        ctx.drawImage(mask, 0, 0)
         ctx.restore()
+        ctx.save()
+        clip(ctx, sight.floorView, sight.faceView)
+        // Fade in new samples, never punch holes in unexplored or remembered areas.
+        ctx.globalCompositeOperation = "destination-out"
+        ctx.drawImage(mask, 0, 0)
+        if (simplified) {
+            ctx.globalCompositeOperation = "source-over"
+            ctx.fillStyle = "#090b1cca"
+            ctx.fillRect(0, 0, width, height)
+            for (const source of sight.sources.values()) {
+                const x = (source.x * size) / tile - x0 * size,
+                    y = (source.y * size) / tile - y0 * size
+                const gradient = ctx.createRadialGradient(x, y, 0, x, y, (training.sight * size) / tile)
+                gradient.addColorStop(0, "#fffffffa")
+                gradient.addColorStop(0.4, "#ffffffdd")
+                gradient.addColorStop(1, "#ffffff00")
+                ctx.save()
+                if (sight.sources.size > 1) clip(ctx, source.floorView, source.face)
+                ctx.globalCompositeOperation = "destination-out"
+                ctx.fillStyle = gradient
+                ctx.fillRect(0, 0, width, height)
+                const warmth = ctx.createRadialGradient(x, y, 0, x, y, (training.sight * size) / tile)
+                warmth.addColorStop(0, "#ffad4625")
+                warmth.addColorStop(1, "#ffad4600")
+                ctx.globalCompositeOperation = "source-over"
+                ctx.fillStyle = warmth
+                ctx.fillRect(0, 0, width, height)
+                ctx.restore()
+            }
+        }
+        ctx.restore()
+        this.buffer = this.history
+        this.history = mask
         texture.refresh()
     }
     dispose() {

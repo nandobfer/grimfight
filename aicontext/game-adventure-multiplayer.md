@@ -23,3 +23,6 @@ Decisões de 19/12/2026 (GRI-179):
 Após a barreira inicial, cada convidado que retorna confirma a planta individualmente e recebe a reposição integral da memória e do estado, mesmo com outra vaga reservada. A visão predita é transitória; só o anfitrião grava exploração. Pausa e retomada têm controle de sequência independente do movimento. Se a sessão terminar durante o carregamento, o menu libera um novo início.
 
 [Operação](../docs/adventure-multiplayer.md) · [Testes reais](../docs/evidence/gri-179/README.md)
+### Memória de superfícies
+
+`surfaces-1` identifica os blocos confiáveis de `AdventureReplication`: índice da célula, palavras assinadas das linhas do piso e, em seguida, da face. O anfitrião envia células alteradas; na reconexão envia `reset-memory` e a exploração integral. O cliente valida índice, comprimento e conteúdo antes de substituir uma célula. A predição só afeta a visão atual. Cada cliente calcula sombras localmente. `AdventureCombatEvents` reconhece Fireball e Explosion pela textura e usa `FireLights` nos sprites remotos.

@@ -49,6 +49,14 @@ export class LightBudget<L> {
         return this.active.has(light)
     }
 
+    /** Make room for a scene's priority lights, preserving their existing handles. */
+    reserve(capacity: number, priority: ReadonlySet<L>): void {
+        for (const light of this.active.keys()) {
+            if (this.active.size <= capacity) break
+            if (!priority.has(light)) this.revoke(light)
+        }
+    }
+
     /** New cap; lights above it are revoked at once (oldest first) so nothing stacks. */
     setLimit(limit: number): void {
         this.limit = Math.max(0, limit)
