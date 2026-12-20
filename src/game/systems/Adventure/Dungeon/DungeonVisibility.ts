@@ -4,11 +4,20 @@ import { tile } from "./DungeonGenerator"
 import type { DungeonGeometry } from "./DungeonGeometry"
 import { distance } from "./DungeonNavigation"
 
+// One signed word per row of a tile, one bit per fog texel.
+export const fogSize = 32
+const pixel = tile / fogSize
+
 export class DungeonVisibility {
     readonly visible: Uint8Array
     readonly exposedFace: Uint8Array
     readonly explored: Uint8Array
     readonly changes: number[] = []
+    readonly floorView: Int32Array
+    readonly floorMemory: Int32Array
+    private blockers = new Set<Rect>()
+    private scan: Int32Array
+    private floors: number[] = []
     private current: number[] = []
     private source = { x: -Infinity, y: -Infinity }
     private geometry = -1
@@ -17,6 +26,9 @@ export class DungeonVisibility {
         this.visible = new Uint8Array(geo.map.cells.length)
         this.exposedFace = new Uint8Array(this.visible.length)
         this.explored = new Uint8Array(this.visible.length)
+        this.floorView = new Int32Array(this.visible.length * fogSize)
+        this.floorMemory = new Int32Array(this.floorView.length)
+        this.scan = new Int32Array(geo.map.width)
     }
     sees(a: Point, b: Point) {
         return distance(a, b) <= training.sight && clearLine(a, b, this.geo)
@@ -67,11 +79,87 @@ export class DungeonVisibility {
                 const k = y * width + x
                 visible[k] = 1
                 this.exposedFace[k] = Number(solid)
+                if (solid && geo.map.cells[k]) this.floorMemory.fill(-1, k * fogSize, (k + 1) * fogSize)
                 current.push(k)
-                if (!this.explored[k]) {
+                if (solid && !this.explored[k]) {
                     this.explored[k] = 1
                     changes.push(k)
                 }
             }
+        this.discoverFloor(hero, r)
+    }
+
+    // Intersect a horizontal row of sight rays with the closed slabs used by clearLine.
+    // A wall projects one continuous shadow interval on that row, even across tile boundaries.
+    private discoverFloor(hero: Point, radius: number) {
+        const { width, height, cells } = this.geo.map
+        const { scan, floorView, floorMemory, floors, blockers } = this
+        for (const k of floors) floorView.fill(0, k * fogSize, (k + 1) * fogSize)
+        floors.length = 0
+        const from = { x: hero.x - radius, y: hero.y - radius }
+        const to = { x: hero.x + radius, y: hero.y + radius }
+        blockers.clear()
+        for (const w of this.geo.nearby(from, to)) blockers.add(w)
+        const left = Math.max(0, Math.floor(from.x / tile)),
+            right = Math.min(width, Math.ceil(to.x / tile))
+        const top = Math.max(0, Math.floor(from.y / tile)),
+            bottom = Math.min(height, Math.ceil(to.y / tile))
+        for (let y = top; y < bottom; y++) {
+            for (let row = 0; row < fogSize; row++) {
+                const dy = y * tile + (row + 0.5) * pixel - hero.y
+                if (Math.abs(dy) > radius) continue
+                const span = Math.sqrt(radius * radius - dy * dy)
+                scan.fill(-1, left, right)
+                this.cover(left, right, -Infinity, hero.x - span)
+                this.cover(left, right, hero.x + span, Infinity)
+                for (const w of blockers) {
+                    const low = w.y - hero.y,
+                        high = low + w.height
+                    if (low > Math.max(0, dy) || high < Math.min(0, dy)) continue
+                    const near = dy > 0 ? Math.max(0, low / dy) : dy < 0 ? Math.max(0, high / dy) : 0
+                    const far = dy > 0 ? Math.min(1, high / dy) : dy < 0 ? Math.min(1, low / dy) : 1
+                    if (!far) continue
+                    const a = w.x - hero.x,
+                        b = a + w.width
+                    this.cover(left, right, hero.x + a / (a < 0 ? near : far), hero.x + b / (b > 0 ? near : far))
+                }
+                for (let x = left; x < right; x++) {
+                    const k = y * width + x
+                    if (cells[k]) floorView[k * fogSize + row] = scan[x]
+                }
+            }
+            for (let x = left; x < right; x++) {
+                const k = y * width + x
+                if (!cells[k]) continue
+                let seen = 0,
+                    added = 0
+                for (let i = k * fogSize; i < (k + 1) * fogSize; i++) {
+                    seen |= floorView[i]
+                    added |= floorView[i] & ~floorMemory[i]
+                    floorMemory[i] |= floorView[i]
+                }
+                if (seen) floors.push(k)
+                if (added) {
+                    this.explored[k] = 1
+                    this.changes.push(k)
+                }
+            }
+        }
+    }
+
+    private cover(left: number, right: number, start: number, end: number) {
+        const a = Math.max(left * fogSize, Math.ceil(start / pixel - 0.5))
+        const b = Math.min(right * fogSize - 1, Math.floor(end / pixel - 0.5))
+        if (a > b) return
+        const first = a >>> 5,
+            last = b >>> 5
+        const mask = -1 << (a & 31),
+            tail = -1 >>> (31 - (b & 31))
+        if (first === last) this.scan[first] &= ~(mask & tail)
+        else {
+            this.scan[first] &= ~mask
+            this.scan.fill(0, first + 1, last)
+            this.scan[last] &= ~tail
+        }
     }
 }

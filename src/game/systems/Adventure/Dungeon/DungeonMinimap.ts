@@ -2,6 +2,7 @@ import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { tile } from "./DungeonGenerator"
 import type { DungeonVisibility } from "./DungeonVisibility"
+import { floorPath } from "./DungeonFog"
 
 const w = 180,
     h = 150,
@@ -37,8 +38,15 @@ export class DungeonMinimap {
         if (this.revision !== sight.revision) {
             const base = this.terrain.getContext("2d")!
             base.fillStyle = "#655c60"
-            for (const k of sight.changes)
-                if (map.cells[k]) base.fillRect((k % map.width) * scale, Math.floor(k / map.width) * scale, scale, scale)
+            base.beginPath()
+            for (const k of sight.changes) {
+                if (!map.cells[k]) continue
+                const x = (k % map.width) * scale,
+                    y = Math.floor(k / map.width) * scale
+                base.clearRect(x, y, scale, scale)
+                floorPath(base, sight.floorMemory, k, x, y, scale)
+            }
+            base.fill()
             sight.changes.length = 0
             this.revision = sight.revision
         }
@@ -52,11 +60,13 @@ export class DungeonMinimap {
         ctx.translate(-left, -top)
         ctx.drawImage(this.terrain, 0, 0)
         ctx.fillStyle = "#b5a590"
+        ctx.beginPath()
         for (let j = Math.floor(top / scale); j < (top + h) / scale; j++)
             for (let i = Math.floor(left / scale); i < (left + w) / scale; i++) {
                 const k = j * map.width + i
-                if (map.cells[k] && sight.visible[k]) ctx.fillRect(i * scale, j * scale, scale, scale)
+                if (map.cells[k] && sight.explored[k]) floorPath(ctx, sight.floorView, k, i * scale, j * scale, scale)
             }
+        ctx.fill()
         for (const d of sight.geo.doors) {
             const b = d.bounds
             ctx.fillStyle = d.open ? "#75e1c0" : "#ed893d"

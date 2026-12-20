@@ -2,7 +2,7 @@ import { it, expect, vi } from "vitest"
 import { DungeonLayout, world, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
 import { DungeonGeometry, openingMs } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
-import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import { DungeonVisibility, fogSize } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
 import { DungeonOccupancy } from "../../src/game/systems/Adventure/Dungeon/DungeonOccupancy"
 import { DungeonLighting } from "../../src/game/systems/Adventure/Dungeon/DungeonLighting"
 import { offset } from "../../src/game/systems/Adventure/Dungeon/DungeonMinimap"
@@ -54,6 +54,30 @@ it("contorna parede sem revelar o canto diagonal", () => {
     v.update(a)
     expect(v.visible[3 * m.width + 3]).toBe(0)
     expect(v.sees(a, b)).toBe(false)
+})
+it("acumula apenas o piso visto na esquina, mesmo sem descobrir o centro da laje", () => {
+    const m = new DungeonLayout(8, 6, 1)
+    m.carve(1, 1, 6, 4)
+    m.cells[2 * m.width + 2] = 0
+    const geo = new DungeonGeometry(m),
+        v = new DungeonVisibility(geo)
+    const k = 2 * m.width + 3
+    const first = { x: 96, y: 80 },
+        back = { x: 96, y: 104 }
+    v.update(first)
+    expect(v.visible[k]).toBe(0)
+    expect(v.explored[k]).toBe(1)
+    expect(v.changes).toContain(k)
+    v.update(back)
+    for (let row = 0; row < fogSize; row++) {
+        const i = k * fogSize + row
+        for (let col = 0; col < fogSize; col++) {
+            const p = { x: (3 + (col + 0.5) / fogSize) * tile, y: (2 + (row + 0.5) / fogSize) * tile }
+            expect(!!(v.floorView[i] & (1 << col))).toBe(v.sees(back, p))
+            expect(!!(v.floorMemory[i] & (1 << col))).toBe(v.sees(first, p) || v.sees(back, p))
+        }
+    }
+    expect(new DungeonVisibility(geo).floorMemory.some(Boolean)).toBe(false)
 })
 it("memoriza somente a posição observada, readquire e abandona o território", () => {
     const f = new AdventureEnemyBehavior(),

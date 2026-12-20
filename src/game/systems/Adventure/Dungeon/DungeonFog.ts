@@ -1,55 +1,29 @@
 import type { Game } from "../../../scenes/Game"
 import { training, type Point, type Rect } from "../AdventureTypes"
 import { tile } from "./DungeonGenerator"
-import type { DungeonVisibility } from "./DungeonVisibility"
+import { fogSize as size, type DungeonVisibility } from "./DungeonVisibility"
 import type { DungeonRig } from "./DungeonRig"
 
-const size = 32
+// Append contiguous runs at either fog or minimap scale. Full tiles need just one rectangle.
+export function floorPath(ctx: CanvasRenderingContext2D, mask: Int32Array, k: number, x: number, y: number, scale: number) {
+    const unit = scale / size
+    for (let row = 0; row < size;) {
+        const start = row
+        let bits = mask[k * size + row++]
+        while (row < size && mask[k * size + row] === bits) row++
+        while (bits) {
+            const end = size - Math.clz32(bits)
+            const first = Math.clz32(~(bits << (size - end)))
+            ctx.rect(x + (end - first) * unit, y + start * unit, first * unit, (row - start) * unit)
+            bits &= ~(-1 << (end - first))
+        }
+    }
+}
+
 export class DungeonFog {
     private image: Phaser.GameObjects.Image
     private texture: Phaser.Textures.CanvasTexture
     private key = ""
-    private blockers = new Set<Rect>()
-    // Project each facing edge away from the hero. Consistent winding makes
-    // overlapping shadows a union, including the area outside the sight disk.
-    private clipShadow(ctx: CanvasRenderingContext2D, hero: Point, x: number, y: number) {
-        const radius = training.sight
-        ctx.beginPath()
-        ctx.rect(0, 0, ctx.canvas.width, ctx.canvas.height)
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.scale(size / tile, size / tile)
-        ctx.moveTo(radius, 0)
-        ctx.arc(0, 0, radius, 0, -2 * Math.PI, true)
-        ctx.closePath()
-        const edge = (ax: number, ay: number, bx: number, by: number, depth: number) => {
-            if (depth <= 0 || depth >= radius) return
-            const factor = radius / depth
-            ctx.moveTo(ax, ay)
-            ctx.lineTo(ax * factor, ay * factor)
-            ctx.lineTo(bx * factor, by * factor)
-            ctx.lineTo(bx, by)
-            ctx.closePath()
-        }
-        this.blockers.clear()
-        for (const wall of this.sight.geo.nearby(
-            { x: hero.x - radius, y: hero.y - radius },
-            { x: hero.x + radius, y: hero.y + radius },
-        )) {
-            if (this.blockers.has(wall)) continue
-            this.blockers.add(wall)
-            const l = wall.x - hero.x,
-                t = wall.y - hero.y,
-                r = l + wall.width,
-                b = t + wall.height
-            edge(l, t, l, b, l)
-            edge(r, b, r, t, -r)
-            edge(r, t, l, t, t)
-            edge(l, b, r, b, -b)
-        }
-        ctx.restore()
-        ctx.clip()
-    }
     constructor(
         private scene: Game,
         private sight: DungeonVisibility,
@@ -85,11 +59,19 @@ export class DungeonFog {
         shade.addColorStop(0.35, "#ec994406")
         shade.addColorStop(0.74, "#100d2144")
         shade.addColorStop(1, "#070611da")
-        ctx.clearRect(0, 0, texture.width, texture.height)
-        ctx.fillStyle = shade
+        ctx.fillStyle = "#05040a"
         ctx.fillRect(0, 0, texture.width, texture.height)
         ctx.save()
-        this.clipShadow(ctx, hero, x, y)
+        ctx.beginPath()
+        for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+                const col = i + x0,
+                    k = (j + y0) * map.width + col
+                if (col < 0 || col >= map.width || !sight.explored[k]) continue
+                if (map.cells[k]) floorPath(ctx, sight.floorMemory, k, i * size, j * size, size)
+                else ctx.rect(i * size, j * size, size, size)
+            }
+        ctx.clip()
         for (let j = 0; j < rows; j++)
             for (let i = 0; i < cols; i++) {
                 const col = i + x0,
@@ -98,8 +80,6 @@ export class DungeonFog {
                 // Keep the exposed face of a solid tile; floor tiles can be partially shadowed.
                 if (col >= 0 && col < map.width && sight.exposedFace[k]) continue
                 const known = col >= 0 && col < map.width && sight.explored[k]
-                ctx.fillStyle = "#05040a"
-                ctx.fillRect(i * size, j * size, size, size)
                 if (known) {
                     ctx.globalAlpha = 0.39
                     this.rig.recall(ctx, col, row, i * size, j * size, size)
@@ -108,6 +88,7 @@ export class DungeonFog {
                     ctx.fillRect(i * size, j * size, size, size)
                 }
             }
+        ctx.restore()
         for (const d of sight.geo.doors) {
             const r = d.bounds
             for (let j = r.y / tile; j < (r.y + r.height) / tile; j++)
@@ -118,6 +99,20 @@ export class DungeonFog {
                     ctx.fillRect((i - x0) * size, (j - y0) * size, size, size)
                 }
         }
+        ctx.save()
+        ctx.beginPath()
+        for (let j = 0; j < rows; j++)
+            for (let i = 0; i < cols; i++) {
+                const col = i + x0,
+                    k = (j + y0) * map.width + col
+                if (col < 0 || col >= map.width || !sight.explored[k]) continue
+                if (sight.exposedFace[k]) ctx.rect(i * size, j * size, size, size)
+                else if (map.cells[k]) floorPath(ctx, sight.floorView, k, i * size, j * size, size)
+            }
+        ctx.clip()
+        ctx.clearRect(0, 0, texture.width, texture.height)
+        ctx.fillStyle = shade
+        ctx.fillRect(0, 0, texture.width, texture.height)
         ctx.restore()
         texture.refresh()
     }

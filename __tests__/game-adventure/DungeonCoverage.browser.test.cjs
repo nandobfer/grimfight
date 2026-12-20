@@ -160,11 +160,17 @@ test("Porta real: mira, passo físico, rajada, passagem e retorno", async (t) =>
         const { DungeonGeometry } = await import('/src/game/systems/Adventure/Dungeon/DungeonGeometry.ts')
         const { DungeonVisibility } = await import('/src/game/systems/Adventure/Dungeon/DungeonVisibility.ts')
         s.scene.pause()
-        const map = new DungeonLayout(8, 6, 1)
+        const map = new DungeonLayout(36, 30, 1)
         map.carve(1, 1, 6, 4)
         map.cells[2 * map.width + 2] = 0
         const geo = new DungeonGeometry(map)
-        s.sight = s.fog.sight = new DungeonVisibility(geo)
+        s.sight = s.fog.sight = s.minimap.sight = new DungeonVisibility(geo)
+        s.minimap.terrain.width = map.width * 6
+        s.minimap.terrain.height = map.height * 6
+        s.minimap.revision = -1
+        // Use the real stone layer for the synthetic corner, away from the loaded boss room.
+        s.rig.map = map
+        s.rig.chunks.set('dungeon:0:0', s.rig.compose(0, 0, 'corner'))
         h.setPosition(96, 80)
         const archer = s.enemyTeam.getChildren().find(u => u.name === 'skeleton_archer')
         archer.setPosition(250, 144)
@@ -181,9 +187,28 @@ test("Porta real: mira, passo físico, rajada, passagem e retorno", async (t) =>
         }
         s.drawMarkers()
         s.fog.sync(s.view,h)
+        s.minimap.sync(h,true)
         const {image,texture} = s.fog
         const alpha = (x,y) => texture.context.getImageData((x-image.x)/image.scaleX,(y-image.y)/image.scaleY,1,1).data[3]
-        return [archer.visible, !!h.target, marked, alpha(250,144)<255, alpha(250,145)<255, alpha(224,160)===255]
+        const initial = [archer.visible, !!h.target, marked, alpha(250,144)<255, alpha(250,145)<255, alpha(224,160)===255]
+        h.setPosition(96,104)
+        s.reveal()
+        s.fog.sync(s.view,h)
+        s.minimap.sync(h,true)
+        const pixel = (x,y) => [...texture.context.getImageData((x-image.x)/image.scaleX,(y-image.y)/image.scaleY,1,1).data]
+        const mini = (x,y) => [...s.minimap.texture.context.getImageData(x*6/64,y*6/64,1,1).data]
+        const terrain = s.minimap.terrain.getContext('2d')
+        return { initial, hidden: !archer.visible, seen: pixel(250,144), unknown: pixel(224,160),
+            remembered: [...terrain.getImageData(23,13,1,1).data],
+            mapped: mini(250,144), unmapped: mini(224,160), blank: mini(320,256) }
     })
-    assert.deepEqual(corner, [true,true,true,true,true,true])
+    assert.deepEqual(corner.initial, [true,true,true,true,true,true])
+    assert.ok(corner.hidden)
+    assert.equal(corner.seen[3],255)
+    assert.deepEqual(corner.unknown,[5,4,10,255])
+    assert.notDeepEqual(corner.seen,corner.unknown)
+    assert.deepEqual(corner.unmapped,corner.blank)
+    assert.deepEqual(corner.remembered,[101,92,96,255])
+    // This minimap pixel also spans a sliver of currently lit floor above the shadow.
+    assert.ok(corner.mapped[0] >= corner.remembered[0] && corner.mapped[0] < 181)
 })
