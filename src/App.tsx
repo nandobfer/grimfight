@@ -39,6 +39,13 @@ function GameApp() {
             setAppState((current) => (current === "loading" ? "playing" : current))
         }
         const saveFailed = () => setAppState("save-failed")
+        const resumeFailed = () => {
+            if (launch.kind !== "adventure") return
+            leave()
+            notify("O checkpoint mudou ou está indisponível. Confira a expedição antes de continuar.")
+            setAppState("heroes")
+        }
+        EventBus.on("adventure-resume-failed", resumeFailed)
         const loadFailed = () => {
             if (launch.kind === 'adventure') launch.session?.close()
             setAppState('menu')
@@ -50,6 +57,7 @@ function GameApp() {
         EventBus.on("game-ready", finishLoading)
 
         return () => {
+            EventBus.off("adventure-resume-failed", resumeFailed)
             EventBus.off("run-save-failed", saveFailed)
             EventBus.off('load-failed', loadFailed)
             EventBus.off("quit-to-menu", quitToMenu)

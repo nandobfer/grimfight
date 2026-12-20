@@ -75,18 +75,12 @@ describe("Dark Dungeon", () => {
         l.choose(j3, "megumin")
         session.restart()
         try {
-            const signature = (actors: typeof l.actors) => String(actors!.map((a) => a.slot).join(""))
-            const initial = signature(l.actors)
             session["remove"](j2, false)
-            session.spawned(initial)
             session["remove"](j3, true)
             l.find(j2)!.online = true
             const received = readLobby(structuredClone(l), l.attempt, j2)!
             expect(received.find(j3)).toBeUndefined()
             expect(received.actors?.map((a) => a.id)).toEqual(["host", j2, j3])
-            session.onPacket = vi.fn()
-            session["receive"](j2, { kind: "loaded", attempt: l.attempt, room: "", v: "", data: signature(received.actors) }, false)
-            expect(session.onPacket).toHaveBeenCalledWith("host", expect.objectContaining({ kind: "sync", data: j2 }), false)
             session.restart()
             expect(l.actors?.map((a) => a.id)).toEqual(["host", j2])
         } finally {

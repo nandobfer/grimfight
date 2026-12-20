@@ -10,4 +10,6 @@ O humano caído mantém a carteira. Um aliado vivo inicia a interação no marca
 
 A sessão relê o ID e a revisão ao retomar e ao iniciar a partida. Uma falha antes da partida descarta o lobby e a formação em memória juntos. Cada tentativa fixa a ordem dos atores para reconexão; a presença continua definida pelo lobby atual. Carteiras, credenciais e recrutadores usam o assento do lobby mesmo quando dois personagens compartilham controles. O resultado inclui a vitória do andar mesmo se o grupo cair antes de descer.
 
+Após o preload, antes de criar o primeiro andar retomado, `AdventureScene` confere novamente ID e revisão no armazenamento do solo ou anfitrião. Se a confirmação falhar, `adventure-resume-failed` fecha a sessão e devolve o jogador ao seletor com um aviso. O convidado depende da autorização do anfitrião.
+
 As prévias usam chaves distintas da partida comum. As chaves da Torre não participam desse fluxo. A interface publica intenções de voto e de prévia pelo EventBus e recebe o estado em `adventure-view`.

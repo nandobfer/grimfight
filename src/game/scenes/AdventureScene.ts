@@ -109,6 +109,20 @@ export class AdventureScene extends Game {
     }
 
     override create() {
+        const saved = this.roster.saved
+        if (!this.attempt && saved && (!this.session || this.session.host)) {
+            let current
+            try {
+                current = new AdventurePersistence(ItemRegistry).read()
+            } catch {
+                // An unreadable checkpoint cannot authorize a pending resume.
+            }
+            if (current?.id !== saved.id || current.revision !== saved.revision) {
+                this.scene.stop()
+                EventBus.emit("adventure-resume-failed")
+                return
+            }
+        }
         this.sceneBindingsDisposed = false
         this.state = "idle"
         this.floor = this.settings.floor
@@ -404,7 +418,7 @@ export class AdventureScene extends Game {
     }
 
     override update() {
-        this.publish()
+        if (this.attempt) this.publish()
     }
 
     private drawMarkers() {

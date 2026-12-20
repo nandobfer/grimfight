@@ -21,7 +21,8 @@ async function party(t, name, coop = false, hero) {
             firefoxUserPrefs: { "webgl.disabled": true },
         })
         const viewport = hash ? { width: 1280, height: 800 } : { width: +process.env.WIDTH || 1366, height: +process.env.HEIGHT || 768 }
-        const p = await b.newPage({ viewport, recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
+        const context = await b.newContext({ viewport, recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
+        const p = await context.newPage()
         p.setDefaultTimeout(process.env.WEBGL ? 60000 : 20000)
         p.setDefaultNavigationTimeout(90000)
         p.on("pageerror", (e) => {
@@ -31,7 +32,8 @@ async function party(t, name, coop = false, hero) {
         t.after(async () => {
             if (!t.passed) console.log(await p.locator("body").innerText())
             await p.close()
-            if (dir) await p.video().saveAs(`${dir}/${name}${hash ? "-j2" : ""}.webm`)
+            await context.close()
+            if (dir) await p.video().saveAs(`${dir}/${name}${hash ? `-j${relay.indexOf(p) === 2 ? 3 : 2}` : ""}.webm`)
             await b.close()
             assert.deepEqual(errors, [])
         })
@@ -63,6 +65,13 @@ async function party(t, name, coop = false, hero) {
         await wait(b, () => document.body.innerText.includes("J2"))
         await click(b, /Laherce/i)
         await click(b, /Estou pronto/i)
+        if (coop === 3) {
+            const c = await open("#aventura=" + (await a.getByTestId("room").innerText()))
+            pages.push(c)
+            await wait(c, () => document.body.innerText.includes("J3"))
+            await click(c, /Megumin/i)
+            await click(c, /Estou pronto/i)
+        }
     }
     await click(a, /Iniciar aventura/i)
     await Promise.all(pages.map((p) => p.waitForFunction(() => window.ec && window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })))
