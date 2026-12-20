@@ -1,5 +1,7 @@
 # UI Debug Menu
 
+`DebugMenuPanel` compartilha o botão de código, o painel e a versão. `DebugItems` recebe a ação de criação e, na Aventura, a lista de chaves permitidas. A Torre mantém `game.spawnItem` e as ferramentas de desempenho. `AdventureDebugMenu` usa o painel confirmado pela economia e a mochila pessoal. O reinício segue as permissões e a confirmação da expedição. Veja [combate e debug da Aventura](game-adventure-combat.md).
+
 ### Rodolfo — Fate Sorcery
 
 Durante a preparação, escolha **Alvo único** ou **Grupo** e uma ação. `Game.previewFate` abre uma sessão temporária de `ArenaDebugSession`. `RodolfoFxScenario` posiciona combatentes reais e controla apenas a rolagem da instância de demonstração. No básico a mana fica bloqueada. Nas demais ações a regeneração e o consumo acionam a conjuração; a sequência repete os resultados na ordem de `RODOLFO_OUTCOMES`. É possível mudar a velocidade e repetir a cena pelo menu. **Encerrar demonstração** reinicia a cena com a partida, as escolhas pendentes, a velocidade e o estado do gerador anteriores.

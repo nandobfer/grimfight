@@ -24,7 +24,8 @@ export class Krakenslayer extends Item {
         if (floor?.preview) return
         const scope = this.modifierScope(creature)
 
-        const onHit = (victim: Creature) => {
+        const onHit = () => {
+            if (floor && (!creature.adventureCombat?.fighting || !creature.active || creature.health <= 0)) return
             if (floor) floor.hits++
             creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.02)
         }

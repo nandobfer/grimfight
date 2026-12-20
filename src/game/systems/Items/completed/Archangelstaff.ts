@@ -2,6 +2,7 @@ import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { consumePeriodicTicks } from "../../../tools/PeriodicTicks"
 import { combatNow } from "../../CombatClock"
+import { advanceProgress } from '../../Adventure/Economy/AdventureCombatProgress'
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -35,6 +36,16 @@ export class Archangelstaff extends Item {
             return
         }
         const scope = this.modifierScope(creature)
+        const p = this.expedition
+        if (p) {
+            const gain = (STACK_PERCENT * creature.baseAbilityPower) / 100
+            creature.addStatValue('abilityPower', gain * p.hits)
+            scope.on(creature, 'adventure-combat-time', (dt: number, expiring = false) => {
+                const ticks = advanceProgress(p, dt, INTERVAL_MS, expiring)
+                if (ticks) creature.addStatValue('abilityPower', gain * ticks)
+            })
+            return
+        }
 
         let applied = 0
         scope.bindTo(creature)
@@ -71,17 +82,8 @@ export class Archangelstaff extends Item {
                 const elapsed = now - progress.lastAt
                 progress.lastAt = now
                 if (!creature.active || creature.health <= 0) return
-                if (
-                    !this.expedition ||
-                    creature.target?.active ||
-                    creature
-                        .getEnemyTeam()
-                        .getChildren()
-                        .some((e) => e.active && e.target === creature)
-                )
-                    progress.aliveMs += elapsed
+                progress.aliveMs += elapsed
                 const { ticks } = consumePeriodicTicks(0, progress.aliveMs, INTERVAL_MS)
-                if (this.expedition) this.expedition.hits = ticks
                 const bonus = (ticks * STACK_PERCENT * creature.baseAbilityPower) / 100
                 if (bonus === applied) return
                 creature.addStatValue("abilityPower", bonus - applied)

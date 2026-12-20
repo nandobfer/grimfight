@@ -1,21 +1,22 @@
 import type { Point } from "../AdventureTypes"
 import { AdventureLoot, type Source } from "./AdventureLoot"
 import { economy } from "./AdventureEconomyBalance"
-import { restore, transfer, type Carry, type Copy } from "./AdventureInventory"
+import { restore, transfer, supportedItems, type Carry, type Copy } from "./AdventureInventory"
 
 export type Action = {
-    op: "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"
+    op: "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close" | "debug" | "spawn"
     id: string
     other?: string
 }
 export type Ground = Point & { id: string; item: Copy }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
-export type Panel = "bag" | "shop" | "recruit" | ""
+export type Panel = "bag" | "shop" | "recruit" | "debug" | ""
 export type Access = { position: Point; near: (id: string) => boolean; place: (point: Point, ground: Ground[]) => Point | undefined }
 export function requestValid(a: Action) {
     return (
         !!a &&
-        ["use", "buy", "sell", "equip", "remove", "combine", "drop", "move", "bag", "close"].includes(a.op) &&
+        ["use", "buy", "sell", "equip", "remove", "combine", "drop", "move", "bag", "close", "debug", "spawn"].includes(a.op) &&
+        (!(a.op === 'debug' || a.op === 'spawn') || (a.other === undefined && Object.keys(a).every(k => ['op','id','other'].includes(k)))) &&
         typeof a.id === "string" &&
         a.id.length <= 80 &&
         (a.other === undefined || (typeof a.other === "string" && a.other.length <= 80))
@@ -28,6 +29,8 @@ export class AdventureEconomy {
     readonly sequences = new Map<string, number>()
     private rewarded = new Set<string>()
     private serial = 0
+    // A separate descending range keeps ordinary loot IDs (and glove seeds) unchanged.
+    private debugSerial = Number.MAX_SAFE_INTEGER
     private reserved = new Set<string>()
     revision = 0
     constructor(
@@ -92,6 +95,22 @@ export class AdventureEconomy {
             this.revision++
             return message
         }
+        if (a.op === 'debug') {
+            if (panel || a.id) return 'Feche o painel.'
+            this.panels.set(player, 'debug')
+            return ok()
+        }
+        if (a.op === 'spawn') {
+            if (panel !== 'debug' || !supportedItems(catalog).has(a.id)) return 'Item indisponível.'
+            if (full) return 'Mochila cheia.'
+            let id: string
+            do id = 'i' + this.debugSerial--
+            while (this.reserved.has(id))
+            this.reserved.add(id)
+            p.inventory.push({ id, key: a.id })
+            return ok('Item criado.')
+        }
+        if (panel === 'debug' && a.op !== 'close') return 'Feche o painel.'
         if (a.op === "close" || a.op === "bag") {
             this.panels.set(player, a.op === "bag" ? "bag" : "")
             return ok()

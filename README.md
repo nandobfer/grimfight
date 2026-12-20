@@ -18,6 +18,8 @@ In co-op the group shares sight and exploration. **Esc** opens your menu; hiding
 
 Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
+Use the **`<>`** button beside your gold to search for an item and press **spawn**. Each click adds one free copy to your own backpack. Press **Esc**, then **I** to equip it. The game keeps running while you browse. Each hero and companion loses temporary combat stacks after five seconds without attacking, dealing or taking hostile damage.
+
 Patrols chase you through open doors. Turn a corner and keep moving to lose them. The minimap remembers the paths you explored and shows enemies only while you can see them. [Exploration videos](docs/evidence/gri-178/README.md).
 
 Before the boss gate, press **E** to talk to the waiting ally. Compare traits, recruit, replace a companion or decline. **Esc** keeps the offer open for later. The party holds six members including humans. Companions follow their recruiter, fight automatically and stay one level below the heroes. [Recruitment and co-op walkthrough](docs/evidence/gri-181/README.md).
