@@ -8,7 +8,7 @@ import { EventBus } from "../../tools/EventBus"
 import { CreatureGroup } from "../CreatureGroup"
 import { Bench } from "./Bench"
 import { toBenchDto } from "./BenchDto"
-import { BoardCell, BoardPoint, cellKey, cellToCenter, confirmedCell, DropPlan, findOpenCell, normalizePlacements } from "./BoardPlacement"
+import { BoardCell, BoardPoint, cellKey, cellToCenter, confirmedCell, DropPlan, findOpenCell, normalizePlacements, occupiedCells } from "./BoardPlacement"
 import { calculateMaxCharactersInBoard } from "./boardLimit"
 import { Character } from "./Character"
 import { CharacterStore } from "./CharacterStore"
@@ -116,12 +116,7 @@ export class PlayerTeam extends CreatureGroup {
         if (!grid) return true
 
         const geometry = grid.geometry()
-        const occupied = new Set<string>()
-        for (const other of this.getChildren()) {
-            if (other === child) continue
-            const cell = confirmedCell(geometry, other.boardX, other.boardY)
-            if (cell) occupied.add(cellKey(cell))
-        }
+        const occupied = occupiedCells(geometry, this.getChildren(), child)
 
         const current = confirmedCell(geometry, child.boardX, child.boardY)
         if (exact && (!current || occupied.has(cellKey(current)))) return false

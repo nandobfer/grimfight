@@ -6,6 +6,8 @@ Nos três tamanhos, a mesa vazia aceita um aliado. Depois, o limite é o maior n
 
 Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até o mercador à direita para vendê-la. Toque nas fachadas para chamar ou recolher os grupos do [pátio](evidence/gri-174/revisao-visual-v3/README.md). Com os recrutas em posição, solte a unidade do campo ou da reserva sobre qualquer oferta, lugar vendido ou espaço entre recrutas para vendê-la. As portas continuam recebendo unidades quando os grupos se recolhem. Toque no sino para renovar as ofertas e no estandarte para lutar. O baú no alto à direita recebe os itens e abre o inventário. [Comparação dos quatro conjuntos](evidence/gri-173/README.md).
 
+Toque no recruta para comprá-lo. Ele caminha até a primeira casa livre, começando pelo centro da última linha aliada, ou até a taverna se o campo estiver cheio. Use **Detalhes** para consultar a ficha antes de comprar. Para escolher o destino, arraste o recruta. [Demonstrações com mouse e toque](evidence/gri-196/README.md).
+
 ## Experimentos em Debug → Arena
 
 **Tema** escolhe entre Masmorra, Trono Infernal, [Catedral Congelada](evidence/gri-153/README.md), [Floresta Esquecida](evidence/gri-154/README.md), [Necrópole](evidence/gri-155/README.md), [Templo Celestial](evidence/gri-156/README.md), [Vazio Abissal](evidence/gri-157/README.md) e [Covil do Dragão](evidence/gri-158/README.md). **Seed visual** controla detalhes das pedras e dos efeitos. Alterar apenas esses campos troca o cenário no lugar. Sair do teste restaura as escolhas salvas. Veja o [guia de autoria](arena-rig.md).

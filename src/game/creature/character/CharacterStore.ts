@@ -9,7 +9,7 @@ import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
 import { PAID_REROLL_COST } from "./StoreReroll"
 import { cellToCenter, confirmedCell, isAllowedCell, sameCell } from "./BoardPlacement"
-import { purchasePlacement, type PurchaseDestination } from "./PurchasePlacement"
+import { automaticDestination, purchasePlacement, type PurchaseDestination } from "./PurchasePlacement"
 
 export type { PurchaseDestination } from "./PurchasePlacement"
 
@@ -136,7 +136,22 @@ export class CharacterStore {
         return { item, merge, destination: effective, point }
     }
 
+    currentOffer(id: string, index: number) {
+        const item = this.items[index]
+        return item && !item.sold && item.character.id === id ? item : undefined
+    }
+
+    buyAutomatic(id: string, index: number) {
+        if (!this.currentOffer(id, index)) return { reason: 'stale' } as const
+        const destination = automaticDestination(this.scene.grid.geometry(), this.team.getChildren())
+        return this.purchase(id, destination) || { reason: 'refused' } as const
+    }
+
     buy(id: string, destination: PurchaseDestination): boolean {
+        return !!this.purchase(id, destination)
+    }
+
+    private purchase(id: string, destination: PurchaseDestination) {
         const item = this.items.find((o) => o.character.id === id)
         if (!item || item.sold || !isPreparing(this.scene)) return false
         // A reload before the store was persisted could show an offer already bought: mark it
@@ -152,13 +167,14 @@ export class CharacterStore {
         if (!plan) return false
         const bench = this.team.bench
         return runBatch(this.scene, () => {
-            if (!bench.receivePurchase(item.character, plan.point)) return false
+            const delivery = bench.receivePurchase(item.character, plan.point)
+            if (!delivery) return false
             item.sold = true
             this.scene.changePlayerGold(this.scene.playerGold - item.cost)
             bench.save()
             this.save()
             EventBus.emit("character-store", this.items)
-            return true
+            return { ...delivery, merge: plan.merge }
         })
     }
 

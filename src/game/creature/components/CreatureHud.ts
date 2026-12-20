@@ -81,6 +81,12 @@ export class CreatureHud {
         this.resourceBar.setValue(value, max)
     }
 
+    setVisible(visible: boolean) {
+        if (this.destroyed) return
+        this.healthBar.setVisible(visible)
+        this.resourceBar.setVisible(visible)
+    }
+
     fadeOut() {
         if (this.destroyed) return
         this.healthBar.fadeOut()

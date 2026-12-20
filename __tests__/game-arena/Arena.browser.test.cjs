@@ -456,6 +456,174 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test('courtyard resize during drag refusal recoil removes the second tween and preserves the next purchase',async t=>{
+    const page=await start(t)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,0)
+    const [x,y]=await page.evaluate(()=>{
+        scene.changePlayerGold(0)
+        const r=scene.preparation.layout.offers[0]
+        return [r.x+r.w/2,r.foot-9]
+    })
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(x+12,y)
+    await page.evaluate(()=>{
+        const hud=scene.preparation
+        const dragged=hud.drag.press.figure
+        // Only the recoil changes alpha. Freeze on its first rendered step so
+        // the viewport resize cannot race its natural completion on slower CI.
+        const sample=()=>{
+            if(!hud.purchase.active || dragged.alpha>=1) return
+            scene.game.events.off('postrender',sample)
+            window.recoil=scene.tweens.getTweensOf(dragged)[0]
+            scene.tweens.pauseAll()
+        }
+        scene.game.events.on('postrender',sample)
+    })
+    await page.mouse.up()
+    await page.waitForFunction(()=>window.recoil?.isPlaying())
+    await page.setViewportSize({width:1200,height:720})
+    await page.waitForFunction(()=>scene.preparation.layout.w===1200)
+    const result=await page.evaluate(()=>{
+        const hud=scene.preparation
+        const restored=hud.zones.find(z=>z.offerIndex===0 && z.figure)?.figure
+        const cancelled=!hud.purchase.active && restored?.visible && restored.alpha===1
+        const removed=!scene.tweens.getTweens().includes(recoil)
+        scene.changePlayerGold(100)
+        hud.update()
+        hud.zones.find(z=>z.offerIndex===4 && z.figure).tap()
+        const delivery=hud.root.list.find(s=>s instanceof restored.constructor)
+        const [walk]=scene.tweens.getTweensOf(delivery)
+        window.arrived=false
+        walk.once('complete',()=>{window.arrived=true})
+        scene.tweens.resumeAll()
+        return {cancelled,removed,started:hud.purchase.active}
+    })
+    await page.waitForFunction(()=>!scene.preparation.purchase.active)
+    assert.deepEqual({...result,arrived:await page.evaluate(()=>window.arrived)},
+        {cancelled:true,removed:true,started:true,arrived:true})
+})
+
+for (const webgl of [false,true]) test(`courtyard refusal pixels on click and drag (webgl=${webgl})`,async t=>{
+    const page=await start(t,-1,!webgl)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,6)
+    const {from,to}=await page.evaluate(webgl=>{
+        if(!!scene.game.renderer.gl!==webgl) throw Error('Unexpected renderer')
+        scene.changePlayerGold(0)
+        const hud=scene.preparation, r=hud.layout.offers[0]
+        const canvas=document.createElement('canvas')
+        canvas.width=canvas.height=r.size
+        const ctx=canvas.getContext('2d')
+        window.red=()=>{
+            ctx.drawImage(scene.game.canvas,-Math.round(r.x+(r.w-r.size)/2),-Math.round(r.foot-r.size*0.85))
+            const pixels=ctx.getImageData(0,0,r.size,r.size).data
+            let count=0
+            for(let i=0;i<pixels.length;i+=4) if(pixels[i]>100 && pixels[i]>pixels[i+1]+55 && pixels[i]>pixels[i+2]+55) count++
+            return count
+        }
+        const cell=scene.grid.cellToCenter(0,3)
+        if(scene.playerTeam.getCreatureInCell(0,3)) throw Error('Expected empty cell')
+        return {from:[r.x+r.w/2,r.foot-9],to:scene.grid.worldToReact(cell.x,cell.y)}
+    },webgl)
+    for(const drag of [false,true,'near']) {
+        const before=await page.evaluate(()=>new Promise(resolve=>scene.game.events.once('postrender',()=>resolve(red()))))
+        await page.mouse.move(...from)
+        await page.mouse.down()
+        if(drag==='near') await page.mouse.move(from[0]+8,from[1])
+        else if(drag) await page.mouse.move(to.x,to.y,{steps:5})
+        await page.evaluate(near=>{
+            window.peak=0
+            const hud=scene.preparation
+            const original=hud.recruits.guests.get('offer-6-0').sprite
+            const dragged=hud.drag.press.figure
+            if(near && (!dragged || hud.hit(dragged.x,hud.layout.offers[0].foot-9)?.offerIndex!==0)) throw Error('Expected drag inside offer')
+            window.frames=[]
+            window.sample=()=>{
+                peak=Math.max(peak,red())
+                if(near && hud.purchase.active) {
+                    const visible=hud.root.list.filter(s=>s instanceof original.constructor && s.visible && s.alpha>0 && s.texture===original.texture)
+                    frames.push(visible.length===1 && visible[0]===dragged && !original.visible)
+                }
+            }
+            scene.game.events.on('postrender',sample)
+        },drag==='near')
+        await page.mouse.up()
+        await settle(page)
+        await page.waitForFunction(()=>!scene.preparation.motion)
+        const result=await page.evaluate(()=>{
+            scene.game.events.off('postrender',sample)
+            return [peak,scene.playerGold,scene.playerTeam.store.items[0].sold,scene.preparation.recruits.guests.get('offer-6-0').sprite.visible]
+        })
+        assert.ok(result[0]>before+20,JSON.stringify({drag,before,result}))
+        assert.deepEqual(result.slice(1),[0,false,true])
+        if(drag==='near') assert.ok(await page.evaluate(()=>frames.length>0 && frames.every(Boolean)), 'Only the dragged recruit should be visible throughout refusal')
+    }
+})
+
+test('courtyard 640×200 keeps five reserve groups and one moving copy per purchase',async t=>{
+    const page=await start(t)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,6)
+    await page.evaluate(async()=>{
+        const {CharacterRegistry:reg}=await import('/src/game/creature/CharacterRegistry.ts')
+        window.team=scene.playerTeam
+        window.hud=scene.preparation
+        const names=team.store.items.map(i=>i.character.name)
+        for(const i of [0,1,4]) team.bench.characters.push(reg.definition(names[i]).offerDto('extra-'+i,1))
+        team.bench.save()
+    })
+    await page.waitForFunction(()=>!hud.motion&&!hud.dirty)
+    if(process.env.RESERVE_SHOT) await page.screenshot({path:process.env.RESERVE_SHOT})
+    const positions=await page.evaluate(()=>{
+        const zones=hud.zones.filter(z=>z.source==='bench' && z.figure)
+        if(zones.length!==5 || !zones.every(z=>hud.hit(z.rect.x+z.rect.w/2,z.rect.foot-10)===z)) throw Error('Missing reserve target')
+        const keeper=team.getById('field')
+        const id=team.store.items[1].character.id
+        const {origin,zoom,offers}=hud.layout
+        const r=offers[1]
+        hud.zones.find(z=>z.offerIndex===1 && z.figure).tap()
+        const donor=team.getById(id)
+        if(!donor.merging || !donor.visible || hud.purchase.active) throw Error('Duplicate or missing donor')
+        const distance=()=>Math.hypot(keeper.x-donor.x,keeper.y-donor.y)
+        const initial=distance()
+        if(Math.abs((donor.x-origin.x)*zoom-r.x-r.w/2)>1 || Math.abs((donor.y-origin.y)*zoom-r.foot)>1) throw Error('Wrong donor origin')
+        return new Promise(resolve=>{
+            const sample=()=>{
+                if(donor.scene && distance()===initial) return
+                scene.game.events.off('postrender',sample)
+                resolve([initial,distance(),donor.visible && donor.merging && donor.alpha>0])
+            }
+            scene.game.events.on('postrender',sample)
+        })
+    })
+    assert.ok(positions[2] && positions[1]<positions[0] && positions[1]>0,JSON.stringify(positions))
+    await page.waitForFunction(()=>team.getById('field').level===2 && !hud.motion && !hud.dirty)
+    await page.evaluate(async()=>{
+        const {CharacterRegistry:reg}=await import('/src/game/creature/CharacterRegistry.ts')
+        for(const name of reg.getAllRegistered()) {
+            if(team.isBoardFull()) break
+            if(!team.store.items.some(o=>o.character.name===name) && !team.getChildren().some(u=>u.name===name)) team.add(reg.create(name,scene,'fill-'+name))
+        }
+        hud.update()
+        window.nameOfGroup=team.store.items[3].character.name
+        window.group=hud.guests.guests.get(nameOfGroup)
+        const old=group.sub.text
+        hud.zones.find(z=>z.offerIndex===3 && z.figure).tap()
+        if(!hud.purchase.active || hud.guests.guests.get(nameOfGroup)!==group || group.motion || group.sub.text!==old) throw Error('Reserve group left or changed before arrival')
+    })
+    await page.waitForFunction(()=>!hud.motion&&!hud.dirty)
+    assert.deepEqual(await page.evaluate(()=>[hud.guests.guests.get(nameOfGroup)===group,group.sub.text]),[true,'×1 · ▲2'])
+})
+
+for (const touch of [true,false]) test(`courtyard one-click purchase and details (touch=${touch})`,async t=>{
+    const page=await start(t)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,touch?5:0)
+    await require('./offerFlow.cjs')(page,touch)
+})
+
 test('courtyard highlights follow purchases, summons, sales and merges without reopening', async t => {
     const page = await start(t)
     await readyForInput(page)
@@ -633,7 +801,7 @@ for (const touch of [false, true])
         const cdp = await context.newCDPSession(page)
         const dispatch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints })
         const records = []
-        for (const dest of ["bell", "flag", "cancel", "refused", "closed", "opening", "inventory", "offer", "sold", "gap", "door"]) {
+        for (const dest of ["bell", "flag", "cancel", "refused", "closed", "opening", "inventory", "details", "offer", "sold", "gap", "door"]) {
             if (dest === "closed") {
                 await page.evaluate(() => hud.store.closeStore())
                 await ready()
@@ -641,7 +809,7 @@ for (const touch of [false, true])
             const { from, to, before, cost, id } = await page.evaluate((dest) => {
                 const l = hud.layout
                 if (dest === "bell") scene.changePlayerGold(100)
-                if (["sold", "gap", "door"].includes(dest)) {
+                if (["offer", "sold", "gap", "door"].includes(dest)) {
                     const item = team.store.items.find((o) => !o.sold)
                     if (!team.store.buy(item.character.id, { kind: "board", cell: { col: 0, row: 4 } })) throw Error("purchase failed")
                 }
@@ -649,7 +817,7 @@ for (const touch of [false, true])
                 if (!u.items.size) u.equipItem(registry.create("vest", scene))
                 if (!u.items.size) throw Error("missing equipment")
                 if (dest === "refused") team.canRemove = () => false
-                const r = dest === "flag" ? l.fight : dest === "bell" ? l.reroll : l.offers[0]
+                const r = dest === "flag" ? l.fight : dest === "bell" ? l.reroll : dest === 'details' ? l.details[0] : dest === 'offer' ? l.offers[1] : l.offers[0]
                 const to = dest === "door" ? l.shop : { x: r.x + (dest === "gap" ? r.w + 0.5 : r.w / 2), y: r.y + r.h / 2 }
                 if (dest === "inventory") scene.inventoryBag.blocksPoint = () => true
                 return { from: scene.grid.worldToReact(u.boardX, u.boardY - 8), to, before: snapshot(), id: u.id, cost: team.store.getCost(u.level) }
@@ -687,7 +855,7 @@ for (const touch of [false, true])
             }, dest)
             await ready()
             records.push({ dest, before, after, id })
-            if (["offer", "sold", "gap", "door"].includes(dest)) {
+            if (["details", "offer", "sold", "gap", "door"].includes(dest)) {
                 assert.deepEqual(after, { ...before, gold: before.gold + cost, board: [], inventory: [...before.inventory, "vest"] }, dest)
             } else assert.deepEqual(after, before, dest)
         }
@@ -780,7 +948,7 @@ for (const [width, height, touch] of [[1920,1080,false],[1280,720,false],[390,84
         await page.waitForFunction(()=>!scene.preparation.motion&&!scene.preparation.dirty)
         const offer=await page.evaluate(()=>{
             const h=scene.preparation,team=scene.playerTeam
-            const zone=h.zones.find(z=>z.source==='store'&&z.dto&&!team.bench.wouldLevelUp(z.dto.name,z.dto.level,z.dto.id).wouldLevelUp)
+            const zone=h.zones.find(z=>z.source==='store'&&z.figure&&!team.bench.wouldLevelUp(z.dto.name,z.dto.level,z.dto.id).wouldLevelUp)
             const {x,y,w,h:height}=zone.rect
             const g=scene.grid, geo=g.geometry()
             for(let row=geo.allowedRowStart;row<geo.rows;row++) for(let col=0;col<geo.cols;col++) {
@@ -863,20 +1031,21 @@ test("board drag follows the mouse across the open damage chart and rejects rele
     }, startPoint.id), [startPoint.boardX, startPoint.boardY, startPoint.boardX, startPoint.boardY, false, true, 0])
 })
 
-test("640×140: inspect and drag the fifth recruit by the head below the damage chart", async (t) => {
+test("640×140: inspect the fifth recruit via Detalhes and drag by the head below the damage chart", async (t) => {
     const page = await start(t)
     await page.setViewportSize({ width: 640, height: 140 })
     await readyForInput(page)
     await page.waitForFunction(() => scene.preparation.layout.h === 140 && !scene.preparation.motion)
-    const { head, top, id, gold, cost, destination } = await page.evaluate(() => {
-        const { offers, reserve } = scene.preparation.layout
+    const { head, button, top, id, gold, cost, destination } = await page.evaluate(() => {
+        const { offers, reserve, details } = scene.preparation.layout
         const r = offers[4]
         const { character, cost } = scene.playerTeam.store.items[4]
         scene.changePlayerGold(100)
         bus.once("select-char", (selection) => { window.inspected = selection?.offerId })
         return {
             head: { x: r.x + r.w / 2, y: r.foot - r.size * 0.65 },
-            top: r.y,
+            top: details[4].y,
+            button: [details[4].x+details[4].w/2,details[4].y+details[4].h/2],
             id: character.id,
             gold: scene.playerGold,
             cost,
@@ -887,9 +1056,10 @@ test("640×140: inspect and drag the fifth recruit by the head below the damage 
     const box = await chart.boundingBox()
     assert.ok(box && box.y + box.height <= top, `Chart button overlaps the fifth offer: ${JSON.stringify({ box, top })}`)
     if (process.env.ARENA_SHOTS) await page.screenshot({ path: `${process.env.ARENA_SHOTS}/paisagem-140-grafico.png` })
-    await page.touchscreen.tap(head.x, head.y)
+    await page.touchscreen.tap(...button)
     await settle(page)
     assert.equal(await page.evaluate(() => window.inspected), id)
+    assert.equal(await page.evaluate(() => scene.playerGold), gold)
     assert.ok(await chart.isVisible())
     await page.locator('.MuiDrawer-paper [data-testid="CloseIcon"]').last().tap()
     await page.locator(".MuiDrawer-paper").last().waitFor({ state: "hidden" })

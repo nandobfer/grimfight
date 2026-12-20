@@ -520,6 +520,38 @@ describe("sell, rebuy and automatic merge", () => {
 })
 
 describe("buying from the store", () => {
+    it('resolves each click against current positions and charges once per offer', () => {
+        const { scene, team } = setup(['a','b'].map(id=>({character:dtoFor(id,'offered'),cost:1,sold:false})))
+        registry.load.mockImplementation((dto: CharacterDto) => makeUnit(scene, dto))
+        scene.playerGold = 2
+        expect(team.store.buyAutomatic('a',1)).toEqual({reason:'stale'})
+        for (const [i,id] of ['a','b'].entries()) {
+            expect(team.store.buyAutomatic(id,i)).toMatchObject({unit:{id},merge:false})
+            const {x,y} = cellToCenter(geometry,cells[i])
+            expect(team.getById(id)).toMatchObject({boardX:x,boardY:y})
+            expect(team.store.buyAutomatic(id,i)).toEqual({reason:'stale'})
+        }
+        expect(scene.playerGold).toBe(0)
+        expect(scene.changePlayerGold).toHaveBeenCalledTimes(2)
+    })
+
+    it('refuses invalid purchases then delivers directly to the reserve at capacity', () => {
+        const { scene, team } = fullBoard()
+        scene.playerGold = 0
+        expect(team.store.buyAutomatic('offer',0)).toHaveProperty('reason')
+        scene.playerGold = team.store.items[0].cost
+        scene.max_bench_size = 0
+        expect(team.store.buyAutomatic('offer',0)).toHaveProperty('reason')
+        scene.max_bench_size = Infinity
+        scene.state = 'fighting'
+        expect(team.store.buyAutomatic('offer',0)).toHaveProperty('reason')
+        scene.state = 'idle'
+        expect(scene.changePlayerGold).not.toHaveBeenCalled()
+        expect(team.store.buyAutomatic('offer',0)).toMatchObject({unit:undefined,merge:false})
+        expect(team.bench.getCharacter('offer')).toBeDefined()
+        expect(scene.changePlayerGold).toHaveBeenCalledExactlyOnceWith(0)
+        expect(registry.load).not.toHaveBeenCalled()
+    })
     function fullBoard() {
         const { scene, team } = setup()
         for (let i = 0; i < team.getMaxBoardCharacters(); i++) addToBoard(team, makeUnit(scene, { id: `unit-${i}`, cell: i }))
@@ -570,25 +602,29 @@ describe("buying from the store", () => {
         expect(scene.changePlayerGold).not.toHaveBeenCalled()
     })
 
-    it("keeps a chain merge in a full reserve even when it would raise capacity", () => {
+    it.each(['click','drag'])("keeps a chain merge in a full reserve even when it would raise capacity (%s)", gesture => {
         const { scene, team, request } = fullBoard()
         vi.spyOn(RNG, "uuid").mockReturnValueOnce("next").mockReturnValueOnce("final")
         registry.definition.mockReturnValue({ offerDto: (id: string, level: number) => dtoFor(id, "offered", level) })
         team.bench.characters = [1, 1, 2, 2].map((level, i) => dtoFor(`copy-${i}`, "offered", level))
         scene.max_bench_size = team.bench.characters.length
-        expect(team.store.buy("offer", request)).toBe(true)
+        if (gesture === 'click') expect(team.store.buyAutomatic('offer',0)).toMatchObject({id:'final',merge:true,unit:undefined})
+        else expect(team.store.buy("offer", request)).toBe(true)
         expect(team.bench.characters).toMatchObject([{ id: "final", level: 3 }])
         expect(registry.load).not.toHaveBeenCalled()
     })
 
-    it("preserves a field keeper on a redirected merge", () => {
+    it.each(['click','drag'])("preserves a field keeper on a redirected merge (%s)", gesture => {
         const { scene, team, request } = fullBoard()
         const keeper = team.getChildren()[0]
         const { boardX, boardY, level } = keeper
         team.store.items[0].character.name = keeper.name
         team.bench.characters = [dtoFor("copy", keeper.name)]
         registry.load.mockImplementation((dto: CharacterDto) => makeUnit(scene, dto))
-        expect(team.store.buy("offer", request)).toBe(true)
+        if (gesture === 'click') {
+            const receipt = team.store.buyAutomatic('offer',0)
+            expect('keeper' in receipt && receipt.keeper).toBe(keeper)
+        } else expect(team.store.buy("offer", request)).toBe(true)
         flushTweens(scene)
         expect(keeper).toMatchObject({ boardX, boardY, level: level + 1 })
         expect(team.bench.characters).toEqual([])

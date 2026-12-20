@@ -1,6 +1,11 @@
-import type { BoardCell } from "./BoardPlacement"
+import { findOpenCell, occupiedCells, type BoardCell, type BoardGeometry, type PlacementUnit } from "./BoardPlacement"
 
 export type PurchaseDestination = { kind: "board"; cell: BoardCell } | { kind: "bench" }
+
+export function automaticDestination(geometry: BoardGeometry, units: readonly PlacementUnit[]): PurchaseDestination {
+    const cell = findOpenCell(geometry, occupiedCells(geometry, units))
+    return cell ? { kind: 'board', cell } : { kind: 'bench' }
+}
 
 interface PurchaseOptions {
     freeAlliedCell: boolean

@@ -121,6 +121,16 @@ export function playerCellOrder(geometry: BoardGeometry): BoardCell[] {
     return cells
 }
 
+export function occupiedCells(geometry: BoardGeometry, units: readonly PlacementUnit[], skip?: PlacementUnit) {
+    const occupied = new Set<string>()
+    for (const unit of units) {
+        if (unit === skip) continue
+        const cell = confirmedCell(geometry, unit.boardX, unit.boardY)
+        if (cell) occupied.add(cellKey(cell))
+    }
+    return occupied
+}
+
 export function findOpenCell(geometry: BoardGeometry, occupied: ReadonlySet<string>): BoardCell | null {
     return playerCellOrder(geometry).find((cell) => !occupied.has(cellKey(cell))) ?? null
 }

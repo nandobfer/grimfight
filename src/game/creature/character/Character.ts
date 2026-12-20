@@ -413,6 +413,12 @@ export class Character extends Creature {
         }
     }
 
+    setPurchaseVisible(visible: boolean) {
+        this.setVisible(visible)
+        this.hud?.setVisible(visible)
+        this.levelBadge.setVisible(visible)
+    }
+
     override resetUi(): void {
         super.resetUi()
         this.levelBadge?.invalidatePosition()
