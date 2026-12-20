@@ -3,6 +3,7 @@ import { Archer } from "../../../creature/classes/Archer"
 import { Vania } from "../../../creature/classes/Vania"
 import { Yue } from "../../../creature/classes/Yue"
 import { Arthas } from "../../../creature/classes/Arthas"
+import { FrostStrike } from "../../../fx/FrostStrike"
 import { SkeletonArcher } from "../../../creature/monsters/SkeletonArcher"
 import { Arrow } from "../../../objects/Projectile/Arrow"
 import { Fireball } from "../../../objects/Projectile/Fireball"
@@ -86,6 +87,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
             control instanceof AdventureCompanion ? { state: control.state, leader: control.leader && ids.get(control.leader) } : undefined,
         attacks: u instanceof Vania ? u.attacksCount : undefined,
         casts: u instanceof Arthas ? u.castsCount : undefined,
+        ...(u instanceof Arthas && { frost: FrostStrike.snapshot(u, ids) }),
         follow: follow ? { remaining: Math.max(1, follow.until - now), damage: follow.damage } : undefined,
         ray: ray ? { remaining: Math.max(1, ray.until - now), target: ids.get(ray.target), multiplier: ray.multiplier } : undefined,
     }
@@ -94,6 +96,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     if (u instanceof Vania) u.attacksCount = s.attacks ?? 0
     if (u instanceof Arthas) {
         u.castsCount = s.casts ?? 0
+        for (const area of s.frost ?? []) FrostStrike.resume(u, area, units)
         if (s.follow) Arthas.prepareFollowUp(u, s.follow.remaining, s.follow.damage)
     }
     if (!u.active) return

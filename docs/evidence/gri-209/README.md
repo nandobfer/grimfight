@@ -1,5 +1,13 @@
 # GRI-209 · Dark Dungeon
 
+## Revisão 1 — queda, saque e colisões
+
+`COOP=1 GUARDS=1` em `AdventureFullResume.browser.test.cjs`, pequena 12: [Megumin](guardas.mp4) e [Laherce](guardas-j2.mp4). O teste posiciona o grupo junto à porta e dentro da sala, usa movimento e mira para o combate e observa a recompensa de cada abate. A porta fechada mantém a patrulha; após a abertura os defensores reagem. Com o baú fechado, `11:2` deixou luvas sem moedas, `11:1` deixou 2 moedas e `11:0` deixou 5. Os dois disputaram a última pilha. Cada carteira recebeu 2; luvas e a outra pilha permaneceram no chão. O teste provoca a queda do anfitrião, sai pelo menu e recarrega. Continuar sozinho ficou indisponível. Ao reunir o grupo, ambos confirmaram as mesmas carteiras, drops, porta aberta e anfitrião caído.
+
+`AdventureResumeFrost.browser.test.cjs` usa a prévia de grupo para adicionar Arthas e lançar o segundo golpe. Após o primeiro acerto, o alvo muda de posição. O teste confirma pedido pendente, gravação, recarga e retomada com a mesma área e relógio parcial. Só o segundo guarda recebe dano de gelo após entrar, e a janela expira.
+
+Provas de regressão: sem a guarda em `AdventureSession.start`, `AdventureFloorState` lançou a cena com o anfitrião caído. Ao omitir a restauração da área no módulo servido ao Chromium, o teste de Frost Strike registrou zero acertos após recarregar. A validação também recusa alvo desconhecido, histórico de acertos duplicado e janela expirada, preservando a revisão anterior.
+
 ## Economia do andar 1
 
 Base `7aa6b700` e implementação: 3.000 sementes consecutivas por tamanho, a partir de zero. `ADVENTURE_SAMPLE=1 pnpm test DungeonTreasure` executa a amostragem com as definições reais de monstros e itens. Cada carteira recebe a parte inteira de cada pilha. Excluídos prêmio do chefe, saldo anterior e vendas. Equipamentos são contados por grupo.

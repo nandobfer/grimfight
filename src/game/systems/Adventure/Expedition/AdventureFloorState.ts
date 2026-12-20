@@ -1,4 +1,5 @@
 import type { Creature } from "../../../creature/Creature"
+import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
 import type { AdventureEnemy } from "../AdventureEnemy"
 import type { AdventureCombatState } from "../AdventureCombatState"
 import type { AdventureParty } from "../Party/AdventureParty"
@@ -161,6 +162,14 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 count(a.combat.generation) && Number.isFinite(a.combat.remaining) && Object.values(a.combat.arcane).every(Number.isFinite),
             )
         const { attack, freezes, burns, ray, follow } = a.actions
+        if (a.actions.frost !== undefined) {
+            const enemy = (id: string) => id === "king" || enemies.some(u => u.id === id)
+            requireValid(a.name === "arthas" && Array.isArray(a.actions.frost) && a.actions.frost.every(f =>
+                inside(f) && enemy(f.target) && Array.isArray(f.hit) && unique(f.hit) && f.hit.every(enemy) &&
+                Number.isFinite(f.rotation) && Number.isFinite(f.damage) && f.damage >= 0 && [0.5, 1.4].includes(f.scaleFactor) &&
+                count(f.clock.remaining) && f.clock.remaining > 0 && f.clock.remaining <= frostStrikeClock.frames &&
+                f.clock.accumulator >= 0 && f.clock.accumulator <= frostStrikeClock.frameMs && Number.isFinite(f.clock.accumulator)))
+        }
         requireValid(
             ["left", "right", "up", "down"].includes(a.facing) &&
                 (!a.bases || [a.bases.baseMaxHealth, a.bases.baseAbilityPower, a.bases.baseAttackDamage].every(Number.isFinite)),

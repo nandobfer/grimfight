@@ -1,4 +1,5 @@
-import { it, expect } from "vitest"
+import { it, expect, vi } from "vitest"
+import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AdventureEconomy, type Access } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { AdventurePersistence, AdventureRoster } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
@@ -111,6 +112,37 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
     broken.floor!.economy.queue.push(saved.seats[0].wallet.inventory[0])
     expect(() => db.write(saved, broken)).toThrow()
     expect(db.read()).toEqual(saved)
+
+    const launch = vi.fn()
+    const session = new AdventureSession(launch, () => db.read())
+    session.resume(saved, true)
+    expect(launch).toHaveBeenCalledOnce()
+    launch.mockClear()
+    const host = floor.actors[1]
+    const team = new AdventureRoster(saved)
+    team.seat('laherce')
+    const exit = new AdventureAutosave(() => {
+        const next = team.snapshot(config, [])
+        next.version = next.generator = 2
+        next.floor = { ...floor, actors: [...floor.actors, { ...host, id:'laherce', name:'laherce', active:true, health:70 }] }
+        db.write(saved, next)
+    }, message => expect(message).toBe(''))
+    exit.request()
+    host.active = false
+    host.health = 0
+    expect(exit.pending).toBe(true)
+    expect(db.read()!.floor!.actors[1].active).toBe(true)
+    expect(exit.flush()).toBe(true)
+    const fallen = db.read()!
+    const retry = new AdventureSession(launch, () => db.read())
+    retry.resume(fallen, true)
+    expect(launch).not.toHaveBeenCalled()
+    expect(retry.status).toContain('caído')
+    vi.spyOn(retry,'connect').mockImplementation(()=>{})
+    retry.resume(fallen,false)
+    retry.start()
+    expect(launch).not.toHaveBeenCalled()
+    expect(db.read()).toEqual(fallen)
 })
 it("restaura vitória sem resolver novamente o prêmio", () => {
     const flow = new AdventureExpedition()
