@@ -36,6 +36,14 @@ Distribuição `mxvdpjwh`, Chromium 161.0.8219.4 em Linux, loopback e toque emul
 - **Quota:** com a rede disponível, o teste apagou o HTML e CSS de B e simulou `QuotaExceededError` em `Cache.put` no worker. O menu abriu com Jogar e o aviso de espaço insuficiente, e o CSS servido continha a marca de B. `Worker.test.ts` também confirmou que a preparação falha nessa condição e que arquivos inválidos continuam recusados.
 - **Publicações:** a raiz com query e fragmento abriu offline em A. Com B em espera, `/index.html?origem=link#menu` manteve o endereço e recebeu HTML e CSS idênticos aos de A. Após fechar os clientes de A, a raiz com query abriu offline com o novo HTML e CSS de B.
 
-### Aceite físico pendente (F3)
+## Revisão 2 · Instalação e reabertura offline (F3) · 20/12/2026
 
-Na revisão, a mesa estava sem URL de prévia. O ambiente oferecia Chromium headless em contêiner, sem desktop interativo ou aparelhos móveis conectados. Permanecem pendentes a prévia HTTPS externa, instalação nativa e reabertura pelo ícone no desktop, Android e iOS, modo avião no aparelho, áreas seguras físicas e comparação do armazenamento do Safari com o app instalado. A emulação não confirma esses cenários. Também seguem pendentes todas as combinações de arena e a reconexão com infraestrutura cooperativa real. [Roteiro de verificação](../../pwa.md).
+**Desktop Linux:** Google Chrome for Testing 159.0.8154.6 em modo gráfico, tela virtual Xvfb 1280×800, contêiner descartável. Distribuição `mxvdpjwh` em `https://127.0.0.1:8443/`, certificado local confiado apenas no contêiner. A origem serviu o inventário da distribuição e o worker em loopback.
+
+1. Em perfil limpo, aguardei “Disponível offline”, cliquei em “Instalar jogo” e confirmei “Install” no [diálogo nativo](installation/gri201-prompt.png). O Chrome criou o arquivo `.desktop` com o nome Grim Fight e o ícone de 512 px.
+2. Encerrei o navegador e o servidor HTTPS. O contêiner tinha somente a interface de loopback e a origem recusou conexão (`ECONNREFUSED`). Verifiquei que o perfil estava fechado e iniciei outro processo pelo `Exec` do atalho (`--app-id=djheamdeoohjkjepaicgonkakekgcnml`), sem passar URL. Acrescentei `--no-sandbox`, `--disable-webgl` e `--remote-debugging-port=9222` para execução e inspeção no contêiner. Não houve clique físico no ícone.
+3. A [janela reaberta](installation/gri201-offline.png) informou `display-mode: standalone`, controle por `/sw.js` e “Disponível offline”. A ação de instalação ficou oculta. Jogar → Torre Infinita → Masmorra carregou até “Open menu” sem servidor.
+
+Em ensaio separado, instalar diretamente por `PWA.install` no protocolo de depuração abriu o atalho em modo `browser`, com “Instalar jogo” visível. O resultado acima corresponde ao fluxo pelo menu e confirmação nativa em outro perfil.
+
+**Aceite móvel pendente:** a mesa ainda está sem prévia HTTPS externa e não há Android/Chrome ou iPhone/Safari físicos acessíveis. Permanecem sem verificação a instalação nesses aparelhos, reabertura pelo ícone em modo avião, recortes, gestos e comparação do armazenamento entre Safari e Tela de Início. Também seguem pendentes todas as combinações de arena e a reconexão com infraestrutura cooperativa real. [Roteiro de verificação](../../pwa.md).
