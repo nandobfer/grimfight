@@ -9,7 +9,7 @@ import { LightParams } from "../../fx/FxSprite"
 import { projectileContactPosition } from "../../fx/HolyCombatGeometry"
 import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefinition"
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
-import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../../systems/Graphics/SceneGraphics"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights,delegateLight } from "../../systems/Graphics/SceneGraphics"
 import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
@@ -246,6 +246,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     /** Dynamic light within the scene budget; without a slot the projectile flies unlit. */
     addLightEffect(lightParams: LightParams) {
+        if(delegateLight(this,lightParams))return
         // A preset switch may take the light back mid-flight: release tween and listener, keep flying.
         const onRevoked = () => {
             if (this.light === light) this.releaseLight()

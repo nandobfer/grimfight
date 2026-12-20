@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
@@ -10,7 +11,11 @@ import { showDamageText } from "../../../ui/DamageNumbers"
 
 type Hit = Parameters<Game["onHitFx"]>[0]
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
-const companionParts = new Set([fireVisuals.raySegment.textureKey, fireVisuals.rayTip.textureKey, iceVisuals.froststrikeRim.textureKey])
+const companionParts = new Set([
+    fireVisuals.raySegment.textureKey,
+    fireVisuals.rayTip.textureKey,
+    iceVisuals.froststrikeRim.textureKey,
+])
 type CombatEvent = {
     seq: number
     index: number
@@ -19,7 +24,39 @@ type CombatEvent = {
     kind?: Hit
     value?: number
 }
-export type Shot = [number, string, string, number, number, number, number, number, boolean, boolean, number, number, number, number]
+type Emission = ReturnType<VisualEmitter["emissionOf"]>
+export type Shot = [
+    number,
+    string,
+    string,
+    number,
+    number,
+    number,
+    number,
+    number,
+    boolean,
+    boolean,
+    number,
+    number,
+    number,
+    number,
+    Emission?,
+]
+
+function validEmission(value: Emission): value is NonNullable<Emission> {
+    if (!value || !Number.isFinite(value.elapsed) || value.elapsed < 0) return false
+    const p = value.params
+    return (
+        !!p &&
+        Number.isInteger(p.color) &&
+        p.color >= 0 &&
+        p.color <= 0xffffff &&
+        [p.radius, p.intensity].every(Number.isFinite) &&
+        [p.radius, p.intensity, p.minRadius, p.maxRadius, p.minIntensity, p.maxIntensity, p.duration].every(
+            (n) => n === undefined || (Number.isFinite(n) && n >= 0 && n <= 1e6),
+        )
+    )
+}
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -31,6 +68,9 @@ export class AdventureCombatEvents {
     private tracked = new Map<Phaser.GameObjects.Sprite, number>()
     private listeners: (() => void)[] = []
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
+    private get emitter() {
+        return (this.game as Game & { visualEmitter?: VisualEmitter }).visualEmitter
+    }
     constructor(
         private game: Game,
         private session: AdventureSession,
@@ -64,7 +104,11 @@ export class AdventureCombatEvents {
         }
     }
     private add = (o: Phaser.GameObjects.GameObject) => {
-        if (o instanceof FxSprite || o instanceof Projectile || (o instanceof Phaser.GameObjects.Sprite && companionParts.has(o.texture.key)))
+        if (
+            o instanceof FxSprite ||
+            o instanceof Projectile ||
+            (o instanceof Phaser.GameObjects.Sprite && companionParts.has(o.texture.key))
+        )
             this.tracked.set(o, ++this.next)
     }
     private remove = (o: Phaser.GameObjects.Sprite) => {
@@ -73,7 +117,8 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
-    private impact = (u: Creature, kind: Hit, value: number) => this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+    private impact = (u: Creature, kind: Hit, value: number) =>
+        this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
         this.send({ action: "door", index })
@@ -100,8 +145,8 @@ export class AdventureCombatEvents {
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked)
-            if (o.active && o.visible && o.texture && o.frame) {
-                shots.push([
+            if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
+                const shot: Shot = [
                     id,
                     o.texture.key,
                     o.frame.name,
@@ -116,14 +161,17 @@ export class AdventureCombatEvents {
                     o.originX,
                     o.originY,
                     o.alpha,
-                ])
+                ]
+                const light = this.emitter?.emissionOf(o)
+                if (light) shot[14] = light
+                shots.push(shot)
             }
         return shots
     }
     apply(shots: Shot[]) {
         const seen = new Set<number>()
         for (const shot of shots) {
-            if (!Array.isArray(shot) || shot.length !== 14) continue
+            if (!Array.isArray(shot) || (shot.length !== 14 && shot.length !== 15)) continue
             const [id, key, frame, x, y, rotation, sx, sy, fx, fy, depth, ox, oy, alpha] = shot
             if (
                 typeof key !== "string" ||
@@ -134,8 +182,17 @@ export class AdventureCombatEvents {
                 continue
             seen.add(id)
             const sprite = this.displayed.get(id) ?? this.game.add.sprite(x, y, key, frame)
+            const light = shot[14]
+            if (validEmission(light)) this.emitter?.emitLight(sprite, light.params, light.elapsed)
             this.displayed.set(id, sprite)
-            sprite.setFrame(frame).setRotation(rotation).setScale(sx, sy).setFlip(fx, fy).setOrigin(ox, oy).setDepth(depth).setAlpha(alpha)
+            sprite
+                .setFrame(frame)
+                .setRotation(rotation)
+                .setScale(sx, sy)
+                .setFlip(fx, fy)
+                .setOrigin(ox, oy)
+                .setDepth(depth)
+                .setAlpha(alpha)
             this.targets.set(sprite, { x, y })
         }
         for (const [id, o] of this.displayed)

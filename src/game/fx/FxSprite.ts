@@ -5,7 +5,7 @@ import { EventBus } from "../tools/EventBus"
 import { FxLifecycle, registerLightResources } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
 import { EffectVisualRegistry } from "./visual/EffectVisualRegistry"
-import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights } from "../systems/Graphics/SceneGraphics"
+import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights,delegateLight } from "../systems/Graphics/SceneGraphics"
 
 export interface LightParams {
     color: number
@@ -126,6 +126,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
     /** Dynamic light within the scene budget; without a slot the effect simply runs unlit. */
     addLightEffect(lightParams: LightParams) {
+        if(delegateLight(this,lightParams))return
         let lightTween: Phaser.Tweens.Tween | undefined
         // A preset switch may take the light back while the effect lives: drop the tween and the reference.
         const onRevoked = () => {

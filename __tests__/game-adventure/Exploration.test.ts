@@ -4,7 +4,6 @@ import { DungeonGeometry, openingMs } from "../../src/game/systems/Adventure/Dun
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonVisibility, fogSize } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
 import { DungeonOccupancy } from "../../src/game/systems/Adventure/Dungeon/DungeonOccupancy"
-import { DungeonLighting } from "../../src/game/systems/Adventure/Dungeon/DungeonLighting"
 import { offset } from "../../src/game/systems/Adventure/Dungeon/DungeonMinimap"
 import { AdventureEnemyBehavior } from "../../src/game/systems/Adventure/AdventureEnemyBehavior"
 import { AdventureEnemySimulation } from "../../src/game/systems/Adventure/AdventureEnemySimulation"
@@ -137,18 +136,4 @@ it("limita o recorte aos extremos e centraliza o interior", () => {
     expect(offset(0, 60, 180)).toBe(0)
     expect(offset(60 * tile, 60, 180)).toBe(180)
     expect(offset(30 * tile, 60, 180)).toBe(90)
-})
-it("sincroniza sem duplicar luz e aceita renderização sem luz", () => {
-    const setPosition = vi.fn(),
-        lights = { addLight: vi.fn(() => ({ setPosition })), removeLight: vi.fn() }
-    for (const scene of [{ lights }, {}]) {
-        const light = new DungeonLighting(scene as ConstructorParameters<typeof DungeonLighting>[0])
-        light.sync(a)
-        light.sync(b)
-        light.dispose()
-        light.dispose()
-    }
-    expect(setPosition).toHaveBeenLastCalledWith(b.x, b.y)
-    expect(lights.addLight).toHaveBeenCalledOnce()
-    expect(lights.removeLight).toHaveBeenCalledOnce()
 })

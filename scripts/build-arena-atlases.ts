@@ -1,4 +1,6 @@
 import { adventureArt } from '../assets-src/arenas/dark-dungeon/adventure.ts'
+import {basaltRelief} from '../assets-src/arenas/dark-dungeon/normals.ts'
+import {normalPage} from './arena-rig/normals.ts'
 import { dragonsLairArt } from '../assets-src/arenas/dragons-lair/lair.ts'
 import { abyssalVoidArt } from '../assets-src/arenas/abyssal-void/void.ts'
 import { necropolisArt } from '../assets-src/arenas/necropolis/necropolis.ts'
@@ -47,12 +49,17 @@ for (const theme of themes) {
     validatePieces(theme,(key,size)=>!!frames[key]&&(!size||frames[key].frame.w===size*2&&frames[key].frame.h===size*2))
     await output(`${dir}/${name}.png`, png)
     await output(`${dir}/${name}.json`, json)
-    inventory.push({ name, width, height, rgba: width * height * 4, png: png.length, json: Buffer.byteLength(json) })
+    inventory.push({ name, width, height, rgba: width * height * 4, png: png.length, json: Buffer.byteLength(json),normal:name==='dark-dungeon'?await normals(name,png,json):undefined })
 }
 const name='dark-dungeon-adventure'
 const {png,json,width,height}=await pack(name,await adventureArt(base))
 await output(`${dir}/${name}.png`,png)
 await output(`${dir}/${name}.json`,json)
-inventory.push({name,width,height,rgba:width*height*4,png:png.length,json:Buffer.byteLength(json)})
+inventory.push({name,width,height,rgba:width*height*4,png:png.length,json:Buffer.byteLength(json),normal:await normals(name,png,json)})
+async function normals(name:string,png:Buffer,json:string){
+ const data=await normalPage(png,json,basaltRelief)
+ await output(`${dir}/${name}-normal.png`,data)
+ return data.length
+}
 await output("docs/evidence/gri-109/inventory.json", JSON.stringify(inventory, null, 2) + "\n")
 console.table(inventory)

@@ -9,6 +9,7 @@ import { AdventureController, velocity } from "../AdventureController"
 import { cameraView } from "../AdventureProjection"
 import { training } from "../AdventureTypes"
 import { fogSize, type DungeonVisibility } from "../Dungeon/DungeonVisibility"
+import { validSurface } from "../Dungeon/DungeonSurfaceMask"
 import { commandValid } from "./AdventureLobby"
 import { AdventurePrediction, Sequence } from "./AdventurePrediction"
 import type { Packet } from "./WebRtcTransport"
@@ -207,11 +208,11 @@ export class AdventureReplication {
         if (kind === "reset-memory" && !fast) return this.sight.clearMemory()
         if (kind === "memory" && !fast && Array.isArray(data)) {
             for (const a of data) {
-                if (!Array.isArray(a) || a.length !== fogSize + 1 || !Number.isInteger(a[0]) || a[0] < 0 || a[0] >= this.sight.explored.length)
-                    continue
+                if (!validSurface(a, this.sight.explored.length)) continue
                 const k = a[0]
                 this.sight.explored[k] = 1
-                this.sight.floorMemory.set(a.slice(1), k * fogSize)
+                this.sight.floorMemory.set(a.slice(1, 1 + fogSize), k * fogSize)
+                this.sight.faceMemory.set(a.slice(1 + fogSize), k * fogSize)
                 this.sight.changes.push(k)
             }
             this.sight.revision++
@@ -224,8 +225,9 @@ export class AdventureReplication {
         const rows: number[][] = []
         const { explored, floorMemory } = this.sight
         const add = (k: number) => {
-            rows.push([k, ...floorMemory.subarray(k * fogSize, (k + 1) * fogSize)])
-            if (rows.length === 64) {
+            const offset = k * fogSize
+            rows.push([k, ...floorMemory.subarray(offset, offset + fogSize), ...this.sight.faceMemory.subarray(offset, offset + fogSize)])
+            if (rows.length === 32) {
                 this.session.send("memory", rows, false, to)
                 rows.length = 0
             }

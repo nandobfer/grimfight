@@ -1,5 +1,6 @@
 import type { Game } from "../../../scenes/Game"
 import { material } from "./DungeonComposition"
+import { normalLayer, normalSource } from "./DungeonNormals"
 import { ArenaAtmosphere } from "../../Arena/ArenaAtmosphere"
 import { resolveTheme } from "../../Arena/ArenaThemeRegistry"
 import type { Rect, Point } from "../AdventureTypes"
@@ -12,7 +13,7 @@ const block = 8 * tile,
 type Chunk = { images: Phaser.GameObjects.Image[]; fx: ArenaAtmosphere; dispose(): void }
 
 export class DungeonRig {
-    private readonly touch = globalThis.matchMedia?.('(any-pointer: coarse)').matches
+    private readonly touch = globalThis.matchMedia?.("(any-pointer: coarse)").matches
     private chunks = new Map<string, Chunk>()
     private last = ""
     private sprites: Phaser.GameObjects.Image[]
@@ -24,11 +25,15 @@ export class DungeonRig {
         private map: DungeonLayout,
         private geo: DungeonGeometry,
     ) {
+        const doors = scene.textures.get(atlas),
+            normal = normalSource(scene, atlas)
+        if (normal && !doors.dataSource.length) doors.setDataSource(normal)
         this.sprites = geo.doors.map((d) =>
             scene.add
                 .image(d.bounds.x, d.bounds.y, atlas, d.frame)
                 .setDisplaySize(d.bounds.width, d.bounds.height)
                 .setOrigin(0)
+                .setPipeline("Light2D")
                 .setDepth(-0.5),
         )
         this.highlight = scene.add.rectangle(0, 0, 1, 1, 0xffbd53, 0.16).setStrokeStyle(2, 0xffc46e).setDepth(-0.4).setVisible(false)
@@ -44,6 +49,7 @@ export class DungeonRig {
         const { map, scene } = this,
             theme = resolveTheme(scene.appearance)
         const layers = [0, 1].map((i) => scene.textures.createCanvas(key + ":" + i, block, block)!)
+        const normals = normalSource(scene, theme.id) ? layers.map(() => normalLayer(block)) : []
         const effects = []
         for (let j = 0; j < 8; j++)
             for (let i = 0; i < 8; i++) {
@@ -54,6 +60,19 @@ export class DungeonRig {
                 const { sides, stone, wear, crack, role, dust, mask } = material(map, x, y, theme.stones)
                 const draw = (name: string, texture = theme.id) => {
                     const f = scene.textures.getFrame(texture, name)
+                    const source = normalSource(scene, texture)
+                    if (source)
+                        normals[free ? 0 : 1]?.drawImage(
+                            source,
+                            f.cutX,
+                            f.cutY,
+                            f.cutWidth,
+                            f.cutHeight,
+                            i * tile,
+                            j * tile,
+                            tile,
+                            tile,
+                        )
                     ctx.drawImage(
                         f.source.image as HTMLImageElement,
                         f.cutX,
@@ -102,6 +121,10 @@ export class DungeonRig {
             }
         const images = layers.map((t, i) => {
             t.refresh()
+            if (normals[i]) {
+                t.setDataSource(normals[i].canvas)
+                t.setFilter(1)
+            }
             return scene.add
                 .image(bx * block, by * block, t.key)
                 .setOrigin(0)
@@ -120,19 +143,42 @@ export class DungeonRig {
         }
     }
     // Copy only baked terrain; creatures, atmosphere and lights never enter the memory layer.
-    recall(ctx:CanvasRenderingContext2D,x:number,y:number,dx:number,dy:number,size:number){
-        const chunk=this.chunks.get(`dungeon:${Math.floor(x/8)}:${Math.floor(y/8)}`)
-        if(!chunk)return
-        const frame=chunk.images[this.map.free(x,y)?0:1].frame
-        ctx.drawImage(frame.source.image as HTMLCanvasElement,(x%8)*tile,(y%8)*tile,tile,tile,dx,dy,size,size)
+    recall(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number, size: number) {
+        const door = this.geo.closedDoorAt(y * this.map.width + x)
+        if (door) {
+            const r = door.bounds,
+                px = x * tile - r.x,
+                py = y * tile - r.y
+            const frame = this.scene.textures.getFrame(atlas, door.frame.replace(/\d/, "0"))
+            const sx = frame.cutWidth / r.width,
+                sy = frame.cutHeight / r.height
+            ctx.drawImage(
+                frame.source.image as HTMLImageElement,
+                frame.cutX + px * sx,
+                frame.cutY + py * sy,
+                tile * sx,
+                tile * sy,
+                dx,
+                dy,
+                size,
+                size,
+            )
+            return
+        }
+        const chunk = this.chunks.get(`dungeon:${Math.floor(x / 8)}:${Math.floor(y / 8)}`)
+        if (!chunk) return
+        const frame = chunk.images[this.map.free(x, y) ? 0 : 1].frame
+        ctx.drawImage(frame.source.image as HTMLCanvasElement, (x % 8) * tile, (y % 8) * tile, tile, tile, dx, dy, size, size)
     }
     update(view: Rect, hero: Point) {
         const left = Math.floor((view.x - 128) / block),
             top = Math.floor((view.y - 128) / block),
             right = Math.floor((view.x + view.width + 128) / block),
             bottom = Math.floor((view.y + view.height + 128) / block)
-        const x0 = Math.floor(view.x / block), y0 = Math.floor(view.y / block),
-            x1 = Math.ceil((view.x + view.width) / block), y1 = Math.ceil((view.y + view.height) / block)
+        const x0 = Math.floor(view.x / block),
+            y0 = Math.floor(view.y / block),
+            x1 = Math.ceil((view.x + view.width) / block),
+            y1 = Math.ceil((view.y + view.height) / block)
         const region = [left, top, right, bottom, x0, y0, x1, y1].join(":")
         if (this.last !== region || this.profile !== this.scene.graphicsQuality?.profile) {
             this.profile = this.scene.graphicsQuality?.profile

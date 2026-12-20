@@ -48,3 +48,6 @@ The performance monitor reports the effective preset, dynamic lights in use, obj
 Pending: the 144 FPS target in combat and preparation, for every preset, was not measured on a real GPU with a 144 Hz display. The recorded runs used software rendering (SwiftShader WebGL and Canvas) on a shared host. The pause-menu selector layout was only checked in the headless 1280×900 viewport. Mobile widths (360 px, 390 px) were not inspected.
 
 Night Edge e Sniper usam o atlas de variantes `threshold-smoke`. O emissor sorteia o quadro antes da duração, da velocidade e do ângulo, respeitando a reserva compartilhada com Shadow Step.
+### Luzes na Aventura
+
+`DungeonLighting` seleciona os humanos vivos antes dos efeitos visíveis, respeitando o limite efetivo do renderizador e do perfil. `delegateLight` redireciona os pedidos dos sprites de efeito e projéteis quando a cena fornece `visualEmitter`. Cada efeito acompanha o sprite no mesmo passo visual; a troca de qualidade preserva o emissor enquanto o sprite existir. O perfil Normal agrupa amostras com cobertura conservadora. Econômico e Canvas usam a composição de névoa simplificada. A Torre mantém `Light2D` e seu orçamento habitual.

@@ -1,3 +1,4 @@
+import {fireballLight} from "../../fx/FireLights"
 import type { Creature } from "../../creature/Creature"
 import type { Game } from "../../scenes/Game"
 import { applyFireBounds, fireballBounds } from "../../fx/FireCombatGeometry"
@@ -11,16 +12,7 @@ export class Fireball extends Projectile {
         super(scene, x, y, owner, fireVisuals.fireball.textureKey, "fire", { flipX: false, autoPlayVisual: true })
         this.setScale(this.scaleX * visualScale, this.scaleY * visualScale)
         applyFireBounds(this, fireballBounds)
-        this.addLightEffect({
-            color: 0xff6600,
-            radius: 150,
-            intensity: 1,
-            minRadius: 80,
-            maxRadius: 120,
-            minIntensity: 3,
-            maxIntensity: 4,
-            duration: 300,
-        })
+        this.addLightEffect(fireballLight)
     }
     override preUpdate(time: number, delta: number) {
         super.preUpdate(time, delta)

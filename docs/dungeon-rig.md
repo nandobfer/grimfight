@@ -20,6 +20,12 @@ Edite `assets-src/arenas/dark-dungeon/adventure.ts`. `pnpm atlas:arenas` gera a 
 
 ## Composição
 
+Cada chamada a `material()` seleciona as peças das duas texturas. O compositor desenha a normal no mesmo recorte que o difuso e associa a tela auxiliar ao `CanvasTexture` com `setDataSource`. Portas usam a página normal do complemento, inclusive durante a abertura. O filtro de vizinho mais próximo mantém a pixel art. A memória usa a cópia estática de `recall()` e nunca armazena o resultado iluminado.
+
+## Luz e descoberta
+
+Em WebGL Normal e Alto, `AdventureLight2D` estende o shader do Phaser. Cada luz consulta a própria região do atlas de sombras antes da soma. Para atualizar o Phaser, confira o trecho substituído em `DungeonLightShader` e rode `AdventureLightPixels.browser.test.cjs` contra o servidor de desenvolvimento. O teste mede os dois lados de uma porta fechada e aberta. Em Canvas e Econômico os gradientes de cada humano são recortados pela mesma cobertura. Veja o [roteiro de validação](evidence/gri-206/README.md).
+
 `DungeonRig` desenha blocos de 8 × 8 lajes em duas camadas de 512 px. O alcance fica entre piso e alvenaria. A decoração depende da coordenada global e da seed artística; poeira e portas são sprites separados. A câmera mantém uma margem de antecipação; regiões antigas saem do cache por ordem de uso. As texturas são descartadas no reinício e na saída. O índice físico independe do cache. Veja [contratos](../aicontext/game-dungeon.md) e [evidências](evidence/gri-177/README.md).
 
 As máscaras de paredes usam os cursos direcionais do basalto da [Masmorra](arena-rig.md), gerados junto com a arena por `pnpm atlas:arenas`.

@@ -87,6 +87,7 @@ export class AdventureScene extends Game {
     private nav: DungeonNavigation
     private sight: DungeonVisibility
     private lighting: DungeonLighting
+    get visualEmitter(){return this.lighting}
     private fog: DungeonFog
     private minimap: DungeonMinimap
     private bodies = new Map<Rect, Phaser.GameObjects.GameObject>()
@@ -217,7 +218,7 @@ export class AdventureScene extends Game {
             }
             this.reload()
         })
-        this.lighting = new DungeonLighting(this)
+        this.lighting = new DungeonLighting(this,this.sight)
         this.fog = new DungeonFog(this, this.sight, this.rig)
         this.minimap = new DungeonMinimap(this, this.sight)
         this.minimap.objects = this.economy.world.objects
@@ -384,7 +385,7 @@ export class AdventureScene extends Game {
     }
 
     private reveal() {
-        this.sight.update(this.focus, this.session ? this.living : undefined)
+        this.sight.update(this.focus, this.living.filter(u=>u.active&&u.health>0))
         for (const u of this.enemyTeam.getChildren()) {
             const visible = this.replication
                 ? this.replication.visible(u) && this.living.some((a) => a.active && this.sight.sees(a, u))
@@ -405,8 +406,8 @@ export class AdventureScene extends Game {
         this.economy.world.draw(this.living)
         this.formation.recruit.draw(this.living)
         this.replication?.after(this.combatClock.frameDeltaMs)
-        this.lighting.sync(this.focus)
-        if (this.view) this.fog.sync(this.view, this.focus, !!this.session)
+        this.lighting.sync()
+        if (this.view) this.fog.sync(this.view, this.lighting.simplified)
         this.minimap.sync(this.focus, this.encounter.phase === "playing", this.session ? this.living : undefined)
         this.drawMarkers()
         const hero = this.hero

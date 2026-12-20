@@ -5,7 +5,8 @@
     "height": 1362,
     "rgba": 9817296,
     "png": 478963,
-    "json": 31903
+    "json": 31903,
+    "normal": 191505
   },
   {
     "name": "infernal-throne",
@@ -69,6 +70,7 @@
     "height": 1816,
     "rgba": 5680448,
     "png": 259905,
-    "json": 14937
+    "json": 14937,
+    "normal": 120056
   }
 ]
