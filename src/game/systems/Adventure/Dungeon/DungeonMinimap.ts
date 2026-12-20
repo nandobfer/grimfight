@@ -24,6 +24,7 @@ export class DungeonMinimap {
         this.terrain.width = sight.geo.map.width * scale
         this.terrain.height = sight.geo.map.height * scale
     }
+    recruit?:import('./DungeonRecruit').DungeonRecruit
     sync(hero: Creature, playing: boolean, party?: readonly Creature[]) {
         this.image.setVisible(playing)
         if (!playing) return
@@ -79,6 +80,10 @@ export class DungeonMinimap {
                         const inset = d.open ? 2 : 0
                         ctx.fillRect(x * scale + inset, y * scale + inset, scale - inset * 2, scale - inset * 2)
                     }
+        }
+        const recruit=this.recruit
+        if(recruit?.available()&&sight.explored[Math.floor(recruit.y/tile)*map.width+Math.floor(recruit.x/tile)]){
+            ctx.fillStyle='#79ffbf';ctx.beginPath();ctx.arc(recruit.x/tile*scale,recruit.y/tile*scale,5/zoom,0,2*Math.PI);ctx.fill()
         }
         if(this.objects)for(const o of this.objects.values()){
             if(o.item||!sight.explored[Math.floor(o.y/tile)*map.width+Math.floor(o.x/tile)])continue

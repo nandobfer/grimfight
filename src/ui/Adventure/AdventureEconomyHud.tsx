@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useRef } from "react"
 import { Button, Paper, Stack, Box, Typography, IconButton } from "@mui/material"
 import { Backpack, Close } from "@mui/icons-material"
 import { EventBus } from "../../game/tools/EventBus"
+import { coin } from "../../game/ui/CounterAssets"
 import { training, type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
 import { itemPath } from "../../game/systems/Items/ItemIconLayout"
@@ -12,6 +13,7 @@ import type { Copy } from "../../game/systems/Adventure/Economy/AdventureInvento
 import { labels, statKeys, type Stats } from "../../game/systems/Adventure/Economy/AdventureEquipment"
 import { economy } from "../../game/systems/Adventure/Economy/AdventureEconomyBalance"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
+import {AdventureRecruitmentPanel} from './AdventureRecruitmentPanel'
 
 const send = (op: Action["op"], id = "", other?: string) => EventBus.emit("adventure-item", { op, id, other } satisfies Action)
 const name = (key: string) => ItemRegistry.describe(key).name
@@ -27,7 +29,7 @@ const scroll = { overflowY: "auto", overscrollBehavior: "contain", touchAction: 
 function Gold({ value }: { value: number }) {
     return (
         <strong style={{ color: "#ffcc69", display: "inline-flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 20, height: 21, background: "url(/assets/gold.png) 0 0 / 160px 42px no-repeat" }} />
+            <span style={{ width: 20, height: 20, background: `url(/assets/${coin.path}) 0 0 / ${coin.frames * 20}px 20px no-repeat` }} />
             {value} ouro
         </strong>
     )
@@ -61,7 +63,7 @@ export function AdventureEconomyHud({ view }: { view: AdventureView }) {
                     Mochila · I &nbsp; {data.wallet.inventory.length}/{economy.capacity}
                 </Button>
             </Stack>
-            {data.panel && <Inventory key={data.panel} data={data} view={view} />}
+            {data.panel==='recruit'?view.formation&&data.formation?.offer&&<AdventureRecruitmentPanel key={data.formation.revision} party={view.formation} offer={data.formation.offer} revision={data.formation.revision}/>:data.panel && <Inventory key={data.panel} data={data} view={view} />}
             {notice && (
                 <Paper
                     role="status"

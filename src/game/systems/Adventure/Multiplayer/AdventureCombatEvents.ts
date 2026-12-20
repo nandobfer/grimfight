@@ -2,12 +2,15 @@ import Phaser from "phaser"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
+import { fireVisuals, iceVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
 import { Sequence } from "./AdventurePrediction"
 import { showDamageText } from "../../../ui/DamageNumbers"
 
 type Hit = Parameters<Game["onHitFx"]>[0]
+// These are ordinary sprites owned by the parent effect, outside perRoundFx.
+const companionParts = new Set([fireVisuals.raySegment.textureKey, fireVisuals.rayTip.textureKey, iceVisuals.froststrikeRim.textureKey])
 type CombatEvent = {
     seq: number
     index: number
@@ -36,7 +39,14 @@ export class AdventureCombatEvents {
         private openDoor: (index: number) => void,
     ) {
         if (!session.host) return
-        for (const [i, u] of actors.entries()) {
+        for (const [i, u] of actors.entries()) this.watch(i, u)
+        game.events.on("adventure-impact", this.impact)
+        game.events.on("adventure-attack", this.attack)
+        game.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, this.add)
+        game.events.on(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)
+    }
+    watch(i: number, u: Creature) {
+        if (this.session.host) {
             for (const [event, action] of [
                 ["cast", "cast"],
                 ["died", "death"],
@@ -44,16 +54,18 @@ export class AdventureCombatEvents {
             ] as const) {
                 const send = () => this.send({ action, index: i, frame: u.frame.name })
                 u.on(event, send)
-                this.listeners.push(() => u.off(event, send))
+                const detach = () => u.off(event, send)
+                this.listeners.push(detach)
+                u.once("destroy", () => {
+                    const index = this.listeners.indexOf(detach)
+                    if (index >= 0) this.listeners.splice(index, 1)
+                })
             }
         }
-        game.events.on("adventure-impact", this.impact)
-        game.events.on("adventure-attack", this.attack)
-        game.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, this.add)
-        game.events.on(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)
     }
     private add = (o: Phaser.GameObjects.GameObject) => {
-        if (o instanceof FxSprite || o instanceof Projectile) this.tracked.set(o, ++this.next)
+        if (o instanceof FxSprite || o instanceof Projectile || (o instanceof Phaser.GameObjects.Sprite && companionParts.has(o.texture.key)))
+            this.tracked.set(o, ++this.next)
     }
     private remove = (o: Phaser.GameObjects.Sprite) => {
         this.tracked.delete(o)

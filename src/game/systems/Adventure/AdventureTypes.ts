@@ -35,6 +35,7 @@ export type AdventureCommand = {
 }
 export type Phase = "playing" | "paused" | "victory" | "defeat"
 export type AdventureView = {
+    formation?:import('./Party/AdventureParty').PartyView
     touch?: import('./AdventureTouchInput').AdventureTouchInput
     action?: string
     group?: string

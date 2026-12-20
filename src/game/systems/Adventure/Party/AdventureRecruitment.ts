@@ -1,0 +1,54 @@
+import { stream } from "../Economy/AdventureLoot"
+import type { Config } from "../Dungeon/DungeonGenerator"
+
+export const companions = ["arthas", "vania", "yue", "grok"] as const
+export type Companion = (typeof companions)[number]
+export const capacity = 6
+export type Membership = { name: string; comp: string[] }
+export function candidates(humans: string[], traits: Membership[]) {
+    const shared = traits.map((t) => ({ ...t, heroes: humans.filter((h) => t.comp.includes(h)) })).filter((t) => t.heroes.length)
+    return companions
+        .map((name) => {
+            const reasons = shared.filter((t) => t.comp.includes(name))
+            return { name, reasons, priority: Math.max(0, ...reasons.map((t) => t.heroes.length)) }
+        })
+        .filter((c) => c.priority > 0 && !humans.includes(c.name))
+}
+export function draw(config: Config, humans: string[], existing: string[], traits: Membership[], round = 0) {
+    const pool = candidates(humans, traits)
+    const fresh = pool.filter((c) => !existing.includes(c.name))
+    const eligible = fresh.length ? fresh : pool
+    if (!eligible.length) return
+    const best = Math.max(...eligible.map((c) => c.priority))
+    return stream(config, "recruit:" + round).pick(eligible.filter((c) => c.priority === best)).name
+}
+
+export class AdventureRecruitment {
+    revision = 0
+    offer?: Companion
+    get key() {
+        return `recruit:${this.revision}`
+    }
+    set(offer?: Companion) {
+        this.offer = offer
+        this.revision++
+    }
+    decide(key: string, choice: string, humans: number, ids: string[], join: (name: Companion, replace?: string) => boolean) {
+        if (!this.offer || key !== this.key) return false
+        if (choice !== "decline") {
+            const replace = choice === "accept" ? undefined : choice
+            if (replace === undefined ? humans + ids.length >= capacity : !ids.includes(replace)) return false
+            if (!join(this.offer, replace)) return false
+        }
+        this.set()
+        return true
+    }
+}
+
+type Levelled = { level: number; advanceProfile(): void }
+export function advanceParty(level: number, humans: Levelled[], npcs: Levelled[]) {
+    if (!Number.isSafeInteger(level) || level < 2 || humans.some((u) => u.level > level) || npcs.some((u) => u.level >= level)) return false
+    for (const u of humans) while (u.level < level) u.advanceProfile()
+    for (const u of npcs) while (u.level < level - 1) u.advanceProfile()
+    return true
+}

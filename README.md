@@ -20,6 +20,8 @@ Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dung
 
 Patrols chase you through open doors. Turn a corner and keep moving to lose them. The minimap remembers the paths you explored and shows enemies only while you can see them. [Exploration videos](docs/evidence/gri-178/README.md).
 
+Before the boss gate, press **E** to talk to the waiting ally. Compare traits, recruit, replace a companion or decline. **Esc** keeps the offer open for later. The party holds six members including humans. Companions follow their recruiter, fight automatically and stay one level below the heroes. [Recruitment and co-op walkthrough](docs/evidence/gri-181/README.md).
+
 **Esc** pauses or resumes. Leaving the window pauses play until you resume. Use **Inspecionar planta** while paused to inspect the map, change seeds or visit a room. Press **R** after defeat to retry the same dungeon. Exploration continues after the last kill. The boss chamber is empty for now. Adventure leaves your Infinite Tower save intact. [Dungeon guide](docs/dungeon-rig.md).
 
 ## TL;DR

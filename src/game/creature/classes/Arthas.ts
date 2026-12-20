@@ -68,7 +68,7 @@ export class Arthas extends AlternatingAttackCharacter {
                     const damage = (this.attackDamage * 2 + this.abilityPower * 0.3) / 2
                     new FrostStrike(this, this.target, damage, 0.5)
                     prepareStrike(this, 500, () => {
-                        if (this.target) new FrostStrike(this, this.target, damage, 0.5)
+                        if (this.target && this.control?.local?.(this.target)!==false) new FrostStrike(this, this.target, damage, 0.5)
                     })
                     break
                 case 2:
@@ -79,7 +79,9 @@ export class Arthas extends AlternatingAttackCharacter {
                     const enemies = this.target.team.getChildren(true, true)
                     for (let i = 1; i <= targets; i++) {
                         const iceSpikesDamage = this.calculateDamage(this.attackDamage * 0.75 + this.abilityPower * 0.3)
-                        const target = RNG.pick(enemies)
+                        const pool=this.control?.local?enemies.filter(t=>this.control?.local?.(t)):enemies
+                        if(!pool.length)break
+                        const target = RNG.pick(pool)
                         new IceSpike(this.scene || target.scene, target)
                         target.takeDamage(iceSpikesDamage.value, this, "cold", iceSpikesDamage.crit, true, this.abilityName)
                     }

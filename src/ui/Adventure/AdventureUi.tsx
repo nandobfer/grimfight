@@ -7,6 +7,7 @@ import { training, type AdventureView } from "../../game/systems/Adventure/Adven
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { AdventureEconomyHud } from './AdventureEconomyHud'
+import { AdventurePartyHud } from './AdventurePartyHud'
 
 function Meter({ value, max, extra = 0, color }: { value: number; max: number; extra?: number; color: string }) {
     const span = Math.max(max, value + extra, 1)
@@ -40,13 +41,16 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
         }
     }, [])
     if (!view) return null
-    const { hero, hp, max, shield, mana, capacity, ability, phase, remaining } = view
+    const { hp, max, shield, mana, capacity, ability, phase, remaining } = view
+    const hero=view.formation?.local??view.hero
     return (
         <ThemeProvider theme={theme}>
             {view.touch && <AdventureTouchControls input={view.touch} action={view.action} />}
             <Paper
                 className="adventure-hud"
                 sx={{
+                    display:'block',
+                    '& > .party-body .MuiBox-root, & > [aria-label="Recrutamento"] .MuiBox-root':{display:'block'},
                     position: "fixed",
                     zIndex: 2,
                     left: 'calc(var(--left) + 8px)',
@@ -62,7 +66,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     <CharacterAvatar name={hero} size={58} />
                     <Stack spacing={0.5} minWidth={195}>
                         <strong style={{ textTransform: "capitalize" }}>
-                            {hero} · Nv. {training.level} · Andar {view.config.floor}
+                            {hero} · Nv. {view.formation?.rows.find(r=>r.name===hero)?.level??training.level} · Andar {view.config.floor}
                         </strong>
                         <Meter value={hp} max={max} extra={shield} color="#287050" />
                         <Meter value={mana} max={capacity} color="#2359a5" />
@@ -71,7 +75,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                         </small>
                     </Stack>
                 </Stack>
-                {view.group && <small>{view.group}</small>}
+                {view.formation&&phase==='playing'&&<AdventurePartyHud party={view.formation}/>}
                 {phase==='playing'&&hp>0&&!view.notice&&<AdventureEconomyHud view={view}/>}
                 {view.notice && (
                     <Typography color="warning.light" role="status">

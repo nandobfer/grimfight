@@ -23,6 +23,7 @@ export function readLobby(input: unknown, attempt: string, id: string) {
     )
         return
     const lobby = new AdventureLobby()
+    lobby.shared=l.shared===true
     lobby.members = []
     for (const m of l.members) {
         if (

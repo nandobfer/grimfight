@@ -31,10 +31,15 @@ const layer = (k: string) => ["guinsoo", "quicksilver", "strikersflail"].indexOf
 function ordered(list: Copy[]) {
     return [...list].sort((a, b) => layer(a.key) - layer(b.key) || a.key.localeCompare(b.key))
 }
-function compose(u: Creature, items: Item[]) {
+import type { Character } from "../../../creature/character/Character"
+import type { Trait } from "../../Traits/Trait"
+function compose(u: Creature, items: Item[], projected?: Trait[]) {
     u.attributes.calculateStats()
     u.attributes.calculateSpeeds()
     for (const i of items) i.applyModifier(u)
+    if (projected) {
+        for (const t of projected) if (t.comp.includes(u.name) && ["Attacker", "Colossi"].includes(t.name)) t.applyModifier(u as Character)
+    } else (u as Character).reapplyTraits?.()
     u.maxMana = Math.max(1, u.maxMana)
 }
 function make(u: Creature, i: Copy, preview: boolean, hits = 0) {
@@ -56,9 +61,11 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     sheet.addStatValue = attributes.addValue.bind(attributes)
     sheet.addStatPercent = attributes.addPercent.bind(attributes)
     sheet.health = 0
+    sheet.name = u.name
     compose(
         sheet,
         ordered(list).map((i) => make(u, i, true, progress[i.id])),
+        (u as Character).team?.activeTraits ?? [],
     )
     return stats(sheet)
 }
@@ -82,25 +89,32 @@ export class AdventureEquipment {
         const next = ordered([...list, ...this.temporary(list)]),
             old = [...u.items]
         if (old.length === next.length && old.every((i, n) => i.id === next[n].id)) return
-        const fraction = u.health / u.maxHealth,
-            mana = u.mana,
-            shield = u.shield
         const items = next.map((i) => old.find((o) => o.id === i.id) ?? make(u, i, false))
         for (const i of old) {
             if (i.expedition?.spent) this.spent.add(i.id)
             if (!items.includes(i)) u.equipment.detach(i)
         }
+        this.rebuild(u, items)
+    }
+    rebuild(u: Creature, items = [...u.items]) {
+        const fraction = u.health / u.maxHealth,
+            mana = u.mana,
+            shield = u.shield
         u.attributes.refresh(() => {
             for (const i of items) if (i.user === u) i.removeFrom(u)
             u.items.clear()
             for (const i of items) {
-                i.expedition!.spent = this.spent.has(i.id)
+                i.expedition!.spent ||= this.spent.has(i.id)
                 u.equipment.attach(i)
             }
             compose(u, items)
             u.health = fraction * u.maxHealth
             u.shield = shield
             u.mana = Math.min(mana, u.maxMana)
+            if ("scaleSpeedWithLife" in u && typeof u.scaleSpeedWithLife === "function") {
+                Object.assign(u, { bonusAttackSpeed: u.attackSpeed, bonusSpeed: u.speed })
+                u.scaleSpeedWithLife()
+            }
         })
         u.hud?.showHealth()
         u.hud?.showResource(u.mana, u.maxMana)

@@ -11,6 +11,10 @@ import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
     const [s] = useState(() => new AdventureSession(start))
+    const preview = new URLSearchParams(location.search).get('preview')==='party'
+    useEffect(()=>{
+        if(preview && new URLSearchParams(location.search).has('shared'))s.lobby.shared=true
+    },[preview,s])
     const [, refresh] = useReducer((n) => n + 1, 0)
     const [code, setCode] = useState("")
     const [copy, setCopy] = useState("")
@@ -52,6 +56,8 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     return (
         <Stack spacing={1.25} alignItems="center" textAlign="center" width="100%" sx={{'& > .MuiStack-root':{flexWrap:'wrap',justifyContent:'center',rowGap:1},'& button[aria-pressed]':{minWidth:140},overflowWrap:'anywhere'}}>
             <Typography variant="h5">Aventura · Escolha seu herói</Typography>
+            {preview&&s.host&&<Button variant={l.shared?'contained':'outlined'} onClick={()=>{l.shared=!l.shared;s.configure(l.config.size,l.seed)}}>Prévia · Humanos com trait comum</Button>}
+            {l.shared&&<small>Prévia cooperativa: J1 Laherce, J2 Vania e J3 Megumin ao iniciar.</small>}
             <Stack direction="row" alignItems="center" spacing={1}>
                 <img src="/assets/arenas/previews/dark-dungeon/classic.webp" width={76} alt="" />
                 <strong>Dark Dungeon</strong>

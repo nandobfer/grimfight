@@ -396,11 +396,16 @@ export class Character extends Creature {
         EventBus.emit(`character-${this.id}-update`, this)
     }
 
-    levelUp() {
+    /** Advance the original growth curve without resetting live combat or reviving fallen units. */
+    advanceProfile() {
         this.level += 1
         this.levelBadge.setValue(this.level)
 
         applyCharacterLevelUp(this)
+    }
+
+    levelUp() {
+        this.advanceProfile()
         this.reset()
         this.emitSelf()
         // The board limit follows the highest level on the board.

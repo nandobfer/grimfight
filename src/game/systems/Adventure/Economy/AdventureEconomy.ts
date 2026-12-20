@@ -6,7 +6,7 @@ import { restore, transfer, type Carry, type Copy } from "./AdventureInventory"
 export type Action = { op: "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"; id: string; other?: string }
 export type Ground = Point & { id: string; item: Copy }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
-export type Panel = "bag" | "shop" | ""
+export type Panel = "bag" | "shop" | "recruit" | ""
 export type Access = { position: Point; near: (id: string) => boolean; place: (point: Point, ground: Ground[]) => Point | undefined }
 export function requestValid(a: Action) {
     return (
