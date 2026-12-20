@@ -75,10 +75,20 @@ for (const [name, size, hero] of perf
                         return result
                     }
                 }
+            window.trails = new Map()
             s.events.on("postupdate", () => {
                 stats.times.push(performance.now())
                 stats.peak = Math.max(stats.peak, s.rig.chunks.size)
                 for (const u of s.enemyTeam.getChildren()) if (u.control?.behavior) stats.events.add(u.control.behavior.state)
+                if (name !== "exploracao") return
+                for (const u of s.enemyTeam.getChildren()) {
+                    if (!u.active || !u.control?.behavior) continue
+                    const { behavior: { state }, spawn: { origin } } = u.control
+                    if (!trails.has(u.id)) trails.set(u.id, [])
+                    const trail = trails.get(u.id)
+                    if (trail.at(-1)?.state === state) continue
+                    trail.push({ state, hp: u.health, distance: Math.hypot(u.x - origin.x, u.y - origin.y) })
+                }
             })
             return paths.get(name === "patrulha" ? Number(s.groups[0].agents[0].spawn.id.split(":")[0]) : m.room("chefe").id)
         }, name)
@@ -155,8 +165,14 @@ for (const [name, size, hero] of perf
                 await move(b)
                 await move(a)
             }
-            await p.waitForTimeout(3900)
-            assert.ok(await p.evaluate(() => stats.events.has("search") && stats.events.has("return")))
+            const returned = await p.waitForFunction(() => [...trails].find(([, path]) => path.some((step, i) => {
+                const search = path[i - 2], back = path[i - 1]
+                // The sprite is sampled after physics, one step after the controller tests arrival.
+                return step.state === "patrol" && back?.state === "return" && search?.state === "search" &&
+                    path.slice(0, i - 2).some(p => p.state === "pursuit") && step.distance < 16 &&
+                    step.distance < back.distance && step.hp <= back.hp && back.hp <= search.hp
+            })))
+            t.diagnostic(JSON.stringify(await returned.jsonValue()))
         }
         clearInterval(interact)
         const result = await p.evaluate(() => {

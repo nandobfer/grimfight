@@ -48,7 +48,54 @@ it("seleciona todas as espécies reais sem alterar a planta ou o sorteio de comb
     expect([...names].sort()).toEqual(["armored_skeleton", "skeleton", "skeleton_archer", "zombie"])
 })
 
-it("o arqueiro revalida cobertura no impacto, sem cancelar flechas já disparadas", () => {
+it("o perseguidor ferido contorna a esquina e retoma a patrulha na origem", () => {
+    const { scene, hero, enemy, e } = setup("laherce")
+    const clock = { nowMs: 0 }
+    Object.assign(scene, { combatClock: clock, combatProximity: { queryAvoidanceNeighbors: () => [] } })
+    const map = new DungeonLayout(13, 9, 1)
+    map.carve(1, 1, 5, 2)
+    map.carve(4, 1, 2, 6)
+    map.carve(4, 5, 8, 2)
+    const nav = new DungeonNavigation(new DungeonGeometry(map)), group = new AdventureEnemySimulation()
+    const origin = { x: 96, y: 96 }, patrol = [{ x: 160, y: 96 }]
+    const ctrl = new AdventureEnemy(enemy, e, hero, nav, { id: "guard", name: enemy.name, origin, patrol, seed: 1 }, group)
+    enemy.control = ctrl
+    enemy.setPosition(origin.x, origin.y)
+    enemy.health /= 2
+    const hp = enemy.health
+    Object.assign(hero, { visible: true, active: true })
+    hero.setPosition(364, 96)
+    const step = () => {
+        clock.nowMs += 1000 / 60
+        group.update(hero)
+        ctrl.decide()
+        const { x, y } = enemy.moving ? enemy.body.velocity : { x: 0, y: 0 }
+        const next = { x: enemy.x + x / 60, y: enemy.y + y / 60 }
+        expect(ctrl.clearLine(enemy, next)).toBe(true)
+        enemy.setPosition(next.x, next.y)
+        expect(enemy.health).toBe(hp)
+    }
+    step()
+    expect(ctrl.behavior.state).toBe("pursuit")
+    for (let i = 0; enemy.x < 288 && i < 600; i++) step()
+    expect(enemy.x).toBeGreaterThanOrEqual(288)
+    hero.setPosition(320, 368)
+    for (let i = 0; enemy.y < 260 && i < 600; i++) step()
+    expect(ctrl.clearLine(enemy, origin)).toBe(false)
+    hero.setPosition(544, 352)
+    expect(ctrl.clearLine(enemy, hero)).toBe(false)
+    step()
+    expect(ctrl.behavior.state).toBe("search")
+    hero.setPosition(736, 352)
+    for (let i = 0; ctrl.behavior.state === "search" && i < 600; i++) step()
+    expect(ctrl.behavior.state).toBe("return")
+    expect(ctrl.clearLine(enemy, origin)).toBe(false)
+    for (let i = 0; ctrl.behavior.state === "return" && i < 1200; i++) step()
+    expect(ctrl.behavior.state).toBe("patrol")
+    expect(Math.hypot(enemy.x - origin.x, enemy.y - origin.y)).toBeLessThan(16)
+})
+
+it("o arqueiro revalida cobertura na soltura, sem cancelar flechas já disparadas", () => {
     const { scene, hero, e, effects } = setup("laherce")
     const archer = MonsterRegistry.create("skeleton_archer", scene)
     archer.refreshStats()
@@ -56,7 +103,8 @@ it("o arqueiro revalida cobertura no impacto, sem cancelar flechas já disparada
     Object.assign(hero, { visible: true, active: true })
     Object.assign(archer, { visible: true, active: true })
     const m = new DungeonLayout(8, 4, 1)
-    m.carve(1, 1, 6, 2)
+    m.carve(1, 1, 6, 1)
+    m.carve(1, 2, 1, 1)
     m.doors.push({ id: 0, gate: false, x: 128, y: 64, width: 64, height: 128 })
     const geo = new DungeonGeometry(m),
         group = new AdventureEnemySimulation()
@@ -78,6 +126,13 @@ it("o arqueiro revalida cobertura no impacto, sem cancelar flechas já disparada
     geo.doors[0].activate()
     geo.tick(Infinity, () => {})
     expect(ctrl.canCast()).toBe(true)
+    const release = ctrl.beginAttack(hero)
+    hero.setPosition(100, 164)
+    expect(Math.hypot(hero.x - archer.x, hero.y - archer.y)).toBeLessThan(archer.calculateAttackRange())
+    expect(ctrl.clearLine(archer, hero)).toBe(false)
+    release()
+    expect(effects.some((x) => x instanceof Arrow)).toBe(false)
+    hero.setPosition(100, 100)
     ctrl.beginAttack(hero)()
     archer.castAbility()
     const shots = effects.filter((x) => x instanceof Arrow)

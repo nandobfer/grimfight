@@ -4,8 +4,8 @@ const { chromium } = require("playwright-core")
 
 test("luz após física, presets e arqueiro na sala inspecionada", async (t) => {
     const dir = process.env.ADVENTURE_SHOTS
-    const viewport = { width: 1920, height: 1080 }
-    const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] })
+    const viewport = dir ? { width: 1920, height: 1080 } : { width: 1366, height: 768 }
+    const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] })
     const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
     const errors = []
     p.on("pageerror", (e) => {
@@ -37,17 +37,38 @@ test("luz após física, presets e arqueiro na sala inspecionada", async (t) => 
     await p.waitForFunction(() => window.h?.active)
     const room = await p.evaluate(() => {
         window.archer = s.enemyTeam.getChildren().find((u) => u.name === "skeleton_archer")
-        window.hits = 0
+        for (const u of s.enemyTeam.getChildren()) if (u !== archer) u.frozen = true
+        const add = s.projectiles.add.bind(s.projectiles)
+        s.projectiles.add = (shot, ...args) => {
+            const hit = shot.onHit.bind(shot)
+            shot.onHit = (target) => {
+                if (shot.owner !== archer || window.impact) return hit(target)
+                const before = target.health
+                const existing = new Set(s.children.list.filter(c => c.front && c.visible))
+                hit(target)
+                const loss = before - target.health
+                window.impact = {
+                    hero: target === h, loss,
+                    feedback: s.children.list.some(c => c.front && c.visible && !existing.has(c) &&
+                        Math.abs(c.x - target.x) <= 2 && c.y === target.y - 54 &&
+                        c.front.visible && c.front.text === String(Math.round(loss)))
+                }
+            }
+            return add(shot, ...args)
+        }
         s.events.on("postupdate", () => {
             const l = s.lighting.light
             if (l && (l.x !== h.x || l.y !== h.y)) throw Error("Atraso na luz")
-            if (s.projectiles.getChildren().some((q) => q.owner === archer && q.active)) hits++
         })
         return archer.control.spawn.id.split(":")[0]
     })
+    assert.equal(await p.evaluate(() => s.game.renderer.type), 2)
     const known = await p.evaluate(() => s.sight.explored.join(""))
     for (const preset of ["low", "normal", "high"]) {
-        await p.evaluate((preset) => s.graphicsQuality.setPreset(preset), preset)
+        await p.evaluate((preset) => new Promise(resolve => {
+            s.graphicsQuality.setPreset(preset)
+            s.events.once('postupdate', () => resolve())
+        }), preset)
         await p.waitForFunction((preset) => s.game.renderer.type === 2 && !!s.lighting.light === (preset !== "low"), preset)
         assert.equal(await p.evaluate(() => s.sight.explored.join("")), known)
         if (dir) await p.screenshot({ path: `${dir}/${preset}.jpg` })
@@ -59,7 +80,9 @@ test("luz após física, presets e arqueiro na sala inspecionada", async (t) => 
     await click(/Inspecionar/)
     await p.getByLabel("Ir para área").selectOption(room)
     await p.waitForFunction(() => s.encounter.phase === "playing" && archer.visible)
-    await p.waitForFunction(() => hits > 0)
+    await p.waitForFunction(() => window.impact)
+    const impact = await p.evaluate(() => window.impact)
+    assert.ok(impact.hero && impact.loss > 0 && impact.feedback, JSON.stringify(impact))
     const point = await p.evaluate(() => [(archer.x - s.view.x) * s.camera.zoom, (archer.y - s.view.y) * s.camera.zoom])
     await p.mouse.move(...point)
     await p.waitForFunction(() => h.health < h.maxHealth)

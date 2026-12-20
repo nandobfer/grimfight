@@ -6,6 +6,7 @@ import { distance } from "./DungeonNavigation"
 
 export class DungeonVisibility {
     readonly visible: Uint8Array
+    readonly exposedFace: Uint8Array
     readonly explored: Uint8Array
     readonly changes: number[] = []
     private current: number[] = []
@@ -14,6 +15,7 @@ export class DungeonVisibility {
     revision = 0
     constructor(readonly geo: DungeonGeometry) {
         this.visible = new Uint8Array(geo.map.cells.length)
+        this.exposedFace = new Uint8Array(this.visible.length)
         this.explored = new Uint8Array(this.visible.length)
     }
     sees(a: Point, b: Point) {
@@ -27,12 +29,12 @@ export class DungeonVisibility {
     }
     update(hero: Point) {
         const { geo, source, visible, current, changes } = this
-        if (this.geometry === geo.revision && distance(hero, source) < 4) return
+        if (this.geometry === geo.revision && hero.x === source.x && hero.y === source.y) return
         source.x = hero.x
         source.y = hero.y
         this.geometry = geo.revision
         this.revision++
-        for (const k of current) visible[k] = 0
+        for (const k of current) visible[k] = this.exposedFace[k] = 0
         current.length = 0
         const { width, height } = geo.map,
             r = training.sight
@@ -44,14 +46,17 @@ export class DungeonVisibility {
                 if (distance(hero, p) > r) continue
                 // Reveal the first solid cell itself, never the cell beyond its face.
                 let seen = true
+                let solid = false
                 for (const w of geo.nearby(hero, p)) {
                     if (p.x > w.x && p.x < w.x + w.width && p.y > w.y && p.y < w.y + w.height) {
                         const hit = entryFraction(hero, p, w)
                         if (
                             Math.floor((hero.x + (p.x - hero.x) * (hit + 0.00001)) / tile) === x &&
                             Math.floor((hero.y + (p.y - hero.y) * (hit + 0.00001)) / tile) === y
-                        )
+                        ) {
+                            solid = true
                             continue
+                        }
                     }
                     if (entryFraction(hero, p, w) !== Infinity) {
                         seen = false
@@ -61,6 +66,7 @@ export class DungeonVisibility {
                 if (!seen) continue
                 const k = y * width + x
                 visible[k] = 1
+                this.exposedFace[k] = Number(solid)
                 current.push(k)
                 if (!this.explored[k]) {
                     this.explored[k] = 1

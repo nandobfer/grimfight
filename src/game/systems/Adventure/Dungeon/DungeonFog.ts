@@ -9,6 +9,47 @@ export class DungeonFog {
     private image: Phaser.GameObjects.Image
     private texture: Phaser.Textures.CanvasTexture
     private key = ""
+    private blockers = new Set<Rect>()
+    // Project each facing edge away from the hero. Consistent winding makes
+    // overlapping shadows a union, including the area outside the sight disk.
+    private clipShadow(ctx: CanvasRenderingContext2D, hero: Point, x: number, y: number) {
+        const radius = training.sight
+        ctx.beginPath()
+        ctx.rect(0, 0, ctx.canvas.width, ctx.canvas.height)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.scale(size / tile, size / tile)
+        ctx.moveTo(radius, 0)
+        ctx.arc(0, 0, radius, 0, -2 * Math.PI, true)
+        ctx.closePath()
+        const edge = (ax: number, ay: number, bx: number, by: number, depth: number) => {
+            if (depth <= 0 || depth >= radius) return
+            const factor = radius / depth
+            ctx.moveTo(ax, ay)
+            ctx.lineTo(ax * factor, ay * factor)
+            ctx.lineTo(bx * factor, by * factor)
+            ctx.lineTo(bx, by)
+            ctx.closePath()
+        }
+        this.blockers.clear()
+        for (const wall of this.sight.geo.nearby(
+            { x: hero.x - radius, y: hero.y - radius },
+            { x: hero.x + radius, y: hero.y + radius },
+        )) {
+            if (this.blockers.has(wall)) continue
+            this.blockers.add(wall)
+            const l = wall.x - hero.x,
+                t = wall.y - hero.y,
+                r = l + wall.width,
+                b = t + wall.height
+            edge(l, t, l, b, l)
+            edge(r, b, r, t, -r)
+            edge(r, t, l, t, t)
+            edge(l, b, r, b, -b)
+        }
+        ctx.restore()
+        ctx.clip()
+    }
     constructor(
         private scene: Game,
         private sight: DungeonVisibility,
@@ -47,12 +88,15 @@ export class DungeonFog {
         ctx.clearRect(0, 0, texture.width, texture.height)
         ctx.fillStyle = shade
         ctx.fillRect(0, 0, texture.width, texture.height)
+        ctx.save()
+        this.clipShadow(ctx, hero, x, y)
         for (let j = 0; j < rows; j++)
             for (let i = 0; i < cols; i++) {
                 const col = i + x0,
                     row = j + y0,
                     k = row * map.width + col
-                if (col >= 0 && col < map.width && sight.visible[k]) continue
+                // Keep the exposed face of a solid tile; floor tiles can be partially shadowed.
+                if (col >= 0 && col < map.width && sight.exposedFace[k]) continue
                 const known = col >= 0 && col < map.width && sight.explored[k]
                 ctx.fillStyle = "#05040a"
                 ctx.fillRect(i * size, j * size, size, size)
@@ -74,6 +118,7 @@ export class DungeonFog {
                     ctx.fillRect((i - x0) * size, (j - y0) * size, size, size)
                 }
         }
+        ctx.restore()
         texture.refresh()
     }
     dispose() {
