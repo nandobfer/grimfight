@@ -133,5 +133,6 @@ test("Character, mapa e reinício no canvas", async (t) => {
     await zone(p, "Reiniciar encontro").tap()
     await wait(p, () => s.adventureHud && previousHud !== s.adventureHud && s.adventureHud.layer === "world")
     assert.ok(await p.evaluate(() => !previousHud.root.scene && previousHud.pointer.abort.signal.aborted))
-    assert.ok(await p.evaluate(() => s.adventureHud.panel.texts[1].text === `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)}`))
+    assert.equal(await zone(p, "lives").innerText(), "1")
+    assert.ok((await zone(p, "hero").innerText()).includes(await p.evaluate(() => `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)} (100%)`)))
 })

@@ -26,7 +26,8 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     await shot(p, "boss-mobile")
     assert.match(await boss.innerText(), /\d+ \/ \d+/)
     const panel = await boss.boundingBox()
-    for (const counter of ['floor','health','gold'].map(key=>zone(p,key))) {
+    assert.equal(await zone(p, 'lives').innerText(), '1')
+    for (const counter of ['floor','lives','gold'].map(key=>zone(p,key))) {
         const r = await counter.boundingBox()
         assert.match(await counter.innerText(), /\d/)
         assert.ok(r.y + r.height <= panel.y && r.x >= 0 && r.x + r.width <= 390)

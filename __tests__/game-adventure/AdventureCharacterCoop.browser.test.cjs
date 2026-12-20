@@ -36,6 +36,20 @@ test("WebRTC: convidado inspeciona NPC sem abrir mochila e acompanha o anfitriã
     await wait(b, (n) => ec.companions["npc:1"].details.speed > n, speed)
     assert.equal(await b.evaluate(() => ec.panel), "")
     await a.keyboard.press("Escape")
+    await b.keyboard.press("Escape")
+    const npc = await a.evaluate(() => {
+        const u = s.formation.npc.get(1).unit
+        return `${Math.ceil(u.health)}/${Math.ceil(u.maxHealth)} (`
+    })
+    for (const page of [a, b]) {
+        await wait(page, prefix => s.adventureHud.panel.texts.some(t => t.visible && t.text.startsWith(prefix)), npc)
+        assert.ok((await zone(page, "party:npc:1").innerText()).includes(npc))
+        assert.equal(await zone(page, "lives").innerText(), "1")
+        const remote = await page.evaluate(() => s.party.find(p => p.unit !== h).unit.id)
+        assert.match(await zone(page, "party:" + remote).innerText(), /\d+\/\d+ \(100%\).*\d+\/\d+ \(\d+%\)/)
+    }
+    await b.keyboard.press("c")
+    await zone(b, "ally:npc:1").click()
     await a.evaluate(() => s.formation.configure("clear"))
     await wait(b, () => s.adventureHud.panel.selected === h.id)
     await b.keyboard.press("Escape")

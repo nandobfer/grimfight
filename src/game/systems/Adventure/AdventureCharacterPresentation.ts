@@ -3,6 +3,15 @@ import type { Creature } from "../../creature/Creature"
 import { training } from "./AdventureTypes"
 import type { Stats, Progress } from "./Economy/AdventureEquipment"
 
+export const passiveAbility = (unit: Pick<Creature, "baseMaxMana">) => !unit.baseMaxMana
+
+// Current values already follow the Character sheet's rounding in the published view.
+export function resourceLabel(current: number, max: number) {
+    if (!Number.isFinite(current) || !Number.isFinite(max) || max <= 0) return ""
+    const percent = Math.round(Math.min(100, Math.max(0, (current * 100) / max)))
+    return `${current}/${max} (${percent}%)`
+}
+
 // Resource values travel with the combat frames; only kit and effective attributes
 // that cannot be inferred by a spectator belong in the reliable snapshot.
 export function characterDetails(u: Creature) {
@@ -11,7 +20,7 @@ export function characterDetails(u: Creature) {
         speed: u.speed * training.speedFactor,
         ability: u.abilityName,
         description: (u as Character).getAbilityDescription(),
-        passive: !u.baseMaxMana,
+        passive: passiveAbility(u),
         active: u.casting || (u.name === "maximus" && u.manaLocked),
     }
 }

@@ -21,12 +21,13 @@ import type { Point } from "../AdventureTypes"
 import { chooseLeader } from "./AdventureCompanionBehavior"
 import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, type Companion } from "./AdventureRecruitment"
 import { memberships, rebuild, composition, synergies } from "./AdventureTraits"
+import { passiveAbility } from "../AdventureCharacterPresentation"
 
 type Member = { serial: number; name: Companion; owner: string; level: number; x: number; y: number; leader?: string; state: string }
 export type Formation = { revision: number; offer?: Companion; level: number; members: Member[] }
 export type PartyView = {
     local: string
-    rows: { id: string; name: string; level: number; human: boolean; hp: number; max: number; shield: number; state: string; mana:number }[]
+    rows: { id: string; name: string; level: number; human: boolean; hp: number; max: number; shield: number; state: string; mana: number; capacity: number; passive: boolean }[]
     preview: boolean
     shared: boolean
     traits: ReturnType<typeof synergies>
@@ -328,7 +329,9 @@ export class AdventureParty {
                 hp: Math.max(0, Math.ceil(u.health)),
                 max: Math.ceil(u.maxHealth),
                 shield: Math.ceil(u.shield),
-                mana:Math.floor(u.mana),
+                mana: Math.floor(u.mana),
+                capacity: u.maxMana,
+                passive: passiveAbility(u),
                 state: u.active ? state : "Caído",
             })
         for (const p of people) add(p.unit, true, online(p) ? "Humano" : "Desconectado")

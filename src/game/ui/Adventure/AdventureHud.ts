@@ -6,8 +6,8 @@ import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
 import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
 import { rectContains } from "../../systems/Items/InventoryBagLayout"
 import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigation"
-import { hudLayout } from "../../systems/Adventure/AdventureHudLayout"
-import { abilityState } from "../../systems/Adventure/AdventureCharacterPresentation"
+import { hudLayout, partyLayout } from "../../systems/Adventure/AdventureHudLayout"
+import { abilityState, resourceLabel } from "../../systems/Adventure/AdventureCharacterPresentation"
 import { AdventureHudPointer } from "./AdventureHudPointer"
 import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
 import { AdventurePanel, cream, gold, muted, type Zone } from "./AdventurePanel"
@@ -15,6 +15,7 @@ import type { AdventureInventoryHud } from "./AdventureInventoryHud"
 
 const act = (key: string) => EventBus.emit("expedition-action", key)
 const toggle = () => EventBus.emit("adventure-toggle")
+const provisionalLives = 1
 export class AdventureHud {
     private root: Phaser.GameObjects.Container
     private shade: Phaser.GameObjects.Graphics
@@ -261,18 +262,29 @@ export class AdventureHud {
         if (msg && v.phase === "playing") p.label(msg, w / 2, modal ? 18 : h - 82, 15, gold, w - 24, true).setBackgroundColor("#180e22")
         this.paint(this.highlight ? this.zones.find(z => z.name === this.highlight) : undefined, this.pressed)
     }
+    private resources(box: ReturnType<typeof rect>, unit: Pick<AdventureView, "hp" | "max" | "shield" | "mana" | "capacity">, passive: boolean) {
+        const bar = (y: number, current: number, max: number, extra: number, color: number) => {
+            const label = resourceLabel(current, max)
+            if (!label) return
+            meter(this.panel, rect(box.x, y, box.width, box.height), current, max, extra, color)
+            this.panel.label(label, box.x + box.width / 2, y + box.height / 2, box.height >= 18 ? 13 : 11, "#ffffff", box.width - 2, true, 2)
+        }
+        bar(box.y, unit.hp, unit.max, unit.shield, 0x359568)
+        if (!passive) bar(box.y + box.height + 1, unit.mana, unit.capacity, 0, 0x3882d9)
+    }
     private status(v: AdventureView) {
         const { w, h, hero: r, boss: b, move } = this.layout,
             p = this.panel,
             d = this.data!,
             e = v.expedition,
             party = v.formation
-        const counters = [String(v.config.floor), `${v.hp}/${v.max}`, String(d.wallet.gold)]
-        const start = w - Math.min(w - 6, 356)
+        const counters = [String(v.config.floor), String(provisionalLives), String(d.wallet.gold)]
+        const start = w - (d.panel ? 194 : 290)
         let at = start
         counters.forEach((value, i) => {
-            const width = [55, 121, 72][i]
-            p.frame(["floor", "health", "gold"][i], rect(at, 7, width, 35))
+            const width = [55, 50, 72][i]
+            const counter = p.frame(["floor", "lives", "gold"][i], rect(at, 7, width, 35))
+            if (i === 1) counter.hint = "Vidas"
             if (i === 2) p.coin(at + 16, 24)
             else p.icon(i ? "health" : "floor", at + 16, 24, 23, "hud-")
             p.label(value, at + 30, 24, 14, gold, width - 34)
@@ -281,58 +293,55 @@ export class AdventureHud {
         if (!d.panel) p.button("menu", v.group ? "Menu · Esc" : "Pausa · Esc", rect(at, 7, w - at - 7, 35), () => this.key("Escape"))
         const local = party?.rows.find((a) => a.human && a.name === party.local),
             small = r.height < 80,
-            size = Math.min(small ? 42 : 58, r.width * 0.26)
+            tight = r.width < 155,
+            size = tight ? 18 : small ? 38 : 58
         p.frame("hero", r)
         const zone = p.zone("hero-sheet", r, () => this.key("KeyC"))
         zone.ally = local?.id
         const state = abilityState(d.details, v.mana, v.capacity),
             title = `${allyLabel(v.hero, "")} · Nv. ${local?.level ?? ""}`
         zone.hint = `Character · C  —  ${v.ability} · ${state}` + (d.details.passive ? "" : ` · ${v.mana}/${v.capacity}`)
-        p.icon(v.hero, r.x + size / 2 + 6, r.y + r.height / 2, size, "hud-")
-        const x = r.x + size + 12,
-            width = r.width - size - 19
-        p.label(title, x, r.y + 14, small ? 13 : 16, gold, width)
-        meter(p, rect(x, r.y + (small ? 24 : 30), width, small ? 9 : 14), v.hp, v.max, v.shield)
-        if (!d.details.passive) meter(p, rect(x, r.y + (small ? 35 : 47), width, small ? 6 : 12), v.mana, v.capacity, 0, 0x3882d9)
-        p.label(width < 128 ? state : `${v.ability} · ${state}`, x, r.y + r.height - 11, small ? 11 : 13, cream, width)
+        p.icon(v.hero, r.x + size / 2 + 5, r.y + (tight ? 11 : r.height / 2), size, "hud-")
+        const inset = tight ? 4 : size + 10,
+            width = r.width - inset - 5
+        if (r.height >= 56) p.label(title, r.x + size + 9, r.y + (small ? 11 : 15), small ? 13 : 16, gold, r.width - size - 14)
+        this.resources(rect(r.x + inset, r.y + (r.height < 56 ? 6 : small ? 21 : 29), width, small ? 15 : 19), v, d.details.passive)
+        if (r.height >= 76) p.label(width < 128 ? state : `${v.ability} · ${state}`, r.x + inset, r.y + r.height - 12, small ? 11 : 13, cream, width)
         if (e?.phase === "battle") {
             p.frame("boss", b)
             const cx = b.x + b.width / 2,
                 ww = b.width - 12
-            p.label(`Rei Esqueleto · Fase ${e.rage ? 2 : 1}`, cx, b.y + 16, 15, gold, ww, true)
-            meter(p, rect(b.x + 6, b.y + 30, ww, 18), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
-            p.label(`${e.hp} / ${e.max}`, cx, b.y + 39, 13, "#ffffff", ww, true)
-            p.label(e.attack || "", cx, b.y + 63, 14, cream, ww, true)
+            const short = b.height < 80, middle = b.y + (short ? 28 : 39)
+            p.label(`Rei Esqueleto · Fase ${e.rage ? 2 : 1}`, cx, b.y + (short ? 10 : 16), short ? 12 : 15, gold, ww, true)
+            meter(p, rect(b.x + 6, middle - 9, ww, 18), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
+            p.label(`${e.hp} / ${e.max}`, cx, middle, 13, "#ffffff", ww, true)
+            p.label(e.attack || "", cx, b.y + (short ? 46 : 63), short ? 11 : 14, cream, ww, true)
         }
         // The equipment selector already offers NPCs, but never other players.
         const humansOnly = d.panel === "bag" && (this.inventory.layout?.stacked || r.width < 175)
         const allies = party?.rows.filter((a) => a.human ? a !== local : !humansOnly) ?? [],
-            ty = e?.phase === "battle" && b.y > r.y ? b.y + b.height + 5 : r.y + r.height + (humansOnly ? 2 : 5)
-        const compact = h < 520 || w < 620 || !!d.panel,
             room = this.touch ? move.y : h
         if (!d.panel || d.panel === "bag") {
-            const stride = Math.min(40, (r.width - 2) / Math.max(1, allies.length))
+            const group = partyLayout(this.layout, allies.length)
             allies.forEach((a, i) => {
-                const box = compact ? rect(r.x + i * stride, ty, stride - 2, humansOnly ? 32 : 36) : rect(r.x, ty + i * 49, Math.min(r.width, 240), 46)
+                const box = group.box(i), compact = box.height < 50, detailed = box.height >= 70
+                const stacked = compact && box.height >= 45
                 p.frame("member", box)
-                p.icon(
-                    a.name,
-                    box.x + (box.width / 2) * (compact ? 1 : 0) + (compact ? 0 : 22),
-                    box.y + (compact ? 15 : 22),
-                    compact ? 26 : 34,
-                    "hud-",
-                )
+                if (stacked) p.icon(a.name, box.x + 11, box.y + 8, 15, "hud-")
+                else p.icon(a.name, box.x + (compact ? 16 : 22), box.y + box.height / 2, compact ? 26 : 34, "hud-")
                 const z = p.zone("party:" + a.id, box, () => {})
                 z.ally = a.id
                 const name = allyLabel(a.name, a.id) + " · Nv. " + a.level
                 z.hint = `${name} · ${a.state} · ${a.hp}/${a.max} + ${a.shield}`
-                if (!compact) {
-                    p.label(name, box.x + 43, box.y + 12, 12, gold, box.width - 49)
-                    p.label(a.state, box.x + 43, box.y + 26, 11, muted, box.width - 50)
-                }
-                meter(p, rect(box.x + (compact ? 2 : 43), box.y + box.height - 9, box.width - (compact ? 4 : 50), 6), a.hp, a.max, a.shield)
+                if (!compact) p.label(name, box.x + 43, box.y + 10, 12, gold, box.width - 49)
+                else if (stacked) p.label(allyLabel(a.name, a.id), box.x + 21, box.y + 8, 11, gold, box.width - 25)
+                else if (!a.human) p.label("#" + a.id.slice(4), box.x + 3, box.y + 28, 10, gold, 26, false, 2)
+                if (detailed) p.label(a.state, box.x + 43, box.y + 24, 11, muted, box.width - 50)
+                const left = stacked ? 3 : compact ? 31 : 43
+                const top = stacked ? 15 : detailed ? 33 : compact ? 3 : 18
+                this.resources(rect(box.x + left, box.y + top, box.width - left - 5, detailed ? 17 : 14), a, a.passive)
             })
-            let next = ty + (compact ? (allies.length ? 40 : 0) : allies.length * 49)
+            let next = group.next
             if (!d.panel) {
                 for (const t of party?.traits ?? []) {
                     if (!t.stage || next + 24 > room - 32) continue

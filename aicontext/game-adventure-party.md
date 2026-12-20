@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+Cada linha de `AdventureParty.view` publica os recursos atuais, máximos efetivos, escudo e indicação de passiva da própria unidade. Mudanças de capacidade também invalidam a visão. Os cards e os alvos de poção preservam o ID de cada cópia. A apresentação omite mana para kits passivos, mesmo quando o equipamento impõe uma capacidade mínima.
+
 `AdventureHud` mostra os estados e sinergias de `AdventureParty.view`. A apresentação de recrutamento usa a oferta da autoridade, compara `synergies` antes e depois da escolha e cancela a confirmação ao mudar revisão ou integrantes. `Esc` cancela primeiro a escolha e depois fecha o painel.
 
 `AdventureParty` associa `AdventureCompanionEquipment` ao serial do NPC. Todo humano ativo pode equipar um companheiro ou devolver peças à própria mochila, inclusive se o companheiro estiver caído. A substituição planeja a devolução das peças permanentes à mochila do autor e reserva posições para o excedente no chão. Falta de espaço seguro preserva a oferta e o NPC. A retirada desmonta os efeitos na unidade antiga antes da destruição.

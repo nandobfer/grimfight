@@ -52,12 +52,12 @@ export class AdventurePanel {
     }
     frame(name: string, r: Rect) {
         panelFrame(this.g, r)
-        this.zone(name, r)
+        return this.zone(name, r)
     }
     outline(r: Rect, color = 0xffd98a) {
         this.g.lineStyle(2, color, 1).strokeRoundedRect(r.x, r.y, r.width, r.height, 6)
     }
-    label(value: string, x: number, y: number, size = 13, color = cream, max = Infinity, center = false) {
+    label(value: string, x: number, y: number, size = 13, color = cream, max = Infinity, center = false, stroke = 0) {
         const i = this.textIndex++
         let t = this.texts[i]
         if (!t) {
@@ -65,6 +65,7 @@ export class AdventurePanel {
             this.root.add(t)
         }
         if (t.style.backgroundColor) t.setBackgroundColor("")
+        if (t.style.strokeThickness !== stroke) t.setStroke("#100c17", stroke)
         if (t.style.fontSize !== `${size}px`) t.setFontSize(size)
         if (t.style.color !== color) t.setColor(color)
         t.setText(value)

@@ -159,10 +159,12 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
         if (q) {
             const clients = [p, q]
             await Promise.all(clients.map((page) => wait(page, () => !hostUnit.active && hostUnit.health <= 0)))
+            for (const page of clients) assert.equal(await page.evaluate(() => s.adventureHud.panel.texts[1].text), "1")
             await wait(q, () => hostUnit.scene.geometry.interaction.near?.label.startsWith("Reanimar"))
             await q.keyboard.press("e")
             for(const visible of [true,false])await wait(q,v=>s.adventureHud.panel.texts.some(t=>t.visible&&t.text.includes('Reanimando'))===v,visible)
             await Promise.all(clients.map((page) => wait(page, () => hostUnit.active && hostUnit.health > 0)))
+            for (const page of clients) assert.equal(await page.evaluate(() => s.adventureHud.panel.texts[1].text), "1")
             const before = await Promise.all(clients.map((page) => page.evaluate(() => hostUnit.y)))
             await p.keyboard.down("s")
             try {

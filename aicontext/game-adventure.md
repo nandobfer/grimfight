@@ -1,5 +1,7 @@
 # Aventura · Dark Dungeon
 
+O coração do `AdventureHud` indica uma vida provisória fixa do herói local, inclusive durante observação e reanimação. O card local usa `AdventureScene.publish` e os aliados usam a formação. As barras mostram `atual/máximo (percentual%)` no mesmo desenho que atualiza o preenchimento, com a convenção numérica de Character. O escudo ocupa um segmento próprio e fica fora da conta. `AdventureHudLayout` reserva espaço para a formação, os controles e os painéis abertos.
+
 `AdventureScene` cria `AdventureHud` e `AdventureInventoryHud` por tentativa. Os dois recebem a visão da partida e a carteira local, compensam o zoom e liberam objetos e assinaturas em `cleanup`. `AdventureHudNavigation` prioriza confirmações, ficha, mapa e menu. `AdventureHudPointer` projeta os gestos no canvas e mantém as capturas enquanto a simulação está pausada. [Interações de itens](game-adventure-items.md).
 
 O [ciclo de expedição](game-adventure-expedition.md) coordena portão, chefe, reanimação, vitória e descida. A inspeção de salas fica restrita às prévias.
