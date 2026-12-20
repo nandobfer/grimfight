@@ -290,6 +290,46 @@ for (const [kit, hero] of [["arthas"], ["vania", "laherce"], ["yue", "megumin"],
         if (b) await traverse(a, kit, kit === 'shared' ? b : undefined)
         t.passed = true
     })
+test("retorno ao líder após uma curva", async (t) => {
+    const [a] = await party(t, "retorno")
+    await setup(a, "+arthas")
+    const start = await a.evaluate(async () => {
+        const { tile, world } = await import("/src/game/systems/Adventure/Dungeon/DungeonGenerator.ts")
+        const { bodyExtentsOf } = await import("/src/game/systems/Movement/ArenaBounds.ts")
+        const [[serial, { unit, ai }]] = s.formation.npc
+        // Seed 42: east and south arms of the entrance, both before the closed doors.
+        const from = world({ x: 13, y: 30 }), to = world({ x: 7, y: 35 })
+        const body = bodyExtentsOf(unit)
+        if (s.nav.clear(from, to, body) || !s.nav.route(from, to, body).reached) throw Error("Rota com curva indisponível")
+        h.teleportTo(to.x, to.y)
+        unit.teleportTo(from.x, from.y)
+        window.returnSample = () => {
+            if (s.formation.npc.get(serial)?.unit !== unit || !unit.active || ai.leader !== h || h.x !== to.x || h.y !== to.y)
+                throw Error("Companheiro ou líder mudou durante o retorno")
+            return { id: unit.id, leader: h.id, at: s.combatClock.nowMs, x: unit.x, y: unit.y,
+                gap: Math.hypot(unit.x - h.x, unit.y - h.y), state: ai.state }
+        }
+        return { from, to, radius: 2 * tile }
+    })
+    const entry = await (await a.waitForFunction(() => {
+        const sample = returnSample()
+        if (sample.state !== "Retornando") return false
+        const { x, y } = [...s.formation.npc.values()][0].ai.waypoint
+        return { ...sample, waypoint: { x, y } }
+    }, null, { timeout: 3000 })).jsonValue()
+    assert.ok(Math.hypot(entry.waypoint.x - start.to.x, entry.waypoint.y - start.to.y) > start.radius)
+    const arrival = await (await a.waitForFunction(radius => {
+        const sample = returnSample()
+        return sample.state === "Acompanhando" && sample.gap <= radius && sample
+    }, start.radius, { timeout: 12000 })).jsonValue()
+    assert.equal(arrival.id, entry.id)
+    assert.ok(arrival.at > entry.at && arrival.gap < entry.gap)
+    const report = JSON.stringify({ ...start, entry, arrival })
+    t.diagnostic(report)
+    if (metrics) fs.writeFileSync(`${metrics}/retorno.json`, report)
+    t.passed = true
+})
+
 test("travessia", async (t) => {
     const [a] = await party(t, "travessia")
     await setup(a, "fill")

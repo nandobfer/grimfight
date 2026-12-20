@@ -18,6 +18,12 @@ Em **Jogar → Aventura**, use a planta média. Abra **Prévia · Grupo** no can
 
 ## Medições e limites
 
+Na [rodada 2](review-2/retorno.json), o cenário `retorno` posiciona Arthas e Maximus em corredores distintos da entrada da seed 42. A rota exige uma curva. Com Maximus parado, Arthas entrou em `Retornando` a 496,4 px e voltou a `Acompanhando` a 125,1 px após 1,73 s de combate. Em uma execução separada, travar o NPC no primeiro ponto (480, 2016), a 256 px do líder, fez o teste falhar pelo prazo de 12 s mesmo com o HUD já indicando `Acompanhando`. Para repetir o percurso normal com a prévia local:
+
+```sh
+PREVIEW_URL=http://localhost:18181 PARTY_PREVIEW=1 PARTY_METRICS=docs/evidence/gri-181/review-2 pnpm exec node --test --test-name-pattern=retorno __tests__/game-adventure/partyBrowser.cjs
+```
+
 Na [rodada 1](review-1/), os registros de impacto associam a execução, o alvo escolhido (`aim`), a vítima (`id`), a vida, o número flutuante e o sprite do impacto. Para Silver Bolt, o teste verifica a própria flecha sobre o corpo atingido. Para Frost Strike, acompanha o alvo do corte inicial, pois os pilares posteriores escolhem outros alvos. Os registros de chegada guardam os IDs anteriores à abertura, o líder esperado e observado, a distância até ele (`gap`) e o avanço além do centro da porta (`beyond`), em pixels. Em `shared`, cada humano recruta um Grok. O teste verifica a separação (`split`) antes de J2 atravessar. Para reproduzir só os registros, substitua `ADVENTURE_SHOTS=docs/evidence/gri-181` por `PARTY_METRICS=docs/evidence/gri-181/review-1` no primeiro comando de navegador. Os vídeos originais antecedem essa ampliação do roteiro.
 
 Os arquivos `<cenário>.json` guardam amostras por cliente, com relógio, identidade, formação, recursos e posições. `<cenário>-events.json` registra no anfitrião o consumo de mana, impactos por origem com vida antes/depois e pares de vida e velocidade. A prévia posiciona o grupo perto de novos encontros quando acabam os alvos visíveis. O combate usa a regeneração e os ataques do jogo.
