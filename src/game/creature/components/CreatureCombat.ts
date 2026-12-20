@@ -34,7 +34,7 @@ export class CreatureCombat {
             return
         }
 
-        owner.updateFacingDirection()
+        if (!owner.control) owner.updateFacingDirection()
         owner.attacking = true
         const attackingAnimation = owner.getAttackingAnimation()
         const animationKey = `${owner.getAnimationTextureName()}-${attackingAnimation}-${owner.facing}`
@@ -42,9 +42,10 @@ export class CreatureCombat {
         owner.onAnimationFrame(
             animationKey,
             owner.getAttackAnimationImpactFrame(attackingAnimation),
-            () => {
-                if (!owner.frozen) owner.landAttack()
-            },
+            owner.control?.beginAttack(owner.target) ??
+                (() => {
+                    if (!owner.frozen) owner.landAttack()
+                }),
             () => (owner.attacking = false)
         )
     }

@@ -75,6 +75,13 @@ export type AttributeStatus =
  * on the shared steering and resource services.
  */
 export class Creature extends Phaser.Physics.Arcade.Sprite {
+    control?: {
+        decide(): void
+        canCast(): boolean
+        beginAttack(target: Creature): () => void
+        clearLine(from: { x: number; y: number }, to: { x: number; y: number }): boolean
+        wallContact(body: Phaser.Physics.Arcade.Body, victim?: Phaser.Physics.Arcade.Body): import("../systems/Adventure/AdventureFlight").WallContact | undefined
+    }
     facing: Direction = "down"
     target?: Creature
     moving: boolean = true
@@ -549,6 +556,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     startCastingAbility() {
         if (this.frozen || !this.active || this.health <= 0) return
+        if (this.control && !this.control.canCast()) return
         const positions = this.captureCastPositions()
         this.mana = 0
         this.hud?.showResource(this.mana, this.maxMana)
@@ -1220,6 +1228,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     updateDepth() {
+        if (this.scene.usesBoard === false) {
+            if (this.active) this.setDepth(this.y / 64)
+            return
+        }
         const currentRow = this.scene.grid.worldToCell(this.x, this.y)?.row
         // Row 0 is a real row: only a position off the grid keeps the last depth.
         if (currentRow !== undefined && this.active) {
@@ -1304,7 +1316,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.selfUpdate(delta)
             return
         }
-        if (this.target) {
+        if (this.control) {
+            this.control.decide()
+        } else if (this.target) {
             this.withTargetUpdate()
         } else {
             this.newTarget()

@@ -35,8 +35,7 @@ async function choose(p, size) {
     await button(p,new RegExp(size)).click()
 }
 async function ready(p) {
-    await p.locator('#arena-store').waitFor({timeout:60000})
-    await p.waitForFunction(() => window.scene?.canPrepare())
+    await p.waitForFunction(() => window.scene?.canPrepare() && scene.playerTeam.store.items.length>0,null,{timeout:60000})
     assert.equal(await p.evaluate(() => starts),1)
 }
 
@@ -67,14 +66,16 @@ test('a rejected journal returns to the menu without announcing or overwriting t
     assert.deepEqual(await p.evaluate(() => [scene.arena.definition.id, scene.appearance.theme]), ['expanded','frozen-cathedral'])
 })
 
-test('keyboard, touch, responsive cards, disabled modes and navigation leave storage intact', async t => {
+test('keyboard, touch, responsive cards, hero selection and navigation leave storage intact', async t => {
     const p = await open(t)
     assert.ok(await button(p,'Continuar').isDisabled())
     await button(p,'Histórico').waitFor()
     await shot(p,'menu')
     await p.evaluate(() => { localStorage.progress = '{"floor":12}'; window.dispatchEvent(new Event('storage')) })
     await button(p,'Jogar').press('Enter')
-    assert.ok(await button(p,/Aventura.*Em breve/).isDisabled())
+    await button(p,/Aventura/).click()
+    await button(p,/Iniciar aventura/i).waitFor()
+    await button(p,/Voltar/i).click()
     await shot(p,'modos')
     await button(p,'Torre Infinita').tap()
     const selected = () => p.locator('[aria-pressed=true]').innerText()

@@ -273,7 +273,7 @@ describe("soak with another tab of the same origin", () => {
     it("matches the scene double: Game.create re-enables writes before loading progress", () => {
         const game = readFileSync(join(process.cwd(), "src/game/scenes/Game.ts"), "utf8")
         const create = game.slice(game.indexOf("    create() {"), game.indexOf("    disposeSceneBindings() {"))
-        const reset = game.slice(game.indexOf("    private resetRuntimeRunState() {"), game.indexOf("    private installPhysicsTiming() {"))
+        const reset = game.slice(game.indexOf("    private resetRuntimeRunState() {"), game.indexOf("    protected installPhysicsTiming() {"))
 
         expect(reset).toContain("setRunStorageWritesSuspended(Boolean(this.arenaDebug?.active))")
         expect(create.indexOf("this.resetRuntimeRunState()")).toBeGreaterThan(-1)

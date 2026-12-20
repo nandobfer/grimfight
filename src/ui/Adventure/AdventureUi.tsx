@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react"
+import { Button, Paper, Stack, ThemeProvider, Typography } from "@mui/material"
+import { EventBus } from "../../game/tools/EventBus"
+import { training, type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
+import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
+import { useMuiTheme } from "../hooks/useMuiTheme"
+
+function Meter({ value, max, extra = 0, color }: { value: number; max: number; extra?: number; color: string }) {
+    const span = Math.max(max, value + extra, 1)
+    const fill = (value / span) * 100,
+        end = ((value + extra) / span) * 100
+    return (
+        <div
+            style={{
+                borderRadius: 4,
+                textAlign: "center",
+                fontSize: 13,
+                textShadow: "1px 1px #000",
+                background: `linear-gradient(90deg,${color} ${fill}%,#957743 ${fill}% ${end}%,#201b26 ${end}%)`,
+            }}
+        >
+            {value} / {max}
+            {extra > 0 && ` + ${extra}`}
+        </div>
+    )
+}
+
+const toggle = () => EventBus.emit("adventure-toggle")
+export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => void }) {
+    const theme = useMuiTheme()
+    const [view, set] = useState<AdventureView>()
+    useEffect(() => {
+        EventBus.on("adventure-view", set)
+        EventBus.emit("adventure-query")
+        return () => {
+            EventBus.off("adventure-view", set)
+        }
+    }, [])
+    if (!view) return null
+    const { hero, hp, max, shield, mana, capacity, ability, phase, remaining } = view
+    return (
+        <ThemeProvider theme={theme}>
+            <Paper
+                sx={{
+                    position: "fixed",
+                    left: 16,
+                    top: 16,
+                    p: 1.5,
+                    pointerEvents: "none",
+                    background: "#100c16e8",
+                    color: "white",
+                    border: "1px solid #7d6045",
+                }}
+            >
+                <Stack direction="row" spacing={1.5}>
+                    <CharacterAvatar name={hero} size={58} />
+                    <Stack spacing={0.5} minWidth={195}>
+                        <strong style={{ textTransform: "capitalize" }}>
+                            {hero} · Nv. {training.level}
+                        </strong>
+                        <Meter value={hp} max={max} extra={shield} color="#287050" />
+                        <Meter value={mana} max={capacity} color="#2359a5" />
+                        <small>
+                            {ability} · {shield ? "Ativa" : mana >= capacity ? "Pronta" : "Carregando"}
+                        </small>
+                    </Stack>
+                </Stack>
+            </Paper>
+            {phase === "playing" ? (
+                <Button variant="contained" sx={{ position: "fixed", right: 16, top: 16 }} onClick={toggle}>
+                    Pausar · Esc
+                </Button>
+            ) : (
+                <Stack sx={{ position: "fixed", inset: 0, bgcolor: "#08050a99", alignItems: "center", justifyContent: "center" }}>
+                    <Paper sx={{ p: 3, border: "1px solid #7d6045", background: "#140e17", maxHeight: "94dvh", overflowY: "auto" }}>
+                        <Stack spacing={1.5} textAlign="center">
+                            <Typography variant="h5">{{ paused: "Pausa", victory: "Vitória", defeat: "Derrota" }[phase]}</Typography>
+                            <Typography>Inimigos restantes: {remaining}</Typography>
+                            {phase === "paused" && (
+                                <Button variant="contained" onClick={toggle}>
+                                    Continuar
+                                </Button>
+                            )}
+                            <Button onClick={() => EventBus.emit("adventure-restart")}>Reiniciar encontro</Button>
+                            <Button onClick={choose}>Trocar de herói</Button>
+                            <Button onClick={quit}>Voltar ao menu</Button>
+                        </Stack>
+                    </Paper>
+                </Stack>
+            )}
+        </ThemeProvider>
+    )
+}

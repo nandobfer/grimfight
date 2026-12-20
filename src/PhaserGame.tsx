@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import StartGame from './game/main';
-import type { RunLaunch } from './game/systems/Run/RunConfiguration'
+import type { Launch } from './game/systems/Adventure/AdventureTypes'
 import { EventBus } from "./game/tools/EventBus"
 
 export interface IRefPhaserGame
@@ -11,7 +11,7 @@ export interface IRefPhaserGame
 
 interface IProps
 {
-    launch: RunLaunch
+    launch: Launch
     currentActiveScene?: (scene_instance: Phaser.Scene) => void
 }
 

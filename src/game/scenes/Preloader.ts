@@ -9,7 +9,7 @@ import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
 
 export class Preloader extends Scene {
-    constructor() {
+    constructor(private readonly destination = 'Game') {
         super("Preloader")
     }
 
@@ -41,7 +41,7 @@ export class Preloader extends Scene {
     }
 
     create() {
-        this.scene.start("Game")
+        this.scene.start(this.destination)
     }
 
     loadExtraSprites() {

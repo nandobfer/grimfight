@@ -46,7 +46,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.scene.physics.add.existing(this)
         // const characterInPosition = this.scene.grid.
         this.setDepth(this.depth + 1) // Make sure it appears above the character
-        const currentRow = this.scene.grid.worldToCell(this.x, this.y)?.row
+        const currentRow = this.scene.usesBoard === false ? this.y / 64 : this.scene.grid.worldToCell(this.x, this.y)?.row
         if (currentRow && this.active) {
             this.setDepth(currentRow + 1)
         }

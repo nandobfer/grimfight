@@ -1,0 +1,679 @@
+[
+  {
+    "event": "start",
+    "time": 1615.6533333333368,
+    "step": 1566.666666666668,
+    "key": "laherce-attacking2-right",
+    "frame": 9,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 2213.9633333333363,
+    "step": 2183.3333333333358,
+    "target": "training-1:enemy:0",
+    "selected": "training-1:enemy:0",
+    "pose": {
+      "x": 678,
+      "y": 800,
+      "bx": 678,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 2213.9633333333363,
+    "step": 2183.3333333333358,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "damage",
+    "time": 2398.953333333336,
+    "step": 2366.6666666666674,
+    "target": "training-1:enemy:0",
+    "before": 150,
+    "after": 111.58530972275281,
+    "source": "Attack",
+    "text": [
+      808.3333333333308,
+      746,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 2398.953333333336,
+    "step": 2366.6666666666674,
+    "target": "training-1:enemy:0",
+    "before": 150,
+    "after": 111.58530972275281,
+    "projectile": {
+      "x": 778.0000000000005,
+      "y": 800,
+      "bx": 778.0000000000005,
+      "by": 792,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 809.3333333333308,
+      "y": 800,
+      "bx": 808.4999999999974,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 2583.9433333333363,
+    "step": 2533.3333333333326,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 2622.2833333333365,
+    "step": 2583.333333333332,
+    "key": "laherce-attacking1-right",
+    "frame": 9,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 3227.243333333336,
+    "step": 3183.3333333333267,
+    "target": "training-1:enemy:0",
+    "pose": {
+      "x": 1110,
+      "y": 800,
+      "bx": 1110,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 3585.573333333336,
+    "step": 3533.3333333333235,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 3840.5633333333362,
+    "step": 3799.9999999999877,
+    "key": "laherce-attacking2-right",
+    "frame": 9,
+    "target": "training-1:enemy:1"
+  },
+  {
+    "event": "impact",
+    "time": 4457.213333333336,
+    "step": 4416.666666666658,
+    "target": "training-1:enemy:1",
+    "selected": "training-1:enemy:2",
+    "pose": {
+      "x": 1053,
+      "y": 800,
+      "bx": 1053,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 4457.213333333336,
+    "step": 4416.666666666658,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "damage",
+    "time": 4673.8633333333355,
+    "step": 4616.6666666666615,
+    "target": "training-1:enemy:1",
+    "before": 150,
+    "after": 115.93526376611787,
+    "source": "Attack",
+    "text": [
+      1187.3888893973765,
+      719.507402880241,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 4673.8633333333355,
+    "step": 4616.6666666666615,
+    "target": "training-1:enemy:1",
+    "before": 150,
+    "after": 115.93526376611787,
+    "projectile": {
+      "x": 1159.3698318293882,
+      "y": 779.467830419095,
+      "bx": 1159.3698318293882,
+      "by": 771.467830419095,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1189.3888893973765,
+      "y": 773.507402880241,
+      "bx": 1188.5659224209696,
+      "by": 757.638436464441,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 4818.853333333335,
+    "step": 4766.666666666664,
+    "target": "training-1:enemy:1"
+  },
+  {
+    "event": "start",
+    "time": 4858.843333333335,
+    "step": 4816.666666666665,
+    "key": "laherce-attacking1-right",
+    "frame": 9,
+    "target": "training-1:enemy:2"
+  },
+  {
+    "event": "impact",
+    "time": 5448.833333333335,
+    "step": 5366.666666666675,
+    "target": "training-1:enemy:2",
+    "selected": "training-1:enemy:2",
+    "pose": {
+      "x": 1023,
+      "y": 800,
+      "bx": 1023,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 5448.833333333335,
+    "step": 5366.666666666675,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "damage",
+    "time": 5650.4833333333345,
+    "step": 5600.000000000013,
+    "target": "training-1:enemy:2",
+    "before": 150,
+    "after": 118.32258931304031,
+    "source": "Attack",
+    "text": [
+      1177.646378660386,
+      773.9096074060827,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5650.4833333333345,
+    "step": 5600.000000000013,
+    "target": "training-1:enemy:2",
+    "before": 150,
+    "after": 118.32258931304031,
+    "projectile": {
+      "x": 1146.6136080068627,
+      "y": 818.5654495104694,
+      "bx": 1146.6136080068627,
+      "by": 810.5654495104694,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1177.646378660386,
+      "y": 827.9096074060827,
+      "bx": 1175.592752338337,
+      "by": 813.3353068587679,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 5862.143333333334,
+    "step": 5783.333333333349,
+    "target": "training-1:enemy:2"
+  },
+  {
+    "event": "start",
+    "time": 5940.4833333333345,
+    "step": 5850.000000000017,
+    "key": "laherce-attacking2-right",
+    "frame": 9,
+    "target": "training-1:enemy:2"
+  },
+  {
+    "event": "impact",
+    "time": 6517.113333333334,
+    "step": 6466.666666666695,
+    "target": "training-1:enemy:2",
+    "selected": "training-1:enemy:2",
+    "pose": {
+      "x": 1023,
+      "y": 800,
+      "bx": 1023,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 6517.113333333334,
+    "step": 6466.666666666695,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "damage",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "target": "training-1:enemy:2",
+    "before": 118.32258931304031,
+    "after": 81.0142194117632,
+    "source": "Attack",
+    "text": [
+      1183.8786679569787,
+      742.9798840672127,
+      0.10967295762962959,
+      1
+    ]
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "cast",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "mana": 100,
+    "after": 0,
+    "shield": 0,
+    "ability": "Volley of arrows"
+  },
+  {
+    "event": "contact",
+    "time": 6658.7733333333335,
+    "step": 6616.666666666698,
+    "target": "training-1:enemy:2",
+    "before": 118.32258931304031,
+    "after": 81.0142194117632,
+    "projectile": {
+      "x": 1102.8522232895198,
+      "y": 823.8341536490213,
+      "bx": 1102.8522232895198,
+      "by": 815.8341536490213,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1130.530162475149,
+      "y": 832.0954171187528,
+      "bx": 1128.9331180093584,
+      "by": 815.6187340457724,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6758.7733333333335,
+    "step": 6700.000000000033,
+    "target": "training-1:enemy:1",
+    "before": 115.93526376611787,
+    "after": 94.02112989663183,
+    "source": "Volley of arrows",
+    "text": [
+      1091.5209375098227,
+      721.7787005170857,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6758.7733333333335,
+    "step": 6700.000000000033,
+    "target": "training-1:enemy:1",
+    "before": 115.93526376611787,
+    "after": 94.02112989663183,
+    "projectile": {
+      "x": 1063.5355653709512,
+      "y": 790.3574354464973,
+      "bx": 1063.5355653709512,
+      "by": 782.3574354464973,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1092.5209375098227,
+      "y": 775.7787005170857,
+      "bx": 1092.1583560681804,
+      "by": 760.5290198775056,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6758.7733333333335,
+    "step": 6700.000000000033,
+    "target": "training-1:enemy:1",
+    "before": 94.02112989663183,
+    "after": 72.06150016069884,
+    "source": "Volley of arrows",
+    "text": [
+      1090.5209375098227,
+      721.7787005170857,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6758.7733333333335,
+    "step": 6700.000000000033,
+    "target": "training-1:enemy:1",
+    "before": 94.02112989663183,
+    "after": 72.06150016069884,
+    "projectile": {
+      "x": 1064.3809117978417,
+      "y": 795.1285269280856,
+      "bx": 1064.3809117978417,
+      "by": 787.1285269280856,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1092.5209375098227,
+      "y": 775.7787005170857,
+      "bx": 1092.1583560681804,
+      "by": 760.5290198775056,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6758.7733333333335,
+    "step": 6700.000000000033,
+    "target": "training-1:enemy:1",
+    "before": 72.06150016069884,
+    "after": 55.80437184975755,
+    "source": "Volley of arrows",
+    "text": [
+      1090.5209375098227,
+      721.7787005170857,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6758.7733333333335,
+    "step": 6700.000000000033,
+    "target": "training-1:enemy:1",
+    "before": 72.06150016069884,
+    "after": 55.80437184975755,
+    "projectile": {
+      "x": 1064.6666523809533,
+      "y": 799.965496726038,
+      "bx": 1064.6666523809533,
+      "by": 791.965496726038,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1092.5209375098227,
+      "y": 775.7787005170857,
+      "bx": 1092.1583560681804,
+      "by": 760.5290198775056,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6812.1033333333335,
+    "step": 6766.666666666701,
+    "target": "training-1:enemy:2",
+    "before": 81.0142194117632,
+    "after": 64.97338357563999,
+    "source": "Volley of arrows",
+    "text": [
+      1125.3434623790915,
+      775.9503432903408,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6812.1033333333335,
+    "step": 6766.666666666701,
+    "target": "training-1:enemy:2",
+    "before": 81.0142194117632,
+    "after": 64.97338357563999,
+    "projectile": {
+      "x": 1097.5000613443503,
+      "y": 808.6452796188457,
+      "bx": 1097.5000613443503,
+      "by": 800.6452796188457,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1123.3434623790915,
+      "y": 829.9503432903408,
+      "bx": 1121.746417913301,
+      "by": 813.4736602173604,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6812.1033333333335,
+    "step": 6766.666666666701,
+    "target": "training-1:enemy:2",
+    "before": 64.97338357563999,
+    "after": 43.499216518129074,
+    "source": "Volley of arrows",
+    "text": [
+      1121.3434623790915,
+      775.9503432903408,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6812.1033333333335,
+    "step": 6766.666666666701,
+    "target": "training-1:enemy:2",
+    "before": 64.97338357563999,
+    "after": 43.499216518129074,
+    "projectile": {
+      "x": 1095.9926628769567,
+      "y": 817.2357525548166,
+      "bx": 1095.9926628769567,
+      "by": 809.2357525548166,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1123.3434623790915,
+      "y": 829.9503432903408,
+      "bx": 1121.746417913301,
+      "by": 813.4736602173604,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6812.1033333333335,
+    "step": 6766.666666666701,
+    "target": "training-1:enemy:2",
+    "before": 43.499216518129074,
+    "after": -1.3335278915940663,
+    "source": "Volley of arrows",
+    "text": [
+      1125.3434623790915,
+      775.9503432903408,
+      1,
+      1.25
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6812.1033333333335,
+    "step": 6766.666666666701,
+    "target": "training-1:enemy:2",
+    "before": 43.499216518129074,
+    "after": -1.3335278915940663,
+    "projectile": {
+      "x": 1093.4981638618906,
+      "y": 825.5931415051391,
+      "bx": 1093.4981638618906,
+      "by": 817.5931415051391,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 1123.3434623790915,
+      "y": 829.9503432903408,
+      "bx": 1121.746417913301,
+      "by": 813.4736602173604,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 6863.7733333333335,
+    "step": 6800.000000000035,
+    "target": "training-1:enemy:2"
+  }
+]

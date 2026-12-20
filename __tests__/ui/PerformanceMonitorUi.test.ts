@@ -68,7 +68,7 @@ describe("performance monitor wiring", () => {
 
     it("installs physics timing first and removes it on shutdown and destroy", () => {
         const game = read("src/game/scenes/Game.ts")
-        const install = game.slice(game.indexOf("    private installPhysicsTiming() {"), game.indexOf("    private hasLivePlayerTeam() {"))
+        const install = game.slice(game.indexOf("    protected installPhysicsTiming() {"), game.indexOf("    private hasLivePlayerTeam() {"))
 
         expect(game.indexOf("this.installPhysicsTiming()")).toBeLessThan(game.indexOf("this.createBackground()"))
         // Lifecycle cleanup behaviour itself is covered in PerformanceMonitor.test.ts (bindLifecycle).

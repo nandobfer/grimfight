@@ -1,5 +1,6 @@
 // src/objects/Arrow.ts
 import Phaser from "phaser"
+import { flightPosition, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
 import { Game } from "../../scenes/Game"
 import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
@@ -64,10 +65,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.owner = owner
         this.setPipeline("Light2D")
 
-        const wallCollider = this.scene?.physics.add.collider(this, this.scene?.walls, () => {
-            this.onHitWall()
-        })
-        if (wallCollider) this.colliders.push(wallCollider)
+        if (!owner.control) this.registerWallCollider()
 
         const enemyTeam = owner.getEnemyTeam()
         const overlapTeam = this.scene?.physics.add.overlap(this, enemyTeam, (_arrow, enemyObj) => {
@@ -78,6 +76,14 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             this.handleOverlap(enemyObj as Creature)
         })
         if (overlapMinions) this.colliders.push(overlapMinions)
+        // Preserve the incoming segment until we have resolved the first contact.
+        if (owner.control) {
+            const walls = scene.physics.add.overlap(this, scene.walls, (_, wall) => {
+                if (!this.active || !("body" in wall) || !wall.body) return
+                this.onHitWall(owner.control?.wallContact(this.body) ?? wallContact(this.body, [wall.body]))
+            })
+            if (walls) this.colliders.push(walls)
+        }
 
         EventBus.once("gamestate", this.onGameState)
 
@@ -88,6 +94,19 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.lifecycle.track(() => this.releaseColliders())
         this.lifecycle.track(() => this.releaseLight())
         this.lifecycle.track(() => this.stopFade())
+
+        // Training shots travel in straight lines. Sweep each completed Arcade step,
+        // including substeps in which a thin corner fell between collider checks.
+        if (owner.control && scene.usesBoard === false) {
+            const world = scene.physics.world
+            const sweep = () => {
+                if (!this.active) return
+                const hit = owner.control?.wallContact(this.body)
+                if (hit) this.onHitWall(hit)
+            }
+            world.on('worldstep', sweep)
+            this.lifecycle.track(() => world.off('worldstep', sweep))
+        }
 
         if (visualOptions.autoPlayVisual) {
             this.playRegisteredVisual(visualOptions.animation)
@@ -108,9 +127,30 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         return !this.lifecycle.disposed && this.active && !!enemy?.active && this.scene?.state === "fighting"
     }
 
+    private registerWallCollider() {
+        const collider = this.scene?.physics.add.collider(this, this.scene?.walls, () => this.onHitWall())
+        if (collider) this.colliders.push(collider)
+    }
+
+    private contact() {
+        const { prevFrame, position } = this.body
+        return flightPosition(this, prevFrame, position)
+    }
+
     private handleOverlap(enemy: Creature) {
         if (!this.canHit(enemy)) return
         if (this.alreadyOverlaped.has(enemy)) return
+        if (this.owner.control) {
+            const wall = this.owner.control.wallContact(this.body, enemy.body)
+            if (wall) {
+                this.onHitWall(wall)
+                return
+            }
+            // Every training projectile is consumed on impact, before Arcade's
+            // postUpdate. Synchronize its final pose before handing off damage.
+            const contact = this.contact()
+            this.setPosition(contact.x, contact.y)
+        }
 
         this.alreadyOverlaped.add(enemy)
 
@@ -166,10 +206,14 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.destroy()
     }
 
-    onHitWall() {
+    onHitWall(wall?: WallContact) {
         if (!this.lifecycle.claimWallHit()) return
 
-        const contact = projectileContactPosition(this)
+        if (this.owner.control) {
+            const pose = flightPosition(this, this.body.prevFrame, wall?.position ?? this.body.position)
+            this.setPosition(pose.x, pose.y)
+        }
+        const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {

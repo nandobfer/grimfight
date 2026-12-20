@@ -241,7 +241,7 @@ export class Game extends Scene {
 
     preparation?: PreparationHud
     // keep handler refs to unsubscribe cleanly on shutdown
-    private sceneBindingsDisposed = false
+    protected sceneBindingsDisposed = false
     private onKeyD?: () => void
     private onKeySpace?: () => void
     private onKeyEsc?: () => void
@@ -253,9 +253,11 @@ export class Game extends Scene {
     /** Combat timers of the current battle; disposed by every battle ending. */
     private roundLifetime?: Lifetime
 
-    constructor(private launch: RunLaunch = { kind: "continue" }) {
-        super("Game")
+    constructor(private launch: RunLaunch = { kind: "continue" }, key = "Game") {
+        super(key)
     }
+
+    get usesBoard() { return true }
 
     get max_characters_in_board() {
         return this.playerTeam?.getMaxBoardCharacters() ?? 1
@@ -578,7 +580,7 @@ export class Game extends Scene {
     }
 
     /** Counts completed Arcade steps; removed with the scene like the combat clock. */
-    private installPhysicsProgress() {
+    protected installPhysicsProgress() {
         this.physicsProgress = new PhysicsProgress()
 
         const world = this.physics.world
@@ -594,7 +596,7 @@ export class Game extends Scene {
         events.once(Phaser.Scenes.Events.DESTROY, uninstall)
     }
 
-    private installPhysicsTiming() {
+    protected installPhysicsTiming() {
         const dispatcher = new PhysicsTimingDispatcher(this.sys.events, this.physics)
         this.physicsTiming = dispatcher
 
@@ -612,7 +614,7 @@ export class Game extends Scene {
      * physics dispatcher): disposeSceneBindings runs a few frames early when quitting and
      * the creatures still update until then.
      */
-    private installCombatClock() {
+    protected installCombatClock() {
         this.combatClock.reset()
 
         const events = this.sys.events
@@ -642,7 +644,7 @@ export class Game extends Scene {
         this.pendingPhysicsTimeScale = undefined
     }
 
-    private installPhysicsRate() {
+    protected installPhysicsRate() {
         const controller = new PhysicsRateController(
             { gameEvents: this.game.events, loop: this.game.loop, world: this.physics.world },
             this.refreshRateEstimator
@@ -656,7 +658,7 @@ export class Game extends Scene {
     }
 
     /** Pausing or hiding the tab must not fast-forward tweens on return (see TweenClockResync). */
-    private installTweenClockResync() {
+    protected installTweenClockResync() {
         const resync = new TweenClockResync(this.game.events, () => this.tweens)
         resync.bindLifecycle(this.sys.events)
     }
@@ -676,7 +678,7 @@ export class Game extends Scene {
         this.lights.enable().setAmbientColor(0xaaaaaa)
     }
 
-    private createGraphicsQuality() {
+    protected createGraphicsQuality() {
         const webgl = this.sys.game?.renderer?.type === Phaser.WEBGL
         this.graphicsQuality = new GraphicsQualityController<Phaser.GameObjects.Light>({
             capabilities: { webgl },
@@ -696,13 +698,15 @@ export class Game extends Scene {
     }
 
     /** Registers the scene-lifetime consumers once their objects exist and emits the state to the UI. */
-    private connectGraphicsQuality() {
+    protected connectGraphicsQuality() {
         const quality = this.graphicsQuality
         if (!quality) return
         if (this.particleBursts) quality.register(this.particleBursts)
         if (this.arenaRig) quality.register(this.arenaRig)
-        quality.register(this.shopkeeper.npcGlow)
-        quality.register(this.tavern.npcGlow)
+        if (this.usesBoard) {
+            quality.register(this.shopkeeper.npcGlow)
+            quality.register(this.tavern.npcGlow)
+        }
         quality.emitState()
     }
 

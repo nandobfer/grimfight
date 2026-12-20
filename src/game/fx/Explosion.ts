@@ -32,6 +32,7 @@ export class Explosion extends FxSprite {
         })
         const hit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_, object) => {
             const enemy = object as Creature
+            if (caster.control && !caster.control.clearLine({x,y}, enemy)) return
             if (!enemy.active || !this.window.accept(enemy, target)) return
             const { value, crit } = this.caster.calculateDamage(this.baseDamage)
             enemy.takeDamage(value, this.caster, "fire", crit, true, this.caster.abilityName)

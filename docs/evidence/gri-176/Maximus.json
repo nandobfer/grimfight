@@ -1,0 +1,323 @@
+[
+  {
+    "event": "start",
+    "time": 4170.696666666661,
+    "step": 4116.666666666652,
+    "key": "maximus-attacking2-right",
+    "frame": 5,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 4812.336666666661,
+    "step": 4749.999999999997,
+    "target": "training-1:enemy:0",
+    "selected": "training-1:enemy:0",
+    "pose": {
+      "x": 675,
+      "y": 800,
+      "bx": 675,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 4812.336666666661,
+    "step": 4749.999999999997,
+    "target": "training-1:enemy:0",
+    "before": 150,
+    "after": 96.47297394801724,
+    "source": "Attack",
+    "text": [
+      732.985394475098,
+      772.4533043899387,
+      1,
+      1.25
+    ]
+  },
+  {
+    "event": "end",
+    "time": 5145.64666666666,
+    "step": 5083.333333333337,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 5188.97666666666,
+    "step": 5133.333333333338,
+    "key": "maximus-attacking1-right",
+    "frame": 5,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 5698.96666666666,
+    "step": 5633.333333333347,
+    "target": "training-1:enemy:0",
+    "pose": {
+      "x": 639,
+      "y": 800,
+      "bx": 639,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 6197.276666666659,
+    "step": 6133.333333333356,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 7422.256666666659,
+    "step": 7350.000000000045,
+    "key": "maximus-attacking2-right",
+    "frame": 5,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 8075.556666666658,
+    "step": 7983.333333333389,
+    "target": "training-1:enemy:0",
+    "selected": "training-1:enemy:0",
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 630,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 8075.556666666658,
+    "step": 7983.333333333389,
+    "target": "training-1:enemy:0",
+    "before": 96.47297394801724,
+    "after": 69.8683732964617,
+    "source": "Attack",
+    "text": [
+      688.6919894327362,
+      763.5596651724745,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "end",
+    "time": 8425.546666666658,
+    "step": 8333.333333333389,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 8505.536666666658,
+    "step": 8416.666666666719,
+    "key": "maximus-attacking2-right",
+    "frame": 5,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 9173.826666666657,
+    "step": 9083.333333333361,
+    "target": "training-1:enemy:0",
+    "selected": "training-1:enemy:0",
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 630,
+      "by": 784,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 9173.826666666657,
+    "step": 9083.333333333361,
+    "target": "training-1:enemy:0",
+    "before": 69.8683732964617,
+    "after": 47.19055553400361,
+    "source": "Attack",
+    "text": [
+      689.6919894327362,
+      763.5596651724745,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "cast",
+    "time": 9173.826666666657,
+    "step": 9083.333333333361,
+    "mana": 120,
+    "after": 0,
+    "shield": 138.75,
+    "ability": "Raise Shield"
+  },
+  {
+    "event": "fx",
+    "time": 9173.826666666657,
+    "step": 9166.666666666692,
+    "kind": "magic_shield",
+    "frame": 1,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 9260.476666666656,
+    "step": 9250.000000000022,
+    "kind": "magic_shield",
+    "frame": 3,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 9348.806666666656,
+    "step": 9333.333333333352,
+    "kind": "magic_shield",
+    "frame": 6,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "end",
+    "time": 9428.806666666656,
+    "step": 9333.333333333352,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "fx",
+    "time": 9428.806666666656,
+    "step": 9416.666666666682,
+    "kind": "magic_shield",
+    "frame": 8,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "start",
+    "time": 9507.146666666657,
+    "step": 9416.666666666682,
+    "key": "maximus-attacking2-right",
+    "frame": 5,
+    "target": "training-1:enemy:0"
+  },
+  {
+    "event": "fx",
+    "time": 9507.146666666657,
+    "step": 9500.000000000013,
+    "kind": "magic_shield",
+    "frame": 10,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 9587.146666666657,
+    "step": 9583.333333333343,
+    "kind": "magic_shield",
+    "frame": 13,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 9657.136666666656,
+    "step": 9650.000000000007,
+    "kind": "magic_shield",
+    "frame": 15,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 9737.136666666656,
+    "step": 9733.333333333338,
+    "kind": "magic_shield",
+    "frame": 17,
+    "pose": {
+      "x": 630,
+      "y": 800,
+      "bx": 629.6,
+      "by": 799.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  }
+]

@@ -18,6 +18,10 @@ type Entry = Phaser.GameObjects.Container & { front: Layer; back: Layer }
 
 const POOL = new WeakMap<Phaser.Scene, Entry[]>()
 
+export function clearDamagePool(scene: Phaser.Scene) {
+    POOL.delete(scene)
+}
+
 function hasBM(scene: Phaser.Scene) {
     // Phaser 3: cache.bitmapFont.exists(key)
     // @ts-ignore
@@ -137,7 +141,7 @@ export function showDamageText(scene: Game, x: number, y: number, value: number 
     entry.setAlpha(1)
     entry.setScale(1)
     entry.setRotation(0)
-    entry.setPosition(x + Phaser.Math.Between(-2, 2), y - 18)
+    entry.setPosition(x + Phaser.Math.Between(-2, 2), y - (scene.usesBoard === false ? 54 : 18))
 
     // Layer tweaks
     front.setBlendMode(isCrit ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.NORMAL)

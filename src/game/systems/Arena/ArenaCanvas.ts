@@ -36,7 +36,7 @@ export function paintArena(ctx: CanvasRenderingContext2D, image: CanvasImageSour
                 const shade = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.min(width, height) * 0.52)
                 shade.addColorStop(0, "#00000000")
                 shade.addColorStop(0.58, "#00000440")
-                shade.addColorStop(1, "#000007ec")
+                shade.addColorStop(1, plan.interactives ? "#000007ec" : "#00000750")
                 ctx.fillStyle = shade
                 ctx.fillRect(0, 0, width, height)
                 ctx.shadowColor = "#040207"
