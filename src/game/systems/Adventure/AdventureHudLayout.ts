@@ -35,6 +35,14 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     return { w, h, hero, boss, map, modal, battle, bag, move: rect(edge, h - edge - pad, pad, pad), aim: rect(w - edge - pad, h - edge - pad, pad, pad) }
 }
 
+export function victoryLayout({ h, move, aim }: ReturnType<typeof hudLayout>) {
+    const width = aim.x - (move.x + move.width) - 12
+    // Cards end at move.y. Share the gap between sticks with the interaction button.
+    const lines = width >= 390 ? 1 : width >= 150 || h - move.y < 90 ? 2 : 3
+    const buttonY = Math.max(h - 56, Math.ceil(move.y) + (lines === 3 ? 46 : 30))
+    return { width, lines, buttonY, y: Math.max(h - 82, Math.round((move.y + buttonY) / 2)) }
+}
+
 export function partyLayout({ hero, boss, battle, bag, map, move, w, h }: ReturnType<typeof hudLayout>, count: number, activeTraits = 0) {
     const besideBoss = battle && bag?.side && boss.y === hero.y
     const top = Math.max(hero.y + hero.height, battle && !besideBoss ? boss.y + boss.height : 0) + 4

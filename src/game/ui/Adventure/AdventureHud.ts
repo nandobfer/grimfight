@@ -6,7 +6,7 @@ import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
 import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
 import { rectContains } from "../../systems/Items/InventoryBagLayout"
 import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigation"
-import { hudLayout, partyLayout, traitLayout } from "../../systems/Adventure/AdventureHudLayout"
+import { hudLayout, partyLayout, traitLayout, victoryLayout } from "../../systems/Adventure/AdventureHudLayout"
 import { abilityState, resourceLabel } from "../../systems/Adventure/AdventureCharacterPresentation"
 import { AdventureHudPointer } from "./AdventureHudPointer"
 import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
@@ -216,6 +216,8 @@ export class AdventureHud {
         p.clear()
         this.shade.clear()
         const modal = this.character || v.phase !== "playing" || d?.panel === "recruit" || !!this.confirm || !!e?.ready
+        const victory = !modal && !this.map.expanded && !d?.panel && !v.notice && e?.phase === "won" && e.warning?.startsWith("Vitória!") && e.progress === undefined
+            ? victoryLayout(l) : undefined
         if (modal || this.map.expanded) {
             this.shade.fillStyle(0x090611, modal ? 0.78 : 0.68).fillRect(0, 0, w, h)
             p.zone(modal ? "block" : "map-surface", rect(0, 0, w, h))
@@ -248,7 +250,7 @@ export class AdventureHud {
                 p.zone("map", l.map, () => this.key("KeyM"))
                 if (v.action || this.touch) {
                     const width = Math.min(260, w - 2 * (l.move.x + l.move.width) - 12)
-                    p.button("interact", (v.action ?? "Interagir") + " · E", rect((w - width) / 2, h - 56, width, 40), () =>
+                    p.button("interact", (v.action ?? "Interagir") + " · E", rect((w - width) / 2, victory?.buttonY ?? h - 56, width, 40), () =>
                         this.input.interact(),
                     )
                 }
@@ -259,7 +261,12 @@ export class AdventureHud {
             v.notice ||
             (e?.progress !== undefined ? `Reanimando · ${e.progress}%` : e?.warning) ||
             (d?.panel === "recruit" ? d.message : "")
-        if (msg && v.phase === "playing") p.label(msg, w / 2, modal ? 18 : h - 82, 15, gold, w - 24, true).setBackgroundColor("#180e22")
+        if (msg && v.phase === "playing") {
+            if (victory) this.inventory.dismissVictoryReward(msg)
+            const text = victory?.lines === 3 ? msg.replace(/ · /g, "\n") : victory?.lines === 2 ? msg.replace(/ · ([^·]+)$/, "\n$1") : msg
+            p.label(text, w / 2, victory?.y ?? (modal ? 18 : h - 82), victory && victory.lines > 1 ? 11 : 15, gold, victory?.width ?? w - 24, true)
+                .setBackgroundColor("#180e22")
+        }
         this.paint(this.highlight ? this.zones.find(z => z.name === this.highlight) : undefined, this.pressed)
     }
     private resources(box: ReturnType<typeof rect>, unit: Pick<AdventureView, "hp" | "max" | "shield" | "mana" | "capacity">, passive: boolean) {

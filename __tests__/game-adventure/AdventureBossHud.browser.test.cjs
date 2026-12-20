@@ -28,6 +28,28 @@ for (const height of [320, 375, 400, 447]) test(`320 × ${height}: barras legív
         assert.equal(bars.length, expected)
         for (const bar of bars) assert.ok(bar.size >= 10, JSON.stringify(bar))
     }
+    if (height === 320) {
+        await p.evaluate(() => {
+            const king = s.expedition.king
+            king.takeDamage(king.health + king.shield + 1, h, "true")
+        })
+        await wait(p, () => s.expedition.flow.phase === "won" && s.adventureHud.panel.texts.some(t => t.visible && t.text.startsWith("Vitória!")))
+        await shot(p, "victory-group-320-320")
+        const result = await p.evaluate(() => {
+            const { zones, texts } = s.adventureHud.panel
+            const message = texts.find(t => t.visible && t.text.startsWith("Vitória!"))
+            const bounds = message.getBounds()
+            const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "trait"].includes(z.name))
+            const overlaps = occupied.filter(r => bounds.right > r.x && bounds.left < r.x+r.width && bounds.bottom > r.y && bounds.top < r.y+r.height)
+            const feedback = s.adventureHud.inventory.feedback
+            return { text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
+        })
+        assert.match(result.text, /Escadaria ao norte/)
+        assert.equal(result.duplicate, false)
+        assert.equal(result.names.filter(n => n === "member").length, 5)
+        for (const name of ["move", "aim", "interact"]) assert.ok(result.names.includes(name))
+        assert.deepEqual(result.overlaps, [])
+    }
 })
 
 test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
