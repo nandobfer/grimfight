@@ -24,6 +24,8 @@ it("formats current and maximum independently of shield, including changed caps"
 })
 
 it.each([
+    [320, 320],
+    [320, 375],
     [320, 400],
     [320, 447],
     [390, 568],
@@ -61,6 +63,16 @@ it.each([
                 occupied.push(r)
             }
         }
+})
+
+it("keeps full-width labels throughout short phone height transitions", () => {
+    for (let h = 320; h <= 447; h++) {
+        const layout = hudLayout(320, h, true)
+        const group = partyLayout(layout, 5, 3)
+        const card = group.box(4)
+        expect(card.width - (card.height === 45 ? 10 : 38), `height ${h}`).toBeGreaterThanOrEqual(87)
+        expect(card.y + card.height).toBeLessThanOrEqual(layout.move.y)
+    }
 })
 
 it("leaves space for active traits above the movement control with a full party", () => {

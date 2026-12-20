@@ -3,7 +3,7 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
-for (const height of [400, 447]) test(`320 × ${height}: barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
+for (const height of [320, 375, 400, 447]) test(`320 × ${height}: barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, "touch-boss-group")
     await p.evaluate(() => s.formation.configure("fill"))

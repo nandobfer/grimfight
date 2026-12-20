@@ -11,6 +11,8 @@ Na [gravação da prévia](touch-resources.webm), o grupo tem dois Arthas com HP
 
 Na luta com grupo completo, os cinco aliados ficam em uma coluna em [320×447](boss-group-320-447.png) e em duas com retratos acima das barras em [320×400](boss-group-320-400.png). O teste `AdventureBossHud` mede o tamanho efetivo da fonte de cada barra após a escala e exige pelo menos 10 px. Na exploração, Attacker, Colossi e Noble aparecem abaixo do grupo em [390×568](group-390-568.png) e [390×540](group-390-540.png), e ao lado do herói em [524×320](group-524-320.png). `AdventureHudResources` verifica a presença e os limites de cada sinergia ativa em todas as resoluções da matriz.
 
+Em [320×375](boss-group-320-375.png) e [320×320](boss-group-320-320.png), o cabeçalho compacto libera espaço para três linhas com os retratos acima das barras. Na menor altura, os controles também diminuem. O teste de geometria percorre todas as alturas inteiras de 320 a 447 px com largura de 320 px; o navegador verifica a fonte efetiva nas quatro capturas de combate com grupo completo.
+
 ## Reprodução
 
 Com o Chromium e o FFmpeg do Playwright disponíveis, inicie `pnpm dev-nolog --host 127.0.0.1 --port 18212` e execute em outro terminal:
