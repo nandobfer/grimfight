@@ -43,13 +43,16 @@ export class SkeletonArcher extends Skeleton {
         this.casting = true
 
         const arrow = this.shoot(this.target, true)
-
+        this.configurePiercing(arrow)
+        this.casting = false
+    }
+    configurePiercing(arrow:Arrow){
+        arrow.shot='piercing'
         arrow.onHit = (target) => {
             const { value, crit } = this.calculateDamage(this.abilityPower * 2.5)
             target.takeDamage(value, this, "normal", crit, true, this.abilityName)
             arrow.destroy()
         }
 
-        this.casting = false
     }
 }

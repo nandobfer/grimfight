@@ -1,5 +1,7 @@
 # Dungeon Rig · Dark Dungeon
 
+O piso com diamante acompanha a reserva opcional de `DungeonTreasure`. O baú especial usa os quadros do baú comum com gema turquesa e borda dourada em `DungeonEconomyVisuals`. A gema acompanha a visibilidade do objeto e perde intensidade quando saqueado. O minimapa só desenha o losango após descobrir a célula. A retomada salta para o último quadro do baú já aberto.
+
 O centro da sala `chefe` ancora a decoração desenhada em `ExpeditionRuntime.room`. A escada ao norte se torna interativa após a vitória. O portão usa os quadros existentes e mantém colisão até a abertura.
 
 No [cooperativo](adventure-multiplayer.md) o anfitrião configura a planta no lobby. A visão dos vivos é compartilhada e o minimapa mostra os aliados em azul. As opções de inspeção, salto e mudança de planta durante a partida são exclusivas do solo.

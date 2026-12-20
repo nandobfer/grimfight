@@ -6,7 +6,10 @@ process.env.EXPEDITION_PREVIEW = "1"
 test("toque em tela baixa, teclado, pausa real e expiração independente dos NPCs", async (t) => {
     const [p] = await party(t, "toque", false, "Megumin")
     const opener = p.getByRole("button", { name: "Open debug menu" })
-    const checkpoint = () => p.evaluate(() => [s.floor, h.health, JSON.stringify(localStorage)])
+    const checkpoint = () => p.evaluate(() => {
+        const save=JSON.parse(localStorage.getItem('grimfight:adventure:expedition:preview:expedition'))
+        return [s.floor,h.health,save.id,save.config,save.seats,save.members,save.floor.economy]
+    })
     const initial = await checkpoint()
     for (const name of ["Queda", "5"]) {
         const command = p.getByRole("button", { name, exact: true })

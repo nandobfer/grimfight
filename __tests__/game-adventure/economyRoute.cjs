@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict")
 
-// Seed 182: entrance 7 → 8 → treasure detour 9 → merchant 14.
+// Pequena 12: entrada 8 → 9 → 10 → tesouro 11. Retorno pela entrada até a loja 0.
 // Release WASD on the rendered frame, including when the guest gets a correction.
 async function walk(page, axis, goal) {
     await page.evaluate(([axis, goal]) => new Promise((resolve, reject) => {
@@ -38,7 +38,7 @@ async function walk(page, axis, goal) {
                 emit("keydown", key)
             }
         }
-        const timer = setTimeout(() => finish(Error(`${s.session.id}: ${axis}=${goal}, posição ${h.x},${h.y}`)), 60000)
+        const timer = setTimeout(() => finish(Error(`${s.session?.id}: ${axis}=${goal}, posição ${h.x},${h.y}`)), 60000)
         s.events.on("postupdate", step)
     }), [axis, goal])
 }
@@ -48,13 +48,13 @@ async function travel(pages, shop) {
     if (!shop) await host.evaluate(() => {
         // Isolate navigation from combat; walls, door collisions and interaction stay live.
         for (const enemy of s.enemyTeam.getChildren()) enemy.frozen = true
-        if (s.layout.room("entrada").id !== 7 || s.geometry.doors.some(d => d.open)) throw Error("Entrada inesperada")
+        if (s.layout.room("entrada").id !== 8 || s.geometry.doors.some(d => d.open)) throw Error("Entrada inesperada")
     })
-    const path = shop ? [["x", 4160], ["y", 1820]] : [["y", 1152], ["x", 4192], ["y", 1248]]
+    const path = shop ? [['y',1984],['x',1952],['y',1856],['x',384],['y',1184],['x',352],['y',416],['x',416]] : [['y',1856],['x',1952],['y',2000],['x',2744]]
     for (const [axis, goal] of path) await Promise.all(pages.map(page => walk(page, axis, goal)))
     for (const p of pages) {
-        assert.equal(await p.evaluate(ids => ids.every(id => s.geometry.doors.find(d => d.id === id).open), shop ? [7] : [6, 0]), true)
-        await aim(p, shop ? "shop" : "chest:9")
+        assert.equal(await p.evaluate(ids => ids.every(id => s.geometry.doors.find(d => d.id === id).open), shop ? [0] : [5,7,4]), true)
+        await aim(p, shop ? "shop" : "chest:11")
     }
 }
 
@@ -89,4 +89,4 @@ async function contest(a, b, key) {
     await b.evaluate(() => deliver())
 }
 
-module.exports = { travel, aim, contest }
+module.exports = { travel, aim, contest,walk }

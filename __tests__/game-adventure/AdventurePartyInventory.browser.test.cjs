@@ -3,7 +3,7 @@ const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, wait, shot, go } = require("./economyBrowser.cjs")
 const { aim } = require("./economyRoute.cjs")
-process.env.DUNGEON_SEED = "44"
+process.env.DUNGEON_SEED = "152"
 test("equipamento real, descida e retomada pelo menu", async (t) => {
     const [p] = await party(t, "checkpoint-potion")
     await p.evaluate(() => {
@@ -78,18 +78,27 @@ test("saque natural, compra, autocura e companheiros iguais", async (t) => {
     await p.evaluate(() => {
         for (const e of s.enemyTeam.getChildren()) e.frozen = true
     })
-    for (const [index, key] of ["chest:17", "chest:6"].entries()) {
+    const potions=await p.evaluate(()=>[...s.economy.authority.chests].filter(([key,type])=>s.economy.authority.loot.roll(type,key).potion).map(([key])=>key))
+    assert.equal(potions.length,2)
+    for (const [index, key] of potions.entries()) {
         await go(p, key)
         await aim(p, key)
         await p.keyboard.press("e")
         await wait(p, () => ec.market.ground.some((d) => d.item?.key === "healthpotion"))
         const id = await p.evaluate(() => ec.market.ground.find((d) => d.item?.key === "healthpotion").id)
-        await go(p, id)
+        // A pilha pode estar junto à parede. Use o ponto livre validado pelo jogo.
+        await p.evaluate(id => {
+            const drop = s.economy.world.objects.get(id)
+            h.teleportTo(drop.x, drop.y)
+            s.view = undefined
+        }, id)
+        await wait(p, id => s.view && s.economy.world.nearby(h, id), id)
         await aim(p, id)
         await shot(p, "saque" + index)
         if (index) await p.keyboard.press("e")
         else await p.mouse.down().then(() => p.mouse.up())
         await wait(p, (n) => ec.wallet.inventory.length === n, index + 1)
+        await wait(p, () => !document.body.innerText.includes('Falha ao salvar'))
     }
     await go(p, "shop")
     await p.evaluate(() => {
@@ -176,7 +185,7 @@ test("toque: retrato e personagem no mapa", async (t) => {
     await p.evaluate(() => {
         s.formation.configure("+grok")
         const w = s.economy.authority.players.get("local")
-        w.inventory.push({ id: "i901", key: "healthpotion" }, { id: "i902", key: "healthpotion" })
+        w.inventory.push({ id: "p901", key: "healthpotion" }, { id: "p902", key: "healthpotion" })
         s.economy.changed()
     })
     const cdp = await p.context().newCDPSession(p)

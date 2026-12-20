@@ -5,6 +5,7 @@ import { arrowVisual } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
 export class Arrow extends Projectile {
+    shot:'basic'|'piercing'|'silver'|'volley'='basic'
     constructor(scene: Game, x: number, y: number, owner: Creature, variant: ArrowVariant = "basic", private readonly visual = arrowVisual) {
         super(scene, x, y, owner, visual.textureKey, "normal", { autoPlayVisual: true, flipX: false })
         configureArrow(this, variant)

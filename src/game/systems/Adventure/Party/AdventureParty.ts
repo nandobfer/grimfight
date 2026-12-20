@@ -47,6 +47,19 @@ export class AdventureParty {
     private serial = 0
     private roll = 0
     private lastOffer?: Companion
+    selection(){
+        const {revision,offer}=this.recruitment
+        return {revision,offer,serial:this.serial,roll:this.roll,lastOffer:this.lastOffer}
+    }
+    resumeSelection(s:ReturnType<AdventureParty['selection']>){
+        this.serial=s.serial
+        this.roll=s.roll
+        this.lastOffer=s.lastOffer
+        this.recruitment.revision=s.revision
+        this.recruitment.offer=s.offer
+        this.recruit.set(s.offer)
+        if(s.offer&&!this.eligible(s.offer))this.rollOffer()
+    }
     private previous = ""
     private next = 0
     private preview = false

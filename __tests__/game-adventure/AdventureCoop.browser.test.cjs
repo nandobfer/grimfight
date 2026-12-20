@@ -97,7 +97,7 @@ test("independent party, authoritative movement, recovery, death and restart", {
             s.game.events.on("prestep", before)
             s.game.events.on("poststep", after)
             try {
-                const away = s.layout.room("tesouro"),
+                const away = s.layout.room("recrutamento"),
                     other = s.layout.room("loja")
                 s.party[1].unit.teleportTo(away.x * 64 + 32, away.y * 64 + 32)
                 s.party[2].unit.teleportTo(other.x * 64 + 32, other.y * 64 + 32)
@@ -131,7 +131,7 @@ test("independent party, authoritative movement, recovery, death and restart", {
         await a.evaluate(() => {
             window.startPoint = { x: h.x, y: h.y }
             window.remote = s.party[1].unit
-            const room = s.layout.room("tesouro")
+            const room = s.layout.room("recrutamento")
             remote.teleportTo(room.x * 64 + 32, room.y * 64 + 32)
         })
         await wait(b, () => Math.hypot(h.x - s.party[0].unit.x, h.y - s.party[0].unit.y) > 500)

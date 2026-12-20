@@ -79,10 +79,16 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
             phase === "defeat" ||
             view.host === false ||
             confirm(
-                `Sair${view.group ? " e encerrar a sala" : ""}? ${view.config.floor === 1 ? "Ainda não existe progresso salvo." : `Retomada no início do andar ${view.config.floor}.`}`,
+                `Sair${view.group ? " e encerrar a sala" : ""}? Você poderá continuar de onde parou no andar ${view.config.floor}.`,
             )
-        )
+        ) {
+            if(phase!=='defeat'&&view.host!==false){
+                const result={ok:false}
+                EventBus.emit('adventure-save-exit',result)
+                if(!result.ok&&!confirm('Não foi possível salvar. Cancelar para tentar novamente ou sair perdendo as últimas alterações?'))return
+            }
             fn()
+        }
     }
     const hero = view.formation?.local ?? view.hero
     const inventory = data?.panel === "bag" || data?.panel === "shop"

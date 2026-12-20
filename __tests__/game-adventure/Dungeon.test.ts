@@ -102,9 +102,10 @@ for (const size of Object.keys(presets) as Config["size"][])
             ).toBe(true)
             const groups = encounters(m, c, definitions),
                 [min, max] = densities[size]
-            expect(groups.length >= min && groups.length <= max).toBe(true)
+            const ordinary=groups.filter(g=>g.room!==m.treasure?.room)
+            expect(ordinary.length >= min && ordinary.length <= max).toBe(true)
             expect(
-                groups.every(
+                ordinary.every(
                     ({ room, zone, cost, members }) =>
                         m.rooms[room].role === "sala" &&
                         cost >= budgets[zone][0] &&

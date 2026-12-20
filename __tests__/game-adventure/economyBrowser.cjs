@@ -56,6 +56,7 @@ async function party(t, name, coop = false, hero) {
     const a = await open()
     await click(a, "Jogar")
     await click(a, "Aventura")
+    if(process.env.DUNGEON_SIZE)await click(a,process.env.DUNGEON_SIZE)
     if(hero)await click(a,new RegExp(hero,'i'))
     await a.getByLabel("Seed", { exact: true }).fill(process.env.DUNGEON_SEED || (coop ? "182" : "42"))
     const pages = [a]
@@ -100,6 +101,8 @@ async function go(p, key) {
     await p.waitForTimeout(750)
 }
 async function trade(t, name, reconnect) {
+    process.env.DUNGEON_SIZE='Pequena'
+    process.env.DUNGEON_SEED='12'
     const [a, b] = await party(t, name, true)
     async function measure() {
         if (!process.env.PROFILE) return
@@ -134,7 +137,7 @@ async function trade(t, name, reconnect) {
     }
     await measure()
     await travel([a, b], false)
-    await contest(a, b, "chest:9")
+    await contest(a, b, "chest:11")
     await wait(b, () => ec.market.ground.length >= 2)
     assert.equal(await b.evaluate(() => ec.wallet.gold), await a.evaluate(() => ec.wallet.gold))
     const pile = await a.evaluate(() => ec.market.ground.find((d) => d.kind === "gold"))

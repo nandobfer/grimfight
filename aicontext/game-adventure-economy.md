@@ -12,6 +12,8 @@ A [expedição](game-adventure-expedition.md) restaura a carteira por herói exc
 
 `AdventureLoot` deriva fluxos locais da configuração do andar e da identidade da fonte. O sorteio da loja, das luvas e de cada recompensa independe da ordem de exploração. `AdventureEconomyBalance` concentra capacidades, preços e distribuição. O grafo da planta define o caminho até a antessala e os desvios. O comerciante e os baús são interativos sem colisão. O estado econômico sobrevive à reconstrução visual e independe do término da animação.
 
+Os baús comuns mantêm sua própria distribuição. O especial acrescenta ouro, componentes e um completo e pode ser aberto com a guarda viva. `gold-chance` decide a presença de moedas independentemente da quantidade, equipamento e poção. A fonte fica consumida mesmo quando vazia. A ausência de moedas preserva a sequência de IDs de equipamento. A retomada lê estoque, chão, fila, fontes e contadores da mesma gravação que as carteiras.
+
 Cada `Copy` permanente tem chave e ID. Sua localização é uma única coleção: chão, mochila ou equipamentos. Soltar troca o identificador de coleta, preservando a cópia. Fusão consome os ingredientes e gera uma cópia nova. Venda remove a cópia sem alterar o estoque; comprar esgota a posição compartilhada. `AdventureInventory.transfer` adapta o planejamento e a aplicação de `ItemTransfer` para dados. A combinação explícita na mochila consulta o mesmo `ItemRegistry`.
 
 ## Rede e controles

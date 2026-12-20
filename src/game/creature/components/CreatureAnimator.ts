@@ -20,6 +20,19 @@ export class CreatureAnimator {
     private oneShot?: OneShotPlay
 
     constructor(private readonly owner: Creature) {}
+    attackSnapshot(){
+        const play=this.oneShot, {anims}=this.owner
+        if(!play||!this.owner.attacking||anims.currentAnim?.key!==play.key||!anims.currentFrame)return
+        return {key:play.key,frameRate:play.frameRate,impact:play.executeOnFrame,startFrame:anims.currentFrame.index-1,accumulator:anims.accumulator,nextTick:anims.nextTick}
+    }
+    resumeAttack(s:NonNullable<ReturnType<CreatureAnimator['attackSnapshot']>>,impact:()=>void){
+        const u=this.owner
+        if(!this.get(s.key)||!s.key.startsWith(u.getAnimationTextureName()+'-'))return
+        u.attacking=true
+        this.startOneShot(s.key,s.impact,impact,()=>{u.attacking=false},{key:s.key,frameRate:s.frameRate,startFrame:s.startFrame,repeat:0},false)
+        u.anims.accumulator=s.accumulator
+        u.anims.nextTick=s.nextTick
+    }
 
     createAnimations() {
         const visual = CreatureVisualRegistry.get(this.owner.name)

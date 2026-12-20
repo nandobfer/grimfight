@@ -10,6 +10,8 @@ Na [Aventura cooperativa](game-adventure-multiplayer.md), a posição de qualque
 
 `DungeonLayout` guarda centros e áreas de sala em células, portas e posições de combate em pixels. `world` converte o centro da célula. Os identificadores de sala são locais à planta. O portão convoca o grupo para a [sala do chefe](game-adventure-expedition.md) e abre após a vitória. A sala anterior é reservada ao recrutamento. `economyLayout` distribui [baús e loja](game-adventure-economy.md) nas salas acessíveis usando o grafo de ligações e as distâncias com o portão selado.
 
+`DungeonTreasure` faz uma rolagem na planta definitiva e reserva uma sala terminal afastada da entrada, com preferência por porta. O eixo de aproximação orienta os defensores e o baú. A reserva opcional é compartilhada por encontros, economia e visual; uma retomada usa a reserva gravada. `DungeonVisibility` compacta as máscaras descobertas de piso e faces por sequências de linhas iguais e invalida apenas as células alteradas.
+
 `DungeonGeometry` consolida paredes por linha e mantém o estado das portas da tentativa. `nearby` empresta um buffer somente para a consulta síncrona atual. A abertura usa o relógio de combate. No último quadro são removidos o corpo estático e o obstáculo das consultas, mantendo os controladores ligados à mesma geometria.
 
 `AdventureInput` envia a intenção no comando da tentativa. `AdventureInteraction` escolhe um elemento disponível por alcance, acesso e ponteiro. O clique exige o próprio alvo clicado. Novos interativos devem implementar `Interactive` e entrar no mesmo resolvedor. A interface de pausa usa `adventure-view`, `dungeon-apply` e `dungeon-jump`. A cena valida a configuração e a posição livre antes de aplicar cada intenção. Não há chaves de save da Aventura.

@@ -21,7 +21,7 @@ export class AdventureLoot {
     roll(source: Source, id: string) {
         const rule = economy[source],
             rng = stream(this.config, "loot:" + id)
-        const gold = rule.min + stream(this.config, "gold:" + id).int(rule.max - rule.min + 1)
+        const gold = 'goldChance' in rule && stream(this.config,'gold-chance:'+id).next()>=rule.goldChance ? 0 : rule.min + stream(this.config, "gold:" + id).int(rule.max - rule.min + 1)
         const keys: string[] = [],
             draw = rng.next()
         if ("count" in rule) for (let i = 0; i < rule.count; i++) keys.push(rng.pick(this.catalog.components()))

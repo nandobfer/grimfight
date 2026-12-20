@@ -1,0 +1,120 @@
+import { it, expect } from "vitest"
+import { AdventureEconomy, type Access } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
+import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { AdventurePersistence, AdventureRoster } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
+import { AdventureAutosave } from "../../src/game/systems/Adventure/Expedition/AdventureAutosave"
+import { generate, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { economyLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonEconomyLayout"
+import { DungeonGeometry, openingMs } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
+import { economy } from "../../src/game/systems/Adventure/Economy/AdventureEconomyBalance"
+
+const config = { theme: "dark-dungeon", size: "small", seed: 4, floor: 1 } as const
+const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
+it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar checkpoint antigo", () => {
+    const map = generate(config),
+        layout = economyLayout(map, config),
+        geo = new DungeonGeometry(map),
+        sight = new DungeonVisibility(geo)
+    const position = world(map.room("entrada")),
+        access: Access = { position, near: () => true, place: (p) => p }
+    const loot = new AdventureLoot(config, catalog),
+        chests = new Map(layout.chests.map((c) => [c.id, c.source]))
+    const a = new AdventureEconomy(loot, chests, ["maximus"]),
+        wallet = a.players.get("maximus")!
+    let raw: string | null = null
+    const store = {
+        getItem: () => raw,
+        setItem: (_: string, value: string) => {
+            raw = value
+        },
+        removeItem: () => {
+            raw = null
+        },
+    }
+    const db = new AdventurePersistence(catalog, store),
+        old = new AdventureRoster()
+    old.seat("maximus")
+    db.write(undefined, old.snapshot(config, []))
+    const roster = new AdventureRoster(db.read())
+    const autosave = new AdventureAutosave(
+        () => {
+            roster.seat("maximus").wallet = wallet
+            const next = roster.snapshot(config, [])
+            next.version = 2
+            next.generator = 2
+            const actor = {
+                ...position,
+                active: true,
+                health: 70,
+                mana: 1,
+                energy: 2,
+                rage: 3,
+                shield: 0,
+                facing: "down" as const,
+                items: [],
+                protection: 0,
+                actions: { burns: [], freezes: [], hidden: 0, shieldLock: false },
+            }
+            next.floor = {
+                doors: geo.doors.map((d) => d.elapsed),
+                memory: sight.snapshot(),
+                encounters: [],
+                layout,
+                shots: [],
+                actors: [
+                    { ...actor, id: "king", name: "skeleton_king", active: false },
+                    { ...actor, id: "maximus", name: "maximus" },
+                ],
+                economy: a.snapshot(),
+                selection: { revision: 1, serial: 0, roll: 0 },
+                expedition: { phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } },
+            }
+            db.write(roster.saved, next)
+            roster.saved = next
+        },
+        (message) => expect(message).toBe(""),
+    )
+    sight.update(position)
+    geo.doors.find((d) => !d.bounds.gate)!.activate()
+    geo.tick(openingMs, () => {})
+    a.run("maximus", 1, { op: "use", id: layout.chests[0].id }, access)
+    wallet.gold = economy.complete.price * 3
+    autosave.request()
+    expect(autosave.pending).toBe(true)
+    expect(db.read()?.version).toBe(1)
+    a.run("maximus", 2, { op: "use", id: "shop" }, access)
+    a.run("maximus", 3, { op: "buy", id: "complete0" }, access)
+    a.run("maximus", 4, { op: "buy", id: "potion" }, access)
+    expect(autosave.flush()).toBe(true)
+    const saved = new AdventurePersistence(catalog, store).read()!,
+        floor = saved.floor!
+    expect(saved.version).toBe(2)
+    expect(saved.seats[0].wallet.inventory.map((i) => i.key)).toEqual(["armor", "healthpotion"])
+    const b = new AdventureEconomy(loot, chests, ["maximus"], { version: 1, players: [saved.seats[0].wallet] })
+    b.resume(floor.economy)
+    expect(b.market.offers.at(-1)?.remaining).toBe(economy.potion.count - 1)
+    expect(b.market.offers.find((o) => o.id === "complete0")?.sold).toBe(true)
+    expect(b.reward("chest", layout.chests[0].id, access)).toBe(false)
+    expect(b.market).toEqual(a.market)
+    const fresh = new DungeonGeometry(generate(config, 24, floor)),
+        memory = new DungeonVisibility(fresh)
+    fresh.applyDoors(floor.doors, () => {})
+    memory.resume(floor.memory)
+    expect(fresh.walls).toEqual(geo.walls)
+    expect(memory.explored.some(Boolean)).toBe(true)
+    expect(memory.floorMemory).toEqual(sight.floorMemory)
+    expect(memory.faceMemory).toEqual(sight.faceMemory)
+    const broken = structuredClone(saved)
+    broken.revision++
+    broken.floor!.economy.queue.push(saved.seats[0].wallet.inventory[0])
+    expect(() => db.write(saved, broken)).toThrow()
+    expect(db.read()).toEqual(saved)
+})
+it("restaura vitória sem resolver novamente o prêmio", () => {
+    const flow = new AdventureExpedition()
+    flow.resume("won", 5)
+    expect(flow.bossesDefeated(config.floor)).toBe(config.floor)
+    expect(flow.resolve(true, false)).toBeUndefined()
+})

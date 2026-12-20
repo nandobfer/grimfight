@@ -107,6 +107,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                     <Stack>
                         <strong>
                             Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor}
+                            {checkpoint.floor?' em andamento':''}
                         </strong>
                         <small>
                             Dark Dungeon · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}

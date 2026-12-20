@@ -1,5 +1,7 @@
 # Aventura · Dark Dungeon
 
+O diamante marca um encontro opcional depois da descoberta. O baú aceita a mesma interação dos comuns, mesmo com defensores em combate. A [expedição](game-adventure-expedition.md) grava o andar em andamento no navegador da autoridade desde o início da exploração. A seleção permite continuar sozinho ou reunir o grupo.
+
 `AdventureUi` alimenta `Counters` com andar e vida do herói local de `adventure-view` e ouro de `adventure-economy`. A barra do herói conserva vida e escudo gráficos. `AdventureInventoryHud` compensa o zoom da câmera e ocupa o espaço do minimapa durante a inspeção. [Interações de itens](game-adventure-items.md).
 
 O [ciclo de expedição](game-adventure-expedition.md) coordena portão, chefe, reanimação, vitória e descida. A inspeção de salas fica restrita às prévias.

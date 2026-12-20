@@ -30,7 +30,7 @@ export function encounters(map: DungeonLayout, config: Config, definitions: read
     const [min, max] = densities[config.size]
     const count = min + rng.int(max - min + 1)
     // Stratify by navigable depth so short branches and the far end both get encounters.
-    return Array.from({ length: count }, (_, i) => {
+    const groups = Array.from({ length: count }, (_, i) => {
         const first = Math.floor((i * rooms.length) / count)
         const room = rooms[first + (i ? rng.int(Math.floor(((i + 1) * rooms.length) / count) - first) : 0)]
         const zone = Math.floor((3 * i) / count)
@@ -58,5 +58,11 @@ export function encounters(map: DungeonLayout, config: Config, definitions: read
         })
         return { room: room.id, zone, cost: composition.cost, members }
     })
+    if(map.treasure){
+        const {room,guards}=map.treasure
+        const members=guards.map((g,i)=>({...g,id:`${room}:${i}`,seed:rng.int(0x7fffffff)}))
+        groups.push({room,zone:2,members,cost:2+pool[1].challengeRating/reference})
+    }
+    return groups
 }
-export type Spawn = ReturnType<typeof encounters>[number]["members"][number]
+export type Spawn = ReturnType<typeof encounters>[number]["members"][number] & {leash?:number}
