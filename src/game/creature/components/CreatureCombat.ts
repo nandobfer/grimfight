@@ -135,6 +135,10 @@ export class CreatureCombat {
         }
         const resolved = resolveIncomingDamage(hit)
         const { finalDamage, type } = resolved
+        if (finalDamage > 0 && owner.active && owner.health > 0) {
+            owner.adventureCombat?.contact(attacker)
+            attacker.adventureCombat?.contact(owner)
+        }
 
         try {
             showDamageText(scene, owner.x, owner.y, Math.round(finalDamage), { crit, type, ...(owner.control && {source:owner}) })

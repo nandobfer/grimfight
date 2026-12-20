@@ -1,11 +1,10 @@
 import React, { useState } from "react"
 import { Autocomplete, Box, Button, TextField } from "@mui/material"
-import { Game } from "../../game/scenes/Game"
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
 
 interface DebugFloorProps {
-    game: Game
-    closeMenu: () => void
+    spawn: (key: string) => void
+    keys?: string[]
 }
 
 export const DebugItems: React.FC<DebugFloorProps> = (props) => {
@@ -14,22 +13,28 @@ export const DebugItems: React.FC<DebugFloorProps> = (props) => {
     const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
 
-        try {
-            props.game.spawnItem(itemKey)
-        } catch (error) {
-            console.log(error)
-            console.log("trouxa")
-        }
+        if (itemKey) props.spawn(itemKey)
     }
 
     return (
         <form onSubmit={onSubmit}>
             <Box sx={{ gap: 1 }}>
                 <Autocomplete
-                    options={ItemRegistry.entries()}
+                    options={props.keys ?? ItemRegistry.entries()}
+                    getOptionLabel={(key) => (props.keys && key ? ItemRegistry.describe(key).name : key)}
+                    filterOptions={
+                        props.keys
+                            ? (keys, { inputValue }) =>
+                                  keys.filter((k) =>
+                                      normalize(
+                                          k + " " + ItemRegistry.describe(k).name + (k === "archangelstaff" ? " Cajado do Arcanjo" : ""),
+                                      ).includes(normalize(inputValue)),
+                                  )
+                            : undefined
+                    }
                     renderInput={(params) => <TextField {...params} label="item" size="small" />}
                     sx={{ flex: 1 }}
-                    value={itemKey}
+                    value={itemKey || null}
                     onChange={(_, value) => setItemKey(value || "")}
                 />
                 <Button type="submit">spawn</Button>
@@ -37,3 +42,8 @@ export const DebugItems: React.FC<DebugFloorProps> = (props) => {
         </form>
     )
 }
+const normalize = (s: string) =>
+    s
+        .normalize("NFD")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")

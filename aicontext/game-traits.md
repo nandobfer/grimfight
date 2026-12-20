@@ -9,7 +9,7 @@ Na [Aventura](game-adventure-party.md), `AdventureTraits` projeta e aplica os es
 ### Arcanist
  Arcanist é uma trait jogável registrada como `Arcanist`, composta por personagens arcanos como `freud`, `yue`, `zairon`, `dranho` e `robilton`. A trait aparece para personagens da composição, mas só fica ativa quando o time possui personagens únicos suficientes para alcançar seus estágios.
 
-Quando a trait alcança seus estágios ativos, cada unidade Arcanist ganha AP durante o combate. O ganho usa timer por unidade, varia conforme o estágio ativo e só acumula enquanto a cena está no estado `fighting`.
+Quando a trait alcança seus estágios ativos, cada unidade Arcanist ganha AP durante o combate. Na Torre o ganho usa timer por unidade, varia conforme o estágio ativo e só acumula enquanto a cena está no estado `fighting`. Na Aventura, segue o [confronto individual](game-adventure-combat.md) e preserva a fração do intervalo ao trocar de estágio.
 
 ### Incendiary
 Incendiary é uma trait jogável registrada como `Incendiary`, composta por personagens de fogo como `banguela`, `megumin`, `yue`, `fandral`, `melisandre` e `ragnaros`. Ao alcançar estágio ativo, personagens Incendiary aplicam queimadura ao alvo atual quando castam suas habilidades, usando dano baseado no estágio, floor atual e mana máxima do caster. O alvo é capturado no momento do gatilho e precisa continuar ativo e alvo válido para receber a queimadura.

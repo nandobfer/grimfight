@@ -2,10 +2,10 @@ import type { Point } from "../AdventureTypes"
 import { AdventureHealthPotion as Potion, type Patient } from "./AdventureHealthPotion"
 import { AdventureLoot, type Source } from "./AdventureLoot"
 import { economy } from "./AdventureEconomyBalance"
-import { restore, transfer, type Carry, type Copy } from "./AdventureInventory"
+import { restore, transfer, supportedItems, type Carry, type Copy } from "./AdventureInventory"
 
 export type Action = {
-    op: "drink" | "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"
+    op: "drink" | "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close" | "debug" | "spawn"
     target?: string
     id: string
     other?: string
@@ -14,7 +14,7 @@ type Drop = { kind: "item"; item: Copy; returned?: true } | { kind: "gold"; amou
 export type Ground = Point & { id: string } & Drop
 export type Receipt = { share?: number; purchase?: { seq: number; id: string; target?: string } }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
-export type Panel = "bag" | "shop" | "recruit" | ""
+export type Panel = "bag" | "shop" | "recruit" | "debug" | ""
 export type Access = {
     position: Point
     near: (id: string) => boolean
@@ -25,12 +25,13 @@ export type Access = {
 export function requestValid(a: Action) {
     return (
         !!a &&
-        ["drink", "use", "buy", "sell", "equip", "remove", "combine", "drop", "move", "bag", "close"].includes(a.op) &&
+        ["drink", "use", "buy", "sell", "equip", "remove", "combine", "drop", "move", "bag", "close", "debug", "spawn"].includes(a.op) &&
         (a.target === undefined ||
             (["drink", "equip", "remove", "combine"].includes(a.op) &&
                 typeof a.target === "string" &&
                 a.target.length > 0 &&
                 a.target.length <= 80)) &&
+        (!(a.op === "debug" || a.op === "spawn") || (a.other === undefined && Object.keys(a).every((k) => ["op", "id", "other"].includes(k)))) &&
         typeof a.id === "string" &&
         a.id.length <= 80 &&
         (a.other === undefined || (typeof a.other === "string" && a.other.length <= 80))
@@ -44,6 +45,8 @@ export class AdventureEconomy {
     private rewarded = new Set<string>()
     private serial = 0
     private potionSerial = 0
+    // A separate descending range keeps ordinary loot IDs (and glove seeds) unchanged.
+    private debugSerial = Number.MAX_SAFE_INTEGER
     private reserved = new Set<string>()
     private entryQueue: Copy[] = []
     private entryHead?: string
@@ -148,6 +151,22 @@ export class AdventureEconomy {
             this.revision++
             return message
         }
+        if (a.op === 'debug') {
+            if (panel || a.id) return 'Feche o painel.'
+            this.panels.set(player, 'debug')
+            return ok()
+        }
+        if (a.op === 'spawn') {
+            if (panel !== 'debug' || !supportedItems(catalog).has(a.id)) return 'Item indisponível.'
+            if (full) return 'Mochila cheia.'
+            let id: string
+            do id = 'i' + this.debugSerial--
+            while (this.reserved.has(id))
+            this.reserved.add(id)
+            p.inventory.push({ id, key: a.id })
+            return ok('Item criado.')
+        }
+        if (panel === 'debug' && a.op !== 'close') return 'Feche o painel.'
         if (a.op === "close" || a.op === "bag") {
             this.panels.set(player, a.op === "bag" ? "bag" : "")
             return ok()

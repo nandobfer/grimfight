@@ -19,5 +19,11 @@ export class Quicksilver extends Item {
         creature.critChance += 15
 
         creature.critChance += creature.armor
+        if (this.expedition && !this.expedition.preview) {
+            this.modifierScope(creature).on(creature, 'adventure-armor-gain', (gain: number) => {
+                creature.critChance += gain
+                creature.emit('adventure-crit-gain', gain)
+            })
+        }
     }
 }

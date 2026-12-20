@@ -29,5 +29,8 @@ export function synergies(names: string[]) {
 export function rebuild(team: PlayerTeam, units: Character[], gear: AdventureEquipment) {
     for (const t of team.activeTraits) for (const u of team.getChildren()) if (t.comp.includes(u.name)) t.removeFrom(u)
     team.activeTraits = composition(units.map((u) => u.name)).filter((t) => t.activeStage)
-    for (const u of units) gear.rebuild(u)
+    for (const u of units) {
+        if (!team.activeTraits.some(t => t.name === 'Arcanist' && t.comp.includes(u.name))) u.adventureCombat?.clearArcane()
+        gear.rebuild(u)
+    }
 }

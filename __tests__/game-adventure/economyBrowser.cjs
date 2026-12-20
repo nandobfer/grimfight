@@ -259,7 +259,9 @@ async function trade(t, name, reconnect) {
             s.party[0].unit.scale = s.party[0].unit.baseScale
         })
         await wait(b, () => !s.session.deadline && ec.full && !ec.panel)
-        await wait(b, (size) => s.party[0].unit.scale === size, grown)
+        // Reconnection never grants a new combat window. Check the host deadline.
+        const current = await a.evaluate(() => h.adventureCombat.fighting ? h.scale : h.baseScale)
+        await wait(b, (size) => s.party[0].unit.scale === size, current)
         assert.deepEqual(await b.evaluate(() => ec.wallet), original)
         assert.equal(await b.evaluate(() => ec.market.offers[0].sold), false)
         await b.keyboard.press("e")
@@ -299,7 +301,8 @@ async function trade(t, name, reconnect) {
         assert.deepEqual(after.wallet.equipped, before.equipped)
         assert.equal(after.panel, "")
         assert.ok(after.market.offers[0].sold)
-        assert.equal(await b.evaluate(() => s.party[0].unit.scale), grown)
+        await wait(a, () => !h.adventureCombat.fighting)
+        for (const page of [a, b]) await wait(page, (size) => s.party[0].unit.scale === size, base)
         await a.keyboard.press("i")
         await a.getByRole("dialog").getByRole("button", { name: "Titan's Resolve", exact: true }).last().click()
         await click(a, "Remover")

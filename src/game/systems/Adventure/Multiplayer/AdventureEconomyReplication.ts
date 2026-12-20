@@ -61,6 +61,9 @@ export class AdventureEconomyReplication {
     private current?: Snapshot
     private interval = 0
     private pending = false
+    get debugging() {
+        return this.current?.panel === "debug"
+    }
     get blocked() {
         return this.pending || this.local.controller.browsing
     }
@@ -77,7 +80,13 @@ export class AdventureEconomyReplication {
         const layout = economyLayout(sight.geo.map, config),
             loot = new AdventureLoot(config, ItemRegistry)
         this.world = new DungeonEconomyVisuals(game, sight, layout, (id) => this.submit({ op: "use", id }))
-        this.gear = new AdventureEquipment(loot)
+        this.gear = new AdventureEquipment(loot, roster?.saved?.spent, (id) => {
+            try {
+                roster?.consume(id, ItemRegistry)
+            } catch {
+                this.saveWarning = "Falha ao registrar consumo no checkpoint. Confira o espaço e as outras abas."
+            }
+        })
         if (!session || session.host) {
             this.authority = new AdventureEconomy(
                 loot,
@@ -132,14 +141,15 @@ export class AdventureEconomyReplication {
                 compare: (item: Copy, id?: string) => {
                     const n = id && this.formation?.companion(id)
                     return n && id
-                        ? preview(n.unit, s.companions[id].equipped, item, s.companions[id].hits)
-                        : preview(this.local.unit, s.wallet.equipped, item, s.hits)
+                        ? preview(n.unit, s.companions[id].equipped, item, s.companions[id].hits, this.gear)
+                        : preview(this.local.unit, s.wallet.equipped, item, s.hits, this.gear)
                 },
                 targetAt: (x, y, id) => this.formation && potionTarget(this.game, this.formation, x, y, id),
             } satisfies EconomyView)
     }
     private halt(p: Participant, browsing: boolean) {
         p.controller.browsing = browsing
+        p.controller.clearInput()
         p.encounter.command = undefined
         p.unit.stopMoving()
         p.unit.target = undefined
@@ -191,7 +201,10 @@ export class AdventureEconomyReplication {
                         equipped: gear.equipped,
                         temporary: this.gear.temporary(gear.equipped),
                         stats: stats(unit),
-                        hits: Object.fromEntries([...unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+                        hits: {
+                            ...Object.fromEntries([...unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+                            arcanist: unit.adventureCombat?.arcane.bonus ?? 0,
+                        },
                     },
                 ]),
             ),
@@ -205,7 +218,10 @@ export class AdventureEconomyReplication {
             panel,
             temporary: this.gear.temporary(wallet.equipped),
             stats: stats(p.unit),
-            hits: Object.fromEntries([...p.unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+            hits: {
+                ...Object.fromEntries([...p.unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+                arcanist: p.unit.adventureCombat?.arcane.bonus ?? 0,
+            },
             message,
             full,
         }
@@ -239,7 +255,13 @@ export class AdventureEconomyReplication {
         const before = a.revision,
             rev = a.sequences.get(id) ?? 0
         if (r.seq <= rev) return this.send(p)
-        if (this.session?.suspended || p.encounter.phase !== "playing" || (this.expedition?.locked(id) && action.op !== "close")) {
+        const debug = action.op === "debug" || action.op === "spawn"
+        if (
+            this.session?.suspended ||
+            p.encounter.phase !== "playing" ||
+            (action.op !== "close" &&
+                (this.expedition?.locked(id) || (debug && (this.session?.deadline || this.expedition?.allowsDebug(p) === false))))
+        ) {
             a.sequences.set(id, r.seq)
             return this.send(p)
         }
@@ -295,7 +317,12 @@ export class AdventureEconomyReplication {
         const r = { floor: this.config.floor, seq: ++this.counter, action }
         if (this.authority) this.execute(p, r)
         else {
-            if (action.op === "bag" || action.op === "close" || (action.op === "use" && (action.id === "shop" || action.id.startsWith("recruit:")))) {
+            if (
+                action.op === "bag" ||
+                action.op === "debug" ||
+                action.op === "close" ||
+                (action.op === "use" && (action.id === "shop" || action.id.startsWith("recruit:")))
+            ) {
                 this.pending = true
                 this.halt(p, true)
             }
@@ -324,9 +351,14 @@ export class AdventureEconomyReplication {
         }
         this.halt(p, false)
     }
+    private saveWarning = ""
     tick(delta: number) {
         const a = this.authority
         if (!a) return
+        if (this.saveWarning) {
+            this.send(this.local, this.saveWarning)
+            this.saveWarning = ""
+        }
         this.interval += delta
         const check = this.interval >= 150
         if (check) this.interval = 0
@@ -336,12 +368,20 @@ export class AdventureEconomyReplication {
             if (
                 panel &&
                 (!p.unit.active ||
+                    (panel === "debug" && this.expedition?.allowsDebug(p) === false) ||
                     (panel === "recruit" && !this.formation?.nearby(p.unit)) ||
                     (panel === "shop" && !this.world.nearby(p.unit, "shop")))
             ) {
                 a.panels.delete(id)
                 a.revision++
-                this.send(p, !p.unit.active ? "" : panel === "recruit" ? "Você está longe do recruta." : "Você está longe do comerciante.")
+                this.send(
+                    p,
+                    !p.unit.active || panel === "debug"
+                        ? ""
+                        : panel === "recruit"
+                          ? "Você está longe do recruta."
+                          : "Você está longe do comerciante.",
+                )
                 continue
             }
             const last = this.sent.get(id)
@@ -350,6 +390,8 @@ export class AdventureEconomyReplication {
                 last &&
                 p.unit.active &&
                 (statKeys.some((k) => last.stats[k] !== p.unit[k]) ||
+                    last.hits.arcanist !== (p.unit.adventureCombat?.arcane.bonus ?? 0) ||
+                    [...p.unit.items].some((i) => last.hits[i.id] !== (i.expedition?.hits ?? 0)) ||
                     (panel &&
                         Array.from(this.formation?.npc.values() ?? []).some(({ unit }) =>
                             statKeys.some((k) => last.companions[unit.id]?.stats[k] !== unit[k]),
