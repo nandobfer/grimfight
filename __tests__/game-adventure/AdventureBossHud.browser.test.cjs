@@ -3,6 +3,58 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
+for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
+    process.env.EXPEDITION_PREVIEW = "1"
+    const [p] = await party(t, "touch-boss-group")
+    await p.evaluate(() => s.formation.configure("fill"))
+    await wait(p, () => s.formation.view.rows.length === 6)
+    await click(p, /Antessala/i)
+    await wait(p, () => s.geometry.interaction.near?.bounds.gate)
+    await p.keyboard.press("e")
+    await click(p, /^Enfrentar$/i)
+    await p.setViewportSize({ width: 320, height })
+    await wait(p, h => s.adventureHud.layout.w === 320 && s.adventureHud.layout.h === h && s.adventureHud.layout.battle, height)
+    await shot(p, `boss-group-320-${height}`)
+    const cards = await p.evaluate(() => {
+        const { zones, texts } = s.adventureHud.panel
+        return zones.filter(z => z.name.startsWith("party:")).map(r => {
+            const row = s.formation.view.rows.find(a => a.id === r.ally)
+            const bars = texts.filter(t => t.visible && t.text.endsWith("%)") && t.x >= r.x && t.x < r.x+r.width && t.y >= r.y && t.y < r.y+r.height)
+            return { expected: row.passive ? 1 : 2, bars: bars.map(t => ({ text: t.text, size: parseFloat(t.style.fontSize) * t.scaleX })) }
+        })
+    })
+    assert.equal(cards.length, 5)
+    for (const { bars, expected } of cards) {
+        assert.equal(bars.length, expected)
+        for (const bar of bars) assert.ok(bar.size >= 10, JSON.stringify(bar))
+    }
+    if (height <= 320) {
+        await p.evaluate(() => {
+            const king = s.expedition.king
+            king.takeDamage(king.health + king.shield + 1, h, "true")
+        })
+        await wait(p, () => s.expedition.flow.phase === "won" && s.adventureHud.panel.texts.some(t => t.visible && t.text.startsWith("Vitória!")))
+        await shot(p, `victory-group-320-${height}`)
+        const result = await p.evaluate(() => {
+            const { zones, texts } = s.adventureHud.panel
+            const message = texts.find(t => t.visible && t.text.startsWith("Vitória!"))
+            const bounds = message.getBounds()
+            const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "trait"].includes(z.name))
+            const overlaps = occupied.filter(r => bounds.right > r.x && bounds.left < r.x+r.width && bounds.bottom > r.y && bounds.top < r.y+r.height)
+            const feedback = s.adventureHud.inventory.feedback
+            const { x, y, width, height } = occupied.find(r => r.name === "interact")
+            return { button: { x, y, width, height }, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
+        })
+        const b = result.button
+        assert.ok(b.x >= 0 && b.y >= 0 && b.width > 0 && b.height > 0 && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
+        assert.match(result.text, /Escadaria ao norte/)
+        assert.equal(result.duplicate, false)
+        assert.equal(result.names.filter(n => n === "member").length, 5)
+        for (const name of ["move", "aim", "interact"]) assert.ok(result.names.includes(name))
+        assert.deepEqual(result.overlaps, [])
+    }
+})
+
 test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, "touch-boss")
@@ -26,7 +78,8 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     await shot(p, "boss-mobile")
     assert.match(await boss.innerText(), /\d+ \/ \d+/)
     const panel = await boss.boundingBox()
-    for (const counter of ['floor','health','gold'].map(key=>zone(p,key))) {
+    assert.equal(await zone(p, 'lives').innerText(), '1')
+    for (const counter of ['floor','lives','gold'].map(key=>zone(p,key))) {
         const r = await counter.boundingBox()
         assert.match(await counter.innerText(), /\d/)
         assert.ok(r.y + r.height <= panel.y && r.x >= 0 && r.x + r.width <= 390)

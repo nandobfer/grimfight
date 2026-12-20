@@ -55,6 +55,9 @@ export class AdventureInventoryHud {
     private height = 0
     private edgeTime = 0
     private feedbackTime = 0
+    dismissVictoryReward(message: string) {
+        if (this.feedback.visible && message.includes(this.feedback.text)) this.feedback.setVisible(false)
+    }
     private focus?: string
     private tipX = 0
     private tipY = 0

@@ -19,14 +19,17 @@ test("barra renderizada, evolução na ficha e checkpoint após falha", async (t
     const bar = await p.evaluate(async () => {
         const { requirement } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
         const r = s.adventureHud.layout.hero,
-            small = r.height < 80
-        const expected = ((r.width - Math.min(small ? 42 : 58, r.width * 0.26) - 19) * ec.formation.xp) / requirement(h.level)
+            small = r.height < 80,
+            tight = r.width < 155,
+            inset = tight ? 4 : (small ? 38 : 58) + 10,
+            row = Math.floor(r.height - (r.height >= 76 ? 7 : 5) + (r.height >= 76 ? 2 : 1))
+        const expected = ((r.width - inset - 5) * ec.formation.xp) / requirement(h.level)
         return new Promise((resolve) =>
             s.game.events.once("postrender", () => {
                 const canvas = s.game.canvas,
                     ctx = canvas.getContext("2d")
                 if (!ctx) return resolve({ expected })
-                const pixels = ctx.getImageData(r.x, r.y + (small ? 42 : 59), r.width, 1).data
+                const pixels = ctx.getImageData(r.x, r.y + row, r.width, 1).data
                 let width = 0
                 for (let i = 0; i < pixels.length; i += 4)
                     if (pixels[i] === 229 && pixels[i + 1] === 181 && pixels[i + 2] === 82) width++

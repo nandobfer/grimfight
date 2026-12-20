@@ -13,7 +13,7 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
     const initial = await counters()
     assert.deepEqual(
         initial,
-        await p.evaluate(() => [String(s.floor), `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)}`, String(ec.wallet.gold)]),
+        await p.evaluate(() => [String(s.floor), "1", String(ec.wallet.gold)]),
     )
     assert.equal(await p.evaluate(()=>s.adventureHud.panel.coins.filter(c=>c.visible&&c.anims.isPlaying).length), 1)
     await p.evaluate(() => {
@@ -26,8 +26,8 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
     })
     // The wallet publishes synchronously; health follows on the next scene update.
     await wait(p, () => s.adventureHud.panel.texts[2].text === "99" &&
-        s.adventureHud.panel.texts[1].text === `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)}`)
-    assert.notEqual((await counters())[1], initial[1])
+        s.adventureHud.panel.texts.some(t => t.visible && t.text === `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)} (50%)`))
+    assert.equal((await counters())[1], "1")
     await zone(p, "chest").click()
     await wait(p, () => ec.panel === "bag")
     const before = await zone(p, "bag:0").boundingBox()
