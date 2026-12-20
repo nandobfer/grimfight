@@ -21,7 +21,8 @@ import { AdventureEquipment, stats, projectStats } from "../../src/game/systems/
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { DISENGAGE_MS } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
-import { composition, rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
+import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
+import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 import { STERAK_THRESHOLD } from "../../src/game/systems/Items/completed/Sterak"
 import { RNG } from "../../src/game/tools/RNG"
 import { heroFactor } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
@@ -53,24 +54,35 @@ function setup(keys: string[]) {
     return { u, v, gear, state, list, advance }
 }
 
-it("Noble conserva o ouro do andar antes e depois da evolução por XP", () => {
+it.each([1, 4])("Noble ignora XP e aumenta o ouro só depois da vitória no andar %i", (floor) => {
     const { u, v, gear } = setup([])
     const npc = CharacterRegistry.create("arthas", u.scene, "npc:1")
     const gold = vi.fn()
-    Object.assign(u.scene, { floor: 1, addPlayerGold: gold })
-    const noble = composition([u.name, npc.name]).find((t) => t.name === "Noble")!
-    const team = { activeTraits: [noble], getChildren: () => [u, npc] }
+    Object.assign(u.scene, { floor, addPlayerGold: gold })
+    const flow = new AdventureExpedition()
+    const team = { activeTraits: [], getChildren: () => [u, npc] }
+    for (const unit of [u, npc]) Object.assign(unit, { team })
+    const apply = () => rebuild(u.team, [u, npc], gear, () => flow.bossesDefeated(floor))
+    const kills = (heroGold: number) => {
+        gold.mockClear()
+        u.emit("kill", v)
+        npc.emit("kill", v)
+        expect(gold.mock.calls).toEqual([[heroGold], [heroGold - 1]])
+    }
     const chance = vi.spyOn(RNG, "chance").mockReturnValue(0)
     try {
+        apply()
         for (const level of [1, 2, 3]) {
             u.setAdventureLevel(level, heroFactor(level))
-            for (const unit of [u, npc]) {
-                Object.assign(unit, { team })
-                gear.rebuild(unit)
-                unit.emit("kill", v)
-            }
+            gear.rebuild(u)
+            kills(floor + 1)
         }
-        expect(gold.mock.calls).toEqual([[2], [1], [2], [1], [2], [1]])
+        flow.phase = "battle"
+        kills(floor + 1)
+        expect(flow.resolve(true, false)).toBe("won")
+        kills(floor + 2)
+        apply()
+        kills(floor + 2)
     } finally {
         chance.mockRestore()
     }

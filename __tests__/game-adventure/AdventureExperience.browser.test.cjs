@@ -48,7 +48,18 @@ test("entrada e vitória nas duas rotas", async (t) => {
                 await shot(p, `rei-${branch}`)
                 await p.waitForFunction(() => journey.result, null, { timeout: 360000 })
                 const j = await p.evaluate(() => journey)
-                if (q) j.guest = await q.evaluate(() => ({ entry: journey.entry, total: ec.formation.total }))
+                if (q) {
+                    const { phase, level, xp, total } = j.result
+                    await q.waitForFunction(
+                        ({ phase, total }) => s.expedition.flow.phase === phase && ec.formation?.total === total,
+                        { phase, total },
+                    )
+                    j.guest = await q.evaluate(() => {
+                        const { level, xp, total } = ec.formation
+                        return { entry: journey.entry, result: { level, xp, total } }
+                    })
+                    assert.deepEqual(j.guest.result, { level, xp, total })
+                }
                 runs.push(j)
                 if (process.env.XP_RESULTS)
                     require("node:fs").writeFileSync(`${process.env.XP_RESULTS}-${branch}.json`, JSON.stringify(j, null, 2))

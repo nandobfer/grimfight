@@ -35,6 +35,9 @@ export type ExpeditionView = {
 }
 export class ExpeditionRuntime {
     private flow = new AdventureExpedition()
+    get bossesDefeated() {
+        return this.flow.bossesDefeated(this.config.floor)
+    }
     private readonly gate
     private readonly center
     private readonly king
@@ -412,7 +415,7 @@ export class ExpeditionRuntime {
             s = this.boss.strike,
             ch = this.channels.values().next().value
         const view: ExpeditionView = {
-            bossesDefeated: f.bossesDefeated(this.config.floor),
+            bossesDefeated: this.bossesDefeated,
             phase: f.phase,
             revision: f.revision,
             ready: f.vote?.ready.slice(),

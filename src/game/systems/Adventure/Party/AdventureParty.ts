@@ -226,7 +226,7 @@ export class AdventureParty {
         const units = [...this.humans.map((p) => p.unit as Character), ...[...this.npc.values()].map((n) => n.unit)]
         this.roster = this.names.join(",")
         this.traits = synergies(units.map((u) => u.name))
-        if (this.economy.authority) rebuild(this.game.playerTeam, units, this.economy.gear)
+        if (this.economy.authority) rebuild(this.game.playerTeam, units, this.economy.gear, () => this.economy.expedition?.bossesDefeated)
         else this.game.playerTeam.activeTraits = composition(units.map((u) => u.name)).filter((t) => t.activeStage)
         this.next = 0
     }
