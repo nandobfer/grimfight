@@ -65,6 +65,30 @@
     transform:none;
     font-size:12px;
 }
+/* In the short layout, leave the entire Phaser bag and its inspector to the right. */
+#app:has(canvas[data-compact-battle-bag]) :is(.adventure-hud.battling.browsing, .adventure-boss-browsing) {
+    box-sizing:border-box;
+    left:calc(var(--left) + 6px);
+    width:calc(100vw - var(--left) - var(--right) - 296px);
+    min-width:88px;
+    max-width:180px;
+    padding:4px;
+    transform:none;
+    font-size:11px;
+    overflow:auto;
+    overflow-wrap:anywhere;
+}
+#app:has(canvas[data-compact-battle-bag]) .adventure-boss-browsing {
+    top:calc(var(--top) + 54px);
+    max-height:96px;
+}
+#app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing {
+    top:calc(var(--top) + 156px);
+    max-height:calc(var(--usable) - 162px);
+    flex-direction:column;
+}
+#app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing > .MuiStack-root { flex-direction:column }
+#app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing :is(small, .party-body) { white-space:normal; max-width:100% }
 
 body {
     margin: 0;

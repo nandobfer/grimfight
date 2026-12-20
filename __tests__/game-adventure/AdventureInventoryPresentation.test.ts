@@ -56,6 +56,16 @@ it.each([
     }
 })
 
+it.each([390, 447, 459])("separa a lateral, os slots e a ficha em batalha com %i px úteis", (height) => {
+    const { bag, info, grid, compactBattle } = inventoryLayout(390, height, false, 0, true)
+    expect(compactBattle).toBe(true)
+    expect(bag.x).toBeGreaterThanOrEqual(100)
+    expect(info.x).toBe(bag.x)
+    expect(info.y).toBeGreaterThan(grid.y + grid.height)
+    expect(info.height).toBeGreaterThanOrEqual(110)
+    expect(info.y + info.height).toBeLessThanOrEqual(height)
+})
+
 it.each([460, 522, 539, 540])("reserva o topo da mochila com %i px úteis em retrato", (height) => {
     const { stacked, bag, info } = inventoryLayout(390, height, false, 0)
     expect(stacked).toBe(true)

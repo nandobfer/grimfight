@@ -29,6 +29,10 @@ Base de comparação: `0c98316d`. Os dois modos partem do mesmo menu. Em **Jogar
 
 [Mochila em 390 × 600](current/boss-safe-area.png). O teste `AdventureBossHud` simula margens superior de 44 px e inferior de 34 px e confirma os 522 px úteis no Phaser. Antes do ajuste, `elementFromPoint` encontrava uma `DIV` no centro do baú aberto. Depois, encontrou o canvas e o toque fechou a mochila durante a luta. O CSS acompanha a disposição escolhida pelo Phaser. Sem o Comerciante, a mochila pode usar a faixa abaixo dos painéis a partir de 460 px úteis.
 
+## Revisão 4 · Equipamento durante a batalha em 447 px úteis
+
+[Death Blade selecionada por toque](current/boss-gear-safe-area.png). `AdventureBossHud` usa 390 × 540 com margens de 59 e 34 px. Antes da correção, tocar no centro do primeiro equipamento deixava a seleção vazia. Com os painéis do chefe e do herói na lateral esquerda, o teste seleciona a cópia `blade`, verifica a abertura da ficha abaixo da grade e fecha a mochila pelo baú durante a batalha.
+
 ## Reprodução
 
 Use `pnpm install --frozen-lockfile` e `pnpm dev-nolog --port 18207 --host 127.0.0.1` em um terminal. Com Chromium e os binários do Playwright disponíveis, execute em outro terminal, na raiz do projeto:

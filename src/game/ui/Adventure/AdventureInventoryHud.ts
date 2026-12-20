@@ -160,7 +160,7 @@ export class AdventureInventoryHud {
             old?.formation !== v.formation &&
             (roster?.length !== v.formation?.rows.length || roster?.some((r, i) => r.id !== v.formation?.rows[i].id))
         const living = v.hp > 0
-        if (!old || old.phase !== v.phase || !!old.notice !== !!v.notice || old.hp > 0 !== living || changed) this.draw()
+        if (!old || old.phase !== v.phase || old.expedition?.phase !== v.expedition?.phase || !!old.notice !== !!v.notice || old.hp > 0 !== living || changed) this.draw()
     }
     private sync = (data: EconomyView) => {
         const m = this.model,
@@ -248,6 +248,7 @@ export class AdventureInventoryHud {
         this.feedback.setPosition(this.width / 2, this.height - 34).setScale(Math.min(1, (this.width - 20) / this.feedback.width))
         if (!open) {
             this.scene.game.canvas.removeAttribute("data-stacked-inventory")
+            this.scene.game.canvas.removeAttribute("data-compact-battle-bag")
             if (!this.icon.visible || this.opened) this.cancel()
             if (!available) {
                 this.stopFlight()
@@ -266,7 +267,8 @@ export class AdventureInventoryHud {
             this.panel = new AdventureInventoryPanel(this.scene, this.root)
             this.root.sendToBack(this.panel.root)
         }
-        const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll))
+        const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll, v.expedition?.phase === "battle"))
+        this.scene.game.canvas.toggleAttribute("data-compact-battle-bag", l.compactBattle)
         this.scene.game.canvas.toggleAttribute("data-stacked-inventory", l.stacked)
         m.scroll = l.first
         this.panel.draw(l, m, v, this.send)
@@ -491,6 +493,7 @@ export class AdventureInventoryHud {
     }
     dispose() {
         this.scene.game.canvas.removeAttribute("data-stacked-inventory")
+        this.scene.game.canvas.removeAttribute("data-compact-battle-bag")
         this.abort.abort()
         this.cancel()
         this.stopFlight()
