@@ -398,7 +398,7 @@ for (const floor of [5, 10]) {
             }
         }, floor)
         const dialog = page.getByRole("dialog")
-        const rerolls = dialog.getByRole("button", { name: "", exact: true })
+        const rerolls = dialog.getByRole("button", { name: /^Trocar melhoria:/ })
         await dialog.waitFor()
         if (floor === 5) await rerolls.first().click()
         const displayed = await dialog.innerText()

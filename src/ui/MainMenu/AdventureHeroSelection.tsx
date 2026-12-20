@@ -14,12 +14,21 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     const [, refresh] = useReducer((n) => n + 1, 0)
     const [code, setCode] = useState("")
     const [copy, setCopy] = useState("")
+    const [online,setOnline] = useState(navigator.onLine)
+    useEffect(()=>{
+        const update=()=>setOnline(navigator.onLine)
+        window.addEventListener('online',update)
+        window.addEventListener('offline',update)
+        return ()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)}
+    },[])
     useEffect(() => {
         let cancelled = false
         s.changed = refresh
         queueMicrotask(() => {
             if (!cancelled && location.hash.startsWith("#aventura=")) {
-                s.connect(location.hash.slice(10))
+                const invite=location.hash.slice(10)
+                setCode(invite)
+                if (navigator.onLine) s.connect(invite)
                 history.replaceState(null, "", location.pathname + location.search)
             }
         })
@@ -41,7 +50,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         }
     }
     return (
-        <Stack spacing={1.25} alignItems="center" textAlign="center" width="100%">
+        <Stack spacing={1.25} alignItems="center" textAlign="center" width="100%" sx={{'& > .MuiStack-root':{flexWrap:'wrap',justifyContent:'center',rowGap:1},'& button[aria-pressed]':{minWidth:140},overflowWrap:'anywhere'}}>
             <Typography variant="h5">Aventura · Escolha seu herói</Typography>
             <Stack direction="row" alignItems="center" spacing={1}>
                 <img src="/assets/arenas/previews/dark-dungeon/classic.webp" width={76} alt="" />
@@ -123,11 +132,11 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                         </>
                     ) : (
                         <>
-                            <Button disabled={s.busy} variant="outlined" onClick={() => s.connect()}>
+                            <Button disabled={!online || s.busy} variant="outlined" onClick={() => s.connect()}>
                                 Convidar amigos
                             </Button>
                             <TextField label="Código da sala" size="small" value={code} onChange={(e) => setCode(e.target.value)} />
-                            <Button disabled={s.busy} onClick={() => s.connect(code)}>
+                            <Button disabled={!online || s.busy} onClick={() => s.connect(code)}>
                                 Entrar com código
                             </Button>
                         </>
@@ -140,7 +149,9 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                     {s.status}
                 </Typography>
             )}
-            <small>WASD ou setas para mover · Mire com o mouse para atacar · E ou clique para abrir portas</small>
+            {!online && <strong role="status">O modo cooperativo precisa de conexão com a internet.</strong>}
+            <small className="touch-help">Mova com o direcional esquerdo, mire com o direito e toque na ação para abrir portas.</small>
+            <small className="mouse-help">WASD ou setas para mover · Mire com o mouse para atacar · E ou clique para abrir portas</small>
             <Stack direction="row" spacing={2}>
                 <Button onClick={back}>Voltar</Button>
                 {s.host ? (

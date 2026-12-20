@@ -27,11 +27,16 @@ test('same team at all caps, defeat replay and boss progression via Continue', a
         })
         await p.getByRole('button',{name:'Continuar'}).click()
         await p.waitForFunction(()=>window.scene?.canPrepare(),null,{timeout:60000})
-        await p.locator('#arena-store').waitFor()
+        await p.getByRole('button',{name:'Open menu'}).waitFor()
         assert.equal(await p.evaluate(()=>scene.arena.definition.id),size)
     }
     const fight = async () => {
-        await p.getByRole('button',{name:/^fight$/i}).click()
+        const point = await p.evaluate(async()=>{
+            const {canvasToClient}=await import('/src/game/systems/Arena/ArenaProjection.ts')
+            const [x,y]=scene.preparation.controlCenter('fight')
+            return canvasToClient({x,y},scene.game.canvas.getBoundingClientRect(),scene.scale.width,scene.scale.height)
+        })
+        await p.touchscreen.tap(point.x,point.y)
         await p.waitForFunction(()=>scene.state==='fighting')
         await p.waitForFunction(()=>scene.canPrepare(),null,{timeout:90000})
     }

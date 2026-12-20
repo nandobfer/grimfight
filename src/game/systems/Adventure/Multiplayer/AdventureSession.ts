@@ -37,6 +37,7 @@ export class AdventureSession {
         this.net?.send(kind, data, this.lobby.attempt, fast, to)
     }
     connect(input?: string) {
+        if (globalThis.navigator?.onLine === false) return
         if (this.busy || this.net) return
         const room = input === undefined ? nonce() : invite(input)
         if (!room) {

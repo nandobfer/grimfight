@@ -109,7 +109,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         runtimeRgba: number
     }
     const pages = load.atlas.mock.calls.map(([, path]) => String(path)).filter(path => path.startsWith("particles/rig/"))
-    expect(pages.sort()).toEqual(Object.keys(inventory).map(id => `particles/rig/${id}.png`).sort())
+    expect(pages.sort()).toEqual(Object.keys(inventory).map(id => `particles/rig/${id}.png?v=dev`).sort())
     expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
     const fireBytes = Object.values(fireVisuals).reduce((sum,{id}) => sum + inventory[id].w * inventory[id].h * 4,0)
     expect(fireBytes).toBeLessThanOrEqual(30 * 1024 ** 2)
@@ -146,7 +146,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(artifactVisuals).map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
-            ["atlas", key, `particles/rig/${id}.png`, `particles/rig/${id}.json`],
+            ["atlas", key, `particles/rig/${id}.png?v=dev`, `particles/rig/${id}.json?v=dev`],
         ])
         cached.add(key)
     }

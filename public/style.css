@@ -1,4 +1,41 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+:root {
+    --top: env(safe-area-inset-top, 0px);
+    --bottom: env(safe-area-inset-bottom, 0px);
+    --left: env(safe-area-inset-left, 0px);
+    --right: env(safe-area-inset-right, 0px);
+    --height: 100vh;
+    --usable: calc(var(--height) - var(--top) - var(--bottom));
+}
+@supports (height:100dvh) { :root { --height:100dvh } }
+.splash { display:grid; place-items:center; background:radial-gradient(#431428,#0b0712 60%); height:var(--height) }
+#game-container { width:100%; height:100% }
+.MuiDialog-container { padding:var(--top) var(--right) var(--bottom) var(--left); box-sizing:border-box }
+.rotate-tip, .touch-controls, .touch-help { display:none }
+@media (any-pointer:coarse) and (orientation:portrait) { .rotate-tip { display:block; text-align:center } }
+@media (any-pointer:coarse) {
+    .touch-help { display:block }
+    .mouse-help { display:none }
+    .touch-controls {
+        display:block; position:fixed; inset:var(--top) var(--right) var(--bottom) var(--left);
+        pointer-events:none; --pad:clamp(76px,min(30vw,31dvh),144px); --edge:clamp(10px,4vmin,32px);
+    }
+    .stick,.touch-controls button { pointer-events:auto; position:absolute; touch-action:none; user-select:none; -webkit-touch-callout:none }
+    .stick { bottom:var(--edge); width:var(--pad); height:var(--pad); display:grid; place-items:center;
+        border:2px solid #deaa6088; border-radius:50%; background:radial-gradient(#170c1c88,#0b071288 65%,#8a573d99);
+        box-shadow:inset 0 0 0 4px #190e17bb,0 3px 8px #0008; }
+    .stick:active { border-color:#ffd489 }
+    .stick::after { content:''; width:36%; aspect-ratio:1; border:2px solid #ffda92; border-radius:50%;
+        background:radial-gradient(at 40% 30%,#ffc373dd,#8c4236cc 62%,#1a0d17); transform:var(--knob,none) }
+    .move { left:var(--edge) }
+    .aim { right:var(--edge) }
+    .aim::before { content:''; position:absolute; inset:12%; border:1px dashed #ffda9299; border-radius:50% }
+    .touch-controls button { bottom:calc(var(--pad) + var(--edge) + 10px); right:var(--edge); min-height:44px }
+}
+@media (max-height:420px) or (max-width:520px) {
+    .adventure-hud.MuiPaper-root { padding:4px; font-size:11px; max-width:55vw; display:block }
+    .adventure-hud > .MuiStack-root > :first-child { display:none }
+    .adventure-hud > .MuiStack-root > :last-child { min-width:0; margin:0 }
+}
 
 body {
     margin: 0;
@@ -10,7 +47,9 @@ body {
 
 #app {
     width: 100%;
-    height: 100vh;
+    height: var(--usable);
+    width: calc(100% - var(--left) - var(--right));
+    margin: var(--top) var(--right) var(--bottom) var(--left);
     overflow: hidden;
     display: flex;
     justify-content: center;

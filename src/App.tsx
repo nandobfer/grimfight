@@ -5,14 +5,15 @@ import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
 import { AdventureUi } from './ui/Adventure/AdventureUi'
-import { PreviewPage } from "./preview/PreviewPage"
+import { lazy, Suspense } from 'react'
+const PreviewPage = lazy(() => import('./preview/PreviewPage').then(m => ({default:m.PreviewPage})))
 import { isPreviewRoute } from "./preview/previewRoute"
 
 type AppState = "menu" | "loading" | "playing" | "save-failed" | "heroes"
 
 function App() {
     if (isPreviewRoute(window.location.pathname)) {
-        return <PreviewPage />
+        return <Suspense fallback={null}><PreviewPage /></Suspense>
     }
 
     return <GameApp />
@@ -38,16 +39,23 @@ function GameApp() {
             setAppState((current) => (current === "loading" ? "playing" : current))
         }
         const saveFailed = () => setAppState("save-failed")
+        const loadFailed = () => {
+            if (launch.kind === 'adventure') launch.session?.close()
+            setAppState('menu')
+            notify('Falha ao carregar arquivos. Confira a conexão e tente novamente.')
+        }
+        EventBus.on('load-failed', loadFailed)
         EventBus.on("run-save-failed", saveFailed)
         EventBus.on("quit-to-menu", quitToMenu)
         EventBus.on("game-ready", finishLoading)
 
         return () => {
             EventBus.off("run-save-failed", saveFailed)
+            EventBus.off('load-failed', loadFailed)
             EventBus.off("quit-to-menu", quitToMenu)
             EventBus.off("game-ready", finishLoading)
         }
-    }, [])
+    }, [launch])
 
     return (
         <div id="app" onDragOver={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>

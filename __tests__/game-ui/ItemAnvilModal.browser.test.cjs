@@ -50,7 +50,7 @@ test('rerolled anvil keeps its cards and delivers the selected artifact once', a
         window.scene.handleAugmentsFloor()
     })
     const dialog = page.getByRole('dialog')
-    await dialog.getByRole('button', { name: '', exact: true }).first().click()
+    await dialog.getByRole('button', { name: /^Trocar melhoria: colossus$/i }).tap()
     await dialog.getByRole('button', { name: /^anvil\b/i }).click()
     const cards = dialog.getByRole('button')
     async function readCards() {

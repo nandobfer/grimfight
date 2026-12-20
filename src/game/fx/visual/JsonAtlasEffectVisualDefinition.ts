@@ -1,3 +1,4 @@
+import { versionRuntimeAsset } from '../../creature/visual/runtimeAssetUrl'
 import { EffectVisualDefinition, type EffectAnimationConfig } from "./EffectVisualDefinition"
 
 interface Atlas {
@@ -15,9 +16,13 @@ export class JsonAtlasEffectVisualDefinition extends EffectVisualDefinition {
         super()
         this.firstFrame = `${id}-0`
     }
-    override preload(scene: Phaser.Scene) {
+    get paths() {
         const base = `particles/rig/${this.id}`
-        if (!scene.textures.exists(this.textureKey)) scene.load.atlas(this.textureKey, base + ".png", base + ".json")
+        return [base + '.png', base + '.json'] as const
+    }
+    override preload(scene: Phaser.Scene) {
+        const [png,json] = this.paths
+        if (!scene.textures.exists(this.textureKey)) scene.load.atlas(this.textureKey, versionRuntimeAsset(png), versionRuntimeAsset(json))
     }
     atlas(textures: Phaser.Textures.TextureManager) {
         const texture = textures.get(this.textureKey)

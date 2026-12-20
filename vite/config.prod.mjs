@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { assetPreviewManifest } from './assetPreviewManifest.mjs';
+import { pwaInventory } from './pwaInventory.mjs'
+const version = Date.now().toString(36)
 
 const phasermsg = () => {
     return {
@@ -19,13 +21,14 @@ const phasermsg = () => {
 }
 
 export default defineConfig({
-    base: './',
+    base: '/',
     define: {
-        __ASSET_VERSION__: JSON.stringify(`${Date.now().toString(36)}`),
+        __ASSET_VERSION__: JSON.stringify(version),
     },
     plugins: [
         react(),
         assetPreviewManifest(),
+        pwaInventory(version),
         phasermsg()
     ],
     logLevel: 'warning',

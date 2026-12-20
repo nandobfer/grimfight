@@ -2,6 +2,9 @@ import type { ArenaGeometry } from "./ArenaGeometry"
 import type { BoardPoint } from "../../creature/character/BoardPlacement"
 
 type Rect = { width: number; height: number; left: number; top: number }
+export function clientToCanvas(point: Pick<MouseEvent,'clientX'|'clientY'>, rect: Rect, width: number, height: number) {
+    return { x: (point.clientX - rect.left) * width / rect.width, y: (point.clientY - rect.top) * height / rect.height }
+}
 export function canvasToClient(point: BoardPoint, rect: Rect, width: number, height: number) {
     return { x: rect.left + (point.x * rect.width) / width, y: rect.top + (point.y * rect.height) / height }
 }
