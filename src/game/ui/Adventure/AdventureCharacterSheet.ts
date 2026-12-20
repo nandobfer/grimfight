@@ -8,6 +8,8 @@ import { abilityState } from "../../systems/Adventure/AdventureCharacterPresenta
 import type { AdventureView, Rect } from "../../systems/Adventure/AdventureTypes"
 import { memberships, synergies } from "../../systems/Adventure/Party/AdventureTraits"
 import { candidates, capacity } from "../../systems/Adventure/Party/AdventureRecruitment"
+import { companionLevel, requirement } from '../../systems/Adventure/Expedition/AdventureExperience'
+import { adventureSheet } from '../../systems/Adventure/AdventureCharacterPresentation'
 import { economy } from "../../systems/Adventure/Economy/AdventureEconomyBalance"
 import { CharacterRegistry } from "../../creature/CharacterRegistry"
 import { EventBus } from "../../tools/EventBus"
@@ -133,11 +135,11 @@ export class AdventureCharacterSheet extends AdventurePanel {
         const ability = `${d.ability} · ${abilityState(d, mana, stats.maxMana)}`
         const center = x + w / 2,
             side = Math.min(270, w * 0.32),
-            size = wide ? 212 : short ? 77 : 114
+            size = wide ? 192 : short ? 77 : 114
         if (wide) this.label("C H A R A C T E R", center, y + 30, 18, gold, 220, true)
         this.body(row.name, rect(wide ? center - size / 2 : x + 12, y + 61, size, size))
         const cx = wide ? center : x + size + 25 + (w - size - 40) / 2,
-            cy = y + (wide ? 300 : 73),
+            cy = y + (wide ? 268 : 64),
             cw = wide ? 222 : w - size - 44
         this.label((wide ? "" : "Character · ") + title, cx, cy, wide ? 21 : 16, gold, cw, true)
         this.label(row.state, cx, cy + 21, 12, muted, cw, true)
@@ -145,8 +147,19 @@ export class AdventureCharacterSheet extends AdventurePanel {
         this.label(`${hp} / ${Math.ceil(stats.maxHealth)}${shield ? " + " + shield : ""}`, cx, cy + 41, 12, "#fff", cw, true)
         if (!d.passive) meter(this, rect(cx - cw / 2, cy + 51, cw, 15), mana, stats.maxMana, 0, 0x24579c)
         this.label(d.passive ? ability : `${mana} / ${stats.maxMana}`, cx, cy + 58, 12, "#fff", cw, true)
+        const progress = m.data.formation
+        const npc = progress?.members.find(n => `npc:${n.serial}` === row.id)
+        if (progress) {
+            const { level, xp } = progress, needed = requirement(level)
+            const info = npc ? `Grupo: ${xp}/${needed} XP · Desde ingresso: ${npc.earned}` : `XP: ${xp}/${needed} · Faltam ${needed - xp}`
+            this.label(info, cx, cy + 76, 12, gold, cw, true)
+            if (npc) {
+                const rule = v.config.floor === 1 ? 'Nv. 1 neste andar · Depois, grupo − 1' : `Grupo − 1 · Próximo no Nv. ${row.level + 2} do grupo`
+                this.label(rule, cx, cy + 92, 12, cream, cw, true)
+            }
+        }
         const tabs = ["Atributos", "Habilidade", "Itens", "Traits"],
-            ty = y + (short ? 149 : 188)
+            ty = y + (short ? 168 : 188)
         if (!wide)
             tabs.forEach((t, i) => {
                 const b = rect(x + 10 + (i * (w - 16)) / 4, ty, (w - 16) / 4 - 4, 32)
@@ -257,14 +270,14 @@ export class AdventureCharacterSheet extends AdventurePanel {
             npcs = rows.filter((a) => !a.human),
             full = rows.length >= capacity
         const def = CharacterRegistry.definition(offer),
-            s = def.sheet(rows[0].level - 1)
+            s = adventureSheet(def, companionLevel(data.formation!.level, v.config.floor))
         const after = synergies([...rows.filter((a) => a !== removed).map((a) => a.name), offer])
         const reasons = candidates(
             rows.filter((a) => a.human).map((a) => a.name),
             memberships,
         ).find((c) => c.name === offer)?.reasons
         const lines = [
-            `[primary.main:${s.abilityName}] · ${def.describe(s.level)}`,
+            `[primary.main:${s.abilityName}] · ${def.ctor.describeAbility(s)}`,
             reasons?.map((t) => `${t.name} com ${t.heroes.join(" e ")}`).join(" · "),
         ]
         if (rows.some((a) => a.name === offer)) lines.push("Cópias não aumentam a contagem de sinergias.")

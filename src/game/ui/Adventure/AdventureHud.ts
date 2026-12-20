@@ -10,6 +10,7 @@ import { hudLayout } from "../../systems/Adventure/AdventureHudLayout"
 import { abilityState } from "../../systems/Adventure/AdventureCharacterPresentation"
 import { AdventureHudPointer } from "./AdventureHudPointer"
 import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
+import { requirement } from '../../systems/Adventure/Expedition/AdventureExperience'
 import { AdventurePanel, cream, gold, muted, type Zone } from "./AdventurePanel"
 import type { AdventureInventoryHud } from "./AdventureInventoryHud"
 
@@ -87,6 +88,7 @@ export class AdventureHud {
         EventBus.on("adventure-economy", this.draw)
         EventBus.on("adventure-restart", this.askRestart)
         scene.events.on("postupdate", this.anchor)
+        scene.events.on('experience-gained', this.gain)
         scene.scale.on("resize", this.draw)
     }
     private askRestart = () => this.request("restart")
@@ -152,7 +154,19 @@ export class AdventureHud {
         this.view = v
         this.draw()
     }
+    private gained = 0
+    private attained = 0
+    private until = 0
+    private gain = (amount: number, level: number) => {
+        this.gained += amount
+        this.attained = level || this.attained
+        this.until = this.scene.time.now + 1350
+    }
     private anchor = () => {
+        if (this.gained && this.scene.time.now >= this.until) {
+            this.gained = this.attained = 0
+            this.draw()
+        }
         const c = this.scene.cameras.main
         for (const root of [this.root, this.shade])
             root.setScale(1 / c.zoom).setPosition((c.width / 2) * (1 - 1 / c.zoom), (c.height / 2) * (1 - 1 / c.zoom))
@@ -292,9 +306,15 @@ export class AdventureHud {
         const x = r.x + size + 12,
             width = r.width - size - 19
         p.label(title, x, r.y + 14, small ? 13 : 16, gold, width)
-        meter(p, rect(x, r.y + (small ? 24 : 30), width, small ? 9 : 14), v.hp, v.max, v.shield)
-        if (!d.details.passive) meter(p, rect(x, r.y + (small ? 35 : 47), width, small ? 6 : 12), v.mana, v.capacity, 0, 0x3882d9)
-        p.label(width < 128 ? state : `${v.ability} · ${state}`, x, r.y + r.height - 11, small ? 11 : 13, cream, width)
+        meter(p, rect(x, r.y + (small ? 22 : 27), width, small ? 8 : 13), v.hp, v.max, v.shield)
+        if (!d.details.passive) meter(p, rect(x, r.y + (small ? 32 : 42), width, small ? 6 : 11), v.mana, v.capacity, 0, 0x3882d9)
+        if (d.formation) {
+            const { xp, level } = d.formation
+            meter(p, rect(x, r.y + (small ? 40 : 56), width, small ? 4 : 6), xp, requirement(level), 0, 0xe5b552)
+            zone.hint += ` · XP ${xp}/${requirement(level)}`
+        }
+        const notice = `+${this.gained} XP` + (this.attained ? ` · Nível ${this.attained}!` : '')
+        p.label(this.gained ? notice : width < 128 ? state : `${v.ability} · ${state}`, x, r.y + r.height - 11, small ? 11 : 13, this.gained ? gold : cream, width)
         if (e?.phase === "battle") {
             p.frame("boss", b)
             const cx = b.x + b.width / 2,
@@ -404,6 +424,7 @@ export class AdventureHud {
         this.input.navigate = undefined
         this.pointer.dispose()
         this.scene.events.off("postupdate", this.anchor)
+        this.scene.events.off('experience-gained', this.gain)
         this.scene.scale.off("resize", this.draw)
         EventBus.off("adventure-view", this.sync)
         EventBus.off("adventure-economy", this.draw)

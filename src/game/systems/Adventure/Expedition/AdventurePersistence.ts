@@ -5,9 +5,11 @@ import type { Catalog } from "../Economy/AdventureLoot"
 import { companions, type Companion } from "../Party/AdventureRecruitment"
 import { nonce } from "../Multiplayer/AdventureLobby"
 
-export type Recruit = { name: Companion; serial: number; owner: Pilot; equipped?: Wallet["equipped"] }
+import { entryProgress, validExperience, type Experience } from './AdventureExperience'
+export type Recruit = { name: Companion; serial: number; owner: Pilot; earned?: number; equipped?: Wallet["equipped"] }
 export type Seat = { hero: Pilot; token: string; wallet: Wallet }
 export type Save = {
+    experience?: Experience
     version: 1
     generator: 1
     id: string
@@ -41,6 +43,7 @@ export function validate(s: Save, catalog: Catalog) {
         s.version !== 1 ||
         s.generator !== 1 ||
         !valid(s.config) ||
+        (s.experience !== undefined && !validExperience(s.experience)) ||
         !Number.isSafeInteger(s.config.floor + 1) ||
         !Number.isSafeInteger(s.revision) ||
         s.revision < 1 ||
@@ -59,6 +62,7 @@ export function validate(s: Save, catalog: Catalog) {
                 !Number.isSafeInteger(m.serial) ||
                 m.serial < 1 ||
                 m.serial > 100000 ||
+                (m.earned !== undefined && (!Number.isSafeInteger(m.earned) || m.earned < 0 || m.earned > (s.experience?.total ?? 0))) ||
                 !s.seats.some((p) => p.hero === m.owner),
         )
     )
@@ -149,8 +153,9 @@ export class AdventureRoster {
         ;(storage ?? new AdventurePersistence(catalog)).write(saved, next)
         this.saved = next
     }
-    snapshot(config: Config, members: Recruit[]): Save {
+    snapshot(config: Config, members: Recruit[], experience = entryProgress(this.saved)): Save {
         return {
+            experience: { ...experience },
             version: 1,
             generator: 1,
             id: this.id,

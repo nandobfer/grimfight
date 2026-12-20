@@ -1,7 +1,7 @@
 import { rect, type inventoryLayout } from "./Economy/AdventureInventoryLayout"
 export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnType<typeof inventoryLayout>, shop = false) {
     const tiny = w < 620,
-        narrow = w < 940,
+        narrow = w < 940 || (battle && w < 1080),
         short = h < 480,
         stacked = bag?.stacked
     const top = narrow || bag ? 50 : 8

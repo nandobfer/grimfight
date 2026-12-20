@@ -5,6 +5,7 @@ import { AdventureRoster, AdventurePersistence, previewMode } from "../systems/A
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { ExpeditionRuntime } from "../systems/Adventure/Expedition/ExpeditionRuntime"
 import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
+import { entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
@@ -178,7 +179,8 @@ export class AdventureScene extends Game {
             const name = session?.lobby.shared ? ["laherce", "vania", "megumin"][m.slot - 1] : m.hero!
             const u = CharacterRegistry.create(name, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
             this.playerTeam.addCombatant(u)
-            u.setAdventureLevel(this.floor + 1, heroFactor(this.floor + 1))
+            const { level } = entryProgress(saved)
+            u.setAdventureLevel(level, heroFactor(level))
             this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
             const p = new Participant(u, name === "vania" ? "laherce" : (name as Pilot), encounter, this.sight, m.hero!)
             this.party.push(p)
@@ -200,6 +202,7 @@ export class AdventureScene extends Game {
         this.formation = new AdventureParty(this, this.party, this.nav, this.sight, this.settings, this.economy, session)
         const definitions = MonsterRegistry.normalDefinitions()
         const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
+        const sources: SourceXP[] = []
         for (const plan of encounters(map, this.settings, definitions)) {
             const group = new AdventureEnemySimulation()
             this.groups.push(group)
@@ -208,12 +211,15 @@ export class AdventureScene extends Game {
                 scaleEnemy(enemy, this.floor, this.party.length, this.roster.saved?.members.length ?? 0)
                 enemy.id = this.encounter.id + ":enemy:" + member.id
                 this.enemyTeam.add(enemy)
-                this.economy.register(enemy, member.id, definitions.find((d) => d.name === member.name)!.challengeRating > reference)
+                const strong = definitions.find((d) => d.name === member.name)!.challengeRating > reference
+                this.economy.register(enemy, member.id, strong)
+                sources.push({ id: member.id, strong })
                 this.spawn(enemy, member.origin.x, member.origin.y)
                 enemy.disableInteractive()
                 enemy.control = new AdventureEnemy(enemy, this.encounter, this.hero, this.nav, member, group, this.defenders)
             }
         }
+        if (this.economy.authority) this.formation.experience.prepare(this.floor, sources)
         this.expedition = new ExpeditionRuntime(this, this.settings, this.nav, this.formation, this.economy, session, this.roster, (config) => {
             this.settings = config
             if (session) {
@@ -405,6 +411,7 @@ export class AdventureScene extends Game {
     // Arcade commits the sprite position in postupdate. The effective range
     // already includes any character scaling, so the ring stays at world scale.
     private syncIndicators = () => {
+        this.formation.flushExperience()
         this.reveal()
         this.economy.world.draw(this.living)
         this.formation.recruit.draw(this.living)

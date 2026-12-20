@@ -76,7 +76,7 @@ test("estabilidade em trocas repetidas de andar", async (t) => {
             assert.equal(state.atlases, 1)
             assert.ok(state.masks > 0 && state.lights > 0)
         }
-        assert.equal(state.level, floor + 1)
+        assert.equal(state.level, 1, 'preview floor jumps grant no XP')
         assert.equal(state.companions, 5)
         assert.ok(Number.isFinite(state.max) && state.max > 0)
     }

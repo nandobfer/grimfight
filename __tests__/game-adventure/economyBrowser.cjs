@@ -61,6 +61,7 @@ async function party(t, name, coop = false, hero) {
     await click(a, "Jogar")
     await click(a, "Aventura")
     if(hero)await click(a,new RegExp(hero,'i'))
+    if (process.env.DUNGEON_SIZE) await click(a, process.env.DUNGEON_SIZE)
     await a.getByLabel("Seed", { exact: true }).fill(process.env.DUNGEON_SEED || (coop ? "182" : "42"))
     const pages = [a]
     if (coop) {

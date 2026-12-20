@@ -14,6 +14,11 @@ it("reserves map shortcuts exclusively during play and restores the upper layer"
     for (const layer of ["character", "shop", "bag", "world"] as const) expect(command(layer, "KeyC")).toBe("character")
     for (const layer of ["confirm", "character", "map", "ready"] as const) expect(command(layer, "Escape")).toBe(layer)
 })
+it.each([940,960,1024,1080,1366])('keeps the boss clear of the counters at width %i', w => {
+    const { boss } = hudLayout(w, 600, true)
+    expect(boss.y > 42 || boss.x + boss.width < w - 356).toBe(true)
+})
+
 it.each([320, 325, 327, 390])("keeps the closed-bag boss clear of the minimap at width %i", (width) => {
     const { boss, map, aim } = hudLayout(width, 568, true)
     expect(boss.x + boss.width < map.x || boss.y + boss.height < map.y).toBe(true)

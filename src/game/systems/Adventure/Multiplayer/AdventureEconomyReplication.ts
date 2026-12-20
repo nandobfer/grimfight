@@ -106,6 +106,7 @@ export class AdventureEconomyReplication {
             for (const p of party) this.gear.sync(p.unit, this.authority.players.get(p.encounter.playerId)!.equipped)
             this.lifetime.on(game.enemyTeam, "died", (u: Creature) => {
                 const source = this.sources.get(u)
+                if (source && !u.active && u.health <= 0 && !u.master && !u.isClone) this.formation?.defeated(source.id)
                 if (source && this.authority!.reward(source.source, source.id, this.access(u))) this.broadcast()
             })
         }
@@ -178,6 +179,9 @@ export class AdventureEconomyReplication {
                 else u[k] = s.stats[k]
             }
         }
+        const previous = this.current?.formation
+        if (!s.full && previous && s.formation && s.formation.total > previous.total)
+            this.game.events.emit('experience-gained', s.formation.total - previous.total, s.formation.level > previous.level ? s.formation.level : 0)
         const gain = s.wallet.gold - (this.current?.wallet.gold ?? s.wallet.gold)
         if (!s.full && s.share === undefined && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
         if (s.share !== undefined) s.message = `+${s.share} ouro`

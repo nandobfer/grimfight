@@ -6,7 +6,7 @@ import type { Config } from "./Dungeon/DungeonGenerator"
 export type Launch =
     RunLaunch | { kind: "adventure"; hero: Pilot; config: Config; roster?:import('./Expedition/AdventurePersistence').AdventureRoster; session?: import("./Multiplayer/AdventureSession").AdventureSession }
 export const training = {
-    level: 2,
+    level: 1,
     speedFactor: 1.8,
     halfLife: 90,
     detection: 320,

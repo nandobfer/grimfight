@@ -11,6 +11,8 @@ import type { Launch } from "../../game/systems/Adventure/AdventureTypes"
 import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
+import { entryProgress } from '../../game/systems/Adventure/Expedition/AdventureExperience'
+import { adventureSheet } from '../../game/systems/Adventure/AdventureCharacterPresentation'
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
     const [checkpoint, setCheckpoint] = useState(() => {
         try {
@@ -41,6 +43,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         s.start()
     }
     const preview = new URLSearchParams(location.search).get("preview") === "party"
+    const level = s.roster.saved ? entryProgress(s.roster.saved).level : training.level
     useEffect(() => {
         if (preview && new URLSearchParams(location.search).has("shared")) s.lobby.shared = true
     }, [preview, s])
@@ -106,7 +109,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 ) : (
                     <Stack>
                         <strong>
-                            Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor}
+                            Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor} · Nv. {entryProgress(checkpoint).level}
                         </strong>
                         <small>
                             Dark Dungeon · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
@@ -180,7 +183,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                         }}
                     >
                         <AdventureHeroPreview hero={hero} />
-                        {hero[0].toUpperCase() + hero.slice(1)} · Nv. {training.level}
+                        {hero[0].toUpperCase() + hero.slice(1)} · Nv. {level}
                         <Typography variant="caption">
                             {l.members.some((m) => m.hero === hero && m.id !== s.id)
                                 ? `Reservado · J${l.members.find((m) => m.hero === hero)?.slot}`
@@ -191,7 +194,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 ))}
             </Stack>
             <Typography component="div">
-                {chosen ? renderDescription(CharacterRegistry.definition(chosen).describe(training.level)) : "Selecione um herói disponível."}
+                {chosen ? renderDescription(CharacterRegistry.definition(chosen).ctor.describeAbility(adventureSheet(CharacterRegistry.definition(chosen), level))) : "Selecione um herói disponível."}
             </Typography>
             <Stack direction="row" spacing={2} alignItems="center">
                 <strong>Grupo · {l.members.length}/3</strong>
