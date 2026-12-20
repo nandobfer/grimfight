@@ -1,0 +1,384 @@
+import type { Game } from "../../../scenes/Game"
+import { CharacterRegistry } from "../../../creature/CharacterRegistry"
+import type { Character } from "../../../creature/character/Character"
+import type { Creature } from "../../../creature/Creature"
+import { Dot } from "../../../objects/StatusEffect/Dot"
+import { bodyExtentsOf } from "../../Movement/ArenaBounds"
+import { EventBus } from "../../../tools/EventBus"
+import { Lifetime } from "../../../tools/Lifetime"
+import type { Participant } from "../Multiplayer/AdventureReplication"
+import type { AdventureSession } from "../Multiplayer/AdventureSession"
+import type { AdventureEconomyReplication } from "../Multiplayer/AdventureEconomyReplication"
+import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
+import { distance, type DungeonNavigation } from "../Dungeon/DungeonNavigation"
+import { DungeonRecruit } from "../Dungeon/DungeonRecruit"
+import { tile, world, type Config } from "../Dungeon/DungeonGenerator"
+import { AdventureCompanion } from "./AdventureCompanion"
+import type { Point } from "../AdventureTypes"
+import { chooseLeader } from "./AdventureCompanionBehavior"
+import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, type Companion } from "./AdventureRecruitment"
+import { memberships, rebuild, composition, synergies } from "./AdventureTraits"
+
+type Member = { serial: number; name: Companion; owner: string; level: number; x: number; y: number; leader?: string; state: string }
+export type Formation = { revision: number; offer?: Companion; level: number; members: Member[] }
+export type PartyView = {
+    local: string
+    rows: { id: string; name: string; level: number; human: boolean; hp: number; max: number; shield: number; state: string }[]
+    preview: boolean
+    shared: boolean
+    traits: ReturnType<typeof synergies>
+}
+export class AdventureParty {
+    readonly recruitment = new AdventureRecruitment()
+    readonly npc = new Map<number, { unit: Character; ai: AdventureCompanion; owner: string }>()
+    readonly recruit: DungeonRecruit
+    readonly life = new Lifetime()
+    private serial = 0
+    private roll = 0
+    private lastOffer?: Companion
+    private previous = ""
+    private next = 0
+    private preview = false
+    private traits: PartyView["traits"] = []
+    private roster = ""
+    register?: (serial: number, u?: Character) => void
+    constructor(
+        private game: Game,
+        readonly people: Participant[],
+        private nav: DungeonNavigation,
+        private sight: DungeonVisibility,
+        private config: Config,
+        private economy: AdventureEconomyReplication,
+        private session?: AdventureSession,
+    ) {
+        this.recruit = new DungeonRecruit(game, sight, () => economy.submit({ op: "use", id: this.recruitment.key }))
+        economy.formation = this
+        if (economy.authority) {
+            this.preview = new URLSearchParams(location.search).get("preview") === "party"
+            if (this.preview) this.life.on(EventBus, "party-preview", this.configure)
+            this.rollOffer()
+            this.recompose()
+            this.life.on(game.playerTeam, "died", () => {
+                if (!people.some((p) => p.unit.active)) game.finishRound()
+            })
+        }
+    }
+    get humans() {
+        return this.people.filter((p) => !this.session || this.session.lobby.find(p.encounter.playerId))
+    }
+    get names() {
+        return this.humans.map((p) => p.unit.name)
+    }
+    private eligible(name?: Companion) {
+        return candidates(this.names, memberships).some((c) => c.name === name)
+    }
+    private rollOffer(name?: Companion) {
+        this.recruitment.set(
+            this.eligible(name) ? name : draw(
+                    this.config,
+                    this.names,
+                    [...this.npc.values()].map((n) => n.unit.name),
+                    memberships,
+                    this.roll++,
+                ),
+        )
+        this.lastOffer = this.recruitment.offer
+        this.recruit.set(this.recruitment.offer)
+    }
+    nearby(u: Creature) {
+        return this.sight.sees(u, this.recruit) && this.sight.geo.interaction.eligible(u, this.recruit)
+    }
+    decide(p: Participant, key: string, choice: string) {
+        if (
+            !this.economy.authority ||
+            this.roster !== this.names.join(",") ||
+            !this.eligible(this.recruitment.offer) ||
+            !p.unit.active ||
+            !this.nearby(p.unit) ||
+            p.encounter.phase !== "playing"
+        )
+            return false
+        const ok = this.recruitment.decide(
+            key,
+            choice,
+            this.humans.length,
+            [...this.npc.values()].map((n) => n.unit.id),
+            (name, replace) => this.join(name, p.encounter.playerId, replace),
+        )
+        if (ok) {
+            this.recruit.set()
+            if (choice !== "decline") this.recompose()
+        }
+        return ok
+    }
+    private join(name: Companion, owner: string, replace?: string, remote?: Member) {
+        const serial = remote?.serial ?? ++this.serial
+        const unit = CharacterRegistry.create(name, this.game, `npc:${serial}`)
+        const level = remote?.level ?? this.people[0].unit.level - 1
+        unit.levelUpTo(level)
+        unit.refreshStats()
+        if (!unit.baseMaxMana) unit.manaLocked = true
+        const e = bodyExtentsOf(unit)
+        if (remote) unit.teleportTo(remote.x, remote.y)
+        else {
+            const around =
+                this.preview && !this.nearby(this.people.find((p) => p.encounter.playerId === owner)!.unit) ? this.people[0].unit : this.recruit
+            let found = false
+            for (let i = 0; i < 33; i++) {
+                const r = Math.ceil(i / 8) * tile * 0.75,
+                    a = (i * Math.PI) / 4
+                const point = { x: around.x + r * Math.cos(a), y: around.y + r * Math.sin(a) }
+                if (
+                    !this.nav.clear(around, point, e) ||
+                    [...this.game.playerTeam.getChildren(), ...this.game.enemyTeam.getChildren()].some(
+                        (t) => t.active && t.id !== replace && distance(t, point) < 40,
+                    )
+                )
+                    continue
+                unit.teleportTo(point.x, point.y)
+                found = true
+                break
+            }
+            if (!found) {
+                unit.destroy()
+                return false
+            }
+        }
+        for (const [k, n] of this.npc) if (n.unit.id === replace) this.remove(k)
+        this.game.playerTeam.addCombatant(unit)
+        const ai = new AdventureCompanion(unit, this.people[0].encounter, this.nav, serial - 1, this.sight)
+        ai.leader = this.humans.find((p) => p.encounter.playerId === (remote?.leader ?? owner))?.unit
+        if (remote) {
+            unit.anims.stop()
+            unit.body.enable = false
+        } else unit.control = ai
+        this.npc.set(serial, { unit, ai, owner })
+        this.register?.(serial, unit)
+        return true
+    }
+    private remove(k: number) {
+        const u = this.npc.get(k)!.unit
+        this.register?.(k)
+        this.npc.delete(k)
+        for (const t of this.game.enemyTeam.getChildren()) {
+            if (t.target === u) t.target = undefined
+            // Every pulse still calls the caster's calculateDamage. Only dismissal ends it early.
+            for (const effect of t.statusEffects) if (effect instanceof Dot && effect.user === u) effect.cancel()
+        }
+        u.active = false
+        u.canBeTargeted = false
+        u.destroy()
+    }
+    private recompose() {
+        const units = [...this.humans.map((p) => p.unit as Character), ...[...this.npc.values()].map((n) => n.unit)]
+        this.roster = this.names.join(",")
+        this.traits = synergies(units.map((u) => u.name))
+        if (this.economy.authority) rebuild(this.game.playerTeam, units, this.economy.gear)
+        else this.game.playerTeam.activeTraits = composition(units.map((u) => u.name)).filter((t) => t.activeStage)
+        this.next = 0
+    }
+    advance(level: number) {
+        if (
+            !this.economy.authority ||
+            !advanceParty(
+                level,
+                this.humans.map((p) => p.unit as Character),
+                [...this.npc.values()].map((n) => n.unit),
+            )
+        )
+            return false
+        this.recompose()
+        this.economy.changed()
+        return true
+    }
+    snapshot(): Formation {
+        const { revision, offer } = this.recruitment
+        return {
+            revision,
+            offer,
+            level: this.people[0].unit.level,
+            members: [...this.npc].map(([serial, { unit: u, owner, ai }]) => ({
+                serial,
+                name: u.name as Companion,
+                owner,
+                level: u.level,
+                x: u.x,
+                y: u.y,
+                leader: this.people.find((p) => p.unit === ai.leader)?.encounter.playerId,
+                state: ai.state,
+            })),
+        }
+    }
+    apply(f: Formation) {
+        if (
+            !f ||
+            !Array.isArray(f.members) ||
+            f.members.length >= capacity ||
+            !Number.isSafeInteger(f.revision) ||
+            f.revision < this.recruitment.revision ||
+            (f.offer && !companions.includes(f.offer))
+        )
+            return
+        if (
+            !Number.isSafeInteger(f.level) ||
+            f.level < 2 ||
+            f.level > 1000 ||
+            f.members.length + this.humans.length > capacity ||
+            new Set(f.members.map((m) => m?.serial)).size !== f.members.length
+        )
+            return
+        if (
+            f.members.some(
+                (m) =>
+                    !m ||
+                    !companions.includes(m.name) ||
+                    !Number.isSafeInteger(m.serial) ||
+                    m.serial < 1 ||
+                    m.serial > 100000 ||
+                    m.level !== f.level - 1 ||
+                    ![m.x, m.y].every(Number.isFinite) ||
+                    typeof m.state !== "string",
+            )
+        )
+            return
+        Object.assign(this.recruitment, { revision: f.revision, offer: f.offer })
+        this.recruit.set(f.offer)
+        for (const k of this.npc.keys()) if (!f.members.some((m) => m.serial === k)) this.remove(k)
+        for (const m of f.members) {
+            if (!this.npc.has(m.serial)) this.join(m.name, m.owner, undefined, m)
+            const ai = this.npc.get(m.serial)!.ai
+            ai.leader = this.people.find((p) => p.encounter.playerId === m.leader)?.unit
+            ai.state = m.state
+        }
+        advanceParty(
+            f.level,
+            this.people.map((p) => p.unit as Character),
+            [...this.npc.values()].map((n) => n.unit),
+        )
+        this.recompose()
+    }
+    tick() {
+        const now = this.game.combatClock.nowMs
+        if (now < this.next) return
+        this.next = now + 120
+        const people = this.humans
+        if (this.economy.authority && this.roster !== this.names.join(",")) {
+            if (this.recruitment.offer) this.rollOffer()
+            this.recompose()
+            this.economy.changed(true)
+        }
+        const online = (p: Participant) => !this.session || !!this.session.lobby.find(p.encounter.playerId)?.online
+        const live = people.filter((p) => p.unit.active && online(p)).map((p) => p.unit)
+        let changed = false
+        const rows: PartyView["rows"] = []
+        const add = (u: Creature, human: boolean, state: string) =>
+            rows.push({
+                id: u.id,
+                name: u.name,
+                level: (u as Character).level,
+                human,
+                hp: Math.max(0, Math.ceil(u.health)),
+                max: Math.ceil(u.maxHealth),
+                shield: Math.ceil(u.shield),
+                state: u.active ? state : "Caído",
+            })
+        for (const p of people) add(p.unit, true, online(p) ? "Humano" : "Desconectado")
+        for (const { unit: u, ai, owner } of this.npc.values()) {
+            if (this.economy.authority && u.active) {
+                const original = people.find((p) => p.encounter.playerId === owner)?.unit
+                const leader = chooseLeader(u, original, ai.leader, live, this.nav, bodyExtentsOf(u))
+                if (leader !== ai.leader) {
+                    ai.leader = leader
+                    changed = true
+                }
+            }
+            add(u, false, ai.state + (ai.leader ? " · " + ai.leader.name : ""))
+        }
+        if (changed) this.economy.changed()
+        const signature = JSON.stringify(rows) + this.recruitment.revision
+        if (signature !== this.previous) {
+            this.previous = signature
+            this.view = {
+                local: this.people.find((p) => p.encounter.playerId === (this.session?.id ?? "local"))!.unit.name,
+                rows,
+                traits: this.traits,
+                preview: this.preview,
+                shared: !!this.session?.lobby.shared,
+            }
+        }
+    }
+    view?: PartyView
+    private configure = (action: string) => {
+        if (this.game.state !== "fighting" || this.session?.suspended || this.people[0].encounter.phase !== "playing") return
+        const owner = this.people[0].encounter.playerId
+        if (action === "gate" || action === "fight" || action === "corridor") {
+            const r = world(this.nav.geo.map.room("recrutamento"))
+            const enemy = this.game.enemyTeam.getChildren().find((u) => u.active)
+            const point = action === "gate" ? this.recruit : enemy
+            if (!point) return
+            const all = [...this.humans.map((p) => p.unit), ...[...this.npc.values()].map((n) => n.unit)]
+            if (action === "corridor" && enemy) {
+                const corridor = this.nav.geo.map.links.find(
+                    (link) => link.door && !link.door.gate && [link.a, link.b].includes(this.nav.geo.map.room("entrada").id),
+                )
+                if (!corridor?.door) return
+                const d = corridor.door,
+                    dx = d.width === tile ? 1 : 0,
+                    dy = 1 - dx
+                const entry = world(this.nav.geo.map.room("entrada"))
+                const sign = Math.sign(dx ? d.x - entry.x : d.y - entry.y)
+                const at = (offset: number) => ({ x: d.x + d.width / 2 + sign * dx * offset, y: d.y + d.height / 2 + sign * dy * offset })
+                const target = at(1.5 * tile)
+                const slots = all.map((_, i) => at(-tile * (1.5 + i * 0.65)))
+                const guard = this.game.enemyTeam.getChildren().find(u => u.active && this.nav.clear(target, target, bodyExtentsOf(u)))
+                if (!guard || !all.every((u, i) => this.nav.clear(slots[i], slots[i], bodyExtentsOf(u)))) return
+                all.forEach((u, i) => {
+                    if (u.active) u.teleportTo(slots[i].x, slots[i].y)
+                })
+                guard.teleportTo(target.x, target.y)
+                return this.economy.changed(true)
+            }
+            const placed: Point[] = []
+            for (const u of all) {
+                if (!u.active) continue
+                for (let j = 0; j < 48; j++) {
+                    const a = Math.atan2(r.y - point.y, r.x - point.x) + (j * Math.PI) / 4,
+                        d = tile * (1 + Math.floor(j / 8))
+                    const pos = { x: point.x + d * Math.cos(a), y: point.y + d * Math.sin(a) }
+                    if (
+                        this.nav.clear(pos, pos, bodyExtentsOf(u)) &&
+                        this.sight.sees(point, pos) &&
+                        placed.every((p) => distance(p, pos) > 40)
+                    ) {
+                        u.teleportTo(pos.x, pos.y)
+                        placed.push(pos)
+                        break
+                    }
+                }
+            }
+        } else if (action === "clear" || action === "fill") {
+            for (const k of this.npc.keys()) this.remove(k)
+            if (action === "fill") for (let i = 0; i < capacity - this.humans.length; i++) this.join(companions[i % companions.length], owner)
+            this.recruitment.revision++
+            this.recompose()
+        } else if (action.startsWith("+")) {
+            const name = companions.find((n) => n === action.slice(1))
+            if (name && this.humans.length + this.npc.size < capacity && this.join(name, owner)) {
+                this.recruitment.revision++
+                this.recompose()
+            }
+        } else if (action === "restore") this.rollOffer(this.lastOffer)
+        else if (action === "roll") this.rollOffer()
+        else {
+            const selected = candidates(this.names, memberships).find((c) => c.name === action)
+            if (!selected) return
+            this.rollOffer(selected.name)
+        }
+        this.economy.changed(true)
+    }
+    dispose() {
+        this.life.dispose()
+        this.recruit.dispose()
+        this.npc.clear()
+    }
+}

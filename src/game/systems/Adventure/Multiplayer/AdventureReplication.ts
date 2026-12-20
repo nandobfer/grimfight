@@ -30,12 +30,39 @@ export class Participant {
         unit.control = this.controller
     }
 }
-type Actor = [number, number, number, number, number, number, string, number, boolean, number, boolean, number, Creature["facing"], number?, number?, number?]
-type Frame = { seq: number; actors: Actor[]; doors: number[]; shots: Shot[]; halt: boolean; end: boolean; full: boolean }
+type Actor = [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    string,
+    number,
+    boolean,
+    number,
+    boolean,
+    number,
+    Creature["facing"],
+    number?,
+    number?,
+    number?,
+]
+type Frame = {
+    companions?: [number, string, number][]
+    seq: number
+    actors: Actor[]
+    doors: number[]
+    shots: Shot[]
+    halt: boolean
+    end: boolean
+    full: boolean
+}
 const frequency = { command: 30, state: 20 }
 
 export class AdventureReplication {
     private actors: Creature[]
+    private base: number
     private targets = new Map<Phaser.GameObjects.Sprite, Point>()
     private combat: AdventureCombatEvents
     private activated = new Set<number>()
@@ -64,12 +91,24 @@ export class AdventureReplication {
         private economy: import("./AdventureEconomyReplication").AdventureEconomyReplication,
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
+        this.base = this.actors.length
+        if (economy.formation)
+            economy.formation.register = (serial, u) => {
+                const index = this.base + serial
+                if (u) {
+                    this.actors[index] = u
+                    this.combat.watch(index, u)
+                } else {
+                    this.targets.delete(this.actors[index])
+                    delete this.actors[index]
+                }
+            }
         for (const p of party)
             if (p.encounter.playerId !== session.id)
                 this.labels.set(
                     p,
                     game.add
-                        .text(0, 0, `J${session.lobby.find(p.encounter.playerId)?.slot} · ${p.pilot}`, {
+                        .text(0, 0, `J${session.lobby.find(p.encounter.playerId)?.slot} · ${p.unit.name}`, {
                             font: "bold 10px sans-serif",
                             color: "#99f7ff",
                             stroke: "#120d18",
@@ -102,7 +141,8 @@ export class AdventureReplication {
         const { map } = this.sight.geo
         let hash = 0
         for (const x of map.cells) hash = Math.imul(hash ^ x, 16777619)
-        for (const c of JSON.stringify([map.doors, this.actors.map((a) => [a.name, a.x, a.y])])) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
+        for (const c of JSON.stringify([map.doors, this.actors.map((a) => [a.name, a.x, a.y])]))
+            hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
         this.session.spawned(String(hash))
     }
     private prune() {
@@ -211,9 +251,14 @@ export class AdventureReplication {
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
-            if (this.party[i]) actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
+            if (this.party[i] || i >= this.base) actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
         })
         const frame: Frame = {
+            companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
+                k,
+                n.ai.state,
+                n.ai.leader ? this.actors.indexOf(n.ai.leader) : -1,
+            ]),
             seq: ++this.tick,
             actors,
             shots,
@@ -254,8 +299,17 @@ export class AdventureReplication {
             this.prediction.reset()
             this.targets.clear()
         }
+        if (Array.isArray(f.companions))
+            for (const row of f.companions) {
+                if (!Array.isArray(row)) continue
+                const n = this.economy.formation?.npc.get(row[0])
+                if (n && typeof row[1] === "string") {
+                    n.ai.state = row[1]
+                    n.ai.leader = this.party[row[2]]?.unit
+                }
+            }
         for (const a of f.actors) {
-            if (!Array.isArray(a) || a.length !== (this.party[a[0]] ? 16 : 13)) continue
+            if (!Array.isArray(a) || a.length !== (this.party[a[0]] || a[0] >= this.base ? 16 : 13)) continue
             const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing, maxHealth, maxMana, scale] = a,
                 u = this.actors[i]
             if (
@@ -268,9 +322,17 @@ export class AdventureReplication {
                 !Number.isInteger(target)
             )
                 continue
-            if (this.party[i]) {
-                if (maxHealth === undefined || maxMana === undefined || scale === undefined || scale <= 0 ||
-                    !Number.isFinite(maxHealth) || !Number.isFinite(maxMana) || !Number.isFinite(scale)) continue
+            if (this.party[i] || i >= this.base) {
+                if (
+                    maxHealth === undefined ||
+                    maxMana === undefined ||
+                    scale === undefined ||
+                    scale <= 0 ||
+                    !Number.isFinite(maxHealth) ||
+                    !Number.isFinite(maxMana) ||
+                    !Number.isFinite(scale)
+                )
+                    continue
                 u.maxHealth = maxHealth
                 u.maxMana = maxMana
                 if (u.scale !== scale) u.scale = scale
@@ -294,7 +356,8 @@ export class AdventureReplication {
             u.active = alive
             if (u === this.local.unit) {
                 this.blocked = blocked
-                const p = f.full || blocked || !alive || this.economy.blocked ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                const p =
+                    f.full || blocked || !alive || this.economy.blocked ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
             } else if (f.full || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)

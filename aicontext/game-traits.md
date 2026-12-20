@@ -1,5 +1,7 @@
 # Game Traits
 
+Na [Aventura](game-adventure-party.md), `AdventureTraits` projeta e aplica os estágios do registro por nome distinto, incluindo integrantes caídos. O escopo de cada fonte é liberado na recomposição. Noble credita todos os humanos via cena.
+
 `WinterTrait` usa o mesmo `Freeze` das habilidades. `SorcererTrait` consulta `frozen` no instante da repetição: se o portador estiver congelado, descarta a conjuração extra sem reagendá-la. Tempestades já criadas seguem seu ciclo independente.
 
 ## Features

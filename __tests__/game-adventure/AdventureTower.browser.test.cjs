@@ -67,14 +67,22 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
         await click(new RegExp(name, "i"))
         await click(/Iniciar aventura/i)
         await p.waitForFunction((hero) => window.h?.name === hero && s.combatClock.nowMs > 0, name.toLowerCase(), { timeout })
+        if(process.env.PARTY_PREVIEW){
+            await p.evaluate(()=>s.formation.configure('fill'))
+            await wait(()=>s.formation.npc.size===5)
+        }
         if (!i) {
             await p.mouse.move(900, 400)
             await p.keyboard.down("a")
             await wait(() => h.body.blocked.left || h.body.touching.left)
             await p.keyboard.up("a")
-            await p.keyboard.down("w")
             await p.setViewportSize({ width: 1100, height: 670 })
-            await wait(() => s.camera.width === 1100 && (h.body.blocked.up || h.body.touching.up))
+            // Resize clears held keys and cursor in AdventureInput.
+            await wait(() => s.camera.width === 1100)
+            await p.mouse.move(899,400)
+            await p.mouse.move(900,400)
+            await p.keyboard.down("w")
+            await wait(() => h.body.blocked.up || h.body.touching.up)
             await p.keyboard.up("w")
             const pointer = await p.evaluate(() => {
                 const c = s.camera,

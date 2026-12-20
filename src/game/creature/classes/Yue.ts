@@ -57,7 +57,7 @@ export class Yue extends Character {
         this.updateFacingDirection()
 
         this.drawFireRay(target, () => {
-            if (!target.active || !this.active) return
+            if (!target.active || !this.active || this.control?.local?.(target)===false) return
 
             const { value, crit } = this.calculateDamage(calculateYueFireRayDamage(this.abilityPower, multiplier))
             target.takeDamage(value, this, "fire", crit, true, this.abilityName)
@@ -67,7 +67,7 @@ export class Yue extends Character {
     private pickFireRayTarget(): Creature | undefined {
         const enemies = this.getEnemyTeam()
             .getChildren(true, true)
-            .filter((enemy) => enemy.active && enemy.canBeTargeted)
+            .filter((enemy) => enemy.active && enemy.canBeTargeted && this.control?.local?.(enemy)!==false)
 
         return enemies.length > 0 ? RNG.pick(enemies) : undefined
     }
@@ -98,12 +98,13 @@ export class Yue extends Character {
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cast.disposed) return
                 if (!this.active || !target.active) return ray.interrupt()
+                if (this.control?.local?.(target) === false) return cast.dispose()
                 ray.sample(this, target, activeTween.getValue() as number, activeTween.progress)
             },
             onComplete: () => {
                 if (cast.disposed) return
                 cast.release(cancel)
-                if (this.active && target.active) {
+                if (this.active && target.active && this.control?.local?.(target) !== false) {
                     // A lethal hit can synchronously emit both died and idle.
                     cast.release(discard)
                     ray.discharge(this, target)

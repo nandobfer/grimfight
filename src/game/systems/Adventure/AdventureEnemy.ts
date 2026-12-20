@@ -51,9 +51,10 @@ export class AdventureEnemy extends AdventureCombat {
         if (!u.attacking && !u.casting && !u.frozen) u.idle()
     }
     override decide() {
-        if (this.party && this.group.band !== "far" && !reachable(this.unit, this.hero, training.detection, this.walls)) {
+        if (this.party && this.group.band !== "far" && (this.party.length>1||!reachable(this.unit, this.hero, training.detection, this.walls))) {
             let nearest = Infinity
             for (const p of this.party) {
+                if(p.control?.local&&!p.control.local(this.unit))continue
                 const d = distance(this.unit, p)
                 if (d < nearest && reachable(this.unit, p, training.detection, this.walls)) {
                     this.hero = p
@@ -89,7 +90,7 @@ export class AdventureEnemy extends AdventureCombat {
                 this.revision = nav.geo.revision
             }
         }
-        const seen = reachable(u, hero, training.detection, this.walls)
+        const seen = hero.control?.local?.(u)!==false && reachable(u, hero, training.detection, this.walls)
         const range = u.calculateAttackRange(),
             d = distance(u, hero)
         const previous = b.state

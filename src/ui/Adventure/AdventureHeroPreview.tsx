@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react"
 import { CREATURE_RIG_CATALOG } from "../../game/creature/visual/CreatureRigCatalog"
 import { versionRuntimeAsset } from "../../game/creature/visual/runtimeAssetUrl"
-import type { Pilot } from "../../game/systems/Adventure/AdventureTypes"
 
-export function AdventureHeroPreview({ hero }: { hero: Pilot }) {
+export function AdventureHeroPreview({ hero }: { hero: string }) {
     const rig = CREATURE_RIG_CATALOG.find((r) => r.name === hero)!
     const image = useRef<HTMLImageElement>(null)
     useEffect(() => {

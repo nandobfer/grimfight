@@ -1,0 +1,13 @@
+# Aventura · Grupo e recrutamento
+
+`AdventureParty` pertence à cena. A autoridade escolhe o recruta com o fluxo de seed do andar reservado a recrutamento. `AdventureRecruitment` só usa os humanos para determinar elegibilidade e prioridade. Primeiro esgota nomes compatíveis ausentes na formação, depois permite cópias com identidade própria. A prévia explícita habilita a preparação de cenários no anfitrião.
+
+`DungeonRecruit` fornece um `Interactive` visual. A consulta passa pelo bloqueio individual e pela época de entrada da A05. A decisão identifica oferta e revisão no campo `id`, com aceite, recusa ou identidade de saída em `other`. A sessão valida tentativa e remetente. A autoridade verifica andar, sequência, painel, alcance, visibilidade e capacidade. A substituição prepara uma posição livre antes de remover alguém. O fechamento simples preserva a oferta.
+
+O ingresso usa `CharacterRegistry.create` e `PlayerTeam.addCombatant`. A formação conserva os caídos e os humanos reservados. Cada instância elegível recebe os modificadores do estágio calculado por nomes distintos. `AdventureEquipment.rebuild` preserva recursos e evita o reset da Torre. A evolução coletiva compartilha `Character.advanceProfile` com a Torre, mantendo o desnível sem reviver unidades. Abates passam pela equipe inimiga e o ouro de Noble é creditado nas carteiras humanas.
+
+Ao restaurar uma oferta na prévia, o anfitrião sorteia novamente se os humanos atuais já não habilitam o candidato. A decisão também revalida a compatibilidade. Na ficha e no combate, Colossi fornece armadura antes das conversões de Quicksilver e Striker’s Flail. A recomposição preserva queimaduras em curso. A dispensa cancela nas vítimas os danos periódicos que ainda dependem da instância removida, preservando os de outras fontes.
+
+`AdventureCompanion` decide sobre o combate existente. A navegação consulta a geometria atualizada e a ocupação local. O responsável original tem preferência ao se reencontrarem. A escolha de substituto usa a distância da rota navegável e a ordem dos participantes. A IA só pode perseguir ameaças locais visíveis; Arthas e Yue revalidam a cobertura em efeitos secundários. A visibilidade coletiva, a ativação dos encontros e o encerramento dependem dos humanos.
+
+O anfitrião envia a formação pelo canal confiável, inclusive na recuperação da sessão. `AdventureReplication` mantém os índices originais, acrescenta companheiros por número de ingresso e descarta o índice removido. O convidado exibe os quadros do anfitrião. Ao substituir, `destroy` libera as fontes da unidade; a saída da cena descarta as assinaturas e a apresentação do recruta. Toda a formação é volátil e não altera o formato de save.

@@ -1,0 +1,33 @@
+import { TraitsRegistry } from "../../Traits/TraitsRegistry"
+import type { Character } from "../../../creature/character/Character"
+import type { PlayerTeam } from "../../../creature/character/PlayerTeam"
+import type { AdventureEquipment } from "../Economy/AdventureEquipment"
+
+export const memberships = TraitsRegistry.entries().map(({ name, entry }) => ({ name, comp: entry.comp }))
+export function composition(names: string[]) {
+    return memberships
+        .filter((t) => names.some((n) => t.comp.includes(n)))
+        .map(({ name, comp }) => {
+            const t = TraitsRegistry.create(name)
+            t.activeComp = new Set(names.filter((n) => comp.includes(n)))
+            t.getActiveStage()
+            return t
+        })
+}
+export function synergies(names: string[]) {
+    return composition(names).map((t) => {
+        const stage = t.activeStage,
+            next = [...t.stages.keys()].find((k) => k > t.activeComp.size)
+        const values = t.stages.get(stage || next!)
+        const effect =
+            t.name === "Colossi" && values
+                ? `+${values.healthMultiplier * 100}% de vida e +${values.armor} de armadura`
+                : t.description.replace(/\{(\d+)\}/g, (_, k) => values?.descriptionParams?.[k] ?? "")
+        return { name: t.name, count: t.activeComp.size, stage, next, effect }
+    })
+}
+export function rebuild(team: PlayerTeam, units: Character[], gear: AdventureEquipment) {
+    for (const t of team.activeTraits) for (const u of team.getChildren()) if (t.comp.includes(u.name)) t.removeFrom(u)
+    team.activeTraits = composition(units.map((u) => u.name)).filter((t) => t.activeStage)
+    for (const u of units) gear.rebuild(u)
+}

@@ -76,6 +76,7 @@ export type AttributeStatus =
  */
 export class Creature extends Phaser.Physics.Arcade.Sprite {
     control?: {
+        local?(target:Creature):boolean
         decide(): void
         canCast(): boolean
         beginAttack(target: Creature): () => void

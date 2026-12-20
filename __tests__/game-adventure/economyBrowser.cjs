@@ -10,8 +10,9 @@ const shot = async (p, name) => {
     }
 }
 const wait = (p, fn, arg) => p.waitForFunction(fn, arg)
-async function party(t, name, coop = false) {
+async function party(t, name, coop = false, hero) {
     const errors = []
+    const relay=[]
     async function open(hash = "") {
         const engine = hash ? firefox : chromium
         const b = await engine.launch({
@@ -34,21 +35,24 @@ async function party(t, name, coop = false) {
             assert.deepEqual(errors, [])
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
-        await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + hash, { waitUntil: "domcontentloaded" })
-        await p.evaluate(async () => {
+        if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
+        const query=process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
+        await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
+        await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
             EventBus.on("game-ready", (scene) => {
                 window.s = scene
                 window.h = s.hero
-                s.graphicsQuality.setPreset("low")
+                s.graphicsQuality.setPreset(quality)
             })
             EventBus.on("adventure-economy", (data) => (window.ec = data))
-        })
+        },process.env.PRESET||'low')
         return p
     }
     const a = await open()
     await click(a, "Jogar")
     await click(a, "Aventura")
+    if(hero)await click(a,new RegExp(hero,'i'))
     await a.getByLabel("Seed", { exact: true }).fill(coop ? "182" : "42")
     const pages = [a]
     if (coop) {

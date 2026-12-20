@@ -6,6 +6,7 @@ import { createServer } from "vite"
 import { effects } from "./fx-rig/effects.ts"
 import { CREATURE_RIG_CATALOG } from "../src/game/creature/visual/CreatureRigCatalog.ts"
 import { coin, skullPath, heartPath } from "../src/game/ui/CounterAssets.ts"
+import { versionRuntimeAsset } from "../src/game/creature/visual/runtimeAssetUrl.ts"
 
 const root = process.argv.includes("--dist") ? "dist" : "public"
 const html = readFileSync(root === 'dist' ? 'dist/index.html' : 'index.html', 'utf8')
@@ -14,7 +15,7 @@ const base = new URL(html.match(/<base href="([^"]+)"/)?.[1] ?? '', preview)
 for (const [, value] of html.matchAll(/<(?:link|script)\b[^>]*?\b(?:src|href)="([^"]+)"/g)) {
     const url = new URL(value, base)
     if (url.origin !== preview.origin) continue
-    const dir = root === 'public' && !url.pathname.startsWith('/assets/') && url.pathname !== '/style.css' ? '.' : root
+    const dir = root === 'public' && url.pathname.startsWith('/src/') ? '.' : root
     if (!existsSync(dir + url.pathname)) throw Error(`Broken HTML reference on ${preview.pathname}: ${url.pathname}`)
 }
 const json = (file: string) => JSON.parse(readFileSync(file, "utf8"))
@@ -57,8 +58,10 @@ try {
     EffectVisualRegistry.preload({
         textures: { exists: () => false },
         load: {
-            atlas(key: string, path: string, data: string) {
-                if (keys.has(key) || pages.has(path) || data !== path.replace(/\.png$/, ".json")) throw Error(`Invalid preload ${key}`)
+            atlas(key: string, url: string, data: string) {
+                const path = url.split("?")[0]
+                if (keys.has(key) || pages.has(path) || url !== versionRuntimeAsset(path) || data !== versionRuntimeAsset(path.replace(/\.png$/, ".json")))
+                    throw Error(`Invalid preload ${key}`)
                 keys.add(key)
                 pages.add(path)
             },
@@ -74,21 +77,24 @@ for (const { id } of effects) {
     const { frames, animations, meta } = json(`${root}/assets/particles/rig/${id}.json`)
     if (!inventory[id] || meta.id !== id || animations.play.some((name: string) => !frames[name])) throw Error(`Invalid FX ${id}`)
 }
+const shell = new Set(["grimfight.png", "favicon.png", "manifest.json", "pwa/apple-touch-icon.png",
+    "pwa/icon-192.png", "pwa/icon-512.png", "pwa/icon-maskable-512.png"])
+if (root === "dist") shell.add("offline.json")
 for (const path of [...files(root), ...files("assets-src")]) {
     if (!/\.(png|webp|gif|jpe?g|svg|json|Identifier)$/i.test(path)) continue
-    if (/^dist\/assets\/manifest-[\w-]+\.json$/.test(path) && readFileSync(path).equals(readFileSync("manifest.json"))) continue
     if (
         path.startsWith(`${root}/`) &&
-        path !== `${root}/grimfight.png` &&
+        !shell.has(path.slice(root.length + 1)) &&
         (!path.startsWith(`${root}/assets/`) || !expected.delete(path.slice(root.length + 8)))
     )
         throw Error(`Unknown asset ${path}`)
-    if (Object.hasOwn(retired, path) || hashes.has(createHash("sha256").update(readFileSync(path)).digest("hex")))
+    // The PWA reuses the favicon URL. Keep rejecting the retired image by its digest.
+    if ((path !== "public/favicon.png" && Object.hasOwn(retired, path)) || hashes.has(createHash("sha256").update(readFileSync(path)).digest("hex")))
         throw Error(`Retired file ${path}`)
 }
 if (expected.size) throw Error(`Missing assets: ${[...expected]}`)
 const forbidden = Object.keys(retired)
-    .filter((p) => p.startsWith("public/") || p.startsWith("assets-src/"))
+    .filter((p) => p !== "public/favicon.png" && (p.startsWith("public/") || p.startsWith("assets-src/")))
     .map((p) => p.replace(/^public\/(assets\/)?/, ""))
 for (const dir of ["src", "scripts", "vite"])
     for (const file of files(dir)) {

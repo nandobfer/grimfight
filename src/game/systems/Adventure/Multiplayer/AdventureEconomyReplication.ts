@@ -16,7 +16,9 @@ import type { AdventureSession } from "./AdventureSession"
 import type { Interactive } from "../AdventureInteraction"
 import type { Point } from "../AdventureTypes"
 
+import type { AdventureParty, Formation } from "../Party/AdventureParty"
 type Snapshot = {
+    formation?: Formation
     wallet: Wallet
     market: Market
     revision: number
@@ -33,10 +35,17 @@ export type EconomyView = Snapshot & { compare: (item: Copy) => ReturnType<typeo
 type Request = { floor: number; seq: number; action: Action }
 
 export class AdventureEconomyReplication {
+    formation?: AdventureParty
+    changed(close = false) {
+        const a = this.authority!
+        if (close) for (const [id, panel] of a.panels) if (panel === "recruit") a.panels.delete(id)
+        a.revision++
+        this.broadcast()
+    }
     readonly world: DungeonEconomyVisuals
     readonly local: Participant
     readonly authority?: AdventureEconomy
-    private gear: AdventureEquipment
+    readonly gear: AdventureEquipment
     private lifetime = new Lifetime()
     private sources = new Map<Creature, { source: Source; id: string }>()
     private counter = 0
@@ -105,6 +114,7 @@ export class AdventureEconomyReplication {
         this.counter = Math.max(this.counter, s.seq)
         if (!this.authority) {
             this.world.sync(s.market, s.full)
+            if (s.formation) this.formation?.apply(s.formation)
             const u = this.local.unit
             for (const k of statKeys) {
                 if (k === "attackDamage") u.attributes.damage.reset(s.stats[k])
@@ -128,6 +138,7 @@ export class AdventureEconomyReplication {
             this.halt(p, !!panel)
         }
         const snapshot: Snapshot = {
+            formation: this.formation?.snapshot(),
             wallet,
             market: a.market,
             revision: a.revision,
@@ -169,6 +180,19 @@ export class AdventureEconomyReplication {
         const before = a.revision,
             rev = a.sequences.get(id) ?? 0
         if (r.seq <= rev) return this.send(p)
+        const formation = this.formation
+        if (formation && action.op === "use" && action.id.startsWith("recruit:")) {
+            a.sequences.set(id, r.seq)
+            if (action.id !== formation.recruitment.key || !formation.nearby(p.unit)) return this.send(p, "Oferta indisponível.")
+            if (action.other === undefined && !a.panels.get(id)) {
+                a.panels.set(id, "recruit")
+                a.revision++
+                return this.send(p)
+            }
+            if (action.other && a.panels.get(id) === "recruit" && formation.decide(p, action.id, action.other)) return this.changed(true)
+            return this.send(p, "Verifique a formação.")
+        }
+        if (a.panels.get(id) === "recruit" && action.op !== "close") return this.send(p)
         if (action.op === "use" && action.id.startsWith("door:")) {
             const door = this.sight.geo.doors.find((d) => "door:" + d.id === action.id)
             if (door && !p.controller.browsing && this.sight.geo.interaction.eligible(p.unit, door)) door.activate()
@@ -186,16 +210,32 @@ export class AdventureEconomyReplication {
             if (p && kind === "economy" && this.session?.lobby.find(id)?.online) this.execute(p, data as Request)
         } else if (kind === "economy-state") this.apply(data as Snapshot)
     }
-    activate = (target: Interactive) => (target instanceof DungeonObject ? target.activate() : this.submit({ op: "use", id: "door:" + target.id }))
+    activate = (target: Interactive) =>
+        target === this.formation?.recruit
+            ? this.formation.recruit.activate()
+            : target instanceof DungeonObject
+              ? target.activate()
+              : this.submit({ op: "use", id: "door:" + target.id })
     toggle = () => this.submit({ op: this.blocked ? "close" : "bag", id: "" })
     submit = (action: Action) => {
         const p = this.local
-        if (!this.current || this.pending || !p.unit.active || this.session?.deadline || this.session?.suspended || p.encounter.phase !== "playing")
+        if (
+            !this.current ||
+            this.pending ||
+            !p.unit.active ||
+            this.session?.deadline ||
+            this.session?.suspended ||
+            p.encounter.phase !== "playing"
+        )
             return
         const r = { floor: this.config.floor, seq: ++this.counter, action }
         if (this.authority) this.execute(p, r)
         else {
-            if (action.op === "bag" || action.op === "close" || (action.op === "use" && action.id === "shop")) {
+            if (
+                action.op === "bag" ||
+                action.op === "close" ||
+                (action.op === "use" && (action.id === "shop" || action.id.startsWith("recruit:")))
+            ) {
                 this.pending = true
                 this.halt(p, true)
             }
@@ -231,10 +271,15 @@ export class AdventureEconomyReplication {
         for (const p of this.party) {
             const id = p.encounter.playerId,
                 panel = a.panels.get(id)
-            if (panel && (!p.unit.active || (panel === "shop" && !this.world.nearby(p.unit, "shop")))) {
+            if (
+                panel &&
+                (!p.unit.active ||
+                    (panel === "recruit" && !this.formation?.nearby(p.unit)) ||
+                    (panel === "shop" && !this.world.nearby(p.unit, "shop")))
+            ) {
                 a.panels.delete(id)
                 a.revision++
-                this.send(p, p.unit.active ? "Você está longe do comerciante." : "")
+                this.send(p, !p.unit.active ? "" : panel === "recruit" ? "Você está longe do recruta." : "Você está longe do comerciante.")
                 continue
             }
             const last = this.sent.get(id)

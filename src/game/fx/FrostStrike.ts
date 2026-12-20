@@ -42,6 +42,7 @@ export class FrostStrike extends FxSprite {
 
         const hit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_, enemyObj) => {
             const enemy = enemyObj as Creature
+            if(this.caster.control?.local?.(enemy)===false)return
             if (this.damagedEnemies.has(enemy) || !this.window.active || !this.active) return
 
             const { value: damage, crit } = this.caster.calculateDamage(baseDamage)
