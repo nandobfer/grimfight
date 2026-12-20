@@ -69,7 +69,16 @@ async function aim(p, key) {
 }
 
 // Delay the guest request just long enough for both E presses to target the same drop.
-async function contest(a, b, key) {
+async function contest(a, b, key, expectedRefusal) {
+    // A chest can scatter its drops beyond reach of the opening position.
+    if (key.startsWith('drop:')) {
+        const drop = await a.evaluate(key => ec.market.ground.find(d => d.id === key), key)
+        await Promise.all([a, b].map(async p => {
+            if (await p.evaluate(key => s.economy.world.nearby(h, key), key)) return
+            await walk(p, 'y', drop.y)
+            await walk(p, 'x', drop.x)
+        }))
+    }
     await Promise.all([a, b].map(p => aim(p, key)))
     await b.evaluate(() => {
         delete window.deliver
@@ -77,16 +86,38 @@ async function contest(a, b, key) {
         s.session.send = function (kind, ...args) {
             if (kind !== "economy") return send.call(this, kind, ...args)
             this.send = send
-            window.contested = args[0].action.id
+            window.contested = { id: args[0].action.id, seq: args[0].seq }
             window.deliver = () => send.call(this, kind, ...args)
         }
     })
     await b.keyboard.press("e")
     await b.waitForFunction(() => window.deliver)
-    assert.equal(await b.evaluate(() => contested), key)
+    const { id, seq } = await b.evaluate(() => contested)
+    assert.equal(id, key)
     await a.keyboard.press("e")
     await a.waitForFunction(key => s.economy.world.objects.get(key)?.open ?? true, key)
-    await b.evaluate(() => deliver())
+    assert.ok(Number.isSafeInteger(seq) && seq > 0)
+    await b.evaluate(async seq => {
+        const { EventBus } = await import('/src/game/tools/EventBus.ts')
+        // The first pickup also updates the guest's wallet, with an earlier sequence.
+        delete window.contestReply
+        const receive = state => {
+            if (state.seq === seq) window.contestReply = { seq: state.seq, message: state.message }
+        }
+        EventBus.on('adventure-economy', receive)
+        window.stopContest = () => EventBus.off('adventure-economy', receive)
+    }, seq)
+    try {
+        await b.evaluate(() => deliver())
+        await b.waitForFunction(seq => window.contestReply?.seq === seq, seq)
+        if (expectedRefusal) assert.equal(await b.evaluate(() => contestReply.message), expectedRefusal)
+    } finally {
+        await b.evaluate(() => {
+            stopContest()
+            delete window.stopContest
+            delete window.contestReply
+        })
+    }
 }
 
 module.exports = { travel, aim, contest,walk }

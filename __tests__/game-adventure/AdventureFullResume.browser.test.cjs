@@ -96,7 +96,7 @@ async function fightGuards(t, pages) {
     await p.evaluate((d) => s.party.forEach(({ unit }, i) => unit.teleportTo(d.x + i * 12, d.y)), pile)
     await Promise.all(pages.map((page) => wait(page, (id) => s.economy.world.nearby(h, id), pile.id)))
     const { contest } = require("./economyRoute.cjs")
-    await contest(p, q, pile.id)
+    await contest(p, q, pile.id, "Outro jogador já coletou este item.")
     const result = { gold: Math.floor(pile.amount / pages.length), ground: ground.filter((d) => d.id !== pile.id) }
     for (const page of pages) {
         await wait(page, (id) => !ec.market.ground.some((d) => d.id === id), pile.id)
