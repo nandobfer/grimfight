@@ -32,11 +32,14 @@ Chromium headless em Linux, Canvas por software (`--disable-webgl`), 1366 × 768
 | Versão | Tempo | FPS médio | p95 | p99 | Pico de regiões | Texturas finais | Objetos finais | Luzes | Ouvintes postupdate¹ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | A02 `06b337f4` | 13,03 s | 37,1 | 65,1 ms | 79,5 ms | 16 | 294 | 453 | 0 | 3 |
-| A03 | 12,61 s | 40,4 | 61,6 ms | 73,9 ms | 16 | 294 | 551 | 0 | 3 |
+| A03 antes das correções `453af8ba` | 12,61 s | 40,4 | 61,6 ms | 73,9 ms | 16 | 294 | 551 | 0 | 3 |
+| A03 com descoberta parcial `01641c90` | 11,54 s | 59,5 | 17,9 ms | 28,7 ms | 16 | 294 | 551 | 0 | 3 |
 
 ¹ Inclui o observador do teste. A contagem global de texturas também varia com as regiões carregadas. A névoa usa uma textura de 19 × 12 blocos de 32 px nesse viewport; com o minimapa de 180 × 150 px são cerca de 1 MiB de RGBA. A superfície auxiliar de terreno da planta grande ocupa cerca de 0,95 MiB no Canvas. São estimativas de pixels, sem custos internos do navegador ou do driver.
 
-A03: 18 monstros, 3 próximos e 15 distantes no fim. Foram 44 buscas (3,49/s), 2,6 ms somados em `route` e 118,7 ms somados em `DungeonVisibility.update`. Foram observados patrulha, perseguição, combate, busca e retorno. A meta de 60 FPS em desktop com aceleração de hardware permanece sem confirmação.
+Na revisão `01641c9015cfbd8e97a7e8210f2ac3256bb1abdb`, a travessia terminou com 3 dos 18 monstros próximos, nenhum intermediário e 15 distantes. O roteiro registrou patrulha, perseguição, combate e busca. Foram 43 buscas de caminho (3,73/s) e 1,6 ms acumulados em `route`.
+
+`DungeonVisibility.update` acumulou **227,2 ms** na travessia final, incluindo `discoverFloor`. O desenho das máscaras na névoa e no minimapa entra nos tempos de quadro e fica fora desse contador. As duas máscaras de piso em memória ocupam juntas 1,69 MiB na planta grande (96 × 72 lajes, 32 inteiros de 4 bytes por laje em cada máscara). A meta de 60 FPS sustentados em desktop com aceleração de hardware permanece sem confirmação.
 
 ## Reprodução
 
