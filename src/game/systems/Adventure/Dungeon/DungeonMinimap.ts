@@ -23,7 +23,7 @@ export class DungeonMinimap {
         this.terrain.width = sight.geo.map.width * scale
         this.terrain.height = sight.geo.map.height * scale
     }
-    sync(hero: Creature, playing: boolean) {
+    sync(hero: Creature, playing: boolean, party?: readonly Creature[]) {
         this.image.setVisible(playing)
         if (!playing) return
         const { texture, sight, scene } = this,
@@ -33,8 +33,9 @@ export class DungeonMinimap {
         this.image
             .setPosition(c.width / 2 + (c.width / 2 - 16) / c.zoom, c.height / 2 + (66 - c.height / 2) / c.zoom)
             .setScale(Math.min(1, c.height / 600) / c.zoom)
-        const left = offset(hero.x, map.width, w),
-            top = offset(hero.y, map.height, h)
+        const zoom = party ? Math.min(w / this.terrain.width, h / this.terrain.height) : 1
+        const left = party ? 0 : offset(hero.x, map.width, w),
+            top = party ? 0 : offset(hero.y, map.height, h)
         if (this.revision !== sight.revision) {
             const base = this.terrain.getContext("2d")!
             base.fillStyle = "#655c60"
@@ -57,15 +58,16 @@ export class DungeonMinimap {
         ctx.beginPath()
         ctx.rect(4, 4, w - 8, h - 8)
         ctx.clip()
+        if (party) {
+            ctx.translate((w - this.terrain.width * zoom) / 2, (h - this.terrain.height * zoom) / 2)
+            ctx.scale(zoom, zoom)
+        }
         ctx.translate(-left, -top)
         ctx.drawImage(this.terrain, 0, 0)
         ctx.fillStyle = "#b5a590"
         ctx.beginPath()
-        for (let j = Math.floor(top / scale); j < (top + h) / scale; j++)
-            for (let i = Math.floor(left / scale); i < (left + w) / scale; i++) {
-                const k = j * map.width + i
-                if (map.cells[k] && sight.explored[k]) floorPath(ctx, sight.floorView, k, i * scale, j * scale, scale)
-            }
+        for (const k of sight.visibleFloors)
+            floorPath(ctx, sight.floorView, k, (k % map.width) * scale, Math.floor(k / map.width) * scale, scale)
         ctx.fill()
         for (const d of sight.geo.doors) {
             const b = d.bounds
@@ -83,11 +85,21 @@ export class DungeonMinimap {
         for (const u of scene.enemyTeam.getChildren())
             if (u.active && u.visible) {
                 ctx.beginPath()
-                ctx.arc((u.x / tile) * scale, (u.y / tile) * scale, 3, 0, 2 * Math.PI)
+                ctx.arc((u.x / tile) * scale, (u.y / tile) * scale, 3 / zoom, 0, 2 * Math.PI)
                 ctx.fill()
                 ctx.stroke()
             }
+        if (party)
+            for (const ally of party)
+                if (ally !== hero) {
+                    ctx.fillStyle = "#60f3ff"
+                    ctx.beginPath()
+                    ctx.arc((ally.x / tile) * scale, (ally.y / tile) * scale, 4 / zoom, 0, Math.PI * 2)
+                    ctx.fill()
+                    ctx.stroke()
+                }
         ctx.translate((hero.x / tile) * scale, (hero.y / tile) * scale)
+        ctx.scale(1 / zoom, 1 / zoom)
         ctx.rotate({ right: 0, left: Math.PI, down: Math.PI / 2, up: -Math.PI / 2 }[hero.facing])
         ctx.beginPath()
         ctx.moveTo(8, 0)

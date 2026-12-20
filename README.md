@@ -6,6 +6,10 @@ Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. T
 
 ## Adventure (desktop)
 
+Play solo offline or choose **Convidar amigos** in the lobby to share a temporary code or link. Up to three players can join, each with a different hero. Guests confirm **Estou pronto** after selecting a hero or changing the dungeon. The host starts the run. [Co-op setup](docs/adventure-multiplayer.md) · [Recorded sessions](docs/evidence/gri-179/README.md).
+
+In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.
+
 Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
 Patrols chase you through open doors. Turn a corner and keep moving to lose them. The minimap remembers the paths you explored and shows enemies only while you can see them. [Exploration videos](docs/evidence/gri-178/README.md).

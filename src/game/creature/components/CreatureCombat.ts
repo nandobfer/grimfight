@@ -36,6 +36,7 @@ export class CreatureCombat {
 
         if (!owner.control) owner.updateFacingDirection()
         owner.attacking = true
+        if(owner.control)owner.scene.events?.emit('adventure-attack',owner)
         const attackingAnimation = owner.getAttackingAnimation()
         const animationKey = `${owner.getAnimationTextureName()}-${attackingAnimation}-${owner.facing}`
 
@@ -154,6 +155,8 @@ export class CreatureCombat {
 
         const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
         scene.onHitFx(hitFxType, owner.x, owner.y, owner)
+        // Adventure observes lethal hits here too, before the early return on death.
+        if(owner.control)scene.events?.emit('adventure-impact',owner,hitFxType,finalDamage)
 
         if (attacker?.lifesteal > 0 && finalDamage > 0) {
             attacker.heal(finalDamage * (attacker.lifesteal / 100), { healer: attacker, source: "Lifesteal" })

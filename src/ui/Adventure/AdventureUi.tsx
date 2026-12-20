@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Button, Paper, Stack, ThemeProvider, Typography } from "@mui/material"
 import { EventBus } from "../../game/tools/EventBus"
-import {DungeonInspector} from './DungeonSettings'
+import { DungeonInspector } from "./DungeonSettings"
 import { training, type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { useMuiTheme } from "../hooks/useMuiTheme"
@@ -66,25 +66,33 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                         </small>
                     </Stack>
                 </Stack>
+                {view.group && <small>{view.group}</small>}
+                {view.notice && (
+                    <Typography color="warning.light" role="status">
+                        {view.notice}
+                    </Typography>
+                )}
             </Paper>
             {phase === "playing" ? (
                 <Button variant="contained" sx={{ position: "fixed", right: 16, top: 16 }} onClick={toggle}>
-                    Pausar · Esc
+                    {view.group ? "Menu · Esc" : "Pausar · Esc"}
                 </Button>
             ) : (
                 <Stack sx={{ position: "fixed", inset: 0, bgcolor: "#08050a99", alignItems: "center", justifyContent: "center" }}>
                     <Paper sx={{ p: 3, border: "1px solid #7d6045", background: "#140e17", maxHeight: "94dvh", overflowY: "auto" }}>
                         <Stack spacing={1.5} textAlign="center">
-                            <Typography variant="h5">{{ paused: "Pausa", victory: "Vitória", defeat: "Derrota" }[phase]}</Typography>
+                            <Typography variant="h5">
+                                {phase === "paused" && view.group ? "Menu" : { paused: "Pausa", victory: "Vitória", defeat: "Derrota" }[phase]}
+                            </Typography>
                             <Typography>Inimigos restantes: {remaining}</Typography>
-                            <DungeonInspector view={view}/>
+                            {!view.group && <DungeonInspector view={view} />}
                             {phase === "paused" && (
                                 <Button variant="contained" onClick={toggle}>
                                     Continuar
                                 </Button>
                             )}
-                            <Button onClick={() => EventBus.emit("adventure-restart")}>Reiniciar encontro</Button>
-                            <Button onClick={choose}>Trocar de herói</Button>
+                            {view.host !== false && <Button onClick={() => EventBus.emit("adventure-restart")}>Reiniciar encontro</Button>}
+                            <Button onClick={choose}>{view.group ? "Sair para o lobby" : "Trocar de herói"}</Button>
                             <Button onClick={quit}>Voltar ao menu</Button>
                         </Stack>
                     </Paper>

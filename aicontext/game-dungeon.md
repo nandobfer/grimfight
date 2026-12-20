@@ -1,5 +1,7 @@
 # Planta da Aventura
 
+Na [Aventura cooperativa](game-adventure-multiplayer.md), a posição de qualquer aliado vivo ativa a simulação do grupo próximo. As máscaras atuais são combinadas por união bit a bit; a memória sobrevive à perda da fonte. O minimapa mostra a planta inteira com a parte desconhecida encoberta. O anfitrião valida cada abertura e cada ataque a partir do seu autor.
+
 `DungeonEncounters` ordena salas comuns por distância navegável da entrada, distribui grupos por profundidade e escolhe combinações pelo CR das definições reais, relativo ao esqueleto. Os pontos de patrulha ficam no interior das salas. `DungeonNavigation` usa busca ortogonal e varredura do corpo entre pontos. `DungeonOccupancy` coordena a fila com os vizinhos de `CombatProximity`. A revisão de `DungeonGeometry` muda na liberação física da porta e invalida rotas e visão juntas.
 
 `DungeonVisibility` mantém as células visíveis e a descoberta acumulada fora do cache do rig. A posição real determina a visibilidade das criaturas. A cena sincroniza a apresentação depois da física; `DungeonMinimap` mantém o terreno descoberto em memória durante a tentativa. O mapa completo da pausa continua exclusivo da inspeção. Reiniciar recria a descoberta, sem gravá-la no navegador.

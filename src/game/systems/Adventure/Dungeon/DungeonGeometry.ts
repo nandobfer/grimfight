@@ -78,16 +78,24 @@ export class DungeonGeometry {
         })
         return this.scratch
     }
+    applyDoors(elapsed: readonly number[], release: (r: Rect) => void) {
+        this.doors.forEach((d, i) => {
+            const n = elapsed[i]
+            if (!d.open && Number.isFinite(n) && n >= 0) this.advance(d, n, release)
+        })
+    }
+    private advance(d: DungeonDoor, elapsed: number, release: (r: Rect) => void) {
+        d.elapsed = Math.min(openingMs, Math.max(d.elapsed, elapsed))
+        if (!d.open) return
+        this.walls.splice(this.walls.indexOf(d.bounds), 1)
+        this.index()
+        this.revision++
+        release(d.bounds)
+    }
     tick(delta: number, release: (r: Rect) => void) {
         for (const d of this.doors)
             if (!d.available() && !d.open) {
-                d.elapsed = Math.min(openingMs, d.elapsed + delta)
-                if (d.open) {
-                    this.walls.splice(this.walls.indexOf(d.bounds), 1)
-                    this.index()
-                    this.revision++
-                    release(d.bounds)
-                }
+                this.advance(d, d.elapsed + delta, release)
             }
     }
 }

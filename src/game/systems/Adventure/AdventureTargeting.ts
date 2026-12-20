@@ -11,11 +11,17 @@ export interface Aim {
     walls: Obstacles
     alignment: number
     margin: number
+    personalSight?: boolean
 }
 
-export function reachable(a: Point, b: Candidate, range: number, walls: Obstacles) {
+export function reachable(a: Point, b: Candidate, range: number, walls: Obstacles, personalSight = false) {
     return (
-        b.active && b.health > 0 && b.canBeTargeted && b.visible && Math.hypot(b.x - a.x, b.y - a.y) <= range && clearLine(a, b, walls)
+        b.active &&
+        b.health > 0 &&
+        b.canBeTargeted &&
+        (personalSight || b.visible) &&
+        Math.hypot(b.x - a.x, b.y - a.y) <= range &&
+        clearLine(a, b, walls)
     )
 }
 
@@ -29,7 +35,7 @@ export function score(b: Candidate, aim: Aim) {
         alignment,
         walls,
     } = aim
-    if ((!aimX && !aimY) || !inside(b, view) || !reachable(a, b, Math.min(range, training.sight), walls)) return Infinity
+    if ((!aimX && !aimY) || !inside(b, view) || !reachable(a, b, Math.min(range, training.sight), walls, aim.personalSight)) return Infinity
     const x = b.x - a.x,
         y = b.y - a.y
     const angle = Math.abs(Math.atan2(x * aimY - y * aimX, x * aimX + y * aimY))

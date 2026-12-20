@@ -29,6 +29,8 @@ import { training, type Pilot, type AdventureView, type Rect } from "../systems/
 import { generate, valid, world, tile, type Config, type DungeonLayout } from "../systems/Adventure/Dungeon/DungeonGenerator"
 import { DungeonGeometry } from "../systems/Adventure/Dungeon/DungeonGeometry"
 import { DungeonRig } from "../systems/Adventure/Dungeon/DungeonRig"
+import type { AdventureSession } from "../systems/Adventure/Multiplayer/AdventureSession"
+import { AdventureReplication, Participant } from "../systems/Adventure/Multiplayer/AdventureReplication"
 
 const rangeStyle = { width: 1, color: 0xffda88, alpha: 0.25, depth: -1.2 }
 
@@ -73,9 +75,18 @@ export class AdventureScene extends Game {
     private fog: DungeonFog
     private minimap: DungeonMinimap
     private bodies = new Map<Rect, Phaser.GameObjects.GameObject>()
+    private party: Participant[] = []
+    private living: Creature[] = []
+    private replication?: AdventureReplication
+    private menu = false
+    private loading = false
+    private get focus() {
+        return this.hero.active ? this.hero : (this.living.find((u) => u.active) ?? this.hero)
+    }
     constructor(
         private pilot: Pilot,
         private settings: Config,
+        private session?: AdventureSession,
     ) {
         super(undefined, "Adventure")
     }
@@ -84,7 +95,11 @@ export class AdventureScene extends Game {
         this.sceneBindingsDisposed = false
         this.state = "idle"
         this.view = this.previous = undefined
-        this.encounter = new AdventureEncounter(`dungeon-${++this.attempt}`, "local")
+        const session = this.session
+        this.attempt++
+        this.menu = false
+        this.loading = !!session
+        this.encounter = new AdventureEncounter(session?.lobby.attempt ?? `dungeon-${this.attempt}`, session?.id ?? "local")
         const map = (this.layout = generate(this.settings))
         this.room = new ArenaGeometry({
             ...classic,
@@ -96,7 +111,7 @@ export class AdventureScene extends Game {
         })
         this.geometry = new DungeonGeometry(map)
         this.nav = new DungeonNavigation(this.geometry)
-        this.sight = new DungeonVisibility(this.geometry)
+        this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
@@ -120,13 +135,20 @@ export class AdventureScene extends Game {
         this.playerTeam = new PlayerTeam(this, true)
         this.enemyTeam = new EnemyTeam(this, true)
         this.configurePhysics()
-        const hero = CharacterRegistry.create(this.pilot, this, this.encounter.id + ":hero")
-        this.hero = hero
-        this.playerTeam.addCombatant(hero)
-        hero.levelUpTo(training.level)
-        this.spawn(hero, entry.x, entry.y)
-        this.controller = new AdventureController(hero, this.encounter, this.geometry)
-        hero.control = this.controller
+        for (const m of session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
+            const encounter = m.id === this.encounter.playerId ? this.encounter : new AdventureEncounter(this.encounter.id, m.id)
+            const u = CharacterRegistry.create(m.hero!, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
+            this.playerTeam.addCombatant(u)
+            u.levelUpTo(training.level)
+            this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
+            const p = new Participant(u, m.hero!, encounter, this.sight)
+            this.party.push(p)
+            this.living.push(u)
+            if (encounter === this.encounter) {
+                this.hero = u
+                this.controller = p.controller
+            }
+        }
         for (const plan of encounters(map, this.settings, MonsterRegistry.normalDefinitions())) {
             const group = new AdventureEnemySimulation()
             this.groups.push(group)
@@ -136,7 +158,7 @@ export class AdventureScene extends Game {
                 this.enemyTeam.add(enemy)
                 this.spawn(enemy, member.origin.x, member.origin.y)
                 enemy.disableInteractive()
-                enemy.control = new AdventureEnemy(enemy, this.encounter, hero, this.nav, member, group)
+                enemy.control = new AdventureEnemy(enemy, this.encounter, this.hero, this.nav, member, group, session ? this.living : undefined)
             }
         }
         this.lighting = new DungeonLighting(this)
@@ -145,9 +167,32 @@ export class AdventureScene extends Game {
         this.marker = this.add.graphics().setDepth(-0.1)
         this.rangeRing = this.add.graphics().setDepth(rangeStyle.depth)
         this.drawnRange = undefined
-        this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart)
+        this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart, session ? this.blur : undefined)
+        if (session) {
+            this.replication = new AdventureReplication(
+                session,
+                this,
+                this.party,
+                this.sight,
+                this.release,
+                () => {
+                    this.loading = false
+                    this.controls.clear()
+                    this.scene.resume()
+                    this.publish(true)
+                },
+                () => {
+                    this.controls.clear()
+                    this.scene.pause()
+                    this.publish(true)
+                },
+                this.reload,
+                () => this.finishRound(),
+            )
+            this.scene.pause()
+        }
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
-        this.state = "fighting"
+        this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
         this.sample()
         this.syncIndicators()
@@ -162,6 +207,7 @@ export class AdventureScene extends Game {
         this.publish()
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
+        this.replication?.start()
     }
 
     private spawn(unit: Creature, x: number, y: number) {
@@ -186,11 +232,13 @@ export class AdventureScene extends Game {
             )
     }
     private applySettings = (config: Config) => {
+        if (this.session) return
         if (this.encounter.phase !== "paused" || !valid(config)) return
         this.settings = { ...config }
         this.restart()
     }
     private jump = (id: number) => {
+        if (this.session) return
         const room = this.layout.rooms[id]
         if (this.encounter.phase !== "paused" || !room) return
         const e = bodyExtentsOf(this.hero),
@@ -205,13 +253,7 @@ export class AdventureScene extends Game {
         for (let j = 1; j < a.height - 1; j++)
             for (let i = 1; i < a.width - 1; i++) {
                 const { x, y } = world({ x: a.x + i, y: a.y + j })
-                if (
-                    !freeSpawn(
-                        { x: x - e.left, y: y - e.top, width: e.left + e.right, height: e.top + e.bottom },
-                        this.geometry.floor,
-                        walls,
-                    )
-                )
+                if (!freeSpawn({ x: x - e.left, y: y - e.top, width: e.left + e.right, height: e.top + e.bottom }, this.geometry.floor, walls))
                     continue
                 this.hero.teleportTo(x, y)
                 this.view = undefined
@@ -220,11 +262,17 @@ export class AdventureScene extends Game {
             }
     }
 
+    private release = (r: Rect) => {
+        this.bodies.get(r)?.destroy()
+        this.bodies.delete(r)
+    }
     private sample = () => {
         if (this.encounter.phase !== "playing") return
+        this.living.length = 0
+        for (const p of this.party) if (p.unit.active) this.living.push(p.unit)
         const c = this.camera
         const frame = cameraView(
-            this.hero,
+            this.focus,
             { x: this.geometry.floor.width, y: this.geometry.floor.height },
             { x: c.width, y: c.height },
             training.halfLife,
@@ -233,37 +281,46 @@ export class AdventureScene extends Game {
         )
         this.view = frame
         c.setZoom(frame.zoom).centerOn(frame.x + frame.width / 2, frame.y + frame.height / 2)
-        this.controls.sample(this.hero, frame)
-        this.geometry.tick(this.combatClock.frameDeltaMs, (r) => {
-            this.bodies.get(r)?.destroy()
-            this.bodies.delete(r)
-        })
-        for (const group of this.groups) group.update(this.hero)
-        this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction)
-        this.rig.update(frame, this.hero)
-        this.controller.prepare(frame, this.pilot)
+        const enabled = !this.loading && !this.menu && !this.session?.deadline && this.hero.active
+        if (enabled) this.controls.sample(this.hero, frame)
+        else this.encounter.command = undefined
+        const authority = !this.session || this.session.host
+        const delta = this.combatClock.frameDeltaMs
+        this.replication?.before(delta)
+        if (authority) {
+            this.geometry.tick(delta, this.release)
+            for (const group of this.groups) group.update(this.hero, this.session ? this.living : undefined)
+        }
+        if (enabled)
+            this.geometry.interaction.resolve(this.hero, this.controls.cursor, authority ? this.encounter.command?.interaction : undefined)
+        this.rig.update(frame, this.focus)
+        if (!enabled) this.rig.hide()
+        this.controller.prepare(frame, this.pilot, !!this.session)
     }
 
     private reveal() {
-        this.sight.update(this.hero)
+        this.sight.update(this.focus, this.session ? this.living : undefined)
         for (const u of this.enemyTeam.getChildren()) {
-            const visible = this.sight.sees(this.hero, u)
+            const visible = this.replication
+                ? this.replication.visible(u) && this.living.some((a) => a.active && this.sight.sees(a, u))
+                : this.sight.sees(this.hero, u)
             if (u.visible !== visible) {
                 u.setVisible(visible)
                 u.hud?.setVisible(visible && u.active)
             }
         }
         for (const shot of this.projectiles.getChildren())
-            if (shot instanceof Phaser.GameObjects.Sprite && shot.active) shot.setVisible(this.sight.sees(this.hero, shot))
+            if (shot instanceof Phaser.GameObjects.Sprite && shot.active) shot.setVisible(this.living.some((a) => this.sight.sees(a, shot)))
     }
 
     // Arcade commits the sprite position in postupdate. The effective range
     // already includes any character scaling, so the ring stays at world scale.
     private syncIndicators = () => {
         this.reveal()
-        this.lighting.sync(this.hero)
-        if (this.view) this.fog.sync(this.view, this.hero)
-        this.minimap.sync(this.hero, this.encounter.phase === "playing")
+        this.replication?.after(this.combatClock.frameDeltaMs)
+        this.lighting.sync(this.focus)
+        if (this.view) this.fog.sync(this.view, this.focus, !!this.session)
+        this.minimap.sync(this.focus, this.encounter.phase === "playing", this.session ? this.living : undefined)
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
@@ -288,12 +345,7 @@ export class AdventureScene extends Game {
         const g = this.marker.clear()
         if (t?.active && t.visible && t.health > 0) g.lineStyle(2, 0xff7642).strokeEllipse(t.x, t.y + 10, 48, 19)
         if (p && cmd && (cmd.aimX || cmd.aimY)) {
-            g.lineStyle(2, 0xffda88, 0.95).lineBetween(
-                u.x + cmd.aimX * 23,
-                u.y + cmd.aimY * 23,
-                u.x + cmd.aimX * 37,
-                u.y + cmd.aimY * 37,
-            )
+            g.lineStyle(2, 0xffda88, 0.95).lineBetween(u.x + cmd.aimX * 23, u.y + cmd.aimY * 23, u.x + cmd.aimX * 37, u.y + cmd.aimY * 37)
             g.lineStyle(1, 0xffffff).strokeCircle(p.x, p.y, 6)
         }
     }
@@ -303,11 +355,27 @@ export class AdventureScene extends Game {
         const u = this.hero
         const snapshot: AdventureView = {
             config: this.settings,
-            preview:
-                this.encounter.phase === "paused"
-                    ? { map: this.layout, walls: this.geometry.walls, hero: { x: u.x, y: u.y } }
-                    : undefined,
-            phase: this.encounter.phase,
+            preview: this.encounter.phase === "paused" ? { map: this.layout, walls: this.geometry.walls, hero: { x: u.x, y: u.y } } : undefined,
+            phase: this.menu && this.encounter.phase === "playing" ? "paused" : this.encounter.phase,
+            host: this.session?.host,
+            group:
+                this.session &&
+                this.party
+                    .filter((p) => this.session?.lobby.find(p.encounter.playerId))
+                    .map(
+                        (p) =>
+                            `${p.pilot}: ${!p.unit.active ? "morto" : !this.session?.lobby.find(p.encounter.playerId)?.online ? "desconectado" : Math.ceil(p.unit.health) + " HP"}`,
+                    )
+                    .join(" · "),
+            notice: this.session?.deadline
+                ? `Reconectando à aventura · ${Math.ceil((this.session.deadline - Date.now()) / 1000)} s`
+                : this.loading
+                  ? "Aguardando o grupo…"
+                  : this.session?.suspended
+                    ? "Aventura suspensa pelo anfitrião"
+                    : this.focus !== u
+                      ? `Observando ${this.focus.name}`
+                      : "",
             hero: this.pilot,
             hp: Math.max(0, Math.ceil(u.health)),
             max: Math.ceil(u.maxHealth),
@@ -326,7 +394,26 @@ export class AdventureScene extends Game {
             }
         }
     }
+    // D5 (19/12/2026): Esc is local. Only hiding the host tab suspends the world.
+    private blur = () => {
+        this.encounter.command = undefined
+        this.hero.stopMoving()
+        if (document.hidden && this.session?.host && this.encounter.phase === "playing") {
+            this.menu = true
+            this.replication?.suspend(true)
+        }
+    }
     private toggle = () => {
+        if (this.session) {
+            if (this.loading || this.encounter.phase !== "playing") return
+            this.menu = !this.menu
+            this.controls.clear()
+            this.hero.stopMoving()
+            this.encounter.command = undefined
+            if (!this.menu && this.session.host && this.session.suspended) this.replication?.suspend(false)
+            this.publish(true)
+            return
+        }
         if (this.state !== "fighting") return
         this.controls.clear()
         this.hero.stopMoving()
@@ -339,7 +426,11 @@ export class AdventureScene extends Game {
         this.publish()
     }
     override finishRound() {
-        if (this.state !== "fighting" || this.hero.active) return
+        if (this.encounter.phase !== "playing" || this.party.some((p) => p.unit.active)) return
+        this.living.length = 0
+        this.menu = false
+        this.loading = false
+        this.replication?.finish()
         this.rig.hide()
         this.state = "idle"
         this.encounter.finish(this.hero.active)
@@ -357,11 +448,18 @@ export class AdventureScene extends Game {
         })
     }
     private restart = () => {
-        if (this.encounter.phase === "playing" || this.sceneBindingsDisposed) return
+        if ((!this.menu && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
+        this.session?.restart()
+        this.reload()
+    }
+    private reload = () => {
         this.cleanup()
         this.scene.restart()
     }
     private cleanup = () => {
+        this.replication?.dispose()
+        this.replication = undefined
+        this.party.length = this.living.length = 0
         this.state = "idle"
         clearDamagePool(this)
         this.controls.dispose()
