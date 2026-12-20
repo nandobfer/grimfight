@@ -38,6 +38,7 @@ export type AdventureView = {
     formation?:import('./Party/AdventureParty').PartyView
     touch?: import('./AdventureTouchInput').AdventureTouchInput
     action?: string
+    actionTarget?: import('./AdventureInteraction').Interactive
     group?: string
     notice?: string
     host?: boolean

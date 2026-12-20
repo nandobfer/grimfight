@@ -28,13 +28,15 @@ test("a third touch opens a real door without releasing movement or aim", async 
     const action = zone(page,'interact')
     await action.waitFor()
     const cdp = await page.context().newCDPSession(page)
-    const points = []
-    for (const control of [zone(page,'move'), zone(page,'aim'), action]) {
-        const r = await control.boundingBox()
-        points.push({ id: points.length + 1, x: r.x + r.width * (control === action ? 0.5 : 0.8), y: r.y + r.height / 2 })
-        if (control === action && process.env.PWA_SHOTS) await page.screenshot({ path: process.env.PWA_SHOTS + "/touch/door.jpg" })
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
-    }
+    const points = [{id:1,x:110,y:270},{id:2,x:630,y:290}]
+    const send = (type,touchPoints) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+    await send('touchStart',points)
+    await send('touchMove',points.map(p=>({...p,x:p.x+40})))
+    const r = await action.boundingBox()
+    const buttonPoint = [{id:3,x:r.x+r.width/2,y:r.y+r.height/2}]
+    await send('touchStart',buttonPoint)
+    assert.ok(await page.evaluate(()=>door.available()))
+    await send('touchEnd',buttonPoint)
     await page.waitForFunction(() => door.open, null, { timeout: 5000 })
     assert.ok(await page.evaluate(() => s.encounter.command.moveX > 0 && s.encounter.command.aimX > 0))
     await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] })

@@ -1,5 +1,5 @@
 import { EventBus } from "../../tools/EventBus"
-import type { AdventureView } from "../../systems/Adventure/AdventureTypes"
+import type { AdventureView, Point, Rect } from "../../systems/Adventure/AdventureTypes"
 import type { AdventureInput } from "../../systems/Adventure/AdventureInput"
 import type { DungeonMinimap } from "../../systems/Adventure/Dungeon/DungeonMinimap"
 import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
@@ -9,6 +9,7 @@ import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigat
 import { hudLayout, partyLayout, traitLayout, victoryLayout } from "../../systems/Adventure/AdventureHudLayout"
 import { abilityState, resourceLabel } from "../../systems/Adventure/AdventureCharacterPresentation"
 import { AdventureHudPointer } from "./AdventureHudPointer"
+import { actionBox } from '../../systems/Adventure/AdventureTouchLayout'
 import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
 import { requirement } from '../../systems/Adventure/Expedition/AdventureExperience'
 import { AdventurePanel, cream, gold, muted, type Zone } from "./AdventurePanel"
@@ -34,6 +35,14 @@ export class AdventureHud {
     private pressed = false
     private touch = window.matchMedia("(any-pointer:coarse)").matches || navigator.maxTouchPoints > 0
     private layout: ReturnType<typeof hudLayout>
+    private origin?: Point
+    private buttonBox?: Rect
+    private readonly resize = () => {
+        if (this.layout.w === this.scene.scale.width && this.layout.h === this.scene.scale.height) return
+        this.origin = this.buttonBox = undefined
+        this.pointer.clear()
+        this.draw()
+    }
     private get data() {
         return this.inventory.model.data
     }
@@ -70,7 +79,11 @@ export class AdventureHud {
         this.pads = scene.add.graphics()
         this.root.add(this.pads)
         this.feedback = new AdventurePanel(scene, this.root)
-        this.pointer = new AdventureHudPointer(scene, input, (x, y) => (inventory.busy ? undefined : this.hit(x, y)), this.paint)
+        this.pointer = new AdventureHudPointer(scene, input, this.pointerHit, this.paint, (x,y) => {
+            this.origin = {x,y}
+            this.buttonBox = undefined
+            if (this.view?.actionTarget) this.draw()
+        })
         inventory.hudAt = this.hit
         inventory.character = () => this.key("KeyC")
         input.navigate = (e) => {
@@ -91,7 +104,7 @@ export class AdventureHud {
         EventBus.on("adventure-restart", this.askRestart)
         scene.events.on("postupdate", this.anchor)
         scene.events.on('experience-gained', this.gain)
-        scene.scale.on("resize", this.draw)
+        scene.scale.on("resize", this.resize)
     }
     private askRestart = () => this.request("restart")
     private request(action: string) {
@@ -158,6 +171,15 @@ export class AdventureHud {
         }
         this.draw()
     }
+    private pointerHit = (x: number, y: number, touch: boolean): Zone | undefined => {
+        if (this.inventory.busy) return
+        const zone = this.hit(x,y)
+        const {w,move} = this.layout
+        if (!touch || !this.view?.touch) return zone
+        if (zone || this.layer !== 'world' || this.inventory.zones.some(z => rectContains(z,x,y))) return zone
+        const size = move.width
+        return {name:x < w/2 ? 'move' : 'aim', ...rect(x-size/2,y-size/2,size,size)}
+    }
     private hit = (x: number, y: number) => {
         if (!this.covered && this.inventory.zones.some((z) => rectContains(z, x, y))) return
         for (let i = this.zones.length - 1; i >= 0; i--) {
@@ -187,6 +209,10 @@ export class AdventureHud {
             root.setScale(1 / c.zoom).setPosition((c.width / 2) * (1 - 1 / c.zoom), (c.height / 2) * (1 - 1 / c.zoom))
     }
     private paint = (z?: Zone, down = false) => {
+        if (this.pointer.actionPressed) {
+            z = this.zones.find(zone => zone.name === 'interact')
+            down = true
+        }
         this.highlight = z?.name
         this.pressed = down
         const { w } = this.layout,
@@ -194,12 +220,12 @@ export class AdventureHud {
         p.clear()
         this.pads.clear()
         for (const name of ["move", "aim"] as const) {
-            const r = this.zones.find((a) => a.name === name)
+            const r = this.input.touch.bounds(name)
             if (!r) continue
             const vector = this.input.touch.vector(name),
                 radius = r.width / 2,
-                x = r.x + radius,
-                y = r.y + radius
+                x = r.left + radius,
+                y = r.top + radius
             this.pads
                 .fillStyle(0x110c16, 0.58)
                 .fillCircle(x, y, radius)
@@ -240,6 +266,8 @@ export class AdventureHud {
             EventBus.emit("adventure-overlay", cover)
         }
         const l = (this.layout = hudLayout(w, h, e?.phase === "battle", this.inventory.layout, d?.panel === "shop"))
+        const world = this.layer === 'world' && !!v.touch
+        this.pointer.sync(world, this.layer === 'map' && !!v.touch, v.actionTarget)
         this.anchor()
         p.clear()
         this.shade.clear()
@@ -276,15 +304,15 @@ export class AdventureHud {
             this.status(v)
             if (!d.panel && !v.notice) {
                 p.zone("map", l.map, () => this.key("KeyM"))
-                if (v.action || this.touch) {
+                if (v.action && !this.touch) {
                     const width = Math.min(260, w - 2 * (l.move.x + l.move.width) - 12)
-                    p.button("interact", (v.action ?? "Interagir") + " · E", rect((w - width) / 2, victory?.buttonY ?? h - 56, width, victory?.buttonHeight ?? 40), () =>
+                    p.button("interact", v.action + " · E", rect((w - width) / 2, victory?.buttonY ?? h - 56, width, victory?.buttonHeight ?? 40), () =>
                         this.input.interact(),
                     )
                 }
             }
         }
-        if (!modal && this.touch && v.touch && !d?.panel) for (const stick of ["move", "aim"] as const) p.zone(stick, l[stick])
+        let message: Rect | undefined
         const msg =
             v.notice ||
             (e?.progress !== undefined ? `Reanimando · ${e.progress}%` : e?.warning) ||
@@ -292,8 +320,20 @@ export class AdventureHud {
         if (msg && v.phase === "playing") {
             if (victory) this.inventory.dismissVictoryReward(msg)
             const text = victory?.lines === 3 ? msg.replace(/ · /g, "\n") : victory?.lines === 2 ? msg.replace(/ · ([^·]+)$/, "\n$1") : msg
-            p.label(text, w / 2, victory?.y ?? (modal ? 18 : h - 82), victory && victory.lines > 1 ? 11 : 15, gold, victory?.width ?? w - 24, true)
+            const label = p.label(text, w / 2, victory?.y ?? (modal ? 18 : h - 82), victory && victory.lines > 1 ? 11 : 15, gold, victory?.width ?? w - 24, true)
                 .setBackgroundColor("#180e22")
+            message = rect(label.x-label.displayWidth/2,label.y-label.displayHeight/2,label.displayWidth,label.displayHeight)
+        }
+        const target = v.actionTarget
+        if (world && this.touch && target?.verb) {
+            const obstacles: Rect[] = [...p.zones, ...this.inventory.zones]
+            if (message) obstacles.push(message)
+            const feedback = this.inventory.messageBounds
+            if (feedback) obstacles.push(feedback)
+            const radius = l.aim.width/2
+            const origin = this.origin ?? {x:l.aim.x+radius,y:l.aim.y+radius}
+            this.buttonBox = actionBox(w,h,origin,radius,obstacles,this.scene.game.canvas.getBoundingClientRect(),this.buttonBox)
+            p.button('interact',target.verb,this.buttonBox,() => this.input.tap(target)).target = target
         }
         this.paint(this.highlight ? this.zones.find(z => z.name === this.highlight) : undefined, this.pressed)
     }
@@ -466,7 +506,7 @@ export class AdventureHud {
         this.pointer.dispose()
         this.scene.events.off("postupdate", this.anchor)
         this.scene.events.off('experience-gained', this.gain)
-        this.scene.scale.off("resize", this.draw)
+        this.scene.scale.off("resize", this.resize)
         EventBus.off("adventure-view", this.sync)
         EventBus.off("adventure-economy", this.draw)
         EventBus.off("adventure-restart", this.askRestart)

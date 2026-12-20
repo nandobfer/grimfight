@@ -10,6 +10,7 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     const left = bag && !stacked ? (shop ? bag.shopBox.x : bag.bag.x) : battle && tiny && !bag ? w - 82 : w
     const split = battle && (tiny || (!!bag && left < 620))
     const edge = Math.min(26, h * 0.04)
+    // Reserve space for the party and initial action anchor. Touch origins are independent.
     const normalPad = Math.min(138, h * 0.28, w * 0.27)
     // On short phones reserve three rows for five allies before sizing the controls.
     // Use the existing short header first; keep the full pad whenever possible.

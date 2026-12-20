@@ -55,6 +55,10 @@ export class AdventureInventoryHud {
     private height = 0
     private edgeTime = 0
     private feedbackTime = 0
+    get messageBounds() {
+        const t = this.feedback
+        if (t.visible) return rect(t.x - t.displayWidth/2,t.y - t.displayHeight/2,t.displayWidth,t.displayHeight)
+    }
     dismissVictoryReward(message: string) {
         if (this.feedback.visible && message.includes(this.feedback.text)) this.feedback.setVisible(false)
     }
@@ -336,7 +340,7 @@ export class AdventureInventoryHud {
             e.preventDefault()
             return
         }
-        if (e.button || !e.isPrimary) return
+        if (e.button || (!e.isPrimary && e.pointerType !== 'touch')) return
         const source = this.hit(e)
         this.suppress = !!source
         if (!source) return

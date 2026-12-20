@@ -131,6 +131,7 @@ test("Character, mapa e reinício no canvas", async (t) => {
     await zone(p, "Cancelar").tap()
     await layer("menu")
     await zone(p, "Reiniciar encontro").tap()
+    await zone(p, "Confirmar").tap()
     await wait(p, () => s.adventureHud && previousHud !== s.adventureHud && s.adventureHud.layer === "world")
     assert.ok(await p.evaluate(() => !previousHud.root.scene && previousHud.pointer.abort.signal.aborted))
     assert.equal(await zone(p, "lives").innerText(), "1")

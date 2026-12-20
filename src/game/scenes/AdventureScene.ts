@@ -249,6 +249,7 @@ export class AdventureScene extends Game {
         this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart, this.blur, () => {
             if (!this.menu && !this.loading) this.economy.toggle()
         }, () => this.economy.debugging)
+        this.controls.targetAt = point => this.geometry.interaction.at(this.hero, point)
         this.inventoryHud = new AdventureInventoryHud(this,this.economy)
         this.adventureHud=new AdventureHud(this,this.controls,this.inventoryHud,this.minimap,()=>!!this.roster.saved,this.restart)
         if (session) {
@@ -415,7 +416,7 @@ export class AdventureScene extends Game {
             for (const group of this.groups) group.update(this.hero, this.session ? this.living : undefined)
         }
         if (enabled)
-            this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction, this.economy.activate)
+            this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction, this.economy.activate, this.controls.expected)
         this.rig.update(frame, this.focus)
         if (!enabled) this.rig.hide()
         this.controller.prepare(frame, this.economy.local.pilot, !!this.session)
@@ -503,6 +504,7 @@ export class AdventureScene extends Game {
                     ? this.controls.touch
                     : undefined,
             action: this.geometry.interaction.near?.label,
+            actionTarget: this.economy.blocked ? undefined : this.geometry.interaction.near,
             config: this.settings,
             preview: this.encounter.phase === "paused" ? { map: this.layout, walls: this.geometry.walls, hero: { x: u.x, y: u.y } } : undefined,
             phase: this.menu && this.encounter.phase === "playing" ? "paused" : this.encounter.phase,

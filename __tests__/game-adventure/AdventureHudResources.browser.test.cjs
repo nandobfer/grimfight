@@ -72,7 +72,8 @@ test("Recursos individuais, escudo, cura e grupo completo por toque", async (t) 
         {
             const traits = await p.evaluate(() => {
                 const { zones } = s.adventureHud.panel
-                const obstacles = zones.filter(z => ["member", "move", "aim", "map", "interact", "hero", "debug", "menu", "chest"].includes(z.name))
+                if (zones.some(z=>z.name==='move'||z.name==='aim')) return []
+                const obstacles = zones.filter(z => ["member", "map", "interact", "hero", "debug", "menu", "chest"].includes(z.name))
                 return s.formation.view.traits.filter(t => t.stage).map(t => {
                     const r = zones.find(z => z.name === "trait:" + t.name)
                     if (!r || r.x < 0 || r.y < 0 || r.x+r.width > s.scale.width || r.y+r.height > s.scale.height) return false

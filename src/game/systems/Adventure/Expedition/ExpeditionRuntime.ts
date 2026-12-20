@@ -112,6 +112,7 @@ export class ExpeditionRuntime {
         const items = nav.geo.interaction.elements
         items.push({
             id: -500,
+            verb: 'Descer',
             label: `Descer para o andar ${config.floor + 1}`,
             bounds: { x: c.x - 44, y: c.y - 218, width: 88, height: 54 },
             available: () => this.flow.phase === "won",
@@ -121,6 +122,7 @@ export class ExpeditionRuntime {
             const u = p.unit
             const shrine: Interactive = {
                 id: -510 - i,
+                verb: 'Reanimar',
                 label: `Reanimar ${p.pilot}`,
                 get bounds() {
                     return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }

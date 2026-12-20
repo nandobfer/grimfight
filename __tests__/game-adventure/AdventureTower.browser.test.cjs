@@ -79,7 +79,7 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
     await click("Aventura")
     for (const [i, name] of ["Maximus", "Laherce", "Megumin"].entries()) {
         await click(new RegExp(name, "i"))
-        await click(/Iniciar aventura/i)
+        await click(i ? 'Nova aventura' : 'Iniciar aventura')
         await p.waitForFunction((hero) => window.h?.name === hero && s.combatClock.nowMs > 0, name.toLowerCase(), { timeout })
         if(process.env.PARTY_PREVIEW){
             await p.evaluate(()=>s.formation.configure('fill'))
@@ -109,6 +109,7 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
         }
         await p.keyboard.press("Escape")
         await zone(p,'Reiniciar encontro').click()
+        await zone(p,'Confirmar').click()
         await wait(() => s.attempt === 2 && s.combatClock.nowMs > 0)
         await p.keyboard.press("Escape")
         await zone(p,i===2?'Voltar ao menu':'Trocar de herói').click()

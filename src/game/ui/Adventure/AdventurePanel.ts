@@ -11,7 +11,7 @@ import { economy } from "../../systems/Adventure/Economy/AdventureEconomyBalance
 export const describe = (key: string) => (key === Potion.key ? Potion : ItemRegistry.describe(key))
 export const price = (i: Copy) => economy[ItemRegistry.isComponent(i) ? "component" : "complete"].sell
 export type Layout = ReturnType<typeof inventoryLayout>
-export type Zone = Rect & { name: string; item?: Copy; tap?: () => void; ally?: string; image?: Phaser.GameObjects.Image; hint?: string }
+export type Zone = Rect & { name: string; item?: Copy; tap?: () => void; ally?: string; image?: Phaser.GameObjects.Image; hint?: string; target?: import('../../systems/Adventure/AdventureInteraction').Interactive }
 export const gold = "#ffda88",
     cream = "#f2e2c4",
     muted = "#c4ac8a"
@@ -117,7 +117,7 @@ export class AdventurePanel {
         this.g.fillStyle(tap ? 0x654525 : 0x332e28).fillRoundedRect(r.x, r.y, r.width, r.height, 6)
         this.g.lineStyle(1, tap ? 0xc49654 : 0x514435).strokeRoundedRect(r.x, r.y, r.width, r.height, 6)
         this.label(title, r.x + r.width / 2, r.y + r.height / 2, 13, tap ? gold : muted, r.width - 8, true)
-        this.zone(name, r, tap)
+        return this.zone(name, r, tap)
     }
     tooltip(text: string, x: number, y: number, w: number, h: number, key?: string) {
         this.clear()

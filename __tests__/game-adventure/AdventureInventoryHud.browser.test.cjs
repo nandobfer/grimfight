@@ -80,6 +80,7 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
         })
     })
     await zone(p,'Reiniciar encontro').click()
+    await zone(p,'Confirmar').click()
     await wait(p, () => s.inventoryHud && oldHud !== s.inventoryHud && !s.loading && oldHud.abort.signal.aborted)
     await wait(p, () => s.adventureHud.panel.texts[2].text === String(ec.wallet.gold))
     assert.deepEqual(await counters(), initial)
