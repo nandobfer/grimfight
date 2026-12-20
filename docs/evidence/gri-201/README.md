@@ -27,4 +27,15 @@ No navegador, passaram a seleção responsiva de arenas (incluindo 360×800, 390
 
 Mutações temporárias no carregamento do Vitest removeram a comparação de integridade, a validação de ponteiro em movimento, o cancelamento no resize e a subtração do deslocamento horizontal. Cada mutação derrubou seu teste correspondente. As fontes distribuídas não receberam essas mutações.
 
-Pendências de aceite: instalação nativa real no desktop, Android e iOS, prévia HTTPS externa, modo avião no aparelho, áreas seguras físicas e armazenamento separado do Safari, rodada completa de todas as combinações de arena e reconexão com infraestrutura cooperativa real. A emulação não confirma esses cenários. [Roteiro de verificação](../../pwa.md).
+## Revisão 1 · 20/12/2026
+
+Distribuição `mxvdpjwh`, Chromium 161.0.8219.4 em Linux, loopback e toque emulado. O teste `__tests__/pwa/Offline.browser.test.cjs` observa o evento `game-ready` no módulo Phaser da distribuição. A rede ficou desligada pelo contexto do navegador durante os dois modos solo.
+
+- **Torre:** compra e acionamento de Lutar por toque na Masmorra. Zairon e Nala avançaram do andar 1 para o 2 com 10 vidas. Após recarregar, a aba Runs mostrou um registro anterior de teste do andar 17. Continuar restaurou o andar, as vidas e a composição da partida em andamento.
+- **Aventura:** na seed 42, o teste posicionou Laherce e um esqueleto em lados opostos de uma porta e congelou os inimigos. Laherce se deslocou 63 unidades pelo direcional, o terceiro toque abriu a porta com movimento e mira ativos e o ataque automático reduziu a vida do esqueleto em 41,63. Os valores são observações dessa execução.
+- **Quota:** com a rede disponível, o teste apagou o HTML e CSS de B e simulou `QuotaExceededError` em `Cache.put` no worker. O menu abriu com Jogar e o aviso de espaço insuficiente, e o CSS servido continha a marca de B. `Worker.test.ts` também confirmou que a preparação falha nessa condição e que arquivos inválidos continuam recusados.
+- **Publicações:** a raiz com query e fragmento abriu offline em A. Com B em espera, `/index.html?origem=link#menu` manteve o endereço e recebeu HTML e CSS idênticos aos de A. Após fechar os clientes de A, a raiz com query abriu offline com o novo HTML e CSS de B.
+
+### Aceite físico pendente (F3)
+
+Na revisão, a mesa estava sem URL de prévia. O ambiente oferecia Chromium headless em contêiner, sem desktop interativo ou aparelhos móveis conectados. Permanecem pendentes a prévia HTTPS externa, instalação nativa e reabertura pelo ícone no desktop, Android e iOS, modo avião no aparelho, áreas seguras físicas e comparação do armazenamento do Safari com o app instalado. A emulação não confirma esses cenários. Também seguem pendentes todas as combinações de arena e a reconexão com infraestrutura cooperativa real. [Roteiro de verificação](../../pwa.md).

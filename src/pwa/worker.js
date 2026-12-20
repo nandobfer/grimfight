@@ -19,12 +19,21 @@ async function valid(response, file) {
     return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("") === file.hash
 }
 
-async function download(cache, file, signal) {
+async function download(file, signal) {
     const response = await fetch(file.url, { cache: "no-store", credentials: "omit", redirect: "error", signal })
     if (!(await valid(response.clone(), file))) throw Error(file.url)
     // Store decoded bytes without HTTP compression, cookies or Vary metadata.
-    const clean = new Response(response.body, { headers: { "Content-Type": file.type } })
-    await cache.put(key(file), clean.clone())
+    return new Response(response.body, { headers: { "Content-Type": file.type } })
+}
+
+// A live request can use verified bytes even if offline storage is full.
+async function repair(cache, file) {
+    const clean = await download(file)
+    try {
+        await cache.put(key(file), clean.clone())
+    } catch (error) {
+        await report(error.name === "QuotaExceededError" ? "quota" : "failed")
+    }
     return clean
 }
 
@@ -48,7 +57,7 @@ async function prepare() {
             while (missing.length) {
                 if (signal.aborted) throw new DOMException("Paused", "AbortError")
                 const file = missing.pop()
-                await download(cache, file, signal)
+                await cache.put(key(file), await download(file, signal))
                 if (signal.aborted) return
                 done += file.size
                 if (Date.now() - last > 120) {
@@ -117,11 +126,11 @@ async function serve(file, navigation) {
         if (navigation)
             for (const asset of unique.values()) {
                 if (asset.group !== "app" || asset === file) continue
-                if (!(await valid(await cache.match(key(asset)), asset))) await download(cache, asset)
+                if (!(await valid(await cache.match(key(asset)), asset))) await repair(cache, asset)
             }
         const hit = await cache.match(key(file))
         if (hit && (await valid(hit.clone(), file))) return hit
-        return await download(cache, file)
+        return await repair(cache, file)
     } catch {
         await report("failed")
         return navigation ? new Response(recovery, { headers: { "Content-Type": "text/html; charset=utf-8" } }) : Response.error()
@@ -132,8 +141,7 @@ self.addEventListener("fetch", (event) => {
         url = new URL(request.url)
     if (request.method !== "GET" || url.origin !== self.location.origin || request.headers.has("authorization")) return
     const navigation = request.mode === "navigate"
-    const path = url.pathname + url.search
-    if (navigation && path !== "/" && path !== "/index.html") return
-    const file = byUrl.get(navigation ? "/index.html" : path)
+    if (navigation && url.pathname !== "/" && url.pathname !== "/index.html") return
+    const file = byUrl.get(navigation ? "/index.html" : url.pathname + url.search)
     if (file) event.respondWith(serve(file, navigation))
 })

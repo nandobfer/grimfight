@@ -40,6 +40,7 @@ function entry(url: string, body: string) {
 function worker(version: string, blobs = new Map<string, Response>(), quota = 999) {
     const files = [entry("/index.html", version), entry("/atlas?v=" + version, "fixed")]
     const requested: string[] = []
+    const states: string[] = []
     const cache = {
         match: (k: string) => blobs.get(k)?.clone(),
         put: (k: string, r: Response) => blobs.set(k, r),
@@ -56,7 +57,7 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         DOMException,
         self: {
             navigator: { storage: { estimate: async () => ({ quota, usage: 0 }) } },
-            clients: { matchAll: async () => [] },
+            clients: { matchAll: async () => [{ postMessage: ({ state }: { state: string }) => states.push(state) }] },
             location: { origin },
             addEventListener: (k: string, f: (event: object) => void) => listeners.set(k, f),
         },
@@ -72,11 +73,29 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         const accept = (value: Promise<Response>) => {
             result = value
         }
-        listeners.get(type)!({ request: new Request(new URL(path, origin), { method }), waitUntil: accept, respondWith: accept })
+        const request = new Request(new URL(path, origin), { method })
+        if (type === "navigate") Object.defineProperty(request, "mode", { value: "navigate" })
+        listeners.get(type === "navigate" ? "fetch" : type)!({ request, waitUntil: accept, respondWith: accept })
         return result
     }
-    return { blobs, files, requested, fire }
+    return { blobs, files, requested, fire, cache, states }
 }
+it("serves verified network responses on write refusal but requires storage to finish installation", async () => {
+    const a = worker("a")
+    await a.fire("install")
+    await a.fire("activate")
+    a.blobs.clear()
+    a.states.length = 0
+    a.cache.put = () => { throw new DOMException("full", "QuotaExceededError") }
+    expect(await (await a.fire("navigate"))?.text()).toBe("a")
+    expect(await (await a.fire("fetch", "/atlas?v=a"))?.text()).toBe("fixed")
+    expect(a.states).toEqual(["quota", "quota", "quota"])
+    await expect(a.fire("install")).rejects.toMatchObject({ name: "QuotaExceededError" })
+    expect(a.states).not.toContain("complete")
+    a.files[1].body = "wrong"
+    expect((await a.fire("fetch", "/atlas?v=a"))?.type).toBe("error")
+    expect(await (await a.fire("navigate"))?.text()).toContain("Tentar novamente")
+})
 it("leaves private traffic alone and keeps A intact through failed B, reuse and activation", async () => {
     const a = worker("a")
     await a.fire("install")
@@ -90,9 +109,14 @@ it("leaves private traffic alone and keeps A intact through failed B, reuse and 
     expect(await (await a.fire("fetch", "/index.html"))?.text()).toBe("a")
     b.files[0].body = "b"
     await b.fire("install")
+    for (const path of ["/?origem=link", "/index.html?origem=link#aventura=abc"]) {
+        expect(await (await a.fire("navigate", path))?.text()).toBe("a")
+    }
+    for (const path of ["/preview?x=1", "/adventure/signal?x=1", "/other", "/atlas?v=a"]) expect(a.fire("navigate", path)).toBeUndefined()
     expect(b.requested).toEqual(["/index.html", "/index.html"])
     expect(b.blobs.size).toBe(3)
     await b.fire("activate")
+    expect(await (await b.fire("navigate", "/?origem=link"))?.text()).toBe("b")
     expect(b.blobs.size).toBe(2)
     b.blobs.clear()
     expect(await (await b.fire("fetch", "/index.html"))?.text()).toBe("b")

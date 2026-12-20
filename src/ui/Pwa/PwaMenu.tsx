@@ -8,8 +8,8 @@ const labels = {
     ready: "Disponível offline",
     waiting: "Atualização pronta para a próxima abertura",
     complete: "Concluindo…",
-    quota: "Espaço insuficiente. Libere espaço para continuar.",
-    failed: "Download interrompido. Confira sua conexão.",
+    quota: "Espaço insuficiente. Libere espaço para concluir o download offline.",
+    failed: "Download interrompido. Alguns arquivos precisam ser baixados novamente para jogar offline.",
 }
 const mb = (bytes: number) => (bytes / 1048576).toFixed(1)
 export function PwaMenu() {

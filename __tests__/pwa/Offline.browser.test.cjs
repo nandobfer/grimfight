@@ -7,6 +7,24 @@ const { readFileSync, writeFileSync } = require("node:fs")
 const { createHash } = require("node:crypto")
 const dir = process.env.PWA_SHOTS
 
+// Observe the existing game-ready event from the shipped Phaser chunk. No debug build or source imports.
+async function observeScene(page) {
+    await page.evaluate(async () => {
+        const preload = document.querySelector('link[rel="modulepreload"][href*="/phaser-"]')
+        const chunk = await import(preload.href)
+        const requirePhaser = Object.values(chunk).find((value) => typeof value === "function" && value.length === 0)
+        const emitter = requirePhaser().Events.EventEmitter.prototype
+        const emit = emitter.emit
+        emitter.emit = function (name, ...args) {
+            if (name === "game-ready") {
+                window.scene = args[0]
+                emitter.emit = emit
+            }
+            return emit.call(this, name, ...args)
+        }
+    })
+}
+
 test("production install, offline solo modes, multitouch and deferred incremental update", async (t) => {
     if (dir)
         for (const folder of ["installation", "offline", "touch", "updates"])
@@ -17,8 +35,9 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     const changes = new Map()
     for (const f of b.files) {
         f.url = f.url.replace("?v=" + a.version, "?v=" + b.version)
-        if (f.file === "style.css" || (f.file.endsWith(".js") && f.file.includes("/index-"))) {
-            const content = Buffer.from(readFileSync("dist/" + f.file, "utf8").replaceAll(a.version, b.version) + "\n/* test release B */")
+        if (f.file === "index.html" || f.file === "style.css" || (f.file.endsWith(".js") && f.file.includes("/index-"))) {
+            const marker = f.file === "index.html" ? "<!-- test release B -->" : "/* test release B */"
+            const content = Buffer.from(readFileSync("dist/" + f.file, "utf8").replaceAll(a.version, b.version) + "\n" + marker)
             changes.set(f.file, content)
             f.hash = createHash("sha256").update(content).digest("hex")
             f.size = content.length
@@ -29,11 +48,18 @@ test("production install, offline solo modes, multitouch and deferred incrementa
         throttle = true
     const requests = []
     const server = createServer((req, res) => {
-        const url = req.url === "/" ? "/index.html" : req.url
+        const url = ["/", "/index.html"].includes(req.url.split("?")[0]) ? "/index.html" : req.url
         res.setHeader("Cache-Control", "no-store")
         if (url === "/sw.js") {
             res.setHeader("Content-Type", "application/javascript")
-            return res.end(readFileSync("dist/sw.js", "utf8").replace(JSON.stringify(a), JSON.stringify(current)))
+            // Persist the fault switch separately so it survives worker shutdown between navigations.
+            const quotaFixture = `
+                const originalPut = Cache.prototype.put
+                Cache.prototype.put = async function (...args) {
+                    if (await caches.has('test-quota')) throw new DOMException('full', 'QuotaExceededError')
+                    return originalPut.apply(this, args)
+                }`
+            return res.end(readFileSync("dist/sw.js", "utf8").replace(JSON.stringify(a), JSON.stringify(current)) + (current === b ? quotaFixture : ""))
         }
         const f = current.files.find((f) => f.url === url)
         if (!f || (fail && f.file === "style.css")) {
@@ -108,9 +134,15 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await apple.getByRole("button", { name: "Jogar" }).waitFor()
     assert.equal(await apple.getByRole("button", { name: "Instalar jogo" }).count(), 0)
     await apple.close()
+    // History contains finished runs only. Keep a prior record alongside the new live save.
+    await p.evaluate(() => {
+        localStorage.gamerecords = JSON.stringify([{ finishedAt: Date.now(), floor: 17, comp: [{ name: "arthas" }] }])
+    })
     await ctx.setOffline(true)
-    await p.reload()
+    await p.goto(url + "/?origem=link#menu")
+    assert.equal(p.url(), url + "/?origem=link#menu")
     await p.getByText("Disponível offline").waitFor()
+    await observeScene(p)
     await shot("offline/menu")
     await button("Jogar").tap()
     await button("Torre Infinita").tap()
@@ -121,17 +153,61 @@ test("production install, offline solo modes, multitouch and deferred incrementa
             console.error(await p.locator("body").innerText())
             throw error
         })
+    await p.waitForFunction(() => window.scene?.canPrepare() && !scene.preparation.motion)
+    const tapCourt = async (control) => {
+        const [x, y] = await p.evaluate((control) => {
+            const hud = scene.preparation
+            const offer = hud.layout.offers[0]
+            const [x, y] = control === "buy" ? [offer.x + offer.w / 2, offer.foot - 9] : hud.controlCenter("fight")
+            const r = scene.game.canvas.getBoundingClientRect()
+            return [r.left + x * r.width / scene.scale.width, r.top + y * r.height / scene.scale.height]
+        }, control)
+        await p.touchscreen.tap(x, y)
+    }
+    const tower = () => p.evaluate(() => ({ floor: scene.floor, lives: scene.playerLives, team: scene.playerTeam.getChildren().map(u => u.name) }))
+    await tapCourt("buy")
+    await p.waitForFunction(() => scene.playerTeam.store.items[0].sold && !scene.preparation.motion)
+    const start = await tower()
+    await tapCourt("fight")
+    await p.waitForFunction(() => scene.state === "fighting")
     await shot("offline/tower")
+    await p.waitForFunction(() => scene.canPrepare(), null, { timeout: 90000 })
+    const result = await tower()
+    assert.ok(result.floor > start.floor || result.lives < start.lives)
+    t.diagnostic(JSON.stringify({ start, result }))
     await p.reload()
+    await observeScene(p)
+    await button("Histórico").tap()
+    await p.getByRole("tab", { name: "Runs (1)" }).tap()
+    await p.getByRole("article").getByText("Andar 17").waitFor()
+    await button("Fechar histórico").tap()
     await button("Continuar").tap()
     await button("Open menu").waitFor()
+    await p.waitForFunction(() => window.scene?.canPrepare())
+    assert.deepEqual(await tower(), result)
     await p.reload()
+    await observeScene(p)
     await button("Jogar").tap()
     await button("Aventura").tap()
     assert.ok(await button("Convidar amigos").isDisabled())
-    await button(/Maximus/i).tap()
+    await button(/Laherce/i).tap()
+    await p.getByLabel("Seed", { exact: true }).fill("42")
     await button("Iniciar aventura").tap()
     await p.locator(".stick.move").waitFor()
+    // DungeonCoverage fixture: closed door between the hero and a stationary target.
+    const initial = await p.evaluate(() => {
+        window.door = scene.geometry.doors.find(d => d.bounds.width === 64 && !d.bounds.gate)
+        const { x, y } = door.bounds
+        const enemies = scene.enemyTeam.getChildren()
+        window.targetEnemy = enemies.find(u => u.name === "skeleton")
+        targetEnemy.teleportTo(x + 160, y + 64)
+        for (const enemy of enemies) enemy.frozen = true
+        scene.hero.teleportTo(x - 80, y + 64)
+        scene.view = undefined
+        return { x: scene.hero.x, hp: targetEnemy.health }
+    })
+    const action = button("Abrir porta")
+    await action.waitFor()
     const cdp = await ctx.newCDPSession(p)
     const points = []
     for (const side of ["move", "aim"]) {
@@ -139,8 +215,18 @@ test("production install, offline solo modes, multitouch and deferred incrementa
         points.push({ id: points.length + 1, x: r.x + r.width * 0.8, y: r.y + r.height * 0.5 })
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
     }
-    await p.waitForFunction(() => document.querySelectorAll(".stick[style]").length === 2)
+    await p.waitForFunction(x => scene.hero.x > x && scene.hero.body.right >= door.bounds.x - 1 && scene.encounter.command.aimX > 0, initial.x)
+    assert.ok(await p.evaluate(hp => door.available() && targetEnemy.health === hp, initial.hp))
     await shot("touch/dual")
+    const r = await action.boundingBox()
+    points.push({ id: 3, x: r.x + r.width / 2, y: r.y + r.height / 2 })
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
+    await p.waitForFunction(() => door.open && scene.encounter.command.moveX > 0 && scene.encounter.command.aimX > 0)
+    // Keep aiming but stop walking before crossing the target.
+    points[0].x -= (await p.locator(".stick.move").boundingBox()).width * 0.3
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points })
+    await p.waitForFunction(hp => targetEnemy.health < hp, initial.hp, { timeout: 15000 })
+    t.diagnostic(JSON.stringify(await p.evaluate(({ x, hp }) => ({ moved: scene.hero.x - x, damage: hp - targetEnemy.health, open: door.open }), initial)))
     await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] })
     await p.waitForFunction(() => [...document.querySelectorAll(".stick")].every((s) => !s.style.getPropertyValue("--knob")))
     await p.setViewportSize({ width: 360, height: 800 })
@@ -159,6 +245,13 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await other.getByRole("button", { name: "Retomar" }).click()
     await other.getByText(/Atualização pronta/).waitFor()
     await other.waitForFunction(async () => !!(await navigator.serviceWorker.ready).waiting)
+    const link = await ctx.newPage()
+    const response = await link.goto(url + "/index.html?origem=link#menu")
+    assert.equal(link.url(), url + "/index.html?origem=link#menu")
+    assert.equal(response.fromServiceWorker(), true)
+    assert.equal(await response.text(), readFileSync("dist/index.html", "utf8"))
+    assert.equal(await link.evaluate(async () => (await fetch("/style.css")).text()), readFileSync("dist/style.css", "utf8"))
+    await link.close()
     assert.ok(await p.locator(".stick.move").isVisible())
     assert.ok(requests.every((f) => changes.has(f.file)))
     const comparison = {
@@ -178,7 +271,8 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await other.close()
     await ctx.setOffline(true)
     const fresh = await ctx.newPage()
-    await fresh.goto(url)
+    const activated = await fresh.goto(url + "/?origem=link")
+    assert.match(await activated.text(), /test release B/)
     await fresh.getByText("Disponível offline").waitFor({ timeout: 60000 })
     assert.match(await fresh.evaluate(async () => (await fetch("/style.css")).text()), /test release B/)
     assert.ok(await fresh.getByRole("button", { name: "Continuar" }).isEnabled())
@@ -194,4 +288,19 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await ctx.setOffline(false)
     await fresh.getByText("Tentar novamente").click()
     await fresh.getByText("Disponível offline").waitFor({ timeout: 60000 })
+
+    // Reject writes inside the active worker after preparation, leaving network and reads intact.
+    const removed = await fresh.evaluate(async hashes => {
+        await caches.open("test-quota")
+        const cache = await caches.open("grimfight-content-v1")
+        return Promise.all(hashes.map(hash => cache.delete("/_grimfight/" + hash)))
+    }, b.files.filter(f => ["index.html", "style.css"].includes(f.file)).map(f => f.hash))
+    assert.deepEqual(removed, [true, true])
+    await fresh.reload()
+    await fresh.getByRole("button", { name: "Jogar" }).waitFor()
+    await fresh.getByText(/Espaço insuficiente/).waitFor().catch(async error => {
+        console.error(await fresh.locator("body").innerText())
+        throw error
+    })
+    assert.match(await fresh.evaluate(async () => (await fetch("/style.css")).text()), /test release B/)
 })
