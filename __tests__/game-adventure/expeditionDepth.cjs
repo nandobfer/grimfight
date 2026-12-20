@@ -53,6 +53,8 @@ test("estabilidade em trocas repetidas de andar", async (t) => {
                 textures: s.textures.getTextureKeys().length,
                 lights: s.lights.lights.length,
                 masks: s.lighting.pipeline?.atlas?.slots.size ?? 0,
+                atlases: s.textures.getTextureKeys().filter((k) => k === "dungeon-shadow").length,
+                restoreListeners: s.game.renderer.listenerCount("restorewebgl"),
                 postUpdate: s.events.listenerCount("postupdate"),
                 chunks: s.rig.chunks.size,
                 updates: s.events.listenerCount("update"),
@@ -69,6 +71,11 @@ test("estabilidade em trocas repetidas de andar", async (t) => {
         assert.equal(state.postUpdate, samples[0].postUpdate)
         assert.equal(state.lights, samples[0].lights)
         assert.equal(state.masks, samples[0].masks)
+        assert.equal(state.restoreListeners, samples[0].restoreListeners)
+        if (process.env.WEBGL && ["high", "normal"].includes(process.env.PRESET)) {
+            assert.equal(state.atlases, 1)
+            assert.ok(state.masks > 0 && state.lights > 0)
+        }
         assert.equal(state.level, floor + 1)
         assert.equal(state.companions, 5)
         assert.ok(Number.isFinite(state.max) && state.max > 0)

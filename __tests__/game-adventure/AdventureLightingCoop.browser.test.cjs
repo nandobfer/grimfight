@@ -2,14 +2,67 @@ const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party } = require("./economyBrowser.cjs")
 process.env.DUNGEON_SEED = "42"
-process.env.PRESET = "normal"
+process.env.PRESET ??= "normal"
+if (process.env.WEBGL) process.env.COOP_WEBGL = "1"
 process.env.LOCAL_SIGNAL = "1"
 test("duas fontes, memória autoritativa após reconexão e espectador", async (t) => {
     const [a, b] = await party(t, "lights", true, "Megumin")
     const wait = (p, f, arg) => p.waitForFunction(f, arg, { timeout: 90000 })
-    const sources = (p, n) => wait(p, (n) => s.sight.sources.size === n && (!s.game.renderer.gl || s.lighting.lamps.size === n), n)
+    const sources = (p, n) =>
+        wait(
+            p,
+            (n) =>
+                s.sight.sources.size === n &&
+                (s.lighting.simplified || s.party.every(({ unit }) => s.lighting.lamps.has(unit) === s.sight.sources.has(unit))),
+            n,
+        )
     await sources(a, 2)
     await sources(b, 2)
+    if (process.env.WEBGL && process.env.PRESET !== "low") {
+        for (const page of [a, b])
+            await page.evaluate(async () => {
+                const { fireVisuals } = await import("/src/game/fx/visual/EffectVisualRegistry.ts")
+                s.events.on("postupdate", () => {
+                    for (const [sprite, lamp] of s.lighting.lamps)
+                        if (
+                            sprite.texture?.key === fireVisuals.firehit.textureKey &&
+                            sprite.visible &&
+                            sprite.active &&
+                            !sprite.cameraFilter &&
+                            lamp.intensity > 0 &&
+                            lamp.x === sprite.x &&
+                            lamp.y === sprite.y
+                        ) {
+                            window.hitLight ??= {
+                                ...s.lighting.emissionOf(sprite),
+                                x: lamp.x,
+                                y: lamp.y,
+                                radius: lamp.radius,
+                                intensity: lamp.intensity,
+                            }
+                        }
+                })
+            })
+        await a.evaluate(async () => {
+            const { FireHit } = await import("/src/game/fx/FireHit.ts")
+            new FireHit(s, h.x + 12, h.y)
+        })
+        const hits = await Promise.all(
+            [a, b].map(async (p) => {
+                await wait(p, () => !!window.hitLight)
+                return p.evaluate(() => hitLight)
+            }),
+        )
+        t.diagnostic(JSON.stringify(hits))
+        assert.deepEqual(hits[0].params, hits[1].params)
+        assert.equal(hits[0].x, hits[1].x)
+        assert.equal(hits[0].y, hits[1].y)
+        if (process.env.ADVENTURE_SHOTS) {
+            const fs = require('node:fs')
+            fs.mkdirSync(process.env.ADVENTURE_SHOTS, {recursive:true})
+            fs.writeFileSync(`${process.env.ADVENTURE_SHOTS}/impact.json`, JSON.stringify(hits,null,2))
+        }
+    }
     await a.evaluate(() => {
         const door = s.geometry.doors.find((d) => !d.bounds.gate),
             r = door.bounds

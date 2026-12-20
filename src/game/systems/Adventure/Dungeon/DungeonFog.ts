@@ -20,137 +20,261 @@ export function floorPath(ctx: CanvasRenderingContext2D, mask: Int32Array, k: nu
     }
 }
 
+const unit = tile / size
+function gradient(t: number) {
+    const amber = ((1 - t) * 37) / 255
+    const keep = (1 - (t < 0.4 ? 250 - (29 * t) / 0.4 : (221 * (1 - t)) / 0.6) / 255) * (1 - amber)
+    return { amber, keep }
+}
+// One entry per world pixel of radius. Cache the final RGBA of fully
+// revealed samples for the common case of a single observer.
+const ramp = Array.from({ length: training.sight + 1 }, (_, i) => gradient(i / training.sight))
+const rgba = new Uint8ClampedArray(ramp.length * 4)
+for (const [i, { amber, keep }] of ramp.entries()) {
+    const shade = (202 / 255) * keep,
+        alpha = shade + amber
+    rgba.set(
+        [(9 * shade + 255 * amber) / alpha, (11 * shade + 173 * amber) / alpha, (28 * shade + 70 * amber) / alpha, 255 * alpha],
+        i * 4,
+    )
+}
+const colors = new Uint32Array(rgba.buffer)
+class FogTile {
+    view = new Int32Array(size)
+    memory = new Int32Array(size)
+    fade = new Float32Array(size * size)
+    terrain?: Uint8ClampedArray
+    pending = false
+    frame = 0
+    solid = false
+}
+
 export class DungeonFog {
     private image: Phaser.GameObjects.Image
     private texture: Phaser.Textures.CanvasTexture
-    private key = ""
+    private cache = new Map<number, FogTile>()
+    private frame = 0
+    private window = ""
+    private revision = -1
+    private pending = false
+    private readonly terrain = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
+    private pixels!: ImageData
+    private packed!: Uint32Array
+    private generations = new Map<import("./DungeonOcclusion").DungeonOcclusion, number>()
+    private upload!: Uint8Array
+    private sources: import("./DungeonOcclusion").DungeonOcclusion[] = []
     constructor(
         private scene: Game,
         private sight: DungeonVisibility,
         private rig: DungeonRig,
     ) {
+        this.terrain.canvas.width = this.terrain.canvas.height = size
         this.texture = scene.textures.createCanvas("adventure-fog", size, size)!
-        this.image = scene.add
-            .image(0, 0, this.texture.key)
-            .setOrigin(0)
-            .setDepth(11500)
-            .setScale(tile / size)
+        this.image = scene.add.image(0, 0, this.texture.key).setOrigin(0).setDepth(11500).setScale(unit)
     }
-    private history = document.createElement("canvas")
-    private buffer = document.createElement("canvas")
-    private lastX = 0
-    private lastY = 0
-    private remaining = 0
     sync(view: Rect, simplified = false) {
         const x0 = Math.floor(view.x / tile) - 1,
             y0 = Math.floor(view.y / tile) - 1
         const cols = Math.ceil(view.width / tile) + 3,
             rows = Math.ceil(view.height / tile) + 3
-        const { sight, texture } = this
-        const key = [x0, y0, cols, rows, sight.revision, simplified].join(":")
-        if (this.key !== key) this.remaining = 220
-        else if (this.remaining <= 0) return
-        const delta = Math.max(1, this.scene.game.loop.delta)
-        this.remaining -= delta
-        this.key = key
+        const { sight, texture } = this,
+            { map } = sight.geo
+        const key = [x0, y0, cols, rows, simplified].join(":")
+        const moved = key !== this.window,
+            changed = this.revision !== sight.revision
+        if (!moved && !changed && !this.pending) return
+        this.window = key
+        this.revision = sight.revision
+        this.pending = false
+        this.frame++
         if (texture.width !== cols * size || texture.height !== rows * size) {
             texture.setSize(cols * size, rows * size)
             this.image.setTexture(texture.key)
+            this.pixels = texture.context.createImageData(texture.width, texture.height)
+            this.packed = new Uint32Array(this.pixels.data.buffer)
+            this.upload = new Uint8Array(texture.width * size * 4)
         }
         this.image.setPosition(x0 * tile, y0 * tile)
-        const ctx = texture.context,
-            map = sight.geo.map
-        const { width, height } = texture
-        const mask = this.buffer
-        if (mask.width !== width || mask.height !== height) {
-            mask.width = width
-            mask.height = height
-        }
-        const blend = mask.getContext("2d")!
-        blend.clearRect(0, 0, width, height)
-        blend.drawImage(this.history, (this.lastX - x0) * size, (this.lastY - y0) * size)
-        this.lastX = x0
-        this.lastY = y0
-        // Decay only the illumination of recalled static terrain. Dynamic objects
-        // are covered immediately outside the current geometric clip.
-        const clip = (c: CanvasRenderingContext2D, floor: Int32Array, face: Int32Array, inverse = false) => {
-            c.beginPath()
-            if (inverse) c.rect(0, 0, width, height)
-            for (let j = 0; j < rows; j++)
-                for (let i = 0; i < cols; i++) {
-                    const col = x0 + i,
-                        k = (y0 + j) * map.width + col
-                    if (col < 0 || col >= map.width || k < 0 || k >= map.cells.length) continue
-                    floorPath(c, floor, k, i * size, j * size, size)
-                    if (!map.cells[k] || sight.geo.closedDoorAt(k)) floorPath(c, face, k, i * size, j * size, size)
-                }
-            c.clip(inverse ? "evenodd" : "nonzero")
-        }
-        blend.save()
-        clip(blend, sight.floorView, sight.faceView, true)
-        blend.globalCompositeOperation = "destination-out"
-        blend.fillStyle = `rgba(0,0,0,${this.remaining <= 0 ? 1 : 1 - Math.exp(-delta / 55)})`
-        blend.fillRect(0, 0, width, height)
-        blend.restore()
-        blend.save()
-        clip(blend, sight.floorView, sight.faceView)
-        blend.fillStyle = `rgba(255,255,255,${this.remaining <= 0 ? 1 : 1 - Math.exp(-delta / 34)})`
-        blend.fillRect(0, 0, width, height)
-        blend.restore()
-        ctx.fillStyle = "#05040a"
-        ctx.fillRect(0, 0, width, height)
-        ctx.save()
-        clip(ctx, sight.floorMemory, sight.faceMemory)
-        ctx.globalAlpha = 0.32
-        for (let j = 0; j < rows; j++)
-            for (let i = 0; i < cols; i++) {
-                const col = x0 + i,
-                    row = y0 + j
-                if (col >= 0 && col < map.width && sight.explored[row * map.width + col])
-                    this.rig.recall(ctx, col, row, i * size, j * size, size)
-            }
-        ctx.globalAlpha = 1
-        ctx.fillStyle = "#11183144"
-        ctx.fillRect(0, 0, width, height)
-        ctx.globalAlpha = 0.075
-        ctx.drawImage(mask, 0, 0)
-        ctx.restore()
-        ctx.save()
-        clip(ctx, sight.floorView, sight.faceView)
-        // Fade in new samples, never punch holes in unexplored or remembered areas.
-        ctx.globalCompositeOperation = "destination-out"
-        ctx.drawImage(mask, 0, 0)
-        if (simplified) {
-            ctx.globalCompositeOperation = "source-over"
-            ctx.fillStyle = "#090b1cca"
-            ctx.fillRect(0, 0, width, height)
+        this.sources.length = 0
+        let gradientChanged = this.generations.size !== sight.sources.size
+        if (simplified)
             for (const source of sight.sources.values()) {
-                const x = (source.x * size) / tile - x0 * size,
-                    y = (source.y * size) / tile - y0 * size
-                const gradient = ctx.createRadialGradient(x, y, 0, x, y, (training.sight * size) / tile)
-                gradient.addColorStop(0, "#fffffffa")
-                gradient.addColorStop(0.4, "#ffffffdd")
-                gradient.addColorStop(1, "#ffffff00")
-                ctx.save()
-                if (sight.sources.size > 1) clip(ctx, source.floorView, source.face)
-                ctx.globalCompositeOperation = "destination-out"
-                ctx.fillStyle = gradient
-                ctx.fillRect(0, 0, width, height)
-                const warmth = ctx.createRadialGradient(x, y, 0, x, y, (training.sight * size) / tile)
-                warmth.addColorStop(0, "#ffad4625")
-                warmth.addColorStop(1, "#ffad4600")
-                ctx.globalCompositeOperation = "source-over"
-                ctx.fillStyle = warmth
-                ctx.fillRect(0, 0, width, height)
-                ctx.restore()
+                this.sources.push(source)
+                gradientChanged ||= this.generations.get(source) !== source.generation
+            }
+        if (gradientChanged || moved) {
+            this.generations.clear()
+            for (const source of this.sources) this.generations.set(source, source.generation)
+        }
+        const dt = Math.min(50, Math.max(1, this.scene.game.loop.delta))
+        const reveal = 1 - Math.exp(-dt / 34),
+            hide = 1 - Math.exp(-dt / 55)
+        const gl = (this.scene.game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl
+        let uploading = false,
+            premultiply = false,
+            flip = false
+        let previous: WebGLTexture | null = null
+        for (let j = 0; j < rows; j++) {
+            let start = -1
+            for (let i = 0; i <= cols; i++) {
+                const x = x0 + i,
+                    y = y0 + j,
+                    k = y * map.width + x
+                let dirty = false
+                if (i < cols && x >= 0 && x < map.width && k >= 0 && k < map.cells.length) {
+                    let cell = this.cache.get(k)
+                    if (!cell) this.cache.set(k, (cell = new FogTile()))
+                    cell.frame = this.frame
+                    dirty = moved || cell.pending
+                    const solid = !map.cells[k] || !!sight.geo.closedDoorAt(k)
+                    if (solid !== cell.solid) {
+                        cell.solid = solid
+                        cell.terrain = undefined
+                        dirty = true
+                    }
+                    if (changed || moved || dirty)
+                        for (let r = 0; r < size; r++) {
+                            const index = k * size + r
+                            const v = sight.floorView[index] | (solid ? sight.faceView[index] : 0)
+                            const m = sight.floorMemory[index] | (solid ? sight.faceMemory[index] : 0)
+                            if (v !== cell.view[r] || m !== cell.memory[r] || (simplified && gradientChanged && v)) dirty = true
+                            cell.view[r] = v
+                            cell.memory[r] = m
+                        }
+                    if (dirty) {
+                        if (!cell.terrain && sight.explored[k]) {
+                            const ctx = this.terrain
+                            ctx.fillStyle = "#05040a"
+                            ctx.fillRect(0, 0, size, size)
+                            ctx.globalAlpha = 0.32
+                            this.rig.recall(ctx, x, y, 0, 0, size)
+                            ctx.globalAlpha = 1
+                            ctx.fillStyle = "#11183144"
+                            ctx.fillRect(0, 0, size, size)
+                            cell.terrain = ctx.getImageData(0, 0, size, size).data
+                        }
+                        this.paint(cell, k, x, y, i, j, reveal, hide, simplified)
+                        this.pending ||= cell.pending
+                    }
+                } else if (moved && i < cols) {
+                    for (let r = 0; r < size; r++) {
+                        const p = ((j * size + r) * texture.width + i * size) * 4
+                        this.pixels.data.fill(0, p, p + size * 4)
+                        for (let b = p + 3; b < p + size * 4; b += 4) this.pixels.data[b] = 255
+                    }
+                }
+                if (moved) continue
+                if (dirty && start < 0) start = i
+                if (!dirty && start >= 0) {
+                    if (!uploading && gl && !gl.isContextLost()) {
+                        previous = gl.getParameter(gl.TEXTURE_BINDING_2D)
+                        premultiply = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL)
+                        flip = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL)
+                        gl.bindTexture(gl.TEXTURE_2D, texture.source[0].glTexture!.webGLTexture)
+                        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+                        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+                        uploading = true
+                    }
+                    this.flush(start * size, j * size, (i - start) * size, uploading ? gl : undefined)
+                    start = -1
+                }
             }
         }
-        ctx.restore()
-        this.buffer = this.history
-        this.history = mask
-        texture.refresh()
+        if (uploading) {
+            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply)
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip)
+            gl.bindTexture(gl.TEXTURE_2D, previous)
+        }
+        if (moved) {
+            for (const [k, c] of this.cache) if (c.frame !== this.frame) this.cache.delete(k)
+            texture.context.putImageData(this.pixels, 0, 0)
+            texture.refresh()
+        }
+    }
+    private paint(
+        cell: FogTile,
+        k: number,
+        x: number,
+        y: number,
+        i: number,
+        j: number,
+        reveal: number,
+        hide: number,
+        simplified: boolean,
+    ) {
+        const { data, width } = this.pixels,
+            terrain = cell.terrain
+        cell.pending = false
+        const solo = this.sources.length === 1 ? this.sources[0] : undefined
+        for (let r = 0; r < size; r++) {
+            let p = ((j * size + r) * width + i * size) * 4
+            const dy = solo ? y * tile + (r + 0.5) * unit - solo.y : 0
+            const left = solo ? x * tile + unit / 2 - solo.x : 0
+            for (let col = 0; col < size; col++, p += 4) {
+                const n = r * size + col,
+                    bit = 1 << col,
+                    visible = cell.view[r] & bit,
+                    known = cell.memory[r] & bit
+                const last = cell.fade[n]
+                let f = visible ? last + (1 - last) * reveal : known ? last * (1 - hide) : 0
+                if (f < 0.002) f = 0
+                else if (f > 0.998) f = 1
+                else cell.pending = true
+                cell.fade[n] = f
+                if (visible && f === 1 && solo) {
+                    const dx = left + col * unit
+                    this.packed[p >> 2] = colors[Math.min(training.sight, Math.round(Math.sqrt(dx * dx + dy * dy)))]
+                    continue
+                }
+                const saved = known && terrain
+                const red = saved ? terrain[n * 4] : 5,
+                    green = saved ? terrain[n * 4 + 1] : 4,
+                    blue = saved ? terrain[n * 4 + 2] : 10
+                if (!visible) {
+                    const glow = f * 0.075
+                    data[p] = red + (255 - red) * glow
+                    data[p + 1] = green + (255 - green) * glow
+                    data[p + 2] = blue + (255 - blue) * glow
+                    data[p + 3] = 255
+                    continue
+                }
+                // Build the simplified overlay in premultiplied space. Only the
+                // final mix can expose terrain, including directly under a lamp.
+                let shade = simplified ? 202 / 255 : 0,
+                    warm = 0
+                for (let a = 0; a < this.sources.length; a++) {
+                    const s = this.sources[a],
+                        idx = k * size + r
+                    if (!((s.floorView[idx] | s.face[idx]) & bit)) continue
+                    const dx = x * tile + (col + 0.5) * unit - s.x,
+                        dy = y * tile + (r + 0.5) * unit - s.y
+                    const { amber, keep } = ramp[Math.min(training.sight, Math.round(Math.sqrt(dx * dx + dy * dy)))]
+                    shade *= keep
+                    warm = warm * keep + amber
+                }
+                const alpha = 1 - f + f * (shade + warm)
+                data[p + 3] = 255 * alpha
+                if (alpha === 0) continue
+                data[p] = (red * (1 - f) + f * (9 * shade + 255 * warm)) / alpha
+                data[p + 1] = (green * (1 - f) + f * (11 * shade + 173 * warm)) / alpha
+                data[p + 2] = (blue * (1 - f) + f * (28 * shade + 70 * warm)) / alpha
+            }
+        }
+    }
+    private flush(x: number, y: number, w: number, gl?: WebGLRenderingContext) {
+        const { texture, pixels, upload } = this
+        texture.context.putImageData(pixels, 0, 0, x, y, w, size)
+        if (!gl) return
+        for (let r = 0; r < size; r++) {
+            const p = ((y + r) * pixels.width + x) * 4
+            upload.set(pixels.data.subarray(p, p + w * 4), r * w * 4)
+        }
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, size, gl.RGBA, gl.UNSIGNED_BYTE, upload)
     }
     dispose() {
+        this.generations.clear()
+        this.cache.clear()
+        this.sources.length = 0
         this.image.destroy()
         this.scene.textures.remove(this.texture.key)
     }

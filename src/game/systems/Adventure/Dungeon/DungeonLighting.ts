@@ -52,8 +52,12 @@ export class DungeonLighting {
             console.warn("Luz simplificada na Aventura: falha ao carregar shader", error)
         }
     }
-    emitLight(sprite: Sprite, params: LightParams) {
-        this.effects.set(sprite, { params, start: this.clock })
+    emitLight(sprite: Sprite, params: LightParams, elapsed = 0) {
+        this.effects.set(sprite, { params, start: this.clock - elapsed })
+    }
+    emissionOf(sprite: Sprite) {
+        const effect = this.effects.get(sprite)
+        if (effect) return { params: effect.params, elapsed: Math.max(0, this.clock - effect.start) }
     }
     sync() {
         const { scene, sight, pipeline, candidates, eligible } = this

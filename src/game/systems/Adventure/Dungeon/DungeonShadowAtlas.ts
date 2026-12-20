@@ -10,8 +10,11 @@ export class DungeonShadowAtlas {
     private pixels: Uint8Array
     private size: number
     private cols: number
+    private readonly invalidate = () => {
+        for (const slot of this.slots.values()) slot.generation = -1
+    }
     constructor(
-        scene: Phaser.Scene,
+        private readonly scene: Phaser.Scene,
         count: number,
         readonly step: number,
     ) {
@@ -22,6 +25,7 @@ export class DungeonShadowAtlas {
         this.texture = scene.textures.addUint8Array("dungeon-shadow", new Uint8Array(w * h * 4), w, h)!
         this.texture.setFilter(1)
         this.pixels = new Uint8Array(this.size * this.size * 4)
+        scene.game.renderer.on("restorewebgl", this.invalidate)
     }
     sync(gl: WebGLRenderingContext, sources: Map<Light, DungeonOcclusion>) {
         for (const light of this.slots.keys()) if (!sources.has(light)) this.slots.delete(light)
@@ -58,7 +62,14 @@ export class DungeonShadowAtlas {
                     if (!row) continue
                     for (let i = Math.max(0, 1 - x); i < span && x + i < size - 1; i++) {
                         const mask = ((1 << stride) - 1) << (i * stride)
-                        if ((row & mask) === mask) pixels[((y + j) * size + x + i) * 4] = 255
+                        if ((row & mask) !== mask) continue
+                        let weight = 1
+                        if (source.face[offset] & mask) {
+                            for (let r = 0; r < stride; r++)
+                                for (let c = 0; c < stride; c++)
+                                    weight = Math.min(weight, source.faceWeight(k, i * stride + c, j * stride + r))
+                        }
+                        pixels[((y + j) * size + x + i) * 4] = Math.round(255 * weight)
                     }
                 }
             }
@@ -66,7 +77,8 @@ export class DungeonShadowAtlas {
             for (let i = size * 4; i < pixels.length - size * 4; i += 4)
                 if (pixels[i]) {
                     pixels[i + 3] = 255
-                    if (!pixels[i - 4] || !pixels[i + 4] || !pixels[i - 4 * size] || !pixels[i + 4 * size]) pixels[i] = 120
+                    if (!pixels[i - 4] || !pixels[i + 4] || !pixels[i - 4 * size] || !pixels[i + 4 * size])
+                        pixels[i] = Math.round((pixels[i] * 120) / 255)
                 }
             gl.activeTexture(gl.TEXTURE2)
             gl.bindTexture(gl.TEXTURE_2D, tx!.webGLTexture)
@@ -75,6 +87,7 @@ export class DungeonShadowAtlas {
         }
     }
     dispose() {
+        this.scene.game.renderer.off("restorewebgl", this.invalidate)
         this.slots.clear()
         this.texture.destroy()
     }

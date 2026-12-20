@@ -3,6 +3,8 @@ import { DungeonLayout, tile, world } from "../../src/game/systems/Adventure/Dun
 import { DungeonGeometry, openingMs } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { DungeonVisibility, fogSize } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
 import { training } from "../../src/game/systems/Adventure/AdventureTypes"
+import { DungeonShadowAtlas } from "../../src/game/systems/Adventure/Dungeon/DungeonShadowAtlas"
+import { EventEmitter } from "node:events"
 const slice = (a: Int32Array, k: number) => a.slice(k * fogSize, (k + 1) * fogSize)
 it("primeira descoberta parcial sem o centro, recuo e previsão sem escrita", () => {
     const map = new DungeonLayout(20, 8, 1)
@@ -48,6 +50,7 @@ it.each([true, false])("fontes opostas e abertura física do portão=%s", (gate)
     expect(slice(right.floorView, k - 1).some(Boolean)).toBe(false)
     expect(slice(left.face, k)[12] & 1).toBe(1)
     expect(slice(right.face, k)[12] & 1).toBe(0)
+    expect(slice(left.face, k).every((row, i) => (row & right.face[k * fogSize + i]) === 0)).toBe(true)
     expect(slice(v.floorMemory, k).some(Boolean)).toBe(false)
     v.update(b, [b])
     expect(v.sources.get(b)).toBe(right)
@@ -56,4 +59,57 @@ it.each([true, false])("fontes opostas e abertura física do portão=%s", (gate)
     v.update(b, [b])
     expect(slice(right.floorView, k - 1).every(Boolean)).toBe(true)
     expect(slice(v.faceView, k).some(Boolean)).toBe(false)
+})
+it("cruza a tangente oeste sem apagar uma faixa da quina", () => {
+    const map = new DungeonLayout(10, 10, 1)
+    map.carve(1, 1, 4, 8)
+    map.carve(5, 5, 4, 4)
+    const v = new DungeonVisibility(new DungeonGeometry(map)),
+        p = { x: 0, y: tile * 5.5 }
+    const sample = (dx: number) => {
+        p.x = tile * 5 + dx
+        v.update(p)
+        return slice(v.sources.get(p)!.face, 4 * map.width + 5).slice(0, fogSize / 2)
+    }
+    expect(sample(-24)[0]).toBeGreaterThan(sample(-8)[0])
+    expect(sample(-8)[0]).toBeGreaterThan(0)
+    expect(sample(-0.01)).toEqual(sample(0.01))
+    const weight = (dx: number) => {
+        sample(dx)
+        return v.sources.get(p)!.faceWeight(4 * map.width + 5, 0, 0)
+    }
+    expect(weight(-2.1)).toBeGreaterThan(weight(-2))
+    expect(weight(-2)).toBeGreaterThan(weight(-1.9))
+    expect(weight(-0.01)).toEqual(weight(0.01))
+})
+it("reenvia o atlas após restaurar WebGL com as fontes paradas e remove o listener", () => {
+    const map = new DungeonLayout(10, 10, 1)
+    map.carve(1, 1, 8, 8)
+    const v = new DungeonVisibility(new DungeonGeometry(map)),
+        a = world({ x: 2, y: 2 }),
+        b = world({ x: 7, y: 7 })
+    v.update(a, [a, b])
+    const renderer = new EventEmitter()
+    const texture = { source: [{ glTexture: {} }], setFilter: vi.fn(), destroy: vi.fn() }
+    const atlas = new DungeonShadowAtlas({ game: { renderer }, textures: { addUint8Array: () => texture } } as never, 2, 4)
+    const masks: Uint8Array[] = []
+    const gl = {
+        activeTexture: vi.fn(),
+        bindTexture: vi.fn(),
+        texSubImage2D: (...args: unknown[]) => masks.push((args.at(-1) as Uint8Array).slice()),
+    }
+    const sync = () => atlas.sync(gl as never, v.sources as never)
+    sync()
+    sync()
+    expect(masks).toHaveLength(2)
+    renderer.emit("restorewebgl")
+    sync()
+    sync()
+    expect(masks).toHaveLength(4)
+    for (let i = 0; i < 2; i++) {
+        expect(masks[i].some(Boolean)).toBe(true)
+        expect(masks[i].every((b, k) => b === masks[i + 2][k])).toBe(true)
+    }
+    atlas.dispose()
+    expect(renderer.listenerCount("restorewebgl")).toBe(0)
 })

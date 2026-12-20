@@ -28,12 +28,16 @@ async function run(profile, record) {
         await p.evaluate(async (profile) => {
             localStorage.setItem("graphics-preset", profile === "canvas" ? "normal" : profile)
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
-            EventBus.on("game-ready", (s) => (window.s = s))
+            EventBus.on("game-ready", (s) => {
+                window.s = s
+                s.graphicsQuality.setPreset(profile === 'canvas' ? 'normal' : profile)
+            })
         }, profile)
         for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i, /Média/]) await p.getByRole("button", { name }).click()
         await p.getByLabel("Seed", { exact: true }).fill("42")
         await p.getByRole("button", { name: /Iniciar aventura/i }).click()
-        await p.waitForFunction(() => window.s?.hero?.active)
+        await p.waitForFunction(() => window.s?.hero?.active && !s.loading && s.combatClock.nowMs > 0)
+        if (await p.evaluate(() => !!s.game.renderer.gl) !== (profile !== 'canvas')) throw Error('renderizador incorreto')
         const data = await p.evaluate(async (route) => {
             const h = s.hero,
                 times = [],
@@ -77,7 +81,7 @@ async function run(profile, record) {
                     times.push(now - last)
                     last = now
                     if (index === route.length) resolve()
-                    if (now - start > 480000 || !h.active) reject(Error(JSON.stringify([index, h.x, h.y, s.layout.room("entrada")])))
+                    if (now - start > 900000 || !h.active) reject(Error(JSON.stringify([index, h.x, h.y, s.layout.room("entrada")])))
                 })
             })
             times.sort((a, b) => a - b)

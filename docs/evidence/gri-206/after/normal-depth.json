@@ -1,0 +1,250 @@
+[
+  {
+    "floor": 1,
+    "level": 2,
+    "max": 733.125,
+    "ad": 22.5,
+    "ap": 75,
+    "bossRoom": {
+      "x": 4128,
+      "y": 1184
+    },
+    "entrance": {
+      "x": 480,
+      "y": 1952
+    },
+    "companions": 5,
+    "enemies": 11,
+    "children": 421,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 6.369629606026317,
+    "avgMs": 156.99500000029803,
+    "p95": 299.70000000298023
+  },
+  {
+    "floor": 5,
+    "level": 6,
+    "max": 967.725,
+    "ad": 29.7,
+    "ap": 99,
+    "bossRoom": {
+      "x": 3232,
+      "y": 416
+    },
+    "entrance": {
+      "x": 1376,
+      "y": 2720
+    },
+    "companions": 5,
+    "enemies": 17,
+    "children": 432,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 5.7405281285878305,
+    "avgMs": 174.2,
+    "p95": 260.5
+  },
+  {
+    "floor": 10,
+    "level": 11,
+    "max": 1260.975,
+    "ad": 38.7,
+    "ap": 129,
+    "bossRoom": {
+      "x": 4128,
+      "y": 416
+    },
+    "entrance": {
+      "x": 480,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 16,
+    "children": 444,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 4.63811136106019,
+    "avgMs": 215.604999999702,
+    "p95": 303.29999999701977
+  },
+  {
+    "floor": 25,
+    "level": 26,
+    "max": 2140.725,
+    "ad": 65.7,
+    "ap": 219,
+    "bossRoom": {
+      "x": 2336,
+      "y": 1184
+    },
+    "entrance": {
+      "x": 2336,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 16,
+    "children": 435,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 2.2921847959390313,
+    "avgMs": 436.264999999851,
+    "p95": 967.7999999970198
+  },
+  {
+    "floor": 50,
+    "level": 51,
+    "max": 3606.975,
+    "ad": 110.7,
+    "ap": 369,
+    "bossRoom": {
+      "x": 480,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 3232,
+      "y": 1184
+    },
+    "companions": 5,
+    "enemies": 15,
+    "children": 456,
+    "textures": 294,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 9,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 1.611408774120775,
+    "avgMs": 620.575,
+    "p95": 1235.300000011921
+  },
+  {
+    "floor": 100,
+    "level": 101,
+    "max": 6539.475,
+    "ad": 200.7,
+    "ap": 669,
+    "bossRoom": {
+      "x": 480,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 4128,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 15,
+    "children": 456,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 2.0779220779220777,
+    "avgMs": 481.25,
+    "p95": 668.8000000119209
+  },
+  {
+    "floor": 1000,
+    "level": 1001,
+    "max": 59324.475,
+    "ad": 1820.6999999999998,
+    "ap": 6069,
+    "bossRoom": {
+      "x": 4128,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 480,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 15,
+    "children": 418,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 0.7430828277272281,
+    "avgMs": 1345.745000000298,
+    "p95": 2974.0999999940395
+  },
+  {
+    "floor": 10000,
+    "level": 10001,
+    "max": 587174.475,
+    "ad": 18020.699999999997,
+    "ap": 60068.99999999999,
+    "bossRoom": {
+      "x": 4128,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 4128,
+      "y": 1952
+    },
+    "companions": 5,
+    "enemies": 13,
+    "children": 423,
+    "textures": 288,
+    "lights": 3,
+    "masks": 3,
+    "atlases": 1,
+    "restoreListeners": 1,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 7,
+    "heap": 157000000,
+    "renderer": "webgl",
+    "fps": 1.5398592568635694,
+    "avgMs": 649.410000000149,
+    "p95": 882
+  }
+]

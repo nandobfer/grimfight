@@ -3,6 +3,9 @@ import type { DungeonGeometry } from "./DungeonGeometry"
 import { tile } from "./DungeonGenerator"
 import { fogSize } from "./DungeonSurfaceMask"
 const pixel = tile / fogSize
+// Project only the near half. At grazing incidence the depth contracts to
+// zero, advancing at most one fog sample per sample of normal displacement.
+const faceDepth = (distance: number) => Math.min(fogSize / 2, Math.max(0, distance / pixel - 0.5))
 export class DungeonOcclusion {
     private blockers = new Set<Rect>()
     private scan: Int32Array
@@ -70,20 +73,22 @@ export class DungeonOcclusion {
         }
         // Project the visible samples immediately outside each solid edge onto its
         // front bevel. Never extend a ray into another solid tile or the rear lip.
-        const depth = 26
         for (let y = top; y < bottom; y++)
             for (let x = left; x < right; x++) {
                 const k = y * width + x,
                     base = k * fogSize
                 this.keys.push(k)
                 if (cells[k] && !this.geo.closedDoorAt(k)) continue
-                const north = y > 0 && hero.y < y * tile ? floorView[base - width * fogSize - 1 + fogSize] : 0
-                const south = y + 1 < height && hero.y > (y + 1) * tile ? floorView[base + width * fogSize] : 0
+                const north = y > 0 ? Math.ceil(faceDepth(y * tile - hero.y)) : 0
+                const south = y + 1 < height ? Math.ceil(faceDepth(hero.y - (y + 1) * tile)) : 0
+                const west = x ? Math.ceil(faceDepth(x * tile - hero.x)) : 0
+                const east = x + 1 < width ? Math.ceil(faceDepth(hero.x - (x + 1) * tile)) : 0
                 for (let row = 0; row < fogSize; row++) {
                     const i = base + row
-                    let bits = (row < depth ? north : 0) | (row >= fogSize - depth ? south : 0)
-                    if (x && hero.x < x * tile && floorView[i - fogSize] < 0) bits |= -1 >>> (fogSize - depth)
-                    if (x + 1 < width && hero.x > (x + 1) * tile && floorView[i + fogSize] & 1) bits |= -1 << (fogSize - depth)
+                    let bits = row < north ? floorView[base - width * fogSize + fogSize - 1] : 0
+                    if (row >= fogSize - south) bits |= floorView[base + width * fogSize]
+                    if (west && floorView[i - fogSize] < 0) bits |= -1 >>> (fogSize - west)
+                    if (east && floorView[i + fogSize] & 1) bits |= -1 << (fogSize - east)
                     if (!bits) continue
                     const dy = y * tile + (row + 0.5) * pixel - hero.y
                     if (Math.abs(dy) >= radius) continue
@@ -93,6 +98,29 @@ export class DungeonOcclusion {
                     if (a <= b) this.face[i] = bits & (-1 << a) & (-1 >>> (31 - b))
                 }
             }
+    }
+    // Fraction of the last covered sample. At a corner only edges with a
+    // visible adjacent floor can contribute, even when the other side is lit.
+    faceWeight(k: number, col: number, row: number) {
+        const width = this.geo.map.width,
+            x = (k % width) * tile,
+            y = Math.floor(k / width) * tile
+        const base = k * fogSize,
+            i = base + row,
+            bit = 1 << col
+        const horizontal =
+            this.x < x && this.floorView[i - fogSize] < 0
+                ? faceDepth(x - this.x) - col
+                : this.x > x + tile && this.floorView[i + fogSize] & 1
+                  ? faceDepth(this.x - x - tile) - (fogSize - 1 - col)
+                  : 0
+        const vertical =
+            this.y < y && this.floorView[base - width * fogSize + fogSize - 1] & bit
+                ? faceDepth(y - this.y) - row
+                : this.y > y + tile && this.floorView[base + width * fogSize] & bit
+                  ? faceDepth(this.y - y - tile) - (fogSize - 1 - row)
+                  : 0
+        return Math.min(1, Math.max(0, horizontal, vertical))
     }
     private cover(left: number, right: number, start: number, end: number) {
         const a = Math.max(left * fogSize, Math.ceil(start / pixel - 0.5))

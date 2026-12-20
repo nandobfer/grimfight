@@ -9,7 +9,8 @@ import { GraphicsQualityController } from "./GraphicsQualityController"
 
 type LightLike = Phaser.GameObjects.Light
 export interface VisualEmitter {
-    emitLight(sprite: Phaser.GameObjects.Sprite, params: import("../../fx/FxSprite").LightParams): void
+    emitLight(sprite: Phaser.GameObjects.Sprite, params: import("../../fx/FxSprite").LightParams, elapsed?: number): void
+    emissionOf(sprite: Phaser.GameObjects.Sprite): {params: import("../../fx/FxSprite").LightParams; elapsed: number} | undefined
 }
 export function delegateLight(sprite: Phaser.GameObjects.Sprite, params: import("../../fx/FxSprite").LightParams) {
     if (!sprite.scene || !("visualEmitter" in sprite.scene)) return false
