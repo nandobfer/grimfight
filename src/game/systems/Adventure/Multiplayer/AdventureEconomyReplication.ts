@@ -4,7 +4,7 @@ import { ItemRegistry } from "../../Items/ItemRegistry"
 import { EventBus } from "../../../tools/EventBus"
 import { Lifetime } from "../../../tools/Lifetime"
 import { AdventureEconomy, type Market, type Panel, type Action, requestValid } from "../Economy/AdventureEconomy"
-import { AdventureEquipment, preview, stats, statKeys, type Progress, type Stats } from "../Economy/AdventureEquipment"
+import { AdventureEquipment, heroProgress, preview, stats, statKeys, type Progress, type Stats } from "../Economy/AdventureEquipment"
 import { AdventureLoot, type Source } from "../Economy/AdventureLoot"
 import type { Copy, Wallet } from "../Economy/AdventureInventory"
 import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
@@ -215,6 +215,7 @@ export class AdventureEconomyReplication {
                         details: characterDetails(unit),
                         hits: {
                             ...Object.fromEntries([...unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+                            ...heroProgress(unit),
                             arcanist: unit.adventureCombat?.arcane.bonus ?? 0,
                         },
                     },
@@ -233,6 +234,7 @@ export class AdventureEconomyReplication {
             details: characterDetails(p.unit),
             hits: {
                 ...Object.fromEntries([...p.unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+                ...heroProgress(p.unit),
                 arcanist: p.unit.adventureCombat?.arcane.bonus ?? 0,
             },
             message,
@@ -280,6 +282,11 @@ export class AdventureEconomyReplication {
             return this.send(p)
         }
         const formation = this.formation
+        if(formation&&action.op==='use'&&action.id==='stance'){
+            a.sequences.set(id,r.seq)
+            if(formation.changeStance(p,action.other??p.unit.id))return this.changed(true)
+            return this.send(p,'Troque a postura fora de combate.')
+        }
         if (formation && action.op === "use" && action.id.startsWith("recruit:")) {
             a.sequences.set(id, r.seq)
             if (action.id !== formation.recruitment.key || !formation.nearby(p.unit)) return this.send(p, "Oferta indisponível.")

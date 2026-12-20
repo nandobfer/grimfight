@@ -43,7 +43,7 @@ export class AdventureCompanion extends AdventureCombat {
     override canCast() {
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
-    local(t: Creature) {
+    override local(t: Creature) {
         return (
             this.unit.active &&
             !!this.leader?.active &&
@@ -55,6 +55,7 @@ export class AdventureCompanion extends AdventureCombat {
         return this.local(t) && distance(this.unit, t) <= this.unit.calculateAttackRange()
     }
     override decide() {
+        if(this.motion.tick())return
         const u = this.unit,
             l = this.leader,
             nav = this.nav,

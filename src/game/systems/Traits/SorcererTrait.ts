@@ -30,7 +30,12 @@ export class SorcererTrait extends Trait {
             // Also bound to the battle: any battle ending cancels it (scheduleRoundCall).
             const scene = character.scene
             if (!scene) return
-            scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 500, () => {
+            const delay = 500
+            if (character.adventureCombat) {
+                character.adventureCombat.recasts.push({ due: scene.combatClock.nowMs + delay, multiplier: values.apMultiplier })
+                return
+            }
+            scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, delay, () => {
                 if (character.frozen) return
                 // A normal cast event would schedule this trait again.
                 if (character.castAbility(values.apMultiplier) !== false) character.emit("sorcerer-recast")

@@ -251,7 +251,7 @@ export class AdventureHud {
             p.zone(modal ? "block" : "map-surface", rect(0, 0, w, h))
         }
         if (this.confirm || v.phase !== "playing") this.menu(v)
-        else if (this.character) p.character(m, v, l.modal, () => this.key("KeyC"))
+        else if (this.character) p.character(m, v, l.modal, () => this.key("KeyC"),()=>this.inventory.economy.submit({op:'use',id:'stance',other:m.focus||undefined}))
         else if (d?.panel === "recruit") p.recruit(m, v, l.modal, toggle)
         else if (e?.ready) {
             const width = Math.min(430, w - 18),

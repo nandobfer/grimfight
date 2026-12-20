@@ -108,7 +108,7 @@ export class AdventureCharacterSheet extends AdventurePanel {
         this.portrait("body", name, r, false, () => {})
         this.zones.pop()
     }
-    character(m: AdventureInventoryPresentation, v: AdventureView, r: Rect, close: () => void) {
+    character(m: AdventureInventoryPresentation, v: AdventureView, r: Rect, close: () => void, stance?:()=>void) {
         const { x, y, width: w, height: h } = r,
             wide = w >= 760 && h >= 550,
             short = h < 430
@@ -142,7 +142,8 @@ export class AdventureCharacterSheet extends AdventurePanel {
             cy = y + (wide ? 268 : 64),
             cw = wide ? 222 : w - size - 44
         this.label((wide ? "" : "Character · ") + title, cx, cy, wide ? 21 : 16, gold, cw, true)
-        this.label(row.state, cx, cy + 21, 12, muted, cw, true)
+        if(d.stance)this.button('stance','Postura: '+({front:'Proteção',middle:'Smite',back:'Guardian'})[d.stance]+' ›',rect(cx-cw/2,cy+10,cw,23),stance)
+        else this.label(row.state, cx, cy + 21, 12, muted, cw, true)
         meter(this, rect(cx - cw / 2, cy + 34, cw, 15), hp, stats.maxHealth, shield)
         this.label(`${hp} / ${Math.ceil(stats.maxHealth)}${shield ? " + " + shield : ""}`, cx, cy + 41, 12, "#fff", cw, true)
         if (!d.passive) meter(this, rect(cx - cw / 2, cy + 51, cw, 15), mana, stats.maxMana, 0, 0x24579c)

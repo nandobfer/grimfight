@@ -8,7 +8,7 @@ import { pilots } from "../AdventureTypes"
 export class AdventureSession {
     static fallen(save: Save, hero = save.seats[0].hero) {
         const actor = save.floor?.actors.find((a) => a.id === hero)
-        return !!actor && (!actor.active || actor.health <= 0)
+        return !!actor && !actor.combat?.revival && (!actor.active || actor.health <= 0)
     }
     get needsAlly() {
         const save = this.roster.saved

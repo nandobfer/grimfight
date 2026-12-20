@@ -1,0 +1,19 @@
+export const a08 = {
+    mordred: "Teletransporte",
+    lizwan: "Veneno",
+    grok: "Fúria",
+    arthas: "Gelo e roubo de vida",
+    frank: "Drenagem",
+    dracula: "Caçada",
+    rukia: "Investidas",
+    ymir: "Congelamento",
+    lalatina: "Auras e proteção",
+    fandral: "Corte flamejante",
+    ragnaros: "Retaliação",
+    clover: "Lâmina perfurante",
+    iago: "Tornado",
+    edno: "Barreira",
+} as const
+export const melee = Object.keys(a08) as (keyof typeof a08)[]
+export const stances = ["front", "middle", "back"] as const
+export type Stance = (typeof stances)[number]

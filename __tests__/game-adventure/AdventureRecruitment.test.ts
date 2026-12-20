@@ -14,11 +14,12 @@ describe("oferta", () => {
     })
     it("prioriza Attacker e depois Incendiary antes de repetir", () => {
         const humans = ["laherce", "vania", "megumin"]
+        const traits=memberships.map(t=>({...t,comp:t.comp.filter(n=>[...humans,'arthas','grok','yue','maximus'].includes(n))}))
         for (let seed = 1; seed <= 25; seed++) {
-            expect(draw({ ...config, seed }, humans, [], memberships)).toBe("grok")
-            expect(draw({ ...config, seed }, humans, ["grok"], memberships)).toBe("yue")
+            expect(draw({ ...config, seed }, humans, [], traits)).toBe("grok")
+            expect(draw({ ...config, seed }, humans, ["grok"], traits)).toBe("yue")
         }
         expect(draw(config, [], ["grok"], memberships)).toBeUndefined()
-        expect(draw(config, ["maximus"], ["grok"], memberships)).toBe("arthas")
+        expect(draw(config, ["maximus"], ["grok"], traits)).toBe("arthas")
     })
 })

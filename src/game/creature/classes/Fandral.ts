@@ -1,4 +1,5 @@
 import { Dot } from "../../objects/StatusEffect/Dot"
+import {tile} from '../../systems/Adventure/Dungeon/DungeonGenerator'
 import { Game } from "../../scenes/Game"
 import { FollowingLight } from "../../fx/FollowingLight"
 import { FlameSlashFx } from "../../fx/FlameSlashFx"
@@ -81,10 +82,12 @@ export class Fandral extends Character {
             return this.executeFlameSlash(target, multiplier)
         }
 
-        this.jumpToFlameSlashTarget(target, multiplier)
+        if(this.control?.motion&&this.control.destination)this.control.motion.start(target,this.control.destination)
+        else this.jumpToFlameSlashTarget(target, multiplier)
         return true
     }
 
+    arrive(target:Creature){this.casting=true;this.executeFlameSlash(target,1)}
     private executeFlameSlash(target: Creature, multiplier: number): boolean {
         if (!target.active || !target.canBeTargeted) {
             const nextTarget = this.getValidFlameSlashTarget()
@@ -98,6 +101,14 @@ export class Fandral extends Character {
         }
 
         this.updateFacingDirection()
+        if(this.control){
+            const cells=getFandralFlameSlashCells({col:1,row:1},this.facing,3,3)
+            const horizontal=this.facing==='up'||this.facing==='down'
+            const w=tile*(horizontal?3:1)/2,h=tile*(horizontal?1:3)/2
+            const bounds=expandFandralFlameSlashBounds({minX:target.x-w,maxX:target.x+w,minY:target.y-h,maxY:target.y+h})
+            this.resumeSlash({bounds,facing:this.facing,multiplier,progress:0,impacted:false},cells)
+            return true
+        }
 
         const targetCell = this.scene.grid.worldToCell(target.x, target.y)
         if (!targetCell) {
@@ -114,7 +125,7 @@ export class Fandral extends Character {
 
     private getValidFlameSlashTarget(): Creature | undefined {
         if (this.target?.active && this.target.canBeTargeted) return this.target
-        return this.getClosestEnemy()
+        return this.control?undefined:this.getClosestEnemy()
     }
 
     private failFlameSlashCast() {
@@ -212,7 +223,7 @@ export class Fandral extends Character {
         return this.getEnemyTeam()
             .getChildren(true, true)
             .filter((enemy) => {
-                if (!enemy.active || !enemy.canBeTargeted) return false
+                if (!enemy.active || !enemy.canBeTargeted || this.control?.local?.(enemy)===false) return false
                 return doFandralFlameSlashBoundsIntersect(bounds, this.getCreatureHitBounds(enemy))
             })
     }
@@ -236,6 +247,13 @@ export class Fandral extends Character {
         }
     }
 
+    slash?:{bounds:FandralFlameSlashBounds;facing:Direction;multiplier:number;progress:number;impacted:boolean}
+    resumeSlash(s:NonNullable<Fandral['slash']>,cells=getFandralFlameSlashCells({col:1,row:1},s.facing,3,3)){
+        this.slash=s
+        this.casting=true
+        const hit=expandFandralFlameSlashBoundsForVisualSweep(s.bounds,s.facing,tile,tile)
+        this.drawFlameSlash(cells,s.bounds,s.facing,()=>this.hitFlameSlashBounds(hit,s.multiplier))
+    }
     private drawFlameSlash(cells: FandralGridCell[], bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void) {
         if (cells.length === 0) {
             onImpact()
@@ -246,12 +264,14 @@ export class Fandral extends Character {
         const fx = new FlameSlashFx(this.scene, bounds, facing, this.depth + 8)
 
         let cleaned = false
-        let impacted = false
+        const start=this.slash?.progress??0
+        let impacted = this.slash?.impacted??false
         let applyingImpact = false
         let tween: Phaser.Tweens.Tween | undefined
 
         const applyImpact = () => {
             impacted = true
+            if(this.slash)this.slash.impacted=true
             applyingImpact = true
             try {
                 onImpact()
@@ -278,6 +298,7 @@ export class Fandral extends Character {
             }
 
             if (destroySprite) fx.sprite.destroy()
+            this.slash=undefined
 
             this.casting = false
         }
@@ -300,11 +321,12 @@ export class Fandral extends Character {
         tween = this.scene.tweens.addCounter({
             from: 0,
             to: 1,
-            duration: FANDRAL_FLAME_SLASH_DURATION_MS,
-            ease: "Sine.easeInOut",
+            duration: FANDRAL_FLAME_SLASH_DURATION_MS*(1-start),
+            ease: start?(t:number)=>(1-Math.cos(Math.PI*(start+(1-start)*t)))/2:"Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cleaned) return
                 const progress = activeTween.getValue() as number
+                if(this.slash)this.slash.progress=start+(1-start)*activeTween.progress
                 fx.sample(progress)
 
                 if (!impacted && progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) applyImpact()

@@ -44,6 +44,7 @@ export class AdventureFloorSnapshot {
             const wallet = authority.players.get(p.encounter.playerId)!
             roster.seat(p.seat).wallet = { ...wallet, playerId: p.seat }
         }
+        for(const p of party.humans)roster.seat(p.seat).stance=p.unit.stance
         const saved = roster.snapshot(
             this.config,
             party
@@ -54,6 +55,7 @@ export class AdventureFloorSnapshot {
                     name,
                     owner: party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
                     equipped: structuredClone(party.npc.get(serial)!.gear.equipped),
+                    stance:party.npc.get(serial)!.unit.stance,
                 })),
             party.experience.snapshot(),
         )

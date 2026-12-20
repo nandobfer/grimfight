@@ -74,7 +74,7 @@ export class ExpeditionRuntime {
     private last = ""
     private next = 0
     private disposed = false
-    private preview = previewMode() === "expedition"
+    private preview = ['expedition','a08'].includes(previewMode()??'')
     view?: ExpeditionView
     constructor(
         private game: Game,
@@ -125,7 +125,7 @@ export class ExpeditionRuntime {
                 get bounds() {
                     return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }
                 },
-                available: () => !u.active && this.present(p),
+                available: () => !u.active && !u.adventureCombat?.revival && this.present(p),
                 activate: () => {},
             }
             this.shrines.set(shrine, p)
@@ -198,6 +198,7 @@ export class ExpeditionRuntime {
     use(p: Participant, item: Interactive) {
         const victim = this.shrines.get(item)
         if (victim) {
+            if(victim.unit.adventureCombat?.revival)return true
             if (!this.online(victim) || this.channels.has(victim) || this.flow.vote || [...this.channels.values()].some((c) => c.from === p))
                 return true
             this.revive(p,victim,this.game.combatClock.nowMs,{x:p.unit.x,y:p.unit.y})
@@ -323,12 +324,14 @@ export class ExpeditionRuntime {
             for (const p of this.party.humans) {
                 const wallet = this.economy.authority!.players.get(p.encounter.playerId)!
                 this.roster.seat(p.seat).wallet = { ...wallet, playerId: p.seat }
+                this.roster.seat(p.seat).stance=p.unit.stance
             }
             const saved = this.roster.snapshot(
                 config,
                 this.party.snapshot().members.map(({ name, serial, owner, earned }) => ({
                     earned,
                     equipped: structuredClone(this.party.npc.get(serial)!.gear.equipped),
+                    stance:this.party.npc.get(serial)!.unit.stance,
                     name,
                     serial,
                     owner: this.party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
@@ -352,6 +355,7 @@ export class ExpeditionRuntime {
         })
     }
     private raise(u: Creature, fraction: number) {
+        if(u.adventureCombat)u.adventureCombat.revival=0
         if (!u.active) {
             u.body.enable = true
             u.revive()
@@ -406,6 +410,7 @@ export class ExpeditionRuntime {
                     this.party.warn(this.boss.strike)
                     this.sync()
                 }
+                if(!this.party.people.some(p=>p.unit.active)&&this.party.people.some(p=>p.unit.adventureCombat?.revival))return
                 const result = f.resolve(this.party.people.some((p) => p.unit.active), this.king.active)
                 if (result) {
                     this.boss.strike = undefined

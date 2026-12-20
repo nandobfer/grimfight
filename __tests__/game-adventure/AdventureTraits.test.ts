@@ -70,6 +70,59 @@ function previewParty() {
             { id: "maximus", lobby: { find: () => ({ online: true }) } } as never)
     } finally { vi.unstubAllGlobals() }
 }
+it('reaplica Druid, Swift e Assassin sem duplicar efeitos e compara a ficha',()=>{
+    const {units,apply}=group('fandral','mordred','lizwan','frank')
+    const base=units[0].maxHealth
+    apply()
+    expect(units[0].maxHealth).toBeGreaterThan(base)
+    const first=units.map(stats)
+    apply()
+    expect(units.map(stats)).toEqual(first)
+    for(const u of units)expect(projectStats(u,[],{})).toEqual(stats(u))
+})
+it('Clover conserva uma única repetição de Sorcerer ao reequipar e retomar, e a perde ao desfazer a composição', () => {
+    const { units, apply, gear, scene } = group('clover', 'megumin')
+    apply()
+    const [u] = units, state = u.adventureCombat!
+    const repeat = vi.spyOn(u, 'castAbility').mockImplementation(() => {})
+    u.emit('cast')
+    const [{ due, multiplier }] = state.recasts
+    gear.rebuild(u)
+    const saved = structuredClone(state.snapshot(due / 2))
+    state.resume(saved, scene.combatClock.nowMs)
+    state.resolveRecasts(due / 2 - 1)
+    expect(repeat).not.toHaveBeenCalled()
+    state.resolveRecasts(due / 2)
+    state.resolveRecasts(due)
+    expect(repeat).toHaveBeenCalledExactlyOnceWith(multiplier)
+    u.emit('cast')
+    expect(state.recasts).toHaveLength(1)
+    apply([u])
+    state.resolveRecasts(due * 2)
+    expect(repeat).toHaveBeenCalledOnce()
+})
+
+it('a disponibilidade de Deatheater pertence ao andar e a espera sobrevive à troca de equipamento',()=>{
+    const {units,apply,gear}=group('frank','arthas')
+    apply()
+    const [u]=units,state=u.adventureCombat!
+    u.active=false
+    u.emit('died')
+    expect(state.used).toBe(true)
+    const until=state.revival
+    expect(until).toBeGreaterThan(0)
+    gear.rebuild(u)
+    apply()
+    expect(state.revival).toBe(until)
+    const save=state.snapshot(until/2)
+    state.resume(save,0)
+    expect(state.revival).toBe(until/2)
+    apply([u])
+    expect(state.revival).toBe(0)
+    apply()
+    u.emit('died')
+    expect(state.revival).toBe(0)
+})
 
 it("restaura uma oferta compatível após a saída de Megumin e recusa Yue obsoleta na autoridade", () => {
     const party = previewParty(), r = party.recruitment
@@ -80,7 +133,7 @@ it("restaura uma oferta compatível após a saída de Megumin e recusa Yue obsol
         party.people.pop()
         party.tick()
         EventBus.emit("party-preview", "restore")
-        expect(["arthas", "grok"]).toContain(r.offer)
+        expect(composition(['maximus',r.offer!]).some(t=>t.activeComp.size===2)).toBe(true)
         r.set("yue")
         expect(party.decide(party.people[0], r.key, "accept")).toBe(false)
         expect(party.npc.size).toBe(0)

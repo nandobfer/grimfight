@@ -252,6 +252,68 @@ function setup(name: Pilot) {
     const hit = () => attack.mock.calls[0][2]()
     return { hero, enemy, walls, tick, hit, attack, e, effects, anims, scene }
 }
+it.each(['mordred','dracula','fandral','rukia'] as const)('%s procura posição alternativa e recusa porta fechada antes de gastar mana',name=>{
+    const {hero,scene,enemy,tick,walls}=setup(name)
+    Object.assign(scene,{combatProximity:{queryCircle:()=>[],queryAvoidanceNeighbors:()=>[]}})
+    enemy.x=240
+    enemy.facing='left'
+    walls.push({x:266,y:0,width:50,height:300})
+    tick()
+    expect(hero.control!.canCast()).toBe(true)
+    expect(hero.control!.destination!.x).toBeLessThan(266)
+    walls.push({x:180,y:0,width:10,height:300})
+    hero.gainMana(hero.maxMana)
+    expect(hero.mana).toBe(hero.maxMana)
+    expect(hero.control!.motion!.step).toBeUndefined()
+    expect(hero.x).toBe(100)
+})
+it('Dracula ignora presa oculta, preserva o alvo da investida na retomada e cancela ao morrer a presa',()=>{
+    const {hero,scene,enemy,tick,walls}=setup('dracula')
+    const hidden=MonsterRegistry.create('skeleton',scene)
+    hidden.refreshStats()
+    hidden.setPosition(290,100)
+    Object.assign(hidden,{active:true,visible:true,health:1})
+    enemy.x=210
+    walls.push({x:265,y:0,width:10,height:300})
+    Object.assign(scene.enemyTeam,{getChildren:()=>[hidden,enemy]})
+    Object.assign(scene,{combatClock:{frameDeltaMs:10,nowMs:10},combatProximity:{invalidate:vi.fn(),queryCircle:()=>[],queryAvoidanceNeighbors:()=>[]}})
+    tick()
+    hero.gainMana(hero.maxMana)
+    const m=hero.control!.motion!
+    expect(m.step?.target).toBe(enemy)
+    tick()
+    const snapshot=pendingCombat(hero,new Map([[enemy,'a']]),10)
+    m.stop()
+    resumeCombat(hero,structuredClone(snapshot),new Map([['a',enemy]]))
+    expect(m.step?.remaining).toBe(snapshot.step?.remaining)
+    enemy.active=false
+    tick()
+    expect(hero.casting).toBe(false)
+    expect(m.step).toBeUndefined()
+})
+it('Rukia interrompida durante ida ou retorno solta o controle e a mana',()=>{
+    const {hero,enemy}=setup('rukia')
+    for(const count of [1,0]){
+        hero.control!.motion!.start(enemy,{x:120,y:100},count)
+        expect(hero.manaLocked).toBe(true)
+        hero.emit('frozen')
+        expect(hero.casting||hero.manaLocked).toBe(false)
+        expect(hero.control!.motion!.step).toBeUndefined()
+    }
+})
+it('Frank só incrementa o ciclo no impacto e conserva o contador ao retomar',()=>{
+    const {hero,tick,hit,enemy}=setup('frank')
+    vi.spyOn(hero,'onAttackLand').mockImplementation(()=>{})
+    const capture=()=>pendingCombat(hero,new Map([[enemy,'target']]),0)
+    tick()
+    expect(capture().attacks).toBe(0)
+    hit();hit()
+    const s=capture()
+    expect(s.attacks).toBe(1)
+    const other=setup('frank').hero
+    resumeCombat(other,s,new Map())
+    expect(pendingCombat(other,new Map(),0).attacks).toBe(s.attacks)
+})
 it.each([false, true])("esquiva com animação real: flecha já lançada = %s", launched => {
     const { hero, enemy, anims, scene, effects, attack, e } = setup("laherce")
     attack.mockRestore()
@@ -360,7 +422,7 @@ it.each(pilots)("%s attacks while retreating, keeps one action when turning and 
     const { hero, tick, hit, attack, effects } = setup(name)
     const velocity = vi.spyOn(hero, "setVelocity"),
         land = vi.spyOn(hero, "landAttack")
-    if (name === "maximus") vi.spyOn(hero, "onAttackLand").mockImplementation(() => {})
+    if (name !== 'laherce' && name !== 'megumin') land.mockImplementation(()=>{})
     tick()
     expect(hero.attacking).toBe(true)
     expect(velocity.mock.calls.at(-1)?.[0]).toBeLessThan(0)
@@ -372,7 +434,7 @@ it.each(pilots)("%s attacks while retreating, keeps one action when turning and 
     hit()
     expect(attack).toHaveBeenCalledOnce()
     expect(land).toHaveBeenCalledOnce()
-    if (name !== "maximus") expect(effects.filter((f) => f instanceof (name === "laherce" ? Arrow : Fireball))).toHaveLength(1)
+    if (name === 'laherce'||name==='megumin') expect(effects.filter((f) => f instanceof (name === "laherce" ? Arrow : Fireball))).toHaveLength(1)
 })
 it.each(["dead", "wall", "hidden", "range", "turn", "freeze", "lock", "end"])("rejects stale impact: %s", (reason) => {
     const { hero, enemy, tick, hit, walls, e } = setup("laherce")

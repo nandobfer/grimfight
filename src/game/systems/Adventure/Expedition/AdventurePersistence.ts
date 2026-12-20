@@ -7,8 +7,9 @@ import { nonce } from "../Multiplayer/AdventureLobby"
 import {validateFloor,type FloorState} from './AdventureFloorState'
 
 import { entryProgress, validExperience, type Experience } from './AdventureExperience'
-export type Recruit = { name: Companion; serial: number; owner: Pilot; earned?: number; equipped?: Wallet["equipped"] }
-export type Seat = { hero: Pilot; token: string; wallet: Wallet }
+import {stances,type Stance} from '../Heroes/AdventureA08'
+export type Recruit = { stance?:Stance; name: Companion; serial: number; owner: Pilot; earned?: number; equipped?: Wallet["equipped"] }
+export type Seat = { stance?:Stance; hero: Pilot; token: string; wallet: Wallet }
 export type Save = {
     experience?: Experience
     version: 1 | 2
@@ -54,6 +55,7 @@ export function validate(s: Save, catalog: Catalog) {
         !/^([A-F0-9]{32})$/.test(s.id) ||
         !Array.isArray(s.seats) ||
         !Array.isArray(s.members) ||
+        [...s.seats,...s.members].some(p=>p.stance!==undefined&&!stances.includes(p.stance))||
         s.members.length > 5 ||
         new Set(s.seats.map((p) => p.hero)).size !== s.seats.length ||
         new Set(s.seats.map((p) => p.token)).size !== s.seats.length ||

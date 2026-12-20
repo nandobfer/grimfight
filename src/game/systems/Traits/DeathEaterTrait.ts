@@ -32,8 +32,38 @@ export class DeathEaterTrait extends Trait {
         if (!values) return
 
         const scope = this.modifierScope(creature)
+        const state = creature.adventureCombat
+        const bonus = () => {
+            creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
+            creature.addStatValue("abilityPower", creature.baseAbilityPower * values.statsMultiplier)
+        }
+        if (state?.reborn) bonus()
+        if (state)
+            scope.on(creature, "adventure-revive", () => {
+                if (!state.revival || creature.active || creature.scene.state !== "fighting") return
+                state.revival = 0
+                state.reborn = true
+                new SoulParticles(creature.scene, creature.x, creature.y, 0.75)
+                creature.body.enable = true
+                creature.casting = creature.attacking = false
+                creature.revive()
+                creature.setVisible(true)
+                creature.hud?.setVisible(true)
+                creature.idle()
+                creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
+                creature.removeFromEnemyTarget(1000)
+                bonus()
+            })
 
         const diedHandler = () => {
+            if (state) {
+                state.reborn = false
+                if (state.used) return
+                state.used = true
+                state.revival = creature.scene.combatClock.nowMs + 1000
+                new DeathSkullFx(creature.scene, creature.x, creature.y, 0.75)
+                return
+            }
             if (this.dead.has(creature)) return
             this.dead.add(creature)
             const deadX = creature.x
@@ -57,7 +87,6 @@ export class DeathEaterTrait extends Trait {
                 }
             })
         }
-
 
         scope.on(creature, "died", diedHandler)
     }

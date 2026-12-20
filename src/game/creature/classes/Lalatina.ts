@@ -26,13 +26,14 @@ export class Lalatina extends AlternatingAttackCharacter {
         self: this,
         getTeam: () => this.getAuraTeam(),
         getConfirmedPlacement: () => this.getConfirmedPlacement(),
-        getGameState: () => this.scene.state,
+        getGameState: () => this.scene.usesBoard===false?'idle':this.scene.state,
         createAura: (placement) => this.createAura(placement),
         schedule: (task) => {
             const timer = this.scene?.time.delayedCall(0, task)
             return { cancel: () => timer?.remove(false) }
         },
-        canRefreshAllies: () => !!this.scene?.sys?.isActive() && !this.scene.isHydratingSavedRun,
+        // AdventureParty rebuilds allies after dismissal, preserving their health and counters.
+        canRefreshAllies: () => this.scene?.usesBoard !== false && !!this.scene?.sys?.isActive() && !this.scene.isHydratingSavedRun,
     })
 
     constructor(scene: Game, id: string) {
@@ -111,6 +112,7 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
 
     /** Row band of the confirmed board cell (where she was dropped), ignoring combat movement. */
     getConfirmedPlacement(): PaladinPlacement | null {
+        if(this.scene?.usesBoard===false)return this.stance??'front'
         const grid = this.scene?.grid
         if (!grid) return null
 
@@ -131,7 +133,7 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
             hasAura: (aura) => team.auras.has(aura),
             addAura: (aura) => team.addAura(aura),
             removeAura: (aura) => team.removeAura(aura),
-            refreshAllStats: () => team.refreshAllStats(),
+            refreshAllStats: () => {if(this.scene?.usesBoard!==false)team.refreshAllStats()},
             members: () => team.getChildren(false, true),
             allMembers: () => team.getChildren(),
         }

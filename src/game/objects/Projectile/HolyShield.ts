@@ -45,6 +45,7 @@ export class HolyShield extends Projectile {
             if (!this.active) return
 
             for (const creature of remainingEnemies) {
+                if(this.owner.control && (!creature.canBeTargeted || !this.owner.control.clearLine(this,creature)||this.owner.control.local?.(creature)===false))continue
                 if (creature === target || this.alreadyOverlaped.has(creature)) {
                     continue
                 }

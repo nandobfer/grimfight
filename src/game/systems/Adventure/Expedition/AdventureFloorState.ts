@@ -143,7 +143,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 validIds.has(f.owner) &&
                 inside(f) &&
                 Number.isFinite(f.angle) &&
-                ["basic", "piercing", "volley", "silver", "fireball"].includes(f.kind),
+                (!f.hit||f.hit.every(k=>validIds.has(k)))&&
+                (f.kind!=='shield'||(count(f.bounces!)&&f.bounces!>0&&f.bounces!<=3))&&
+                (f.kind!=='cleave'||Number.isFinite(f.multiplier))&&
+                ["basic", "piercing", "volley", "silver", "fireball","shield","cleave"].includes(f.kind),
         ),
     )
     for (const a of s.actors) {
@@ -162,6 +165,15 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 count(a.combat.generation) && Number.isFinite(a.combat.remaining) && Object.values(a.combat.arcane).every(Number.isFinite),
             )
         const { attack, freezes, burns, ray, follow } = a.actions
+        const {step,lava,aegis,slash,waves,winds}=a.actions
+        if (a.combat?.recasts) requireValid(a.combat.recasts.every(r => Number.isFinite(r.remaining) && r.remaining >= 0 && Number.isFinite(r.multiplier) && r.multiplier > 0))
+        if(a.combat)requireValid([a.combat.blood??0,a.combat.revival??0].every(v=>Number.isFinite(v)&&v>=0))
+        if(step)requireValid(['fandral','dracula','rukia'].includes(a.name)&&inside(step.end)&&validIds.has(step.target!)&&validIds.has(step.original!)&&count(step.count)&&Number.isFinite(step.remaining)&&step.remaining>0)
+        if(lava!==undefined)requireValid(a.name==='ragnaros'&&Number.isFinite(lava)&&lava>=0)
+        if(aegis)requireValid(a.name==='edno'&&inside(aegis)&&['left','right','up','down'].includes(aegis.facing)&&count(aegis.roll)&&aegis.roll>=1&&aegis.roll<=4&&Number.isFinite(aegis.shield)&&Number.isFinite(aegis.age)&&aegis.age>=0)
+        if(slash)requireValid(a.name==='fandral'&&slash.progress>=0&&slash.progress<=1&&Number.isFinite(slash.multiplier)&&Object.values(slash.bounds).every(Number.isFinite))
+        if(waves)requireValid(a.name==='ymir'&&waves.every(w=>inside(w)&&w.progress>=0&&w.progress<=1&&w.hit.every(k=>validIds.has(k))))
+        if(winds)requireValid(a.name==='iago'&&winds.every(w=>inside(w)&&[w.travelled,w.angle,w.damage].every(Number.isFinite)&&w.hit.every(k=>validIds.has(k))))
         if (a.actions.frost !== undefined) {
             const enemy = (id: string) => id === "king" || enemies.some(u => u.id === id)
             requireValid(a.name === "arthas" && Array.isArray(a.actions.frost) && a.actions.frost.every(f =>

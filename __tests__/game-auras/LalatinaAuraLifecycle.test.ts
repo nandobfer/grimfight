@@ -82,7 +82,7 @@ describe("Lalatina aura ownership", () => {
 
     it("defers the announcement to the next tick and only refreshes allies while the scene runs outside hydration", () => {
         expect(source).toContain("this.scene?.time.delayedCall(0, task)")
-        expect(source).toContain("canRefreshAllies: () => !!this.scene?.sys?.isActive() && !this.scene.isHydratingSavedRun")
+        expect(source).toContain("canRefreshAllies: () => this.scene?.usesBoard !== false && !!this.scene?.sys?.isActive() && !this.scene.isHydratingSavedRun")
     })
 
     it("the vow follows the active aura's row", () => {

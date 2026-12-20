@@ -1,4 +1,6 @@
 import type { Creature } from "../../creature/Creature"
+import { AdventureDisplacement, landing } from "./Heroes/AdventureDisplacement"
+import { distance } from "./Dungeon/DungeonNavigation"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
 import { clearLine, type Obstacles } from "./AdventureGeometry"
@@ -13,13 +15,26 @@ export function velocity(x: number, y: number, speed: number, blocked: boolean) 
 
 export abstract class AdventureCombat {
     private action = 0
-    pendingTarget?:Creature
-    protected cancelPendingAttack() { this.action++;this.pendingTarget=undefined }
+    pendingTarget?: Creature
+    protected cancelPendingAttack() {
+        this.action++
+        this.pendingTarget = undefined
+    }
     constructor(
         protected unit: Creature,
         protected encounter: AdventureEncounter,
         protected walls: Obstacles,
-    ) {}
+    ) {
+        this.motion = new AdventureDisplacement(unit, walls)
+    }
+    readonly motion: AdventureDisplacement
+    destination?: Point
+    local(t: Creature) {
+        return t.active && t.health > 0 && t.canBeTargeted && distance(this.unit, t) <= training.detection && this.clearLine(this.unit, t)
+    }
+    protected aimed(t: Creature) {
+        return this.local(t)
+    }
     abstract decide(): void
     protected abstract eligible(target: Creature): boolean
     clearLine(from: Point, to: Point) {
@@ -42,14 +57,38 @@ export abstract class AdventureCombat {
     }
     canCast(): boolean {
         const u = this.unit
-        return this.ready && !u.manaLocked && (u.name === "maximus" || (!!u.target && this.eligible(u.target)))
+        if (!this.ready || u.manaLocked) return false
+        if (["mordred", "dracula", "rukia", "fandral", "edno"].includes(u.name)) {
+            const candidates = u
+                .getEnemyTeam()
+                .getChildren(true, true)
+                .filter((t) => this.aimed(t))
+            const priority = (t: Creature) =>
+                u.name === "dracula" ? t.health / t.maxHealth : distance(u, t) * (u.name === "mordred" ? -1 : 1)
+            candidates.sort((a, b) => priority(a) - priority(b))
+            for (const t of candidates) {
+                this.destination = u.name === "edno" || (u.name === "fandral" && this.eligible(t)) ? undefined : landing(u, t, this.walls)
+                if (!this.destination && u.name !== "edno" && u.name !== "fandral") continue
+                if (!this.destination && u.name === "fandral" && !this.eligible(t)) continue
+                u.target = t
+                u.updateFacingDirection()
+                return true
+            }
+            return false
+        }
+        return (
+            u.name === "maximus" ||
+            (!!u.target &&
+                this.eligible(u.target) &&
+                (u.name !== "lizwan" || [...u.target.statusEffects].some((e) => "damageType" in e && e.damageType === "poison")))
+        )
     }
     beginAttack(target: Creature) {
-        this.pendingTarget=target
+        this.pendingTarget = target
         const id = ++this.action
         return () => {
             if (id !== this.action) return
-            this.pendingTarget=undefined
+            this.pendingTarget = undefined
             ++this.action
             const u = this.unit
             if (!this.ready || !u.attacking || u.attackLocked || !this.eligible(target)) return
@@ -71,6 +110,9 @@ export class AdventureController extends AdventureCombat {
         return !this.browsing && super.canCast()
     }
     private aim?: Aim
+    protected override aimed(t: Creature) {
+        return !!this.aim && Number.isFinite(score(t, { ...this.aim, range: training.detection }))
+    }
     clearInput() {
         this.aim = undefined
         this.cancelPendingAttack()
@@ -94,6 +136,7 @@ export class AdventureController extends AdventureCombat {
     }
     override decide() {
         const u = this.unit
+        if (this.motion.tick()) return
         if (this.browsing || !this.aim || !this.encounter.command || u.health <= 0) {
             u.stopMoving()
             u.target = undefined

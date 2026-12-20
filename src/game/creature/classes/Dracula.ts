@@ -1,4 +1,3 @@
-import { burstBlood } from "../../fx/Blood"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -39,7 +38,18 @@ Active: Targets the enemy with the lowest health percentage and dashes to them, 
         return `attacking1`
     }
 
+    empowered=false
+    arrive(){this.empowered=true}
+    override landAttack(){
+        if(!this.empowered)return super.landAttack()
+        this.empowered=false
+        super.onAttackLand('dark',this.target,this.attackDamage+this.abilityPower)
+    }
     override castAbility(): void {
+        if(this.control?.motion && this.control.destination && this.target){
+            this.observeTarget(this.target)
+            return this.control.motion.start(this.target,this.control.destination)
+        }
         this.casting = true
 
         this.target = this.scene.enemyTeam.getLowestHealth() || this.target
@@ -64,6 +74,7 @@ Active: Targets the enemy with the lowest health percentage and dashes to them, 
 
     override update(time: number, delta: number): void {
         super.update(time, delta)
+        if(this.scene.usesBoard===false && (!this.control||!this.active||this.scene.state!=='fighting'))return this.clearTargetsObservers()
 
         if (this.target) {
             if (!this.targetObserver.has(this.target)) {
@@ -85,7 +96,12 @@ Active: Targets the enemy with the lowest health percentage and dashes to them, 
         this.clearTargetsObservers()
 
         const onTargetDie = () => {
+            if(this.control && (!this.active || this.target!==creature))return
             this.heal(this.maxHealth * 0.2, { healer: this, source: this.abilityName })
+            if(this.adventureCombat){
+                this.adventureCombat.contact(creature)
+                this.adventureCombat.blood+=this.baseAttackDamage*0.2
+            }
             // todo: vampire fx
             this.addStatValue("attackDamage", this.baseAttackDamage * 0.2)
             creature.off("died", onTargetDie, this)

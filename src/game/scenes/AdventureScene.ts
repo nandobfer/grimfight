@@ -18,6 +18,7 @@ import { ArenaGeometry } from "../systems/Arena/ArenaGeometry"
 import { classic } from "../systems/Arena/ArenaPresets"
 import { bodyExtentsOf } from "../systems/Movement/ArenaBounds"
 import { AdventureEncounter } from "../systems/Adventure/AdventureEncounter"
+import { pilots } from '../systems/Adventure/AdventureTypes'
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
 import { AdventureInventoryHud } from '../ui/Adventure/AdventureInventoryHud'
 import { AdventureHud } from '../ui/Adventure/AdventureHud'
@@ -317,6 +318,7 @@ export class AdventureScene extends Game {
         EventBus.on("adventure-query", this.query)
         EventBus.on("dungeon-apply", this.applySettings)
         EventBus.on("dungeon-jump", this.jump)
+        if(!session&&previewMode()==='a08')EventBus.on('a08-hero',this.switchPreview)
         this.publish()
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
@@ -325,6 +327,7 @@ export class AdventureScene extends Game {
 
     private spawn(unit: Creature, x: number, y: number) {
         unit.refreshStats()
+        if (!unit.baseMaxMana) unit.manaLocked = true
         unit.teleportTo(x, y)
         if (!freeSpawn(unit.body, this.geometry.floor, this.geometry.walls)) throw Error(`Posição inválida: ${unit.id}`)
     }
@@ -384,6 +387,10 @@ export class AdventureScene extends Game {
         this.living.length = 0
         for (const p of this.party) if (p.unit.active) this.living.push(p.unit)
         this.formation.tick()
+        if (!this.living.length && (!this.session || this.session.host)) {
+            this.finishRound()
+            return
+        }
         this.defenders.length = 0
         this.defenders.push(...this.living)
         for (const { unit, ai } of this.formation.npc.values())
@@ -585,7 +592,7 @@ export class AdventureScene extends Game {
         this.publish()
     }
     override finishRound() {
-        if (this.encounter.phase !== "playing" || this.party.some((p) => p.unit.active)) return
+        if (this.encounter.phase !== "playing" || this.party.some((p) => p.unit.active||p.unit.adventureCombat?.revival)) return
         this.living.length = 0
         this.menu = false
         this.autosave?.cancel()
@@ -608,8 +615,16 @@ export class AdventureScene extends Game {
             this.publish()
         })
     }
+    private switchPreview=(name:Pilot)=>{
+        if(this.session||this.sceneBindingsDisposed||this.loading||this.encounter.phase!=='playing'||!pilots.includes(name))return
+        this.pilot=name
+        this.newAttempt()
+    }
     private restart = () => {
         if ((!this.menu && !this.economy.debugging && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
+        this.newAttempt()
+    }
+    private newAttempt(){
         if (this.roster.saved) {
             new AdventurePersistence(ItemRegistry).write(this.roster.saved)
         }
@@ -630,7 +645,13 @@ export class AdventureScene extends Game {
     }
     private advanceCombat = () => {
         if (this.state !== 'fighting') return
-        for (const u of this.playerTeam.getChildren()) u.adventureCombat?.advance()
+        for (const u of this.playerTeam.getChildren()) {
+            const state = u.adventureCombat
+            if (!state) continue
+            if (state.revival && state.revival <= this.combatClock.nowMs) u.emit('adventure-revive')
+            state.advance()
+            state.resolveRecasts(this.combatClock.nowMs)
+        }
     }
     private cleanup = () => {
         this.autosave?.cancel()
@@ -661,6 +682,7 @@ export class AdventureScene extends Game {
         this.bodies.clear()
         EventBus.off("dungeon-apply", this.applySettings)
         EventBus.off("dungeon-jump", this.jump)
+        EventBus.off('a08-hero',this.switchPreview)
         this.events.off("preupdate", this.sample)
         this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.rangeRing.destroy()

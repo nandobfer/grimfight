@@ -67,6 +67,7 @@ export class Clover extends Character {
     }
 
     private getDarkCleaveTarget(): Creature | undefined {
+        if(this.control)return this.active&&this.target&&this.control.local?.(this.target)?this.target:undefined
         if (this.target?.active && this.target.canBeTargeted) return this.target
         this.newTarget()
         if (this.target?.active && this.target.canBeTargeted) return this.target
