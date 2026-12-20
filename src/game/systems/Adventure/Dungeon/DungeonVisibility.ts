@@ -6,7 +6,7 @@ import { distance } from "./DungeonNavigation"
 
 // One signed word per row of a tile, one bit per fog texel.
 import { DungeonOcclusion } from "./DungeonOcclusion"
-import { fogSize, mergeSurface } from "./DungeonSurfaceMask"
+import { fogSize, mergeSurface,packSurface } from "./DungeonSurfaceMask"
 export { fogSize }
 
 export class DungeonVisibility {
@@ -41,6 +41,7 @@ export class DungeonVisibility {
         this.faceMemory = new Int32Array(this.floorView.length)
     }
     clearMemory() {
+        this.packed.clear()
         // Invalidate cached minimap cells even if the new snapshot omits them.
         for (let i = 0; i < this.explored.length; i++) if (this.explored[i]) this.changes.push(i)
         this.explored.fill(0)
@@ -48,6 +49,25 @@ export class DungeonVisibility {
         this.faceMemory.fill(0)
         this.geometry = -1
         this.revision++
+    }
+    private readonly packed=new Map<number,number[]>()
+    snapshot(){
+        for(let k=0;k<this.explored.length;k++)if(this.explored[k]&&!this.packed.has(k))
+            this.packed.set(k,packSurface(k,this.floorMemory,this.faceMemory))
+        return [...this.packed.values()]
+    }
+    resume(rows:number[][]){
+        this.clearMemory()
+        for(const row of rows){
+            const k=row[0]
+            this.explored[k]=1
+            let index=0
+            for(let i=1;i<row.length;i+=2)for(let n=0;n<row[i];n++,index++){
+                const dest=index<fogSize?this.floorMemory:this.faceMemory
+                dest[k*fogSize+index%fogSize]=row[i+1]
+            }
+            this.changes.push(k)
+        }
     }
     sees(a: Point, b: Point) {
         return distance(a, b) <= training.sight && clearLine(a, b, this.geo)
@@ -135,6 +155,7 @@ export class DungeonVisibility {
                 this.exposedFace[k] = 1
             }
             if ((floor | face) & 2) {
+                this.packed.delete(k)
                 this.explored[k] = 1
                 this.changes.push(k)
             }

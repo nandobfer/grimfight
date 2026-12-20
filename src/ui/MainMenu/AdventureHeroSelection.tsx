@@ -11,6 +11,8 @@ import type { Launch } from "../../game/systems/Adventure/AdventureTypes"
 import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
+import { entryProgress } from '../../game/systems/Adventure/Expedition/AdventureExperience'
+import { adventureSheet } from '../../game/systems/Adventure/AdventureCharacterPresentation'
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
     const [checkpoint, setCheckpoint] = useState(() => {
         try {
@@ -41,6 +43,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         s.start()
     }
     const preview = new URLSearchParams(location.search).get("preview") === "party"
+    const level = s.roster.saved ? entryProgress(s.roster.saved).level : training.level
     useEffect(() => {
         if (preview && new URLSearchParams(location.search).has("shared")) s.lobby.shared = true
     }, [preview, s])
@@ -107,19 +110,21 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                     <Stack>
                         <strong>
                             Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor}
+                            {checkpoint.floor ? " em andamento" : ""} · Nv. {entryProgress(checkpoint).level}
                         </strong>
                         <small>
                             Dark Dungeon · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
                             {[...checkpoint.seats.map((p) => p.hero), ...checkpoint.members.map((m) => m.name)].join(" · ")}
                         </small>
                         <Stack direction="row">
-                            <Button disabled={s.busy} onClick={() => s.resume(checkpoint, true)}>
+                            <Button disabled={s.busy || AdventureSession.fallen(checkpoint)} onClick={() => s.resume(checkpoint, true)}>
                                 Continuar sozinho
                             </Button>
                             <Button disabled={!online || s.busy} onClick={() => s.resume(checkpoint, false)}>
                                 Reunir grupo
                             </Button>
                         </Stack>
+                        {AdventureSession.fallen(checkpoint) && <small>Seu herói está caído. Reúna o grupo com um herói vivo para reanimá-lo.</small>}
                     </Stack>
                 ))}
             {preview && s.host && (
@@ -180,7 +185,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                         }}
                     >
                         <AdventureHeroPreview hero={hero} />
-                        {hero[0].toUpperCase() + hero.slice(1)} · Nv. {training.level}
+                        {hero[0].toUpperCase() + hero.slice(1)} · Nv. {level}
                         <Typography variant="caption">
                             {l.members.some((m) => m.hero === hero && m.id !== s.id)
                                 ? `Reservado · J${l.members.find((m) => m.hero === hero)?.slot}`
@@ -191,7 +196,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 ))}
             </Stack>
             <Typography component="div">
-                {chosen ? renderDescription(CharacterRegistry.definition(chosen).describe(training.level)) : "Selecione um herói disponível."}
+                {chosen ? renderDescription(CharacterRegistry.definition(chosen).ctor.describeAbility(adventureSheet(CharacterRegistry.definition(chosen), level))) : "Selecione um herói disponível."}
             </Typography>
             <Stack direction="row" spacing={2} alignItems="center">
                 <strong>Grupo · {l.members.length}/3</strong>
@@ -226,6 +231,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 </Stack>
             )}
             {!l.validSeed && <small>Seed: 0 a 4294967295</small>}
+            {s.needsAlly && <small>É preciso um herói vivo para reanimar o anfitrião.</small>}
             {s.status && (
                 <Typography role="status" color="warning.light">
                     {s.status}
@@ -237,7 +243,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
             <Stack direction="row" spacing={2}>
                 <Button onClick={back}>Voltar</Button>
                 {s.host ? (
-                    <Button variant="contained" disabled={!l.canStart || s.busy} onClick={begin}>
+                    <Button variant="contained" disabled={!l.canStart || s.busy || s.needsAlly} onClick={begin}>
                         {checkpoint && !s.roster.saved ? "Nova aventura" : "Iniciar aventura"}
                     </Button>
                 ) : (

@@ -35,6 +35,33 @@ export type ExpeditionView = {
 }
 export class ExpeditionRuntime {
     private flow = new AdventureExpedition()
+    get bossesDefeated() {
+        return this.flow.bossesDefeated(this.config.floor)
+    }
+    get ruler(){return this.king}
+    get phase(){return this.flow.phase}
+    snapshot(){
+        const now=this.game.combatClock.nowMs,vote=this.flow.vote
+        return {phase:this.flow.phase,revision:this.flow.revision,boss:this.boss.snapshot(),
+            channels:[...this.channels.values()].map(ch=>({from:ch.from.seat,to:ch.to.seat,elapsed:now-ch.start,point:ch.point})),
+            vote:vote&&{remaining:Math.max(0,vote.until-now),all:this.party.humans.map(p=>p.seat),ready:this.party.humans.filter(p=>vote.ready.includes(p.encounter.playerId)).map(p=>p.seat)}}
+    }
+    resume(s:ReturnType<ExpeditionRuntime['snapshot']>){
+        this.flow.resume(s.phase,s.revision)
+        this.room(s.phase==='won')
+        this.boss.resume(s.boss)
+        this.party.warn(this.boss.strike)
+        const humans=this.party.humans,now=this.game.combatClock.nowMs
+        const vote=s.vote
+        if(vote?.remaining&&vote.all.length===humans.length&&humans.every(p=>vote.all.includes(p.seat)&&p.unit.active)){
+            this.flow.vote={all:humans.map(p=>p.encounter.playerId),ready:humans.filter(p=>vote.ready.includes(p.seat)).map(p=>p.encounter.playerId),until:now+vote.remaining,composition:this.composition()}
+        }
+        for(const ch of s.channels){
+            const from=humans.find(p=>p.seat===ch.from),to=humans.find(p=>p.seat===ch.to)
+            if(from?.unit.active&&to&&!to.unit.active)this.revive(from,to,now-ch.elapsed,ch.point)
+        }
+    }
+    saveError=''
     private readonly gate
     private readonly center
     private readonly king
@@ -74,6 +101,9 @@ export class ExpeditionRuntime {
         k.disableInteractive()
         k.setScale(1.65)
         game.enemyTeam.add(k)
+        if (economy.authority) party.life.on(k, 'died', () => {
+            if (this.flow.phase === 'battle' && !k.active && k.health <= 0) party.defeated('king')
+        })
         k.refreshStats()
         k.teleportTo(c.x, c.y)
         k.setActive(false).setVisible(false)
@@ -157,17 +187,20 @@ export class ExpeditionRuntime {
         for (const channel of this.channels.values()) if (channel.from === p) return false
         return true
     }
+    private revive(from:Participant,to:Participant,start:number,point:Point){
+        const cancel=()=>{
+            from.unit.off('damage-taken',cancel)
+            this.channels.delete(to)
+        }
+        this.channels.set(to,{from,to,start,point,cancel})
+        from.unit.on('damage-taken',cancel)
+    }
     use(p: Participant, item: Interactive) {
         const victim = this.shrines.get(item)
         if (victim) {
             if (!this.online(victim) || this.channels.has(victim) || this.flow.vote || [...this.channels.values()].some((c) => c.from === p))
                 return true
-            const cancel = () => {
-                p.unit.off("damage-taken", cancel)
-                this.channels.delete(victim)
-            }
-            this.channels.set(victim, { from: p, to: victim, start: this.game.combatClock.nowMs, point: { x: p.unit.x, y: p.unit.y }, cancel })
-            p.unit.on("damage-taken", cancel)
+            this.revive(p,victim,this.game.combatClock.nowMs,{x:p.unit.x,y:p.unit.y})
             return true
         }
         if (item !== this.gate && item.id !== -500) return false
@@ -285,6 +318,7 @@ export class ExpeditionRuntime {
         if (this.flow.phase === "loading" || this.disposed) return
         const config = { ...this.config, floor }
         try {
+            this.party.flushExperience()
             generate(config)
             for (const p of this.party.humans) {
                 const wallet = this.economy.authority!.players.get(p.encounter.playerId)!
@@ -292,14 +326,18 @@ export class ExpeditionRuntime {
             }
             const saved = this.roster.snapshot(
                 config,
-                this.party.snapshot().members.map(({ name, serial, owner }) => ({
+                this.party.snapshot().members.map(({ name, serial, owner, earned }) => ({
+                    earned,
                     equipped: structuredClone(this.party.npc.get(serial)!.gear.equipped),
                     name,
                     serial,
                     owner: this.party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
                 })),
+                this.party.experience.snapshot(),
             )
             saved.returns = this.economy.authority!.pendingReturns()
+            saved.version=2
+            saved.generator=2
             new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
             this.roster.saved = saved
         } catch {
@@ -379,10 +417,10 @@ export class ExpeditionRuntime {
                     this.room(true)
                     this.economy.authority.prize(this.center)
                     for (const ch of this.channels.values()) ch.cancel()
-                    this.party.advance(this.config.floor + 2)
+                    this.party.flushExperience()
                     for (const p of this.party.humans) this.raise(p.unit, 1)
                     for (const n of this.party.npc.values()) this.raise(n.unit, 1)
-                    this.warning = `Vitória! +30 ouro · Nível ${this.config.floor + 2} · Escadaria ao norte`
+                    this.warning = `Vitória! +30 ouro · Nível ${this.party.experience.progress.level} · Escadaria ao norte`
                     this.economy.changed()
                     this.sync()
                 }
@@ -406,12 +444,12 @@ export class ExpeditionRuntime {
             s = this.boss.strike,
             ch = this.channels.values().next().value
         const view: ExpeditionView = {
-            bossesDefeated: f.bossesDefeated(this.config.floor),
+            bossesDefeated: this.bossesDefeated,
             phase: f.phase,
             revision: f.revision,
             ready: f.vote?.ready.slice(),
             names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot),
-            warning: this.warning,
+            warning: this.saveError||this.warning,
             hp: Math.ceil(this.king.health),
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,

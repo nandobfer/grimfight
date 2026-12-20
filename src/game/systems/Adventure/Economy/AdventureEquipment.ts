@@ -91,6 +91,8 @@ export function scaledHealth(hp: number, previous: number, next: number) {
 
 export class AdventureEquipment {
     private spent: Set<string>
+    get consumed(){return [...this.spent]}
+    get consumptionCount(){return this.spent.size}
     constructor(
         private loot: AdventureLoot,
         spent: string[] = [],

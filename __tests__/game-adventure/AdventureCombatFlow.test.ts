@@ -30,6 +30,72 @@ import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/Dung
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
 import { AdventureEnemySimulation } from "../../src/game/systems/Adventure/AdventureEnemySimulation"
+import {pendingCombat,resumeCombat} from '../../src/game/systems/Adventure/Expedition/AdventurePendingCombat'
+
+it.each([false,true])('retoma o ataque pelo relógio real, impacto já disparado: %s',released=>{
+    const world=()=>{
+        const {hero,enemy,attack,anims,tick,scene,effects}=setup('laherce')
+        attack.mockRestore()
+        const clock=installAnimationClock(hero,[...anims.animations.values()].map(a=>({key:a.key,frames:a.frames.length})))
+        Object.assign(scene,{combatClock:{get nowMs(){return clock.now}},combatProximity:{queryCircle:()=>[enemy],queryAvoidanceNeighbors:()=>[]}})
+        const shots=()=>effects.filter(x=>x instanceof Arrow)
+        return {hero,enemy,tick,clock,shots}
+    }
+    const a=world()
+    a.tick()
+    for(let i=0;i<300&&(i<2||released&&!a.shots().length);i++)a.clock.step(1000/60)
+    const pending=structuredClone(pendingCombat(a.hero,new Map([[a.enemy,'victim']]),a.clock.now))
+    expect(pending.attack).toBeDefined()
+    expect(a.shots()).toHaveLength(Number(released))
+    const b=world()
+    b.tick()
+    b.hero.anims.stop()
+    resumeCombat(b.hero,pending,new Map([['victim',b.enemy]]))
+    for(let i=0;i<300&&b.hero.attacking;i++)b.clock.step(1000/60)
+    expect(b.hero.attacking).toBe(false)
+    expect(b.shots()).toHaveLength(Number(!released))
+})
+
+it('os guardas protegidos pela porta só perseguem dentro do território e preservam a vida ao voltar',()=>{
+    const {scene,hero,e}=setup('maximus')
+    const clock={nowMs:0}
+    Object.assign(scene,{combatClock:clock,combatProximity:{queryAvoidanceNeighbors:()=>[],invalidate:vi.fn()}})
+    const config:Config={theme:'dark-dungeon',floor:1,seed:12,size:'small'}
+    const map=generate(config),geo=new DungeonGeometry(map),nav=new DungeonNavigation(geo),group=new AdventureEnemySimulation()
+    const plan=encounters(map,config,MonsterRegistry.normalDefinitions()).at(-1)!
+    const agents=plan.members.map(spawn=>{
+        const u=MonsterRegistry.create(spawn.name,scene)
+        u.refreshStats();u.setPosition(spawn.origin.x,spawn.origin.y);u.health*=.5
+        const agent=new AdventureEnemy(u,e,hero,nav,spawn,group)
+        u.control=agent
+        return agent
+    })
+    const before=agents.map(a=>a.actor.health)
+    const step=()=>{
+        clock.nowMs+=1000/60
+        group.update(hero)
+        for(const a of agents){
+            a.decide()
+            const u=a.actor
+            if(u.moving)u.setPosition(u.x+u.body.velocity.x/60,u.y+u.body.velocity.y/60)
+            expect(Math.hypot(u.x-a.spawn.origin.x,u.y-a.spawn.origin.y)).toBeLessThan(a.spawn.leash!+10)
+        }
+    }
+    const d=geo.doors[map.treasure!.door!]
+    hero.setPosition(d.bounds.x-16,d.bounds.y+64);hero.active=hero.visible=true
+    for(let i=0;i<300;i++)step()
+    expect(agents.every(a=>a.behavior.state==='patrol')).toBe(true)
+    d.activate();geo.tick(Infinity,()=>{})
+    hero.setPosition(d.bounds.x+120,hero.y)
+    step()
+    expect(agents.some(a=>a.behavior.state==='pursuit')).toBe(true)
+    hero.setPosition(d.bounds.x-90,hero.y)
+    for(let i=0;i<150;i++)step()
+    hero.setPosition(d.bounds.x-500,hero.y)
+    for(let i=0;i<700;i++)step()
+    expect(agents.map(a=>a.actor.health)).toEqual(before)
+    expect(agents.every(a=>a.behavior.state==='patrol')).toBe(true)
+})
 
 it("seleciona todas as espécies reais sem alterar a planta ou o sorteio de combate", () => {
     const pool = MonsterRegistry.normalDefinitions(),

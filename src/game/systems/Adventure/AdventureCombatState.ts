@@ -19,6 +19,16 @@ export class AdventureCombatState {
     get fighting() {
         return this.deadline !== 0
     }
+    snapshot(now:number){
+        return {generation:this.generation,remaining:Math.max(0,this.deadline-now),arcane:{...this.arcane}}
+    }
+    resume(s:ReturnType<AdventureCombatState['snapshot']>,now:number){
+        this.previous=now
+        this.generation=s.generation
+        this.deadline=s.remaining?now+s.remaining:0
+        this.lastActivity=this.deadline?this.deadline-DISENGAGE_MS:undefined
+        Object.assign(this.arcane,s.arcane)
+    }
 
     contact(other: Creature) {
         const u = this.unit

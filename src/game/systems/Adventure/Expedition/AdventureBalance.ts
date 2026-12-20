@@ -1,7 +1,12 @@
 import type { CharacterLevelScaledStats } from "../../../creature/CreatureProfile"
 
-export function heroFactor(level: number) {
-    return level === 1 ? 1 : 1.5 + 0.12 * (level - 2)
+export const curves = {
+    A: { first: 100, step: 12, budget: 155, common: 1, strong: 1.5, boss: 80, growth: .12, second: 1.5, gain: .12 },
+    B: { first: 100, step: 20, budget: 175, common: 1, strong: 2, boss: 100, growth: .10, second: 1.3, gain: .14 },
+}
+export const progression = curves.B
+export function heroFactor(level: number, curve = progression) {
+    return level === 1 ? 1 : curve.second + curve.gain * (level - 2)
 }
 const enemyPower = (floor: number) => 1 + 0.1 * (floor - 1)
 
@@ -36,8 +41,10 @@ export const royalStrikes = [
 
 export function scaleEnemy(u: CharacterLevelScaledStats, floor: number, humans: number, npcs: number, king = false) {
     const extra = 0.7 * (humans - 1) + 0.3 * npcs
-    u.baseMaxHealth *= (1 + 0.14 * (floor - 1)) * (1 + extra * (king ? 1 : 0.5))
-    const power = enemyPower(floor)
+    // Ease the opening encounters while the party has neither levels nor equipment.
+    const opening = !king && floor === 1 ? 0.65 : 1
+    u.baseMaxHealth *= opening * (1 + 0.14 * (floor - 1)) * (1 + extra * (king ? 1 : 0.5))
+    const power = enemyPower(floor) * opening
     u.baseAttackDamage *= power
     u.baseAbilityPower *= power
 }

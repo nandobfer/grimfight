@@ -13,7 +13,8 @@ export function velocity(x: number, y: number, speed: number, blocked: boolean) 
 
 export abstract class AdventureCombat {
     private action = 0
-    protected cancelPendingAttack() { this.action++ }
+    pendingTarget?:Creature
+    protected cancelPendingAttack() { this.action++;this.pendingTarget=undefined }
     constructor(
         protected unit: Creature,
         protected encounter: AdventureEncounter,
@@ -44,9 +45,11 @@ export abstract class AdventureCombat {
         return this.ready && !u.manaLocked && (u.name === "maximus" || (!!u.target && this.eligible(u.target)))
     }
     beginAttack(target: Creature) {
+        this.pendingTarget=target
         const id = ++this.action
         return () => {
             if (id !== this.action) return
+            this.pendingTarget=undefined
             ++this.action
             const u = this.unit
             if (!this.ready || !u.attacking || u.attackLocked || !this.eligible(target)) return

@@ -5,6 +5,7 @@ import { AdventureRoster, AdventurePersistence, previewMode } from "../systems/A
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { ExpeditionRuntime } from "../systems/Adventure/Expedition/ExpeditionRuntime"
 import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
+import { entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
@@ -25,6 +26,8 @@ import { AdventureEconomyReplication } from "../systems/Adventure/Multiplayer/Ad
 import { AdventureEnemy } from "../systems/Adventure/AdventureEnemy"
 import { AdventureEnemySimulation } from "../systems/Adventure/AdventureEnemySimulation"
 import { encounters } from "../systems/Adventure/Dungeon/DungeonEncounters"
+import { AdventureAutosave } from '../systems/Adventure/Expedition/AdventureAutosave'
+import { AdventureFloorSnapshot } from '../systems/Adventure/Expedition/AdventureFloorSnapshot'
 import { DungeonNavigation } from "../systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonVisibility } from "../systems/Adventure/Dungeon/DungeonVisibility"
 import { DungeonLighting } from "../systems/Adventure/Dungeon/DungeonLighting"
@@ -44,6 +47,13 @@ const rangeStyle = { width: 1, color: 0xffda88, alpha: 0.25, depth: -1.2 }
 import { AdventureParty } from "../systems/Adventure/Party/AdventureParty"
 export class AdventureScene extends Game {
     private expedition: ExpeditionRuntime
+    private autosave?:AdventureAutosave
+    private savedChange=''
+    private flushSave=()=>{
+        this.autosave?.request()
+        return this.autosave?.flush()??true
+    }
+    private saveExit=(result:{ok:boolean})=>{result.ok=this.flushSave()}
     private formation: AdventureParty
     private defenders: Creature[] = []
     override addPlayerGold(gold: number) {
@@ -137,7 +147,7 @@ export class AdventureScene extends Game {
         this.menu = false
         this.loading = !!session
         this.encounter = new AdventureEncounter(session?.lobby.attempt ?? `dungeon-${this.attempt}`, session?.id ?? "local")
-        const map = (this.layout = generate(this.settings))
+        const map = (this.layout = generate(this.settings,24,saved?.floor))
         this.room = new ArenaGeometry({
             ...classic,
             cols: map.width,
@@ -178,7 +188,8 @@ export class AdventureScene extends Game {
             const name = session?.lobby.shared ? ["laherce", "vania", "megumin"][m.slot - 1] : m.hero!
             const u = CharacterRegistry.create(name, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
             this.playerTeam.addCombatant(u)
-            u.setAdventureLevel(this.floor + 1, heroFactor(this.floor + 1))
+            const { level } = entryProgress(saved)
+            u.setAdventureLevel(level, heroFactor(level))
             this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
             const p = new Participant(u, name === "vania" ? "laherce" : (name as Pilot), encounter, this.sight, m.hero!)
             this.party.push(p)
@@ -200,7 +211,9 @@ export class AdventureScene extends Game {
         this.formation = new AdventureParty(this, this.party, this.nav, this.sight, this.settings, this.economy, session)
         const definitions = MonsterRegistry.normalDefinitions()
         const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
-        for (const plan of encounters(map, this.settings, definitions)) {
+        const sources: SourceXP[] = []
+        const plans = saved?.floor?.encounters ?? encounters(map, this.settings, definitions)
+        for (const plan of plans) {
             const group = new AdventureEnemySimulation()
             this.groups.push(group)
             for (const member of plan.members) {
@@ -208,12 +221,15 @@ export class AdventureScene extends Game {
                 scaleEnemy(enemy, this.floor, this.party.length, this.roster.saved?.members.length ?? 0)
                 enemy.id = this.encounter.id + ":enemy:" + member.id
                 this.enemyTeam.add(enemy)
-                this.economy.register(enemy, member.id, definitions.find((d) => d.name === member.name)!.challengeRating > reference)
+                const strong = definitions.find((d) => d.name === member.name)!.challengeRating > reference
+                this.economy.register(enemy, member.id, strong)
+                sources.push({ id: member.id, strong })
                 this.spawn(enemy, member.origin.x, member.origin.y)
                 enemy.disableInteractive()
                 enemy.control = new AdventureEnemy(enemy, this.encounter, this.hero, this.nav, member, group, this.defenders)
             }
         }
+        if (this.economy.authority) this.formation.experience.prepare(this.floor, sources)
         this.expedition = new ExpeditionRuntime(this, this.settings, this.nav, this.formation, this.economy, session, this.roster, (config) => {
             this.settings = config
             if (session) {
@@ -235,7 +251,6 @@ export class AdventureScene extends Game {
         }, () => this.economy.debugging)
         this.inventoryHud = new AdventureInventoryHud(this,this.economy)
         this.adventureHud=new AdventureHud(this,this.controls,this.inventoryHud,this.minimap,()=>!!this.roster.saved,this.restart)
-        if (!session) this.economy.sync()
         if (session) {
             this.replication = new AdventureReplication(
                 session,
@@ -245,6 +260,7 @@ export class AdventureScene extends Game {
                 this.release,
                 () => {
                     this.loading = false
+                    this.flushSave()
                     this.controls.clear()
                     this.scene.resume()
                     this.publish(true)
@@ -269,11 +285,29 @@ export class AdventureScene extends Game {
                     owner: this.party.find((p) => p.seat === m.owner)?.encounter.playerId ?? m.owner,
                 })),
             )
-            if (!session) this.economy.sync()
+        }
+        let restoreActions:(()=>void)|undefined
+        if(this.economy.authority){
+            const state=new AdventureFloorSnapshot(this.settings,this.economy,this.sight,this.groups,this.expedition,plans)
+            if(saved?.floor){
+                const floor=saved.floor
+                state.resume(floor,this.release)
+                restoreActions=()=>state.resumeActions(floor)
+            }
+            this.autosave=new AdventureAutosave(()=>state.save(),message=>{
+                if(this.expedition.saveError===message)return
+                this.expedition.saveError=message
+                this.expedition.sync()
+            })
+            window.addEventListener('pagehide',this.flushSave)
+            EventBus.on('adventure-save-exit',this.saveExit)
+            this.savedChange=''
+            if(!session)this.economy.sync()
         }
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
+        restoreActions?.()
         this.sample()
         this.syncIndicators()
         this.events.on("preupdate", this.sample)
@@ -405,7 +439,14 @@ export class AdventureScene extends Game {
     // Arcade commits the sprite position in postupdate. The effective range
     // already includes any character scaling, so the ring stays at world scale.
     private syncIndicators = () => {
+        this.formation.flushExperience()
         this.reveal()
+        if(this.autosave&&!this.loading&&this.encounter.phase==='playing'){
+            const a=this.economy.authority!
+            const change=`${a.revision}:${a.consumed}:${this.expedition.phase}:${this.economy.gear.consumptionCount}:${this.geometry.revision}`
+            this.autosave.tick(this.combatClock.frameDeltaMs,change!==this.savedChange)
+            this.savedChange=change
+        }
         this.economy.world.draw(this.living)
         this.formation.recruit.draw(this.living)
         this.replication?.after(this.combatClock.frameDeltaMs)
@@ -504,6 +545,7 @@ export class AdventureScene extends Game {
     }
     // D5 (19/12/2026): Esc is local. Only hiding the host tab suspends the world.
     private blur = () => {
+        this.flushSave()
         if (!this.session) {
             if (this.encounter.phase === "playing") {
                 if (this.economy.blocked) this.economy.toggle()
@@ -519,6 +561,7 @@ export class AdventureScene extends Game {
         }
     }
     private toggle = () => {
+        this.flushSave()
         if (this.economy.blocked) return this.economy.toggle()
         if (this.session) {
             if (this.loading || this.encounter.phase !== "playing") return
@@ -545,6 +588,7 @@ export class AdventureScene extends Game {
         if (this.encounter.phase !== "playing" || this.party.some((p) => p.unit.active)) return
         this.living.length = 0
         this.menu = false
+        this.autosave?.cancel()
         this.expedition.defeat()
         this.loading = false
         this.replication?.finish()
@@ -569,6 +613,7 @@ export class AdventureScene extends Game {
         if (this.roster.saved) {
             new AdventurePersistence(ItemRegistry).write(this.roster.saved)
         }
+        this.autosave?.cancel()
         this.roster = new AdventureRoster()
         this.settings = { ...this.settings, floor: 1 }
         if (this.session) {
@@ -588,6 +633,10 @@ export class AdventureScene extends Game {
         for (const u of this.playerTeam.getChildren()) u.adventureCombat?.advance()
     }
     private cleanup = () => {
+        this.autosave?.cancel()
+        this.autosave=undefined
+        window.removeEventListener('pagehide',this.flushSave)
+        EventBus.off('adventure-save-exit',this.saveExit)
         this.events.off('preupdate', this.advanceCombat)
         this.expedition.dispose()
         this.formation.dispose()

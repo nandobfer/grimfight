@@ -5,6 +5,7 @@ export function stormBounds(scale: number) {
     return { width: 192 * scale, height: 192 * scale, dx: 0, dy: 0 }
 }
 
+export const frostStrikeClock = { frames: 15, frameMs: 1000 / 15 } as const
 export function frostStrikeBounds(scale: number) {
     const side = 192 * scale
     return { width: side, height: side, dx: 0, dy: 0 }

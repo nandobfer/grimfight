@@ -10,6 +10,7 @@ import { hudLayout, partyLayout, traitLayout, victoryLayout } from "../../system
 import { abilityState, resourceLabel } from "../../systems/Adventure/AdventureCharacterPresentation"
 import { AdventureHudPointer } from "./AdventureHudPointer"
 import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
+import { requirement } from '../../systems/Adventure/Expedition/AdventureExperience'
 import { AdventurePanel, cream, gold, muted, type Zone } from "./AdventurePanel"
 import type { AdventureInventoryHud } from "./AdventureInventoryHud"
 
@@ -27,6 +28,7 @@ export class AdventureHud {
     private character = false
     private confirm = ""
     private error = ""
+    private unsaved = ""
     private covered = false
     private highlight?: string
     private pressed = false
@@ -88,6 +90,7 @@ export class AdventureHud {
         EventBus.on("adventure-economy", this.draw)
         EventBus.on("adventure-restart", this.askRestart)
         scene.events.on("postupdate", this.anchor)
+        scene.events.on('experience-gained', this.gain)
         scene.scale.on("resize", this.draw)
     }
     private askRestart = () => this.request("restart")
@@ -98,7 +101,20 @@ export class AdventureHud {
         } else this.execute(action)
     }
     private execute(action: string) {
-        if (action !== "restart") return EventBus.emit("adventure-exit", action)
+        if (action !== "restart") {
+            if (this.view?.phase !== "defeat" && this.view?.host !== false && this.unsaved !== action) {
+                const result = { ok: false }
+                EventBus.emit("adventure-save-exit", result)
+                if (!result.ok) {
+                    this.unsaved = action
+                    this.error = "Não foi possível salvar. Cancele para tentar novamente ou confirme para sair perdendo as últimas alterações."
+                    this.draw()
+                    return
+                }
+            }
+            this.unsaved = ""
+            return EventBus.emit("adventure-exit", action)
+        }
         try {
             this.restart()
         } catch {
@@ -124,7 +140,7 @@ export class AdventureHud {
             case "ready":
                 return act("cancel")
             case "confirm":
-                this.confirm = this.error = this.panel.choice = ""
+                this.confirm = this.error = this.unsaved = this.panel.choice = ""
                 break
             case "character":
                 if (layer === "world") {
@@ -153,7 +169,19 @@ export class AdventureHud {
         this.view = v
         this.draw()
     }
+    private gained = 0
+    private attained = 0
+    private until = 0
+    private gain = (amount: number, level: number) => {
+        this.gained += amount
+        this.attained = level || this.attained
+        this.until = this.scene.time.now + 1350
+    }
     private anchor = () => {
+        if (this.gained && this.scene.time.now >= this.until) {
+            this.gained = this.attained = 0
+            this.draw()
+        }
         const c = this.scene.cameras.main
         for (const root of [this.root, this.shade])
             root.setScale(1 / c.zoom).setPosition((c.width / 2) * (1 - 1 / c.zoom), (c.height / 2) * (1 - 1 / c.zoom))
@@ -310,10 +338,28 @@ export class AdventureHud {
         zone.hint = `Character · C  —  ${v.ability} · ${state}` + (d.details.passive ? "" : ` · ${v.mana}/${v.capacity}`)
         p.icon(v.hero, r.x + size / 2 + 5, r.y + (tight ? 11 : r.height / 2), size, "hud-")
         const inset = tight ? 4 : size + 10,
-            width = r.width - inset - 5
-        if (r.height >= 56) p.label(title, r.x + size + 9, r.y + (small ? 11 : 15), small ? 13 : 16, gold, r.width - size - 14)
-        this.resources(rect(r.x + inset, r.y + (r.height < 56 ? 6 : small ? 21 : 29), width, small ? 15 : 19), v, d.details.passive)
-        if (r.height >= 76) p.label(width < 128 ? state : `${v.ability} · ${state}`, r.x + inset, r.y + r.height - 12, small ? 11 : 13, cream, width)
+            width = r.width - inset - 5,
+            labelled = r.height >= 76,
+            notice = `+${this.gained} XP` + (this.attained ? ` · Nível ${this.attained}!` : "")
+        // The XP strip sits on the bottom edge; without the ability line the resource rows give up a pixel for it.
+        const rows = small ? (labelled ? 15 : 14) : 19
+        if (r.height >= 56)
+            p.label(this.gained && !labelled ? notice : title, r.x + size + 9, r.y + (small ? 11 : 15), small ? 13 : 16, gold, r.width - size - 14)
+        this.resources(rect(r.x + inset, r.y + (r.height < 56 ? 6 : small ? 21 : 29), width, rows), v, d.details.passive)
+        if (d.formation) {
+            const { xp, level } = d.formation
+            meter(p, rect(r.x + inset, r.y + r.height - (labelled ? 7 : 5), width, labelled ? 4 : 3), xp, requirement(level), 0, 0xe5b552)
+            zone.hint += ` · XP ${xp}/${requirement(level)}`
+        }
+        if (labelled)
+            p.label(
+                this.gained ? notice : width < 128 ? state : `${v.ability} · ${state}`,
+                r.x + inset,
+                r.y + r.height - (small ? 18 : 16),
+                small ? 11 : 13,
+                this.gained ? gold : cream,
+                width,
+            )
         if (e?.phase === "battle") {
             p.frame("boss", b)
             const cx = b.x + b.width / 2,
@@ -387,9 +433,7 @@ export class AdventureHud {
             ? this.error ||
               (this.confirm === "restart"
                   ? "Iniciar nova partida?"
-                  : v.config.floor === 1
-                    ? "Ainda não existe progresso salvo."
-                    : `Retomada no início do andar ${v.config.floor}.`)
+                  : `Você poderá continuar de onde parou no andar ${v.config.floor}.`)
             : `Andar ${v.config.floor} · Inimigos restantes: ${v.remaining}`
         p.label(line, w / 2, y + 60, 14, cream, ww - 22, true)
         if (v.phase === "defeat")
@@ -421,6 +465,7 @@ export class AdventureHud {
         this.input.navigate = undefined
         this.pointer.dispose()
         this.scene.events.off("postupdate", this.anchor)
+        this.scene.events.off('experience-gained', this.gain)
         this.scene.scale.off("resize", this.draw)
         EventBus.off("adventure-view", this.sync)
         EventBus.off("adventure-economy", this.draw)

@@ -4,12 +4,16 @@ import { restore, type Wallet } from "../Economy/AdventureInventory"
 import type { Catalog } from "../Economy/AdventureLoot"
 import { companions, type Companion } from "../Party/AdventureRecruitment"
 import { nonce } from "../Multiplayer/AdventureLobby"
+import {validateFloor,type FloorState} from './AdventureFloorState'
 
-export type Recruit = { name: Companion; serial: number; owner: Pilot; equipped?: Wallet["equipped"] }
+import { entryProgress, validExperience, type Experience } from './AdventureExperience'
+export type Recruit = { name: Companion; serial: number; owner: Pilot; earned?: number; equipped?: Wallet["equipped"] }
 export type Seat = { hero: Pilot; token: string; wallet: Wallet }
 export type Save = {
-    version: 1
-    generator: 1
+    experience?: Experience
+    version: 1 | 2
+    generator: 1 | 2
+    floor?: FloorState
     id: string
     revision: number
     date: number
@@ -19,12 +23,14 @@ export type Save = {
     returns?: Wallet["equipped"]
     spent?: string[]
 }
-function checkpointSources(s: Save) {
+export function checkpointSources(s: Save) {
     const ids = new Set<string>()
     const items = [
         ...s.seats.flatMap(({ wallet }) => [...wallet.inventory, ...wallet.equipped]),
         ...s.members.flatMap((m) => m.equipped ?? []),
         ...(Array.isArray(s.returns) ? s.returns : []),
+        ...(s.floor?.economy.queue??[]),
+        ...(s.floor?.economy.market.ground.flatMap(d=>d.kind==='item'?[d.item]:[])??[]),
     ]
     for (const item of items) {
         ids.add(item.id)
@@ -38,9 +44,9 @@ function checkpointSources(s: Save) {
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
 export function validate(s: Save, catalog: Catalog) {
     if (
-        s.version !== 1 ||
-        s.generator !== 1 ||
+        !((s.version===1&&s.generator===1)||(s.version===2&&s.generator===2)) ||
         !valid(s.config) ||
+        (s.experience !== undefined && !validExperience(s.experience)) ||
         !Number.isSafeInteger(s.config.floor + 1) ||
         !Number.isSafeInteger(s.revision) ||
         s.revision < 1 ||
@@ -59,6 +65,7 @@ export function validate(s: Save, catalog: Catalog) {
                 !Number.isSafeInteger(m.serial) ||
                 m.serial < 1 ||
                 m.serial > 100000 ||
+                (m.earned !== undefined && (!Number.isSafeInteger(m.earned) || m.earned < 0 || m.earned > (s.experience?.total ?? 0))) ||
                 !s.seats.some((p) => p.hero === m.owner),
         )
     )
@@ -74,6 +81,7 @@ export function validate(s: Save, catalog: Catalog) {
         for (const item of s.returns)
             restore({ version: 1, players: [{ playerId: "return", gold: 0, inventory: [], equipped: [item] }] }, catalog, seen)
     }
+    if(s.floor!==undefined)validateFloor(s,catalog,seen)
     if (s.spent !== undefined) {
         const sources = checkpointSources(s)
         if (!Array.isArray(s.spent) || new Set(s.spent).size !== s.spent.length || s.spent.some((id) => !sources.has(id)))
@@ -82,6 +90,7 @@ export function validate(s: Save, catalog: Catalog) {
     return s
 }
 export class AdventurePersistence {
+    private confirmed?:{raw:string;id:string;revision:number}
     readonly key = "grimfight:adventure:expedition" + (previewMode() ? ":preview:" + previewMode() : "")
     constructor(
         private catalog: Catalog,
@@ -95,7 +104,8 @@ export class AdventurePersistence {
         return validate(data, this.catalog)
     }
     write(previous: Save | undefined, next?: Save) {
-        const current = this.read()
+        const raw=this.store.getItem(this.key)
+        const current=this.confirmed?.raw===raw?this.confirmed:this.read()
         if (current?.id !== previous?.id || current?.revision !== previous?.revision) throw Error("Outra aba alterou a expedição.")
         if (next) {
             validate(next, this.catalog)
@@ -103,6 +113,7 @@ export class AdventurePersistence {
             const encoded = JSON.stringify(next)
             this.store.setItem(this.key, encoded)
             if (this.store.getItem(this.key) !== encoded) throw Error("Gravação não confirmada.")
+            this.confirmed={raw:encoded,id:next.id,revision:next.revision}
         } else if (previous) {
             try {
                 this.store.setItem(this.key, JSON.stringify({ ended: true, id: previous.id }))
@@ -149,8 +160,9 @@ export class AdventureRoster {
         ;(storage ?? new AdventurePersistence(catalog)).write(saved, next)
         this.saved = next
     }
-    snapshot(config: Config, members: Recruit[]): Save {
+    snapshot(config: Config, members: Recruit[], experience = entryProgress(this.saved)): Save {
         return {
+            experience: { ...experience },
             version: 1,
             generator: 1,
             id: this.id,

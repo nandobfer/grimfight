@@ -1,5 +1,7 @@
 # Dungeon Rig · Dark Dungeon
 
+O piso com diamante acompanha a reserva opcional de `DungeonTreasure`. O baú especial usa os quadros do baú comum com gema turquesa e borda dourada em `DungeonEconomyVisuals`. A gema acompanha a visibilidade do objeto e perde intensidade quando saqueado. O minimapa só desenha o losango após descobrir a célula. A retomada salta para o último quadro do baú já aberto.
+
 O centro da sala `chefe` ancora a decoração desenhada em `ExpeditionRuntime.room`. A escada ao norte se torna interativa após a vitória. O portão usa os quadros existentes e mantém colisão até a abertura.
 
 Toque no minimapa ou use **M** ou **Tab** para consultar o andar explorado. A movimentação e a mira continuam ativas. O mapa não aceita comandos de interação com o cenário. Feche pelo **×**, **Esc** ou por qualquer um dos dois atalhos.

@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+O andar guarda oferta, decisão, revisão e contadores da seleção. A retomada resolve os donos por assento e os companheiros por serial antes de restabelecer alvos e líderes. Devoluções sem área livre continuam na fila; cada coleta libera uma posição. Chão, fila, mochilas e equipamentos são validados em conjunto.
+
 Cada linha de `AdventureParty.view` publica os recursos atuais, máximos efetivos, escudo e indicação de passiva da própria unidade. Mudanças de capacidade também invalidam a visão. Os cards e os alvos de poção preservam o ID de cada cópia. A apresentação omite mana para kits passivos, mesmo quando o equipamento impõe uma capacidade mínima.
 
 `AdventureHud` mostra os estados e sinergias de `AdventureParty.view`. A apresentação de recrutamento usa a oferta da autoridade, compara `synergies` antes e depois da escolha e cancela a confirmação ao mudar revisão ou integrantes. `Esc` cancela primeiro a escolha e depois fecha o painel.
@@ -14,7 +16,7 @@ Na [descida](game-adventure-expedition.md), restaure os NPCs por serial e recrut
 
 `DungeonRecruit` fornece um `Interactive` visual. A consulta passa pelo bloqueio individual e pela época de entrada da A05. A decisão identifica oferta e revisão no campo `id`, com aceite, recusa ou identidade de saída em `other`. A sessão valida tentativa e remetente. A autoridade verifica andar, sequência, painel, alcance, visibilidade e capacidade. A substituição prepara uma posição livre antes de remover alguém. O fechamento simples preserva a oferta.
 
-O ingresso usa `CharacterRegistry.create` e `PlayerTeam.addCombatant`. A formação conserva os caídos e os humanos reservados. Cada instância elegível recebe os modificadores do estágio calculado por nomes distintos. `AdventureEquipment.rebuild` preserva recursos e evita o reset da Torre. A evolução coletiva compartilha `Character.advanceProfile` com a Torre, mantendo o desnível sem reviver unidades. Abates passam pela equipe inimiga e o ouro de Noble é creditado nas carteiras humanas.
+O ingresso usa `CharacterRegistry.create` e `PlayerTeam.addCombatant`. A formação conserva os caídos e os humanos reservados. Cada instância elegível recebe os modificadores do estágio calculado por nomes distintos. `AdventureEquipment.rebuild` preserva recursos e evita o reset da Torre. No andar inicial, companheiros permanecem no nível mínimo. Depois acompanham os heróis um nível abaixo, respeitando o piso. O histórico de XP começa no ingresso e acompanha o serial. Abates passam pela equipe inimiga e o ouro de Noble é creditado nas carteiras humanas.
 
 Ao restaurar uma oferta na prévia, o anfitrião sorteia novamente se os humanos atuais já não habilitam o candidato. A decisão também revalida a compatibilidade. Na ficha e no combate, Colossi fornece armadura antes das conversões de Quicksilver e Striker’s Flail. A recomposição preserva queimaduras em curso. A dispensa cancela nas vítimas os danos periódicos que ainda dependem da instância removida, preservando os de outras fontes.
 

@@ -53,6 +53,7 @@ export class AdventureEconomyReplication {
         this.broadcast()
     }
     readonly world: DungeonEconomyVisuals
+    readonly layout:ReturnType<typeof economyLayout>
     readonly local: Participant
     readonly authority?: AdventureEconomy
     readonly gear: AdventureEquipment
@@ -82,12 +83,12 @@ export class AdventureEconomyReplication {
         readonly roster?: import("../Expedition/AdventurePersistence").AdventureRoster,
     ) {
         this.local = party.find((p) => p.encounter.playerId === (session?.id ?? "local"))!
-        const layout = economyLayout(sight.geo.map, config),
+        const layout = this.layout = roster?.saved?.floor?.layout??economyLayout(sight.geo.map, config),
             loot = new AdventureLoot(config, ItemRegistry)
         this.world = new DungeonEconomyVisuals(game, sight, layout, (id) => this.submit({ op: "use", id }))
         this.gear = new AdventureEquipment(loot, roster?.saved?.spent, (id) => {
             try {
-                roster?.consume(id, ItemRegistry)
+                if(!roster?.saved?.floor)roster?.consume(id, ItemRegistry)
             } catch {
                 this.saveWarning = "Falha ao registrar consumo no checkpoint. Confira o espaço e as outras abas."
             }
@@ -101,11 +102,13 @@ export class AdventureEconomyReplication {
                     version: 1,
                     players: party.map((p) => ({ ...structuredClone(roster.seat(p.seat).wallet), playerId: p.encounter.playerId })),
                 },
+                roster?.saved?.floor?.economy,
             )
             for (const seat of roster?.seats ?? []) this.authority.reserve(seat.wallet)
             for (const p of party) this.gear.sync(p.unit, this.authority.players.get(p.encounter.playerId)!.equipped)
             this.lifetime.on(game.enemyTeam, "died", (u: Creature) => {
                 const source = this.sources.get(u)
+                if (source && !u.active && u.health <= 0 && !u.master && !u.isClone) this.formation?.defeated(source.id)
                 if (source && this.authority!.reward(source.source, source.id, this.access(u))) this.broadcast()
             })
         }
@@ -178,9 +181,12 @@ export class AdventureEconomyReplication {
                 else u[k] = s.stats[k]
             }
         }
+        const previous = this.current?.formation
+        if (!s.full && previous && s.formation && s.formation.total > previous.total)
+            this.game.events.emit('experience-gained', s.formation.total - previous.total, s.formation.level > previous.level ? s.formation.level : 0)
         const gain = s.wallet.gold - (this.current?.wallet.gold ?? s.wallet.gold)
         if (!s.full && s.share === undefined && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
-        if (s.share !== undefined) s.message = `+${s.share} ouro`
+        if (s.share) s.message = `+${s.share} ouro`
         this.current = s
         this.publish()
         // Queries re-publish state, never transient feedback.

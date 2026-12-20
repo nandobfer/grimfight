@@ -1,11 +1,11 @@
 import { Character } from "../../creature/character/Character"
-import { Creature } from "../../creature/Creature"
 import { RNG } from "../../tools/RNG"
 import { Trait } from "./Trait"
 
 type TraitBoosts = "goldDropChance"
 
 export class NobleTrait extends Trait {
+    reward = (character: Character) => character.level
     name = "Noble"
     description = "When defeating an enemy, Nobles have a {0} chance to drop gold equivalent to their level."
     stages: Map<number, Record<TraitBoosts, any>> = new Map([
@@ -24,10 +24,10 @@ export class NobleTrait extends Trait {
 
         const scope = this.modifierScope(character)
 
-        const killHandler = (killed: Creature) => {
+        const killHandler = () => {
             const random = RNG.chance()
             if (random <= values.goldDropChance && character?.scene) {
-                character.scene.addPlayerGold(character.level)
+                character.scene.addPlayerGold(this.reward(character))
             }
         }
 

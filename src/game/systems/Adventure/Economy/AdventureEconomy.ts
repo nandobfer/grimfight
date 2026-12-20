@@ -49,15 +49,30 @@ export class AdventureEconomy {
     private debugSerial = Number.MAX_SAFE_INTEGER
     private reserved = new Set<string>()
     private entryQueue: Copy[] = []
-    private entryHead?: string
     revision = 0
+    snapshot(){
+        return {market:structuredClone(this.market),rewarded:[...this.rewarded],serial:this.serial,potionSerial:this.potionSerial,
+            debugSerial:this.debugSerial,queue:structuredClone(this.entryQueue)}
+    }
+    resume(s:ReturnType<AdventureEconomy['snapshot']>){
+        Object.assign(this.market,structuredClone(s.market))
+        this.serial=s.serial
+        this.debugSerial=s.debugSerial
+        this.potionSerial=s.potionSerial
+        this.rewarded=new Set(s.rewarded)
+        this.entryQueue=structuredClone(s.queue)
+        this.reserve({inventory:this.entryQueue,equipped:this.market.ground.flatMap(d=>d.kind==='item'?[d.item]:[])})
+    }
+    get consumed(){return this.rewarded.size}
     constructor(
         readonly loot: AdventureLoot,
         readonly chests: Map<string, "chest" | "treasure">,
         ids: string[],
         carry?: Carry,
+        saved?:ReturnType<AdventureEconomy['snapshot']>,
     ) {
-        this.market = { offers: loot.stock(), opened: [], ground: [] }
+        this.market = { offers: saved?[]:loot.stock(), opened: [], ground: [] }
+        if(saved)this.resume(saved)
         this.players = restore(
             carry ?? { version: 1, players: ids.map((playerId) => ({ playerId, gold: 0, inventory: [], equipped: [] })) },
             loot.catalog,
@@ -108,10 +123,7 @@ export class AdventureEconomy {
         for (const [index, item] of items.entries()) {
             const point = access.place(access.position, this.market.ground)
             if (!point) {
-                // Refill the closest spot on pickup. The spawn itself is walkable even in a crowded entrance.
-                if (!index) this.dropCopy(item, access.position)
-                this.entryHead = items[0].id
-                this.entryQueue = items.slice(Math.max(1, index)).reverse()
+                this.entryQueue.unshift(...items.slice(index).reverse())
                 break
             }
             this.dropCopy(item, point)
@@ -129,7 +141,9 @@ export class AdventureEconomy {
         this.rewarded.add(id)
         const { gold, keys, potion } = this.loot.roll(source, id)
         const place = () => access.place(access.position, this.market.ground) ?? access.position
-        this.put({ kind: "gold", amount: gold }, place())
+        if(gold) this.put({ kind: "gold", amount: gold }, place())
+        else this.serial++ // Preserve the old coin slot in the equipment/gloves sequence.
+        if(!gold && !keys.length && !potion) return false
         for (const key of keys) this.put({ kind: "item", item: { id: this.next(), key } }, place())
         if (potion) {
             const { x, y } = place(),
@@ -187,21 +201,17 @@ export class AdventureEconomy {
                 this.panels.set(player, "shop")
                 return ok()
             }
+            if(d.kind==='item' && full)return 'Mochila cheia.'
+            m.ground.splice(m.ground.indexOf(d), 1)
+            const next=this.entryQueue.pop()
+            if(next)this.dropCopy(next,d)
             if (d.kind === "gold") {
-                m.ground.splice(m.ground.indexOf(d), 1)
                 const share = Math.floor(d.amount / this.players.size)
                 for (const wallet of this.players.values()) wallet.gold += share
                 receipt.share = share
                 return ok()
             }
-            if (full) return "Mochila cheia."
-            m.ground.splice(m.ground.indexOf(d), 1)
             p.inventory.push(d.item)
-            if (d.item.id === this.entryHead) {
-                const next = this.entryQueue.pop()
-                this.entryHead = next?.id
-                if (next) this.dropCopy(next, d)
-            }
             return ok("Item coletado")
         }
         if (panel !== "bag" && panel !== "shop") return "Abra a mochila."

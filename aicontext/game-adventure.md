@@ -1,8 +1,10 @@
 # Aventura · Dark Dungeon
 
-O coração do `AdventureHud` indica uma vida provisória fixa do herói local, inclusive durante observação e reanimação. O card local usa `AdventureScene.publish` e os aliados usam a formação. As barras mostram `atual/máximo (percentual%)` no mesmo desenho que atualiza o preenchimento, com a convenção numérica de Character. O escudo ocupa um segmento próprio e fica fora da conta. `AdventureHudLayout` reserva espaço para a formação, os controles e os painéis abertos.
+O diamante marca um encontro opcional depois da descoberta. O baú aceita a mesma interação dos comuns, mesmo com defensores em combate. A [expedição](game-adventure-expedition.md) grava o andar em andamento no navegador da autoridade desde o início da exploração. A seleção permite continuar sozinho ou reunir o grupo.
 
-`AdventureScene` cria `AdventureHud` e `AdventureInventoryHud` por tentativa. Os dois recebem a visão da partida e a carteira local, compensam o zoom e liberam objetos e assinaturas em `cleanup`. `AdventureHudNavigation` prioriza confirmações, ficha, mapa e menu. `AdventureHudPointer` projeta os gestos no canvas e mantém as capturas enquanto a simulação está pausada. [Interações de itens](game-adventure-items.md).
+O coração do `AdventureHud` indica uma vida provisória fixa do herói local, inclusive durante observação e reanimação. O card local usa `AdventureScene.publish` e os aliados usam a formação. As barras mostram `atual/máximo (percentual%)` no mesmo desenho que atualiza o preenchimento, com a convenção numérica de Character. O escudo ocupa um segmento próprio e fica fora da conta. A faixa de experiência do herói fica na borda inferior do card, e o aviso de ganho ocupa a linha da habilidade (ou o título, em cards sem essa linha). `AdventureHudLayout` reserva espaço para a formação, os controles e os painéis abertos.
+
+`AdventureScene` cria `AdventureHud` e `AdventureInventoryHud` por tentativa. Os dois recebem a visão da partida e a carteira local, compensam o zoom e liberam objetos e assinaturas em `cleanup`. `AdventureHudNavigation` prioriza confirmações, ficha, mapa e menu. `AdventureHudPointer` projeta os gestos no canvas e mantém as capturas enquanto a simulação está pausada. Ao confirmar a saída, o HUD solicita a gravação final do andar e, se ela falhar, exibe o aviso e só sai após nova confirmação. [Interações de itens](game-adventure-items.md).
 
 O [ciclo de expedição](game-adventure-expedition.md) coordena portão, chefe, reanimação, vitória e descida. A inspeção de salas fica restrita às prévias.
 
@@ -16,7 +18,7 @@ O [lobby e a sessão cooperativa](game-adventure-multiplayer.md) precedem a cena
 
 `AdventureUi` mantém as ferramentas de prévia e debug e encaminha `adventure-exit` ao aplicativo. Trocar de herói ou sair desmonta o jogo. O menu da partida e as confirmações são desenhados pelo Phaser, com atualização explícita ao receber entrada mesmo durante a pausa solo.
 
-`AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. O nível passa pela evolução normal, seguido de `refreshStats` para restaurar inclusive os recursos próprios do kit. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena usa armazenamento em memória e não lê o progresso da Torre.
+`AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. A [experiência coletiva](game-adventure-experience.md) determina o nível da expedição. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena não lê o progresso da Torre.
 
 `AdventureInput` combina teclado e ponteiro bruto. No início de cada passo, `cameraView` calcula o retângulo visível e `project` reconverte o ponteiro usando esse retângulo e o tamanho CSS do canvas. A mira nula é o vetor zero. `AdventureEncounter` aceita comandos em ordem crescente para o participante e a tentativa atuais. Perder foco pausa a cena e limpa a entrada; somente uma ação explícita retoma.
 

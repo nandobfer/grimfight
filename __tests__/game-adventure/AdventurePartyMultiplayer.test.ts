@@ -11,6 +11,7 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import { fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { AdventureRecruitment } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
 import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
+import { AdventureExperience } from '../../src/game/systems/Adventure/Expedition/AdventureExperience'
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 
@@ -41,7 +42,7 @@ it("só a autoridade distribui avisos; a formação publica o estado de evasão"
     const ai = { warn, state: "Esquivando" }
     const economy = { authority: false }
     const party = Object.assign(Object.create(AdventureParty.prototype), {
-        npc: new Map([[1, { ai, unit }]]), economy, people: [{unit:{level:2}}], recruitment: {revision: 0},
+        npc: new Map([[1, { ai, unit }]]), economy, people: [{unit:{level:2}}], recruitment: {revision: 0}, experience: new AdventureExperience(),
     }) as AdventureParty
     const strike = { kind: 0, origin: unit, points: [unit], angle: 0, radius: 15, length: 0, duration: 300, remaining: 200 }
     party.warn(strike)

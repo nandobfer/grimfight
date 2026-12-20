@@ -20,6 +20,14 @@ export class Arthas extends AlternatingAttackCharacter {
     }
 
     castsCount = 0
+    followUp?:{until:number;damage:number}
+    static prepareFollowUp(owner:Arthas,delay:number,damage:number){
+        if(owner.control)owner.followUp={until:owner.scene.combatClock.nowMs+delay,damage}
+        prepareStrike(owner,delay,()=>{
+            owner.followUp=undefined
+            if (owner.target && owner.control?.local?.(owner.target)!==false) new FrostStrike(owner,owner.target,damage,0.5)
+        },()=>{owner.followUp=undefined})
+    }
 
     private readonly signatureLight: FollowingLight
 
@@ -67,9 +75,7 @@ export class Arthas extends AlternatingAttackCharacter {
                 case 1:
                     const damage = (this.attackDamage * 2 + this.abilityPower * 0.3) / 2
                     new FrostStrike(this, this.target, damage, 0.5)
-                    prepareStrike(this, 500, () => {
-                        if (this.target && this.control?.local?.(this.target)!==false) new FrostStrike(this, this.target, damage, 0.5)
-                    })
+                    Arthas.prepareFollowUp(this,500,damage)
                     break
                 case 2:
                     new FrostStrike(this, this.target, this.attackDamage + this.abilityPower * 0.3, 1.4)

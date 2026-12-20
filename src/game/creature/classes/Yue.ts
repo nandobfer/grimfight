@@ -52,11 +52,16 @@ export class Yue extends Character {
             return
         }
 
+        this.continueRay(target,multiplier,YUE_FIRE_RAY_DURATION_MS)
+    }
+    rayState?:{target:Creature;multiplier:number;until:number}
+    continueRay(target:Creature,multiplier:number,duration:number){
+        if(this.control)this.rayState={target,multiplier,until:this.scene.combatClock.nowMs+duration}
         this.casting = true
         this.target = target
         this.updateFacingDirection()
 
-        this.drawFireRay(target, () => {
+        this.drawFireRay(target,duration, () => {
             if (!target.active || !this.active || this.control?.local?.(target)===false) return
 
             const { value, crit } = this.calculateDamage(calculateYueFireRayDamage(this.abilityPower, multiplier))
@@ -72,14 +77,14 @@ export class Yue extends Character {
         return enemies.length > 0 ? RNG.pick(enemies) : undefined
     }
 
-    private drawFireRay(target: Creature, onComplete: () => void) {
+    private drawFireRay(target: Creature,duration:number, onComplete: () => void) {
         const scene = this.scene
         const cast = new Lifetime().bindTo(scene.events, ["gamestate", "shutdown", "destroy"])
         cast.add(scene.onRoundDispose(() => cast.dispose()))
         const ray = new FireRayFx(scene, this.depth + 6, this, target, () => cast.dispose())
         const discard = () => ray.destroy()
         cast.add(discard)
-        cast.add(() => { this.casting = false })
+        cast.add(() => { this.casting = false;this.rayState=undefined })
         const interrupt = () => ray.interrupt()
         cast.bindTo(this, ["frozen"])
         for (const unit of [this, target]) {
@@ -93,7 +98,7 @@ export class Yue extends Character {
         const tween = scene.tweens.addCounter({
             from: 0,
             to: 1,
-            duration: YUE_FIRE_RAY_DURATION_MS,
+            duration,
             ease: "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cast.disposed) return
