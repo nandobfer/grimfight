@@ -46,7 +46,7 @@ function hero() {
     const { scene } = createCreatureScene({ state: "fighting", events: new Phaser.Events.EventEmitter(), combatClock: { nowMs: 0 } })
     const u = CharacterRegistry.create("maximus", scene, "a")
     u.refreshStats()
-    Object.assign(scene, { enemyTeam: { getChildren: () => [] }, playerTeam: { contains: () => true, damageChart: { plotHealing: vi.fn() } } })
+    Object.assign(scene, { onHitFx: vi.fn(), enemyTeam: { getChildren: () => [] }, playerTeam: { contains: () => true, damageChart: { plotHealing: vi.fn() } } })
     return u
 }
 it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
@@ -355,6 +355,19 @@ it("preserva a carga de limiar na transferência, sem rearmar a cada troca", () 
     v.emit("damage-taken")
     expect(v.shield).toBe(0)
 })
+it("preserva a retaliação de Bramble Vest em ataques básicos com Night Edge", () => {
+    const u = hero(), attacker = hero()
+    u.control = new AdventureController(u, new AdventureEncounter("a", "p"), [])
+    new AdventureEquipment(loot).sync(u, [{ id: "i1", key: "nightedge" }, { id: "i2", key: "bramblevest" }])
+    const hp = attacker.health
+    u.takeDamage(1, attacker, "normal")
+    expect(attacker.health).toBe(hp)
+    const before = u.health
+    attacker.onAttackLand("normal", u)
+    expect(u.health).toBeLessThan(before)
+    expect(u.health).toBeGreaterThan(0)
+    expect(attacker.health).toBeLessThan(hp)
+})
 it("não deixa a reação de Ionic Spark atravessar cobertura", () => {
     const u = hero(),
         v = hero(),
@@ -364,7 +377,7 @@ it("não deixa a reação de Ionic Spark atravessar cobertura", () => {
     Object.assign(u.scene.enemyTeam, { contains: () => true })
     Object.defineProperty(u.scene, "arena", { value: { grid: { cellW: tile, cellH: tile } } })
     g.sync(u, [{ id: "i5", key: "ionicspark" }])
-    const hit = vi.spyOn(v, "takeDamage").mockReturnValue(0)
+    const hp = v.health
     const cast = () =>
         u.scene.events.emit(
             "creature-cast",
@@ -375,11 +388,12 @@ it("não deixa a reação de Ionic Spark atravessar cobertura", () => {
             ]),
         )
     cast()
-    expect(hit).not.toHaveBeenCalled()
+    expect(v.health).toBe(hp)
     walls.length = 0
     cast()
-    expect(hit).toHaveBeenCalledOnce()
+    expect(v.health).toBeLessThan(hp)
+    const after = v.health
     g.sync(u, [])
     cast()
-    expect(hit).toHaveBeenCalledOnce()
+    expect(v.health).toBe(after)
 })

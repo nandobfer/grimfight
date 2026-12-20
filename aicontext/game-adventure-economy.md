@@ -10,7 +10,7 @@ Cada `Copy` permanente tem chave e ID. Sua localização é uma única coleção
 
 `adventure-item` envia intenções. A sessão verifica a tentativa e vincula a conexão ao autor. O anfitrião valida andar, sequência, vida, painel, objeto exato, alcance, obstáculos, posse e capacidade. O par participante/sequência identifica o pedido na tentativa; repetições recebem sincronização. O canal `control` leva `economy` e `economy-state`. O estado projetado contém carteira individual, temporários, mercado, chão, baús, revisão e atributos. `adventure-economy` alimenta a UI. Progresso de combate e cargas ficam na autoridade.
 
-Entrar ou sair de um painel limpa a entrada e muda a época aceita pelo canal de movimento. `AdventureController` bloqueia mira e novas conjurações; o herói continua vulnerável. Na reconexão a sessão repõe o estado e neutraliza os comandos. A [ficha](game-adventure-items.md) compara atributos com dados do perfil sem alterar a unidade viva.
+Entrar ou sair de um painel limpa a entrada e muda a época aceita pelo canal de movimento. O convidado descarta os passos previstos na troca de época e usa a posição oficial enquanto o painel está aberto ou aguarda confirmação. Os quadros normais e integrais replicam a escala dos heróis, incluindo o crescimento de Titan. `AdventureController` bloqueia mira e novas conjurações; o herói continua vulnerável. Na reconexão a sessão repõe o estado e neutraliza os comandos. A [ficha](game-adventure-items.md) compara atributos com dados do perfil sem alterar a unidade viva.
 
 ## Fronteira A07
 

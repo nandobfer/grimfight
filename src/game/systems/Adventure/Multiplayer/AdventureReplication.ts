@@ -30,7 +30,7 @@ export class Participant {
         unit.control = this.controller
     }
 }
-type Actor = [number, number, number, number, number, number, string, number, boolean, number, boolean, number, Creature["facing"], number?, number?]
+type Actor = [number, number, number, number, number, number, string, number, boolean, number, boolean, number, Creature["facing"], number?, number?, number?]
 type Frame = { seq: number; actors: Actor[]; doors: number[]; shots: Shot[]; halt: boolean; end: boolean; full: boolean }
 const frequency = { command: 30, state: 20 }
 
@@ -151,7 +151,12 @@ export class AdventureReplication {
             }
             return
         }
-        if (kind === "economy-state" && !fast) return this.economy.receive(id, kind, data)
+        if (kind === "economy-state" && !fast) {
+            const epoch = this.local.epoch
+            this.economy.receive(id, kind, data)
+            if (epoch !== this.local.epoch) this.prediction.reset()
+            return
+        }
         if (kind === "start") return this.restart()
         if (kind === "reset-memory" && !fast) return this.sight.clearMemory()
         if (kind === "memory" && !fast && Array.isArray(data)) {
@@ -206,7 +211,7 @@ export class AdventureReplication {
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
-            if (this.party[i]) actors[actors.length - 1].push(u.maxHealth, u.maxMana)
+            if (this.party[i]) actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
         })
         const frame: Frame = {
             seq: ++this.tick,
@@ -250,8 +255,8 @@ export class AdventureReplication {
             this.targets.clear()
         }
         for (const a of f.actors) {
-            if (!Array.isArray(a) || (a.length !== 13 && a.length !== 15)) continue
-            const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing] = a,
+            if (!Array.isArray(a) || a.length !== (this.party[a[0]] ? 16 : 13)) continue
+            const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing, maxHealth, maxMana, scale] = a,
                 u = this.actors[i]
             if (
                 !Number.isInteger(i) ||
@@ -263,11 +268,14 @@ export class AdventureReplication {
                 !Number.isInteger(target)
             )
                 continue
-            this.observed.add(u)
-            if (this.party[i] && Number.isFinite(a[13]) && Number.isFinite(a[14])) {
-                u.maxHealth = a[13]!
-                u.maxMana = a[14]!
+            if (this.party[i]) {
+                if (maxHealth === undefined || maxMana === undefined || scale === undefined || scale <= 0 ||
+                    !Number.isFinite(maxHealth) || !Number.isFinite(maxMana) || !Number.isFinite(scale)) continue
+                u.maxHealth = maxHealth
+                u.maxMana = maxMana
+                if (u.scale !== scale) u.scale = scale
             }
+            this.observed.add(u)
             u.health = hp
             u.shield = shield
             u.mana = mana
@@ -286,7 +294,7 @@ export class AdventureReplication {
             u.active = alive
             if (u === this.local.unit) {
                 this.blocked = blocked
-                const p = f.full || blocked || !alive ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                const p = f.full || blocked || !alive || this.economy.blocked ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
             } else if (f.full || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)
@@ -304,7 +312,7 @@ export class AdventureReplication {
             for (const [u, p] of this.targets) u.setPosition(u.x + (p.x - u.x) * t, u.y + (p.y - u.y) * t)
             const c = local.encounter.command,
                 u = local.unit
-            if (!c || !u.active) return u.stopMoving()
+            if (!c || !u.active || this.economy.blocked) return u.stopMoving()
             const v = velocity(c.moveX, c.moveY, u.speed, this.blocked)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })

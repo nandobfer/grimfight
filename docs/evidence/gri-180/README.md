@@ -2,7 +2,7 @@
 
 ## Reprodução
 
-Em **Jogar → Aventura**, use Dark Dungeon, média, seed `42`, primeiro andar. Escolha Maximus; no cooperativo, convide Laherce. O anfitrião usa Chromium (1366×768), o convidado Firefox (1280×800). Os testes usam qualidade baixa. A sinalização da prévia local passou pelo nginx/njs da A04 e pelo Soketi compartilhado. As sessões usam WebRTC entre navegadores na mesma máquina.
+Em **Jogar → Aventura**, use Dark Dungeon, média, primeiro andar. Escolha Maximus, seed `42` no solo e `182` no cooperativo com Laherce. O anfitrião usa Chromium (1366×768), o convidado Firefox (1280×800). Os testes usam qualidade baixa. A sinalização da prévia local passou pelo nginx/njs da A04 e pelo Soketi compartilhado. As sessões usam WebRTC entre navegadores na mesma máquina.
 
 | Cenário | Ação e resultado esperado | Registro |
 |---|---|---|
@@ -12,7 +12,12 @@ Em **Jogar → Aventura**, use Dark Dungeon, média, seed `42`, primeiro andar. 
 | D · disputa | Dispute o mesmo baú, item e oferta. O ouro vai para ambos; o item pertence a um único jogador. Solte para o outro recolher e equipar. Feche a loja só no convidado e mova-o. | [Anfitrião](disputa.mp4) · [Convidado](disputa-j2.mp4) |
 | E · retorno | Derrube a conexão e conceda ouro durante a reserva. Confira o saldo, equipamento, mochila, oferta vendida e painel fechado ao retornar. | [Anfitrião](retorno.mp4) · [Convidado](retorno-j2.mp4) |
 
-Os vídeos mostram percursos automatizados. O auxiliar `economyBrowser.cjs` posiciona o grupo junto aos objetos e envia intenções simultâneas nas disputas. O solo prepara um inimigo com pouca vida e injeta saldo e itens para testar lotação; ao final verifica o último espaço em 760×400. O vídeo E mostra a desconexão depois da compra. O teste de reconexão foi ampliado depois da gravação: intercepta também o pedido antes da entrega e a resposta após a cobrança, verificando respectivamente zero e uma compra.
+### Revisão 1 · controles e resultados
+
+- **Solo:** o teste aproxima os combatentes, elimina a variação e os críticos do esqueleto e dispara o mesmo impacto básico contra Maximus em combate. Antes de equipar Gargoyle Stoneplate, equipado e após remover, a perda de vida foi de 71,71875 → 51,796875 → 71,71875. Os números sobre Maximus foram 72 → 52 → 72. Depois, a fixture reduz a vida do inimigo para testar o crédito do abate. O solo ainda posiciona o herói junto aos objetos e prepara a mochila cheia.
+- **Dupla:** `economyRoute.cjs` congela inimigos para isolar a navegação. Ambos saem da sala 7 com WASD, passam pelas portas 6 e 0 a leste e abrem o baú no desvio da sala 9. Use E com o cursor sobre o alvo. O teste atrasa o pedido do convidado até o anfitrião interagir com o mesmo objeto. Após a disputa, o anfitrião solta o item e o convidado recolhe a mesma cópia com E. Sigam ao sul pela porta 7 até a loja na sala 14. A disputa da oferta usa intenções simultâneas. Na saída, o teste retém comandos de deslocamento e atrasa a abertura da mochila para verificar a posição oficial e o descarte da previsão.
+- **Retorno:** o teste adiciona uma cópia de Titan’s Resolve à mochila do anfitrião, equipa pela interface e aplica golpes até o crescimento. Confere a escala nos dois clientes, inclusive após interromper o pedido antes da entrega e a resposta após a cobrança. Na primeira queda, restaura deliberadamente a escala local do convidado ao tamanho inicial para exigir a recuperação pela rede. Remover o item restaura o tamanho original em ambos.
+- **Vitest:** golpes reais verificam a perda de vida do atacante contra Bramble Vest com Night Edge e a do conjurador diante de Ionic Spark, com cobertura, sem cobertura e após remover a fonte.
 
 ## Verificações
 
@@ -28,7 +33,7 @@ As mutações temporárias de deduplicação, preservação da vida, descarte de
 
 A regressão de navegador cobriu os três heróis, exploração, patrulha, comunicação, recuperação, reinício e retorno à Torre com o save intacto. No teste com perda e latência de 200 ms, a primeira execução mediu desvio de 3,09 px (limite inferior a 3 px). A repetição isolada passou com 0,017 px, mantendo o limite original.
 
-Vitest: 2.655 testes em 180 arquivos, incluindo 15 de economia. TypeScript passou com as opções acima. Solo, disputa e retorno passaram em Canvas. Após timeouts na inicialização, o teste passou a permitir 90 s para navegação e carregamento. Em WebGL por software (SwiftShader), a última execução completou a combinação e equipagem, mas excedeu 60 s à espera do ouro da primeira morte. A validação completa nesse renderizador segue pendente.
+Vitest: 2.656 testes em 180 arquivos, incluindo 16 de economia. TypeScript passou com as opções acima. Solo, disputa e retorno passaram em Canvas. Após timeouts na inicialização, o teste passou a permitir 90 s para navegação e carregamento. Em WebGL por software (SwiftShader), a última execução anterior à revisão completou a combinação e equipagem, mas excedeu 60 s à espera do ouro da primeira morte. A validação completa nesse renderizador segue pendente.
 
 ## Desempenho observado
 

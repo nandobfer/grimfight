@@ -25,15 +25,56 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await wait(p, () => ec.wallet.inventory.length === 1)
     await bag.nth(4).click()
     await shot(p, "fusao")
-    const before = await p.evaluate(() => ec.stats)
-    await click(p, "Equipar")
-    await wait(p, () => ec.wallet.equipped.length === 1)
-    assert.notDeepEqual(await p.evaluate(() => ec.stats), before)
-    await shot(p, "ficha")
     await p.keyboard.press("Escape")
+    await wait(p, () => !ec.panel)
     await p.evaluate(require("./positionFoes.cjs"))
+    await p.evaluate(() => {
+        const enemy = foes[0]
+        enemy.teleportTo(h.x + 55, h.y)
+        // Control the hit timing and variance, keeping the real impact and mitigation paths.
+        enemy.attackLocked = enemy.moveLocked = h.manaLocked = true
+        enemy.minDamageMultiplier = enemy.maxDamageMultiplier = 1
+        enemy.critChance = -1
+    })
+    const hit = async () => {
+        await wait(p, () => !ec.panel && foes[0].visible && !h.shield)
+        const result = await p.evaluate(() => {
+            const enemy = foes[0], hp = h.health, entries = new Set(s.children.list.filter(o => o.visible && o.front))
+            if (s.state !== "fighting" || !h.active || !enemy.active) throw Error("Combate inativo")
+            enemy.onAttackLand("normal", h, h.maxHealth / 8)
+            const number = s.children.list.find(o => o.visible && o.front && !entries.has(o) && Math.abs(o.x - h.x) <= 2 && o.y < h.y)
+            return { loss: hp - h.health, shown: Number(number?.front.text) }
+        })
+        assert.ok(result.loss > 0)
+        assert.equal(result.shown, Math.round(result.loss))
+        t.diagnostic(JSON.stringify(result))
+        await p.waitForTimeout(850)
+        return result
+    }
+    const change = async (equip) => {
+        await p.keyboard.press("i")
+        await wait(p, () => ec.panel === "bag")
+        await bag.nth(equip ? 4 : 1).click()
+        await click(p, equip ? "Equipar" : "Remover")
+        await wait(p, (n) => ec.wallet.equipped.length === n, Number(equip))
+        if (equip) await shot(p, "ficha")
+        await p.keyboard.press("Escape")
+        await wait(p, () => !ec.panel)
+    }
+    const before = await p.evaluate(() => ec.stats)
+    const baseline = await hit()
+    await change(true)
+    assert.notDeepEqual(await p.evaluate(() => ec.stats), before)
+    const armored = await hit()
+    assert.ok(armored.loss < baseline.loss && armored.shown < baseline.shown)
+    await change(false)
+    const removed = await hit()
+    assert.equal(removed.shown, baseline.shown)
+    assert.ok(Math.abs(removed.loss - baseline.loss) < 1e-6)
+    await change(true)
     const gold = await p.evaluate(() => {
-        foes[0].teleportTo(h.x + 65, h.y)
+        h.manaLocked = false
+        foes[0].attackLocked = foes[0].moveLocked = false
         foes[0].health = 1
         return ec.wallet.gold
     })

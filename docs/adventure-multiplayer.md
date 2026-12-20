@@ -2,7 +2,7 @@
 
 ### Equipamentos compartilháveis · GRI-180
 
-Todos precisam do protocolo `adventure-2:dark-1:pilots-1:economy-1`. Cada jogador recebe o ouro integral, inclusive durante a reserva da vaga. O primeiro pedido válido de coleta ou compra no anfitrião vence. Para transferir, use **I → Soltar** e peça ao aliado para coletar com **E**. A loja tem estoque único. Abrir um painel interrompe seus comandos e mantém o mundo em movimento. **Esc** fecha primeiro o painel. [Testes e vídeos](evidence/gri-180/README.md).
+Todos precisam do protocolo `adventure-2:dark-1:pilots-1:economy-2`. Cada jogador recebe o ouro integral, inclusive durante a reserva da vaga. O primeiro pedido válido de coleta ou compra no anfitrião vence. Para transferir, use **I → Soltar** e peça ao aliado para coletar com **E**. A loja tem estoque único. Abrir um painel interrompe seus comandos e mantém o mundo em movimento. **Esc** fecha primeiro o painel. [Testes e vídeos](evidence/gri-180/README.md).
 
 Em **Jogar → Aventura**, selecione o tamanho da Dark Dungeon, a seed opcional e um dos três pilotos. Para jogar sozinho basta iniciar. Para jogar com amigos, use **Convidar amigos** e compartilhe o link ou o código. A cópia manual funciona em origens sem acesso à área de transferência. O link abre o lobby e o fragmento é removido do endereço. Quem tem o código pode pedir entrada até a partida começar. Compartilhe apenas com pessoas de confiança.
 

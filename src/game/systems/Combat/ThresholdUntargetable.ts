@@ -1,6 +1,5 @@
 import type { Creature } from "../../creature/Creature"
 import { effectiveArmor } from "../../creature/components/CreatureDamage"
-import type { DamageType } from "../../ui/DamageNumbers"
 import { calculateThresholdProtectedDamage } from "./ThresholdSurvivalFormulas"
 import { burstParticles, SMOKE_BURST_PARTICLES } from "../../fx/Blood"
 
@@ -60,7 +59,7 @@ function getOrCreateThresholdState(creature: Creature): ThresholdCreatureState {
         entries: [],
     }
 
-    const wrappedTakeDamage: Creature["takeDamage"] = (damage, attacker, type, crit = false, emit = true, source = "Attack") => {
+    const wrappedTakeDamage: Creature["takeDamage"] = (damage, attacker, type, ...options) => {
         let protectedDamage = damage
         const armor = effectiveArmor(creature.armor, attacker.armorPenetration)
 
@@ -77,7 +76,7 @@ function getOrCreateThresholdState(creature: Creature): ThresholdCreatureState {
             })
         }
 
-        const damageTaken = state.originalTakeDamage.call(creature, protectedDamage, attacker, type as DamageType, crit, emit, source)
+        const damageTaken = state.originalTakeDamage.call(creature, protectedDamage, attacker, type, ...options)
 
         for (const entry of state.entries) {
             if (entry.triggered || !creature.active || creature.maxHealth <= 0) continue
