@@ -24,7 +24,7 @@ test("derrota em outra aba durante o preload impede a criação do andar salvo",
     await click(resume, /Continuar sozinho/i)
     const route = await blocked.promise
     await click(playing, /Queda/i)
-    await playing.getByText(/Expedição encerrada/i).waitFor()
+    await playing.waitForFunction(() => s.adventureHud.panel.texts.some(t => t.visible && t.text.includes('Expedição encerrada')))
     await route.continue()
     await resume.getByRole("alert").filter({ hasText: /checkpoint mudou/i }).waitFor()
     await resume.getByText(/Escolha seu herói/i).waitFor()

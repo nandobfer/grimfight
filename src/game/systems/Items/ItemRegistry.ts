@@ -48,6 +48,8 @@ import { Strikersflail } from "./completed/Strikersflail"
 import { Sunfire } from "./completed/Sunfire"
 import { Thiefsgloves } from "./completed/Thiefsgloves"
 import { TrinityForce } from "./artifact/TrinityForce"
+import { Sinergizer } from "./artifact/Sinergizer"
+import type { SavedItem } from "./SavedItem"
 import { Dawncore } from "./artifact/Dawncore"
 import { GoldCollector } from "./artifact/GoldCollector"
 import { Hullcrusher } from "./artifact/Hullcrusher"
@@ -101,7 +103,8 @@ export class ItemRegistry {
         return this.registry.has(name)
     }
 
-    static create(name: string, scene: Game, dataOnly?: boolean): Item {
+    static create(name: SavedItem, scene: Game, dataOnly?: boolean): Item {
+        if (typeof name !== "string") return new Sinergizer(scene, name.key, dataOnly, name.trait)
         const ItemClass = this.registry.get(name)
         if (!ItemClass) {
             throw new Error(`Item class not found: ${name}`)
@@ -282,3 +285,4 @@ ItemRegistry.registerArtifact("talismanofascension", TalismanOfAscension)
 ItemRegistry.registerArtifact("unendingdespair", UnendingDespair)
 ItemRegistry.registerArtifact("titanichydra", TitanicHydra)
 ItemRegistry.registerArtifact("flickerblade", FlickerBlade)
+ItemRegistry.registerArtifact("sinergizer", Sinergizer)

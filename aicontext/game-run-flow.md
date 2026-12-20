@@ -1,5 +1,7 @@
 # Run Flow (rodada, progressão e persistência local)
 
+Mochila, personagens e ofertas de andar e augment compartilham `SavedItem`. O sanitizador descarta concessões ausentes ou desconhecidas e deduplica cada oferta pela chave. Ao resgatar, a cena valida a origem, o identificador, o andar e a chave e entrega a variante registrada na oferta. Transferências salvam personagens e progresso no mesmo lote de `RunPersistence`.
+
 `CharacterStore.buy` valida o destino antes de executar a operação em `runBatch`. A cobrança depende da confirmação da entrada ou da fusão. O estado de apresentação da [preparação](game-preparation-ui.md) pertence à cena e não entra nos DTOs da partida.
 
 Em [teste de arena](game-arena.md), a rodada manual e as recompensas continuam habilitadas. A reidratação usa dados em memória, com escritas reais suspensas até o retorno. Excedentes de saves antigos vão ao banco sem fusão e o equipamento permanente volta à bolsa.

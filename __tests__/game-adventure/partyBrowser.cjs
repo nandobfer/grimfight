@@ -37,7 +37,7 @@ const read = (p) =>
 async function talk(p) {
     await wait(p, () => s.geometry.interaction.near === s.formation.recruit)
     await p.keyboard.press("e")
-    await p.getByRole("dialog", { name: "Recrutamento" }).waitFor({ timeout: 5000 })
+    await require('./inventoryCanvas.cjs').zone(p,'Recrutamento').waitFor()
 }
 async function traverse(a, kit = "travessia", guest) {
     if (guest) {
@@ -193,7 +193,7 @@ for (const [kit, hero] of [["arthas"], ["vania", "laherce"], ["yue", "megumin"],
                     window.release = () => send.call(this, kind, ...args)
                 }
             })
-            await click(b, "Confirmar recusa")
+            await require('./inventoryCanvas.cjs').zone(b,'confirm').click()
         }
         await click(a, "Recrutar")
         if (b) await b.evaluate(() => window.release())
@@ -219,19 +219,20 @@ for (const [kit, hero] of [["arthas"], ["vania", "laherce"], ["yue", "megumin"],
             await setup(a, "fill")
             await setup(a, "arthas")
             await talk(a)
-            assert.ok(await a.getByRole("button", { name: "Recrutar", exact: true }).isDisabled())
-            await click(a, /vania ·/i)
+            assert.ok(await a.evaluate(()=>!s.adventureHud.zones.find(z=>z.name==='Recrutar').tap))
+            const pick=async name=>require('./inventoryCanvas.cjs').zone(a,'replace:'+await a.evaluate(name=>s.formation.view.rows.find(r=>r.name===name).id,name)).click()
+            await pick('vania')
             await click(a, "Cancelar")
-            await click(a, /grok ·/i)
+            await pick('grok')
             await shot(a, "replacement")
-            await click(a, /Confirmar troca/)
+            await require('./inventoryCanvas.cjs').zone(a,'confirm').click()
             await wait(a, () => !ec.panel)
             await save()
             await setup(a, "clear")
             await setup(a, "arthas")
             await talk(a)
             await click(a, "Recusar")
-            await click(a, "Confirmar recusa")
+            await require('./inventoryCanvas.cjs').zone(a,'confirm').click()
             await wait(a, () => !ec.panel)
             assert.equal(await a.evaluate(() => s.formation.npc.size), 0)
             await setup(a, "+arthas")

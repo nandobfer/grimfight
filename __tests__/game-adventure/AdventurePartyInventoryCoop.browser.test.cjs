@@ -1,9 +1,67 @@
 const {zone}=require('./inventoryCanvas.cjs')
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
-const { party, wait, shot, go } = require("./economyBrowser.cjs")
+const { party, wait, shot, go, click } = require("./economyBrowser.cjs")
 const { aim } = require("./economyRoute.cjs")
 process.env.PARTY_PREVIEW = "1"
+for (const battle of [false, true]) {
+    const layout = battle ? 'chefe com inspetor lateral' : 'mochila empilhada'
+    test(`${layout}: toque cura o anfitrião fora da câmera pelo retrato`, t => healDistantHost(t, battle))
+}
+async function healDistantHost(t, battle) {
+    if (battle) {
+        const previous = process.env.EXPEDITION_PREVIEW
+        t.after(() => {
+            if (previous === undefined) delete process.env.EXPEDITION_PREVIEW
+            else process.env.EXPEDITION_PREVIEW = previous
+        })
+        process.env.EXPEDITION_PREVIEW = '1'
+    }
+    const [a, b] = await party(t, battle ? 'touch-boss-distant' : 'touch-distant', true)
+    if (battle) {
+        await click(a, /Antessala/i)
+        await wait(a, () => s.geometry.interaction.near?.bounds.gate)
+        await a.keyboard.press('e')
+        for (const p of [a, b]) await click(p, /Estou pronto/i)
+        await wait(b, () => s.expedition.view.phase === 'battle')
+    }
+    await b.setViewportSize(battle ? { width: 524, height: 320 } : { width: 390, height: 568 })
+    const host = await a.evaluate(() => {
+        for (const enemy of s.enemyTeam.getChildren()) enemy.frozen = true
+        const wallet = s.economy.authority.players.get(s.party[1].encounter.playerId)
+        wallet.inventory.push({ key: "healthpotion", id: "p1" })
+        const far = [...s.economy.world.objects.values()].find(o => Math.abs(o.x - h.x) > 900)
+        h.teleportTo(far.x, far.y - 50)
+        h.health = h.maxHealth / 2
+        s.economy.changed()
+        return h.id
+    })
+    await wait(b, () => {
+        const u = s.party[0].unit
+        return u.health < u.maxHealth && !s.camera.worldView.contains(u.x, u.y) && ec.wallet.inventory.length === 1
+    })
+    await zone(b, 'chest').tap()
+    await wait(b, battle => battle ? s.inventoryHud.layout?.side : s.inventoryHud.layout?.stacked, battle)
+    if (battle) await zone(b, 'bag:0').tap()
+    const target = await zone(b, 'party:' + host).boundingBox()
+    if (battle) {
+        const info = await zone(b, 'info').boundingBox()
+        assert.ok(target.y + target.height <= info.y, JSON.stringify({ target, info }))
+        assert.ok(target.x + target.width <= (await zone(b, 'boss').boundingBox()).x)
+        assert.equal(await b.evaluate(() => s.expedition.view.phase), 'battle')
+    }
+    const source = await zone(b, 'bag:0').boundingBox()
+    const cdp = await b.context().newCDPSession(b)
+    const touch = (type, r) => cdp.send('Input.dispatchTouchEvent', {
+        type, touchPoints: r ? [{ x: r.x + r.width / 2, y: r.y + r.height / 2 }] : [],
+    })
+    await touch('touchStart', source)
+    await touch('touchMove', target)
+    await wait(b, () => s.inventoryHud.hint.includes('Curar Maximus'))
+    await touch('touchEnd')
+    await wait(a, () => h.health > h.maxHealth / 2)
+    await wait(b, () => !ec.wallet.inventory.length)
+}
 async function dispute(a, b, gesture, id) {
     await b.evaluate(() => {
         const send = s.session.send
@@ -60,7 +118,7 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
         ),
         3,
     )
-    await zone(b,'bag:1').dragTo(b.locator(`.party-body [data-ally="${host}"]`))
+    await zone(b,'bag:1').dragTo(zone(b,'party:'+host))
     await wait(a, () => h.health > h.maxHealth / 2)
     const base = await a.evaluate(() => s.formation.npc.get(1).unit.attackDamage)
     await zone(b,'bag:0').dragTo(zone(b,'gear:0'))

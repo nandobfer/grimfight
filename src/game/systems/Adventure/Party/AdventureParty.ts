@@ -26,7 +26,7 @@ type Member = { serial: number; name: Companion; owner: string; level: number; x
 export type Formation = { revision: number; offer?: Companion; level: number; members: Member[] }
 export type PartyView = {
     local: string
-    rows: { id: string; name: string; level: number; human: boolean; hp: number; max: number; shield: number; state: string }[]
+    rows: { id: string; name: string; level: number; human: boolean; hp: number; max: number; shield: number; state: string; mana:number }[]
     preview: boolean
     shared: boolean
     traits: ReturnType<typeof synergies>
@@ -341,6 +341,7 @@ export class AdventureParty {
                 hp: Math.max(0, Math.ceil(u.health)),
                 max: Math.ceil(u.maxHealth),
                 shield: Math.ceil(u.shield),
+                mana:Math.floor(u.mana),
                 state: u.active ? state : "Caído",
             })
         for (const p of people) add(p.unit, true, online(p) ? "Humano" : "Desconectado")

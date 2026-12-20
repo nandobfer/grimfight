@@ -11,7 +11,7 @@ import { economy } from "../../systems/Adventure/Economy/AdventureEconomyBalance
 export const describe = (key: string) => (key === Potion.key ? Potion : ItemRegistry.describe(key))
 export const price = (i: Copy) => economy[ItemRegistry.isComponent(i) ? "component" : "complete"].sell
 export type Layout = ReturnType<typeof inventoryLayout>
-export type Zone = Rect & { name: string; item?: Copy; tap?: () => void; ally?: string; image?: Phaser.GameObjects.Image }
+export type Zone = Rect & { name: string; item?: Copy; tap?: () => void; ally?: string; image?: Phaser.GameObjects.Image; hint?: string }
 export const gold = "#ffda88",
     cream = "#f2e2c4",
     muted = "#c4ac8a"
@@ -64,6 +64,7 @@ export class AdventurePanel {
             t = this.texts[i] = this.scene.add.text(0, 0, "", { fontFamily: "Poppins, sans-serif", fontStyle: "bold", resolution: 2 })
             this.root.add(t)
         }
+        if (t.style.backgroundColor) t.setBackgroundColor("")
         if (t.style.fontSize !== `${size}px`) t.setFontSize(size)
         if (t.style.color !== color) t.setColor(color)
         t.setText(value)
@@ -73,21 +74,21 @@ export class AdventurePanel {
         t.setScale(Math.min(1, max / Math.max(1, t.width)))
         return t
     }
-    icon(key: string, x: number, y: number, size = 36) {
+    icon(key: string, x: number, y: number, size = 36, prefix = "item-") {
         const i = this.iconIndex++
         let o = this.icons[i]
         if (!o) {
-            o = this.icons[i] = this.scene.add.image(x, y, "item-" + key)
+            o = this.icons[i] = this.scene.add.image(x, y, prefix + key)
             this.root.add(o)
         }
-        if (o.texture.key !== "item-" + key) o.setTexture("item-" + key)
+        if (o.texture.key !== prefix + key) o.setTexture(prefix + key)
         return o.clearTint().setPosition(x, y).setAlpha(1).setVisible(true).setDisplaySize(size, size)
     }
     portrait(id: string, name: string, r: Rect, active: boolean, tap: () => void) {
-        let p = this.portraits.get(id)
+        let p = this.portraits.get(name + ":" + id)
         if (!p) {
             p = new PreparationCharacterSprite(this.scene, name, 0, 0, 48, this.portraits.size)
-            this.portraits.set(id, p)
+            this.portraits.set(name + ":" + id, p)
             this.root.add(p)
         }
         p.setVisible(true)
@@ -123,7 +124,7 @@ export class AdventurePanel {
         const width = Math.min(w - 8, 282),
             lines = key ? descriptionLines(key).slice(0, Math.floor((h - 80) / 18)) : []
         const height = 40 + lines.length * 18
-        // Leave space for the React hero strip and for the fingertip below the dragged sprite.
+        // Leave space for the hero strip and for the fingertip below the dragged sprite.
         const reserved = w < 620 ? 148 : 52
         const left = Math.min(w - width - 4, Math.max(4, x - width / 2))
         const above = y - height - 36

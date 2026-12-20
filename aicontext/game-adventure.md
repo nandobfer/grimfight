@@ -2,7 +2,7 @@
 
 O diamante marca um encontro opcional depois da descoberta. O baú aceita a mesma interação dos comuns, mesmo com defensores em combate. A [expedição](game-adventure-expedition.md) grava o andar em andamento no navegador da autoridade desde o início da exploração. A seleção permite continuar sozinho ou reunir o grupo.
 
-`AdventureUi` alimenta `Counters` com andar e vida do herói local de `adventure-view` e ouro de `adventure-economy`. A barra do herói conserva vida e escudo gráficos. `AdventureInventoryHud` compensa o zoom da câmera e ocupa o espaço do minimapa durante a inspeção. [Interações de itens](game-adventure-items.md).
+`AdventureScene` cria `AdventureHud` e `AdventureInventoryHud` por tentativa. Os dois recebem a visão da partida e a carteira local, compensam o zoom e liberam objetos e assinaturas em `cleanup`. `AdventureHudNavigation` prioriza confirmações, ficha, mapa e menu. `AdventureHudPointer` projeta os gestos no canvas e mantém as capturas enquanto a simulação está pausada. Ao confirmar a saída, o HUD solicita a gravação final do andar e, se ela falhar, exibe o aviso e só sai após nova confirmação. [Interações de itens](game-adventure-items.md).
 
 O [ciclo de expedição](game-adventure-expedition.md) coordena portão, chefe, reanimação, vitória e descida. A inspeção de salas fica restrita às prévias.
 
@@ -14,7 +14,7 @@ Veja [economia da expedição](game-adventure-economy.md) e [compatibilidade de 
 
 O [lobby e a sessão cooperativa](game-adventure-multiplayer.md) precedem a cena. Cada participante tem seu `AdventureEncounter`, `AdventureController` e projeção. A pausa por perda de foco e a inspeção descritas abaixo são exclusivas do solo.
 
-`App` monta uma interface por modo. `AdventureHeroSelection` usa as definições leves do `CharacterRegistry` e o clipe `idle_down` de cada atlas. `AdventureUi` escuta `adventure-view`, pede o estado inicial por `adventure-query` e envia intenções de pausa e reinício. Trocar de herói ou sair desmonta o jogo.
+`AdventureUi` mantém as ferramentas de prévia e debug e encaminha `adventure-exit` ao aplicativo. Trocar de herói ou sair desmonta o jogo. O menu da partida e as confirmações são desenhados pelo Phaser, com atualização explícita ao receber entrada mesmo durante a pausa solo.
 
 `AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. O nível passa pela evolução normal, seguido de `refreshStats` para restaurar inclusive os recursos próprios do kit. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena usa armazenamento em memória e não lê o progresso da Torre.
 

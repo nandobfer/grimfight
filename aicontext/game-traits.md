@@ -15,6 +15,11 @@ Quando a trait alcança seus estágios ativos, cada unidade Arcanist ganha AP du
 Incendiary é uma trait jogável registrada como `Incendiary`, composta por personagens de fogo como `banguela`, `megumin`, `yue`, `fandral`, `melisandre` e `ragnaros`. Ao alcançar estágio ativo, personagens Incendiary aplicam queimadura ao alvo atual quando castam suas habilidades, usando dano baseado no estágio, floor atual e mana máxima do caster. O alvo é capturado no momento do gatilho e precisa continuar ativo e alvo válido para receber a queimadura.
 
 ### Trait
+
+Na Torre, os itens são aplicados antes das traits naturais e concedidas. A armadura de Colossi entra depois da conversão de Quicksilver. A ficha inclui o retrato do portador na lista local de integrantes do trait concedido, sem alterar o catálogo ou a contagem da equipe.
+
+`TraitMembership` une a composição natural e as concessões de itens equipados por unidade. O patamar conta nomes distintos. Cada portador recebe o efeito individualmente, mesmo quando há outra unidade de mesmo nome. A remoção preserva fontes coincidentes. O conjunto anterior de integrantes permite desfazer os efeitos de quem perdeu a última fonte. Druid conta unidades elegíveis e Holy escolhe seus aliados entre elas.
+
 `Trait` é a base de sinergias de composição. Ela mantém composição válida, stages, composição ativa e stage ativo. `startApplying` calcula personagens ativos da composição, `tryApply` executa `removeFrom` (cleanup e liberação do escopo) antes de aplicar modificador e `getActiveStage` escolhe o stage disponível pela composição atual.
 
 Listeners, timers e efeitos visuais de uma trait são registrados pelo escopo devolvido por `modifierScope`, chamado uma vez no início de `applyModifier`. A chave do escopo é o nome da trait (`trait:<nome>` em `Creature.resourceScopes`), não a instância: a instância reconstruída por `PlayerTeam.resetTraits` substitui tudo o que a anterior deixou, inclusive efeitos que só a instância antiga conhecia. Antes de reconstruir as traits, `resetTraits` chama `removeFrom` das instâncias anteriores em cada personagem da composição, então uma trait que saiu da composição deixa de agir. A destruição do personagem também remove as traits ativas dele. `cleanup` reverte apenas estado fora do escopo.

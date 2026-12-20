@@ -67,7 +67,7 @@ test("arraste por toque, bordas, prévia, compra e descarte", async (t) => {
             return (
                 title.visible &&
                 canvas.top + ((title.y - title.displayHeight / 2) * canvas.height) / s.scale.height >=
-                    document.querySelector(".adventure-hud").getBoundingClientRect().bottom
+                    canvas.top + (s.adventureHud.layout.hero.y+s.adventureHud.layout.hero.height)*canvas.height/s.scale.height
             )
         })
     assert.ok(await uncovered())

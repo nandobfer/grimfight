@@ -13,6 +13,7 @@ import { EventBus } from "../../tools/EventBus"
 import type { Item } from "./Item"
 import { depositOrigin, type ItemDeposit } from "./ItemDeposit"
 import { ItemRegistry } from "./ItemRegistry"
+import { saveItem, type SavedItem } from "./SavedItem"
 import { emptyGroups, reorderWithinCategory, type InventoryCategory, type InventoryGroups } from "./ItemInventoryLayout"
 
 export class ItemInventory implements Iterable<Item> {
@@ -115,8 +116,8 @@ export class ItemInventory implements Iterable<Item> {
      * Serializes the held items for persistence, preserving backpack order.
      * Temporary items (thief's gloves) are excluded from the permanent save.
      */
-    serialize(): string[] {
-        return this.items.filter((item) => !item.temporarySource).map((item) => item.key)
+    serialize(): SavedItem[] {
+        return this.items.filter((item) => !item.temporarySource).map(saveItem)
     }
 
     emit(): void {

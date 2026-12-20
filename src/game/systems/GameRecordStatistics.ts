@@ -1,4 +1,5 @@
 import type { GameRecord, GameRecordTrait } from "./GameRecord"
+import { isSavedItem } from "./Items/SavedItem"
 
 export type RecordMetric = "floor" | "count"
 export interface RecordRanking {
@@ -33,7 +34,7 @@ export function normalizeGameRecords(input: unknown): GameRecord[] {
                 boardY: typeof character.boardY === "number" ? character.boardY : 0,
                 abilityDescription: typeof character.abilityDescription === "string" ? character.abilityDescription : "",
                 baseCritDamageMultiplier: typeof character.baseCritDamageMultiplier === "number" ? character.baseCritDamageMultiplier : 1,
-                items: Array.isArray(character.items) ? character.items.filter((item: unknown): item is string => typeof item === "string") : [],
+                items: Array.isArray(character.items) ? character.items.filter(isSavedItem) : [],
             }]
         })
         const traits = Array.isArray(value.traits) && value.traits.every((trait: unknown) =>
@@ -54,7 +55,7 @@ export class GameRecordStatistics {
     readonly averageFloor: number
     readonly estimatedTraits: boolean
 
-    constructor(input: unknown, resolveLegacyTraits: (names: readonly string[]) => GameRecordTrait[] = () => []) {
+    constructor(input: unknown, resolveLegacyTraits: (names: readonly string[], units: GameRecord["comp"]) => GameRecordTrait[] = () => []) {
         this.records = normalizeGameRecords(input).sort((a, b) => b.finishedAt - a.finishedAt)
         const days = new Map<number, RecordDay>()
         const characters = new Map<string, RecordRanking>()
@@ -78,7 +79,7 @@ export class GameRecordStatistics {
             days.set(timestamp, day)
             const names = [...new Set(record.comp.map((character) => character.name))]
             for (const name of names) add(characters, name, record.floor)
-            const snapshot = record.traits ?? resolveLegacyTraits(names)
+            const snapshot = record.traits ?? resolveLegacyTraits(names, record.comp)
             for (const name of new Set(snapshot.map((trait) => trait.name))) add(traits, name, record.floor)
         }
         this.days = [...days.values()].sort((a, b) => a.timestamp - b.timestamp)

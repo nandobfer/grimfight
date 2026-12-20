@@ -3,7 +3,7 @@ const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
 
 test("a third touch opens a real door without releasing movement or aim", async (t) => {
-    const browser = await chromium.launch()
+    const browser = await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--disable-webgl']})
     t.after(() => browser.close())
     const page = await browser.newPage({ hasTouch: true, viewport: { width: 844, height: 390 } })
     page.setDefaultTimeout(90000)
@@ -23,11 +23,13 @@ test("a third touch opens a real door without releasing movement or aim", async 
     for (const name of ["Jogar", "Aventura", /Laherce/i]) await button(name).tap()
     await page.getByLabel("Seed", { exact: true }).fill("42")
     await button("Iniciar aventura").tap()
-    const action = button("Abrir porta")
+    const {zone}=require('./inventoryCanvas.cjs')
+    await page.waitForFunction(()=>window.s?.geometry.interaction.near?.label==='Abrir porta')
+    const action = zone(page,'interact')
     await action.waitFor()
     const cdp = await page.context().newCDPSession(page)
     const points = []
-    for (const control of [page.locator(".stick.move"), page.locator(".stick.aim"), action]) {
+    for (const control of [zone(page,'move'), zone(page,'aim'), action]) {
         const r = await control.boundingBox()
         points.push({ id: points.length + 1, x: r.x + r.width * (control === action ? 0.5 : 0.8), y: r.y + r.height / 2 })
         if (control === action && process.env.PWA_SHOTS) await page.screenshot({ path: process.env.PWA_SHOTS + "/touch/door.jpg" })

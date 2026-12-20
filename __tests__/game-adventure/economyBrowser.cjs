@@ -3,7 +3,11 @@ const { chromium, firefox } = require("playwright-core")
 const { travel, aim, contest } = require("./economyRoute.cjs")
 const dir = process.env.ADVENTURE_SHOTS
 const {zone,message}=require('./inventoryCanvas.cjs')
-const click = (p, name) => ['Equipar','Remover','Soltar','Combinar'].includes(name) ? zone(p,name).click() : p.getByRole("button", { name, exact: typeof name === "string" }).click()
+const click = async (p, name) => {
+ const target=['Equipar','Remover','Soltar','Combinar','Recrutar','Recusar','Cancelar','Enfrentar','Descer','Continuar','Estou pronto','Voltar ao menu','Sair para o lobby','Reiniciar encontro','Trocar de herói','Nova partida','Open debug menu'].find(t=>typeof name==='string'?name===t:name.test(t))
+ if(target&&await p.evaluate(()=>!!window.s?.adventureHud&&!s.economy.debugging))return zone(p,target==='Open debug menu'?'debug':target).click()
+ return p.getByRole('button',{name,exact:typeof name==='string'}).click()
+}
 const shot = async (p, name) => {
     if (dir) {
         await p.waitForTimeout(500)
@@ -178,12 +182,12 @@ async function trade(t, name, reconnect) {
         await Promise.all([contest(a, b, seven), ...[a, b].map((page) => message(page,'+3 ouro'))])
     } else {
         await b.keyboard.press("Escape")
-        const resume = b.getByRole("button", { name: "Continuar" })
+        const resume = zone(b,'Continuar')
         await resume.waitFor()
         await aim(a, seven)
         await a.keyboard.press("e")
         await Promise.all([a, b].map((page) => message(page,'+3 ouro')))
-        assert.ok(await resume.isVisible())
+        await resume.waitFor()
         assert.equal(await b.evaluate(()=>s.inventoryHud.icon.visible),false)
         await resume.click()
         await b.waitForFunction(()=>s.inventoryHud.icon.visible)

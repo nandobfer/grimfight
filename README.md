@@ -1,5 +1,7 @@
 # Grim Fight
 
+During Adventure, press **C** or tap the hero to inspect Character. From the bag or shop, **Character · C** opens the selected companion. **C**, **Esc** or **×** returns to the previous screen. Press **M** or **Tab**, or tap the minimap, to see the explored floor while moving. Either key, **Esc** or **×** closes the map.
+
 Adventure boss preview: open `/?preview=expedition`, select **Jogar → Aventura**, use seed `42`, then **Grupo completo → Antessala → E → Enfrentar**. [Companion dodges, damage comparison and co-op recordings](docs/evidence/gri-205/README.md).
 
 In Adventure, click loot, press **E** nearby or tap the interaction button. Gold is split among human players on pickup. Open **I** to manage gear. Drag a merchant offer into your bag to buy it, or over a component to preview a recipe. Confirm the merge with **Combinar**. Drag your own item to the merchant to sell, or onto the dungeon floor to share it with a teammate.

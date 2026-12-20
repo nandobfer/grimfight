@@ -1,4 +1,7 @@
-import { coin } from "../ui/CounterAssets"
+import { coin, heartPath, skullPath } from "../ui/CounterAssets"
+import { characterPortraitPath } from '../creature/visual/CreatureRigCatalog'
+import { pilots } from '../systems/Adventure/AdventureTypes'
+import { companions } from '../systems/Adventure/Party/AdventureRecruitment'
 import { themes } from '../systems/Arena/ArenaThemeRegistry'
 import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
@@ -30,6 +33,9 @@ export class Preloader extends Scene {
         //  Load the assets for the game - Replace with your own assets
         this.load.setPath("assets")
         if(this.destination==='Adventure') {
+            this.load.image('hud-floor',versionRuntimeAsset(skullPath))
+            this.load.image('hud-health',versionRuntimeAsset(heartPath))
+            for(const name of [...pilots,...companions]) this.load.image('hud-'+name,characterPortraitPath(name)!)
             this.load.image('item-healthpotion', itemPath('healthpotion'))
             const id='dark-dungeon-adventure'
             for(const name of ['dark-dungeon',id])this.load.image(name+'-normal',versionRuntimeAsset(`arenas/${name}-normal.png`))

@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+`characterDetails` projeta alcance, movimento, funcionamento e descrição da habilidade a partir do combatente efetivo do anfitrião. `characterChanged` detecta mudanças de atributos e cargas inclusive sem mochila aberta. Recursos atuais chegam nos quadros de combate. Uma consulta local por C não envia comandos de formação nem de equipamento.
+
 `economy-state` publica equipamentos, temporários e ficha dos NPCs por ID de instância. A carteira humana é individual. O anfitrião resolve `target` pela formação atual e ordena consumo, disputa de estoque e transferência de equipamento. A vida dos aliados continua nos quadros da simulação. A sincronização integral repõe o mercado e o grupo sem repetir o pedido.
 
 O anfitrião decide esquiva e impacto das áreas do chefe. `ExpeditionRuntime` envia a abertura e o fim do aviso imediatamente e mantém a atualização periódica e a sincronização de reconexão. `AdventureReplication` transmite posição, quadro, vida, escudo e o estado textual “Esquivando”. No convidado os NPCs permanecem sem controle local ou simulação de dano. A retomada recupera o aviso e recalcula os caminhos de esquiva.

@@ -2,6 +2,7 @@ import type { CharacterDto } from "../../creature/character/Character"
 import type { StoreItem } from "../../creature/character/CharacterStore"
 import type { Augment } from "../Augment/Augment"
 import type { GameRecord } from "../GameRecord"
+import { isSavedItem, itemKey, type SavedItem } from "../Items/SavedItem"
 import { readConfiguration, type RunConfiguration } from "./RunConfiguration"
 import { isItemChoiceFloor, type PendingItemChoices, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "./RunProgression"
 
@@ -15,6 +16,7 @@ import { isItemChoiceFloor, type PendingItemChoices, STARTING_PLAYER_GOLD, START
 /** Which saved names still exist in the game. */
 export interface RunCatalog {
     hasItem(key: string): boolean
+    hasTrait(name: string): boolean
     hasAugment(name: string): boolean
     hasCharacter(name: string): boolean
 }
@@ -41,7 +43,7 @@ export interface SavedProgress {
     version?: string
     playerAugments: SavedAugment[]
     enemyAugments: SavedAugment[]
-    availableItems: string[]
+    availableItems: SavedItem[]
     claimedItemChoiceFloors: number[]
     pendingItemChoices?: PendingItemChoices
     record?: GameRecord
@@ -161,16 +163,17 @@ function sanitizeAugment(entry: Record<string, unknown>, name: string, label: st
     return { value, changed }
 }
 
-function sanitizeItemKeys(raw: unknown, field: string, catalog: RunCatalog, dropped: string[]): { value: string[]; changed: boolean } {
+function sanitizeItemKeys(raw: unknown, field: string, catalog: RunCatalog, dropped: string[]): { value: SavedItem[]; changed: boolean } {
     if (raw === undefined) return { value: [], changed: false }
     if (!Array.isArray(raw)) {
         dropped.push(field)
         return { value: [], changed: true }
     }
 
-    const value: string[] = []
+    const value: SavedItem[] = []
     for (const entry of raw) {
-        if (typeof entry === "string" && catalog.hasItem(entry)) value.push(entry)
+        if (isSavedItem(entry) && catalog.hasItem(itemKey(entry)) &&
+            (typeof entry === "string" || catalog.hasTrait(entry.trait))) value.push(entry)
         else dropped.push(`${field}:${String(entry)}`)
     }
     return { value, changed: value.length !== raw.length }
@@ -244,7 +247,9 @@ export function sanitizeProgress(raw: unknown, catalog: RunCatalog): Sanitized<S
                     continue
                 }
                 const items = sanitizeItemKeys(offer.keys, `pendingItemChoices.${source}`, catalog, dropped)
-                const keys = [...new Set(items.value)]
+                const unique = new Map<string, SavedItem>()
+                for (const item of items.value) if (!unique.has(itemKey(item))) unique.set(itemKey(item), item)
+                const keys = [...unique.values()]
                 changed ||= items.changed || keys.length !== items.value.length
                 if (keys.length) {
                     value.pendingItemChoices ??= {}

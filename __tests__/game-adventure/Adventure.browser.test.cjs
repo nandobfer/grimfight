@@ -308,7 +308,8 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.evaluate(() => window.dispatchEvent(new Event("blur")))
         await wait(() => s.scene.isPaused())
         const stopped = await p.evaluate(() => { checkRange(); return [h.x, h.y, s.physicsProgress.nowMs] })
-        await click(/Continuar/i)
+        const { zone } = require('./inventoryCanvas.cjs')
+        await zone(p, 'Continuar').click()
         await wait(() => !s.scene.isPaused())
         // Simulate releasing D in a different window: no keyup reaches the game.
         await p.waitForFunction(([x, y, step]) => {
@@ -339,7 +340,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         })
         await p.mouse.move(10, 10)
         await wait(() => !h.active)
-        await p.getByText("Derrota", { exact: true }).waitFor()
+        await zone(p, 'Nova partida').waitFor()
         const released = () => wasFlying && s.scene.isPaused() && pendingShot.lifecycle.disposed && !pendingShot.active &&
             !pendingShot.colliders.length && !pendingShot.lifecycle.pendingTimers && !s.projectiles.getLength() && !s.perRoundFx.getLength() &&
             !s.children.list.some(c => c.lifecycle && 'isReleased' in c.lifecycle && !c.lifecycle.isReleased)
@@ -376,7 +377,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.evaluate(() => checkRange())
         await p.screenshot()
         await p.keyboard.press('Escape')
-        await click(/Reiniciar encontro/)
+        await zone(p, 'Reiniciar encontro').click()
         await wait(() => starts === 3 && s.combatClock.nowMs > 0)
         await p.evaluate(require('./positionFoes.cjs'))
         if (name === 'Maximus') {
@@ -398,7 +399,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 return !h.active && slams.length > 0 && skeleton.abilityName === 'Slam'
             })
             assert.ok(lethal)
-            await p.getByText('Derrota', { exact: true }).waitFor()
+            await zone(p, 'Nova partida').waitFor()
             await wait(() => s.scene.isPaused())
             assert.ok(await p.evaluate(() => skeleton.active && !skeleton.slamTweens.size &&
                 slams.every(tween => !s.tweens.getTweensOf(skeleton).includes(tween)) &&
@@ -489,7 +490,9 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             if (name === 'Laherce') assert.ok(impact.lodged)
             await p.keyboard.press('Escape')
         }
-        await click(/Trocar de herói/i)
+        const confirm = await p.evaluate(() => s.adventureHud.view.phase !== 'defeat')
+        await zone(p, 'Trocar de herói').click()
+        if (confirm) await zone(p, 'Confirmar').click()
         await wait(() => !oldRing.scene)
         await click(/Voltar/i)
         await click(/Voltar/i)

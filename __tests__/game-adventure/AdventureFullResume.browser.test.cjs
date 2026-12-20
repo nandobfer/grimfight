@@ -158,8 +158,8 @@ test("andar materializado sobrevive ao fechamento e retomada", async (t) => {
         await wait(p, () => !ec.panel)
     }
     await p.keyboard.press("Escape")
-    p.on("dialog", (dialog) => dialog.accept())
     await click(p, /Voltar ao menu/i)
+    await require("./inventoryCanvas.cjs").zone(p, "Confirmar").click()
     await wait(p, () => document.body.innerText.includes("Jogar"))
     const before = await saved()
     t.diagnostic(`Bytes: ${Buffer.byteLength(JSON.stringify(before))}`)
