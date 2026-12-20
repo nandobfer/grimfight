@@ -1,5 +1,6 @@
 // Installed inside the browser. Observe the actual victim, including lethal and passive hits.
-module.exports = function observe() {
+module.exports = async function observe() {
+    const { IagoWhirlwindFx } = await import("/src/game/fx/IagoWhirlwindFx.ts")
     window.impacts = []
     window.visuals = []
     window.states = []
@@ -17,7 +18,7 @@ module.exports = function observe() {
                 const value = roll.call(this, faces)
                 if (trigger && value === faces && s.state === "fighting") {
                     const { x, y, target, id, abilityName } = this
-                    window.tempest = { x, y, id, abilityName, moving, target, angle: Math.atan2(target.y - y, target.x - x) }
+                    window.tempest = { unit: this, x, y, id, abilityName, moving, target, angle: Math.atan2(target.y - y, target.x - x) }
                 }
                 return value
             } finally {
@@ -29,11 +30,11 @@ module.exports = function observe() {
         })
     }
     const blades = new Set()
-    s.events.on("addedtoscene", (o) => {
+    const onAdded = (o) => {
         if (o.texture?.key === "fx-iago-whirlwind") tornadoes.push({ sprite: o, points: [{ x: o.x, y: o.y }] })
         if (o.texture?.key === "clover-dark-cleave") blades.add(o)
         if (o.texture?.key) visuals.push({ key: o.texture.key, x: o.x, y: o.y })
-    })
+    }
     for (const victim of s.enemyTeam.getChildren()) {
         const original = victim.takeDamage
         victim.takeDamage = function (...args) {
@@ -46,9 +47,23 @@ module.exports = function observe() {
         }
     }
     const seen = new Set()
-    s.events.on("postupdate", () => {
-        for (const { sprite, points } of tornadoes) {
-            if (sprite.active && sprite.visible && sprite.alpha > 0) points.push({ x: sprite.x, y: sprite.y })
+    const onUpdate = () => {
+        const combat = s.replication?.combat
+        for (const track of tornadoes) {
+            const { sprite, points } = track
+            if (!sprite.active) continue
+            if (window.tempest && !tempest.track) {
+                for (const wind of IagoWhirlwindFx.active.get(tempest.unit) ?? []) {
+                    if (wind.sprite === sprite) tempest.track = track
+                }
+            }
+            if (combat && track.shotId === undefined) {
+                track.shotId = combat.tracked.get(sprite)
+                for (const [id, displayed] of combat.displayed) {
+                    if (displayed === sprite) track.shotId = id
+                }
+            }
+            if (sprite.visible && sprite.alpha > 0) points.push({ x: sprite.x, y: sprite.y })
         }
         // A guest may first see a projectile already in flight between snapshots.
         for (const blade of blades) {
@@ -62,5 +77,12 @@ module.exports = function observe() {
                 states.push({ victim, effect, x: victim.x, y: victim.y, frozen: victim.frozen })
             }
         }
+    }
+    const events = s.events
+    events.on("addedtoscene", onAdded)
+    events.on("postupdate", onUpdate)
+    events.once("shutdown", () => {
+        events.off("addedtoscene", onAdded)
+        events.off("postupdate", onUpdate)
     })
 }

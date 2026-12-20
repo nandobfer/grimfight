@@ -42,7 +42,8 @@ for (const name of (
                 await Promise.all(
                     pages.map((page) =>
                         page.evaluate(() => {
-                            visuals.length = impacts.length = 0
+                            visuals.length = impacts.length = tornadoes.length = 0
+                            window.tempest = undefined
                         }),
                     ),
                 )

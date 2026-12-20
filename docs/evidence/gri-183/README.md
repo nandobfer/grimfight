@@ -40,6 +40,10 @@ Para reproduzir, iniciar `pnpm dev-nolog`, definir `PREVIEW_URL` para a origem l
 
 Faltam a comparação visual individual com a Torre e os pilotos, a verificação dos casos especiais de cada kit em corredor, a descida e retomada com chefe, a reconexão com o serviço configurado e a conferência manual de uma run salva da Torre. A atuação como humano foi gravada em dupla para Mordred e Edno.
 
+### Revisão 3 · Iago como anfitrião e companheiro
+
+Com `HEROES=iago`, `NPC_MATRIX=1`, seed 182 e sinalização local, os dois Chromium passaram pelas quatro formações. A cada lote, o observador descarta as trajetórias anteriores. O anfitrião identifica o sprite pelo conjunto de efeitos ativos do conjurador e o convidado verifica o ID de rede e a trajetória. Em uma prova adicional, inseri um tornado do anfitrião sem dano antes do ataque do NPC. Os dois navegadores registraram os efeitos 37 e 38, nessa ordem, e a verificação selecionou o 38, pertencente ao companheiro.
+
 ### Revisão 2 · Steel Tempest
 
 No Chromium, o teste fornece uma entrada determinística a `rollDestiny` somente durante a rolagem de Iago. Em solo (seed 42), exige o lançamento durante o movimento pelo teclado. No cooperativo (seed 182, sinalização local), Iago atua como NPC junto de Clover. Nos dois casos o teste acompanha o sprite desde a origem, mede o avanço em linha reta na direção do alvo e exige uma perda de vida atribuída a Steel Tempest nesse alvo. O convidado também precisa exibir `fx-iago-whirlwind` na trajetória observada pelo anfitrião. Os dois cenários passaram.
