@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { chromium } = require('playwright-core')
 
-test('rerolled anvil keeps its cards and delivers the selected artifact once', async t => {
+async function startGame(t) {
     const browser = await chromium.launch()
     t.after(() => browser.close())
     const page = await browser.newPage({ hasTouch: true, viewport: { width: 1400, height: 850 } })
@@ -35,6 +35,11 @@ test('rerolled anvil keeps its cards and delivers the selected artifact once', a
         await page.waitForFunction(() => !!window.scene, null, { timeout: 60000 })
     }
     await launch(true)
+    return { page, launch }
+}
+
+test('rerolled anvil keeps its cards and delivers the selected artifact once', async t => {
+    const { page, launch } = await startGame(t)
     await page.evaluate(async () => {
         const { AugmentsRegistry } = await import('/src/game/systems/Augment/AugmentsRegistry.ts')
         const { AnvilAugment } = await import('/src/game/systems/Augment/AnvilAugment.ts')
@@ -70,5 +75,43 @@ test('rerolled anvil keeps its cards and delivers the selected artifact once', a
     assert.deepEqual(await page.evaluate(() => window.scene.inventory.snapshot().artifact.filter(i => i.sprite.visible).map(i => i.key)), [key])
     await launch(false)
     assert.deepEqual(await page.evaluate(() => window.scene.inventory.serialize()), [key])
+    assert.equal(await page.evaluate(() => window.scene.hasItemChoice()), false)
+})
+
+test('claiming the augment immediately replaces its cards with the pending floor anvil', async t => {
+    const { page } = await startGame(t)
+    const offers = await page.evaluate(async () => {
+        const { ITEM_CHOICE_FLOOR_INTERVAL } = await import('/src/game/systems/Run/RunProgression.ts')
+        const { AnvilAugment } = await import('/src/game/systems/Augment/AnvilAugment.ts')
+        const { ItemRegistry } = await import('/src/game/systems/Items/ItemRegistry.ts')
+        const scene = window.scene
+        scene.floor = ITEM_CHOICE_FLOOR_INTERVAL
+        scene.handleArtifactsFloor()
+        // Simulate overlapping rewards: the normal calendar separates these floors.
+        const augment = new AnvilAugment('artifact')
+        scene.runProgression.offerAugments([augment])
+        scene.chooseAugment(augment)
+        const choices = scene.runProgression.pendingItemChoices
+        const cards = offer => offer.keys.map(key => ({ key, name: ItemRegistry.describe(key).name }))
+        return { augment: cards(choices.augment), floor: cards(choices.floor) }
+    })
+    const dialog = page.getByRole('dialog')
+    const cards = dialog.getByRole('button')
+    async function choose(expected, index) {
+        await cards.nth(index).getByText(expected[index].name, { exact: true }).waitFor({ timeout: 5000 })
+        const labels = await cards.allTextContents()
+        assert.equal(labels.length, expected.length)
+        expected.forEach(({ name }, i) => assert.ok(labels[i].includes(name), `Missing card ${i}: ${name}`))
+        await cards.nth(index).click()
+    }
+    await choose(offers.augment, 2)
+    const first = offers.augment[2].key
+    assert.deepEqual(await page.evaluate(() => window.scene.inventory.serialize()), [first])
+    assert.equal(await page.evaluate(() => window.scene.claimedItemChoiceFloors.has(window.scene.floor)), false)
+    // The second card of the floor offer is a completed item, absent from the artifact cards.
+    await choose(offers.floor, 1)
+    await dialog.waitFor({ state: 'hidden' })
+    assert.deepEqual(await page.evaluate(() => window.scene.inventory.serialize()), [first, offers.floor[1].key])
+    assert.equal(await page.evaluate(() => window.scene.claimedItemChoiceFloors.has(window.scene.floor)), true)
     assert.equal(await page.evaluate(() => window.scene.hasItemChoice()), false)
 })
