@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { extname, join } from "node:path"
 import { catalog } from "../scripts/item-rig/catalog.ts"
 import { versionRuntimeAsset } from "../src/game/creature/visual/runtimeAssetUrl.ts"
+import { coin, skullPath, heartPath } from "../src/game/ui/CounterAssets.ts"
 import { itemPath } from "../src/game/systems/Items/ItemIconLayout.ts"
 import { EffectVisualRegistry } from "../src/game/fx/visual/EffectVisualRegistry.ts"
 import { CREATURE_RIG_CATALOG } from "../src/game/creature/visual/CreatureRigCatalog.ts"
@@ -38,8 +39,8 @@ export function runtimePaths(version) {
     }
     for (const path of EffectVisualRegistry.atlasPaths()) add(path)
     for (const key of catalog().keys()) paths.add("assets/" + itemPath(key))
-    for (const file of ["gold.png", "gold.gif", "darkest_skull.webp", "particles/blood.png", "arenas/previews/dark-dungeon/classic.webp"])
-        paths.add("assets/" + file)
+    for (const path of [coin.path, skullPath, heartPath]) add(path)
+    paths.add("assets/arenas/previews/dark-dungeon/classic.webp")
     return paths
 }
 

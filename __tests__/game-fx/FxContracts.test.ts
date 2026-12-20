@@ -86,12 +86,16 @@ it("preloads registered atlases once through the scene, never the retired sheets
     const scene = new Preloader()
     const cached = new Set<string>()
     const load = { setPath: vi.fn(), atlas: vi.fn(), image: vi.fn(), svg: vi.fn(), spritesheet: vi.fn() }
-    Object.assign(scene, { load, textures: { exists: (key: string) => key === "parry" || cached.has(key) } })
+    Object.assign(scene, { load, textures: { exists: (key: string) => cached.has(key) } })
     const requests = () => Object.entries(load).flatMap(([method, spy]) =>
         spy.mock.calls.map(args => [method, ...args]))
     scene.preload()
     expect(load.setPath).toHaveBeenCalledWith("assets")
-    expect(requests().filter(([, key]) => key === "blood")).toEqual([["image", "blood", "particles/blood.png"]])
+    expect(load.spritesheet.mock.calls.filter(([key])=>key==='goldcoin')).toEqual([["goldcoin", expect.stringMatching(/^ui\/gold-coin\.png\?v=./), {frameWidth:64,frameHeight:64}]])
+    cached.add('goldcoin')
+    const keys = load.atlas.mock.calls.map(([key]) => key)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(requests().filter(([, key]) => key === "blood")).toEqual([])
     expect(requests().some(([, key, path]) => key === "death_particles" || path === "particles/death_particles.png")).toBe(false)
     expect(requests().some(([, key]) => key === "fx-torch")).toBe(false)
     expect(requests().some(([, key]) => key === "poison_magic")).toBe(false)
@@ -107,6 +111,8 @@ it("preloads registered atlases once through the scene, never the retired sheets
     const pages = load.atlas.mock.calls.map(([, path]) => String(path)).filter(path => path.startsWith("particles/rig/"))
     expect(pages.sort()).toEqual(Object.keys(inventory).map(id => `particles/rig/${id}.png?v=dev`).sort())
     expect(runtimeRgba).toBe(Object.values(inventory).reduce((sum, page) => sum + page.w * page.h * 4, 0))
+    const fireBytes = Object.values(fireVisuals).reduce((sum,{id}) => sum + inventory[id].w * inventory[id].h * 4,0)
+    expect(fireBytes).toBeLessThanOrEqual(30 * 1024 ** 2)
     for (const [key, id] of [
         ...Object.values(poisonVisuals).map(v => [v.textureKey, v.id]), ["magic_shield", "magic-shield"],
         ...Object.values(necromancyVisuals).map(v => [v.textureKey, v.id]),

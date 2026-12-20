@@ -15,7 +15,7 @@ it("requests one matching PNG/JSON pair per arena and refreshes both URLs on dep
         vi.stubGlobal("__ASSET_VERSION__", version)
         const scene = new Preloader()
         const load = { setPath: vi.fn(), atlas: vi.fn(), image: vi.fn(), svg: vi.fn(), spritesheet: vi.fn() }
-        Object.assign(scene, { load, textures: { exists: (key: string) => key === "parry" } })
+        Object.assign(scene, { load, textures: { exists: () => false } })
         scene.preload()
         expect(load.setPath).toHaveBeenCalledWith("assets")
         const arenas = load.atlas.mock.calls.filter(([key, png]) => themes.some(t => t.id === key) || png.startsWith("arenas/"))

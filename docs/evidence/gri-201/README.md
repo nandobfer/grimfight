@@ -47,3 +47,7 @@ Distribuição `mxvdpjwh`, Chromium 161.0.8219.4 em Linux, loopback e toque emul
 Em ensaio separado, instalar diretamente por `PWA.install` no protocolo de depuração abriu o atalho em modo `browser`, com “Instalar jogo” visível. O resultado acima corresponde ao fluxo pelo menu e confirmação nativa em outro perfil.
 
 **Aceite móvel pendente:** a mesa ainda está sem prévia HTTPS externa e não há Android/Chrome ou iPhone/Safari físicos acessíveis. Permanecem sem verificação a instalação nesses aparelhos, reabertura pelo ícone em modo avião, recortes, gestos e comparação do armazenamento entre Safari e Tela de Início. Também seguem pendentes todas as combinações de arena e a reconexão com infraestrutura cooperativa real. [Roteiro de verificação](../../pwa.md).
+
+## Integração com a main (GRI-200)
+
+Após integrar a `main`, que trocou texturas legadas (`gold.png`, `gold.gif`, `darkest_skull.webp`, `particles/blood.png`) por `ui/gold-coin.png`, `ui/floor-skull.png` e `ui/health-heart.png`, o inventário passou a listar esses três arquivos versionados e deixou de referenciar os removidos. Distribuição `mxveb2wh`: 549 URLs, 548 conteúdos distintos, 46.466.292 bytes únicos (44,3 MiB). Os cenários de navegador acima foram executados antes da integração e não foram repetidos; Vitest de PWA, arenas, FX e Aventura e o build de produção passaram depois dela.

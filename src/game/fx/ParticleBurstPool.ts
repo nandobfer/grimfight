@@ -13,7 +13,7 @@ export interface ParticleBurstStyleConfig {
 
 const smokeLifetime = { min: 300, max: 600 }
 
-// Phaser 3.90's blood texture picks a frame before lifespan, speed and angle.
+// Phaser 3.90's emitter picks a frame before lifespan, speed and angle.
 // Replay only those draws: combat uses the same Math.random stream. No sprite or emitter.
 export function replaySmokeDraws(count: number, now: number, expires?: number[]) {
     for (let i = 0; i < count; i++) {
@@ -25,17 +25,12 @@ export function replaySmokeDraws(count: number, now: number, expires?: number[])
     }
 }
 
-export const smokeBurst: ParticleBurstStyleConfig = {
-    texture: "blood",
-    config: {
-        lifespan: smokeLifetime,
-        speed: { min: 20, max: 60 },
-        scale: { start: 0.4, end: 0 },
-        alpha: { start: 0.8, end: 0 },
-        tint: 0xffffff,
-        angle: { min: 0, max: 360 },
-        gravityY: -20,
-    },
+export const smokeBurst = {
+    lifespan: smokeLifetime,
+    speed: { min: 20, max: 60 },
+    alpha: { start: 0.8, end: 0 },
+    angle: { min: 0, max: 360 },
+    gravityY: -20,
 }
 
 export interface BurstEmitter {

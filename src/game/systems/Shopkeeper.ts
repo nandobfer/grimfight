@@ -1,3 +1,4 @@
+import { goldCoin } from "../ui/GoldCoinVisual"
 import { ArenaEstablishment } from "./Arena/ArenaInteractiveVisuals"
 import { Character } from "../creature/character/Character"
 import { CharacterStore } from "../creature/character/CharacterStore"
@@ -29,21 +30,10 @@ export class Shopkeeper extends ArenaEstablishment {
             .setShadow(2, 2, "#000", 4, true, true)
             .setDepth(10001)
 
-        if (!this.scene.anims.exists("gold-coin")) {
-            this.scene.anims.create({
-                key: "gold-coin",
-                frames: this.scene.anims.generateFrameNumbers("goldcoin"), // Use all frames
-                frameRate: 10,
-                repeat: -1,
-            })
-        }
-
-        this.coinSprite = this.scene.add
-            .sprite(this.x + 36, this.labelY, "goldcoin")
+        this.coinSprite = goldCoin(this.scene, this.x + 36, this.labelY)
             .setDisplaySize(17, 17)
             .setDepth(10001)
             .setVisible(false)
-            .play("gold-coin")
 
         this.hideCharacterCost()
         this.handleMouseEvents()

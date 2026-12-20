@@ -8,7 +8,7 @@ Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. T
 
 Choose **Instalar jogo** on HTTPS, or use Safari’s Share → Add to Home Screen. Open the installed app online and wait for **Disponível offline** before disconnecting. Tower and solo Adventure work offline. On touch screens, move with the left stick, aim with the right and tap the contextual door action. [Installation, storage and updates](docs/pwa.md).
 
-## Adventure
+## Adventure (desktop)
 
 Play solo offline or choose **Convidar amigos** in the lobby to share a temporary code or link. Up to three players can join, each with a different hero. Guests confirm **Estou pronto** after selecting a hero or changing the dungeon. The host starts the run. [Co-op setup](docs/adventure-multiplayer.md) · [Recorded sessions](docs/evidence/gri-179/README.md).
 
@@ -93,3 +93,4 @@ Issues, balance notes, and PRs welcome. Please include:
 * Repro steps (what you did, what you expected, what happened)
 * Logs and screenshots/GIFs when relevant
 
+[Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.

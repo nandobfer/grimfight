@@ -1,16 +1,16 @@
 # Item Rig 2D — GRI-111
 
-`pnpm atlas:items` gera um PNG por chave em `public/assets/items/`. `pnpm atlas:items --check` refaz a geração em memória e verifica hashes de origem, formato, dimensões e bytes de cada saída. Use Node 24+ e as versões do lockfile. O jogo e o Docker consomem os PNGs versionados. O comando não cria uma folha ou JSON para carregar em runtime.
+`pnpm atlas:items` gera um PNG por chave em `public/assets/items/`. `pnpm atlas:items --check` confere formato, dimensões e bytes das saídas. Use Node 24+ e as versões do lockfile.
 
-## Catálogo e originais
+## Catálogo
 
-`scripts/item-rig/catalog.ts` lê as chamadas estáticas `ItemRegistry.registerComponent`, `registerCompleted` e `registerArtifact` com a árvore sintática do TypeScript. A chave literal é única mesmo que haja várias receitas. `ItemRigCatalog.test.ts` compara o resultado com o registry em execução. Na base c483aaca são 60 chaves, incluindo `giantslayer`. `table.png` e `dragonsclaw.png` são auxiliares.
+`scripts/item-rig/catalog.ts` extrai as chaves e categorias de `ItemRegistry` pela árvore sintática do TypeScript. Várias receitas podem produzir um único item. `ItemRigCatalog.test.ts` compara o catálogo com o registry em execução.
 
-`assets-src/items/legacy/` preserva os arquivos de `public/assets/items/` dessa base antes da redução. `inventory.json` registra dimensões e SHA-256. Não substituir pelo resultado de uma exportação. Para uma chave nova sem rig, adicionar o original e seu registro de integridade. Para uma migração, preservar o original: retirar apenas a entrada do rig e gerar novamente restaura a versão normalizada.
+Cada chave exige um rig da mesma categoria em `assets-src/items/index.ts`. O exportador rejeita chaves desconhecidas e ausências.
 
 ## Autoria
 
-Cada `ItemRig` em `assets-src/items/pilots/` declara categoria e peças em ordem de pintura. O espaço é 100×100, origem superior esquerda. Cada peça recebe escala local uniforme, rotação em graus ao redor da própria origem e deslocamento `x,y`. Lâminas avançam para cima a partir da guarda. O cabo segue para baixo. `compose.ts` aplica a sombra da silhueta sobre o fundo antes de pintar o equipamento e a moldura. `render.ts` rasteriza a 8×; `normalize.ts` reduz com Lanczos e aplica nitidez leve uma única vez.
+Cada `ItemRig` em `assets-src/items/pilots/` declara categoria e peças em ordem de pintura. O espaço é 100×100, origem superior esquerda. Cada peça recebe escala local uniforme, rotação em graus ao redor da própria origem e deslocamento `x,y`. Lâminas avançam para cima a partir da guarda. O cabo segue para baixo. `compose.ts` aplica a sombra da silhueta sobre o fundo antes de pintar o equipamento e a moldura. `render.ts` rasteriza a 8×, reduz com Lanczos e aplica nitidez leve uma única vez.
 
 Exemplo mínimo de composição, sem alterar o exportador:
 

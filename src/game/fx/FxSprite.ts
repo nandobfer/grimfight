@@ -25,7 +25,6 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
     lightTween?: Phaser.Tweens.Tween
     protected colliders: Phaser.Physics.Arcade.Collider[] = []
     sprite: string
-    frameRate = 15
     declare scene: Game
     target?: Creature
     frameIndexCallback?: number
@@ -95,7 +94,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
         this.cleanup()
     }
 
-    onAnimationUpdate(animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) {
+    onAnimationUpdate(_animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) {
         try {
             if (frame.index === this.frameIndexCallback) {
                 // Owned by the lifecycle: an FX ended before the clock dispatches it
@@ -110,21 +109,7 @@ export class FxSprite extends Phaser.Physics.Arcade.Sprite {
 
     initAnimation() {
         const visual = EffectVisualRegistry.get(this.sprite)
-        if (visual) {
-            this.play(visual.createAnimation(this, visual.authoredTiming ? undefined : { frameRate: this.frameRate }))
-            return
-        }
-
-        if (!this.scene.anims.exists(this.sprite)) {
-            this.scene.anims.create({
-                key: this.sprite,
-                frames: this.anims.generateFrameNumbers(this.sprite),
-                frameRate: this.frameRate,
-                repeat: 0,
-            })
-        }
-
-        this.play(this.texture)
+        if (visual) this.play(visual.createAnimation(this))
     }
 
     followCharacter(creature: Creature) {

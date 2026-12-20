@@ -90,7 +90,7 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
     })
     if (!rig.clip.loop) {
         // Emitter frames are independent variants, not stages of a fade.
-        if (rig.id === 'blood-drop' || rig.id === 'bone-shard') {
+        if (rig.clip.phases[0][0] === 'variants') {
             expect(json.meta.uniqueFrames).toBe(rig.clip.count)
             expect(Math.min(...energies)).toBeGreaterThan(0)
             return

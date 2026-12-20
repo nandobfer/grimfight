@@ -13,8 +13,6 @@ export class Monster extends Creature {
     boss = false
 
     private shadowParticles?: Phaser.GameObjects.Particles.ParticleEmitter
-    private smokeParticles?: Phaser.GameObjects.Particles.ParticleEmitter
-    private smokeTimer?: Phaser.Time.TimerEvent
     private darkAura?: Phaser.FX.Glow
 
     constructor(scene: Game, texture: string) {
@@ -54,35 +52,6 @@ export class Monster extends Creature {
         this.addGlow(0x330033, Math.min(2, this.challengeRating / 5))
     }
 
-    private addSmokeEffect() {
-        // Dark smoke effect
-        // ! preciso da sprite
-        this.smokeParticles = this.scene.add.particles(this.x, this.y, "smoke", {
-            lifespan: { min: 800, max: 1200 },
-            speed: { min: 5, max: 15 },
-            scale: { start: 0.4, end: 0.8 },
-            alpha: { start: 0.3, end: 0 },
-            quantity: 1,
-            frequency: 200,
-            blendMode: "SCREEN",
-            tint: [0x222222, 0x444444, 0x666666],
-            rotate: { min: -180, max: 180 },
-        })
-
-        this.smokeParticles.startFollow(this)
-
-        // Occasional smoke bursts
-        this.smokeTimer = this.scene.time.addEvent({
-        delay: 3000,
-        callback: () => {
-            if (this.smokeParticles && this.active) {
-                this.smokeParticles.explode(5)
-            }
-        },
-        loop: true,
-    })
-    }
-
     clearFX() {
         super.clearFX()
         // Remove all existing FX
@@ -97,26 +66,12 @@ export class Monster extends Creature {
             this.shadowParticles = undefined
         }
 
-        if (this.smokeParticles) {
-            this.smokeParticles.stop()
-            this.smokeParticles.destroy()
-            this.smokeParticles = undefined
-        }
-
-        if (this.smokeTimer) {
-            this.smokeTimer.remove(false)
-            this.smokeTimer = undefined
-        }
-
         return this
     }
 
     updateFx() {
         if (this.shadowParticles && this.shadowParticles.active) {
             this.shadowParticles.setPosition(this.x, this.y)
-        }
-        if (this.smokeParticles && this.smokeParticles.active) {
-            this.smokeParticles.setPosition(this.x, this.y)
         }
     }
 
