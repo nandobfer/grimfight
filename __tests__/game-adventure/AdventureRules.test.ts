@@ -90,7 +90,9 @@ it("centers, clamps and follows with the same half-life at different frame rates
 })
 it("keeps visible regions within the cache even beyond 32:9 and in portrait", () => {
     for (const screen of [{ x: 7680, y: 1080 }, { x: 1080, y: 7680 }]) {
-        const view = cameraView({ x: 3050, y: 2030 }, { x: 6144, y: 4608 }, screen, 100, 0)
+        // Without the horizontal zoom limit, the ultrawide view spans three rows here.
+        const center = { x: 3050, y: screen.x > screen.y ? 2304 : 2030 }
+        const view = cameraView(center, { x: 6144, y: 4608 }, screen, 100, 0)
         const columns = Math.ceil((view.x + view.width) / 512) - Math.floor(view.x / 512)
         const rows = Math.ceil((view.y + view.height) / 512) - Math.floor(view.y / 512)
         expect(rows * columns).toBeLessThanOrEqual(16)
