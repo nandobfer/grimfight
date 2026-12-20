@@ -11,7 +11,7 @@ import { OnDemandGlow } from "../../fx/OnDemandGlow"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
 import { graphicsProfileOf } from "../../systems/Graphics/SceneGraphics"
 import { Creature } from "../Creature"
-import { applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
+import { resolveCreatureProfile, applyCharacterLevelUp, type CreatureProfileOverrides } from "../CreatureProfile"
 import { characterSheetFrom, DEFAULT_DESTINY_ROLLS, type CharacterSheet } from "./CharacterSheet"
 import { isCancelledDragEvent } from "./DragEnd"
 import { DragSession } from "./DragSession"
@@ -410,6 +410,15 @@ export class Character extends Creature {
         this.emitSelf()
         // The board limit follows the highest level on the board.
         this.scene?.invalidateCharacterCount()
+    }
+
+    setAdventureLevel(level:number, factor:number) {
+        this.level=level
+        this.levelBadge.setValue(level)
+        const base=resolveCreatureProfile(this.constructor as typeof Character)
+        this.baseMaxHealth=base.baseMaxHealth*factor
+        this.baseAttackDamage=base.baseAttackDamage*factor
+        this.baseAbilityPower=base.baseAbilityPower*factor
     }
 
     levelUpTo(quantity: number) {

@@ -1,6 +1,10 @@
 import Phaser from "phaser"
 import { Game } from "./Game"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
+import { AdventureRoster, AdventurePersistence, previewMode } from "../systems/Adventure/Expedition/AdventurePersistence"
+import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { ExpeditionRuntime } from "../systems/Adventure/Expedition/ExpeditionRuntime"
+import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
@@ -35,14 +39,15 @@ import { AdventureReplication, Participant } from "../systems/Adventure/Multipla
 
 const rangeStyle = { width: 1, color: 0xffda88, alpha: 0.25, depth: -1.2 }
 
-import { AdventureParty } from '../systems/Adventure/Party/AdventureParty'
+import { AdventureParty } from "../systems/Adventure/Party/AdventureParty"
 export class AdventureScene extends Game {
-    private formation:AdventureParty
-    private defenders:Creature[]=[]
-    override addPlayerGold(gold:number){
-        const a=this.economy?.authority
-        if(!a)return
-        for(const wallet of a.players.values())wallet.gold+=gold
+    private expedition: ExpeditionRuntime
+    private formation: AdventureParty
+    private defenders: Creature[] = []
+    override addPlayerGold(gold: number) {
+        const a = this.economy?.authority
+        if (!a) return
+        for (const wallet of a.players.values()) wallet.gold += gold
         this.economy.changed()
     }
     override get usesBoard() {
@@ -98,6 +103,7 @@ export class AdventureScene extends Game {
         private pilot: Pilot,
         private settings: Config,
         private session?: AdventureSession,
+        private roster = new AdventureRoster(),
     ) {
         super(undefined, "Adventure")
     }
@@ -105,7 +111,7 @@ export class AdventureScene extends Game {
     override create() {
         this.sceneBindingsDisposed = false
         this.state = "idle"
-        this.floor=this.settings.floor
+        this.floor = this.settings.floor
         this.view = this.previous = undefined
         const session = this.session
         this.attempt++
@@ -149,12 +155,12 @@ export class AdventureScene extends Game {
         this.configurePhysics()
         for (const m of session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
             const encounter = m.id === this.encounter.playerId ? this.encounter : new AdventureEncounter(this.encounter.id, m.id)
-            const name=session?.lobby.shared?['laherce','vania','megumin'][m.slot-1]:m.hero!
+            const name = session?.lobby.shared ? ["laherce", "vania", "megumin"][m.slot - 1] : m.hero!
             const u = CharacterRegistry.create(name, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
             this.playerTeam.addCombatant(u)
-            u.levelUpTo(training.level)
+            u.setAdventureLevel(this.floor + 1, heroFactor(this.floor + 1))
             this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
-            const p = new Participant(u, name==='vania'?'laherce':name as Pilot, encounter, this.sight)
+            const p = new Participant(u, name === "vania" ? "laherce" : (name as Pilot), encounter, this.sight)
             this.party.push(p)
             this.living.push(u)
             if (encounter === this.encounter) {
@@ -162,8 +168,16 @@ export class AdventureScene extends Game {
                 this.controller = p.controller
             }
         }
-        this.economy = new AdventureEconomyReplication(this, this.party, this.sight, this.settings, () => this.controls.clear(), session)
-        this.formation=new AdventureParty(this,this.party,this.nav,this.sight,this.settings,this.economy,session)
+        this.economy = new AdventureEconomyReplication(
+            this,
+            this.party,
+            this.sight,
+            this.settings,
+            () => this.controls.clear(),
+            session,
+            this.roster,
+        )
+        this.formation = new AdventureParty(this, this.party, this.nav, this.sight, this.settings, this.economy, session)
         const definitions = MonsterRegistry.normalDefinitions()
         const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
         for (const plan of encounters(map, this.settings, definitions)) {
@@ -171,6 +185,7 @@ export class AdventureScene extends Game {
             this.groups.push(group)
             for (const member of plan.members) {
                 const enemy = MonsterRegistry.create(member.name, this)
+                scaleEnemy(enemy, this.floor, this.party.length, this.roster.saved?.members.length ?? 0)
                 enemy.id = this.encounter.id + ":enemy:" + member.id
                 this.enemyTeam.add(enemy)
                 this.economy.register(enemy, member.id, definitions.find((d) => d.name === member.name)!.challengeRating > reference)
@@ -179,11 +194,19 @@ export class AdventureScene extends Game {
                 enemy.control = new AdventureEnemy(enemy, this.encounter, this.hero, this.nav, member, group, this.defenders)
             }
         }
+        this.expedition = new ExpeditionRuntime(this, this.settings, this.nav, this.formation, this.economy, session, this.roster, (config) => {
+            this.settings = config
+            if (session) {
+                session.lobby.config = config
+                session.restart()
+            }
+            this.reload()
+        })
         this.lighting = new DungeonLighting(this)
         this.fog = new DungeonFog(this, this.sight, this.rig)
         this.minimap = new DungeonMinimap(this, this.sight)
         this.minimap.objects = this.economy.world.objects
-        this.minimap.recruit=this.formation.recruit
+        this.minimap.recruit = this.formation.recruit
         this.marker = this.add.graphics().setDepth(-0.1)
         this.rangeRing = this.add.graphics().setDepth(rangeStyle.depth)
         this.drawnRange = undefined
@@ -215,6 +238,15 @@ export class AdventureScene extends Game {
             )
             this.scene.pause()
         }
+        if (this.roster.saved && this.economy.authority) {
+            this.formation.restore(
+                this.roster.saved.members.map((m) => ({
+                    ...m,
+                    owner: this.party.find((p) => p.pilot === m.owner)?.encounter.playerId ?? m.owner,
+                })),
+            )
+            if (!session) this.economy.sync()
+        }
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
@@ -224,8 +256,8 @@ export class AdventureScene extends Game {
         this.events.once("shutdown", this.cleanup)
         this.events.once("destroy", this.cleanup)
         EventBus.on("adventure-toggle", this.toggle)
-        EventBus.on('adventure-stick', this.controls.stick)
-        EventBus.on('adventure-interact', this.controls.interact)
+        EventBus.on("adventure-stick", this.controls.stick)
+        EventBus.on("adventure-interact", this.controls.interact)
         EventBus.on("adventure-restart", this.restart)
         EventBus.on("adventure-query", this.query)
         EventBus.on("dungeon-apply", this.applySettings)
@@ -258,13 +290,13 @@ export class AdventureScene extends Game {
             )
     }
     private applySettings = (config: Config) => {
-        if (this.session) return
+        if (this.session || !previewMode()) return
         if (this.encounter.phase !== "paused" || !valid(config)) return
         this.settings = { ...config }
         this.restart()
     }
     private jump = (id: number) => {
-        if (this.session) return
+        if (this.session || !previewMode() || this.layout.rooms[id]?.role === "chefe") return
         const room = this.layout.rooms[id]
         if (this.encounter.phase !== "paused" || !room) return
         const e = bodyExtentsOf(this.hero),
@@ -297,8 +329,10 @@ export class AdventureScene extends Game {
         this.living.length = 0
         for (const p of this.party) if (p.unit.active) this.living.push(p.unit)
         this.formation.tick()
-        this.defenders.length=0;this.defenders.push(...this.living)
-        for(const {unit,ai} of this.formation.npc.values())if(unit.active&&ai.leader&&this.sight.sees(ai.leader,unit))this.defenders.push(unit)
+        this.defenders.length = 0
+        this.defenders.push(...this.living)
+        for (const { unit, ai } of this.formation.npc.values())
+            if (unit.active && ai.leader && this.sight.sees(ai.leader, unit)) this.defenders.push(unit)
         const c = this.camera
         const frame = cameraView(
             this.focus,
@@ -320,11 +354,13 @@ export class AdventureScene extends Game {
         const authority = !this.session || this.session.host
         const delta = this.combatClock.frameDeltaMs
         this.replication?.before(delta)
+        if (!this.loading) this.expedition.tick(delta)
         if (authority) {
             this.geometry.tick(delta, this.release)
             for (const group of this.groups) group.update(this.hero, this.session ? this.living : undefined)
         }
-        if (enabled) this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction, this.economy.activate)
+        if (enabled)
+            this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction, this.economy.activate)
         this.rig.update(frame, this.focus)
         if (!enabled) this.rig.hide()
         this.controller.prepare(frame, this.economy.local.pilot, !!this.session)
@@ -388,8 +424,17 @@ export class AdventureScene extends Game {
     private publish = (force = false) => {
         const u = this.hero
         const snapshot: AdventureView = {
-            formation:this.formation.view,
-            touch: u.active && !this.loading && !this.menu && !this.session?.deadline && !this.session?.suspended && this.encounter.phase==='playing' ? this.controls.touch : undefined,
+            expedition: this.expedition.view,
+            formation: this.formation.view,
+            touch:
+                u.active &&
+                !this.loading &&
+                !this.menu &&
+                !this.session?.deadline &&
+                !this.session?.suspended &&
+                this.encounter.phase === "playing"
+                    ? this.controls.touch
+                    : undefined,
             action: this.geometry.interaction.near?.label,
             config: this.settings,
             preview: this.encounter.phase === "paused" ? { map: this.layout, walls: this.geometry.walls, hero: { x: u.x, y: u.y } } : undefined,
@@ -474,6 +519,7 @@ export class AdventureScene extends Game {
         if (this.encounter.phase !== "playing" || this.party.some((p) => p.unit.active)) return
         this.living.length = 0
         this.menu = false
+        this.expedition.defeat()
         this.loading = false
         this.replication?.finish()
         this.rig.hide()
@@ -494,15 +540,32 @@ export class AdventureScene extends Game {
     }
     private restart = () => {
         if ((!this.menu && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
-        this.session?.restart()
+        if (this.roster.saved) {
+            if (!confirm("Apagar o checkpoint e iniciar nova partida?")) return
+            try {
+                new AdventurePersistence(ItemRegistry).write(this.roster.saved)
+            } catch {
+                return alert("Não foi possível apagar o checkpoint. Confira as outras abas.")
+            }
+        }
+        this.roster = new AdventureRoster()
+        this.settings = { ...this.settings, floor: 1 }
+        if (this.session) {
+            this.session.roster = this.roster
+            this.session.lobby.config = this.settings
+            this.session.restart()
+        }
         this.reload()
     }
     private reload = () => {
+        if (this.session) this.settings = this.session.lobby.config
         this.cleanup()
         this.scene.restart()
     }
     private cleanup = () => {
-        this.formation.dispose();this.defenders.length=0
+        this.expedition.dispose()
+        this.formation.dispose()
+        this.defenders.length = 0
         this.economy.dispose()
         this.replication?.dispose()
         this.replication = undefined
@@ -525,8 +588,8 @@ export class AdventureScene extends Game {
         this.events.off("shutdown", this.cleanup)
         this.events.off("destroy", this.cleanup)
         EventBus.off("adventure-toggle", this.toggle)
-        EventBus.off('adventure-stick',this.controls.stick)
-        EventBus.off('adventure-interact',this.controls.interact)
+        EventBus.off("adventure-stick", this.controls.stick)
+        EventBus.off("adventure-interact", this.controls.interact)
         EventBus.off("adventure-restart", this.restart)
         EventBus.off("adventure-query", this.query)
         this.disposeSceneBindings()

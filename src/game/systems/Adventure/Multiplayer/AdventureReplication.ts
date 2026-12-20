@@ -141,7 +141,8 @@ export class AdventureReplication {
         const { map } = this.sight.geo
         let hash = 0
         for (const x of map.cells) hash = Math.imul(hash ^ x, 16777619)
-        for (const c of JSON.stringify([map.doors, this.actors.map((a) => [a.name, a.x, a.y])]))
+        // Companions arrive with the first reliable economy snapshot, after this barrier.
+        for (const c of JSON.stringify([this.session.lobby.config, map.doors, this.actors.slice(0, this.base).map((a) => [a.name, a.x, a.y])]))
             hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
         this.session.spawned(String(hash))
     }
@@ -173,12 +174,14 @@ export class AdventureReplication {
                 const to = typeof data === "string" ? data : undefined
                 this.ready = true
                 this.memory(true, to)
+                this.economy.expedition?.sync(to)
                 this.economy.sync(to)
                 this.snapshot(true, to)
                 if (!to && !s.suspended && !this.ended) this.resume()
                 return
             }
             if (!this.ready || this.ended || s.suspended) return
+            if (!fast && kind === "vote") return this.economy.expedition?.vote(id, data)
             if (!fast && kind === "economy") return this.economy.receive(id, kind, data)
             const p = this.party.find((m) => m.encounter.playerId === id)
             if (!p?.unit.active || !Array.isArray(data) || p.controller.browsing || data[3] !== p.epoch) return
@@ -191,6 +194,7 @@ export class AdventureReplication {
             }
             return
         }
+        if (kind === "expedition" && !fast) return this.economy.expedition?.apply(data)
         if (kind === "economy-state" && !fast) {
             const epoch = this.local.epoch
             this.economy.receive(id, kind, data)
@@ -251,7 +255,7 @@ export class AdventureReplication {
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
-            if (this.party[i] || i >= this.base) actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
+            actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
         })
         const frame: Frame = {
             companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
@@ -309,7 +313,7 @@ export class AdventureReplication {
                 }
             }
         for (const a of f.actors) {
-            if (!Array.isArray(a) || a.length !== (this.party[a[0]] || a[0] >= this.base ? 16 : 13)) continue
+            if (!Array.isArray(a) || a.length !== 16) continue
             const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing, maxHealth, maxMana, scale] = a,
                 u = this.actors[i]
             if (
@@ -322,7 +326,7 @@ export class AdventureReplication {
                 !Number.isInteger(target)
             )
                 continue
-            if (this.party[i] || i >= this.base) {
+            {
                 if (
                     maxHealth === undefined ||
                     maxMana === undefined ||
@@ -353,6 +357,12 @@ export class AdventureReplication {
                 u.body.enable = false
                 u.stopMoving()
             }
+            if (alive && !u.active) {
+                u.body.enable = u === this.local.unit
+                u.resetUi()
+                u.hud?.setVisible(true)
+                if (u === this.local.unit) this.prediction.reset()
+            }
             u.active = alive
             if (u === this.local.unit) {
                 this.blocked = blocked
@@ -375,7 +385,7 @@ export class AdventureReplication {
             for (const [u, p] of this.targets) u.setPosition(u.x + (p.x - u.x) * t, u.y + (p.y - u.y) * t)
             const c = local.encounter.command,
                 u = local.unit
-            if (!c || !u.active || this.economy.blocked) return u.stopMoving()
+            if (!c || !u.active || this.economy.blocked || this.economy.expedition?.view?.ready?.includes(s.id)) return u.stopMoving()
             const v = velocity(c.moveX, c.moveY, u.speed, this.blocked)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })

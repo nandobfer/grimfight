@@ -45,10 +45,15 @@ export class AdventureRecruitment {
     }
 }
 
-type Levelled = { level: number; advanceProfile(): void }
+import { heroFactor } from "../Expedition/AdventureBalance"
+type Levelled = { level: number; advanceProfile(): void; setAdventureLevel?(level: number, factor: number): void }
 export function advanceParty(level: number, humans: Levelled[], npcs: Levelled[]) {
     if (!Number.isSafeInteger(level) || level < 2 || humans.some((u) => u.level > level) || npcs.some((u) => u.level >= level)) return false
-    for (const u of humans) while (u.level < level) u.advanceProfile()
-    for (const u of npcs) while (u.level < level - 1) u.advanceProfile()
+    function apply(u: Levelled, n: number) {
+        if (u.setAdventureLevel) u.setAdventureLevel(n, heroFactor(n))
+        else while (u.level < n) u.advanceProfile()
+    }
+    for (const u of humans) apply(u, level)
+    for (const u of npcs) apply(u, level - 1)
     return true
 }

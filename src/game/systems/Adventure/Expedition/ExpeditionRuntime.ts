@@ -1,0 +1,448 @@
+import type { Game } from "../../../scenes/Game"
+import type { Creature } from "../../../creature/Creature"
+import { MonsterRegistry } from "../../../creature/monsters/MonsterRegistry"
+import { EventBus } from "../../../tools/EventBus"
+import { ItemRegistry } from "../../Items/ItemRegistry"
+import { bodyExtentsOf } from "../../Movement/ArenaBounds"
+import type { Interactive } from "../AdventureInteraction"
+import { generate, world, type Config } from "../Dungeon/DungeonGenerator"
+import type { DungeonNavigation } from "../Dungeon/DungeonNavigation"
+import type { Participant } from "../Multiplayer/AdventureReplication"
+import type { AdventureSession } from "../Multiplayer/AdventureSession"
+import type { AdventureEconomyReplication } from "../Multiplayer/AdventureEconomyReplication"
+import type { AdventureParty } from "../Party/AdventureParty"
+import type { Pilot, Point } from "../AdventureTypes"
+import { AdventureExpedition, type Phase } from "./AdventureExpedition"
+import { AdventurePersistence, AdventureRoster, previewMode } from "./AdventurePersistence"
+import { AdventureBoss, drawStrike, type Strike, attacks } from "./AdventureBoss"
+import { scaleEnemy } from "./AdventureBalance"
+
+type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
+export type ExpeditionView = {
+    phase: Phase
+    revision: number
+    ready?: string[]
+    names?: string[]
+    warning: string
+    hp: number
+    max: number
+    rage: boolean
+    attack?: string
+    progress?: number
+    strike?: Strike
+    preview: boolean
+}
+export class ExpeditionRuntime {
+    private flow = new AdventureExpedition()
+    private readonly gate
+    private readonly center
+    private readonly king
+    private readonly boss
+    private readonly art
+    private readonly markers
+    private shrines = new Map<Interactive, Participant>()
+    private channels = new Map<Participant, Channel>()
+    private warning = ""
+    private last = ""
+    private next = 0
+    private disposed = false
+    private preview = previewMode() === "expedition"
+    view?: ExpeditionView
+    constructor(
+        private game: Game,
+        private config: Config,
+        private nav: DungeonNavigation,
+        private party: AdventureParty,
+        private economy: AdventureEconomyReplication,
+        private session: AdventureSession | undefined,
+        private roster: AdventureRoster,
+        private reload: (config: Config) => void,
+    ) {
+        economy.expedition = this
+        this.gate = nav.geo.doors.find((d) => d.bounds.gate)!
+        this.center = world(nav.geo.map.room("chefe"))
+        this.king = MonsterRegistry.create("skeleton_king", game)
+        this.boss = new AdventureBoss(this.king, party.people[0].encounter, nav.geo)
+        this.art = game.add.graphics().setDepth(-0.5)
+        this.markers = game.add.graphics().setDepth(9000)
+        const k = this.king,
+            c = this.center
+        this.boss.center = c
+        k.control = this.boss
+        k.id = "king"
+        k.disableInteractive()
+        k.setScale(1.65)
+        game.enemyTeam.add(k)
+        k.refreshStats()
+        k.teleportTo(c.x, c.y)
+        k.setActive(false).setVisible(false)
+        k.body.enable = false
+        k.hud?.setVisible(false)
+        const items = nav.geo.interaction.elements
+        items.push({
+            id: -500,
+            label: `Descer para o andar ${config.floor + 1}`,
+            bounds: { x: c.x - 44, y: c.y - 218, width: 88, height: 54 },
+            available: () => this.flow.phase === "won",
+            activate: () => {},
+        })
+        party.people.forEach((p, i) => {
+            const u = p.unit
+            const shrine: Interactive = {
+                id: -510 - i,
+                label: `Reanimar ${p.pilot}`,
+                get bounds() {
+                    return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }
+                },
+                available: () => !u.active && this.present(p),
+                activate: () => {},
+            }
+            this.shrines.set(shrine, p)
+            items.push(shrine)
+        })
+        this.room(false)
+        EventBus.on("expedition-action", this.action)
+    }
+    private room(open: boolean) {
+        const { x, y } = this.center,
+            g = this.art.clear()
+        g.fillStyle(0x120c19, 0.8).fillRect(x - 55, y - 265, 110, 105)
+        for (let i = 0; i < 6; i++) g.fillStyle(open ? 0x369aab : 0x47404e).fillRect(x - 28 - i * 3, y - 219 + i * 10, 56 + i * 6, 7)
+        for (const side of [-1, 1]) {
+            const a = x + side * 130
+            g.fillStyle(0x63152e)
+                .fillRect(a - 24, y - 265, 48, 89)
+                .fillTriangle(a - 24, y - 176, a + 24, y - 176, a, y - 154)
+            g.lineStyle(3, 0xba8344)
+                .strokeRect(a - 23, y - 264, 46, 84)
+                .strokeCircle(a, y - 222, 12)
+            g.fillStyle(0xcab995)
+                .fillCircle(a, y - 134, 9)
+                .fillRect(a - 15, y - 124, 30, 4)
+            g.fillStyle(0x151329)
+                .fillCircle(a - 4, y - 134, 3)
+                .fillCircle(a + 4, y - 134, 3)
+            g.fillStyle(0x42eeff, 0.23)
+                .fillCircle(x + side * 55, y - 236, 27)
+                .fillStyle(0x94fcff)
+                .fillCircle(x + side * 55, y - 236, 6)
+        }
+        if (!open)
+            g.fillStyle(0x3d1226)
+                .fillRect(x - 32, y - 260, 64, 89)
+                .lineStyle(5, 0xcc9145)
+                .strokeRect(x - 32, y - 260, 64, 89)
+                .fillStyle(0xad763a)
+                .fillTriangle(x - 39, y - 256, x + 39, y - 256, x, y - 283)
+    }
+    private present(p: Participant) {
+        return !this.session || !!this.session.lobby.find(p.encounter.playerId)
+    }
+    private online(p: Participant) {
+        return !this.session || !!this.session.lobby.find(p.encounter.playerId)?.online
+    }
+    private composition() {
+        return (
+            this.party.humans.map((p) => p.encounter.playerId + this.online(p) + p.unit.active).join(",") +
+            "|" +
+            [...this.party.npc].map(([id, n]) => id + ":" + n.unit.active).join(",")
+        )
+    }
+    locked(id: string) {
+        return !!this.flow.vote?.ready.includes(id)
+    }
+    use(p: Participant, item: Interactive) {
+        const victim = this.shrines.get(item)
+        if (victim) {
+            if (!this.online(victim) || this.channels.has(victim) || this.flow.vote || [...this.channels.values()].some((c) => c.from === p))
+                return true
+            const cancel = () => {
+                p.unit.off("damage-taken", cancel)
+                this.channels.delete(victim)
+            }
+            this.channels.set(victim, { from: p, to: victim, start: this.game.combatClock.nowMs, point: { x: p.unit.x, y: p.unit.y }, cancel })
+            p.unit.on("damage-taken", cancel)
+            return true
+        }
+        if (item !== this.gate && item.id !== -500) return false
+        const people = this.party.humans
+        if (people.some((h) => !h.unit.active || !this.online(h))) this.warning = "Reanime os aliados ou aguarde a reconexão."
+        else {
+            this.warning = item.id === -500 && this.economy.authority!.market.ground.length ? "Itens no chão serão perdidos." : ""
+            this.flow.call(
+                people.map((h) => h.encounter.playerId),
+                this.game.combatClock.nowMs,
+                this.composition(),
+            )
+        }
+        this.sync()
+        return true
+    }
+    private action = (action: string) => {
+        const data = [this.flow.revision, action]
+        if (!this.economy.authority) return this.session?.send("vote", data)
+        if (action === "ready" || action === "cancel") return this.vote(this.economy.local.encounter.playerId, data)
+        if (!this.preview || this.flow.phase !== "explore") return
+        if (action === "gate") this.place(false)
+        if (action === "fill") this.party.prepareGroup()
+        if (action === "fall") {
+            const u = this.party.humans.find((p) => p.unit.active)?.unit
+            if (u) {
+                u.health = 0
+                u.die()
+            }
+        }
+        if (action === "gear") {
+            const a = this.economy.authority
+            for (const p of this.party.humans) {
+                const w = a.players.get(p.encounter.playerId)!
+                a.prepare(w)
+                this.economy.gear.sync(p.unit, w.equipped)
+            }
+            this.economy.changed()
+        }
+        if (action === "save") this.warning = `Checkpoint: ${this.roster.saved?.config.floor ?? "nenhum"}`
+        if (Number.isSafeInteger(+action) && +action > 1) this.descend(+action)
+    }
+    vote(id: string, data: unknown) {
+        const f = this.flow
+        if (!Array.isArray(data) || data[0] !== f.revision || !f.vote?.all.includes(id)) return
+        f.check(this.game.combatClock.nowMs, this.composition())
+        if (data[1] === "cancel") {
+            f.cancel()
+            this.warning = ""
+        }
+        if (data[1] === "ready" && f.confirm(id, data[0])) {
+            if (f.phase === "won") return this.descend(this.config.floor + 1)
+            if (!this.place(true)) {
+                this.warning = "Entrada bloqueada"
+                return
+            }
+            f.phase = "battle"
+            this.warning = ""
+            const k = this.king
+            scaleEnemy(k, this.config.floor, this.party.humans.length, [...this.party.npc.values()].filter((n) => n.unit.active).length, true)
+            k.setActive(true).setVisible(true)
+            k.body.enable = true
+            k.refreshStats()
+            k.health = k.maxHealth
+            k.hud?.setVisible(true)
+            k.teleportTo(this.center.x, this.center.y)
+        }
+        this.sync()
+    }
+    private place(inside: boolean) {
+        const c = this.center,
+            b = this.gate.bounds,
+            g = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+        const dx = b.width < b.height ? Math.sign(g.x - c.x) : 0,
+            dy = b.height < b.width ? Math.sign(g.y - c.y) : 0
+        const all = [...this.party.humans.map((p) => p.unit), ...[...this.party.npc.values()].map((n) => n.unit)].filter((u) => u.active)
+        if (!inside) {
+            const u = all[0],
+                e = bodyExtentsOf(u)
+            if (!u) return false
+            for (const d of [65, 60, 74, 82, 90, 100, 112])
+                for (const offset of [66, -66, 50, -50, 0, 76, -76, 32, -32]) {
+                    const p = { x: g.x + dx * d + dy * offset, y: g.y + dy * d + dx * offset }
+                    if (!this.nav.clear(p, p, e)) continue
+                    const r = this.party.recruit.bounds
+                    if (Math.hypot(Math.max(0, r.x - p.x, p.x - r.x - r.width), Math.max(0, r.y - p.y, p.y - r.y - r.height)) <= d - 32) continue
+                    u.teleportTo(p.x, p.y)
+                    return true
+                }
+            return false
+        }
+        const points = all.map((_, i) => {
+            const offset = [1, 0, -1][i % 3] * 56,
+                d = 184 - (i < 3 ? 0 : 60),
+                origin = c
+            return { x: origin.x + dx * d + dy * offset, y: origin.y + dy * d + dx * offset }
+        })
+        if (!all.every((u, i) => this.nav.clear(points[i], points[i], bodyExtentsOf(u)))) {
+            return false
+        }
+        for (const p of this.party.humans) {
+            this.economy.disconnect(p)
+            p.view = undefined
+            p.epoch++
+        }
+        all.forEach((u, i) => {
+            u.stopMoving()
+            u.target = undefined
+            u.teleportTo(points[i].x, points[i].y)
+        })
+        this.economy.changed(true)
+        return true
+    }
+    private descend(floor: number) {
+        if (this.flow.phase === "loading" || this.disposed) return
+        const config = { ...this.config, floor }
+        try {
+            generate(config)
+            for (const p of this.party.humans) {
+                const wallet = this.economy.authority!.players.get(p.encounter.playerId)!
+                this.roster.seat(p.pilot).wallet = { ...wallet, playerId: p.pilot }
+            }
+            const saved = this.roster.snapshot(
+                config,
+                this.party.snapshot().members.map(({ name, serial, owner }) => ({
+                    name,
+                    serial,
+                    owner: this.party.people.find((p) => p.encounter.playerId === owner)?.pilot ?? (owner as Pilot),
+                })),
+            )
+            new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
+            this.roster.saved = saved
+        } catch {
+            this.warning = "Falha ao salvar. Verifique o espaço e outras abas e tente novamente."
+            this.sync()
+            return
+        }
+        this.flow.phase = "loading"
+        this.sync()
+        queueMicrotask(() => {
+            if (!this.disposed) this.reload(config)
+        })
+    }
+    private raise(u: Creature, fraction: number) {
+        if (!u.active) {
+            u.body.enable = true
+            u.revive()
+            u.casting = u.attacking = false
+            u.idle()
+            u.setVisible(true)
+            u.hud?.setVisible(true)
+        }
+        u.health = u.maxHealth * fraction
+        u.hud?.showHealth()
+    }
+    tick(delta: number) {
+        const now = this.game.combatClock.nowMs,
+            f = this.flow
+        if (this.economy.authority) {
+            if (f.vote) f.check(now, this.composition())
+            for (const p of this.party.people)
+                if (f.vote && this.locked(p.encounter.playerId)) {
+                    p.encounter.command = undefined
+                    p.unit.stopMoving()
+                    if (p.view) p.controller.prepare(p.view, p.pilot, true)
+                }
+            for (const [to, ch] of this.channels) {
+                const p = ch.from,
+                    u = p.unit,
+                    cmd = p.encounter.command
+                if (
+                    !this.online(p) ||
+                    !this.online(to) ||
+                    !u.active ||
+                    to.unit.active ||
+                    cmd?.moveX ||
+                    cmd?.moveY ||
+                    Math.hypot(u.x - ch.point.x, u.y - ch.point.y) > 2 ||
+                    Math.hypot(u.x - to.unit.x, u.y - to.unit.y) > 130
+                ) {
+                    ch.cancel()
+                    continue
+                }
+                p.encounter.command = undefined
+                if (p.view) p.controller.prepare(p.view, p.pilot, true)
+                if (now - ch.start >= 3000) {
+                    ch.cancel()
+                    to.unit.revivalProtectionUntil = now + 1500
+                    this.raise(to.unit, 0.35)
+                }
+            }
+            if (f.phase === "battle") {
+                this.boss.tick(delta, this.game.playerTeam.getChildren())
+                if (
+                    f.resolve(
+                        this.party.people.some((p) => p.unit.active),
+                        this.king.active,
+                    ) === "won"
+                ) {
+                    this.boss.strike = undefined
+                    this.gate.activate()
+                    this.room(true)
+                    this.economy.authority.prize(this.center)
+                    for (const ch of this.channels.values()) ch.cancel()
+                    this.party.advance(this.config.floor + 2)
+                    for (const p of this.party.humans) this.raise(p.unit, 1)
+                    for (const n of this.party.npc.values()) this.raise(n.unit, 1)
+                    this.warning = `Vitória! +30 ouro · Nível ${this.config.floor + 2} · Escadaria ao norte`
+                    this.economy.changed()
+                    this.sync()
+                }
+            }
+            if (now >= this.next) {
+                this.next = now + 90
+                this.sync()
+            }
+        }
+        const g = this.markers.clear(),
+            s = this.economy.authority ? this.boss.strike : this.view?.strike
+        if (s) drawStrike(g, s)
+        for (const p of this.party.people)
+            if (!p.unit.active && this.present(p))
+                g.lineStyle(4, 0x5dffbc)
+                    .lineBetween(p.unit.x - 9, p.unit.y, p.unit.x + 9, p.unit.y)
+                    .lineBetween(p.unit.x, p.unit.y - 9, p.unit.x, p.unit.y + 9)
+    }
+    sync(to?: string) {
+        const f = this.flow,
+            s = this.boss.strike,
+            ch = this.channels.values().next().value
+        const view: ExpeditionView = {
+            phase: f.phase,
+            revision: f.revision,
+            ready: f.vote?.ready.slice(),
+            names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot),
+            warning: this.warning,
+            hp: Math.ceil(this.king.health),
+            max: Math.ceil(this.king.maxHealth),
+            rage: this.boss.enraged,
+            attack: s && attacks[s.kind],
+            strike: s,
+            progress: ch && Math.floor((this.game.combatClock.nowMs - ch.start) / 30),
+            preview: this.preview,
+        }
+        const key = JSON.stringify(view)
+        if (!to && key === this.last) return
+        if (!to) {
+            this.view = view
+            this.last = key
+        }
+        this.session?.send("expedition", view, false, to)
+    }
+    apply(data: unknown) {
+        const v = data as ExpeditionView
+        if (!v || !Number.isSafeInteger(v.revision) || v.revision < this.flow.revision) return
+        if (v.phase === "won" && this.flow.phase !== "won") this.room(true)
+        this.flow.phase = v.phase
+        this.flow.revision = v.revision
+        this.view = v
+        this.king.maxHealth = v.max
+        if (v.rage) this.king.setTint(0x72faff)
+    }
+    defeat() {
+        this.flow.resolve(false, this.king.active)
+        for (const ch of this.channels.values()) ch.cancel()
+        this.boss.strike = undefined
+        this.markers.clear()
+        if (this.economy.authority && this.roster.saved) {
+            try {
+                new AdventurePersistence(ItemRegistry).write(this.roster.saved)
+                this.roster.saved = undefined
+            } catch {
+                this.warning = "Não foi possível invalidar o checkpoint."
+            }
+        }
+    }
+    dispose() {
+        this.disposed = true
+        EventBus.off("expedition-action", this.action)
+        for (const c of this.channels.values()) c.cancel()
+        this.art.destroy()
+        this.markers.destroy()
+    }
+}

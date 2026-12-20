@@ -1,5 +1,7 @@
 # Dungeon Rig · Dark Dungeon
 
+O centro da sala `chefe` ancora a decoração desenhada em `ExpeditionRuntime.room`. A escada ao norte se torna interativa após a vitória. O portão usa os quadros existentes e mantém colisão até a abertura.
+
 No [cooperativo](adventure-multiplayer.md) o anfitrião configura a planta no lobby. A visão dos vivos é compartilhada e o minimapa mostra os aliados em azul. As opções de inspeção, salto e mudança de planta durante a partida são exclusivas do solo.
 
 Em **Jogar → Aventura**, escolha um tamanho e informe uma seed para repetir uma planta. A geração v1 usa lajes de 64 px. Em **Pausa → Inspecionar planta**, consulte a distância ortogonal até o portão, altere os parâmetros e aplique a seed para reiniciar. O círculo azul marca o herói. As espadas marcam a antessala e a coroa identifica a sala vazia além do portão. O salto de inspeção usa uma posição livre na área escolhida.

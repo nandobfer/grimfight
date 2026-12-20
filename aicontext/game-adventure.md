@@ -1,5 +1,7 @@
 # Aventura · Dark Dungeon
 
+O [ciclo de expedição](game-adventure-expedition.md) coordena portão, chefe, reanimação, vitória e descida. A inspeção de salas fica restrita às prévias.
+
 Veja [grupo e recrutamento](game-adventure-party.md). `AdventureScene.party` preserva os participantes humanos da sessão; `formation` controla os companheiros e a composição. A derrota depende só dos humanos.
 
 Veja [economia da expedição](game-adventure-economy.md) e [compatibilidade de equipamentos](game-adventure-items.md). O painel bloqueia comandos do portador durante a exploração. Esc fecha primeiro o painel.

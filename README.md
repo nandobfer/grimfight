@@ -98,3 +98,6 @@ Issues, balance notes, and PRs welcome. Please include:
 * Logs and screenshots/GIFs when relevant
 
 [Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.
+### Expedições na Dark Dungeon
+
+Na Aventura, interaja com o portão usando **E** e confirme a entrada. Após vencer o Rei Esqueleto, recolha o prêmio e use a escadaria ao norte para salvar e descer. O anfitrião pode continuar sozinho ou reunir os convidados em uma nova sala. A queda de todos os humanos encerra a expedição. Veja o [roteiro de prévia](docs/evidence/gri-182/README.md).

@@ -1,0 +1,11 @@
+# Expedição da Dark Dungeon
+
+`AdventureScene` cria um `ExpeditionRuntime` por andar. A autoridade usa `AdventureExpedition` para confirmar a formação, resolver o chefe e liberar a descida. `AdventureBalance` deriva atributos dos perfis originais. O nível humano é o andar mais um na entrada; ao vencer, sobe uma vez. O companheiro acompanha o grupo um nível abaixo. A Torre continua usando sua própria evolução e `MonsterRegistry.towerDefinitions()`.
+
+O portão permanece um obstáculo físico enquanto a luta não terminar. A convocação registra a composição e sua revisão, expira pelo relógio de combate e é invalidada por mudança do grupo. A reunião usa `teleportTo` depois de consultar a navegação. O controle do chefe determina a geometria antes do impacto; a apresentação usa a mesma geometria. Cada aviso existe somente durante a preparação do golpe.
+
+O humano caído mantém a carteira. Um aliado vivo inicia a interação no marcador; o fluxo observa movimento, dano, conexão e alcance. A recuperação reutiliza a criatura. A queda de todos os humanos termina a expedição independentemente dos companheiros; vencer restaura o grupo e libera o prêmio e a escadaria.
+
+`AdventurePersistence` valida a estrutura, a versão da geração, os integrantes e as carteiras A05 antes de substituir o checkpoint. A revisão lida deve coincidir com a que originou a partida. A vitória ainda pertence ao andar atual até a gravação da descida. A retomada reconstrói a entrada do andar confirmado e os efeitos transitórios. Os assentos de heróis exclusivos permanecem no `AdventureRoster` mesmo quando o convidado está ausente. Os IDs de rede valem para a sessão atual. A credencial de retorno é individual; a recuperação sem ela exige autorização do anfitrião.
+
+As prévias usam chaves distintas da partida comum. As chaves da Torre não participam desse fluxo. A interface publica intenções de voto e de prévia pelo EventBus e recebe o estado em `adventure-view`.

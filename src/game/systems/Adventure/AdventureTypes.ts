@@ -4,7 +4,7 @@ export const pilots = ["maximus", "laherce", "megumin"] as const
 export type Pilot = (typeof pilots)[number]
 import type { Config } from "./Dungeon/DungeonGenerator"
 export type Launch =
-    RunLaunch | { kind: "adventure"; hero: Pilot; config: Config; session?: import("./Multiplayer/AdventureSession").AdventureSession }
+    RunLaunch | { kind: "adventure"; hero: Pilot; config: Config; roster?:import('./Expedition/AdventurePersistence').AdventureRoster; session?: import("./Multiplayer/AdventureSession").AdventureSession }
 export const training = {
     level: 2,
     speedFactor: 1.8,
@@ -41,6 +41,7 @@ export type AdventureView = {
     group?: string
     notice?: string
     host?: boolean
+    expedition?:import('./Expedition/ExpeditionRuntime').ExpeditionView
     config: Config
     preview?: { map: import("./Dungeon/DungeonGenerator").DungeonLayout; walls: Rect[]; hero: Point }
     phase: Phase

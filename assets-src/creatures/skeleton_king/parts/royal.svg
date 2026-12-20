@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <linearGradient id="iron"><stop stop-color="#0b0e21"/><stop offset=".42" stop-color="#47506c"/><stop offset=".58" stop-color="#17162b"/><stop offset="1" stop-color="#080a16"/></linearGradient>
+ <linearGradient id="royal"><stop stop-color="#4b1823"/><stop offset=".42" stop-color="#ffd77e"/><stop offset=".65" stop-color="#b97635"/><stop offset="1" stop-color="#63301e"/></linearGradient>
+ <g id="pauldron"><path d="M-6 1Q-3-6 3-4L7 4L2 6L-4 4Z" fill="url(#iron)" stroke="#e4ac51"/><path d="M-3 0L2-2L4 2" fill="none" stroke="#fff1b2"/></g>
+ <g id="greave"><path d="M-3-1L0-3L3-1L2 4H-2Z" fill="url(#iron)" stroke="#b7853e"/></g>
+ <g id="shortsword" transform="scale(.58 1)"><path d="M-6 0H5" stroke="#671d33" stroke-width="3"/><path d="M3-3L16-2L20 0L16 2L3 3Z" fill="#363859" stroke="#b4ffff"/><path d="M4 0L8-1L11 0L8 1ZM12 0H17" stroke="#40e8ff"/><path d="M6-6L2-4V4L6 6M-6-2V2" fill="none" stroke="#dfa657" stroke-width="2"/><circle cx="3" r="2" fill="#92ffff"/></g>
+ <g id="f-cloak"><path d="M22 29L42 29L49 52L41 49L39 54L33 49L28 53L25 48L16 51Z" fill="#510c28" stroke="#270c20"/><path d="M18 49L23 30H41L47 49L39 36L39 48L33 39L26 47L25 35Z" fill="#94203e"/><path d="M22 31Q32 38 42 31" stroke="#dba748" fill="none"/></g>
+ <g id="b-cloak"><use href="#f-cloak" transform="translate(0 6) scale(1 .8)"/></g><g id="s-cloak"><use href="#f-cloak" transform="translate(1 6) scale(1 .8) skewX(-8)"/></g>
+ <g id="b-crown"><path d="M23 18L21 9L27 14L28 9L30 13L32 6L35 13L37 9L38 14L43 9L41 18Z" fill="url(#royal)" stroke="#442026"/><path d="M24 17H40" stroke="#ffe393"/><path d="M32 11L34 15L32 18L30 15Z" fill="#30eaff"/></g>
+ <g id="f-crown"><use href="#b-crown"/><path d="M27 22L30 23M34 23L37 22" stroke="#48faff" stroke-width="2"/></g>
+ <g id="s-crown"><use href="#b-crown"/><path d="M35 23L39 22" stroke="#48faff" stroke-width="2"/></g>
+</svg>

@@ -1,5 +1,7 @@
 # Economia da expedição
 
+A [expedição](game-adventure-expedition.md) restaura a carteira por herói exclusivo e reserva os identificadores de itens dos ausentes. O prêmio do chefe entra na economia antes da confirmação de descida.
+
 `AdventureScene` cria `AdventureEconomyReplication` por tentativa. Solo e anfitrião mantêm `AdventureEconomy`. A autoridade registra apenas os membros originais de `DungeonEncounters` e consome cada fonte uma vez. O CR relativo ao esqueleto escolhe a faixa de recompensa. Todos os humanos ainda no grupo recebem a mesma quantia, inclusive mortos e vagas reservadas. A remoção definitiva descarta a carteira.
 
 `AdventureLoot` deriva fluxos locais da configuração do andar e da identidade da fonte. O sorteio da loja, das luvas e de cada recompensa independe da ordem de exploração. `AdventureEconomyBalance` concentra capacidades, preços e distribuição. O grafo da planta define o caminho até a antessala e os desvios. O comerciante e os baús são interativos sem colisão. O estado econômico sobrevive à reconstrução visual e independe do término da animação.

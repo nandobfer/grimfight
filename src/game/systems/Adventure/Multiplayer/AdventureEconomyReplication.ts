@@ -35,6 +35,7 @@ export type EconomyView = Snapshot & { compare: (item: Copy) => ReturnType<typeo
 type Request = { floor: number; seq: number; action: Action }
 
 export class AdventureEconomyReplication {
+    expedition?: import("../Expedition/ExpeditionRuntime").ExpeditionRuntime
     formation?: AdventureParty
     changed(close = false) {
         const a = this.authority!
@@ -63,6 +64,7 @@ export class AdventureEconomyReplication {
         private config: Config,
         private clear: () => void,
         private session?: AdventureSession,
+        readonly roster?: import("../Expedition/AdventurePersistence").AdventureRoster,
     ) {
         this.local = party.find((p) => p.encounter.playerId === (session?.id ?? "local"))!
         const layout = economyLayout(sight.geo.map, config),
@@ -74,7 +76,13 @@ export class AdventureEconomyReplication {
                 loot,
                 new Map(layout.chests.map((c) => [c.id, c.source])),
                 party.map((p) => p.encounter.playerId),
+                roster && {
+                    version: 1,
+                    players: party.map((p) => ({ ...structuredClone(roster.seat(p.pilot).wallet), playerId: p.encounter.playerId })),
+                },
             )
+            for (const seat of roster?.seats ?? []) this.authority.reserve(seat.wallet)
+            for (const p of party) this.gear.sync(p.unit, this.authority.players.get(p.encounter.playerId)!.equipped)
             this.lifetime.on(game.enemyTeam, "died", (u: Creature) => {
                 const source = this.sources.get(u)
                 if (source && this.authority!.reward(source.source, source.id, this.access(u))) this.broadcast()
@@ -180,6 +188,7 @@ export class AdventureEconomyReplication {
         const before = a.revision,
             rev = a.sequences.get(id) ?? 0
         if (r.seq <= rev) return this.send(p)
+        if (this.expedition?.locked(id) && action.op !== "close") return this.send(p)
         const formation = this.formation
         if (formation && action.op === "use" && action.id.startsWith("recruit:")) {
             a.sequences.set(id, r.seq)
@@ -194,8 +203,10 @@ export class AdventureEconomyReplication {
         }
         if (a.panels.get(id) === "recruit" && action.op !== "close") return this.send(p)
         if (action.op === "use" && action.id.startsWith("door:")) {
-            const door = this.sight.geo.doors.find((d) => "door:" + d.id === action.id)
-            if (door && !p.controller.browsing && this.sight.geo.interaction.eligible(p.unit, door)) door.activate()
+            const door = this.sight.geo.interaction.elements.find((d) => "door:" + d.id === action.id)
+            if (door && !p.controller.browsing && this.sight.geo.interaction.eligible(p.unit, door)) {
+                if (!this.expedition?.use(p, door)) door.activate(p.unit)
+            }
             a.sequences.set(id, r.seq)
             return
         }
@@ -246,6 +257,8 @@ export class AdventureEconomyReplication {
         const id = p.encounter.playerId,
             a = this.authority
         if (a) {
+            if (removed && this.roster && a.players.has(id))
+                this.roster.seat(p.pilot).wallet = { ...structuredClone(a.players.get(id)!), playerId: p.pilot }
             if (removed && a.players.delete(id)) {
                 this.gear.sync(p.unit, [])
                 a.revision++

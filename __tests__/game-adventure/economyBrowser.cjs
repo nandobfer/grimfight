@@ -16,6 +16,7 @@ async function party(t, name, coop = false, hero) {
     async function open(hash = "") {
         const engine = hash ? firefox : chromium
         const b = await engine.launch({
+            executablePath: hash ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
             args: hash ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
             firefoxUserPrefs: { "webgl.disabled": true },
         })
@@ -36,7 +37,7 @@ async function party(t, name, coop = false, hero) {
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
         if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
-        const query=process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
+        const query=process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
         await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
@@ -53,7 +54,7 @@ async function party(t, name, coop = false, hero) {
     await click(a, "Jogar")
     await click(a, "Aventura")
     if(hero)await click(a,new RegExp(hero,'i'))
-    await a.getByLabel("Seed", { exact: true }).fill(coop ? "182" : "42")
+    await a.getByLabel("Seed", { exact: true }).fill(process.env.DUNGEON_SEED || (coop ? "182" : "42"))
     const pages = [a]
     if (coop) {
         await click(a, /Convidar amigos/i)

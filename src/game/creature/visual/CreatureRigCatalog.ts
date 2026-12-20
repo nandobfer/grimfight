@@ -62,6 +62,7 @@ export const CREATURE_RIG_CATALOG: readonly ReturnType<typeof rig>[] = [
     rig("skeleton_cryomancer", "monster", "skeleton_cryomancer-rig"),
     rig("skeleton_assassin", "monster", "skeleton_assassin-rig"),
     rig("skeleton_pyromancer", "monster", "skeleton_pyromancer-rig"),
+    rig("skeleton_king", "monster", "skeleton_king-rig"),
     rig("armored_skeleton", "monster", "armored_skeleton-rig"),
     rig("skeleton_drainer", "monster", "skeleton_drainer-rig"),
     rig("skeleton_necromancer", "monster", "skeleton_necromancer-rig"),

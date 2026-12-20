@@ -1,5 +1,7 @@
 # Grim Fight no celular
 
+O checkpoint da Aventura fica no armazenamento local da origem do anfitrião. Limpar os dados do site também apaga o progresso e as credenciais de retorno. A prévia `?preview=expedition` usa um checkpoint próprio.
+
 Em HTTPS, escolha **Instalar jogo** se o navegador oferecer instalação. No Safari do iPhone ou iPad, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Abra o jogo pelo ícone ainda com internet. O navegador pode separar o armazenamento do site e o do aplicativo, inclusive as partidas salvas.
 
 O menu mostra a preparação automática, o tamanho em MiB e o progresso. **Interromper** conserva os arquivos já verificados; use **Retomar** para concluir. Em caso de falta de espaço, libere armazenamento antes de retomar. Só desconecte após **Disponível offline**. Se o sistema remover arquivos, volte à rede para recuperá-los. Evite apagar os dados do site: isso também pode apagar o histórico e a Torre.
