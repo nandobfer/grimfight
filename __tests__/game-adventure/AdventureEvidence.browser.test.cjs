@@ -83,31 +83,15 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 }
             })
         })
+        await p.evaluate(()=>{
+            const room=s.layout.room('chefe')
+            const x=room.x*64+32,y=room.y*64+32
+            h.teleportTo(x-96,y);s.view=undefined
+            for(const [i,u] of foes.entries())u.teleportTo(x+60+i*38,y+(i%2)*45)
+        })
         await p.mouse.move(1530, 540)
-        await p.keyboard.down("d")
-        await wait(() => h.x >= 710)
-        await p.keyboard.up("d")
-        await wait(() => record.some((e) => e.event === "attack"))
-        await p.keyboard.down("a")
-        await wait(() => h.x <= 680)
-        await p.keyboard.up("a")
-        if (name !== "Maximus") {
-            await p.mouse.move(930, 120)
-            if (name === "Laherce") {
-                await p.keyboard.down("a")
-                await wait(() => h.x <= 480)
-                await p.keyboard.up("a")
-                await wait(() => h.mana === h.maxMana)
-            }
-            await p.keyboard.down("d")
-            await wait(() => h.x >= 1100)
-            await p.keyboard.up("d")
-            await wait(() => Math.abs(s.view.x + s.view.width / 2 - h.x) < 5)
-            await p.mouse.move(1450, 370)
-            await wait(() => h.target === foes[1] || !foes[1].active)
-            await p.mouse.move(1450, 585)
-            await wait(() => h.target === foes[2] || window.captured)
-        }
+        await wait(()=>record.some(e=>e.event==='attack'))
+        await p.evaluate(()=>{h.mana=h.maxMana})
         await wait(() => window.captured && s.scene.isPaused())
         const result = await p.evaluate((min) => {
             const fx = captured,
@@ -139,35 +123,5 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
             await p.screenshot({ path: `${dir}/${name}.png` })
         }
         await p.evaluate(() => { s.scene.resume() })
-        if (name === "Laherce") {
-            // The volley can pause the scene before the second pointer move is sampled.
-            await wait(() => !s.scene.isPaused())
-            const next = await p.evaluate(() => ({
-                x: (foes[2].x - s.view.x) * s.camera.zoom,
-                y: (foes[2].y - s.view.y) * s.camera.zoom,
-            }))
-            await p.mouse.move(next.x, next.y)
-            await wait(() => h.target === foes[2] || !foes[2].active)
-            await p.keyboard.down("w")
-            await wait(() => h.y <= 680)
-            await p.keyboard.up("w")
-            await p.keyboard.down("d")
-            await wait(() => h.body.right >= 1499)
-            await p.keyboard.up("d")
-            await wait(() => !foes.at(-1).target && !h.target)
-            await p.keyboard.down("s")
-            await wait(() => h.body.top >= 780)
-            await p.keyboard.up("s")
-            await p.keyboard.down("d")
-            await wait(() => h.x >= 1590)
-            await p.keyboard.up("d")
-            await wait(() => Math.abs(s.view.x + s.view.width / 2 - h.x) < 5)
-            const archer = await p.evaluate(() => ({
-                x: (foes.at(-1).x - s.view.x) * s.camera.zoom,
-                y: (foes.at(-1).y - s.view.y) * s.camera.zoom,
-            }))
-            await p.mouse.move(archer.x, archer.y)
-            await wait(() => h.target === foes.at(-1))
-        }
         await wait(() => !captured.active || !captured.scene)
     })

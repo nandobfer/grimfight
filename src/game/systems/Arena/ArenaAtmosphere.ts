@@ -5,7 +5,7 @@ import { ATMOSPHERE_FRAMES } from "./ArenaTheme"
 
 export class ArenaAtmosphere {
     private sprites: { sprite: Phaser.GameObjects.Sprite; dust: boolean }[] = []
-    constructor(scene: Game, plan: ReturnType<typeof compose>) {
+    constructor(scene: Game, plan: Pick<ReturnType<typeof compose>, 'effects'|'theme'>) {
         const key = plan.theme.id
         try {
             for (const p of plan.effects) {
@@ -35,6 +35,9 @@ export class ArenaAtmosphere {
             sprite.setVisible(visible).setActive(visible && speed > 0)
             sprite.anims.timeScale = speed
         }
+    }
+    hide() {
+        for(const {sprite} of this.sprites) sprite.setVisible(false).setActive(false)
     }
     dispose() {
         for (const { sprite } of this.sprites) sprite.destroy()

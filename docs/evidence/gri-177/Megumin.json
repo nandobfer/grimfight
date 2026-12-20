@@ -1,0 +1,483 @@
+[
+  {
+    "event": "start",
+    "time": 2852.659999999996,
+    "step": 2766.666666666664,
+    "key": "megumin-attacking1-right",
+    "frame": 11,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 4472.619999999995,
+    "step": 4416.666666666658,
+    "target": "dungeon-1:enemy:0",
+    "selected": "dungeon-1:enemy:0",
+    "pose": {
+      "x": 4083,
+      "y": 1184,
+      "bx": 4083,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 4472.619999999995,
+    "step": 4416.666666666658,
+    "kind": "fx-fireball"
+  },
+  {
+    "event": "first-step",
+    "time": 4472.619999999995,
+    "step": 4433.333333333325,
+    "kind": "fx-fireball",
+    "position": [
+      4089.276704339846,
+      1183.663003879056
+    ]
+  },
+  {
+    "event": "damage",
+    "time": 4525.949999999995,
+    "step": 4466.666666666659,
+    "feedback": true,
+    "value": "15",
+    "x": 4145.590753630371,
+    "y": 1188.4402456481912,
+    "target": "dungeon-1:enemy:0",
+    "before": 150,
+    "after": 135.2882031505011,
+    "source": "Attack",
+    "text": [
+      4144.590753630371,
+      1134.4402456481912,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 4525.949999999995,
+    "step": 4466.666666666659,
+    "target": "dungeon-1:enemy:0",
+    "before": 150,
+    "after": 135.2882031505011,
+    "projectile": {
+      "x": 4109.599817359385,
+      "y": 1185.887015516224,
+      "bx": 4109.226567359386,
+      "by": 1185.078265516224,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    },
+    "victim": {
+      "x": 4145.590753630371,
+      "y": 1188.4402456481912,
+      "bx": 4145.590753630371,
+      "by": 1172.4402456481912,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 4792.609999999995,
+    "step": 4716.666666666663,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 4867.599999999995,
+    "step": 4783.333333333331,
+    "key": "megumin-attacking2-right",
+    "frame": 11,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "damage",
+    "time": 6454.199999999993,
+    "step": 6400.000000000027,
+    "feedback": true,
+    "value": "262",
+    "x": 4216,
+    "y": 1244,
+    "target": "dungeon-1:enemy:2",
+    "before": 150,
+    "after": -111.70639265460625,
+    "source": "Explosion",
+    "text": [
+      4218,
+      1190,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "cast",
+    "time": 6454.199999999993,
+    "step": 6400.000000000027,
+    "mana": 120,
+    "after": 0,
+    "shield": 0,
+    "ability": "Explosion"
+  },
+  {
+    "event": "damage",
+    "time": 6454.199999999993,
+    "step": 6400.000000000027,
+    "feedback": true,
+    "value": "86",
+    "x": 4142.260420078361,
+    "y": 1188.2988612662257,
+    "target": "dungeon-1:enemy:0",
+    "before": 135.2882031505011,
+    "after": 49.176552467470415,
+    "source": "Explosion",
+    "text": [
+      4140.260420078361,
+      1134.2988612662257,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "fx",
+    "time": 6454.199999999993,
+    "step": 6450.000000000028,
+    "kind": "explosion",
+    "frame": 1,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "impact",
+    "time": 6504.199999999993,
+    "step": 6450.000000000028,
+    "target": "dungeon-1:enemy:0",
+    "selected": "dungeon-1:enemy:0",
+    "pose": {
+      "x": 4041,
+      "y": 1184,
+      "bx": 4041,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 6504.199999999993,
+    "step": 6450.000000000028,
+    "kind": "fx-fireball"
+  },
+  {
+    "event": "first-step",
+    "time": 6504.199999999993,
+    "step": 6466.666666666695,
+    "kind": "fx-fireball",
+    "position": [
+      4047.287417104021,
+      1183.474018763931
+    ]
+  },
+  {
+    "event": "fx",
+    "time": 6504.199999999993,
+    "step": 6500.000000000029,
+    "kind": "explosion",
+    "frame": 2,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6557.519999999993,
+    "step": 6550.00000000003,
+    "kind": "explosion",
+    "frame": 4,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 6614.189999999993,
+    "step": 6583.333333333364,
+    "feedback": true,
+    "value": "25",
+    "x": 4134.767169586337,
+    "y": 1187.9807464068033,
+    "target": "dungeon-1:enemy:0",
+    "before": 49.176552467470415,
+    "after": 24.210182722323253,
+    "source": "Attack",
+    "text": [
+      4136.767169586337,
+      1133.9807464068033,
+      1,
+      1.25
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 6614.189999999993,
+    "step": 6583.333333333364,
+    "target": "dungeon-1:enemy:0",
+    "before": 49.176552467470415,
+    "after": 24.210182722323253,
+    "projectile": {
+      "x": 4100.946003936191,
+      "y": 1186.5449188753792,
+      "bx": 4100.5727539361915,
+      "by": 1185.7361688753792,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    },
+    "victim": {
+      "x": 4134.767169586337,
+      "y": 1187.9807464068033,
+      "bx": 4133.075973899088,
+      "by": 1170.1395899366921,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6614.189999999993,
+    "step": 6600.000000000031,
+    "kind": "explosion",
+    "frame": 5,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6670.849999999993,
+    "step": 6666.666666666699,
+    "kind": "explosion",
+    "frame": 7,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6722.519999999993,
+    "step": 6716.6666666667,
+    "kind": "explosion",
+    "frame": 9,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6782.509999999993,
+    "step": 6766.666666666701,
+    "kind": "explosion",
+    "frame": 10,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 6842.509999999993,
+    "step": 6766.666666666701,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "fx",
+    "time": 6842.509999999993,
+    "step": 6833.3333333333685,
+    "kind": "explosion",
+    "frame": 12,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "start",
+    "time": 6920.839999999993,
+    "step": 6833.3333333333685,
+    "key": "megumin-attacking1-right",
+    "frame": 11,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "fx",
+    "time": 6920.839999999993,
+    "step": 6916.666666666703,
+    "kind": "explosion",
+    "frame": 14,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6994.169999999993,
+    "step": 6983.333333333371,
+    "kind": "explosion",
+    "frame": 17,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 7074.159999999993,
+    "step": 7066.666666666706,
+    "kind": "explosion",
+    "frame": 19,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 7154.149999999992,
+    "step": 7150.000000000041,
+    "kind": "explosion",
+    "frame": 21,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 7232.4899999999925,
+    "step": 7216.666666666709,
+    "kind": "explosion",
+    "frame": 24,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "fx",
+    "time": 7312.4899999999925,
+    "step": 7300.000000000044,
+    "kind": "explosion",
+    "frame": 26,
+    "pose": {
+      "x": 4216,
+      "y": 1244,
+      "bx": 4173.875,
+      "by": 1205,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  }
+]

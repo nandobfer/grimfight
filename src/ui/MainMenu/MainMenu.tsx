@@ -152,7 +152,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                     >
                         {!choosing && <Logo size={{ xs: 220, sm: 360 }} />}
                         {props.isLoading ? null : step === 'heroes' ? (
-                            <AdventureHeroSelection back={() => setStep('mode')} start={hero => launch({kind:'adventure',hero})} />
+                            <AdventureHeroSelection back={() => setStep('mode')} start={(hero,config) => launch({kind:'adventure',hero,config})} />
                         ) : choosing ? (
                             <ArenaSelection size={size} onSize={setSize} back={() => setStep("mode")} onPlay={configuration => launch({kind:"new", configuration})} />
                         ) : step === "mode" ? (

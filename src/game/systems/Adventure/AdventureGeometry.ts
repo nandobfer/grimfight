@@ -28,14 +28,17 @@ export function obstructed(a: Point, b: Point, wall: Rect) {
     return entryFraction(a, b, wall) !== Infinity
 }
 
-export function clearLine(a: Point, b: Point, walls: readonly Rect[]) {
-    return !walls.some((w) => obstructed(a, b, w))
+export type Obstacles = readonly Rect[] | { nearby(a: Point, b: Point): readonly Rect[] }
+export function clearLine(a: Point, b: Point, walls: Obstacles) {
+    return !("nearby" in walls ? walls.nearby(a, b) : walls).some((w) => obstructed(a, b, w))
 }
 
 export function freeSpawn(body: Rect, bounds: Rect, walls: readonly Rect[]) {
     return (
         inside(body, bounds) &&
         inside({ x: body.x + body.width, y: body.y + body.height }, bounds) &&
-        !walls.some((w) => body.x < w.x + w.width && body.x + body.width > w.x && body.y < w.y + w.height && body.y + body.height > w.y)
+        !walls.some(
+            (w) => body.x < w.x + w.width && body.x + body.width > w.x && body.y < w.y + w.height && body.y + body.height > w.y,
+        )
     )
 }

@@ -102,7 +102,7 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const StartGame = (parent: string, launch: Launch) => {
     const adventure = launch.kind === 'adventure'
-    const scene = adventure ? new AdventureScene(launch.hero) : new MainGame(launch)
+    const scene = adventure ? new AdventureScene(launch.hero,launch.config) : new MainGame(launch)
     return new Game({ ...config, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game'), scene] })
 }
 

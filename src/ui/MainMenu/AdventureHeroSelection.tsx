@@ -6,7 +6,9 @@ import { renderDescription } from "../../game/tools/TokenizedText"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
-export function AdventureHeroSelection({ start, back }: { start: (hero: Pilot) => void; back: () => void }) {
+import { DungeonSettings } from "../Adventure/DungeonSettings"
+import type { Config } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
+export function AdventureHeroSelection({ start, back }: { start: (hero: Pilot, config: Config) => void; back: () => void }) {
     const [chosen, select] = useState<Pilot>("maximus")
     const kit = CharacterRegistry.definition(chosen)
     return (
@@ -38,9 +40,8 @@ export function AdventureHeroSelection({ start, back }: { start: (hero: Pilot) =
             </Stack>
             <Typography component="div">{renderDescription(kit.describe(training.level))}</Typography>
             <Typography>Use WASD ou as setas para se mover. Mire com o mouse para atacar automaticamente.</Typography>
-            <Button variant="contained" size="large" onClick={() => start(chosen)}>
-                Iniciar aventura
-            </Button>
+            <Typography>De perto, pressione E ou clique na porta para abrir.</Typography>
+            <DungeonSettings apply={(config) => start(chosen, config)} />
             <Button onClick={back}>Voltar</Button>
         </Stack>
     )

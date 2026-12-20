@@ -4,7 +4,6 @@ import { inside, clearLine, freeSpawn } from "../../src/game/systems/Adventure/A
 import { velocity } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { selectTarget, type Aim } from "../../src/game/systems/Adventure/AdventureTargeting"
-import { cover, floor, formation, entry } from "../../src/game/systems/Adventure/TrainingRoom"
 import { wallContact, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
 
 const clearFlight = (...args: Parameters<typeof wallContact>) => !wallContact(...args)
@@ -72,8 +71,6 @@ it("blocks diagonal, tangent, inside and corner contact but permits a clear para
     expect(clearLine({ x: 0, y: 19 }, { x: 80, y: 19 }, [rect])).toBe(true)
     expect(freeSpawn({ ...rect, x: -1 }, rect, [])).toBe(false)
     expect(freeSpawn(rect, rect, [rect])).toBe(false)
-    for (const p of [entry, ...formation.map(([, x, y]) => ({ x, y }))])
-        expect(freeSpawn({ ...p, width: 40, height: 40 }, floor, cover)).toBe(true)
 })
 it("centers, clamps and follows with the same half-life at different frame rates", () => {
     const hero = { x: 1400, y: 900 },

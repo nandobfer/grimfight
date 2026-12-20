@@ -1,0 +1,189 @@
+import type { Game } from "../../../scenes/Game"
+import { material } from "./DungeonComposition"
+import { ArenaAtmosphere } from "../../Arena/ArenaAtmosphere"
+import { resolveTheme } from "../../Arena/ArenaThemeRegistry"
+import type { Rect, Point } from "../AdventureTypes"
+import { tile, type DungeonLayout } from "./DungeonGenerator"
+import type { DungeonGeometry } from "./DungeonGeometry"
+
+const block = 8 * tile,
+    atlas = "dark-dungeon-adventure"
+type Chunk = { images: Phaser.GameObjects.Image[]; fx: ArenaAtmosphere; dispose(): void }
+
+export class DungeonRig {
+    private chunks = new Map<string, Chunk>()
+    private last = ""
+    private sprites: Phaser.GameObjects.Image[]
+    private hint: Phaser.GameObjects.Text
+    private highlight: Phaser.GameObjects.Rectangle
+    private profile?: object
+    constructor(
+        private scene: Game,
+        private map: DungeonLayout,
+        private geo: DungeonGeometry,
+    ) {
+        this.sprites = geo.doors.map((d) =>
+            scene.add
+                .image(d.bounds.x, d.bounds.y, atlas, d.frame)
+                .setDisplaySize(d.bounds.width, d.bounds.height)
+                .setOrigin(0)
+                .setDepth(-0.5),
+        )
+        this.highlight = scene.add.rectangle(0, 0, 1, 1, 0xffbd53, 0.16).setStrokeStyle(2, 0xffc46e).setDepth(-0.4).setVisible(false)
+        this.hint = scene.add
+            .text(0, 0, "", { font: "bold 14px Georgia", color: "#ffdc89", backgroundColor: "#170f14", padding: { x: 7, y: 4 } })
+            .setOrigin(0.5, 1)
+            .setDepth(12000)
+            .setResolution(2)
+            .setScale(0.5)
+            .setVisible(false)
+    }
+    private compose(bx: number, by: number, key: string): Chunk {
+        const { map, scene } = this,
+            theme = resolveTheme(scene.appearance)
+        const layers = [0, 1].map((i) => scene.textures.createCanvas(key + ":" + i, block, block)!)
+        const effects = []
+        for (let j = 0; j < 8; j++)
+            for (let i = 0; i < 8; i++) {
+                const x = bx * 8 + i,
+                    y = by * 8 + j,
+                    free = map.free(x, y)
+                const ctx = layers[free ? 0 : 1].context
+                const { sides, stone, wear, crack, role, dust, mask } = material(map, x, y, theme.stones)
+                const draw = (name: string, texture = theme.id) => {
+                    const f = scene.textures.getFrame(texture, name)
+                    ctx.drawImage(
+                        f.source.image as HTMLImageElement,
+                        f.cutX,
+                        f.cutY,
+                        f.cutWidth,
+                        f.cutHeight,
+                        i * tile,
+                        j * tile,
+                        tile,
+                        tile,
+                    )
+                }
+                if (stone) {
+                    draw(stone)
+                    if (wear) draw("wear")
+                    if (crack) draw(crack)
+                    ctx.save()
+                    ctx.translate(i * tile, j * tile)
+                    for (const neighbor of sides) {
+                        if (!neighbor) {
+                            const shade = ctx.createLinearGradient(0, 0, 0, 44)
+                            shade.addColorStop(0, "#00000ad9")
+                            shade.addColorStop(1, "#00000800")
+                            ctx.fillStyle = shade
+                            ctx.fillRect(0, 0, tile, 44)
+                        }
+                        ctx.translate(tile, 0)
+                        ctx.rotate(Math.PI / 2)
+                    }
+                    ctx.restore()
+                    if (role && role !== "sala") draw(role, atlas)
+                    if (dust) effects.push(dust)
+                } else {
+                    ctx.fillStyle = "#08070b"
+                    ctx.fillRect(i * tile, j * tile, tile, tile)
+                    if (mask) draw("wall" + mask, atlas)
+                    else
+                        for (const [dx, dy, frame] of [
+                            [1, 1, "nw"],
+                            [-1, 1, "ne"],
+                            [1, -1, "sw"],
+                            [-1, -1, "se"],
+                        ] as const)
+                            if (map.free(x + dx, y + dy)) draw(frame)
+                }
+            }
+        const images = layers.map((t, i) => {
+            t.refresh()
+            return scene.add
+                .image(bx * block, by * block, t.key)
+                .setOrigin(0)
+                .setDepth(i ? -1 : -2)
+                .setPipeline("Light2D")
+        })
+        const fx = new ArenaAtmosphere(scene, { theme, effects })
+        return {
+            images,
+            fx,
+            dispose() {
+                fx.dispose()
+                images.forEach((o) => o.destroy())
+                layers.forEach((t) => scene.textures.remove(t.key))
+            },
+        }
+    }
+    update(view: Rect, hero: Point) {
+        const left = Math.floor((view.x - 128) / block),
+            top = Math.floor((view.y - 128) / block),
+            right = Math.floor((view.x + view.width + 128) / block),
+            bottom = Math.floor((view.y + view.height + 128) / block)
+        const region = [left, top, right, bottom].join(":")
+        if (this.last !== region || this.profile !== this.scene.graphicsQuality?.profile) {
+            this.profile = this.scene.graphicsQuality?.profile
+            this.last = region
+            const active = new Set<string>()
+            for (let j = Math.max(0, top); j <= bottom && j * 8 < this.map.height; j++)
+                for (let i = Math.max(0, left); i <= right && i * 8 < this.map.width; i++) {
+                    const key = `dungeon:${i}:${j}`
+                    active.add(key)
+                    const chunk = this.chunks.get(key) ?? this.compose(i, j, key)
+                    this.chunks.delete(key)
+                    this.chunks.set(key, chunk)
+                }
+            for (const [key, chunk] of this.chunks) {
+                const show = active.has(key)
+                if (!show && this.chunks.size > 16) {
+                    chunk.dispose()
+                    this.chunks.delete(key)
+                    continue
+                }
+                chunk.images.forEach((o) => o.setVisible(show))
+                if (show && this.scene.graphicsQuality) chunk.fx.applyGraphicsProfile(this.scene.graphicsQuality.profile)
+                else chunk.fx.hide()
+            }
+        }
+        const { hovered, near } = this.geo.interaction
+        this.sprites.forEach((sprite, i) => {
+            const d = this.geo.doors[i]
+            if (sprite.frame.name !== d.frame) sprite.setFrame(d.frame)
+        })
+        this.highlight.setVisible(!!hovered)
+        if (hovered) {
+            const { x, y, width, height } = hovered.bounds
+            this.highlight.setPosition(x + width / 2, y + height / 2).setSize(width, height)
+        }
+        const cursor = hovered ? "pointer" : ""
+        if (this.scene.game.canvas.style.cursor !== cursor) this.scene.game.canvas.style.cursor = cursor
+        const target = hovered ?? near
+        this.hint.setVisible(!!target)
+        if (target) {
+            const b = target.bounds
+            const above = b.y - 10
+            const y = above < view.y + 28 || Math.abs(above - hero.y) < 58 ? b.y + b.height + 34 : above
+            this.hint
+                .setText(target === near ? "E · " + target.label : "Aproxime-se")
+                .setPosition(
+                    Math.max(view.x + 90, Math.min(view.x + view.width - 90, b.x + b.width / 2)),
+                    Math.min(y, view.y + view.height - 8),
+                )
+        }
+    }
+    hide() {
+        this.hint.setVisible(false)
+        this.highlight.setVisible(false)
+        this.scene.game.canvas.style.cursor = ""
+    }
+    dispose() {
+        this.hint.destroy()
+        this.highlight.destroy()
+        this.sprites.forEach((s) => s.destroy())
+        this.scene.game.canvas.style.cursor = ""
+        for (const chunk of this.chunks.values()) chunk.dispose()
+        this.chunks.clear()
+    }
+}

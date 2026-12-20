@@ -62,5 +62,13 @@
     "rgba": 11984448,
     "png": 1489917,
     "json": 38760
+  },
+  {
+    "name": "dark-dungeon-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 359168,
+    "json": 14937
   }
 ]

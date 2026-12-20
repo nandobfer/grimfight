@@ -1,3 +1,4 @@
+import { adventureArt } from '../assets-src/arenas/dark-dungeon/adventure.ts'
 import { dragonsLairArt } from '../assets-src/arenas/dragons-lair/lair.ts'
 import { abyssalVoidArt } from '../assets-src/arenas/abyssal-void/void.ts'
 import { necropolisArt } from '../assets-src/arenas/necropolis/necropolis.ts'
@@ -48,5 +49,10 @@ for (const theme of themes) {
     await output(`${dir}/${name}.json`, json)
     inventory.push({ name, width, height, rgba: width * height * 4, png: png.length, json: Buffer.byteLength(json) })
 }
+const name='dark-dungeon-adventure'
+const {png,json,width,height}=await pack(name,await adventureArt(base))
+await output(`${dir}/${name}.png`,png)
+await output(`${dir}/${name}.json`,json)
+inventory.push({name,width,height,rgba:width*height*4,png:png.length,json:Buffer.byteLength(json)})
 await output("docs/evidence/gri-109/inventory.json", JSON.stringify(inventory, null, 2) + "\n")
 console.table(inventory)

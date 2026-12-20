@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Button, Paper, Stack, ThemeProvider, Typography } from "@mui/material"
 import { EventBus } from "../../game/tools/EventBus"
+import {DungeonInspector} from './DungeonSettings'
 import { training, type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { useMuiTheme } from "../hooks/useMuiTheme"
@@ -46,7 +47,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     left: 16,
                     top: 16,
                     p: 1.5,
-                    pointerEvents: "none",
+                    pointerEvents: "auto",
                     background: "#100c16e8",
                     color: "white",
                     border: "1px solid #7d6045",
@@ -56,7 +57,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     <CharacterAvatar name={hero} size={58} />
                     <Stack spacing={0.5} minWidth={195}>
                         <strong style={{ textTransform: "capitalize" }}>
-                            {hero} · Nv. {training.level}
+                            {hero} · Nv. {training.level} · Andar {view.config.floor}
                         </strong>
                         <Meter value={hp} max={max} extra={shield} color="#287050" />
                         <Meter value={mana} max={capacity} color="#2359a5" />
@@ -76,6 +77,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                         <Stack spacing={1.5} textAlign="center">
                             <Typography variant="h5">{{ paused: "Pausa", victory: "Vitória", defeat: "Derrota" }[phase]}</Typography>
                             <Typography>Inimigos restantes: {remaining}</Typography>
+                            <DungeonInspector view={view}/>
                             {phase === "paused" && (
                                 <Button variant="contained" onClick={toggle}>
                                     Continuar

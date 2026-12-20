@@ -9,14 +9,18 @@ import { EventBus } from "../tools/EventBus"
 import { clearDamagePool } from "../ui/DamageNumbers"
 import { CombatProximity } from "../systems/Movement/CombatProximity"
 import { RunPersistence } from "../systems/Run/RunPersistence"
-import { initialAppearance } from "../systems/Arena/ArenaThemeRegistry"
+import { ArenaGeometry } from "../systems/Arena/ArenaGeometry"
+import { classic } from "../systems/Arena/ArenaPresets"
+import { bodyExtentsOf } from "../systems/Movement/ArenaBounds"
 import { AdventureEncounter } from "../systems/Adventure/AdventureEncounter"
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
 import { AdventureController, TrainingEnemy } from "../systems/Adventure/AdventureController"
 import { cameraView } from "../systems/Adventure/AdventureProjection"
 import { freeSpawn } from "../systems/Adventure/AdventureGeometry"
 import { training, type Pilot, type AdventureView, type Rect } from "../systems/Adventure/AdventureTypes"
-import { cover, entry, floor, formation, room } from "../systems/Adventure/TrainingRoom"
+import { generate, valid, world, tile, type Config, type DungeonLayout } from "../systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonGeometry } from "../systems/Adventure/Dungeon/DungeonGeometry"
+import { DungeonRig } from "../systems/Adventure/Dungeon/DungeonRig"
 
 const rangeStyle = { width: 1, color: 0xffda88, alpha: 0.25, depth: -1.2 }
 
@@ -25,10 +29,10 @@ export class AdventureScene extends Game {
         return false
     }
     override get arena() {
-        return room
+        return this.room
     }
     override get appearance() {
-        return initialAppearance
+        return this.settings
     }
     private readonly memory = new Map<string, string>()
     private readonly writer = new RunPersistence(() => ({
@@ -50,7 +54,15 @@ export class AdventureScene extends Game {
     private drawnRange?: number
     private previous?: AdventureView
 
-    constructor(private pilot: Pilot) {
+    private room: ArenaGeometry
+    private layout: DungeonLayout
+    private geometry: DungeonGeometry
+    private rig: DungeonRig
+    private bodies = new Map<Rect, Phaser.GameObjects.GameObject>()
+    constructor(
+        private pilot: Pilot,
+        private settings: Config,
+    ) {
         super(undefined, "Adventure")
     }
 
@@ -58,7 +70,18 @@ export class AdventureScene extends Game {
         this.sceneBindingsDisposed = false
         this.state = "idle"
         this.view = this.previous = undefined
-        this.encounter = new AdventureEncounter(`training-${++this.attempt}`, "local")
+        this.encounter = new AdventureEncounter(`dungeon-${++this.attempt}`, "local")
+        const map = (this.layout = generate(this.settings))
+        this.room = new ArenaGeometry({
+            ...classic,
+            cols: map.width,
+            rows: map.height,
+            cellW: tile,
+            cellH: tile,
+            margins: { left: 0, top: 0, right: 0, bottom: 0 },
+        })
+        this.geometry = new DungeonGeometry(map)
+        const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
         this.installCombatClock()
         this.installPhysicsProgress()
@@ -72,7 +95,7 @@ export class AdventureScene extends Game {
         this.createLight()
         this.lights.setAmbientColor(0xdad4cf)
         this.createGraphicsQuality()
-        this.createBackground()
+        this.rig = new DungeonRig(this, map, this.geometry)
         this.buildCover()
         this.connectGraphicsQuality()
         this.perRoundFx = this.add.group()
@@ -85,14 +108,14 @@ export class AdventureScene extends Game {
         this.playerTeam.addCombatant(hero)
         hero.levelUpTo(training.level)
         this.spawn(hero, entry.x, entry.y)
-        this.controller = new AdventureController(hero, this.encounter, cover)
+        this.controller = new AdventureController(hero, this.encounter, this.geometry)
         hero.control = this.controller
-        for (const [index, [name, x, y]] of formation.entries()) {
+        for (const [index, [name, x, y]] of map.formation.entries()) {
             const enemy = MonsterRegistry.create(name, this)
             enemy.id = this.encounter.id + ":enemy:" + index
             this.enemyTeam.add(enemy)
             this.spawn(enemy, x, y)
-            enemy.control = new TrainingEnemy(enemy, this.encounter, cover, hero)
+            enemy.control = new TrainingEnemy(enemy, this.encounter, this.geometry, hero)
         }
         this.marker = this.add.graphics().setDepth(-0.1)
         this.rangeRing = this.add.graphics().setDepth(rangeStyle.depth)
@@ -109,6 +132,8 @@ export class AdventureScene extends Game {
         EventBus.on("adventure-toggle", this.toggle)
         EventBus.on("adventure-restart", this.restart)
         EventBus.on("adventure-query", this.query)
+        EventBus.on("dungeon-apply", this.applySettings)
+        EventBus.on("dungeon-jump", this.jump)
         this.publish()
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
@@ -117,34 +142,57 @@ export class AdventureScene extends Game {
     private spawn(unit: Creature, x: number, y: number) {
         unit.refreshStats()
         unit.teleportTo(x, y)
-        if (!freeSpawn(unit.body, floor, cover)) throw Error(`Posição inválida: ${unit.id}`)
+        if (!freeSpawn(unit.body, this.geometry.floor, this.geometry.walls)) throw Error(`Posição inválida: ${unit.id}`)
     }
 
     private buildCover() {
-        for (const { x, y, width, height } of cover) {
-            this.walls
-                .create(x + width / 2, y + height / 2)
-                .setDisplaySize(width, height)
-                .setVisible(false)
-                .refreshBody()
-            this.add
-                .rectangle(x - 4, y + 6, width + 8, height, 0x040208, 0.8)
-                .setOrigin(0)
-                .setDepth(-1)
-            this.add.rectangle(x, y, width, height).setOrigin(0).setStrokeStyle(2, 0xab9574, 0.6).setDepth(-0.4)
-            const vertical = height > width,
-                count = vertical ? 2 : 3
-            const w = vertical ? width : width / count,
-                h = vertical ? height / count : height
-            for (let i = 0; i < count; i++) {
-                this.add
-                    .image(x + (vertical ? 0 : i * w), y + (vertical ? i * h : 0), this.appearance.theme, (vertical ? "w" : "n") + (i + 1))
-                    .setOrigin(0)
-                    .setDisplaySize(w, h)
-                    .setDepth(-0.5)
-                    .setPipeline("Light2D")
+        const { width, height } = this.geometry.floor
+        this.physics.world.setBounds(0, 0, width, height)
+        this.arenaBounds = { left: 0, top: 0, right: width, bottom: height }
+        this.walls = this.physics.add.staticGroup()
+        for (const r of this.geometry.walls)
+            this.bodies.set(
+                r,
+                this.walls
+                    .create(r.x + r.width / 2, r.y + r.height / 2)
+                    .setDisplaySize(r.width, r.height)
+                    .setVisible(false)
+                    .refreshBody(),
+            )
+    }
+    private applySettings = (config: Config) => {
+        if (this.encounter.phase !== "paused" || !valid(config)) return
+        this.settings = { ...config }
+        this.restart()
+    }
+    private jump = (id: number) => {
+        const room = this.layout.rooms[id]
+        if (this.encounter.phase !== "paused" || !room) return
+        const e = bodyExtentsOf(this.hero),
+            a = room.area
+        const walls = [
+            ...this.geometry.walls,
+            ...this.enemyTeam
+                .getChildren()
+                .filter((u) => u.active)
+                .map((u) => u.body),
+        ]
+        for (let j = 1; j < a.height - 1; j++)
+            for (let i = 1; i < a.width - 1; i++) {
+                const { x, y } = world({ x: a.x + i, y: a.y + j })
+                if (
+                    !freeSpawn(
+                        { x: x - e.left, y: y - e.top, width: e.left + e.right, height: e.top + e.bottom },
+                        this.geometry.floor,
+                        walls,
+                    )
+                )
+                    continue
+                this.hero.teleportTo(x, y)
+                this.view = undefined
+                this.toggle()
+                return
             }
-        }
     }
 
     private sample = () => {
@@ -152,7 +200,7 @@ export class AdventureScene extends Game {
         const c = this.camera
         const frame = cameraView(
             this.hero,
-            { x: room.width, y: room.height },
+            { x: this.geometry.floor.width, y: this.geometry.floor.height },
             { x: c.width, y: c.height },
             training.halfLife,
             this.combatClock.frameDeltaMs,
@@ -161,6 +209,12 @@ export class AdventureScene extends Game {
         this.view = frame
         c.setZoom(frame.zoom).centerOn(frame.x + frame.width / 2, frame.y + frame.height / 2)
         this.controls.sample(this.hero, frame)
+        this.geometry.tick(this.combatClock.frameDeltaMs, (r) => {
+            this.bodies.get(r)?.destroy()
+            this.bodies.delete(r)
+        })
+        this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction)
+        this.rig.update(frame, this.hero)
         this.controller.prepare(frame, this.pilot)
     }
 
@@ -191,7 +245,12 @@ export class AdventureScene extends Game {
         const g = this.marker.clear()
         if (t?.active && t.health > 0) g.lineStyle(2, 0xff7642).strokeEllipse(t.x, t.y + 10, 48, 19)
         if (p && cmd && (cmd.aimX || cmd.aimY)) {
-            g.lineStyle(2, 0xffda88, 0.95).lineBetween(u.x + cmd.aimX * 23, u.y + cmd.aimY * 23, u.x + cmd.aimX * 37, u.y + cmd.aimY * 37)
+            g.lineStyle(2, 0xffda88, 0.95).lineBetween(
+                u.x + cmd.aimX * 23,
+                u.y + cmd.aimY * 23,
+                u.x + cmd.aimX * 37,
+                u.y + cmd.aimY * 37,
+            )
             g.lineStyle(1, 0xffffff).strokeCircle(p.x, p.y, 6)
         }
     }
@@ -200,6 +259,11 @@ export class AdventureScene extends Game {
     private publish = (force = false) => {
         const u = this.hero
         const snapshot: AdventureView = {
+            config: this.settings,
+            preview:
+                this.encounter.phase === "paused"
+                    ? { map: this.layout, walls: this.geometry.walls, hero: { x: u.x, y: u.y } }
+                    : undefined,
             phase: this.encounter.phase,
             hero: this.pilot,
             hp: Math.max(0, Math.ceil(u.health)),
@@ -225,12 +289,15 @@ export class AdventureScene extends Game {
         this.hero.stopMoving()
         this.encounter.toggle()
         this.syncIndicators()
-        if (this.encounter.phase === "paused") this.scene.pause()
-        else this.scene.resume()
+        if (this.encounter.phase === "paused") {
+            this.rig.hide()
+            this.scene.pause()
+        } else this.scene.resume()
         this.publish()
     }
     override finishRound() {
-        if (this.state !== "fighting") return
+        if (this.state !== "fighting" || this.hero.active) return
+        this.rig.hide()
         this.state = "idle"
         this.encounter.finish(this.hero.active)
         this.syncIndicators()
@@ -255,6 +322,10 @@ export class AdventureScene extends Game {
         this.state = "idle"
         clearDamagePool(this)
         this.controls.dispose()
+        this.rig.dispose()
+        this.bodies.clear()
+        EventBus.off("dungeon-apply", this.applySettings)
+        EventBus.off("dungeon-jump", this.jump)
         this.events.off("preupdate", this.sample)
         this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.rangeRing.destroy()

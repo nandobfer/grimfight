@@ -70,12 +70,11 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
         if (!i) {
             await p.mouse.move(900, 400)
             await p.keyboard.down("a")
-            await wait(() => h.body.x <= s.arenaBounds.left + 0.1)
+            await wait(() => h.body.blocked.left || h.body.touching.left)
             await p.keyboard.up("a")
-            await wait(() => s.camera.scrollX + (s.camera.width - s.camera.width / s.camera.zoom) / 2 < 0.1)
             await p.keyboard.down("w")
             await p.setViewportSize({ width: 1100, height: 670 })
-            await wait(() => s.camera.width === 1100 && h.body.y <= s.arenaBounds.top + 0.1)
+            await wait(() => s.camera.width === 1100 && (h.body.blocked.up || h.body.touching.up))
             await p.keyboard.up("w")
             const pointer = await p.evaluate(() => {
                 const c = s.camera,

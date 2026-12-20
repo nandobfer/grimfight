@@ -1,0 +1,719 @@
+[
+  {
+    "event": "start",
+    "time": 2567.623333333334,
+    "step": 2516.666666666666,
+    "key": "laherce-attacking1-right",
+    "frame": 9,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 3167.6233333333344,
+    "step": 3099.999999999994,
+    "target": "dungeon-1:enemy:0",
+    "selected": "dungeon-1:enemy:0",
+    "pose": {
+      "x": 4074,
+      "y": 1184,
+      "bx": 4074,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 3167.6233333333344,
+    "step": 3099.999999999994,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "first-step",
+    "time": 3167.6233333333344,
+    "step": 3116.6666666666606,
+    "kind": "fx-arrow",
+    "position": [
+      4082.3333333333335,
+      1176
+    ]
+  },
+  {
+    "event": "damage",
+    "time": 3284.2733333333344,
+    "step": 3249.9999999999927,
+    "feedback": true,
+    "value": "41",
+    "x": 4190.500000000014,
+    "y": 1184,
+    "target": "dungeon-1:enemy:0",
+    "before": 150,
+    "after": 109.0760742790468,
+    "source": "Attack",
+    "text": [
+      4188.500000000014,
+      1130,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 3284.2733333333344,
+    "step": 3249.9999999999927,
+    "target": "dungeon-1:enemy:0",
+    "before": 150,
+    "after": 109.0760742790468,
+    "projectile": {
+      "x": 4157.333333333331,
+      "y": 1184,
+      "bx": 4157.333333333331,
+      "by": 1176,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4190.500000000014,
+      "y": 1184,
+      "bx": 4188.000000000015,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 3544.243333333335,
+    "step": 3466.6666666666574,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 3605.903333333335,
+    "step": 3533.3333333333235,
+    "key": "laherce-attacking2-right",
+    "frame": 9,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 4224.253333333335,
+    "step": 4149.999999999986,
+    "target": "dungeon-1:enemy:0",
+    "selected": "dungeon-1:enemy:0",
+    "pose": {
+      "x": 4035,
+      "y": 1184,
+      "bx": 4035,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "launch",
+    "time": 4224.253333333335,
+    "step": 4149.999999999986,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "first-step",
+    "time": 4224.253333333335,
+    "step": 4166.666666666653,
+    "kind": "fx-arrow",
+    "position": [
+      4043.3239014088567,
+      1176.3963707608775
+    ]
+  },
+  {
+    "event": "damage",
+    "time": 4355.913333333335,
+    "step": 4283.333333333322,
+    "feedback": true,
+    "value": "32",
+    "x": 4142.283685964812,
+    "y": 1189.1086761059394,
+    "target": "dungeon-1:enemy:0",
+    "before": 109.0760742790468,
+    "after": 76.92799420362802,
+    "source": "Attack",
+    "text": [
+      4141.283685964812,
+      1135.1086761059394,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 4355.913333333335,
+    "step": 4283.333333333322,
+    "target": "dungeon-1:enemy:0",
+    "before": 109.0760742790468,
+    "after": 76.92799420362802,
+    "projectile": {
+      "x": 4109.915112679711,
+      "y": 1187.5673368478976,
+      "bx": 4109.915112679711,
+      "by": 1179.5673368478976,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4142.283685964812,
+      "y": 1189.1086761059394,
+      "bx": 4141.451295823927,
+      "by": 1173.0690390298516,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 4549.223333333334,
+    "step": 4483.333333333326,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "start",
+    "time": 4712.553333333334,
+    "step": 4649.999999999995,
+    "key": "laherce-attacking1-right",
+    "frame": 9,
+    "target": "dungeon-1:enemy:1"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "launch",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "kind": "fx-arrow"
+  },
+  {
+    "event": "cast",
+    "time": 5259.213333333334,
+    "step": 5200.0000000000055,
+    "mana": 100,
+    "after": 0,
+    "shield": 0,
+    "ability": "Volley of arrows"
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4043.1781281829853,
+      1174.3991677579759
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4043.308675885874,
+      1175.359414745764
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4043.326863000805,
+      1176.3283245502023
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4043.2324435782502,
+      1177.2927943283341
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4043.026694478923,
+      1178.2397812809434
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4042.712398106434,
+      1179.1564790340365
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4042.2938047800503,
+      1180.030490823083
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4041.776575256421,
+      1180.8499971379897
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4041.167704177554,
+      1181.6039155616968
+    ]
+  },
+  {
+    "event": "first-step",
+    "time": 5259.213333333334,
+    "step": 5216.666666666672,
+    "kind": "fx-arrow",
+    "position": [
+      4040.475425480283,
+      1182.2820506408589
+    ]
+  },
+  {
+    "event": "impact",
+    "time": 5312.543333333334,
+    "step": 5250.000000000006,
+    "target": "dungeon-1:enemy:1",
+    "selected": "dungeon-1:enemy:2",
+    "pose": {
+      "x": 4035,
+      "y": 1184,
+      "bx": 4035,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "feedback": true,
+    "value": "18",
+    "x": 4104.406462127687,
+    "y": 1175.659774425805,
+    "target": "dungeon-1:enemy:0",
+    "before": 76.92799420362802,
+    "after": 58.73171139715869,
+    "source": "Volley of arrows",
+    "text": [
+      4102.406462127687,
+      1121.659774425805,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "target": "dungeon-1:enemy:0",
+    "before": 76.92799420362802,
+    "after": 58.73171139715869,
+    "projectile": {
+      "x": 4075.8906409149267,
+      "y": 1175.9958387898794,
+      "bx": 4075.8906409149267,
+      "by": 1167.9958387898794,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4104.406462127687,
+      "y": 1175.659774425805,
+      "bx": 4103.09576412298,
+      "by": 1158.630284980383,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "feedback": true,
+    "value": "20",
+    "x": 4104.406462127687,
+    "y": 1175.659774425805,
+    "target": "dungeon-1:enemy:0",
+    "before": 58.73171139715869,
+    "after": 38.57740120433241,
+    "source": "Volley of arrows",
+    "text": [
+      4104.406462127687,
+      1121.659774425805,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "target": "dungeon-1:enemy:0",
+    "before": 58.73171139715869,
+    "after": 38.57740120433241,
+    "projectile": {
+      "x": 4076.54337942937,
+      "y": 1180.7970737288204,
+      "bx": 4076.54337942937,
+      "by": 1172.7970737288204,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4104.406462127687,
+      "y": 1175.659774425805,
+      "bx": 4103.09576412298,
+      "by": 1158.630284980383,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "feedback": true,
+    "value": "19",
+    "x": 4104.406462127687,
+    "y": 1175.659774425805,
+    "target": "dungeon-1:enemy:0",
+    "before": 38.57740120433241,
+    "after": 19.37270212852611,
+    "source": "Volley of arrows",
+    "text": [
+      4106.406462127687,
+      1121.659774425805,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "target": "dungeon-1:enemy:0",
+    "before": 38.57740120433241,
+    "after": 19.37270212852611,
+    "projectile": {
+      "x": 4076.6343150040257,
+      "y": 1185.6416227510115,
+      "bx": 4076.6343150040257,
+      "by": 1177.6416227510115,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4104.406462127687,
+      "y": 1175.659774425805,
+      "bx": 4103.09576412298,
+      "by": 1158.630284980383,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "feedback": true,
+    "value": "15",
+    "x": 4104.406462127687,
+    "y": 1175.659774425805,
+    "target": "dungeon-1:enemy:0",
+    "before": 19.37270212852611,
+    "after": 4.275259785027197,
+    "source": "Volley of arrows",
+    "text": [
+      4104.406462127687,
+      1121.659774425805,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "target": "dungeon-1:enemy:0",
+    "before": 19.37270212852611,
+    "after": 4.275259785027197,
+    "projectile": {
+      "x": 4076.162217891251,
+      "y": 1190.4639716416707,
+      "bx": 4076.162217891251,
+      "by": 1182.4639716416707,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4104.406462127687,
+      "y": 1175.659774425805,
+      "bx": 4103.09576412298,
+      "by": 1158.630284980383,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "feedback": true,
+    "value": "36",
+    "x": 4104.406462127687,
+    "y": 1175.659774425805,
+    "target": "dungeon-1:enemy:0",
+    "before": 4.275259785027197,
+    "after": -31.287216626490277,
+    "source": "Volley of arrows",
+    "text": [
+      4103.406462127687,
+      1121.659774425805,
+      1,
+      1.25
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5312.543333333334,
+    "step": 5266.666666666673,
+    "target": "dungeon-1:enemy:0",
+    "before": 4.275259785027197,
+    "after": -31.287216626490277,
+    "projectile": {
+      "x": 4075.133472394616,
+      "y": 1195.1989064047168,
+      "bx": 4075.133472394616,
+      "by": 1187.1989064047168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4104.406462127687,
+      "y": 1175.659774425805,
+      "bx": 4103.09576412298,
+      "by": 1158.630284980383,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5550.863333333334,
+    "step": 5500.000000000011,
+    "feedback": true,
+    "value": "18",
+    "x": 4210,
+    "y": 1244,
+    "target": "dungeon-1:enemy:2",
+    "before": 150,
+    "after": 132.1577155112625,
+    "source": "Volley of arrows",
+    "text": [
+      4209,
+      1190,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5550.863333333334,
+    "step": 5500.000000000011,
+    "target": "dungeon-1:enemy:2",
+    "before": 150,
+    "after": 132.1577155112625,
+    "projectile": {
+      "x": 4181.53556402225,
+      "y": 1243.9731016466928,
+      "bx": 4181.53556402225,
+      "by": 1235.9731016466928,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4210,
+      "y": 1244,
+      "bx": 4210,
+      "by": 1228,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5550.863333333334,
+    "step": 5516.666666666678,
+    "feedback": true,
+    "value": "19",
+    "x": 4210,
+    "y": 1244,
+    "target": "dungeon-1:enemy:2",
+    "before": 132.1577155112625,
+    "after": 113.07565672303573,
+    "source": "Volley of arrows",
+    "text": [
+      4211,
+      1190,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "contact",
+    "time": 5550.863333333334,
+    "step": 5516.666666666678,
+    "target": "dungeon-1:enemy:2",
+    "before": 132.1577155112625,
+    "after": 113.07565672303573,
+    "projectile": {
+      "x": 4180.876095601012,
+      "y": 1264.6098164616606,
+      "bx": 4180.876095601012,
+      "by": 1256.6098164616606,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.5
+    },
+    "victim": {
+      "x": 4210,
+      "y": 1244,
+      "bx": 4210,
+      "by": 1228,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "end",
+    "time": 5687.533333333334,
+    "step": 5633.333333333347,
+    "target": "dungeon-1:enemy:1"
+  }
+]

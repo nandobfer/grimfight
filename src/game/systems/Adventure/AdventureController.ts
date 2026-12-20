@@ -1,7 +1,7 @@
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
-import { clearLine } from "./AdventureGeometry"
+import { clearLine, type Obstacles } from "./AdventureGeometry"
 import { wallContact, type FlightBody } from "./AdventureFlight"
 import { reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
 import { training, type Point, type Pilot, type Rect } from "./AdventureTypes"
@@ -16,7 +16,7 @@ export abstract class AdventureCombat {
     constructor(
         protected unit: Creature,
         protected encounter: AdventureEncounter,
-        protected walls: Rect[],
+        protected walls: Obstacles,
     ) {}
     abstract decide(): void
     protected abstract eligible(target: Creature): boolean
@@ -24,7 +24,15 @@ export abstract class AdventureCombat {
         return clearLine(from, to, this.walls)
     }
     wallContact(body: FlightBody, victim?: Rect) {
-        return wallContact(body, this.walls, victim)
+        const { prev: a, position: b, width, height } = body
+        const walls =
+            "nearby" in this.walls
+                ? this.walls.nearby(
+                      { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) },
+                      { x: Math.max(a.x, b.x) + width, y: Math.max(a.y, b.y) + height },
+                  )
+                : this.walls
+        return wallContact(body, walls, victim)
     }
     private get ready() {
         const u = this.unit
@@ -104,7 +112,7 @@ export class TrainingEnemy extends AdventureCombat {
     constructor(
         unit: Creature,
         encounter: AdventureEncounter,
-        walls: Rect[],
+        walls: Obstacles,
         private hero: Creature,
     ) {
         super(unit, encounter, walls)

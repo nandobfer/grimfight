@@ -4,11 +4,11 @@ A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item 
 
 Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. Tap either doorway to call the heroes outside or send them back inside. Ring the merchant’s bell to refresh recruits and tap the battle standard to fight. [Screenshots and interaction video](docs/evidence/gri-173/README.md).
 
-## Adventure training (desktop)
+## Adventure (desktop)
 
-Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, and click **Iniciar aventura**. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Keep aiming while retreating, and use stone walls to break line of sight. Head east to find the skeletons and their archer.
+Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
-**Esc** pauses or resumes. Leaving the window pauses play until you resume. Press **R** after victory or defeat to retry. Training is temporary and leaves your Infinite Tower save intact.
+**Esc** pauses or resumes. Leaving the window pauses play until you resume. Use **Inspecionar planta** while paused to inspect the map, change seeds or visit a room. Press **R** after defeat to retry the same dungeon. Exploration continues after the last kill. The boss chamber is empty for now. Adventure leaves your Infinite Tower save intact. [Dungeon guide](docs/dungeon-rig.md).
 
 ## TL;DR
 
