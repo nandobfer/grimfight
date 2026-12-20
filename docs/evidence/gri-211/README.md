@@ -13,6 +13,31 @@ Dark Dungeon pequena, semente 3, Laherce solo, sem equipamentos nem recrutamento
 
 Para reproduzir, siga ao sul da entrada, depois a leste, norte e leste até a antessala. No desvio, primeiro vá ao norte, derrube o esqueleto e volte ao centro da entrada. Mate os três esqueletos da sala 6 à distância, mire o portão e use E. Saia das áreas anunciadas pelo rei. O desvio atrasou a entrada na batalha em 12,2 s, mas a luta foi 15,1 s mais curta (26,8%). As duas partidas terminaram sem queda, reanimação ou perda de vida observada contra o rei. O ganho de sobrevivência demonstrado aqui é a reserva adicional de 60 HP; este par não mede uma diferença na taxa de vitória. O piloto anterior ficou preso em uma porta em algumas tentativas; a volta pelo centro foi incluída no roteiro.
 
+## Rodada 1 — comparação jogável por formação
+
+`AdventureExperience.browser.test.cjs` executa os dois caminhos na mesma configuração. Na pequena 3, exige vitória nos dois, a primeira evolução no desvio antes do rei, nível de entrada maior, mesma vida proporcional, equipamentos, personagens e vida máxima do rei, além de XP adicional pela vitória. O início e o fim da batalha são medidos no relógio do anfitrião. O dano aqui é a perda de HP observada entre quadros, sem contar escudo absorvido. Uma cura simultânea pode mascarar dano. Os totais de vida somam os integrantes.
+
+|Mapa e formação|Rota|Abates|Entrada (nível / XP parcial)|Vida de entrada|HP do rei|Luta|XP total após vitória|
+|---|---|---:|---|---:|---:|---:|---:|
+|Pequena 3, solo|Direta|3|1 / 75|200/200|1800|62,20 s|175|
+|Pequena 3, solo|Desvio|4|2 / 0|260/260|1800|56,12 s|200|
+|Pequena 3, dupla|Direta|3|1 / 75|420/420|3060|63,35 s|175|
+|Pequena 3, dupla|Desvio|4|2 / 0|546/546|3060|48,11 s|200|
+|Média 15, recrutamento|Direta|2|1 / 19|750/750|2340|41,04 s|119|
+|Média 15, recrutamento|Desvio|4|1 / 38|750/750|2340|44,73 s|138|
+|Grande 11, grupo completo|Direta|6|1 / 45|2063,46/2100|4500|29,40 s|145|
+|Grande 11, grupo completo|Desvio|7|1 / 52|2010,46/2100|4500|26,92 s|152|
+
+**Dupla:** mesmos percursos da pequena acima. Dois Chromium independentes, WebRTC com sinalização local. Laherce percorre o mapa; Megumin guarda a entrada e recebe o crédito a distância. Ambos confirmam o portão, miram o rei e saem das áreas anunciadas. Sem itens, dano injetado ou teleporte de teste. Os dois clientes registraram 75→175 e 100→200 XP. A primeira evolução no desvio ocorreu aos 43,38 s. A luta encurtou 24,1%, mas o desvio custou 17,07 s e a vitória chegou 1,83 s depois. Nas duas lutas, ambos sobreviveram com zero perda observada (0%), sem queda nem reanimação. Ensaios com vida proporcional diferente foram excluídos da comparação controlada.
+
+**Grupo completo:** 26→27→28→22→16→10→9→8→7→6→0; o desvio acrescenta 26→25→26 no início. O botão de prévia Grupo completo prepara Arthas, Vania, Yue, Grok e outro Arthas junto de Laherce. A caminhada, os abates e a luta usam o jogo real, sem equipamentos. Os seis sobreviveram nas duas rotas sem queda, reanimação ou perda de HP observada contra o rei (0%). O desgaste de exploração difere. O desvio de uma sala não virou nível aqui; a diferença de tempo não demonstra ganho de poder por XP nessa planta.
+
+Para reproduzir, use `WIDTH=960 HEIGHT=600 CHROMIUM_GUEST=1 LOCAL_SIGNAL=1 PREVIEW_URL=http://127.0.0.1:19211` e `node --test __tests__/game-adventure/AdventureExperience.browser.test.cjs`. Solo é o padrão. Acrescente `DUO=1` para a dupla ou `DUNGEON_SIZE=Grande DUNGEON_SEED=11 FULL=1` para o grupo completo. `XP_RESULTS=/tmp/rota` salva os registros `-0.json` e `-1.json`.
+
+Dados brutos em [partidas.json](partidas.json): `one`, `double`, `grok`, `six`, sempre direta e desvio. A pequena repete a rota 4→8→9→10→6→7→3 com o desvio 4→0→4. No solo Laherce também venceu ambas sem perda de vida contra o rei. Tempos variam entre execuções.
+
+**Recrutamento:** `DUNGEON_SIZE=Média DUNGEON_SEED=15 RECRUIT=1`. Laherce percorreu 14→9→4→3→2→7→6→5→10→15, com 2→1→2 no desvio. Grok entrou pelo diálogo na antessala em ambas. Os dois sobreviveram sem queda, reanimação ou perda de vida contra o rei (0%). Nas duas rotas a evolução veio ao vencer o chefe. O piloto foi validado nas plantas indicadas; em outras sementes, como a média 11, pode parar em uma porta.
+
 ## Distribuição
 
 [Dados brutos](routes.csv): 0 a 27, 42 e 182 em cada tamanho, 20 andares consecutivos, 1.800 plantas, 10.800 combinações de andar, rota e curva. A curta usa o menor número de ligações até o chefe; a parcial inclui desvios até cobrir cerca de dois terços dos encontros (arredondados); a completa visita todos. Um encontro cruzado em mais de um trecho conta uma vez. Algumas plantas já atingem a meta parcial na rota curta. Os créditos independem de herói, composição e equipamento, portanto os registros são comuns a essas configurações. A GRI-209 estava ausente da `origin/main` (`ef772777`); não há guardas de tesouro nesta amostra.

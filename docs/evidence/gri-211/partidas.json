@@ -1,0 +1,3065 @@
+{
+  "one": [
+    {
+      "rooms": [
+        4,
+        8,
+        9,
+        10,
+        6,
+        7,
+        3
+      ],
+      "kills": [
+        {
+          "id": "dungeon-1:enemy:6:2",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 25,
+          "total": 25,
+          "hp": 200,
+          "max": 200,
+          "ms": 20014.58999999994,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:6:1",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 50,
+          "total": 50,
+          "hp": 200,
+          "max": 200,
+          "ms": 22414.499999999887,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:6:0",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 75,
+          "total": 75,
+          "hp": 200,
+          "max": 200,
+          "ms": 26330.97999999983,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 33.33333333333333,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "dungeon-1:hero": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        }
+      },
+      "at": [
+        -7.437064878996825,
+        260,
+        "skeleton_king",
+        2767.6288962943913,
+        564.6654762208437
+      ],
+      "last": {
+        "x": 2715.485281374238,
+        "y": 1029.5111472882968,
+        "ms": 36352.26999999989
+      },
+      "gate": {
+        "level": 1,
+        "xp": 75,
+        "total": 75,
+        "hp": 200,
+        "max": 200,
+        "ms": 36947.2199999999,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 1,
+        "xp": 75,
+        "total": 75,
+        "hp": 200,
+        "max": 200,
+        "ms": 37283.889999999905,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 1800,
+        "equipped": []
+      },
+      "first": {
+        "level": 2,
+        "xp": 75,
+        "total": 175,
+        "hp": 260,
+        "max": 260,
+        "ms": 99384.12000000032,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 75,
+        "total": 175,
+        "hp": 260,
+        "max": 260,
+        "ms": 99487.45000000032,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          }
+        ]
+      }
+    },
+    {
+      "rooms": [
+        4,
+        0,
+        4,
+        8,
+        9,
+        10,
+        6,
+        7,
+        3
+      ],
+      "kills": [
+        {
+          "id": "dungeon-1:enemy:0:0",
+          "room": 0,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 25,
+          "total": 25,
+          "hp": 200,
+          "max": 200,
+          "ms": 5464.486666666659,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:6:2",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 50,
+          "total": 50,
+          "hp": 200,
+          "max": 200,
+          "ms": 31321.846666666657,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:6:1",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 75,
+          "total": 75,
+          "hp": 200,
+          "max": 200,
+          "ms": 34373.41666666666,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:6:0",
+          "room": 6,
+          "name": "skeleton",
+          "level": 2,
+          "xp": 0,
+          "total": 100,
+          "hp": 260,
+          "max": 260,
+          "ms": 36435.00666666669,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 260,
+              "max": 260,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 16.666666666666664,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "dungeon-1:hero": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        }
+      },
+      "at": [
+        -9.032507374678893,
+        260,
+        "skeleton_king",
+        2834.3933982822023,
+        450.5771644662756
+      ],
+      "last": {
+        "x": 2719,
+        "y": 1032.9955621107383,
+        "ms": 45761.2966666667
+      },
+      "first": {
+        "level": 2,
+        "xp": 0,
+        "total": 100,
+        "hp": 260,
+        "max": 260,
+        "ms": 36435.00666666669,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gate": {
+        "level": 2,
+        "xp": 0,
+        "total": 100,
+        "hp": 260,
+        "max": 260,
+        "ms": 46446.2566666667,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 2,
+        "xp": 0,
+        "total": 100,
+        "hp": 260,
+        "max": 260,
+        "ms": 47129.73666666671,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 1800,
+        "equipped": []
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 100,
+        "total": 200,
+        "hp": 260,
+        "max": 260,
+        "ms": 103245.5966666672,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          }
+        ]
+      }
+    }
+  ],
+  "double": [
+    {
+      "rooms": [
+        4,
+        8,
+        9,
+        10,
+        6,
+        7,
+        3
+      ],
+      "kills": [
+        {
+          "id": "E747F58A6D40E1E3:enemy:6:2",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 25,
+          "total": 25,
+          "hp": 200,
+          "max": 200,
+          "ms": 21111.909999999996,
+          "party": [
+            {
+              "id": "E747F58A6D40E1E3:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "E747F58A6D40E1E3:enemy:6:0",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 50,
+          "total": 50,
+          "hp": 200,
+          "max": 200,
+          "ms": 23123.510000000006,
+          "party": [
+            {
+              "id": "E747F58A6D40E1E3:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "E747F58A6D40E1E3:enemy:6:1",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 75,
+          "total": 75,
+          "hp": 200,
+          "max": 200,
+          "ms": 26451.730000000014,
+          "party": [
+            {
+              "id": "E747F58A6D40E1E3:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 83.33333333333331,
+        "party": [
+          {
+            "id": "E747F58A6D40E1E3:host",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 220,
+            "max": 220,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "E747F58A6D40E1E3:host": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        },
+        "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa": {
+          "name": "megumin",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 286
+        }
+      },
+      "at": [
+        -7.0806204808196505,
+        260,
+        "skeleton_king",
+        2878.239069349654,
+        454.8715369815028
+      ],
+      "last": {
+        "x": 2715.485281374238,
+        "y": 1027.8965363437655,
+        "ms": 35619.699999999975
+      },
+      "gate": {
+        "level": 1,
+        "xp": 75,
+        "total": 75,
+        "hp": 200,
+        "max": 200,
+        "ms": 36222.989999999954,
+        "party": [
+          {
+            "id": "E747F58A6D40E1E3:host",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 220,
+            "max": 220,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 1,
+        "xp": 75,
+        "total": 75,
+        "hp": 200,
+        "max": 200,
+        "ms": 36516.30999999995,
+        "party": [
+          {
+            "id": "E747F58A6D40E1E3:host",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 220,
+            "max": 220,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 3060,
+        "equipped": []
+      },
+      "first": {
+        "level": 2,
+        "xp": 75,
+        "total": 175,
+        "hp": 260,
+        "max": 260,
+        "ms": 99835.44000000031,
+        "party": [
+          {
+            "id": "E747F58A6D40E1E3:host",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 286,
+            "max": 286,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 75,
+        "total": 175,
+        "hp": 260,
+        "max": 260,
+        "ms": 99865.43000000031,
+        "party": [
+          {
+            "id": "E747F58A6D40E1E3:host",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 286,
+            "max": 286,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "guest": {
+        "entry": {
+          "level": 1,
+          "xp": 75,
+          "total": 75,
+          "hp": 220,
+          "max": 220,
+          "ms": 37387.89333333335,
+          "party": [
+            {
+              "id": "E747F58A6D40E1E3:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "E747F58A6D40E1E3:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ],
+          "boss": 3060,
+          "equipped": []
+        },
+        "total": 175
+      }
+    },
+    {
+      "rooms": [
+        4,
+        0,
+        4,
+        8,
+        9,
+        10,
+        6,
+        7,
+        3
+      ],
+      "kills": [
+        {
+          "id": "593B1244A5972A1F:enemy:0:0",
+          "room": 0,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 25,
+          "total": 25,
+          "hp": 200,
+          "max": 200,
+          "ms": 7448.933333333348,
+          "party": [
+            {
+              "id": "593B1244A5972A1F:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "593B1244A5972A1F:enemy:6:2",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 50,
+          "total": 50,
+          "hp": 200,
+          "max": 200,
+          "ms": 35512.78333333326,
+          "party": [
+            {
+              "id": "593B1244A5972A1F:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "593B1244A5972A1F:enemy:6:1",
+          "room": 6,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 75,
+          "total": 75,
+          "hp": 200,
+          "max": 200,
+          "ms": 38569.353333333245,
+          "party": [
+            {
+              "id": "593B1244A5972A1F:host",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 220,
+              "max": 220,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "593B1244A5972A1F:enemy:6:0",
+          "room": 6,
+          "name": "skeleton",
+          "level": 2,
+          "xp": 0,
+          "total": 100,
+          "hp": 260,
+          "max": 260,
+          "ms": 43380.833333333256,
+          "party": [
+            {
+              "id": "593B1244A5972A1F:host",
+              "name": "laherce",
+              "hp": 260,
+              "max": 260,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 286,
+              "max": 286,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 83.33333333333331,
+        "party": [
+          {
+            "id": "593B1244A5972A1F:host",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 220,
+            "max": 220,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "593B1244A5972A1F:host": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        },
+        "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa": {
+          "name": "megumin",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 286
+        }
+      },
+      "at": [
+        -9.654107390111921,
+        260,
+        "skeleton_king",
+        2773,
+        319.3826842697954
+      ],
+      "last": {
+        "x": 2716.6030303803327,
+        "y": 1035.6681810065213,
+        "ms": 52537.143333333064
+      },
+      "first": {
+        "level": 2,
+        "xp": 0,
+        "total": 100,
+        "hp": 260,
+        "max": 260,
+        "ms": 43380.833333333256,
+        "party": [
+          {
+            "id": "593B1244A5972A1F:host",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 286,
+            "max": 286,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gate": {
+        "level": 2,
+        "xp": 0,
+        "total": 100,
+        "hp": 260,
+        "max": 260,
+        "ms": 53172.08333333306,
+        "party": [
+          {
+            "id": "593B1244A5972A1F:host",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 286,
+            "max": 286,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 2,
+        "xp": 0,
+        "total": 100,
+        "hp": 260,
+        "max": 260,
+        "ms": 53585.41333333307,
+        "party": [
+          {
+            "id": "593B1244A5972A1F:host",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 286,
+            "max": 286,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 3060,
+        "equipped": []
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 100,
+        "total": 200,
+        "hp": 260,
+        "max": 260,
+        "ms": 101698.48333333361,
+        "party": [
+          {
+            "id": "593B1244A5972A1F:host",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "megumin",
+            "hp": 286,
+            "max": 286,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "guest": {
+        "entry": {
+          "level": 2,
+          "xp": 0,
+          "total": 100,
+          "hp": 286,
+          "max": 286,
+          "ms": 54253.736666666504,
+          "party": [
+            {
+              "id": "593B1244A5972A1F:host",
+              "name": "laherce",
+              "hp": 260,
+              "max": 260,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "593B1244A5972A1F:aaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "megumin",
+              "hp": 286,
+              "max": 286,
+              "active": true,
+              "gear": []
+            }
+          ],
+          "boss": 3060,
+          "equipped": []
+        },
+        "total": 200
+      }
+    }
+  ],
+  "grok": [
+    {
+      "rooms": [
+        14,
+        9,
+        4,
+        3,
+        2,
+        7,
+        6,
+        5,
+        10,
+        15
+      ],
+      "kills": [
+        {
+          "id": "dungeon-1:enemy:9:0",
+          "room": 9,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 10,
+          "total": 10,
+          "hp": 200,
+          "max": 200,
+          "ms": 6678.653333333345,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:4:0",
+          "room": 4,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 19,
+          "total": 19,
+          "hp": 200,
+          "max": 200,
+          "ms": 15136.593333333336,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 49.94333333333337,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "dungeon-1:hero": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        },
+        "npc:1": {
+          "name": "grok",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 550
+        }
+      },
+      "at": [
+        -0.13002893700894091,
+        260,
+        "skeleton_king",
+        578.8563850798552,
+        2804.091883092036
+      ],
+      "last": {
+        "x": 482.51114728829623,
+        "y": 2087.518289963228,
+        "ms": 50813.513333333445
+      },
+      "gate": {
+        "level": 1,
+        "xp": 19,
+        "total": 19,
+        "hp": 200,
+        "max": 200,
+        "ms": 51520.16333333345,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 1,
+        "xp": 19,
+        "total": 19,
+        "hp": 200,
+        "max": 200,
+        "ms": 52041.81333333345,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 2340,
+        "equipped": []
+      },
+      "first": {
+        "level": 2,
+        "xp": 19,
+        "total": 119,
+        "hp": 260,
+        "max": 260,
+        "ms": 93053.49333333394,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 19,
+        "total": 119,
+        "hp": 260,
+        "max": 260,
+        "ms": 93085.15333333395,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          }
+        ]
+      }
+    },
+    {
+      "rooms": [
+        14,
+        9,
+        4,
+        3,
+        2,
+        1,
+        2,
+        7,
+        6,
+        5,
+        10,
+        15
+      ],
+      "kills": [
+        {
+          "id": "dungeon-1:enemy:9:0",
+          "room": 9,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 10,
+          "total": 10,
+          "hp": 200,
+          "max": 200,
+          "ms": 7027.41666666666,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:4:0",
+          "room": 4,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 19,
+          "total": 19,
+          "hp": 200,
+          "max": 200,
+          "ms": 15042.096666666654,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:1:1",
+          "room": 1,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 28,
+          "total": 28,
+          "hp": 200,
+          "max": 200,
+          "ms": 36169.57666666667,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:1:0",
+          "room": 1,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 38,
+          "total": 38,
+          "hp": 200,
+          "max": 200,
+          "ms": 38559.47666666668,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 16.666666666666664,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "dungeon-1:hero": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        },
+        "npc:1": {
+          "name": "grok",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 550
+        }
+      },
+      "at": [
+        -5.385995017569016,
+        260,
+        "skeleton_king",
+        535.9152595829006,
+        2838.4594154601796
+      ],
+      "last": {
+        "x": 483.3898269447361,
+        "y": 2094.0330085889896,
+        "ms": 68986.6066666669
+      },
+      "gate": {
+        "level": 1,
+        "xp": 38,
+        "total": 38,
+        "hp": 200,
+        "max": 200,
+        "ms": 69663.23666666691,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 1,
+        "xp": 38,
+        "total": 38,
+        "hp": 200,
+        "max": 200,
+        "ms": 70463.22666666692,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 2340,
+        "equipped": []
+      },
+      "first": {
+        "level": 2,
+        "xp": 38,
+        "total": 138,
+        "hp": 260,
+        "max": 260,
+        "ms": 115178.09666666779,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 38,
+        "total": 138,
+        "hp": 260,
+        "max": 260,
+        "ms": 115194.75666666779,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          }
+        ]
+      }
+    }
+  ],
+  "six": [
+    {
+      "rooms": [
+        26,
+        27,
+        28,
+        22,
+        16,
+        10,
+        9,
+        8,
+        7,
+        6,
+        0
+      ],
+      "kills": [
+        {
+          "id": "dungeon-1:enemy:28:0",
+          "room": 28,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 6,
+          "total": 6,
+          "hp": 200,
+          "max": 200,
+          "ms": 12429.066666666655,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:16:0",
+          "room": 16,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 13,
+          "total": 13,
+          "hp": 200,
+          "max": 200,
+          "ms": 25116.89666666666,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:16:1",
+          "room": 16,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 19,
+          "total": 19,
+          "hp": 200,
+          "max": 200,
+          "ms": 25720.206666666658,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 471.9734892163522,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:7:0",
+          "room": 7,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 26,
+          "total": 26,
+          "hp": 200,
+          "max": 200,
+          "ms": 48644.28666666681,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 471.9734892163522,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:7:1",
+          "room": 7,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 32,
+          "total": 32,
+          "hp": 200,
+          "max": 200,
+          "ms": 49757.57666666683,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 471.9734892163522,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:7:2",
+          "room": 7,
+          "name": "zombie",
+          "level": 1,
+          "xp": 45,
+          "total": 45,
+          "hp": 200,
+          "max": 200,
+          "ms": 52217.46666666685,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 441.48509054920885,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 471.9734892163522,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 199.99999999999991,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "dungeon-1:hero": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        },
+        "npc:1": {
+          "name": "arthas",
+          "damage": 0,
+          "exploration": 69.26386321891539,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 475
+        },
+        "npc:2": {
+          "name": "vania",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 200
+        },
+        "npc:3": {
+          "name": "yue",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 200
+        },
+        "npc:4": {
+          "name": "grok",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 550
+        },
+        "npc:5": {
+          "name": "arthas",
+          "damage": 0,
+          "exploration": 3.0265107836477796,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 475
+        }
+      },
+      "at": [
+        -4.105709525915373,
+        260,
+        "skeleton_king",
+        705.3015151901648,
+        581.1177490060909
+      ],
+      "last": {
+        "x": 548.20963209813,
+        "y": 1162.7867965644045,
+        "ms": 61537.16666666685
+      },
+      "gate": {
+        "level": 1,
+        "xp": 45,
+        "total": 45,
+        "hp": 200,
+        "max": 200,
+        "ms": 62173.81666666688,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 441.48509054920885,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 471.9734892163522,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 1,
+        "xp": 45,
+        "total": 45,
+        "hp": 200,
+        "max": 200,
+        "ms": 62665.46666666687,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 441.48509054920885,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 471.9734892163522,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 4500,
+        "equipped": []
+      },
+      "first": {
+        "level": 2,
+        "xp": 45,
+        "total": 145,
+        "hp": 260,
+        "max": 260,
+        "ms": 92037.62666666732,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 45,
+        "total": 145,
+        "hp": 260,
+        "max": 260,
+        "ms": 92067.62666666732,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      }
+    },
+    {
+      "rooms": [
+        26,
+        25,
+        26,
+        27,
+        28,
+        22,
+        16,
+        10,
+        9,
+        8,
+        7,
+        6,
+        0
+      ],
+      "kills": [
+        {
+          "id": "dungeon-1:enemy:25:0",
+          "room": 25,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 7,
+          "total": 7,
+          "hp": 200,
+          "max": 200,
+          "ms": 5668.906666666661,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:28:0",
+          "room": 28,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 13,
+          "total": 13,
+          "hp": 200,
+          "max": 200,
+          "ms": 23698.286666666667,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 456.8228247290622,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:16:0",
+          "room": 16,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 20,
+          "total": 20,
+          "hp": 200,
+          "max": 200,
+          "ms": 36454.476666666684,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 456.8228247290622,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:16:1",
+          "room": 16,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 26,
+          "total": 26,
+          "hp": 200,
+          "max": 200,
+          "ms": 37181.07666666669,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 466.6419101478177,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 464.97060694689196,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:7:0",
+          "room": 7,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 33,
+          "total": 33,
+          "hp": 200,
+          "max": 200,
+          "ms": 60223.51666666649,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 466.6419101478177,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 550,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 464.97060694689196,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:7:1",
+          "room": 7,
+          "name": "skeleton",
+          "level": 1,
+          "xp": 39,
+          "total": 39,
+          "hp": 200,
+          "max": 200,
+          "ms": 63321.73666666647,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 466.6419101478177,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 468.81725672264844,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        },
+        {
+          "id": "dungeon-1:enemy:7:2",
+          "room": 7,
+          "name": "zombie",
+          "level": 1,
+          "xp": 52,
+          "total": 52,
+          "hp": 200,
+          "max": 200,
+          "ms": 63626.71666666647,
+          "party": [
+            {
+              "id": "dungeon-1:hero",
+              "name": "laherce",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:1",
+              "name": "arthas",
+              "hp": 466.6419101478177,
+              "max": 475,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:2",
+              "name": "vania",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:3",
+              "name": "yue",
+              "hp": 200,
+              "max": 200,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:4",
+              "name": "grok",
+              "hp": 468.81725672264844,
+              "max": 550,
+              "active": true,
+              "gear": []
+            },
+            {
+              "id": "npc:5",
+              "name": "arthas",
+              "hp": 475,
+              "max": 475,
+              "active": true,
+              "gear": []
+            }
+          ]
+        }
+      ],
+      "start": {
+        "level": 1,
+        "xp": 0,
+        "total": 0,
+        "hp": 200,
+        "max": 200,
+        "ms": 116.64666666666733,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "gear": [],
+      "damage": 0,
+      "combat": {
+        "dungeon-1:hero": {
+          "name": "laherce",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 260
+        },
+        "npc:1": {
+          "name": "arthas",
+          "damage": 0,
+          "exploration": 18.177175270937823,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 475
+        },
+        "npc:2": {
+          "name": "vania",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 200
+        },
+        "npc:3": {
+          "name": "yue",
+          "damage": 0,
+          "exploration": 0,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 200
+        },
+        "npc:4": {
+          "name": "grok",
+          "damage": 0,
+          "exploration": 90.82482859394378,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 512.7627476761373
+        },
+        "npc:5": {
+          "name": "arthas",
+          "damage": 0,
+          "exploration": 10.029393053108038,
+          "falls": 0,
+          "revivals": 0,
+          "active": true,
+          "hp": 475
+        }
+      },
+      "at": [
+        -2.817133334678367,
+        260,
+        "skeleton_king",
+        609.1507575950824,
+        531.8126624784574
+      ],
+      "last": {
+        "x": 548.4522727852521,
+        "y": 1162.422835533726,
+        "ms": 73146.32666666656
+      },
+      "gate": {
+        "level": 1,
+        "xp": 52,
+        "total": 52,
+        "hp": 200,
+        "max": 200,
+        "ms": 73762.96666666656,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 466.6419101478177,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 468.81725672264844,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "entry": {
+        "level": 1,
+        "xp": 52,
+        "total": 52,
+        "hp": 200,
+        "max": 200,
+        "ms": 73921.27666666656,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 466.6419101478177,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 468.81725672264844,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ],
+        "boss": 4500,
+        "equipped": []
+      },
+      "first": {
+        "level": 2,
+        "xp": 52,
+        "total": 152,
+        "hp": 260,
+        "max": 260,
+        "ms": 100828.55666666708,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 512.7627476761373,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      },
+      "result": {
+        "phase": "won",
+        "level": 2,
+        "xp": 52,
+        "total": 152,
+        "hp": 260,
+        "max": 260,
+        "ms": 100845.21666666708,
+        "party": [
+          {
+            "id": "dungeon-1:hero",
+            "name": "laherce",
+            "hp": 260,
+            "max": 260,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:1",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:2",
+            "name": "vania",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:3",
+            "name": "yue",
+            "hp": 200,
+            "max": 200,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:4",
+            "name": "grok",
+            "hp": 550,
+            "max": 550,
+            "active": true,
+            "gear": []
+          },
+          {
+            "id": "npc:5",
+            "name": "arthas",
+            "hp": 475,
+            "max": 475,
+            "active": true,
+            "gear": []
+          }
+        ]
+      }
+    }
+  ]
+}

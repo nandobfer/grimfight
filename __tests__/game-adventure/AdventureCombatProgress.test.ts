@@ -21,7 +21,10 @@ import { AdventureEquipment, stats, projectStats } from "../../src/game/systems/
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { DISENGAGE_MS } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
-import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
+import { composition, rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
+import { STERAK_THRESHOLD } from "../../src/game/systems/Items/completed/Sterak"
+import { RNG } from "../../src/game/tools/RNG"
+import { heroFactor } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
 import { AdventureExperience, requirement } from "../../src/game/systems/Adventure/Expedition/AdventureExperience"
 
@@ -50,6 +53,29 @@ function setup(keys: string[]) {
     return { u, v, gear, state, list, advance }
 }
 
+it("Noble conserva o ouro do andar antes e depois da evolução por XP", () => {
+    const { u, v, gear } = setup([])
+    const npc = CharacterRegistry.create("arthas", u.scene, "npc:1")
+    const gold = vi.fn()
+    Object.assign(u.scene, { floor: 1, addPlayerGold: gold })
+    const noble = composition([u.name, npc.name]).find((t) => t.name === "Noble")!
+    const team = { activeTraits: [noble], getChildren: () => [u, npc] }
+    const chance = vi.spyOn(RNG, "chance").mockReturnValue(0)
+    try {
+        for (const level of [1, 2, 3]) {
+            u.setAdventureLevel(level, heroFactor(level))
+            for (const unit of [u, npc]) {
+                Object.assign(unit, { team })
+                gear.rebuild(unit)
+                unit.emit("kill", v)
+            }
+        }
+        expect(gold.mock.calls).toEqual([[2], [1], [2], [1], [2], [1]])
+    } finally {
+        chance.mockRestore()
+    }
+})
+
 it("atualiza a formação já aberta ao evoluir, preservando conjuração, recursos, acúmulos e caído", () => {
     const { u, v, gear, state, advance } = setup(["archangelstaff", "guinsoo", "sterak"])
     const xp = new AdventureExperience({ level: 1, xp: requirement(1) - 1, total: requirement(1) - 1 })
@@ -72,8 +98,14 @@ it("atualiza a formação já aberta ao evoluir, preservando conjuração, recur
     advance(DISENGAGE_MS / 2)
     u.emit("afterAttack", v)
     u.casting = true
-    u.health = u.maxHealth / 3
-    u.shield = 17
+    const sterak = [...u.items].find((i) => i.key === "sterak")!
+    const shieldGains = vi.spyOn(u, "gainShield")
+    expect(u.health / u.maxHealth).toBeGreaterThan(STERAK_THRESHOLD)
+    u.takeDamage(u.health - (u.maxHealth * STERAK_THRESHOLD) / 2, v, "true")
+    const shield = u.shield,
+        fraction = u.health / u.maxHealth
+    expect(shield).toBeGreaterThan(0)
+    expect(sterak.expedition!.spent).toBe(true)
     u.mana = u.maxMana / 2
     v.active = false
     Object.assign(v, { team: { activeTraits: [] } })
@@ -81,7 +113,6 @@ it("atualiza a formação já aberta ao evoluir, preservando conjuração, recur
     const items = [...u.items],
         mana = u.mana,
         max = u.maxHealth
-    items[0].expedition!.spent = true
     const progress = () => items.map((i) => [i.expedition!.elapsed, i.expedition!.hits, i.expedition!.spent])
     const before = progress()
     party.tick()
@@ -90,15 +121,22 @@ it("atualiza a formação já aberta ao evoluir, preservando conjuração, recur
     party.flushExperience()
     expect(party.view?.rows.map((r) => r.level)).toEqual([xp.progress.level, xp.progress.level])
     expect(u.maxHealth).toBeGreaterThan(max)
-    expect(u.health / u.maxHealth).toBeCloseTo(1 / 3)
+    expect(u.health / u.maxHealth).toBeCloseTo(fraction)
     expect(u.casting).toBe(true)
     expect(u.mana).toBe(mana)
-    expect(u.shield).toBe(17)
+    expect(u.shield).toBe(shield)
     expect(v.active).toBe(false)
     expect(v.health).toBe(0)
     expect([...u.items].every((item, i) => item === items[i])).toBe(true)
     expect(progress()).toEqual(before)
     expect(changed).toHaveBeenCalledOnce()
+    v.active = true
+    const hp = u.health
+    u.takeDamage(shield + hp / 2, v, "true")
+    expect(u.health).toBeLessThan(hp)
+    expect(u.shield).toBe(0)
+    expect(shieldGains).toHaveBeenCalledOnce()
+    expect(sterak.expedition!.spent).toBe(true)
 })
 
 it.each([true, false, "received-only"] as const)("registra dano hostil mesmo sob escudo com emissão %s", (mode) => {

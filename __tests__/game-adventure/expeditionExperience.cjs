@@ -37,15 +37,35 @@ async function pilot(explore) {
         const branches = [...new Set(sources.map(roomOf))].filter((id) => !direct.includes(id))
         branches.sort((a, b) => route(start, a).length - route(start, b).length)
         for (const id of branches.slice(0, explore)) {
-            visit(id)
-            visit(start)
+            const via = route(id, start).reverse()
+            for (const room of via.slice(1)) visit(room)
+            const junction = via.findLast((room) => direct.includes(room))
+            visit(junction)
+            if (junction !== start) continue
             // Leave the side corridor before turning towards the southern doorway.
             points.push({ x: h.x, y: h.y })
         }
     }
     visit(end)
-    const progress = () => ({ ...s.formation.experience.progress, hp: h.health, max: h.maxHealth, ms: s.combatClock.nowMs })
+    const party = () =>
+        [...s.formation.humans, ...s.formation.npc.values()].map(({ unit: u }) => ({
+            id: u.id,
+            name: u.name,
+            hp: u.health,
+            max: u.maxHealth,
+            active: u.active,
+            gear: [...u.items].map((i) => i.key),
+        }))
+    const progress = () => ({
+        ...s.formation.experience.progress,
+        hp: h.health,
+        max: h.maxHealth,
+        ms: s.combatClock.nowMs,
+        party: party(),
+    })
     const data = (window.journey = { rooms, kills, start: progress(), gear: ec.wallet.equipped, damage: 0 })
+    data.combat = {}
+    const guest = !s.economy.authority
     const dist = (p) => Math.hypot(p.x - h.x, p.y - h.y)
     const key = (code, on) => window.dispatchEvent(new KeyboardEvent(on ? "keydown" : "keyup", { code }))
     let lastHP,
@@ -57,6 +77,15 @@ async function pilot(explore) {
         const e = s.expedition,
             phase = e.flow.phase,
             near = s.geometry.interaction.near
+        if (!guest && (phase === "explore" || phase === "battle"))
+            for (const u of party()) {
+                const metric = (data.combat[u.id] ??= { name: u.name, damage: 0, exploration: 0, falls: 0, revivals: 0 })
+                if (metric.active && !u.active) metric.falls++
+                if (metric.active === false && u.active) metric.revivals++
+                if (metric.hp > u.hp) metric[phase === "battle" ? "damage" : "exploration"] += metric.hp - Math.max(0, u.hp)
+                metric.active = u.active
+                metric.hp = u.hp
+            }
         for (const u of sources)
             if (!u.active && !kills.some((k) => k.id === u.id)) kills.push({ id: u.id, room: roomOf(u), name: u.name, ...progress() })
         if (h.level > 1) data.first ??= progress()
@@ -66,7 +95,7 @@ async function pilot(explore) {
             if (lastHP > h.health) data.damage += lastHP - h.health
             lastHP = h.health
             target = e.king
-            const strike = e.boss.strike,
+            const strike = guest ? e.view?.strike : e.boss.strike,
                 c = e.center
             data.at = [target.health, h.health, h.target?.name, h.x, h.y]
             if (!strike || previous !== strike.kind) dest = undefined
@@ -77,24 +106,48 @@ async function pilot(explore) {
                     .sort((a, b) => dist(a) - dist(b))[0]
             goal = strike ? dest : dist(target) > h.calculateAttackRange() * 0.8 ? target : null
         } else if (phase === "explore") {
-            if (near?.bounds.gate) data.gate ??= progress()
-            else if (near && s.geometry.doors.includes(near) && near.available()) {
-                key("KeyE", true)
-                key("KeyE", false)
+            // The second player guards the entrance until both accept the gate vote.
+            if (!guest) {
+                if (near?.bounds.gate) data.gate ??= progress()
+                else if (near && s.geometry.doors.includes(near) && near.available()) {
+                    key("KeyE", true)
+                    key("KeyE", false)
+                }
+                while (points[index] && dist(points[index]) < 16) index++
+                target = sources.filter((u) => u.active && u.visible && s.sight.sees(h, u)).sort((a, b) => dist(a) - dist(b))[0]
+                if (!data.gate && (!target || dist(target) > h.calculateAttackRange() * 0.88)) goal = points[index]
+                if (target && h.attackRange > 1 && dist(target) < 165 && target.attackRange <= 1) {
+                    const back = points
+                        .slice(0, index)
+                        .reverse()
+                        .find((p) => dist(p) > 32)
+                    if (back) goal = back
+                    if (s.settings.size === "small") goal = { x: h.x + (h.x - target.x), y: h.y + (h.y - target.y) }
+                }
+                const gate = e.gate.bounds
+                const door = s.geometry.doors.find((d) => !d.bounds.gate && d.available() && s.geometry.interaction.eligible(h, d))
+                if (!target && door) target = { x: door.bounds.x + door.bounds.width / 2, y: door.bounds.y + door.bounds.height / 2 }
+                if (window.aimRecruit && s.formation.recruit.available()) target = s.formation.recruit
+                else if (!target && near === s.formation.recruit) target = { x: gate.x + gate.width / 2, y: gate.y + gate.height / 2 }
+                data.at = [
+                    index,
+                    Math.round(h.x),
+                    Math.round(h.y),
+                    target?.name,
+                    h.health,
+                    h.attackRange,
+                    goal,
+                    near?.label,
+                    ec.panel?.type,
+                ]
+                if (goal && !target && !data.gate) {
+                    if (!data.last || dist(data.last) > 10) data.last = { x: h.x, y: h.y, ms: s.combatClock.nowMs }
+                    else if (s.combatClock.nowMs - data.last.ms > 1300) {
+                        const t = (s.combatClock.nowMs - data.last.ms) % 1800
+                        if (t < 500) goal = { x: 2 * h.x - goal.x, y: 2 * h.y - goal.y }
+                    }
+                }
             }
-            while (points[index] && dist(points[index]) < 16) index++
-            target = sources.filter((u) => u.active && u.visible && s.sight.sees(h, u)).sort((a, b) => dist(a) - dist(b))[0]
-            if (!data.gate && (!target || dist(target) > h.calculateAttackRange() * 0.88)) goal = points[index]
-            if (target && h.attackRange > 1 && dist(target) < 125 && target.attackRange <= 1) {
-                const back = points
-                    .slice(0, index)
-                    .reverse()
-                    .find((p) => dist(p) > 32)
-                if (back) goal = back
-            }
-            const gate = e.gate.bounds
-            if (!target && near === s.formation.recruit) target = { x: gate.x + gate.width / 2, y: gate.y + gate.height / 2 }
-            data.at = [index, Math.round(h.x), Math.round(h.y), target?.name, h.health, h.attackRange, goal]
         } else if (!data.result) {
             if (lastHP && phase === "lost") data.damage += lastHP
             data.result = { phase, ...progress() }

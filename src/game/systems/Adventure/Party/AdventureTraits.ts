@@ -1,14 +1,21 @@
 import { TraitsRegistry } from "../../Traits/TraitsRegistry"
+import { NobleTrait } from "../../Traits/NobleTrait"
+import type { Trait } from "../../Traits/Trait"
 import type { Character } from "../../../creature/character/Character"
 import type { PlayerTeam } from "../../../creature/character/PlayerTeam"
 import type { AdventureEquipment } from "../Economy/AdventureEquipment"
 
 export const memberships = TraitsRegistry.entries().map(({ name, entry }) => ({ name, comp: entry.comp }))
-export function composition(names: string[]) {
+export function composition(names: string[]): Trait[] {
     return memberships
         .filter((t) => names.some((n) => t.comp.includes(n)))
         .map(({ name, comp }) => {
             const t = TraitsRegistry.create(name)
+            if (t instanceof NobleTrait) {
+                // Preserve the pre-XP payout for both heroes and recruits.
+                t.reward = (u) => u.scene.floor + (u.id.startsWith("npc:") ? 0 : 1)
+                t.description = "Ao abater, Nobres têm {0} de chance de dar ouro ao grupo: o andar atual para companheiros e um a mais para heróis."
+            }
             t.activeComp = new Set(names.filter((n) => comp.includes(n)))
             t.getActiveStage()
             return t

@@ -69,7 +69,7 @@ async function party(t, name, coop = false, hero) {
         const b = await open("#aventura=" + (await a.getByTestId("room").innerText()))
         pages.push(b)
         await wait(b, () => document.body.innerText.includes("J2"))
-        await click(b, /Laherce/i)
+        await click(b, hero?.toLowerCase() === 'laherce' ? /Megumin/i : /Laherce/i)
         await click(b, /Estou pronto/i)
         if (coop === 3) {
             const c = await open("#aventura=" + (await a.getByTestId("room").innerText()))
