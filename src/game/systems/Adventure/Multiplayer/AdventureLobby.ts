@@ -1,7 +1,7 @@
 import { pilots, type Pilot, type AdventureCommand } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
-export const version = "adventure-3:dark-1:pilots-1:economy-2:party-1:expedition-1"
+export const version = "adventure-3:dark-1:pilots-1:economy-2:party-1:expedition-2"
 export const reservedMs = 30000
 export const messages = {
     full: "A sala já possui três jogadores.",
@@ -43,6 +43,8 @@ export function commandValid(c: AdventureCommand, id: string, attempt: string) {
 }
 // D1/D4 (19/12/2026): three exclusive seats; readiness belongs to one configuration.
 export class AdventureLobby {
+    // Actor indices remain fixed until the next attempt, even after a permanent departure.
+    actors?: Pick<Member, "id" | "slot" | "hero">[]
     expedition?: string
     shared = false
     members: Member[] = [{ id: "host", slot: 1, hero: "maximus", ready: true, online: true }]

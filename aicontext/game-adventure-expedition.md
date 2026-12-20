@@ -8,4 +8,6 @@ O humano caído mantém a carteira. Um aliado vivo inicia a interação no marca
 
 `AdventurePersistence` valida a estrutura, a versão da geração, os integrantes e as carteiras A05 antes de substituir o checkpoint. A revisão lida deve coincidir com a que originou a partida. A vitória ainda pertence ao andar atual até a gravação da descida. A retomada reconstrói a entrada do andar confirmado e os efeitos transitórios. Os assentos de heróis exclusivos permanecem no `AdventureRoster` mesmo quando o convidado está ausente. Os IDs de rede valem para a sessão atual. A credencial de retorno é individual; a recuperação sem ela exige autorização do anfitrião.
 
+A sessão relê o ID e a revisão ao retomar e ao iniciar a partida. Uma falha antes da partida descarta o lobby e a formação em memória juntos. Cada tentativa fixa a ordem dos atores para reconexão; a presença continua definida pelo lobby atual. Carteiras, credenciais e recrutadores usam o assento do lobby mesmo quando dois personagens compartilham controles. O resultado inclui a vitória do andar mesmo se o grupo cair antes de descer.
+
 As prévias usam chaves distintas da partida comum. As chaves da Torre não participam desse fluxo. A interface publica intenções de voto e de prévia pelo EventBus e recebe o estado em `adventure-view`.

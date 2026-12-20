@@ -43,6 +43,17 @@ export function readLobby(input: unknown, attempt: string, id: string) {
             return
         lobby.members.push(m)
     }
+    if (attempt) {
+        const actors = l.actors
+        if (!Array.isArray(actors) || actors.length > 3 || actors[0]?.id !== "host") return
+        for (const a of actors) {
+            if (!a?.hero || !pilots.includes(a.hero) || typeof a.id !== "string" ||
+                (a.id !== "host" && !/^[a-f0-9]{24}$/.test(a.id)) || !Number.isInteger(a.slot) || a.slot < 1 || a.slot > 3 ||
+                actors.some(b => b !== a && (b?.id === a.id || b?.slot === a.slot || b?.hero === a.hero))) return
+        }
+        if (lobby.members.some(m => !actors.some(a => a.id === m.id && a.slot === m.slot && a.hero === m.hero))) return
+        lobby.actors = actors
+    }
     lobby.config = l.config
     lobby.seed = l.seed
     lobby.revision = l.revision

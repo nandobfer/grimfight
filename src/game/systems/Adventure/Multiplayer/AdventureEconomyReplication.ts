@@ -78,7 +78,7 @@ export class AdventureEconomyReplication {
                 party.map((p) => p.encounter.playerId),
                 roster && {
                     version: 1,
-                    players: party.map((p) => ({ ...structuredClone(roster.seat(p.pilot).wallet), playerId: p.encounter.playerId })),
+                    players: party.map((p) => ({ ...structuredClone(roster.seat(p.seat).wallet), playerId: p.encounter.playerId })),
                 },
             )
             for (const seat of roster?.seats ?? []) this.authority.reserve(seat.wallet)
@@ -258,7 +258,7 @@ export class AdventureEconomyReplication {
             a = this.authority
         if (a) {
             if (removed && this.roster && a.players.has(id))
-                this.roster.seat(p.pilot).wallet = { ...structuredClone(a.players.get(id)!), playerId: p.pilot }
+                this.roster.seat(p.seat).wallet = { ...structuredClone(a.players.get(id)!), playerId: p.seat }
             if (removed && a.players.delete(id)) {
                 this.gear.sync(p.unit, [])
                 a.revision++

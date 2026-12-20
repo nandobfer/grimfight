@@ -12,7 +12,6 @@ import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
-    const [s] = useState(() => new AdventureSession(start))
     const [checkpoint, setCheckpoint] = useState(() => {
         try {
             return new AdventurePersistence(ItemRegistry).read()
@@ -20,6 +19,15 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
             return "invalid" as const
         }
     })
+    const [s] = useState(() => new AdventureSession(start, () => {
+        try {
+            const current = new AdventurePersistence(ItemRegistry).read()
+            setCheckpoint(current)
+            return current
+        } catch {
+            setCheckpoint("invalid")
+        }
+    }))
     function begin() {
         if (checkpoint && !s.roster.saved) {
             if (!confirm("Nova aventura apagará a expedição anterior. Continuar?")) return
@@ -105,10 +113,10 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                             {[...checkpoint.seats.map((p) => p.hero), ...checkpoint.members.map((m) => m.name)].join(" · ")}
                         </small>
                         <Stack direction="row">
-                            <Button disabled={s.busy} onClick={() => s.resume(structuredClone(checkpoint), true)}>
+                            <Button disabled={s.busy} onClick={() => s.resume(checkpoint, true)}>
                                 Continuar sozinho
                             </Button>
-                            <Button disabled={!online || s.busy} onClick={() => s.resume(structuredClone(checkpoint), false)}>
+                            <Button disabled={!online || s.busy} onClick={() => s.resume(checkpoint, false)}>
                                 Reunir grupo
                             </Button>
                         </Stack>

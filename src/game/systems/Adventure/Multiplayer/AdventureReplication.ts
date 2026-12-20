@@ -25,6 +25,7 @@ export class Participant {
         readonly pilot: Pilot,
         readonly encounter: AdventureEncounter,
         sight: DungeonVisibility,
+        readonly seat: Pilot,
     ) {
         this.controller = new AdventureController(unit, encounter, sight.geo)
         unit.control = this.controller
@@ -144,6 +145,7 @@ export class AdventureReplication {
         // Companions arrive with the first reliable economy snapshot, after this barrier.
         for (const c of JSON.stringify([this.session.lobby.config, map.doors, this.actors.slice(0, this.base).map((a) => [a.name, a.x, a.y])]))
             hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
+        this.prune()
         this.session.spawned(String(hash))
     }
     private prune() {

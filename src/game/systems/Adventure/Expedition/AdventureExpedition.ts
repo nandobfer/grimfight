@@ -1,5 +1,9 @@
 export type Phase = "explore" | "battle" | "won" | "loading" | "lost"
 export class AdventureExpedition {
+    private cleared = false
+    bossesDefeated(floor: number) {
+        return floor - 1 + Number(this.cleared)
+    }
     phase: Phase = "explore"
     revision = 0
     vote?: { all: string[]; ready: string[]; until: number; composition: string }
@@ -33,6 +37,7 @@ export class AdventureExpedition {
             return "lost"
         }
         if (this.phase === "battle" && !kingAlive) {
+            this.cleared = true
             this.phase = "won"
             this.revision++
             return "won"

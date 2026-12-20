@@ -5,6 +5,7 @@ import { heroFactor, scaleEnemy } from "../../src/game/systems/Adventure/Expedit
 import { AdventureBoss, hit } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
 import { advanceParty } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
 import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+import { readLobby } from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
 import type { Creature } from "../../src/game/creature/Creature"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { generate } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
@@ -13,12 +14,100 @@ import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/Adven
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
 const config = { floor: 2, seed: 42, size: "medium", theme: "dark-dungeon" } as const
 describe("Dark Dungeon", () => {
+    it.each([true, false])("recusa checkpoint encerrado em outra aba (solo=%s)", (solo) => {
+        const db = new Map<string, string>()
+        const storage = new AdventurePersistence(catalog, {
+            getItem: (k) => db.get(k) ?? null,
+            setItem: (k, v) => db.set(k, v),
+            removeItem: (k) => db.delete(k),
+        })
+        const roster = new AdventureRoster()
+        roster.seat("megumin")
+        storage.write(undefined, roster.snapshot(config, []))
+        const menu = storage.read()!
+        const launch = vi.fn(),
+            session = new AdventureSession(launch, () => storage.read())
+        const connect = vi.spyOn(session, "connect").mockImplementation(() => {})
+        storage.write(menu)
+        session.resume(menu, solo)
+        expect(connect).not.toHaveBeenCalled()
+        expect(launch).not.toHaveBeenCalled()
+        expect(session.roster.saved).toBeUndefined()
+    })
+    it.each(["derrota", "revisão", "troca", "falha"])("protege a retomada durante a espera no lobby: %s", (reason) => {
+        const roster = new AdventureRoster()
+        roster.seat("megumin")
+        const save = roster.snapshot({ ...config, floor: 3 }, [{ serial: 1, name: "vania", owner: "megumin" }])
+        const read = vi.fn((): typeof save | undefined => structuredClone(save))
+        const launch = vi.fn(),
+            session = new AdventureSession(launch, read)
+        vi.spyOn(session, "connect").mockImplementation(() => {})
+        session.resume(save, false)
+        expect(session.roster.saved).toEqual(save)
+        if (reason === "falha") {
+            session["stop"]("Falha de conexão")
+            expect(session.roster.saved).toBeUndefined()
+            session.start()
+            expect(launch).toHaveBeenCalledWith({ kind: "adventure", hero: "maximus", config: session.lobby.config })
+            expect(read()).toEqual(save)
+            return
+        }
+        const guest = "a".repeat(24)
+        session.lobby.add(guest)
+        session.lobby.choose(guest, "laherce")
+        session.lobby.ready(guest, session.lobby.revision, true)
+        expect(session.lobby.canStart).toBe(true)
+        read.mockReturnValue(
+            reason === "derrota" ? undefined : reason === "troca" ? { ...save, id: "B".repeat(32) } : { ...save, revision: save.revision + 1 },
+        )
+        session.start()
+        expect(launch).not.toHaveBeenCalled()
+        expect(session.roster.saved).toBeUndefined()
+    })
+    it("preserva os índices do andar quando J2 recebe start depois da saída de J3", () => {
+        const session = new AdventureSession(vi.fn()),
+            j2 = "2".repeat(24),
+            j3 = "3".repeat(24)
+        const l = session.lobby
+        l.add(j2)
+        l.add(j3)
+        l.choose(j2, "laherce")
+        l.choose(j3, "megumin")
+        session.restart()
+        try {
+            const signature = (actors: typeof l.actors) => String(actors!.map((a) => a.slot).join(""))
+            const initial = signature(l.actors)
+            session["remove"](j2, false)
+            session.spawned(initial)
+            session["remove"](j3, true)
+            l.find(j2)!.online = true
+            const received = readLobby(structuredClone(l), l.attempt, j2)!
+            expect(received.find(j3)).toBeUndefined()
+            expect(received.actors?.map((a) => a.id)).toEqual(["host", j2, j3])
+            session.onPacket = vi.fn()
+            session["receive"](j2, { kind: "loaded", attempt: l.attempt, room: "", v: "", data: signature(received.actors) }, false)
+            expect(session.onPacket).toHaveBeenCalledWith("host", expect.objectContaining({ kind: "sync", data: j2 }), false)
+            session.restart()
+            expect(l.actors?.map((a) => a.id)).toEqual(["host", j2])
+        } finally {
+            session.close()
+        }
+    })
+    it("conta o chefe vencido mesmo após derrota antes de descer", () => {
+        const flow = new AdventureExpedition()
+        flow.phase = "battle"
+        expect(flow.bossesDefeated(3)).toBe(2)
+        flow.resolve(true, false)
+        flow.resolve(false, false)
+        expect(flow.phase).toBe("lost")
+        expect(flow.bossesDefeated(3)).toBe(3)
+    })
     it("reúne os convidados em ordem invertida, exigindo credencial ou autorização", () => {
         const roster = new AdventureRoster()
         roster.seat("maximus")
         const second = roster.seat("laherce"),
             third = roster.seat("megumin")
-        const s = new AdventureSession(vi.fn())
+        const s = new AdventureSession(vi.fn(), () => roster.snapshot(config, []))
         vi.spyOn(s, "connect").mockImplementation(async () => {})
         s.resume(roster.snapshot(config, []), false)
         const a = "1".repeat(24),
@@ -128,7 +217,7 @@ describe("Dark Dungeon", () => {
     })
     it("retoma sozinho sem perder o herói, os itens ou a credencial do convidado", () => {
         const launch = vi.fn(),
-            session = new AdventureSession(launch),
+            session = new AdventureSession(launch, () => structuredClone(save)),
             roster = new AdventureRoster()
         roster.seat("megumin")
         roster.seat("laherce").wallet.gold = 60

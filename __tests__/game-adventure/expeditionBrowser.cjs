@@ -86,6 +86,14 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             )
         }
         await p.reload({ waitUntil: "domcontentloaded" })
+        const observeHost = async (page) =>
+            page.evaluate(async () => {
+                const { EventBus } = await import("/src/game/tools/EventBus.ts")
+                EventBus.once("game-ready", (scene) => {
+                    window.hostUnit = scene.party.find((member) => member.encounter.playerId === "host").unit
+                })
+            })
+        if (q) await observeHost(p)
         await click(p, "Jogar")
         await click(p, "Aventura")
         if (q) {
@@ -94,6 +102,7 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await q.goto("about:blank")
             await q.goto(process.env.PREVIEW_URL + "/?preview=expedition#aventura=" + room, { waitUntil: "domcontentloaded" })
             await wait(q, () => document.body.innerText.includes("J2"))
+            await observeHost(q)
             await click(q, /Laherce/i)
             await click(q, /Estou pronto/i)
             await click(p, /Iniciar aventura/i)
@@ -112,10 +121,9 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             .waitFor({ timeout: 60000 })
         await click(p, /Queda/i)
         if (q) {
-            await q
-                .getByText(/E · Reanimar/i)
-                .waitFor({ timeout: 750 })
-                .catch(() => {})
+            const clients = [p, q]
+            await Promise.all(clients.map((page) => wait(page, () => !hostUnit.active && hostUnit.health <= 0)))
+            await wait(q, () => hostUnit.scene.geometry.interaction.near?.label.startsWith("Reanimar"))
             await q.keyboard.press("e")
             await q
                 .getByText(/Reanimando/i)
@@ -125,6 +133,16 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
                 .getByText(/Reanimando/i)
                 .first()
                 .waitFor({ state: "hidden" })
+            await Promise.all(clients.map((page) => wait(page, () => hostUnit.active && hostUnit.health > 0)))
+            const before = await Promise.all(clients.map((page) => page.evaluate(() => hostUnit.y)))
+            await p.keyboard.down("s")
+            try {
+                await Promise.all(
+                    clients.map((page, i) => wait(page, (y) => hostUnit.active && hostUnit.health > 0 && hostUnit.y > y + 12, before[i])),
+                )
+            } finally {
+                await p.keyboard.up("s")
+            }
             await click(p, /Queda/i)
             await click(p, /Queda/i)
         }

@@ -8,8 +8,19 @@ import { pilots } from "../AdventureTypes"
 export class AdventureSession {
     lobby = new AdventureLobby()
     roster = new AdventureRoster()
-    resume(save: Save, solo: boolean) {
+    private current(expected: Save) {
+        try {
+            const saved = this.readCheckpoint?.()
+            if (saved && saved.id === expected.id && saved.revision === expected.revision) return structuredClone(saved)
+        } catch {
+            // Unavailable or invalid storage also prevents resuming an old snapshot.
+        }
+        this.stop("O checkpoint mudou ou está indisponível. Confira a expedição antes de continuar.")
+    }
+    resume(expected: Save, solo: boolean) {
         if (!this.host || this.net || this.active) return
+        const save = this.current(expected)
+        if (!save) return
         this.roster = new AdventureRoster(save)
         this.lobby.expedition = save.id
         this.lobby.config = { ...save.config }
@@ -36,7 +47,7 @@ export class AdventureSession {
     private loaded = new Map<string, string>()
     private started = false
     private accepted = false
-    constructor(private launch: (request: Launch) => void) {}
+    constructor(private launch: (request: Launch) => void, private readCheckpoint?: () => Save | undefined) {}
     get host() {
         return this.id === "host"
     }
@@ -254,11 +265,19 @@ export class AdventureSession {
     }
     start() {
         if (!this.host || !this.lobby.canStart) return
-        const saved = this.roster.saved
+        const expected = this.roster.saved
+        const saved = expected && this.current(expected)
+        if (expected && !saved) return
+        const needsDismissal = saved && saved.members.length + this.lobby.members.length > 6
         while (saved && saved.members.length + this.lobby.members.length > 6) {
             const index = Number(prompt("Escolha o NPC a dispensar: " + saved.members.map((m, i) => `${i + 1}. ${m.name}`).join(", "))) - 1
             if (!saved.members[index]) return
             saved.members.splice(index, 1)
+        }
+        if (saved) {
+            // A different tab can finish the expedition while the dismissal prompt is open.
+            if (needsDismissal && !this.current(saved)) return
+            this.roster = new AdventureRoster(saved)
         }
         if (!this.lobby.seed) this.lobby.config.seed = crypto.getRandomValues(new Uint32Array(1))[0]
         if (this.lobby.members.length === 1) {
@@ -284,6 +303,7 @@ export class AdventureSession {
             this.started = false
             this.suspended = false
             this.lobby.attempt = nonce()
+            this.lobby.actors = this.lobby.members.map(({ id, slot, hero }) => ({ id, slot, hero }))
             this.send("start", this.lobby)
         }
     }
@@ -333,6 +353,7 @@ export class AdventureSession {
         if (this.active) this.exit(message)
         else {
             this.lobby = new AdventureLobby()
+            this.roster = new AdventureRoster()
             this.changed()
         }
     }

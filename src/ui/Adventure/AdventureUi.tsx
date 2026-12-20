@@ -213,7 +213,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                             <Typography>Inimigos restantes: {remaining}</Typography>
                             {phase === "defeat" && (
                                 <Typography>
-                                    Andar {view.config.floor} · Chefes derrotados: {view.config.floor - 1 + Number(e?.phase === "won")} ·{" "}
+                                    Andar {view.config.floor} · Chefes derrotados: {e?.bossesDefeated ?? view.config.floor - 1} ·{" "}
                                     {view.formation?.rows.map((r) => r.name).join(", ")}
                                 </Typography>
                             )}

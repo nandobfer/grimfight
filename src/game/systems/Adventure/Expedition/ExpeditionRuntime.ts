@@ -19,6 +19,7 @@ import { scaleEnemy } from "./AdventureBalance"
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
 export type ExpeditionView = {
+    bossesDefeated: number
     phase: Phase
     revision: number
     ready?: string[]
@@ -282,14 +283,14 @@ export class ExpeditionRuntime {
             generate(config)
             for (const p of this.party.humans) {
                 const wallet = this.economy.authority!.players.get(p.encounter.playerId)!
-                this.roster.seat(p.pilot).wallet = { ...wallet, playerId: p.pilot }
+                this.roster.seat(p.seat).wallet = { ...wallet, playerId: p.seat }
             }
             const saved = this.roster.snapshot(
                 config,
                 this.party.snapshot().members.map(({ name, serial, owner }) => ({
                     name,
                     serial,
-                    owner: this.party.people.find((p) => p.encounter.playerId === owner)?.pilot ?? (owner as Pilot),
+                    owner: this.party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
                 })),
             )
             new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
@@ -393,6 +394,7 @@ export class ExpeditionRuntime {
             s = this.boss.strike,
             ch = this.channels.values().next().value
         const view: ExpeditionView = {
+            bossesDefeated: f.bossesDefeated(this.config.floor),
             phase: f.phase,
             revision: f.revision,
             ready: f.vote?.ready.slice(),
@@ -429,6 +431,7 @@ export class ExpeditionRuntime {
         for (const ch of this.channels.values()) ch.cancel()
         this.boss.strike = undefined
         this.markers.clear()
+        if (this.economy.authority) this.sync()
         if (this.economy.authority && this.roster.saved) {
             try {
                 new AdventurePersistence(ItemRegistry).write(this.roster.saved)

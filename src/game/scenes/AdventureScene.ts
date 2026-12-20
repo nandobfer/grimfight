@@ -153,14 +153,14 @@ export class AdventureScene extends Game {
         this.playerTeam = new PlayerTeam(this, true)
         this.enemyTeam = new EnemyTeam(this, true)
         this.configurePhysics()
-        for (const m of session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
+        for (const m of session?.lobby.actors ?? session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
             const encounter = m.id === this.encounter.playerId ? this.encounter : new AdventureEncounter(this.encounter.id, m.id)
             const name = session?.lobby.shared ? ["laherce", "vania", "megumin"][m.slot - 1] : m.hero!
             const u = CharacterRegistry.create(name, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
             this.playerTeam.addCombatant(u)
             u.setAdventureLevel(this.floor + 1, heroFactor(this.floor + 1))
             this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
-            const p = new Participant(u, name === "vania" ? "laherce" : (name as Pilot), encounter, this.sight)
+            const p = new Participant(u, name === "vania" ? "laherce" : (name as Pilot), encounter, this.sight, m.hero!)
             this.party.push(p)
             this.living.push(u)
             if (encounter === this.encounter) {
@@ -242,7 +242,7 @@ export class AdventureScene extends Game {
             this.formation.restore(
                 this.roster.saved.members.map((m) => ({
                     ...m,
-                    owner: this.party.find((p) => p.pilot === m.owner)?.encounter.playerId ?? m.owner,
+                    owner: this.party.find((p) => p.seat === m.owner)?.encounter.playerId ?? m.owner,
                 })),
             )
             if (!session) this.economy.sync()
