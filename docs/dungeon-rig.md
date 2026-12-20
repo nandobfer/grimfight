@@ -2,9 +2,13 @@
 
 Em **Jogar → Aventura**, escolha um tamanho e informe uma seed para repetir uma planta. A geração v1 usa lajes de 64 px. Em **Pausa → Inspecionar planta**, consulte a distância ortogonal até o portão, altere os parâmetros e aplique a seed para reiniciar. O círculo azul marca o herói. As espadas marcam a antessala e a coroa identifica a sala vazia além do portão. O salto de inspeção usa uma posição livre na área escolhida.
 
+## Exploração
+
+Durante a exploração, a luz acompanha o herói e a névoa cobre o que ele ainda não viu. O minimapa mantém o norte para cima. A seta dourada indica sua direção, pontos vermelhos indicam inimigos à vista e o cobre marca portas fechadas. Uma passagem aberta fica marcada em verde. A descoberta dura até reiniciar. Para despistar uma patrulha, passe por uma esquina e continue andando enquanto os monstros investigam a última posição conhecida.
+
 ## Produção de arte
 
-Edite `assets-src/arenas/dark-dungeon/adventure.ts`. `pnpm atlas:arenas` gera a página `dark-dungeon-adventure` e o inventário de GRI-109. Confira com `pnpm atlas:arenas --check` e `pnpm previews:arenas --check`. O complemento é carregado apenas na Aventura. Os quadros das portas mostram as duas folhas deslizando até os batentes; o sufixo `v` indica passagem no sentido leste-oeste. As máscaras de parede usam os bits norte, leste, sul e oeste em ordem crescente, indicando os lados voltados ao piso.
+Edite `assets-src/arenas/dark-dungeon/adventure.ts`. `pnpm atlas:arenas` gera a página `dark-dungeon-adventure` e o inventário de GRI-109. Confira com `pnpm previews:arenas --check` e `pnpm atlas:arenas --check`. O complemento é carregado apenas na Aventura. Os quadros das portas mostram as duas folhas deslizando até os batentes; o sufixo `v` indica passagem no sentido leste-oeste. As máscaras de parede usam os bits norte, leste, sul e oeste em ordem crescente, indicando os lados voltados ao piso.
 
 ## Composição
 

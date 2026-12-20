@@ -23,6 +23,126 @@ import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { Explosion } from "../../src/game/fx/Explosion"
 import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
+import { generate, type Config, DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
+import { AdventureEnemySimulation } from "../../src/game/systems/Adventure/AdventureEnemySimulation"
+
+it("seleciona todas as espécies reais sem alterar a planta ou o sorteio de combate", () => {
+    const pool = MonsterRegistry.normalDefinitions(),
+        names = new Set<string>()
+    const pick = vi.spyOn(Phaser.Math.RND, "pick")
+    for (let seed = 0; seed < 25; seed++) {
+        const c: Config = { floor: 1, size: "medium", seed, theme: "dark-dungeon" }
+        const map = generate(c),
+            groups = encounters(map, c, pool)
+        expect(groups).toEqual(encounters(generate(c), c, pool))
+        const members = groups.flatMap((g) => g.members.map((u) => u.name))
+        expect(members).toContain("skeleton_archer")
+        expect(members).toContain("skeleton")
+        members.forEach((n) => names.add(n))
+    }
+    expect(pick).not.toHaveBeenCalled()
+    expect([...names].sort()).toEqual(["armored_skeleton", "skeleton", "skeleton_archer", "zombie"])
+})
+
+it("o perseguidor ferido contorna a esquina e retoma a patrulha na origem", () => {
+    const { scene, hero, enemy, e } = setup("laherce")
+    const clock = { nowMs: 0 }
+    Object.assign(scene, { combatClock: clock, combatProximity: { queryAvoidanceNeighbors: () => [] } })
+    const map = new DungeonLayout(13, 9, 1)
+    map.carve(1, 1, 5, 2)
+    map.carve(4, 1, 2, 6)
+    map.carve(4, 5, 8, 2)
+    const nav = new DungeonNavigation(new DungeonGeometry(map)), group = new AdventureEnemySimulation()
+    const origin = { x: 96, y: 96 }, patrol = [{ x: 160, y: 96 }]
+    const ctrl = new AdventureEnemy(enemy, e, hero, nav, { id: "guard", name: enemy.name, origin, patrol, seed: 1 }, group)
+    enemy.control = ctrl
+    enemy.setPosition(origin.x, origin.y)
+    enemy.health /= 2
+    const hp = enemy.health
+    Object.assign(hero, { visible: true, active: true })
+    hero.setPosition(364, 96)
+    const step = () => {
+        clock.nowMs += 1000 / 60
+        group.update(hero)
+        ctrl.decide()
+        const { x, y } = enemy.moving ? enemy.body.velocity : { x: 0, y: 0 }
+        const next = { x: enemy.x + x / 60, y: enemy.y + y / 60 }
+        expect(ctrl.clearLine(enemy, next)).toBe(true)
+        enemy.setPosition(next.x, next.y)
+        expect(enemy.health).toBe(hp)
+    }
+    step()
+    expect(ctrl.behavior.state).toBe("pursuit")
+    for (let i = 0; enemy.x < 288 && i < 600; i++) step()
+    expect(enemy.x).toBeGreaterThanOrEqual(288)
+    hero.setPosition(320, 368)
+    for (let i = 0; enemy.y < 260 && i < 600; i++) step()
+    expect(ctrl.clearLine(enemy, origin)).toBe(false)
+    hero.setPosition(544, 352)
+    expect(ctrl.clearLine(enemy, hero)).toBe(false)
+    step()
+    expect(ctrl.behavior.state).toBe("search")
+    hero.setPosition(736, 352)
+    for (let i = 0; ctrl.behavior.state === "search" && i < 600; i++) step()
+    expect(ctrl.behavior.state).toBe("return")
+    expect(ctrl.clearLine(enemy, origin)).toBe(false)
+    for (let i = 0; ctrl.behavior.state === "return" && i < 1200; i++) step()
+    expect(ctrl.behavior.state).toBe("patrol")
+    expect(Math.hypot(enemy.x - origin.x, enemy.y - origin.y)).toBeLessThan(16)
+})
+
+it("o arqueiro revalida cobertura na soltura, sem cancelar flechas já disparadas", () => {
+    const { scene, hero, e, effects } = setup("laherce")
+    const archer = MonsterRegistry.create("skeleton_archer", scene)
+    archer.refreshStats()
+    archer.setPosition(220, 100)
+    Object.assign(hero, { visible: true, active: true })
+    Object.assign(archer, { visible: true, active: true })
+    const m = new DungeonLayout(8, 4, 1)
+    m.carve(1, 1, 6, 1)
+    m.carve(1, 2, 1, 1)
+    m.doors.push({ id: 0, gate: false, x: 128, y: 64, width: 64, height: 128 })
+    const geo = new DungeonGeometry(m),
+        group = new AdventureEnemySimulation()
+    const ctrl = new AdventureEnemy(
+        archer,
+        e,
+        hero,
+        new DungeonNavigation(geo),
+        { id: "a", name: archer.name, origin: { x: 220, y: 100 }, patrol: [], seed: 1 },
+        group,
+    )
+    archer.control = ctrl
+    archer.attacking = true
+    archer.target = hero
+    ctrl.behavior.state = "combat"
+    expect(ctrl.canCast()).toBe(false)
+    ctrl.beginAttack(hero)()
+    expect(effects.some((x) => x instanceof Arrow)).toBe(false)
+    geo.doors[0].activate()
+    geo.tick(Infinity, () => {})
+    expect(ctrl.canCast()).toBe(true)
+    const release = ctrl.beginAttack(hero)
+    hero.setPosition(100, 164)
+    expect(Math.hypot(hero.x - archer.x, hero.y - archer.y)).toBeLessThan(archer.calculateAttackRange())
+    expect(ctrl.clearLine(archer, hero)).toBe(false)
+    release()
+    expect(effects.some((x) => x instanceof Arrow)).toBe(false)
+    hero.setPosition(100, 100)
+    ctrl.beginAttack(hero)()
+    archer.castAbility()
+    const shots = effects.filter((x) => x instanceof Arrow)
+    expect(shots).toHaveLength(2)
+    group.update(hero)
+    group.update({ x: 5000, y: 5000 })
+    ctrl.decide()
+    expect(archer.target).toBeUndefined()
+    expect(shots.every((a) => !a.lifecycle.disposed)).toBe(true)
+})
 
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
@@ -104,7 +224,14 @@ it.each(["laherce", "megumin"] as const)("%s sweeps a skipped wall on worldstep 
     const wall = vi.spyOn(shot, "onHitWall")
     walls.push({ x: 120, y: 95, width: 2, height: 10 })
     const fx = vi.spyOn(scene, "onHitFx")
-    Object.assign(shot.body, { prevFrame: { x: 100, y: 99 }, prev: { x: 110, y: 99 }, position: { x: 140, y: 99 }, width: 2, height: 2, isCircle: false })
+    Object.assign(shot.body, {
+        prevFrame: { x: 100, y: 99 },
+        prev: { x: 110, y: 99 },
+        position: { x: 140, y: 99 },
+        width: 2,
+        height: 2,
+        isCircle: false,
+    })
     expect(world.listenerCount("worldstep")).toBe(1)
     expect([shot.active, shot.x, shot.y, shot.startX, shot.startY]).toEqual([true, 100, 100, 100, 100])
     world.emit("worldstep")

@@ -118,6 +118,13 @@ export class DungeonRig {
             },
         }
     }
+    // Copy only baked terrain; creatures, atmosphere and lights never enter the memory layer.
+    recall(ctx:CanvasRenderingContext2D,x:number,y:number,dx:number,dy:number,size:number){
+        const chunk=this.chunks.get(`dungeon:${Math.floor(x/8)}:${Math.floor(y/8)}`)
+        if(!chunk)return
+        const frame=chunk.images[this.map.free(x,y)?0:1].frame
+        ctx.drawImage(frame.source.image as HTMLCanvasElement,(x%8)*tile,(y%8)*tile,tile,tile,dx,dy,size,size)
+    }
     update(view: Rect, hero: Point) {
         const left = Math.floor((view.x - 128) / block),
             top = Math.floor((view.y - 128) / block),

@@ -9,6 +9,11 @@ import { wallContact } from "../../src/game/systems/Adventure/AdventureFlight"
 import atlas from "../../public/assets/arenas/dark-dungeon-adventure.json"
 import { AdventureInput } from "../../src/game/systems/Adventure/AdventureInput"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { encounters, densities, budgets } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
+const definitions = ["skeleton", "zombie", "armored_skeleton", "skeleton_archer"].map((name, i) => ({
+    name,
+    challengeRating: 2 + i * 0.4,
+}))
 
 const base: Config = { seed: 0, theme: "dark-dungeon", floor: 1, size: "medium" }
 it("mantém as consultas locais equivalentes à varredura completa antes e depois de abrir", () => {
@@ -95,8 +100,22 @@ for (const size of Object.keys(presets) as Config["size"][])
             expect(
                 m.cells.every((f, k) => !f || (open[k] >= 0 && k % w > 0 && k % w < w - 1 && k >= w && k < m.cells.length - w)),
             ).toBe(true)
-            const spawns = [world(entry), ...m.formation.map(([, x, y]) => ({ x, y }))]
-            expect(new Set(spawns.map((p) => p.x + p.y * 10000)).size).toBe(5)
+            const groups = encounters(m, c, definitions),
+                [min, max] = densities[size]
+            expect(groups.length >= min && groups.length <= max).toBe(true)
+            expect(
+                groups.every(
+                    ({ room, zone, cost, members }) =>
+                        m.rooms[room].role === "sala" &&
+                        cost >= budgets[zone][0] &&
+                        cost <= budgets[zone][1] &&
+                        members.length <= 3 &&
+                        members.filter((u) => u.name === "skeleton_archer").length <= 1 &&
+                        members.every((u) => u.patrol.length),
+                ),
+            ).toBe(true)
+            const spawns = [world(entry), ...groups.flatMap((g) => g.members.map((m) => m.origin))]
+            expect(new Set(spawns.map((p) => p.x + p.y * 10000)).size).toBe(spawns.length)
             expect(spawns.every(({ x, y }) => freeSpawn({ x: x - 32, y: y - 32, width: 64, height: 64 }, g.floor, g.walls))).toBe(true)
             // Rasterize the consolidated physical rectangles back to cells; the flood above
             // then proves passage of a full 64x64 box between adjacent cell centres.

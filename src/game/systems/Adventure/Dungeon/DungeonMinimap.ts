@@ -1,0 +1,112 @@
+import type { Game } from "../../../scenes/Game"
+import type { Creature } from "../../../creature/Creature"
+import { tile } from "./DungeonGenerator"
+import type { DungeonVisibility } from "./DungeonVisibility"
+import { floorPath } from "./DungeonFog"
+
+const w = 180,
+    h = 150,
+    scale = 6
+export const offset = (p: number, total: number, span: number) =>
+    Math.round(Math.min(total * scale - span, Math.max(0, (p / tile) * scale - span / 2)))
+export class DungeonMinimap {
+    private image: Phaser.GameObjects.Image
+    private texture: Phaser.Textures.CanvasTexture
+    private terrain = document.createElement("canvas")
+    private revision = -1
+    constructor(
+        private scene: Game,
+        private sight: DungeonVisibility,
+    ) {
+        this.texture = scene.textures.createCanvas("adventure-map", w, h)!
+        this.image = scene.add.image(0, 0, this.texture.key).setOrigin(1, 0).setScrollFactor(0).setDepth(15000)
+        this.terrain.width = sight.geo.map.width * scale
+        this.terrain.height = sight.geo.map.height * scale
+    }
+    sync(hero: Creature, playing: boolean) {
+        this.image.setVisible(playing)
+        if (!playing) return
+        const { texture, sight, scene } = this,
+            ctx = texture.context,
+            c = scene.camera,
+            map = sight.geo.map
+        this.image
+            .setPosition(c.width / 2 + (c.width / 2 - 16) / c.zoom, c.height / 2 + (66 - c.height / 2) / c.zoom)
+            .setScale(Math.min(1, c.height / 600) / c.zoom)
+        const left = offset(hero.x, map.width, w),
+            top = offset(hero.y, map.height, h)
+        if (this.revision !== sight.revision) {
+            const base = this.terrain.getContext("2d")!
+            base.fillStyle = "#655c60"
+            base.beginPath()
+            for (const k of sight.changes) {
+                if (!map.cells[k]) continue
+                const x = (k % map.width) * scale,
+                    y = Math.floor(k / map.width) * scale
+                base.clearRect(x, y, scale, scale)
+                floorPath(base, sight.floorMemory, k, x, y, scale)
+            }
+            base.fill()
+            sight.changes.length = 0
+            this.revision = sight.revision
+        }
+        ctx.clearRect(0, 0, w, h)
+        ctx.fillStyle = "#0c0911ed"
+        ctx.fillRect(0, 0, w, h)
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(4, 4, w - 8, h - 8)
+        ctx.clip()
+        ctx.translate(-left, -top)
+        ctx.drawImage(this.terrain, 0, 0)
+        ctx.fillStyle = "#b5a590"
+        ctx.beginPath()
+        for (let j = Math.floor(top / scale); j < (top + h) / scale; j++)
+            for (let i = Math.floor(left / scale); i < (left + w) / scale; i++) {
+                const k = j * map.width + i
+                if (map.cells[k] && sight.explored[k]) floorPath(ctx, sight.floorView, k, i * scale, j * scale, scale)
+            }
+        ctx.fill()
+        for (const d of sight.geo.doors) {
+            const b = d.bounds
+            ctx.fillStyle = d.open ? "#75e1c0" : "#ed893d"
+            for (let y = b.y / tile; y < (b.y + b.height) / tile; y++)
+                for (let x = b.x / tile; x < (b.x + b.width) / tile; x++)
+                    if (sight.explored[y * map.width + x]) {
+                        const inset = d.open ? 2 : 0
+                        ctx.fillRect(x * scale + inset, y * scale + inset, scale - inset * 2, scale - inset * 2)
+                    }
+        }
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = "#251019"
+        ctx.fillStyle = "#ff4c48"
+        for (const u of scene.enemyTeam.getChildren())
+            if (u.active && u.visible) {
+                ctx.beginPath()
+                ctx.arc((u.x / tile) * scale, (u.y / tile) * scale, 3, 0, 2 * Math.PI)
+                ctx.fill()
+                ctx.stroke()
+            }
+        ctx.translate((hero.x / tile) * scale, (hero.y / tile) * scale)
+        ctx.rotate({ right: 0, left: Math.PI, down: Math.PI / 2, up: -Math.PI / 2 }[hero.facing])
+        ctx.beginPath()
+        ctx.moveTo(8, 0)
+        ctx.lineTo(-5, 5)
+        ctx.lineTo(-3, 0)
+        ctx.lineTo(-5, -5)
+        ctx.closePath()
+        ctx.fillStyle = "#ffda66"
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
+        ctx.strokeStyle = "#9f7146"
+        ctx.strokeRect(0.5, 0.5, w - 1, h - 1)
+        ctx.strokeStyle = "#50392c"
+        ctx.strokeRect(3.5, 3.5, w - 7, h - 7)
+        texture.refresh()
+    }
+    dispose() {
+        this.image.destroy()
+        this.scene.textures.remove(this.texture.key)
+    }
+}

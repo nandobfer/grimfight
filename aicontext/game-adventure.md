@@ -6,7 +6,9 @@
 
 `AdventureInput` combina teclado e ponteiro bruto. No início de cada passo, `cameraView` calcula o retângulo visível e `project` reconverte o ponteiro usando esse retângulo e o tamanho CSS do canvas. A mira nula é o vetor zero. `AdventureEncounter` aceita comandos em ordem crescente para o participante e a tentativa atuais. Perder foco pausa a cena e limpa a entrada; somente uma ação explícita retoma.
 
-`AdventureController` aplica velocidade no Arcade e orienta o rig com `faceCurrentDirection`. `selectTarget` recebe o grupo adversário e filtra por vida, visibilidade, alcance, cone e cobertura antes de comparar alinhamento e distância. A margem só vale para um alvo ainda elegível. `TrainingEnemy` usa a aproximação existente com contato visual. `DungeonGeometry` fornece a colisão, visão e proteção contra dano secundário de `Explosion`.
+`AdventureController` aplica velocidade no Arcade e orienta o rig com `faceCurrentDirection`. `selectTarget` recebe o grupo adversário e filtra por vida, visibilidade, alcance, cone e cobertura antes de comparar alinhamento e distância. A margem só vale para um alvo ainda elegível. `DungeonGeometry` fornece a colisão, visão e proteção contra dano secundário de `Explosion`.
+
+`AdventureEnemy` dirige o mesmo combate de `Creature` na Aventura. `AdventureEnemyBehavior` guarda uma cópia da última posição vista e acompanha o prazo de busca pelo relógio de combate. Os vizinhos do grupo podem receber um alerta local, mas precisam de contato próprio para atacar. Ao perder a pista ou sair do território, o monstro volta sem recuperar vida. `AdventureEnemySimulation` suspende o deslocamento e as decisões dos grupos distantes sem desativar os corpos, destruir projéteis ou reiniciar recursos. A reentrada invalida os caminhos.
 
 `AdventureScene` mantém um anel de ataque básico no chão, abaixo das coberturas. Ele acompanha a posição do herói após a física e só redesenha a circunferência quando `calculateAttackRange()` muda. O anel indica distância mesmo sem mira; o marcador de alvo confirma a elegibilidade. Pausa e resultado ocultam o anel. A limpeza da tentativa destrói o desenho e remove a assinatura de `POST_UPDATE`.
 

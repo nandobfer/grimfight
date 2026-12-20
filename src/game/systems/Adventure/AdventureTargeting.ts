@@ -1,5 +1,5 @@
 import { clearLine, inside, type Obstacles } from "./AdventureGeometry"
-import type { Point, Rect, AdventureCommand } from "./AdventureTypes"
+import { training, type Point, type Rect, type AdventureCommand } from "./AdventureTypes"
 
 type Candidate = Point & { id: string; active: boolean; health: number; canBeTargeted: boolean; visible: boolean }
 export interface Aim {
@@ -29,7 +29,7 @@ export function score(b: Candidate, aim: Aim) {
         alignment,
         walls,
     } = aim
-    if ((!aimX && !aimY) || !inside(b, view) || !reachable(a, b, range, walls)) return Infinity
+    if ((!aimX && !aimY) || !inside(b, view) || !reachable(a, b, Math.min(range, training.sight), walls)) return Infinity
     const x = b.x - a.x,
         y = b.y - a.y
     const angle = Math.abs(Math.atan2(x * aimY - y * aimX, x * aimX + y * aimY))

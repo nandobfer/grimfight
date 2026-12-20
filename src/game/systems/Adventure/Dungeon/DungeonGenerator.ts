@@ -32,7 +32,6 @@ export class DungeonLayout {
     readonly doors: Door[] = []
     readonly links: Link[] = []
     readonly rooms: Room[] = []
-    readonly formation: [string, number, number][] = []
     distance = 0
     constructor(
         readonly width: number,
@@ -105,8 +104,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
     const { cols, rows, width, height, min, max } = presets[c.size]
     const shape = new RNG(seed ^ 391),
         passages = new RNG(seed ^ 771),
-        special = new RNG(seed ^ 998),
-        combat = new RNG(seed ^ 456)
+        special = new RNG(seed ^ 998)
     const map = new DungeonLayout(width, height, seed ^ 8123)
     const edges = network(cols, rows, new RNG(seed), fallback)
     const neighbors = Array.from({ length: cols * rows }, () => [] as number[])
@@ -216,13 +214,6 @@ function candidate(c: Config, seed: number, fallback: boolean) {
     )
     const options = map.rooms.filter((r) => r.role === "sala" && !neighbors[entrance].includes(r.id))
     for (const role of ["loja", "tesouro", "tesouro"] as const) options.splice(special.int(options.length), 1)[0].role = role
-    const fights = map.rooms.filter((r) => r.role === "sala").sort((a, b) => d[index(a)] - d[index(b)])
-    const first = fights.shift()!
-    for (let i = 0; i < 4; i++) {
-        const room = i === 0 ? first : fights.splice(combat.int(fights.length), 1)[0]
-        const { x, y } = world(room)
-        map.formation.push([i === 3 ? "skeleton_archer" : "skeleton", x, y])
-    }
     return map
 }
 

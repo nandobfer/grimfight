@@ -5,6 +5,7 @@ import { Game } from "../scenes/Game"
 export type DamageType = "normal" | "block" | "heal" | "fire" | "cold" | "poison" | "true" | "lightning" | "dark" | "holy"
 
 export type DamageTextOpts = {
+    source?: {visible:boolean}
     crit?: boolean
     type?: DamageType
     // overrides
@@ -137,7 +138,7 @@ export function showDamageText(scene: Game, x: number, y: number, value: number 
     }
 
     // Reset transforms
-    entry.setVisible(true)
+    entry.setVisible(opts.source?.visible ?? true)
     entry.setAlpha(1)
     entry.setScale(1)
     entry.setRotation(0)
@@ -176,6 +177,7 @@ export function showDamageText(scene: Game, x: number, y: number, value: number 
         duration,
         ease: "Cubic.Out",
         onUpdate: (tw) => {
+            if(opts.source && !opts.source.visible)entry.setVisible(false)
             const t = tw.getValue() || 1
             entry.x = x + driftX * t
             entry.y = Phaser.Math.Interpolation.SmoothStep(t, startY, endY)
