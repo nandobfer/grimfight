@@ -8,7 +8,9 @@ export function inventoryLayout(w: number, h: number, shop: boolean, scroll: num
     const top = stacked ? 148 : 54
     const width = Math.min(compact && !stacked ? 274 : 338, w - 20)
     const x = w - width - 10
-    const shopHeight = stacked && shop ? 110 : 0
+    // Keep one full row and the paged inspector reachable on short phones.
+    const shortShop = stacked && shop && h < 602
+    const shopHeight = stacked && shop ? (shortShop ? 78 : 110) : 0
     const y = top + shopHeight
     const step = Math.floor(Math.min(compact ? 46 : 56, (width - 40) / economy.columns))
     const gridY = y + (compact ? 132 : 156)
@@ -20,8 +22,8 @@ export function inventoryLayout(w: number, h: number, shop: boolean, scroll: num
     const bottom = gridY + grid.height + 12
     const bag = rect(x, y, width, bottom - y)
     const shopWidth = Math.min(compact ? 226 : 274, x - 18)
-    const shopBox = stacked ? rect(x, top, width, 102) : rect(x - shopWidth - 10, y, shopWidth, Math.min(348, h - y - 10))
-    const side = h - bottom < 154
+    const shopBox = stacked ? rect(x, top, width, shopHeight - 8) : rect(x - shopWidth - 10, y, shopWidth, Math.min(348, h - y - 10))
+    const side = !stacked && h - bottom < 154
     const free = (shop ? shopBox.x : x) - 18
     const infoWidth = Math.min(296, Math.max(220, free))
     const infoTop = Math.min(h - 160, free < 590 ? 158 : y)
@@ -31,5 +33,5 @@ export function inventoryLayout(w: number, h: number, shop: boolean, scroll: num
     const bar = scrollbarGeometry(rect(x + width - 16, gridY, 8, grid.height - 6), total * step, rows * step, first * step)
     const metrics = { slotSize: step - 6, gap: 6, maxColumns: economy.columns, maxRows: rows }
     const cell = (i: number) => cellRect(i % economy.columns, (Math.floor(i / economy.columns) - first) * step, grid, metrics)
-    return { bag, shopBox, info, grid, bar, cell, max, first, rows, step, compact, stacked }
+    return { bag, shopBox, info, grid, bar, cell, max, first, rows, step, compact, stacked, shortShop }
 }

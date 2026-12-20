@@ -416,6 +416,7 @@ export class AdventureInventoryHud {
         if (this.panel) this.panel.root.setAlpha(patient && !portrait ? 0.25 : 1)
         const label =
             patient?.hint ??
+            intent.hint ??
             (intent.result
                 ? describe(intent.result).name
                 : ((

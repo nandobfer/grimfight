@@ -102,6 +102,11 @@ test("arraste por toque, bordas, prévia, compra e descarte", async (t) => {
     const offer = zone(p, "offer:0")
     await offer.tap()
     await zone(p, "Comprar").waitFor()
+    await p.setViewportSize({ width: 390, height: 568 })
+    await wait(p, () => s.inventoryHud.height === 568)
+    await offer.tap()
+    await zone(p, "Comprar").waitFor()
+    await shot(p, "short-shop")
     await start(offer)
     // Ambas as áreas permanecem visíveis em retrato.
     assert.ok((await offer.boundingBox()).y < (await slot(0).boundingBox()).y)
@@ -121,4 +126,18 @@ test("arraste por toque, bordas, prévia, compra e descarte", async (t) => {
     await shot(p, "touch-sale")
     await touch("touchEnd")
     await wait(p, (g) => ec.wallet.gold > g && ec.wallet.inventory.length === 18, balance)
+    await p.evaluate(() => {
+        const w = s.economy.authority.players.get("local")
+        w.inventory = [{ id: "gloves", key: "thiefsgloves" }]
+        w.equipped = [{ id: "blade", key: "deathblade" }]
+        s.economy.changed()
+    })
+    await wait(p, () => ec.wallet.equipped[0]?.id === "blade")
+    const before = await p.evaluate(() => ec.wallet)
+    await start(slot(0))
+    await move(zone(p, "gear:1"))
+    await message(p, "exigem todos os espaços")
+    await shot(p, "gloves-refused")
+    await touch("touchEnd")
+    assert.deepEqual(await p.evaluate(() => ec.wallet), before)
 })

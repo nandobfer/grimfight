@@ -29,6 +29,9 @@ it.each([
     [1280, 720],
     [1920, 1080],
     [390, 844],
+    [390, 568],
+    [320, 540],
+    [390, 602],
     [844, 390],
 ])("limites e recorte em %i x %i", (w, h) => {
     for (const shop of [true, false]) {
@@ -41,6 +44,9 @@ it.each([
             expect(r.y + r.height).toBeLessThanOrEqual(h)
         }
         expect(shopBox.x + shopBox.width <= bag.x || shopBox.y + shopBox.height <= bag.y || !shop).toBe(true)
+        for (const panel of shop ? [shopBox, bag] : [bag]) {
+            expect(info.x + info.width <= panel.x || panel.y + panel.height <= info.y).toBe(true)
+        }
         expect(cell(first * economy.columns).y).toBe(grid.y)
         expect(cell(economy.capacity - 1).y).toBeLessThan(grid.y + grid.height)
         if (first) {

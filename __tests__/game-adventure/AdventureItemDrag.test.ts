@@ -32,6 +32,9 @@ it("mostra a receita das luvas na oferta mesmo quando a fusão equipada é proib
     expect(gloves.resolve("o", gear(0), state, stock, true)).toMatchObject({ op: "preview", result: "thiefsgloves" })
     expect(gloves.resolve("a", gear(0), state, stock, true).op).toBe("cancel")
     expect(gloves.resolve("w", bag(0), state, stock, true).op).toBe("cancel")
+    const held = { ...wallet, inventory: [{ id: "g", key: "thiefsgloves" }], equipped: [equipped[1]] }
+    expect(gloves.resolve("g", gear(1), held, [], false)).toMatchObject({ op: "cancel", hint: expect.stringContaining("Luvas") })
+    expect(gloves.resolve("g", gear(0), { ...held, equipped: [] }, [], false).op).toBe("equip")
 })
 it("identifica o par, a cópia e a ação pelo destino", () => {
     expect(resolve("a", bag(1))).toEqual({ op: "pair", other: "b", result: "staff" })

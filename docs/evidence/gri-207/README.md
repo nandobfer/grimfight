@@ -15,6 +15,12 @@ Base de comparação: `0c98316d`. Os dois modos partem do mesmo menu. Em **Jogar
 
 - **Compra interrompida:** [anfitrião](current/retorno.mp4) e [comprador](current/retorno-j2.mp4). `AdventureEconomyReconnect` derruba o canal antes da entrega do pedido, confere saldo intacto e oferta disponível, depois interrompe a resposta de uma compra efetivada. Ao reconectar, o cliente recupera a cópia e o estoque oficial, sem segunda cobrança, voo pendente ou confirmação residual.
 
+## Revisão 1 · Chromium com toque em 390 × 568
+
+- [Comerciante e ficha aberta](current/short-shop.png): a faixa de ofertas dispensa o cabeçalho nessa altura. A grade rola por linhas e a ficha fica abaixo dela. `AdventureEconomyTouch` compra por arraste sobre o primeiro ingrediente, confirma a combinação e arrasta o resultado para a oferta vendida.
+- [Rei Esqueleto](current/boss-mobile.png): `AdventureBossHud` entra no combate e verifica os três contadores acima dos PV do chefe.
+- [Luvas do Ladrão](current/gloves-refused.png): com uma espada equipada, `AdventureEconomyTouch` arrasta as luvas ao segundo espaço, verifica o aviso de incompatibilidade e compara a carteira antes e depois da soltura.
+
 ## Reprodução
 
 Use `pnpm install --frozen-lockfile` e `pnpm dev-nolog --port 18207 --host 127.0.0.1` em um terminal. Com Chromium e os binários do Playwright disponíveis, execute em outro terminal, na raiz do projeto:
@@ -24,7 +30,7 @@ export PREVIEW_URL=http://127.0.0.1:18207
 export LOCAL_SIGNAL=1 CHROMIUM_GUEST=1 COOP=1
 export ADVENTURE_SHOTS=/tmp/opencode/gri207-shots
 mkdir -p "$ADVENTURE_SHOTS"
-pnpm exec node --test --test-concurrency=1 __tests__/game-adventure/Adventure{Economy,EconomyTouch,EconomyReconnect,PartyInventory,PartyInventoryCoop,CompanionGear,Debug,DebugTouch,Tower,InventoryHud}.browser.test.cjs
+pnpm exec node --test --test-concurrency=1 __tests__/game-adventure/Adventure{Economy,EconomyTouch,BossHud,EconomyReconnect,PartyInventory,PartyInventoryCoop,CompanionGear,Debug,DebugTouch,Tower,InventoryHud}.browser.test.cjs
 WEBGL=1 pnpm exec node --test __tests__/game-adventure/AdventureInventoryHud.browser.test.cjs
 INVENTORY_SHOTS="$ADVENTURE_SHOTS" ARENA_SHOTS="$ADVENTURE_SHOTS" pnpm exec node --test --test-name-pattern='dark-dungeon: bag, shopkeeper|frozen-cathedral: drag to the last cell' __tests__/game-arena/Arena.browser.test.cjs
 ```

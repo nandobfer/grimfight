@@ -5,7 +5,7 @@ import { transfer, type Wallet } from "./AdventureInventory"
 import { AdventureHealthPotion as Potion } from "./AdventureHealthPotion"
 
 export type Destination = "shop" | "world" | "cancel" | { area: "bag" | "gear"; index: number }
-export type Intent = { op: Action["op"] | "pair" | "preview" | "cancel"; other?: string; result?: string; target?: string }
+export type Intent = { op: Action["op"] | "pair" | "preview" | "cancel"; other?: string; result?: string; target?: string; hint?: string }
 
 export class AdventureItemDrag {
     private preview: ItemMergePreview
@@ -39,6 +39,10 @@ export class AdventureItemDrag {
         if (offer) return gear ? cancel : { op: "buy" }
         if (gear) {
             const plan = transfer(this.catalog, equipped, source)
+            if (!target && plan.kind === "reject") return {
+                op: "cancel",
+                hint: plan.reason === "thiefsgloves" ? "As Luvas do Ladrão exigem todos os espaços." : "Sem espaço para equipar.",
+            }
             if (!target && plan.kind === "merge") return { op: "pair", other: plan.component.id, result: plan.resultKey }
             return target ? cancel : { op: "equip" }
         }

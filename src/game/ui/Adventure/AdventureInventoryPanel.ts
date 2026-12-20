@@ -67,11 +67,13 @@ export class AdventureInventoryPanel extends AdventurePanel {
     private merchant(l: Layout, m: AdventureInventoryPresentation) {
         const { x, y, width: w, height: h } = l.shopBox
         this.frame("shop", l.shopBox)
-        this.label("Comerciante", x + 12, y + 20, 16, gold)
-        this.label("Estoque compartilhado", x + 136, y + 20, 11, muted, w - 146)
+        if (!l.shortShop) {
+            this.label("Comerciante", x + 12, y + 20, 16, gold)
+            this.label("Estoque compartilhado", x + 136, y + 20, 11, muted, w - 146)
+        }
         const step = l.stacked ? (w - 16) / m.offers.length : (h - 44) / m.offers.length
         m.offers.forEach((o, i) => {
-            const r = l.stacked ? rect(x + 8 + i * step, y + 36, step - 5, 60) : rect(x + 10, y + 40 + i * step, w - 20, step - 6)
+            const r = l.stacked ? rect(x + 8 + i * step, y + (l.shortShop ? 5 : 36), step - 5, 60) : rect(x + 10, y + 40 + i * step, w - 20, step - 6)
             this.slot("offer:" + i, r, undefined, o.id === m.selected, () => m.pick(o.id))
             const z = this.zones[this.zones.length - 1]
             if (!o.sold) z.item = o
@@ -118,7 +120,8 @@ export class AdventureInventoryPanel extends AdventurePanel {
         const result = recipe || forecast?.result
         const key = result || item?.key
         if (key) this.icon(key, x + 22, y + 21, 28)
-        this.label(key ? (result ? "Combinação: " : "") + describe(key).name : "Atributos", x + (key ? 42 : 12), y + 21, 15, gold, w - 90)
+        const inlinePages = h < 136
+        this.label(key ? (result ? "Combinação: " : "") + describe(key).name : "Atributos", x + (key ? 42 : 12), y + 21, 15, gold, w - (inlinePages ? 166 : 90))
         const actions: { title: string; run?: () => void }[] = []
         const lines: { text: string; color?: string; run?: () => void }[] = []
         if (item) {
@@ -210,7 +213,7 @@ export class AdventureInventoryPanel extends AdventurePanel {
         const stride = (w - 16) / Math.max(1, actions.length)
         actions.forEach((a, i) => this.button(a.title, a.title, rect(x + 8 + i * stride, y + 42, stride - 4, 32), a.run))
         const start = actions.length ? 88 : 50,
-            count = Math.max(1, Math.floor((h - start - 32) / 22))
+            count = Math.max(1, Math.floor((h - start - (inlinePages ? 0 : 32)) / 22))
         const pages = Math.ceil(lines.length / count)
         m.page = Math.max(0, Math.min(m.page, pages - 1))
         lines.slice(m.page * count, (m.page + 1) * count).forEach((line, i) => {
@@ -218,7 +221,10 @@ export class AdventureInventoryPanel extends AdventurePanel {
             this.label(line.text, x + 12, cy, 13, line.color, w - 24)
             if (line.run) this.zone("recipe:" + i, rect(x + 8, cy - 11, w - 16, 22), line.run)
         })
-        if (pages > 1) {
+        if (pages > 1 && inlinePages) {
+            this.button("previous", "‹", rect(x + w - 116, y + 5, 32, 30), m.page ? () => m.page-- : undefined)
+            this.button("next", "›", rect(x + w - 78, y + 5, 32, 30), m.page + 1 < pages ? () => m.page++ : undefined)
+        } else if (pages > 1) {
             this.button("previous", "‹", rect(x + 8, y + h - 33, 55, 28), m.page ? () => m.page-- : undefined)
             this.label(`${m.page + 1} / ${pages}`, x + w / 2, y + h - 19, 12, muted, 100, true)
             this.button("next", "›", rect(x + w - 63, y + h - 33, 55, 28), m.page + 1 < pages ? () => m.page++ : undefined)

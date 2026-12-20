@@ -38,6 +38,7 @@
 }
 @media (max-width:760px) {
     .adventure-hud.MuiPaper-root { top:calc(var(--top) + 48px); max-width:48vw }
+    .adventure-hud.battling.MuiPaper-root { top:calc(var(--top) + 148px) }
 }
 @media (max-width:960px), (max-height:584px) {
     .adventure-hud.browsing.MuiPaper-root { display:flex; gap:6px; padding:4px; max-width:min(95vw,calc(100vw - 530px)); font-size:11px; }

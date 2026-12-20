@@ -131,7 +131,9 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                                 position: "fixed",
                                 left: "50%",
                                 transform: "translateX(-50%)",
-                                top: 12,
+                                top: "calc(var(--top) + 12px)",
+                                "@media (max-width: 1200px)": { top: "calc(var(--top) + 52px)" },
+                                "@media (max-width: 760px)": { p: 0.5, fontSize: 13 },
                                 zIndex: 6,
                                 p: 1.5,
                                 width: "min(360px,65vw)",
@@ -169,7 +171,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
             )}
             {!data?.panel && view.touch && <AdventureTouchControls input={view.touch} action={view.action} />}
             <Paper
-                className={`adventure-hud${inventory ? " browsing" : ""}`}
+                className={`adventure-hud${inventory ? " browsing" : ""}${e?.phase === "battle" ? " battling" : ""}`}
                 sx={{
                     display: "block",
                     '& > .party-body .MuiBox-root, & > [aria-label="Recrutamento"] .MuiBox-root': { display: "block" },
