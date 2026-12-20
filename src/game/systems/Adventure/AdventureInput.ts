@@ -20,8 +20,9 @@ export class AdventureInput {
         window.addEventListener(
             "keydown",
             (e) => {
-                if (e.repeat || e.target instanceof HTMLInputElement) return
+                if (e.repeat) return
                 if (e.code === "Escape") toggle()
+                else if (e.target instanceof HTMLInputElement) return
                 else if (e.code === "KeyR" && ["victory", "defeat"].includes(encounter.phase)) restart()
                 else if (encounter.phase === "playing") {
                     if (e.code === "KeyE") this.action ??= "key"

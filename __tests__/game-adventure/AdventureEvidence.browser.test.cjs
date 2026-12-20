@@ -48,6 +48,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 await p.mouse.move(960, 805, { steps: 22 })
             }
         } else await click(new RegExp(name, "i"))
+        if (name === "Laherce") await p.getByLabel("Seed", { exact: true }).fill("42")
         await click(/Iniciar aventura/i)
         await wait(() => window.h?.active && s.combatClock.nowMs > 0)
         if (name === "Entrada") return
@@ -75,7 +76,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                     }
                     fx.last = frame
                 }
-                const arrows = s.projectiles.getChildren().filter((q) => q.owner === h && q.active)
+                const arrows = window.volley?.filter(q => q.active) ?? []
                 if (arrows.length > 1 && arrows.some((a) => a.x > h.x + 30)) {
                     note("volley", { count: arrows.length })
                     window.captured = arrows[0]
@@ -83,15 +84,23 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 }
             })
         })
-        await p.evaluate(()=>{
+        await p.evaluate((isVolley)=>{
             const room=s.layout.room('chefe')
             const x=room.x*64+32,y=room.y*64+32
             h.teleportTo(x-96,y);s.view=undefined
-            for(const [i,u] of foes.entries())u.teleportTo(x+60+i*38,y+(i%2)*45)
-        })
-        await p.mouse.move(1530, 540)
+            if (isVolley) {
+                foes[0].teleportTo(x + 24, y)
+                foes[0].frozen = true
+                h.mana = 0
+            } else for(const [i,u] of foes.entries())u.teleportTo(x+60+i*38,y+(i%2)*45)
+        }, name === "Laherce")
+        if (name === "Laherce") {
+            await wait(() => s.view)
+            await p.mouse.move(...await p.evaluate(() => [(foes[0].x - s.view.x) * s.camera.zoom, (foes[0].y - s.view.y) * s.camera.zoom]))
+        } else await p.mouse.move(1530, 540)
         await wait(()=>record.some(e=>e.event==='attack'))
-        await p.evaluate(()=>{h.mana=h.maxMana})
+        if (name === "Laherce") await p.evaluate(require("./observeVolley.cjs"))
+        else await p.evaluate(()=>{h.mana=h.maxMana})
         await wait(() => window.captured && s.scene.isPaused())
         const result = await p.evaluate((min) => {
             const fx = captured,
@@ -123,5 +132,9 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
             await p.screenshot({ path: `${dir}/${name}.png` })
         }
         await p.evaluate(() => { s.scene.resume() })
+        if (name === "Laherce") {
+            await wait(() => window.volleyHit?.target === foes[0].id)
+            t.diagnostic(JSON.stringify(await p.evaluate(() => volleyHit)))
+        }
         await wait(() => !captured.active || !captured.scene)
     })

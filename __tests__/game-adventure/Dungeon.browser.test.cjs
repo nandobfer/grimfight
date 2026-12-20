@@ -68,7 +68,11 @@ for (const size of ["Pequena", "Média", "Grande"])
         await p.keyboard.press("Escape")
         await click(/Inspecionar/)
         await shot("planta")
-        await click("Continuar")
+        const collisions = p.getByRole("checkbox", { name: /Mostrar colisões/ })
+        await collisions.check()
+        assert.ok(await collisions.evaluate((el) => el === document.activeElement))
+        await p.keyboard.press("Escape")
+        await p.waitForFunction(() => s.encounter.phase === "playing" && !s.scene.isPaused(), null, { timeout: 3000 })
         const move = async (target) => {
             for (const axis of ["x", "y"]) {
                 const diff = target[axis] - (await p.evaluate((k) => h[k], axis))
@@ -86,6 +90,23 @@ for (const size of ["Pequena", "Média", "Grande"])
                     await p.keyboard.up(key)
                 }
             }
+        }
+        if (size === "Pequena") {
+            // Seed 42: northeast corner of the entrance, north exit at columns 40–42.
+            const start = await p.evaluate(() => ({ x: h.x, y: h.y, time: s.physicsProgress.nowMs }))
+            await p.keyboard.down("w")
+            await p.keyboard.down("d")
+            await p.waitForFunction((t) => s.physicsProgress.nowMs > t + 2000, start.time)
+            const corner = await p.evaluate(() => [h.body.right, h.body.top])
+            assert.ok(Math.abs(corner[0] - 45 * 64) < 1 && Math.abs(corner[1] - 28 * 64) < 1, JSON.stringify(corner))
+            await p.keyboard.up("d")
+            await p.keyboard.down("a")
+            await p.waitForFunction(() => h.body.right < 43 * 64, null, { timeout: 4000 })
+            await p.keyboard.up("a")
+            await p.waitForFunction(() => h.body.bottom < 28 * 64, null, { timeout: 4000 })
+            await p.keyboard.up("w")
+            await move({ x: 41 * 64 + 32, y: start.y })
+            await move(start)
         }
         const point = async (d) =>
             p.evaluate((d) => [(d.x + d.width / 2 - s.view.x) * s.camera.zoom, (d.y + d.height / 2 - s.view.y) * s.camera.zoom], d)
@@ -151,4 +172,21 @@ for (const size of ["Pequena", "Média", "Grande"])
         await p.keyboard.press("Escape")
         await click(/Inspecionar/)
         await shot("outra")
+        if (size === "Grande") {
+            await p.setViewportSize({ width: 5120, height: 1440 })
+            await p.keyboard.press("Escape")
+            await p.waitForFunction(() => Math.abs(s.view.width - 1920) < 1)
+            await p.evaluate(() => {
+                // Expanded window spans six columns and three rows at these offsets.
+                for (const x of [1088, 3136, 1088]) {
+                    const view = { ...s.view, x, y: 1024 }
+                    s.rig.update(view, h)
+                    if (s.rig.chunks.size > 16) throw Error(`Cache: ${s.rig.chunks.size}`)
+                    for (let i = Math.floor(x / 512); i * 512 < x + view.width; i++)
+                        for (let j = 2; j * 512 < view.y + view.height; j++)
+                            if (!s.rig.chunks.get(`dungeon:${i}:${j}`)?.images.every(o => o.visible))
+                                throw Error(`Região ausente: ${i}:${j}`)
+                }
+            })
+        }
     })

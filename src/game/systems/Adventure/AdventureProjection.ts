@@ -3,7 +3,9 @@ import { inside } from "./AdventureGeometry"
 
 // Full canvas, unrotated camera. Express its visible rectangle in world units.
 export function cameraView(hero: Point, world: Point, screen: Point, halfLife: number, delta: number, previous?: Rect) {
-    const zoom = Math.max(Math.min(screen.x / 960, screen.y / 540), screen.x / world.x, screen.y / world.y)
+    // Even at extreme aspect ratios, expose at most 5 × 3 regions including partial edges.
+    const maxSpan = 4 * 512
+    const zoom = Math.max(Math.min(screen.x / 960, screen.y / 540), screen.x / Math.min(world.x, maxSpan), screen.y / Math.min(world.y, maxSpan))
     const width = screen.x / zoom,
         height = screen.y / zoom
     const follow = (target: number, old: number, size: number, total: number) =>

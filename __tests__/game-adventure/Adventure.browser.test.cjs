@@ -272,11 +272,13 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 await p.waitForFunction(i=>h.target===foes[i]||!foes[i].active,i)
             }
         }
-        await p.evaluate(()=>{h.mana=h.maxMana})
+        if (name === "Laherce") await p.evaluate(require("./observeVolley.cjs"))
+        else await p.evaluate(()=>{h.mana=h.maxMana})
         await wait(() => log.some((e) => e.event === "cast"))
         if (name !== "Laherce") await wait(() => log.some((e) => e.event === "fx" && e.frame >= 3))
         await shot("skill")
-        if (name !== "Maximus") await wait(() => log.some((e) => e.event === "contact"))
+        if (name === "Laherce") await wait(() => window.volleyHit)
+        else if (name === "Megumin") await wait(() => log.some((e) => e.event === "contact"))
         const events = await p.evaluate(() => log)
         if (dir) fs.writeFileSync(`${dir}/${name}.json`, JSON.stringify(events, null, 2))
         for (const { projectile: q, victim: v } of events.filter((e) => e.event === "contact")) {

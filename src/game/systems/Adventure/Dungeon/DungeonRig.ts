@@ -7,6 +7,7 @@ import { tile, type DungeonLayout } from "./DungeonGenerator"
 import type { DungeonGeometry } from "./DungeonGeometry"
 
 const block = 8 * tile,
+    capacity = 16,
     atlas = "dark-dungeon-adventure"
 type Chunk = { images: Phaser.GameObjects.Image[]; fx: ArenaAtmosphere; dispose(): void }
 
@@ -122,28 +123,44 @@ export class DungeonRig {
             top = Math.floor((view.y - 128) / block),
             right = Math.floor((view.x + view.width + 128) / block),
             bottom = Math.floor((view.y + view.height + 128) / block)
-        const region = [left, top, right, bottom].join(":")
+        const x0 = Math.floor(view.x / block), y0 = Math.floor(view.y / block),
+            x1 = Math.ceil((view.x + view.width) / block), y1 = Math.ceil((view.y + view.height) / block)
+        const region = [left, top, right, bottom, x0, y0, x1, y1].join(":")
         if (this.last !== region || this.profile !== this.scene.graphicsQuality?.profile) {
             this.profile = this.scene.graphicsQuality?.profile
             this.last = region
-            const active = new Set<string>()
+            const active = new Map<string, [number, number]>()
+            const margin = new Map<string, [number, number]>()
             for (let j = Math.max(0, top); j <= bottom && j * 8 < this.map.height; j++)
                 for (let i = Math.max(0, left); i <= right && i * 8 < this.map.width; i++) {
-                    const key = `dungeon:${i}:${j}`
-                    active.add(key)
-                    const chunk = this.chunks.get(key) ?? this.compose(i, j, key)
-                    this.chunks.delete(key)
-                    this.chunks.set(key, chunk)
+                    const visible = i >= x0 && i < x1 && j >= y0 && j < y1
+                    const group = visible ? active : margin
+                    group.set(`dungeon:${i}:${j}`, [i, j])
                 }
+            for (const [key, coords] of margin) {
+                if (active.size >= capacity) break
+                active.set(key, coords)
+            }
+            // Reserve space before composing either texture of a new region.
+            let required = this.chunks.size
+            for (const key of active.keys()) if (!this.chunks.has(key)) required++
             for (const [key, chunk] of this.chunks) {
-                const show = active.has(key)
-                if (!show && this.chunks.size > 16) {
+                if (active.has(key)) continue
+                if (required > capacity) {
                     chunk.dispose()
                     this.chunks.delete(key)
-                    continue
+                    required--
+                } else {
+                    chunk.images.forEach((o) => o.setVisible(false))
+                    chunk.fx.hide()
                 }
-                chunk.images.forEach((o) => o.setVisible(show))
-                if (show && this.scene.graphicsQuality) chunk.fx.applyGraphicsProfile(this.scene.graphicsQuality.profile)
+            }
+            for (const [key, [i, j]] of active) {
+                const chunk = this.chunks.get(key) ?? this.compose(i, j, key)
+                this.chunks.delete(key)
+                this.chunks.set(key, chunk)
+                chunk.images.forEach((o) => o.setVisible(true))
+                if (this.scene.graphicsQuality) chunk.fx.applyGraphicsProfile(this.scene.graphicsQuality.profile)
                 else chunk.fx.hide()
             }
         }
