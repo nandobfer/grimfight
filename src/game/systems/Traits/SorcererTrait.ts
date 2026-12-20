@@ -31,7 +31,9 @@ export class SorcererTrait extends Trait {
             const scene = character.scene
             if (!scene) return
             scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 500, () => {
-                if (!character.frozen) character.castAbility(values.apMultiplier)
+                if (character.frozen) return
+                // A normal cast event would schedule this trait again.
+                if (character.castAbility(values.apMultiplier) !== false) character.emit("sorcerer-recast")
             })
         }
 

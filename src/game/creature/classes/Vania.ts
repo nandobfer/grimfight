@@ -84,6 +84,7 @@ export class Vania extends Character {
         })
         arrow.light = light
         arrow.onHit = (target) => {
+            if (!this.beginBasicHit(target) || !arrow.active) return arrow.destroy()
             const { value, crit } = this.calculateDamage(this.attackDamage + this.abilityPower * 0.7)
             target.takeDamage(value, this, "true", crit, true, this.abilityName, "basic-attack")
             this.onHit(target)

@@ -300,6 +300,7 @@ describe("Vania on her rig atlas (GRI-58)", () => {
         const vania = CharacterRegistry.create("vania", scene, `vania-${visual}-${shot}-close`) as Vania
         const target = CharacterRegistry.create("vania", scene, `vania-${visual}-${shot}-close-target`)
         const blocker = CharacterRegistry.create("vania", scene, `vania-${visual}-${shot}-close-blocker`)
+        blocker.health = target.health = 1000
         const radii = new Map<Creature, number>([
             [target, 32],
             [blocker, 8],

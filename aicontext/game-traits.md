@@ -65,6 +65,8 @@ Winter é uma trait de personagens de gelo. Quando ativa, escuta dano causado pa
 ### Sorcerer
 Sorcerer é uma trait de conjuradores. Quando ativa, escuta casts para agendar uma conjuração adicional. O agendamento pertence ao escopo da aplicação que o criou: remover a trait (reset, troca de composição, destruição) cancela a conjuração pendente, e um agendamento que já disparou é esquecido.
 
+Uma conjuração adicional bem-sucedida emite `sorcerer-recast` para armar Lich Bane. Ela não republica `cast`, evitando outro agendamento e preservando os demais ouvintes.
+
 ### Swift
 Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, aplica bônus de velocidade ou attack speed conforme stage atual.
 

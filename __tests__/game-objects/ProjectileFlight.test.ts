@@ -351,6 +351,7 @@ function makeOwner(scene: unknown, enemies: ReturnType<typeof makeEnemy>[] = [])
         attackDamage: 10,
         abilityPower: 10,
         abilityName: "Test",
+        beginBasicHit: vi.fn(() => true),
         onAttackLand: vi.fn(),
         onHit: vi.fn(),
         calculateDamage: vi.fn((value: number) => ({ value, crit: false })),

@@ -2,6 +2,11 @@ import { expect, it } from "vitest"
 import { TitanicHydraCone } from "../../src/game/systems/Items/TitanicHydraCone"
 
 const victim = { x: 300, y: 250 }
+it("doubles the former sector area without widening the angle", () => {
+    const cone = new TitanicHydraCone(victim, victim)
+    expect(cone.halfAngle).toBe(Math.PI / 4)
+    expect(cone.radius ** 2 / 80 ** 2).toBeCloseTo(2, 12)
+})
 function offset(origin: typeof victim, angle: number, distance: number) {
     return { x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance }
 }

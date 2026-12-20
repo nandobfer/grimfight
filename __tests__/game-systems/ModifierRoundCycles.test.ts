@@ -56,7 +56,7 @@ function counts(emitter: FakeEmitter) {
 }
 
 function createVictim() {
-    return { active: true, manaOnHit: 0, gainMana: () => {}, takeDamage: vi.fn((value: number) => value) }
+    return { active: true, health: 1000, manaOnHit: 0, gainMana: () => {}, takeDamage: vi.fn((value: number) => value) }
 }
 
 function createTeam(scene: FakeScene) {
@@ -371,6 +371,25 @@ describe("Lich Bane copies arm their own bonus", () => {
 
     const lichHits = (victim: ReturnType<typeof createVictim>) => victim.takeDamage.mock.calls.filter((call) => call[5] === "Lich Bane").length
 
+    it("two casts arm each copy once and destroying one source removes its pending and future hits", () => {
+        const { unit, first } = twoCopies()
+        const sprite = new FakeEmitter()
+        Object.assign(first, { sprite })
+        first.reapply(unit)
+        const victim = createVictim()
+        unit.emit("cast")
+        unit.emit("cast")
+        unit.onAttackLand("normal", victim as never)
+        expect(lichHits(victim)).toBe(2)
+        unit.emit("cast")
+        sprite.emit("destroy")
+        expect(unit.pendingAttackBonuses.size).toBe(1)
+        unit.emit("cast")
+        unit.onAttackLand("normal", victim as never)
+        expect(lichHits(victim)).toBe(3)
+        expect(sprite.listenerCount("destroy")).toBe(0)
+    })
+
     it("a stat refresh with both procs pending disarms both, and the attack stays a plain attack", () => {
         const { unit } = twoCopies()
         unit.emit("cast")
@@ -527,6 +546,22 @@ describe("Sorcerer extra cast belongs to the application that scheduled it", () 
         trait.tryApply(unit)
         return { scene, unit, trait }
     }
+
+    it.each([true, false])("only a successful Sorcerer recast rearms Lich Bane, without scheduling another cast (success=%s)", success => {
+        const { scene, unit } = sorcerer()
+        equip(unit, createItem(LichBane, scene, "lich"))
+        unit.refreshStats()
+        const victim = createVictim()
+        vi.spyOn(unit, "castAbility").mockReturnValue(success)
+        unit.emit("cast")
+        unit.onAttackLand("normal", victim as never)
+        expect(unit.pendingAttackBonuses.size).toBe(0)
+        scene.time.advance(1000)
+        expect(unit.castAbility).toHaveBeenCalledOnce()
+        expect(scene.time.pending).toBe(0)
+        unit.onAttackLand("normal", victim as never)
+        expect(victim.takeDamage.mock.calls.filter(call => call[5] === "Lich Bane")).toHaveLength(success ? 2 : 1)
+    })
 
     it("drops an extra cast due during freeze without replaying it later", () => {
         const { scene, unit } = sorcerer()

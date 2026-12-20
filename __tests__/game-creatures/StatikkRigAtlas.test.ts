@@ -174,6 +174,7 @@ describe("Guinsoo's Rage from the atlas  (GRI-55)", () => {
         const statikk = CharacterRegistry.create(name, scene, "statikk-lost-target")
         statikk.refreshStats()
         const target = MonsterRegistry.create("zombie", scene)
+        target.health = 1000
         vi.spyOn(statikk, "updateFacingDirection").mockImplementation(() => undefined)
         vi.spyOn(statikk, "getEnemyTeam").mockReturnValue({ getChildren: () => [target] } as never)
         const hits = vi.spyOn(target, "takeDamage").mockReturnValue(0)

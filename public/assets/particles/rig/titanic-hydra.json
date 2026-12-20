@@ -2,200 +2,200 @@
   "frames": {
     "titanic-hydra-0": {
       "frame": {
-        "x": 166,
-        "y": 118,
-        "w": 80,
-        "h": 114
+        "x": 234,
+        "y": 164,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-1": {
       "frame": {
-        "x": 2,
-        "y": 2,
-        "w": 80,
-        "h": 114
+        "x": 350,
+        "y": 164,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-2": {
       "frame": {
-        "x": 248,
-        "y": 118,
-        "w": 80,
-        "h": 114
+        "x": 118,
+        "y": 164,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-3": {
       "frame": {
-        "x": 166,
+        "x": 350,
         "y": 2,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-4": {
       "frame": {
-        "x": 84,
-        "y": 118,
-        "w": 80,
-        "h": 114
+        "x": 2,
+        "y": 2,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-5": {
       "frame": {
-        "x": 84,
+        "x": 466,
         "y": 2,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-6": {
       "frame": {
-        "x": 330,
+        "x": 234,
         "y": 2,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-7": {
       "frame": {
-        "x": 2,
-        "y": 118,
-        "w": 80,
-        "h": 114
+        "x": 118,
+        "y": 2,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-8": {
       "frame": {
-        "x": 330,
-        "y": 118,
-        "w": 80,
-        "h": 114
+        "x": 2,
+        "y": 164,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
     },
     "titanic-hydra-9": {
       "frame": {
-        "x": 248,
-        "y": 2,
-        "w": 80,
-        "h": 114
+        "x": 466,
+        "y": 164,
+        "w": 114,
+        "h": 160
       },
       "sourceSize": {
-        "w": 96,
-        "h": 130
+        "w": 130,
+        "h": 176
       },
       "spriteSourceSize": {
         "x": 8,
         "y": 8,
-        "w": 80,
-        "h": 114
+        "w": 114,
+        "h": 160
       },
       "rotated": false,
       "trimmed": true
@@ -247,17 +247,17 @@
     "seed": 315,
     "resolution": 1,
     "anchor": {
-      "x": 0.08333333333333333,
+      "x": 0.06153846153846154,
       "y": 0.5
     },
     "orientation": "right",
     "size": {
-      "w": 412,
-      "h": 234
+      "w": 582,
+      "h": 326
     },
     "logical": {
-      "w": 96,
-      "h": 130
+      "w": 130,
+      "h": 176
     },
     "uniqueFrames": 10
   }

@@ -1020,6 +1020,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return this.combat.landAttack(damagetype, target, attackDamage)
     }
 
+    /** Custom basic attacks call this at contact, before damage, mana and on-hit effects. */
+    beginBasicHit(target: Creature): boolean {
+        this.combat.consumeAttackBonuses(target)
+        return this.combat.canLandAttack(target)
+    }
+
     onHit(target = this.target) {
         this.combat.onHit(target)
     }

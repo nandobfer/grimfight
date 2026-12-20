@@ -16,6 +16,7 @@ import { Game } from "../../src/game/scenes/Game"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { TitanicHydra } from "../../src/game/systems/Items/artifact/TitanicHydra"
+import { TitanicHydraCone } from "../../src/game/systems/Items/TitanicHydraCone"
 import { createCombatArena } from "../support/combatArena"
 void Game
 
@@ -35,6 +36,28 @@ function setup() {
 }
 
 describe("Titanic Hydra", () => {
+    it("hits the extended sector through its rim and samples positions again on each attack", () => {
+        const { holder, victim, enemy } = setup()
+        const cone = new TitanicHydraCone(holder, victim)
+        const extended = enemy(225) // 81 px from the apex, outside the old sector
+        extended.canBeTargeted = false
+        const rim = enemy(cone.x + cone.radius)
+        const outside = enemy(rim.x + 0.01)
+        const immune = enemy(extended.x)
+        vi.spyOn(immune, "isInvulnerable", "get").mockReturnValue(true)
+        for (const unit of [extended, rim, outside, immune]) unit.armor = unit.shield = 0
+        const hp = [extended, rim, outside, immune].map(unit => unit.health)
+        const damage = holder.maxHealth * 0.03
+        holder.onAttackLand("normal", victim)
+        expect(extended.health).toBeCloseTo(hp[0] - damage)
+        expect(rim.health).toBeCloseTo(hp[1] - damage)
+        expect(outside.health).toBe(hp[2])
+        expect(immune.health).toBe(hp[3])
+        outside.teleportTo(extended.x, 0)
+        holder.onAttackLand("normal", victim)
+        expect(outside.health).toBeCloseTo(hp[2] - damage)
+    })
+
     it("lands one arrow and one physical bonus per eligible enemy, including summons", () => {
         const { holder, scene, victim, enemy, enemyTeam, addPlayer, resolveProjectiles, roll } = setup()
         const sprites = vi.spyOn(scene.add, 'sprite')
@@ -46,7 +69,7 @@ describe("Titanic Hydra", () => {
         summon.teleportTo(200, 15)
         const inactive = enemy(180)
         inactive.active = false
-        const missed = [ally, inactive, enemy(130), enemy(160, 35), enemy(225)]
+        const missed = [ally, inactive, enemy(130), enemy(160, 35), enemy(260)]
         const untouched = missed.map(unit => unit.health)
         victim.armor = victim.shield = 0
         const takeDamage = victim.takeDamage.bind(victim)

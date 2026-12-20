@@ -41,7 +41,7 @@ export class TitanicHydra extends Item {
 
             const damage = creature.maxHealth * 0.03
             for (const target of targets) {
-                if (!target.active || target.health <= 0) continue
+                if (!target.active || target.health <= 0 || target.isInvulnerable) continue
                 const { value, crit } = creature.calculateDamage(damage)
                 target.takeDamage(value, creature, "normal", crit, false, this.name)
             }

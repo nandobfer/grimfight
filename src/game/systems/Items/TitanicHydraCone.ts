@@ -7,7 +7,7 @@ const EPSILON = 1e-8
 /** Snapshot at impact, shared by the hit test and the fading sector. */
 export class TitanicHydraCone {
     static readonly inset = 16
-    readonly radius = 80
+    readonly radius = 80 * Math.SQRT2
     readonly halfAngle = Math.PI / 4
     readonly x: number
     readonly y: number

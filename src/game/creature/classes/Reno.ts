@@ -104,11 +104,17 @@ Passive: Your attack speed is locked at [warning.main:${
         projectile.destroyOnWallHit = true
         projectile.speed += 300
 
+        let firstContact = true
         projectile.onHit = (target) => {
+            if (!this.combat.canLandAttack(target)) return
+            if (firstContact) {
+                firstContact = false
+                if (!this.beginBasicHit(target) || !projectile.active) return
+            }
             const { value: damage, crit: isCrit } = this.calculateDamage(this.attackDamage + this.abilityPower)
 
             // Check before damage: this hit may itself trigger a split or end the round.
-            if (!target.isInvulnerable) new RenoFrostImpactFx(projectile.scene, target.x, target.y, projectile.depth + 1)
+            new RenoFrostImpactFx(projectile.scene, target.x, target.y, projectile.depth + 1)
             target.takeDamage(damage, this, "cold", isCrit, true, "Attack", "basic-attack")
             this.onHit(target)
         }

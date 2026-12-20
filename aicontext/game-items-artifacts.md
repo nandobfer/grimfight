@@ -10,7 +10,7 @@ Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extre
 Artefatos que reagem diretamente sempre que o portador usa uma habilidade.
 *   **Dawncore:** Aumenta a regeneração de mana do portador e reduz sua mana máxima ao equipar e a cada conjuração bem-sucedida. As duas reduções respeitam o mesmo piso e preservam valores já inferiores a ele. Ao desequipar, o escopo do item libera o ouvinte de `cast` e o recálculo dos atributos remove os efeitos do artefato.
 *   **InnervatingLocket:** Após cada uso de habilidade, o portador recupera pequenas parcelas vitais e energéticas.
-*   **LichBane:** Ao conjurar, arma um bônus de dano mágico baseado no poder de habilidade para o próximo ataque base, registrado em `Creature.pendingAttackBonuses` com a chave da própria cópia. O `onAttackLand` base consome todos os bônus armados uma vez. Cada cópia arma e desarma só a própria entrada, e o escopo do item desarma o bônus ao reaplicar, desequipar ou destruir o portador; nenhuma cópia substitui ou restaura o callback de ataque de outra.
+*   **LichBane:** Cada cópia mantém uma carga em `Creature.pendingAttackBonuses` após uma conjuração bem-sucedida, sem acumular entre usos. No primeiro impacto básico válido, inclusive de ataques personalizados, calcula dano `dark` pelo AP atual. O Recount registra o dano mágico como `Lich Bane` sem disparar outra reação de ataque. Habilidades e dano periódico preservam a carga. Reaplicar, desequipar ou destruir a fonte ou o portador libera o escopo correspondente.
 *   **LudensTempest:** Cada cópia equipada reage à conjuração com uma explosão instantânea de mana na posição do alvo válido. Apenas o alvo central precisa ser alvejável. O dano sombrio baseado no AP é dividido entre ele e os inimigos ativos na área antes da resolução individual de crítico e variação. Night Edge não impede o dano em área; unidades invulneráveis, como o Slime durante a divisão, ficam fora do cálculo. Sem alvo válido, a passiva não dispara. `LudensTempestFx` reproduz o atlas radial de `artifactVisuals` no centro original com o raio informado pelo item. O sprite em `perRoundFx` é liberado ao concluir ou interromper a animação ou a rodada.
 *   **Manazane:** Concede recuperação hiper-acelerada de um pool de mana gigantesco logo após o cast, permitindo disparar magias seguidas em uma janela de tempo estreita.
 
@@ -37,3 +37,6 @@ Artefatos que modificam a letalidade.
 *   **TrinityForce:** Eleva exponencialmente em formato distribuído todas as sub-estatísticas essenciais, criando a figura do combatente híbrido universal.
 
 ## Fixes
+Quando o bônus de Lich Bane mata a vítima e a luta continua, `attack-impact` preserva o cone da Titanic Hydra na posição da vítima, sem outro dano no cadáver. O frasco de Maricuri já emite o impacto ao ser lançado e não o repete na nuvem.
+
+O cone da **Titanic Hydra** teve a área duplicada pelo aumento exclusivo do raio. A abertura e o recuo do vértice foram preservados. A área inclui inimigos temporariamente inalvejáveis e ignora os invulneráveis.
