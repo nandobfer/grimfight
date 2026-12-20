@@ -2,6 +2,8 @@
 
 O [confronto individual](game-adventure-combat.md) delimita os acúmulos de Guinsoo, Krakenslayer, Archangelstaff e Titanresolve. As cargas de limiar e de primeira equipagem duram o andar. A regeneração periódica de Dragonclaw e Spiritvisage conserva seu próprio relógio.
 
+`useAdventureItemDrag` captura um ponteiro e resolve o elemento visível. `AdventureItemDrag` centraliza ação, destaque e prévia pelo registro de receitas e pelo plano de transferência. A oferta compra na mochila e apenas mostra a receita no equipamento, mesmo quando o resultado não pode ser equipado com os demais itens. A fusão exige confirmação e respeita as restrições de equipamento. O Comerciante inteiro aceita venda, com confirmação para equipados. Soltar no cenário usa `drop` junto ao herói. Controles e áreas internas sem alvo cancelam; temporários das luvas ficam fora dos gestos.
+
 `AdventureEquipment.rebuild` também recompõe os atributos após mudanças de [grupo](game-adventure-party.md). A comparação inclui modificadores de atributos de Attacker e Colossi. Os efeitos por evento só são registrados nos combatentes da autoridade. As carteiras continuam exclusivas dos humanos.
 
 `AdventureEquipment` mantém as instâncias equipadas sem sprite. A composição parte do perfil e ordena fontes antes das conversões. A troca preserva a fração de vida, o escudo e a mana limitada ao novo máximo. `CreatureAttributes.refresh` emite `stats-rebuilt` sem executar o reset de rodada. `projectStats` aplica o mesmo cálculo a uma ficha isolada, sem escopos de combate. O ciclo das passivas usa `modifierScope`, a remoção do equipamento e o descarte da cena. A Torre continua usando seu fluxo de rodada.

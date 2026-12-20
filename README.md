@@ -1,5 +1,7 @@
 # Grim Fight
 
+In Adventure, click loot, press **E** nearby or tap the interaction button. Gold is split among human players on pickup. Open **I** to manage gear. Drag a merchant offer into your bag to buy it, or over a component to preview a recipe. Confirm the merge with **Combinar**. Drag your own item to the merchant to sell, or onto the dungeon floor to share it with a teammate.
+
 A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item crafting, and flashy abilities.
 
 Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. Tap either doorway to call the heroes outside or send them back inside. Ring the merchant’s bell to refresh recruits and tap the battle standard to fight. [Screenshots and interaction video](docs/evidence/gri-173/README.md).

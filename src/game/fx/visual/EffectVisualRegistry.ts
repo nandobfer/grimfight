@@ -261,3 +261,10 @@ export const artifactVisuals = {
     cone: new JsonAtlasEffectVisualDefinition('titanic-hydra', 'fx-titanic-hydra', 'cleave'),
 }
 for (const visual of Object.values(artifactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const adventureLootVisuals = {
+    pile: new JsonAtlasEffectVisualDefinition('adventure-gold-pile', 'fx-adventure-gold-pile', 'loot'),
+    silver: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-silver', 'fx-adventure-loot-beam-silver', 'loot'),
+    gold: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-gold', 'fx-adventure-loot-beam-gold', 'loot'),
+}
+for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)

@@ -1,29 +1,44 @@
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, click, wait, shot, go } = require("./economyBrowser.cjs")
+const { aim } = require("./economyRoute.cjs")
 test("expedição, combinação, combate e comércio", async (t) => {
     const [p] = await party(t, "expedicao")
+    await p.evaluate(() => {
+        h.manaLocked = true
+    })
     const keys = await p.evaluate(() => [...s.economy.authority.chests.keys()])
     await go(p, keys[0])
     await shot(p, "fechado")
     await p.keyboard.press("e")
     await wait(p, () => ec.market.ground.length >= 2)
     await shot(p, "saqueado")
-    for (let i = 0; i < 2; i++) {
-        const id = await p.evaluate(() => ec.market.ground[0].id)
-        await go(p, id)
-        await p.keyboard.press("e")
-        await wait(p, (n) => ec.wallet.inventory.length === n, i + 1)
-    }
+    const pile = await p.evaluate(() => ec.market.ground.find((d) => d.kind === "gold"))
+    assert.equal(await p.evaluate(() => ec.wallet.gold), 0)
+    await go(p, pile.id)
+    await aim(p, pile.id)
+    await p.mouse.down()
+    await p.mouse.up()
+    await wait(p, (d) => ec.wallet.gold === d.amount && !s.economy.world.objects.has(d.id), pile)
+    const id = await p.evaluate(() => ec.market.ground.find((d) => d.kind === "item").id)
+    await go(p, id)
+    await aim(p, id)
+    await p.keyboard.press("e")
+    await wait(p, () => ec.wallet.inventory.length === 1)
+    await p.evaluate(() => {
+        const w = s.economy.authority.players.get("local")
+        w.inventory.push({ id: "fixture-armor", key: w.inventory[0].key === "vest" ? "cloak" : "vest" })
+        s.economy.broadcast()
+    })
     await p.keyboard.press("i")
     await wait(p, () => ec.panel === "bag")
-    const bag = p.getByRole("dialog").getByRole("button")
-    await bag.nth(4).click()
+    const slot = (i, area = "bag") => p.locator(`[data-slot="${area}:${i}"]`)
+    await slot(0).click()
     await shot(p, "comparacao")
-    await bag.nth(4).dragTo(bag.nth(5))
+    await slot(0).dragTo(slot(1))
     await click(p, "Combinar")
     await wait(p, () => ec.wallet.inventory.length === 1)
-    await bag.nth(4).click()
+    await slot(0).click()
     await shot(p, "fusao")
     await p.keyboard.press("Escape")
     await wait(p, () => !ec.panel)
@@ -32,17 +47,20 @@ test("expedição, combinação, combate e comércio", async (t) => {
         const enemy = foes[0]
         enemy.teleportTo(h.x + 55, h.y)
         // Control the hit timing and variance, keeping the real impact and mitigation paths.
-        enemy.attackLocked = enemy.moveLocked = h.manaLocked = true
+        enemy.attackLocked = enemy.moveLocked = enemy.manaLocked = h.manaLocked = true
+        enemy.mana = 0
         enemy.minDamageMultiplier = enemy.maxDamageMultiplier = 1
         enemy.critChance = -1
     })
     const hit = async () => {
         await wait(p, () => !ec.panel && foes[0].visible && !h.shield)
         const result = await p.evaluate(() => {
-            const enemy = foes[0], hp = h.health, entries = new Set(s.children.list.filter(o => o.visible && o.front))
+            const enemy = foes[0],
+                hp = h.health,
+                entries = new Set(s.children.list.filter((o) => o.visible && o.front))
             if (s.state !== "fighting" || !h.active || !enemy.active) throw Error("Combate inativo")
             enemy.onAttackLand("normal", h, h.maxHealth / 8)
-            const number = s.children.list.find(o => o.visible && o.front && !entries.has(o) && Math.abs(o.x - h.x) <= 2 && o.y < h.y)
+            const number = s.children.list.find((o) => o.visible && o.front && !entries.has(o) && Math.abs(o.x - h.x) <= 2 && o.y < h.y)
             return { loss: hp - h.health, shown: Number(number?.front.text) }
         })
         assert.ok(result.loss > 0)
@@ -54,7 +72,7 @@ test("expedição, combinação, combate e comércio", async (t) => {
     const change = async (equip) => {
         await p.keyboard.press("i")
         await wait(p, () => ec.panel === "bag")
-        await bag.nth(equip ? 4 : 1).click()
+        await slot(0, equip ? "bag" : "gear").click()
         await click(p, equip ? "Equipar" : "Remover")
         await wait(p, (n) => ec.wallet.equipped.length === n, Number(equip))
         if (equip) await shot(p, "ficha")
@@ -74,12 +92,18 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await change(true)
     const gold = await p.evaluate(() => {
         h.manaLocked = false
-        foes[0].attackLocked = foes[0].moveLocked = false
+        foes[0].attackLocked = foes[0].moveLocked = foes[0].manaLocked = false
         foes[0].health = 1
         return ec.wallet.gold
     })
     await p.mouse.move(850, 384)
-    await wait(p, (g) => ec.wallet.gold > g, gold)
+    await wait(p, () => !foes[0].active && ec.market.ground.some((d) => d.kind === "gold"))
+    const coins = await p.evaluate(() => ec.market.ground.find((d) => d.kind === "gold"))
+    assert.equal(await p.evaluate(() => ec.wallet.gold), gold)
+    await go(p, coins.id)
+    await aim(p, coins.id)
+    await p.keyboard.press("e")
+    await wait(p, (g) => ec.wallet.gold === g, gold + coins.amount)
     await go(p, keys[2])
     await p.keyboard.press("e")
     await wait(p, () => ec.market.opened.length === 2)
@@ -87,18 +111,60 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await shot(p, "comerciante")
     await p.keyboard.press("e")
     await wait(p, () => ec.panel === "shop")
-    await bag.nth(0).click()
+    const offers = p.locator("[data-offer]")
+    await offers.first().waitFor()
+    assert.equal(await offers.count(), 4)
+    await offers.first().click()
     await shot(p, "loja")
-    await click(p, /Comprar/)
+    await p
+        .locator("[data-merchant]")
+        .getByRole("button", { name: /Comprar/ })
+        .click()
     await wait(p, () => ec.market.offers[0].sold)
-    await bag.nth(8).click()
-    await click(p, /Comprar/)
+    await slot(0).dragTo(slot(1, "gear"))
+    await wait(p, () => ec.wallet.equipped.length === 2)
+    await offers.nth(1).dragTo(slot(1, "gear"))
+    assert.equal(await p.evaluate(() => ec.market.offers[1].sold), false)
+    await slot(1, "gear").dragTo(slot(0))
+    await wait(p, () => ec.wallet.inventory.length === 1)
+    await offers.last().dragTo(slot(19))
     await p.getByText("Ouro insuficiente.").waitFor()
     await shot(p, "saldo")
-    await bag.nth(10).click()
-    await click(p, /Vender/)
+    await slot(0, "gear").dragTo(offers.first())
     await click(p, /Confirmar venda/)
     await wait(p, () => !ec.wallet.equipped.length)
+    await slot(0).dragTo(offers.nth(2))
+    await wait(p, () => !ec.wallet.inventory.length)
+    await offers.nth(1).dragTo(slot(19))
+    await wait(p, () => ec.wallet.inventory.length === 1 && ec.market.offers[1].sold)
+    // Ver a receita com outro completo equipado não deve comprar.
+    await p.evaluate(() => {
+        const w = s.economy.authority.players.get("local")
+        w.equipped.push({ id: "fixture-blade", key: "deathblade" }, w.inventory.pop())
+        w.gold = 100
+        s.economy.authority.market.offers[2].key = "gloves"
+        s.economy.broadcast()
+    })
+    await wait(p, () => ec.wallet.equipped[1]?.key === "gloves")
+    const state = () => p.evaluate(() => ({ wallet: ec.wallet, offers: ec.market.offers }))
+    const beforePreview = await state()
+    await offers.nth(2).hover()
+    await p.mouse.down()
+    const target = await slot(1, "gear").boundingBox()
+    await p.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 })
+    const tooltip = p.locator(".MuiPopper-root").getByText("Thief's Gloves", { exact: true })
+    await tooltip.waitFor()
+    await p.mouse.up()
+    await tooltip.waitFor({ state: "hidden" })
+    assert.deepEqual(await state(), beforePreview)
+    await slot(1, "gear").dragTo(slot(0))
+    const a = await offers.first().boundingBox(),
+        b = await offers.nth(1).boundingBox()
+    await slot(0).hover()
+    await p.mouse.down()
+    await p.mouse.move(a.x + 10, (a.y + a.height + b.y) / 2, { steps: 6 })
+    await p.mouse.up()
+    await wait(p, () => !ec.wallet.inventory.length)
     await p.evaluate(() => {
         const a = s.economy.authority,
             w = a.players.get("local")
@@ -106,14 +172,13 @@ test("expedição, combinação, combate e comércio", async (t) => {
         w.gold = 100
         s.economy.broadcast()
     })
-    await bag.nth(1).click()
-    await click(p, /Comprar/)
+    await offers.nth(2).dragTo(slot(1))
     await p.getByText("Mochila cheia.").waitFor()
     await shot(p, "cheia")
     await p.keyboard.press("Escape")
     await p.setViewportSize({ width: 760, height: 400 })
     await p.keyboard.press("i")
-    await bag.nth(23).click()
+    await slot(19).click()
     await click(p, "Soltar")
     await wait(p, () => ec.wallet.inventory.length === 19)
     await p.keyboard.press("Escape")

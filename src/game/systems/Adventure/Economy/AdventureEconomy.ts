@@ -8,7 +8,9 @@ export type Action = {
     id: string
     other?: string
 }
-export type Ground = Point & { id: string; item: Copy }
+type Drop = { kind: "item"; item: Copy } | { kind: "gold"; amount: number }
+export type Ground = Point & { id: string } & Drop
+export type Receipt = { share?: number; purchase?: { seq: number; id: string; target?: string } }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
 export type Panel = "bag" | "shop" | "recruit" | "debug" | ""
 export type Access = { position: Point; near: (id: string) => boolean; place: (point: Point, ground: Ground[]) => Point | undefined }
@@ -63,7 +65,7 @@ export class AdventureEconomy {
         if (this.rewarded.has("king")) return
         this.rewarded.add("king")
         for (const wallet of this.players.values()) wallet.gold += economy.complete.price
-        this.put({ id: this.next(), key: this.loot.king() }, position)
+        this.put({ kind: "item", item: { id: this.next(), key: this.loot.king() } }, position)
     }
     private next() {
         let id: string
@@ -71,19 +73,20 @@ export class AdventureEconomy {
         while (this.reserved.has(id))
         return id
     }
-    private put(item: Copy, point: Point) {
-        this.market.ground.push({ id: "drop:" + ++this.serial, item, x: point.x, y: point.y })
+    private put(drop: Drop, point: Point) {
+        this.market.ground.push({ id: "drop:" + ++this.serial, ...drop, x: point.x, y: point.y })
     }
     reward(source: Source, id: string, access: Access) {
         if (this.rewarded.has(id)) return false
         this.rewarded.add(id)
         const { gold, keys } = this.loot.roll(source, id)
-        for (const p of this.players.values()) p.gold += gold
-        for (const key of keys) this.put({ id: this.next(), key }, access.place(access.position, this.market.ground) ?? access.position)
+        const place = () => access.place(access.position, this.market.ground) ?? access.position
+        this.put({ kind: "gold", amount: gold }, place())
+        for (const key of keys) this.put({ kind: "item", item: { id: this.next(), key } }, place())
         this.revision++
         return true
     }
-    run(player: string, seq: number, a: Action, access: Access) {
+    run(player: string, seq: number, a: Action, access: Access, receipt: Receipt = {}) {
         const p = this.players.get(player)
         if (!p || !requestValid(a) || !Number.isSafeInteger(seq) || seq <= (this.sequences.get(player) ?? 0)) return
         this.sequences.set(player, seq)
@@ -131,6 +134,13 @@ export class AdventureEconomy {
                 this.panels.set(player, "shop")
                 return ok()
             }
+            if (d.kind === "gold") {
+                m.ground.splice(m.ground.indexOf(d), 1)
+                const share = Math.floor(d.amount / this.players.size)
+                for (const wallet of this.players.values()) wallet.gold += share
+                receipt.share = share
+                return ok()
+            }
             if (full) return "Mochila cheia."
             m.ground.splice(m.ground.indexOf(d), 1)
             p.inventory.push(d.item)
@@ -145,7 +155,10 @@ export class AdventureEconomy {
             if (full) return "Mochila cheia."
             offer.sold = true
             p.gold -= offer.price
-            p.inventory.push({ id: this.next(), key: offer.key })
+            const id = this.next()
+            const target = p.inventory.find((i) => i.id === a.other && catalog.combinationResultFor(offer.key, i.key))
+            p.inventory.push({ id, key: offer.key })
+            receipt.purchase = { seq, id, target: target?.id }
             return ok("Compra realizada")
         }
         const bag = p.inventory,
@@ -173,7 +186,7 @@ export class AdventureEconomy {
                 const point = access.place(access.position, m.ground)
                 if (!point) return "Sem espaço no chão."
                 remove()
-                this.put(item, point)
+                this.put({ kind: "item", item }, point)
                 return ok("Item solto")
             }
             case "remove":
