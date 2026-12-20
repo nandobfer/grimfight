@@ -17,10 +17,10 @@ export interface EncounterReplay {
 }
 
 function captureChoices(game: Game) {
-    const { floor, pendingAugments, pendingItemChoiceKeys } = game.runProgression
+    // Both anvil offers already travel with progress, including their original IDs.
+    const { floor, pendingAugments } = game.runProgression
     return {
         floor,
-        items: [...pendingItemChoiceKeys],
         augments: pendingAugments && {
             offers: pendingAugments.offers as readonly Augment[],
             rerolled: pendingAugments.rerolled,

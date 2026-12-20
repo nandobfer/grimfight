@@ -66,6 +66,7 @@ import { RunPersistence } from "../systems/Run/RunPersistence"
 import { readConfiguration, towerArena, type RunLaunch, type RunConfiguration } from "../systems/Run/RunConfiguration"
 import { ArenaGeometry } from "../systems/Arena/ArenaGeometry"
 import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "../systems/Run/RunProgression"
+import type { ItemChoiceSource, PendingItemChoices } from "../systems/Run/RunProgression"
 import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
 import { RunCatalog, SavedAugment, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
 import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
@@ -92,6 +93,7 @@ export interface GameProgressDto {
     enemyAugments: Augment[]
     availableItems: string[]
     claimedItemChoiceFloors?: number[]
+    pendingItemChoices?: PendingItemChoices
     record?: GameRecord
     /** Identity of the run, so its record is kept once. */
     runId?: string
@@ -462,7 +464,6 @@ export class Game extends Scene {
         } else this.loadRun(saved)
         const choices = this.arenaDebug?.choices
         if (choices && choices.floor === this.floor) {
-            if (choices.items.length) this.runProgression.offerItemChoice(choices.items)
             if (choices.augments) {
                 // Picking mutates the augment. Keep the original isolated from the test team.
                 const { offers, rerolled } = choices.augments
@@ -1052,46 +1053,51 @@ export class Game extends Scene {
         })
     }
 
-    /** Offers the special item choice on item-choice floors not claimed yet. */
-    handleArtifactsFloor() {
-        if (this.isDebugSessionActive()) return
-        if (!this.runProgression.itemChoiceDue(this.playerTeam.augments)) return
-
-        if (this.hasItemChoice()) {
-            const items = this.runProgression.pendingItemChoiceKeys.map(key => ItemRegistry.create(key, this, true))
-            EventBus.emit("choose-item-anvil", items)
-            return
-        }
-        const items = ArtifactAndCompletedAnvilAugment.rollOffer(this)
-        this.runProgression.offerItemChoice(items.map((item) => item.key))
-        EventBus.emit("choose-item-anvil", items)
+    offerAugmentItems(items: Item[]) {
+        if (!this.canPrepare()) return
+        this.runProgression.offerItemChoice(items.map(item => item.key), "augment")
+        this.saveProgress()
+        this.presentItemChoice()
     }
 
-    /**
-     * The player's pick of the special item choice: the item goes to the backpack and the floor is
-     * marked as claimed in one save. Refused during combat (and while a battle end is pending),
-     * without a pending choice, for an item that was not offered and after the floor was claimed.
-     * Returns whether the item was granted.
-     */
+    /** Also replays saved augment choices when the overlay mounts on an ordinary floor. */
+    handleArtifactsFloor() {
+        if (this.isDebugSessionActive()) return
+        if (this.runProgression.itemChoiceDue() && this.pendingItemChoiceFloor !== this.floor) {
+            const items = ArtifactAndCompletedAnvilAugment.rollOffer(this)
+            this.runProgression.offerItemChoice(items.map((item) => item.key))
+            this.saveProgress()
+        }
+        this.presentItemChoice()
+    }
+
+    private presentItemChoice() {
+        const offer = this.runProgression.nextItemChoice
+        if (!offer) return
+        const items = offer.keys.map(key => ItemRegistry.create(key, this, true))
+        EventBus.emit("choose-item-anvil", items, offer.source, offer.id)
+    }
+
     /** Whether the augments offered for the current floor can still be chosen. */
     hasAugmentOffer(): boolean {
         return this.runProgression.hasAugmentOffer
     }
 
-    /** Whether the special item choice of the current floor is still waiting for the player. */
     hasItemChoice(): boolean {
-        return this.runProgression.pendingItemChoiceFloor === this.floor
+        return !!this.runProgression.nextItemChoice
     }
 
-    claimItemChoice(key: string): boolean {
+    claimItemChoice(source: ItemChoiceSource, id: string, key: string): boolean {
         if (!this.canPrepare()) return false
 
-        return this.runPersistence.batch(() => {
-            if (!this.runProgression.claimItemChoice(key)) return false
+        const claimed = this.runPersistence.batch(() => {
+            if (!this.runProgression.claimItemChoice(source, id, key)) return false
             this.addItemToBag(ItemRegistry.create(key, this))
             this.saveProgress()
             return true
         })
+        if (claimed) this.presentItemChoice()
+        return claimed
     }
 
     /** Soak script: go back to the base floor after a victory advanced it. */
@@ -1320,6 +1326,7 @@ export class Game extends Scene {
             enemyAugments: Array.from(this.enemyTeam.augments.values()),
             availableItems: this.inventory.serialize(),
             claimedItemChoiceFloors: Array.from(this.claimedItemChoiceFloors.values()),
+            pendingItemChoices: this.runProgression.pendingItemChoices,
             runId: this.runProgression.runId,
         }
         progress.record = this.getCurrentRecord(progress, characters)

@@ -40,9 +40,11 @@ const items = vi.hoisted(() => ({
     created: 0,
     has: (key: string) => key !== "removed-item",
     create: (key: string) => items.make(key),
-    randomComponent: () => items.make("sword"),
-    randomArtifact: () => items.make("radiantblade"),
-    randomCompleted: () => items.make("deathblade"),
+    artifacts: () => ["radiantblade"],
+    completed: () => ["deathblade"],
+    randomComponent: (_scene: unknown, exclude: string[] = []) => items.make(KNOWN_ITEMS[exclude.length]),
+    randomArtifact: (_scene: unknown, exclude: string[] = []) => items.make(exclude.length ? `artifact${exclude.length}` : "radiantblade"),
+    randomCompleted: (_scene: unknown, exclude: string[] = []) => items.make(exclude.length ? `completed${exclude.length}` : "deathblade"),
     categoryOf: () => "component",
     isArtifact: () => false,
     make: (key: string) => {
@@ -98,7 +100,9 @@ let uuids = 0
 // ids of new offers and repaired units; offers keep their order
 Object.assign(phaserGlobal, { Utils: { String: { UUID: () => `uuid-${++uuids}` }, Array: { Shuffle: <T>(list: T[]) => list } } })
 // enemy augments of new floors pick the first registered one
-Object.assign((phaserGlobal as unknown as { Math: { RND: object } }).Math.RND, { pick: <T>(list: T[]) => list[0] })
+Object.assign((phaserGlobal as unknown as { Math: { RND: object } }).Math.RND, {
+    pick: <T>(list: T[]) => list[0], weightedPick: <T>(list: T[]) => list[0],
+})
 
 await import("../../src/game/creature/monsters/MonsterRegistry")
 const { EventBus } = await import("../../src/game/tools/EventBus")
@@ -109,6 +113,8 @@ const { BattleTimer, defaultBattleTimerOptions } = await import("../../src/game/
 const { CombatClock } = await import("../../src/game/systems/CombatClock")
 const { FakeClock } = await import("../support/fakePhaser")
 const { AugmentsRegistry } = await import("../../src/game/systems/Augment/AugmentsRegistry")
+const { AnvilAugment } = await import("../../src/game/systems/Augment/AnvilAugment")
+const { ArtifactAndCompletedAnvilAugment } = await import("../../src/game/systems/Augment/ArtifactAndCompletedAnvilAugment")
 const { calculateFloorVictoryReward, calculateFloorVictoryExtraLives, calculateDefeatConsolationGold } = await import("../../src/game/creature/character/floorReward")
 const { isBossFloor } = await import("../../src/game/tools/BossFloor")
 const { STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } = await import("../../src/game/systems/Run/RunProgression")
@@ -394,6 +400,7 @@ describe("loading a save written by version 1.13.2", () => {
         vi.spyOn(ItemRegistry, "has").mockImplementation(catalog.has.bind(catalog))
         vi.spyOn(ItemRegistry, "create").mockImplementation(catalog.create.bind(catalog))
         vi.spyOn(ItemRegistry, "randomCompleted").mockImplementation(catalog.randomCompleted.bind(catalog))
+        vi.spyOn(ItemRegistry, "randomArtifact").mockImplementation(catalog.randomArtifact.bind(catalog))
         vi.spyOn(RNG, "pick").mockImplementation((keys) => keys.find((key) => key === "adaptivehelm") ?? keys[0])
 
         loadFixtureSave()
@@ -951,9 +958,10 @@ describe("round transitions through the scene", () => {
         const backpack = game.inventory.serialize().length
         const from = writes.length
 
-        expect(game.claimItemChoice(key)).toBe(true)
-        expect(game.claimItemChoice(key)).toBe(false)
-        expect(game.claimItemChoice("sword")).toBe(false)
+        const { id } = game.runProgression.nextItemChoice!
+        expect(game.claimItemChoice("floor", id, key)).toBe(true)
+        expect(game.claimItemChoice("floor", id, key)).toBe(false)
+        expect(game.claimItemChoice("floor", id, "sword")).toBe(false)
 
         expect(game.inventory.serialize()).toHaveLength(backpack + 1)
         expect(writesOf("progress", from)).toBe(1)
@@ -961,6 +969,87 @@ describe("round transitions through the scene", () => {
         // the claimed floor does not offer the choice again
         game.handleArtifactsFloor()
         expect(offers).toHaveLength(1)
+    })
+})
+
+describe("item augments", () => {
+    it.each(["floor", "augment"] as const)("claims %s first with overlapping mixed offers", first => {
+        loadFixtureSave()
+        const { game } = reload()
+        game.floor = 10
+        const before = game.inventory.serialize()
+        const augment = new ArtifactAndCompletedAnvilAugment()
+        game.runProgression.offerAugments([augment])
+        game.chooseAugment(augment)
+        game.handleArtifactsFloor()
+        const choices = game.runProgression.pendingItemChoices!
+        expect(game.runProgression.nextItemChoice?.source).toBe("augment")
+        const other = first === "floor" ? "augment" : "floor"
+        const key = choices[first]!.keys[0]
+        expect(choices[other]!.keys).toContain(key)
+        expect(game.claimItemChoice(first, choices[first]!.id, key)).toBe(true)
+        const resumed = reload().game
+        resumed.handleArtifactsFloor()
+        expect(resumed.claimedItemChoiceFloors.has(10)).toBe(first === "floor")
+        expect(resumed.runProgression.nextItemChoice).toEqual({ source: other, ...choices[other] })
+        expect(resumed.claimItemChoice(first, choices[first]!.id, key)).toBe(false)
+        expect(resumed.claimItemChoice(other, choices[other]!.id, key)).toBe(true)
+        expect(reload().game.inventory.serialize()).toEqual([...before, key, key])
+    })
+
+    it("locks an augment anvil through round resolution", () => {
+        loadFixtureSave()
+        const { game } = reload()
+        const augment = new AnvilAugment("component")
+        game.runProgression.offerAugments([augment])
+        game.chooseAugment(augment)
+        const { id, keys } = game.runProgression.nextItemChoice!
+        game.startRound()
+        const from = writes.length
+        expect(game.claimItemChoice("augment", id, keys[0])).toBe(false)
+        game.finishRound()
+        expect(game.claimItemChoice("augment", id, keys[0])).toBe(false)
+        expect(game.hasItemChoice()).toBe(true)
+        expect(writes.length).toBe(from)
+    })
+    it.each(["component", "completed", "artifact", "mixed"] as const)("delivers the chosen %s item once", type => {
+        loadFixtureSave()
+        const { game } = reload()
+        const augment = type === "mixed" ? new ArtifactAndCompletedAnvilAugment() : new AnvilAugment(type)
+        const before = game.inventory.serialize()
+        const keys: string[] = []
+        EventBus.once("choose-item-anvil", (list: Item[]) => keys.push(...list.map(item => item.key)))
+        game.runProgression.offerAugments([augment])
+        expect(game.chooseAugment(augment)).toBe(true)
+        expect(new Set(keys).size).toBe(5)
+        expect(game.hasItemChoice()).toBe(true)
+        const offer = game.runProgression.pendingItemChoices?.augment!
+        expect(offer.keys).toEqual(keys)
+        const resumed = reload().game
+        expect(resumed.runProgression.pendingItemChoices?.augment).toEqual(offer)
+        const from = writes.length
+        expect(resumed.claimItemChoice("augment", offer.id, "outside")).toBe(false)
+        expect(resumed.claimItemChoice("augment", offer.id, keys[3])).toBe(true)
+        expect(resumed.claimItemChoice("augment", offer.id, keys[0])).toBe(false)
+        expect(writesOf("progress", from)).toBe(1)
+        expect(resumed.inventory.serialize()).toEqual([...before, keys[3]])
+        expect(resumed.claimedItemChoiceFloors.size).toBe(0)
+        const after = reload().game
+        expect(after.hasItemChoice()).toBe(false)
+        expect(after.inventory.serialize()).toEqual([...before, keys[3]])
+    })
+
+    it.each([[1, ["sword"]], [2, ["sword", "sword"]], [3, ["deathblade"]], [5, ["radiantblade"]]] as const)("direct reward %i survives reload", (value, keys) => {
+        loadFixtureSave()
+        const { game } = reload()
+        const before = game.inventory.serialize()
+        const augment = AugmentsRegistry.create("item")
+        augment.values.items = value
+        game.runProgression.offerAugments([augment])
+        expect(game.chooseAugment(augment)).toBe(true)
+        expect(game.hasItemChoice()).toBe(false)
+        expect(game.inventory.serialize()).toEqual([...before, ...keys])
+        expect(reload().game.inventory.serialize()).toEqual([...before, ...keys])
     })
 })
 
@@ -1028,12 +1117,12 @@ describe("preparation stays locked during combat", () => {
         loadFixtureSave()
         const { game } = createScene()
         game.loadRun()
-        game.runProgression.offerItemChoice(["deathblade"])
+        const { id } = game.runProgression.offerItemChoice(["deathblade"])
         game.startRound()
         const backpack = game.inventory.serialize()
         const from = writes.length
 
-        expect(game.claimItemChoice("deathblade")).toBe(false)
+        expect(game.claimItemChoice("floor", id, "deathblade")).toBe(false)
 
         expect(game.inventory.serialize()).toEqual(backpack)
         expect(game.claimedItemChoiceFloors.size).toBe(0)
@@ -1041,7 +1130,7 @@ describe("preparation stays locked during combat", () => {
         expect(game.hasItemChoice()).toBe(true)
 
         game.state = "idle"
-        expect(game.claimItemChoice("deathblade")).toBe(true)
+        expect(game.claimItemChoice("floor", id, "deathblade")).toBe(true)
         expect(game.inventory.serialize()).toEqual([...backpack, "deathblade"])
     })
 
@@ -1313,7 +1402,7 @@ describe("offers the player skipped", () => {
         game.loadRun()
         const augment = AugmentsRegistry.create("colossus")
         game.runProgression.offerAugments([augment])
-        game.runProgression.offerItemChoice(["deathblade"])
+        const { id } = game.runProgression.offerItemChoice(["deathblade"])
         const expired = vi.fn()
         EventBus.on("choice-offers-expired", expired)
 
@@ -1326,7 +1415,7 @@ describe("offers the player skipped", () => {
         expect(game.hasAugmentOffer()).toBe(false)
         expect(game.hasItemChoice()).toBe(false)
         expect(game.chooseAugment(augment)).toBe(false)
-        expect(game.claimItemChoice("deathblade")).toBe(false)
+        expect(game.claimItemChoice("floor", id, "deathblade")).toBe(false)
     })
 
     it("the overlays drop an expired or refused offer instead of keeping it open", () => {
@@ -1341,6 +1430,6 @@ describe("offers the player skipped", () => {
             expect(modal).toContain("open={open && !fighting}")
         }
         expect(augmentModal).toContain("if (!props.team.scene.hasAugmentOffer()) dropOffer()")
-        expect(anvilModal).toContain("if (props.game.claimItemChoice(chosenItem.key) || !props.game.hasItemChoice()) dropOffer()")
+        expect(anvilModal).toContain("if (!props.game.hasItemChoice()) dropOffer()")
     })
 })

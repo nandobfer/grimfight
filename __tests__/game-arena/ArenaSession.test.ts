@@ -94,22 +94,30 @@ it("does not suspend, cancel gestures or restart on a failed commit or pending r
 })
 
 it.each([5, 10])("restores only the original pending choices from floor %i", (floor) => {
-    const { game, apply, session } = setup()
+    const { game, apply, session, storage } = setup()
     const run = game.runProgression
     run.floor = floor
     const original = { name: "caster" }
     if (floor === 5) {
         run.offerAugments([original])
         run.rerollAugment(0, original, () => ({ name: "critical" }))
-    } else run.offerItemChoice(["bow", "vest"])
+    } else {
+        run.offerItemChoice(["bow", "vest"])
+        run.offerItemChoice(["rod"], "augment")
+    }
+    const progress = { floor, pendingItemChoices: run.pendingItemChoices }
+    game.getProgress = () => progress
+    storage.set("progress", JSON.stringify(progress))
     apply(1)
+    expect(session.writer().read("progress").value).toEqual(progress)
     session.ready()
+    session.writer().request("progress", () => JSON.stringify({ floor }))
     run.startNewRun()
     run.offerItemChoice(["sword"])
     apply(-1)
     expect(session.choices?.floor).toBe(floor)
     if (floor === 5) expect(session.choices?.augments).toEqual({ offers: [{ name: "critical" }], rerolled: [0] })
-    else expect(session.choices?.items).toEqual(["bow", "vest"])
+    else expect(session.writer().read("progress").value).toEqual(progress)
     session.ready()
     expect(session.choices).toBeUndefined()
 })

@@ -1,5 +1,4 @@
 import { CreatureGroup } from "../../creature/CreatureGroup"
-import { EventBus } from "../../tools/EventBus"
 import { Item } from "../Items/Item"
 import { ItemRegistry } from "../Items/ItemRegistry"
 import { Augment } from "./Augment"
@@ -17,7 +16,7 @@ export class ArtifactAndCompletedAnvilAugment extends Augment {
     }
 
     override onPick(team: CreatureGroup): void {
-        EventBus.emit("choose-item-anvil", ArtifactAndCompletedAnvilAugment.rollOffer(team.scene))
+        team.scene.offerAugmentItems(ArtifactAndCompletedAnvilAugment.rollOffer(team.scene))
     }
 
     /** One artifact and completed items, all different (display-only data items). */

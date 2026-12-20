@@ -1,5 +1,4 @@
 import { CreatureGroup } from "../../creature/CreatureGroup"
-import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Item } from "../Items/Item"
 import { ItemRegistry } from "../Items/ItemRegistry"
@@ -47,6 +46,6 @@ export class AnvilAugment extends Augment {
             const item = generateRandomItem()
             items.push(item)
         }
-        EventBus.emit("choose-item-anvil", items)
+        team.scene.offerAugmentItems(items)
     }
 }
