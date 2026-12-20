@@ -119,6 +119,25 @@ test("Soketi private channels and real RTC data in both directions", { skip: !pr
             await verify(p)
             require("node:assert").ok(await p.evaluate(() => originalId === net.access.id))
         }
+        // First join by another guest: stall only its TURN renewal after the SDP offer.
+        const guest = pages[1]
+        await guest.evaluate(async () => {
+            const { AdventureSession } = await import("/src/game/systems/Adventure/Multiplayer/AdventureSession.ts")
+            const { messages } = await import("/src/game/systems/Adventure/Multiplayer/AdventureLobby.ts")
+            const send = window.fetch
+            window.fetch = (url, options) => {
+                if (url !== "/adventure/signal" || JSON.parse(options.body).op !== "ice") return send(url, options)
+                window.renewal = options.signal
+                return new Promise((_, reject) => {
+                    renewal.addEventListener("abort", () => reject(renewal.reason), { once: true })
+                })
+            }
+            window.joining = new AdventureSession(() => {})
+            window.expectedError = messages.offline
+            joining.connect(net.room)
+        })
+        await guest.waitForFunction(() => window.renewal && !renewal.aborted && joining.busy)
+        await guest.waitForFunction(() => renewal.aborted && !joining.busy && joining.status === expectedError, null, { timeout: 15000 })
     }
     const closed = pages[0].waitForResponse((r) => r.url().endsWith("/adventure/signal") && r.status() === 204)
     for (const p of pages) await p.evaluate(() => net.close())

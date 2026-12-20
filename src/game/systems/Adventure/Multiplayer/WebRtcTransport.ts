@@ -8,6 +8,7 @@ type Signal = { id: string; v: string; epoch: string; sdp?: RTCSessionDescriptio
 type Channel = ReturnType<Pusher["subscribe"]>
 const event = "client-grim"
 const endpoint = "/adventure/signal"
+const turnRenewalTimeoutMs = 5000
 const options = (data: unknown) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
 
 // SDP includes gathered candidates in one message; no per-candidate Pusher bursts.
@@ -118,8 +119,8 @@ export class WebRtcTransport {
             admit: (id: string) => string | undefined
         },
     ) {}
-    private async request(data: object) {
-        const response = await fetch(endpoint, { ...options({ ...data, room: this.room }), signal: this.abort.signal })
+    private async request(data: object, signal = this.abort.signal) {
+        const response = await fetch(endpoint, { ...options({ ...data, room: this.room }), signal })
         if (!response.ok) throw Error(response.status === 404 ? messages.gone : messages.offline)
         return response.json()
     }
@@ -261,7 +262,7 @@ export class WebRtcTransport {
         try {
             servers = await this.servers()
         } catch {
-            if (!this.abort.signal.aborted) this.hooks.error(messages.offline)
+            if (!this.abort.signal.aborted && m.epoch === this.epoch && !this.links.has("host")) this.hooks.error(messages.offline)
             return
         }
         if (this.abort.signal.aborted || m.epoch !== this.epoch || this.links.has("host")) return
@@ -277,8 +278,15 @@ export class WebRtcTransport {
     private async servers(): Promise<RTCIceServer[]> {
         const { id, token, iceServers } = this.access
         if (!iceServers.some((s) => s.username)) return iceServers
-        // Each allocation needs a fresh TURN ticket, even for the same participant.
-        return (await this.request({ op: "ice", id, token })).iceServers
+        // The Link timeout only starts after this request, including its response body.
+        const renewal = new AbortController()
+        const timer = setTimeout(() => renewal.abort(), turnRenewalTimeoutMs)
+        try {
+            const signal = AbortSignal.any([this.abort.signal, renewal.signal])
+            return (await this.request({ op: "ice", id, token }, signal)).iceServers
+        } finally {
+            clearTimeout(timer)
+        }
     }
     private link(id: string, epoch: string, servers: RTCIceServer[]) {
         this.links.get(id)?.close()
