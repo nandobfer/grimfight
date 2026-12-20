@@ -91,7 +91,6 @@ const shallowEqual = (a: Snap, b: Snap) => {
 export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     const character = props.character
 
-    const traits = useMemo(() => TraitsRegistry.compTraits([character.name]), [character])
 
     const charRef = useRef(character)
     useEffect(() => {
@@ -99,6 +98,17 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     }, [character])
     // sample UI state at 10 FPS (adjust as you like)
     const [snap, setSnap] = useState(() => makeSnap(charRef.current))
+    const traits = useMemo(() => {
+        const grants = new Set(snap.items.flatMap(item => item.grantedTrait ? [item.grantedTrait] : []))
+        const list = TraitsRegistry.compTraits([character.name], grants)
+        for (const trait of list) {
+            // Only extend this sheet's roster. The original array belongs to the registry.
+            if (grants.has(trait.name) && !trait.comp.includes(character.name)) {
+                trait.comp = [...trait.comp, character.name]
+            }
+        }
+        return list
+    }, [character.name, snap.items])
 
     useEffect(() => {
         if(!('scene' in character)){

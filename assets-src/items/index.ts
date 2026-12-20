@@ -25,6 +25,7 @@ import { redbuff } from './crystals/redbuff.ts'
 import { ionicspark } from './crystals/ionicspark.ts'
 import { talismanofascension } from './crystals/talismanofascension.ts'
 import { morello } from './relics/morello.ts'
+import { sinergizer } from './relics/sinergizer.ts'
 import { manazane } from './relics/manazane.ts'
 import { dawncore } from './relics/dawncore.ts'
 import { innervatinglocket } from './relics/innervatinglocket.ts'
@@ -80,7 +81,7 @@ export const itemRigs = registerRigs(
     {goldcollector}, {rapidfirecannon}, {hextechgunblade},
     {rod}, {archangelstaff}, {voidstaff}, {ludenstempest},
     {tear}, {bluebuff}, {redbuff}, {talismanofascension}, {ionicspark},
-    {morello}, {manazane}, {dawncore}, {innervatinglocket},
+    {morello}, {manazane}, {dawncore}, {innervatinglocket}, {sinergizer},
     {gloves}, {thiefsgloves}, {jeweledgauntlet}, {handofjustice}, {sterak}, {seekersarmguard},
     {vest}, {bramblevest}, {gargoylestoneplate}, {warmog}, {spiritvisage}, {unendingdespair},
     {cloak}, {belt}, {nightedge}, {quicksilver}, {rabadon}, {sunfire},

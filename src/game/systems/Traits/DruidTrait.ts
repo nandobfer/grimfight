@@ -27,10 +27,6 @@ export class DruidTrait extends Trait {
     override startApplying(characters: Character[]): void {
         super.startApplying(characters)
 
-        for (const character of characters) {
-            if (this.comp.includes(character.name)) {
-                this.druidsCount++
-            }
-        }
+        this.druidsCount = characters.filter(character => this.wasMember(character)).length
     }
 }

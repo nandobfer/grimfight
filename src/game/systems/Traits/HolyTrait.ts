@@ -2,6 +2,8 @@ import { Character } from "../../creature/character/Character"
 import { HolyHeal } from "../../fx/HolyHeal"
 import { Trait } from "./Trait"
 
+import { belongsTo } from "./TraitMembership"
+
 type TraitBoosts = "healingFactor" | "manaPerSecond"
 
 export class HolyTrait extends Trait {
@@ -27,7 +29,8 @@ export class HolyTrait extends Trait {
         const scope = this.modifierScope(character)
 
         const castHandler = () => {
-            const holyAllies = character.team.getChildren(true, true).filter((item) => this.activeComp.has(item.name))
+            const holyAllies = character.team.getChildren(true, true).filter((item) =>
+                this.activeComp.has(item.name) && belongsTo(item, this.name, this.comp))
             const target = character.team.getLowestHealth(holyAllies)
             if (target) {
                 const missingHealthPercent = target.health / target.maxHealth

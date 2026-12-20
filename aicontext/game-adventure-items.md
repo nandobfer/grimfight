@@ -1,5 +1,7 @@
 # Equipamentos da Aventura · matriz de compatibilidade
 
+Sinergizer é um artefato exclusivo da Torre. Assim como os demais artefatos, fica fora de `AdventureInventory.supportedItems`, dos sorteios e do transporte da Aventura.
+
 Character compartilha o seletor da mochila. A consulta preserva a época do painel econômico e usa o ID da cópia do NPC. A saída da formação devolve o foco ao herói. O destino de uma poção considera as áreas de aliados do HUD e do seletor antes de procurar alvos no cenário.
 
 O seletor da mochila mantém a carteira local e troca o destino das operações e a ficha comparada. `AdventureEquipment.sync` aplica à unidade escolhida as peças permanentes e os temporários vinculados. `scaledHealth` conserva a fração de vida ao recalcular e mantém caídos com vida zerada. A poção usa `AdventureHealthPotion`, fora da matriz de equipamentos.

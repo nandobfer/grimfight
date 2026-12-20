@@ -1,8 +1,15 @@
 import type { Character } from "../../creature/character/Character"
 import type { Creature } from "../../creature/Creature"
 import type { Lifetime } from "../../tools/Lifetime"
+import { belongsTo } from "./TraitMembership"
 
 export class Trait {
+    private previousMembers = new WeakSet<Character>()
+
+    wasMember(character: Character) {
+        return this.previousMembers.has(character) || this.comp.includes(character.name)
+    }
+
     name: string
     description: string
 
@@ -29,14 +36,15 @@ export class Trait {
     applyModifier(character: Character) {}
 
     startApplying(characters: Character[]) {
-        const compCharacters = characters.filter((c) => this.comp.includes(c.name))
+        const compCharacters = characters.filter((c) => belongsTo(c, this.name, this.comp))
+        this.previousMembers = new WeakSet(compCharacters)
         this.activeComp = new Set(compCharacters.map((c) => c.name))
 
         this.getActiveStage()
     }
 
     tryApply(character: Character) {
-        if (this.comp.includes(character.name)) {
+        if (belongsTo(character, this.name, this.comp)) {
             this.removeFrom(character)
             this.applyModifier(character)
         }

@@ -139,7 +139,7 @@ describe("ItemInventory contracts", () => {
         expect(source).toContain("delete(item: Item): boolean")
         expect(source).toContain("findById(id: string)")
         expect(source).toContain("reorder(id: string, targetIndex: number)")
-        expect(source).toContain("serialize(): string[]")
+        expect(source).toContain("serialize(): SavedItem[]")
         expect(source).toContain("EventBus.emit(\"inventory-change\"")
     })
 

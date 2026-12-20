@@ -5,6 +5,8 @@
  * every transition inside one persistence batch, so each transition is saved once.
  */
 
+import { itemKey, type SavedItem } from "../Items/SavedItem"
+
 export const STARTING_PLAYER_LIVES = 10
 export const STARTING_PLAYER_GOLD = 1
 
@@ -94,7 +96,7 @@ export type ItemChoiceSource = "floor" | "augment"
 export interface ItemChoice {
     readonly id: string
     readonly floor: number
-    readonly keys: readonly string[]
+    readonly keys: readonly SavedItem[]
 }
 export type PendingItemChoices = Partial<Record<ItemChoiceSource, ItemChoice>>
 
@@ -145,7 +147,7 @@ export class RunProgression {
     }
 
     get pendingItemChoiceKeys(): readonly string[] {
-        return this.itemChoices.floor?.keys ?? []
+        return this.itemChoices.floor?.keys.map(itemKey) ?? []
     }
 
     get pendingItemChoices(): PendingItemChoices | undefined {
@@ -264,7 +266,7 @@ export class RunProgression {
         return true
     }
 
-    offerItemChoice(keys: readonly string[], source: ItemChoiceSource = "floor"): ItemChoice {
+    offerItemChoice(keys: readonly SavedItem[], source: ItemChoiceSource = "floor"): ItemChoice {
         const existing = this.itemChoices[source]
         if (existing?.floor === this.floor) return existing
         const offer = { floor: this.floor, id: createRunId(), keys: [...keys] }
@@ -274,7 +276,7 @@ export class RunProgression {
 
     claimItemChoice(source: ItemChoiceSource, id: string, key: string): boolean {
         const pending = this.itemChoices[source]
-        if (!pending || pending.floor !== this.floor || pending.id !== id || !pending.keys.includes(key)) return false
+        if (!pending || pending.floor !== this.floor || pending.id !== id || !pending.keys.some(item => itemKey(item) === key)) return false
         if (source === "floor") {
             if (this.claimedItemChoiceFloors.has(pending.floor)) return false
             this.claimedItemChoiceFloors.add(pending.floor)

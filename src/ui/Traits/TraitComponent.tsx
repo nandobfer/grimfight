@@ -36,8 +36,8 @@ export const TraitComponent: React.FC<TraitComponentProps> = (props) => {
                     </Typography>
                     <Typography variant="caption">{renderTraitDescription(trait)}</Typography>
 
-                    <Box sx={{ marginTop: 1, gap: 1 }}>
-                        {trait.comp.map((characterName) => (
+                    <Box sx={{ marginTop: 1, gap: 1, flexWrap: "wrap" }}>
+                        {[...new Set([...trait.comp, ...trait.activeComp])].map((characterName) => (
                             <Box key={characterName} sx={{ filter: trait.activeComp.has(characterName) ? undefined : "grayscale(100%)" }}>
                                 <CharacterAvatar name={characterName} size={30} key={characterName} />
                             </Box>
