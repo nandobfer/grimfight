@@ -2,7 +2,8 @@ import type { RunLaunch } from "../Run/RunConfiguration"
 
 export const pilots = ["maximus", "laherce", "megumin"] as const
 export type Pilot = (typeof pilots)[number]
-export type Launch = RunLaunch | { kind: "adventure"; hero: Pilot }
+import type { Config } from "./Dungeon/DungeonGenerator"
+export type Launch = RunLaunch | { kind: "adventure"; hero: Pilot; config: Config }
 export const training = {
     level: 2,
     speedFactor: 1.8,
@@ -22,9 +23,12 @@ export type AdventureCommand = {
     moveY: number
     aimX: number
     aimY: number
+    interaction?: "key" | Point
 }
 export type Phase = "playing" | "paused" | "victory" | "defeat"
 export type AdventureView = {
+    config: Config
+    preview?: { map: import("./Dungeon/DungeonGenerator").DungeonLayout; walls: Rect[]; hero: Point }
     phase: Phase
     hero: Pilot
     hp: number

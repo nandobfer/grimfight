@@ -1,15 +1,15 @@
-# Aventura · treinamento solo
+# Aventura · Dark Dungeon solo
 
 `App` monta uma interface por modo. `AdventureHeroSelection` usa as definições leves do `CharacterRegistry` e os portraits do rig. `AdventureUi` escuta `adventure-view`, pede o estado inicial por `adventure-query` e envia intenções de pausa e reinício. Trocar de herói ou sair desmonta o jogo.
 
-`AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. O nível passa pela evolução normal, seguido de `refreshStats` para restaurar inclusive os recursos próprios do kit. A formação de `TrainingRoom` usa monstros do registro com CR de base. A cena usa armazenamento em memória e não lê o progresso da Torre.
+`AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. O nível passa pela evolução normal, seguido de `refreshStats` para restaurar inclusive os recursos próprios do kit. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena usa armazenamento em memória e não lê o progresso da Torre.
 
 `AdventureInput` combina teclado e ponteiro bruto. No início de cada passo, `cameraView` calcula o retângulo visível e `project` reconverte o ponteiro usando esse retângulo e o tamanho CSS do canvas. A mira nula é o vetor zero. `AdventureEncounter` aceita comandos em ordem crescente para o participante e a tentativa atuais. Perder foco pausa a cena e limpa a entrada; somente uma ação explícita retoma.
 
-`AdventureController` aplica velocidade no Arcade e orienta o rig com `faceCurrentDirection`. `selectTarget` recebe o grupo adversário e filtra por vida, visibilidade, alcance, cone e cobertura antes de comparar alinhamento e distância. A margem só vale para um alvo ainda elegível. `TrainingEnemy` usa a aproximação existente com contato visual. `cover` fornece a geometria de desenho, colisão, visão e proteção contra dano secundário de `Explosion`.
+`AdventureController` aplica velocidade no Arcade e orienta o rig com `faceCurrentDirection`. `selectTarget` recebe o grupo adversário e filtra por vida, visibilidade, alcance, cone e cobertura antes de comparar alinhamento e distância. A margem só vale para um alvo ainda elegível. `TrainingEnemy` usa a aproximação existente com contato visual. `DungeonGeometry` fornece a colisão, visão e proteção contra dano secundário de `Explosion`.
 
 `AdventureScene` mantém um anel de ataque básico no chão, abaixo das coberturas. Ele acompanha a posição do herói após a física e só redesenha a circunferência quando `calculateAttackRange()` muda. O anel indica distância mesmo sem mira; o marcador de alvo confirma a elegibilidade. Pausa e resultado ocultam o anel. A limpeza da tentativa destrói o desenho e remove a assinatura de `POST_UPDATE`.
 
 `AdventureCombat` captura o alvo ao iniciar o golpe. A soltura consome a ação uma vez e revalida o alvo original. O projétil já lançado segue sua trajetória. Mana cheia é reavaliada durante a regeneração; Maximus pode se proteger sem alvo, e os outros heróis esperam uma mira válida. A trava do escudo pertence ao próprio kit.
 
-O fim do encontro fecha a janela de dano pelo estado `idle` e pausa a cena. Reiniciar descarta os controles e vínculos, recria os grupos e abre outra tentativa. O cenário usa a composição da Dark Dungeon sem os pontos de interação da Torre. Para reproduzir, veja [GRI-176](../docs/evidence/gri-176/README.md).
+A derrota fecha a janela de dano pelo estado `idle` e pausa a cena. Eliminar os inimigos mantém a exploração, os tiros em voo e os efeitos ativos. Reiniciar descarta os controles, texturas e vínculos, recria os grupos e abre outra tentativa na mesma planta. Para reproduzir, veja [GRI-177](../docs/evidence/gri-177/README.md).

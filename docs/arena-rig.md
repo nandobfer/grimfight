@@ -84,3 +84,7 @@ Para outro tema siga `themes/InfernalThrone.ts`: exporte a definição tipada, d
 `assets-src/arenas/necropolis/necropolis.ts` reúne o piso, as quatro direções de alvenaria, o mausoléu e os ciclos de névoa e almas. O campo opcional `riverBed` coloca a peça estática `soulNiche` (cavidade e moldura) no mesmo retângulo de cada segmento de `souls`. Os quadros transparentes animam apenas a luz e os fios. Mantenha as pontas do canal invariáveis em RGBA e a cor do reflexo em `Necropolis.ts`. Os cantos recebem alvenaria sem halos; a luz das peças vem dos recortes funcionais. O portal faz parte da fachada estática.
 
 Na autoria offline, `paint` aceita gradientes (`materials`), balcão (`counter`), acessórios (`accessories`) e funções de desenho (`gesture`, `entrance`, `slide`). As duas primeiras recebem fase em radianos e o estado de destaque. `slide` recebe a tampa e a abertura normalizada; na Necrópole só a translação vertical varia. Omissão preserva os padrões da GRI-173. Tamanho, pivô, nomes, sombra e sequência continuam compartilhados. [Conferência no jogo](evidence/gri-155/README.md).
+
+## Aventura
+
+O [Dungeon Rig da Aventura](dungeon-rig.md) reutiliza os materiais da Dark Dungeon e exporta sua arquitetura em página separada.

@@ -48,6 +48,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 await p.mouse.move(960, 805, { steps: 22 })
             }
         } else await click(new RegExp(name, "i"))
+        if (name === "Laherce") await p.getByLabel("Seed", { exact: true }).fill("42")
         await click(/Iniciar aventura/i)
         await wait(() => window.h?.active && s.combatClock.nowMs > 0)
         if (name === "Entrada") return
@@ -75,7 +76,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                     }
                     fx.last = frame
                 }
-                const arrows = s.projectiles.getChildren().filter((q) => q.owner === h && q.active)
+                const arrows = window.volley?.filter(q => q.active) ?? []
                 if (arrows.length > 1 && arrows.some((a) => a.x > h.x + 30)) {
                     note("volley", { count: arrows.length })
                     window.captured = arrows[0]
@@ -83,31 +84,23 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 }
             })
         })
-        await p.mouse.move(1530, 540)
-        await p.keyboard.down("d")
-        await wait(() => h.x >= 710)
-        await p.keyboard.up("d")
-        await wait(() => record.some((e) => e.event === "attack"))
-        await p.keyboard.down("a")
-        await wait(() => h.x <= 680)
-        await p.keyboard.up("a")
-        if (name !== "Maximus") {
-            await p.mouse.move(930, 120)
-            if (name === "Laherce") {
-                await p.keyboard.down("a")
-                await wait(() => h.x <= 480)
-                await p.keyboard.up("a")
-                await wait(() => h.mana === h.maxMana)
-            }
-            await p.keyboard.down("d")
-            await wait(() => h.x >= 1100)
-            await p.keyboard.up("d")
-            await wait(() => Math.abs(s.view.x + s.view.width / 2 - h.x) < 5)
-            await p.mouse.move(1450, 370)
-            await wait(() => h.target === foes[1] || !foes[1].active)
-            await p.mouse.move(1450, 585)
-            await wait(() => h.target === foes[2] || window.captured)
-        }
+        await p.evaluate((isVolley)=>{
+            const room=s.layout.room('chefe')
+            const x=room.x*64+32,y=room.y*64+32
+            h.teleportTo(x-96,y);s.view=undefined
+            if (isVolley) {
+                foes[0].teleportTo(x + 24, y)
+                foes[0].frozen = true
+                h.mana = 0
+            } else for(const [i,u] of foes.entries())u.teleportTo(x+60+i*38,y+(i%2)*45)
+        }, name === "Laherce")
+        if (name === "Laherce") {
+            await wait(() => s.view)
+            await p.mouse.move(...await p.evaluate(() => [(foes[0].x - s.view.x) * s.camera.zoom, (foes[0].y - s.view.y) * s.camera.zoom]))
+        } else await p.mouse.move(1530, 540)
+        await wait(()=>record.some(e=>e.event==='attack'))
+        if (name === "Laherce") await p.evaluate(require("./observeVolley.cjs"))
+        else await p.evaluate(()=>{h.mana=h.maxMana})
         await wait(() => window.captured && s.scene.isPaused())
         const result = await p.evaluate((min) => {
             const fx = captured,
@@ -140,34 +133,8 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
         }
         await p.evaluate(() => { s.scene.resume() })
         if (name === "Laherce") {
-            // The volley can pause the scene before the second pointer move is sampled.
-            await wait(() => !s.scene.isPaused())
-            const next = await p.evaluate(() => ({
-                x: (foes[2].x - s.view.x) * s.camera.zoom,
-                y: (foes[2].y - s.view.y) * s.camera.zoom,
-            }))
-            await p.mouse.move(next.x, next.y)
-            await wait(() => h.target === foes[2] || !foes[2].active)
-            await p.keyboard.down("w")
-            await wait(() => h.y <= 680)
-            await p.keyboard.up("w")
-            await p.keyboard.down("d")
-            await wait(() => h.body.right >= 1499)
-            await p.keyboard.up("d")
-            await wait(() => !foes.at(-1).target && !h.target)
-            await p.keyboard.down("s")
-            await wait(() => h.body.top >= 780)
-            await p.keyboard.up("s")
-            await p.keyboard.down("d")
-            await wait(() => h.x >= 1590)
-            await p.keyboard.up("d")
-            await wait(() => Math.abs(s.view.x + s.view.width / 2 - h.x) < 5)
-            const archer = await p.evaluate(() => ({
-                x: (foes.at(-1).x - s.view.x) * s.camera.zoom,
-                y: (foes.at(-1).y - s.view.y) * s.camera.zoom,
-            }))
-            await p.mouse.move(archer.x, archer.y)
-            await wait(() => h.target === foes.at(-1))
+            await wait(() => window.volleyHit?.target === foes[0].id)
+            t.diagnostic(JSON.stringify(await p.evaluate(() => volleyHit)))
         }
         await wait(() => !captured.active || !captured.scene)
     })

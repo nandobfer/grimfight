@@ -1,0 +1,265 @@
+[
+  {
+    "event": "start",
+    "time": 4854.193333333331,
+    "step": 4816.666666666665,
+    "key": "maximus-attacking1-right",
+    "frame": 5,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "impact",
+    "time": 5325.8433333333305,
+    "step": 5283.33333333334,
+    "target": "dungeon-1:enemy:0",
+    "selected": "dungeon-1:enemy:0",
+    "pose": {
+      "x": 4071,
+      "y": 1184,
+      "bx": 4071,
+      "by": 1168,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 1
+    }
+  },
+  {
+    "event": "damage",
+    "time": 5325.8433333333305,
+    "step": 5283.33333333334,
+    "feedback": true,
+    "value": "24",
+    "x": 4133.743010852964,
+    "y": 1182.2820069095685,
+    "target": "dungeon-1:enemy:0",
+    "before": 150,
+    "after": 125.71120323857312,
+    "source": "Attack",
+    "text": [
+      4134.743010852964,
+      1128.2820069095685,
+      1,
+      1
+    ]
+  },
+  {
+    "event": "end",
+    "time": 5852.513333333331,
+    "step": 5800.000000000016,
+    "target": "dungeon-1:enemy:0"
+  },
+  {
+    "event": "cast",
+    "time": 6190.81333333333,
+    "step": 6133.333333333356,
+    "mana": 120,
+    "after": 0,
+    "shield": 138.75,
+    "ability": "Raise Shield"
+  },
+  {
+    "event": "fx",
+    "time": 6190.81333333333,
+    "step": 6183.333333333357,
+    "kind": "magic_shield",
+    "frame": 1,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6239.14333333333,
+    "step": 6233.333333333358,
+    "kind": "magic_shield",
+    "frame": 2,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6284.14333333333,
+    "step": 6283.3333333333585,
+    "kind": "magic_shield",
+    "frame": 3,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6334.14333333333,
+    "step": 6333.333333333359,
+    "kind": "magic_shield",
+    "frame": 5,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6384.14333333333,
+    "step": 6383.33333333336,
+    "kind": "magic_shield",
+    "frame": 6,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6427.47333333333,
+    "step": 6416.666666666694,
+    "kind": "magic_shield",
+    "frame": 8,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6475.80333333333,
+    "step": 6466.666666666695,
+    "kind": "magic_shield",
+    "frame": 9,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6517.4633333333295,
+    "step": 6516.666666666696,
+    "kind": "magic_shield",
+    "frame": 10,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6564.14333333333,
+    "step": 6550.00000000003,
+    "kind": "magic_shield",
+    "frame": 12,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6604.14333333333,
+    "step": 6600.000000000031,
+    "kind": "magic_shield",
+    "frame": 13,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6645.80333333333,
+    "step": 6633.333333333365,
+    "kind": "magic_shield",
+    "frame": 14,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  },
+  {
+    "event": "fx",
+    "time": 6685.80333333333,
+    "step": 6683.333333333366,
+    "kind": "magic_shield",
+    "frame": 15,
+    "pose": {
+      "x": 4038,
+      "y": 1184,
+      "bx": 4037.6,
+      "by": 1183.6,
+      "active": true,
+      "visible": true,
+      "alpha": 1,
+      "scale": 0.4
+    }
+  }
+]

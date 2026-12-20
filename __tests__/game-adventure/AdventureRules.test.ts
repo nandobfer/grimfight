@@ -4,7 +4,6 @@ import { inside, clearLine, freeSpawn } from "../../src/game/systems/Adventure/A
 import { velocity } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { selectTarget, type Aim } from "../../src/game/systems/Adventure/AdventureTargeting"
-import { cover, floor, formation, entry } from "../../src/game/systems/Adventure/TrainingRoom"
 import { wallContact, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
 
 const clearFlight = (...args: Parameters<typeof wallContact>) => !wallContact(...args)
@@ -72,8 +71,6 @@ it("blocks diagonal, tangent, inside and corner contact but permits a clear para
     expect(clearLine({ x: 0, y: 19 }, { x: 80, y: 19 }, [rect])).toBe(true)
     expect(freeSpawn({ ...rect, x: -1 }, rect, [])).toBe(false)
     expect(freeSpawn(rect, rect, [rect])).toBe(false)
-    for (const p of [entry, ...formation.map(([, x, y]) => ({ x, y }))])
-        expect(freeSpawn({ ...p, width: 40, height: 40 }, floor, cover)).toBe(true)
 })
 it("centers, clamps and follows with the same half-life at different frame rates", () => {
     const hero = { x: 1400, y: 900 },
@@ -89,6 +86,16 @@ it("centers, clamps and follows with the same half-life at different frame rates
         expect(step(1400, 50, step(1400, 50, start)).x).toBeCloseTo(step(1400, 100, start).x)
         expect(step(-50, 0).x).toBe(0)
         expect(step(3000, 0).x + start.width).toBe(world.x)
+    }
+})
+it("keeps visible regions within the cache even beyond 32:9 and in portrait", () => {
+    for (const screen of [{ x: 7680, y: 1080 }, { x: 1080, y: 7680 }]) {
+        // Without the horizontal zoom limit, the ultrawide view spans three rows here.
+        const center = { x: 3050, y: screen.x > screen.y ? 2304 : 2030 }
+        const view = cameraView(center, { x: 6144, y: 4608 }, screen, 100, 0)
+        const columns = Math.ceil((view.x + view.width) / 512) - Math.floor(view.x / 512)
+        const rows = Math.ceil((view.y + view.height) / 512) - Math.floor(view.y / 512)
+        expect(rows * columns).toBeLessThanOrEqual(16)
     }
 })
 it("reprojects a stationary pointer after camera changes, page offsets and resize", () => {

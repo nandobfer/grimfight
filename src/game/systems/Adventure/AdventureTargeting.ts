@@ -1,4 +1,4 @@
-import { clearLine, inside } from "./AdventureGeometry"
+import { clearLine, inside, type Obstacles } from "./AdventureGeometry"
 import type { Point, Rect, AdventureCommand } from "./AdventureTypes"
 
 type Candidate = Point & { id: string; active: boolean; health: number; canBeTargeted: boolean; visible: boolean }
@@ -8,13 +8,15 @@ export interface Aim {
     view: Rect
     range: number
     halfAngle: number
-    walls: readonly Rect[]
+    walls: Obstacles
     alignment: number
     margin: number
 }
 
-export function reachable(a: Point, b: Candidate, range: number, walls: readonly Rect[]) {
-    return b.active && b.health > 0 && b.canBeTargeted && b.visible && Math.hypot(b.x - a.x, b.y - a.y) <= range && clearLine(a, b, walls)
+export function reachable(a: Point, b: Candidate, range: number, walls: Obstacles) {
+    return (
+        b.active && b.health > 0 && b.canBeTargeted && b.visible && Math.hypot(b.x - a.x, b.y - a.y) <= range && clearLine(a, b, walls)
+    )
 }
 
 export function score(b: Candidate, aim: Aim) {

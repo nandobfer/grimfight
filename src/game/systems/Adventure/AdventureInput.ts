@@ -5,6 +5,8 @@ import { movement, project, unit } from "./AdventureProjection"
 export class AdventureInput {
     private keys = new Set<string>()
     private raw?: Point
+    private action?: "key" | Point
+    private view?: Rect
     private sequence = 0
     private abort = new AbortController()
     cursor?: Point
@@ -20,12 +22,24 @@ export class AdventureInput {
             (e) => {
                 if (e.repeat) return
                 if (e.code === "Escape") toggle()
+                else if (e.target instanceof HTMLInputElement) return
                 else if (e.code === "KeyR" && ["victory", "defeat"].includes(encounter.phase)) restart()
-                else if (encounter.phase === "playing") this.keys.add(e.code)
+                else if (encounter.phase === "playing") {
+                    if (e.code === "KeyE") this.action ??= "key"
+                    else this.keys.add(e.code)
+                }
             },
             { signal },
         )
         window.addEventListener("keyup", (e) => this.keys.delete(e.code), { signal })
+        canvas.addEventListener(
+            "click",
+            (e) => {
+                if (encounter.phase === "playing" && this.view && e.button === 0)
+                    this.action = project({ x: e.clientX, y: e.clientY }, canvas.getBoundingClientRect(), this.view)
+            },
+            { signal },
+        )
         canvas.addEventListener(
             "pointermove",
             (e) => {
@@ -54,6 +68,7 @@ export class AdventureInput {
     }
     clear() {
         this.keys.clear()
+        this.action = undefined
         this.cursor = this.raw = undefined
     }
     dispose() {
@@ -61,6 +76,7 @@ export class AdventureInput {
         this.abort.abort()
     }
     sample(hero: Point, view: Rect) {
+        this.view = view
         const move = movement(this.keys)
         const cursor = (this.cursor = project(this.raw, this.canvas.getBoundingClientRect(), view))
         // A zero vector explicitly means no aim.
@@ -73,6 +89,8 @@ export class AdventureInput {
             moveY: move.y,
             aimX: aim.x,
             aimY: aim.y,
+            interaction: this.action,
         })
+        this.action = undefined
     }
 }

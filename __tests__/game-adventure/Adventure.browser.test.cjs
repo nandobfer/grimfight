@@ -1,7 +1,7 @@
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
-const timeout = 60000
+const timeout = 20000
 const dir = process.env.ADVENTURE_SHOTS
 const viewport = { width: Number(process.env.WIDTH || 1366), height: Number(process.env.HEIGHT || 768) }
 const url = process.env.PREVIEW_URL || "http://localhost:6193"
@@ -97,6 +97,7 @@ function observe() {
         wrap(shot, "fireAtAngle", (fire, ...params) => {
             if (shot.owner === h) {
                 at("launch", { kind: shot.sprite })
+                s.physics.world.once('worldstep',()=>at('first-step',{kind:shot.sprite,position:shot.body&&[shot.body.center.x,shot.body.center.y]}))
                 wrap(shot, "onHit", (hit, target) => {
                     const before = target.health,
                         projectile = pose(shot),
@@ -187,6 +188,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         })
         await click("Jogar")
         await click("Aventura")
+        await p.getByLabel('Seed',{exact:true}).fill('42')
         await click(new RegExp(name, "i"))
         await p.locator("button[aria-pressed=true] img").evaluate((img) => img.decode())
         await click(/Iniciar aventura/i)
@@ -205,9 +207,11 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             await frame()
             h.attackRange = range
             h.setScale(scale)
-            h.teleportTo(150, 150)
+            const r=s.layout.room('chefe')
+            window.center=[r.x*64+32,r.y*64+32]
+            h.teleportTo(center[0]-100,center[1])
             await frame()
-            h.teleportTo(480, 800)
+            h.teleportTo(...center)
             await frame()
             ring.strokeCircle = draw
             if (draws !== 2 || s.graphicsQuality.preset !== 'low') throw Error(`Range: unexpected redraw count ${draws}`)
@@ -232,10 +236,15 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             )
             for (const key of keys) await p.keyboard.up(key)
         }
-        await p.evaluate(() => h.teleportTo(480, 800))
+        await p.evaluate(()=>{
+            h.teleportTo(center[0]-150,center[1]);s.view=undefined
+            // Isolate a basic hit before Explosion can eliminate its target.
+            if(h.name==='megumin')h.mana=0
+            foes[0].teleportTo(center[0]+100,center[1])
+        })
         await p.mouse.move(viewport.width * 0.83, viewport.height / 2)
         await p.keyboard.down("d")
-        await wait(() => h.x > 670)
+        await wait(() => h.x > center[0]-60)
         await p.keyboard.up("d")
         await wait(() => log.some(e => e.event === "damage" && e.target === foes[0].id && e.before > e.after))
         const first = await p.evaluate(() => log.find(e => e.event === "damage" && e.target === foes[0].id && e.before > e.after))
@@ -248,29 +257,28 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await shot("combat")
         if (name !== 'Maximus') assert.ok(await p.evaluate(() => movingMarkers > 0))
         await p.keyboard.down("a")
-        await wait(() => h.x < 645)
+        await wait(() => h.x < center[0]-85)
         await p.keyboard.up("a")
         await wait(() => log.some((e) => e.event === "end"))
         if (name !== "Maximus") {
             await wait(() => log.some((e) => e.event === "contact"))
             await p.mouse.move(viewport.width * 0.5, 80)
-            if (name === 'Laherce') await wait(() => h.mana === h.maxMana || log.some(e => e.event === 'cast'))
-            await p.evaluate(() => h.teleportTo(1110, 800))
-            await wait(() => Math.abs(s.view.x + s.view.width / 2 - h.x) < 5)
-            await p.mouse.move(viewport.width * 0.8, viewport.height * 0.3)
-            await wait(() => h.target === foes[1] || !foes[1].active)
-            await p.mouse.move(viewport.width * 0.8, viewport.height * 0.54)
-            await wait(() => h.target === foes[2] || !foes[2].active)
-            if (name === "Laherce") {
-                await p.keyboard.down("a")
-                await wait(() => h.x < 1035)
-                await p.keyboard.up("a")
+            await p.evaluate(()=>{
+                foes[1].teleportTo(h.x+160,h.y-85);foes[2].teleportTo(h.x+175,h.y+60)
+                foes[1].frozen=foes[2].frozen=true
+            })
+            for(const i of [1,2]){
+                await p.mouse.move(...await p.evaluate(i=>[(foes[i].x-s.view.x)*s.camera.zoom,(foes[i].y-s.view.y)*s.camera.zoom],i))
+                await p.waitForFunction(i=>h.target===foes[i]||!foes[i].active,i)
             }
         }
+        if (name === "Laherce") await p.evaluate(require("./observeVolley.cjs"))
+        else await p.evaluate(()=>{h.mana=h.maxMana})
         await wait(() => log.some((e) => e.event === "cast"))
         if (name !== "Laherce") await wait(() => log.some((e) => e.event === "fx" && e.frame >= 3))
         await shot("skill")
-        if (name !== "Maximus") await wait(() => log.some((e) => e.event === "contact"))
+        if (name === "Laherce") await wait(() => window.volleyHit)
+        else if (name === "Megumin") await wait(() => log.some((e) => e.event === "contact"))
         const events = await p.evaluate(() => log)
         if (dir) fs.writeFileSync(`${dir}/${name}.json`, JSON.stringify(events, null, 2))
         for (const { projectile: q, victim: v } of events.filter((e) => e.event === "contact")) {
@@ -278,22 +286,25 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             assert.ok(Math.hypot(q.x - v.x, q.y - v.y) < 64)
         }
         await p.mouse.move(10, 10)
-        await p.evaluate(() => h.teleportTo(1400, 700))
+        await p.evaluate(()=>{
+            window.door=s.layout.doors.find(d=>d.width===64&&!d.gate)
+            h.teleportTo(door.x-90,door.y+32);s.view=undefined
+        })
         await wait(() => !h.target && !foes.at(-1).target)
         await p.keyboard.down("d")
-        await wait(() => h.body.right >= 1499)
+        await wait(() => h.body.right >= door.x-1)
         await p.keyboard.up("d")
         await shot("cover")
         await p.keyboard.down("s")
         await p.setViewportSize({ width: 1180, height: 700 })
-        await wait(() => h.y >= 800)
+        await wait(() => h.y >= door.y+85)
         await p.keyboard.up("s")
         await wait(() => s.camera.width === 1180)
         await p.setViewportSize(viewport)
         // Use open ground so a wall cannot mask a stuck key.
-        await p.evaluate(() => h.teleportTo(480, 800))
+        await p.evaluate(() => h.teleportTo(door.x-120,door.y+64))
         await p.keyboard.down('d')
-        await wait(() => h.body.velocity.x > 0 && h.x > 490)
+        await wait(() => h.body.velocity.x > 0 && h.x > door.x-110)
         await p.evaluate(() => window.dispatchEvent(new Event("blur")))
         await wait(() => s.scene.isPaused())
         const stopped = await p.evaluate(() => { checkRange(); return [h.x, h.y, s.physicsProgress.nowMs] })
@@ -324,7 +335,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             armCleanup()
             h.health = 1
             h.shield = 0
-            h.teleportTo(1700, 800)
+            foes.at(-1).teleportTo(h.x-72,h.y)
         })
         await p.mouse.move(10, 10)
         await wait(() => !h.active)
@@ -355,13 +366,15 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         })
         await p.mouse.move(viewport.width * 0.9, viewport.height / 2)
         await wait(() => s.enemyTeam.isWiped())
-        await p.getByText("Vitória", { exact: true }).waitFor()
-        await wait(released)
+        assert.ok(await p.evaluate(()=>wasFlying&&s.encounter.phase==='playing'&&!s.scene.isPaused()))
+        const initialX=await p.evaluate(()=>h.x)
+        await p.keyboard.down('a');await p.waitForFunction(x=>h.x<x-50,initialX);await p.keyboard.up('a')
         await p.evaluate(() => checkRange())
         await p.screenshot()
+        await p.keyboard.press('Escape')
+        await click(/Reiniciar encontro/)
+        await wait(() => starts === 3 && s.combatClock.nowMs > 0)
         if (name === 'Maximus') {
-            await p.keyboard.press('r')
-            await wait(() => starts === 3 && s.combatClock.nowMs > 0)
             await p.evaluate(() => {
                 window.skeleton = s.enemyTeam.getChildren()[0]
                 skeleton.teleportTo(h.x + 48, h.y)
@@ -386,15 +399,14 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 slams.every(tween => !s.tweens.getTweensOf(skeleton).includes(tween)) &&
                 [skeleton.scale, skeleton.originY, skeleton.body.offset.y].every((v,i) => v === restPose[i])))
         } else {
-            await p.keyboard.press('r')
-            await wait(() => starts === 3 && s.combatClock.nowMs > 0)
             await p.evaluate(observe)
+            await p.evaluate(()=>{h.teleportTo(...center);s.view=undefined})
             if (name === 'Megumin') {
                 await p.evaluate(() => {
                     h.attackLocked = true
-                    for (const enemy of foes) enemy.frozen = true
                     foes[0].teleportTo(h.x + 150, h.y)
                     foes[1].teleportTo(h.x + 105, h.y - 35)
+                    for (const enemy of foes) enemy.frozen = true
                     h.mana = h.maxMana
                 })
                 await p.mouse.move(viewport.width * 0.8, viewport.height / 2)
@@ -410,11 +422,9 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 await p.evaluate(async () => {
                     const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
                     h.attackLocked = true
+                    h.teleportTo(center[0]-100,center[1])
+                    foes[0].teleportTo(center[0]+160,center[1]+10)
                     for (const enemy of foes) enemy.frozen = true
-                    // The sprite at 580 crosses the wall (top 576), the physical arrow at 572 clears it.
-                    h.teleportTo(1400, 580)
-                    foes[0].teleportTo(1660, 590)
-                    if (h.control.clearLine(h, foes[0])) throw Error('Expected the victim center to be behind cover')
                     window.shot = new Arrow(s, h.x, h.y, h).fireAtAngle(0)
                 })
                 await wait(() => !shot.active)
@@ -423,28 +433,33 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                 t.diagnostic(JSON.stringify(interception))
                 await p.evaluate(async () => {
                     const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
-                    foes[0].teleportTo(1660, 748)
-                    window.shot = new Arrow(s, h.x, h.y, h).fireAtAngle(0, h.x, 740)
+                    h.teleportTo(door.x-100,door.y+64)
+                    foes[0].frozen=false
+                    foes[0].teleportTo(door.x+120,door.y+64)
+                    foes[0].frozen=true
+                    if(h.control.clearLine(h,foes[0]))throw Error('Porta não bloqueou a mira')
+                    window.shot = new Arrow(s, h.x, h.y, h).fireAtAngle(0,h.x,h.y)
                 })
                 await wait(() => !shot.active)
                 assert.ok(await p.evaluate(() => shot.lifecycle.hasHitWall))
                 assert.equal(await p.evaluate(() => log.filter(e => e.event === 'contact').length), 1)
                 await p.evaluate(async () => {
                     const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
-                    window.shot = new Arrow(s, 1499.9, 800, h).fireAtAngle(-Math.PI / 2, 1499.9, 800)
+                    window.shot = new Arrow(s, door.x-.1,door.y+115,h).fireAtAngle(-Math.PI / 2,door.x-.1,door.y+115)
                 })
-                await wait(() => !shot.active || shot.body.center.y < 576)
+                await wait(() => !shot.active || shot.body.center.y < door.y+25)
                 const edge = await p.evaluate(() => ({ active: shot.active, wall: shot.lifecycle.hasHitWall,
                     circle: shot.body?.isCircle, radius: shot.body?.halfWidth, center: shot.body?.center, right: shot.body?.right }))
                 t.diagnostic(JSON.stringify(edge))
-                assert.ok(edge.active && !edge.wall && edge.circle && edge.radius === 0 && edge.center.x < 1500 && edge.right > 1500)
+                const left=await p.evaluate(()=>door.x)
+                assert.ok(edge.active && !edge.wall && edge.circle && edge.radius === 0 && edge.center.x < left && edge.right > left)
             }
-            await p.evaluate(() => h.teleportTo(1400, 650))
-            await wait(() => s.camera.worldView.contains(1500, 650))
+            await p.evaluate(() => {h.teleportTo(door.x-100,door.y+64);s.view=undefined})
+            await wait(() => s.camera.worldView.contains(door.x,door.y+64))
             await p.evaluate(async (fire) => {
                 const { Fireball } = await import('/src/game/objects/Projectile/Fireball.ts')
                 const { Arrow } = await import('/src/game/objects/Projectile/Arrow.ts')
-                const projectile = new (fire ? Fireball : Arrow)(s, 1463, 650, h).fireAtAngle(0, 1463, 650)
+                const projectile = new (fire ? Fireball : Arrow)(s, door.x-37,h.y,h).fireAtAngle(0,door.x-37,h.y)
                 const original = s.onHitFx
                 window.wallImpact = undefined
                 s.onHitFx = function (...args) {
@@ -464,7 +479,8 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             await wait(() => window.wallImpact)
             const impact = await p.evaluate(() => wallImpact)
             t.diagnostic(JSON.stringify(impact))
-            assert.ok(impact.visible && Math.abs(impact.x - 1500) < 1e-6 && Math.abs(impact.y - 650) < 1e-6)
+            const bounds=await p.evaluate(()=>door)
+            assert.ok(impact.visible && Math.abs(impact.x - bounds.x) < 1e-6 && Math.abs(impact.y - bounds.y-64) < 1e-6)
             if (name === 'Laherce') assert.ok(impact.lodged)
             await p.keyboard.press('Escape')
         }
