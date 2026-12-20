@@ -126,6 +126,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     )}
                     {(e.phase === "battle" || e.warning || e.ready || e.progress !== undefined) && (
                         <Paper
+                            className={inventory && e.phase === "battle" ? "adventure-boss-browsing" : undefined}
                             sx={{
                                 display: "block",
                                 position: "fixed",

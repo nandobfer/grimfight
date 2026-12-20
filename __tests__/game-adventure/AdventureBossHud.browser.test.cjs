@@ -1,6 +1,7 @@
 const test = require("node:test")
 const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
+const { zone } = require("./inventoryCanvas.cjs")
 
 test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
@@ -22,4 +23,19 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
         assert.match(await counter.innerText(), /\d/)
         assert.ok(r.y + r.height <= panel.y && r.x >= 0 && r.x + r.width <= 390)
     }
+    await p.keyboard.press("i")
+    const hero = p.locator(".adventure-hud.battling.browsing")
+    await hero.waitFor()
+    const hud = await hero.boundingBox()
+    const bag = await zone(p, "inventory").boundingBox()
+    assert.ok(hud.y + hud.height <= bag.y, "O painel do herói deve terminar antes da mochila")
+    const king = await boss.boundingBox()
+    assert.ok(hud.x + hud.width <= king.x && king.y + king.height <= bag.y)
+    await zone(p, "stats").tap()
+    await zone(p, "info").waitFor()
+    assert.equal(await p.evaluate(() => s.inventoryHud.model.selected), "stats")
+    await shot(p, "boss-inventory")
+    await zone(p, "close").tap()
+    await wait(p, () => !ec.panel && !s.inventoryHud.opened)
+    assert.equal(await p.evaluate(() => s.expedition.flow.phase), "battle")
 })

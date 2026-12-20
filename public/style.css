@@ -51,6 +51,18 @@
 @media (max-width:619px) {
     .adventure-hud.browsing.MuiPaper-root { width:calc(100vw - 28px); max-width:unset }
 }
+@media (max-width:619px) and (min-height:540px) {
+    /* Both panels share the strip above the Phaser inventory (y = 148). */
+    .adventure-hud.battling.browsing.MuiPaper-root,
+    .adventure-boss-browsing.MuiPaper-root {
+        box-sizing:border-box;
+        top:calc(var(--top) + 48px);
+        width:calc(50vw - 12px);
+        max-height:calc(96px - var(--top));
+        overflow:auto;
+    }
+    .adventure-boss-browsing.MuiPaper-root { left:auto; right:8px; transform:none; font-size:12px }
+}
 
 body {
     margin: 0;

@@ -21,6 +21,10 @@ Base de comparação: `0c98316d`. Os dois modos partem do mesmo menu. Em **Jogar
 - [Rei Esqueleto](current/boss-mobile.png): `AdventureBossHud` entra no combate e verifica os três contadores acima dos PV do chefe.
 - [Luvas do Ladrão](current/gloves-refused.png): com uma espada equipada, `AdventureEconomyTouch` arrasta as luvas ao segundo espaço, verifica o aviso de incompatibilidade e compara a carteira antes e depois da soltura.
 
+## Revisão 2 · Mochila durante a batalha em 390 × 568
+
+[Atributos durante a luta](current/boss-inventory.png). O teste `AdventureBossHud` falhou antes da correção por sobreposição do herói com a mochila. Após o ajuste, abriu a mochila com **I**, verificou os dois painéis acima dela, tocou em **Atributos**, conferiu a ficha e fechou pelo **X** com a batalha ainda em curso.
+
 ## Reprodução
 
 Use `pnpm install --frozen-lockfile` e `pnpm dev-nolog --port 18207 --host 127.0.0.1` em um terminal. Com Chromium e os binários do Playwright disponíveis, execute em outro terminal, na raiz do projeto:
