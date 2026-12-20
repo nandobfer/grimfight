@@ -8,6 +8,7 @@ import { training, type AdventureView } from "../../game/systems/Adventure/Adven
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { AdventureEconomyHud } from "./AdventureEconomyHud"
+import { ItemTooltip } from "../ItemTooltip"
 import { AdventurePartyHud } from "./AdventurePartyHud"
 
 function Meter({ value, max, extra = 0, color }: { value: number; max: number; extra?: number; color: string }) {
@@ -58,6 +59,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
     const hero = view.formation?.local ?? view.hero
     return (
         <ThemeProvider theme={theme}>
+            <ItemTooltip />
             {phase === "playing" && e && (
                 <>
                     {e.preview && view.host !== false && e.phase === "explore" && (
@@ -167,7 +169,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     </Stack>
                 </Stack>
                 {view.formation && phase === "playing" && <AdventurePartyHud party={view.formation} />}
-                {phase === "playing" && hp > 0 && !view.notice && <AdventureEconomyHud view={view} />}
+                {(phase === "playing" || (phase === "paused" && view.group)) && <AdventureEconomyHud view={view} />}
                 {view.notice && (
                     <Typography color="warning.light" role="status">
                         {view.notice}

@@ -1,0 +1,546 @@
+{
+  "frames": {
+    "adventure-loot-beam-gold-0": {
+      "frame": {
+        "x": 206,
+        "y": 2,
+        "w": 66,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 66,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-1": {
+      "frame": {
+        "x": 138,
+        "y": 2,
+        "w": 66,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 66,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-2": {
+      "frame": {
+        "x": 70,
+        "y": 2,
+        "w": 66,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 66,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-3": {
+      "frame": {
+        "x": 540,
+        "y": 2,
+        "w": 64,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 8,
+        "w": 64,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-4": {
+      "frame": {
+        "x": 474,
+        "y": 2,
+        "w": 64,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 8,
+        "w": 64,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-5": {
+      "frame": {
+        "x": 606,
+        "y": 2,
+        "w": 62,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 8,
+        "w": 62,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-6": {
+      "frame": {
+        "x": 796,
+        "y": 2,
+        "w": 60,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 60,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-7": {
+      "frame": {
+        "x": 734,
+        "y": 2,
+        "w": 60,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 60,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-8": {
+      "frame": {
+        "x": 1042,
+        "y": 2,
+        "w": 58,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 58,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-9": {
+      "frame": {
+        "x": 1162,
+        "y": 2,
+        "w": 58,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 58,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-10": {
+      "frame": {
+        "x": 1222,
+        "y": 2,
+        "w": 56,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 56,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-11": {
+      "frame": {
+        "x": 1338,
+        "y": 2,
+        "w": 56,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 56,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-12": {
+      "frame": {
+        "x": 1280,
+        "y": 2,
+        "w": 56,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 56,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-13": {
+      "frame": {
+        "x": 1454,
+        "y": 2,
+        "w": 56,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 56,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-14": {
+      "frame": {
+        "x": 1396,
+        "y": 2,
+        "w": 56,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 56,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-15": {
+      "frame": {
+        "x": 982,
+        "y": 2,
+        "w": 58,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 58,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-16": {
+      "frame": {
+        "x": 1102,
+        "y": 2,
+        "w": 58,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 8,
+        "w": 58,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-17": {
+      "frame": {
+        "x": 858,
+        "y": 2,
+        "w": 60,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 60,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-18": {
+      "frame": {
+        "x": 920,
+        "y": 2,
+        "w": 60,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 60,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-19": {
+      "frame": {
+        "x": 670,
+        "y": 2,
+        "w": 62,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 8,
+        "w": 62,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-20": {
+      "frame": {
+        "x": 408,
+        "y": 2,
+        "w": 64,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 8,
+        "w": 64,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-21": {
+      "frame": {
+        "x": 342,
+        "y": 2,
+        "w": 64,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 8,
+        "w": 64,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-22": {
+      "frame": {
+        "x": 274,
+        "y": 2,
+        "w": 66,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 66,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "adventure-loot-beam-gold-23": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 66,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 168
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 8,
+        "w": 66,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "adventure-loot-beam-gold-0",
+      "adventure-loot-beam-gold-1",
+      "adventure-loot-beam-gold-2",
+      "adventure-loot-beam-gold-3",
+      "adventure-loot-beam-gold-4",
+      "adventure-loot-beam-gold-5",
+      "adventure-loot-beam-gold-6",
+      "adventure-loot-beam-gold-7",
+      "adventure-loot-beam-gold-8",
+      "adventure-loot-beam-gold-9",
+      "adventure-loot-beam-gold-10",
+      "adventure-loot-beam-gold-11",
+      "adventure-loot-beam-gold-12",
+      "adventure-loot-beam-gold-13",
+      "adventure-loot-beam-gold-14",
+      "adventure-loot-beam-gold-15",
+      "adventure-loot-beam-gold-16",
+      "adventure-loot-beam-gold-17",
+      "adventure-loot-beam-gold-18",
+      "adventure-loot-beam-gold-19",
+      "adventure-loot-beam-gold-20",
+      "adventure-loot-beam-gold-21",
+      "adventure-loot-beam-gold-22",
+      "adventure-loot-beam-gold-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 24,
+      "fps": 16,
+      "loop": true,
+      "phases": [
+        [
+          "shine",
+          0
+        ]
+      ],
+      "duration": 1500
+    }
+  },
+  "meta": {
+    "id": "adventure-loot-beam-gold",
+    "version": 1,
+    "seed": 202,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8809523809523809
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1512,
+      "h": 160
+    },
+    "logical": {
+      "w": 72,
+      "h": 168
+    },
+    "uniqueFrames": 24
+  }
+}

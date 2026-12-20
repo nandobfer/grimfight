@@ -937,7 +937,28 @@
       "json": 2818,
       "w": 460,
       "h": 474
+    },
+    "adventure-gold-pile": {
+      "rgba": 250512,
+      "png": 17259,
+      "json": 9630,
+      "w": 204,
+      "h": 307
+    },
+    "adventure-loot-beam-silver": {
+      "rgba": 774144,
+      "png": 81069,
+      "json": 10016,
+      "w": 1512,
+      "h": 128
+    },
+    "adventure-loot-beam-gold": {
+      "rgba": 967680,
+      "png": 94088,
+      "json": 9918,
+      "w": 1512,
+      "h": 160
     }
   },
-  "runtimeRgba": 73309128
+  "runtimeRgba": 75301464
 }

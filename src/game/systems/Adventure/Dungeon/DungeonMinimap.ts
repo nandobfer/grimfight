@@ -86,7 +86,7 @@ export class DungeonMinimap {
             ctx.fillStyle='#79ffbf';ctx.beginPath();ctx.arc(recruit.x/tile*scale,recruit.y/tile*scale,5/zoom,0,2*Math.PI);ctx.fill()
         }
         if(this.objects)for(const o of this.objects.values()){
-            if(o.item||!sight.explored[Math.floor(o.y/tile)*map.width+Math.floor(o.x/tile)])continue
+            if(o.drop||!sight.explored[Math.floor(o.y/tile)*map.width+Math.floor(o.x/tile)])continue
             const shop=o.key==='shop', r=(shop?4:3)/zoom
             ctx.fillStyle=shop?'#71edbd':o.open?'#827982':'#ffc04a'
             ctx.strokeStyle='#28152a';ctx.lineWidth=1/zoom

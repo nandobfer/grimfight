@@ -17,7 +17,8 @@ import type { Interactive } from "../AdventureInteraction"
 import type { Point } from "../AdventureTypes"
 
 import type { AdventureParty, Formation } from "../Party/AdventureParty"
-type Snapshot = {
+import type { Receipt } from "../Economy/AdventureEconomy"
+type Snapshot = Receipt & {
     formation?: Formation
     wallet: Wallet
     market: Market
@@ -131,11 +132,16 @@ export class AdventureEconomyReplication {
             }
         }
         const gain = s.wallet.gold - (this.current?.wallet.gold ?? s.wallet.gold)
-        if (!s.full && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
+        if (!s.full && s.share === undefined && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
+        if (s.share !== undefined) s.message = `+${s.share} ouro`
         this.current = s
         this.publish()
+        // Queries re-publish state, never transient feedback.
+        delete s.purchase
+        delete s.share
+        delete s.message
     }
-    private send(p: Participant, message?: string, full = false) {
+    private send(p: Participant, message?: string, full = false, receipt?: Receipt) {
         const a = this.authority!,
             id = p.encounter.playerId,
             wallet = a.players.get(id)
@@ -146,6 +152,7 @@ export class AdventureEconomyReplication {
             this.halt(p, !!panel)
         }
         const snapshot: Snapshot = {
+            ...receipt,
             formation: this.formation?.snapshot(),
             wallet,
             market: a.market,
@@ -166,9 +173,9 @@ export class AdventureEconomyReplication {
     sync(to?: string) {
         for (const p of this.party) if (!to || to === p.encounter.playerId) this.send(p, undefined, true)
     }
-    private broadcast(actor?: Participant, message?: string) {
+    private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
-        for (const p of this.party) this.send(p, p === actor ? message : undefined)
+        for (const p of this.party) this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { share: receipt?.share })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,
@@ -210,10 +217,11 @@ export class AdventureEconomyReplication {
             a.sequences.set(id, r.seq)
             return
         }
-        const message = a.run(id, r.seq, action, this.access(p.unit, action.op === "use" ? action.id : undefined))
+        const receipt: Receipt = {}
+        const message = a.run(id, r.seq, action, this.access(p.unit, action.op === "use" ? action.id : undefined), receipt)
         if (a.revision === before) return this.send(p, message)
         this.gear.sync(p.unit, wallet.equipped)
-        this.broadcast(p, message)
+        this.broadcast(p, message, receipt)
     }
     receive(id: string, kind: string, data: unknown) {
         if (this.authority) {
@@ -230,23 +238,12 @@ export class AdventureEconomyReplication {
     toggle = () => this.submit({ op: this.blocked ? "close" : "bag", id: "" })
     submit = (action: Action) => {
         const p = this.local
-        if (
-            !this.current ||
-            this.pending ||
-            !p.unit.active ||
-            this.session?.deadline ||
-            this.session?.suspended ||
-            p.encounter.phase !== "playing"
-        )
+        if (!this.current || this.pending || !p.unit.active || this.session?.deadline || this.session?.suspended || p.encounter.phase !== "playing")
             return
         const r = { floor: this.config.floor, seq: ++this.counter, action }
         if (this.authority) this.execute(p, r)
         else {
-            if (
-                action.op === "bag" ||
-                action.op === "close" ||
-                (action.op === "use" && (action.id === "shop" || action.id.startsWith("recruit:")))
-            ) {
+            if (action.op === "bag" || action.op === "close" || (action.op === "use" && (action.id === "shop" || action.id.startsWith("recruit:")))) {
                 this.pending = true
                 this.halt(p, true)
             }
