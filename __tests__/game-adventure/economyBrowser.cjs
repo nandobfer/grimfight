@@ -160,7 +160,20 @@ async function trade(t, name, reconnect) {
         e.changed()
         return market.ground.at(-1).id
     })
-    await Promise.all([contest(a, b, seven), ...[a, b].map((page) => page.getByText("+3 ouro", { exact: true }).waitFor())])
+    if (reconnect) {
+        await Promise.all([contest(a, b, seven), ...[a, b].map((page) => page.getByText("+3 ouro", { exact: true }).waitFor())])
+    } else {
+        await b.keyboard.press("Escape")
+        const resume = b.getByRole("button", { name: "Continuar" })
+        await resume.waitFor()
+        await aim(a, seven)
+        await a.keyboard.press("e")
+        await Promise.all([a, b].map((page) => page.getByText("+3 ouro", { exact: true }).waitFor()))
+        assert.ok(await resume.isVisible())
+        assert.equal(await b.getByRole("button", { name: /Mochila/ }).count(), 0)
+        await resume.click()
+        await b.getByRole("button", { name: /Mochila/ }).waitFor()
+    }
     for (const page of [a, b]) {
         await wait(page, (balance) => ec.wallet.gold === balance, Math.floor(pile.amount / 2) + 3)
         await aim(page, "shop")

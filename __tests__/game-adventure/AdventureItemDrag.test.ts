@@ -12,6 +12,19 @@ const offers = [{ ...rod("o"), sold: false, price: 1 }]
 const bag = (index: number) => ({ area: "bag", index }) as const,
     gear = (index: number) => ({ area: "gear", index }) as const
 const resolve = (id: string, d: Destination) => resolver.resolve(id, d, wallet, offers, true)
+it("mostra a receita das luvas na oferta mesmo quando a fusão equipada é proibida", () => {
+    const gloves = new AdventureItemDrag({
+        components: () => ["gloves"],
+        completed: () => ["thiefsgloves", "deathblade"],
+        combinationResultFor: (a, b) => (a === "gloves" && b === "gloves" ? "thiefsgloves" : null),
+    })
+    const equipped = [{ id: "w", key: "gloves" }, { id: "c", key: "deathblade" }]
+    const state = { ...wallet, equipped, inventory: [{ id: "a", key: "gloves" }] }
+    const stock = [{ ...offers[0], key: "gloves" }]
+    expect(gloves.resolve("o", gear(0), state, stock, true)).toMatchObject({ op: "preview", result: "thiefsgloves" })
+    expect(gloves.resolve("a", gear(0), state, stock, true).op).toBe("cancel")
+    expect(gloves.resolve("w", bag(0), state, stock, true).op).toBe("cancel")
+})
 it("identifica o par, a cópia e a ação pelo destino", () => {
     expect(resolve("a", bag(1))).toEqual({ op: "pair", other: "b", result: "staff" })
     expect(resolve("a", bag(0)).op).toBe("cancel")

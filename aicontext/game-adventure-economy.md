@@ -8,7 +8,7 @@ Cada `Copy` permanente tem chave e ID. Sua localização é uma única coleção
 
 ## Rede e controles
 
-`reward` coloca ouro e itens separadamente no chão do andar. `use` consome a pilha de ouro mesmo com mochila cheia e distribui as parcelas inteiras entre as carteiras humanas naquele instante. O aviso de parcela viaja na atualização da coleta. A confirmação de compra traz sequência, ID novo e eventual alvo da receita. Reconectar recupera chão e carteiras sem repetir avisos ou selecionar receitas antigas.
+`reward` coloca ouro e itens separadamente no chão do andar. `use` consome a pilha de ouro mesmo com mochila cheia e distribui as parcelas inteiras entre as carteiras humanas naquele instante. O aviso de parcela viaja na atualização da coleta e continua visível no menu local cooperativo, com os controles econômicos bloqueados. A confirmação de compra traz sequência, ID novo e eventual alvo da receita. Reconectar recupera chão e carteiras sem repetir avisos ou selecionar receitas antigas.
 
 `adventure-item` envia intenções. A sessão verifica a tentativa e vincula a conexão ao autor. O anfitrião valida andar, sequência, vida, painel, objeto exato, alcance, obstáculos, posse e capacidade. O par participante/sequência identifica o pedido na tentativa; repetições recebem sincronização. O canal `control` leva `economy` e `economy-state`. O estado projetado contém carteira individual, temporários, mercado, chão, baús, revisão e atributos. `adventure-economy` alimenta a UI. Progresso de combate e cargas ficam na autoridade.
 

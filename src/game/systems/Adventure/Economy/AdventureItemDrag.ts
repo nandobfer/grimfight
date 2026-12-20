@@ -27,11 +27,12 @@ export class AdventureItemDrag {
         if (offer && offer.sold) return gear ? cancel : { op: "buy" }
         const key = this.preview.update(source, target).resultKey
         if (target && key) {
+            if (offer && gear) return { op: "preview", other: target.id, result: key }
             if (gear || worn) {
                 const plan = transfer(this.catalog, equipped, worn ? target : source)
                 if (plan.kind !== "merge" || plan.component.id !== (worn ?? target).id) return cancel
             }
-            return { op: offer ? (gear ? "preview" : "buy") : "pair", other: target.id, result: key }
+            return { op: offer ? "buy" : "pair", other: target.id, result: key }
         }
         if (offer) return gear ? cancel : { op: "buy" }
         if (gear) return target ? cancel : { op: "equip" }

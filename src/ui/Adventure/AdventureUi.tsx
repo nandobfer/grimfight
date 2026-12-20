@@ -78,7 +78,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     </Stack>
                 </Stack>
                 {view.formation&&phase==='playing'&&<AdventurePartyHud party={view.formation}/>}
-                {phase==='playing'&&<AdventureEconomyHud view={view}/>}
+                {(phase === "playing" || (phase === "paused" && view.group)) && <AdventureEconomyHud view={view} />}
                 {view.notice && (
                     <Typography color="warning.light" role="status">
                         {view.notice}

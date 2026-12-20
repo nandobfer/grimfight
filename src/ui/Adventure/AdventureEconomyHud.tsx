@@ -66,7 +66,7 @@ export function AdventureEconomyHud({ view }: { view: AdventureView }) {
     if (!data) return null
     return (
         <>
-            {view.hp > 0 && !view.notice && (
+            {view.phase === "playing" && view.hp > 0 && !view.notice && (
                 <>
                     <Stack direction="row" alignItems="center" justifyContent="space-between" mt={0.5}>
                         <Gold value={data.wallet.gold} />

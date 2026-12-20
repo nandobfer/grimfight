@@ -1,6 +1,6 @@
 # Equipamentos da Aventura · matriz de compatibilidade
 
-`useAdventureItemDrag` captura um ponteiro e resolve o elemento visível. `AdventureItemDrag` centraliza ação, destaque e prévia pelo registro de receitas e pelo plano de transferência. A oferta compra na mochila e apenas mostra a receita no equipamento. A fusão exige confirmação. O Comerciante inteiro aceita venda, com confirmação para equipados. Soltar no cenário usa `drop` junto ao herói. Controles e áreas internas sem alvo cancelam; temporários das luvas ficam fora dos gestos.
+`useAdventureItemDrag` captura um ponteiro e resolve o elemento visível. `AdventureItemDrag` centraliza ação, destaque e prévia pelo registro de receitas e pelo plano de transferência. A oferta compra na mochila e apenas mostra a receita no equipamento, mesmo quando o resultado não pode ser equipado com os demais itens. A fusão exige confirmação e respeita as restrições de equipamento. O Comerciante inteiro aceita venda, com confirmação para equipados. Soltar no cenário usa `drop` junto ao herói. Controles e áreas internas sem alvo cancelam; temporários das luvas ficam fora dos gestos.
 
 `AdventureEquipment.rebuild` também recompõe os atributos após mudanças de [grupo](game-adventure-party.md). A comparação inclui modificadores de atributos de Attacker e Colossi. Os efeitos por evento só são registrados nos combatentes da autoridade. As carteiras continuam exclusivas dos humanos.
 

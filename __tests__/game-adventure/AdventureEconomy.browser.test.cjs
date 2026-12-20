@@ -137,6 +137,27 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await wait(p, () => !ec.wallet.inventory.length)
     await offers.nth(1).dragTo(slot(19))
     await wait(p, () => ec.wallet.inventory.length === 1 && ec.market.offers[1].sold)
+    // Ver a receita com outro completo equipado não deve comprar.
+    await p.evaluate(() => {
+        const w = s.economy.authority.players.get("local")
+        w.equipped.push({ id: "fixture-blade", key: "deathblade" }, w.inventory.pop())
+        w.gold = 100
+        s.economy.authority.market.offers[2].key = "gloves"
+        s.economy.broadcast()
+    })
+    await wait(p, () => ec.wallet.equipped[1]?.key === "gloves")
+    const state = () => p.evaluate(() => ({ wallet: ec.wallet, offers: ec.market.offers }))
+    const beforePreview = await state()
+    await offers.nth(2).hover()
+    await p.mouse.down()
+    const target = await slot(1, "gear").boundingBox()
+    await p.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 })
+    const tooltip = p.locator(".MuiPopper-root").getByText("Thief's Gloves", { exact: true })
+    await tooltip.waitFor()
+    await p.mouse.up()
+    await tooltip.waitFor({ state: "hidden" })
+    assert.deepEqual(await state(), beforePreview)
+    await slot(1, "gear").dragTo(slot(0))
     const a = await offers.first().boundingBox(),
         b = await offers.nth(1).boundingBox()
     await slot(0).hover()
