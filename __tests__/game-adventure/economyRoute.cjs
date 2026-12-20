@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict")
 
-// Seed 182: entrance 7 → 8 → treasure detour 9 → merchant 14.
+// Pequena 12: entrada 8 → 9 → 10 → tesouro 11. Retorno pela entrada até a loja 0.
 // Release WASD on the rendered frame, including when the guest gets a correction.
 async function walk(page, axis, goal) {
     await page.evaluate(([axis, goal]) => new Promise((resolve, reject) => {
@@ -38,7 +38,7 @@ async function walk(page, axis, goal) {
                 emit("keydown", key)
             }
         }
-        const timer = setTimeout(() => finish(Error(`${s.session.id}: ${axis}=${goal}, posição ${h.x},${h.y}`)), 60000)
+        const timer = setTimeout(() => finish(Error(`${s.session?.id}: ${axis}=${goal}, posição ${h.x},${h.y}`)), 60000)
         s.events.on("postupdate", step)
     }), [axis, goal])
 }
@@ -48,13 +48,13 @@ async function travel(pages, shop) {
     if (!shop) await host.evaluate(() => {
         // Isolate navigation from combat; walls, door collisions and interaction stay live.
         for (const enemy of s.enemyTeam.getChildren()) enemy.frozen = true
-        if (s.layout.room("entrada").id !== 7 || s.geometry.doors.some(d => d.open)) throw Error("Entrada inesperada")
+        if (s.layout.room("entrada").id !== 8 || s.geometry.doors.some(d => d.open)) throw Error("Entrada inesperada")
     })
-    const path = shop ? [["x", 4160], ["y", 1820]] : [["y", 1152], ["x", 4192], ["y", 1248]]
+    const path = shop ? [['y',1984],['x',1952],['y',1856],['x',384],['y',1184],['x',352],['y',416],['x',416]] : [['y',1856],['x',1952],['y',2000],['x',2744]]
     for (const [axis, goal] of path) await Promise.all(pages.map(page => walk(page, axis, goal)))
     for (const p of pages) {
-        assert.equal(await p.evaluate(ids => ids.every(id => s.geometry.doors.find(d => d.id === id).open), shop ? [7] : [6, 0]), true)
-        await aim(p, shop ? "shop" : "chest:9")
+        assert.equal(await p.evaluate(ids => ids.every(id => s.geometry.doors.find(d => d.id === id).open), shop ? [0] : [5,7,4]), true)
+        await aim(p, shop ? "shop" : "chest:11")
     }
 }
 
@@ -69,7 +69,16 @@ async function aim(p, key) {
 }
 
 // Delay the guest request just long enough for both E presses to target the same drop.
-async function contest(a, b, key) {
+async function contest(a, b, key, expectedRefusal) {
+    // A chest can scatter its drops beyond reach of the opening position.
+    if (key.startsWith('drop:')) {
+        const drop = await a.evaluate(key => ec.market.ground.find(d => d.id === key), key)
+        await Promise.all([a, b].map(async p => {
+            if (await p.evaluate(key => s.economy.world.nearby(h, key), key)) return
+            await walk(p, 'y', drop.y)
+            await walk(p, 'x', drop.x)
+        }))
+    }
     await Promise.all([a, b].map(p => aim(p, key)))
     await b.evaluate(() => {
         delete window.deliver
@@ -77,16 +86,52 @@ async function contest(a, b, key) {
         s.session.send = function (kind, ...args) {
             if (kind !== "economy") return send.call(this, kind, ...args)
             this.send = send
-            window.contested = args[0].action.id
+            window.contested = { id: args[0].action.id, seq: args[0].seq }
             window.deliver = () => send.call(this, kind, ...args)
         }
     })
     await b.keyboard.press("e")
     await b.waitForFunction(() => window.deliver)
-    assert.equal(await b.evaluate(() => contested), key)
+    const { id, seq } = await b.evaluate(() => contested)
+    assert.equal(id, key)
     await a.keyboard.press("e")
     await a.waitForFunction(key => s.economy.world.objects.get(key)?.open ?? true, key)
-    await b.evaluate(() => deliver())
+    assert.ok(Number.isSafeInteger(seq) && seq > 0)
+    await b.evaluate(async seq => {
+        const { EventBus } = await import('/src/game/tools/EventBus.ts')
+        // The first pickup also updates the guest's wallet, with an earlier sequence.
+        delete window.contestReply
+        const receive = state => {
+            if (state.seq !== seq) return
+            EventBus.off('adventure-economy', receive)
+            window.contestReply = { seq: state.seq, message: state.message }
+        }
+        EventBus.on('adventure-economy', receive)
+        window.stopContest = () => EventBus.off('adventure-economy', receive)
+    }, seq)
+    try {
+        await b.evaluate(() => deliver())
+        if (expectedRefusal) {
+            // Replay the same sequence without feedback before reading the captured refusal.
+            await b.waitForFunction(seq => ec.seq === seq, seq)
+            await a.evaluate(() => s.economy.sync())
+            await b.waitForFunction(seq => ec.seq === seq && ec.full && !ec.message, seq)
+        }
+        const reply = await b.waitForFunction(() => window.contestReply)
+        try {
+            const captured = await reply.jsonValue()
+            assert.equal(captured.seq, seq)
+            if (expectedRefusal) assert.equal(captured.message, expectedRefusal)
+        } finally {
+            await reply.dispose()
+        }
+    } finally {
+        await b.evaluate(() => {
+            stopContest()
+            delete window.stopContest
+            delete window.contestReply
+        })
+    }
 }
 
-module.exports = { travel, aim, contest }
+module.exports = { travel, aim, contest,walk }

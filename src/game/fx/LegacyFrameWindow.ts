@@ -2,7 +2,13 @@
 export class LegacyFrameWindow {
     private accumulator = 0
 
-    constructor(private remaining: number, private readonly frameMs: number) {}
+    constructor(private remaining: number, private readonly frameMs: number, accumulator = 0) {
+        this.accumulator = accumulator
+    }
+
+    snapshot() {
+        return { remaining: this.remaining, accumulator: this.accumulator }
+    }
 
     get active() {
         return this.remaining > 0

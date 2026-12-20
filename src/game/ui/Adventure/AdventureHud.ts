@@ -26,6 +26,7 @@ export class AdventureHud {
     private character = false
     private confirm = ""
     private error = ""
+    private unsaved = ""
     private covered = false
     private highlight?: string
     private pressed = false
@@ -97,7 +98,20 @@ export class AdventureHud {
         } else this.execute(action)
     }
     private execute(action: string) {
-        if (action !== "restart") return EventBus.emit("adventure-exit", action)
+        if (action !== "restart") {
+            if (this.view?.phase !== "defeat" && this.view?.host !== false && this.unsaved !== action) {
+                const result = { ok: false }
+                EventBus.emit("adventure-save-exit", result)
+                if (!result.ok) {
+                    this.unsaved = action
+                    this.error = "Não foi possível salvar. Cancele para tentar novamente ou confirme para sair perdendo as últimas alterações."
+                    this.draw()
+                    return
+                }
+            }
+            this.unsaved = ""
+            return EventBus.emit("adventure-exit", action)
+        }
         try {
             this.restart()
         } catch {
@@ -123,7 +137,7 @@ export class AdventureHud {
             case "ready":
                 return act("cancel")
             case "confirm":
-                this.confirm = this.error = this.panel.choice = ""
+                this.confirm = this.error = this.unsaved = this.panel.choice = ""
                 break
             case "character":
                 if (layer === "world") {
@@ -370,9 +384,7 @@ export class AdventureHud {
             ? this.error ||
               (this.confirm === "restart"
                   ? "Iniciar nova partida?"
-                  : v.config.floor === 1
-                    ? "Ainda não existe progresso salvo."
-                    : `Retomada no início do andar ${v.config.floor}.`)
+                  : `Você poderá continuar de onde parou no andar ${v.config.floor}.`)
             : `Andar ${v.config.floor} · Inimigos restantes: ${v.remaining}`
         p.label(line, w / 2, y + 60, 14, cream, ww - 22, true)
         if (v.phase === "defeat")

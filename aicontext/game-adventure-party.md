@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+O andar guarda oferta, decisão, revisão e contadores da seleção. A retomada resolve os donos por assento e os companheiros por serial antes de restabelecer alvos e líderes. Devoluções sem área livre continuam na fila; cada coleta libera uma posição. Chão, fila, mochilas e equipamentos são validados em conjunto.
+
 `AdventureHud` mostra os estados e sinergias de `AdventureParty.view`. A apresentação de recrutamento usa a oferta da autoridade, compara `synergies` antes e depois da escolha e cancela a confirmação ao mudar revisão ou integrantes. `Esc` cancela primeiro a escolha e depois fecha o painel.
 
 `AdventureParty` associa `AdventureCompanionEquipment` ao serial do NPC. Todo humano ativo pode equipar um companheiro ou devolver peças à própria mochila, inclusive se o companheiro estiver caído. A substituição planeja a devolução das peças permanentes à mochila do autor e reserva posições para o excedente no chão. Falta de espaço seguro preserva a oferta e o NPC. A retirada desmonta os efeitos na unidade antiga antes da destruição.

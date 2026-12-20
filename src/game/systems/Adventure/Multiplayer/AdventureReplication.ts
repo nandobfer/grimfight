@@ -65,6 +65,7 @@ const frequency = { command: 30, state: 20 }
 export class AdventureReplication {
     private actors: Creature[]
     private base: number
+    private readonly spawnSignature:string
     private targets = new Map<Phaser.GameObjects.Sprite, Point>()
     private combat: AdventureCombatEvents
     private activated = new Set<number>()
@@ -94,6 +95,7 @@ export class AdventureReplication {
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         this.base = this.actors.length
+        this.spawnSignature=JSON.stringify(this.actors.map(a=>[a.name,a.x,a.y]))
         if (economy.formation)
             economy.formation.register = (serial, u) => {
                 const index = this.base + serial
@@ -144,7 +146,7 @@ export class AdventureReplication {
         let hash = 0
         for (const x of map.cells) hash = Math.imul(hash ^ x, 16777619)
         // Companions arrive with the first reliable economy snapshot, after this barrier.
-        for (const c of JSON.stringify([this.session.lobby.config, map.doors, this.actors.slice(0, this.base).map((a) => [a.name, a.x, a.y])]))
+        for (const c of JSON.stringify([this.session.lobby.config,map.doors,map.treasure,this.economy.layout,this.spawnSignature]))
             hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
         this.prune()
         this.session.spawned(String(hash))

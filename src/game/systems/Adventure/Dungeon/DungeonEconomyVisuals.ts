@@ -20,6 +20,8 @@ export class DungeonObject implements Interactive {
     private image: Phaser.GameObjects.Image | Phaser.GameObjects.Text
     private loop?: { names: string[]; fps: number; scale: number }
     private elapsed = -1
+    readonly treasure:boolean
+    private gem?:Phaser.GameObjects.Graphics
     private piece?: typeof dungeon.interactives.shop | typeof dungeon.interactives.chest
     get open() {
         return this.elapsed >= 0
@@ -36,6 +38,7 @@ export class DungeonObject implements Interactive {
         this.x = x
         this.y = y
         const shop = key === "shop"
+        this.treasure='source' in p && p.source==='treasure'
         const size = drop ? 34 : shop ? 96 : 58
         this.bounds = { x: x - size / 2, y: y - size / 2, width: size, height: size }
         if (drop) {
@@ -61,7 +64,13 @@ export class DungeonObject implements Interactive {
             }
             this.image.setVisible(false)
         } else {
-            this.label = shop ? "Negociar" : "Abrir baú"
+            this.label = shop ? "Negociar" : this.treasure?'Abrir baú de tesouro':"Abrir baú"
+            if(this.treasure){
+                const diamond=[{x:0,y:-11},{x:9,y:0},{x:0,y:11},{x:-9,y:0}]
+                this.gem=scene.add.graphics().setPosition(x,y-21).setDepth(-0.6).setVisible(false)
+                    .lineStyle(6,0x481d20).strokePoints(diamond,true).fillStyle(0x13d9c7).fillPoints(diamond,true)
+                    .lineStyle(3,0xffcc49).strokePoints(diamond,true).fillStyle(0xffffdc).fillTriangle(0,-8,-5,0,0,-2)
+            }
             const piece = (this.piece = shop ? dungeon.interactives.shop : dungeon.interactives.chest)
             const { pivot } = piece
             const layer = (frame: string) =>
@@ -73,8 +82,8 @@ export class DungeonObject implements Interactive {
             this.base = layer(piece.base)
             this.image = layer(piece.idle[0])
         }
-        this.base.setDepth(-0.8)
-        this.image.setDepth(-0.7)
+        this.base.setDepth(-0.8).setVisible(false)
+        this.image.setDepth(-0.7).setVisible(false)
     }
     available() {
         return !this.open
@@ -89,6 +98,7 @@ export class DungeonObject implements Interactive {
         if (this.open) this.elapsed += delta
         this.base.setVisible(visible)
         this.image.setVisible(visible)
+        this.gem?.setVisible(visible).setScale(near&&!this.open?1.2:1).setAlpha(this.open ? 0.45 : 1)
         const p = this.piece
         if (!visible) return
         if (this.loop) {
@@ -104,11 +114,12 @@ export class DungeonObject implements Interactive {
             const frame =
                 this.key === "shop" ? Math.floor(time / 145) % frames.length : Math.min(frames.length - 1, Math.floor(Math.max(0, this.elapsed) / 90))
             if (this.image.frame.name !== frames[frame]) this.image.setFrame(frames[frame])
-            this.image.setTint(this.open ? 0x999099 : near ? 0xffe398 : 0xffffff)
+            this.image.setTint(this.open ? 0x999099 : this.treasure?0xffc445:near ? 0xffe398 : 0xffffff)
         }
     }
     destroy() {
         this.base.destroy()
+        this.gem?.destroy()
         this.image.destroy()
     }
 }

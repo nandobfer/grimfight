@@ -78,6 +78,7 @@ export class Vania extends Character {
     }
 
     makeSilverBolt(arrow: Arrow) {
+        arrow.shot='silver'
         const light = acquireDynamicLight(this.scene, arrow.x, arrow.y, 45, 0xffffff, 10, () => {
             // taken back by a preset switch: the bolt keeps flying unlit
             if (arrow.light === light) arrow.light = undefined

@@ -61,9 +61,14 @@ it.each([0, 1, 2])("recupera todas as devoluções com %i posições livres na e
     })
     expect(bag.at(-1)).toEqual(item)
     expect(a.pendingReturns()).toEqual([...pending, extra])
-    expect(a.market.ground).toHaveLength(Math.max(1, spaces))
+    expect(a.market.ground).toHaveLength(spaces)
+    if(!spaces){
+        a.market.ground.push({id:'coins',x:1,y:1,kind:'gold',amount:1})
+        a.run('host',1,{op:'use',id:'coins'},access)
+        expect(a.market.ground).toHaveLength(1)
+    }
     const first = a.market.ground[0]
-    const use = (seq: number, id: string) => a.run("host", seq, { op: "use", id }, access)
+    const use = (seq: number, id: string) => a.run("host", seq+1, { op: "use", id }, access)
     expect(use(1, first.id)).toContain("cheia")
     expect(a.pendingReturns()).toEqual([...pending, extra])
     bag.splice(0, 3)

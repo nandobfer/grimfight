@@ -1,6 +1,11 @@
 export type Phase = "explore" | "battle" | "won" | "loading" | "lost"
 export class AdventureExpedition {
     private cleared = false
+    resume(phase:Phase,revision:number){
+        this.phase=phase
+        this.cleared=phase==='won'
+        this.revision=revision
+    }
     bossesDefeated(floor: number) {
         return floor - 1 + Number(this.cleared)
     }

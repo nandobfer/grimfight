@@ -4,6 +4,13 @@ export class AdventureEnemyBehavior {
     state: "patrol" | "pursuit" | "combat" | "search" | "return" = "patrol"
     readonly last = { x: 0, y: 0 }
     private expires = 0
+    snapshot(now:number){return {state:this.state,last:{...this.last},remaining:Math.max(0,this.expires-now)}}
+    resume(s:ReturnType<AdventureEnemyBehavior['snapshot']>,now:number){
+        this.state=s.state
+        this.expires=now+s.remaining
+        this.last.x=s.last.x
+        this.last.y=s.last.y
+    }
     remember(p: Point, now: number) {
         this.last.x = p.x
         this.last.y = p.y

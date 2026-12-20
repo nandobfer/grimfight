@@ -2,6 +2,7 @@ import { RNG } from "../../../tools/RNG"
 import { hasDetour } from "./DungeonValidation"
 import type { Point, Rect } from "../AdventureTypes"
 
+import {reserveTreasure,type Treasure} from './DungeonTreasure'
 export const tile = 64
 export const presets = {
     small: { label: "Pequena", width: 48, height: 36, cols: 4, rows: 3, min: 60, max: 84 },
@@ -28,6 +29,7 @@ export const world = ({ x, y }: Point) => ({ x: (x + 0.5) * tile, y: (y + 0.5) *
 
 // Room coordinates are cells. Door bounds and combat positions are in world pixels.
 export class DungeonLayout {
+    treasure?:Treasure
     readonly cells: Uint8Array
     readonly doors: Door[] = []
     readonly links: Link[] = []
@@ -213,11 +215,11 @@ function candidate(c: Config, seed: number, fallback: boolean) {
         ),
     )
     const options = map.rooms.filter((r) => r.role === "sala" && !neighbors[entrance].includes(r.id))
-    for (const role of ["loja", "tesouro", "tesouro"] as const) options.splice(special.int(options.length), 1)[0].role = role
+    options[special.int(options.length)].role='loja'
     return map
 }
 
-export function generate(c: Config, attempts = 24) {
+export function generate(c: Config, attempts = 24, saved?:{treasure?:Treasure}) {
     if (!valid(c)) throw Error("Configuração de masmorra inválida")
     if (!Number.isInteger(attempts) || attempts < 0 || attempts > 24) throw Error("Limite inválido")
     let seed = 1
@@ -225,13 +227,21 @@ export function generate(c: Config, attempts = 24) {
     const stream = new RNG(seed),
         { min, max } = presets[c.size]
     let best: DungeonLayout | undefined
+    const finish=(map:DungeonLayout)=>{
+        if(!saved)return reserveTreasure(map,c)
+        if(saved.treasure){
+            map.treasure=structuredClone(saved.treasure)
+            map.rooms[map.treasure.room].role='tesouro'
+        }
+        return map
+    }
     const error = (d: DungeonLayout) => Math.max(0, min - d.distance, d.distance - max)
     for (let i = 0; i <= attempts; i++) {
         const map = candidate(c, stream.int(0x100000000), i === attempts)
         if (!map) continue
-        if (!error(map)) return map
+        if (!error(map)) return finish(map)
         if (!best || error(map) < error(best)) best = map
     }
     if (!best) throw Error("Planta desconectada")
-    return best
+    return finish(best)
 }

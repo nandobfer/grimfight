@@ -18,6 +18,16 @@ export class AdventureBoss extends AdventureCombat {
     enraged = false
     private cooldown = 500
     private index = 0
+    snapshot(){
+        return {index:this.index,enraged:this.enraged,cooldown:this.cooldown,strike:structuredClone(this.strike)}
+    }
+    resume(s:ReturnType<AdventureBoss['snapshot']>){
+        this.index=s.index
+        this.enraged=s.enraged
+        this.cooldown=s.cooldown
+        this.strike=structuredClone(s.strike)
+        if(this.enraged)this.unit.setTint(0x72faff)
+    }
     center: Point
     // The host advances the clock once per preupdate, before player commands.
     override decide() {

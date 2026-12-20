@@ -107,19 +107,21 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                     <Stack>
                         <strong>
                             Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor}
+                            {checkpoint.floor?' em andamento':''}
                         </strong>
                         <small>
                             Dark Dungeon · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
                             {[...checkpoint.seats.map((p) => p.hero), ...checkpoint.members.map((m) => m.name)].join(" · ")}
                         </small>
                         <Stack direction="row">
-                            <Button disabled={s.busy} onClick={() => s.resume(checkpoint, true)}>
+                            <Button disabled={s.busy || AdventureSession.fallen(checkpoint)} onClick={() => s.resume(checkpoint, true)}>
                                 Continuar sozinho
                             </Button>
                             <Button disabled={!online || s.busy} onClick={() => s.resume(checkpoint, false)}>
                                 Reunir grupo
                             </Button>
                         </Stack>
+                        {AdventureSession.fallen(checkpoint) && <small>Seu herói está caído. Reúna o grupo com um herói vivo para reanimá-lo.</small>}
                     </Stack>
                 ))}
             {preview && s.host && (
@@ -226,6 +228,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 </Stack>
             )}
             {!l.validSeed && <small>Seed: 0 a 4294967295</small>}
+            {s.needsAlly && <small>É preciso um herói vivo para reanimar o anfitrião.</small>}
             {s.status && (
                 <Typography role="status" color="warning.light">
                     {s.status}
@@ -237,7 +240,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
             <Stack direction="row" spacing={2}>
                 <Button onClick={back}>Voltar</Button>
                 {s.host ? (
-                    <Button variant="contained" disabled={!l.canStart || s.busy} onClick={begin}>
+                    <Button variant="contained" disabled={!l.canStart || s.busy || s.needsAlly} onClick={begin}>
                         {checkpoint && !s.roster.saved ? "Nova aventura" : "Iniciar aventura"}
                     </Button>
                 ) : (

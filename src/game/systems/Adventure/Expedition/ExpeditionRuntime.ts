@@ -35,6 +35,30 @@ export type ExpeditionView = {
 }
 export class ExpeditionRuntime {
     private flow = new AdventureExpedition()
+    get ruler(){return this.king}
+    get phase(){return this.flow.phase}
+    snapshot(){
+        const now=this.game.combatClock.nowMs,vote=this.flow.vote
+        return {phase:this.flow.phase,revision:this.flow.revision,boss:this.boss.snapshot(),
+            channels:[...this.channels.values()].map(ch=>({from:ch.from.seat,to:ch.to.seat,elapsed:now-ch.start,point:ch.point})),
+            vote:vote&&{remaining:Math.max(0,vote.until-now),all:this.party.humans.map(p=>p.seat),ready:this.party.humans.filter(p=>vote.ready.includes(p.encounter.playerId)).map(p=>p.seat)}}
+    }
+    resume(s:ReturnType<ExpeditionRuntime['snapshot']>){
+        this.flow.resume(s.phase,s.revision)
+        this.room(s.phase==='won')
+        this.boss.resume(s.boss)
+        this.party.warn(this.boss.strike)
+        const humans=this.party.humans,now=this.game.combatClock.nowMs
+        const vote=s.vote
+        if(vote?.remaining&&vote.all.length===humans.length&&humans.every(p=>vote.all.includes(p.seat)&&p.unit.active)){
+            this.flow.vote={all:humans.map(p=>p.encounter.playerId),ready:humans.filter(p=>vote.ready.includes(p.seat)).map(p=>p.encounter.playerId),until:now+vote.remaining,composition:this.composition()}
+        }
+        for(const ch of s.channels){
+            const from=humans.find(p=>p.seat===ch.from),to=humans.find(p=>p.seat===ch.to)
+            if(from?.unit.active&&to&&!to.unit.active)this.revive(from,to,now-ch.elapsed,ch.point)
+        }
+    }
+    saveError=''
     private readonly gate
     private readonly center
     private readonly king
@@ -157,17 +181,20 @@ export class ExpeditionRuntime {
         for (const channel of this.channels.values()) if (channel.from === p) return false
         return true
     }
+    private revive(from:Participant,to:Participant,start:number,point:Point){
+        const cancel=()=>{
+            from.unit.off('damage-taken',cancel)
+            this.channels.delete(to)
+        }
+        this.channels.set(to,{from,to,start,point,cancel})
+        from.unit.on('damage-taken',cancel)
+    }
     use(p: Participant, item: Interactive) {
         const victim = this.shrines.get(item)
         if (victim) {
             if (!this.online(victim) || this.channels.has(victim) || this.flow.vote || [...this.channels.values()].some((c) => c.from === p))
                 return true
-            const cancel = () => {
-                p.unit.off("damage-taken", cancel)
-                this.channels.delete(victim)
-            }
-            this.channels.set(victim, { from: p, to: victim, start: this.game.combatClock.nowMs, point: { x: p.unit.x, y: p.unit.y }, cancel })
-            p.unit.on("damage-taken", cancel)
+            this.revive(p,victim,this.game.combatClock.nowMs,{x:p.unit.x,y:p.unit.y})
             return true
         }
         if (item !== this.gate && item.id !== -500) return false
@@ -300,6 +327,8 @@ export class ExpeditionRuntime {
                 })),
             )
             saved.returns = this.economy.authority!.pendingReturns()
+            saved.version=2
+            saved.generator=2
             new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
             this.roster.saved = saved
         } catch {
@@ -411,7 +440,7 @@ export class ExpeditionRuntime {
             revision: f.revision,
             ready: f.vote?.ready.slice(),
             names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot),
-            warning: this.warning,
+            warning: this.saveError||this.warning,
             hp: Math.ceil(this.king.health),
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,

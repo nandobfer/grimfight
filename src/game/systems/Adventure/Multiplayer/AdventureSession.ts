@@ -6,6 +6,14 @@ import { AdventureRoster, type Save } from "../Expedition/AdventurePersistence"
 import { pilots } from "../AdventureTypes"
 
 export class AdventureSession {
+    static fallen(save: Save, hero = save.seats[0].hero) {
+        const actor = save.floor?.actors.find((a) => a.id === hero)
+        return !!actor && (!actor.active || actor.health <= 0)
+    }
+    get needsAlly() {
+        const save = this.roster.saved
+        return !!save && this.lobby.members.every((m) => !m.hero || AdventureSession.fallen(save, m.hero))
+    }
     lobby = new AdventureLobby()
     roster = new AdventureRoster()
     private current(expected: Save) {
@@ -265,6 +273,11 @@ export class AdventureSession {
         const expected = this.roster.saved
         const saved = expected && this.current(expected)
         if (expected && !saved) return
+        if (this.needsAlly) {
+            const message = "Seu herói está caído. Reúna o grupo com um herói vivo para reanimá-lo."
+            if (!this.net) this.stop(message)
+            return
+        }
         const needsDismissal = saved && saved.members.length + this.lobby.members.length > 6
         const dismissed: AdventureRoster["dismissed"] = []
         while (saved && saved.members.length + this.lobby.members.length > 6) {
