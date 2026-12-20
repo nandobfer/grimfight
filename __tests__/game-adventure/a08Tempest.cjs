@@ -2,10 +2,11 @@ const assert = require("node:assert/strict")
 
 module.exports = async function verifyTempest(host, guest) {
     await host.waitForFunction(
-        () =>
+        (coop) =>
             window.tempest?.track?.points.length >= 4 &&
+            (!coop || Number.isSafeInteger(tempest.track.shotId)) &&
             impacts.some((i) => i.id === tempest.id && i.source === tempest.abilityName && i.aligned),
-        null,
+        Boolean(guest),
         { timeout: 10000 },
     )
     const { moving, points, hits, x, y, angle, shotId } = await host.evaluate(() => ({
