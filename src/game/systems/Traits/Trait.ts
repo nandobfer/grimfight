@@ -4,7 +4,6 @@ import type { Lifetime } from "../../tools/Lifetime"
 import { belongsTo } from "./TraitMembership"
 
 export class Trait {
-    readonly beforeItems: boolean = false
     private previousMembers = new WeakSet<Character>()
 
     wasMember(character: Character) {

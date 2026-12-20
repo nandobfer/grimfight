@@ -3,6 +3,7 @@ import { Game } from '../../src/game/scenes/Game'
 import { PlayerTeam } from '../../src/game/creature/character/PlayerTeam'
 import { Knight as Maximus } from '../../src/game/creature/classes/Maximus'
 import { Freud } from '../../src/game/creature/classes/Freud'
+import { Barbarian } from '../../src/game/creature/classes/Barbarian'
 import { ItemRegistry } from '../../src/game/systems/Items/ItemRegistry'
 import { TraitsRegistry } from '../../src/game/systems/Traits/TraitsRegistry'
 import { createCombatArena } from '../support/combatArena'
@@ -35,7 +36,7 @@ function setup() {
     scene.playerTeam.resetTraits()
     const item = (trait = 'Arcanist') => ItemRegistry.create({ key: 'sinergizer', trait }, scene)
     const active = (name = 'Arcanist') => scene.playerTeam.activeTraits.find(t => t.name === name)
-    return { scene, mage, a, b, item, active, ticks }
+    return { scene, mage, a, b, item, active, ticks, addPlayer }
 }
 
 it.each(TraitsRegistry.names())('grants %s once and preserves natural membership', name => {
@@ -123,18 +124,34 @@ it.each(['Winter','Destiny','Attacker','Feral','Sorcerer','Deatheater','Holy'])(
     expect(snapshot()).toEqual(before)
 })
 
-it('includes granted Colossi armor in Quicksilver in either order', () => {
+it('keeps natural Colossi out of Quicksilver and Striker’s Flail conversions in the Tower', () => {
+    const { a, addPlayer, scene, active } = setup()
+    a.equipItem(ItemRegistry.create('quicksilver', scene))
+    a.equipItem(ItemRegistry.create('strikersflail', scene))
+    const { critChance, maxHealth, armor } = a
+    addPlayer(new Barbarian(scene, 'grok'))
+    scene.playerTeam.resetTraits()
+    const trait = active('Colossi')!
+    const boost = trait.stages.get(trait.activeStage)!
+    expect(a.armor).toBeCloseTo(armor + boost.armor)
+    expect(a.critChance).toBeCloseTo(critChance)
+    expect(a.maxHealth).toBeCloseTo(maxHealth + a.baseMaxHealth * boost.healthMultiplier)
+})
+
+it('applies granted Colossi after Quicksilver in either order', () => {
     function measure(first: boolean) {
         const { mage, scene, item, active } = setup()
         const band = ItemRegistry.create('quicksilver', scene)
         const grant = item('Colossi')
         mage.equipItem(band)
         const initial = mage.critChance
+        const armor = mage.armor
         if (first) mage.unequipItem(band)
         mage.equipItem(grant)
         if (first) mage.equipItem(band)
         const trait = active('Colossi')!
-        expect(mage.critChance).toBeCloseTo(initial + trait.stages.get(trait.activeStage)!.armor)
+        expect(mage.armor).toBeCloseTo(armor + trait.stages.get(trait.activeStage)!.armor)
+        expect(mage.critChance).toBeCloseTo(initial)
         return mage.critChance
     }
     expect(measure(true)).toBe(measure(false))

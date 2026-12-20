@@ -91,10 +91,9 @@ export class Character extends Creature {
             // 1) restore *base* stats (no traits/augments here)
             super.reset()
 
-            // Resolve sources of base attributes before equipment conversions.
-            this.reapplyTraits("beforeItems")
+            // 2) apply layers in desired order
             this.applyItems()
-            this.reapplyTraits("afterItems")
+            this.reapplyTraits()
             this.applyAugments()
             this.applyAuras()
         })
@@ -129,10 +128,9 @@ export class Character extends Creature {
         }
     }
 
-    reapplyTraits(phase?: "beforeItems" | "afterItems") {
+    reapplyTraits() {
         if (this.team) {
             for (const trait of this.team.activeTraits) {
-                if (phase && (phase === "beforeItems") !== Boolean(trait.beforeItems)) continue
                 trait.tryApply(this)
             }
         }

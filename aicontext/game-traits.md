@@ -16,7 +16,7 @@ Incendiary é uma trait jogável registrada como `Incendiary`, composta por pers
 
 ### Trait
 
-Na Torre, `Colossi` declara `beforeItems` para que a conversão de armadura do Quicksilver considere o bônus, tanto em integrantes naturais como em portadores do Sinergizer. As demais traits permanecem depois dos itens. A composição da Aventura continua chamando `reapplyTraits()` sem filtro.
+Na Torre, os itens são aplicados antes das traits naturais e concedidas. A armadura de Colossi entra depois da conversão de Quicksilver. A ficha inclui o retrato do portador na lista local de integrantes do trait concedido, sem alterar o catálogo ou a contagem da equipe.
 
 `TraitMembership` une a composição natural e as concessões de itens equipados por unidade. O patamar conta nomes distintos. Cada portador recebe o efeito individualmente, mesmo quando há outra unidade de mesmo nome. A remoção preserva fontes coincidentes. O conjunto anterior de integrantes permite desfazer os efeitos de quem perdeu a última fonte. Druid conta unidades elegíveis e Holy escolhe seus aliados entre elas.
 

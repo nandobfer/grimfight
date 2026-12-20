@@ -4,8 +4,6 @@ import { Trait } from "./Trait"
 type TraitBoosts = "healthMultiplier" | "armor"
 
 export class ColossusTrait extends Trait {
-    // Quicksilver converts the holder's armor, including the active Colossi bonus.
-    override readonly beforeItems = true
     name = "Colossi"
     description = "Colossi gain {0} health and {1} armor."
     stages: Map<number, Record<TraitBoosts, any>> = new Map([
