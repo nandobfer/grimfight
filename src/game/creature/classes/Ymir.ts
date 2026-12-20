@@ -47,6 +47,18 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         // A lethal basic attack can still grant its victim mana after death.
         if (!this.active || this.health <= 0) return false
 
+        this.beginNovaCast()
+        this.releaseNova()
+    }
+
+    novaCastSnapshot() {
+        if (!this.casting) return
+        const { currentFrame, accumulator, nextTick } = this.anims
+        if (this.castingClipPending || !currentFrame) return { pending: true } as const
+        return { pending: false, startFrame: currentFrame.index - 1, accumulator, nextTick } as const
+    }
+
+    beginNovaCast(saved?: ReturnType<Ymir["novaCastSnapshot"]>) {
         const cast = this.roundEffect().bindTo(this, ["died", "destroy", "frozen"])
         this.casting = true
         this.moveLocked = true
@@ -56,8 +68,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
             this.casting = false
             this.castingClipPending = undefined
         })
-        this.playCastingAnimation(cast)
-        this.releaseNova()
+        this.playCastingAnimation(cast, saved)
     }
 
     private roundEffect(): Lifetime {
@@ -134,7 +145,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
      * attack has ended (impact landed, or another animation replaced it) and is decided at the end of
      * his frame update, after any animation swap of that frame (a new target plays idle) is done.
      */
-    private playCastingAnimation(cast: Lifetime): void {
+    private playCastingAnimation(cast: Lifetime, saved?: ReturnType<Ymir["novaCastSnapshot"]>): void {
         if (this.attacking) {
             this.castingClipPending = cast
             return
@@ -144,7 +155,11 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
             if (animation.key === key) cast.dispose()
         }
         cast.on(this, "animationcomplete", finish).on(this, "animationstop", finish)
-        this.play({ key, repeat: 0 }, true)
+        if (saved && !saved.pending) {
+            this.play({ key, repeat: 0, startFrame: saved.startFrame })
+            this.anims.accumulator = saved.accumulator
+            this.anims.nextTick = saved.nextTick
+        } else this.play({ key, repeat: 0 }, true)
     }
 
     private castingClipPending: Lifetime | undefined = undefined

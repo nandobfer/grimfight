@@ -84,13 +84,15 @@ it("autoriza uma decisão próxima após a consulta e ignora sequências antigas
     recruitment.set("vania")
     const id = "guest", unit = { active: true, health: 1, items: [], stopMoving: vi.fn(), calculateAttackRange:()=>64,getAbilityDescription:()=>"",speed:100 }
     const member = { unit, controller: { browsing: false, clearInput: vi.fn() }, epoch: 0, encounter: { phase: "playing", playerId: id, command: { moveX: 1 } } }
+    const host = { ...member, controller: {...member.controller}, unit: {...unit, id:'lalatina', name:'lalatina'}, encounter: {...member.encounter, playerId:'host'} }
+    const changeStance = vi.fn(() => true)
     const authority = { panels: new Map(), players: new Map([[id, { playerId: id }]]), revision: 0, sequences: new Map() }
     const connection = { online: true }, nearby = vi.fn(() => true), decide = vi.fn(() => true)
     const send = vi.fn()
     const receiver = Object.assign(Object.create(AdventureEconomyReplication.prototype), {
-        authority, party: [member], config: { floor: 1 }, sent: new Map(), world: { sync: vi.fn() },
+        authority, party: [host, member], config: { floor: 1 }, sent: new Map(), world: { sync: vi.fn() },
         session: { lobby: { find: () => connection }, send }, gear: { temporary: () => [] },
-        formation: { npc:new Map(), recruitment, nearby, decide, snapshot: () => ({}) },
+        formation: { npc:new Map(), recruitment, nearby, decide, changeStance, snapshot: () => ({}) },
     }) as AdventureEconomyReplication
     const use = (seq: number, other?: string, floor = 1, key = recruitment.key) =>
         receiver.receive(id, "economy", { floor, seq, action: { op: "use", id: key, other } })
@@ -100,6 +102,11 @@ it("autoriza uma decisão próxima após a consulta e ignora sequências antigas
     expect(member.controller.browsing).toBe(true)
     expect(member.encounter.command).toBeUndefined()
     expect(member.epoch).toBe(1)
+    authority.players.set('host', {playerId:'host'})
+    receiver.receive('host', 'economy', {floor:1, seq:1, action:{op:'use', id:'stance'}})
+    expect(changeStance).toHaveBeenCalledWith(host,host.unit.id)
+    expect(authority.panels.get(id)).toBe('recruit')
+    expect(member.controller.browsing).toBe(true)
     use(2, "accept")
     use(3, "accept", 2)
     connection.online = false

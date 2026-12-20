@@ -30,6 +30,8 @@ for (const name of (
         await p.waitForTimeout(1600)
         await Promise.all(pages.map((page, i) => shot(page, name + "-" + i)))
         if (process.env.NPC_MATRIX) {
+            assert.equal(pages.length, 2)
+            await Promise.all(pages.map((page) => page.evaluate(require("./a08Impacts.cjs"))))
             for (const batch of [
                 "mordred dracula rukia fandral",
                 "ymir edno lalatina ragnaros",
@@ -37,10 +39,20 @@ for (const name of (
                 "clover iago",
             ]) {
                 const names = batch.split(" ")
+                await Promise.all(
+                    pages.map((page) =>
+                        page.evaluate(() => {
+                            visuals.length = impacts.length = 0
+                        }),
+                    ),
+                )
                 await p.evaluate(async (names) => {
                     const { EventBus } = await import("/src/game/tools/EventBus.ts")
                     const run = (a) => EventBus.emit("party-preview", a)
                     run("clear")
+                    // Keep a real opponent alive long enough for every party member to attack.
+                    const enemy = s.enemyTeam.getChildren().find((u) => u.active)
+                    enemy.health = enemy.maxHealth = Math.max(enemy.maxHealth, 10000)
                     names.forEach((n) => run("+" + n))
                     run("fight")
                     run("resource")
@@ -52,6 +64,40 @@ for (const name of (
                         }),
                     ),
                 )
+                await p
+                    .waitForFunction(() => [...s.formation.npc.values()].every(({ unit }) => impacts.some((i) => i.id === unit.id)), null, {
+                        timeout: 15000,
+                    })
+                    .catch(async (e) => {
+                        throw Error(
+                            batch +
+                                ": " +
+                                JSON.stringify(
+                                    await p.evaluate(() =>
+                                        [...s.formation.npc.values()].map(({ unit }) => [
+                                            unit.name,
+                                            impacts.filter((i) => i.id === unit.id).length,
+                                            unit.health,
+                                        ]),
+                                    ),
+                                ) +
+                                e,
+                        )
+                    })
+                const key = {
+                    mordred: "fx-shadow-step-arrival",
+                    ymir: "fx-freezing-nova",
+                    arthas: "poison_attack",
+                    clover: "clover-dark-cleave",
+                }[names[0]]
+                const origins = await p.evaluate((k) => visuals.filter((v) => v.key === k), key)
+                assert.ok(origins.length, key + ": anfitrião")
+                await pages[1].waitForFunction(
+                    (points) => points.some((a) => visuals.some((b) => a.key === b.key && Math.hypot(a.x - b.x, a.y - b.y) < 48)),
+                    origins,
+                    { timeout: 4000 },
+                )
+                t.diagnostic(batch + ": dano individual e " + key + " nos dois clientes")
                 await Promise.all(pages.map((page, i) => shot(page, names.join("-") + "-" + i)))
             }
         }

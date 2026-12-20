@@ -136,6 +136,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         empowered: u instanceof Dracula ? u.empowered : undefined,
         lava: u instanceof Ragnaros && Number.isFinite(u.lastLavaRetaliationAt) ? now - u.lastLavaRetaliationAt : undefined,
         aegis: u instanceof Edno ? u.protection() : undefined,
+        novaCast: u instanceof Ymir ? u.novaCastSnapshot() : undefined,
         slash: u instanceof Fandral && u.slash ? { ...u.slash } : undefined,
         waves: u instanceof Ymir ? [...u.waves].map((w) => ({ ...w, hit: [...w.hit].flatMap((t) => ids.get(t) ?? []) })) : undefined,
         winds: u.name === "iago" ? [...(IagoWhirlwindFx.active.get(u) ?? [])].map((w) => w.snapshot(ids)) : undefined,
@@ -212,4 +213,5 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})
     }
+    if (!u.frozen && u instanceof Ymir && s.novaCast) u.beginNovaCast(s.novaCast)
 }

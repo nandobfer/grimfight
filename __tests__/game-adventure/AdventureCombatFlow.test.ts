@@ -12,6 +12,11 @@ vi.mock(
         ),
 )
 import { createCreatureScene } from "../support/creatureWorld"
+import { EventEmitter } from 'node:events'
+import { createCombatArena } from '../support/combatArena'
+import { Rukia } from '../../src/game/creature/classes/Rukia'
+import { Edno } from '../../src/game/creature/classes/Edno'
+import { EDNO_AEGIS_DURATION_MS } from '../../src/game/creature/classes/EdnoAegis'
 import { installAnimationClock } from "../support/phaserAnimationClock"
 import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
@@ -291,6 +296,94 @@ it('Dracula ignora presa oculta, preserva o alvo da investida na retomada e canc
     expect(hero.casting).toBe(false)
     expect(m.step).toBeUndefined()
 })
+it('Rukia conserva onHit sem gerar mana até terminar o retorno', () => {
+    const {hero, enemy, scene, tick} = setup('rukia')
+    Object.assign(scene, {events: new EventEmitter(), combatClock: {frameDeltaMs: 16, nowMs: 0},
+        combatProximity: {invalidate: vi.fn(), queryCircle: () => [], queryAvoidanceNeighbors: () => []}})
+    enemy.health = enemy.maxHealth = 10000
+    hero.manaPerSecond = 0
+    tick()
+    hero.gainMana(hero.maxMana)
+    const motion = hero.control!.motion!
+    const hits: number[] = []
+    hero.on('afterAttack', () => {
+        expect(hero.manaLocked).toBe(true)
+        hits.push(hero.mana)
+    })
+    for (let i = 0; i < 200 && motion.step?.count; i++) tick()
+    expect(hits).toEqual(Array(Rukia.abilityAttacksCount).fill(0))
+    expect(motion.step?.count).toBe(0)
+    expect(hero.manaLocked).toBe(true)
+    for (let i = 0; i < 200 && motion.step; i++) tick()
+    expect(motion.step).toBeUndefined()
+    expect(hero.mana).toBe(0)
+    expect(hero.manaLocked).toBe(false)
+    hero.gainMana(hero.manaPerAttack)
+    expect(hero.mana).toBeGreaterThan(0)
+})
+
+it('Ymir retoma o relógio do clipe sem repetir a Nova e uma onda isolada não trava a unidade', () => {
+    const world = () => {
+        const {hero, anims, scene} = setup('ymir')
+        Object.assign(scene, {events: new EventEmitter(), roundLifetime: undefined})
+        const clock = installAnimationClock(hero, [...anims.animations.values()].map(a => ({key:a.key,frames:a.frames.length})))
+        const save = () => structuredClone(pendingCombat(hero, new Map(), clock.now))
+        return {hero, clock, save}
+    }
+    const a = world()
+    a.hero.castAbility()
+    const duration = a.clock.state.currentAnim!.duration
+    a.clock.step(duration * 0.45)
+    const b = world()
+    resumeCombat(b.hero, a.save(), new Map())
+    expect(b.save().waves).toHaveLength(1)
+    expect(b.save().novaCast).toEqual(a.save().novaCast)
+    for (let i = 0; a.hero.casting && i < 200; i++) {
+        expect(b.hero.casting && b.hero.moveLocked).toBe(true)
+        a.clock.step(10)
+        b.clock.step(10)
+    }
+    expect(b.hero.casting || b.hero.moveLocked).toBe(false)
+    const c = world()
+    resumeCombat(c.hero, b.save(), new Map())
+    expect(c.save().waves).toHaveLength(1)
+    expect(c.hero.casting || c.hero.moveLocked).toBe(false)
+})
+
+it.each([true, false])('Edno consome primeiro a Égide e preserva o escudo aliado na expiração, retomada: %s', resume => {
+    const world = () => {
+        const {scene, addPlayer, addEnemy} = createCombatArena()
+        Object.defineProperty(scene, 'usesBoard', {value:false})
+        Object.assign(scene, {events:new EventEmitter(), combatClock:undefined})
+        const hero = addPlayer(new Edno(scene, 'guard'))
+        hero.control = new AdventureController(hero, new AdventureEncounter('a','p'), [])
+        const enemy = addEnemy(MonsterRegistry.create('skeleton',scene))
+        return {scene, hero, enemy}
+    }
+    const a = world()
+    const ally = a.hero.maxHealth / 20
+    if (resume) a.hero.gainShield(ally)
+    a.hero.castAbility()
+    const grant = a.hero.shield - (resume ? ally : 0)
+    if (!resume) a.hero.gainShield(ally)
+    a.hero.takeDamage(grant / 4,a.enemy,'normal')
+    a.hero.takeDamage(grant / 4,a.enemy,'normal')
+    const saved = structuredClone(pendingCombat(a.hero,new Map(),0))
+    expect(saved.aegis!.shield).toBeGreaterThan(0)
+    expect(saved.aegis!.shield).toBeLessThan(grant)
+    expect(saved.aegis!.shield).toBeCloseTo(a.hero.shield - ally)
+    const b = resume ? world() : a
+    if (resume) {
+        b.hero.shield = a.hero.shield
+        resumeCombat(b.hero,saved,new Map())
+    }
+    b.scene.events.emit('update',0,EDNO_AEGIS_DURATION_MS - 1)
+    expect(b.hero.manaLocked).toBe(true)
+    b.scene.events.emit('update',0,1)
+    expect(b.hero.shield).toBeCloseTo(ally)
+    expect(b.hero.manaLocked).toBe(false)
+})
+
 it('Rukia interrompida durante ida ou retorno solta o controle e a mana',()=>{
     const {hero,enemy}=setup('rukia')
     for(const count of [1,0]){

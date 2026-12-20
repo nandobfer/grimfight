@@ -166,6 +166,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         const { attack, freezes, burns, ray, follow } = a.actions
         const {step,lava,aegis,slash,waves,winds}=a.actions
+        const cast = a.actions.novaCast
+        if (cast) requireValid(a.name === 'ymir' && (cast.pending === true || (cast.pending === false && count(cast.startFrame) &&
+            Number.isFinite(cast.accumulator) && cast.accumulator >= 0 && Number.isFinite(cast.nextTick) && cast.nextTick > 0)))
         if (a.combat?.recasts) requireValid(a.combat.recasts.every(r => Number.isFinite(r.remaining) && r.remaining >= 0 && Number.isFinite(r.multiplier) && r.multiplier > 0))
         if(a.combat)requireValid([a.combat.blood??0,a.combat.revival??0].every(v=>Number.isFinite(v)&&v>=0))
         if(step)requireValid(['fandral','dracula','rukia'].includes(a.name)&&inside(step.end)&&validIds.has(step.target!)&&validIds.has(step.original!)&&count(step.count)&&Number.isFinite(step.remaining)&&step.remaining>0)

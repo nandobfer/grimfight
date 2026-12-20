@@ -284,7 +284,7 @@ export class AdventureEconomyReplication {
         const formation = this.formation
         if(formation&&action.op==='use'&&action.id==='stance'){
             a.sequences.set(id,r.seq)
-            if(formation.changeStance(p,action.other??p.unit.id))return this.changed(true)
+            if (formation.changeStance(p, action.other ?? p.unit.id)) return this.changed()
             return this.send(p,'Troque a postura fora de combate.')
         }
         if (formation && action.op === "use" && action.id.startsWith("recruit:")) {

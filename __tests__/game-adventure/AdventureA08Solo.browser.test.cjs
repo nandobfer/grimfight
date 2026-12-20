@@ -12,8 +12,30 @@ test("A08: troca rápida, equipamento, movimento e combate com os 14 heróis", a
             bus.emit("a08-hero", name)
         }, name)
         await p.waitForFunction((n) => window.h?.name === n && s.view && s.combatClock.nowMs > 0, name)
+        await p.evaluate(require("./a08Impacts.cjs"))
         await p.evaluate(() => {
             window.count = { casts: 0, hits: 0 }
+            if (h.name === "ymir")
+                h.on("gain-shield", () => {
+                    count.shielded = h.shield > 0
+                })
+            if (h.name === "mordred") {
+                // A critical Shadow Step can otherwise kill the only nearby target before the basic attack.
+                const enemy = s.enemyTeam.getChildren().find((u) => u.active)
+                enemy.health = enemy.maxHealth = Math.max(enemy.maxHealth, 10000)
+            }
+            if (h.name === "iago") {
+                const roll = h.rollDestiny.bind(h)
+                h.rollDestiny = (...args) => {
+                    const value = roll(...args)
+                    count.rolls = (count.rolls ?? 0) + 1
+                    return value
+                }
+            }
+            if (h.name === "frank")
+                h.on("healed", (value, healer) => {
+                    if (healer === h && value > 0) count.healed = true
+                })
             h.on("cast", () => count.casts++)
             h.on("afterAttack", () => count.hits++)
             bus.emit("party-preview", "fight")
@@ -43,12 +65,40 @@ test("A08: troca rápida, equipamento, movimento e combate com os 14 heróis", a
         await p.waitForTimeout(400)
         await shot(p, "solo-" + name)
         await aim()
+        if (["frank", "arthas", "fandral", "clover", "lalatina", "ragnaros", "mordred"].includes(name)) {
+            await p
+                .waitForFunction(() => impacts.some((i) => i.id === h.id && i.source === h.abilityName), null, { timeout: 9000 })
+                .catch(() => failures.push(name + ": dano da habilidade"))
+        }
         await p.waitForFunction(() => count.hits && (!h.baseMaxMana || count.casts), null, { timeout: 4200 }).catch(() => {})
+        if (name === "ymir") {
+            await p.waitForFunction(() =>
+                states.some(({ victim, effect, frozen }) => frozen && victim.active && !victim.frozen && !victim.statusEffects.has(effect)),
+            )
+        }
         await p.keyboard.down("a")
         await p.waitForTimeout(220)
         await p.keyboard.up("a")
         const result = await p.evaluate(() => ({ name: h.name, ...count, mana: h.mana, health: h.health }))
         t.diagnostic(JSON.stringify(result))
+        const checks = await p.evaluate(() => {
+            const own = impacts.filter((i) => i.id === h.id)
+            const near = (key, point) => visuals.some((v) => v.key === key && Math.hypot(v.x - point.x, v.y - point.y) < 2)
+            if (h.name === "lizwan")
+                return (
+                    states.some((e) => e.effect.damageType === "poison" && near("poison_attack", e)) &&
+                    own.some((i) => i.source === "Veneno Catalisador" && near("poison", i))
+                )
+            if (h.name === "rukia") return own.some((i) => i.source === h.abilityName && i.type === "cold")
+            if (h.name === "dracula") return own.some((i) => i.type === "dark")
+            if (h.name === "grok") return own.length && h.attackSpeed > h.bonusAttackSpeed && h.speed > h.bonusSpeed
+            if (h.name === "frank") return count.healed
+            if (h.name === "iago") return own.length && count.rolls > 0
+            if (h.name === "ymir") return own.length && count.shielded && visuals.some((v) => v.key === "fx-freezing-nova")
+            if (h.name === "edno") return own.length && visuals.some((v) => v.key === "fx-edno-spectral-shield")
+            return own.length > 0
+        })
+        if (!checks) failures.push(name + ": efeito no alvo")
         if (!result.hits || (!result.casts && !["frank", "grok", "iago"].includes(name))) failures.push(name)
         await p.getByRole("button", { name: "Equipamentos", exact: true }).click()
         await p.waitForFunction(() => h.items.size > 0)

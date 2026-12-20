@@ -38,4 +38,12 @@ Para reproduzir, iniciar `pnpm dev-nolog`, definir `PREVIEW_URL` para a origem l
 
 `AdventureA08Catalog`, `AdventureCombatFlow` e `AdventureTraits` cobrem seleção e recrutamento, cadência, impacto, perda de alvo, porta, retomada de deslocamento, interrupção, contadores, composição, comparação de atributos e disponibilidade de ressurreição. Ver [matriz de traits e itens de referência](../../../aicontext/game-adventure-heroes-a08.md). O botão Equipamentos testa a integração genérica; a tabela de referência não representa uma execução individual de cada combinação de item e trait.
 
-Faltam a comparação visual individual com a Torre e os pilotos, a verificação dos casos especiais de cada kit em corredor, a descida e retomada com chefe, a reconexão com o serviço configurado e a conferência manual de uma run salva da Torre. A matriz cooperativa confirma a presença dos NPCs nos dois clientes; a atuação como humano foi gravada em dupla para Mordred e Edno.
+Faltam a comparação visual individual com a Torre e os pilotos, a verificação dos casos especiais de cada kit em corredor, a descida e retomada com chefe, a reconexão com o serviço configurado e a conferência manual de uma run salva da Torre. A atuação como humano foi gravada em dupla para Mordred e Edno.
+
+### Revisão 1 · verificações adicionais (sem substituir as gravações acima)
+
+Solo, Chromium, seed 42: os 14 heróis passaram. O teste registra a vida antes e depois de `takeDamage`, o atacante e a fonte. Confere a catalisação de Lizwan e os sprites no alvo, o congelamento e descongelamento do inimigo vivo de Ymir, o escudo obtido, a cura de Frank, a aceleração de Grok e os impactos das habilidades ofensivas. Para Iago observa a rolagem real, sem exigir um resultado específico do dado. Em Mordred, o adversário recebe vida adicional no teste para sobreviver a um teletransporte crítico até o ataque básico.
+
+Em Chromium, com sinalização local, a matriz da seed 182 verifica perda de vida no alvo atribuída ao ID de **cada** NPC. O teste aumenta a vida do adversário para dar tempo de todos atacarem. A simulação continua resolvendo os golpes. As quatro formações passaram, incluindo a comparação das posições dos sprites em ambos os clientes: chegada de Mordred (A), onda de Ymir (B), aplicação de veneno de Lizwan (C) e trajetória da lâmina de Clover (D).
+
+`AdventureCombatFlow` verifica mana a cada impacto de Rukia e depois do retorno, o relógio Phaser do clipe de Ymir na retomada e a expiração do saldo da Égide com escudo aliado, inclusive após salvar. `AdventurePartyMultiplayer` reproduz uma troca de postura entre a abertura e o aceite de uma oferta por outro jogador.

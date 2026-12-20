@@ -89,13 +89,17 @@ export class AdventureDisplacement {
         u.teleportTo(p.x, p.y)
         s.remaining -= dt
         if (k < 1) return true
-        this.stop()
-        if (!count || !target.canBeTargeted || distance(u, target) > u.calculateAttackRange() || !u.control.local?.(target)) return true
+        if (!count || !target.canBeTargeted || distance(u, target) > u.calculateAttackRange() || !u.control.local?.(target)) {
+            this.stop()
+            return true
+        }
+        // Frozen Blades owns one mana lock across all impacts and the return trip.
+        if (u.name !== "rukia") this.stop()
         u.target = target
         u.updateFacingDirection()
         u.faceCurrentDirection()
         if ("arrive" in u && typeof u.arrive === "function") u.arrive(target)
-        if (u.name === "rukia" && u.active && !u.frozen && u.scene.state === "fighting") {
+        if (this.step === s && u.active && !u.frozen && u.scene.state === "fighting") {
             const options =
                 count > 1
                     ? u
@@ -107,6 +111,7 @@ export class AdventureDisplacement {
             const pos = u.control.local?.(next) && landing(u, next, this.walls)
             if (pos) this.start(next, pos, options.length ? count - 1 : 0, original)
         }
+        if (this.step === s) this.stop()
         return true
     }
 }
