@@ -5,6 +5,7 @@ import { catalog } from "../scripts/item-rig/catalog.ts"
 import { versionRuntimeAsset } from "../src/game/creature/visual/runtimeAssetUrl.ts"
 import { coin, skullPath, heartPath } from "../src/game/ui/CounterAssets.ts"
 import { itemPath } from "../src/game/systems/Items/ItemIconLayout.ts"
+import { AdventureHealthPotion } from "../src/game/systems/Adventure/Economy/AdventureHealthPotion.ts"
 import { EffectVisualRegistry } from "../src/game/fx/visual/EffectVisualRegistry.ts"
 import { CREATURE_RIG_CATALOG } from "../src/game/creature/visual/CreatureRigCatalog.ts"
 import { arenas } from "../src/game/systems/Arena/ArenaPresets.ts"
@@ -39,6 +40,7 @@ export function runtimePaths(version) {
     }
     for (const path of EffectVisualRegistry.atlasPaths()) add(path)
     for (const key of catalog().keys()) paths.add("assets/" + itemPath(key))
+    paths.add("assets/" + itemPath(AdventureHealthPotion.key))
     for (const path of [coin.path, skullPath, heartPath]) add(path)
     paths.add("assets/arenas/previews/dark-dungeon/classic.webp")
     return paths
