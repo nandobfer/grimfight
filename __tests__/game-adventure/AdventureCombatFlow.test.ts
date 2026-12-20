@@ -13,6 +13,7 @@ vi.mock(
 )
 import { createCreatureScene } from "../support/creatureWorld"
 import { installAnimationClock } from "../support/phaserAnimationClock"
+import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
@@ -185,6 +186,33 @@ function setup(name: Pilot) {
     const hit = () => attack.mock.calls[0][2]()
     return { hero, enemy, walls, tick, hit, attack, e, effects, anims, scene }
 }
+it.each([false, true])("esquiva com animação real: flecha já lançada = %s", launched => {
+    const { hero, enemy, anims, scene, effects, attack, e } = setup("laherce")
+    attack.mockRestore()
+    const map = new DungeonLayout(12, 12, 1)
+    map.carve(1, 1, 10, 10)
+    const ai = new AdventureCompanion(hero, e, new DungeonNavigation(new DungeonGeometry(map)), 0)
+    const clock = installAnimationClock(hero, [...anims.animations.values()].map(a => ({key:a.key,frames:a.frames.length})))
+    Object.assign(scene, { combatClock: { get nowMs() {return clock.now} }, combatProximity: { queryCircle:()=>[enemy], queryAvoidanceNeighbors:()=>[] } })
+    hero.control = ai
+    ai.leader = hero
+    const arrows = () => effects.filter((f): f is Arrow => f instanceof Arrow)
+    ai.decide()
+    expect(hero.attacking).toBe(true)
+    if (launched) while (!arrows().length && clock.now < 5000) clock.step(1000/60)
+    const origin = {x:hero.x,y:hero.y}
+    ai.warn({kind:0,origin,angle:0,points:[origin],length:0,radius:30,remaining:500,duration:500})
+    ai.decide()
+    expect(hero.attacking).toBe(false)
+    expect(ai.state).toBe("Esquivando")
+    for(let i=0;i<120;i++) clock.step(1000/60)
+    expect(arrows()).toHaveLength(Number(launched))
+    if(launched) {
+        expect(arrows()[0].active).toBe(true)
+        arrows()[0].destroy()
+    }
+})
+
 it.each(pilots)("%s keeps impact and completion time on the Phaser clock while turning", (name) => {
     function timeline(turn: boolean) {
         const { hero, anims, attack, tick } = setup(name)

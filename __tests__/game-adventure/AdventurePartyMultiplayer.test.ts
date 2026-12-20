@@ -9,6 +9,49 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 import { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import { AdventureRecruitment } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
+import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
+import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
+import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
+
+it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", () => {
+    const flow = new AdventureExpedition()
+    flow.phase = "battle"
+    const origin = { x: 20, y: 30 }
+    const strike = { kind: 0, origin, points: [origin], angle: 0, radius: 10, length: 0, duration: 300, remaining: 123 }
+    const guest = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        flow: new AdventureExpedition(), king: {}, boss: {tick:vi.fn()},
+    }) as ExpeditionRuntime
+    const send = vi.fn((_kind, view) => guest.apply(structuredClone(view)))
+    const boss: {strike?: typeof strike} = {strike}
+    const host = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        flow, king: {health:100,maxHealth:100}, config:{floor:1}, boss, channels:new Map(),session:{send},
+    }) as ExpeditionRuntime
+    host.sync()
+    host.sync("returning")
+    expect(send).toHaveBeenLastCalledWith("expedition", expect.objectContaining({strike}), false, "returning")
+    expect(guest.view?.strike).toEqual(strike)
+    boss.strike = undefined
+    host.sync()
+    expect(guest.view?.strike).toBeUndefined()
+})
+
+it("só a autoridade distribui avisos; a formação publica o estado de evasão", () => {
+    const warn = vi.fn(), unit = { name: "arthas", active: true, level: 1, x: 7, y: 12 }
+    const ai = { warn, state: "Esquivando" }
+    const economy = { authority: false }
+    const party = Object.assign(Object.create(AdventureParty.prototype), {
+        npc: new Map([[1, { ai, unit }]]), economy, people: [{unit:{level:2}}], recruitment: {revision: 0},
+    }) as AdventureParty
+    const strike = { kind: 0, origin: unit, points: [unit], angle: 0, radius: 15, length: 0, duration: 300, remaining: 200 }
+    party.warn(strike)
+    expect(warn).not.toHaveBeenCalled()
+    economy.authority = true
+    party.warn(strike)
+    expect(warn).toHaveBeenCalledWith(strike)
+    expect(party.snapshot().members[0]).toMatchObject({state: ai.state, x: unit.x, y: unit.y})
+    party.warn(undefined)
+    expect(warn).toHaveBeenLastCalledWith(undefined)
+})
 it.each([
     ["accept", "decline"],
     ["decline", "accept"],

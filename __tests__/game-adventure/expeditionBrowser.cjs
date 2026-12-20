@@ -24,7 +24,32 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await click(p, coop ? /Estou pronto/i : /^Enfrentar$/i)
             if (q) await click(q, /Estou pronto/i)
             await wait(p, () => s.expedition.flow.phase === "battle")
-            await p.waitForTimeout(2200)
+            for (const page of [p,q].filter(Boolean)) await page.evaluate(async () => {
+                const { hit, exits } = await import('/src/game/systems/Adventure/Expedition/AdventureStrike.ts')
+                let destination, previous
+                const keys = new Set()
+                const pilot = () => {
+                    for (const code of keys) window.dispatchEvent(new KeyboardEvent('keyup',{code}))
+                    keys.clear()
+                    if (s.expedition.view.phase !== 'battle') return
+                    const strike = s.expedition.boss?.strike ?? s.expedition.view.strike
+                    const c = s.expedition.center
+                    const distance = q => Math.hypot(q.x-h.x, q.y-h.y)
+                    if (!strike || previous !== strike.kind) destination = undefined
+                    previous = strike?.kind
+                    if (strike && hit(strike,h)) {
+                        destination ??= exits(strike,h,12).filter(q=>Math.max(Math.abs(q.x-c.x),Math.abs(q.y-c.y))<216)
+                            .sort((a,b)=>distance(a)-distance(b))[0]
+                    } else if (!strike && h.name==='maximus' && distance(s.expedition.king)>48) destination=s.expedition.king
+                    if (!destination || distance(destination)<6) return
+                    if (Math.abs(destination.x-h.x)>4) keys.add(destination.x<h.x?'KeyA':'KeyD')
+                    if (Math.abs(destination.y-h.y)>4) keys.add(destination.y<h.y?'KeyW':'KeyS')
+                    for (const code of keys) window.dispatchEvent(new KeyboardEvent('keydown',{code}))
+                }
+                s.events.on('preupdate',pilot)
+                s.events.once('shutdown',()=>s.events.off('preupdate',pilot))
+            })
+            await wait(p, () => !!s.expedition.boss.strike)
             await shot(p, hero + "-" + floor)
             for (let i = 0; i < 240; i++) {
                 const d = await p.evaluate(() => {
@@ -37,28 +62,6 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
                 if (q) {
                     const [x, y] = await q.evaluate(() => [s.expedition.king.x - h.x, s.expedition.king.y - h.y])
                     await q.mouse.move(640 + x * 0.65, 400 + y * 0.65)
-                }
-                if (hero === "Megumin") {
-                    const dodge = await p.evaluate(() => {
-                        const c = s.expedition.center,
-                            k = s.expedition.king
-                        const dirs = [
-                            [1, 0, "d"],
-                            [-1, 0, "a"],
-                            [0, 1, "s"],
-                            [0, -1, "w"],
-                        ]
-                        const safe = dirs.filter(([x, y]) => Math.max(Math.abs(h.x + x * 105 - c.x), Math.abs(h.y + y * 105 - c.y)) < 220)
-                        const gap = ([x, y]) => Math.hypot(k.x - h.x - x * 105, k.y - h.y - y * 105)
-                        return (
-                            (s.expedition.boss.strike || Math.hypot(k.x - h.x, k.y - h.y) < 125) && safe.sort((a, b) => gap(b) - gap(a))[0]?.[2]
-                        )
-                    })
-                    if (dodge) await p.keyboard.press(dodge, { delay: 400 })
-                }
-                if (hero === "Maximus" || coop) {
-                    const key = Math.abs(d[3]) > Math.abs(d[4]) ? (d[3] > 0 ? "d" : "a") : d[4] > 0 ? "s" : "w"
-                    if (Math.hypot(d[3], d[4]) > 48) await p.keyboard.press(key, { delay: 160 })
                 }
                 await p.waitForTimeout(250)
             }

@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+O anfitrião decide esquiva e impacto das áreas do chefe. `ExpeditionRuntime` envia a abertura e o fim do aviso imediatamente e mantém a atualização periódica e a sincronização de reconexão. `AdventureReplication` transmite posição, quadro, vida, escudo e o estado textual “Esquivando”. No convidado os NPCs permanecem sem controle local ou simulação de dano. A esquiva é temporária e não integra checkpoints.
+
 O protocolo da [expedição](game-adventure-expedition.md) acrescenta credencial individual, votos por revisão e apresentação confiável do chefe. Cada descida troca a tentativa e reaproveita a sala.
 
 A06: [grupo e recrutamento](game-adventure-party.md). A oferta, revisão, painel, nível coletivo e composição acompanham os estados confiáveis da A05. Os índices dos NPCs são exclusivos por tentativa. Quadros ou impactos antigos não podem atingir um substituto.
