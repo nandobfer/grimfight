@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { AdventureTouchControls } from './AdventureTouchControls'
 import { Button, Paper, Stack, ThemeProvider, Typography } from "@mui/material"
 import { EventBus } from "../../game/tools/EventBus"
 import { DungeonInspector } from "./DungeonSettings"
@@ -42,12 +43,14 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
     const { hero, hp, max, shield, mana, capacity, ability, phase, remaining } = view
     return (
         <ThemeProvider theme={theme}>
+            {view.touch && <AdventureTouchControls input={view.touch} action={view.action} />}
             <Paper
+                className="adventure-hud"
                 sx={{
                     position: "fixed",
                     zIndex: 2,
-                    left: 16,
-                    top: 16,
+                    left: 'calc(var(--left) + 8px)',
+                    top: 'calc(var(--top) + 8px)',
                     p: 1.5,
                     pointerEvents: "auto",
                     background: "#100c16e8",
@@ -77,12 +80,13 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                 )}
             </Paper>
             {phase === "playing" ? (
-                <Button variant="contained" sx={{ position: "fixed", right: 16, top: 16 }} onClick={toggle}>
-                    {view.group ? "Menu · Esc" : "Pausar · Esc"}
+                <Button variant="contained" sx={{ position: "fixed", right: 'calc(var(--right) + 8px)', top: 'calc(var(--top) + 8px)' }} onClick={toggle}>
+                    <span className="mouse-help">{view.group ? "Menu · Esc" : "Pausar · Esc"}</span>
+                    <span className="touch-help">{view.group ? "Menu" : "Pausar"}</span>
                 </Button>
             ) : (
-                <Stack sx={{ position: "fixed", inset: 0, bgcolor: "#08050a99", alignItems: "center", justifyContent: "center" }}>
-                    <Paper sx={{ p: 3, border: "1px solid #7d6045", background: "#140e17", maxHeight: "94dvh", overflowY: "auto" }}>
+                <Stack sx={{ position: "fixed", inset: 'var(--top) var(--right) var(--bottom) var(--left)', bgcolor: "#08050a99", alignItems: "center", justifyContent: "center" }}>
+                    <Paper sx={{ p: 3, boxSizing:'border-box', maxWidth:'100%', border: "1px solid #7d6045", background: "#140e17", maxHeight: "94%", overflowY: "auto" }}>
                         <Stack spacing={1.5} textAlign="center">
                             <Typography variant="h5">
                                 {phase === "paused" && view.group ? "Menu" : { paused: "Pausa", victory: "Vitória", defeat: "Derrota" }[phase]}

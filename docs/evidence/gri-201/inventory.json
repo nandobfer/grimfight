@@ -1,0 +1,35 @@
+{
+  "version": "mxvc9513",
+  "urls": 548,
+  "unique": 547,
+  "groups": {
+    "arenas": {
+      "files": 43,
+      "bytes": 11364665
+    },
+    "app": {
+      "files": 28,
+      "bytes": 3912708
+    },
+    "items": {
+      "files": 60,
+      "bytes": 192294
+    },
+    "particles": {
+      "files": 267,
+      "bytes": 17038747
+    },
+    "portraits": {
+      "files": 41,
+      "bytes": 160886
+    },
+    "spritesheets": {
+      "files": 108,
+      "bytes": 14269596
+    },
+    "ui": {
+      "files": 1,
+      "bytes": 192820
+    }
+  }
+}

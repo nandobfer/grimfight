@@ -1,5 +1,7 @@
 # Preparação da rodada
 
+Canvas e HUD usam a área útil definida em `public/style.css`. `PreparationDragController` lê o retângulo atual do canvas em cada evento e usa `clientToCanvas` de `ArenaProjection`; aplique a projeção da câmera apenas após essa conversão.
+
 O toque curto no recruta solicita a compra automática pelo ID e índice da oferta. `CharacterStore` usa as posições confirmadas e a ordem de `findOpenCell`: da última linha aliada para a frente, começando pelo centro de cada linha e alternando direita e esquerda em distâncias crescentes. Sem casa ou ao atingir a capacidade anterior à compra, o destino é a reserva, respeitando as regras de fusão. Arrastar mantém a escolha explícita da casa ou taverna.
 
 `ArenaPreparationLayout` reserva uma faixa para **Detalhes** acima de cada figura. `Guest` exibe a placa apenas na loja, junto das legendas de ofertas disponíveis. A zona `tapOnly` consulta `select-char` com o ID da oferta. O controlador exige soltura curta na mesma ação e oferta, sem cobertura do canvas. A placa integra o piso de venda para quem arrasta uma unidade do time. A figura da reserva continua consultando as cópias.
@@ -33,3 +35,5 @@ Cada fachada chama ou recolhe seu grupo. `CourtyardGroup` mantém os sprites por
 Inventário e controles bloqueiam o mundo. A prévia consulta o mesmo plano da soltura. A criação da unidade da reserva acontece após validar a soltura e o ID. `PlayerTeam.enterFromBench` mantém o ocupante equipado até confirmar a troca. A compra planeja capacidade e posição, agrupa as gravações e restaura o banco em falha. `Bench.add` devolve a identidade após evolução na reserva, inclusive em cadeia. Havendo sobrevivente em campo, sua posição prevalece. `Lutar` e Espaço passam por `requestStartRound`; `shuffle(false)` valida ouro e fase antes de sortear.
 
 Na compra redirecionada, as casas livres continuam elegíveis. A prévia destaca a reserva e exibe **Vai para a taverna** junto à oferta, inclusive com a reserva recolhida. A casa não recebe o destaque de posicionamento. Ao sair do destino, soltar ou cancelar, o aviso desaparece.
+
+`goldCoin` fornece sprites com animação global aos preços, ao sino, à venda e às recompensas. A folha é compartilhada com o contador React. Ver `docs/ui-rig.md`.

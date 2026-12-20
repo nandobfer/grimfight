@@ -10,6 +10,7 @@ import { AdventureHeroSelection } from './AdventureHeroSelection'
 import { classic } from "../../game/systems/Arena/ArenaPresets"
 import { ModeSelection } from "./ModeSelection"
 import { ArenaSelection } from "./ArenaSelection"
+import { PwaMenu } from '../Pwa/PwaMenu'
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 
@@ -83,7 +84,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
             <Box
                 sx={{
                     position: "fixed",
-                    inset: 0,
+                    inset: 'var(--top) var(--right) var(--bottom) var(--left)',
                     zIndex: 20,
                     overflow: "hidden",
                     display: "flex",
@@ -127,7 +128,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                         animation: "grimMenuPulse 7s ease-in-out infinite",
                     }}
                 />
-                <Box sx={{ position: "relative", zIndex: 1, flexDirection: "column", alignItems: "center", gap: 2, width: choosing ? "min(94vw, 1080px)" : { xs: "min(86vw, 340px)", sm: "min(92vw, 520px)" } }}>
+                <Box sx={{ position: "relative", maxWidth:'100%', zIndex: 1, flexDirection: "column", alignItems: "center", gap: 2, width: choosing ? "min(94vw, 1080px)" : { xs: "min(86vw, 340px)", sm: "min(92vw, 520px)" } }}>
                     <Paper
                         key={step}
                         elevation={18}
@@ -138,7 +139,8 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             alignItems: "center",
                             gap: choosing ? 1 : { xs: 1.25, sm: 3 },
                             boxSizing: "border-box",
-                            maxHeight: props.isLoading ? "72dvh" : "94dvh",
+                            maxHeight: props.isLoading ? "calc(var(--usable) * .72)" : "calc(var(--usable) - 20px)",
+                            '@media(max-height:480px)': {py:1,gap:1,'& > .MuiAvatar-root':{maxHeight:'16dvh','& img':{objectFit:'contain'}}},
                             overflowY: "auto",
                             width: 1,
                             px: choosing ? {xs: 1, sm: 3} : { xs: 2, sm: 6 },
@@ -173,6 +175,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                                 Continuar
                             </Button>
                             <RecordHistory buttonLabel="Histórico" buttonVariant="text" disabled={props.isLoading} />
+                            <PwaMenu />
                         </Stack>
                         </>}
                     </Paper>

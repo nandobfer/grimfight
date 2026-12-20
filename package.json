@@ -22,12 +22,14 @@
         "typescript"
     ],
     "scripts": {
+        "pwa:icons": "node scripts/build-pwa-icons.ts",
         "dev": "node log.js dev & vite --config vite/config.dev.mjs",
         "build": "node log.js build & vite build --config vite/config.prod.mjs",
         "dev-nolog": "vite --config vite/config.dev.mjs",
         "build-nolog": "vite build --config vite/config.prod.mjs",
         "test": "vitest run",
-        "atlas:fire": "node scripts/build-fire-atlases.ts",
+        "atlas:ui": "node scripts/build-ui-assets.ts",
+        "check:assets": "node scripts/check-asset-inventory.ts",
         "atlas:items": "node scripts/build-item-atlases.ts",
         "atlas:fx": "node scripts/build-fx-atlases.ts",
         "atlas:arenas": "node scripts/build-arena-atlases.ts",
@@ -37,6 +39,7 @@
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.1",
+        "@fontsource/poppins": "^5.3.1",
         "@fontsource/roboto": "^5.2.6",
         "@mui/icons-material": "^7.3.1",
         "@mui/material": "^7.3.1",

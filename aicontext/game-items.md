@@ -90,3 +90,5 @@ Itens gerados por Thiefsgloves sao marcados como temporarios. Eles nao entram no
 ## Fixes
 
 - Combinar um componente arrastado de um personagem para outro deixava o componente na origem, com bônus e save duplicados. A transferência agora é planejada antes de consumir, retira cada componente uma única vez e grava apenas o resultado. Mover entre personagens também recalcula a origem, e arrastar, combinar ou desequipar ficou bloqueado durante o combate, inclusive quando a luta começa no meio do gesto.
+
+Toda chave de item requer uma definição em `itemRigs` com categoria idêntica à do registry.

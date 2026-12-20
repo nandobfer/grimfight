@@ -42,7 +42,7 @@ Cada tema declara `interactives` e fornece `interactives.ts` em `assets-src/aren
 
 `validatePieces` verifica os recursos na exportação e antes da troca em jogo. Para acrescentar um tema, inclua suas fontes no mapa do exportador, execute `pnpm atlas:arenas` e `pnpm atlas:arenas --check`. Confira a leitura das três peças no tabuleiro conforme o [roteiro da GRI-173](evidence/gri-173/README.md).
 
-- `assets-src/arenas/dark-dungeon/stone.ts` corta a pintura de referência intacta em lajes e cursos de alvenaria e compensa a queda de luz. `unlitCorner` neutraliza a luz alaranjada já pintada nos quatro recortes de canto antes de empacotar os temas. `infernal-throne/palace.ts` trabalha sobre o material, acrescenta relevos, pilares, trono, correntes e canais. `shared/art.ts` fornece desenho vetorial em resolução dupla, pó, brasas e fissuras.
+- `assets-src/arenas/dark-dungeon/stone.ts` monta lajes de `floor.ts` e paredes e cantos de `masonry.ts` sobre o basalto de `materials.ts`. Índices locais determinam lascas e veios. A iluminação pertence à composição da sala. Trono Infernal, Aventura e pátio utilizam as mesmas peças.
 - `pnpm atlas:arenas` rasteriza com Sharp, usa o empacotador e o verificador de `scripts/fire-atlas` e escreve uma página por tema em `public/assets/arenas/`. Versione PNG, JSON e [inventário](evidence/gri-109/inventory.json). `pnpm atlas:arenas --check` compara os arquivos sem regravá-los.
 - O ID do tema é a chave da textura e o nome dos dois arquivos. `stone0…` são lajes opacas com as juntas pintadas; `n`, `s`, `e`, `w` levam índice de segmento e os cantos combinam duas letras (ex.: `nw`). `wear` e `crack0…3` são camadas transparentes. `dust` e o canal opcional recebem sufixos de 0 a 15, sem repetir a ponta do ciclo. O padding fica fora do recorte.
 - `ArenaComposition` emite `Piece` em pixels do mundo: pivô superior esquerdo `(x,y)`, ocupação `w × h`. Cada laje ocupa uma casa. As margens continuam a mesma malha sob as paredes. O eixo do trono passa pelo centro da base, convertido para o pivô do recorte. Respeite `bounds` para os volumes, a área dos NPCs e a reserva do relógio. Nenhuma peça tem corpo ou interação.
@@ -61,16 +61,13 @@ Cada tema declara `interactives` e fornece `interactives.ts` em `assets-src/aren
 
 ## Exercício: uma laje lascada
 
-Em `stones()`, depois do laço de lajes, antes da extração das paredes, acrescente:
+Em `assets-src/arenas/dark-dungeon/floor.ts`, edite a variante `stone3` em `slab()`. Logo antes de `return basalt(`, defina a lasca nas coordenadas locais da laje:
 
 ```ts
-pieces.stone20 = await sharp(pieces.stone3).flop().composite([{
-    input: Buffer.from('<svg width="32" height="22" xmlns="http://www.w3.org/2000/svg"><path d="M0 0H27L16 4 12 12 0 14Z" fill="#121116" stroke="#383036"/></svg>'),
-    left: 0, top: 0,
-}]).png().toBuffer()
+const notch = i === 3 ? '<path d="M0 0H27L16 4 12 12 0 14Z" fill="#121116" stroke="#383036"/>' : ''
 ```
 
-Em `src/game/systems/Arena/themes/DarkDungeon.ts`, passe `stones` para `21`. Execute `pnpm atlas:arenas`, `pnpm atlas:arenas --check` e `pnpm test game-arena`. Recarregue o jogo para atualizar o atlas e alterne seeds no painel. O tema infernal só sorteia a nova peça se também aumentar sua contagem.
+No SVG passado a `basalt`, substitua `${facets}</g>` por `${facets}${notch}</g>`. A lasca gira com a pedra. `stones()` já chama `slab()` para esse índice; mantenha a contagem atual. Execute `pnpm atlas:arenas`, `pnpm atlas:arenas --check` e `pnpm test game-arena`. Recarregue o jogo e alterne seeds no painel. Confira também o Trono Infernal e a Aventura, que compartilham o material.
 
 Para outro tema siga `themes/InfernalThrone.ts`: exporte a definição tipada, declare as chaves opcionais `crown`, `column`, `garland`, `river`, adicione a definição à lista de `ArenaThemeRegistry.ts` e a fonte ao mapa de `scripts/build-arena-atlases.ts`. Preloader e painel percorrem a mesma lista. Confira todos os tamanhos com e sem efeitos, em preparação e combate, como nas [evidências](evidence/gri-109/README.md).
 ## Autoria do Templo Celestial

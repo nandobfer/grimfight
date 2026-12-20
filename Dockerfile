@@ -34,5 +34,6 @@ FROM nginxinc/nginx-unprivileged:alpine AS runner
 
 COPY nginx/main.conf /etc/nginx/nginx.conf
 COPY nginx/adventure-signaling.js /etc/nginx/adventure-signaling.js
+COPY nginx/pwa.js /etc/nginx/pwa.js
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html

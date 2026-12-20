@@ -1,0 +1,21 @@
+# Grim Fight no celular
+
+Em HTTPS, escolha **Instalar jogo** se o navegador oferecer instalação. No Safari do iPhone ou iPad, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Abra o jogo pelo ícone ainda com internet. O navegador pode separar o armazenamento do site e o do aplicativo, inclusive as partidas salvas.
+
+O menu mostra a preparação automática, o tamanho em MiB e o progresso. **Interromper** conserva os arquivos já verificados; use **Retomar** para concluir. Em caso de falta de espaço, libere armazenamento antes de retomar. Só desconecte após **Disponível offline**. Se o sistema remover arquivos, volte à rede para recuperá-los. Evite apagar os dados do site: isso também pode apagar o histórico e a Torre.
+
+## Como jogar
+
+- Na Torre, toque no mercador e na taverna. Consulte a placa de detalhes, toque para comprar ou arraste o recruta até uma casa. Abra o baú para equipar itens. Toque no estandarte para lutar. **Continuar** usa o progresso local da Torre.
+- Na Aventura, o polegar esquerdo move o herói e o direito orienta a mira. O ataque continua automático. Aproxime-se de uma porta ou portão e toque na ação acima da mira. Ao soltar os direcionais ou pausar, a entrada volta ao repouso. Encerrar o jogo termina a tentativa.
+- Sem rede é possível jogar solo. Ao reconectar, use **Convidar amigos** ou **Entrar com código**. Um convite aberto offline preenche o código enquanto o lobby permanecer aberto.
+
+## Atualizações
+
+Uma nova publicação reaproveita os arquivos com conteúdo idêntico. Termine a partida e feche todas as abas e janelas do jogo para que a atualização pronta assuma o controle. Se a atualização falhar, a versão preparada continua instalada.
+
+## Validação local
+
+Use `pnpm pwa:icons --check`, `pnpm build-nolog` e `pnpm exec node --test __tests__/pwa/Offline.browser.test.cjs` com Chromium do Playwright disponível. O teste sobe uma origem de loopback efêmera e usa os arquivos de `dist/`. A variável `PWA_SHOTS` indica a pasta opcional de evidências. Para os testes da interface que importam os módulos do jogo, use `pnpm dev-nolog` e `PREVIEW_URL`.
+
+O servidor de desenvolvimento e o acesso por IP remoto em HTTP não instalam o worker. Para o aceite em aparelho, use HTTPS isolado, instale, abra pelo ícone, aguarde o download, feche todas as janelas e reabra em modo avião. Confira histórico, continuação, arena inédita e Aventura solo. Retorne de outro aplicativo e verifique a pausa e os direcionais. Reconecte para testar o convite. Repita no navegador e na aplicação instalada.

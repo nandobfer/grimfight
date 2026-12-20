@@ -196,8 +196,9 @@ export const effects = [
     bloodDrop, boneShard, bloodPool,
     deathSkull, feralThreat,
     ludensTempest, titanicHydra,
-    frostCharge, frostRelease, frostLance, frostImpact,
+    frostCharge, frostRelease, frostLance, frostImpact, thresholdSmoke,
 ]
+import { thresholdSmoke } from '../../assets-src/fx/threshold-smoke/threshold-smoke.fx.ts'
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'
 import {waterOrbLarge} from '../../assets-src/fx/rodolfo-water-orb-large/rodolfo-water-orb-large.fx.ts'
 import {waterSplash} from '../../assets-src/fx/rodolfo-water-splash/rodolfo-water-splash.fx.ts'

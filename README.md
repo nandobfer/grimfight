@@ -4,6 +4,10 @@ A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item 
 
 Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. Tap either doorway to call the heroes outside or send them back inside. Ring the merchant’s bell to refresh recruits and tap the battle standard to fight. [Screenshots and interaction video](docs/evidence/gri-173/README.md).
 
+## Install and play offline
+
+Choose **Instalar jogo** on HTTPS, or use Safari’s Share → Add to Home Screen. Open the installed app online and wait for **Disponível offline** before disconnecting. Tower and solo Adventure work offline. On touch screens, move with the left stick, aim with the right and tap the contextual door action. [Installation, storage and updates](docs/pwa.md).
+
 ## Adventure (desktop)
 
 Press **E** or click a nearby chest, item or merchant. **I** opens your backpack: inspect stats, drag components together, equip gear or drop an item for a friend. Everyone receives the same gold, while drops and shop stock are shared. **Esc** closes the panel first. You can still take damage while browsing. [Expedition recordings](docs/evidence/gri-180/README.md).
@@ -91,3 +95,4 @@ Issues, balance notes, and PRs welcome. Please include:
 * Repro steps (what you did, what you expected, what happened)
 * Logs and screenshots/GIFs when relevant
 
+[Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.

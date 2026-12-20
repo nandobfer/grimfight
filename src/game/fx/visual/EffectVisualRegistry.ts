@@ -6,11 +6,19 @@ export class EffectVisualRegistry {
     private static registry = new Map<string, EffectVisualDefinition>()
 
     static register(name: string, visual: EffectVisualDefinition): void {
+        if (this.registry.has(name)) throw Error(`Duplicate effect visual: ${name}`)
         this.registry.set(name, visual)
     }
 
     static get(name: string): EffectVisualDefinition | undefined {
         return this.registry.get(name)
+    }
+
+    static *atlasPaths() {
+        for (const visual of this.registry.values()) {
+            if (!(visual instanceof JsonAtlasEffectVisualDefinition)) throw Error(`Missing offline paths: ${visual.textureKey}`)
+            yield* visual.paths
+        }
     }
 
     static preload(scene: Phaser.Scene): void {
@@ -238,6 +246,7 @@ export const slimeVisuals = {
 for (const visual of Object.values(slimeVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
 export const physicalImpactVisuals = {
+    smoke: new JsonAtlasEffectVisualDefinition('threshold-smoke', 'fx-threshold-smoke', 'particle'),
     blood: new JsonAtlasEffectVisualDefinition('blood-drop', 'fx-blood-drop', 'particle'),
     bone: new JsonAtlasEffectVisualDefinition('bone-shard', 'fx-bone-shard', 'particle'),
     pool: new JsonAtlasEffectVisualDefinition('blood-pool', 'fx-blood-pool', 'settle'),

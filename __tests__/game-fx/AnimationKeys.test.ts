@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 import { FakeScene } from "../support/fakePhaser"
+import { EffectVisualRegistry } from '../../src/game/fx/visual/EffectVisualRegistry'
+import { JsonAtlasEffectVisualDefinition } from '../../src/game/fx/visual/JsonAtlasEffectVisualDefinition'
 import { HolyShield } from "../../src/game/objects/Projectile/HolyShield"
 import { HolyShieldFx } from "../../src/game/fx/HolyShieldFx"
 import type { Creature } from "../../src/game/creature/Creature"
@@ -28,8 +30,15 @@ function literalAnimationKeys(source: string): string[] {
 }
 
 describe("FX and projectile animation keys", () => {
-    it("every literal animation key belongs to a single class", () => {
+    it("registered and literal animation keys have unique owners", () => {
         const owners = new Map<string, string[]>()
+        const atlas = (key:string,path:string) => {
+            const visual = EffectVisualRegistry.get(key)
+            if (!(visual instanceof JsonAtlasEffectVisualDefinition)) throw Error(`Missing atlas ${key}`)
+            const animation = `rig:${key}:${visual.purpose}`
+            owners.set(animation, [...(owners.get(animation) ?? []),path])
+        }
+        EffectVisualRegistry.preload({textures:{exists:()=>false},load:{atlas}} as unknown as Phaser.Scene)
 
         for (const dir of dirs) {
             for (const file of sourceFiles(dir)) {

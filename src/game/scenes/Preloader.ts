@@ -1,3 +1,4 @@
+import { coin } from "../ui/CounterAssets"
 import { themes } from '../systems/Arena/ArenaThemeRegistry'
 import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
@@ -14,6 +15,8 @@ export class Preloader extends Scene {
     }
 
     init() {
+        this.failed = false
+        this.load.once('loaderror', this.fail, this)
         this.load.on("progress", (progress: number) => {
             EventBus.emit("load-progress", progress)
         })
@@ -40,34 +43,24 @@ export class Preloader extends Scene {
         MonsterRegistry.preloadVisuals(this)
         this.loadExtraSprites()
         EffectVisualRegistry.preload(this)
-        this.loadParticles()
         this.loadItems()
     }
 
+    private failed = false
+    private fail() { this.failed = true }
     create() {
+        this.load.off('loaderror', this.fail, this)
+        if (this.failed) return void EventBus.emit('load-failed')
         this.scene.start(this.destination)
     }
 
     loadExtraSprites() {
-        this.load.spritesheet("goldcoin", `gold.png`, { frameWidth: 60, frameHeight: 64 })
+        if (!this.textures.exists(coin.key)) this.load.spritesheet(coin.key, versionRuntimeAsset(coin.path), { frameWidth: coin.size, frameHeight: coin.size })
     }
 
     loadItems() {
         for (const entry of ItemRegistry.entries()) {
             this.load.image(`item-${entry}`, itemPath(entry))
         }
-    }
-
-    loadParticles() {
-        this.load.image("blood", "particles/blood.png")
-
-        this.textures.exists("parry") ||
-            (() => {
-                const g = this.add.graphics()
-                g.fillStyle(0xffff00, 1)
-                g.fillRect(0, 0, 50, 16)
-                g.generateTexture("parry", 50, 16)
-                g.destroy()
-            })()
     }
 }
