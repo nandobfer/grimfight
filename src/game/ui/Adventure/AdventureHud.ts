@@ -6,7 +6,7 @@ import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
 import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
 import { rectContains } from "../../systems/Items/InventoryBagLayout"
 import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigation"
-import { hudLayout, partyLayout } from "../../systems/Adventure/AdventureHudLayout"
+import { hudLayout, partyLayout, traitLayout } from "../../systems/Adventure/AdventureHudLayout"
 import { abilityState, resourceLabel } from "../../systems/Adventure/AdventureCharacterPresentation"
 import { AdventureHudPointer } from "./AdventureHudPointer"
 import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
@@ -342,18 +342,18 @@ export class AdventureHud {
                 const top = stacked ? 15 : detailed ? 33 : compact ? 3 : 18
                 this.resources(rect(box.x + left, box.y + top, box.width - left - 5, detailed ? 17 : 14), a, a.passive)
             })
-            let next = group.next
             if (!d.panel) {
+                const traits = traitLayout(this.layout, group.next, activeTraits)
+                let index = 0
                 for (const t of party?.traits ?? []) {
-                    if (!t.stage || next + 24 > room - 32) continue
-                    const box = rect(8, next, Math.min(166, r.width), 22)
+                    if (!t.stage) continue
+                    const box = traits.box(index++)
                     p.frame("trait", box)
-                    p.label(`${t.name} · ${t.count}${t.next ? " / " + t.next : ""}`, 14, next + 11, 12, gold, box.width - 12)
+                    p.label(`${t.name} · ${t.count}${t.next ? " / " + t.next : ""}`, box.x + 5, box.y + box.height / 2, box.height === 18 ? 11 : 12, gold, box.width - 10)
                     p.zone("trait:" + t.name, box, () => {}).hint = t.effect
-                    next += 25
                 }
-                if (v.touch && next + 30 < room)
-                    p.button("debug", "</>", rect(8, next, 44, 28), () => EventBus.emit("adventure-item", { op: "debug", id: "" }))
+                if (v.touch && traits.debugY + 30 < room)
+                    p.button("debug", "</>", rect(8, traits.debugY, 44, 28), () => EventBus.emit("adventure-item", { op: "debug", id: "" }))
             }
         }
     }

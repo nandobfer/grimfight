@@ -3,7 +3,7 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
-test("320 × 447: barras legíveis dos cinco aliados contra o Rei Esqueleto", async (t) => {
+for (const height of [400, 447]) test(`320 × ${height}: barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, "touch-boss-group")
     await p.evaluate(() => s.formation.configure("fill"))
@@ -12,9 +12,9 @@ test("320 × 447: barras legíveis dos cinco aliados contra o Rei Esqueleto", as
     await wait(p, () => s.geometry.interaction.near?.bounds.gate)
     await p.keyboard.press("e")
     await click(p, /^Enfrentar$/i)
-    await p.setViewportSize({ width: 320, height: 447 })
-    await wait(p, () => s.adventureHud.layout.w === 320 && s.adventureHud.layout.battle)
-    await shot(p, "boss-group-320-447")
+    await p.setViewportSize({ width: 320, height })
+    await wait(p, h => s.adventureHud.layout.w === 320 && s.adventureHud.layout.h === h && s.adventureHud.layout.battle, height)
+    await shot(p, `boss-group-320-${height}`)
     const cards = await p.evaluate(() => {
         const { zones, texts } = s.adventureHud.panel
         return zones.filter(z => z.name.startsWith("party:")).map(r => {

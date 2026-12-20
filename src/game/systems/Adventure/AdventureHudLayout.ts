@@ -41,16 +41,47 @@ export function partyLayout({ hero, boss, battle, bag, map, move, w, h }: Return
     const overflow = bag ? Math.max(0, count - rows * Math.max(1, Math.floor(available / 113))) : 0
     const columns = Math.max(1, Math.ceil((count - overflow) / rows))
     const width = Math.min(detailed ? 240 : 176, Math.floor(available / columns) - 3)
+    // The side portrait costs 38 px including margins. Move it above the bars
+    // when the remaining width cannot hold the resource label at 10 px.
+    const rowCount = Math.ceil(count / columns)
+    const stacked = !bag && width < 125 && rowCount * 46 <= space
+    const strideY = stacked ? Math.min(48, Math.floor(space / rowCount)) : step
     const box = (i: number) => {
         const extra = i - (count - overflow)
         if (extra >= 0 && overflow) {
             const stride = Math.min(179, Math.floor((w - 204) / overflow))
             return rect(hero.x + extra * stride, 3, stride - 3, 45)
         }
-        const height = bag && width < 125 && rows === 1 ? 45 : step - 3
-        return rect(hero.x + (i % columns) * (width + 3), top + Math.floor(i / columns) * step, width, height)
+        const height = stacked || (bag && width < 125 && rows === 1) ? 45 : strideY - 3
+        return rect(hero.x + (i % columns) * (width + 3), top + Math.floor(i / columns) * strideY, width, height)
     }
-    return { box, next: top + Math.ceil(count / columns) * step }
+    return { box, next: top + rowCount * strideY }
+}
+
+export function traitLayout({ hero, boss, battle, map, move, w }: ReturnType<typeof hudLayout>, next: number, count: number) {
+    if (next + count * 25 + 32 <= move.y) {
+        return { box: (i: number) => rect(8, next + i * 25, Math.min(166, hero.width), 22), debugY: next + count * 25 }
+    }
+    // Prefer the space under the party, then the gap before the chest or below the minimap.
+    const mapBottom = map.y + map.height + 4
+    const headerEnd = (battle ? boss.x + boss.width : hero.x + hero.width) + 5
+    const headerTop = Math.max(50, hero.y)
+    const areas = [
+        rect(8, next, (next >= mapBottom ? w : map.x) - 12, move.y - next),
+        rect(headerEnd, headerTop, w - 86 - headerEnd, hero.y + hero.height - headerTop),
+        rect(map.x, mapBottom, w - map.x - 5, move.y - mapBottom),
+        rect(8, 4, w - 302, hero.y - 5),
+    ]
+    const capacity = (a: ReturnType<typeof rect>) => Math.max(0, Math.floor(a.height / 21)) * Math.max(0, a.width)
+    const area = areas.find(a => a.width >= 94 && Math.floor(a.width / 94) * Math.floor(a.height / 21) >= count)
+        ?? areas.reduce((a, b) => capacity(a) >= capacity(b) ? a : b)
+    const rowsAboveDebug = Math.floor((area.height - 32) / 21)
+    const keepDebug = area === areas[0] && rowsAboveDebug * Math.floor(area.width / 94) >= count
+    const rows = Math.max(1, keepDebug ? rowsAboveDebug : Math.floor(area.height / 21))
+    const columns = Math.max(1, Math.ceil(count / rows))
+    const stride = Math.min(169, Math.floor(area.width / columns))
+    const box = (i: number) => rect(area.x + (i % columns) * stride, area.y + Math.floor(i / columns) * 21, stride - 3, 18)
+    return { box, debugY: area === areas[0] ? next + Math.ceil(count / columns) * 21 : next }
 }
 export function mapFit(w: number, h: number, width: number, height: number) {
     const scale = Math.min((w - 24) / width, (h - 72) / height)

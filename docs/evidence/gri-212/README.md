@@ -9,7 +9,7 @@ Na [gravação da prévia](touch-resources.webm), o grupo tem dois Arthas com HP
 - Paisagem: [844×390](group-844-390.png), [568×320](group-568-320.png), [524×320](group-524-320.png).
 - Rei Esqueleto: [combate](boss-mobile.png), [mochila](boss-inventory.png), [área segura](boss-safe-area.png), [equipamento em retrato](boss-gear-safe-area.png) e [em paisagem](boss-gear-landscape.png).
 
-Na [luta com grupo completo em 320×447](boss-group-320-447.png), os cinco aliados ficam em uma coluna. O teste `AdventureBossHud` mede o tamanho efetivo da fonte de cada barra após a escala e exige pelo menos 10 px. Na [exploração em 390×568](group-390-568.png), Attacker, Colossi e Noble aparecem abaixo do grupo, acima do controle de movimento. `AdventureHudResources` verifica a presença e os limites de cada sinergia ativa.
+Na luta com grupo completo, os cinco aliados ficam em uma coluna em [320×447](boss-group-320-447.png) e em duas com retratos acima das barras em [320×400](boss-group-320-400.png). O teste `AdventureBossHud` mede o tamanho efetivo da fonte de cada barra após a escala e exige pelo menos 10 px. Na exploração, Attacker, Colossi e Noble aparecem abaixo do grupo em [390×568](group-390-568.png) e [390×540](group-390-540.png), e ao lado do herói em [524×320](group-524-320.png). `AdventureHudResources` verifica a presença e os limites de cada sinergia ativa em todas as resoluções da matriz.
 
 ## Reprodução
 

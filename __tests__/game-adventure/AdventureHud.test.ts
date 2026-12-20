@@ -1,5 +1,5 @@
 import { it, expect } from "vitest"
-import { hudLayout, mapFit, partyLayout } from "../../src/game/systems/Adventure/AdventureHudLayout"
+import { hudLayout, mapFit, partyLayout, traitLayout } from "../../src/game/systems/Adventure/AdventureHudLayout"
 import { inventoryLayout } from "../../src/game/systems/Adventure/Economy/AdventureInventoryLayout"
 import { command, type Layer } from "../../src/game/systems/Adventure/AdventureHudNavigation"
 import {
@@ -24,7 +24,9 @@ it("formats current and maximum independently of shield, including changed caps"
 })
 
 it.each([
+    [320, 400],
     [320, 447],
+    [390, 568],
     [320, 568],
     [390, 540],
     [390, 844],
@@ -37,15 +39,25 @@ it.each([
     for (const battle of [false, true])
         for (const count of [0, 2, 5]) {
             const layout = hudLayout(w, h, battle)
-            const group = partyLayout(layout, count)
+            const group = partyLayout(layout, count, 3)
             const occupied = [layout.hero, layout.map, layout.move, layout.aim]
             if (battle) occupied.push(layout.boss)
             for (let i = 0; i < count; i++) {
                 const r = group.box(i)
-                expect(r.width).toBeGreaterThanOrEqual(125)
+                const stacked = r.height === 45
+                expect(r.width - (stacked ? 10 : 38)).toBeGreaterThanOrEqual(87)
                 expect(r.y + r.height).toBeLessThanOrEqual(layout.move.y)
                 for (const b of occupied)
                     expect(r.x + r.width <= b.x || b.x + b.width <= r.x || r.y + r.height <= b.y || b.y + b.height <= r.y).toBe(true)
+                occupied.push(r)
+            }
+            const traits = traitLayout(layout, group.next, 3)
+            for (let i = 0; i < 3; i++) {
+                const r = traits.box(i)
+                expect(r.width).toBeGreaterThanOrEqual(70)
+                expect(r.x + r.width).toBeLessThanOrEqual(w)
+                for (const b of occupied)
+                    expect(r.x + r.width <= b.x || b.x + b.width <= r.x || r.y + r.height <= b.y || b.y + b.height <= r.y, JSON.stringify({r,b,battle})).toBe(true)
                 occupied.push(r)
             }
         }
