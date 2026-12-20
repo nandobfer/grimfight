@@ -254,6 +254,8 @@ export class AdventureScene extends Game {
             this.scene.pause()
         }
         if (this.roster.saved && this.economy.authority) {
+            this.economy.restoreReturns(this.roster.saved.returns ?? [], this.roster.dismissed)
+            this.roster.dismissed.length = 0
             this.formation.restore(
                 this.roster.saved.members.map((m) => ({
                     ...m,

@@ -4,6 +4,8 @@ import type { PartyView } from "../../game/systems/Adventure/Party/AdventurePart
 import { companions, candidates } from "../../game/systems/Adventure/Party/AdventureRecruitment"
 import { memberships } from "../../game/systems/Adventure/Party/AdventureTraits"
 import { EventBus } from "../../game/tools/EventBus"
+import { useEffect, useState } from "react"
+import { allyLabel } from "../../game/systems/Adventure/Economy/AdventureItemTargets"
 
 export const scrollBody = {
     display: "block",
@@ -13,6 +15,13 @@ export const scrollBody = {
     maxHeight: "calc(100dvh - 32px)",
 }
 export function AdventurePartyHud({ party }: { party: PartyView }) {
+    const [target, setTarget] = useState<string>()
+    useEffect(() => {
+        EventBus.on("potion-focus", setTarget)
+        return () => {
+            EventBus.off("potion-focus", setTarget)
+        }
+    }, [])
     return (
         <>
             <Box className="party-body" sx={{ ...scrollBody, maxHeight: "max(54px,calc(100dvh - 220px))", fontSize: 12 }}>
@@ -20,12 +29,20 @@ export function AdventurePartyHud({ party }: { party: PartyView }) {
                 {party.rows
                     .filter((r) => !r.human || r.name !== party.local)
                     .map((r) => (
-                        <Stack key={r.id} direction="row" spacing={1} alignItems="center" mt={0.65}>
+                        <Stack
+                            key={r.id}
+                            data-ally={r.id}
+                            sx={{ boxShadow: target === r.id ? "inset 0 0 0 2px #7affb0" : undefined }}
+                            direction="row"
+                            spacing={1}
+                            alignItems="center"
+                            mt={0.65}
+                        >
                             <CharacterAvatar name={r.name} size={32} />
                             <Box flex={1}>
                                 <Stack direction="row" justifyContent="space-between" gap={1} flexWrap="wrap">
                                     <b style={{ textTransform: "capitalize", color: r.human ? "#9eeaff" : "#ffd593" }}>
-                                        {r.name} · {r.level}
+                                        {allyLabel(r.name, r.id)} · {r.level}
                                     </b>
                                     <span>{r.state}</span>
                                 </Stack>

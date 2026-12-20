@@ -14,6 +14,27 @@ import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/Adven
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
 const config = { floor: 2, seed: 42, size: "medium", theme: "dark-dungeon" } as const
 describe("Dark Dungeon", () => {
+    it('relê poções e equipamentos permanentes sem colisões com assentos ausentes',()=>{
+        let raw:string|null=null
+        const storage=new AdventurePersistence(catalog,{getItem:()=>raw,setItem:(_,s)=>{raw=s},removeItem:()=>{raw=null}})
+        const roster=new AdventureRoster()
+        roster.seat('megumin').wallet.inventory.push({key:'healthpotion',id:'p1'})
+        roster.seat('maximus').wallet.equipped.push({key:'armor',id:'i2'})
+        const save=roster.snapshot(config,[{name:'grok',owner:'megumin',serial:1,equipped:[{key:'armor',id:'i3'}]}])
+        save.returns = [{key:'armor',id:'i5'}]
+        storage.write(undefined,save)
+        expect(storage.read()).toEqual(save)
+        for (const item of [...save.returns, ...save.members[0].equipped!, ...save.seats[1].wallet.equipped, ...save.seats[0].wallet.inventory]) {
+            expect(() => validate({...save, returns: [...save.returns!, item]}, catalog)).toThrow()
+        }
+        for(const [key,id] of [['armor','i2'],['healthpotion','i4'],['bow','i4~1']]){
+            const next=structuredClone(save)
+            next.revision++
+            next.members[0].equipped=[{key,id}]
+            expect(()=>storage.write(save,next)).toThrow()
+            expect(storage.read()).toEqual(save)
+        }
+    })
     it.each([true, false])("recusa checkpoint encerrado em outra aba (solo=%s)", (solo) => {
         const db = new Map<string, string>()
         const storage = new AdventurePersistence(catalog, {

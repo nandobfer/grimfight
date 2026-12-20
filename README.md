@@ -107,3 +107,5 @@ Issues, balance notes, and PRs welcome. Please include:
 ### Expedições na Dark Dungeon
 
 Na Aventura, interaja com o portão usando **E** e confirme a entrada. Após vencer o Rei Esqueleto, recolha o prêmio e use a escadaria ao norte para salvar e descer. O anfitrião pode continuar sozinho ou reunir os convidados em uma nova sala. A queda de todos os humanos encerra a expedição. Veja o [roteiro de prévia](docs/evidence/gri-182/README.md).
+
+Abra a **Mochila** com **I**. Selecione uma poção e clique em **Usar em você** ou arraste o frasco até um aliado no mapa ou no retrato do grupo. Monstros e baús podem deixar poções, e o Comerciante vende três por andar para o grupo. Selecione o retrato de um companheiro na mochila para equipá-lo ou retirar peças. O número ao lado do nome distingue companheiros iguais. [Exemplos e testes](docs/evidence/gri-203/README.md).

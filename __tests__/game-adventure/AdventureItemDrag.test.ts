@@ -12,6 +12,14 @@ const offers = [{ ...rod("o"), sold: false, price: 1 }]
 const bag = (index: number) => ({ area: "bag", index }) as const,
     gear = (index: number) => ({ area: "gear", index }) as const
 const resolve = (id: string, d: Destination) => resolver.resolve(id, d, wallet, offers, true)
+it('protege a poção fora da mochila e aceita compra e reorganização',()=>{
+    const potion={key:'healthpotion',id:'i1'}
+    const state={...wallet,inventory:[potion,rod('i2')]}
+    for(const dest of ['world','shop','cancel',gear(0),gear(1)] as const)
+        expect(resolver.resolve(potion.id,dest,state,[],true).op).toBe('cancel')
+    expect(resolver.resolve(potion.id,bag(1),state,[],true)).toEqual({op:'move',other:'i2'})
+    expect(resolver.resolve('potion',bag(1),state,[{...potion,id:'potion',sold:false,price:10}],true).op).toBe('buy')
+})
 it("mostra a receita das luvas na oferta mesmo quando a fusão equipada é proibida", () => {
     const gloves = new AdventureItemDrag({
         components: () => ["gloves"],

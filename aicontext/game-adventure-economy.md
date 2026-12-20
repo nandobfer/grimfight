@@ -1,5 +1,9 @@
 # Economia da expedição
 
+`AdventureHealthPotion` é um consumível individual. O Comerciante vende uma unidade por vez pelo preço do equipamento completo. A oferta compartilhada permanece esgotada após a última compra até a descida. O saque adicional usa fluxo próprio por fonte. O serial `p` das poções é independente do `i` dos equipamentos para conservar os sorteios das luvas. A mochila permite reorganizar e consumir a poção, bloqueando venda, descarte, transferência, fusão e equipamento.
+
+`drink` resolve o autor por padrão ou o aliado pelo ID atual na formação. A autoridade verifica a posse, aplica `heal` com base na vida máxima do alvo vivo e só então remove a cópia se a vida aumentou. O retrato alcança aliados distantes; o mapa usa as posições visíveis enquanto o ponteiro estiver capturado.
+
 A [expedição](game-adventure-expedition.md) restaura a carteira por herói exclusivo e reserva os identificadores de itens dos ausentes. O prêmio do chefe entra na economia antes da confirmação de descida.
 
 `AdventureScene` cria `AdventureEconomyReplication` por tentativa. Solo e anfitrião mantêm `AdventureEconomy`. A autoridade registra apenas os membros originais de `DungeonEncounters` e consome cada fonte uma vez. O CR relativo ao esqueleto escolhe a faixa de recompensa. Todos os humanos ainda no grupo recebem a mesma quantia, inclusive mortos e vagas reservadas. A remoção definitiva descarta a carteira.

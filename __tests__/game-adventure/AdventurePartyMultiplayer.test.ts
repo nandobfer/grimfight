@@ -81,14 +81,14 @@ it("autoriza uma decisão próxima após a consulta e ignora sequências antigas
     const recruitment = new AdventureRecruitment()
     recruitment.set("vania")
     const id = "guest", unit = { active: true, health: 1, items: [], stopMoving: vi.fn() }
-    const member = { unit, controller: { browsing: false, clearInput: vi.fn() }, epoch: 0, encounter: { playerId: id, command: { moveX: 1 } } }
+    const member = { unit, controller: { browsing: false, clearInput: vi.fn() }, epoch: 0, encounter: { phase: "playing", playerId: id, command: { moveX: 1 } } }
     const authority = { panels: new Map(), players: new Map([[id, { playerId: id }]]), revision: 0, sequences: new Map() }
     const connection = { online: true }, nearby = vi.fn(() => true), decide = vi.fn(() => true)
     const send = vi.fn()
     const receiver = Object.assign(Object.create(AdventureEconomyReplication.prototype), {
         authority, party: [member], config: { floor: 1 }, sent: new Map(), world: { sync: vi.fn() },
         session: { lobby: { find: () => connection }, send }, gear: { temporary: () => [] },
-        formation: { recruitment, nearby, decide, snapshot: () => ({}) },
+        formation: { npc:new Map(), recruitment, nearby, decide, snapshot: () => ({}) },
     }) as AdventureEconomyReplication
     const use = (seq: number, other?: string, floor = 1, key = recruitment.key) =>
         receiver.receive(id, "economy", { floor, seq, action: { op: "use", id: key, other } })

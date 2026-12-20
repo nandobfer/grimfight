@@ -2,7 +2,12 @@ import { expect, it, vi } from "vitest"
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { catalog } from "../../scripts/item-rig/catalog.ts"
-import { itemRigs, registerRigs } from "../../assets-src/items/index.ts"
+import { itemRigs, registerRigs, healthpotion } from "../../assets-src/items/index.ts"
+
+it('keeps the adventure consumable outside equipment rigs',()=>{
+    expect(healthpotion.parts.length).toBeGreaterThan(0)
+    expect(itemRigs).not.toHaveProperty('healthpotion')
+})
 import { rod } from '../../assets-src/items/staves/rod.ts'
 import { archangelstaff } from '../../assets-src/items/staves/archangelstaff.ts'
 import { voidstaff } from '../../assets-src/items/staves/voidstaff.ts'

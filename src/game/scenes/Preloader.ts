@@ -30,6 +30,7 @@ export class Preloader extends Scene {
         //  Load the assets for the game - Replace with your own assets
         this.load.setPath("assets")
         if(this.destination==='Adventure') {
+            this.load.image('item-healthpotion', itemPath('healthpotion'))
             const id='dark-dungeon-adventure'
             this.load.atlas(id,versionRuntimeAsset(`arenas/${id}.png`),versionRuntimeAsset(`arenas/${id}.json`))
         }

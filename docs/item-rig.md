@@ -1,5 +1,7 @@
 # Item Rig 2D — GRI-111
 
+O consumível exclusivo da Aventura em `assets-src/items/consumables/healthpotion.ts` usa o acabamento de item completo. O exportador acrescenta a fonte depois da validação do catálogo de equipamentos. `pnpm atlas:items` e `pnpm atlas:items --check` incluem `public/assets/items/healthpotion.png`. O `Preloader` carrega o ícone em Aventura; `ItemRegistry` e `itemRigs` continuam exclusivos dos equipamentos.
+
 `pnpm atlas:items` gera um PNG por chave em `public/assets/items/`. `pnpm atlas:items --check` confere formato, dimensões e bytes das saídas. Use Node 24+ e as versões do lockfile.
 
 ## Catálogo

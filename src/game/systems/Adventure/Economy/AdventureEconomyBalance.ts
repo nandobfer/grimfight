@@ -1,4 +1,5 @@
 export const economy = {
+    potion: { count: 3, heal: 0.3, chance: { common: 0.01, strong: 0.03, chest: 0.05, treasure: 0.1 } },
     capacity: 20,
     columns: 5,
     commonChests: { small: 1, medium: 3, large: 5 },
