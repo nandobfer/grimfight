@@ -9,7 +9,7 @@ O menu mostra a preparação automática, o tamanho em MiB e o progresso. **Inte
 ## Como jogar
 
 - Na Torre, toque no mercador e na taverna. Consulte a placa de detalhes, toque para comprar ou arraste o recruta até uma casa. Abra o baú para equipar itens. Toque no estandarte para lutar. **Continuar** usa o progresso local da Torre.
-- Na Aventura, o polegar esquerdo move o herói e o direito orienta a mira. O ataque continua automático. Aproxime-se de uma porta ou portão e toque na ação acima da mira. Ao soltar os direcionais ou pausar, a entrada volta ao repouso. Encerrar o jogo termina a tentativa.
+- Na Aventura, toque em qualquer espaço livre à esquerda para mover e à direita para mirar. Arraste a partir do ponto tocado. Cada direcional desaparece ao soltar o respectivo dedo. O ataque é automático. Para interagir, dê um toque curto no objeto ou use o botão perto de onde iniciou a última mira. O botão aparece apenas com um alvo ao alcance. Você pode manter o outro dedo em movimento. Pausar ou girar o aparelho encerra os gestos.
 - Sem rede é possível jogar solo. Ao reconectar, use **Convidar amigos** ou **Entrar com código**. Um convite aberto offline preenche o código enquanto o lobby permanecer aberto.
 
 ## Atualizações

@@ -227,3 +227,17 @@ it("consome uma ação por passo, reprojeta o ponteiro e descarta entradas antig
         vi.unstubAllGlobals()
     }
 })
+it('revalidates the exact touched object, including after a same-label replacement',()=>{
+    const hero={x:0,y:0}, item={id:1,label:'Coletar',bounds:{x:1,y:0,width:5,height:5},available:()=>true,activate() {}}
+    const s=new AdventureInteraction([item],[]), used:number[]=[]
+    const use=()=>s.resolve(hero,undefined,'key',t=>used.push(t.id),item)
+    expect(s.at(hero,{x:2,y:1})).toBe(item)
+    s.elements[0]={...item,id:2}
+    use()
+    s.elements[0]=item
+    s.visible=()=>false
+    use()
+    s.visible=()=>true
+    use()
+    expect(used).toEqual([1])
+})

@@ -12,6 +12,9 @@ export class DungeonDoor {
     get label() {
         return this.bounds.gate ? "Enfrentar o chefe" : "Abrir porta"
     }
+    get verb(): 'Enfrentar' | 'Abrir' {
+        return this.bounds.gate ? 'Enfrentar' : 'Abrir'
+    }
     get open() {
         return this.elapsed >= openingMs
     }

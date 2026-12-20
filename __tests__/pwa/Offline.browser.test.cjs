@@ -177,7 +177,7 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await button(/Laherce/i).tap()
     await p.getByLabel("Seed", { exact: true }).fill("42")
     await button("Iniciar aventura").tap()
-    await p.waitForFunction(()=>window.scene?.adventureHud?.zones.some(z=>z.name==='move'))
+    await p.waitForFunction(()=>window.scene?.adventureHud?.layer==='world')
     const {zone}=require('../game-adventure/inventoryCanvas.cjs')
     // DungeonCoverage fixture: closed door between the hero and a stationary target.
     const initial = await p.evaluate(() => {
@@ -195,21 +195,20 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     const action = zone(p,'interact')
     await action.waitFor()
     const cdp = await ctx.newCDPSession(p)
-    const points = []
-    for (const side of ["move", "aim"]) {
-        const r = await zone(p,side).boundingBox()
-        points.push({ id: points.length + 1, x: r.x + r.width * 0.8, y: r.y + r.height * 0.5 })
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
-    }
+    const { width, height } = p.viewportSize()
+    const points = [0.16,0.77].map((u,i)=>({id:i+1,x:width*u,y:height*.8}))
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points})
+    for (const point of points) point.x += 36
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points})
     await p.waitForFunction(x => scene.hero.x > x && scene.hero.body.right >= door.bounds.x - 1 && scene.encounter.command.aimX > 0, initial.x)
     assert.ok(await p.evaluate(hp => door.available() && targetEnemy.health === hp, initial.hp))
     await shot("touch/dual")
     const r = await action.boundingBox()
-    points.push({ id: 3, x: r.x + r.width / 2, y: r.y + r.height / 2 })
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
+    const third = [{ id: 3, x: r.x + r.width / 2, y: r.y + r.height / 2 }]
+    for (const type of ['touchStart','touchEnd']) await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:third})
     await p.waitForFunction(() => door.open && scene.encounter.command.moveX > 0 && scene.encounter.command.aimX > 0)
     // Keep aiming but stop walking before crossing the target.
-    points[0].x -= (await zone(p,'move').boundingBox()).width * 0.3
+    points[0].x -= 36
     await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points })
     await p.waitForFunction(hp => targetEnemy.health < hp, initial.hp, { timeout: 15000 })
     t.diagnostic(JSON.stringify(await p.evaluate(({ x, hp }) => ({ moved: scene.hero.x - x, damage: hp - targetEnemy.health, open: door.open }), initial)))
@@ -238,7 +237,7 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     assert.equal(await response.text(), readFileSync("dist/index.html", "utf8"))
     assert.equal(await link.evaluate(async () => (await fetch("/style.css")).text()), readFileSync("dist/style.css", "utf8"))
     await link.close()
-    await zone(p,'move').waitFor()
+    await zone(p,'hero').waitFor()
     assert.ok(requests.every((f) => changes.has(f.file)))
     const comparison = {
         browser: browser.version(),
