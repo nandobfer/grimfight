@@ -456,6 +456,103 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test('courtyard highlights follow purchases, summons, sales and merges without reopening', async t => {
+    const page = await start(t)
+    await readyForInput(page)
+    const ready = () => page.waitForFunction(() => !scene.preparation.motion && !scene.preparation.dirty)
+    await ready()
+    await page.evaluate(async () => {
+        const { CharacterRegistry } = await import('/src/game/creature/CharacterRegistry.ts')
+        window.team = scene.playerTeam
+        window.hud = scene.preparation
+        const name = ['frank','vania'].find(n => !team.getChildren().some(u => u.name === n))
+        const def = CharacterRegistry.definition(name)
+        team.store.items = ['watch','first','second','third','fourth'].map(id => ({
+            character: def.offerDto(id,1), cost: team.store.getCost(1), sold:false,
+        }))
+        window.buy = id => team.store.buy(id,{kind:'bench'})
+        window.watch = () => hud.recruits.guests.get('watch')
+        scene.changePlayerGold(100)
+        bus.emit('character-store',team.store.items)
+    })
+    async function check(state, action) {
+        if (action) assert.ok(await page.evaluate(action))
+        await ready()
+        const result = await page.evaluate(() => {
+            const g = watch(), mark = g.highlight
+            return [mark.base.visible, mark.light.visible, scene.tweens.getTweensOf(mark.light).length,
+                g.sub.text.includes('↑'), [...hud.guests.guests.values(), ...hud.recruits.guests.values()].some(u => (!u.sprite || u.group === hud.guests.group) && u.highlight)]
+        })
+        assert.deepEqual(result,[state !== 'none',state === 'merge',state === 'merge' ? 1 : 0,state === 'merge',false])
+    }
+    await check('none')
+    await check('owned',()=>buy('first'))
+    await page.evaluate(require('./offerPixels.cjs'), 0)
+    await check('owned',()=>team.bench.summon('first'))
+    await check('merge',()=>buy('second'))
+    await page.evaluate(()=>{
+        window.figure = watch().sprite
+        window.pulse = watch().highlight.pulse
+        scene.changePlayerGold(0)
+    })
+    await check('merge')
+    assert.ok(await page.evaluate(()=>watch().sprite === figure && watch().highlight.pulse === pulse && watch().coin.alpha < 1))
+    const counts = () => page.evaluate(()=>{
+        const children = [...hud.recruits.guests.values()].flatMap(g=>g.root.list)
+        return [children.length, scene.textures.getTextureKeys().length, scene.tweens.getTweens().length,
+            bus.eventNames().reduce((sum,k)=>sum+bus.listenerCount(k),0)]
+    })
+    const initial = await counts()
+    for (let i=0;i<3;i++) {
+        assert.ok(await page.evaluate(()=>{
+            const g = watch()
+            hud.store.closeStore()
+            return g.motion && !g.highlight.base.visible && !g.highlight.light.visible && !g.highlight.pulse
+        }))
+        await ready()
+        assert.ok(await page.evaluate(()=>{
+            hud.store.openStore()
+            return watch().motion && !watch().highlight.base.visible && !watch().highlight.light.visible
+        }))
+        await check('merge')
+    }
+    assert.deepEqual(await counts(),initial)
+    await page.evaluate(()=>{
+        window.figure = watch().sprite
+        scene.applyArenaTheme({theme:'celestial-temple',seed:42})
+    })
+    await check('merge')
+    assert.ok(await page.evaluate(()=>watch().sprite === figure && !watch().motion))
+    await check('owned',()=>team.bench.sell('second'))
+    await check('none',()=>team.store.sell(team.getById('first')))
+    await page.evaluate(()=>scene.changePlayerGold(100))
+    await check('owned',()=>buy('third'))
+    await check('merge',()=>buy('fourth'))
+    await check('merge',()=>team.bench.summon('third'))
+    await check('merge',()=>team.benchCharacter(team.getById('third')))
+    await check('owned',()=>{
+        team.bench.add({...team.store.items[0].character,id:'donor'})
+        return team.bench.characters.some(u=>u.level===2)
+    })
+    assert.ok(await page.evaluate(()=>buy('watch')))
+    await ready()
+    assert.ok(await page.evaluate(()=>!watch() && !hud.recruits.guests.get('watch:sold').highlight))
+    for (let i=0;i<2;i++) {
+        await page.evaluate(()=>{
+            window.previous = [...hud.recruits.guests.values()]
+            hud.zones.find(z=>z.plate===hud.bell).tap()
+        })
+        await ready()
+        assert.ok(await page.evaluate(()=>previous.every(g=>!g.root.active && !g.highlight?.pulse) &&
+            team.store.items.every(({character})=>hud.recruits.guests.has(character.id))))
+    }
+    await page.evaluate(()=>scene.changeState('fighting'))
+    assert.ok(await page.evaluate(()=>!hud.recruits))
+    await page.evaluate(()=>scene.changeState('idle'))
+    await ready()
+    assert.ok(await page.evaluate(()=>hud.recruits.guests.size === team.store.items.length))
+})
+
 test("courtyard preserves an arriving offer and a live press on equivalent scale events", async (t) => {
     const page = await start(t)
     await readyForInput(page)
