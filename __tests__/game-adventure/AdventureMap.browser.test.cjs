@@ -6,6 +6,23 @@ const { zone } = require("./inventoryCanvas.cjs")
 test("Desktop: porta, consulta em movimento, mapa e personagem", async (t) => {
     process.env.PARTY_PREVIEW = "1"
     const [p] = await party(t, "map-desktop")
+    const summary = p.locator('summary', { hasText: 'Prévia · Grupo' })
+    await summary.click()
+    for (const name of ['Ir à antessala', 'Preparar combate']) {
+        await p.keyboard.press('Tab')
+        assert.equal(await p.evaluate(() => document.activeElement.textContent), name)
+        assert.equal(await p.evaluate(() => s.minimap.expanded), false)
+    }
+    await summary.click()
+    await p.evaluate(() => {
+        const canvas = s.game.canvas
+        canvas.tabIndex = 0
+        canvas.focus()
+    })
+    await p.keyboard.press('Tab')
+    await wait(p, () => s.minimap.full.visible && document.activeElement === s.game.canvas)
+    await p.keyboard.press('Tab')
+    await wait(p, () => !s.minimap.expanded)
     await p.evaluate(() => s.formation.configure("corridor"))
     await wait(p, () => s.geometry.interaction.near?.label === "Abrir porta")
     await shot(p, "compact")

@@ -4,6 +4,38 @@ const assert = require("node:assert/strict")
 const { party, wait, shot, go } = require("./economyBrowser.cjs")
 const { aim } = require("./economyRoute.cjs")
 process.env.PARTY_PREVIEW = "1"
+test("mochila empilhada: toque cura o anfitrião fora da câmera pelo retrato", async (t) => {
+    const [a, b] = await party(t, "touch-distant", true)
+    await b.setViewportSize({ width: 390, height: 568 })
+    const host = await a.evaluate(() => {
+        for (const enemy of s.enemyTeam.getChildren()) enemy.frozen = true
+        const wallet = s.economy.authority.players.get(s.party[1].encounter.playerId)
+        wallet.inventory.push({ key: "healthpotion", id: "p1" })
+        const far = [...s.economy.world.objects.values()].find(o => Math.abs(o.x - h.x) > 900)
+        h.teleportTo(far.x, far.y - 50)
+        h.health = h.maxHealth / 2
+        s.economy.changed()
+        return h.id
+    })
+    await wait(b, () => {
+        const u = s.party[0].unit
+        return u.health < u.maxHealth && !s.camera.worldView.contains(u.x, u.y) && ec.wallet.inventory.length === 1
+    })
+    await zone(b, 'chest').tap()
+    await wait(b, () => s.inventoryHud.layout?.stacked)
+    const target = await zone(b, 'party:' + host).boundingBox()
+    const source = await zone(b, 'bag:0').boundingBox()
+    const cdp = await b.context().newCDPSession(b)
+    const touch = (type, r) => cdp.send('Input.dispatchTouchEvent', {
+        type, touchPoints: r ? [{ x: r.x + r.width / 2, y: r.y + r.height / 2 }] : [],
+    })
+    await touch('touchStart', source)
+    await touch('touchMove', target)
+    await wait(b, () => s.inventoryHud.hint.includes('Curar Maximus'))
+    await touch('touchEnd')
+    await wait(a, () => h.health > h.maxHealth / 2)
+    await wait(b, () => !ec.wallet.inventory.length)
+})
 async function dispute(a, b, gesture, id) {
     await b.evaluate(() => {
         const send = s.session.send

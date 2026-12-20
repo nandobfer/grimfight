@@ -304,14 +304,16 @@ export class AdventureHud {
             p.label(`${e.hp} / ${e.max}`, cx, b.y + 39, 13, "#ffffff", ww, true)
             p.label(e.attack || "", cx, b.y + 63, 14, cream, ww, true)
         }
-        const allies = party?.rows.filter((a) => !a.human || a.name !== party.local) ?? [],
-            ty = r.y + r.height + 5
+        // The equipment selector already offers NPCs, but never other players.
+        const humansOnly = d.panel === "bag" && (this.inventory.layout?.stacked || r.width < 175)
+        const allies = party?.rows.filter((a) => a.human ? a !== local : !humansOnly) ?? [],
+            ty = e?.phase === "battle" && b.y > r.y ? b.y + b.height + 5 : r.y + r.height + (humansOnly ? 2 : 5)
         const compact = h < 520 || w < 620 || !!d.panel,
             room = this.touch ? move.y : h
-        if (!d.panel || (r.width >= 175 && d.panel === "bag" && !this.inventory.layout?.stacked)) {
+        if (!d.panel || d.panel === "bag") {
             const stride = Math.min(40, (r.width - 2) / Math.max(1, allies.length))
             allies.forEach((a, i) => {
-                const box = compact ? rect(r.x + i * stride, ty, stride - 2, 36) : rect(r.x, ty + i * 49, Math.min(r.width, 240), 46)
+                const box = compact ? rect(r.x + i * stride, ty, stride - 2, humansOnly ? 32 : 36) : rect(r.x, ty + i * 49, Math.min(r.width, 240), 46)
                 p.frame("member", box)
                 p.icon(
                     a.name,

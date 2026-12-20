@@ -36,6 +36,7 @@ export class AdventureInput {
             "keydown",
             (e) => {
                 if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+                if (e.code === "Tab" && e.target !== canvas && e.target instanceof Element && e.target.matches(":not(body, html)")) return
                 if (e.code !== "Escape" && (e.target as HTMLElement | null)?.closest?.("input,textarea,select,[contenteditable=true]"))
                     return
                 if (this.navigate?.(e) || e.repeat) return

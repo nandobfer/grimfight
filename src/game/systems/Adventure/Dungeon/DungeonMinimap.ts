@@ -34,7 +34,7 @@ export class DungeonMinimap {
         this.markers = scene.add.graphics().setDepth(80002).setScrollFactor(0)
     }
     recruit?: import("./DungeonRecruit").DungeonRecruit
-    sync(hero: Creature, playing: boolean, party?: readonly Creature[]) {
+    sync(hero: Creature, playing: boolean, party?: readonly Creature[], battle = false) {
         this.image.setVisible(playing && !this.expanded)
         this.full.setVisible(playing && this.expanded)
         this.markers.clear()
@@ -43,7 +43,7 @@ export class DungeonMinimap {
             ctx = texture.context,
             c = scene.camera,
             map = sight.geo.map
-        const r = hudLayout(c.width, c.height, false).map
+        const r = hudLayout(c.width, c.height, battle).map
         this.image
             .setPosition(c.width / 2 + (r.x + r.width - c.width / 2) / c.zoom, c.height / 2 + (r.y - c.height / 2) / c.zoom)
             .setScale(r.width / w / c.zoom)

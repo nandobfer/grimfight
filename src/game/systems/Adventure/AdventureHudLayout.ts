@@ -14,7 +14,8 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     const boss = rect(split ? (column ? 6 : heroWidth + 14) : (w - bossWidth) / 2, top + (column ? 66 : 0), bossWidth, column ? 116 : 82)
     const pad = Math.min(138, h * 0.28, w * 0.27),
         edge = Math.min(26, h * 0.04)
-    const mapScale = Math.min(1, h / 700, w / 620, (h - pad - edge - 140) / 150)
+    const mapRoom = column ? w - (boss.x + boss.width) - 18 : w
+    const mapScale = Math.min(1, h / 700, w / 620, (h - pad - edge - 140) / 150, mapRoom / 180)
     const map = rect(w - 12 - 180 * mapScale, 138, 180 * mapScale, 150 * mapScale)
     const modal = rect(Math.max(6, (w - 920) / 2), Math.max(6, (h - 630) / 2), Math.min(920, w - 12), Math.min(630, h - 12))
     return { w, h, hero, boss, map, modal, move: rect(edge, h - edge - pad, pad, pad), aim: rect(w - edge - pad, h - edge - pad, pad, pad) }

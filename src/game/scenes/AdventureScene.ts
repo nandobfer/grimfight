@@ -411,7 +411,12 @@ export class AdventureScene extends Game {
         this.replication?.after(this.combatClock.frameDeltaMs)
         this.lighting.sync()
         if (this.view) this.fog.sync(this.view, this.lighting.simplified)
-        this.minimap.sync(this.focus, this.encounter.phase === "playing" && !this.inventoryHud?.opened, this.session ? this.living : undefined)
+        this.minimap.sync(
+            this.focus,
+            this.encounter.phase === "playing" && !this.inventoryHud?.opened,
+            this.session ? this.living : undefined,
+            this.expedition.view?.phase === "battle",
+        )
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
