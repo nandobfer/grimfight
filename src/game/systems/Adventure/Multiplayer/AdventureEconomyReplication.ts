@@ -57,6 +57,7 @@ export class AdventureEconomyReplication {
     private lifetime = new Lifetime()
     private sources = new Map<Creature, { source: Source; id: string }>()
     private counter = 0
+    get nextSequence() { return this.counter + 1 }
     private sent = new Map<string, Snapshot>()
     private current?: Snapshot
     private interval = 0

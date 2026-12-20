@@ -33,9 +33,72 @@
 }
 @media (max-height:420px) or (max-width:520px) {
     .adventure-hud.MuiPaper-root { padding:4px; font-size:11px; max-width:55vw; display:block }
-    .adventure-hud > .MuiStack-root > :first-child { display:none }
+    .adventure-hud > .MuiStack-root > :first-child { max-width:32px; max-height:32px }
     .adventure-hud > .MuiStack-root > :last-child { min-width:0; margin:0 }
 }
+@media (max-width:760px) {
+    .adventure-hud.MuiPaper-root { top:calc(var(--top) + 48px); max-width:48vw }
+    .adventure-hud.battling.MuiPaper-root { top:calc(var(--top) + 148px) }
+}
+@media (max-width:960px), (max-height:584px) {
+    .adventure-hud.browsing.MuiPaper-root { display:flex; gap:6px; padding:4px; max-width:min(95vw,calc(100vw - 530px)); font-size:11px; }
+    .adventure-hud.browsing > .MuiStack-root { flex:1; min-width:0; align-items:center }
+    .adventure-hud.browsing > .MuiStack-root > :last-child { min-width:0; flex:1; margin:0 }
+    .adventure-hud.browsing .party-body { max-height:78px; max-width:50%; }
+    .adventure-hud.browsing .party-body:empty { display:none }
+    .adventure-hud.browsing small { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+}
+@media (max-width:619px) {
+    .adventure-hud.browsing.MuiPaper-root { width:calc(100vw - 28px); max-width:unset }
+}
+/* Phaser selects the layout using the canvas after safe-area insets. */
+#app:has(canvas[data-stacked-inventory]) :is(.adventure-hud.battling.browsing, .adventure-boss-browsing) {
+    box-sizing:border-box;
+    top:calc(var(--top) + 48px);
+    width:calc((100vw - var(--left) - var(--right)) / 2 - 12px);
+    max-height:96px;
+    overflow:auto;
+}
+#app:has(canvas[data-stacked-inventory]) .adventure-boss-browsing {
+    left:auto;
+    right:calc(var(--right) + 8px);
+    transform:none;
+    font-size:12px;
+}
+/* In the short layout, leave the Phaser bag to the right. */
+#app:has(canvas[data-compact-battle-bag]) :is(.adventure-hud.battling.browsing, .adventure-boss-browsing) {
+    box-sizing:border-box;
+    left:calc(var(--left) + 6px);
+    width:calc(100vw - var(--left) - var(--right) - 296px);
+    min-width:88px;
+    max-width:180px;
+    padding:4px;
+    transform:none;
+    font-size:11px;
+    overflow:auto;
+    overflow-wrap:anywhere;
+}
+#app:has(canvas[data-compact-battle-bag]) .adventure-boss-browsing {
+    top:calc(var(--top) + 54px);
+    max-height:96px;
+}
+#app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing {
+    top:calc(var(--top) + 156px);
+    max-height:calc(var(--usable) - 162px);
+    flex-direction:column;
+}
+#app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing > .MuiStack-root { flex-direction:column }
+#app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing :is(small, .party-body) { white-space:normal; max-width:100% }
+#app:has(canvas[data-compact-battle-bag="side"]) :is(.adventure-hud.battling.browsing, .adventure-boss-browsing) {
+    width:calc((100vw - var(--left) - var(--right) - 302px) / 2);
+    top:calc(var(--top) + 54px);
+    max-height:96px;
+}
+#app:has(canvas[data-compact-battle-bag="side"]) .adventure-hud.battling.browsing {
+    left:auto;
+    right:calc(var(--right) + 290px);
+}
+#app:has(canvas[data-compact-battle-bag="side"]) .adventure-hud.battling.browsing > .MuiStack-root { flex-direction:row }
 
 body {
     margin: 0;

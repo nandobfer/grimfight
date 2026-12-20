@@ -20,7 +20,7 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
         target.control.invalidate()
     })
     await p.keyboard.press("i")
-    await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+    await require('./inventoryCanvas.cjs').zone(p,'ally:npc:1').click()
     const hit = async () => {
         await wait(p, () => victim.active && victim.visible && !victim.shield)
         const result = await p.evaluate(() => {
@@ -63,8 +63,8 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
         assert.deepEqual(result.text, Array(2).fill(String(Math.round(result.loss))))
         return result.loss
     }
-    const bag = p.locator('[data-slot="bag:0"]'),
-        gear = p.locator('[data-slot="gear:0"]')
+    const {zone}=require('./inventoryCanvas.cjs')
+    const bag = zone(p,'bag:0'), gear = zone(p,'gear:0')
     const before = await hit()
     await bag.dragTo(gear)
     await wait(p, () => ec.companions["npc:1"].equipped.length === 1)

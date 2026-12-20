@@ -18,6 +18,7 @@ import { classic } from "../systems/Arena/ArenaPresets"
 import { bodyExtentsOf } from "../systems/Movement/ArenaBounds"
 import { AdventureEncounter } from "../systems/Adventure/AdventureEncounter"
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
+import { AdventureInventoryHud } from '../ui/Adventure/AdventureInventoryHud'
 import { AdventureController } from "../systems/Adventure/AdventureController"
 import { AdventureEconomyReplication } from "../systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventureEnemy } from "../systems/Adventure/AdventureEnemy"
@@ -95,6 +96,7 @@ export class AdventureScene extends Game {
     private living: Creature[] = []
     private replication?: AdventureReplication
     private economy: AdventureEconomyReplication
+    private inventoryHud?: AdventureInventoryHud
     private menu = false
     private loading = false
     private get focus() {
@@ -229,6 +231,7 @@ export class AdventureScene extends Game {
         this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart, this.blur, () => {
             if (!this.menu && !this.loading) this.economy.toggle()
         }, () => this.economy.debugging)
+        this.inventoryHud = new AdventureInventoryHud(this,this.economy)
         if (!session) this.economy.sync()
         if (session) {
             this.replication = new AdventureReplication(
@@ -408,7 +411,7 @@ export class AdventureScene extends Game {
         this.replication?.after(this.combatClock.frameDeltaMs)
         this.lighting.sync()
         if (this.view) this.fog.sync(this.view, this.lighting.simplified)
-        this.minimap.sync(this.focus, this.encounter.phase === "playing", this.session ? this.living : undefined)
+        this.minimap.sync(this.focus, this.encounter.phase === "playing" && !this.inventoryHud?.opened, this.session ? this.living : undefined)
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
@@ -589,6 +592,8 @@ export class AdventureScene extends Game {
         this.expedition.dispose()
         this.formation.dispose()
         this.defenders.length = 0
+        this.inventoryHud?.dispose()
+        this.inventoryHud = undefined
         this.economy.dispose()
         this.replication?.dispose()
         this.replication = undefined

@@ -1278,6 +1278,9 @@ for (const selected of ['frozen-cathedral', 'abyssal-void','dragons-lair'])
 for (const theme of ['dark-dungeon','infernal-throne','frozen-cathedral', 'forgotten-forest', 'necropolis', 'celestial-temple', 'abyssal-void','dragons-lair']) {
 test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     const page = await start(t)
+    const record = async name => {
+        if (process.env.INVENTORY_SHOTS) await page.screenshot({path:`${process.env.INVENTORY_SHOTS}/${theme}-${name}.png`})
+    }
     await page.evaluate((theme) => {
         scene.applyArenaTheme({ theme, seed: 42 })
         window.received = []
@@ -1296,11 +1299,15 @@ test(`${theme}: bag, shopkeeper and tavern receive taps`, async (t) => {
     for (const opened of [true, false]) {
         await click("bag")
         await page.waitForFunction((expected) => scene.inventoryBag.opened === expected, opened, { timeout: 2000 })
+        if(opened) await record('bag')
     }
     await click("shopkeeper")
     await page.waitForFunction(() => received.includes("toggle-store") && !scene.preparation.motion && !scene.preparation.dirty)
+    await record('store')
     await click("tavern")
     await page.waitForFunction(() => received.includes("toggle-bench"))
+    await page.waitForFunction(()=>!scene.preparation.motion && !scene.preparation.dirty)
+    await record('tavern')
 })
 
 test(`${theme}: drag to the last cell at each size`, async (t) => {

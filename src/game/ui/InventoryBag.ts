@@ -47,8 +47,8 @@ import { ChestAnimation } from '../systems/Arena/ChestAnimation'
 import { resolveTheme } from '../systems/Arena/ArenaThemeRegistry'
 import type {ArenaTheme} from '../systems/Arena/ArenaTheme'
 
+import { chestFrame, flightDuration as FLY_DURATION, itemFlight, panelFrame, slotFrame } from './Inventory/InventoryPanel'
 const PANEL_PADDING = 12
-const PANEL_RADIUS = 10
 const PANEL_GAP = 12
 const VIEWPORT_MARGIN = 8
 const TITLE_ROW_HEIGHT = 22
@@ -70,16 +70,9 @@ const SCROLLBAR_WIDTH = 8
 const SCROLLBAR_GUTTER = SCROLLBAR_WIDTH + 6
 const WHEEL_STEP = 48
 
-/** Fly-to-bag duration. The copy keeps the native texture size. */
-const FLY_DURATION = 380
-
 /** Smallest panel content width, so the empty-state message is never clipped. */
 const MIN_CONTENT_WIDTH = 150
 
-const PANEL_FILL = 0x1e1712
-const PANEL_BORDER = 0xb08a4a
-const SLOT_FILL = 0x2b2218
-const SLOT_BORDER = 0x6b5636
 const DIVIDER_COLOR = 0x6b5636
 const SCROLLBAR_TRACK = 0x2b2218
 const SCROLLBAR_THUMB = 0x8a6f42
@@ -316,16 +309,13 @@ export class InventoryBag {
     animate(delta: number) {
         // A shared visual clock keeps at least one open frame before arrival, even after a long frame.
         const step = Math.min(delta * this.scene.tweens.timeScale, FLY_DURATION / 3)
-        this.lid.tick(step, this.opened, this.flying.size > 0)
-        const frame = this.theme.interactives.chest.active[this.lid.index]
-        if (this.bag.frame.name !== frame) this.bag.setFrame(frame)
+        chestFrame(this.bag,this.theme.interactives.chest.active,this.lid,step,this.opened,this.flying.size > 0)
         if (!this.flying.size) return
 
         const { mouth } = this.anchor
         for (const [item, flight] of this.flying) {
             flight.elapsed = Math.min(FLY_DURATION, flight.elapsed + step)
-            const t = (flight.elapsed / FLY_DURATION) ** 3
-            flight.image.setPosition(flight.x + (mouth.x - flight.x) * t, flight.y + (mouth.y - flight.y) * t)
+            itemFlight(flight.image,flight,mouth,flight.elapsed)
             if (flight.elapsed === FLY_DURATION) this.landItem(item, flight.image)
         }
     }
@@ -726,8 +716,7 @@ export class InventoryBag {
         const headerBottom = PANEL_PADDING + HEADER_HEIGHT - 4
 
         graphics.clear()
-        graphics.fillStyle(PANEL_FILL, 0.94).fillRoundedRect(0, 0, this.panelWidth, this.panelHeight, PANEL_RADIUS)
-        graphics.lineStyle(2, PANEL_BORDER, 0.9).strokeRoundedRect(0, 0, this.panelWidth, this.panelHeight, PANEL_RADIUS)
+        panelFrame(graphics,{x:0,y:0,width:this.panelWidth,height:this.panelHeight})
         graphics.lineStyle(1, DIVIDER_COLOR, 0.5).lineBetween(PANEL_PADDING, headerBottom, this.panelWidth - PANEL_PADDING, headerBottom)
 
         this.emptyText.setVisible(this.layout.rows === 0)
@@ -749,8 +738,7 @@ export class InventoryBag {
                     const index = local * layout.columns + column
                     const rect = cellRect(column, rowTop, { x: 0, y: 0 }, this.metrics)
 
-                    graphics.fillStyle(SLOT_FILL, 0.9).fillRoundedRect(rect.x, rect.y, rect.width, rect.height, 6)
-                    graphics.lineStyle(1, SLOT_BORDER, index < run.count ? 0.8 : 0.35).strokeRoundedRect(rect.x, rect.y, rect.width, rect.height, 6)
+                    slotFrame(graphics,rect,index < run.count)
                 }
             }
         }

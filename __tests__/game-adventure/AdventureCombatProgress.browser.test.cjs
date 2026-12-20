@@ -16,11 +16,7 @@ async function equip(p, names) {
     await wait(p, () => !ec.panel)
     await p.keyboard.press("i")
     for (const [index, name] of names.entries()) {
-        await p
-            .getByRole("dialog")
-            .getByRole("button", { name: new RegExp(name, "i") })
-            .first()
-            .click()
+        await require('./inventoryCanvas.cjs').zone(p,'bag:0').click()
         await click(p, "Equipar")
         await wait(p, (n) => ec.wallet.equipped.length === n, index + 1)
     }

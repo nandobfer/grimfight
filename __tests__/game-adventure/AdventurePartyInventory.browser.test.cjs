@@ -1,3 +1,4 @@
+const {zone,message}=require('./inventoryCanvas.cjs')
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, wait, shot, go } = require("./economyBrowser.cjs")
@@ -26,21 +27,20 @@ test("equipamento real, descida e retomada pelo menu", async (t) => {
         )
     const before = await inspect()
     await p.keyboard.press("i")
-    const gear = p.locator('[data-slot="gear:0"]'),
-        item = p.locator('[data-slot="bag:1"]')
-    await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+    const gear = zone(p,'gear:0'), item = zone(p,'bag:1')
+    await zone(p,'ally:npc:1').click()
     await item.dragTo(gear)
     await wait(p, () => ec.companions["npc:1"].equipped.length === 1)
     const equipped = await inspect()
     assert.ok(equipped[0].max > before[0].max)
     assert.equal(equipped[0].hp / equipped[0].max, 0.5)
     assert.deepEqual(equipped[1], before[1])
-    await gear.dragTo(p.locator('[data-slot="bag:4"]'))
+    await gear.dragTo(zone(p,'bag:4'))
     await wait(p, () => !ec.companions["npc:1"].equipped.length)
     assert.deepEqual(await inspect(), before)
     await item.dragTo(gear)
     await wait(p, () => ec.companions["npc:1"].stats.attackDamage > ec.companions["npc:2"].stats.attackDamage)
-    await p.locator('[role=dialog] [data-ally="npc:2"]').click()
+    await zone(p,'ally:npc:2').click()
     await item.dragTo(gear)
     await wait(p, () => ec.companions["npc:2"].equipped.length === 1)
     const saved = await inspect()
@@ -69,7 +69,7 @@ test("equipamento real, descida e retomada pelo menu", async (t) => {
     for (const name of ["Jogar", "Aventura", /Continuar sozinho/i]) await p.getByRole("button", { name, exact: true }).click()
     await check()
     await p.keyboard.press("i")
-    await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+    await zone(p,'ally:npc:1').click()
     await shot(p, "retomada")
 })
 process.env.PARTY_PREVIEW = "1"
@@ -98,11 +98,11 @@ test("saque natural, compra, autocura e companheiros iguais", async (t) => {
     })
     await aim(p, "shop")
     await p.keyboard.press("e")
-    const offer = p.locator("[data-offer=potion]")
+    const offer = zone(p,'potion')
     await offer.click()
     await shot(p, "comerciante")
-    await p.getByRole("button", { name: /Comprar ·/ }).click()
-    await offer.dragTo(p.locator('[data-slot="bag:4"]'))
+    await zone(p,'Comprar').click()
+    await offer.dragTo(zone(p,'bag:4'))
     await wait(p, () => ec.wallet.inventory.length === 4 && ec.market.offers.at(-1).remaining === 1)
     await p.keyboard.press("Escape")
     await wait(p, () => !ec.panel)
@@ -114,10 +114,10 @@ test("saque natural, compra, autocura e companheiros iguais", async (t) => {
         u.health = u.maxHealth / 2
     })
     await p.keyboard.press("i")
-    await p.locator('[role=dialog] [data-ally="npc:2"]').click()
-    const first = p.locator('[data-slot="bag:0"]')
+    await zone(p,'ally:npc:2').click()
+    const first = zone(p,'bag:0')
     await first.click()
-    await p.getByRole("button", { name: "Usar em você" }).click()
+    await zone(p,'Usar em você').click()
     await wait(p, () => ec.wallet.inventory.length === 3 && h.health > h.maxHealth / 2)
     await first.dragTo(p.locator('.party-body [data-ally="npc:1"]'))
     assert.equal(await p.evaluate(() => ec.wallet.inventory.length), 3)
@@ -135,18 +135,18 @@ test("mouse: cura atrás da mochila e cancelamento sobre inimigo adjacente", asy
         s.economy.changed()
     })
     await p.keyboard.press("i")
-    const slot = index => p.locator(`[data-slot="bag:${index}"]`)
+    const slot = index => zone(p,`bag:${index}`)
     await p.evaluate(() => s.scene.pause())
-    const overlap = index => slot(index).evaluate(el => {
-        const box = el.getBoundingClientRect(), r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView
-        const x = box.left + box.width / 2, y = box.top + box.height / 2
+    const overlap = async index => p.evaluate(box => {
+        const r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView
+        const x = box.x + box.width / 2, y = box.y + box.height / 2
         const u = s.formation.npc.get(1).unit
         u.health = u.maxHealth / 3
         u.setVisible(true).setPosition(v.x + (x - r.left) * v.width / r.width, v.y + (y - r.top) * v.height / r.height)
         const enemy = s.enemyTeam.getChildren().find(e => e.active)
         enemy.setVisible(true).setAlpha(1).setPosition(u.x + 12 * v.width / r.width, u.y)
         return { x, y, hp: u.health, bag: ec.wallet.inventory }
-    })
+    },await slot(index).boundingBox())
     const occupied = await overlap(1)
     assert.equal(await p.evaluate(({ x, y }) => ec.targetAt(x, y)?.valid, occupied), true)
     await slot(0).dragTo(slot(1))
@@ -158,14 +158,14 @@ test("mouse: cura atrás da mochila e cancelamento sobre inimigo adjacente", asy
         await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
         await p.mouse.down()
         await p.mouse.move(x, point.y, { steps: 5 })
-        await p.locator("[data-drag-overlay]").waitFor()
+        await wait(p,()=>s.inventoryHud.dragging)
     }
     await drag(point.x + 12)
     await p.mouse.up()
     assert.deepEqual(await p.evaluate(() => ec.wallet.inventory), point.bag)
     assert.equal(await p.evaluate(() => s.formation.npc.get(1).unit.health), point.hp)
     await drag(point.x)
-    await p.getByText(/Curar Grok #1/).waitFor()
+    await message(p,'Curar Grok #1')
     await p.mouse.up()
     await wait(p, hp => ec.wallet.inventory.length === 1 && s.formation.npc.get(1).unit.health > hp, point.hp)
     await p.evaluate(() => s.scene.resume())
@@ -191,7 +191,7 @@ test("toque: retrato e personagem no mapa", async (t) => {
     ]) {
         await p.setViewportSize({ width, height })
         await p.keyboard.press("i")
-        const slot = p.locator('[data-slot="bag:0"]')
+        const slot = zone(p,'bag:0')
         await slot.scrollIntoViewIfNeeded()
         const before = await p.evaluate(() => {
             const u = s.formation.npc.get(1).unit
@@ -200,7 +200,7 @@ test("toque: retrato e personagem no mapa", async (t) => {
         })
         await touch("touchStart", await center(slot))
         await touch("touchMove", { x: width - 15, y: 15 })
-        await p.locator("[data-drag-overlay]").waitFor()
+        await wait(p,()=>s.inventoryHud.dragging)
         const target =
             width < height
                 ? await center(p.locator('.party-body [data-ally="npc:1"]'))
@@ -211,7 +211,7 @@ test("toque: retrato e personagem no mapa", async (t) => {
                       return { x: r.left + ((u.x - v.x) * r.width) / v.width, y: r.top + ((u.y - v.y) * r.height) / v.height }
                   })
         await touch("touchMove", target)
-        await p.getByText(/Curar Grok #1/).waitFor()
+        await message(p,'Curar Grok #1')
         await shot(p, `toque-${width}`)
         await touch("touchEnd")
         await wait(p, ({ hp, n }) => s.formation.npc.get(1).unit.health > hp && ec.wallet.inventory.length === n - 1, before)

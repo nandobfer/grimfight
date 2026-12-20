@@ -7,6 +7,8 @@ const timeout = 60000
 test("Tower → Adventure → Continue: preserve the entire run and play the next round", async (t) => {
     const browser = await chromium.launch({ args: ["--disable-webgl"] })
     const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
+    const relay=[]
+    if(process.env.COOP && process.env.LOCAL_SIGNAL) await require('./partySignal.cjs')(p,relay)
     const errors = []
     p.setDefaultNavigationTimeout(90000)
     p.on('dialog', dialog => dialog.accept())
@@ -113,6 +115,7 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
     }
     if(process.env.COOP){
         const friend=await browser.newPage({viewport})
+        if(process.env.LOCAL_SIGNAL) await require('./partySignal.cjs')(friend,relay)
         await friend.route('https://fonts.googleapis.com/**',r=>r.abort())
         for(const [host,guest] of [[p,friend],[friend,p]]){
             await friend.goto(process.env.PREVIEW_URL||'http://localhost:6193',{waitUntil:'domcontentloaded'})

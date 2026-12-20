@@ -5,20 +5,31 @@ import { GoldCoin } from "../components/GoldCoin"
 import { usePlayerProgress } from "../hooks/usePlayerProgress"
 import { skullPath, heartPath } from "../../game/ui/CounterAssets"
 import { versionRuntimeAsset } from "../../game/creature/visual/runtimeAssetUrl"
-import { Game } from "../../game/scenes/Game"
 
 interface CountersProps {
-    game: Game
+    gameFloor: number
+    playerLives: number | string
+    playerGold: number
 }
 
-export const Counters: React.FC<CountersProps> = () => {
+export function TowerCounters() {
     const progress = usePlayerProgress()
+    return <Counters {...progress} />
+}
 
+export const Counters: React.FC<CountersProps> = (progress) => {
     return (
-        <Box sx={{ display: "flex", gap: { xs: 0.75, sm: 1 }, alignItems: "center", flexDirection: "row", pointerEvents: "auto" }}>
+        <Box
+            className="game-counters"
+            sx={{ display: "flex", gap: { xs: 0.75, sm: 1 }, alignItems: "center", flexDirection: "row", pointerEvents: "auto" }}
+        >
             <Tooltip title="Dungeon Floor" placement="auto">
                 <Box sx={{ display: "flex", gap: { xs: 0.25, sm: 1 }, alignItems: "center" }}>
-                    <Avatar alt="" src={versionRuntimeAsset(`assets/${skullPath}`)} sx={{ width: { xs: 28, sm: 40 }, height: { xs: 28, sm: 40 }, margin: { xs: -0.5, sm: -1 } }} />
+                    <Avatar
+                        alt=""
+                        src={versionRuntimeAsset(`assets/${skullPath}`)}
+                        sx={{ width: { xs: 28, sm: 40 }, height: { xs: 28, sm: 40 }, margin: { xs: -0.5, sm: -1 } }}
+                    />
                     <CounterItem value={progress.gameFloor} />
                 </Box>
             </Tooltip>

@@ -1,0 +1,68 @@
+{
+  "beforeReconnect": {
+    "wallets": [
+      {
+        "playerId": "host",
+        "gold": 40,
+        "inventory": [
+          {
+            "id": "p1",
+            "key": "healthpotion"
+          },
+          {
+            "id": "p3",
+            "key": "healthpotion"
+          }
+        ],
+        "equipped": []
+      },
+      {
+        "playerId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+        "gold": 70,
+        "inventory": [],
+        "equipped": []
+      }
+    ],
+    "gear": [
+      {
+        "key": "sword",
+        "id": "i900"
+      }
+    ],
+    "stock": {
+      "id": "potion",
+      "key": "healthpotion",
+      "price": 30,
+      "sold": true,
+      "remaining": 0
+    },
+    "hp": 586.5
+  },
+  "afterDispute": [
+    {
+      "playerId": "host",
+      "gold": 40,
+      "inventory": [
+        {
+          "id": "p1",
+          "key": "healthpotion"
+        },
+        {
+          "id": "p3",
+          "key": "healthpotion"
+        },
+        {
+          "key": "sword",
+          "id": "i900"
+        }
+      ],
+      "equipped": []
+    },
+    {
+      "playerId": "aaaaaaaaaaaaaaaaaaaaaaaa",
+      "gold": 70,
+      "inventory": [],
+      "equipped": []
+    }
+  ]
+}
