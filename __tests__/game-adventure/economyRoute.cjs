@@ -102,15 +102,29 @@ async function contest(a, b, key, expectedRefusal) {
         // The first pickup also updates the guest's wallet, with an earlier sequence.
         delete window.contestReply
         const receive = state => {
-            if (state.seq === seq) window.contestReply = { seq: state.seq, message: state.message }
+            if (state.seq !== seq) return
+            EventBus.off('adventure-economy', receive)
+            window.contestReply = { seq: state.seq, message: state.message }
         }
         EventBus.on('adventure-economy', receive)
         window.stopContest = () => EventBus.off('adventure-economy', receive)
     }, seq)
     try {
         await b.evaluate(() => deliver())
-        await b.waitForFunction(seq => window.contestReply?.seq === seq, seq)
-        if (expectedRefusal) assert.equal(await b.evaluate(() => contestReply.message), expectedRefusal)
+        if (expectedRefusal) {
+            // Replay the same sequence without feedback before reading the captured refusal.
+            await b.waitForFunction(seq => ec.seq === seq, seq)
+            await a.evaluate(() => s.economy.sync())
+            await b.waitForFunction(seq => ec.seq === seq && ec.full && !ec.message, seq)
+        }
+        const reply = await b.waitForFunction(() => window.contestReply)
+        try {
+            const captured = await reply.jsonValue()
+            assert.equal(captured.seq, seq)
+            if (expectedRefusal) assert.equal(captured.message, expectedRefusal)
+        } finally {
+            await reply.dispose()
+        }
     } finally {
         await b.evaluate(() => {
             stopContest()
