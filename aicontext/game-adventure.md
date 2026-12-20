@@ -1,5 +1,7 @@
 # Aventura · Dark Dungeon
 
+`AdventureUi` alimenta `Counters` com andar e vida do herói local de `adventure-view` e ouro de `adventure-economy`. A barra do herói conserva vida e escudo gráficos. `AdventureInventoryHud` compensa o zoom da câmera e ocupa o espaço do minimapa durante a inspeção. [Interações de itens](game-adventure-items.md).
+
 O [ciclo de expedição](game-adventure-expedition.md) coordena portão, chefe, reanimação, vitória e descida. A inspeção de salas fica restrita às prévias.
 
 Veja [grupo e recrutamento](game-adventure-party.md). `AdventureScene.party` preserva os participantes humanos da sessão; `formation` controla os companheiros e a composição. A derrota depende só dos humanos.

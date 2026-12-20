@@ -2,12 +2,12 @@ import type { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import type { CharacterDto } from "../../creature/character/Character"
 import { allowedCellAt, cellToCenter } from "../../creature/character/BoardPlacement"
-import { CANCEL_EVENT_TYPES, isCancelledDragEvent } from "../../creature/character/DragEnd"
+import { isCancelledDragEvent } from "../../creature/character/DragEnd"
 import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import { inside, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
 import type { PreparationHud } from "./PreparationHud"
 import type { StoreDetailsButton } from './StoreDetailsButton'
-import { clientToCanvas } from '../../systems/Arena/ArenaProjection'
+import { canvasPoint, interruptions, moved, release } from '../PointerGesture'
 
 type Source = "store" | "bench"
 export const LONG_PRESS_MS = 500
@@ -73,7 +73,7 @@ export class PreparationDragController {
             )
         window.addEventListener("pointermove", this.move, options)
         window.addEventListener("pointerup", this.finish, options)
-        for (const type of CANCEL_EVENT_TYPES) (type === "visibilitychange" ? document : window).addEventListener(type, this.interrupt, options)
+        interruptions(this.interrupt, options)
         canvas.addEventListener(
             "wheel",
             (e) => {
@@ -91,8 +91,7 @@ export class PreparationDragController {
         this.cancel()
     }
     private point(e: Pick<MouseEvent, "clientX" | "clientY">) {
-        const r = this.scene.game.canvas.getBoundingClientRect()
-        return clientToCanvas(e,r,this.scene.scale.width,this.scene.scale.height)
+        return canvasPoint(this.scene,e)
     }
     start(e: PointerEvent, zone: Zone, target: Element) {
         if (this.press || e.button !== 0 || zone.disabled || !this.scene.canPrepare() || this.scene.game.isPaused) return
@@ -122,7 +121,7 @@ export class PreparationDragController {
         if (!this.valid(a.zone)) return this.cancel()
         const { dto, source } = a.zone
         if (a.state === "pressed") {
-            if (Math.hypot(e.clientX - a.x, e.clientY - a.y) < (e.pointerType === "touch" ? 10 : 6)) return
+            if (!moved(e,a)) return
             if (a.zone.scroll) {
                 a.state = "scroll"
                 return
@@ -228,7 +227,7 @@ export class PreparationDragController {
         this.press = undefined
         a.zone.plate?.clearTint()
         a.zone.details?.highlight('idle')
-        if (a.target.hasPointerCapture(a.id)) a.target.releasePointerCapture(a.id)
+        release(a.target,a.id)
     }
     private clear(a: Press, outcome: 'accepted' | 'refused' | 'cancelled' = 'cancelled') {
         const figure = a.figure

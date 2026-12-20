@@ -14,7 +14,7 @@ export const scrollBody = {
     touchAction: "pan-y",
     maxHeight: "calc(100dvh - 32px)",
 }
-export function AdventurePartyHud({ party }: { party: PartyView }) {
+export function AdventurePartyHud({ party, browsing }: { party: PartyView; browsing?:boolean }) {
     const [target, setTarget] = useState<string>()
     useEffect(() => {
         EventBus.on("potion-focus", setTarget)
@@ -72,7 +72,7 @@ export function AdventurePartyHud({ party }: { party: PartyView }) {
                         </details>
                     ))}
             </Box>
-            {party.preview && (
+            {party.preview && !browsing && (
                 <Box
                     component="details"
                     sx={{

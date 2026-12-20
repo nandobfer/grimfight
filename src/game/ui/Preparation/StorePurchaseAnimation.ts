@@ -1,4 +1,5 @@
 import type { Game } from '../../scenes/Game'
+import { refusal } from '../Inventory/InventoryPanel'
 import type { CharacterStore } from '../../creature/character/CharacterStore'
 import type { CharacterDto } from '../../creature/character/Character'
 import type { PreparationHud } from './PreparationHud'
@@ -59,7 +60,7 @@ export class StorePurchaseAnimation {
         }
         const animate = () => this.scene.tweens.add({
             targets: ghost,
-            ...(refused ? {x:x-5, yoyo:true, duration:95, alpha:0.6} : {
+            ...(refused ? {x:x-5, ...refusal} : {
                 ...target, duration: reserve ? 500 : 325,
                 scale: unit ? unit.scaleX*zoom : ghost.scaleX*0.75,
                 alpha: incoming ? 1 : 0.3,

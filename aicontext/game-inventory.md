@@ -1,5 +1,7 @@
 # Game Inventory
 
+`InventoryPanel` compartilha molduras, slots, animação da tampa e trajetória de depósito entre `InventoryBag` e o HUD da Aventura. A Aventura desenha apenas as linhas visíveis em ordem de carteira e usa a geometria de rolagem de `InventoryBagLayout`. A organização por categorias permanece específica da Torre.
+
 ## Features
 
 ### ItemInventory

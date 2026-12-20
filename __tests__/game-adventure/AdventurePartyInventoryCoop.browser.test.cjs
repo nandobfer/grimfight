@@ -1,3 +1,4 @@
+const {zone}=require('./inventoryCanvas.cjs')
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, wait, shot, go } = require("./economyBrowser.cjs")
@@ -40,18 +41,18 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
         await aim(p, "shop")
         await p.keyboard.press("e")
         await wait(p, () => ec.panel === "shop")
-        await p.locator("[data-offer=potion]").click()
-        await p.getByRole("button", { name: /Comprar ·/ }).click()
+        await zone(p,'potion').click()
+        await zone(p,'Comprar').click()
     }
     await Promise.all(pages.map((p) => wait(p, () => ec.market.offers.at(-1).remaining === 1)))
-    await dispute(a, b, (p) => p.getByRole("button", { name: /Comprar ·/ }).click(), "potion")
+    await dispute(a, b, (p) => zone(p,'Comprar').click(), "potion")
     for (const p of pages) {
         await wait(p, () => ec.market.offers.at(-1).sold)
         await p.keyboard.press("Escape")
         await wait(p, () => !ec.panel)
         await p.keyboard.press("i")
         await wait(p, () => ec.panel === "bag")
-        await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+        await zone(p,'ally:npc:1').click()
     }
     assert.equal(
         await a.evaluate(() =>
@@ -59,10 +60,10 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
         ),
         3,
     )
-    await b.locator('[data-slot="bag:1"]').dragTo(b.locator(`.party-body [data-ally="${host}"]`))
+    await zone(b,'bag:1').dragTo(b.locator(`.party-body [data-ally="${host}"]`))
     await wait(a, () => h.health > h.maxHealth / 2)
     const base = await a.evaluate(() => s.formation.npc.get(1).unit.attackDamage)
-    await b.locator('[data-slot="bag:0"]').dragTo(b.locator('[data-slot="gear:0"]'))
+    await zone(b,'bag:0').dragTo(zone(b,'gear:0'))
     for (const p of pages) await wait(p, (n) => ec.companions["npc:1"].stats.attackDamage > n, base)
     await shot(b, "convidado")
     const expected = await a.evaluate(() => {
@@ -76,6 +77,7 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
     })
     assert.deepEqual(expected.gear, [{ key: "sword", id: "i900" }])
     assert.equal(expected.stock.remaining, 0)
+    t.diagnostic(JSON.stringify(expected))
     await b.evaluate(() => {
         window.previousEconomy = ec
         s.session.net.links.get("host").channels.get("state").close()
@@ -94,7 +96,7 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
         assert.deepEqual(actual.stock, expected.stock)
         assert.equal(actual.hp, expected.hp)
         if (await p.evaluate(() => !ec.panel)) await p.keyboard.press("i")
-        await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+        await zone(p,'ally:npc:1').click()
     }
     assert.equal(await a.evaluate(() => {
         const auth = s.economy.authority
@@ -104,10 +106,10 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
             ...auth.market.ground.map(d => d.item),
         ].filter(i => i?.id === "i900").length
     }), 1)
-    const remove = (p) => p.locator('[data-slot="gear:0"]').dragTo(p.locator('[data-slot="bag:5"]'))
+    const remove = (p) => zone(p,'gear:0').dragTo(zone(p,'bag:5'))
     await remove(a)
     await wait(a, () => ec.wallet.inventory.some((i) => i.id === "i900"))
-    await a.locator('[aria-label=Sword][data-slot], [data-slot]:has(img[src$="/sword.png"])').first().dragTo(a.locator('[data-slot="gear:0"]'))
+    await zone(a,'sword').dragTo(zone(a,'gear:0'))
     for (const p of pages) await wait(p, () => ec.companions["npc:1"].equipped.length === 1)
     await dispute(a, b, remove, "i900")
     for (const p of pages) await wait(p, () => !ec.companions["npc:1"].equipped.length)
@@ -116,4 +118,6 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
         1,
     )
     await shot(a, "anfitriao")
+    const wallets=await Promise.all(pages.map(p=>p.evaluate(()=>ec.wallet)))
+    if(process.env.ADVENTURE_SHOTS) require('node:fs').writeFileSync(`${process.env.ADVENTURE_SHOTS}/disputas.json`,JSON.stringify({beforeReconnect:expected,afterDispute:wallets},null,2)+'\n')
 })

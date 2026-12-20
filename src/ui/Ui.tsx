@@ -4,7 +4,7 @@ import { useMuiTheme } from "./hooks/useMuiTheme"
 import { useGameScene } from "./hooks/useGameScene"
 import { PlayerAugments } from "./CharacterSheet/PlayerAugments"
 import { Recount } from "./Recount/Recount"
-import { Counters } from "./Counters/Counters"
+import { TowerCounters } from "./Counters/Counters"
 import { CharacterDrawer } from "./CharacterSheet/CharacerDrawer"
 import { Traits } from "./Traits/Traits"
 import { GameMenu } from "./GameMenu/GameMenu"
@@ -59,7 +59,7 @@ export const Ui: React.FC = () => {
                             }}
                         >
                             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: { xs: 0.5, sm: 1 }, pointerEvents: "auto" }}>
-                                <Counters game={game} />
+                                <TowerCounters />
                                 <Tooltip title="Menu" placement="auto">
                                     <IconButton color="inherit" size="small" onClick={() => game.onPause()} aria-label="Open menu">
                                         <Menu fontSize="small" />

@@ -33,7 +33,7 @@ export class DungeonMinimap {
             c = scene.camera,
             map = sight.geo.map
         this.image
-            .setPosition(c.width / 2 + (c.width / 2 - 16) / c.zoom, c.height / 2 + (66 - c.height / 2) / c.zoom)
+            .setPosition(c.width / 2 + (c.width / 2 - 16) / c.zoom, c.height / 2 + (126 - c.height / 2) / c.zoom)
             .setScale(Math.min(1, c.height / 700, c.width / 620) / c.zoom)
         const zoom = party ? Math.min(w / this.terrain.width, h / this.terrain.height) : 1
         const left = party ? 0 : offset(hero.x, map.width, w),

@@ -1,5 +1,7 @@
 # Economia da expedição
 
+`AdventureInventoryPresentation` mantém seleção por ID sobre `EconomyView`. Uma compra sobre ingrediente só propõe combinação quando chega o recibo da autoridade. Uma atualização integral descarta a confirmação e o gesto anteriores. O voo do sprite representa o resultado e não executa comandos. Debug e recrutamento continuam em React; os painéis econômicos pertencem à execução de `AdventureScene`.
+
 `AdventureHealthPotion` é um consumível individual. O Comerciante vende uma unidade por vez pelo preço do equipamento completo. A oferta compartilhada permanece esgotada após a última compra até a descida. O saque adicional usa fluxo próprio por fonte. O serial `p` das poções é independente do `i` dos equipamentos para conservar os sorteios das luvas. A mochila permite reorganizar e consumir a poção, bloqueando venda, descarte, transferência, fusão e equipamento.
 
 `drink` resolve o autor por padrão ou o aliado pelo ID atual na formação. A autoridade verifica a posse, aplica `heal` com base na vida máxima do alvo vivo e só então remove a cópia se a vida aumentou. O retrato alcança aliados distantes; o mapa usa as posições visíveis enquanto o ponteiro estiver capturado.

@@ -109,19 +109,9 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await click(q, /Laherce/i)
             await click(q, /Estou pronto/i)
             await click(p, /Iniciar aventura/i)
-            await q
-                .getByText(/Andar 3/i)
-                .first()
-                .waitFor({ timeout: 60000 })
-            await q
-                .getByText(/60 ouro/i)
-                .first()
-                .waitFor()
+            await q.waitForFunction(()=>document.querySelector('.game-counters')?.textContent.startsWith('3') && document.querySelector('.game-counters')?.textContent.endsWith('60'),null,{timeout:60000})
         } else await click(p, /Continuar sozinho/i)
-        await p
-            .getByText(/Andar 3/i)
-            .first()
-            .waitFor({ timeout: 60000 })
+        await p.waitForFunction(()=>document.querySelector('.game-counters')?.textContent.startsWith('3'),null,{timeout:60000})
         await click(p, /Queda/i)
         if (q) {
             const clients = [p, q]

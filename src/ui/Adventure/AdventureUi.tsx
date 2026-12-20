@@ -7,11 +7,25 @@ import { DungeonInspector } from "./DungeonSettings"
 import { training, type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { useMuiTheme } from "../hooks/useMuiTheme"
-import { AdventureEconomyHud } from "./AdventureEconomyHud"
-import { ItemTooltip } from "../ItemTooltip"
+import { Counters } from "../Counters/Counters"
+import { AdventureDebugMenu } from "./AdventureDebugMenu"
+import { AdventureRecruitmentPanel } from "./AdventureRecruitmentPanel"
+import type { EconomyView } from "../../game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventurePartyHud } from "./AdventurePartyHud"
 
-function Meter({ value, max, extra = 0, color }: { value: number; max: number; extra?: number; color: string }) {
+function Meter({
+    value,
+    max,
+    extra = 0,
+    color,
+    graphic,
+}: {
+    value: number
+    max: number
+    extra?: number
+    color: string
+    graphic?: boolean
+}) {
     const span = Math.max(max, value + extra, 1)
     const fill = (value / span) * 100,
         end = ((value + extra) / span) * 100
@@ -25,8 +39,7 @@ function Meter({ value, max, extra = 0, color }: { value: number; max: number; e
                 background: `linear-gradient(90deg,${color} ${fill}%,#957743 ${fill}% ${end}%,#201b26 ${end}%)`,
             }}
         >
-            {value} / {max}
-            {extra > 0 && ` + ${extra}`}
+            {graphic ? "\u00a0" : `${value} / ${max}`}
         </div>
     )
 }
@@ -35,11 +48,26 @@ const toggle = () => EventBus.emit("adventure-toggle")
 export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => void }) {
     const theme = useMuiTheme()
     const [view, set] = useState<AdventureView>()
+    const [data, update] = useState<EconomyView>()
+    const [notice, notify] = useState("")
     useEffect(() => {
+        let timer: number | undefined
+        const sync = (next: EconomyView) => {
+            update(next)
+            if (next.full || (next.panel !== "debug" && next.panel !== "recruit")) notify("")
+            else if (next.message) {
+                window.clearTimeout(timer)
+                notify(next.message)
+                timer = window.setTimeout(() => notify(""), 2300)
+            }
+        }
+        EventBus.on("adventure-economy", sync)
         EventBus.on("adventure-view", set)
         EventBus.emit("adventure-query")
         return () => {
             EventBus.off("adventure-view", set)
+            EventBus.off("adventure-economy", sync)
+            window.clearTimeout(timer)
         }
     }, [])
     if (!view) return null
@@ -57,12 +85,13 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
             fn()
     }
     const hero = view.formation?.local ?? view.hero
+    const inventory = data?.panel === "bag" || data?.panel === "shop"
+    const active = phase === "playing" && hp > 0 && !view.notice
     return (
         <ThemeProvider theme={theme}>
-            <ItemTooltip />
             {phase === "playing" && e && (
                 <>
-                    {e.preview && view.host !== false && e.phase === "explore" && (
+                    {!inventory && e.preview && view.host !== false && e.phase === "explore" && (
                         <Paper
                             sx={{
                                 display: "block",
@@ -138,9 +167,9 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     )}
                 </>
             )}
-            {view.touch && <AdventureTouchControls input={view.touch} action={view.action} />}
+            {!data?.panel && view.touch && <AdventureTouchControls input={view.touch} action={view.action} />}
             <Paper
-                className="adventure-hud"
+                className={`adventure-hud${inventory ? " browsing" : ""}`}
                 sx={{
                     display: "block",
                     '& > .party-body .MuiBox-root, & > [aria-label="Recrutamento"] .MuiBox-root': { display: "block" },
@@ -159,33 +188,57 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     <CharacterAvatar name={hero} size={58} />
                     <Stack spacing={0.5} minWidth={195}>
                         <strong style={{ textTransform: "capitalize" }}>
-                            {hero} · Nv. {view.formation?.rows.find((r) => r.name === hero)?.level ?? training.level} · Andar {view.config.floor}
+                            {hero} · Nv. {view.formation?.rows.find((r) => r.name === hero)?.level ?? training.level}
                         </strong>
-                        <Meter value={hp} max={max} extra={shield} color="#287050" />
+                        <Meter value={hp} max={max} extra={shield} color="#287050" graphic />
                         <Meter value={mana} max={capacity} color="#2359a5" />
                         <small>
                             {ability} · {shield ? "Ativa" : mana >= capacity ? "Pronta" : "Carregando"}
                         </small>
                     </Stack>
                 </Stack>
-                {view.formation && phase === "playing" && <AdventurePartyHud party={view.formation} />}
-                {(phase === "playing" || (phase === "paused" && view.group)) && <AdventureEconomyHud view={view} />}
+                {view.formation && phase === "playing" && <AdventurePartyHud party={view.formation} browsing={inventory} />}
+                {active && data && (!data.panel || data.panel === "debug") && (
+                    <AdventureDebugMenu open={data.panel === "debug"} restart={view.host !== false} />
+                )}
+                {active && data?.panel === "recruit" && view.formation && data.formation?.offer && (
+                    <AdventureRecruitmentPanel
+                        key={data.formation.revision}
+                        data={data}
+                        party={view.formation}
+                        offer={data.formation.offer}
+                        revision={data.formation.revision}
+                    />
+                )}
+                {notice && (
+                    <Typography
+                        role="status"
+                        sx={{ position: "fixed", bottom: 20, left: "40%", zIndex: 1510, background: "#241923", p: 1 }}
+                    >
+                        {notice}
+                    </Typography>
+                )}
                 {view.notice && (
                     <Typography color="warning.light" role="status">
                         {view.notice}
                     </Typography>
                 )}
             </Paper>
-            {phase === "playing" ? (
-                <Button
-                    variant="contained"
-                    sx={{ position: "fixed", right: "calc(var(--right) + 8px)", top: "calc(var(--top) + 8px)" }}
-                    onClick={toggle}
-                >
-                    <span className="mouse-help">{view.group ? "Menu · Esc" : "Pausar · Esc"}</span>
-                    <span className="touch-help">{view.group ? "Menu" : "Pausar"}</span>
-                </Button>
-            ) : (
+            <Stack
+                direction="row"
+                alignItems="center"
+                spacing={1}
+                sx={{ position: "fixed", right: "calc(var(--right) + 8px)", top: "calc(var(--top) + 8px)" }}
+            >
+                {data && <Counters gameFloor={view.config.floor} playerLives={`${hp}/${max}`} playerGold={data.wallet.gold} />}
+                {phase === "playing" && (
+                    <Button variant="contained" size="small" onClick={toggle}>
+                        <span className="mouse-help">{view.group ? "Menu · Esc" : "Pausar · Esc"}</span>
+                        <span className="touch-help">{view.group ? "Menu" : "Pausar"}</span>
+                    </Button>
+                )}
+            </Stack>
+            {phase !== "playing" && (
                 <Stack
                     sx={{
                         position: "fixed",

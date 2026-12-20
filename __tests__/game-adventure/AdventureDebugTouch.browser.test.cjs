@@ -46,7 +46,7 @@ test("toque em tela baixa, teclado, pausa real e expiração independente dos NP
     await wait(p, () => !ec.panel)
     await p.setViewportSize({ width: 1366, height: 768 })
     await p.keyboard.press("i")
-    await p.locator('[data-slot="bag:0"]').click()
+    await require('./inventoryCanvas.cjs').zone(p,'bag:0').click()
     await click(p, "Equipar")
     await wait(p, () => ec.wallet.equipped.length === 1)
     await p.keyboard.press("Escape")
