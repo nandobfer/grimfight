@@ -193,7 +193,17 @@ it("moves both hooks and retracts fixed-scale links on successive pull tween upd
     ;(pull.config.onComplete as () => void)()
 })
 
-it.each(["target", "caster", "stop", "dispose"])("releases an engaged pair on %s", (reason) => {
+it("damages a frozen target without starting a pull", () => {
+    const { target, start, advance, tweens } = setup()
+    target.frozen = true
+    const hp = target.health
+    start()
+    advance(SILVIA_CHAIN_TRAVEL_MS)
+    expect(target.health).toBeLessThan(hp)
+    expect(tweens.some(t => t.config.targets === target && "x" in t.config)).toBe(false)
+})
+
+it.each(["target", "caster", "stop", "dispose", "freeze"])("releases an engaged pair on %s", (reason) => {
     const { caster, target, start, advance, sprites, scene, tweens } = setup()
     start()
     advance(SILVIA_CHAIN_TRAVEL_MS)
@@ -203,6 +213,7 @@ it.each(["target", "caster", "stop", "dispose"])("releases an engaged pair on %s
     ;(pull.config.onUpdate as (t: { progress: number }) => void)({ progress: 0.4 })
     expect(reset).toHaveBeenCalledWith(target.x, target.y)
     if (reason === "target") target.emit("died")
+    if (reason === "freeze") target.frozen = true
     if (reason === "caster") caster.emit("died")
     if (reason === "stop") (pull.config.onStop as () => void)()
     if (reason === "dispose") scene.disposeRoundResources()

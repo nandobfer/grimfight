@@ -84,7 +84,7 @@ O comportamento legado permanece como padrão. Classes existentes que criam anim
 
 ### Freezing Nova
 
-`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso de cada onda de Ymir. A escala acompanha o raio real em coordenadas de mundo, com centro fixo no lançamento. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato e `Freeze` administra a prisão compartilhada de `Frozen`, inclusive após a morte do conjurador. Cada congelamento da onda concede ao Ymir vivo um escudo imediato e um pulso de `MagicShieldFx` em sua posição atual, sem bloquear mana.
+`FreezingNovaFx` amostra o atlas radial registrado em `iceVisuals` pelo progresso de cada onda de Ymir. A escala acompanha o raio real em coordenadas de mundo, com centro fixo no lançamento. O sprite pertence a `perRoundFx` e usa `FxLifecycle`, sem corpo físico, luz própria ou relógio independente. `ColdHit` destaca o contato e `Freeze` administra a prisão compartilhada de `Frozen`, inclusive após a morte do conjurador. Enquanto Ymir estiver vivo, sua passiva concede escudo e cria um pulso de `MagicShieldFx` em sua posição atual a cada inimigo que ele congela, sem bloquear mana. O pulso pertence a `perRoundFx`.
 
 ### Feedback de proteção mágica
 
@@ -112,7 +112,9 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 ### FX Sprites And Area Effects
 `FxSprite` é a base dos efeitos animados. Ele se limpa quando a rodada volta a `idle` por meio de um listener de `gamestate` no EventBus que é removido no `destroy`, mesmo quando o efeito termina antes. Overlaps de área devem ser criados com `addOverlap`, que registra o collider em `colliders` para que seja destruído junto com o efeito; overlaps criados diretamente pela física ficam no mundo após o efeito sumir.
 
-`Blizzard` usa `addOverlap` para o time e para as invocações do alvo, aplica a cada inimigo atingido um `Dot` frio e um `Freeze` independentes, e tem expiração própria baseada na duração do dano configurada pelo conjurador, contada a partir da criação. A janela usa `combatDelta`, no mesmo relógio dos status em `Creature.selfUpdate`, inclusive na prorrogação. O fim da tempestade não depende dos efeitos aplicados nos alvos: ela termina mesmo sem atingir ninguém, devolve os colliders do mundo ao valor anterior e libera o channeling ou os locks do conjurador uma única vez. Como efeito persistente, continua ativa se o conjurador morrer até expirar ou a rodada terminar.
+`Blizzard` registra `addOverlap` no time adversário do conjurador e nos minions desse time, inclusive quando a tempestade começa sobre uma invocação. Cada tempestade acompanha separadamente os contatos de dano e de gelo: um clone que herdou seu `Freeze` ainda recebe o próprio `Dot` frio ao entrar, sem renovar o gelo. A casca acompanha linearmente a escala do alvo, inclusive no deslocamento vertical.
+
+A tempestade tem expiração própria baseada na duração do dano configurada pelo conjurador, contada a partir da criação. A janela usa `combatDelta`, no mesmo relógio dos status em `Creature.selfUpdate`, inclusive na prorrogação. O fim da tempestade não depende dos efeitos aplicados nos alvos: ela termina mesmo sem atingir ninguém, devolve os colliders do mundo ao valor anterior e libera o channeling ou os locks do conjurador uma única vez. Como efeito persistente, continua ativa se o conjurador morrer até expirar ou a rodada terminar.
 
 `iceVisuals` registra os atlas de `IceShard`, `ColdHit`, `Blizzard` e `Frozen`. O corpo do disparo comum e o do disparo ampliado do Reno são independentes do recorte visual. `ColdHit` sinaliza dano, sem aplicar condições. Os `Freeze` sobrepostos compartilham uma prisão por alvo, que acompanha posição, escala e profundidade após a física e é liberada com a última condição. A animação de formação não controla o tempo de congelamento. `IceSpike` continua usando sua folha legada.
 

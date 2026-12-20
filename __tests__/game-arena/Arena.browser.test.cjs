@@ -36,8 +36,9 @@ async function start(t, controlledPreset = -1, hasTouch = true, setup) {
             if (scene.arena.definition === arenas[controlledPreset]) scene.events.once("create", () => scene.sys.pause())
         })
         window.switchArena = (index, demo = false) =>
-            new Promise((resolve) => {
-                EventBus.once("game-ready", () => resolve(true))
+            new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(Error(`Arena ${index} did not restart`)), 15000)
+                EventBus.once("game-ready", () => { clearTimeout(timeout); resolve(true) })
                 scene.applyArena(arenas[index] ?? null, demo)
             })
     }, controlledPreset)
@@ -526,7 +527,9 @@ for (const touch of [false, true])
                 bench: team.bench.characters.map((c) => c.id),
             })
         })
-        await page.getByRole("button", { name: /Nova Masmorra/i }).click()
+        await page.getByRole('button', {name:'Jogar'}).click()
+        await page.getByRole('button', {name:'Torre Infinita'}).click()
+        await page.getByRole('button', {name:/Masmorra/i}).click()
         const ready = () =>
             page.waitForFunction(() => window.hud && !hud.disposed && !hud.motion && !hud.dirty && hud.zones.length > 1, null, { timeout: 90000 })
         await ready()
@@ -608,6 +611,160 @@ for (const touch of [false, true])
             await page.video().delete()
         }
     })
+
+for (const [width, height, touch] of [[1920,1080,false],[1280,720,false],[390,844,true],[844,390,true]]) {
+    test(`free drag and full board ${width}`, async t => {
+        const page = await start(t)
+        await page.setViewportSize({width,height})
+        await page.evaluate(() => scene.applyArenaTheme({theme:'frozen-cathedral',seed:42}))
+        await readyForInput(page)
+        const cdp = await page.context().newCDPSession(page)
+        const send = (type,...touchPoints) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        async function drag(from,to) {
+            if (touch) await send('touchStart',from)
+            else {
+                await page.mouse.move(from.x,from.y)
+                await page.mouse.down()
+            }
+            for(let i=1;i<=10;i++) {
+                const x=from.x+(to.x-from.x)*i/10, y=from.y+(to.y-from.y)*i/10
+                if(touch) await send('touchMove',{x,y})
+                else await page.mouse.move(x,y)
+            }
+            await settle(page)
+        }
+        const release = () => touch ? send('touchEnd') : page.mouse.up()
+        const shot = async name => {
+            if(process.env.ARENA_SHOTS) await page.screenshot({path:`${process.env.ARENA_SHOTS}/${name}-${width}.png`})
+        }
+        const from = await page.evaluate(()=>{
+            window.unit=scene.playerTeam.getChildren()[0]
+            window.writes=0
+            const save=scene.playerTeam.saveCurrentCharacters.bind(scene.playerTeam)
+            scene.playerTeam.saveCurrentCharacters=()=>{window.writes++;save()}
+            return scene.grid.worldToReact(unit.x,unit.y-8)
+        })
+        const outside = width>height ? {x:width*.82,y:height*.57} : {x:width*.45,y:height*.11}
+        await drag(from,outside)
+        await shot('free')
+        const check=()=>page.evaluate(()=>{
+            const aligned=[unit.levelBadge,unit.hud.healthBar,unit.hud.resourceBar].every(bar=>bar.elements.every(e=>
+                Math.abs(e.x-unit.x-bar.offsetX)<.01 && Math.abs(e.y-unit.y-bar.offsetY)<.01 && e.depth>unit.depth))
+            const p=scene.grid.worldToReact(unit.x,unit.y-8)
+            return {p,aligned,enabled:unit.body.enable,active:unit.dragSession.isActive,visible:unit.visible}
+        })
+        const during=await check()
+        for (const point of [{x:12,y:height/2},{x:width/2,y:24},{x:width/2,y:height-12},outside]) {
+            if (touch) await send('touchMove',point)
+            else await page.mouse.move(point.x,point.y)
+            await settle(page)
+            const {p,aligned}=await check()
+            assert.ok(aligned && Math.hypot(p.x-point.x,p.y-point.y)<3, JSON.stringify({p,point}))
+        }
+        await release()
+        await settle(page)
+        assert.deepEqual(await page.evaluate(()=>[writes,unit.x===unit.boardX,unit.y===unit.boardY,unit.body.enable]),[0,true,true,true])
+        await drag(from,outside)
+        if(touch) await send('touchMove',from)
+        else await page.mouse.move(from.x,from.y)
+        await release()
+        await settle(page)
+        assert.deepEqual(await page.evaluate(()=>[writes,unit.x===unit.boardX,unit.y===unit.boardY,unit.body.enable]),[0,true,true,true])
+        await page.evaluate(async()=>{
+            const {CharacterRegistry}=await import('/src/game/creature/CharacterRegistry.ts')
+            const team=scene.playerTeam
+            for(const name of ['jadis','grok','arthas','frank','nala']) {
+                if(team.isBoardFull()) break
+                team.add(CharacterRegistry.create(name,scene,`fill-${name}`))
+            }
+            scene.changePlayerGold(100)
+            if(innerWidth===844 || innerWidth===1280) bus.emit('toggle-bench')
+        })
+        await page.waitForFunction(()=>!scene.preparation.motion&&!scene.preparation.dirty)
+        const offer=await page.evaluate(()=>{
+            const h=scene.preparation,team=scene.playerTeam
+            const zone=h.zones.find(z=>z.source==='store'&&z.dto&&!team.bench.wouldLevelUp(z.dto.name,z.dto.level,z.dto.id).wouldLevelUp)
+            const {x,y,w,h:height}=zone.rect
+            const g=scene.grid, geo=g.geometry()
+            for(let row=geo.allowedRowStart;row<geo.rows;row++) for(let col=0;col<geo.cols;col++) {
+                if(team.getCreatureInCell(col,row)) continue
+                const center=g.cellToCenter(col,row)
+                return {from:{x:x+w/2,y:y+height/2},to:g.worldToReact(center.x,center.y),id:zone.dto.id,
+                    cost:team.store.items.find(o=>o.character===zone.dto).cost,full:team.isBoardFull()}
+            }
+        })
+        assert.ok(offer.full)
+        await drag(offer.from,offer.to)
+        await shot('redirect')
+        const hint=await page.evaluate(()=>scene.preparation.reserveHint?.visible)
+        await release()
+        await settle(page)
+        const result=await page.evaluate(id=>[scene.playerGold,!!scene.playerTeam.bench.getCharacter(id),scene.playerTeam.store.items.find(o=>o.character.id===id).sold],offer.id)
+        t.diagnostic(JSON.stringify({outside,during,hint,result}))
+        assert.deepEqual(result,[100-offer.cost,true,true])
+        assert.ok(hint)
+        assert.ok(Math.hypot(during.p.x-outside.x,during.p.y-outside.y)<3)
+        assert.ok(during.aligned && during.active && during.visible && !during.enabled)
+        assert.ok(await page.evaluate(()=>!scene.preparation.reserveHint))
+        if(width===390 || width===1920) {
+            const {start,goal,id}=await page.evaluate(()=>{
+                const u=scene.playerTeam.getChildren()[1],h=scene.preparation
+                const r=h.layout.guests[0]
+                return {start:scene.grid.worldToReact(u.x,u.y-8),goal:{x:r.x+r.w/2,y:r.y+r.h/2},id:u.id}
+            })
+            await drag(start,goal)
+            await release()
+            await settle(page)
+            assert.ok(await page.evaluate(id=>!!scene.playerTeam.bench.getCharacter(id),id))
+        }
+        const origin = await page.evaluate(()=>scene.grid.worldToReact(unit.boardX,unit.boardY-8))
+        await drag(origin,outside)
+        assert.ok((await check()).active)
+        await page.keyboard.press('Space')
+        await release()
+        assert.deepEqual(await page.evaluate(()=>[scene.state,unit.dragSession.isActive,unit.body.enable,unit.body.collideWorldBounds]),['fighting',false,true,true])
+    })
+}
+
+test("board drag follows the mouse across the open damage chart and rejects release there", async (t) => {
+    const page = await start(t, -1, false)
+    await readyForInput(page)
+    await page.getByRole("button", { name: "Expand damage chart" }).click()
+    const startPoint = await page.evaluate(() => {
+        const team = scene.playerTeam
+        const unit = team.getChildren()[0]
+        const save = team.saveCurrentCharacters.bind(team)
+        window.writes = 0
+        team.saveCurrentCharacters = () => { window.writes++; save() }
+        return { ...scene.grid.worldToReact(unit.x, unit.y - 8), id: unit.id, boardX: unit.boardX, boardY: unit.boardY }
+    })
+    await page.mouse.move(startPoint.x, startPoint.y)
+    await page.mouse.down()
+    await page.mouse.move(startPoint.x + 80, startPoint.y, { steps: 5 })
+    for (const tab of ["damage", "heal"]) {
+        const box = await page.locator(`button[value="${tab}"]`).boundingBox()
+        const x = box.x + box.width / 2, y = box.y + box.height / 2
+        await page.mouse.move(x, y, { steps: 6 })
+        await settle(page)
+        const state = await page.evaluate(({ id, x, y }) => {
+            const unit = scene.playerTeam.getById(id)
+            const aligned = [unit.levelBadge, unit.hud.healthBar, unit.hud.resourceBar].every(bar =>
+                bar.elements.every(e => Math.abs(e.x - unit.x - bar.offsetX) < 0.01 && Math.abs(e.y - unit.y - bar.offsetY) < 0.01))
+            return { ...scene.grid.worldToReact(unit.x, unit.y - 8), aligned, active: unit.dragSession.isActive,
+                target: scene.preparation.targetAt(x, y), tab: document.elementFromPoint(x, y)?.closest("button")?.value }
+        }, { id: startPoint.id, x, y })
+        assert.equal(state.tab, tab)
+        assert.equal(state.target, "block")
+        assert.ok(state.active && state.aligned)
+        assert.ok(Math.hypot(state.x - x, state.y - y) < 3, JSON.stringify({ x, y, state }))
+    }
+    await page.mouse.up()
+    await settle(page)
+    assert.deepEqual(await page.evaluate(id => {
+        const unit = scene.playerTeam.getById(id)
+        return [unit.x, unit.y, unit.boardX, unit.boardY, unit.dragSession.isActive, unit.body.enable, window.writes]
+    }, startPoint.id), [startPoint.boardX, startPoint.boardY, startPoint.boardX, startPoint.boardY, false, true, 0])
+})
 
 test("640×140: inspect and drag the fifth recruit by the head below the damage chart", async (t) => {
     const page = await start(t)
@@ -891,6 +1048,7 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
             return { x: unit.boardX, y: unit.boardY }
         })
         for (const viewport of [
+            { width: 1920, height: 1080 },
             { width: 1280, height: 720 },
             { width: 390, height: 844 },
             { width: 844, height: 390 },
@@ -908,7 +1066,7 @@ test(`${theme}: drag to the last cell at each size`, async (t) => {
                 return { from: grid.worldToReact(unit.boardX, unit.boardY - 8), to: grid.worldToReact(dest.x, dest.y - 8), target }
             })
             await page.waitForFunction(({ x, y }) => document.elementFromPoint(x, y) === scene.game.canvas, from, { timeout: 4000 })
-            const mobile = viewport.width !== 1280
+            const mobile = viewport.width < 1280
             if (mobile) {
                 await touch("touchStart", from)
                 for (let step = 1; step <= 10; step++) {

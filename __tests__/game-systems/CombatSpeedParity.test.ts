@@ -114,7 +114,7 @@ function runSequence(options: SequenceOptions): SequenceResult {
     const stormTarget = Object.assign(new FakeUnit(scene), { team: enemies })
     enemies.add(victim)
     const ally = new FakeUnit(scene)
-    Object.assign(caster, { abilityName: "Sequence", stopChanneling: () => undefined })
+    Object.assign(caster, { abilityName: "Sequence", getEnemyTeam: () => enemies, stopChanneling: () => undefined })
 
     new Dot({
         abilityName: "Sequence",

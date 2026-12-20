@@ -25,7 +25,15 @@ Quando uma condition que não está no topo expira, o valor atual se mantém; qu
 O tempo dos status effects é o tempo de combate (`CombatClock`), entregue por `Creature.selfUpdate`. `StatusEffect.update` primeiro executa o trabalho periódico (`advance`) referente à parte do quadro que ainda cabe na vida do efeito e só depois expira, então os pulsos que caem dentro da vida do efeito não se perdem num quadro que cruza o fim, e nenhum pulso acontece na expiração nem depois dela (o pulso devido exatamente no fim pertence a um efeito que já terminou). Dot e Hot pulsam na aplicação e a cada período completo, via `runPulses` (`StatusEffect`, sobre `periodicTickOffsets` de `src/game/tools/PeriodicTicks.ts`): cada pulso roda no seu instante dentro do quadro (`totalTimePassed` vale esse instante durante o pulso), o resto do quadro é guardado para o próximo e um quadro longo (velocidade alta) entrega todos os pulsos que cobre. Assim a quantidade de pulsos depende só do tempo simulado, não da taxa de quadros nem da velocidade. Se um pulso encerra o efeito (por exemplo, mata o alvo), os pulsos restantes do quadro são descartados, e `expire` é idempotente: os callbacks de expiração rodam uma única vez, seja qual for o caminho (tempo, morte ou destruição). `start` libera o efeito para expirar de novo quando ele é reaplicado.
 
 ### Freeze
-Opera como uma `Condition` estrutural, assinalando o modificador específico de `frozen` na criatura, o que, por padrão nos sistemas de core, interrompe sua capacidade de caminhar, atacar e acumular manas.
+`Freeze` é uma `Condition` estrutural que aplica `frozen` pelo `ConditionLedger`. A primeira aplicação interrompe a ação e fixa corpo e pose. Sobreposições compartilham a casca de gelo e só a última expiração libera a criatura. Dano, cura, escudo, morte e avanço dos status pelo relógio de combate continuam durante o gelo.
+
+Um projétil já disparado ainda pode atingir a vítima. `CreatureCombat.onHit` emite um único evento: `afterAttack` na ordem normal dos ouvintes ou, se o autor estiver congelado, `attack-impact` para resolver apenas o dano vinculado ao golpe, como o cone da Titanic Hydra. `gainMana` bloqueia o ganho do autor congelado. A vítima mantém sua regra normal de ganho de mana.
+
+Após uma aplicação ofensiva, `Freeze.onApply` emite `freeze-applied` no autor (`user`), com o alvo como argumento. Cada aplicação conta mesmo quando compartilha a prisão visual com outra. Chamar `start()` novamente na mesma instância ativa não repete o evento.
+
+`Freeze.inherit` preserva o autor e o contato da área sem emitir outro evento. Só o gelo é herdado. Se um pulso dividir o alvo durante a atualização dos status, `CreatureStatus.remainingAfterTick` desconta o quadro apenas das condições que ainda vão avançar no original: o clone começa a receber atualizações no quadro seguinte.
+
+Mana e energia ficam constantes, inclusive diante de drenagem e de ganhos externos. A criatura ainda recebe rage por dano, mas não pode gastá-la. A regeneração perdida não se acumula. O descongelamento não lança habilidades durante a limpeza de status.
 
 ### FireEmpowerment
 Status temporário usado por Melisandre para fortalecer aliados. Ao aplicar, ele aumenta a cadência e registra um gatilho de pós-ataque para causar dano de fogo calculado pela conjuradora e creditado ao aliado fortalecido.

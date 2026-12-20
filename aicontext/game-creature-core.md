@@ -2,6 +2,12 @@
 
 `Creature.control` é opcional. Na [Aventura](game-adventure.md) decide o movimento e o alvo, fornece o callback de impacto e autoriza conjuração antes de consumir mana. A Torre continua usando `newTarget`, `withTargetUpdate` e `landAttack` diretamente. Os dois modos passam por `selfUpdate` e pelo relógio de combate.
 
+## Interrupção por congelamento
+
+`Creature.frozen` coordena as transições. Na entrada, `CreatureAnimator` pausa a instância e remove os ouvintes do golpe pendente. O evento local `frozen` encerra preparações e deslocamentos vinculados à unidade. Cada operação libera suas próprias travas. O golpe interrompido perde o impacto e preserva bônus ainda não consumidos. Projéteis disparados, áreas e invocações já criadas seguem ativos.
+
+Durante o gelo, `selfUpdate` mantém morte, profundidade e status. Na retomada, `regenMana` verifica a barra cheia mesmo sem ganho adicional, respeitando vida, estado de combate, recurso e travas. Uma conjuração interrompida não devolve a mana gasta.
+
 ## Features
 
 ### Creature

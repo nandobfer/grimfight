@@ -163,7 +163,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
     dpsAttack() {
         super.landAttack()
 
-        if (this.clone) {
+        if (this.clone && !this.clone.frozen) {
             const clone = this.clone
             const life = this.invocation
             const { x, y } = clone.randomPointAround(false, true)
@@ -171,8 +171,11 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
             this.scene.perRoundFx.add(razor)
             const cancel = () => razor.destroy()
             life?.add(cancel)
+            let cancelled = false
             const timer = this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 800), () => {
+                if (cancelled) return
                 razor.off("destroy", stopPreparation)
+                clone.off("frozen", cancel)
                 life?.release(cancel)
                 // Death alone leaves the invocation and its prepared shot intact.
                 if (this.clone !== clone || !clone.target) {
@@ -188,10 +191,13 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
                 razor.fire(clone.target, x, y)
             })
             function stopPreparation() {
+                cancelled = true
+                clone.off("frozen", cancel)
                 timer.remove(false)
                 life?.release(cancel)
             }
             razor.once("destroy", stopPreparation)
+            clone.once("frozen", cancel)
         }
     }
 

@@ -72,6 +72,21 @@ function fight(baseAD = 80) {
 }
 
 describe("Prowler's Claw", () => {
+    it("discards both the running and queued strikes on freeze", () => {
+        const { holder, kill, jumps } = fight()
+        kill()
+        kill()
+        Object.assign(holder, { frozen: true })
+        holder.emit("frozen")
+        expect(jumps[0].stopped).toBe(true)
+        Object.assign(holder, { frozen: false })
+        jumps[0].land()
+        expect(holder.onHit).not.toHaveBeenCalled()
+        expect(jumps).toHaveLength(1)
+        kill()
+        expect(jumps).toHaveLength(2)
+    })
+
     it.each([[80, 104], [200, 260]])("scales AD from %i to %i and adds crit damage once per refresh", (base, expected) => {
         const { holder, refresh, kill, jumps } = fight(base)
         refresh()

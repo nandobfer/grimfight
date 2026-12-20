@@ -10,7 +10,7 @@ import { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-const novaDuration = 4000
+const novaDuration = 420
 const novaRadius = 260
 const freezeDuration = 1000
 const shieldRatio = 0.75
@@ -28,22 +28,26 @@ export class Ymir extends Character {
         super(scene, "ymir", id)
 
         this.on("damage-taken", this.tryFreezeAttacker, this)
-        this.once("destroy", () => this.off("damage-taken", this.tryFreezeAttacker, this))
+        this.on("freeze-applied", this.gainShieldOnFreeze, this)
+        this.once("destroy", () => {
+            this.off("damage-taken", this.tryFreezeAttacker, this)
+            this.off("freeze-applied", this.gainShieldOnFreeze, this)
+        })
     }
 
     static override describeAbility(sheet: CharacterSheet): string {
-        return `Passive: When attacked, has a 10% chance to freeze the attacker for 1 second.
-
-Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezing each enemy it reaches for ${freezeDuration / 1000} second. Immediately gains a shield that absorbs [success.main:${Math.round(
+        return `Passive: When attacked, has a 10% chance to freeze the attacker for ${freezeDuration / 1000} second. Whenever Ymir freezes an enemy, he immediately gains a shield that absorbs [success.main:${Math.round(
             sheet.abilityPower * shieldRatio
-        )}] [info.main:(${shieldRatio * 100}% AP)] for each enemy frozen by the wave.`
+        )}] [info.main:(${shieldRatio * 100}% AP)].
+
+Releases a freezing wave that expands around Ymir, freezing each enemy it reaches for ${freezeDuration / 1000} second.`
     }
 
     override castAbility(): boolean | void {
         // A lethal basic attack can still grant its victim mana after death.
         if (!this.active || this.health <= 0) return false
 
-        const cast = this.roundEffect().bindTo(this, ["died", "destroy"])
+        const cast = this.roundEffect().bindTo(this, ["died", "destroy", "frozen"])
         this.casting = true
         this.moveLocked = true
         this.stopMoving()
@@ -63,12 +67,11 @@ Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezi
 
     private releaseNova(): void {
         const { scene, x, y } = this
-        const enemies = scene.enemyTeam
-        const enemiesFrozen = new Set<Creature>()
+        const enemies = this.getEnemyTeam()
+        const enemiesFrozen = new WeakSet<Creature>()
         const lifetime = this.roundEffect()
         const wave = new FreezingNovaFx(scene, x, y, this.depth + 1)
         lifetime.add(() => wave.destroy())
-        lifetime.add(() => enemiesFrozen.clear())
 
         // Phaser retires completed/stopped counters itself. Only external teardown cancels a live one.
         const finish = () => lifetime.release(cancel).dispose()
@@ -81,7 +84,7 @@ Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezi
             from: 0,
             to: novaRadius,
             duration: novaDuration,
-            ease: "Sine.easeOut",
+            ease: "Cubic.easeOut",
             onUpdate: (tween: Phaser.Tweens.Tween) => {
                 if (lifetime.disposed) return
                 const radius = tween.getValue() as number
@@ -93,8 +96,7 @@ Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezi
 
                     const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
                     if (distance <= radius) {
-                        enemiesFrozen.add(enemy)
-                        this.freezeWithNova(scene, enemy)
+                        this.freezeWithNova(scene, enemy, enemiesFrozen)
                     }
                 }
             },
@@ -104,12 +106,17 @@ Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezi
         lifetime.add(cancel)
     }
 
-    private freezeWithNova(scene: Game, enemy: Creature): void {
-        new Freeze(enemy, this, freezeDuration).start()
+    private freezeWithNova(scene: Game, enemy: Creature, contacts: WeakSet<Creature>): void {
+        new Freeze(enemy, this, freezeDuration, contacts).start()
         scene.perRoundFx.add(new ColdHit(scene, enemy.x, enemy.y - 15).setDepth(enemy.depth + 3))
-        if (!this.active || this.health <= 0) return
+    }
 
-        scene.perRoundFx.add(new MagicShieldFx(scene, this.x, this.y, 0.4))
+    private gainShieldOnFreeze(target: Creature): void {
+        if (!target.active || !this.active || this.health <= 0 || this.scene.state !== "fighting") return
+        const enemies = this.getEnemyTeam()
+        if (!enemies.contains(target) && !enemies.minions?.contains(target)) return
+
+        this.scene.perRoundFx.add(new MagicShieldFx(this.scene, this.x, this.y, 0.4))
         this.gainShield(this.abilityPower * shieldRatio, { healer: this, source: this.abilityName })
     }
 
@@ -156,9 +163,8 @@ Releases a freezing wave that expands for ${novaDuration / 1000} seconds, freezi
     }
 
     tryFreezeAttacker(_damage: number, attacker: Creature) {
-        if (RNG.chance() <= 10) {
-            const freeze = new Freeze(attacker, this, 1000)
-            freeze.start()
+        if (RNG.chance() <= 10 && attacker.active) {
+            new Freeze(attacker, this, freezeDuration).start()
         }
     }
 }

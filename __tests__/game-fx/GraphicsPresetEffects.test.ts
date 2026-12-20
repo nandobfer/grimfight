@@ -109,6 +109,7 @@ describe("FX lights follow the preset budget", () => {
             y: 0,
             active: true,
             abilityName: "Blizzard",
+            getEnemyTeam: () => enemies,
             stopChanneling: vi.fn(),
             calculateDamage: (value: number) => ({ value, crit: false }),
         })

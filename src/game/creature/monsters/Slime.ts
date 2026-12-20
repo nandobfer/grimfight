@@ -1,4 +1,5 @@
 import { Creature } from "../Creature"
+import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { SlimeSplitSplashFx } from "../../fx/SlimeSplitSplashFx"
 import { feetLineOffset } from "../visual/FeetAnchor"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
@@ -220,6 +221,7 @@ export class Slime extends Monster {
 
         this.enterSplitSplashState()
         clone.enterSplitSplashState()
+        Freeze.inherit(this, clone)
     }
 
     private inheritEncounterStatsFrom(parent: Slime): void {
@@ -235,10 +237,6 @@ export class Slime extends Monster {
         this.health = splitHealth
         this.setActive(true)
         this.setVisible(true)
-        this.attackLocked = false
-        this.moveLocked = false
-        this.manaLocked = false
-        this.frozen = false
         this.body.enable = true
         this.body.stop()
         this.setScale(splitScale)
@@ -269,7 +267,7 @@ export class Slime extends Monster {
             this.moveLocked = false
             this.manaLocked = false
             this.canBeTargeted = true
-            this.idle()
+            if (!this.frozen) this.idle()
         })
     }
 

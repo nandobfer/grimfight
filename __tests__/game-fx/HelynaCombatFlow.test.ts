@@ -12,6 +12,7 @@ import { DruidMistFx } from "../../src/game/fx/DruidMistFx"
 import { RakeBiteFx } from "../../src/game/fx/RakeBiteFx"
 import { EventEmitter } from "node:events"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 
 it.each(["refresh", "state", "destroy"])("creates one mist, cancels transformation on %s", (end) => {
     const { hero, scene, frame } = natureArena()
@@ -146,6 +147,29 @@ it("renders the lethal first Rake tick once after the last enemy triggers idle",
     expect(events.listenerCount("render")).toBe(0)
     events.emit("render")
     expect(destroyed).toHaveBeenCalledOnce()
+})
+
+it.each(["front", "middle"] as const)("defers the timed return from %s until the update after both freezes expire", placement => {
+    const { hero, victim, frame } = natureArena()
+    vi.spyOn(hero, "getPlacement").mockReturnValue(placement)
+    hero.gainMana(hero.maxMana)
+    const animal = placement === "front" ? ["bear", "rage"] : ["cat", "energy"]
+    const resource = hero.getCurrentResourceValue()
+    const duration = HELYNA_TRANSFORMATION_DURATION_MS
+    const first = new Freeze(hero, victim, duration * 2)
+    const second = new Freeze(hero, victim, duration * 3)
+    first.start()
+    second.start()
+    for (let step = 1; step <= 3; step++) {
+        frame(duration)
+        expect([first.active, second.active]).toEqual([step < 2, step < 3])
+        expect([hero.druidForm, hero.resourceType]).toEqual(animal)
+        expect(hero.frozen).toBe(step < 3)
+        // Rage can still increase from damage received during the freeze.
+        if (hero.frozen && hero.resourceType === "energy") expect(hero.getCurrentResourceValue()).toBe(resource)
+    }
+    frame(0)
+    expect([hero.druidForm, hero.resourceType]).toEqual(["human", "mana"])
 })
 
 it("restores mana and scale after bear regeneration and timed return", () => {

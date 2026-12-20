@@ -19,10 +19,12 @@ export class CreatureHud {
     private readonly healthBar: ProgressBar
     private readonly resourceBar: ProgressBar
     private destroyed = false
+    private readonly normalDepth: number
 
     constructor(private readonly owner: Creature) {
         this.healthBar = new ProgressBar(owner, { color: HEALTH_BAR_COLOR, offsetY: -50, interpolateColor: true })
         this.resourceBar = new ProgressBar(owner, { color: RESOURCE_BAR_COLORS.mana, offsetY: -45 })
+        this.normalDepth = owner.depth + 10000
     }
 
     get isDestroyed() {
@@ -83,6 +85,14 @@ export class CreatureHud {
         if (this.destroyed) return
         this.healthBar.fadeOut()
         this.resourceBar.fadeOut()
+    }
+
+    /** Preserve the background, fill and shield stacking while crossing the courtyard. */
+    setDragDepth(depth: number | undefined) {
+        if (this.destroyed) return
+        for (const bar of [this.healthBar, this.resourceBar]) {
+            bar.elements.forEach((element, index) => element.setDepth((depth ?? this.normalDepth) + index))
+        }
     }
 
     updatePosition() {

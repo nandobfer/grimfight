@@ -38,6 +38,7 @@ export class SkeletonDrainer extends Skeleton {
     private coveredCastingFrame?: Phaser.Animations.AnimationFrame
 
     override preUpdate(time: number, delta: number) {
+        if (this.frozen) return
         const state = this.anims
         const previous = state.currentFrame
         // Only a release already drawn on the previous update can need recovery.
@@ -72,6 +73,7 @@ export class SkeletonDrainer extends Skeleton {
     }
 
     override newTarget() {
+        if (this.frozen) return
         if (!this.drains) return super.newTarget()
         // Reacquire for the next attack without turning away from the drain or playing idle.
         this.target = this.getClosestEnemy()
@@ -79,7 +81,7 @@ export class SkeletonDrainer extends Skeleton {
 
     private playDrainPose = () => {
         this.detachDrainPose()
-        if (!this.active || !this.drains) return
+        if (this.frozen || !this.active || !this.drains) return
         const key = creatureAnimationKey(this.getAnimationTextureName(), "casting", this.facing)
         this.play(key, true)
     }
@@ -102,7 +104,8 @@ export class SkeletonDrainer extends Skeleton {
         }
         const lifeDrain = new VitalDrainChannel(this.target, this)
 
-        new Dot({
+        const interrupt = () => drain.cancel()
+        const drain = new Dot({
             abilityName: this.abilityName,
             damageType: "dark",
             duration: 5000,
@@ -111,6 +114,7 @@ export class SkeletonDrainer extends Skeleton {
             tickRate: 750,
             user: this,
             onExpire: () => {
+                this.off("frozen", interrupt)
                 lifeDrain.destroy(true)
                 if (--this.drains > 0) return
                 this.detachDrainPose()
@@ -125,6 +129,8 @@ export class SkeletonDrainer extends Skeleton {
                     new SoulParticles(this.scene, lowestHealth.x, lowestHealth.y)
                 }
             },
-        }).start()
+        })
+        this.once("frozen", interrupt)
+        drain.start()
     }
 }

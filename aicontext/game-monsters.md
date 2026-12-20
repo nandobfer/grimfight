@@ -1,5 +1,9 @@
 # Game Monsters
 
+## Congelamento
+
+A divisão passiva de Slime preserva o congelamento do original. O gelo cancela a investida do Skeleton Assassin antes do golpe de chegada, interrompe o canal de Life Drain e descarta disparos de Demonic e Skeleton Cryomancer que ainda aguardavam lançamento. Os projéteis em voo continuam ativos.
+
 `EncounterPlan` recebe o teto de comuns da [arena](game-arena.md). `EnemyPlacement` distribui preferências e excedentes na zona inimiga sem sortear vagas. Chefes e invocações têm regras próprias.
 
 Quando o sorteio pede um grupo no teto e o orçamento comporta uma reserva, o planejamento inclui um candidato extra antes da correção de CR. Só o grupo final limitado é instanciado e recebe equipamentos. O roteiro de demonstração já inclui sua reserva e mantém o sorteio anterior.
@@ -39,6 +43,8 @@ A lista ponderada de esqueletos serve como fonte para summons que invocam varian
 O visual do skeleton usa o atlas do rig de criaturas. O atlas `monsters/skeleton-rig.{png,json}` é compartilhado por todas as instâncias. O esqueleto é leve e chacoalhante: postura ereta, passo curto e seco, uma estocada com o braço e um golpe de garra por cima. Os ataques mantêm o momento de impacto. A ação `casting` existe no atlas (poeira de osso), embora a habilidade não toque essa animação. O Slam continua sendo um tween de escala sobre o mesmo sprite, mas cresce sobre os pés: enquanto o tween roda, a criatura move a origem para que a linha dos pés do atlas fique parada e compensa o deslocamento do corpo, então posição, hitbox e momento do dano não mudam (`FeetAnchor`, `Creature.anchorScaleOnFeet`). O esqueleto guarda os tweens do Slam em andamento e os para ao ser destruído (por exemplo na limpeza do floor), o que devolve origem e corpo ao repouso antes de o sprite sair, sem callbacks depois disso. Os esqueletos invocados (por Zairon, com tint, e pelo Skeleton Necromancer) e os chefes usam o mesmo atlas, sem textura nem animação nova. Cada variante da família tem seu próprio atlas.
 
 ### Slime
+
+Após posicionar o clone, `Slime.split` transfere a ele cada congelamento ativo pelo tempo restante. Cada metade mantém sua própria casca e pode morrer ou descongelar independentemente. O fim do respingo restaura a seleção como alvo, mas só retoma a animação se a criatura já descongelou. Descongelar durante o respingo preserva as travas da divisão. Divisões recusadas não alteram os efeitos.
 
 Cada metade entra no estado de divisão após a resolução do spawn e emite um `SlimeSplitSplashFx` na própria linha dos pés e escala. O atlas fica fixo no piso, atrás da fileira, inclusive quando a profundidade do clone ainda não foi atualizada. Conclusão, interrupção, morte, reset ou fim da rodada descartam o sprite sem liberar travas de combate. `playBloom` usa o piso anterior ao crescimento e continua independente desses respingos.
 

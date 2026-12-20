@@ -544,6 +544,43 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(runState(reload().game)).toEqual(after)
     })
 
+    it("cancels board gestures before pausing the game", () => {
+        const { game, team } = loaded()
+        const unit = team.getChildren()[0]
+        const pause = vi.fn()
+        Object.assign(game, { game: { pause } })
+        game.onPause()
+        expect(unit.cancelPendingDrag).toHaveBeenCalledBefore(pause)
+    })
+
+    it("flushes a redirected purchase once and reloads the paid reserve copy", () => {
+        loadFixtureSave()
+        const { game, team } = createScene()
+        const [unit] = JSON.parse(fixture("characters"))
+        const count = team.maxBoardWith({ adding: { level: 1 } })
+        localData.set("characters", JSON.stringify(Array.from({ length: count }, (_, i) => ({ ...unit, id: `full-${i}`, level: 1, items: [] }))))
+        localData.set("bench", "[]")
+        game.loadRun()
+        const offer = team.store.items.find(o => !o.sold && o.character.name !== unit.name)!
+        const id = offer.character.id
+        const gold = game.playerGold
+        const from = writes.length
+        game.runPersistence.batch(() => {
+            team.bench.save()
+            team.store.save()
+            game.saveProgress()
+            expect(team.store.buy(id, { kind: "board", cell: cells[cells.length - 1] })).toBe(true)
+            expect(writes.length).toBe(from)
+        })
+        expect(writesPerKey(from)).toEqual({ bench: 1, store: 1, progress: 1 })
+        const resumed = reload()
+        expect(resumed.team.bench.characters).toMatchObject([{ id, items: [], boardX: 0, boardY: 0 }])
+        expect(resumed.team.store.items.find(o => o.character.id === id)?.sold).toBe(true)
+        expect(resumed.team.store.buy(id, { kind: "bench" })).toBe(false)
+        expect(resumed.game.playerGold).toBe(gold - offer.cost)
+        expect(runState(resumed.game).board).toEqual(runState(game).board)
+    })
+
     it("after a swap between the bench and the board", () => {
         const { game, team } = loaded()
         const occupant = team.getById("unit-nala")!

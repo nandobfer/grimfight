@@ -72,6 +72,14 @@ export class Skeleton extends Monster {
         this.casting = false
     }
 
+    protected override onFrozen(): void {
+        for (const tween of this.slamTweens) tween.pause()
+    }
+
+    protected override onThawed(): void {
+        for (const tween of this.slamTweens) tween.resume()
+    }
+
     override destroy(fromScene?: boolean): void {
         // Stopping runs `onStop` (origin and body back to rest) while the sprite still exists.
         for (const tween of [...this.slamTweens]) tween.stop()

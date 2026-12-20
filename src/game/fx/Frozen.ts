@@ -8,7 +8,7 @@ export class Frozen extends FxSprite {
     private readonly atlasScale: number
 
     constructor(scene: Game, x: number, y: number, target: Creature) {
-        super(scene, x, y - 15, iceVisuals.frozen.textureKey, 1, target)
+        super(scene, x, y, iceVisuals.frozen.textureKey, 1, target)
         this.atlasScale = this.scaleX
         this.syncTarget()
         // Arcade and forced moves can finish after preUpdate without emitting move.
@@ -25,7 +25,7 @@ export class Frozen extends FxSprite {
     }
 
     override followCharacter(target: Creature) {
-        this.setPosition(target.x, target.y - 15)
+        this.setPosition(target.x, target.y - 15 * target.scaleY)
         this.light?.setPosition(this.x, this.y)
     }
 
@@ -33,7 +33,7 @@ export class Frozen extends FxSprite {
         const target = this.target
         this.followCharacter(target)
         // Both rigs use a 64px logical frame. Ignore attack-specific draw margins.
-        this.setScale(this.atlasScale * target.scaleX ** 2 * 1.15, this.atlasScale * target.scaleY ** 2 * 1.25)
+        this.setScale(this.atlasScale * target.scaleX * 1.15, this.atlasScale * target.scaleY * 1.25)
         if (this.depth !== target.depth + 2) this.setDepth(target.depth + 2)
     }
 

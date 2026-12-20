@@ -66,6 +66,10 @@ export class Dranho extends Character {
 
     override landAttack(): void {}
 
+    protected override onFrozen(): void {
+        this.cleanupChannel()
+    }
+
     override withTargetUpdate(): void {
         if (!this.target?.active || !this.target.canBeTargeted) {
             this.cleanupChannel()
@@ -82,7 +86,7 @@ export class Dranho extends Character {
             const step = this.channel.advance(target, this.lastUpdateDelta, {
                 dealDamage: (channelTarget) => this.dealChannelDamage(channelTarget),
                 isCurrentTarget: (channelTarget) => this.target === channelTarget,
-                isCasterAlive: () => this.active && this.health > 0,
+                isCasterAlive: () => this.active && !this.frozen && this.health > 0,
             })
 
             if (step.status === "lost") {
@@ -93,7 +97,7 @@ export class Dranho extends Character {
                 return
             }
 
-            this.drawChannelFx(step.target)
+            if (!this.frozen) this.drawChannelFx(step.target)
             return
         }
 

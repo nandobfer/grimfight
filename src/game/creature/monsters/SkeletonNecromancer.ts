@@ -26,6 +26,7 @@ export class SkeletonNecromancer extends Skeleton {
     }
 
     override preUpdate(time: number, delta: number) {
+        if (this.frozen) return
         const previousFrame = this.anims.currentFrame
         super.preUpdate(time, delta)
         // Even a late entry into the last tick must render the release before recoil.
