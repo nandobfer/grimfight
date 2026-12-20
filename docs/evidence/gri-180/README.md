@@ -19,6 +19,20 @@ Em **Jogar → Aventura**, use Dark Dungeon, média, primeiro andar. Escolha Max
 - **Retorno:** o teste adiciona uma cópia de Titan’s Resolve à mochila do anfitrião, equipa pela interface e aplica golpes até o crescimento. Confere a escala nos dois clientes, inclusive após interromper o pedido antes da entrega e a resposta após a cobrança. Na primeira queda, restaura deliberadamente a escala local do convidado ao tamanho inicial para exigir a recuperação pela rede. Remover o item restaura o tamanho original em ambos.
 - **Vitest:** golpes reais verificam a perda de vida do atacante contra Bramble Vest com Night Edge e a do conjurador diante de Ionic Spark, com cobertura, sem cobertura e após remover a fonte.
 
+### Revisão 2 · Ionic Spark
+
+[Vídeo](ionic-spark.mp4) · [Medições da mesma execução](ionic-spark.json) · [Teste de navegador](../../../__tests__/game-adventure/AdventureEconomyIonicSpark.browser.test.cjs)
+
+No Chromium em Canvas, seed 42, o teste posiciona um esqueleto e um segundo Maximus do mesmo lado de uma porta fechada. O segundo Maximus serve de alvo para Slam. O portador de Ionic Spark fica do outro lado, dentro do alcance. O teste prepara a cópia na mochila, equipa e remove pela interface, bloqueia ataques básicos e movimento do esqueleto e aguarda a regeneração normal de mana. Cada Slam consumiu a barra cheia e tirou vida do alvo.
+
+| Slam | Situação do portador | PV perdidos pelo esqueleto | Número e impacto sobre o esqueleto |
+|---|---|---:|---|
+| 1 | Porta fechada | 0 | Nenhum |
+| 2 e 3 | Porta aberta com E | 15 por vez | 15 e um novo `LightningHit` renderizado por vez |
+| 4 | Porta aberta, item removido | 0 | Nenhum |
+
+Prova de cobertura: em uma execução separada, o navegador recebeu `publishCast(null)` no lugar de `publishCast(positions)`. Slam atingiu o alvo, mas o teste falhou na primeira conjuração com porta aberta por falta de dano no esqueleto. Com a publicação original, as quatro verificações passaram.
+
 ## Verificações
 
 Com a prévia Vite e a sinalização configuradas, execute a partir da raiz, com Chromium e Firefox do Playwright disponíveis:
