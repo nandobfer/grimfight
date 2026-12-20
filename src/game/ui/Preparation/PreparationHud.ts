@@ -1,3 +1,4 @@
+import { goldCoin } from "../GoldCoinVisual"
 import type { Game, GameState } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { groupsOf, type CharacterSelection } from "../../creature/character/CharacterSelection"
@@ -347,7 +348,7 @@ export class PreparationHud {
             inscription(this.fixtures, x + 8, y + l.reroll.h * 0.42, 14)
                 .setText(String(PAID_REROLL_COST))
                 .setColor(disabled ? "#ff846a" : "#ffde64")
-            this.fixtures.add(new Phaser.GameObjects.Image(s, x - 8, y + l.reroll.h * 0.42, "goldcoin").setDisplaySize(14, 14))
+            this.fixtures.add(goldCoin(s, x - 8, y + l.reroll.h * 0.42).setDisplaySize(14, 14))
         }
         if (this.bench) {
             this.zones.push({

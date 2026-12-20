@@ -2,11 +2,10 @@ import { EffectVisualDefinition, type EffectAnimationConfig } from "./EffectVisu
 
 interface Atlas {
     meta: { id: string; version: number; resolution: number; anchor: { x: number; y: number } }
-    clips: { play: { count: number; fps: number; loop: boolean } }
+    clips: { play: { count: number; fps: number; loop: boolean; phases: [string, number][] } }
     animations: { play: string[] }
 }
 export class JsonAtlasEffectVisualDefinition extends EffectVisualDefinition {
-    override readonly authoredTiming = true
     override readonly firstFrame: string
     constructor(
         readonly id: string,

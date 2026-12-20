@@ -89,3 +89,4 @@ Issues, balance notes, and PRs welcome. Please include:
 * Repro steps (what you did, what you expected, what happened)
 * Logs and screenshots/GIFs when relevant
 
+[Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.

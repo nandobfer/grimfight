@@ -1,3 +1,4 @@
+import { goldCoin } from "../GoldCoinVisual"
 import type { Game } from "../../scenes/Game"
 import type { CharacterDto } from "../../creature/character/Character"
 import { center, type PlaceRect } from "../../systems/Arena/ArenaPreparationLayout"
@@ -38,7 +39,7 @@ class Guest {
     readonly sprite?: PreparationCharacterSprite
     private name: Phaser.GameObjects.Text
     private sub: Phaser.GameObjects.Text
-    private coin: Phaser.GameObjects.Image
+    private coin: Phaser.GameObjects.Sprite
     private readonly highlight?: StoreOfferHighlightVisual
     readonly details?: StoreDetailsButton
     private shadow?: Phaser.GameObjects.Ellipse
@@ -71,7 +72,7 @@ class Guest {
         }
         this.name = inscription(this.root, 0, 6, 12)
         this.sub = inscription(this.root, 0, 18, 11)
-        this.coin = new Phaser.GameObjects.Image(scene, -8, 18, "goldcoin").setDisplaySize(10, 10)
+        this.coin = goldCoin(scene, -8, 18).setDisplaySize(10, 10)
         this.root.add(this.coin)
     }
     position(rect: PlaceRect, settle: boolean) {

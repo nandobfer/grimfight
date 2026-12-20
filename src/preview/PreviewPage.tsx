@@ -126,11 +126,11 @@ function SelectedAssetPreview({ asset }: { asset: PreviewAsset }) {
     return (
         <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", p: { xs: 2, md: 4 }, gap: 2 }}>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between">
-                <Box>
-                    <Typography variant="h4" sx={{ lineHeight: 1.05 }}>
+                <Box sx={{ display: 'block', minWidth: 0, maxWidth: '100%' }}>
+                    <Typography variant="h4" sx={{ lineHeight: 1.05, overflowWrap: 'anywhere' }}>
                         {asset.name}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="text.secondary" noWrap>
                         {asset.path}
                     </Typography>
                 </Box>
@@ -143,6 +143,7 @@ function SelectedAssetPreview({ asset }: { asset: PreviewAsset }) {
                 sx={{
                     flex: 1,
                     minHeight: 360,
+                    ...(asset.type === 'fx' && { position: 'relative', '& > div': {position:'absolute', inset:0} }),
                     border: "1px solid rgba(148, 163, 184, 0.22)",
                     borderRadius: 3,
                     overflow: "hidden",

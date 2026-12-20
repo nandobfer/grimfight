@@ -46,3 +46,5 @@ At each original teleport emission point, `replayTeleportSmoke` preserves the Ph
 The performance monitor reports the effective preset, dynamic lights in use, objects with post FX, particle emitters and alive particles (see `game-performance-monitor.md`). The evidence script and results are in `docs/evidence/gri-25/` and `docs/performance-monitoring.md` (section 8).
 
 Pending: the 144 FPS target in combat and preparation, for every preset, was not measured on a real GPU with a 144 Hz display. The recorded runs used software rendering (SwiftShader WebGL and Canvas) on a shared host. The pause-menu selector layout was only checked in the headless 1280×900 viewport. Mobile widths (360 px, 390 px) were not inspected.
+
+Night Edge e Sniper usam o atlas de variantes `threshold-smoke`. O emissor sorteia o quadro antes da duração, da velocidade e do ângulo, respeitando a reserva compartilhada com Shadow Step.

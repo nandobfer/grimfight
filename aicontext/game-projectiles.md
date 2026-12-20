@@ -84,9 +84,8 @@ Cada classe de projétil ou FX usa uma chave de animação própria. O voo de `H
 Projéteis transferem a responsabilidade do cálculo final e da emissão de acerto para o atirador original através da chamada a `owner.onAttackLand(damageType, target)`. A emissão de acerto deve acontecer uma única vez por impacto, porque `onAttackLand` já executa o fluxo de `onHit` do atirador. Acertos em paredes desencadeiam efeitos visuais de parede através da cena.
 
 ### Registered Visuals
-Projéteis podem optar pelo sistema de visual registrado usando `EffectVisualRegistry`. Esse caminho é pensado para spritesheets SVG de `docs/svg-fx.md`: o preload acontece pelo registry, a animação percorre a linha de frames registrada e o construtor base permite desativar o `flipX` legado para preservar projéteis desenhados apontando para a direita.
+`EffectVisualRegistry` carrega os atlas PNG + JSON do FX Rig. Cada animação respeita o clipe e a origem de seu atlas.
 
-O comportamento legado permanece como padrão. Classes existentes que criam animações manualmente ou usam imagens estáticas não precisam migrar até que seus assets sejam substituídos por SVGs padronizados.
 
 ### Freezing Nova
 
@@ -101,11 +100,9 @@ Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam
 
 `Fireball` aceita uma escala visual por instância. Ela multiplica a escala do atlas antes de `applyFireBounds`, mantendo o corpo centrado no núcleo e com dimensões mundiais constantes. Banguela usa uma escala menor nos dois disparos; os demais consumidores mantêm a escala original.
 
-`FireTextures.ts` descreve as sequências históricas CraftPix. Com a retirada das tochas fixas e a migração do último consumidor, `fx-torch` saiu da pré-carga. Banguela usa `fireVisuals.flamingOrb` na preparação sem física. O projétil oculto fornece a luz opcional e assume o voo na mesma âncora quando o timer autoriza o lançamento.
+Banguela usa `fireVisuals.flamingOrb` na preparação sem física. O projétil oculto fornece a luz opcional e assume o voo na mesma âncora quando o timer autoriza o lançamento.
 
-Os frames originais ficam em `assets-src/` e nunca entram no bundle nem na carga do jogo. `pnpm atlas:fire` (`scripts/build-fire-atlases.ts`, com sharp) reduz cada frame inteiro, apara a transparência, junta frames idênticos, empacota uma página por sequência em `public/assets/particles/fire/` e falha se a soma RGBA das páginas passar do orçamento definido em `scripts/fire-atlas/budget.ts`. `pnpm atlas:fire --check` confere se os arquivos commitados batem com o gerador. Detalhes em `docs/fire-atlases.md`.
-
-No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; para outra escala aparente use `FireEffect.setApparentScale`. O recorte guarda o tamanho original. `Projectile` e `FxSprite` usam o primeiro frame do visual registrado quando o construtor não informa um, para o corpo não nascer com o tamanho da página inteira.
+`Projectile` e `FxSprite` usam o primeiro quadro registrado para o corpo nascer com o tamanho correto.
 
 ### Types Of Projectiles
 *   **Linear:** Disparos de linha reta (`Arrow`, `Fireball`, `IceShard`, etc.) voam até o alvo ou limite. Variam majoritariamente em velocidade, animação, tipo de dano e iluminação.

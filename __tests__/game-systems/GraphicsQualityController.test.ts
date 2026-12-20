@@ -13,7 +13,6 @@ const { LightBudget } = await import("../../src/game/systems/Graphics/LightBudge
 const { GraphicsQualityController, GRAPHICS_PRESET_EVENT, GET_GRAPHICS_PRESET_EVENT, UI_GRAPHICS_PRESET_EVENT } =
     await import("../../src/game/systems/Graphics/GraphicsQualityController")
 const { acquireDynamicLight, releaseDynamicLight, graphicsProfileOf } = await import("../../src/game/systems/Graphics/SceneGraphics")
-const { FireEffect } = await import("../../src/game/fx/FireEffect")
 const { NpcGlow } = await import("../../src/game/fx/NpcGlow")
 const { ParticleBurstPool } = await import("../../src/game/fx/ParticleBurstPool")
 const { FollowingLight } = await import("../../src/game/fx/FollowingLight")
@@ -241,23 +240,6 @@ describe("SceneGraphics without a controller", () => {
         const scene = new FakeScene()
         ;(scene as unknown as { graphicsQuality: unknown }).graphicsQuality = { profile: GRAPHICS_PROFILES.low }
         expect(graphicsProfileOf(scene)).toBe(GRAPHICS_PROFILES.high)
-    })
-})
-
-describe("historical CraftPix FireEffect", () => {
-    it("keeps its own light and tween until destroyed", () => {
-        const scene = new FakeScene()
-        const { controller } = createController(scene, { preset: "high" })
-        const orb = new FireEffect(scene as never, 0, 0)
-        for (const preset of GRAPHICS_PRESETS) {
-            controller.setPreset(preset)
-            expect(scene.lights.active.size).toBe(1)
-            expect(scene.tweens.active.size).toBe(1)
-            expect(scene.time.pending).toBe(0)
-        }
-        orb.destroy()
-        expect(scene.lights.active.size).toBe(0)
-        expect(scene.tweens.active.size).toBe(0)
     })
 })
 
@@ -535,7 +517,7 @@ describe("shared particle bursts", () => {
 
 describe("dynamic lights go through the budget", () => {
     const root = join(process.cwd(), "src")
-    const allowed = new Set(["game/systems/Graphics/SceneGraphics.ts", "game/fx/FireEffect.ts", "game/scenes/Game.ts"])
+    const allowed = new Set(["game/systems/Graphics/SceneGraphics.ts", "game/scenes/Game.ts"])
 
     function walk(dir: string): string[] {
         return readdirSync(dir).flatMap((entry) => {

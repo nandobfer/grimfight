@@ -9,12 +9,12 @@ const assetRoots = {
     creatures: "public/assets/spritesheets/characters",
     monsters: "public/assets/spritesheets/monsters",
     portraits: "public/assets/portraits",
-    fx: "public/assets/particles",
+    fx: "public/assets/particles/rig",
 }
 
 const extensions = {
     portraits: new Set([".webp", ".png", ".jpg", ".jpeg", ".svg"]),
-    fx: new Set([".svg"]),
+    fx: new Set([".json"]),
 }
 
 function toAssetUrl(filePath) {
@@ -101,6 +101,14 @@ function collectAssets(kind) {
             if (!extensions[kind].has(extension)) return undefined
 
             const name = path.basename(entry.name, path.extname(entry.name))
+            if (kind === 'fx') {
+                const file = path.join(root, entry.name)
+                const image = path.join(root, `${name}.png`)
+                const data = readCreatureAtlas(file)
+                if (!fs.existsSync(image) || data?.meta?.id !== name || !data.clips?.play || !data.animations.play?.every(frame=>data.frames[frame])) throw Error(`Invalid FX pair: ${name}`)
+                const texture = toAssetUrl(image)
+                return { name, label:name, path:texture, atlas:{texture,json:toAssetUrl(file)} }
+            }
             return {
                 name,
                 label: name,

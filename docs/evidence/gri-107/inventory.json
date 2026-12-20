@@ -930,7 +930,14 @@
       "json": 5248,
       "w": 1790,
       "h": 164
+    },
+    "threshold-smoke": {
+      "rgba": 872160,
+      "png": 335104,
+      "json": 2818,
+      "w": 460,
+      "h": 474
     }
   },
-  "runtimeRgba": 72436968
+  "runtimeRgba": 73309128
 }

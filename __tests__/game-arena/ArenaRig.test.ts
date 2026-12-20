@@ -6,8 +6,6 @@ import { arenas, classic } from "../../src/game/systems/Arena/ArenaPresets"
 import { GRAPHICS_PRESETS, resolveGraphicsProfile } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { ArenaGeometry } from "../../src/game/systems/Arena/ArenaGeometry"
 import { initialAppearance, themes } from "../../src/game/systems/Arena/ArenaThemeRegistry"
-import { FireEffect } from "../../src/game/fx/FireEffect"
-vi.mock("../../src/game/fx/FireEffect", () => ({ FireEffect: vi.fn() }))
 vi.mock("../../src/game/systems/Arena/ArenaRenderer", () => ({ renderArena: () => ({ destroy: vi.fn() }) }))
 it("creates only atmospheric sprites across swaps, profile switches and restarts", () => {
     const extra = vi.fn()
@@ -51,7 +49,6 @@ it("creates only atmospheric sprites across swaps, profile switches and restarts
         rig.dispose()
         expect(live.size).toBe(0)
         expect(extra).not.toHaveBeenCalled()
-        expect(FireEffect).not.toHaveBeenCalled()
     }
 })
 it("retains the last room on failure, frees textures on swap and dispose", () => {

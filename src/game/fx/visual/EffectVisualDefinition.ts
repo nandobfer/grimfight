@@ -11,7 +11,6 @@ export interface EffectAnimationConfig {
 export abstract class EffectVisualDefinition {
     abstract readonly textureKey: string
     readonly firstFrame?: string
-    readonly authoredTiming: boolean = false
 
     abstract preload(scene: Phaser.Scene): void
 

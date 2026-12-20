@@ -1,3 +1,4 @@
+import { coin } from "../ui/CounterAssets"
 import { themes } from '../systems/Arena/ArenaThemeRegistry'
 import { Scene } from "phaser"
 import { EventBus } from "../tools/EventBus"
@@ -40,7 +41,6 @@ export class Preloader extends Scene {
         MonsterRegistry.preloadVisuals(this)
         this.loadExtraSprites()
         EffectVisualRegistry.preload(this)
-        this.loadParticles()
         this.loadItems()
     }
 
@@ -49,25 +49,12 @@ export class Preloader extends Scene {
     }
 
     loadExtraSprites() {
-        this.load.spritesheet("goldcoin", `gold.png`, { frameWidth: 60, frameHeight: 64 })
+        if (!this.textures.exists(coin.key)) this.load.spritesheet(coin.key, versionRuntimeAsset(coin.path), { frameWidth: coin.size, frameHeight: coin.size })
     }
 
     loadItems() {
         for (const entry of ItemRegistry.entries()) {
             this.load.image(`item-${entry}`, itemPath(entry))
         }
-    }
-
-    loadParticles() {
-        this.load.image("blood", "particles/blood.png")
-
-        this.textures.exists("parry") ||
-            (() => {
-                const g = this.add.graphics()
-                g.fillStyle(0xffff00, 1)
-                g.fillRect(0, 0, 50, 16)
-                g.generateTexture("parry", 50, 16)
-                g.destroy()
-            })()
     }
 }

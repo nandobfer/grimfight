@@ -23,7 +23,6 @@ interface BurstScene {
 }
 
 function burstStyle(scene: BurstScene, style: ParticleBurstStyle): ParticleBurstStyleConfig {
-    if (style === "smoke") return smokeBurst
     const visual = physicalImpactVisuals[style]
     const { names, meta } = visual.atlas(scene.textures)
     // Keep random frame selection on the emitter; it precedes the speed and angle rolls.
@@ -32,13 +31,17 @@ function burstStyle(scene: BurstScene, style: ParticleBurstStyle): ParticleBurst
         texture: visual.textureKey,
         config: {
             frame: names,
-            lifespan: 600,
-            speed: { min: 30, max: 80 },
+            ...(style === "smoke"
+                ? smokeBurst
+                : {
+                      lifespan: 600,
+                      speed: { min: 30, max: 80 },
+                      emitCallback(particle: Phaser.GameObjects.Particles.Particle) {
+                          particle.rotation = Math.atan2(particle.velocityY, particle.velocityX)
+                          particle.angle = (particle.rotation * 180) / Math.PI
+                      },
+                  }),
             scale: { start: 1 / meta.resolution, end: 0 },
-            emitCallback(particle: Phaser.GameObjects.Particles.Particle) {
-                particle.rotation = Math.atan2(particle.velocityY, particle.velocityX)
-                particle.angle = (particle.rotation * 180) / Math.PI
-            },
         },
     }
 }
