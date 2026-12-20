@@ -8,8 +8,20 @@ import { GRAPHICS_PROFILES, GraphicsProfile } from "./GraphicsQuality"
 import { GraphicsQualityController } from "./GraphicsQualityController"
 
 type LightLike = Phaser.GameObjects.Light
+export interface VisualEmitter {
+    emitLight(sprite: Phaser.GameObjects.Sprite, params: import("../../fx/FxSprite").LightParams, elapsed?: number): void
+    emissionOf(sprite: Phaser.GameObjects.Sprite): {params: import("../../fx/FxSprite").LightParams; elapsed: number} | undefined
+}
+export function delegateLight(sprite: Phaser.GameObjects.Sprite, params: import("../../fx/FxSprite").LightParams) {
+    if (!sprite.scene || !("visualEmitter" in sprite.scene)) return false
+    const controller = (sprite.scene as GraphicsAwareScene).visualEmitter
+    if (!controller) return false
+    controller.emitLight(sprite, params)
+    return true
+}
 
 export interface GraphicsAwareScene {
+    visualEmitter?: VisualEmitter
     graphicsQuality?: GraphicsQualityController<LightLike>
     lights?: {
         addLight(x: number, y: number, radius: number, color: number, intensity: number): LightLike
@@ -41,7 +53,7 @@ export function acquireDynamicLight(
     radius: number,
     color: number,
     intensity: number,
-    onRevoked?: () => void
+    onRevoked?: () => void,
 ): LightLike | undefined {
     const target = asGraphicsScene(scene)
     if (!target) return undefined

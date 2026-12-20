@@ -1,3 +1,4 @@
+import {explosionLight} from "./FireLights"
 import type { Creature } from "../creature/Creature"
 import { combatDelta } from "../systems/CombatClock"
 import { FxSprite } from "./FxSprite"
@@ -18,18 +19,7 @@ export class Explosion extends FxSprite {
         super(caster.scene, x, y, fireVisuals.explosion.textureKey, 1)
         this.target = target
         applyFireBounds(this, explosionBounds)
-        this.addLightEffect({
-            color: 0xff6600,
-            intensity: 3,
-            radius: 300,
-            duration: 300,
-            minIntensity: 1,
-            maxIntensity: 10,
-            maxRadius: 300,
-            minRadius: 120,
-            repeat: 0,
-            yoyo: true,
-        })
+        this.addLightEffect(explosionLight)
         const hit: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_, object) => {
             const enemy = object as Creature
             if (caster.control && !caster.control.clearLine({x,y}, enemy)) return

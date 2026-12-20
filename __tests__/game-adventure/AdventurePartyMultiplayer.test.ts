@@ -8,6 +8,7 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 }))
 import { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import { fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { AdventureRecruitment } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
 import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
@@ -126,4 +127,65 @@ it("um evento de morte atrasado não afeta o novo índice de ator", () => {
     expect(fresh.active).toBe(true)
     events.receive({ action: "death", index: 1, seq: 2 })
     expect(fresh.active).toBe(false)
+})
+
+it("replica a emissão e a fase do impacto visível, sem iluminar o sprite comum", () => {
+    const hit = Object.setPrototypeOf(
+        {
+            active: true,
+            visible: true,
+            cameraFilter: 0,
+            texture: { key: fireVisuals.firehit.textureKey },
+            frame: { name: "contact" },
+            x: 15,
+            y: 26,
+            rotation: 0,
+            scaleX: 1,
+            scaleY: 1,
+            depth: 1,
+            originX: 0.5,
+            originY: 0.5,
+            alpha: 1,
+        },
+        runtime.GameObjects.Sprite.prototype,
+    )
+    const plain = Object.setPrototypeOf({ ...hit, texture: { key: "arrow" } }, runtime.GameObjects.Sprite.prototype)
+    const params = { color: 0xff6600, radius: 100, intensity: 2, duration: 310 }
+    const light = { params, elapsed: 87 }
+    const host = {
+        camera: { id: 1 },
+        perRoundFx: { getChildren: () => [hit, plain] },
+        visualEmitter: { emissionOf: (o: unknown) => (o === hit ? light : undefined) },
+    }
+    const emitLight = vi.fn()
+    const sprite = () => ({
+        setFrame: vi.fn().mockReturnThis(),
+        setRotation: vi.fn().mockReturnThis(),
+        setScale: vi.fn().mockReturnThis(),
+        setFlip: vi.fn().mockReturnThis(),
+        setOrigin: vi.fn().mockReturnThis(),
+        setDepth: vi.fn().mockReturnThis(),
+        setAlpha: vi.fn().mockReturnThis(),
+        destroy: vi.fn(),
+    })
+    const guest = {
+        visualEmitter: { emitLight },
+        add: { sprite: vi.fn(sprite) },
+        textures: { exists: () => true, get: () => ({ has: () => true }) },
+    }
+    const events = (game: unknown) => new AdventureCombatEvents(game as never, { host: false } as never, [], new Map(), vi.fn())
+    const source = events(host),
+        receiver = events(guest)
+    const sync = () => receiver.apply(JSON.parse(JSON.stringify(source.capture())))
+    sync()
+    const remote = guest.add.sprite.mock.results[0].value
+    expect(emitLight).toHaveBeenCalledExactlyOnceWith(remote, params, light.elapsed)
+    light.elapsed += 50
+    sync()
+    expect(emitLight).toHaveBeenLastCalledWith(remote, params, light.elapsed)
+    expect(guest.add.sprite).toHaveBeenCalledTimes(2)
+    hit.cameraFilter = 1
+    sync()
+    expect(remote.destroy).toHaveBeenCalledOnce()
+    expect(emitLight).toHaveBeenCalledTimes(2)
 })

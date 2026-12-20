@@ -1,5 +1,11 @@
 # Arena Rig — autoria e integração
 
+## Relevo para masmorras
+
+O contrato `Relief` de `scripts/arena-rig/normals.ts` recebe o identificador, as coordenadas locais normalizadas e a cobertura alfa da peça. Descreva a altura pelos contornos do material. Preserve juntas e ferragens ao girar ou animar uma peça. Na Dark Dungeon, `normals.ts` compartilha as travessas da porta com `adventure.ts`. A altura de desgaste e fissuras segue a cobertura dos decalques. Cor e sombra pintada não entram no cálculo.
+
+Exporte com `normalPage` a partir do PNG e JSON já empacotados. A diferença horizontal aponta para a direita e a vertical usa o eixo Y do Light2D, positivo para cima. A amostragem termina na borda de cada quadro. Grave `<id>-normal.png` na mesma página lógica, registre o tamanho no inventário, inclua o arquivo em `vite/pwaInventory.mjs` e `scripts/check-asset-inventory.ts` e carregue a imagem versionada na Aventura. Valide com `pnpm atlas:arenas --check` e `pnpm test DungeonNormals`.
+
 ## Pátio de preparação
 
 `pnpm exec node assets-src/arenas/shared/preparation.ts` gera `public/assets/ui/courtyard.png`. Acrescente `--check` para comparar a folha. Ela reúne os quadros do estandarte, a oscilação do sino, barris, mercadorias e a placa de navegação. O `Preloader` carrega a folha uma vez. `ArenaPreparationComposition` recorta lajes, fraturas, desgaste e paredes do tema atual para formar o piso e os degraus fora da grade. A textura adicional é descartada ao sair da preparação, mudar de tema ou redimensionar.

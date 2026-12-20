@@ -4,17 +4,17 @@ const fs = require("node:fs")
 const { party, click } = require("./economyBrowser.cjs")
 process.env.EXPEDITION_PREVIEW = "1"
 
-test('acesso ao portão lateral após troca de andar', async t=>{
-    process.env.DUNGEON_SEED='182'
-    const [p]=await party(t,'gate')
+test("acesso ao portão lateral após troca de andar", async (t) => {
+    process.env.DUNGEON_SEED = "182"
+    const [p] = await party(t, "gate")
     delete process.env.DUNGEON_SEED
-    await click(p,/Grupo completo/i)
-    p.once('dialog',d=>d.accept('2'))
-    await click(p,/Andar…/i)
-    await p.waitForFunction(()=>s.floor===2&&s.combatClock.nowMs>500)
-    await click(p,/Antessala/i)
-    t.diagnostic(JSON.stringify(await p.evaluate(()=>[h.x,h.y,s.expedition.gate.bounds,s.formation.recruit.bounds])))
-    await p.waitForFunction(()=>s.geometry.interaction.near?.bounds.gate)
+    await click(p, /Grupo completo/i)
+    p.once("dialog", (d) => d.accept("2"))
+    await click(p, /Andar…/i)
+    await p.waitForFunction(() => s.floor === 2 && s.combatClock.nowMs > 500)
+    await click(p, /Antessala/i)
+    t.diagnostic(JSON.stringify(await p.evaluate(() => [h.x, h.y, s.expedition.gate.bounds, s.formation.recruit.bounds])))
+    await p.waitForFunction(() => s.geometry.interaction.near?.bounds.gate)
 })
 test("estabilidade em trocas repetidas de andar", async (t) => {
     const [p] = await party(t, "depth")
@@ -51,6 +51,12 @@ test("estabilidade em trocas repetidas de andar", async (t) => {
                 enemies: s.enemyTeam.countActive(),
                 children: s.children.length,
                 textures: s.textures.getTextureKeys().length,
+                lights: s.lights.lights.length,
+                masks: s.lighting.pipeline?.atlas?.slots.size ?? 0,
+                atlases: s.textures.getTextureKeys().filter((k) => k === "dungeon-shadow").length,
+                restoreListeners: s.game.renderer.listenerCount("restorewebgl"),
+                postUpdate: s.events.listenerCount("postupdate"),
+                chunks: s.rig.chunks.size,
                 updates: s.events.listenerCount("update"),
                 heap: performance.memory?.usedJSHeapSize,
                 renderer: s.game.renderer.gl ? "webgl" : "canvas",
@@ -61,6 +67,15 @@ test("estabilidade em trocas repetidas de andar", async (t) => {
         })
         t.diagnostic(JSON.stringify(state))
         samples.push(state)
+        assert.ok(state.chunks <= 16)
+        assert.equal(state.postUpdate, samples[0].postUpdate)
+        assert.equal(state.lights, samples[0].lights)
+        assert.equal(state.masks, samples[0].masks)
+        assert.equal(state.restoreListeners, samples[0].restoreListeners)
+        if (process.env.WEBGL && ["high", "normal"].includes(process.env.PRESET)) {
+            assert.equal(state.atlases, 1)
+            assert.ok(state.masks > 0 && state.lights > 0)
+        }
         assert.equal(state.level, floor + 1)
         assert.equal(state.companions, 5)
         assert.ok(Number.isFinite(state.max) && state.max > 0)

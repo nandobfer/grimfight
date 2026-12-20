@@ -30,6 +30,7 @@ export function runtimePaths(version) {
     for (const { id } of [...themes, { id: "dark-dungeon-adventure" }]) {
         add(`arenas/${id}.png`)
         add(`arenas/${id}.json`)
+        if(id==='dark-dungeon'||id==='dark-dungeon-adventure')add(`arenas/${id}-normal.png`)
     }
     for (const { id } of themes) for (const size of arenas) add(previewPath(id, size.id))
     add("ui/courtyard.png")

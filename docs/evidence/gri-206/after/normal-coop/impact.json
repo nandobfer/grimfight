@@ -1,0 +1,36 @@
+[
+  {
+    "params": {
+      "color": 16737792,
+      "intensity": 1,
+      "radius": 150,
+      "duration": 300,
+      "maxIntensity": 4,
+      "minIntensity": 3,
+      "maxRadius": 120,
+      "minRadius": 80
+    },
+    "elapsed": 16.666666666666657,
+    "x": 492,
+    "y": 1952,
+    "radius": 80.12345679012346,
+    "intensity": 3.003086419753086
+  },
+  {
+    "params": {
+      "color": 16737792,
+      "intensity": 1,
+      "radius": 150,
+      "duration": 300,
+      "maxIntensity": 4,
+      "minIntensity": 3,
+      "maxRadius": 120,
+      "minRadius": 80
+    },
+    "elapsed": 50.00000000000006,
+    "x": 492,
+    "y": 1952,
+    "radius": 81.11111111111111,
+    "intensity": 3.0277777777777777
+  }
+]

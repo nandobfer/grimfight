@@ -1,13 +1,14 @@
 import sharp from "sharp"
 import { svg, repeat } from "../shared/art.ts"
 
+export const doorBars = [3, 20, 41, 56]
 function door(gate: boolean, phase: number) {
     const w = gate ? 192 : 128,
         h = w / 2,
         gold = gate ? "#f2b753" : "#c39765"
     const leaf = `<rect width="${h}" height="64" fill="#100b0c"/>
     ${repeat(h / 8, (i) => `<rect x="${8 * i}" y="5" width="7" height="53" fill="url(#wood)"/><path d="M${8 * i + 2} 13l1 13 -1 20" stroke="#38221b" opacity=".65"/>`)}
-    ${[3, 20, 41, 56].map((y) => `<rect y="${y}" width="${h}" height="6" fill="url(#iron)" stroke="#130f10"/>${repeat(h / 16, (i) => `<circle cx="${i * 16 + 8}" cy="${y + 2}" r="1.3" fill="${gold}"/>`)}`).join("")}
+    ${doorBars.map((y) => `<rect y="${y}" width="${h}" height="6" fill="url(#iron)" stroke="#130f10"/>${repeat(h / 16, (i) => `<circle cx="${i * 16 + 8}" cy="${y + 2}" r="1.3" fill="${gold}"/>`)}`).join("")}
     <path d="M${h - 5} 3v58" stroke="#151218" stroke-width="9"/><path d="M${h - 6} 4v56" stroke="${gold}" stroke-width="2"/>
     ${gate ? `<path d="M10 8L${h - 12} 55M10 55L${h - 12} 8" stroke="#ad7838" stroke-width="4"/><path d="M${h - 24} 32l24-25v50Z" fill="#381b1e" stroke="${gold}" stroke-width="3"/>` : ""}
     <circle cx="${h - 15}" cy="33" r="5" stroke="${gold}" stroke-width="2" fill="#161114"/>`

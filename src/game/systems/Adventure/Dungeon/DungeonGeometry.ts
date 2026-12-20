@@ -34,6 +34,11 @@ export class DungeonGeometry {
     revision = 0
     readonly walls: Rect[] = []
     readonly doors: DungeonDoor[]
+    private readonly doorTiles = new Map<number, DungeonDoor>()
+    closedDoorAt(index: number) {
+        const door = this.doorTiles.get(index)
+        return door?.open ? undefined : door
+    }
     readonly interaction: AdventureInteraction
     readonly floor: Rect
     private buckets = new Map<number, Rect[]>()
@@ -51,6 +56,11 @@ export class DungeonGeometry {
                 this.walls.push({ x: start * tile, y: y * tile, width: (x - start) * tile, height: tile })
             }
         this.doors = map.doors.map((b) => new DungeonDoor(b))
+        for (const door of this.doors) {
+            const r = door.bounds
+            for (let y = r.y; y < r.y + r.height; y += tile)
+                for (let x = r.x; x < r.x + r.width; x += tile) this.doorTiles.set((y / tile) * map.width + x / tile, door)
+        }
         this.walls.push(...map.doors)
         this.interaction = new AdventureInteraction([...this.doors], this.walls)
         this.index()

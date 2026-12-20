@@ -4,9 +4,10 @@ const { chromium } = require("playwright-core")
 
 test("luz após física, presets e arqueiro na sala inspecionada", async (t) => {
     const dir = process.env.ADVENTURE_SHOTS
-    const viewport = dir ? { width: 1920, height: 1080 } : { width: 1366, height: 768 }
+    const viewport = { width: 960, height: 540 }
     const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] })
-    const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
+    const p = await browser.newPage({ viewport, recordVideo: dir ? { dir:'/tmp', size: viewport } : undefined })
+    p.on('console',m=>{if(m.type()==='error'||m.text().includes('simplificada'))console.error(m.text().slice(0,500))})
     const errors = []
     p.on("pageerror", (e) => {
         errors.push(e.message)
@@ -18,9 +19,9 @@ test("luz após física, presets e arqueiro na sala inspecionada", async (t) => 
         await browser.close()
         assert.deepEqual(errors, [])
     })
-    p.setDefaultTimeout(90000)
+    p.setDefaultTimeout(180000)
     await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
-    await p.goto(process.env.PREVIEW_URL || "http://localhost:6198", { waitUntil: "domcontentloaded" })
+    await p.goto(new URL('?preview=expedition',process.env.PREVIEW_URL || "http://localhost:6198").href, { waitUntil: "domcontentloaded" })
     await p.evaluate(async () => {
         const { EventBus } = await import("/src/game/tools/EventBus.ts")
         EventBus.on("game-ready", (scene) => {

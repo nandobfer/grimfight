@@ -1,0 +1,234 @@
+[
+  {
+    "floor": 1,
+    "level": 2,
+    "max": 733.125,
+    "ad": 22.5,
+    "ap": 75,
+    "bossRoom": {
+      "x": 4128,
+      "y": 1184
+    },
+    "entrance": {
+      "x": 480,
+      "y": 1952
+    },
+    "companions": 5,
+    "enemies": 11,
+    "children": 421,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 24.943876278466373,
+    "avgMs": 40.08999999985099,
+    "p95": 87.19999998807907
+  },
+  {
+    "floor": 5,
+    "level": 6,
+    "max": 967.725,
+    "ad": 29.7,
+    "ap": 99,
+    "bossRoom": {
+      "x": 3232,
+      "y": 416
+    },
+    "entrance": {
+      "x": 1376,
+      "y": 2720
+    },
+    "companions": 5,
+    "enemies": 17,
+    "children": 432,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 19.25298421260818,
+    "avgMs": 51.93999999985099,
+    "p95": 87.5
+  },
+  {
+    "floor": 10,
+    "level": 11,
+    "max": 1260.975,
+    "ad": 38.7,
+    "ap": 129,
+    "bossRoom": {
+      "x": 4128,
+      "y": 416
+    },
+    "entrance": {
+      "x": 480,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 16,
+    "children": 444,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 15.328019619900122,
+    "avgMs": 65.239999999851,
+    "p95": 105.90000000596046
+  },
+  {
+    "floor": 25,
+    "level": 26,
+    "max": 2140.725,
+    "ad": 65.7,
+    "ap": 219,
+    "bossRoom": {
+      "x": 2336,
+      "y": 1184
+    },
+    "entrance": {
+      "x": 2336,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 16,
+    "children": 435,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 18.04402742706724,
+    "avgMs": 55.419999999552964,
+    "p95": 90.6000000089407
+  },
+  {
+    "floor": 50,
+    "level": 51,
+    "max": 3606.975,
+    "ad": 110.7,
+    "ap": 369,
+    "bossRoom": {
+      "x": 480,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 3232,
+      "y": 1184
+    },
+    "companions": 5,
+    "enemies": 15,
+    "children": 456,
+    "textures": 293,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 9,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 14.146272457237346,
+    "avgMs": 70.68999999985098,
+    "p95": 99
+  },
+  {
+    "floor": 100,
+    "level": 101,
+    "max": 6539.475,
+    "ad": 200.7,
+    "ap": 669,
+    "bossRoom": {
+      "x": 480,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 4128,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 15,
+    "children": 456,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 20.31488065007618,
+    "avgMs": 49.225,
+    "p95": 88.29999999701977
+  },
+  {
+    "floor": 1000,
+    "level": 1001,
+    "max": 59324.475,
+    "ad": 1820.6999999999998,
+    "ap": 6069,
+    "bossRoom": {
+      "x": 4128,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 480,
+      "y": 416
+    },
+    "companions": 5,
+    "enemies": 15,
+    "children": 418,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 17.86990707643562,
+    "avgMs": 55.96000000014901,
+    "p95": 94.09999999403954
+  },
+  {
+    "floor": 10000,
+    "level": 10001,
+    "max": 587174.475,
+    "ad": 18020.699999999997,
+    "ap": 60068.99999999999,
+    "bossRoom": {
+      "x": 4128,
+      "y": 2720
+    },
+    "entrance": {
+      "x": 4128,
+      "y": 1952
+    },
+    "companions": 5,
+    "enemies": 13,
+    "children": 423,
+    "textures": 287,
+    "lights": 0,
+    "masks": 0,
+    "postUpdate": 2,
+    "chunks": 6,
+    "updates": 5,
+    "heap": 109000000,
+    "renderer": "canvas",
+    "fps": 20.376974019358123,
+    "avgMs": 49.075,
+    "p95": 104
+  }
+]
