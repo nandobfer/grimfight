@@ -6,6 +6,10 @@ Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extre
 
 ## Features
 
+### Sinergizer
+
+Cada cópia sorteia um nome de `TraitsRegistry` na criação, inclusive quando nasce como opção de bigorna. O catálogo mantém a descrição genérica. A instância exibe `Sinergizer: <trait>` e guarda `grantedTrait` durante todo o ciclo de vida. Equipar, transferir e remover recalculam a composição depois da mudança de posse. A passiva usa os efeitos e a limpeza do próprio trait, sem bônus adicionais.
+
 ### Gatilhos de Cast (`cast`)
 Artefatos que reagem diretamente sempre que o portador usa uma habilidade.
 *   **Dawncore:** Aumenta a regeneração de mana do portador e reduz sua mana máxima ao equipar e a cada conjuração bem-sucedida. As duas reduções respeitam o mesmo piso e preservam valores já inferiores a ele. Ao desequipar, o escopo do item libera o ouvinte de `cast` e o recálculo dos atributos remove os efeitos do artefato.

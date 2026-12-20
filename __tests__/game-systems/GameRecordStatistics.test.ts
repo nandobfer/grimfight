@@ -36,7 +36,7 @@ describe("GameRecordStatistics", () => {
         const statistics = new GameRecordStatistics([record(20, undefined, ["clover", "clover"])], resolver)
         expect(statistics.characters[0].count).toBe(1)
         expect(statistics.traits[0].count).toBe(1)
-        expect(resolver).toHaveBeenCalledWith(["clover"])
+        expect(resolver).toHaveBeenCalledWith(["clover"], statistics.records[0].comp)
     })
 
     it("uses stored snapshots including empty snapshots and estimates only legacy traits", () => {

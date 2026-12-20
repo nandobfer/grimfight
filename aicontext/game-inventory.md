@@ -9,7 +9,7 @@
 
 A classe preserva a ordem de exibição dos itens e expõe uma superfície parecida com a de um `Set`: `add`, `delete`, `clear`, `has`, `values`, `forEach` e iteração. `add` é idempotente, guarda o item na bolsa escondendo o sprite (`Item.store`) e nunca duplica uma instância já presente.
 
-`findById` localiza um item pelo seu identificador, `snapshot` devolve os itens agrupados por categoria para a bolsa, `reorder` move um item dentro da própria categoria e `serialize` devolve apenas as chaves dos itens permanentes na ordem atual. Toda mudança emite `inventory-change`, que a bolsa Phaser escuta para se redesenhar.
+`findById` localiza um item pelo seu identificador, `snapshot` devolve os itens agrupados por categoria para a bolsa, `reorder` move um item dentro da própria categoria e `serialize` devolve os itens permanentes na ordem atual. Toda mudança emite `inventory-change`, que a bolsa Phaser escuta para se redesenhar.
 
 ### ItemInventoryLayout
 `ItemInventoryLayout` concentra as regras puras de agrupamento e reordenação da bolsa, sem dependência de Phaser ou da classe `Item`, para serem testáveis isoladamente. Ele define as categorias `artifact`, `completed` e `component`, a ordem canônica dos divisores, o agrupamento por categoria e a reordenação dentro de uma categoria.
@@ -73,7 +73,7 @@ As duas origens de bigorna usam `Game.addItemToBag` após a validação da ofert
 A cópia em voo fica acima de todas as outras camadas (`ITEM_FLY_DEPTH`), não recebe input e é destruída ao pousar. `InventoryBag.animate` avança a tampa e os voos no mesmo relógio visual, com a velocidade da cena e destino na boca do tema ativo. A tampa chega à pose aberta antes do pouso. Reiniciar a run (`cancelFlights`) e o `dispose` da bolsa removem as cópias e seu progresso.
 
 ### Persistence
-Os itens guardados são persistidos junto do progresso da run. O DTO `progress` mantém `availableItems` como a lista de chaves na ordem exibida. `ItemInventory.reorder` informa se a ordem mudou e a bolsa grava o progresso em seguida; o formato do DTO não mudou, então saves existentes não precisam de migração.
+O DTO `progress` guarda `availableItems` como lista de `SavedItem`. Chaves antigas continuam válidas. Cada Sinergizer guarda `{ key: "sinergizer", trait }`, inclusive quando outras cópias têm o mesmo trait. `ItemInventory.reorder` informa se a ordem mudou e a bolsa grava o progresso em seguida.
 
 ### Pendências de conferência visual da prévia de receita
 Os testes cobrem a resolução de slots, o destaque, a reordenação com gravação e a máquina de estados da prévia, mas o jogo não foi aberto no navegador nesta entrega. Falta conferir na prévia, em desktop largo e em retrato no celular:

@@ -9,6 +9,7 @@ import {
 
 // Names that "still exist": everything else stands for content removed from the game.
 const catalog: RunCatalog = {
+    hasTrait: () => false,
     hasItem: (key) => ["sword", "bow", "rod"].includes(key),
     hasAugment: (name) => ["colossus", "attacker"].includes(name),
     hasCharacter: (name) => ["nala", "clover"].includes(name),

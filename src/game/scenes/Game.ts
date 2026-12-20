@@ -33,6 +33,8 @@ import { EnemyTeam } from "../creature/monsters/EnemyTeam"
 import { GameRecord } from "../systems/GameRecord"
 import { GameRecordTraits } from "../systems/GameRecordTraits"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { itemKey, saveItem, type SavedItem } from "../systems/Items/SavedItem"
+import { TraitsRegistry } from "../systems/Traits/TraitsRegistry"
 import { ItemInventory } from "../systems/Items/ItemInventory"
 import type { Item } from "../systems/Items/Item"
 import type { ItemDeposit } from "../systems/Items/ItemDeposit"
@@ -91,7 +93,7 @@ export interface GameProgressDto {
     version?: string
     playerAugments: Augment[]
     enemyAugments: Augment[]
-    availableItems: string[]
+    availableItems: SavedItem[]
     claimedItemChoiceFloors?: number[]
     pendingItemChoices?: PendingItemChoices
     record?: GameRecord
@@ -109,6 +111,7 @@ const hasOwn = (target: object, key: string) => Object.prototype.hasOwnProperty.
 /** Saved names that still exist in the registries. */
 const registryCatalog: RunCatalog = {
     hasItem: (key) => ItemRegistry.has(key),
+    hasTrait: (name) => TraitsRegistry.names().includes(name),
     hasAugment: (name) => AugmentsRegistry.has(name),
     hasCharacter: (name) => CharacterRegistry.has(name),
 }
@@ -1055,7 +1058,7 @@ export class Game extends Scene {
 
     offerAugmentItems(items: Item[]) {
         if (!this.canPrepare()) return
-        this.runProgression.offerItemChoice(items.map(item => item.key), "augment")
+        this.runProgression.offerItemChoice(items.map(saveItem), "augment")
         this.saveProgress()
         this.presentItemChoice()
     }
@@ -1065,7 +1068,7 @@ export class Game extends Scene {
         if (this.isDebugSessionActive()) return
         if (this.runProgression.itemChoiceDue() && this.pendingItemChoiceFloor !== this.floor) {
             const items = ArtifactAndCompletedAnvilAugment.rollOffer(this)
-            this.runProgression.offerItemChoice(items.map((item) => item.key))
+            this.runProgression.offerItemChoice(items.map(saveItem))
             this.saveProgress()
         }
         this.presentItemChoice()
@@ -1091,8 +1094,9 @@ export class Game extends Scene {
         if (!this.canPrepare()) return false
 
         const claimed = this.runPersistence.batch(() => {
-            if (!this.runProgression.claimItemChoice(source, id, key)) return false
-            this.addItemToBag(ItemRegistry.create(key, this))
+            const copy = this.runProgression.pendingItemChoices?.[source]?.keys.find(item => itemKey(item) === key)
+            if (!copy || !this.runProgression.claimItemChoice(source, id, key)) return false
+            this.addItemToBag(ItemRegistry.create(copy, this))
             this.saveProgress()
             return true
         })
@@ -1175,7 +1179,7 @@ export class Game extends Scene {
         const progress = this.getProgress()
         this.currentRecord = this.getCurrentRecord(progress)
         this.currentRecord.finishedAt = Date.now()
-        this.currentRecord.traits = GameRecordTraits.fromComposition(this.currentRecord.comp.map((character) => character.name))
+        this.currentRecord.traits = GameRecordTraits.fromComposition(this.currentRecord.comp.map(character => character.name), this.currentRecord.comp)
         this.currentRecord.runId = this.runProgression.runId
 
         // committed with the end of the run (gameOver batch): a failed end records nothing

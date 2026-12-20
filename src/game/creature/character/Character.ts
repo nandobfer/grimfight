@@ -4,6 +4,8 @@ import { Game } from "../../scenes/Game"
 import { Item } from "../../systems/Items/Item"
 import type { ItemDeposit } from "../../systems/Items/ItemDeposit"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
+import { itemKey, saveItem, type SavedItem } from "../../systems/Items/SavedItem"
+import { runBatch } from "../../systems/Run/RunPersistence"
 import { maxOfRolls } from "../../tools/Destiny"
 import { EventBus } from "../../tools/EventBus"
 import { LevelBadge } from "../../ui/LevelBadge"
@@ -27,7 +29,7 @@ export interface CharacterDto {
     boardY: number
     abilityDescription: string
     baseCritDamageMultiplier: number
-    items: string[]
+    items: SavedItem[]
 }
 
 export class Character extends Creature {
@@ -89,9 +91,10 @@ export class Character extends Creature {
             // 1) restore *base* stats (no traits/augments here)
             super.reset()
 
-            // 2) apply layers in desired order
+            // Resolve sources of base attributes before equipment conversions.
+            this.reapplyTraits("beforeItems")
             this.applyItems()
-            this.reapplyTraits()
+            this.reapplyTraits("afterItems")
             this.applyAugments()
             this.applyAuras()
         })
@@ -122,13 +125,14 @@ export class Character extends Creature {
     protected override releaseModifiers() {
         super.releaseModifiers()
         for (const trait of this.team?.activeTraits ?? []) {
-            if (trait.comp.includes(this.name)) trait.removeFrom(this)
+            if (trait.wasMember(this)) trait.removeFrom(this)
         }
     }
 
-    reapplyTraits() {
+    reapplyTraits(phase?: "beforeItems" | "afterItems") {
         if (this.team) {
             for (const trait of this.team.activeTraits) {
+                if (phase && (phase === "beforeItems") !== Boolean(trait.beforeItems)) continue
                 trait.tryApply(this)
             }
         }
@@ -144,7 +148,7 @@ export class Character extends Creature {
 
         for (const entry of savedItems) {
             // An item that no longer exists is dropped; the unit and its other items stay.
-            if (!ItemRegistry.has(entry)) continue
+            if (!ItemRegistry.has(itemKey(entry))) continue
             const item = ItemRegistry.create(entry, this.scene)
             item.snapToCreature(this)
             this.equipItem(item)
@@ -457,7 +461,7 @@ export class Character extends Creature {
             baseCritDamageMultiplier: this.baseCritDamageMultiplier,
             items: Array.from(this.items.values())
                 .filter((item) => !item.temporarySource)
-                .map((item) => item.key),
+                .map(saveItem),
         }
         return data
     }
@@ -484,6 +488,7 @@ export class Character extends Creature {
     }
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
+        const previous = item.user
         const equipped = super.equipItem(item, fromThiefsGloves)
 
         // A refused item stays with its owner (another character or the backpack).
@@ -494,8 +499,8 @@ export class Character extends Creature {
             this.scene.availableItems.add(item, this.characterDeposit())
         }
         if (!this.scene.isHydratingSavedRun && !fromThiefsGloves && this.isTeamMember()) {
-            this.team.saveCurrentCharacters()
-            this.scene.saveProgress()
+            if (equipped?.grantedTrait && previous !== this) this.team.resetTraits()
+            this.saveEquipment()
         }
         return equipped
     }
@@ -509,13 +514,21 @@ export class Character extends Creature {
     }
 
     override unequipItem(item: Item, fromThiefsGloves = false, deposit: ItemDeposit = { from: { x: this.x, y: this.y } }): void {
+        const granted = item.grantedTrait && this.items.has(item)
         super.unequipItem(item, fromThiefsGloves, deposit)
         // Temporary items (Thief's Gloves) are round scoped and never stored.
         if (!fromThiefsGloves && !item.temporarySource) this.scene.availableItems.add(item, deposit)
         if (!this.scene.isHydratingSavedRun && !fromThiefsGloves && this.isTeamMember()) {
+            if (granted) this.team.resetTraits()
+            this.saveEquipment()
+        }
+    }
+
+    private saveEquipment() {
+        runBatch(this.scene, () => {
             this.team.saveCurrentCharacters()
             this.scene.saveProgress()
-        }
+        })
     }
 
     /**

@@ -1,5 +1,7 @@
 # Game Records
 
+O histórico preserva a variante de Sinergizer na lista de itens e exibe seu trait no tooltip. O fechamento da run inclui concessões dos equipamentos na composição por nome distinto. O registro de patamares salvo continua tendo precedência sobre estimativas.
+
 ## Features
 
 ### GameRecord

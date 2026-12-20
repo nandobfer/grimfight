@@ -91,7 +91,6 @@ const shallowEqual = (a: Snap, b: Snap) => {
 export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     const character = props.character
 
-    const traits = useMemo(() => TraitsRegistry.compTraits([character.name]), [character])
 
     const charRef = useRef(character)
     useEffect(() => {
@@ -99,6 +98,8 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     }, [character])
     // sample UI state at 10 FPS (adjust as you like)
     const [snap, setSnap] = useState(() => makeSnap(charRef.current))
+    const traits = useMemo(() => TraitsRegistry.compTraits([character.name],
+        new Set(snap.items.flatMap(item => item.grantedTrait ? [item.grantedTrait] : []))), [character.name, snap.items])
 
     useEffect(() => {
         if(!('scene' in character)){

@@ -96,7 +96,7 @@ describe("Item data-only construction", () => {
             for (const file of itemFiles(category)) {
                 const source = readSource(join(itemsDir, category, file))
 
-                expect(source, `${category}/${file}`).toContain("constructor(scene: Game, _texture?: string, dataOnly = false)")
+                expect(source, `${category}/${file}`).toMatch(/constructor\(scene: Game, _texture\?: string, dataOnly = false[,)]/)
                 expect(source, `${category}/${file}`).toMatch(/super\(scene, "item-[a-z]+", dataOnly\)/)
             }
         }

@@ -3,6 +3,7 @@ import { Game } from "../../scenes/Game"
 import { Augment } from "../../systems/Augment/Augment"
 import { Trait } from "../../systems/Traits/Trait"
 import { TraitsRegistry } from "../../systems/Traits/TraitsRegistry"
+import { grantedTraits } from "../../systems/Traits/TraitMembership"
 import { DamageChart } from "../../tools/DamageChart"
 import { EventBus } from "../../tools/EventBus"
 import { CreatureGroup } from "../CreatureGroup"
@@ -501,11 +502,11 @@ export class PlayerTeam extends CreatureGroup {
         // left the composition must not keep listeners or effects on its former units.
         for (const trait of this.activeTraits) {
             for (const character of characters) {
-                if (trait.comp.includes(character.name)) trait.removeFrom(character)
+                if (trait.wasMember(character)) trait.removeFrom(character)
             }
         }
 
-        this.activeTraits = TraitsRegistry.compTraits(Array.from(uniqueCharacters))
+        this.activeTraits = TraitsRegistry.compTraits(Array.from(uniqueCharacters), grantedTraits(characters))
         this.activeTraits.forEach((trait) => trait.startApplying(characters))
 
         this.refreshAllStats()

@@ -63,15 +63,14 @@ export class TraitsRegistry {
             .map((aug) => TraitsRegistry.create(aug))
     }
 
-    static compTraits(comp: string[]) {
+    static compTraits(comp: string[], grants?: ReadonlySet<string>) {
         const entries = this.entries()
         const matchingTraits = entries
-            .filter((entry) => entry.entry.comp.some((c) => comp.includes(c)))
+            .filter((entry) => grants?.has(entry.name) || entry.entry.comp.some((c) => comp.includes(c)))
             .map((entry) => {
                 const CustomTrait = entry.entry.ctor
                 return new CustomTrait(entry.entry.comp)
             })
-        console.log({ entries, comp, matchingTraits })
         return matchingTraits
     }
 }
