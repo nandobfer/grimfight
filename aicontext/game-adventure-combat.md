@@ -1,5 +1,7 @@
 # Confronto individual na Aventura
 
+A [evolução por abate](game-adventure-experience.md) preserva a janela individual, o progresso de cada cópia equipada e a fração de vida. A morte de um aliado mantém a participação na XP sem reanimação automática ao evoluir.
+
 `AdventureEquipment.rebuild` associa um `AdventureCombatState` a cada humano e companheiro na autoridade. `AdventureScene` avança esses estados em `preupdate` após o relógio da cena. `AdventureCombat.beginAttack` registra a execução validada. `CreatureCombat.takeDamage` registra o dano hostil positivo resolvido, incluindo absorção, antes da morte e independentemente da emissão de passivas. A equipe da origem efetiva determina a hostilidade. Invocações não transferem atividade ao mestre.
 
 O prazo é exclusivo. A expiração precede a próxima ação e recompõe somente o portador afetado. A pausa da simulação congela o relógio. Unidades caídas deixam de ganhar tempo, mas podem expirar. Caminhar, mirar, mudar de sala e consultar painéis não alteram o prazo. Uma nova cena começa sem progresso.

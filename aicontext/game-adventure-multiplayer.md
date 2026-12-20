@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+O anfitrião envia a [experiência](game-adventure-experience.md) absoluta em `Formation` com a revisão de `economy-state`. O convidado usa a mesma curva para derivar o requisito local. Na sincronização integral não há aviso retroativo de ganho. A sessão filtra tentativas antigas antes de entregar mensagens à cena.
+
 `characterDetails` projeta alcance, movimento, funcionamento e descrição da habilidade a partir do combatente efetivo do anfitrião. `characterChanged` detecta mudanças de atributos e cargas inclusive sem mochila aberta. Recursos atuais chegam nos quadros de combate. Uma consulta local por C não envia comandos de formação nem de equipamento.
 
 `economy-state` publica equipamentos, temporários e ficha dos NPCs por ID de instância. A carteira humana é individual. O anfitrião resolve `target` pela formação atual e ordena consumo, disputa de estoque e transferência de equipamento. A vida dos aliados continua nos quadros da simulação. A sincronização integral repõe o mercado e o grupo sem repetir o pedido.

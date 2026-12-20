@@ -35,6 +35,7 @@ export class AdventureFloorSnapshot {
             party = this.economy.formation!,
             authority = this.economy.authority!,
             geo = this.sight.geo
+        party.flushExperience()
         const units = this.actors(),
             ids = new Map([...units].map(([id, u]) => [u, id])),
             actors: ActorState[] = []
@@ -47,12 +48,14 @@ export class AdventureFloorSnapshot {
             this.config,
             party
                 .snapshot()
-                .members.map(({ serial, name, owner }) => ({
+                .members.map(({ serial, name, owner, earned }) => ({
+                    earned,
                     serial,
                     name,
                     owner: party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
                     equipped: structuredClone(party.npc.get(serial)!.gear.equipped),
                 })),
+            party.experience.snapshot(),
         )
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.actor, a] as const)))
         for (const [id, u] of units) {
@@ -112,7 +115,6 @@ export class AdventureFloorSnapshot {
         this.sight.geo.applyDoors(s.doors, release)
         this.sight.resume(s.memory)
         party.resumeSelection(s.selection)
-        if (s.expedition.phase === "won") party.advance(this.config.floor + 2)
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.spawn.id, a] as const)))
         for (const a of s.actors) {
             const u = units.get(a.id)

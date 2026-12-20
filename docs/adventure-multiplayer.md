@@ -1,5 +1,7 @@
 # Aventura cooperativa · GRI-179
 
+O anfitrião concede a experiência integral de cada abate ao grupo, inclusive a caídos e vagas reservadas. Ao reconectar, o participante recebe o saldo atual. Na ficha **C**, a XP individual do companheiro conta só os abates posteriores ao recrutamento. O nível dele acompanha o grupo a partir do segundo andar. A escada confirma o progresso no navegador do anfitrião. Use a mesma versão do jogo em todos os clientes.
+
 Na retomada, o anfitrião escolhe **Reunir grupo** e compartilha o novo convite. Selecione o mesmo herói no navegador original para apresentar a credencial local. Em outro navegador, peça ao anfitrião que aprove a recuperação. Todos confirmam a entrada do chefe e a descida. Para reanimar, aproxime-se do aliado, pressione E e fique parado até a conclusão.
 
 O navegador do anfitrião grava o andar em curso, inclusive no primeiro andar. Ao fechar a sala, aguarde a confirmação de saída. Se o salvamento falhar, confira o espaço local e feche outras abas da expedição antes de tentar de novo. As versões precisam coincidir: antes de jogar, os clientes conferem a planta, a reserva de tesouro, as posições iniciais e o layout das interações. A sala recebe o estado recuperado pelos mesmos canais da reconexão.

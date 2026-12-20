@@ -35,6 +35,9 @@ export type ExpeditionView = {
 }
 export class ExpeditionRuntime {
     private flow = new AdventureExpedition()
+    get bossesDefeated() {
+        return this.flow.bossesDefeated(this.config.floor)
+    }
     get ruler(){return this.king}
     get phase(){return this.flow.phase}
     snapshot(){
@@ -98,6 +101,9 @@ export class ExpeditionRuntime {
         k.disableInteractive()
         k.setScale(1.65)
         game.enemyTeam.add(k)
+        if (economy.authority) party.life.on(k, 'died', () => {
+            if (this.flow.phase === 'battle' && !k.active && k.health <= 0) party.defeated('king')
+        })
         k.refreshStats()
         k.teleportTo(c.x, c.y)
         k.setActive(false).setVisible(false)
@@ -312,6 +318,7 @@ export class ExpeditionRuntime {
         if (this.flow.phase === "loading" || this.disposed) return
         const config = { ...this.config, floor }
         try {
+            this.party.flushExperience()
             generate(config)
             for (const p of this.party.humans) {
                 const wallet = this.economy.authority!.players.get(p.encounter.playerId)!
@@ -319,12 +326,14 @@ export class ExpeditionRuntime {
             }
             const saved = this.roster.snapshot(
                 config,
-                this.party.snapshot().members.map(({ name, serial, owner }) => ({
+                this.party.snapshot().members.map(({ name, serial, owner, earned }) => ({
+                    earned,
                     equipped: structuredClone(this.party.npc.get(serial)!.gear.equipped),
                     name,
                     serial,
                     owner: this.party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
                 })),
+                this.party.experience.snapshot(),
             )
             saved.returns = this.economy.authority!.pendingReturns()
             saved.version=2
@@ -408,10 +417,10 @@ export class ExpeditionRuntime {
                     this.room(true)
                     this.economy.authority.prize(this.center)
                     for (const ch of this.channels.values()) ch.cancel()
-                    this.party.advance(this.config.floor + 2)
+                    this.party.flushExperience()
                     for (const p of this.party.humans) this.raise(p.unit, 1)
                     for (const n of this.party.npc.values()) this.raise(n.unit, 1)
-                    this.warning = `Vitória! +30 ouro · Nível ${this.config.floor + 2} · Escadaria ao norte`
+                    this.warning = `Vitória! +30 ouro · Nível ${this.party.experience.progress.level} · Escadaria ao norte`
                     this.economy.changed()
                     this.sync()
                 }
@@ -435,7 +444,7 @@ export class ExpeditionRuntime {
             s = this.boss.strike,
             ch = this.channels.values().next().value
         const view: ExpeditionView = {
-            bossesDefeated: f.bossesDefeated(this.config.floor),
+            bossesDefeated: this.bossesDefeated,
             phase: f.phase,
             revision: f.revision,
             ready: f.vote?.ready.slice(),

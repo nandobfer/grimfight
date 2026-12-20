@@ -62,6 +62,7 @@ async function party(t, name, coop = false, hero) {
     await click(a, "Aventura")
     if(process.env.DUNGEON_SIZE)await click(a,process.env.DUNGEON_SIZE)
     if(hero)await click(a,new RegExp(hero,'i'))
+    if (process.env.DUNGEON_SIZE) await click(a, process.env.DUNGEON_SIZE)
     await a.getByLabel("Seed", { exact: true }).fill(process.env.DUNGEON_SEED || (coop ? "182" : "42"))
     const pages = [a]
     if (coop) {
@@ -69,7 +70,7 @@ async function party(t, name, coop = false, hero) {
         const b = await open("#aventura=" + (await a.getByTestId("room").innerText()))
         pages.push(b)
         await wait(b, () => document.body.innerText.includes("J2"))
-        await click(b, /Laherce/i)
+        await click(b, hero?.toLowerCase() === 'laherce' ? /Megumin/i : /Laherce/i)
         await click(b, /Estou pronto/i)
         if (coop === 3) {
             const c = await open("#aventura=" + (await a.getByTestId("room").innerText()))

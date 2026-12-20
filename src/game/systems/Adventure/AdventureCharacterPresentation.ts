@@ -1,4 +1,15 @@
 import type { Character } from "../../creature/character/Character"
+import type { CharacterDefinition } from '../../creature/character/CharacterDefinition'
+import { buildCharacterSheet } from '../../creature/character/CharacterSheet'
+import { heroFactor } from './Expedition/AdventureBalance'
+
+export function adventureSheet(def: CharacterDefinition, level: number) {
+    const base = { ...def.profile }, factor = heroFactor(level)
+    base.baseMaxHealth *= factor
+    base.baseAttackDamage *= factor
+    base.baseAbilityPower *= factor
+    return { ...buildCharacterSheet(def.name, base, 1), level }
+}
 import type { Creature } from "../../creature/Creature"
 import { training } from "./AdventureTypes"
 import type { Stats, Progress } from "./Economy/AdventureEquipment"

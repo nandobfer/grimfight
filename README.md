@@ -24,6 +24,8 @@ In co-op the group shares sight and exploration. **Esc** opens your menu; hiding
 
 Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
+New expeditions start at level 1. Explore side rooms to earn shared XP before the boss. Check the gold bar or press **C** for exact progress. Companions stay at level 1 on the first floor, then follow one level behind the heroes (minimum 1). The king awards XP; stairs save your progress. [Route comparison](docs/evidence/gri-211/README.md).
+
 Look for a gold and turquoise diamond on explored side paths. A guarded treasure chest can be opened while its defenders are alive. Monsters may leave items without coins. Progress saves locally from the first floor, including the merchant, wounded enemies and uncollected loot. In co-op the host owns the save. [Seeds, balance measurements and resume checks](docs/evidence/gri-209/README.md).
 
 Use the **`<>`** button beside your gold to search for an item and press **spawn**. Each click adds one free copy to your own backpack. Press **Esc**, then **I** to equip it. The game keeps running while you browse. Each hero and companion loses temporary combat stacks after five seconds without attacking, dealing or taking hostile damage.

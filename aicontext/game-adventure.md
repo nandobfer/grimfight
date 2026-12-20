@@ -16,7 +16,7 @@ O [lobby e a sessão cooperativa](game-adventure-multiplayer.md) precedem a cena
 
 `AdventureUi` mantém as ferramentas de prévia e debug e encaminha `adventure-exit` ao aplicativo. Trocar de herói ou sair desmonta o jogo. O menu da partida e as confirmações são desenhados pelo Phaser, com atualização explícita ao receber entrada mesmo durante a pausa solo.
 
-`AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. O nível passa pela evolução normal, seguido de `refreshStats` para restaurar inclusive os recursos próprios do kit. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena usa armazenamento em memória e não lê o progresso da Torre.
+`AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. A [experiência coletiva](game-adventure-experience.md) determina o nível da expedição. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena não lê o progresso da Torre.
 
 `AdventureInput` combina teclado e ponteiro bruto. No início de cada passo, `cameraView` calcula o retângulo visível e `project` reconverte o ponteiro usando esse retângulo e o tamanho CSS do canvas. A mira nula é o vetor zero. `AdventureEncounter` aceita comandos em ordem crescente para o participante e a tentativa atuais. Perder foco pausa a cena e limpa a entrada; somente uma ação explícita retoma.
 
