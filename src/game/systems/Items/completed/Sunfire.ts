@@ -25,9 +25,11 @@ export class Sunfire extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.1
         creature.health += creature.baseMaxHealth * 0.1
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const applyBurn = (_damage: number, attacker: Creature) => {
+            if (this.expedition && (!attacker || !creature.control?.clearLine(creature, attacker))) return
             const burn = this.burns.get(attacker)
             if (!burn) {
                 const burn = new Dot({
@@ -46,7 +48,6 @@ export class Sunfire extends Item {
                 burn.resetDuration()
             }
         }
-
 
         scope.on(creature, "damage-taken", applyBurn)
     }

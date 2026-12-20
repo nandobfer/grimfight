@@ -25,9 +25,11 @@ export class Bramblevest extends Item {
         creature.health += 0.05 * creature.baseMaxHealth
         creature.armor += 15
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         scope.on(creature, "basic-attack-taken", (_damage: number, attacker: Creature) => {
+            if (this.expedition && !creature.control?.clearLine(creature, attacker)) return
             const thornsDamage = attacker.maxHealth * BRAMBLE_VEST_HEALTH_RATIO
             attacker.takeDamage(thornsDamage, creature, "normal", false, false, this.name)
         })

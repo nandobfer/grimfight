@@ -23,6 +23,7 @@ export class Protectorsvow extends Item {
         creature.manaPerSecond += 3
         creature.armor += 10
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const onStart = (state: GameState) => {
@@ -32,7 +33,14 @@ export class Protectorsvow extends Item {
             }
         }
 
-
-        scope.on(this.scene.events, "gamestate", onStart)
+        if (this.expedition) {
+            const charge = this.battleCharge(creature)
+            scope.once(creature, "stats-rebuilt", () => {
+                if (charge.available()) {
+                    charge.consume()
+                    onStart("fighting")
+                }
+            })
+        } else scope.on(this.scene.events, "gamestate", onStart)
     }
 }

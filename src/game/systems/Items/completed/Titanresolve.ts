@@ -30,6 +30,13 @@ export class Titanresolve extends Item {
     }
 
     override applyModifier(creature: Creature): void {
+        if (this.expedition?.preview) {
+            creature.attackSpeed += (creature.baseAttackSpeed * AS_PERCENT) / 100
+            creature.armor += ARMOR + STACK_ARMOR * this.expedition.hits
+            creature.addStatValue("attackDamage", ((creature.baseAttackDamage * STACK_PERCENT) / 100) * this.expedition.hits)
+            creature.addStatValue("abilityPower", ((creature.baseAbilityPower * STACK_PERCENT) / 100) * this.expedition.hits)
+            return
+        }
         const scope = this.modifierScope(creature)
         const battle = this.scene.roundFlow?.startedRounds
         if (this.holder !== creature || this.battle !== battle || this.scene.state !== "fighting") {
@@ -38,9 +45,9 @@ export class Titanresolve extends Item {
             this.battle = battle
         }
 
-        const speed = creature.baseAttackSpeed * AS_PERCENT / 100
-        const ad = creature.baseAttackDamage * STACK_PERCENT / 100
-        const ap = creature.baseAbilityPower * STACK_PERCENT / 100
+        const speed = (creature.baseAttackSpeed * AS_PERCENT) / 100
+        const ad = (creature.baseAttackDamage * STACK_PERCENT) / 100
+        const ap = (creature.baseAbilityPower * STACK_PERCENT) / 100
         creature.attackSpeed += speed
         creature.armor += ARMOR
 
@@ -63,9 +70,11 @@ export class Titanresolve extends Item {
                 scope.on(creature, "scale-rebuilt", restoreGrowth)
             }
             applied = this.stacks
+            if (this.expedition) this.expedition.hits = applied
         }
         scope.add(() => {
             // During refresh the creature has already reset its stats and scale.
+            if (creature.isRefreshing && this.expedition && appliedGrowth) creature.scale -= appliedGrowth
             if (!creature.isRefreshing) {
                 creature.attackSpeed -= speed
                 creature.armor -= ARMOR + STACK_ARMOR * applied
@@ -75,7 +84,8 @@ export class Titanresolve extends Item {
             }
             if (this.user !== creature) this.holder = undefined
         })
-        if (creature.isRefreshing) scope.once(creature, "stats-rebuilt", restore)
+        // Adventure composes armor before Quicksilver and other conversions.
+        if (creature.isRefreshing && !this.expedition) scope.once(creature, "stats-rebuilt", restore)
         else restore()
 
         if (this.stacks === MAX_STACKS) return

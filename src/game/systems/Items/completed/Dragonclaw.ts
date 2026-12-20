@@ -20,6 +20,7 @@ export class Dragonclaw extends Item {
         creature.health += creature.baseMaxHealth * 0.05
         creature.armor += 15
 
+        if (this.expedition?.preview) return
         const factor = creature instanceof Character ? 0.05 : 0.03
 
         const scope = this.modifierScope(creature)
@@ -27,10 +28,9 @@ export class Dragonclaw extends Item {
         const regenLife = () => {
             if (this.scene.state !== "fighting") return
             creature.heal(creature.maxHealth * factor, { healer: creature, source: this.name })
-            
         }
 
-
-        scope.addTimer(this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 2000 }))
+        if (this.expedition) this.periodicRegen(creature, scope, 2000, regenLife)
+        else scope.addTimer(this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 2000 }))
     }
 }

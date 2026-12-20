@@ -10,6 +10,7 @@ const w = 180,
 export const offset = (p: number, total: number, span: number) =>
     Math.round(Math.min(total * scale - span, Math.max(0, (p / tile) * scale - span / 2)))
 export class DungeonMinimap {
+    objects?:Map<string,import('./DungeonEconomyVisuals').DungeonObject>
     private image: Phaser.GameObjects.Image
     private texture: Phaser.Textures.CanvasTexture
     private terrain = document.createElement("canvas")
@@ -78,6 +79,14 @@ export class DungeonMinimap {
                         const inset = d.open ? 2 : 0
                         ctx.fillRect(x * scale + inset, y * scale + inset, scale - inset * 2, scale - inset * 2)
                     }
+        }
+        if(this.objects)for(const o of this.objects.values()){
+            if(o.item||!sight.explored[Math.floor(o.y/tile)*map.width+Math.floor(o.x/tile)])continue
+            const shop=o.key==='shop', r=(shop?4:3)/zoom
+            ctx.fillStyle=shop?'#71edbd':o.open?'#827982':'#ffc04a'
+            ctx.strokeStyle='#28152a';ctx.lineWidth=1/zoom
+            ctx.fillRect(o.x/tile*scale-r,o.y/tile*scale-r,r*2,r*2)
+            ctx.strokeRect(o.x/tile*scale-r,o.y/tile*scale-r,r*2,r*2)
         }
         ctx.lineWidth = 1.5
         ctx.strokeStyle = "#251019"

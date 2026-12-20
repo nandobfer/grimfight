@@ -19,7 +19,14 @@ export class Nightedge extends Item {
         creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.15)
         creature.armor += 5
 
+        const floor = this.expedition
+        if (floor?.spent || floor?.preview) return
         applyThresholdUntargetable(creature, {
+            onSpend: floor
+                ? () => {
+                      floor.spent = true
+                  }
+                : undefined,
             key: this.thresholdKey,
             threshold: 0.6,
             duration: 3000,

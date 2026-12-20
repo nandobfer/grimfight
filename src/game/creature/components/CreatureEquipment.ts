@@ -89,6 +89,7 @@ export class CreatureEquipment {
         const owner = this.owner
         this.items.add(item)
         item.user = owner
+        if (item.expedition) return
 
         owner.off("move", item.syncPosition, item)
         owner.on("move", item.syncPosition, item)
@@ -101,6 +102,7 @@ export class CreatureEquipment {
         this.items.delete(item)
         item.user = undefined
         item.removeFrom(owner)
+        if (item.expedition) return
 
         owner.off("move", item.syncPosition, item)
         this.syncPositions()
@@ -144,6 +146,6 @@ export class CreatureEquipment {
     }
 
     syncPositions() {
-        this.items.forEach((item) => item.syncPosition(this.owner))
+        this.items.forEach((item) => { if (!item.expedition) item.syncPosition(this.owner) })
     }
 }

@@ -15,6 +15,7 @@ import { bodyExtentsOf } from "../systems/Movement/ArenaBounds"
 import { AdventureEncounter } from "../systems/Adventure/AdventureEncounter"
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
 import { AdventureController } from "../systems/Adventure/AdventureController"
+import { AdventureEconomyReplication } from "../systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventureEnemy } from "../systems/Adventure/AdventureEnemy"
 import { AdventureEnemySimulation } from "../systems/Adventure/AdventureEnemySimulation"
 import { encounters } from "../systems/Adventure/Dungeon/DungeonEncounters"
@@ -78,6 +79,7 @@ export class AdventureScene extends Game {
     private party: Participant[] = []
     private living: Creature[] = []
     private replication?: AdventureReplication
+    private economy: AdventureEconomyReplication
     private menu = false
     private loading = false
     private get focus() {
@@ -149,13 +151,17 @@ export class AdventureScene extends Game {
                 this.controller = p.controller
             }
         }
-        for (const plan of encounters(map, this.settings, MonsterRegistry.normalDefinitions())) {
+        this.economy = new AdventureEconomyReplication(this, this.party, this.sight, this.settings, () => this.controls.clear(), session)
+        const definitions = MonsterRegistry.normalDefinitions()
+        const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
+        for (const plan of encounters(map, this.settings, definitions)) {
             const group = new AdventureEnemySimulation()
             this.groups.push(group)
             for (const member of plan.members) {
                 const enemy = MonsterRegistry.create(member.name, this)
                 enemy.id = this.encounter.id + ":enemy:" + member.id
                 this.enemyTeam.add(enemy)
+                this.economy.register(enemy, member.id, definitions.find((d) => d.name === member.name)!.challengeRating > reference)
                 this.spawn(enemy, member.origin.x, member.origin.y)
                 enemy.disableInteractive()
                 enemy.control = new AdventureEnemy(enemy, this.encounter, this.hero, this.nav, member, group, session ? this.living : undefined)
@@ -164,10 +170,14 @@ export class AdventureScene extends Game {
         this.lighting = new DungeonLighting(this)
         this.fog = new DungeonFog(this, this.sight, this.rig)
         this.minimap = new DungeonMinimap(this, this.sight)
+        this.minimap.objects = this.economy.world.objects
         this.marker = this.add.graphics().setDepth(-0.1)
         this.rangeRing = this.add.graphics().setDepth(rangeStyle.depth)
         this.drawnRange = undefined
-        this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart, session ? this.blur : undefined)
+        this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart, this.blur, () => {
+            if (!this.menu && !this.loading) this.economy.toggle()
+        })
+        if (!session) this.economy.sync()
         if (session) {
             this.replication = new AdventureReplication(
                 session,
@@ -188,6 +198,7 @@ export class AdventureScene extends Game {
                 },
                 this.reload,
                 () => this.finishRound(),
+                this.economy,
             )
             this.scene.pause()
         }
@@ -283,7 +294,8 @@ export class AdventureScene extends Game {
         )
         this.view = frame
         c.setZoom(frame.zoom).centerOn(frame.x + frame.width / 2, frame.y + frame.height / 2)
-        const enabled = !this.loading && !this.menu && !this.session?.deadline && this.hero.active
+        this.economy.tick(this.combatClock.frameDeltaMs)
+        const enabled = !this.economy.blocked && !this.loading && !this.menu && !this.session?.deadline && this.hero.active
         if (enabled) this.controls.sample(this.hero, frame)
         else {
             this.controls.clear()
@@ -296,8 +308,7 @@ export class AdventureScene extends Game {
             this.geometry.tick(delta, this.release)
             for (const group of this.groups) group.update(this.hero, this.session ? this.living : undefined)
         }
-        if (enabled)
-            this.geometry.interaction.resolve(this.hero, this.controls.cursor, authority ? this.encounter.command?.interaction : undefined)
+        if (enabled) this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction, this.economy.activate)
         this.rig.update(frame, this.focus)
         if (!enabled) this.rig.hide()
         this.controller.prepare(frame, this.pilot, !!this.session)
@@ -322,6 +333,7 @@ export class AdventureScene extends Game {
     // already includes any character scaling, so the ring stays at world scale.
     private syncIndicators = () => {
         this.reveal()
+        this.economy.world.draw(this.living)
         this.replication?.after(this.combatClock.frameDeltaMs)
         this.lighting.sync(this.focus)
         if (this.view) this.fog.sync(this.view, this.focus, !!this.session)
@@ -403,6 +415,13 @@ export class AdventureScene extends Game {
     }
     // D5 (19/12/2026): Esc is local. Only hiding the host tab suspends the world.
     private blur = () => {
+        if (!this.session) {
+            if (this.encounter.phase === "playing") {
+                if (this.economy.blocked) this.economy.toggle()
+                this.toggle()
+            }
+            return
+        }
         this.encounter.command = undefined
         this.hero.stopMoving()
         if (document.hidden && this.session?.host && this.encounter.phase === "playing") {
@@ -411,6 +430,7 @@ export class AdventureScene extends Game {
         }
     }
     private toggle = () => {
+        if (this.economy.blocked) return this.economy.toggle()
         if (this.session) {
             if (this.loading || this.encounter.phase !== "playing") return
             this.menu = !this.menu
@@ -464,6 +484,7 @@ export class AdventureScene extends Game {
         this.scene.restart()
     }
     private cleanup = () => {
+        this.economy.dispose()
         this.replication?.dispose()
         this.replication = undefined
         this.party.length = this.living.length = 0

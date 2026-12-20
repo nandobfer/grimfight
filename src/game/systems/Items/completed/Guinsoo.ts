@@ -17,15 +17,18 @@ export class Guinsoo extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.addStatPercent("attackSpeed", 35)
+        const floor = this.expedition
+        if (floor) creature.attackSpeed *= Math.pow(1 + this.attackSpeedMultiplier, floor.hits)
+        if (floor?.preview) return
 
         const scope = this.modifierScope(creature)
 
         const onHit = (victim: Creature) => {
             creature.addStatPercent("attackSpeed", 1)
+            if (floor) floor.hits++
 
             if (creature.bonusAttackSpeed) creature.bonusAttackSpeed += creature.baseAttackSpeed * 0.01
         }
-
 
         scope.on(creature, "afterAttack", onHit)
     }

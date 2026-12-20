@@ -1,0 +1,17 @@
+# Economia da expedição
+
+`AdventureScene` cria `AdventureEconomyReplication` por tentativa. Solo e anfitrião mantêm `AdventureEconomy`. A autoridade registra apenas os membros originais de `DungeonEncounters` e consome cada fonte uma vez. O CR relativo ao esqueleto escolhe a faixa de recompensa. Todos os humanos ainda no grupo recebem a mesma quantia, inclusive mortos e vagas reservadas. A remoção definitiva descarta a carteira.
+
+`AdventureLoot` deriva fluxos locais da configuração do andar e da identidade da fonte. O sorteio da loja, das luvas e de cada recompensa independe da ordem de exploração. `AdventureEconomyBalance` concentra capacidades, preços e distribuição. O grafo da planta define o caminho até a antessala e os desvios. O comerciante e os baús são interativos sem colisão. O estado econômico sobrevive à reconstrução visual e independe do término da animação.
+
+Cada `Copy` permanente tem chave e ID. Sua localização é uma única coleção: chão, mochila ou equipamentos. Soltar troca o identificador de coleta, preservando a cópia. Fusão consome os ingredientes e gera uma cópia nova. Venda remove a cópia sem alterar o estoque; comprar esgota a posição compartilhada. `AdventureInventory.transfer` adapta o planejamento e a aplicação de `ItemTransfer` para dados. A combinação explícita na mochila consulta o mesmo `ItemRegistry`.
+
+## Rede e controles
+
+`adventure-item` envia intenções. A sessão verifica a tentativa e vincula a conexão ao autor. O anfitrião valida andar, sequência, vida, painel, objeto exato, alcance, obstáculos, posse e capacidade. O par participante/sequência identifica o pedido na tentativa; repetições recebem sincronização. O canal `control` leva `economy` e `economy-state`. O estado projetado contém carteira individual, temporários, mercado, chão, baús, revisão e atributos. `adventure-economy` alimenta a UI. Progresso de combate e cargas ficam na autoridade.
+
+Entrar ou sair de um painel limpa a entrada e muda a época aceita pelo canal de movimento. O convidado descarta os passos previstos na troca de época e usa a posição oficial enquanto o painel está aberto ou aguarda confirmação. Os quadros normais e integrais replicam a escala dos heróis, incluindo o crescimento de Titan. `AdventureController` bloqueia mira e novas conjurações; o herói continua vulnerável. Na reconexão a sessão repõe o estado e neutraliza os comandos. A [ficha](game-adventure-items.md) compara atributos com dados do perfil sem alterar a unidade viva.
+
+## Fronteira A07
+
+`AdventureEconomy.carry()` exporta `AdventureEconomyCarryDTO` de `AdventureInventory.ts`. Serializar e reconstruir passando o DTO e os IDs do grupo ao construtor. `restore` valida versão, identidades, saldo, catálogo, capacidade e combinações de equipamento, recria objetos e reserva IDs. Vincular os equipamentos às novas unidades com `AdventureEquipment.sync`. Cada andar começa com mercado, chão, fontes, sequências e efeitos próprios. Não há gravação no navegador ou descida automática.

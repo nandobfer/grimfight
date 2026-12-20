@@ -25,6 +25,7 @@ export class Morello extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.1
         creature.health += creature.baseMaxHealth * 0.1
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const applyBurn = (victim: Creature) => {
@@ -46,7 +47,6 @@ export class Morello extends Item {
                 burn.resetDuration()
             }
         }
-
 
         scope.on(creature, "dealt-damage", applyBurn)
     }

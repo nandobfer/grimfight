@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+Extensão A05: [economia](game-adventure-economy.md). O canal confiável transporta pedidos e revisões individuais; cada mudança de bloqueio invalida os comandos anteriores pelo campo `epoch`. A reposição integral inclui a mochila e o mundo econômico. Os limites de vida e mana dos humanos acompanham os quadros de combate.
+
 Sem rede o lobby mantém a seleção e o convite em memória, bloqueia criar/entrar e mantém o solo. `AdventureSession.connect` também verifica a conectividade. O worker só atende arquivos públicos inventariados; sinalização e salas dependem da rede. A entrada virtual percorre a replicação existente.
 
 Decisões de 19/12/2026 (GRI-179):

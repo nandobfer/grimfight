@@ -30,10 +30,17 @@ export class Bloodthirster extends Item {
         creature.armor += 5
         creature.lifesteal += 20
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
-        armHealthThresholdTrigger(scope, creature, BLOODTHIRSTER_THRESHOLD, () => {
-            creature.gainShield(creature.maxHealth * BLOODTHIRSTER_SHIELD_RATIO, { healer: creature, source: this.name })
-        }, this.battleCharge(creature))
+        armHealthThresholdTrigger(
+            scope,
+            creature,
+            BLOODTHIRSTER_THRESHOLD,
+            () => {
+                creature.gainShield(creature.maxHealth * BLOODTHIRSTER_SHIELD_RATIO, { healer: creature, source: this.name })
+            },
+            this.battleCharge(creature),
+        )
     }
 }

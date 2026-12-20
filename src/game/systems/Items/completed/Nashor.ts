@@ -18,13 +18,13 @@ export class Nashor extends Item {
         creature.attackSpeed += creature.baseAttackSpeed * 0.15
         creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.2)
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const afterAttack = (victim: Creature) => {
             const { value, crit } = creature.calculateDamage(creature.abilityPower * 0.15)
             victim.takeDamage(value, creature, "dark", crit, false, this.name)
         }
-
 
         scope.on(creature, "afterAttack", afterAttack)
     }

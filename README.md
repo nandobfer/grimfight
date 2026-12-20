@@ -10,6 +10,8 @@ Choose **Instalar jogo** on HTTPS, or use Safari’s Share → Add to Home Scree
 
 ## Adventure (desktop)
 
+Press **E** or click a nearby chest, item or merchant. **I** opens your backpack: inspect stats, drag components together, equip gear or drop an item for a friend. Everyone receives the same gold, while drops and shop stock are shared. **Esc** closes the panel first. You can still take damage while browsing. [Expedition recordings](docs/evidence/gri-180/README.md).
+
 Play solo offline or choose **Convidar amigos** in the lobby to share a temporary code or link. Up to three players can join, each with a different hero. Guests confirm **Estou pronto** after selecting a hero or changing the dungeon. The host starts the run. [Co-op setup](docs/adventure-multiplayer.md) · [Recorded sessions](docs/evidence/gri-179/README.md).
 
 In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.

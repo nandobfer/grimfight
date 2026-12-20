@@ -22,6 +22,7 @@ export class Steadfastheart extends Item {
         creature.armor += 10
         creature.critChance += 15
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const critGuard = (damage: number) => {
@@ -30,7 +31,6 @@ export class Steadfastheart extends Item {
                 creature.gainShield(damage * 0.5, { healer: creature, source: this.name })
             }
         }
-
 
         scope.on(creature, "damage-taken", critGuard)
     }

@@ -25,9 +25,10 @@ export class Ionicspark extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
         creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.25)
         creature.armor += 10
+        if (this.expedition?.preview) return
+        const scope = this.modifierScope(creature)
 
         scope.on(creature.scene.events, "capture-cast-positions", (positions: CastPositions) => {
             if (!positions.has(creature)) positions.set(creature, { x: creature.x, y: creature.y })
@@ -41,7 +42,8 @@ export class Ionicspark extends Item {
             const origin = positions?.get(caster)
             const holder = positions?.get(creature)
             if (!origin || !holder) return
-            const { cellW, cellH } = creature.scene.grid
+            if (this.expedition && !creature.control?.clearLine(holder, origin)) return
+            const { cellW, cellH } = this.expedition ? creature.scene.arena.grid : creature.scene.grid
             const dx = (origin.x - holder.x) / cellW
             const dy = (origin.y - holder.y) / cellH
             if (!isWithinRange(0, 0, dx, dy, RANGE_IN_CELLS + RANGE_EPSILON)) return

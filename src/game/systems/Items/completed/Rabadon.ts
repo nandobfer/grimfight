@@ -23,12 +23,11 @@ export class Rabadon extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
         const power = creature.attributes.power
         power.set(this.scopeKey, {
             flat: (creature.baseAbilityPower * BASE_AP_PERCENT) / 100,
             percent: TOTAL_AP_PERCENT,
         })
-        scope.add(() => power.set(this.scopeKey, undefined))
+        if (!this.expedition?.preview) this.modifierScope(creature).add(() => power.set(this.scopeKey, undefined))
     }
 }

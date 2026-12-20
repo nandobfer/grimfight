@@ -1,0 +1,74 @@
+{
+  "run": "71103c8c-dbe9-41d9-97aa-c85cf7f02e94",
+  "config": {
+    "theme": "dark-dungeon",
+    "size": "medium",
+    "seed": 42,
+    "floor": 1
+  },
+  "door": 1,
+  "mana": 0.33333333333333326,
+  "max": 100,
+  "casts": [
+    {
+      "time": 10492.463333333326,
+      "mana": 100,
+      "max": 100,
+      "manaAfter": 0,
+      "fighting": true,
+      "clear": false,
+      "targetLoss": 32.636126970749956,
+      "loss": 0,
+      "numbers": [],
+      "hits": 0,
+      "onCaster": false,
+      "rendered": false
+    },
+    {
+      "time": 20530.393333333337,
+      "mana": 100,
+      "max": 100,
+      "manaAfter": 0,
+      "fighting": true,
+      "clear": true,
+      "targetLoss": 38.868962971104,
+      "loss": 15,
+      "numbers": [
+        15
+      ],
+      "hits": 1,
+      "onCaster": true,
+      "rendered": true
+    },
+    {
+      "time": 30565.01333333334,
+      "mana": 100,
+      "max": 100,
+      "manaAfter": 0,
+      "fighting": true,
+      "clear": true,
+      "targetLoss": 71.72163088105049,
+      "loss": 15,
+      "numbers": [
+        15
+      ],
+      "hits": 1,
+      "onCaster": true,
+      "rendered": true
+    },
+    {
+      "time": 40594.54333333339,
+      "mana": 100,
+      "max": 100,
+      "manaAfter": 0,
+      "fighting": true,
+      "clear": true,
+      "targetLoss": 40.622325962285515,
+      "loss": 0,
+      "numbers": [],
+      "hits": 0,
+      "onCaster": false,
+      "rendered": false
+    }
+  ]
+}

@@ -6,6 +6,8 @@ Em **Jogar → Aventura**, escolha um tamanho e informe uma seed para repetir um
 
 ## Exploração
 
+**E** ou clique interage com o objeto próximo. A loja aparece em verde no minimapa, os baús disponíveis em dourado e os saqueados em cinza, após a descoberta. Os ícones de itens só aparecem no mundo sob visão. `DungeonEconomyVisuals` sobrepõe base e quadros do Arena Rig pelo pivô do tema. O baú fica no último quadro após abrir. A reposição integral aplica o estado final imediatamente. Veja [capturas](evidence/gri-180/README.md).
+
 Durante a exploração, a luz acompanha o herói e a névoa cobre o que ele ainda não viu. O minimapa mantém o norte para cima. A seta dourada indica sua direção, pontos vermelhos indicam inimigos à vista e o cobre marca portas fechadas. Uma passagem aberta fica marcada em verde. A descoberta dura até reiniciar. Para despistar uma patrulha, passe por uma esquina e continue andando enquanto os monstros investigam a última posição conhecida.
 
 ## Produção de arte

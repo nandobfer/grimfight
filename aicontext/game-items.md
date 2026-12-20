@@ -1,5 +1,7 @@
 # Game Items
 
+A [Aventura](game-adventure-items.md) usa as mesmas receitas e classes em modo de dados. O campo `expedition` identifica a cópia do andar ou uma previsão sem efeitos.
+
 ## Features
 
 ### Item

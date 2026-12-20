@@ -18,12 +18,16 @@ export class Krakenslayer extends Item {
         creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.1)
         creature.attackSpeed += creature.baseAttackSpeed * 0.15
 
+        const floor = this.expedition,
+            bonus = creature.baseAttackDamage * 0.02
+        if (floor) creature.addStatValue("attackDamage", floor.hits * bonus)
+        if (floor?.preview) return
         const scope = this.modifierScope(creature)
 
         const onHit = (victim: Creature) => {
+            if (floor) floor.hits++
             creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.02)
         }
-
 
         scope.on(creature, "afterAttack", onHit)
     }

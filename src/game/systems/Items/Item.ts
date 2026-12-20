@@ -3,6 +3,7 @@ import { Game } from "../../scenes/Game"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Lifetime } from "../../tools/Lifetime"
+import { consumePeriodicTicks } from '../../tools/PeriodicTicks'
 import { ItemRegistry } from "./ItemRegistry"
 import { ITEM_DRAG_BORDER_DEPTH, ITEM_DRAG_DEPTH, ITEM_EQUIPPED_BORDER_DEPTH, ITEM_EQUIPPED_DEPTH } from "./InventoryDepths"
 import type { ItemDeposit } from "./ItemDeposit"
@@ -37,7 +38,11 @@ export class Item {
     user?: Creature
     temporarySource?: "thiefsgloves"
 
-    id = RNG.uuid()
+    private identity?: string
+    get id(){return this.identity ??= RNG.uuid()}
+    set id(value:string){this.identity=value}
+    /** Present only for a dungeon copy. Survives a change of owner within the floor. */
+    expedition?: {spent:boolean; hits:number; preview:boolean; elapsed:number}
 
     private border: Phaser.GameObjects.Rectangle
     private preDrag?: { x: number; y: number }
@@ -85,12 +90,24 @@ export class Item {
         return creature.resourceScopes.renew(this.scopeKey)
     }
 
+    protected periodicRegen(creature: Creature, scope: Lifetime, period: number, heal: () => void) {
+        const floor = this.expedition!
+        scope.on(this.scene.events, 'preupdate', () => {
+            if (this.scene.state !== 'fighting' || !creature.active || creature.health <= 0) return
+            const { ticks, remainderMs } = consumePeriodicTicks(floor.elapsed, this.scene.combatClock.frameDeltaMs, period)
+            floor.elapsed = remainderMs
+            for (let i = 0; i < ticks; i++) heal()
+        })
+    }
+
     /**
      * Once-per-battle charge of this copy on `creature`, keyed by the battle being fought
      * (`RoundFlow.startedRounds`): a stat refresh in the middle of a battle re-arms listeners
      * but never refills a charge already spent in that battle.
      */
     protected battleCharge(creature: Creature): TriggerCharge {
+        const floor=this.expedition
+        if(floor)return {available:()=>!floor.spent, consume:()=>{floor.spent=true}}
         this.battleCharges ??= new BattleChargeLedger(() => this.scene?.roundFlow?.startedRounds)
         return this.battleCharges.charge(creature)
     }
@@ -120,6 +137,7 @@ export class Item {
         this.scene = scene
 
         if (!dataOnly) {
+            this.id = RNG.uuid()
             this.sprite = scene.add.image(10000, 10000, texture) // spawning outside game canvas
             this.sprite.setDepth(ITEM_EQUIPPED_DEPTH)
 

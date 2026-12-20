@@ -18,13 +18,13 @@ export class Hextechgunblade extends Item {
         creature.addStatValue("attackDamage", creature.baseAttackDamage * 0.2)
         creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.2)
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const healFriend = (victim: Creature, damage: number) => {
             const friend = creature.team.getLowestHealth()
             friend?.heal(damage * 0.2, { healer: creature, source: this.name })
         }
-
 
         scope.on(creature, "dealt-damage", healFriend)
     }

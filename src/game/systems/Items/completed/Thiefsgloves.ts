@@ -22,6 +22,7 @@ export class Thiefsgloves extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.critChance += 30
+        if (this.expedition) return
 
         const scope = this.modifierScope(creature)
 
@@ -35,12 +36,11 @@ export class Thiefsgloves extends Item {
             }
         }
 
-
         scope.on(this.scene.events, "gamestate", equipRandomItems)
     }
 
     override cleanup(creature: Creature): void {
-        if (!creature.isRefreshing) this.clearItems(creature)
+        if (!this.expedition && !creature.isRefreshing) this.clearItems(creature)
     }
 
     clearItems(creature: Creature) {
@@ -55,7 +55,7 @@ export class Thiefsgloves extends Item {
         refresh.addTimer(
             this.scene.time.delayedCall(100, () => {
                 if (creature?.active && !creature.isRefreshing) creature.refreshStats()
-            })
+            }),
         )
     }
 

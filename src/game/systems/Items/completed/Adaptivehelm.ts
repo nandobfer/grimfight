@@ -23,7 +23,7 @@ export class Adaptivehelm extends Item {
     override applyModifier(creature: Creature): void {
         creature.manaPerSecond += 3
 
-        const placement = creature.getPlacement()
+        const placement = this.expedition ? "middle" : creature.getPlacement()
 
         switch (placement) {
             case "front": {

@@ -1,5 +1,7 @@
 # Aventura · Dark Dungeon
 
+Veja [economia da expedição](game-adventure-economy.md) e [compatibilidade de equipamentos](game-adventure-items.md). O painel bloqueia comandos do portador durante a exploração. Esc fecha primeiro o painel.
+
 `AdventureTouchInput` reserva um ponteiro por direcional. `AdventureInput.sample` combina os vetores com teclado e mouse no comando normal; a ação de `AdventureView` vem de `interaction.near` e usa o mesmo comando da tecla E. Mudanças de fase, foco e orientação limpam as capturas. Veja [PWA](game-pwa.md).
 
 O [lobby e a sessão cooperativa](game-adventure-multiplayer.md) precedem a cena. Cada participante tem seu `AdventureEncounter`, `AdventureController` e projeção. A pausa por perda de foco e a inspeção descritas abaixo são exclusivas do solo.

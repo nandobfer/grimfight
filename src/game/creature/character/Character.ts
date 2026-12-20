@@ -521,7 +521,7 @@ export class Character extends Creature {
         for (const item of Array.from(this.items)) {
             this.items.delete(item)
             item.user = undefined
-            item.sprite.destroy(true)
+            item.sprite?.destroy(true)
         }
         this.destroy(true)
     }

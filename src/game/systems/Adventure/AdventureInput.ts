@@ -23,6 +23,7 @@ export class AdventureInput {
         toggle: () => void,
         restart: () => void,
         onBlur?: () => void,
+        bag?: () => void,
     ) {
         const { signal } = this.abort
         window.addEventListener('resize',()=>this.clear(),{signal})
@@ -35,7 +36,8 @@ export class AdventureInput {
                 else if (e.target instanceof HTMLInputElement) return
                 else if (e.code === "KeyR" && ["victory", "defeat"].includes(encounter.phase)) restart()
                 else if (encounter.phase === "playing") {
-                    if (e.code === "KeyE") this.action ??= "key"
+                    if (e.code === "KeyI") bag?.()
+                    else if (e.code === "KeyE") this.action ??= "key"
                     else this.keys.add(e.code)
                 }
             },

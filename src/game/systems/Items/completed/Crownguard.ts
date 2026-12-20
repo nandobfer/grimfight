@@ -18,6 +18,7 @@ export class Crownguard extends Item {
         creature.addStatValue("abilityPower", creature.baseAbilityPower * 0.15)
         creature.armor += 10
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const shieldOnStart = (state: GameState) => {
@@ -26,7 +27,14 @@ export class Crownguard extends Item {
             }
         }
 
-
-        scope.on(this.scene.events, "gamestate", shieldOnStart)
+        if (this.expedition) {
+            const charge = this.battleCharge(creature)
+            scope.once(creature, "stats-rebuilt", () => {
+                if (charge.available()) {
+                    charge.consume()
+                    shieldOnStart("fighting")
+                }
+            })
+        } else scope.on(this.scene.events, "gamestate", shieldOnStart)
     }
 }
