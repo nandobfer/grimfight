@@ -89,8 +89,18 @@ export interface RunProgressionHost {
     offersExpired?(): void
 }
 
+/** Independent anvil rewards available during preparation. */
+export type ItemChoiceSource = "floor" | "augment"
+export interface ItemChoice {
+    readonly id: string
+    readonly floor: number
+    readonly keys: readonly string[]
+}
+export type PendingItemChoices = Partial<Record<ItemChoiceSource, ItemChoice>>
+
 /** Progress fields restored from a save. */
 export interface RunProgressState {
+    pendingItemChoices?: PendingItemChoices
     floor: number
     playerGold: number
     playerLives: number
@@ -120,7 +130,7 @@ export class RunProgression {
     runId: string
 
     private augmentOffer?: PendingOffer<unknown> & { rerolled: Set<number> }
-    private itemChoice?: PendingOffer<string>
+    private itemChoices: PendingItemChoices = {}
 
     constructor(
         private readonly host?: RunProgressionHost,
@@ -131,11 +141,23 @@ export class RunProgression {
 
     /** Floor whose special item choice is waiting for the player, if any. */
     get pendingItemChoiceFloor(): number | undefined {
-        return this.itemChoice?.floor
+        return this.itemChoices.floor?.floor
     }
 
     get pendingItemChoiceKeys(): readonly string[] {
-        return this.itemChoice?.offers ?? []
+        return this.itemChoices.floor?.keys ?? []
+    }
+
+    get pendingItemChoices(): PendingItemChoices | undefined {
+        const { floor, augment } = this.itemChoices
+        return floor || augment ? { floor, augment } : undefined
+    }
+
+    get nextItemChoice() {
+        for (const source of ["augment", "floor"] as const) {
+            const offer = this.itemChoices[source]
+            if (offer?.floor === this.floor) return { source, ...offer }
+        }
     }
 
     /** Whether augments are currently offered to the player. */
@@ -160,6 +182,7 @@ export class RunProgression {
         this.claimedItemChoiceFloors = new Set(state.claimedItemChoiceFloors)
         if (state.runId) this.runId = state.runId
         this.clearPendingChoices()
+        this.itemChoices = { ...state.pendingItemChoices }
     }
 
     /**
@@ -205,10 +228,8 @@ export class RunProgression {
         return isEnemyAugmentFloor(this.floor) && !chosenOn(this.floor, enemyAugments)
     }
 
-    itemChoiceDue(playerAugments: Iterable<FloorChoice>): boolean {
-        if (!isItemChoiceFloor(this.floor)) return false
-        if (this.claimedItemChoiceFloors.has(this.floor)) return false
-        return !chosenOn(this.floor, playerAugments)
+    itemChoiceDue(): boolean {
+        return isItemChoiceFloor(this.floor) && !this.claimedItemChoiceFloors.has(this.floor)
     }
 
     /** A reroll replaces the array, so an earlier view retains its original slots. */
@@ -243,25 +264,28 @@ export class RunProgression {
         return true
     }
 
-    /** Item keys shown to the player for the current floor's special item choice. */
-    offerItemChoice(keys: readonly string[]): void {
-        this.itemChoice = { floor: this.floor, offers: keys }
+    offerItemChoice(keys: readonly string[], source: ItemChoiceSource = "floor"): ItemChoice {
+        const existing = this.itemChoices[source]
+        if (existing?.floor === this.floor) return existing
+        const offer = { floor: this.floor, id: createRunId(), keys: [...keys] }
+        this.itemChoices[source] = offer
+        return offer
     }
 
-    /** Claims one of the offered items, once per floor. Returns false for anything else. */
-    claimItemChoice(key: string): boolean {
-        const pending = this.itemChoice
-        if (!pending || pending.floor !== this.floor) return false
-        if (this.claimedItemChoiceFloors.has(pending.floor) || !pending.offers.includes(key)) return false
-
-        this.claimedItemChoiceFloors.add(pending.floor)
-        this.itemChoice = undefined
+    claimItemChoice(source: ItemChoiceSource, id: string, key: string): boolean {
+        const pending = this.itemChoices[source]
+        if (!pending || pending.floor !== this.floor || pending.id !== id || !pending.keys.includes(key)) return false
+        if (source === "floor") {
+            if (this.claimedItemChoiceFloors.has(pending.floor)) return false
+            this.claimedItemChoiceFloors.add(pending.floor)
+        }
+        delete this.itemChoices[source]
         return true
     }
 
     private clearPendingChoices(): void {
         this.augmentOffer = undefined
-        this.itemChoice = undefined
+        this.itemChoices = {}
         this.host?.offersExpired?.()
     }
 

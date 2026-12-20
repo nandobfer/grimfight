@@ -6,6 +6,7 @@ import { Game } from "../../game/scenes/Game"
 import { ItemTooltipContent } from "../components/ItemTooltipContent"
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
 import { useGameState } from "../hooks/useGameState"
+import type { ItemChoiceSource } from "../../game/systems/Run/RunProgression"
 
 interface ItemAnvilModalProps {
     game: Game
@@ -15,8 +16,7 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
     const isMobile = useMediaQuery("(orientation: portrait)")
 
     const [open, setOpen] = useState(false)
-    const [items, setItems] = useState<Item[]>([])
-    const [anvilAvailable, setAnvilAvailable] = useState(false)
+    const [offer, setOffer] = useState<{ items: Item[]; source: ItemChoiceSource; id: string }>()
     // the choice is part of the preparation: unavailable during combat (the scene refuses it too)
     const fighting = useGameState(props.game.state) === "fighting"
 
@@ -26,21 +26,20 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
 
     const dropOffer = () => {
         setOpen(false)
-        setAnvilAvailable(false)
-        setItems([])
+        setOffer(undefined)
     }
 
     const onChoose = (chosenItem: Item) => {
-        handleClose()
-        // The scene validates the pending choice and grants the item once.
-        if (props.game.claimItemChoice(chosenItem.key) || !props.game.hasItemChoice()) dropOffer()
+        if (!offer) return
+        props.game.claimItemChoice(offer.source, offer.id, chosenItem.key)
+        // The scene may already have published the next offer synchronously.
+        if (!props.game.hasItemChoice()) dropOffer()
     }
 
     useEffect(() => {
-        const handler = (items: Item[]) => {
+        const handler = (items: Item[], source: ItemChoiceSource, id: string) => {
             setOpen(true)
-            setAnvilAvailable(true)
-            setItems(items)
+            setOffer({ items, source, id })
         }
 
         EventBus.on("choose-item-anvil", handler)
@@ -55,7 +54,7 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
 
     return (
         <>
-            {anvilAvailable && (
+            {offer && (
                 <Button
                     variant="outlined"
                     sx={{
@@ -95,7 +94,7 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
                         flexDirection: isMobile ? "column" : "row",
                     }}
                 >
-                    {items.map((item) => (
+                    {offer?.items.map((item) => (
                         <Button
                             key={item.id}
                             color={ItemRegistry.isArtifact(item) ? "error" : "info"}

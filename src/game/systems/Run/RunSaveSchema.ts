@@ -3,7 +3,7 @@ import type { StoreItem } from "../../creature/character/CharacterStore"
 import type { Augment } from "../Augment/Augment"
 import type { GameRecord } from "../GameRecord"
 import { readConfiguration, type RunConfiguration } from "./RunConfiguration"
-import { STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "./RunProgression"
+import { isItemChoiceFloor, type PendingItemChoices, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "./RunProgression"
 
 /**
  * Pure sanitizers for the run keys read from local storage. Saves written by older versions
@@ -43,6 +43,7 @@ export interface SavedProgress {
     enemyAugments: SavedAugment[]
     availableItems: string[]
     claimedItemChoiceFloors: number[]
+    pendingItemChoices?: PendingItemChoices
     record?: GameRecord
     /** Identity of the run; missing on saves written before it existed. */
     runId?: string
@@ -228,6 +229,33 @@ export function sanitizeProgress(raw: unknown, catalog: RunCatalog): Sanitized<S
         value.claimedItemChoiceFloors = unique
     }
 
+    if (raw.pendingItemChoices !== undefined) {
+        const choices = raw.pendingItemChoices
+        if (isRecord(choices)) {
+            for (const source of ["floor", "augment"] as const) {
+                const offer = choices[source]
+                if (offer === undefined) continue
+                const eligible = source === "floor"
+                    ? isItemChoiceFloor(value.floor) && !value.claimedItemChoiceFloors.includes(value.floor)
+                    : value.playerAugments.some(a => a.name === "anvil" && a.chosenFloor === value.floor)
+                if (!eligible || !isRecord(offer) || offer.floor !== value.floor || typeof offer.id !== "string" || !offer.id.trim()) {
+                    dropped.push(`pendingItemChoices.${source}`)
+                    changed = true
+                    continue
+                }
+                const items = sanitizeItemKeys(offer.keys, `pendingItemChoices.${source}`, catalog, dropped)
+                const keys = [...new Set(items.value)]
+                changed ||= items.changed || keys.length !== items.value.length
+                if (keys.length) {
+                    value.pendingItemChoices ??= {}
+                    value.pendingItemChoices[source] = { id: offer.id, floor: value.floor, keys }
+                } else changed = true
+            }
+        } else {
+            dropped.push("pendingItemChoices")
+            changed = true
+        }
+    }
     return { value, changed, dropped }
 }
 

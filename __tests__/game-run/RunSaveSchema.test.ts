@@ -29,6 +29,20 @@ const unit = (id: string, overrides: Record<string, unknown> = {}) => ({
 })
 
 describe("progress sanitizer", () => {
+    it("repairs only invalid anvil data and never infers rewards from old augments", () => {
+        const saved = { ...defaultProgress(), floor: 10, playerAugments: [augment("anvil", 10)] }
+        const registry = { ...catalog, hasAugment: (name: string) => name === "anvil" }
+        const offer = { floor: 10, id: "a", keys: ["bow", "removed", "rod", "bow"] }
+        const read = (floor: unknown) => sanitizeProgress({ ...saved, pendingItemChoices: { floor, augment: offer } }, registry)
+        expect(sanitizeProgress(saved, registry).value.pendingItemChoices).toBeUndefined()
+        for (const invalid of [null, { ...offer, floor: 9 }, { ...offer, id: "" }, { ...offer, keys: [] }]) {
+            expect(read(invalid).value.pendingItemChoices).toEqual({ augment: { ...offer, keys: ["bow", "rod"] } })
+            expect(read(invalid).changed).toBe(true)
+        }
+        const claimed = { ...saved, claimedItemChoiceFloors: [10], pendingItemChoices: { floor: offer, augment: offer } }
+        expect(sanitizeProgress(claimed, registry).value.pendingItemChoices?.floor).toBeUndefined()
+        expect(sanitizeProgress({ ...claimed, playerAugments: [] }, registry).value.pendingItemChoices).toBeUndefined()
+    })
     it("retains valid size and seed when the selected theme was removed", () => {
         const progress = {...defaultProgress(),floor:14,playerGold:42}
         const configuration = {...progress.configuration,arenaSizeId:'expanded',appearance:{theme:'removed',seed:123}}

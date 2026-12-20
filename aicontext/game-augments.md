@@ -24,6 +24,8 @@ BonusHealthAugment concede vidas imediatamente pela cena para manter persistenci
 Augments documentados: AnvilAugment, ArtifactAndCompletedAnvilAugment, BonusGoldAugment, ItemAugment.
 
 ### Anvil Flow
-Augments de anvil geram opções data-only pelo `ItemRegistry` e emitem evento para a UI escolher uma opção. A escolha final deve voltar para a cena como intenção simples e spawnar item localmente.
+`AnvilAugment` e `ArtifactAndCompletedAnvilAugment` sorteiam opções apenas para exibição e chamam `Game.offerAugmentItems`. A cena registra a oferta antes de emitir `choose-item-anvil` com os itens, a origem e o identificador. `ItemAnvilModal` devolve origem, identificador e chave para `Game.claimItemChoice`. A bigorna do augment tem prioridade sobre a do andar; ao resgatar uma, a cena apresenta a outra se ainda estiver pendente. Fechar o modal conserva o botão e a oferta.
+
+`ItemAugment` entrega diretamente por `spawnItem` ou `spawnItems`. Restaurar um augment salvo nunca executa `onPick` novamente. Saves antigos sem oferta registrada não concedem itens retroativos.
 
 ## Fixes
