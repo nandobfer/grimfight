@@ -65,7 +65,7 @@
     transform:none;
     font-size:12px;
 }
-/* In the short layout, leave the entire Phaser bag and its inspector to the right. */
+/* In the short layout, leave the Phaser bag to the right. */
 #app:has(canvas[data-compact-battle-bag]) :is(.adventure-hud.battling.browsing, .adventure-boss-browsing) {
     box-sizing:border-box;
     left:calc(var(--left) + 6px);
@@ -89,6 +89,16 @@
 }
 #app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing > .MuiStack-root { flex-direction:column }
 #app:has(canvas[data-compact-battle-bag]) .adventure-hud.battling.browsing :is(small, .party-body) { white-space:normal; max-width:100% }
+#app:has(canvas[data-compact-battle-bag="side"]) :is(.adventure-hud.battling.browsing, .adventure-boss-browsing) {
+    width:calc((100vw - var(--left) - var(--right) - 302px) / 2);
+    top:calc(var(--top) + 54px);
+    max-height:96px;
+}
+#app:has(canvas[data-compact-battle-bag="side"]) .adventure-hud.battling.browsing {
+    left:auto;
+    right:calc(var(--right) + 290px);
+}
+#app:has(canvas[data-compact-battle-bag="side"]) .adventure-hud.battling.browsing > .MuiStack-root { flex-direction:row }
 
 body {
     margin: 0;

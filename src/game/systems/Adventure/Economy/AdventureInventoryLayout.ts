@@ -26,15 +26,16 @@ export function inventoryLayout(w: number, h: number, shop: boolean, scroll: num
     const bag = rect(x, y, width, bottom - y)
     const shopWidth = Math.min(compact ? 226 : 274, x - 18)
     const shopBox = stacked ? rect(x, top, width, shopHeight - 8) : rect(x - shopWidth - 10, y, shopWidth, Math.min(348, h - y - 10))
-    const side = !stacked && !compactBattle && h - bottom < 154
     const free = (shop ? shopBox.x : x) - 18
     const infoWidth = Math.min(296, Math.max(220, free))
-    const infoTop = Math.min(h - 160, free < 590 ? 158 : y)
+    // The compact inspector needs 110px for the title, actions and one attribute, plus two margins.
+    const side = compactBattle ? h - bottom < 110 + 16 && free >= infoWidth : !stacked && h - bottom < 154
+    const infoTop = compactBattle ? 158 : Math.min(h - 160, free < 590 ? 158 : y)
     const info = side
         ? rect(Math.max(8, free + 8 - infoWidth), infoTop, infoWidth, Math.min(340, h - infoTop - 8))
         : rect(x, bottom + 8, width, Math.min(286, h - bottom - 16))
     const bar = scrollbarGeometry(rect(x + width - 16, gridY, 8, grid.height - 6), total * step, rows * step, first * step)
     const metrics = { slotSize: step - 6, gap: 6, maxColumns: economy.columns, maxRows: rows }
     const cell = (i: number) => cellRect(i % economy.columns, (Math.floor(i / economy.columns) - first) * step, grid, metrics)
-    return { bag, shopBox, info, grid, bar, cell, max, first, rows, step, compact, stacked, shortShop, compactBattle }
+    return { bag, shopBox, info, grid, bar, cell, max, first, rows, step, compact, stacked, shortShop, compactBattle, side }
 }

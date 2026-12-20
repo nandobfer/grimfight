@@ -56,6 +56,15 @@ it.each([
     }
 })
 
+it.each([522, 568, 619])("usa a lateral quando a ficha não cabe sob a mochila em %i × 320", (width) => {
+    const { bag, info } = inventoryLayout(width, 320, false, 0, true)
+    expect(info.x).toBeGreaterThanOrEqual(0)
+    expect(info.x + info.width).toBeLessThan(bag.x)
+    expect(info.y).toBeGreaterThanOrEqual(54 + 96)
+    expect(info.height).toBeGreaterThanOrEqual(110)
+    expect(info.y + info.height).toBeLessThanOrEqual(320)
+})
+
 it.each([390, 447, 459])("separa a lateral, os slots e a ficha em batalha com %i px úteis", (height) => {
     const { bag, info, grid, compactBattle } = inventoryLayout(390, height, false, 0, true)
     expect(compactBattle).toBe(true)

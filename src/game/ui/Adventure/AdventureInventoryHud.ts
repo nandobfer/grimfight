@@ -268,7 +268,8 @@ export class AdventureInventoryHud {
             this.root.sendToBack(this.panel.root)
         }
         const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll, v.expedition?.phase === "battle"))
-        this.scene.game.canvas.toggleAttribute("data-compact-battle-bag", l.compactBattle)
+        if (l.compactBattle) this.scene.game.canvas.setAttribute("data-compact-battle-bag", l.side ? "side" : "below")
+        else this.scene.game.canvas.removeAttribute("data-compact-battle-bag")
         this.scene.game.canvas.toggleAttribute("data-stacked-inventory", l.stacked)
         m.scroll = l.first
         this.panel.draw(l, m, v, this.send)

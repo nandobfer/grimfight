@@ -33,6 +33,10 @@ Base de comparação: `0c98316d`. Os dois modos partem do mesmo menu. Em **Jogar
 
 [Death Blade selecionada por toque](current/boss-gear-safe-area.png). `AdventureBossHud` usa 390 × 540 com margens de 59 e 34 px. Antes da correção, tocar no centro do primeiro equipamento deixava a seleção vazia. Com os painéis do chefe e do herói na lateral esquerda, o teste seleciona a cópia `blade`, verifica a abertura da ficha abaixo da grade e fecha a mochila pelo baú durante a batalha.
 
+## Revisão 5 · Equipamento em paisagem curta
+
+[Ficha em 568 × 320](current/boss-gear-landscape.png). Durante a luta, `AdventureBossHud` gira a tela, abre a mochila e toca na Death Blade equipada. Antes do ajuste, a linha de dano ocupava y=333–347. O teste agora verifica que a linha inteira cabe no canvas e que a ficha fica à esquerda da mochila, abaixo dos dois painéis de combate.
+
 ## Reprodução
 
 Use `pnpm install --frozen-lockfile` e `pnpm dev-nolog --port 18207 --host 127.0.0.1` em um terminal. Com Chromium e os binários do Playwright disponíveis, execute em outro terminal, na raiz do projeto:
