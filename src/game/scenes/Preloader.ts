@@ -40,7 +40,7 @@ export class Preloader extends Scene {
         }
 
         CharacterRegistry.preloadVisuals(this)
-        MonsterRegistry.preloadVisuals(this)
+        MonsterRegistry.preloadVisuals(this,this.destination==='Adventure')
         this.loadExtraSprites()
         EffectVisualRegistry.preload(this)
         this.loadItems()

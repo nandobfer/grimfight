@@ -26,9 +26,7 @@ export function encounters(map: DungeonLayout, config: Config, definitions: read
     }
     combine(0, [], 0)
     const distances = map.distances()
-    const rooms = map.rooms
-        .filter((r) => r.role === "sala")
-        .sort((a, b) => distances[a.y * map.width + a.x] - distances[b.y * map.width + b.x])
+    const rooms = map.rooms.filter((r) => r.role === "sala").sort((a, b) => distances[a.y * map.width + a.x] - distances[b.y * map.width + b.x])
     const [min, max] = densities[config.size]
     const count = min + rng.int(max - min + 1)
     // Stratify by navigable depth so short branches and the far end both get encounters.
@@ -44,7 +42,9 @@ export function encounters(map: DungeonLayout, config: Config, definitions: read
                 (i !== 0 || (c.names.length === 1 && c.names[0] === "skeleton")) &&
                 (i !== Math.ceil(count / 3) || c.names.includes("skeleton_archer")),
         )
-        const composition = choices[rng.int(choices.length)]
+        const roll = rng.int(choices.length)
+        if (config.floor > 1) choices.sort((a, b) => a.cost - b.cost)
+        const composition = choices[Math.min(choices.length - 1, roll + Math.floor(Math.log2(config.floor)))]
         const members = composition.names.map((name, index) => {
             const origin = world({ x: room.x + [0, -1, 1][index], y: room.y })
             const patrol = []

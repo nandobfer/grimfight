@@ -10,7 +10,7 @@ export class DungeonDoor {
         return this.bounds.id
     }
     get label() {
-        return this.bounds.gate ? "Abrir portão" : "Abrir porta"
+        return this.bounds.gate ? "Enfrentar o chefe" : "Abrir porta"
     }
     get open() {
         return this.elapsed >= openingMs

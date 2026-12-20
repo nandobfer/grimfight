@@ -16,11 +16,13 @@ async function party(t, name, coop = false, hero) {
     async function open(hash = "") {
         const engine = hash ? firefox : chromium
         const b = await engine.launch({
+            executablePath: hash ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
             args: hash ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
             firefoxUserPrefs: { "webgl.disabled": true },
         })
         const viewport = hash ? { width: 1280, height: 800 } : { width: +process.env.WIDTH || 1366, height: +process.env.HEIGHT || 768 }
-        const p = await b.newPage({ viewport, recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
+        const context = await b.newContext({ viewport, recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
+        const p = await context.newPage()
         p.setDefaultTimeout(process.env.WEBGL ? 60000 : 20000)
         p.setDefaultNavigationTimeout(90000)
         p.on("pageerror", (e) => {
@@ -30,13 +32,14 @@ async function party(t, name, coop = false, hero) {
         t.after(async () => {
             if (!t.passed) console.log(await p.locator("body").innerText())
             await p.close()
-            if (dir) await p.video().saveAs(`${dir}/${name}${hash ? "-j2" : ""}.webm`)
+            await context.close()
+            if (dir) await p.video().saveAs(`${dir}/${name}${hash ? `-j${relay.indexOf(p) === 2 ? 3 : 2}` : ""}.webm`)
             await b.close()
             assert.deepEqual(errors, [])
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
         if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
-        const query=process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
+        const query=process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
         await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
@@ -53,7 +56,7 @@ async function party(t, name, coop = false, hero) {
     await click(a, "Jogar")
     await click(a, "Aventura")
     if(hero)await click(a,new RegExp(hero,'i'))
-    await a.getByLabel("Seed", { exact: true }).fill(coop ? "182" : "42")
+    await a.getByLabel("Seed", { exact: true }).fill(process.env.DUNGEON_SEED || (coop ? "182" : "42"))
     const pages = [a]
     if (coop) {
         await click(a, /Convidar amigos/i)
@@ -62,6 +65,13 @@ async function party(t, name, coop = false, hero) {
         await wait(b, () => document.body.innerText.includes("J2"))
         await click(b, /Laherce/i)
         await click(b, /Estou pronto/i)
+        if (coop === 3) {
+            const c = await open("#aventura=" + (await a.getByTestId("room").innerText()))
+            pages.push(c)
+            await wait(c, () => document.body.innerText.includes("J3"))
+            await click(c, /Megumin/i)
+            await click(c, /Estou pronto/i)
+        }
     }
     await click(a, /Iniciar aventura/i)
     await Promise.all(pages.map((p) => p.waitForFunction(() => window.ec && window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })))

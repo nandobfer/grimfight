@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+O protocolo da [expedição](game-adventure-expedition.md) acrescenta credencial individual, votos por revisão e apresentação confiável do chefe. Cada descida troca a tentativa e reaproveita a sala.
+
 A06: [grupo e recrutamento](game-adventure-party.md). A oferta, revisão, painel, nível coletivo e composição acompanham os estados confiáveis da A05. Os índices dos NPCs são exclusivos por tentativa. Quadros ou impactos antigos não podem atingir um substituto.
 
 Extensão A05: [economia](game-adventure-economy.md). O canal confiável transporta pedidos e revisões individuais; cada mudança de bloqueio invalida os comandos anteriores pelo campo `epoch`. A reposição integral inclui a mochila e o mundo econômico. Os limites de vida e mana dos humanos acompanham os quadros de combate.

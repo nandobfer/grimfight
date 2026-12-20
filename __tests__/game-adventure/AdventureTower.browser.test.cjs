@@ -8,6 +8,7 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
     const browser = await chromium.launch({ args: ["--disable-webgl"] })
     const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
     const errors = []
+    p.on('dialog', dialog => dialog.accept())
     p.on("pageerror", (e) => {
         errors.push(e.message)
         console.error(e.stack)
