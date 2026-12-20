@@ -85,6 +85,9 @@ function makeUnit(scene: unknown, options: { id: string; name?: string; level?: 
         baseAbilityPower: 1,
         levelBadge: { setValue: vi.fn() },
         emitSelf: vi.fn(),
+        advanceProfile() {
+            Character.prototype.advanceProfile.call(unit as never)
+        },
         /** The real Character.levelUp (level, stats, reset and board counter invalidation). */
         levelUp() {
             Character.prototype.levelUp.call(unit as never)
