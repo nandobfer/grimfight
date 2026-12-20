@@ -62,7 +62,7 @@ export abstract class AdventureCombat {
 
 export class AdventureController extends AdventureCombat {
     private aim?: Aim
-    prepare(view: Rect, hero: Pilot) {
+    prepare(view: Rect, hero: Pilot, personalSight = false) {
         const command = this.encounter.command
         this.aim = command && {
             command,
@@ -73,6 +73,7 @@ export class AdventureController extends AdventureCombat {
             halfAngle: (training.halfAngle[hero] * Math.PI) / 180,
             alignment: training.alignment,
             margin: training.margin,
+            personalSight,
         }
     }
     protected override eligible(target: Creature) {

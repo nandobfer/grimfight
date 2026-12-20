@@ -1,0 +1,15 @@
+# Aventura A04 · Contratos
+
+Decisões de 19/12/2026 (GRI-179):
+
+1. **D1 — Quantos humanos?** De um a três, com heróis exclusivos. O anfitrião arbitra a reserva no `AdventureLobby`. Mudanças de escala ou seed invalidam confirmações; trocar o próprio herói exige nova prontidão.
+2. **D2 — Qual sinalização?** Soketi compartilhado via WSS. Um canal privado por sala anuncia o ingresso. Canais individuais recebem as descrições SDP com candidatos ICE. O tráfego de jogo segue pelos canais de dados.
+3. **D3 — Quais caminhos?** Direto e relay de teste isolado. TURN público depende da configuração do operador.
+4. **D4 — Quando entrar?** Lobby aberto antes do início. Durante a partida, somente reconexão na mesma aba por até 30 segundos. A credencial individual fica em memória. Sem comando o herói permanece vulnerável. A simulação aguarda as assinaturas de planta e elenco na carga inicial.
+5. **D5 — Quem pausa e reinicia?** Menu individual, suspensão coletiva ao ocultar a aba do anfitrião, retomada explícita. Mortos acompanham um sobrevivente. Derrota coletiva e reinício exclusivo do anfitrião.
+6. **D6 — Quem enxerga?** União da visão e memória dos vivos. A elegibilidade usa o alcance, o cone, a projeção e as obstruções de cada atacante. A memória da exploração persiste na tentativa.
+7. **D7 — Onde assinar?** Somente nginx/njs na origem da aplicação, com autorização por sala, canal, identificação e socket. Sem simulação no servidor.
+
+`AdventureSession` sobrevive à troca de tela e ao reinício. `AdventureScene` registra os personagens na equipe sem loja ou fusão. Solo e anfitrião usam a mesma física e os mesmos controladores. O convidado mantém as criaturas no estado de apresentação, recebe os quadros do rig e aplica a posição e os recursos oficiais. `AdventureReplication` usa revisões por tentativa, memória em blocos e eventos de impacto emitidos antes da morte. A predição reavalia deslocamentos pendentes contra a geometria conhecida. Reiniciar descarta sequências, histórico e objetos de apresentação. Sair fecha os canais e cancela as reservas. Não há alteração no formato dos saves.
+
+[Operação](../docs/adventure-multiplayer.md) · [Testes reais](../docs/evidence/gri-179/README.md)

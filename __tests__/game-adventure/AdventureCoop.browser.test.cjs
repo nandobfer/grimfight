@@ -1,0 +1,228 @@
+const { test } = require("node:test")
+const assert = require("node:assert/strict")
+const { chromium, firefox } = require("playwright-core")
+const url = process.env.PREVIEW_URL || "http://127.0.0.1:18180"
+const dir = process.env.ADVENTURE_SHOTS
+const reverse = !!process.env.REVERSE
+const click = (p, name) => p.getByRole("button", { name, exact: typeof name === "string" }).click()
+const wait = (p, fn) => p.waitForFunction(fn, null, { timeout: 90000 })
+test("independent party, authoritative movement, recovery, death and restart", { skip: !process.env.COOP }, async (t) => {
+    const clients = [],
+        errors = []
+    t.after(async () => {
+        for (const [i, { p, b }] of clients.entries()) {
+            await p.close()
+            if (dir) await p.video().saveAs(`${dir}/party-${i}.webm`)
+            await b.close()
+        }
+        assert.deepEqual(errors, [])
+    })
+    async function open(hash = "") {
+        const engine = (clients.length === 1) !== reverse ? firefox : chromium
+        const b = await engine.launch({ args: engine === chromium ? ["--disable-webgl"] : [], firefoxUserPrefs: { "webgl.disabled": true } })
+        const viewport = clients.length === 1 ? { width: 1280, height: 800 } : { width: 1366, height: 768 }
+        const p = await b.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
+        clients.push({ b, p })
+        t.diagnostic(`${engine.name()} ${b.version()}`)
+        p.on("pageerror", (e) => {
+            if (!errors.length) console.error(e.stack)
+            errors.push(e.message)
+        })
+        await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
+        await p.goto(url + "/" + hash, { waitUntil: "domcontentloaded" })
+        await p.evaluate(async () => {
+            const { EventBus } = await import("/src/game/tools/EventBus.ts")
+            EventBus.on("game-ready", (scene) => {
+                window.s = scene
+                window.h = s.hero
+                s.graphicsQuality.setPreset("low")
+            })
+        })
+        return p
+    }
+    const a = await open()
+    await click(a, "Jogar")
+    await click(a, "Aventura")
+    await a.getByLabel("Seed", { exact: true }).fill("42")
+    await click(a, /Convidar amigos/i)
+    const hash = "#aventura=" + (await a.getByTestId("room").innerText())
+    const b = await open(hash)
+    await wait(b, () => document.body.innerText.includes("J2"))
+    assert.ok(await b.getByRole("button", { name: /maximus/i }).isDisabled())
+    await click(b, /Laherce/i)
+    await click(b, /Estou pronto/i)
+    const players = [a, b]
+    if (!reverse) {
+        const c = await open(hash)
+        await wait(c, () => document.body.innerText.includes("J3"))
+        await click(c, /Megumin/i)
+        await click(c, /Estou pronto/i)
+        players.push(c)
+        const fourth = await open(hash)
+        await fourth.getByText("A sala já possui três jogadores.").waitFor()
+    }
+    await click(a, /Iniciar aventura/i)
+    await Promise.all(players.map((p) => wait(p, () => window.s && !s.loading && s.combatClock.nowMs > 0)))
+    t.diagnostic("loaded")
+    for (const p of players) assert.equal(await p.evaluate(() => s.party.length), players.length)
+    const x = await b.evaluate(() => h.x)
+    await b.keyboard.down("d")
+    await a.waitForFunction((x) => s.party[1].unit.x > x + 25, x)
+    await b.keyboard.up("d")
+    await b.waitForFunction((x) => h.x > x + 25, x)
+    t.diagnostic("movement")
+    if (process.env.PROFILE) {
+        const profile = await a.evaluate(async () => {
+            const links = [...s.session.net.links.values()]
+            async function counters() {
+                const counters = await Promise.all(
+                    links.map(async ({ pc }) => {
+                        const stats = [...(await pc.getStats()).values()]
+                        const pair = stats.find((x) => x.type === "candidate-pair" && x.nominated && x.state === "succeeded")
+                        return pair.bytesSent
+                    }),
+                )
+                return counters.reduce((x, y) => x + y, 0)
+            }
+            const bytes = await counters(),
+                times = []
+            const start = performance.now()
+            let begin = start
+            const before = () => {
+                begin = performance.now()
+            }
+            const after = () => {
+                times.push(performance.now() - begin)
+            }
+            s.game.events.on("prestep", before)
+            s.game.events.on("poststep", after)
+            try {
+                const away = s.layout.room("tesouro"),
+                    other = s.layout.room("loja")
+                s.party[1].unit.teleportTo(away.x * 64 + 32, away.y * 64 + 32)
+                s.party[2].unit.teleportTo(other.x * 64 + 32, other.y * 64 + 32)
+                h.scene.game.canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: 700, clientY: 390 }))
+                for (const code of ["KeyA", "KeyD", "KeyW", "KeyS"]) {
+                    window.dispatchEvent(new KeyboardEvent("keydown", { code }))
+                    await new Promise((resolve) => setTimeout(resolve, 1250))
+                    window.dispatchEvent(new KeyboardEvent("keyup", { code }))
+                }
+            } finally {
+                s.game.events.off("prestep", before)
+                s.game.events.off("poststep", after)
+            }
+            const seconds = (performance.now() - start) / 1000
+            times.sort((x, y) => x - y)
+            return {
+                frames: times.length,
+                seconds,
+                fps: times.length / seconds,
+                stepMs: times.reduce((x, y) => x + y, 0) / times.length,
+                p95: times[Math.floor(times.length * 0.95)],
+                bytesPerSecond: ((await counters()) - bytes) / seconds,
+            }
+        })
+        assert.ok(profile.frames > 0 && profile.bytesPerSecond > 0)
+        t.diagnostic(JSON.stringify(profile))
+    }
+    if (process.env.SCENARIOS) {
+        const mark = (name) => t.diagnostic(`${name} ${new Date().toISOString()}`)
+        mark("separation")
+        await a.evaluate(() => {
+            window.startPoint = { x: h.x, y: h.y }
+            window.remote = s.party[1].unit
+            const room = s.layout.room("tesouro")
+            remote.teleportTo(room.x * 64 + 32, room.y * 64 + 32)
+        })
+        await wait(b, () => Math.hypot(h.x - s.party[0].unit.x, h.y - s.party[0].unit.y) > 500)
+        await b.keyboard.down("s")
+        await b.waitForTimeout(1500)
+        await b.keyboard.up("s")
+        await a.evaluate(() => remote.teleportTo(h.x - 64, h.y))
+        await b.waitForTimeout(1200)
+        mark("door")
+        const door = await a.evaluate(() => {
+            for (const [i, d] of s.geometry.doors.entries()) {
+                const r = d.bounds,
+                    x = r.x + r.width / 2,
+                    y = r.y + r.height / 2
+                for (const sign of [-1, 1]) {
+                    const left = r.width === 64,
+                        px = x + (left ? sign * 64 : 0),
+                        py = y + (!left ? sign * 64 : 0)
+                    if (![-28, 28].every((t) => s.layout.free(Math.floor((px + (left ? 0 : t)) / 64), Math.floor((py + (left ? t : 0)) / 64))))
+                        continue
+                    h.teleportTo(px - (left ? 0 : 26), py - (left ? 26 : 0))
+                    remote.teleportTo(px + (left ? 0 : 26), py + (left ? 26 : 0))
+                    return i
+                }
+            }
+        })
+        await b.waitForTimeout(1500)
+        await Promise.all([a, b].map((p) => p.keyboard.press("e")))
+        for (const p of [a, b]) await p.waitForFunction((i) => s.geometry.doors[i].open, door)
+        mark("combat")
+        await a.evaluate(require("./positionFoes.cjs"))
+        await a.evaluate(() => {
+            h.teleportTo(startPoint.x, startPoint.y)
+            remote.teleportTo(h.x - 64, h.y)
+            foes[0].teleportTo(h.x + 60, h.y)
+        })
+        await b.waitForTimeout(600)
+        await Promise.all([a, b].map((p) => p.mouse.move(860, 390)))
+        await a.waitForFunction(() => !foes[0].active, null, { timeout: 20000 })
+        await b.waitForTimeout(900)
+        mark("menu")
+    }
+    await b.keyboard.press("Escape")
+    await b.getByText("Continuar", { exact: true }).waitFor()
+    await click(b, /Continuar/i)
+    const start = Date.now()
+    await b.evaluate(() => {
+        const link = s.session.net.links.get("host")
+        link.channels.get("state").close()
+    })
+    await wait(b, () => s.session.deadline > 0)
+    if (process.env.PROFILE) {
+        await a.evaluate(() => {
+            const u = s.party[1].unit
+            u.health = 0
+            u.die()
+        })
+    }
+    await wait(b, () => !s.session.deadline && s.session.net.links.get("host")?.opened)
+    if (process.env.PROFILE) await wait(b, () => !h.active && s.focus !== h)
+    t.diagnostic(`reconnected ${Date.now() - start}ms`)
+    await a.evaluate(() => {
+        h.health = 0
+        h.die()
+    })
+    await wait(b, () => !s.party[0].unit.active)
+    await wait(a, () => s.focus !== h)
+    t.diagnostic(JSON.stringify(await a.evaluate(() => ({ fps: s.game.loop.actualFps, revision: s.replication.tick }))))
+    if (process.env.SCENARIOS) {
+        await a.evaluate(() => {
+            Object.defineProperty(document, "hidden", { configurable: true, value: true })
+            document.dispatchEvent(new Event("visibilitychange"))
+            delete document.hidden
+        })
+        await wait(b, () => s.session.suspended)
+        await b.waitForTimeout(1200)
+        await click(a, /Continuar/i)
+        await wait(b, () => !s.session.suspended)
+        await b.waitForTimeout(1200)
+    }
+    await a.evaluate(() => {
+        for (const p of s.party)
+            if (p.unit.active) {
+                p.unit.health = 0
+                p.unit.die()
+            }
+    })
+    await wait(b, () => s.encounter.phase === "defeat")
+    await click(a, /Reiniciar encontro/i)
+    await wait(b, () => s.attempt === 2 && h.active && !s.loading)
+    await a.keyboard.press("Escape")
+    await click(a, /Voltar ao menu/i)
+    await b.getByText(/O anfitrião encerrou/).waitFor({ timeout: 40000 })
+})

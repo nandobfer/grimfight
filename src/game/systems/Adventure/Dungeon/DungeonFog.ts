@@ -36,7 +36,7 @@ export class DungeonFog {
             .setDepth(11500)
             .setScale(tile / size)
     }
-    sync(view: Rect, hero: Point) {
+    sync(view: Rect, hero: Point, joint=false) {
         const x0 = Math.floor(view.x / tile) - 1,
             y0 = Math.floor(view.y / tile) - 1
         const cols = Math.ceil(view.width / tile) + 3,
@@ -111,7 +111,7 @@ export class DungeonFog {
             }
         ctx.clip()
         ctx.clearRect(0, 0, texture.width, texture.height)
-        ctx.fillStyle = shade
+        ctx.fillStyle = joint ? '#ffad4210' : shade
         ctx.fillRect(0, 0, texture.width, texture.height)
         ctx.restore()
         texture.refresh()

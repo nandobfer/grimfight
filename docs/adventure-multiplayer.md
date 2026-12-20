@@ -1,0 +1,27 @@
+# Aventura cooperativa · GRI-179
+
+Em **Jogar → Aventura**, selecione o tamanho da Dark Dungeon, a seed opcional e um dos três pilotos. Para jogar sozinho basta iniciar. Para jogar com amigos, use **Convidar amigos** e compartilhe o link ou o código. A cópia manual funciona em origens sem acesso à área de transferência. O link abre o lobby e o fragmento é removido do endereço. Quem tem o código pode pedir entrada até a partida começar. Compartilhe apenas com pessoas de confiança.
+
+Os convidados precisam confirmar **Estou pronto** após mudar de herói ou de configuração. **Esc** abre o menu local. Ocultar a aba do anfitrião suspende o grupo até ele clicar em **Continuar**. Um convidado desconectado fica parado e vulnerável. Mantenha a aba aberta: a reserva dura 30 segundos. A morte muda a câmera para um aliado vivo. Apenas o anfitrião reinicia. Sair como anfitrião encerra a sessão.
+
+## Configuração no host
+
+A imagem usa `ngx_http_js_module` do próprio nginx sem privilégios. O Compose carrega o arquivo opcional `.env.adventure` relativo ao projeto em execução. Crie-o com acesso exclusivo do operador (0600). Ele não faz parte do contexto de build nem do Git. Para cada prévia que use outro diretório, disponibilize o arquivo nesse diretório antes de recriar o container. O nome do projeto Compose determina `ADVENTURE_SIGNALING_NAMESPACE`; use nomes distintos para ambientes diferentes. Use HTTPS fora de redes confiáveis.
+
+| Variável | Valor de operação |
+|---|---|
+| `PUSHER_HOST` | `pusher.nandoburgos.dev`, sem esquema. Cliente WSS na porta 443. |
+| `PUSHER_APP_ID`, `PUSHER_APP_KEY`, `PUSHER_APP_SECRET` | Valores `SOKETI_DEFAULT_APP_*` da instalação compartilhada. A assinatura privada usa key e secret; o ID é administrativo. Mantenha os eventos de cliente habilitados. |
+| `ADVENTURE_SESSION_SECRET` | Segredo aleatório exclusivo do ambiente, independente das credenciais do Soketi. |
+| `ADVENTURE_STUN_URLS` | Lista separada por vírgula de URIs `stun:` acessíveis aos participantes. |
+| `ADVENTURE_TURN_URLS`, `ADVENTURE_TURN_SECRET` | Lista de URIs `turn:`/`turns:` e segredo compartilhado com TURN REST. O nginx emite usuário com prazo e senha temporária. Prefira UDP com alternativa TCP/TLS para redes restritas. |
+
+Nenhuma dessas opções usa prefixo `VITE_`. Para desenvolver com o assinador de uma imagem local, rode `ADVENTURE_PROXY=http://127.0.0.1:18179 pnpm dev-nolog`. Encaminhe `Host` com porta e `Origin` intactos. Sem credenciais o endpoint retorna 503 e a sinalização fica desabilitada. O navegador só acessa o endpoint ao usar multiplayer. A porta interna da imagem permanece 8080.
+
+## Contrato de rede
+
+O nginx restringe `POST /adventure/signal` por origem, tamanho e frequência. A sala vive em memória no nginx por até seis horas ou até o encerramento explícito. Criar e ingressar retornam credenciais de escopo limitado. O assinador aceita apenas o canal da sala e o canal individual autorizado. As credenciais TURN duram uma hora. Reiniciar o container pode invalidar convites e recuperação; conexões P2P já negociadas continuam independentes da sinalização.
+
+O anfitrião usa uma conexão por convidado. O canal `control` ordenado entrega lobby, carregamento, interações, eventos e recuperação. `state` descarta atualizações antigas. A configuração e a identidade da planta são verificadas antes da liberação da simulação. O anfitrião decide alvos, colisões, recursos, efeitos e resultado. O convidado antecipa seu movimento e reconcilia com a sequência confirmada. A sessão não usa `localStorage`.
+
+Um caminho direto na mesma rede não garante passagem por todos os NATs. A validação local usa coturn isolado, sem portas públicas. Para oferecer relay pela internet, o operador precisa configurar um serviço TURN acessível aos jogadores, com credenciais temporárias, limites de alocação, restrições de destinos e faixa de portas de relay liberada. [Evidências e reprodução](evidence/gri-179/README.md).

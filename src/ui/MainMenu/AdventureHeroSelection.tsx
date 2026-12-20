@@ -1,48 +1,158 @@
-import { useState } from "react"
-import { Button, Stack, Typography } from "@mui/material"
+import { useEffect, useReducer, useState } from "react"
+import { Button, Stack, Typography, TextField } from "@mui/material"
 import { CharacterRegistry } from "../../game/creature/CharacterRegistry"
-import { pilots, training, type Pilot } from "../../game/systems/Adventure/AdventureTypes"
+import { pilots, training } from "../../game/systems/Adventure/AdventureTypes"
 import { renderDescription } from "../../game/tools/TokenizedText"
-import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
+import { AdventureHeroPreview } from "../Adventure/AdventureHeroPreview"
+import { AdventureSession } from "../../game/systems/Adventure/Multiplayer/AdventureSession"
+import type { Launch } from "../../game/systems/Adventure/AdventureTypes"
+import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
-import { DungeonSettings } from "../Adventure/DungeonSettings"
-import type { Config } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
-export function AdventureHeroSelection({ start, back }: { start: (hero: Pilot, config: Config) => void; back: () => void }) {
-    const [chosen, select] = useState<Pilot>("maximus")
-    const kit = CharacterRegistry.definition(chosen)
+export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
+    const [s] = useState(() => new AdventureSession(start))
+    const [, refresh] = useReducer((n) => n + 1, 0)
+    const [code, setCode] = useState("")
+    const [copy, setCopy] = useState("")
+    useEffect(() => {
+        let cancelled = false
+        s.changed = refresh
+        queueMicrotask(() => {
+            if (!cancelled && location.hash.startsWith("#aventura=")) {
+                s.connect(location.hash.slice(10))
+                history.replaceState(null, "", location.pathname + location.search)
+            }
+        })
+        return () => {
+            cancelled = true
+            s.changed = () => {}
+            if (!s.active) s.close()
+        }
+    }, [s])
+    const chosen = s.me?.hero,
+        l = s.lobby
+    const link = location.origin + location.pathname + "#aventura=" + s.code
+    async function clipboard(value: string) {
+        try {
+            await navigator.clipboard.writeText(value)
+            setCopy("Copiado!")
+        } catch {
+            setCopy(value)
+        }
+    }
     return (
-        <Stack spacing={2} alignItems="center" textAlign="center" width="100%">
-            <Typography variant="h5">Escolha seu herói</Typography>
+        <Stack spacing={1.25} alignItems="center" textAlign="center" width="100%">
+            <Typography variant="h5">Aventura · Escolha seu herói</Typography>
+            <Stack direction="row" alignItems="center" spacing={1}>
+                <img src="/assets/arenas/previews/dark-dungeon/classic.webp" width={76} alt="" />
+                <strong>Dark Dungeon</strong>
+                {(Object.keys(presets) as (keyof typeof presets)[]).map((size) => (
+                    <Button
+                        key={size}
+                        disabled={!s.host}
+                        variant={size === l.config.size ? "contained" : "outlined"}
+                        onClick={() => s.configure(size, l.seed)}
+                    >
+                        {presets[size].label}
+                    </Button>
+                ))}
+                <TextField
+                    size="small"
+                    label="Seed"
+                    placeholder="Aleatória"
+                    sx={{ width: 145 }}
+                    disabled={!s.host}
+                    value={l.seed}
+                    onChange={(e) => s.configure(l.config.size, e.target.value)}
+                />
+                {s.host && (
+                    <Button onClick={() => s.configure(l.config.size, String(crypto.getRandomValues(new Uint32Array(1))[0]))}>Nova seed</Button>
+                )}
+            </Stack>
             <Stack direction="row" spacing={1} width="100%">
                 {pilots.map((hero) => (
                     <Button
                         key={hero}
                         aria-pressed={hero === chosen}
-                        onClick={() => select(hero)}
+                        disabled={s.busy || l.members.some((m) => m.id !== s.id && m.hero === hero)}
+                        onClick={() => s.choose(hero)}
                         variant="outlined"
                         sx={{
                             flex: 1,
                             flexDirection: "column",
-                            gap: 1,
-                            py: 2,
+                            gap: 0.3,
+                            py: 1,
+                            "&.Mui-disabled": { color: "#e0c0a8", opacity: 0.65 },
                             color: "white",
                             borderColor: hero === chosen ? "#f8be55" : "#60484c",
                             bgcolor: hero === chosen ? "#65341466" : "#130d18",
                         }}
                     >
-                        <CharacterAvatar name={hero} size={88} />
+                        <AdventureHeroPreview hero={hero} />
                         {hero[0].toUpperCase() + hero.slice(1)} · Nv. {training.level}
-                        <Typography variant="caption">{style[hero]}</Typography>
+                        <Typography variant="caption">
+                            {l.members.some((m) => m.hero === hero && m.id !== s.id)
+                                ? `Reservado · J${l.members.find((m) => m.hero === hero)?.slot}`
+                                : style[hero]}
+                        </Typography>
                         <Typography color="warning.light">{CharacterRegistry.definition(hero).profile.abilityName}</Typography>
                     </Button>
                 ))}
             </Stack>
-            <Typography component="div">{renderDescription(kit.describe(training.level))}</Typography>
-            <Typography>Use WASD ou as setas para se mover. Mire com o mouse para atacar automaticamente.</Typography>
-            <Typography>De perto, pressione E ou clique na porta para abrir.</Typography>
-            <DungeonSettings apply={(config) => start(chosen, config)} />
-            <Button onClick={back}>Voltar</Button>
+            <Typography component="div">
+                {chosen ? renderDescription(CharacterRegistry.definition(chosen).describe(training.level)) : "Selecione um herói disponível."}
+            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+                <strong>Grupo · {l.members.length}/3</strong>
+                {l.members.map((m) => (
+                    <Typography key={m.id} color={m.ready && m.online ? "success.light" : "warning.light"}>
+                        J{m.slot}
+                        {m.id === s.id ? " (você)" : ""} · {m.hero || "Escolhendo"} ·{" "}
+                        {!m.online ? "Reconectando" : m.id === "host" ? "Anfitrião" : m.ready ? "Pronto" : "Aguardando"}
+                    </Typography>
+                ))}
+            </Stack>
+            {s.host && (
+                <Stack direction="row" spacing={1} alignItems="center">
+                    {s.code ? (
+                        <>
+                            <strong data-testid="room">{s.code}</strong>
+                            <Button onClick={() => clipboard(s.code)}>Copiar código</Button>
+                            <Button onClick={() => clipboard(link)}>Copiar link</Button>
+                            <span style={{ userSelect: "all" }}>{copy}</span>
+                        </>
+                    ) : (
+                        <>
+                            <Button disabled={s.busy} variant="outlined" onClick={() => s.connect()}>
+                                Convidar amigos
+                            </Button>
+                            <TextField label="Código da sala" size="small" value={code} onChange={(e) => setCode(e.target.value)} />
+                            <Button disabled={s.busy} onClick={() => s.connect(code)}>
+                                Entrar com código
+                            </Button>
+                        </>
+                    )}
+                </Stack>
+            )}
+            {!l.validSeed && <small>Seed: 0 a 4294967295</small>}
+            {s.status && (
+                <Typography role="status" color="warning.light">
+                    {s.status}
+                </Typography>
+            )}
+            <small>WASD ou setas para mover · Mire com o mouse para atacar · E ou clique para abrir portas</small>
+            <Stack direction="row" spacing={2}>
+                <Button onClick={back}>Voltar</Button>
+                {s.host ? (
+                    <Button variant="contained" disabled={!l.canStart || s.busy} onClick={() => s.start()}>
+                        Iniciar aventura
+                    </Button>
+                ) : (
+                    <Button variant="contained" disabled={!chosen || s.busy} onClick={() => s.ready()}>
+                        {s.me?.ready ? "Cancelar prontidão" : "Estou pronto"}
+                    </Button>
+                )}
+            </Stack>
         </Stack>
     )
 }

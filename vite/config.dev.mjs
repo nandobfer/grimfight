@@ -13,6 +13,7 @@ export default defineConfig({
         assetPreviewManifest(),
     ],
     server: {
+        proxy: process.env.ADVENTURE_PROXY ? { '/adventure/signal': { target: process.env.ADVENTURE_PROXY, changeOrigin:false } } : undefined,
         port: 8080
     }
 })

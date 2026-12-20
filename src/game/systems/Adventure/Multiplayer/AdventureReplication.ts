@@ -1,0 +1,351 @@
+import Phaser from "phaser"
+import type { Game } from "../../../scenes/Game"
+import type { Creature } from "../../../creature/Creature"
+import { AdventureCombatEvents, type Shot } from "./AdventureCombatEvents"
+import type { AdventureSession } from "./AdventureSession"
+import type { AdventureCommand, Point, Pilot, Rect } from "../AdventureTypes"
+import { AdventureEncounter } from "../AdventureEncounter"
+import { AdventureController, velocity } from "../AdventureController"
+import { cameraView } from "../AdventureProjection"
+import { training } from "../AdventureTypes"
+import { fogSize, type DungeonVisibility } from "../Dungeon/DungeonVisibility"
+import { commandValid } from "./AdventureLobby"
+import { AdventurePrediction, Sequence } from "./AdventurePrediction"
+import type { Packet } from "./WebRtcTransport"
+
+export class Participant {
+    controller: AdventureController
+    screen = { x: 1366, y: 768 }
+    last = 0
+    ack = 0
+    interaction = new Sequence()
+    view?: Rect
+    constructor(
+        readonly unit: Creature,
+        readonly pilot: Pilot,
+        readonly encounter: AdventureEncounter,
+        sight: DungeonVisibility,
+    ) {
+        this.controller = new AdventureController(unit, encounter, sight.geo)
+        unit.control = this.controller
+    }
+}
+type Actor = [number, number, number, number, number, number, string, number, boolean, number, boolean, number, Creature["facing"]]
+type Frame = { seq: number; actors: Actor[]; doors: number[]; shots: Shot[]; halt: boolean; end: boolean; full: boolean }
+const frequency = { command: 30, state: 20 }
+
+export class AdventureReplication {
+    private actors: Creature[]
+    private targets = new Map<Phaser.GameObjects.Sprite, Point>()
+    private combat: AdventureCombatEvents
+    private activated = new Set<number>()
+    private observed = new Set<Creature>()
+    private tick = 0
+    private frames = new Sequence()
+    private prediction = new AdventurePrediction()
+    private blocked = false
+    private sent = 0
+    private dirty = new Set<number>()
+    private ready = false
+    private ended = false
+    private elapsed = 0
+    private labels = new Map<Participant, Phaser.GameObjects.Text>()
+    constructor(
+        private session: AdventureSession,
+        private game: Game,
+        private party: Participant[],
+        private sight: DungeonVisibility,
+        private release: (r: Rect) => void,
+        private resume: () => void,
+        private pause: () => void,
+        private restart: () => void,
+        private defeat: () => void,
+    ) {
+        this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
+        for (const p of party)
+            if (p.encounter.playerId !== session.id)
+                this.labels.set(
+                    p,
+                    game.add
+                        .text(0, 0, `J${session.lobby.find(p.encounter.playerId)?.slot} · ${p.pilot}`, {
+                            font: "bold 10px sans-serif",
+                            color: "#99f7ff",
+                            stroke: "#120d18",
+                            strokeThickness: 3,
+                        })
+                        .setOrigin(0.5)
+                        .setDepth(11000),
+                )
+        this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate())
+        if (!session.host)
+            for (const u of this.actors) {
+                u.anims.stop()
+                u.body.enable = u === this.local.unit
+            }
+        session.onPacket = this.receive
+        session.changed = () => {
+            if (session.deadline) {
+                this.ready = false
+                this.local.unit.stopMoving()
+                this.prediction.reset()
+            }
+            this.prune()
+        }
+    }
+    get local() {
+        return this.party.find((p) => p.encounter.playerId === this.session.id)!
+    }
+    start() {
+        const { map } = this.sight.geo
+        let hash = 0
+        for (const x of map.cells) hash = Math.imul(hash ^ x, 16777619)
+        for (const c of JSON.stringify([map.doors, this.actors.map((a) => [a.name, a.x, a.y])]))
+            hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
+        this.session.spawned(String(hash))
+    }
+    private prune() {
+        for (const p of this.party) {
+            const m = this.session.lobby.find(p.encounter.playerId)
+            if (!m?.online) {
+                p.encounter.command = undefined
+                p.unit.stopMoving()
+            }
+            if (!m) {
+                p.unit.active = false
+                p.unit.body.enable = false
+                p.unit.setVisible(false)
+                p.unit.hud?.setVisible(false)
+            }
+        }
+        if (this.session.host && !this.party.some((p) => p.unit.active)) this.defeat()
+    }
+    visible(u: Creature) {
+        return this.session.host || this.observed.has(u)
+    }
+    private receive = (id: string, msg: Packet, fast: boolean) => {
+        const { kind, data } = msg,
+            s = this.session
+        if (s.host) {
+            if (id === "host" && kind === "sync") {
+                this.ready = true
+                this.memory(true)
+                this.snapshot(true)
+                if (!s.suspended && !this.ended) this.resume()
+                return
+            }
+            if (!this.ready || this.ended || s.suspended) return
+            const p = this.party.find((m) => m.encounter.playerId === id)
+            if (!p?.unit.active || !Array.isArray(data)) return
+            const [c, w, h] = data as [AdventureCommand, number, number]
+            if (!commandValid(c, id, s.lobby.attempt) || ![w, h].every((n) => Number.isFinite(n) && n > 0 && n <= 16384)) return
+            if (kind === "action" && !fast && c.interaction && p.interaction.accept(c.sequence))
+                this.sight.geo.interaction.resolve(p.unit, undefined, c.interaction)
+            if (kind === "input" && fast && c.sequence > p.ack) {
+                p.encounter.submit(c)
+                p.screen = { x: w, y: h }
+                p.last = performance.now()
+            }
+            return
+        }
+        if (kind === "start") return this.restart()
+        if (kind === "memory" && Array.isArray(data)) {
+            for (const a of data) {
+                if (!Array.isArray(a) || a.length !== fogSize + 1 || !Number.isInteger(a[0]) || a[0] < 0 || a[0] >= this.sight.explored.length)
+                    continue
+                const k = a[0]
+                this.sight.explored[k] = 1
+                this.sight.floorMemory.set(a.slice(1), k * fogSize)
+                this.sight.changes.push(k)
+            }
+            this.sight.revision++
+            return
+        }
+        if (kind === "combat" && this.ready && !fast) this.combat.receive(data)
+        if (kind === "frame") this.apply(data as Frame, fast)
+    }
+    private memory(full: boolean) {
+        const rows: number[][] = []
+        const { explored, floorMemory } = this.sight
+        const add = (k: number) => {
+            rows.push([k, ...floorMemory.subarray(k * fogSize, (k + 1) * fogSize)])
+            if (rows.length === 64) {
+                this.session.send("memory", rows)
+                rows.length = 0
+            }
+        }
+        if (full) {
+            for (let i = 0; i < explored.length; i++) if (explored[i]) add(i)
+        } else for (const i of this.dirty) add(i)
+        if (rows.length) this.session.send("memory", rows)
+        this.dirty.clear()
+    }
+    private snapshot(full: boolean) {
+        const actors: Actor[] = [],
+            shots = this.combat.capture()
+        this.actors.forEach((u, i) => {
+            if (i >= this.party.length && !u.visible && u.active) return
+            actors.push([
+                i,
+                u.x,
+                u.y,
+                u.health,
+                u.shield,
+                u.mana,
+                u.frame.name,
+                u.rotation,
+                u.active,
+                u.target ? this.actors.indexOf(u.target) : -1,
+                u.moveLocked || u.frozen || u.casting,
+                this.party[i]?.ack ?? 0,
+                u.facing,
+            ])
+        })
+        const frame: Frame = {
+            seq: ++this.tick,
+            actors,
+            shots,
+            doors: this.sight.geo.doors.map((d) => d.elapsed),
+            end: this.ended,
+            halt: this.session.suspended,
+            full,
+        }
+        this.session.send("frame", frame, !full)
+    }
+    private apply(f: Frame, fast: boolean) {
+        if (
+            !f ||
+            f.full !== !fast ||
+            (!this.ready && fast) ||
+            !Array.isArray(f.actors) ||
+            !Array.isArray(f.shots) ||
+            !Array.isArray(f.doors) ||
+            f.doors.length !== this.sight.geo.doors.length ||
+            !this.frames.accept(f.seq)
+        )
+            return
+        const geo = this.sight.geo
+        geo.applyDoors(f.doors, this.release)
+        this.observed.clear()
+        if (f.full) {
+            this.prediction.reset()
+            this.targets.clear()
+        }
+        for (const a of f.actors) {
+            if (!Array.isArray(a) || a.length !== 13) continue
+            const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing] = a,
+                u = this.actors[i]
+            if (
+                !Number.isInteger(i) ||
+                !u ||
+                ![x, y, hp, shield, mana, rotation].every(Number.isFinite) ||
+                typeof alive !== "boolean" ||
+                typeof frame !== "string" ||
+                !u.texture.has(frame) ||
+                !Number.isInteger(target)
+            )
+                continue
+            this.observed.add(u)
+            u.health = hp
+            u.shield = shield
+            u.mana = mana
+            u.target = this.actors[target]
+            u.facing = facing
+            u.anims.stop()
+            u.setFrame(frame).setRotation(rotation)
+            u.hud?.showHealth()
+            u.hud?.showShield()
+            u.hud?.showResource(mana, u.maxMana)
+            if (!alive && u.active) {
+                u.hud?.setVisible(false)
+                u.body.enable = false
+                u.stopMoving()
+            }
+            u.active = alive
+            if (u === this.local.unit) {
+                this.blocked = blocked
+                const p = f.full || blocked || !alive ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                u.body.reset(p.x, p.y)
+            } else if (f.full || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
+                this.targets.delete(u)
+                u.setPosition(x, y)
+            } else this.targets.set(u, { x, y })
+        }
+        this.combat.apply(f.shots)
+        if (f.full) {
+            this.ready = true
+            this.session.suspended = f.halt
+            if (f.end) this.defeat()
+            else if (f.halt) this.pause()
+            else this.resume()
+        }
+    }
+    before(delta: number) {
+        const { session: s, game: g } = this,
+            local = this.local
+        if (!this.ready || s.deadline || s.suspended || this.ended) return
+        if (!s.host) {
+            const t = Math.min(1, (delta * frequency.state) / 1000)
+            for (const [u, p] of this.targets) u.setPosition(u.x + (p.x - u.x) * t, u.y + (p.y - u.y) * t)
+            const c = local.encounter.command,
+                u = local.unit
+            if (!c || !u.active) return u.stopMoving()
+            const v = velocity(c.moveX, c.moveY, u.speed, this.blocked)
+            u.setVelocity(v.x, v.y)
+            this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })
+            const input = [c, g.camera.width, g.camera.height]
+            if (c.interaction) s.send("action", input)
+            this.sent += delta
+            if (this.sent >= 1000 / frequency.command) {
+                this.sent %= 1000 / frequency.command
+                s.send("input", input, true)
+            }
+        } else
+            for (const p of this.party)
+                if (p !== local && p.unit.active) {
+                    if (performance.now() - p.last > 300) p.encounter.command = undefined
+                    const floor = this.sight.geo.floor
+                    p.view = cameraView(p.unit, { x: floor.width, y: floor.height }, p.screen, training.halfLife, delta, p.view)
+                    p.controller.prepare(p.view, p.pilot, true)
+                    p.ack = p.encounter.command?.sequence ?? p.ack
+                }
+    }
+    after(delta: number) {
+        for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
+        if (!this.session.host || !this.ready || this.ended) return
+        this.sight.geo.doors.forEach((d, i) => {
+            if (!d.available() && !this.activated.has(i)) {
+                this.activated.add(i)
+                this.combat.door(i)
+            }
+        })
+        for (const k of this.sight.changes) this.dirty.add(k)
+        this.elapsed += delta
+        if (this.elapsed >= 1000 / frequency.state) {
+            this.elapsed %= 1000 / frequency.state
+            this.memory(false)
+            this.snapshot(false)
+        }
+    }
+    suspend(halt: boolean) {
+        this.session.suspended = halt
+        for (const p of this.party) {
+            p.encounter.command = undefined
+            p.unit.stopMoving()
+        }
+        if (this.ready) {
+            this.snapshot(true)
+            if (halt) this.pause()
+            else this.resume()
+        }
+    }
+    finish() {
+        this.ended = true
+        if (this.session.host) this.snapshot(true)
+    }
+    dispose() {
+        this.combat.dispose()
+        for (const label of this.labels.values()) label.destroy()
+        this.session.changed = () => {}
+        this.session.onPacket = () => {}
+    }
+}

@@ -53,7 +53,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
         }
     }, [props.isLoading])
 
-    const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes ? 'heroes' : 'menu')
+    const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes || location.hash.startsWith('#aventura=') ? 'heroes' : 'menu')
     const [size, setSize] = useState(classic.id)
     const starting = useRef(false)
     const launch = (request: Launch) => {
@@ -152,7 +152,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                     >
                         {!choosing && <Logo size={{ xs: 220, sm: 360 }} />}
                         {props.isLoading ? null : step === 'heroes' ? (
-                            <AdventureHeroSelection back={() => setStep('mode')} start={(hero,config) => launch({kind:'adventure',hero,config})} />
+                            <AdventureHeroSelection back={() => setStep('mode')} start={launch} />
                         ) : choosing ? (
                             <ArenaSelection size={size} onSize={setSize} back={() => setStep("mode")} onPlay={configuration => launch({kind:"new", configuration})} />
                         ) : step === "mode" ? (

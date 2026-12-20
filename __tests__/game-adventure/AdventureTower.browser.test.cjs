@@ -92,6 +92,25 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
         await click(i === 2 ? /Voltar ao menu/i : /Trocar de herói/i)
         assert.deepEqual(await p.evaluate(() => [snap(), writes]), [before[0], []])
     }
+    if(process.env.COOP){
+        const friend=await browser.newPage({viewport})
+        await friend.route('https://fonts.googleapis.com/**',r=>r.abort())
+        for(const [host,guest] of [[p,friend],[friend,p]]){
+            await friend.goto(process.env.PREVIEW_URL||'http://localhost:6193',{waitUntil:'domcontentloaded'})
+            const press=(page,name)=>page.getByRole('button',{name,exact:typeof name==='string'}).click()
+            for(const page of [p,friend]){await press(page,'Jogar');await press(page,'Aventura')}
+            await press(host,/Convidar amigos/i);await guest.getByLabel('Código da sala').fill(await host.getByTestId('room').innerText())
+            await press(guest,/Entrar com código/i);await guest.waitForFunction(()=>document.body.innerText.includes('J2'))
+            await press(guest,/Laherce/i);await press(guest,/Estou pronto/i)
+            await p.evaluate(()=>{window.s=undefined})
+            await press(host,/Iniciar aventura/i)
+            await p.waitForFunction(isHost=>window.s?.session?.host===isHost&&!s.loading&&s.combatClock.nowMs>0,host===p,{timeout})
+            await p.keyboard.down('d');await p.waitForTimeout(500);await p.keyboard.up('d')
+            await p.keyboard.press('Escape');await click(/Voltar ao menu/i)
+            assert.deepEqual(await p.evaluate(()=>[snap(),writes]),[before[0],[]])
+        }
+        await friend.close()
+    }
     await click("Continuar")
     await wait(() => s.usesBoard && s.canPrepare())
     assert.deepEqual(await p.evaluate(() => tower()), before[1])

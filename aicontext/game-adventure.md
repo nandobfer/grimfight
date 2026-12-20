@@ -1,6 +1,8 @@
-# Aventura · Dark Dungeon solo
+# Aventura · Dark Dungeon
 
-`App` monta uma interface por modo. `AdventureHeroSelection` usa as definições leves do `CharacterRegistry` e os portraits do rig. `AdventureUi` escuta `adventure-view`, pede o estado inicial por `adventure-query` e envia intenções de pausa e reinício. Trocar de herói ou sair desmonta o jogo.
+O [lobby e a sessão cooperativa](game-adventure-multiplayer.md) precedem a cena. Cada participante tem seu `AdventureEncounter`, `AdventureController` e projeção. A pausa por perda de foco e a inspeção descritas abaixo são exclusivas do solo.
+
+`App` monta uma interface por modo. `AdventureHeroSelection` usa as definições leves do `CharacterRegistry` e o clipe `idle_down` de cada atlas. `AdventureUi` escuta `adventure-view`, pede o estado inicial por `adventure-query` e envia intenções de pausa e reinício. Trocar de herói ou sair desmonta o jogo.
 
 `AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. O nível passa pela evolução normal, seguido de `refreshStats` para restaurar inclusive os recursos próprios do kit. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena usa armazenamento em memória e não lê o progresso da Torre.
 

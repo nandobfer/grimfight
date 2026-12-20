@@ -6,9 +6,13 @@ import type { AdventureEnemy } from "./AdventureEnemy"
 export class AdventureEnemySimulation {
     readonly agents: AdventureEnemy[] = []
     band: "near" | "middle" | "far" = "far"
-    update(hero: Point) {
+    update(hero: Point, party?: readonly Point[]) {
         let nearest = Infinity
-        for (const a of this.agents) if (a.actor.active) nearest = Math.min(nearest, distance(a.actor, hero) / tile)
+        for (const a of this.agents)
+            if (a.actor.active) {
+                if (party) for (const p of party) nearest = Math.min(nearest, distance(a.actor, p) / tile)
+                else nearest = Math.min(nearest, distance(a.actor, hero) / tile)
+            }
         const previous = this.band
         if (nearest <= training.near) this.band = "near"
         else if (nearest >= training.far) this.band = "far"

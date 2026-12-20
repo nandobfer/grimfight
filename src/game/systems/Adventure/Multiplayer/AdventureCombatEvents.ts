@@ -1,0 +1,147 @@
+import Phaser from "phaser"
+import type { Game } from "../../../scenes/Game"
+import type { Creature } from "../../../creature/Creature"
+import { FxSprite } from "../../../fx/FxSprite"
+import { Projectile } from "../../../objects/Projectile/Projectile"
+import type { AdventureSession } from "./AdventureSession"
+import { Sequence } from "./AdventurePrediction"
+import { showDamageText } from "../../../ui/DamageNumbers"
+
+type Hit = Parameters<Game["onHitFx"]>[0]
+type CombatEvent = {
+    seq: number
+    index: number
+    action: "attack" | "launch" | "cast" | "death" | "impact" | "door"
+    frame?: string
+    kind?: Hit
+    value?: number
+}
+export type Shot = [number, string, string, number, number, number, number, number, boolean, boolean, number, number, number, number]
+
+/** Observe sprites when added to the display list. Some ability effects (e.g.
+ * Explosion) own their lifetime and are not in perRoundFx. Peers only create
+ * render sprites, never colliders, spell callbacks or resource consumers. */
+export class AdventureCombatEvents {
+    private seen = new Sequence()
+    private sequence = 0
+    private next = 0
+    private tracked = new Map<Phaser.GameObjects.Sprite, number>()
+    private listeners: (() => void)[] = []
+    private displayed = new Map<number, Phaser.GameObjects.Sprite>()
+    constructor(
+        private game: Game,
+        private session: AdventureSession,
+        private actors: Creature[],
+        private targets: Map<Phaser.GameObjects.Sprite, { x: number; y: number }>,
+        private openDoor: (index: number) => void,
+    ) {
+        if (!session.host) return
+        for (const [i, u] of actors.entries()) {
+            for (const [event, action] of [
+                ["cast", "cast"],
+                ["died", "death"],
+                ["afterAttack", "launch"],
+            ] as const) {
+                const send = () => this.send({ action, index: i, frame: u.frame.name })
+                u.on(event, send)
+                this.listeners.push(() => u.off(event, send))
+            }
+        }
+        game.events.on("adventure-impact", this.impact)
+        game.events.on("adventure-attack", this.attack)
+        game.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, this.add)
+        game.events.on(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)
+    }
+    private add = (o: Phaser.GameObjects.GameObject) => {
+        if (o instanceof FxSprite || o instanceof Projectile) this.tracked.set(o, ++this.next)
+    }
+    private remove = (o: Phaser.GameObjects.Sprite) => {
+        this.tracked.delete(o)
+    }
+    private send(event: Omit<CombatEvent, "seq">) {
+        this.session.send("combat", { ...event, seq: ++this.sequence })
+    }
+    private impact = (u: Creature, kind: Hit, value: number) => this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+    private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
+    door(index: number) {
+        this.send({ action: "door", index })
+    }
+    receive(data: unknown) {
+        const e = data as CombatEvent
+        if (!e || !Number.isSafeInteger(e.index) || !this.seen.accept(e.seq)) return
+        if (e.action === "door") return this.openDoor(e.index)
+        const u = this.actors[e.index]
+        if (!u) return
+        if (e.action === "impact" && typeof e.value === "number" && Number.isFinite(e.value) && u.visible) {
+            showDamageText(this.game, u.x, u.y, Math.round(e.value), { source: u, type: e.kind })
+        }
+        if (e.action === "death" && u.active) {
+            u.stopMoving()
+            u.active = false
+            u.body.enable = false
+            u.hud?.setVisible(false)
+        }
+        if (e.frame && u.texture.has(e.frame)) u.setFrame(e.frame)
+    }
+    capture() {
+        const shots: Shot[] = []
+        for (const o of this.game.perRoundFx.getChildren())
+            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
+        for (const [o, id] of this.tracked)
+            if (o.active && o.visible && o.texture && o.frame) {
+                shots.push([
+                    id,
+                    o.texture.key,
+                    o.frame.name,
+                    o.x,
+                    o.y,
+                    o.rotation,
+                    o.scaleX,
+                    o.scaleY,
+                    o.flipX,
+                    o.flipY,
+                    o.depth,
+                    o.originX,
+                    o.originY,
+                    o.alpha,
+                ])
+            }
+        return shots
+    }
+    apply(shots: Shot[]) {
+        const seen = new Set<number>()
+        for (const shot of shots) {
+            if (!Array.isArray(shot) || shot.length !== 14) continue
+            const [id, key, frame, x, y, rotation, sx, sy, fx, fy, depth, ox, oy, alpha] = shot
+            if (
+                typeof key !== "string" ||
+                !this.game.textures.exists(key) ||
+                !this.game.textures.get(key).has(frame) ||
+                ![id, x, y, rotation, sx, sy, depth, ox, oy, alpha].every(Number.isFinite)
+            )
+                continue
+            seen.add(id)
+            const sprite = this.displayed.get(id) ?? this.game.add.sprite(x, y, key, frame)
+            this.displayed.set(id, sprite)
+            sprite.setFrame(frame).setRotation(rotation).setScale(sx, sy).setFlip(fx, fy).setOrigin(ox, oy).setDepth(depth).setAlpha(alpha)
+            this.targets.set(sprite, { x, y })
+        }
+        for (const [id, o] of this.displayed)
+            if (!seen.has(id)) {
+                this.targets.delete(o)
+                o.destroy()
+                this.displayed.delete(id)
+            }
+    }
+    dispose() {
+        this.game.events.off("adventure-impact", this.impact)
+        this.game.events.off("adventure-attack", this.attack)
+        this.game.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, this.add)
+        this.game.events.off(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)
+        for (const detach of this.listeners) detach()
+        for (const o of this.displayed.values()) o.destroy()
+        this.tracked.clear()
+        this.displayed.clear()
+        this.listeners.length = 0
+    }
+}

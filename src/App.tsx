@@ -21,6 +21,8 @@ function App() {
 function GameApp() {
     const [appState, setAppState] = useState<AppState>("menu")
     const [launch, setLaunch] = useState<Launch>({ kind: "continue" })
+    const [message,notify]=useState('')
+    const leave=()=>{if(launch.kind==='adventure')launch.session?.close();setLaunch({kind:'continue'})}
     //  References to the PhaserGame component (game and scene are exposed)
     const phaserRef = useRef<IRefPhaserGame | null>(null)
 
@@ -56,11 +58,14 @@ function GameApp() {
                     key={appState === "save-failed" ? "save-failed" : "main-menu"}
                     saveFailed={appState === "save-failed"}
                     isLoading={appState === "loading"}
-                    onLaunch={request => { setLaunch(request); setAppState("loading") }}
+                    onLaunch={request => {
+                        if(request.kind==='adventure'&&request.session)request.session.exit=msg=>{notify(msg);setLaunch({kind:'continue'});setAppState('heroes')}
+                        setLaunch(request); setAppState("loading") }}
                 />
             )}
             {(appState === "loading" || appState === "playing") && (launch.kind === 'adventure'
-                ? <AdventureUi choose={() => setAppState('heroes')} quit={() => setAppState('menu')} /> : <Ui />)}
+                ? <AdventureUi choose={() => {leave();setAppState('heroes')}} quit={() => {leave();setAppState('menu')}} /> : <Ui />)}
+            {message&&<button role="alert" style={{position:'fixed',top:12,left:'35%',zIndex:100}} onClick={()=>notify('')}>{message} ×</button>}
         </div>
     )
 }

@@ -31,6 +31,7 @@ export class AdventureEnemy extends AdventureCombat {
         private nav: DungeonNavigation,
         readonly spawn: Spawn,
         private group: AdventureEnemySimulation,
+        private party?: readonly Creature[],
     ) {
         super(actor, encounter, nav.geo)
         this.rng = new RNG(spawn.seed)
@@ -50,6 +51,16 @@ export class AdventureEnemy extends AdventureCombat {
         if (!u.attacking && !u.casting && !u.frozen) u.idle()
     }
     override decide() {
+        if (this.party && this.group.band !== "far" && !reachable(this.unit, this.hero, training.detection, this.walls)) {
+            let nearest = Infinity
+            for (const p of this.party) {
+                const d = distance(this.unit, p)
+                if (d < nearest && reachable(this.unit, p, training.detection, this.walls)) {
+                    this.hero = p
+                    nearest = d
+                }
+            }
+        }
         const { unit: u, hero, behavior: b, nav, spawn, group } = this
         const now = u.scene.combatClock.nowMs
         if (group.band === "far" || u.health <= 0 || u.casting || u.frozen || this.encounter.phase !== "playing") {

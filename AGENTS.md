@@ -31,6 +31,7 @@ Antes de implementar, leia nesta ordem:
 - Use TypeScript estrito. Evite `any`; não use `@ts-ignore` sem justificativa explícita.
 - O código de jogo deve seguir orientação a objetos. Prefira estender classes existentes e usar polimorfismo antes de criar fluxos paralelos ou estruturas soltas.
 - Não crie API, backend, autenticação, banco remoto ou dependência de servidor.
+- Exceção GRI-179 D7 (19/12/2026): apenas o nginx/njs pode autorizar canais privados da Aventura no Soketi compartilhado e emitir credenciais TURN temporárias. Nunca distribuir secrets. Solo e Torre independem disso; toda simulação fica no navegador.
 - Não mova regra complexa de combate, progressão, itemização ou balanceamento para componentes React.
 - Preserve a separação entre engine/regra de jogo em `src/game` e overlay/interface em `src/ui`.
 - Ao criar personagem, monstro, item, augment, trait, aura, projétil, status effect ou FX reutilizável, registre ou conecte a entidade no registry/sistema correspondente.

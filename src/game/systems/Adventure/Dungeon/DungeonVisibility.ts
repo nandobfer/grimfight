@@ -18,6 +18,9 @@ export class DungeonVisibility {
     private blockers = new Set<Rect>()
     private scan: Int32Array
     private floors: number[] = []
+    get visibleFloors() {
+        return this.floors
+    }
     private current: number[] = []
     private source = { x: -Infinity, y: -Infinity }
     private geometry = -1
@@ -35,19 +38,29 @@ export class DungeonVisibility {
     }
     door(a: Point, r: Rect) {
         const at = { x: Math.max(r.x, Math.min(a.x, r.x + r.width)), y: Math.max(r.y, Math.min(a.y, r.y + r.height)) }
-        return (
-            distance(a, at) <= training.sight && this.geo.nearby(a, at).every((w) => w === r || entryFraction(a, at, w) === Infinity)
-        )
+        return distance(a, at) <= training.sight && this.geo.nearby(a, at).every((w) => w === r || entryFraction(a, at, w) === Infinity)
     }
-    update(hero: Point) {
-        const { geo, source, visible, current, changes } = this
-        if (this.geometry === geo.revision && hero.x === source.x && hero.y === source.y) return
+    // D6 (19/12/2026): OR current masks before updating shared memory. A stationary
+    // camera still needs a new revision when a distant ally moves or dies.
+    private partyKey = ""
+    update(hero: Point, party?: readonly Point[]) {
+        const { geo, source, visible, current } = this
+        const key = party?.map((p) => `${p.x},${p.y}`).join(";") ?? ""
+        if (this.geometry === geo.revision && hero.x === source.x && hero.y === source.y && key === this.partyKey) return
+        this.partyKey = key
         source.x = hero.x
         source.y = hero.y
         this.geometry = geo.revision
         this.revision++
         for (const k of current) visible[k] = this.exposedFace[k] = 0
         current.length = 0
+        for (const k of this.floors) this.floorView.fill(0, k * fogSize, (k + 1) * fogSize)
+        this.floors.length = 0
+        if (party) for (const p of party) this.observe(p)
+        else this.observe(hero)
+    }
+    private observe(hero: Point) {
+        const { geo, visible, current, changes } = this
         const { width, height } = geo.map,
             r = training.sight
         const p = { x: 0, y: 0 }
@@ -78,7 +91,7 @@ export class DungeonVisibility {
                 if (!seen) continue
                 const k = y * width + x
                 visible[k] = 1
-                this.exposedFace[k] = Number(solid)
+                this.exposedFace[k] |= Number(solid)
                 if (solid && geo.map.cells[k]) this.floorMemory.fill(-1, k * fogSize, (k + 1) * fogSize)
                 current.push(k)
                 if (solid && !this.explored[k]) {
@@ -94,8 +107,6 @@ export class DungeonVisibility {
     private discoverFloor(hero: Point, radius: number) {
         const { width, height, cells } = this.geo.map
         const { scan, floorView, floorMemory, floors, blockers } = this
-        for (const k of floors) floorView.fill(0, k * fogSize, (k + 1) * fogSize)
-        floors.length = 0
         const from = { x: hero.x - radius, y: hero.y - radius }
         const to = { x: hero.x + radius, y: hero.y + radius }
         blockers.clear()
@@ -125,7 +136,7 @@ export class DungeonVisibility {
                 }
                 for (let x = left; x < right; x++) {
                     const k = y * width + x
-                    if (cells[k]) floorView[k * fogSize + row] = scan[x]
+                    if (cells[k]) floorView[k * fogSize + row] |= scan[x]
                 }
             }
             for (let x = left; x < right; x++) {

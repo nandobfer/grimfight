@@ -15,6 +15,7 @@ export class AdventureInput {
         private encounter: AdventureEncounter,
         toggle: () => void,
         restart: () => void,
+        onBlur?: () => void,
     ) {
         const { signal } = this.abort
         window.addEventListener(
@@ -55,6 +56,11 @@ export class AdventureInput {
             { signal },
         )
         const blur = () => {
+            if (onBlur) {
+                this.clear()
+                onBlur()
+                return
+            }
             if (encounter.phase === "playing") toggle()
         }
         window.addEventListener("blur", blur, { signal })
