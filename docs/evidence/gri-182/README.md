@@ -1,10 +1,13 @@
 # GRI-182 · Dark Dungeon
 
-Servidor: `pnpm dev-nolog --port 18182`. Com os navegadores de `playwright-core` instalados, execute:
+Servidor: `pnpm dev-nolog --port 18182`. Com os navegadores de `playwright-core` instalados, execute os dois comandos na raiz do projeto:
 
 ```sh
 PREVIEW_URL=http://localhost:18182 LOCAL_SIGNAL=1 ADVENTURE_SHOTS=docs/evidence/gri-182 pnpm exec node --test __tests__/game-adventure/expeditionBrowser.cjs
+PREVIEW_URL=http://localhost:18182 LOCAL_SIGNAL=1 pnpm exec node --test __tests__/game-adventure/expeditionLoading.cjs
 ```
+
+O segundo comando cobre duas regressões fora do Vitest: a derrota em outra aba durante o carregamento impede a retomada e J2 recupera o controle do herói ao reconectar após a saída de J3 na descida.
 
 `LOCAL_SIGNAL=1` usa a sinalização local da A06 com canais WebRTC entre Chromium e Firefox. Não verifica Soketi nem TURN. Para testar o serviço configurado, omita essa variável.
 
