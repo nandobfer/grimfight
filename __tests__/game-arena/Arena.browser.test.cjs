@@ -456,6 +456,55 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+test('courtyard resize during drag refusal recoil removes the second tween and preserves the next purchase',async t=>{
+    const page=await start(t)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,0)
+    const [x,y]=await page.evaluate(()=>{
+        scene.changePlayerGold(0)
+        const r=scene.preparation.layout.offers[0]
+        return [r.x+r.w/2,r.foot-9]
+    })
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(x+12,y)
+    await page.evaluate(()=>{
+        const hud=scene.preparation
+        const dragged=hud.drag.press.figure
+        // Only the recoil changes alpha. Freeze on its first rendered step so
+        // the viewport resize cannot race its natural completion on slower CI.
+        const sample=()=>{
+            if(!hud.purchase.active || dragged.alpha>=1) return
+            scene.game.events.off('postrender',sample)
+            window.recoil=scene.tweens.getTweensOf(dragged)[0]
+            scene.tweens.pauseAll()
+        }
+        scene.game.events.on('postrender',sample)
+    })
+    await page.mouse.up()
+    await page.waitForFunction(()=>window.recoil?.isPlaying())
+    await page.setViewportSize({width:1200,height:720})
+    await page.waitForFunction(()=>scene.preparation.layout.w===1200)
+    const result=await page.evaluate(()=>{
+        const hud=scene.preparation
+        const restored=hud.zones.find(z=>z.offerIndex===0 && z.figure)?.figure
+        const cancelled=!hud.purchase.active && restored?.visible && restored.alpha===1
+        const removed=!scene.tweens.getTweens().includes(recoil)
+        scene.changePlayerGold(100)
+        hud.update()
+        hud.zones.find(z=>z.offerIndex===4 && z.figure).tap()
+        const delivery=hud.root.list.find(s=>s instanceof restored.constructor)
+        const [walk]=scene.tweens.getTweensOf(delivery)
+        window.arrived=false
+        walk.once('complete',()=>{window.arrived=true})
+        scene.tweens.resumeAll()
+        return {cancelled,removed,started:hud.purchase.active}
+    })
+    await page.waitForFunction(()=>!scene.preparation.purchase.active)
+    assert.deepEqual({...result,arrived:await page.evaluate(()=>window.arrived)},
+        {cancelled:true,removed:true,started:true,arrived:true})
+})
+
 for (const webgl of [false,true]) test(`courtyard refusal pixels on click and drag (webgl=${webgl})`,async t=>{
     const page=await start(t,-1,!webgl)
     await readyForInput(page)
