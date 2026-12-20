@@ -214,6 +214,8 @@ Reno é um personagem jogável registrado como `reno`. Ele não usa mana para co
 
 Reno mantém o arco de gelo em todas as ações e no retrato. Cada disparo usa o ponto de soltura da variante correspondente.
 
+Frozen Fingers anuncia o próximo tiro especial com uma carga presa ao personagem. A carga acompanha o movimento após a física, some durante o congelamento e volta ao descongelar se o disparo continuar pendente em combate. Morte, reinicialização, fim de rodada e soltura encerram a carga. O clarão fica na origem capturada do arco. Cada unidade usa o próprio contador de ataques.
+
 ### Rokmora
 Rokmora é um personagem jogável registrado como `rokmora`, com os traits `Druid` e `Colossi`. Ele usa os atributos base de Lalatina para vida, ataque, velocidade e cadência, mas não usa mana para conjurar e opera como personagem de habilidade passiva.
 

@@ -9,7 +9,36 @@ import {
     EDNO_AEGIS_DURATION_MS, EDNO_DIE_FACES, EDNO_SHIELD_WIDTH,
     EDNO_SHIELD_BULGE, EDNO_SHIELD_FRONT_DISTANCE, EDNO_SHIELD_STACK_OFFSET,
 } from "../../src/game/creature/classes/EdnoAegis"
-import { ednoVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { ednoVisuals, iceVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { IceShard } from "../../src/game/objects/Projectile/IceShard"
+
+it.each([true, false])("preserves enlarged shard contacts with shield=%s across atlas changes", shield => {
+    vi.stubGlobal("Phaser", Phaser)
+    function replay(visual: typeof iceVisuals.iceshard) {
+        const a = ednoArena(1, "right")
+        if (!shield) {
+            a.shield.cleanup()
+            const wall = a.scene.add.zone(240, 200, 10, 100)
+            a.scene.physics.add.existing(wall, true)
+            a.scene.walls.add(wall)
+        }
+        const owner = {team: a.enemy, getEnemyTeam: () => a.player} as Creature
+        const shot = new IceShard(a.scene, 400, 200, owner, 800, visual)
+        shot.enlarge()
+        shot.fireAtAngle(Math.PI, 400, 200)
+        const path = []
+        for (let i=0; i<20 && shot.active; i++) {
+            a.step()
+            path.push([shot.x, shot.y, shot.active])
+        }
+        expect(shot.active).toBe(false)
+        expect(a.damage).not.toHaveBeenCalled()
+        expect(a.onHitFx).toHaveBeenCalledOnce()
+        a.dispose()
+        return [path, a.onHitFx.mock.calls]
+    }
+    expect(replay(iceVisuals.renoLance)).toEqual(replay(iceVisuals.iceshard))
+})
 
 afterEach(() => {
     EventBus.emit("gamestate", "idle")

@@ -1,4 +1,8 @@
 import { IceShard } from "../../objects/Projectile/IceShard"
+import { iceVisuals } from "../../fx/visual/EffectVisualRegistry"
+import { RenoFrostChargeFx } from "../../fx/RenoFrostChargeFx"
+import { RenoFrostReleaseFx } from "../../fx/RenoFrostReleaseFx"
+import { RenoFrostImpactFx } from "../../fx/RenoFrostImpactFx"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
@@ -50,6 +54,17 @@ Passive: Your attack speed is locked at [warning.main:${
 
     /** Bow shot of the attack in progress (atlas only). */
     private shot?: RenoShot
+    private charge?: RenoFrostChargeFx
+
+    private showCharge() {
+        if (this.attacksCount !== 4 || this.charge || this.frozen || !this.active || this.health <= 0 || this.scene?.state !== "fighting") return
+        this.charge = new RenoFrostChargeFx(this)
+        this.charge.once("destroy", () => { this.charge = undefined })
+    }
+
+    protected override onThawed() {
+        this.showCharge()
+    }
 
     override getAttackingAnimation(): string {
         this.shot = this.shot === "attacking1" ? "attacking2" : "attacking1"
@@ -68,31 +83,32 @@ Passive: Your attack speed is locked at [warning.main:${
         this.attacksCount += 1
 
         const origin = this.shotOrigin()
-        const iceshard = new IceShard(this.scene, origin.x, origin.y, this, 500)
+        const strong = this.attacksCount === 5
+        const iceshard = new IceShard(this.scene, origin.x, origin.y, this, 500, strong ? iceVisuals.renoLance : undefined)
         iceshard.damageType = "normal"
 
-        if (this.attacksCount === 4) {
-            this.glowTemporarily(0x99ddff, 1, 1500)
-        }
-
-        if (this.attacksCount === 5) {
+        if (strong) {
+            this.charge?.destroy()
             this.attacksCount = 0
             this.makeBigShot(iceshard)
         }
 
         iceshard.fire(this.target, origin.x, origin.y)
+        if (!iceshard.active) return
+        if (strong) new RenoFrostReleaseFx(this.scene, origin.x, origin.y, iceshard.rotation, iceshard.depth + 1)
+        else if (this.attacksCount === 4) this.showCharge()
     }
 
-    // criar um tipo de lamina giratoria? glaive? pegar sprite?
     makeBigShot(projectile: IceShard) {
         projectile.enlarge()
         projectile.destroyOnWallHit = true
         projectile.speed += 300
-        // this.scene.tweens.add({ targets: projectile, duration: 30, angle: 360, repeat: -1, yoyo: false })
 
         projectile.onHit = (target) => {
             const { value: damage, crit: isCrit } = this.calculateDamage(this.attackDamage + this.abilityPower)
 
+            // Check before damage: this hit may itself trigger a split or end the round.
+            if (!target.isInvulnerable) new RenoFrostImpactFx(projectile.scene, target.x, target.y, projectile.depth + 1)
             target.takeDamage(damage, this, "cold", isCrit, true, "Attack", "basic-attack")
             this.onHit(target)
         }
@@ -114,12 +130,22 @@ Passive: Your attack speed is locked at [warning.main:${
         return this.baseAttackSpeed
     }
 
+    private clearCharge() {
+        this.attacksCount = 0
+        this.charge?.destroy()
+    }
+
+    override reset() {
+        this.clearCharge()
+        super.reset()
+    }
+
     override refreshStats(): void {
+        this.clearCharge()
         super.refreshStats()
         this.convertedAttackDamage = 0
         this.scaleAdFromAs()
         this.manaLocked = true
-        this.attacksCount = 0
     }
 
     override update(time: number, delta: number): void {

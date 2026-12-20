@@ -1,0 +1,302 @@
+{
+  "frames": {
+    "reno-frost-impact-0": {
+      "frame": {
+        "x": 1676,
+        "y": 2,
+        "w": 112,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 112,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-1": {
+      "frame": {
+        "x": 1560,
+        "y": 2,
+        "w": 114,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 18,
+        "w": 114,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-2": {
+      "frame": {
+        "x": 1426,
+        "y": 2,
+        "w": 132,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 18,
+        "w": 132,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-3": {
+      "frame": {
+        "x": 1278,
+        "y": 2,
+        "w": 146,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 15,
+        "w": 146,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-4": {
+      "frame": {
+        "x": 1122,
+        "y": 2,
+        "w": 154,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 154,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-5": {
+      "frame": {
+        "x": 484,
+        "y": 2,
+        "w": 158,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 158,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-7": {
+      "frame": {
+        "x": 324,
+        "y": 2,
+        "w": 158,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 158,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-8": {
+      "frame": {
+        "x": 164,
+        "y": 2,
+        "w": 158,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 158,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-9": {
+      "frame": {
+        "x": 644,
+        "y": 2,
+        "w": 158,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 158,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-10": {
+      "frame": {
+        "x": 804,
+        "y": 2,
+        "w": 158,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 158,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-impact-11": {
+      "frame": {
+        "x": 964,
+        "y": 2,
+        "w": 156,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 156,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "reno-frost-impact-0",
+      "reno-frost-impact-1",
+      "reno-frost-impact-2",
+      "reno-frost-impact-3",
+      "reno-frost-impact-4",
+      "reno-frost-impact-5",
+      "reno-frost-impact-6",
+      "reno-frost-impact-7",
+      "reno-frost-impact-8",
+      "reno-frost-impact-9",
+      "reno-frost-impact-10",
+      "reno-frost-impact-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 40,
+      "loop": false,
+      "phases": [
+        [
+          "contact",
+          0
+        ],
+        [
+          "fracture",
+          0.16666666666666666
+        ],
+        [
+          "fade",
+          0.5833333333333334
+        ]
+      ],
+      "duration": 300
+    }
+  },
+  "meta": {
+    "id": "reno-frost-impact",
+    "version": 1,
+    "seed": 197,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1790,
+      "h": 164
+    },
+    "logical": {
+      "w": 88,
+      "h": 88
+    },
+    "uniqueFrames": 12
+  }
+}

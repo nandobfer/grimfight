@@ -1,0 +1,235 @@
+{
+  "frames": {
+    "reno-frost-release-0": {
+      "frame": {
+        "x": 2,
+        "y": 706,
+        "w": 140,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 1,
+        "w": 140,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-1": {
+      "frame": {
+        "x": 2,
+        "y": 178,
+        "w": 140,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 1,
+        "w": 140,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-2": {
+      "frame": {
+        "x": 2,
+        "y": 530,
+        "w": 140,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 1,
+        "w": 140,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-3": {
+      "frame": {
+        "x": 2,
+        "y": 354,
+        "w": 140,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 1,
+        "w": 140,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 140,
+        "h": 174
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 1,
+        "w": 140,
+        "h": 174
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-5": {
+      "frame": {
+        "x": 2,
+        "y": 882,
+        "w": 123,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 20,
+        "w": 123,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-6": {
+      "frame": {
+        "x": 2,
+        "y": 1291,
+        "w": 113,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 22,
+        "w": 113,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-7": {
+      "frame": {
+        "x": 2,
+        "y": 1020,
+        "w": 120,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 39,
+        "y": 20,
+        "w": 120,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-release-8": {
+      "frame": {
+        "x": 2,
+        "y": 1156,
+        "w": 111,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 16,
+        "w": 111,
+        "h": 133
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "reno-frost-release-0",
+      "reno-frost-release-1",
+      "reno-frost-release-2",
+      "reno-frost-release-3",
+      "reno-frost-release-4",
+      "reno-frost-release-5",
+      "reno-frost-release-6",
+      "reno-frost-release-7",
+      "reno-frost-release-8"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 9,
+      "fps": 45,
+      "loop": false,
+      "phases": [
+        [
+          "release",
+          0
+        ],
+        [
+          "scatter",
+          0.3333333333333333
+        ]
+      ],
+      "duration": 200
+    }
+  },
+  "meta": {
+    "id": "reno-frost-release",
+    "version": 1,
+    "seed": 197,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 144,
+      "h": 1425
+    },
+    "logical": {
+      "w": 88,
+      "h": 88
+    },
+    "uniqueFrames": 9
+  }
+}

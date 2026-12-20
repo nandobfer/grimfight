@@ -4,6 +4,7 @@ import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
+import { iceVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { Blizzard } from "../../src/game/fx/Blizzard"
 import { fxTextures } from "../support/fxTextures"
 import { EventBus } from "../../src/game/tools/EventBus"
@@ -14,10 +15,10 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-it("tracks the actual velocity through all octants", () => {
+it.each([iceVisuals.iceshard, iceVisuals.renoLance])("tracks the actual velocity through all octants for $id", (visual) => {
     const { scene, addPlayer } = createCombatArena()
     const mage = addPlayer(CharacterRegistry.create("jadis", scene, "a"))
-    const shard = new IceShard(scene, 10, 20, mage)
+    const shard = new IceShard(scene, 10, 20, mage, undefined, visual)
     const rotation = vi.spyOn(shard, "setRotation")
     for (let i = 0; i < 8; i++) {
         const angle = (i * Math.PI) / 4
@@ -26,6 +27,22 @@ it("tracks the actual velocity through all octants", () => {
         expect(Math.cos(rotation.mock.calls.at(-1)![0]! - angle)).toBeCloseTo(1)
     }
     shard.destroy()
+})
+
+it("keeps the default shard for Jadis and Skeleton Cryomancer", () => {
+    const { scene, addPlayer, addEnemy, overlaps } = createCombatArena()
+    const jadis = addPlayer(CharacterRegistry.create("jadis", scene, "mage"))
+    const cryomancer = addEnemy(MonsterRegistry.create("skeleton_cryomancer", scene), 180, 0)
+    jadis.target = cryomancer
+    cryomancer.target = jadis
+    jadis.landAttack()
+    cryomancer.landAttack()
+    const shots = new Set(overlaps.map(o => o.projectile).filter(p => p instanceof IceShard))
+    expect(shots.size).toBe(2)
+    for (const shot of shots) {
+        expect(shot.sprite).toBe(iceVisuals.iceshard.textureKey)
+        shot.destroy()
+    }
 })
 
 // Record the actual Sprite setters on physics registration, before visual initialization.
@@ -88,6 +105,8 @@ it("Reno fifth shot pierces two targets once each", () => {
     const shots = [...new Set(overlaps.map((o) => o.projectile).filter((o) => o instanceof IceShard))]
     expect(shots).toHaveLength(5)
     const big = shots[4]
+    expect(shots.map(s => s.sprite)).toEqual([...Array(4).fill("fx-iceshard"), "fx-reno-frost-lance"])
+    expect(big.destroyOnWallHit).toBe(true)
     for (const shot of shots.slice(0, 4)) expectBody(shot, 1.44, -7.2)
     expectBody(big, 36, -18)
     expect(big.scaleX).toBeGreaterThan(shots[0].scaleX)
@@ -101,6 +120,7 @@ it("Reno fifth shot pierces two targets once each", () => {
         hit.callback(big, unit)
         hit.callback(big, unit)
         expect(damage).toHaveBeenCalledOnce()
+        expect(damage.mock.calls[0][2]).toBe("cold")
         expect(big.active).toBe(true)
     }
     shots.forEach((s) => s.destroy())

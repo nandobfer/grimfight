@@ -23,6 +23,7 @@ vi.mock("phaser", () => {
 
 /** Shards Reno builds: where they were built, whether they were fired, and the big shot's changes. */
 interface ShardRecord {
+    visual?: string
     x: number
     y: number
     scale: number
@@ -40,10 +41,10 @@ vi.mock("../../src/game/objects/Projectile/IceShard", () => ({
         height = 64
         record: ShardRecord
         owner: { x: number; y: number }
-        constructor(_scene: unknown, x: number, y: number, owner: { x: number; y: number }, speed: number) {
+        constructor(_scene: unknown, x: number, y: number, owner: { x: number; y: number }, speed: number, visual?: { textureKey: string }) {
             this.owner = owner
             this.speed = speed
-            this.record = { x, y, scale: 0.15, bigHit: false, fire: vi.fn() }
+            this.record = { x, y, visual: visual?.textureKey, scale: 0.15, bigHit: false, fire: vi.fn() }
             shards.push(this.record)
         }
         enlarge() {
@@ -152,15 +153,16 @@ describe("Reno on the rig atlas (GRI-61)", () => {
         const { scene } = createCreatureScene()
         const reno = CharacterRegistry.create("reno", scene, "reno-frozen") as Reno
         const target = { active: true }
-        Object.assign(reno, { target, x: 300, y: 400, active: true, glowTemporarily: () => undefined })
+        Object.assign(reno, { target, x: 300, y: 400, active: true })
         shards.length = 0
 
-        const facings = ["left", "right", "down", "up", "left"] as const
+        const facings = ["left", "right", "down", "up", "left", "down", "right", "left", "up", "right"] as const
         for (const [index, facing] of facings.entries()) {
             reno.facing = facing
             const shot = reno.getAttackingAnimation() as RenoShot
             reno.landAttack()
             const shard = shards[index]
+            expect(shard.visual).toBe((index + 1) % 5 === 0 ? "fx-reno-frost-lance" : undefined)
             const offset = RENO_SHOT_RELEASE[shot][facing]
             expect(shard.x, `${shot} ${facing}`).toBeCloseTo(300 + offset.x * reno.scaleX, 6)
             expect(shard.y, `${shot} ${facing}`).toBeCloseTo(400 + offset.y * reno.scaleY, 6)

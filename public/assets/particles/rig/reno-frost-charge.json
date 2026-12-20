@@ -1,0 +1,546 @@
+{
+  "frames": {
+    "reno-frost-charge-0": {
+      "frame": {
+        "x": 414,
+        "y": 305,
+        "w": 135,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 28,
+        "w": 135,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-1": {
+      "frame": {
+        "x": 675,
+        "y": 157,
+        "w": 136,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 24,
+        "w": 136,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-2": {
+      "frame": {
+        "x": 681,
+        "y": 2,
+        "w": 137,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 21,
+        "w": 137,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-3": {
+      "frame": {
+        "x": 541,
+        "y": 2,
+        "w": 138,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 20,
+        "w": 138,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-4": {
+      "frame": {
+        "x": 534,
+        "y": 157,
+        "w": 139,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 21,
+        "w": 139,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-5": {
+      "frame": {
+        "x": 2,
+        "y": 449,
+        "w": 141,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 23,
+        "w": 141,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-6": {
+      "frame": {
+        "x": 145,
+        "y": 449,
+        "w": 142,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 26,
+        "w": 142,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-7": {
+      "frame": {
+        "x": 137,
+        "y": 305,
+        "w": 143,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 25,
+        "w": 143,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-8": {
+      "frame": {
+        "x": 135,
+        "y": 157,
+        "w": 131,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 24,
+        "w": 131,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-9": {
+      "frame": {
+        "x": 2,
+        "y": 157,
+        "w": 131,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 25,
+        "w": 131,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-10": {
+      "frame": {
+        "x": 268,
+        "y": 157,
+        "w": 130,
+        "h": 144
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 28,
+        "w": 130,
+        "h": 144
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-11": {
+      "frame": {
+        "x": 282,
+        "y": 305,
+        "w": 130,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 31,
+        "w": 130,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-12": {
+      "frame": {
+        "x": 687,
+        "y": 305,
+        "w": 130,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 31,
+        "w": 130,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-13": {
+      "frame": {
+        "x": 424,
+        "y": 449,
+        "w": 130,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 34,
+        "w": 130,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-14": {
+      "frame": {
+        "x": 691,
+        "y": 449,
+        "w": 130,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 37,
+        "w": 130,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-15": {
+      "frame": {
+        "x": 556,
+        "y": 449,
+        "w": 133,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 36,
+        "w": 133,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-16": {
+      "frame": {
+        "x": 289,
+        "y": 449,
+        "w": 133,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 30,
+        "w": 133,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-17": {
+      "frame": {
+        "x": 400,
+        "y": 157,
+        "w": 132,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 24,
+        "w": 132,
+        "h": 143
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-18": {
+      "frame": {
+        "x": 407,
+        "y": 2,
+        "w": 132,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 20,
+        "w": 132,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-19": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 133,
+        "h": 153
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 17,
+        "w": 133,
+        "h": 153
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-20": {
+      "frame": {
+        "x": 137,
+        "y": 2,
+        "w": 133,
+        "h": 153
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 16,
+        "w": 133,
+        "h": 153
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-21": {
+      "frame": {
+        "x": 272,
+        "y": 2,
+        "w": 133,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 17,
+        "w": 133,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-22": {
+      "frame": {
+        "x": 2,
+        "y": 305,
+        "w": 133,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 20,
+        "w": 133,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-charge-23": {
+      "frame": {
+        "x": 551,
+        "y": 305,
+        "w": 134,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 24,
+        "w": 134,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "reno-frost-charge-0",
+      "reno-frost-charge-1",
+      "reno-frost-charge-2",
+      "reno-frost-charge-3",
+      "reno-frost-charge-4",
+      "reno-frost-charge-5",
+      "reno-frost-charge-6",
+      "reno-frost-charge-7",
+      "reno-frost-charge-8",
+      "reno-frost-charge-9",
+      "reno-frost-charge-10",
+      "reno-frost-charge-11",
+      "reno-frost-charge-12",
+      "reno-frost-charge-13",
+      "reno-frost-charge-14",
+      "reno-frost-charge-15",
+      "reno-frost-charge-16",
+      "reno-frost-charge-17",
+      "reno-frost-charge-18",
+      "reno-frost-charge-19",
+      "reno-frost-charge-20",
+      "reno-frost-charge-21",
+      "reno-frost-charge-22",
+      "reno-frost-charge-23"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 24,
+      "fps": 30,
+      "loop": true,
+      "phases": [
+        [
+          "gather",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "reno-frost-charge",
+    "version": 1,
+    "seed": 197,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 823,
+      "h": 587
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 24
+  }
+}
