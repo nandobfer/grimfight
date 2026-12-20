@@ -36,6 +36,7 @@ export class CreatureTargeting {
         target.updateFacingDirection()
     }
 
+    untargetableUntil=0
     /** Every enemy aiming at the creature drops it; optionally it stays untargetable for a while. */
     dropFromEnemyTargets(untargetable?: number) {
         const owner = this.owner
@@ -46,6 +47,7 @@ export class CreatureTargeting {
         }
 
         if (untargetable) {
+            if(owner.control)this.untargetableUntil=owner.scene.combatClock.nowMs+untargetable
             owner.canBeTargeted = false
             owner.scene.scheduleRoundCall(untargetable, () => {
                 if (owner) owner.canBeTargeted = true

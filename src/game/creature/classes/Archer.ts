@@ -48,15 +48,19 @@ export class Archer extends Character {
             if (!this?.active) break
 
             const arrow = new Arrow(this.scene, this.x, this.y, this)
-            arrow.onHit = (victim: Creature) => {
-                const damage = this.calculateDamage(this.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)
-                victim.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
-                arrow.destroy()
-            }
+            this.configureVolley(arrow)
 
             arrow.fireAtAngle(arrowAngle, this.x, this.y)
         }
 
         this.casting = false
+    }
+    configureVolley(arrow:Arrow){
+        arrow.shot='volley'
+        arrow.onHit = (victim: Creature) => {
+            const damage = this.calculateDamage(this.attackDamage * LAHERCE_VOLLEY_DAMAGE_RATIO)
+            victim.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
+            arrow.destroy()
+        }
     }
 }

@@ -24,6 +24,18 @@ export class AdventureEnemy extends AdventureCombat {
     private patrol?: Point
     private cell = -1
     private within = true
+    snapshot(now:number){
+        return {behavior:this.behavior.snapshot(now),rest:Math.max(0,this.rest-now),patrol:this.patrol,band:this.group.band,rng:this.rng.state}
+    }
+    resume(s:ReturnType<AdventureEnemy['snapshot']>,now:number){
+        this.invalidate()
+        this.rng.restore(s.rng)
+        this.group.band=s.band
+        this.behavior.resume(s.behavior,now)
+        this.rest=now+s.rest
+        this.patrol=s.patrol
+        if(this.actor.target)this.hero=this.actor.target
+    }
     constructor(
         readonly actor: Creature,
         encounter: AdventureEncounter,
@@ -94,7 +106,8 @@ export class AdventureEnemy extends AdventureCombat {
         const range = u.calculateAttackRange(),
             d = distance(u, hero)
         const previous = b.state
-        b.step(now, seen ? hero : undefined, d <= range, distance(u, spawn.origin) < 10, this.within)
+        const homeDistance=distance(u,spawn.origin)
+        b.step(now, seen ? hero : undefined, d <= range, homeDistance < 10, this.within && (!spawn.leash || homeDistance<=spawn.leash))
         if (previous === "patrol" && seen && b.state !== "return") {
             for (const a of group.agents)
                 if (
@@ -128,7 +141,7 @@ export class AdventureEnemy extends AdventureCombat {
         if (b.state === "combat") {
             u.updateFacingDirection()
             const retreat = { x: u.x + (u.x - hero.x) * 0.5, y: u.y + (u.y - hero.y) * 0.5 }
-            if (range <= tile || d >= range * 0.55 || d < 1 || !nav.clear(u, retreat, e) || !this.clearLine(retreat, hero)) {
+            if (range <= tile || d >= range * 0.55 || d < 1 || (spawn.leash && distance(retreat,spawn.origin)>spawn.leash) || !nav.clear(u, retreat, e) || !this.clearLine(retreat, hero)) {
                 u.stopMoving()
                 u.startAttack()
                 return

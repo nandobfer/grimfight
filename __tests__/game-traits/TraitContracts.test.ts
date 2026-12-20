@@ -34,7 +34,7 @@ function readSource(path: string) {
 
 function traitFiles() {
     return readdirSync(traitDir)
-        .filter((file) => file.endsWith(".ts") && !["Trait.ts", "TraitsRegistry.ts"].includes(file))
+        .filter((file) => file.endsWith("Trait.ts") && file !== "Trait.ts")
         .sort()
 }
 

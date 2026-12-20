@@ -8,7 +8,7 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await p.evaluate(() => {
         h.manaLocked = true
     })
-    const keys = await p.evaluate(() => [...s.economy.authority.chests.keys()])
+    const keys = await p.evaluate(() => [...s.economy.authority.chests].sort(([a,t],[b,u])=>s.economy.authority.loot.roll(u,b).keys.length-s.economy.authority.loot.roll(t,a).keys.length).map(([key])=>key))
     await go(p, keys[0])
     await shot(p, "fechado")
     await p.keyboard.press("e")
@@ -28,7 +28,7 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await wait(p, () => ec.wallet.inventory.length === 1)
     await p.evaluate(() => {
         const w = s.economy.authority.players.get("local")
-        w.inventory.push({ id: "fixture-armor", key: w.inventory[0].key === "vest" ? "cloak" : "vest" })
+        w.inventory.push({ id: "i800", key: w.inventory[0].key === "vest" ? "cloak" : "vest" })
         s.economy.broadcast()
     })
     await p.keyboard.press("i")
@@ -98,13 +98,15 @@ test("expedição, combinação, combate e comércio", async (t) => {
         return ec.wallet.gold
     })
     await p.mouse.move(850, 384)
-    await wait(p, () => !foes[0].active && ec.market.ground.some((d) => d.kind === "gold"))
+    await wait(p, () => !foes[0].active)
     const coins = await p.evaluate(() => ec.market.ground.find((d) => d.kind === "gold"))
     assert.equal(await p.evaluate(() => ec.wallet.gold), gold)
-    await go(p, coins.id)
-    await aim(p, coins.id)
-    await p.keyboard.press("e")
-    await wait(p, (g) => ec.wallet.gold === g, gold + coins.amount)
+    if(coins){
+        await go(p, coins.id)
+        await aim(p, coins.id)
+        await p.keyboard.press("e")
+        await wait(p, (g) => ec.wallet.gold === g, gold + coins.amount)
+    }
     await go(p, keys[2])
     await p.keyboard.press("e")
     await wait(p, () => ec.market.opened.length === 2)

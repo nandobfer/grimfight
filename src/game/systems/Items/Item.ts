@@ -29,6 +29,7 @@ export class Item {
      * item, and every instance copies it in the constructor.
      */
     static readonly metadata?: ItemMetadata
+    readonly grantedTrait?: string
 
     key: string
     name: string

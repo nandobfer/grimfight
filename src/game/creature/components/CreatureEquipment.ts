@@ -61,7 +61,8 @@ export class CreatureEquipment {
             bag: owner.scene.availableItems,
             createItem: (key) => ItemRegistry.create(key, owner.scene),
             destroyItem: (consumed) => consumed.sprite.destroy(true),
-            refresh: !fromThiefsGloves,
+            // Character rebuilds the whole team after a trait grant changes hands.
+            refresh: !fromThiefsGloves && !item.grantedTrait,
         })
 
         if (plan.kind === "merge") Item.resetTooltip()
@@ -112,7 +113,7 @@ export class CreatureEquipment {
     unequip(item: Item, silent = false) {
         this.detach(item)
 
-        if (!silent && !this.owner.isRefreshing) this.owner.refreshStats()
+        if (!silent && !item.grantedTrait && !this.owner.isRefreshing) this.owner.refreshStats()
     }
 
     /** Re-applies every equipped item; each one removes its previous application first. */

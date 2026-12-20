@@ -49,7 +49,7 @@ describe("backpack deposit wiring", () => {
         expect(game).toContain("private rewardDeposit(")
         // the anvil only sends the choice; the scene grants the item through the same helper
         expect(anvil).toContain("props.game.claimItemChoice(offer.source, offer.id, chosenItem.key)")
-        expect(game).toContain("this.addItemToBag(ItemRegistry.create(key, this))")
+        expect(game).toContain("this.addItemToBag(ItemRegistry.create(copy, this))")
         expect(sorita).toContain("this.scene.addItemToBag(item, { from:")
         // Unequip/reject paths fly in from the character itself.
         expect(character).toContain("private characterDeposit(): ItemDeposit")

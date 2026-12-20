@@ -63,7 +63,8 @@ it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
             expect(layout).toEqual(economyLayout(map, c))
             expect(layout.chests.filter((o) => o.source === "chest")).toHaveLength(economy.commonChests[size])
             expect(layout.chests.filter((o) => o.source === "treasure")).toHaveLength(map.rooms.filter((r) => r.role === "tesouro").length)
-            expect(new Set(layout.chests.map((o) => o.main)).size).toBe(2)
+            expect(layout.chests.some(o=>o.main)).toBe(true)
+            if(layout.chests.length>1)expect(layout.chests.some(o=>!o.main)).toBe(true)
             for (const p of [...layout.chests, layout.shop])
                 expect(dist[Math.floor(p.y / tile) * map.width + Math.floor(p.x / tile)]).toBeGreaterThan(0)
         }
@@ -75,22 +76,24 @@ it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
 it("aplica as taxas D2 e gera estoque de três componentes e um completo", () => {
     expect(loot.stock().filter(o=>o.remaining===undefined).map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
     expect(loot.stock().at(-1)).toMatchObject({key:'healthpotion',price:economy.complete.price,remaining:3})
-    const rules = { common: [1, 4, 0.08, 0.01], strong: [3, 6, 0.15, 0.02], chest: [9, 16, 0.6, 0], treasure: [18, 28, 1, 0.1] }
+    const rules = { common: [1, 4, 0.08, 0.01], strong: [3, 6, 0.15, 0.02], chest: [9, 16, 0.6, 0], treasure: [40, 56, 2, 1] }
     for (const source of Object.keys(rules) as (keyof typeof rules)[]) {
         const rule = economy[source]
         expect([rule.min, rule.max, "count" in rule ? rule.count : rule.component, rule.complete]).toEqual(rules[source])
-        let components = 0,
+        let coins=0,components = 0,
             completes = 0
         const samples = 10000
         for (let i = 0; i < samples; i++) {
             const { gold, keys } = loot.roll(source, `sample:${i}`)
-            if (gold < rule.min || gold > rule.max || keys.length > (source === "treasure" ? 2 : 1)) throw Error(source)
+            if(gold)coins++
+            if ((gold!==0 && gold < rule.min) || gold > rule.max || (source === 'treasure'?keys.length!==3:keys.length>1)) throw Error(source)
             for (const key of keys)
                 if (catalog.isComponent({ key })) components++
                 else completes++
         }
         expect(Math.abs(components / samples - rules[source][2])).toBeLessThan(0.02)
         expect(Math.abs(completes / samples - rule.complete)).toBeLessThan(0.02)
+        expect(Math.abs(coins/samples-('goldChance' in rule?rule.goldChance:1))).toBeLessThan(.02)
     }
 })
 it.each([
@@ -120,11 +123,12 @@ it("baú, morte e disputa não duplicam a recompensa", () => {
     const state = structuredClone(a.market)
     run("use", "chest", undefined, "b")
     expect(a.market).toEqual(state)
-    expect(a.reward("common", "enemy", access)).toBe(true)
+    expect(a.reward("common", "enemy", access)).toBe(false)
+    expect(a.market).toEqual(state)
     expect(a.reward("common", "enemy", access)).toBe(false)
     expect(p.gold).toBe(0)
     const piles = a.market.ground.filter((d) => d.kind === "gold")
-    expect(piles.map((d) => d.amount)).toEqual([loot.roll("treasure", "chest").gold, loot.roll("common", "enemy").gold])
+    expect(piles.map((d) => d.amount)).toEqual([loot.roll("treasure", "chest").gold])
     for (const pile of piles) run("use", pile.id)
     expect(p.gold).toBe(piles.reduce((n, d) => n + Math.floor(d.amount / 2), 0))
     expect(q.gold).toBe(p.gold)
@@ -147,9 +151,9 @@ it("baú, morte e disputa não duplicam a recompensa", () => {
     a.players.delete("b")
     run("close")
     const balance = q.gold
-    a.reward("common", "other", access)
+    a.reward("chest", "other", access)
     run("use", a.market.ground.find((d) => d.kind === "gold")!.id)
-    expect(p.gold).toBe(balance + loot.roll("common", "other").gold)
+    expect(p.gold).toBe(balance + loot.roll("chest", "other").gold)
     expect(q.gold).toBe(balance)
 })
 it("aplica todas as receitas nos dois sentidos, inclusive mochila cheia e componente equipado", () => {

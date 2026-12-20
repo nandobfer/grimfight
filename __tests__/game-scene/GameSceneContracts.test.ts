@@ -210,7 +210,7 @@ describe("Game Scene contracts", () => {
         const progressionSource = readSource(join(root, "src/game/systems/Run/RunProgression.ts"))
 
         expect(source).toContain("this.runProgression.itemChoiceDue()")
-        expect(source).toContain("this.runProgression.offerItemChoice(items.map((item) => item.key))")
+        expect(source).toContain("this.runProgression.offerItemChoice(items.map(saveItem))")
         expect(source).toContain("this.runProgression.claimItemChoice(source, id, key)")
         expect(progressionSource).toContain("this.claimedItemChoiceFloors.add(pending.floor)")
         expect(source).not.toContain("claimPendingItemChoiceReward")

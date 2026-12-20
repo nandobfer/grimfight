@@ -108,6 +108,17 @@ export class DungeonMinimap {
                 ctx.fillStyle = shop ? "#71edbd" : o.open ? "#827982" : "#ffc04a"
                 ctx.strokeStyle = "#28152a"
                 ctx.lineWidth = 1 / zoom
+                if (o.treasure) {
+                    ctx.save()
+                    ctx.translate((o.x / tile) * scale, (o.y / tile) * scale)
+                    ctx.rotate(Math.PI / 4)
+                    ctx.fillStyle = o.open ? "#827982" : "#13d9c7"
+                    ctx.strokeStyle = "#ffcc49"
+                    ctx.fillRect(-r, -r, 2 * r, 2 * r)
+                    ctx.strokeRect(-r, -r, 2 * r, 2 * r)
+                    ctx.restore()
+                    continue
+                }
                 ctx.fillRect((o.x / tile) * scale - r, (o.y / tile) * scale - r, r * 2, r * 2)
                 ctx.strokeRect((o.x / tile) * scale - r, (o.y / tile) * scale - r, r * 2, r * 2)
             }

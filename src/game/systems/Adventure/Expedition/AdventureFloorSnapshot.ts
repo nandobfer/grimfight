@@ -1,0 +1,174 @@
+import type { Creature } from "../../../creature/Creature"
+import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
+import type { Config } from "../Dungeon/DungeonGenerator"
+import type { AdventureEnemySimulation } from "../AdventureEnemySimulation"
+import type { AdventureEconomyReplication } from "../Multiplayer/AdventureEconomyReplication"
+import type { Pilot, Rect } from "../AdventureTypes"
+import type { ExpeditionRuntime } from "./ExpeditionRuntime"
+import type { ActorState, FloorState } from "./AdventureFloorState"
+import { AdventurePersistence, checkpointSources } from "./AdventurePersistence"
+import { flights, launch, pendingCombat, resumeCombat } from "./AdventurePendingCombat"
+
+export class AdventureFloorSnapshot {
+    private db?: AdventurePersistence
+    constructor(
+        private config: Config,
+        private economy: AdventureEconomyReplication,
+        private sight: DungeonVisibility,
+        private groups: AdventureEnemySimulation[],
+        private flow: ExpeditionRuntime,
+        private plans: FloorState["encounters"],
+    ) {}
+
+    private actors() {
+        const party = this.economy.formation!,
+            units = new Map<string, Creature>()
+        for (const p of party.humans) units.set(p.seat, p.unit)
+        for (const [id, n] of party.npc) units.set(`npc:${id}`, n.unit)
+        for (const g of this.groups) for (const a of g.agents) units.set(a.spawn.id, a.actor)
+        units.set("king", this.flow.ruler)
+        return units
+    }
+    save() {
+        if (this.flow.phase === "loading" || this.flow.phase === "lost") return
+        const roster = this.economy.roster!,
+            party = this.economy.formation!,
+            authority = this.economy.authority!,
+            geo = this.sight.geo
+        party.flushExperience()
+        const units = this.actors(),
+            ids = new Map([...units].map(([id, u]) => [u, id])),
+            actors: ActorState[] = []
+        const now = this.flow.ruler.scene.combatClock.nowMs
+        for (const p of party.humans) {
+            const wallet = authority.players.get(p.encounter.playerId)!
+            roster.seat(p.seat).wallet = { ...wallet, playerId: p.seat }
+        }
+        const saved = roster.snapshot(
+            this.config,
+            party
+                .snapshot()
+                .members.map(({ serial, name, owner, earned }) => ({
+                    earned,
+                    serial,
+                    name,
+                    owner: party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
+                    equipped: structuredClone(party.npc.get(serial)!.gear.equipped),
+                })),
+            party.experience.snapshot(),
+        )
+        const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.actor, a] as const)))
+        for (const [id, u] of units) {
+            const { name, x, y, active, health, mana, energy, rage, shield, facing, baseAttackDamage, baseAbilityPower, baseMaxHealth } = u
+            actors.push({
+                id,
+                name,
+                x,
+                y,
+                active,
+                health,
+                mana,
+                energy,
+                rage,
+                shield,
+                facing,
+                target: u.target && ids.get(u.target),
+                actions: pendingCombat(u, ids, now),
+                protection: Math.max(0, u.revivalProtectionUntil - now),
+                ai: agents.get(u)?.snapshot(now),
+                combat: u.adventureCombat?.snapshot(now),
+                bases: agents.has(u) || id === "king" ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
+                items: [...u.items].flatMap((i) =>
+                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed }] : [],
+                ),
+            })
+        }
+        for (const seat of saved.seats)
+            if (!units.has(seat.hero)) {
+                const previous = roster.saved?.floor?.actors.find((a) => a.id === seat.hero)
+                if (previous) actors.push({ ...previous, target: undefined })
+            }
+        saved.version = 2
+        saved.generator = 2
+        saved.floor = {
+            actors,
+            shots: flights(ids, this.flow.ruler.scene),
+            doors: geo.doors.map((d) => d.elapsed),
+            memory: this.sight.snapshot(),
+            treasure: geo.map.treasure,
+            encounters: this.plans,
+            layout: this.economy.layout,
+            economy: authority.snapshot(),
+            selection: party.selection(),
+            expedition: this.flow.snapshot(),
+        }
+        const sources = checkpointSources(saved)
+        saved.spent = this.economy.gear.consumed.filter((id) => sources.has(id))
+        this.db ??= new AdventurePersistence(authority.loot.catalog)
+        this.db.write(roster.saved, saved)
+        roster.saved = saved
+    }
+    resume(s: FloorState, release: (r: Rect) => void) {
+        const party = this.economy.formation!,
+            units = this.actors(),
+            now = this.flow.ruler.scene.combatClock.nowMs
+        this.sight.geo.applyDoors(s.doors, release)
+        this.sight.resume(s.memory)
+        party.resumeSelection(s.selection)
+        const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.spawn.id, a] as const)))
+        for (const a of s.actors) {
+            const u = units.get(a.id)
+            if (!u) continue
+            if (a.bases) {
+                u.baseMaxHealth = a.bases.baseMaxHealth
+                u.baseAbilityPower = a.bases.baseAbilityPower
+                u.baseAttackDamage = a.bases.baseAttackDamage
+                u.refreshStats()
+            }
+            if (a.combat && u.adventureCombat) {
+                u.adventureCombat.resume(a.combat, now)
+                for (const i of u.items) {
+                    const p = a.items.find((v) => v.id === i.id)
+                    if (p && i.expedition) {
+                        i.expedition.hits = p.hits
+                        i.expedition.elapsed = p.elapsed
+                    }
+                }
+                this.economy.gear.rebuild(u)
+            }
+            u.teleportTo(a.x, a.y)
+            u.facing = a.facing
+            u.health = a.health
+            u.mana = a.mana
+            u.rage = a.rage
+            u.energy = a.energy
+            u.shield = a.shield
+            u.revivalProtectionUntil = a.protection ? now + a.protection : 0
+            u.setActive(a.active).setVisible(a.active)
+            u.body.enable = a.active
+            u.hud?.setVisible(a.active)
+            if (a.active) {
+                u.idle()
+                u.hud?.showHealth()
+                u.hud?.showShield()
+                u.hud?.showResource(u.mana, u.maxMana)
+            } else u.anims.stop()
+        }
+        for (const a of s.actors) {
+            const u = units.get(a.id)
+            if (!u) continue
+            const target = a.target ? units.get(a.target) : undefined
+            u.target = target?.active ? target : undefined
+            if (a.ai) agents.get(a.id)?.resume(a.ai, now)
+        }
+        this.flow.resume(s.expedition)
+    }
+    resumeActions(s: FloorState) {
+        const units = this.actors()
+        for (const actor of s.actors) {
+            const u = units.get(actor.id)
+            if (u) resumeCombat(u, actor.actions, units)
+        }
+        launch(s.shots, units)
+    }
+}

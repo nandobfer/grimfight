@@ -29,7 +29,9 @@ export const RecordItem = ({ record }: { record: GameRecord }) => {
                     </AbilityTooltip>
                     <Typography variant="caption" noWrap sx={{ maxWidth: 1 }} title={character.name}>{character.name}</Typography>
                     <Box sx={{ gap: 0.5, flexWrap: "wrap", justifyContent: "center" }}>
-                        {character.items.map((item, itemIndex) => <Tooltip key={`${item}-${itemIndex}`} title={item}><Box><ItemIcon itemKey={item} /></Box></Tooltip>)}
+                        {character.items.map((item, index) => <Tooltip key={index} title={typeof item === "string" ? item : `Sinergizer: ${item.trait}`}>
+                            <Box><ItemIcon itemKey={typeof item === "string" ? item : item.key} /></Box>
+                        </Tooltip>)}
                     </Box>
                 </Box>)}
             </Box>

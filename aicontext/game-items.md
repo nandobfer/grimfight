@@ -28,7 +28,7 @@ O escopo inscreve cada listener por um invólucro exclusivo, então `creature.of
 Os listeners de input do sprite do item (hover e arraste) ficam em `Lifetime`s próprios: a destruição do sprite e `removeDragHandlers` removem só esses handlers, nunca listeners de terceiros no mesmo evento.
 
 ### Inventory
-`ItemInventory` é o dono único dos itens que o jogador possui. Ele substitui a antiga coleção de itens soltos no board, preserva a ordem de exibição e expõe `add`, `delete`, `clear`, `values`, iteração e `reorder`. `add` guarda o item na bolsa escondendo o sprite, e `serialize` persiste apenas as chaves na ordem atual.
+`ItemInventory` é o dono único dos itens que o jogador possui. Ele substitui a antiga coleção de itens soltos no board, preserva a ordem de exibição e expõe `add`, `delete`, `clear`, `values`, iteração e `reorder`. `add` guarda o item na bolsa escondendo o sprite. `serialize` usa `saveItem` na ordem atual: itens comuns mantêm a chave em texto e Sinergizer guarda também o trait. `ItemRegistry.create` reconstrói a cópia a partir de `SavedItem`.
 
 `ItemInventoryLayout` concentra as regras puras de layout: categorização em artefato, completo e componente, agrupamento e reordenação dentro da própria categoria. `ItemRegistry.categoryOf` define a categoria de cada item.
 

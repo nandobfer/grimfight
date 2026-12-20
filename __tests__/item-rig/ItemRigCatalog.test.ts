@@ -26,7 +26,7 @@ import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import type { Game } from "../../src/game/scenes/Game"
 
 vi.mock("phaser", async () => (await import("../game-items/phaserDeepMock")).createDeepPhaserMock())
-vi.mock("../../src/game/tools/RNG", () => ({ RNG: { uuid: () => crypto.randomUUID() } }))
+vi.mock("../../src/game/tools/RNG", () => ({ RNG: { uuid: () => crypto.randomUUID(), pick: (keys: string[]) => keys[0] } }))
 
 it("exports exactly the live registry and keeps anvil data free of sprites", () => {
     const keys = catalog()
@@ -87,7 +87,7 @@ it('declares each authored key once before object evaluation', () => {
     expect(sortedKeys).toEqual(Object.keys(itemRigs).sort())
     expect(sortedKeys).toEqual(`sword deathblade trinityforce bloodthirster infinityedge guinsoo lichbane flickerblade witsend
         bow lastwhisper giantslayer krakenslayer goldcollector rapidfirecannon hextechgunblade rod archangelstaff voidstaff ludenstempest
-        tear bluebuff redbuff talismanofascension ionicspark morello manazane dawncore innervatinglocket
+        tear bluebuff redbuff talismanofascension ionicspark morello manazane dawncore innervatinglocket sinergizer
         gloves thiefsgloves jeweledgauntlet handofjustice sterak seekersarmguard vest bramblevest gargoylestoneplate warmog spiritvisage unendingdespair
         cloak belt nightedge quicksilver rabadon sunfire
         titanresolve adaptivehelm crownguard protectorsvow evenshroud steadfastheart

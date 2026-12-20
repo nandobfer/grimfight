@@ -35,6 +35,8 @@ async function startGame(t) {
         await page.waitForFunction(() => !!window.scene, null, { timeout: 60000 })
     }
     await launch(true)
+    // game-ready precedes mounting the React overlay that subscribes to choice events.
+    await page.getByLabel('Expand traits').waitFor()
     return { page, launch }
 }
 
@@ -44,9 +46,12 @@ test('rerolled anvil keeps its cards and delivers the selected artifact once', a
         const { AugmentsRegistry } = await import('/src/game/systems/Augment/AugmentsRegistry.ts')
         const { AnvilAugment } = await import('/src/game/systems/Augment/AnvilAugment.ts')
         const { AUGMENT_OFFER_FLOOR_INTERVAL } = await import('/src/game/systems/Run/RunProgression.ts')
-        AugmentsRegistry.randomList = () => ['colossus', 'attacker', 'critical'].map(k => AugmentsRegistry.create(k))
-        AugmentsRegistry.random = () => new AnvilAugment('artifact')
         window.scene.floor = AUGMENT_OFFER_FLOOR_INTERVAL
+        // Seed the live controller even if Vite served a separate module URL after HMR.
+        const progression = window.scene.runProgression
+        progression.offerAugments(['colossus', 'attacker', 'critical'].map(k => AugmentsRegistry.create(k)))
+        const reroll = progression.rerollAugment.bind(progression)
+        progression.rerollAugment = (index, current) => reroll(index, current, () => new AnvilAugment('artifact'))
         window.scene.handleAugmentsFloor()
     })
     const dialog = page.getByRole('dialog')
@@ -66,7 +71,8 @@ test('rerolled anvil keeps its cards and delivers the selected artifact once', a
     assert.deepEqual(await readCards(), labels)
     await launch(false)
     assert.deepEqual(await readCards(), labels)
-    const key = await page.evaluate(() => window.scene.runProgression.nextItemChoice.keys[2])
+    const copy = await page.evaluate(() => window.scene.runProgression.nextItemChoice.keys[2])
+    const key = copy.key ?? copy
     await cards.nth(2).click()
     await dialog.waitFor({ state: 'hidden' })
     await page.waitForFunction(() => !window.scene.inventoryBag.flying.size)
@@ -74,7 +80,7 @@ test('rerolled anvil keeps its cards and delivers the selected artifact once', a
     await page.evaluate(() => window.scene.inventoryBag.open())
     assert.deepEqual(await page.evaluate(() => window.scene.inventory.snapshot().artifact.filter(i => i.sprite.visible).map(i => i.key)), [key])
     await launch(false)
-    assert.deepEqual(await page.evaluate(() => window.scene.inventory.serialize()), [key])
+    assert.deepEqual(await page.evaluate(() => window.scene.inventory.serialize()), [copy])
     assert.equal(await page.evaluate(() => window.scene.hasItemChoice()), false)
 })
 
@@ -92,7 +98,7 @@ test('claiming the augment immediately replaces its cards with the pending floor
         scene.runProgression.offerAugments([augment])
         scene.chooseAugment(augment)
         const choices = scene.runProgression.pendingItemChoices
-        const cards = offer => offer.keys.map(key => ({ key, name: ItemRegistry.describe(key).name }))
+        const cards = offer => offer.keys.map(key => ({ key, name: typeof key === 'string' ? ItemRegistry.describe(key).name : `Sinergizer: ${key.trait}` }))
         return { augment: cards(choices.augment), floor: cards(choices.floor) }
     })
     const dialog = page.getByRole('dialog')
