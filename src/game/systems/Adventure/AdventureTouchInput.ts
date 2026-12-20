@@ -7,6 +7,9 @@ const deadZone = 0.16
 
 export class AdventureTouchInput {
     private presses = new Map<Stick, Press>()
+    bounds(stick: Stick) {
+        return this.presses.get(stick)?.bounds
+    }
     vector(stick: Stick) {
         return this.presses.get(stick)?.vector
     }

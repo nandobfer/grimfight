@@ -112,6 +112,7 @@ export class ExpeditionRuntime {
         const items = nav.geo.interaction.elements
         items.push({
             id: -500,
+            verb: 'Descer',
             label: `Descer para o andar ${config.floor + 1}`,
             bounds: { x: c.x - 44, y: c.y - 218, width: 88, height: 54 },
             available: () => this.flow.phase === "won",
@@ -121,11 +122,12 @@ export class ExpeditionRuntime {
             const u = p.unit
             const shrine: Interactive = {
                 id: -510 - i,
+                verb: 'Reanimar',
                 label: `Reanimar ${p.pilot}`,
                 get bounds() {
                     return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }
                 },
-                available: () => !u.active && !u.adventureCombat?.revival && this.present(p),
+                available: () => !u.adventureCombat?.revival && this.canRevive(this.economy.local, p),
                 activate: () => {},
             }
             this.shrines.set(shrine, p)
@@ -195,12 +197,19 @@ export class ExpeditionRuntime {
         this.channels.set(to,{from,to,start,point,cancel})
         from.unit.on('damage-taken',cancel)
     }
+    private canRevive(from: Participant, victim: Participant) {
+        if (victim.unit.active || !this.online(victim)) return false
+        // With at most three players, any ongoing revival involves either
+        // the only living rescuer or the only fallen ally. Progress includes zero.
+        if (!this.economy.authority) return !this.view?.ready && this.view?.progress === undefined
+        if (this.flow.vote || this.channels.has(victim)) return false
+        for (const channel of this.channels.values()) if (channel.from === from) return false
+        return true
+    }
     use(p: Participant, item: Interactive) {
         const victim = this.shrines.get(item)
         if (victim) {
-            if(victim.unit.adventureCombat?.revival)return true
-            if (!this.online(victim) || this.channels.has(victim) || this.flow.vote || [...this.channels.values()].some((c) => c.from === p))
-                return true
+            if (victim.unit.adventureCombat?.revival || !this.canRevive(p, victim)) return true
             this.revive(p,victim,this.game.combatClock.nowMs,{x:p.unit.x,y:p.unit.y})
             return true
         }

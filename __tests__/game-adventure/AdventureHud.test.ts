@@ -1,4 +1,5 @@
 import { it, expect } from "vitest"
+import { actionBox } from '../../src/game/systems/Adventure/AdventureTouchLayout'
 import { hudLayout, mapFit, partyLayout, traitLayout } from "../../src/game/systems/Adventure/AdventureHudLayout"
 import { inventoryLayout } from "../../src/game/systems/Adventure/Economy/AdventureInventoryLayout"
 import { command, type Layer } from "../../src/game/systems/Adventure/AdventureHudNavigation"
@@ -62,6 +63,10 @@ it.each([
                     expect(r.x + r.width <= b.x || b.x + b.width <= r.x || r.y + r.height <= b.y || b.y + b.height <= r.y, JSON.stringify({r,b,battle})).toBe(true)
                 occupied.push(r)
             }
+            const {aim}=layout
+            const obstacles=occupied.filter(b=>b!==aim&&b!==layout.move)
+            const r=actionBox(w,h,{x:aim.x+aim.width/2,y:aim.y+aim.height/2},aim.width/2,obstacles,{width:w,height:h})
+            for(const b of obstacles) expect(r.x+r.width<=b.x||r.y+r.height<=b.y||r.x>=b.x+b.width||r.y>=b.y+b.height).toBe(true)
         }
 })
 

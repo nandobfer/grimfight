@@ -2,6 +2,7 @@ import { inside, obstructed } from "./AdventureGeometry"
 import type { Point, Rect } from "./AdventureTypes"
 
 export interface Interactive {
+    readonly verb?: "Abrir" | "Coletar" | "Negociar" | "Conversar" | "Reanimar" | "Enfrentar" | "Descer"
     id: number
     bounds: Rect
     label: string
@@ -17,34 +18,43 @@ export class AdventureInteraction {
         readonly elements: Interactive[],
         private walls: readonly Rect[],
     ) {}
-    private distance(hero:Point,item:Interactive){
-        const b=item.bounds
-        const at={x:Math.max(b.x,Math.min(hero.x,b.x+b.width)),y:Math.max(b.y,Math.min(hero.y,b.y+b.height))}
-        const d=Math.hypot(at.x-hero.x,at.y-hero.y)
-        return d>reach||this.walls.some(w=>w!==b&&obstructed(hero,at,w))?Infinity:d
+    private distance(hero: Point, item: Interactive) {
+        const b = item.bounds
+        const at = { x: Math.max(b.x, Math.min(hero.x, b.x + b.width)), y: Math.max(b.y, Math.min(hero.y, b.y + b.height)) }
+        const d = Math.hypot(at.x - hero.x, at.y - hero.y)
+        return d > reach || this.walls.some((w) => w !== b && obstructed(hero, at, w)) ? Infinity : d
     }
     eligible(hero: Point, item: Interactive) {
-        return item.available() && (!this.visible||this.visible(hero,item.bounds)) && this.distance(hero,item)<=reach
+        return item.available() && (!this.visible || this.visible(hero, item.bounds)) && this.distance(hero, item) <= reach
     }
-    resolve(hero: Point, cursor?: Point, action?: "key" | Point, activate?: (target:Interactive)=>void) {
-        this.hovered = this.near = undefined
+    private select(hero: Point, pointer?: Point) {
+        let hovered: Interactive | undefined, near: Interactive | undefined
         let distance = Infinity
-        const pointer = typeof action === "object" ? action : cursor
         for (const item of this.elements) {
             if (!item.available()) continue
             const b = item.bounds
             if (this.visible && !this.visible(hero, b)) continue
             const hover = pointer && inside(pointer, b)
-            if (hover) this.hovered = item
-            const d=this.distance(hero,item)
+            if (hover) hovered = item
+            const d = this.distance(hero, item)
             if (d > reach) continue
-            if (hover || d < distance || (d === distance && item.id < (this.near?.id ?? Infinity))) {
-                this.near = item
+            if (hover || d < distance || (d === distance && item.id < (near?.id ?? Infinity))) {
+                near = item
                 distance = hover ? -1 : d
             }
         }
-        if (action && this.near && (action === "key" || this.hovered === this.near)) {
-            if(activate)activate(this.near)
+        return { hovered, near }
+    }
+    at(hero: Point, point: Point) {
+        const { hovered, near } = this.select(hero, point)
+        return hovered === near ? near : undefined
+    }
+    resolve(hero: Point, cursor?: Point, action?: "key" | Point, activate?: (target: Interactive) => void, expected?: Interactive) {
+        const selection = this.select(hero, typeof action === "object" ? action : cursor)
+        this.near = selection.near
+        this.hovered = selection.hovered
+        if (action && this.near && (!expected || expected === this.near) && (action === "key" || this.hovered === this.near)) {
+            if (activate) activate(this.near)
             else this.near.activate(hero)
             this.near = this.hovered = undefined
         }

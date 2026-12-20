@@ -5,44 +5,59 @@ import { canvasPoint, interruptions, release, moved } from "../PointerGesture"
 
 export class AdventureHudPointer {
     private abort = new AbortController()
-    private held = new Map<number, { name: string; x: number; y: number; stick?: Stick }>()
+    private held = new Map<
+        number,
+        { name: string; x: number; y: number; stick?: Stick; target?: Zone["target"]; start: number; dragged: boolean }
+    >()
+    private oldAction: string
     private consumed = new Set<number>()
+    get actionPressed() {
+        for (const p of this.held.values()) if (p.name === "interact" && p.target && !p.dragged) return true
+        return false
+    }
     constructor(
         scene: Phaser.Scene,
         private input: AdventureInput,
-        hit: (x: number, y: number) => Zone | undefined,
+        hit: (x: number, y: number, touch: boolean) => Zone | undefined,
         private paint: (z?: Zone, down?: boolean) => void,
+        private aim: (x: number, y: number) => void,
+        private moveStarted?: () => void,
     ) {
         const canvas = scene.game.canvas,
-            options = { capture: true, signal: this.abort.signal }
+            options = { capture: true, passive: false, signal: this.abort.signal }
+        this.oldAction = canvas.style.touchAction
+        canvas.style.touchAction = "none"
         const consume = (e: Event) => {
             e.preventDefault()
             e.stopImmediatePropagation()
         }
-        const zone = (e: MouseEvent) => {
+        const zone = (e: MouseEvent, touch = false) => {
             const { x, y } = canvasPoint(scene, e)
-            return hit(x, y)
+            return hit(x, y, touch)
         }
         window.addEventListener(
             "pointerdown",
             (e) => {
                 if (e.target !== canvas || e.button) return
                 const id = e.pointerId,
-                    z = zone(e)
-                // Only the primary contact can produce a compatibility click.
+                    z = zone(e, e.pointerType === "touch")
                 if (e.isPrimary !== false) this.consumed.clear()
                 if (!z) return
                 consume(e)
-                if (e.isPrimary !== false) this.consumed.add(id)
+                this.consumed.add(id)
+                if (this.held.has(id) || (z.name === "interact" && [...this.held.values()].some((p) => p.name === "interact"))) return
                 const stick = z.name === "move" || z.name === "aim" ? z.name : undefined
+                let target = z.target
                 if (stick) {
                     if (!input.touch.start(stick, id, canvas, { left: z.x, top: z.y, width: z.width, height: z.height })) return
                     input.stick(stick)
-                    const { x, y } = canvasPoint(scene, e)
-                    input.touch.update(stick, id, x, y)
+                    const point = input.worldPoint(e)
+                    if (point) target = input.targetAt?.(point)
+                    if (stick === "aim") this.aim(z.x + z.width / 2, z.y + z.height / 2)
+                    else this.moveStarted?.()
                 } else canvas.setPointerCapture(id)
-                this.held.set(id, { name: z.name, x: e.clientX, y: e.clientY, stick })
-                if (z.name === "interact") z.tap?.()
+                this.held.set(id, { name: z.name, x: e.clientX, y: e.clientY, stick, target, start: e.timeStamp, dragged: false })
+                if (z.name === "interact" && !target) z.tap?.() // desktop
                 paint(z, true)
             },
             options,
@@ -59,9 +74,15 @@ export class AdventureHudPointer {
                     return
                 }
                 consume(e)
+                p.dragged ||= moved(e, p)
                 if (p.stick) {
                     const { x, y } = canvasPoint(scene, e)
                     input.touch.update(p.stick, e.pointerId, x, y)
+                    const v = input.touch.vector(p.stick)
+                    p.dragged ||= !!(v?.x || v?.y)
+                    paint()
+                } else if (p.name === "interact" && p.target && (p.dragged || zone(e)?.target !== p.target)) {
+                    p.dragged = true
                     paint()
                 }
             },
@@ -74,29 +95,59 @@ export class AdventureHudPointer {
                 if (!p) return
                 consume(e)
                 this.held.delete(e.pointerId)
-                if (p.stick) input.touch.end(p.stick, e.pointerId)
-                else release(canvas, e.pointerId)
+                if (p.stick) {
+                    const { x, y } = canvasPoint(scene, e)
+                    input.touch.update(p.stick, e.pointerId, x, y)
+                    const v = input.touch.vector(p.stick)
+                    p.dragged ||= !!(v?.x || v?.y)
+                    input.touch.end(p.stick, e.pointerId)
+                } else release(canvas, e.pointerId)
                 const z = zone(e)
                 paint(z?.hint && p.name === z.name ? z : undefined)
-                if (!p.stick && p.name !== "interact" && z?.name === p.name && !moved(e, p)) z.tap?.()
+                if (p.dragged || moved(e, p)) return
+                if (p.stick) {
+                    if (!p.target || z || e.timeStamp - p.start > 350) return
+                    const point = input.worldPoint(e)
+                    if (point && input.targetAt?.(point) === p.target) input.tap(p.target, point)
+                } else if (p.name === "interact") {
+                    if (p.target && z?.target === p.target) input.tap(p.target)
+                } else if (z?.name === p.name) z.tap?.()
             },
             options,
         )
         window.addEventListener(
             "click",
             (e) => {
-                if (e.target === canvas && (this.consumed.delete((e as PointerEvent).pointerId) || zone(e))) consume(e)
+                const pointer = e as PointerEvent
+                if (
+                    e.target === canvas &&
+                    (this.consumed.delete(pointer.pointerId) || (this.consumed.size && !pointer.pointerId) || zone(e))
+                )
+                    consume(e)
             },
             options,
         )
         interruptions((e) => {
-            if (!("pointerId" in e) || this.held.has(Number(e.pointerId))) this.clear()
+            if (e.type === "pointercancel" || !("pointerId" in e) || this.held.has(Number(e.pointerId))) this.clear()
         }, options)
         for (const type of ["resize", "orientationchange"]) window.addEventListener(type, () => this.clear(), options)
         this.canvas = canvas
     }
     private canvas: HTMLCanvasElement
+    sync(world: boolean, map: boolean, target?: Zone["target"]) {
+        if (!world) this.input.cancelTap()
+        for (const [id, p] of this.held) {
+            if (p.name === "interact" && p.target && p.target !== target) p.dragged = true
+            if (world || (!p.stick && p.name !== "interact")) continue
+            p.dragged = true
+            if (map && p.stick === "move") continue
+            this.held.delete(id)
+            if (p.stick) this.input.touch.end(p.stick, id)
+            release(this.canvas, id)
+        }
+    }
     clear() {
+        this.input.cancelTap()
         const ids = [...this.held.keys()]
         this.held.clear()
         this.input.touch.clear()
@@ -104,6 +155,7 @@ export class AdventureHudPointer {
         this.paint()
     }
     dispose() {
+        this.canvas.style.touchAction = this.oldAction
         this.abort.abort()
         this.clear()
         this.consumed.clear()

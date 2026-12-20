@@ -12,6 +12,9 @@ import { tile } from "./DungeonGenerator"
 import { adventureLootVisuals } from "../../../fx/visual/EffectVisualRegistry"
 
 export class DungeonObject implements Interactive {
+    get verb(): 'Coletar' | 'Negociar' | 'Abrir' {
+        return this.drop ? 'Coletar' : this.key === 'shop' ? 'Negociar' : 'Abrir'
+    }
     readonly bounds
     readonly label: string
     readonly x: number

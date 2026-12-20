@@ -8,6 +8,8 @@ import type { Point } from "../AdventureTypes"
 export class DungeonRecruit implements Interactive {
     id = -181
     label = "Conversar"
+    readonly verb = 'Conversar'
+    private readonly touch = globalThis.matchMedia?.('(any-pointer: coarse)').matches || globalThis.navigator?.maxTouchPoints > 0
     bounds
     x: number
     y: number
@@ -55,7 +57,7 @@ export class DungeonRecruit implements Interactive {
         this.sprite.setVisible(visible)
         this.tag.setVisible(visible)
         const interaction = this.sight.geo.interaction
-        const text = interaction.near === this ? "E · Conversar" : `◆ ${this.name!.toUpperCase()}`
+        const text = interaction.near === this ? (this.touch ? this.verb : "E · Conversar") : `◆ ${this.name!.toUpperCase()}`
         if (this.tag.text !== text) this.tag.setText(text)
         if (interaction.hovered === this) this.sprite.setTint(0xffd384)
         else this.sprite.clearTint()

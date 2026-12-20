@@ -62,6 +62,20 @@ it("samples two sticks and one action, reprojects a stationary mouse and cancels
         expect(encounter.command).toMatchObject({ moveX: 1, aimY: -1, interaction: "key" })
         sample()
         expect(encounter.command?.interaction).toBeUndefined()
+        const targetItem = {
+            id: 3,
+            label: "Coletar",
+            available: () => true,
+            activate: vi.fn(),
+            bounds: { x: 0, y: 0, width: 2, height: 2 },
+        }
+        input.tap(targetItem)
+        sample()
+        expect(input.expected).toBe(targetItem)
+        expect(encounter.command?.interaction).toBe("key")
+        sample()
+        expect(input.expected).toBeUndefined()
+        expect(encounter.command?.interaction).toBeUndefined()
         for (const event of ["resize", "blur", "orientationchange"]) {
             w.dispatchEvent(new Event(event))
             sample()

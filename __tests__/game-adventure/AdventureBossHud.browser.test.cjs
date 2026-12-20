@@ -42,15 +42,16 @@ for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras l
             const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "trait"].includes(z.name))
             const overlaps = occupied.filter(r => bounds.right > r.x && bounds.left < r.x+r.width && bounds.bottom > r.y && bounds.top < r.y+r.height)
             const feedback = s.adventureHud.inventory.feedback
-            const { x, y, width, height } = occupied.find(r => r.name === "interact")
-            return { button: { x, y, width, height }, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
+            const button = occupied.find(r => r.name === "interact")
+            return { button, near: !!s.geometry.interaction.near, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
         })
         const b = result.button
-        assert.ok(b.x >= 0 && b.y >= 0 && b.width > 0 && b.height > 0 && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
+        assert.equal(!!b,result.near)
+        if (b) assert.ok(b.x >= 0 && b.y >= 0 && b.width >= 44 && b.height >= 44 && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
         assert.match(result.text, /Escadaria ao norte/)
         assert.equal(result.duplicate, false)
         assert.equal(result.names.filter(n => n === "member").length, 5)
-        for (const name of ["move", "aim", "interact"]) assert.ok(result.names.includes(name))
+        for (const name of ["move", "aim"]) assert.ok(!result.names.includes(name))
         assert.deepEqual(result.overlaps, [])
     }
 })
