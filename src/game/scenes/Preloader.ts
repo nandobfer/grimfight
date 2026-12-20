@@ -35,7 +35,7 @@ export class Preloader extends Scene {
         if(this.destination==='Adventure') {
             this.load.image('hud-floor',versionRuntimeAsset(skullPath))
             this.load.image('hud-health',versionRuntimeAsset(heartPath))
-            for(const name of [...pilots,...companions]) this.load.image('hud-'+name,characterPortraitPath(name)!)
+            for(const name of new Set([...pilots,...companions])) this.load.image('hud-'+name,characterPortraitPath(name)!)
             this.load.image('item-healthpotion', itemPath('healthpotion'))
             const id='dark-dungeon-adventure'
             for(const name of ['dark-dungeon',id])this.load.image(name+'-normal',versionRuntimeAsset(`arenas/${name}-normal.png`))

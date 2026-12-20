@@ -3,7 +3,7 @@ import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
-import { fireVisuals, iceVisuals } from "../../../fx/visual/EffectVisualRegistry"
+import { fireVisuals, iceVisuals, ednoVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
 import { Sequence } from "./AdventurePrediction"
@@ -12,6 +12,7 @@ import { showDamageText } from "../../../ui/DamageNumbers"
 type Hit = Parameters<Game["onHitFx"]>[0]
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
 const companionParts = new Set([
+    ednoVisuals.impact.textureKey,ednoVisuals.shield.textureKey,
     fireVisuals.raySegment.textureKey,
     fireVisuals.rayTip.textureKey,
     iceVisuals.froststrikeRim.textureKey,

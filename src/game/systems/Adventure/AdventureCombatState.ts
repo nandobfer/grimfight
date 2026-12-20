@@ -6,6 +6,20 @@ export const DISENGAGE_MS = 5000
 /** One authority-owned clock per party member. The deadline is exclusive. */
 export class AdventureCombatState {
     generation = 0
+    blood = 0
+    used = false
+    revival = 0
+    reborn = false
+    readonly recasts: { due: number; multiplier: number }[] = []
+
+    resolveRecasts(now: number) {
+        while (this.recasts.length && this.recasts[0].due <= now) {
+            const { multiplier } = this.recasts.shift()!
+            const u = this.unit
+            if (u.active && !u.frozen && u.health > 0 && u.scene?.state === "fighting" && u.castAbility(multiplier) !== false)
+                u.emit("sorcerer-recast")
+        }
+    }
     lastActivity?: number
     deadline = 0
     private previous = 0
@@ -19,15 +33,31 @@ export class AdventureCombatState {
     get fighting() {
         return this.deadline !== 0
     }
-    snapshot(now:number){
-        return {generation:this.generation,remaining:Math.max(0,this.deadline-now),arcane:{...this.arcane}}
+    snapshot(now: number) {
+        const recasts = this.recasts.map(({ due, multiplier }) => ({ remaining: Math.max(0, due - now), multiplier }))
+        return {
+            generation: this.generation,
+            remaining: Math.max(0, this.deadline - now),
+            arcane: { ...this.arcane },
+            blood: this.blood,
+            used: this.used,
+            reborn: this.reborn,
+            revival: this.revival ? Math.max(1, this.revival - now) : 0,
+            recasts,
+        }
     }
-    resume(s:ReturnType<AdventureCombatState['snapshot']>,now:number){
-        this.previous=now
-        this.generation=s.generation
-        this.deadline=s.remaining?now+s.remaining:0
-        this.lastActivity=this.deadline?this.deadline-DISENGAGE_MS:undefined
-        Object.assign(this.arcane,s.arcane)
+    resume(s: ReturnType<AdventureCombatState["snapshot"]>, now: number) {
+        this.previous = now
+        this.recasts.length = 0
+        for (const r of s.recasts ?? []) this.recasts.push({ due: now + r.remaining, multiplier: r.multiplier })
+        this.blood = s.blood ?? 0
+        this.used = !!s.used
+        this.reborn = !!s.reborn
+        this.revival = s.revival ? now + s.revival : 0
+        this.generation = s.generation
+        this.deadline = s.remaining ? now + s.remaining : 0
+        this.lastActivity = this.deadline ? this.deadline - DISENGAGE_MS : undefined
+        Object.assign(this.arcane, s.arcane)
     }
 
     contact(other: Creature) {

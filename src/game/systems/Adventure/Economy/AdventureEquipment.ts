@@ -35,12 +35,26 @@ function ordered(list: Copy[]) {
 }
 import type { Character } from "../../../creature/character/Character"
 import type { Trait } from "../../Traits/Trait"
-function compose(u: Creature, items: Item[], projected?: Trait[]) {
+function compose(u: Creature, items: Item[], projected?: Trait[],progress?:Progress) {
     u.attributes.calculateStats()
     u.attributes.calculateSpeeds()
     if (projected) {
-        for (const t of projected) if (t.comp.includes(u.name) && ["Attacker", "Colossi"].includes(t.name)) t.applyModifier(u as Character)
-    } else (u as Character).reapplyTraits?.()
+        for (const t of projected) if (t.comp.includes(u.name)){
+            if(['Attacker','Colossi','Druid','Swift'].includes(t.name))t.applyModifier(u as Character)
+            if(t.name==='Assassin'){
+                const values=t.stages.get(t.activeStage)
+                if(values){u.critChance+=values.bonusCritChance;u.critDamageMultiplier+=values.bonusCritDamageMultiplier}
+            }
+        }
+        if(progress?.protection)u.addStatValue('armor',progress.protection)
+        if(progress?.reborn){
+            u.addStatValue('attackDamage',u.baseAttackDamage*progress.reborn)
+            u.addStatValue('abilityPower',u.baseAbilityPower*progress.reborn)
+        }
+    } else {
+        (u as Character).reapplyTraits?.()
+        u.applyAuras?.()
+    }
     // Colossi supplies armor for Quicksilver, whose crit feeds Striker's Flail.
     for (const i of items) i.applyModifier(u)
     u.maxMana = Math.max(1, u.maxMana)
@@ -69,9 +83,16 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
         sheet,
         ordered(list).map((i) => make(u, i, true, progress[i.id])),
         (u as Character).team?.activeTraits ?? [],
+        progress,
     )
+    if(progress.blood)sheet.addStatValue('attackDamage',progress.blood)
     sheet.addStatValue("abilityPower", progress.arcanist ?? 0)
     return stats(sheet)
+}
+export function heroProgress(u:Creature):Progress{
+    const t=(u as Character).team?.activeTraits?.find(t=>t.name==='Deatheater')
+    return {blood:u.adventureCombat?.blood??0,reborn:t&&u.adventureCombat?.reborn?t.stages.get(t.activeStage)?.statsMultiplier??0:0,
+        protection:[...u.team?.auras??[]].reduce((sum,a)=>sum+('protectionArmor' in a?Number(a.protectionArmor):0),0)}
 }
 export function preview(u: Creature, equipped: Copy[], item: Copy, hits: Progress, gear?: AdventureEquipment) {
     let next: Copy[] | undefined, result: string | undefined
@@ -121,7 +142,8 @@ export class AdventureEquipment {
     }
     rebuild(u: Creature, items = [...u.items]) {
         u.adventureCombat ??= new AdventureCombatState(u, () => {
-            let changed = !!u.adventureCombat?.arcane.period
+            let changed = !!u.adventureCombat?.arcane.period || !!u.adventureCombat?.blood
+            if(u.adventureCombat)u.adventureCombat.blood=0
             for (const item of u.items) {
                 const state = item.expedition
                 if (!state || (!state.hits && item.key !== "archangelstaff")) continue
@@ -141,6 +163,7 @@ export class AdventureEquipment {
                 u.equipment.attach(i)
             }
             compose(u, items)
+            if(u.adventureCombat?.blood)u.addStatValue('attackDamage',u.adventureCombat.blood)
             u.health = scaledHealth(hp, previous, u.maxHealth)
             u.shield = shield
             u.mana = Math.min(mana, u.maxMana)

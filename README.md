@@ -1,5 +1,7 @@
 # Grim Fight
 
+Adventure A08: open `/?preview=a08`, select **Jogar → Aventura**, choose a hero and enter seed `42`. **Prévia · Grupo** lets you set up a fight, refill resources and change companions. In solo mode, selecting another hero there starts a new attempt. Use **C** to change Lalatina’s stance outside combat. [Hero roster and rules](aicontext/game-adventure-heroes-a08.md) · [Validation](docs/evidence/gri-183/README.md).
+
 During Adventure, press **C** or tap the hero to inspect Character. From the bag or shop, **Character · C** opens the selected companion. **C**, **Esc** or **×** returns to the previous screen. Press **M** or **Tab**, or tap the minimap, to see the explored floor while moving. Either key, **Esc** or **×** closes the map.
 
 Adventure boss preview: open `/?preview=expedition`, select **Jogar → Aventura**, use seed `42`, then **Grupo completo → Antessala → E → Enfrentar**. [Companion dodges, damage comparison and co-op recordings](docs/evidence/gri-205/README.md).

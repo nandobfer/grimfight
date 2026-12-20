@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { Box, Button, Paper, Stack, ThemeProvider, Typography } from "@mui/material"
 import { EventBus } from "../../game/tools/EventBus"
 import { DungeonInspector } from "./DungeonSettings"
-import { type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
+import { pilots,type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { AdventureDebugMenu } from "./AdventureDebugMenu"
 import type { EconomyView } from "../../game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
@@ -68,7 +68,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                                 ...scrollBody,
                                 position: "fixed",
                                 right: 12,
-                                bottom: 18,
+                                bottom: previewMode()==='a08'?180:18,
                                 width: 190,
                                 background: "#17101afa",
                                 border: "1px solid #97724b",
@@ -77,9 +77,18 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                             }}
                         >
                             <summary style={{ cursor: "pointer" }}>Prévia · Grupo</summary>
+                            {previewMode()==='a08'&&<>
+                                {!view.group&&<label>Trocar de herói · nova tentativa
+                                    <select aria-label="Trocar de herói" value={view.hero} onChange={e=>EventBus.emit('a08-hero',e.target.value)}>
+                                        {pilots.map(n=><option key={n}>{n}</option>)}
+                                    </select>
+                                </label>}
+                                <Button fullWidth onClick={()=>EventBus.emit('party-preview','resource')}>Completar recurso</Button>
+                                {party.rows.filter(r=>!r.human).map(r=><Button key={r.id} onClick={()=>EventBus.emit('party-preview','-'+r.id.slice(4))}>Remover {r.name}</Button>)}
+                            </>}
                             {Object.entries({
                                 gate: "Ir à antessala",
-                                fight: "Preparar combate",
+                                fight: previewMode()==='a08'?'Sala aberta':"Preparar combate",
                                 corridor: "Combate no corredor",
                                 roll: "Sortear oferta",
                                 restore: "Restaurar oferta",

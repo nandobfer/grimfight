@@ -10,7 +10,9 @@ import { AdventureSession } from "../../game/systems/Adventure/Multiplayer/Adven
 import type { Launch } from "../../game/systems/Adventure/AdventureTypes"
 import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
-const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
+import { a08 } from '../../game/systems/Adventure/Heroes/AdventureA08'
+import { characterPortraitPath } from '../../game/creature/visual/CreatureRigCatalog'
+const style = { ...a08, maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
 import { entryProgress } from '../../game/systems/Adventure/Expedition/AdventureExperience'
 import { adventureSheet } from '../../game/systems/Adventure/AdventureCharacterPresentation'
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
@@ -165,7 +167,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                     <Button onClick={() => s.configure(l.config.size, String(crypto.getRandomValues(new Uint32Array(1))[0]))}>Nova seed</Button>
                 )}
             </Stack>
-            <Stack direction="row" spacing={1} width="100%">
+            <Stack width="100%" sx={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(155px,1fr))',gap:1, maxHeight:'45dvh',minHeight:140,overflowY:'auto',overscrollBehavior:'contain',touchAction:'pan-y'}}>
                 {pilots.map((hero) => (
                     <Button
                         key={hero}
@@ -184,7 +186,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                             bgcolor: hero === chosen ? "#65341466" : "#130d18",
                         }}
                     >
-                        <AdventureHeroPreview hero={hero} />
+                        {hero === chosen ? <AdventureHeroPreview hero={hero} /> : <img loading="lazy" width={84} height={84} alt="" src={characterPortraitPath(hero)} />}
                         {hero[0].toUpperCase() + hero.slice(1)} · Nv. {level}
                         <Typography variant="caption">
                             {l.members.some((m) => m.hero === hero && m.id !== s.id)

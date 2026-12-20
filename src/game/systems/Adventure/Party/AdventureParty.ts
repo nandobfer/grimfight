@@ -83,13 +83,11 @@ export class AdventureParty {
         this.recruit = new DungeonRecruit(game, sight, () => economy.submit({ op: "use", id: this.recruitment.key }))
         economy.formation = this
         if (economy.authority) {
-            this.preview = new URLSearchParams(location.search).get("preview") === "party"
+            this.preview = ['party','a08'].includes(new URLSearchParams(location.search).get('preview')??'')
             if (this.preview) this.life.on(EventBus, "party-preview", this.configure)
             this.rollOffer()
+            for(const p of people)if(p.unit.name==='lalatina')p.unit.stance=economy.roster?.saved?.seats.find(s=>s.hero===p.seat)?.stance??'front'
             this.recompose()
-            this.life.on(game.playerTeam, "died", () => {
-                if (!people.some((p) => p.unit.active)) game.finishRound()
-            })
         }
     }
     get humans() {
@@ -159,6 +157,7 @@ export class AdventureParty {
         const serial = remote?.serial ?? saved ?? ++this.serial
         this.serial = Math.max(this.serial, serial)
         const unit = CharacterRegistry.create(name, this.game, `npc:${serial}`)
+        if(name==='lalatina')unit.stance=this.economy.roster?.saved?.members.find(m=>m.serial===serial)?.stance??'front'
         const level = remote?.level ?? companionLevel(this.people[0].unit.level, this.config.floor)
         unit.setAdventureLevel(level, heroFactor(level))
         unit.refreshStats()
@@ -236,12 +235,23 @@ export class AdventureParty {
         u.destroy()
         return true
     }
+    changeStance(p:Participant,id:string){
+        const npc=this.companion(id)
+        const u=id===p.unit.id?p.unit:npc?.owner===p.encounter.playerId?npc.unit:undefined
+        if(!u?.active||u.name!=='lalatina'||u.adventureCombat?.fighting||u.casting||u.attacking||u.frozen)return false
+        u.stance=u.stance==='middle'?'back':u.stance==='back'?'front':'middle'
+        this.recompose()
+        return true
+    }
     private recompose() {
         const units = [...this.humans.map((p) => p.unit as Character), ...[...this.npc.values()].map((n) => n.unit)]
         this.roster = this.names.join(",")
         this.traits = synergies(units.map((u) => u.name))
         if (this.economy.authority) rebuild(this.game.playerTeam, units, this.economy.gear, () => this.economy.expedition?.bossesDefeated)
-        else this.game.playerTeam.activeTraits = composition(units.map((u) => u.name)).filter((t) => t.activeStage)
+        else {
+            this.game.playerTeam.activeTraits = composition(units.map((u) => u.name)).filter((t) => t.activeStage)
+            for(const t of this.game.playerTeam.activeTraits)if(t.name==='Druid')t.startApplying(units)
+        }
         this.next = 0
     }
     // Finish kill listeners (including Noble) before rebuilding their modifier scopes.
@@ -404,7 +414,12 @@ export class AdventureParty {
     private configure = (action: string) => {
         if (this.game.state !== "fighting" || this.session?.suspended || this.people[0].encounter.phase !== "playing") return
         const owner = this.people[0].encounter.playerId
-        if (action === "gate" || action === "fight" || action === "corridor") {
+        if(action==='resource'){
+            for(const u of this.game.playerTeam.getChildren())if(u.active&&u.baseMaxMana&&!u.manaLocked)u.gainMana(u.maxMana)
+        }else if(action.startsWith('-')){
+            const k=Number(action.slice(1))
+            if(this.npc.has(k)&&this.remove(k)){this.recruitment.revision++;this.recompose()}
+        }else if (action === "gate" || action === "fight" || action === "corridor") {
             const r = world(this.nav.geo.map.room("recrutamento"))
             const enemy = this.game.enemyTeam.getChildren().find((u) => u.active)
             const point = action === "gate" ? this.recruit : enemy

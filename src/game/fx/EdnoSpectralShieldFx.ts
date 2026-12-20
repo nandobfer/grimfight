@@ -12,6 +12,7 @@ export class EdnoSpectralShieldFx {
         try {
             centers.forEach(({ x, y }, i) => {
                 const part = scene.add.sprite(x, y, visual.textureKey, visual.firstFrame)
+                if(scene.usesBoard===false)scene.perRoundFx.add(part)
                 this.life.addDisposer(() => part.destroy())
                 const key = visual.createAnimation(part)
                 const count = scene.anims.get(key).frames.length

@@ -21,9 +21,23 @@ export class Edno extends Character {
 
     private aegis?: EdnoSpectralShield
     private aegisShield = 0
+    protection(){return this.aegis&&{...this.aegis.snapshot(),shield:this.aegisShield}}
+    resumeProtection(s:NonNullable<ReturnType<Edno['protection']>>){
+        this.aegisShield = Math.max(0, Math.min(this.shield, s.shield))
+        this.manaLocked=true
+        this.aegis=new EdnoSpectralShield(this,s.roll,()=>this.onAegisEnded(),s)
+    }
 
     constructor(scene: Game, id: string) {
         super(scene, "edno", id)
+        if(scene.usesBoard===false){
+            // Consume the temporary layer first, regardless of when allies granted shields.
+            const absorb = (amount: number) => { this.aegisShield = Math.max(0, this.aegisShield - amount) }
+            this.on('shield-absorbed', absorb)
+            this.once('destroy', () => this.off('shield-absorbed', absorb))
+            this.on('shield-broken',()=>{this.aegisShield=0})
+            this.once('destroy',()=>this.dropAegis())
+        }
     }
 
     static override describeAbility(sheet: CharacterSheet): string {
@@ -57,7 +71,7 @@ export class Edno extends Character {
         this.aegis = undefined
         this.loseShield(this.aegisShield)
         this.aegisShield = 0
-        if (this.active) this.manaLocked = false
+        if (this.active||this.scene?.usesBoard===false) this.manaLocked = false
     }
 
     private dropAegis(): void {

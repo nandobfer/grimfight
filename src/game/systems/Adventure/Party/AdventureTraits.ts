@@ -37,7 +37,15 @@ export function synergies(names: string[]) {
 export function rebuild(team: PlayerTeam, units: Character[], gear: AdventureEquipment, bossesDefeated?: BossCount) {
     for (const t of team.activeTraits) for (const u of team.getChildren()) if (t.comp.includes(u.name)) t.removeFrom(u)
     team.activeTraits = composition(units.map((u) => u.name), bossesDefeated).filter((t) => t.activeStage)
+    for(const t of team.activeTraits)if(t.name==='Druid')t.startApplying(units)
+    for(const u of units)if(u.name==='lalatina')u.onPlacementChange()
     for (const u of units) {
+        if (u.adventureCombat && !team.activeTraits.some(t => t.name === 'Sorcerer' && t.comp.includes(u.name)))
+            u.adventureCombat.recasts.length = 0
+        if(u.adventureCombat&&!team.activeTraits.some(t=>t.name==='Deatheater'&&t.comp.includes(u.name))){
+            u.adventureCombat.revival=0
+            u.adventureCombat.reborn=false
+        }
         if (!team.activeTraits.some(t => t.name === 'Arcanist' && t.comp.includes(u.name))) u.adventureCombat?.clearArcane()
         gear.rebuild(u)
     }

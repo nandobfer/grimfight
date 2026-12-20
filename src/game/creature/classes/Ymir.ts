@@ -47,6 +47,18 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         // A lethal basic attack can still grant its victim mana after death.
         if (!this.active || this.health <= 0) return false
 
+        this.beginNovaCast()
+        this.releaseNova()
+    }
+
+    novaCastSnapshot() {
+        if (!this.casting) return
+        const { currentFrame, accumulator, nextTick } = this.anims
+        if (this.castingClipPending || !currentFrame) return { pending: true } as const
+        return { pending: false, startFrame: currentFrame.index - 1, accumulator, nextTick } as const
+    }
+
+    beginNovaCast(saved?: ReturnType<Ymir["novaCastSnapshot"]>) {
         const cast = this.roundEffect().bindTo(this, ["died", "destroy", "frozen"])
         this.casting = true
         this.moveLocked = true
@@ -56,8 +68,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
             this.casting = false
             this.castingClipPending = undefined
         })
-        this.playCastingAnimation(cast)
-        this.releaseNova()
+        this.playCastingAnimation(cast, saved)
     }
 
     private roundEffect(): Lifetime {
@@ -65,11 +76,15 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         return effect.add(this.scene.onRoundDispose(() => effect.dispose()))
     }
 
-    private releaseNova(): void {
-        const { scene, x, y } = this
+    readonly waves=new Set<{x:number;y:number;progress:number;hit:Set<Creature>}>()
+    releaseNova(saved?:{x:number;y:number;progress:number;hit:Set<Creature>}): void {
+        const {scene}=this
+        const state=saved??{x:this.x,y:this.y,progress:0,hit:new Set<Creature>()}
+        const {x,y,progress}=state
         const enemies = this.getEnemyTeam()
-        const enemiesFrozen = new WeakSet<Creature>()
+        const enemiesFrozen = new WeakSet<Creature>(state.hit)
         const lifetime = this.roundEffect()
+        if(this.control){this.waves.add(state);lifetime.bindTo(this,['destroy']).add(()=>this.waves.delete(state))}
         const wave = new FreezingNovaFx(scene, x, y, this.depth + 1)
         lifetime.add(() => wave.destroy())
 
@@ -81,22 +96,24 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         }
 
         const tween = this.scene.tweens.addCounter({
-            from: 0,
+            from: novaRadius*(1-(1-progress)**3),
             to: novaRadius,
-            duration: novaDuration,
+            duration: novaDuration*(1-progress),
             ease: "Cubic.easeOut",
             onUpdate: (tween: Phaser.Tweens.Tween) => {
                 if (lifetime.disposed) return
                 const radius = tween.getValue() as number
-                wave.sample(x, y, radius, tween.progress)
+                state.progress=progress+(1-progress)*tween.progress
+                wave.sample(x, y, radius, state.progress)
 
                 for (const enemy of enemies.getChildren(true, true)) {
                     if (lifetime.disposed) return
                     if (!enemy.active || enemiesFrozen.has(enemy)) continue
 
                     const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
-                    if (distance <= radius) {
+                    if (distance <= radius && this.control?.clearLine({x,y},enemy)!==false) {
                         this.freezeWithNova(scene, enemy, enemiesFrozen)
+                        if(enemiesFrozen.has(enemy))state.hit.add(enemy)
                     }
                 }
             },
@@ -128,7 +145,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
      * attack has ended (impact landed, or another animation replaced it) and is decided at the end of
      * his frame update, after any animation swap of that frame (a new target plays idle) is done.
      */
-    private playCastingAnimation(cast: Lifetime): void {
+    private playCastingAnimation(cast: Lifetime, saved?: ReturnType<Ymir["novaCastSnapshot"]>): void {
         if (this.attacking) {
             this.castingClipPending = cast
             return
@@ -138,7 +155,11 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
             if (animation.key === key) cast.dispose()
         }
         cast.on(this, "animationcomplete", finish).on(this, "animationstop", finish)
-        this.play({ key, repeat: 0 }, true)
+        if (saved && !saved.pending) {
+            this.play({ key, repeat: 0, startFrame: saved.startFrame })
+            this.anims.accumulator = saved.accumulator
+            this.anims.nextTick = saved.nextTick
+        } else this.play({ key, repeat: 0 }, true)
     }
 
     private castingClipPending: Lifetime | undefined = undefined
@@ -163,7 +184,7 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
     }
 
     tryFreezeAttacker(_damage: number, attacker: Creature) {
-        if (RNG.chance() <= 10 && attacker.active) {
+        if (this.control?.local?.(attacker)!==false && RNG.chance() <= 10 && attacker.active) {
             new Freeze(attacker, this, freezeDuration).start()
         }
     }

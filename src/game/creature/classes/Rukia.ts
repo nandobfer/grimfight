@@ -1,4 +1,5 @@
 import { Game } from "../../scenes/Game"
+import type {Creature} from '../Creature'
 import { RNG } from "../../tools/RNG"
 import { Lifetime } from "../../tools/Lifetime"
 import { Character } from "../character/Character"
@@ -40,7 +41,15 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
         )} (100%AD)] + [info.main:${Math.round(sheet.abilityPower * 0.1)} (10% AP)] with each attack.`
     }
 
+    arrive(target:Creature){
+        const physical=this.calculateDamage(this.attackDamage), cold=this.calculateDamage(this.abilityPower*0.1)
+        target.takeDamage(physical.value,this,'normal',physical.crit,true,this.abilityName)
+        if(!this.active||this.frozen)return
+        if(target.active)target.takeDamage(cold.value,this,'cold',cold.crit,true,this.abilityName)
+        if(this.active&&!this.frozen)this.onHit(target)
+    }
     override castAbility(): boolean | void {
+        if(this.control?.motion&&this.target&&this.control.destination)return this.control.motion.start(this.target,this.control.destination,Rukia.abilityAttacksCount)
         const scene = this.scene
         if (scene?.state !== "fighting") return false
         if (this.frozen || !this.active || this.health <= 0) return false

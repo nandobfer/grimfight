@@ -97,19 +97,23 @@ export class EdnoSpectralShield {
         if (this.age >= EDNO_AEGIS_DURATION_MS) this.cleanup()
     }
 
-    constructor(owner: Creature, roll: number, onCleanup: () => void) {
+    readonly origin:{x:number;y:number;facing:Direction;roll:number}
+    snapshot(){return {...this.origin,age:this.age}}
+    constructor(owner: Creature, roll: number, onCleanup: () => void, saved?:ReturnType<EdnoSpectralShield['snapshot']>) {
+        this.origin=saved??{x:owner.x,y:owner.y,facing:owner.facing,roll}
+        this.age=saved?.age??0
         this.scene = owner.scene
         this.ownerTeam = owner.team
         this.onCleanup = onCleanup
 
         const count = Math.max(1, ednoShieldCount(roll))
-        const direction = owner.facing
+        const direction = this.origin.facing
         const axial = FACING_VECTORS[direction]
         const perpendicular = { x: -axial.y, y: axial.x }
         this.angle = FACING_ANGLES[direction]
 
-        const originX = owner.x + axial.x * EDNO_SHIELD_FRONT_DISTANCE
-        const originY = owner.y + axial.y * EDNO_SHIELD_FRONT_DISTANCE
+        const originX = this.origin.x + axial.x * EDNO_SHIELD_FRONT_DISTANCE
+        const originY = this.origin.y + axial.y * EDNO_SHIELD_FRONT_DISTANCE
 
         this.shieldCenters = []
         for (let index = 0; index < count; index++) {

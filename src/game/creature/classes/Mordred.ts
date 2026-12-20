@@ -27,7 +27,7 @@ export class Rogue extends Character {
     override castAbility(): void {
         this.casting = true
         this.removeFromEnemyTarget(1000)
-        const target = this.getFartestEnemy()
+        const target = this.control ? this.target : this.getFartestEnemy()
 
         if (target) {
             this.target = target
@@ -35,7 +35,8 @@ export class Rogue extends Character {
             const directionFactor = (target.avoidanceRange - 15) * (direction === "down" || direction === "right" ? 1 : -1)
             replayTeleportSmoke(this.scene)
             const smoke = new ShadowStepSmokeFx(this.scene, this)
-            this.teleportTo(target.x + directionFactor, target.y + directionFactor)
+            const point=this.control?.destination
+            this.teleportTo(point?.x ?? target.x + directionFactor, point?.y ?? target.y + directionFactor)
             // Faces the target from behind right away: the pose shown when the damage lands already looks at it.
             this.updateFacingDirection()
             this.faceCurrentDirection()

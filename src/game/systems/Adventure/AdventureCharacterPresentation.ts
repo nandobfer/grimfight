@@ -14,7 +14,7 @@ import type { Creature } from "../../creature/Creature"
 import { training } from "./AdventureTypes"
 import type { Stats, Progress } from "./Economy/AdventureEquipment"
 
-export const passiveAbility = (unit: Pick<Creature, "baseMaxMana">) => !unit.baseMaxMana
+export const passiveAbility = (unit: Pick<Creature, "baseMaxMana"> & {name?:string}) => !unit.baseMaxMana || unit.name==='ragnaros'
 
 // Current values already follow the Character sheet's rounding in the published view.
 export function resourceLabel(current: number, max: number) {
@@ -32,6 +32,7 @@ export function characterDetails(u: Creature) {
         ability: u.abilityName,
         description: (u as Character).getAbilityDescription(),
         passive: passiveAbility(u),
+        stance: u.stance,
         active: u.casting || (u.name === "maximus" && u.manaLocked),
     }
 }
@@ -40,6 +41,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     if (!last) return true
     const d = last.details
     return (
+        d.stance!==u.stance ||
         (Object.keys(last.stats) as (keyof Stats)[]).some((k) => last.stats[k] !== u[k]) ||
         d.speed !== u.speed * training.speedFactor ||
         d.range !== u.calculateAttackRange() ||

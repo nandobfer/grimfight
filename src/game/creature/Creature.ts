@@ -76,13 +76,16 @@ export type AttributeStatus =
  */
 export class Creature extends Phaser.Physics.Arcade.Sprite {
     adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
+    stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
+        destination?: {x:number;y:number}
+        motion?: import('../systems/Adventure/Heroes/AdventureDisplacement').AdventureDisplacement
         local?(target:Creature):boolean
         decide(): void
         canCast(): boolean
         beginAttack(target: Creature): () => void
         clearLine(from: { x: number; y: number }, to: { x: number; y: number }): boolean
-        wallContact(body: Phaser.Physics.Arcade.Body, victim?: Phaser.Physics.Arcade.Body): import("../systems/Adventure/AdventureFlight").WallContact | undefined
+        wallContact(body: import('../systems/Adventure/AdventureFlight').FlightBody, victim?: Phaser.Physics.Arcade.Body): import("../systems/Adventure/AdventureFlight").WallContact | undefined
     }
     facing: Direction = "down"
     target?: Creature

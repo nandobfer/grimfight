@@ -166,7 +166,7 @@ export class AdventureReplication {
                 p.unit.hud?.setVisible(false)
             }
         }
-        if (this.session.host && !this.party.some((p) => p.unit.active)) this.defeat()
+        if (this.session.host && !this.party.some((p) => p.unit.active||p.unit.adventureCombat?.revival)) this.defeat()
     }
     visible(u: Creature) {
         return this.session.host || this.observed.has(u)
@@ -373,9 +373,9 @@ export class AdventureReplication {
             if (u === this.local.unit) {
                 this.blocked = blocked
                 const p =
-                    f.full || blocked || !alive || this.economy.blocked ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                    f.full || blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
-            } else if (f.full || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
+            } else if (f.full || blocked || u.name==='mordred' || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)
                 u.setPosition(x, y)
             } else this.targets.set(u, { x, y })

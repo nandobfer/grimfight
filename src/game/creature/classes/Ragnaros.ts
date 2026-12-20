@@ -25,7 +25,7 @@ export class Ragnaros extends Character {
 
     manaLocked = true
 
-    private lastLavaRetaliationAt = Number.NEGATIVE_INFINITY
+    lastLavaRetaliationAt = Number.NEGATIVE_INFINITY
     /** Attacks Ragnaros played (`getAttackingAnimation`); visual only, never reset by stats. */
     private attacksPlayed = 0
 
@@ -71,6 +71,7 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
     }
 
     private tryLavaRetaliation(attacker: Creature) {
+        if(this.control?.local?.(attacker)===false)return
         if (this.frozen || !this.active || !attacker?.active || !attacker.canBeTargeted) return
         if (this.scene.state !== "fighting") return
 
@@ -100,7 +101,7 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
                 (target) =>
                     target.active &&
                     target.canBeTargeted &&
-                    isPointInsideRagnarosLavaCone(origin, { x: target.x, y: target.y }, angle)
+                    this.control?.clearLine(origin,target)!==false && isPointInsideRagnarosLavaCone(origin, { x: target.x, y: target.y }, angle)
             )
 
         new RagnarosLavaConeFx(this.scene, origin, angle, this.depth + 9)

@@ -31,7 +31,7 @@ export class FlameSlashFx {
         const height = bounds.maxY - bounds.minY
         this.x = (bounds.minX + bounds.maxX) / 2
         this.y = (bounds.minY + bounds.maxY) / 2
-        const distance = getFandralFlameSlashVisualSweepDistance(facing, scene.grid.cellW, scene.grid.cellH)
+        const distance = getFandralFlameSlashVisualSweepDistance(facing, scene.grid?.cellW??64, scene.grid?.cellH??64)
         this.dx = horizontal ? (facing === "up" ? distance : -distance) : 0
         this.dy = horizontal ? 0 : (facing === "right" ? distance : -distance)
         sprite.setDepth(depth)

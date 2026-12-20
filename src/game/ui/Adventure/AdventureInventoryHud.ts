@@ -77,7 +77,7 @@ export class AdventureInventoryHud {
     }
     constructor(
         private scene: Phaser.Scene,
-        private economy: AdventureEconomyReplication,
+        readonly economy: AdventureEconomyReplication,
     ) {
         this.root = scene.add.container().setDepth(90000).setScrollFactor(0)
         this.access = new AdventurePanel(scene, this.root)

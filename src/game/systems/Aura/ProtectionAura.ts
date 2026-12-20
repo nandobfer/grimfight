@@ -5,6 +5,7 @@ import { RNG } from "../../tools/RNG"
 import { PaladinAura } from "./PaladinAura"
 
 export class ProtectionAura extends PaladinAura {
+    readonly protectionArmor=15
     caster: Lalatina
 
     constructor(caster: Lalatina) {
@@ -16,6 +17,6 @@ export class ProtectionAura extends PaladinAura {
     override applyModifier(creature: Creature) {
         super.applyModifier(creature)
 
-        creature.addStatValue("armor", 15)
+        creature.addStatValue("armor", this.protectionArmor)
     }
 }
