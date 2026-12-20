@@ -92,7 +92,10 @@ it.each(["canvas", "low", "normal"])("aplica o fade ao resultado final e só atu
         sight.floorMemory[row] &= ~(1 << 16)
         for (let n = 0; n < 30; n++) frame()
         const coord = 2 * fogSize + 16
-        const opacity = () => context.putImageData.mock.lastCall![0].data[4 * (coord * texture.width + coord) + 3]
+        const opacity = () => {
+            const pixels = context.putImageData.mock.lastCall![0]
+            return pixels.data[4 * (coord * pixels.width + coord) + 3]
+        }
         expect(opacity()).toBe(255)
         recall.mockClear()
         gl.texSubImage2D.mockClear()
@@ -127,9 +130,11 @@ it.each(["canvas", "low", "normal"])("aplica o fade ao resultado final e só atu
             fog.sync(view, preset !== "normal")
             expect(paint).toHaveBeenCalledTimes(count)
             expect(texture.refresh).toHaveBeenCalledOnce()
-            expect(context.putImageData.mock.calls.reduce((n, c) => n + c[5] * c[6], 0)).toBe(count * fogSize ** 2)
-            if (preset !== "canvas")
-                expect(gl.texSubImage2D.mock.calls.reduce((n, c) => n + c[4] * c[5], 0)).toBe(count * fogSize ** 2)
+            // A newly entered edge includes its one-texel copy and the two end caps.
+            const strip = (fogSize + 1) * (6 * fogSize + 2)
+            const area = count === 6 ? strip : 2 * strip - (fogSize + 1) ** 2
+            expect(context.putImageData.mock.calls.reduce((n, c) => n + c[5] * c[6], 0)).toBe(area)
+            if (preset !== "canvas") expect(gl.texSubImage2D.mock.calls.reduce((n, c) => n + c[4] * c[5], 0)).toBe(area)
             expect(opacity()).toBeLessThan(50)
             // Each world tile must be drawn exactly once, including across both seams.
             const drawn = new Set<string>()
@@ -144,7 +149,7 @@ it.each(["canvas", "low", "normal"])("aplica o fade ao resultado final e só atu
                         expect(wx >= x - 1 && wx < x + 5 && wy >= y - 1 && wy < y + 5).toBe(true)
                         expect(drawn.has(`${wx}:${wy}`)).toBe(false)
                         drawn.add(`${wx}:${wy}`)
-                        if (wx === 4 && wy === 4) expect([i, j]).toEqual([2 * fogSize, 2 * fogSize])
+                        if (wx === 4 && wy === 4) expect([i, j]).toEqual([1 + 2 * fogSize, 1 + 2 * fogSize])
                     }
             }
             expect(drawn.size).toBe(36)

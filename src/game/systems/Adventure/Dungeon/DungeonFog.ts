@@ -89,10 +89,10 @@ export class DungeonFog {
             const image = this.images[i]
             image.setVisible(w > 0 && h > 0)
             if (!w || !h) continue
-            image.setCrop(x * size, y * size, w * size, h * size)
+            image.setCrop(1 + x * size, 1 + y * size, w * size, h * size)
             image.setPosition(
-                (this.left - this.splitX + (i & 1 ? cols : 0)) * tile,
-                (this.top - this.splitY + (i & 2 ? rows : 0)) * tile,
+                (this.left - this.splitX + (i & 1 ? cols : 0)) * tile - unit,
+                (this.top - this.splitY + (i & 2 ? rows : 0)) * tile - unit,
             )
         }
     }
@@ -105,7 +105,7 @@ export class DungeonFog {
             { map } = sight.geo
         const dx = x0 - this.left,
             dy = y0 - this.top
-        const resized = texture.width !== cols * size || texture.height !== rows * size
+        const resized = texture.width !== cols * size + 2 || texture.height !== rows * size + 2
         const rebuild = resized || simplified !== this.simplified || Math.abs(dx) >= cols || Math.abs(dy) >= rows
         const moved = rebuild || dx !== 0 || dy !== 0,
             changed = this.revision !== sight.revision
@@ -114,9 +114,9 @@ export class DungeonFog {
         this.pending = false
         this.frame++
         if (resized) {
-            texture.setSize(cols * size, rows * size)
+            texture.setSize(cols * size + 2, rows * size + 2)
             for (const image of this.images) image.setTexture(texture.key)
-            this.pixels = texture.context.createImageData(texture.width, texture.height)
+            this.pixels = texture.context.createImageData(cols * size, rows * size)
             this.packed = new Uint32Array(this.pixels.data.buffer)
             this.upload = new Uint8Array(texture.width * size * 4)
         }
@@ -193,7 +193,7 @@ export class DungeonFog {
                     }
                 } else if (dirty) {
                     for (let r = 0; r < size; r++) {
-                        const p = ((j * size + r) * texture.width + i * size) * 4
+                        const p = ((j * size + r) * this.pixels.width + i * size) * 4
                         this.pixels.data.fill(0, p, p + size * 4)
                         for (let b = p + 3; b < p + size * 4; b += 4) this.pixels.data[b] = 255
                     }
@@ -210,7 +210,7 @@ export class DungeonFog {
                         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
                         uploading = true
                     }
-                    this.flush(start * size, j * size, (i - start) * size, uploading ? gl : undefined)
+                    this.flush(start * size, j * size, (i - start) * size, size, uploading ? gl : undefined)
                     start = -1
                 }
             }
@@ -222,7 +222,7 @@ export class DungeonFog {
         }
         if (moved) for (const [k, c] of this.cache) if (c.frame !== this.frame) this.cache.delete(k)
         if (rebuild) {
-            texture.context.putImageData(this.pixels, 0, 0)
+            this.flush(0, 0, this.pixels.width, this.pixels.height)
             texture.refresh()
         }
     }
@@ -296,15 +296,29 @@ export class DungeonFog {
             }
         }
     }
-    private flush(x: number, y: number, w: number, gl?: WebGLRenderingContext) {
+    // LINEAR samples half a texel beyond each crop. The one-texel gutter
+    // duplicates the opposite edge, including diagonal neighbors at the corners.
+    private flush(x: number, y: number, w: number, h: number, gl?: WebGLRenderingContext) {
+        const { height } = this.pixels
+        this.strip(x, y, w, h, y + 1, gl)
+        if (y === 0) this.strip(x, 0, w, 1, height + 1, gl)
+        if (y + h === height) this.strip(x, height - 1, w, 1, 0, gl)
+    }
+    private strip(x: number, y: number, w: number, h: number, destY: number, gl?: WebGLRenderingContext) {
+        const { width } = this.pixels
+        this.copy(x, y, w, h, x + 1, destY, gl)
+        if (x === 0) this.copy(0, y, 1, h, width + 1, destY, gl)
+        if (x + w === width) this.copy(width - 1, y, 1, h, 0, destY, gl)
+    }
+    private copy(x: number, y: number, w: number, h: number, destX: number, destY: number, gl?: WebGLRenderingContext) {
         const { texture, pixels, upload } = this
-        texture.context.putImageData(pixels, 0, 0, x, y, w, size)
+        texture.context.putImageData(pixels, destX - x, destY - y, x, y, w, h)
         if (!gl) return
-        for (let r = 0; r < size; r++) {
+        for (let r = 0; r < h; r++) {
             const p = ((y + r) * pixels.width + x) * 4
             upload.set(pixels.data.subarray(p, p + w * 4), r * w * 4)
         }
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, size, gl.RGBA, gl.UNSIGNED_BYTE, upload)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, destX, destY, w, h, gl.RGBA, gl.UNSIGNED_BYTE, upload)
     }
     dispose() {
         this.generations.clear()
