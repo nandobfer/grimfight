@@ -10,13 +10,28 @@ import { AdventureHeroPreview } from "./AdventureHeroPreview"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { scrollBody } from "./AdventurePartyHud"
 
-export function AdventureRecruitmentPanel({ party, offer, revision }: { party: PartyView; offer: Companion; revision: number }) {
+import type { EconomyView } from "../../game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+import { economy } from "../../game/systems/Adventure/Economy/AdventureEconomyBalance"
+
+export function AdventureRecruitmentPanel({
+    party,
+    offer,
+    revision,
+    data,
+}: {
+    party: PartyView
+    offer: Companion
+    revision: number
+    data: EconomyView
+}) {
     const [choice, select] = useState("")
     const rows = party.rows,
         removed = rows.find((r) => r.id === choice),
         full = rows.length >= capacity
     const def = CharacterRegistry.definition(offer),
         s = def.sheet(rows[0].level - 1)
+    const count = data.companions[choice]?.equipped.length ?? 0
+    const returned = Math.min(count, economy.capacity - data.wallet.inventory.length)
     const reasons = candidates(
         rows.filter((r) => r.human).map((r) => r.name),
         memberships,
@@ -86,13 +101,8 @@ export function AdventureRecruitmentPanel({ party, offer, revision }: { party: P
                             {rows
                                 .filter((r) => !r.human)
                                 .map((r) => (
-                                    <Button
-                                        key={r.id}
-                                        size="small"
-                                        variant={removed === r ? "contained" : "outlined"}
-                                        onClick={() => select(r.id)}
-                                    >
-                                        #{rows.indexOf(r) + 1} {r.name} · {r.hp ? `${r.hp} PV` : "Caído"}
+                                    <Button key={r.id} size="small" variant={removed === r ? "contained" : "outlined"} onClick={() => select(r.id)}>
+                                        #{r.id.slice(4)} {r.name} · {r.hp ? `${r.hp} PV` : "Caído"}
                                     </Button>
                                 ))}
                         </Stack>
@@ -102,7 +112,9 @@ export function AdventureRecruitmentPanel({ party, offer, revision }: { party: P
                     {choice ? (
                         <>
                             <Button variant="contained" color="warning" onClick={() => decide(choice)}>
-                                {removed ? `Confirmar troca de ${removed.name}` : "Confirmar recusa"}
+                                {removed
+                                    ? `Confirmar troca de ${removed.name} #${removed.id.slice(4)}${count ? ` · Mochila: ${returned} · Chão: ${count - returned}` : ""}`
+                                    : "Confirmar recusa"}
                             </Button>
                             <Button onClick={() => select("")}>Cancelar</Button>
                         </>

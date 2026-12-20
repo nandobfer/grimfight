@@ -1,10 +1,12 @@
 import type { Point } from "../AdventureTypes"
+import { AdventureHealthPotion as Potion, type Patient } from "./AdventureHealthPotion"
 import { AdventureLoot, type Source } from "./AdventureLoot"
 import { economy } from "./AdventureEconomyBalance"
 import { restore, transfer, type Carry, type Copy } from "./AdventureInventory"
 
 export type Action = {
-    op: "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"
+    op: "drink" | "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"
+    target?: string
     id: string
     other?: string
 }
@@ -13,11 +15,22 @@ export type Ground = Point & { id: string } & Drop
 export type Receipt = { share?: number; purchase?: { seq: number; id: string; target?: string } }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
 export type Panel = "bag" | "shop" | "recruit" | ""
-export type Access = { position: Point; near: (id: string) => boolean; place: (point: Point, ground: Ground[]) => Point | undefined }
+export type Access = {
+    position: Point
+    near: (id: string) => boolean
+    place: (point: Point, ground: Ground[]) => Point | undefined
+    patient?: (id?: string) => Patient | undefined
+    companion?: (id: string) => { equipped: Copy[] } | undefined
+}
 export function requestValid(a: Action) {
     return (
         !!a &&
-        ["use", "buy", "sell", "equip", "remove", "combine", "drop", "move", "bag", "close"].includes(a.op) &&
+        ["drink", "use", "buy", "sell", "equip", "remove", "combine", "drop", "move", "bag", "close"].includes(a.op) &&
+        (a.target === undefined ||
+            (["drink", "equip", "remove", "combine"].includes(a.op) &&
+                typeof a.target === "string" &&
+                a.target.length > 0 &&
+                a.target.length <= 80)) &&
         typeof a.id === "string" &&
         a.id.length <= 80 &&
         (a.other === undefined || (typeof a.other === "string" && a.other.length <= 80))
@@ -30,6 +43,7 @@ export class AdventureEconomy {
     readonly sequences = new Map<string, number>()
     private rewarded = new Set<string>()
     private serial = 0
+    private potionSerial = 0
     private reserved = new Set<string>()
     revision = 0
     constructor(
@@ -50,7 +64,7 @@ export class AdventureEconomy {
     carry(): Carry {
         return { version: 1, players: structuredClone([...this.players.values()]) }
     }
-    reserve(wallet: Carry["players"][number]) {
+    reserve(wallet: Pick<Carry["players"][number], "inventory" | "equipped">) {
         for (const i of [...wallet.inventory, ...wallet.equipped]) this.reserved.add(i.id)
     }
     prepare(wallet: Carry["players"][number]) {
@@ -64,11 +78,21 @@ export class AdventureEconomy {
         for (const wallet of this.players.values()) wallet.gold += economy.complete.price
         this.put({ kind: "item", item: { id: this.next(), key: this.loot.king() } }, position)
     }
+    // Gloves derive their draw from the equipment serial. Potions must never advance it.
+    private nextPotion() {
+        let id: string
+        do id = "p" + ++this.potionSerial
+        while (this.reserved.has(id))
+        return id
+    }
     private next() {
         let id: string
         do id = "i" + ++this.serial
         while (this.reserved.has(id))
         return id
+    }
+    dropCopy(item: Copy, point: Point) {
+        this.put({ kind: "item", item }, point)
     }
     private put(drop: Drop, point: Point) {
         this.market.ground.push({ id: "drop:" + ++this.serial, ...drop, x: point.x, y: point.y })
@@ -76,10 +100,15 @@ export class AdventureEconomy {
     reward(source: Source, id: string, access: Access) {
         if (this.rewarded.has(id)) return false
         this.rewarded.add(id)
-        const { gold, keys } = this.loot.roll(source, id)
+        const { gold, keys, potion } = this.loot.roll(source, id)
         const place = () => access.place(access.position, this.market.ground) ?? access.position
         this.put({ kind: "gold", amount: gold }, place())
         for (const key of keys) this.put({ kind: "item", item: { id: this.next(), key } }, place())
+        if (potion) {
+            const { x, y } = place(),
+                id = this.nextPotion()
+            this.market.ground.push({ id: "drop:" + id, kind: "item", item: { id, key: Potion.key }, x, y })
+        }
         this.revision++
         return true
     }
@@ -127,29 +156,39 @@ export class AdventureEconomy {
             p.inventory.push(d.item)
             return ok("Item coletado")
         }
-        if (!panel) return "Abra a mochila."
+        if (panel !== "bag" && panel !== "shop") return "Abra a mochila."
         if ((a.op === "buy" || a.op === "sell") && (panel !== "shop" || !access.near("shop"))) return "Você está longe do comerciante."
         if (a.op === "buy") {
             const offer = m.offers.find((o) => o.id === a.id)
             if (!offer || offer.sold) return "Esta oferta já foi comprada."
             if (p.gold < offer.price) return "Ouro insuficiente."
             if (full) return "Mochila cheia."
-            offer.sold = true
+            offer.sold = offer.remaining === undefined || --offer.remaining === 0
             p.gold -= offer.price
-            const id = this.next()
+            const id = offer.key === Potion.key ? this.nextPotion() : this.next()
             const target = p.inventory.find((i) => i.id === a.other && catalog.combinationResultFor(offer.key, i.key))
             p.inventory.push({ id, key: offer.key })
             receipt.purchase = { seq, id, target: target?.id }
             return ok("Compra realizada")
         }
+        const owner = a.target && a.op !== "drink" ? access.companion?.(a.target) : p
+        if (!owner) return "Companheiro indisponível."
         const bag = p.inventory,
-            all = [...bag, ...p.equipped],
+            all = [...bag, ...owner.equipped],
             item = all.find((i) => i.id === a.id),
             other = all.find((i) => i.id === a.other)
         if (!item) return "Item indisponível."
-        const equipped = p.equipped.includes(item),
-            origin = equipped ? p.equipped : bag
+        const equipped = owner.equipped.includes(item),
+            origin = equipped ? owner.equipped : bag
         const remove = () => origin.splice(origin.indexOf(item), 1)
+        if (a.op === "drink") {
+            if (equipped || item.key !== Potion.key) return "Poção indisponível."
+            const error = Potion.consume(access.patient?.(a.target))
+            if (error) return error
+            remove()
+            return ok("Vida recuperada")
+        }
+        if (a.op !== "move" && (item.key === Potion.key || other?.key === Potion.key)) return "Operação incompatível."
         switch (a.op) {
             case "move": {
                 if (equipped || !other || !bag.includes(other)) break
@@ -172,7 +211,7 @@ export class AdventureEconomy {
             }
             case "remove":
                 if (!equipped) break
-                if (full) return "Não há espaço para remover este equipamento."
+                if (full) return "Mochila cheia. Libere um espaço para retirar este equipamento."
                 remove()
                 bag.push(item)
                 return ok("Equipamento removido")
@@ -193,10 +232,11 @@ export class AdventureEconomy {
                 }
                 const incoming = bag.find((i) => i.id === a.id)
                 if (!incoming) break
-                const plan = transfer(catalog, p.equipped, incoming)
+                const plan = transfer(catalog, owner.equipped, incoming)
+                if (a.target && a.op === "equip" && plan.kind === "merge") return "Confirme a combinação."
                 if (plan.kind === "reject") return plan.reason === "full" ? "Equipamentos completos." : "Luvas exigem todos os espaços."
                 if (a.op === "combine" && (plan.kind !== "merge" || plan.component.id !== a.other)) break
-                transfer(catalog, p.equipped, incoming, (result) => (p.equipped = result), plan.kind === "merge" ? this.next() : incoming.id)
+                transfer(catalog, owner.equipped, incoming, (result) => (owner.equipped = result), plan.kind === "merge" ? this.next() : incoming.id)
                 bag.splice(bag.indexOf(incoming), 1)
                 return ok(plan.kind === "merge" ? "Itens combinados" : "Item equipado")
             }

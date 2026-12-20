@@ -73,7 +73,8 @@ it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
     expect(loot.roll("strong", "one")).toEqual(before)
 })
 it("aplica as taxas D2 e gera estoque de três componentes e um completo", () => {
-    expect(loot.stock().map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
+    expect(loot.stock().filter(o=>o.remaining===undefined).map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
+    expect(loot.stock().at(-1)).toMatchObject({key:'healthpotion',price:economy.complete.price,remaining:3})
     const rules = { common: [1, 4, 0.08, 0.01], strong: [3, 6, 0.15, 0.02], chest: [9, 16, 0.6, 0], treasure: [18, 28, 1, 0.1] }
     for (const source of Object.keys(rules) as (keyof typeof rules)[]) {
         const rule = economy[source]

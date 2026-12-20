@@ -80,6 +80,11 @@ export function preview(u: Creature, equipped: Copy[], item: Copy, hits: Progres
     return { result, stats: next && projectStats(u, next, hits) }
 }
 
+export function scaledHealth(hp: number, previous: number, next: number) {
+    if (![hp, previous, next].every(Number.isFinite) || previous <= 0 || next <= 0) return 0
+    return Math.max(0, Math.min(1, hp / previous)) * next
+}
+
 export class AdventureEquipment {
     private spent = new Set<string>()
     constructor(private loot: AdventureLoot) {}
@@ -98,7 +103,8 @@ export class AdventureEquipment {
         this.rebuild(u, items)
     }
     rebuild(u: Creature, items = [...u.items]) {
-        const fraction = u.health / u.maxHealth,
+        const hp = u.health,
+            previous = u.maxHealth,
             mana = u.mana,
             shield = u.shield
         u.attributes.refresh(() => {
@@ -109,7 +115,7 @@ export class AdventureEquipment {
                 u.equipment.attach(i)
             }
             compose(u, items)
-            u.health = fraction * u.maxHealth
+            u.health = scaledHealth(hp, previous, u.maxHealth)
             u.shield = shield
             u.mana = Math.min(mana, u.maxMana)
             if ("scaleSpeedWithLife" in u && typeof u.scaleSpeedWithLife === "function") {

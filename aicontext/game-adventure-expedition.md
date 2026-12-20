@@ -1,5 +1,7 @@
 # Expedição da Dark Dungeon
 
+O checkpoint leva as poções nas mochilas e as peças permanentes em `Recruit.equipped` (ausência equivale a lista vazia). A validação compartilha o conjunto de IDs entre NPCs e todos os assentos. Na retomada, dispensas por excesso de humanos ficam na cópia de trabalho até o próximo checkpoint. A entrada devolve os itens ao anfitrião, com excedente no chão. Cargas, temporários e estoque recomeçam por andar.
+
 `AdventureScene` cria um `ExpeditionRuntime` por andar. A autoridade usa `AdventureExpedition` para confirmar a formação, resolver o chefe e liberar a descida. `AdventureBalance` deriva atributos dos perfis originais. O nível humano é o andar mais um na entrada; ao vencer, sobe uma vez. O companheiro acompanha o grupo um nível abaixo. A Torre continua usando sua própria evolução e `MonsterRegistry.towerDefinitions()`.
 
 O portão permanece um obstáculo físico enquanto a luta não terminar. A convocação registra a composição e sua revisão, expira pelo relógio de combate e é invalidada por mudança do grupo. A reunião usa `teleportTo` depois de consultar a navegação. O controle do chefe determina a geometria antes do impacto; a apresentação usa a mesma geometria. Cada aviso existe somente durante a preparação do golpe.

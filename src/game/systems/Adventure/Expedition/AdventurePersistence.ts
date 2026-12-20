@@ -5,7 +5,7 @@ import type { Catalog } from "../Economy/AdventureLoot"
 import { companions, type Companion } from "../Party/AdventureRecruitment"
 import { nonce } from "../Multiplayer/AdventureLobby"
 
-export type Recruit = { name: Companion; serial: number; owner: Pilot }
+export type Recruit = { name: Companion; serial: number; owner: Pilot; equipped?: Wallet["equipped"] }
 export type Seat = { hero: Pilot; token: string; wallet: Wallet }
 export type Save = { version: 1; generator: 1; id: string; revision: number; date: number; config: Config; seats: Seat[]; members: Recruit[] }
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
@@ -36,7 +36,12 @@ export function validate(s: Save, catalog: Catalog) {
         )
     )
         throw Error("Expedição incompatível")
-    restore({ version: 1, players: s.seats.map((p) => p.wallet) }, catalog)
+    const seen = new Set<string>()
+    restore({ version: 1, players: s.seats.map((p) => p.wallet) }, catalog, seen)
+    for (const m of s.members)
+        if (m.equipped !== undefined) {
+            restore({ version: 1, players: [{ playerId: `npc:${m.serial}`, gold: 0, inventory: [], equipped: m.equipped }] }, catalog, seen)
+        }
     return s
 }
 export class AdventurePersistence {
@@ -83,6 +88,7 @@ export class AdventurePersistence {
 
 // The pilot is unique within the expedition. Transport ids only address the current scene.
 export class AdventureRoster {
+    readonly dismissed: Wallet["equipped"] = []
     private identity?: string
     get id() {
         return this.saved?.id ?? (this.identity ??= nonce(16))

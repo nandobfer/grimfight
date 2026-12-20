@@ -2,9 +2,10 @@ import { ItemMergePreview } from "../../Items/ItemMergePreview"
 import type { Market, Action } from "./AdventureEconomy"
 import type { Catalog } from "./AdventureLoot"
 import { transfer, type Wallet } from "./AdventureInventory"
+import { AdventureHealthPotion as Potion } from "./AdventureHealthPotion"
 
 export type Destination = "shop" | "world" | "cancel" | { area: "bag" | "gear"; index: number }
-export type Intent = { op: Action["op"] | "pair" | "preview" | "cancel"; other?: string; result?: string }
+export type Intent = { op: Action["op"] | "pair" | "preview" | "cancel"; other?: string; result?: string; target?: string }
 
 export class AdventureItemDrag {
     private preview: ItemMergePreview
@@ -18,6 +19,7 @@ export class AdventureItemDrag {
         const source = offer || worn || inventory.find((i) => i.id === id)
         const cancel = { op: "cancel" } as const
         if (!source || dest === "cancel") return cancel
+        if (source.key === Potion.key && (typeof dest !== "object" || dest.area !== "bag")) return cancel
         if (dest === "shop") return shop && !offer ? { op: "sell" } : cancel
         if (dest === "world") return offer ? cancel : { op: "drop" }
         const gear = dest.area === "gear"
@@ -35,7 +37,11 @@ export class AdventureItemDrag {
             return { op: offer ? "buy" : "pair", other: target.id, result: key }
         }
         if (offer) return gear ? cancel : { op: "buy" }
-        if (gear) return target ? cancel : { op: "equip" }
+        if (gear) {
+            const plan = transfer(this.catalog, equipped, source)
+            if (!target && plan.kind === "merge") return { op: "pair", other: plan.component.id, result: plan.resultKey }
+            return target ? cancel : { op: "equip" }
+        }
         if (worn) return { op: "remove" }
         return target ? { op: "move", other: target.id } : cancel
     }

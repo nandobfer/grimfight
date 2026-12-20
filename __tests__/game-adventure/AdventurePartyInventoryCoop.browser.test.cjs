@@ -1,0 +1,80 @@
+const { test } = require("node:test")
+const assert = require("node:assert/strict")
+const { party, wait, shot, go } = require("./economyBrowser.cjs")
+const { aim } = require("./economyRoute.cjs")
+process.env.PARTY_PREVIEW = "1"
+async function dispute(a, b, gesture, id) {
+    await b.evaluate(() => {
+        const send = s.session.send
+        delete window.deliver
+        s.session.send = function (kind, ...args) {
+            if (kind !== "economy") return send.call(this, kind, ...args)
+            this.send = send
+            window.contested = args[0].action.id
+            window.deliver = () => send.call(this, kind, ...args)
+        }
+    })
+    await gesture(b)
+    await wait(b, () => window.deliver)
+    assert.equal(await b.evaluate(() => contested), id)
+    await gesture(a)
+    await b.evaluate(() => deliver())
+}
+test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
+    const pages = await party(t, "potion-coop", true),
+        [a, b] = pages
+    await a.evaluate(() => {
+        for (const e of s.enemyTeam.getChildren()) e.frozen = true
+    })
+    await go(a, "shop")
+    const host = await a.evaluate(() => {
+        s.formation.configure("+grok")
+        const auth = s.economy.authority
+        for (const w of auth.players.values()) w.gold = 100
+        auth.players.get(s.party[1].encounter.playerId).inventory.push({ key: "sword", id: "i900" })
+        h.health = h.maxHealth / 2
+        s.economy.changed()
+        return h.id
+    })
+    for (const p of pages) {
+        await aim(p, "shop")
+        await p.keyboard.press("e")
+        await wait(p, () => ec.panel === "shop")
+        await p.locator("[data-offer=potion]").click()
+        await p.getByRole("button", { name: /Comprar ·/ }).click()
+    }
+    await Promise.all(pages.map((p) => wait(p, () => ec.market.offers.at(-1).remaining === 1)))
+    await dispute(a, b, (p) => p.getByRole("button", { name: /Comprar ·/ }).click(), "potion")
+    for (const p of pages) {
+        await wait(p, () => ec.market.offers.at(-1).sold)
+        await p.keyboard.press("Escape")
+        await wait(p, () => !ec.panel)
+        await p.keyboard.press("i")
+        await wait(p, () => ec.panel === "bag")
+        await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+    }
+    assert.equal(
+        await a.evaluate(() =>
+            [...s.economy.authority.players.values()].reduce((n, w) => n + w.inventory.filter((i) => i.key === "healthpotion").length, 0),
+        ),
+        3,
+    )
+    await b.locator('[data-slot="bag:1"]').dragTo(b.locator(`.party-body [data-ally="${host}"]`))
+    await wait(a, () => h.health > h.maxHealth / 2)
+    const base = await a.evaluate(() => s.formation.npc.get(1).unit.attackDamage)
+    await b.locator('[data-slot="bag:0"]').dragTo(b.locator('[data-slot="gear:0"]'))
+    for (const p of pages) await wait(p, (n) => ec.companions["npc:1"].stats.attackDamage > n, base)
+    await shot(b, "convidado")
+    const remove = (p) => p.locator('[data-slot="gear:0"]').dragTo(p.locator('[data-slot="bag:5"]'))
+    await remove(a)
+    await wait(a, () => ec.wallet.inventory.some((i) => i.id === "i900"))
+    await a.locator('[aria-label=Sword][data-slot], [data-slot]:has(img[src$="/sword.png"])').first().dragTo(a.locator('[data-slot="gear:0"]'))
+    for (const p of pages) await wait(p, () => ec.companions["npc:1"].equipped.length === 1)
+    await dispute(a, b, remove, "i900")
+    for (const p of pages) await wait(p, () => !ec.companions["npc:1"].equipped.length)
+    assert.equal(
+        await a.evaluate(() => [...s.economy.authority.players.values()].flatMap((w) => w.inventory).filter((i) => i.id === "i900").length),
+        1,
+    )
+    await shot(a, "anfitriao")
+})

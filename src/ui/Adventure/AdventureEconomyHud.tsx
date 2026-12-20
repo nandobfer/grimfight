@@ -16,9 +16,14 @@ import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { AdventureRecruitmentPanel } from "./AdventureRecruitmentPanel"
 import { useAdventureItemDrag } from "./useAdventureItemDrag"
 import { AdventureItemDragOverlay } from "./AdventureItemDragOverlay"
+import { AdventureEquipmentSelector } from "./AdventureEquipmentSelector"
+import { AdventureHealthPotion as Potion } from "../../game/systems/Adventure/Economy/AdventureHealthPotion"
+import { allyLabel } from "../../game/systems/Adventure/Economy/AdventureItemTargets"
 
-const send = (op: Action["op"], id = "", other?: string) => EventBus.emit("adventure-item", { op, id, other } satisfies Action)
-const name = (key: string) => ItemRegistry.describe(key).name
+const send = (op: Action["op"], id = "", other?: string, target?: string) =>
+    EventBus.emit("adventure-item", { op, id, other, target } satisfies Action)
+const describe = (key: string) => (key === Potion.key ? Potion : ItemRegistry.describe(key))
+const name = (key: string) => describe(key).name
 const icon = (key: string, size = 32) => <img src={"/assets/" + itemPath(key)} alt={name(key)} draggable={false} width={size} height={size} />
 const surface = {
     background: "linear-gradient(155deg,#241923,#100c16 55%)",
@@ -78,6 +83,7 @@ export function AdventureEconomyHud({ view }: { view: AdventureView }) {
                         ? view.formation &&
                           data.formation?.offer && (
                               <AdventureRecruitmentPanel
+                                  data={data}
                                   key={data.formation.revision}
                                   party={view.formation}
                                   offer={data.formation.offer}
@@ -139,7 +145,26 @@ function Comparison({ current, next }: { current: Stats; next?: Stats }) {
         </Box>
     )
 }
-function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
+function Inventory({ data: personal, view }: { data: EconomyView; view: AdventureView }) {
+    const [focus, setFocus] = useState<string>()
+    const npc = focus ? personal.companions[focus] : undefined
+    const row = view.formation?.rows.find((r) => r.id === focus)
+    const label = row ? allyLabel(row.name, row.id) : view.hero
+    const data = useMemo(
+        () =>
+            npc
+                ? {
+                      ...personal,
+                      ...npc,
+                      wallet: { ...personal.wallet, equipped: npc.equipped },
+                      compare: (item: Copy) => personal.compare(item, focus),
+                  }
+                : personal,
+        [personal, npc, focus],
+    )
+    useEffect(() => {
+        if (focus && !npc) setFocus(undefined)
+    }, [focus, npc])
     const [selected, select] = useState(""),
         [offerId, inspect] = useState(""),
         [pair, choose] = useState(""),
@@ -148,13 +173,16 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
         shop = data.panel === "shop"
     const owned = [...bag, ...equipped],
         offer = shop ? data.market.offers.find((o) => o.id === offerId) : undefined
-    const comparison = useMemo(() => offer && data.compare(offer), [data, offer])
+    const comparison = useMemo(() => (offer && offer.key !== Potion.key ? data.compare(offer) : undefined), [data, offer])
     const item = owned.find((i) => i.id === selected),
         second = owned.find((i) => i.id === pair)
     const worn = !!item && equipped.includes(item),
         key = item?.key
     const recipe = key && second && ItemRegistry.combinationResultFor(key, second.key)
-    const forecast = useMemo(() => (item ? data.compare(recipe && worn && second ? second : item) : undefined), [item, data, recipe, worn, second])
+    const forecast = useMemo(
+        () => (item && item.key !== Potion.key ? data.compare(recipe && worn && second ? second : item) : undefined),
+        [item, data, recipe, worn, second],
+    )
     const actions = useRef<HTMLDivElement>(null)
     useEffect(() => {
         const receipt = data.purchase
@@ -181,13 +209,22 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
             confirm(true)
         } else send("sell", id)
     }
-    const { bind, view: drag } = useAdventureItemDrag(data, (id, { op, other }) => {
-        if (op === "sell") sell(id)
-        else if (op === "pair") {
-            pick(id)
-            choose(other!)
-        } else if (op !== "cancel" && op !== "preview") send(op, id, other)
-    })
+    const { bind, view: drag } = useAdventureItemDrag(
+        data,
+        (id, { op, other, target }) => {
+            if (op === "sell") sell(id)
+            else if (op === "pair") {
+                pick(id)
+                choose(other!)
+            } else if (op !== "cancel" && op !== "preview")
+                send(op, id, other, op === "drink" ? target : op === "equip" || op === "remove" ? focus : undefined)
+        },
+        focus,
+    )
+    const healing = drag?.key === Potion.key && bag.some((i) => i.id === drag.id) && !drag.target
+    useEffect(() => {
+        pick("")
+    }, [focus])
     const price = (i: Copy) => economy[ItemRegistry.isComponent(i) ? "component" : "complete"].sell
     const sale = drag?.intent.op === "sell" ? `Vender · ${price(drag)}` : undefined
     const slots = (list: Copy[], count: number, isGear: boolean) => (
@@ -251,6 +288,15 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                     pointerEvents: "auto",
                     "& > [data-scroll]": { maxHeight: "none", overflow: "visible", flexShrink: 0 },
                 },
+                ...(healing && {
+                    pointerEvents: "none !important",
+                    "& > [data-scroll]": { opacity: 0.3, pointerEvents: "none !important" },
+                    '& [data-slot^="bag:"]': { pointerEvents: "auto" },
+                    "@media(max-width:900px), (max-height:550px)": {
+                        "& > [data-scroll]": { opacity: 0.08, pointerEvents: "none !important" },
+                        '& [data-slot^="bag:"]': { pointerEvents: "none !important" },
+                    },
+                }),
             }}
         >
             {drag && <AdventureItemDragOverlay drag={drag} sale={sale} />}
@@ -286,9 +332,15 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                                 {icon(o.key)}
                                 <Stack alignItems="start" sx={{ flex: 1, color: "white" }}>
                                     {name(o.key)}
-                                    <small style={{ color: "#baaa97" }}>{ItemRegistry.isComponent(o) ? "Componente" : "Completo"}</small>
+                                    <small style={{ color: "#baaa97" }}>
+                                        {o.remaining !== undefined
+                                            ? `Restantes: ${o.remaining}`
+                                            : ItemRegistry.isComponent(o)
+                                              ? "Componente"
+                                              : "Completo"}
+                                    </small>
                                 </Stack>
-                                {o.sold ? "Vendida" : <Gold value={o.price} />}
+                                {o.sold ? o.key === Potion.key ? "Esgotada" : "Vendida" : <Gold value={o.price} />}
                             </Button>
                         ))}
                         {offer && (
@@ -298,11 +350,11 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                                     Comprar · {offer.price}
                                 </Button>
                                 {!offer.sold && gold < offer.price && <small>Ouro insuficiente.</small>}
-                                {ItemRegistry.describe(offer.key).descriptionLines.map((line) => (
+                                {describe(offer.key).descriptionLines.map((line) => (
                                     <span key={line}>{line}</span>
                                 ))}
                                 {comparison?.result && <strong>Combinação: {name(comparison.result)}</strong>}
-                                {comparison?.stats ? (
+                                {offer.key === Potion.key ? null : comparison?.stats ? (
                                     <details>
                                         <summary style={{ cursor: "pointer" }}>Comparar atributos</summary>
                                         <Comparison current={data.stats} next={comparison.stats} />
@@ -321,7 +373,7 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                         <CharacterAvatar name={view.hero} size={48} />
                         <Stack flex={1}>
                             <b style={{ textTransform: "capitalize" }}>
-                                {view.hero} · Nv. {training.level}
+                                {view.hero} · Nv. {view.formation?.rows.find((r) => r.name === view.hero)?.level ?? training.level}
                             </b>
                             <small>
                                 {view.hp}/{view.max} PV · {view.mana}/{view.capacity} Mana
@@ -332,16 +384,17 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                             <Close />
                         </IconButton>
                     </Stack>
+                    {view.formation && <AdventureEquipmentSelector party={view.formation} focus={focus} onSelect={setFocus} />}
                     <Typography variant="overline" color="primary.light" lineHeight={1.4}>
-                        Equipamentos
+                        Equipamentos de {label}
                     </Typography>
                     {slots([...equipped, ...data.temporary], MAX_EQUIPPED_ITEMS, true)}
-                    <details open={!!item && !pair && !selling}>
+                    <details open={!!item && item.key !== Potion.key && !pair && !selling}>
                         <summary style={{ cursor: "pointer" }}>Atributos</summary>
                         <Comparison current={data.stats} next={recipe && second && bag.includes(second) && !worn ? undefined : forecast?.stats} />
                     </details>
                     <Typography variant="overline" color="primary.light" lineHeight={1.4}>
-                        Mochila · {bag.length}/{economy.capacity}
+                        Sua mochila · {bag.length}/{economy.capacity}
                     </Typography>
                     {slots(bag, economy.capacity, false)}
                     {!detail ? (
@@ -349,9 +402,16 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                     ) : (
                         <Stack gap={0.5} fontSize={13}>
                             <strong>
-                                {name(detail.key)} · {linked ? "Vinculado às luvas" : ItemRegistry.isComponent(detail) ? "Componente" : "Completo"}
+                                {name(detail.key)} ·{" "}
+                                {detail.key === Potion.key
+                                    ? "Consumível"
+                                    : linked
+                                      ? "Vinculado às luvas"
+                                      : ItemRegistry.isComponent(detail)
+                                        ? "Componente"
+                                        : "Completo"}
                             </strong>
-                            {ItemRegistry.describe(detail.key).descriptionLines.map((l) => (
+                            {describe(detail.key).descriptionLines.map((l) => (
                                 <span key={l} style={{ color: l.startsWith("+") ? "#ddd0bd" : "#f0be76" }}>
                                     {l}
                                 </span>
@@ -364,15 +424,19 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                             {result === "thiefsgloves" || detail.key === "thiefsgloves" ? (
                                 <small>Os bônus dos itens vinculados aparecem após equipar as luvas.</small>
                             ) : null}
-                            {item && !forecast?.stats && !recipe && <small>Sem espaço compatível para equipar.</small>}
+                            {item && item.key !== Potion.key && !forecast?.stats && !recipe && <small>Sem espaço compatível para equipar.</small>}
                             {item && (
                                 <Stack ref={actions} direction="row" flexWrap="wrap" gap={0.5}>
-                                    {recipe && second ? (
+                                    {item.key === Potion.key ? (
+                                        <Button variant="contained" onClick={() => send("drink", item.id)}>
+                                            Usar em você
+                                        </Button>
+                                    ) : recipe && second ? (
                                         <>
                                             <Button
                                                 variant="contained"
                                                 onClick={() => {
-                                                    send("combine", item.id, second.id)
+                                                    send("combine", item.id, second.id, worn || equipped.includes(second) ? focus : undefined)
                                                     pick("")
                                                 }}
                                             >
@@ -382,11 +446,23 @@ function Inventory({ data, view }: { data: EconomyView; view: AdventureView }) {
                                         </>
                                     ) : (
                                         <>
-                                            <Button variant="contained" onClick={() => send(worn ? "remove" : "equip", item.id)}>
+                                            <Button
+                                                variant="contained"
+                                                onClick={() =>
+                                                    forecast?.result && !worn
+                                                        ? send(
+                                                              "combine",
+                                                              item.id,
+                                                              equipped.find((i) => ItemRegistry.combinationResultFor(i.key, item.key))?.id,
+                                                              focus,
+                                                          )
+                                                        : send(worn ? "remove" : "equip", item.id, undefined, focus)
+                                                }
+                                            >
                                                 {worn ? "Remover" : forecast?.result ? "Combinar" : "Equipar"}
                                             </Button>
-                                            <Button onClick={() => send("drop", item.id)}>Soltar</Button>
-                                            {shop && (
+                                            {!(worn && focus) && <Button onClick={() => send("drop", item.id)}>Soltar</Button>}
+                                            {shop && !(worn && focus) && (
                                                 <Button color="warning" onClick={() => sell(item.id, selling)}>
                                                     {selling ? "Confirmar venda" : "Vender"} · {price(item)}
                                                 </Button>

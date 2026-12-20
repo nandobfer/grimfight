@@ -1,5 +1,7 @@
 # Equipamentos da Aventura · matriz de compatibilidade
 
+O seletor da mochila mantém a carteira local e troca o destino das operações e a ficha comparada. `AdventureEquipment.sync` aplica à unidade escolhida as peças permanentes e os temporários vinculados. `scaledHealth` conserva a fração de vida ao recalcular e mantém caídos com vida zerada. A poção usa `AdventureHealthPotion`, fora da matriz de equipamentos.
+
 `useAdventureItemDrag` captura um ponteiro e resolve o elemento visível. `AdventureItemDrag` centraliza ação, destaque e prévia pelo registro de receitas e pelo plano de transferência. A oferta compra na mochila e apenas mostra a receita no equipamento, mesmo quando o resultado não pode ser equipado com os demais itens. A fusão exige confirmação e respeita as restrições de equipamento. O Comerciante inteiro aceita venda, com confirmação para equipados. Soltar no cenário usa `drop` junto ao herói. Controles e áreas internas sem alvo cancelam; temporários das luvas ficam fora dos gestos.
 
 `AdventureEquipment.rebuild` também recompõe os atributos após mudanças de [grupo](game-adventure-party.md). A comparação inclui modificadores de atributos de Attacker e Colossi. Os efeitos por evento só são registrados nos combatentes da autoridade. As carteiras continuam exclusivas dos humanos.

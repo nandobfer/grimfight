@@ -1,10 +1,12 @@
 import { applyItemTransfer, planItemTransfer, type ItemTransferRules } from "../../Items/ItemTransfer"
 import type { Catalog } from "./AdventureLoot"
 import { economy } from "./AdventureEconomyBalance"
+import { AdventureHealthPotion } from "./AdventureHealthPotion"
 
 export type Copy = { id: string; key: string }
 export type Wallet = { playerId: string; gold: number; inventory: Copy[]; equipped: Copy[] }
 export function transfer(catalog: Catalog, equipped: Copy[], item: Copy, commit?: (result: Copy[]) => void, resultId = "preview") {
+    if (item.key === AdventureHealthPotion.key) return { kind: "reject", reason: "consumable" } as const
     const rules: ItemTransferRules<Copy> = {
         isComponent: (i) => catalog.components().includes(i.key),
         isThiefsGloves: (i) => i.key === "thiefsgloves",
@@ -27,11 +29,11 @@ export function transfer(catalog: Catalog, equipped: Copy[], item: Copy, commit?
 }
 export type AdventureEconomyCarryDTO = { version: 1; players: Wallet[] }
 export type Carry = AdventureEconomyCarryDTO
-export function restore(data: Carry, catalog: Catalog) {
-    const seen = new Set<string>(),
-        players = new Map<string, Wallet>()
+export function restore(data: Carry, catalog: Catalog, seen = new Set<string>()) {
+    const players = new Map<string, Wallet>()
     if (data?.version !== 1 || !Array.isArray(data.players) || !data.players.length || data.players.length > 3) throw Error("Expedição inválida")
     const keys = new Set([...catalog.components(), ...catalog.completed()])
+    keys.add(AdventureHealthPotion.key)
     for (const p of data.players) {
         if (
             !p ||
@@ -46,7 +48,8 @@ export function restore(data: Carry, catalog: Catalog) {
         )
             throw Error("Inventário inválido")
         const copy = ({ id, key }: Copy) => {
-            if (typeof id !== "string" || !/^i[1-9]\d{0,15}$/.test(id) || seen.has(id) || !keys.has(key)) throw Error("Item inválido")
+            const format = key === AdventureHealthPotion.key ? /^p[1-9]\d{0,15}$/ : /^i[1-9]\d{0,15}$/
+            if (typeof id !== "string" || !format.test(id) || seen.has(id) || !keys.has(key)) throw Error("Item inválido")
             seen.add(id)
             return { id, key }
         }

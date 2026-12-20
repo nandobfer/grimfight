@@ -40,6 +40,7 @@ import { AdventureReplication, Participant } from "../systems/Adventure/Multipla
 const rangeStyle = { width: 1, color: 0xffda88, alpha: 0.25, depth: -1.2 }
 
 import { AdventureParty } from "../systems/Adventure/Party/AdventureParty"
+import { AdventureCompanionEquipment } from '../systems/Adventure/Economy/AdventureCompanionEquipment'
 export class AdventureScene extends Game {
     private expedition: ExpeditionRuntime
     private formation: AdventureParty
@@ -253,6 +254,12 @@ export class AdventureScene extends Game {
             this.scene.pause()
         }
         if (this.roster.saved && this.economy.authority) {
+            if (this.roster.dismissed.length && !this.economy.returnEquipment(this.economy.local,new AdventureCompanionEquipment(this.roster.dismissed))) {
+                this.cleanup()
+                EventBus.emit('adventure-resume-failed','Sem espaço na entrada para os equipamentos.')
+                return
+            }
+            this.roster.dismissed.length = 0
             this.formation.restore(
                 this.roster.saved.members.map((m) => ({
                     ...m,

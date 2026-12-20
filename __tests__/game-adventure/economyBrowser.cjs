@@ -14,10 +14,10 @@ async function party(t, name, coop = false, hero) {
     const errors = []
     const relay = []
     async function open(hash = "") {
-        const engine = hash ? firefox : chromium
+        const engine = hash && !process.env.CHROMIUM_GUEST ? firefox : chromium
         const b = await engine.launch({
-            executablePath: hash ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
-            args: hash ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
+            executablePath: engine===firefox ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
+            args: engine===firefox ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
             firefoxUserPrefs: { "webgl.disabled": true },
         })
         const viewport = hash ? { width: 1280, height: 800 } : { width: +process.env.WIDTH || 1366, height: +process.env.HEIGHT || 768 }

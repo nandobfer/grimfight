@@ -288,6 +288,7 @@ export class ExpeditionRuntime {
             const saved = this.roster.snapshot(
                 config,
                 this.party.snapshot().members.map(({ name, serial, owner }) => ({
+                    equipped: structuredClone(this.party.npc.get(serial)!.gear.equipped),
                     name,
                     serial,
                     owner: this.party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),

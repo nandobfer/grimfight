@@ -113,7 +113,7 @@ test("expedição, combinação, combate e comércio", async (t) => {
     await wait(p, () => ec.panel === "shop")
     const offers = p.locator("[data-offer]")
     await offers.first().waitFor()
-    assert.equal(await offers.count(), 4)
+    assert.equal(await offers.count(), 5)
     await offers.first().click()
     await shot(p, "loja")
     await p
@@ -127,7 +127,7 @@ test("expedição, combinação, combate e comércio", async (t) => {
     assert.equal(await p.evaluate(() => ec.market.offers[1].sold), false)
     await slot(1, "gear").dragTo(slot(0))
     await wait(p, () => ec.wallet.inventory.length === 1)
-    await offers.last().dragTo(slot(19))
+    await offers.nth(3).dragTo(slot(19))
     await p.getByText("Ouro insuficiente.").waitFor()
     await shot(p, "saldo")
     await slot(0, "gear").dragTo(offers.first())

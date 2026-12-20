@@ -1,4 +1,6 @@
 import type { Game } from "../../../scenes/Game"
+import { AdventureCompanionEquipment } from "../Economy/AdventureCompanionEquipment"
+import type { Copy } from "../Economy/AdventureInventory"
 import { CharacterRegistry } from "../../../creature/CharacterRegistry"
 import type { Character } from "../../../creature/character/Character"
 import type { Creature } from "../../../creature/Creature"
@@ -31,7 +33,14 @@ export type PartyView = {
 import { heroFactor } from "../Expedition/AdventureBalance"
 export class AdventureParty {
     readonly recruitment = new AdventureRecruitment()
-    readonly npc = new Map<number, { unit: Character; ai: AdventureCompanion; owner: string }>()
+    readonly npc = new Map<number, { unit: Character; ai: AdventureCompanion; owner: string; gear: AdventureCompanionEquipment }>()
+    companion(id: string) {
+        const n = this.npc.get(Number(id.slice(4)))
+        return n?.unit.id === id ? n : undefined
+    }
+    ally(id: string) {
+        return this.companion(id)?.unit ?? this.humans.find((p) => p.unit.id === id)?.unit
+    }
     readonly recruit: DungeonRecruit
     readonly life = new Lifetime()
     private serial = 0
@@ -114,8 +123,14 @@ export class AdventureParty {
         }
         return ok
     }
-    restore(members: Pick<Member, "name" | "owner" | "serial">[]) {
-        for (const m of members) if (!this.join(m.name, m.owner, undefined, undefined, m.serial)) throw Error("Entrada ocupada")
+    restore(members: (Pick<Member, "name" | "owner" | "serial"> & { equipped?: Copy[] })[]) {
+        for (const m of members) {
+            if (!this.join(m.name, m.owner, undefined, undefined, m.serial)) throw Error("Entrada ocupada")
+            const n = this.npc.get(m.serial)!
+            n.gear.equipped = structuredClone(m.equipped ?? [])
+            this.economy.authority!.reserve({ inventory: [], equipped: n.gear.equipped })
+            this.economy.gear.sync(n.unit, n.gear.equipped)
+        }
         if (members.length) this.rollOffer()
         this.recompose()
     }
@@ -155,7 +170,11 @@ export class AdventureParty {
                 return false
             }
         }
-        for (const [k, n] of this.npc) if (n.unit.id === replace) this.remove(k)
+        for (const [k, n] of this.npc)
+            if (n.unit.id === replace && !this.remove(k, owner)) {
+                unit.destroy()
+                return false
+            }
         this.game.playerTeam.addCombatant(unit)
         const ai = new AdventureCompanion(unit, this.people[0].encounter, this.nav, serial - 1, this.sight)
         ai.leader = this.humans.find((p) => p.encounter.playerId === (remote?.leader ?? owner))?.unit
@@ -163,12 +182,17 @@ export class AdventureParty {
             unit.anims.stop()
             unit.body.enable = false
         } else unit.control = ai
-        this.npc.set(serial, { unit, ai, owner })
+        this.npc.set(serial, { unit, ai, owner, gear: new AdventureCompanionEquipment() })
         this.register?.(serial, unit)
         return true
     }
-    private remove(k: number) {
-        const u = this.npc.get(k)!.unit
+    private remove(k: number, actor = this.people[0].encounter.playerId) {
+        const { unit: u, gear } = this.npc.get(k)!
+        if (this.economy.authority && gear.equipped.length) {
+            const p = this.humans.find((p) => p.encounter.playerId === actor)
+            if (!p || !this.economy.returnEquipment(p, gear)) return false
+            this.economy.gear.sync(u, [])
+        }
         this.register?.(k)
         this.npc.delete(k)
         for (const t of this.game.enemyTeam.getChildren()) {
@@ -179,6 +203,7 @@ export class AdventureParty {
         u.active = false
         u.canBeTargeted = false
         u.destroy()
+        return true
     }
     private recompose() {
         const units = [...this.humans.map((p) => p.unit as Character), ...[...this.npc.values()].map((n) => n.unit)]
@@ -361,11 +386,7 @@ export class AdventureParty {
                     const a = Math.atan2(r.y - point.y, r.x - point.x) + (j * Math.PI) / 4,
                         d = tile * (1 + Math.floor(j / 8))
                     const pos = { x: point.x + d * Math.cos(a), y: point.y + d * Math.sin(a) }
-                    if (
-                        this.nav.clear(pos, pos, bodyExtentsOf(u)) &&
-                        this.sight.sees(point, pos) &&
-                        placed.every((p) => distance(p, pos) > 40)
-                    ) {
+                    if (this.nav.clear(pos, pos, bodyExtentsOf(u)) && this.sight.sees(point, pos) && placed.every((p) => distance(p, pos) > 40)) {
                         u.teleportTo(pos.x, pos.y)
                         placed.push(pos)
                         break
