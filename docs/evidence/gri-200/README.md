@@ -8,6 +8,11 @@ Referência: `c1a8172e`. O diretório contém capturas da partida, telemetria de
 | --- | --- | --- |
 | HUD 1280×720 | [base](before-desktop.png) | [entrega](after-desktop.png) |
 | HUD 812×375 | [base](before-compact.png) | [entrega](after-compact.png) |
+| Oferta antes da compra · saldo 1 | [base](before-offer.png) | [entrega](after-offer.png) |
+| Compra para a taverna · saldo 0 | [base](before-bought.png) | [entrega](after-bought.png) |
+| Preço da cópia selecionada | [base](before-copy.png) | [entrega](after-copy.png) |
+| Arraste sobre o mercador · SELL 1 | [base](before-selling.png) | [entrega](after-selling.png) |
+| Venda concluída · saldo 1 | [base](before-sold.png) | [entrega](after-sold.png) |
 | Recompensa e dispersão | [base](before.webm) | [entrega](after.webm) |
 | Fumaça e moedas | [base](before-smoke-desktop.png) | [entrega](after-smoke-desktop.png) |
 | Masmorra | [5×5](before-dark-dungeon-0.jpg) · [7×7](before-dark-dungeon-1.jpg) · [9×8](before-dark-dungeon-2.jpg) | [5×5](after-dark-dungeon-0.jpg) · [7×7](after-dark-dungeon-1.jpg) · [9×8](after-dark-dungeon-2.jpg) |
@@ -18,6 +23,10 @@ Na Aventura, seed 42, tamanho pequeno: [planta](seed42/Pequena-planta.jpg), [for
 Na aba de FX: [variantes da fumaça](preview-threshold-smoke.png) e [clipe em loop](preview-fireball.png). A troca pela lista manteve um único canvas. A apresentação individual usa o clipe do atlas. Posições de combate, segmentos de feixe e deslocamento de partículas dependem da partida.
 
 ## Reprodução e combate
+
+Para reproduzir a negociação em 1280×720, aponte `PREVIEW_URL` para o Vite de desenvolvimento de `c1a8172e` e rode `pnpm exec node docs/evidence/gri-200/trade.cjs before` a partir da entrega. Repita com o servidor da entrega e `after`. O roteiro arrasta a primeira oferta para a taverna, abre a ficha e arrasta a cópia pelo símbolo ⠿ até o mercador. Confere os saldos no jogo e no contador, sem injetar ouro.
+
+Para testar a prévia em Chromium, execute `PREVIEW_URL=http://127.0.0.1:5187 pnpm exec node --test __tests__/preview/FxPreview.browser.test.cjs` com o build servido nessa porta. O teste observa os recortes do atlas desenhados no canvas, as posições das variantes de fumaça e a repetição de `explosion` após o clique.
 
 No build de produção, a entrada em Torre Infinita → Masmorra registrou 521 requisições de assets em cada passagem, com [cache frio](build-cold.png) e [cache aquecido](build-warm.png). Não houve erro HTTP, erro de página, indicação de quadro ausente ou requisição a arquivo retirado. O número inclui acessos atendidos pelo cache do navegador.
 

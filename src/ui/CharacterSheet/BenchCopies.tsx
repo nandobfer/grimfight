@@ -2,6 +2,7 @@ import { Box, Typography } from "@mui/material"
 import type { CharacterDto } from "../../game/creature/character/Character"
 import type { Game } from "../../game/scenes/Game"
 import { EventBus } from "../../game/tools/EventBus"
+import { GoldCoin } from "../components/GoldCoin"
 export function BenchCopies({ game, copies, selected }: { game: Game; copies: CharacterDto[]; selected: string }) {
     return (
         <Box sx={{ display: "block" }}>
@@ -32,10 +33,9 @@ export function BenchCopies({ game, copies, selected }: { game: Game; copies: Ch
                     <span data-grip style={{ display: "inline-block", touchAction: "none", padding: "6px 10px", fontSize: 21 }}>
                         ⠿
                     </span>
-                    <Typography variant="caption">
-                        {String.fromCharCode(65 + i)} · Nv. {dto.level} · {game.playerTeam.store.getCost(dto.level)} 🪙{" "}
-                        {selected === dto.id ? "✓" : ""}
-                    </Typography>
+                    <Typography variant="caption">{String.fromCharCode(65 + i)} · Nv. {dto.level} ·&nbsp;</Typography>
+                    <GoldCoin quantity={game.playerTeam.store.getCost(dto.level)} size={14} fontSize={12} reverted />
+                    {selected === dto.id && <Typography variant="caption">&nbsp;✓</Typography>}
                 </Box>
             ))}
         </Box>
