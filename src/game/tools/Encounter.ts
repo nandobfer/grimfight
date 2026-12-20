@@ -21,7 +21,7 @@ export function encounterRng(floor: number, seedBase = 1337): RNG {
 
 /** Plans the floor's encounter from monster definitions only (nothing is built). */
 export function planFloorEncounter(floor: number, seedBase = 1337, limit?: number): EncounterPlan {
-    return planEncounter(floor, encounterRng(floor, seedBase), MonsterRegistry.definitions(), limit)
+    return planEncounter(floor, encounterRng(floor, seedBase), MonsterRegistry.towerDefinitions(), limit)
 }
 
 /** Builds one planned monster, replaying the same scaling steps the plan decided. */
@@ -48,7 +48,7 @@ export function generateEncounter(scene: Game, floor: number, seedBase = 1337, l
     const rng = encounterRng(floor, seedBase)
     const selected = scene.arena?.definition.capacity.enemies
     const capacity = limit ?? (Number.isSafeInteger(selected) ? selected : undefined)
-    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.definitions(), demo ? 10 : capacity, !demo)
+    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.towerDefinitions(), demo ? 10 : capacity, !demo)
     const monsters = plan.monsters.map((planned) => instantiatePlannedMonster(scene, planned))
 
     for (const monster of monsters) {

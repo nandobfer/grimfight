@@ -1,5 +1,7 @@
 # Game Monsters
 
+`SkeletonKing` é exclusivo da [Aventura](game-adventure-expedition.md). A Torre usa `towerDefinitions()` ou `normalDefinitions()`; o registro completo também inclui monstros exclusivos.
+
 ## Congelamento
 
 A divisão passiva de Slime preserva o congelamento do original. O gelo cancela a investida do Skeleton Assassin antes do golpe de chegada, interrompe o canal de Life Drain e descarta disparos de Demonic e Skeleton Cryomancer que ainda aguardavam lançamento. Os projéteis em voo continuam ativos.

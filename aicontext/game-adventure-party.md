@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+Na [descida](game-adventure-expedition.md), restaure os NPCs por serial e recrutador na entrada. A evolução de `Character` na Aventura usa o perfil de origem e o nível coletivo, independentemente da Torre.
+
 `AdventureParty` pertence à cena. A autoridade escolhe o recruta com o fluxo de seed do andar reservado a recrutamento. `AdventureRecruitment` só usa os humanos para determinar elegibilidade e prioridade. Primeiro esgota nomes compatíveis ausentes na formação, depois permite cópias com identidade própria. A prévia explícita habilita a preparação de cenários no anfitrião.
 
 `DungeonRecruit` fornece um `Interactive` visual. A consulta passa pelo bloqueio individual e pela época de entrada da A05. A decisão identifica oferta e revisão no campo `id`, com aceite, recusa ou identidade de saída em `other`. A sessão valida tentativa e remetente. A autoridade verifica andar, sequência, painel, alcance, visibilidade e capacidade. A substituição prepara uma posição livre antes de remover alguém. O fechamento simples preserva a oferta.

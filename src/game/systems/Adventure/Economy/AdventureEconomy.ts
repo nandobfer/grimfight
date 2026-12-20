@@ -3,7 +3,11 @@ import { AdventureLoot, type Source } from "./AdventureLoot"
 import { economy } from "./AdventureEconomyBalance"
 import { restore, transfer, type Carry, type Copy } from "./AdventureInventory"
 
-export type Action = { op: "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"; id: string; other?: string }
+export type Action = {
+    op: "use" | "buy" | "sell" | "equip" | "remove" | "combine" | "drop" | "move" | "bag" | "close"
+    id: string
+    other?: string
+}
 type Drop = { kind: "item"; item: Copy } | { kind: "gold"; amount: number }
 export type Ground = Point & { id: string } & Drop
 export type Receipt = { share?: number; purchase?: { seq: number; id: string; target?: string } }
@@ -45,6 +49,20 @@ export class AdventureEconomy {
     }
     carry(): Carry {
         return { version: 1, players: structuredClone([...this.players.values()]) }
+    }
+    reserve(wallet: Carry["players"][number]) {
+        for (const i of [...wallet.inventory, ...wallet.equipped]) this.reserved.add(i.id)
+    }
+    prepare(wallet: Carry["players"][number]) {
+        if (wallet.equipped.length) return
+        const keys = this.loot.catalog.completed().filter((k) => k !== "thiefsgloves")
+        wallet.equipped = keys.slice(0, 3).map((key) => ({ id: this.next(), key }))
+    }
+    prize(position: Point) {
+        if (this.rewarded.has("king")) return
+        this.rewarded.add("king")
+        for (const wallet of this.players.values()) wallet.gold += economy.complete.price
+        this.put({ kind: "item", item: { id: this.next(), key: this.loot.king() } }, position)
     }
     private next() {
         let id: string

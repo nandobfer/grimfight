@@ -1,8 +1,10 @@
 # Aventura cooperativa · GRI-179
 
+Na retomada, o anfitrião escolhe **Reunir grupo** e compartilha o novo convite. Selecione o mesmo herói no navegador original para apresentar a credencial local. Em outro navegador, peça ao anfitrião que aprove a recuperação. Todos confirmam a entrada do chefe e a descida. Para reanimar, aproxime-se do aliado, pressione E e fique parado até a conclusão.
+
 ### Recrutamento · GRI-181
 
-Todos precisam do protocolo `adventure-2:dark-1:pilots-1:economy-3:party-1`. Qualquer humano vivo junto ao recruta pode decidir. A primeira decisão válida recebida pelo anfitrião fecha a oferta para todos. A ficha só bloqueia os comandos de quem a consulta. O companheiro segue quem o recrutou e procura outro humano se perder seu guia. A reconexão recupera o grupo atual. [Roteiro e gravações](evidence/gri-181/README.md).
+Todos precisam do protocolo `adventure-3:dark-1:pilots-1:economy-3:party-1:expedition-2`. Qualquer humano vivo junto ao recruta pode decidir. A primeira decisão válida recebida pelo anfitrião fecha a oferta para todos. A ficha só bloqueia os comandos de quem a consulta. O companheiro segue quem o recrutou e procura outro humano se perder seu guia. A reconexão recupera o grupo atual. [Roteiro e gravações](evidence/gri-181/README.md).
 
 ### Equipamentos compartilháveis · GRI-180
 

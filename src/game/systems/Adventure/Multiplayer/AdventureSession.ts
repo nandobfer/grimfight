@@ -2,9 +2,34 @@ import { AdventureLobby, invite, messages, nonce, reservedMs } from "./Adventure
 import { WebRtcTransport, type Packet } from "./WebRtcTransport"
 import type { Pilot, Launch } from "../AdventureTypes"
 import { readLobby } from "./AdventureProtocol"
+import { AdventureRoster, type Save } from "../Expedition/AdventurePersistence"
+import { pilots } from "../AdventureTypes"
 
 export class AdventureSession {
     lobby = new AdventureLobby()
+    roster = new AdventureRoster()
+    private current(expected: Save) {
+        try {
+            const saved = this.readCheckpoint?.()
+            if (saved && saved.id === expected.id && saved.revision === expected.revision) return structuredClone(saved)
+        } catch {
+            // Unavailable or invalid storage also prevents resuming an old snapshot.
+        }
+        this.stop("O checkpoint mudou ou está indisponível. Confira a expedição antes de continuar.")
+    }
+    resume(expected: Save, solo: boolean) {
+        if (!this.host || this.net || this.active) return
+        const save = this.current(expected)
+        if (!save) return
+        this.roster = new AdventureRoster(save)
+        this.lobby.expedition = save.id
+        this.lobby.config = { ...save.config }
+        this.lobby.seed = String(save.config.seed)
+        this.lobby.shared = false
+        this.choose(save.seats[0].hero)
+        if (solo) this.start()
+        else this.connect()
+    }
     id = "host"
     code = ""
     status = ""
@@ -22,7 +47,7 @@ export class AdventureSession {
     private loaded = new Map<string, string>()
     private started = false
     private accepted = false
-    constructor(private launch: (request: Launch) => void) {}
+    constructor(private launch: (request: Launch) => void, private readCheckpoint?: () => Save | undefined) {}
     get host() {
         return this.id === "host"
     }
@@ -138,6 +163,20 @@ export class AdventureSession {
             return
         }
         if (!this.host) {
+            if (
+                kind === "ticket" &&
+                Array.isArray(data) &&
+                data[0] === this.me?.hero &&
+                /^[A-F0-9]{32}$/.test(data[1]) &&
+                /^[A-F0-9]{32}$/.test(data[2])
+            ) {
+                try {
+                    localStorage.setItem(`grimfight:return:${data[2]}:${data[0]}`, data[1])
+                } catch {
+                    this.status = "Retorno exigirá autorização do anfitrião."
+                }
+                return
+            }
             if (kind === "error" && typeof data === "string" && Object.values(messages).includes(data)) {
                 if (data === messages.busy) {
                     this.status = data
@@ -168,7 +207,21 @@ export class AdventureSession {
         if (this.host) {
             if (!this.lobby.find(id)?.online) return
             if (kind === "choose" && !attempt) {
-                const error = this.lobby.choose(id, data as Pilot)
+                const [hero, token] = Array.isArray(data) ? data : [data]
+                if (!pilots.includes(hero)) return
+                const seat = this.roster.seats.find((p) => p.hero === hero)
+                if (
+                    this.roster.saved &&
+                    (!seat ||
+                        this.lobby.members.some((m) => m.hero === hero && m.id !== id) ||
+                        (seat.token !== token &&
+                            this.lobby.find(id)?.hero !== hero &&
+                            !confirm(`Autorizar J${this.lobby.find(id)?.slot} a recuperar ${hero} e seus itens sem credencial?`)))
+                ) {
+                    this.send("error", messages.busy, false, id)
+                    return
+                }
+                const error = this.lobby.choose(id, hero)
                 if (error) this.send("error", error, false, id)
                 else this.update()
                 return
@@ -187,26 +240,49 @@ export class AdventureSession {
         if (attempt) this.onPacket(id, msg, fast)
     }
     configure(size: AdventureLobby["config"]["size"], seed: string) {
-        if (this.host) {
+        if (this.host && !this.roster.saved) {
             this.lobby.configure(size, seed)
             this.update()
         }
     }
     choose(hero: Pilot) {
         if (this.host) {
+            if (this.roster.saved && this.roster.seats[0].hero !== hero) return
             this.status = this.lobby.choose(this.id, hero) ?? ""
             this.update()
-        } else this.send("choose", hero)
+        } else {
+            let token: string | null = null
+            try {
+                if (this.lobby.expedition) token = localStorage.getItem(`grimfight:return:${this.lobby.expedition}:${hero}`)
+            } catch {
+                /* manual recovery */
+            }
+            this.send("choose", [hero, token])
+        }
     }
     ready() {
         this.send("ready", [this.lobby.revision, !this.me?.ready])
     }
     start() {
         if (!this.host || !this.lobby.canStart) return
+        const expected = this.roster.saved
+        const saved = expected && this.current(expected)
+        if (expected && !saved) return
+        const needsDismissal = saved && saved.members.length + this.lobby.members.length > 6
+        while (saved && saved.members.length + this.lobby.members.length > 6) {
+            const index = Number(prompt("Escolha o NPC a dispensar: " + saved.members.map((m, i) => `${i + 1}. ${m.name}`).join(", "))) - 1
+            if (!saved.members[index]) return
+            saved.members.splice(index, 1)
+        }
+        if (saved) {
+            // A different tab can finish the expedition while the dismissal prompt is open.
+            if (needsDismissal && !this.current(saved)) return
+            this.roster = new AdventureRoster(saved)
+        }
         if (!this.lobby.seed) this.lobby.config.seed = crypto.getRandomValues(new Uint32Array(1))[0]
         if (this.lobby.members.length === 1) {
             this.close()
-            this.launch({ kind: "adventure", hero: this.me!.hero!, config: this.lobby.config })
+            this.launch({ kind: "adventure", hero: this.me!.hero!, config: this.lobby.config, ...(saved ? { roster: this.roster } : {}) })
             return
         }
         this.restart()
@@ -214,6 +290,10 @@ export class AdventureSession {
     }
     restart() {
         if (this.host) {
+            for (const m of this.lobby.members) {
+                const seat = this.roster.seat(m.hero!)
+                if (m.id !== "host") this.send("ticket", [m.hero, seat.token, this.roster.id], false, m.id)
+            }
             clearTimeout(this.loadingTimeout)
             this.loadingTimeout = setTimeout(() => {
                 this.send("error", messages.ice)
@@ -223,12 +303,13 @@ export class AdventureSession {
             this.started = false
             this.suspended = false
             this.lobby.attempt = nonce()
+            this.lobby.actors = this.lobby.members.map(({ id, slot, hero }) => ({ id, slot, hero }))
             this.send("start", this.lobby)
         }
     }
     private enter() {
         this.active = true
-        this.launch({ kind: "adventure", hero: this.me!.hero!, config: this.lobby.config, session: this })
+        this.launch({ kind: "adventure", hero: this.me!.hero!, config: this.lobby.config, session: this, roster: this.roster })
     }
     spawned(hash: string) {
         this.loaded.set(this.id, hash)
@@ -249,6 +330,7 @@ export class AdventureSession {
             return
         }
         for (const m of this.lobby.members) {
+            if (!m.online) continue
             const remote = this.loaded.get(m.id)
             if (!remote) return
             if (remote !== hash) {
@@ -271,6 +353,7 @@ export class AdventureSession {
         if (this.active) this.exit(message)
         else {
             this.lobby = new AdventureLobby()
+            this.roster = new AdventureRoster()
             this.changed()
         }
     }

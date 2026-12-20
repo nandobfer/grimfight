@@ -28,6 +28,7 @@ export type PartyView = {
     shared: boolean
     traits: ReturnType<typeof synergies>
 }
+import { heroFactor } from "../Expedition/AdventureBalance"
 export class AdventureParty {
     readonly recruitment = new AdventureRecruitment()
     readonly npc = new Map<number, { unit: Character; ai: AdventureCompanion; owner: string }>()
@@ -74,13 +75,15 @@ export class AdventureParty {
     }
     private rollOffer(name?: Companion) {
         this.recruitment.set(
-            this.eligible(name) ? name : draw(
-                    this.config,
-                    this.names,
-                    [...this.npc.values()].map((n) => n.unit.name),
-                    memberships,
-                    this.roll++,
-                ),
+            this.eligible(name)
+                ? name
+                : draw(
+                      this.config,
+                      this.names,
+                      [...this.npc.values()].map((n) => n.unit.name),
+                      memberships,
+                      this.roll++,
+                  ),
         )
         this.lastOffer = this.recruitment.offer
         this.recruit.set(this.recruitment.offer)
@@ -111,18 +114,26 @@ export class AdventureParty {
         }
         return ok
     }
-    private join(name: Companion, owner: string, replace?: string, remote?: Member) {
-        const serial = remote?.serial ?? ++this.serial
+    restore(members: Pick<Member, "name" | "owner" | "serial">[]) {
+        for (const m of members) if (!this.join(m.name, m.owner, undefined, undefined, m.serial)) throw Error("Entrada ocupada")
+        if (members.length) this.rollOffer()
+        this.recompose()
+    }
+    private join(name: Companion, owner: string, replace?: string, remote?: Member, saved?: number) {
+        const serial = remote?.serial ?? saved ?? ++this.serial
+        this.serial = Math.max(this.serial, serial)
         const unit = CharacterRegistry.create(name, this.game, `npc:${serial}`)
         const level = remote?.level ?? this.people[0].unit.level - 1
-        unit.levelUpTo(level)
+        unit.setAdventureLevel(level, heroFactor(level))
         unit.refreshStats()
         if (!unit.baseMaxMana) unit.manaLocked = true
         const e = bodyExtentsOf(unit)
         if (remote) unit.teleportTo(remote.x, remote.y)
         else {
             const around =
-                this.preview && !this.nearby(this.people.find((p) => p.encounter.playerId === owner)!.unit) ? this.people[0].unit : this.recruit
+                saved || (this.preview && !this.nearby(this.people.find((p) => p.encounter.playerId === owner)!.unit))
+                    ? this.people[0].unit
+                    : this.recruit
             let found = false
             for (let i = 0; i < 33; i++) {
                 const r = Math.ceil(i / 8) * tile * 0.75,
@@ -222,7 +233,6 @@ export class AdventureParty {
         if (
             !Number.isSafeInteger(f.level) ||
             f.level < 2 ||
-            f.level > 1000 ||
             f.members.length + this.humans.length > capacity ||
             new Set(f.members.map((m) => m?.serial)).size !== f.members.length
         )
@@ -308,6 +318,12 @@ export class AdventureParty {
         }
     }
     view?: PartyView
+    prepareGroup() {
+        for (let i = this.npc.size; i < capacity - this.humans.length; i++)
+            this.join(companions[i % companions.length], this.people[0].encounter.playerId, undefined, undefined, this.serial + 1)
+        this.recompose()
+        this.economy.changed(true)
+    }
     private configure = (action: string) => {
         if (this.game.state !== "fighting" || this.session?.suspended || this.people[0].encounter.phase !== "playing") return
         const owner = this.people[0].encounter.playerId
@@ -330,7 +346,7 @@ export class AdventureParty {
                 const at = (offset: number) => ({ x: d.x + d.width / 2 + sign * dx * offset, y: d.y + d.height / 2 + sign * dy * offset })
                 const target = at(1.5 * tile)
                 const slots = all.map((_, i) => at(-tile * (1.5 + i * 0.65)))
-                const guard = this.game.enemyTeam.getChildren().find(u => u.active && this.nav.clear(target, target, bodyExtentsOf(u)))
+                const guard = this.game.enemyTeam.getChildren().find((u) => u.active && this.nav.clear(target, target, bodyExtentsOf(u)))
                 if (!guard || !all.every((u, i) => this.nav.clear(slots[i], slots[i], bodyExtentsOf(u)))) return
                 all.forEach((u, i) => {
                     if (u.active) u.teleportTo(slots[i].x, slots[i].y)

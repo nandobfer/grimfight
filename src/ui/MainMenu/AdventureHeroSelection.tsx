@@ -1,3 +1,5 @@
+import { AdventurePersistence } from "../../game/systems/Adventure/Expedition/AdventurePersistence"
+import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
 import { useEffect, useReducer, useState } from "react"
 import { Button, Stack, Typography, TextField } from "@mui/material"
 import { CharacterRegistry } from "../../game/creature/CharacterRegistry"
@@ -10,27 +12,57 @@ import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 const style = { maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
-    const [s] = useState(() => new AdventureSession(start))
-    const preview = new URLSearchParams(location.search).get('preview')==='party'
-    useEffect(()=>{
-        if(preview && new URLSearchParams(location.search).has('shared'))s.lobby.shared=true
-    },[preview,s])
+    const [checkpoint, setCheckpoint] = useState(() => {
+        try {
+            return new AdventurePersistence(ItemRegistry).read()
+        } catch {
+            return "invalid" as const
+        }
+    })
+    const [s] = useState(() => new AdventureSession(start, () => {
+        try {
+            const current = new AdventurePersistence(ItemRegistry).read()
+            setCheckpoint(current)
+            return current
+        } catch {
+            setCheckpoint("invalid")
+        }
+    }))
+    function begin() {
+        if (checkpoint && !s.roster.saved) {
+            if (!confirm("Nova aventura apagará a expedição anterior. Continuar?")) return
+            try {
+                new AdventurePersistence(ItemRegistry).discard(checkpoint)
+                setCheckpoint(undefined)
+            } catch {
+                return alert("O checkpoint mudou ou o armazenamento está indisponível. Reabra a Aventura.")
+            }
+        }
+        s.start()
+    }
+    const preview = new URLSearchParams(location.search).get("preview") === "party"
+    useEffect(() => {
+        if (preview && new URLSearchParams(location.search).has("shared")) s.lobby.shared = true
+    }, [preview, s])
     const [, refresh] = useReducer((n) => n + 1, 0)
     const [code, setCode] = useState("")
     const [copy, setCopy] = useState("")
-    const [online,setOnline] = useState(navigator.onLine)
-    useEffect(()=>{
-        const update=()=>setOnline(navigator.onLine)
-        window.addEventListener('online',update)
-        window.addEventListener('offline',update)
-        return ()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)}
-    },[])
+    const [online, setOnline] = useState(navigator.onLine)
+    useEffect(() => {
+        const update = () => setOnline(navigator.onLine)
+        window.addEventListener("online", update)
+        window.addEventListener("offline", update)
+        return () => {
+            window.removeEventListener("online", update)
+            window.removeEventListener("offline", update)
+        }
+    }, [])
     useEffect(() => {
         let cancelled = false
         s.changed = refresh
         queueMicrotask(() => {
             if (!cancelled && location.hash.startsWith("#aventura=")) {
-                const invite=location.hash.slice(10)
+                const invite = location.hash.slice(10)
                 setCode(invite)
                 if (navigator.onLine) s.connect(invite)
                 history.replaceState(null, "", location.pathname + location.search)
@@ -54,10 +86,54 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         }
     }
     return (
-        <Stack spacing={1.25} alignItems="center" textAlign="center" width="100%" sx={{'& > .MuiStack-root':{flexWrap:'wrap',justifyContent:'center',rowGap:1},'& button[aria-pressed]':{minWidth:140},overflowWrap:'anywhere'}}>
+        <Stack
+            spacing={1.25}
+            alignItems="center"
+            textAlign="center"
+            width="100%"
+            sx={{
+                "& > .MuiStack-root": { flexWrap: "wrap", justifyContent: "center", rowGap: 1 },
+                "& button[aria-pressed]": { minWidth: 140 },
+                overflowWrap: "anywhere",
+            }}
+        >
             <Typography variant="h5">Aventura · Escolha seu herói</Typography>
-            {preview&&s.host&&<Button variant={l.shared?'contained':'outlined'} onClick={()=>{l.shared=!l.shared;s.configure(l.config.size,l.seed)}}>Prévia · Humanos com trait comum</Button>}
-            {l.shared&&<small>Prévia cooperativa: J1 Laherce, J2 Vania e J3 Megumin ao iniciar.</small>}
+            {s.host &&
+                checkpoint &&
+                !s.code &&
+                (checkpoint === "invalid" ? (
+                    <strong>Expedição incompatível ou armazenamento indisponível.</strong>
+                ) : (
+                    <Stack>
+                        <strong>
+                            Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor}
+                        </strong>
+                        <small>
+                            Dark Dungeon · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
+                            {[...checkpoint.seats.map((p) => p.hero), ...checkpoint.members.map((m) => m.name)].join(" · ")}
+                        </small>
+                        <Stack direction="row">
+                            <Button disabled={s.busy} onClick={() => s.resume(checkpoint, true)}>
+                                Continuar sozinho
+                            </Button>
+                            <Button disabled={!online || s.busy} onClick={() => s.resume(checkpoint, false)}>
+                                Reunir grupo
+                            </Button>
+                        </Stack>
+                    </Stack>
+                ))}
+            {preview && s.host && (
+                <Button
+                    variant={l.shared ? "contained" : "outlined"}
+                    onClick={() => {
+                        l.shared = !l.shared
+                        s.configure(l.config.size, l.seed)
+                    }}
+                >
+                    Prévia · Humanos com trait comum
+                </Button>
+            )}
+            {l.shared && <small>Prévia cooperativa: J1 Laherce, J2 Vania e J3 Megumin ao iniciar.</small>}
             <Stack direction="row" alignItems="center" spacing={1}>
                 <img src="/assets/arenas/previews/dark-dungeon/classic.webp" width={76} alt="" />
                 <strong>Dark Dungeon</strong>
@@ -161,8 +237,8 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
             <Stack direction="row" spacing={2}>
                 <Button onClick={back}>Voltar</Button>
                 {s.host ? (
-                    <Button variant="contained" disabled={!l.canStart || s.busy} onClick={() => s.start()}>
-                        Iniciar aventura
+                    <Button variant="contained" disabled={!l.canStart || s.busy} onClick={begin}>
+                        {checkpoint && !s.roster.saved ? "Nova aventura" : "Iniciar aventura"}
                     </Button>
                 ) : (
                     <Button variant="contained" disabled={!chosen || s.busy} onClick={() => s.ready()}>

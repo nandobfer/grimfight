@@ -14,6 +14,9 @@ export class AdventureLoot {
         readonly config: Config,
         readonly catalog: Catalog,
     ) {}
+    king() {
+        return stream(this.config, "king").pick(this.catalog.completed())
+    }
     roll(source: Source, id: string) {
         const rule = economy[source],
             rng = stream(this.config, "loot:" + id)

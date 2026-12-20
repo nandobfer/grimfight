@@ -752,6 +752,21 @@
       }
     },
     {
+      "creature": "skeleton_king",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/skeleton_king-rig.png",
+        "page": "940x291x4",
+        "rgbaBytes": 1094160,
+        "rgbaKiB": 1068.5,
+        "fileBytes": 357173,
+        "pngBytes": 308583,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 107
+      }
+    },
+    {
       "creature": "armored_skeleton",
       "kind": "monster",
       "after": {

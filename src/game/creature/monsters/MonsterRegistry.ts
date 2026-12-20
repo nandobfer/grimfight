@@ -6,6 +6,7 @@ import { Skeleton } from "./Skeleton"
 import { Zombie } from "./Zombie"
 import { Demonic } from "./Demonic"
 import { StatsLike } from "../../tools/ChallengeRating"
+import {SkeletonKing} from './SkeletonKing'
 import { ArmoredSkeleton } from "./ArmoredSkeleton"
 import { SkeletonArcher } from "./SkeletonArcher"
 import { SkeletonAssassin } from "./SkeletonAssassin"
@@ -48,6 +49,7 @@ export class MonsterRegistry {
         return [...this.definitionRegistry.values()]
     }
 
+    static towerDefinitions(){return this.definitions().filter(d=>d.name!=='skeleton_king')}
     static normalDefinitions(): MonsterDefinition[] {
         return this.definitions().filter((definition) => definition.normal)
     }
@@ -62,8 +64,8 @@ export class MonsterRegistry {
         for (const definition of this.definitionRegistry.values()) definition.invalidateChallengeRating()
     }
 
-    static preloadVisuals(scene: Phaser.Scene): void {
-        CreatureVisualRegistry.preload(this.names(), scene)
+    static preloadVisuals(scene: Phaser.Scene, adventure=true): void {
+        CreatureVisualRegistry.preload(adventure?this.names():this.towerDefinitions().map(d=>d.name), scene)
     }
 
     static create(name: string, scene: Game): Monster {
@@ -94,6 +96,7 @@ MonsterRegistry.register("skeleton", Skeleton)
 MonsterRegistry.register("slime", Slime)
 MonsterRegistry.register("zombie", Zombie)
 MonsterRegistry.register("demonic", Demonic)
+MonsterRegistry.register('skeleton_king',SkeletonKing,false)
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)
 MonsterRegistry.register("skeleton_archer", SkeletonArcher)
 MonsterRegistry.register("skeleton_assassin", SkeletonAssassin)
