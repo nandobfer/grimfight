@@ -26,6 +26,9 @@ it.skipIf(!origin)("D7 signs only the room and own pair; expires on close", asyn
     expect(host.prefix).toMatch(/^private-grim-/)
     const args = { socket: "123.456", id: guest.id, token: guest.token, channel: guest.prefix + "-" + guest.id }
     expect((await request("auth", args)).status).toBe(200)
+    expect((await request("ice", args)).status).toBe(200)
+    expect((await request("ice", { ...args, id: "host" })).status).toBe(403)
+    expect((await request("ice", { ...args, token: "" })).status).toBe(403)
     for (const bad of [
         { id: "host" },
         { channel: "private-other" },
@@ -37,6 +40,7 @@ it.skipIf(!origin)("D7 signs only the room and own pair; expires on close", asyn
     expect((await request("close", args)).status).toBe(400)
     expect((await request("close", { id: host.id, token: host.token })).status).toBe(204)
     expect((await request("auth", args)).status).toBe(404)
+    expect((await request("ice", args)).status).toBe(404)
 })
 it.skipIf(!offline)("D7 serves the game without credentials", async () => {
     expect((await fetch(offline!)).status).toBe(200)

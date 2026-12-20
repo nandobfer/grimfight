@@ -101,6 +101,22 @@ it("replays only pending commands without crossing closed geometry", () => {
     expect(p.reconcile(start, body, 1, body, [{ ...body, x: 6 }]).x).toBe(0)
     expect(p.reconcile(start, body, 2, body, [])).toEqual(start)
 })
+it("keeps predicted visibility transient and invalidates cached exploration on recovery", () => {
+    const map = new DungeonLayout(40, 20, 1)
+    map.carve(1, 1, 38, 18)
+    const sight = new DungeonVisibility(new DungeonGeometry(map), false)
+    sight.update(world({ x: 31, y: 8 }))
+    expect(sight.floorView.some(Boolean)).toBe(true)
+    sight.update(world({ x: 4, y: 8 }))
+    expect(sight.explored.some(Boolean)).toBe(false)
+    expect(sight.floorMemory.some(Boolean)).toBe(false)
+    sight.explored[351] = 1
+    sight.floorMemory.fill(-1)
+    sight.clearMemory()
+    expect(sight.changes).toContain(351)
+    expect(sight.explored.some(Boolean)).toBe(false)
+    expect(sight.floorMemory.some(Boolean)).toBe(false)
+})
 it("D6 composes distant light sources, preserves partial memory and removes dead sight", () => {
     const map = new DungeonLayout(40, 20, 1)
     map.carve(1, 1, 38, 18)

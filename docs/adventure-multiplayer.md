@@ -20,7 +20,7 @@ Nenhuma dessas opções usa prefixo `VITE_`. Para desenvolver com o assinador de
 
 ## Contrato de rede
 
-O nginx restringe `POST /adventure/signal` por origem, tamanho e frequência. A sala vive em memória no nginx por até seis horas ou até o encerramento explícito. Criar e ingressar retornam credenciais de escopo limitado. O assinador aceita apenas o canal da sala e o canal individual autorizado. As credenciais TURN duram uma hora. Reiniciar o container pode invalidar convites e recuperação; conexões P2P já negociadas continuam independentes da sinalização.
+O nginx restringe `POST /adventure/signal` por origem, tamanho e frequência. A sala vive em memória no nginx por até seis horas ou até o encerramento explícito. Criar e ingressar retornam credenciais de escopo limitado. O assinador aceita apenas o canal da sala e o canal individual autorizado. Com TURN configurado, os dois participantes renovam as credenciais pela operação `ice` antes de cada negociação, usando a autorização da própria sala e participante. A validade é de até uma hora, limitada ao prazo da sala. Reiniciar o container pode invalidar convites e recuperação; conexões P2P já negociadas continuam independentes da sinalização.
 
 O anfitrião usa uma conexão por convidado. O canal `control` ordenado entrega lobby, carregamento, interações, eventos e recuperação. `state` descarta atualizações antigas. A configuração e a identidade da planta são verificadas antes da liberação da simulação. O anfitrião decide alvos, colisões, recursos, efeitos e resultado. O convidado antecipa seu movimento e reconcilia com a sequência confirmada. A sessão não usa `localStorage`.
 

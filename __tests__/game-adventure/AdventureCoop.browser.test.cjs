@@ -163,6 +163,37 @@ test("independent party, authoritative movement, recovery, death and restart", {
         for (const p of [a, b]) await p.waitForFunction((i) => s.geometry.doors[i].open, door)
         mark("combat")
         await a.evaluate(require("./positionFoes.cjs"))
+        const target = await a.evaluate(() => {
+            window.hits = new Set()
+            const victim = foes[0]
+            for (const attacker of [h, remote]) {
+                attacker.on("dealt-damage", (u, damage) => {
+                    if (u === victim && damage > 0) hits.add(attacker)
+                })
+                attacker.on("kill", (u) => {
+                    if (u === victim) hits.add(attacker)
+                })
+            }
+            return { index: s.replication.actors.indexOf(victim), hp: victim.health, name: victim.name }
+        })
+        await b.evaluate(({ index, name }) => {
+            window.victim = s.replication.actors[index]
+            if (victim.name !== name) throw Error("Different target")
+            const combat = s.replication.combat,
+                receive = combat.receive.bind(combat)
+            combat.receive = (e) => {
+                receive(e)
+                if (e.index !== index || e.action !== "impact" || e.value <= 0) return
+                if (
+                    victim.visible &&
+                    s.children.list.some(
+                        (o) =>
+                            o.visible && o.front?.text === String(Math.round(e.value)) && Math.abs(o.x - victim.x) <= 2 && o.y === victim.y - 54,
+                    )
+                )
+                    window.feedback = true
+            }
+        }, target)
         await a.evaluate(() => {
             h.teleportTo(startPoint.x, startPoint.y)
             remote.teleportTo(h.x - 64, h.y)
@@ -170,15 +201,41 @@ test("independent party, authoritative movement, recovery, death and restart", {
         })
         await b.waitForTimeout(600)
         await Promise.all([a, b].map((p) => p.mouse.move(860, 390)))
+        await Promise.all(
+            [a, b].map((p) =>
+                p.waitForFunction(
+                    ({ hp, index }) => {
+                        const u = s.replication.actors[index]
+                        return u.active && u.health > 0 && u.health < hp
+                    },
+                    target,
+                    { timeout: 10000 },
+                ),
+            ),
+        )
         await a.waitForFunction(() => !foes[0].active, null, { timeout: 20000 })
-        await b.waitForTimeout(900)
+        assert.equal(await a.evaluate(() => hits.size), 2)
+        const hp = await a.evaluate(() => foes[0].health)
+        await b.waitForFunction((hp) => window.feedback && !victim.active && victim.health === hp, hp, { timeout: 5000 })
         mark("menu")
     }
     await b.keyboard.press("Escape")
     await b.getByText("Continuar", { exact: true }).waitFor()
     await click(b, /Continuar/i)
+    const absent = process.env.SCENARIOS && players[2]
+    if (absent) {
+        await absent.evaluate(() => {
+            const net = s.session.net
+            window.retry = net.knock.bind(net)
+            net.knock = () => {}
+            net.links.get("host").channels.get("state").close()
+        })
+        await wait(a, () => !s.session.lobby.members[2].online)
+    }
     const start = Date.now()
     await b.evaluate(() => {
+        window.unknown = s.sight.explored.findIndex((x) => !x)
+        s.sight.explored[unknown] = 1
         const link = s.session.net.links.get("host")
         link.channels.get("state").close()
     })
@@ -190,7 +247,36 @@ test("independent party, authoritative movement, recovery, death and restart", {
             u.die()
         })
     }
-    await wait(b, () => !s.session.deadline && s.session.net.links.get("host")?.opened)
+    await b
+        .waitForFunction(() => !s.session.deadline && s.replication.ready && !s.sight.explored[unknown], null, { timeout: 15000 })
+        .catch(async (error) => {
+            for (const p of [a, b])
+                t.diagnostic(
+                    JSON.stringify(
+                        await p.evaluate(() => ({
+                            online: s.session.lobby.members.map((m) => m.online),
+                            loaded: s.session.loaded.size,
+                            ready: s.replication.ready,
+                            waiting: !!s.session.deadline,
+                            cell: window.unknown,
+                            explored: s.sight.explored[window.unknown],
+                            tick: s.replication.frames.latest,
+                        })),
+                    ),
+                )
+            throw error
+        })
+    if (absent) {
+        const x = await a.evaluate(() => remote.x)
+        await b.keyboard.down("a")
+        await a.waitForFunction((x) => remote.x < x - 12 && !s.session.lobby.members[2].online, x, { timeout: 5000 })
+        await b.keyboard.up("a")
+        await absent.evaluate(() => {
+            s.session.net.knock = retry
+            retry()
+        })
+        await wait(absent, () => s.replication.ready && !s.session.deadline)
+    }
     if (process.env.PROFILE) await wait(b, () => !h.active && s.focus !== h)
     t.diagnostic(`reconnected ${Date.now() - start}ms`)
     await a.evaluate(() => {
@@ -207,9 +293,24 @@ test("independent party, authoritative movement, recovery, death and restart", {
             delete document.hidden
         })
         await wait(b, () => s.session.suspended)
-        await b.waitForTimeout(1200)
+        await b.evaluate(() => {
+            const receive = s.session.onPacket
+            let resume
+            s.session.onPacket = (id, msg, fast) => {
+                if (msg.kind === "frame" && !fast && !msg.data.halt) {
+                    resume = msg
+                    return
+                }
+                receive(id, msg, fast)
+                if (resume && fast && msg.kind === "frame" && msg.data.seq > resume.data.seq) {
+                    s.session.onPacket = receive
+                    receive(id, resume, false)
+                    window.overtaken = s.replication.frames.latest === msg.data.seq
+                }
+            }
+        })
         await click(a, /Continuar/i)
-        await wait(b, () => !s.session.suspended)
+        await b.waitForFunction(() => window.overtaken && !s.session.suspended && !s.scene.isPaused(), null, { timeout: 5000 })
         await b.waitForTimeout(1200)
     }
     await a.evaluate(() => {

@@ -32,14 +32,17 @@ function handle(r) {
     const expiry = rooms.get(b.room)
     if (!expiry || Number(expiry) <= now) return r.return(404)
     const ticket = (id) => mac(secret, prefix + ":" + id + ":" + expiry)
-    if (b.op === "create" || b.op === "join") {
-        const id = b.op === "create" ? "host" : mac(secret, r.variables.request_id).slice(0, 24)
+    const issuing = b.op === "create" || b.op === "join"
+    if (!issuing && (typeof b.id !== "string" || !/^(host|[a-f0-9]{24})$/.test(b.id) || b.token !== ticket(b.id))) return r.return(403)
+    if (issuing || b.op === "ice") {
+        const id = !issuing ? b.id : b.op === "create" ? "host" : mac(secret, r.variables.request_id).slice(0, 24)
         const iceServers = []
         if (env.ADVENTURE_STUN_URLS) iceServers.push({ urls: env.ADVENTURE_STUN_URLS.split(",") })
         if (env.ADVENTURE_TURN_SECRET && env.ADVENTURE_TURN_URLS) {
-            const username = now + 3600 + ":" + b.room + ":" + id
+            const username = Math.min(now + 3600, Number(expiry)) + ":" + b.room + ":" + id
             iceServers.push({ urls: env.ADVENTURE_TURN_URLS.split(","), username, credential: mac(env.ADVENTURE_TURN_SECRET, username, "sha1") })
         }
+        if (!issuing) return r.return(200, JSON.stringify({ iceServers }))
         return r.return(
             200,
             JSON.stringify({
@@ -52,7 +55,6 @@ function handle(r) {
             }),
         )
     }
-    if (typeof b.id !== "string" || !/^(host|[a-f0-9]{24})$/.test(b.id) || b.token !== ticket(b.id)) return r.return(403)
     if (b.op === "close" && b.id === "host") {
         rooms.delete(b.room)
         return r.return(204)

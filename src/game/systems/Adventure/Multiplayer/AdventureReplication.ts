@@ -42,6 +42,7 @@ export class AdventureReplication {
     private observed = new Set<Creature>()
     private tick = 0
     private frames = new Sequence()
+    private transitions = new Sequence()
     private prediction = new AdventurePrediction()
     private blocked = false
     private sent = 0
@@ -127,10 +128,11 @@ export class AdventureReplication {
             s = this.session
         if (s.host) {
             if (id === "host" && kind === "sync") {
+                const to = typeof data === "string" ? data : undefined
                 this.ready = true
-                this.memory(true)
-                this.snapshot(true)
-                if (!s.suspended && !this.ended) this.resume()
+                this.memory(true, to)
+                this.snapshot(true, to)
+                if (!to && !s.suspended && !this.ended) this.resume()
                 return
             }
             if (!this.ready || this.ended || s.suspended) return
@@ -148,7 +150,8 @@ export class AdventureReplication {
             return
         }
         if (kind === "start") return this.restart()
-        if (kind === "memory" && Array.isArray(data)) {
+        if (kind === "reset-memory" && !fast) return this.sight.clearMemory()
+        if (kind === "memory" && !fast && Array.isArray(data)) {
             for (const a of data) {
                 if (!Array.isArray(a) || a.length !== fogSize + 1 || !Number.isInteger(a[0]) || a[0] < 0 || a[0] >= this.sight.explored.length)
                     continue
@@ -163,23 +166,24 @@ export class AdventureReplication {
         if (kind === "combat" && this.ready && !fast) this.combat.receive(data)
         if (kind === "frame") this.apply(data as Frame, fast)
     }
-    private memory(full: boolean) {
+    private memory(full: boolean, to?: string) {
         const rows: number[][] = []
         const { explored, floorMemory } = this.sight
         const add = (k: number) => {
             rows.push([k, ...floorMemory.subarray(k * fogSize, (k + 1) * fogSize)])
             if (rows.length === 64) {
-                this.session.send("memory", rows)
+                this.session.send("memory", rows, false, to)
                 rows.length = 0
             }
         }
         if (full) {
+            this.session.send("reset-memory", null, false, to)
             for (let i = 0; i < explored.length; i++) if (explored[i]) add(i)
         } else for (const i of this.dirty) add(i)
-        if (rows.length) this.session.send("memory", rows)
-        this.dirty.clear()
+        if (rows.length) this.session.send("memory", rows, false, to)
+        if (!to) this.dirty.clear()
     }
-    private snapshot(full: boolean) {
+    private snapshot(full: boolean, to?: string) {
         const actors: Actor[] = [],
             shots = this.combat.capture()
         this.actors.forEach((u, i) => {
@@ -209,7 +213,7 @@ export class AdventureReplication {
             halt: this.session.suspended,
             full,
         }
-        this.session.send("frame", frame, !full)
+        this.session.send("frame", frame, !full, to)
     }
     private apply(f: Frame, fast: boolean) {
         if (
@@ -220,9 +224,20 @@ export class AdventureReplication {
             !Array.isArray(f.shots) ||
             !Array.isArray(f.doors) ||
             f.doors.length !== this.sight.geo.doors.length ||
-            !this.frames.accept(f.seq)
+            (f.full && (typeof f.halt !== "boolean" || typeof f.end !== "boolean" || !this.transitions.accept(f.seq)))
         )
             return
+        // A state packet can overtake control. Never rewind movement to apply a transition.
+        if (this.frames.accept(f.seq)) this.applyWorld(f)
+        if (f.full) {
+            this.ready = true
+            this.session.suspended = f.halt
+            if (f.end) this.defeat()
+            else if (f.halt) this.pause()
+            else this.resume()
+        }
+    }
+    private applyWorld(f: Frame) {
         const geo = this.sight.geo
         geo.applyDoors(f.doors, this.release)
         this.observed.clear()
@@ -271,13 +286,6 @@ export class AdventureReplication {
             } else this.targets.set(u, { x, y })
         }
         this.combat.apply(f.shots)
-        if (f.full) {
-            this.ready = true
-            this.session.suspended = f.halt
-            if (f.end) this.defeat()
-            else if (f.halt) this.pause()
-            else this.resume()
-        }
     }
     before(delta: number) {
         const { session: s, game: g } = this,

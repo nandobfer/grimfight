@@ -47,15 +47,16 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
         }
     }, [])
 
+    const starting = useRef(false)
     useEffect(() => {
         if (!props.isLoading) {
+            starting.current = false
             setProgress(0)
         }
     }, [props.isLoading])
 
     const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes || location.hash.startsWith('#aventura=') ? 'heroes' : 'menu')
     const [size, setSize] = useState(classic.id)
-    const starting = useRef(false)
     const launch = (request: Launch) => {
         if (starting.current || props.isLoading) return
         starting.current = true

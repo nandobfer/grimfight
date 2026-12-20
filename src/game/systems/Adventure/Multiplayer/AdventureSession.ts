@@ -20,6 +20,7 @@ export class AdventureSession {
     private loadingTimeout?: ReturnType<typeof setTimeout>
     private retry?: ReturnType<typeof setInterval>
     private loaded = new Map<string, string>()
+    private started = false
     private accepted = false
     constructor(private launch: (request: Launch) => void) {}
     get host() {
@@ -178,7 +179,7 @@ export class AdventureSession {
             }
             if (kind === "loaded" && attempt && !this.loaded.has(id) && typeof data === "string" && /^-?\d{1,11}$/.test(data)) {
                 this.loaded.set(id, data)
-                this.checkLoaded()
+                this.checkLoaded(id)
                 return
             }
         }
@@ -218,6 +219,7 @@ export class AdventureSession {
                 this.stop(messages.ice)
             }, 90000)
             this.loaded.clear()
+            this.started = false
             this.suspended = false
             this.lobby.attempt = nonce()
             this.send("start", this.lobby)
@@ -232,9 +234,19 @@ export class AdventureSession {
         if (this.host) this.checkLoaded()
         else this.send("loaded", hash)
     }
-    private checkLoaded() {
+    private checkLoaded(returning?: string) {
         const hash = this.loaded.get("host")
         if (!hash || !this.host) return
+        if (this.started) {
+            if (!returning) return
+            if (this.loaded.get(returning) !== hash) {
+                this.send("error", messages.version, false, returning)
+                this.remove(returning, true)
+                return
+            }
+            this.onPacket("host", { kind: "sync", data: returning, attempt: this.lobby.attempt, room: this.code, v: "" }, false)
+            return
+        }
         for (const m of this.lobby.members) {
             const remote = this.loaded.get(m.id)
             if (!remote) return
@@ -245,6 +257,7 @@ export class AdventureSession {
             }
         }
         clearTimeout(this.loadingTimeout)
+        this.started = true
         this.onPacket("host", { kind: "sync", attempt: this.lobby.attempt, room: this.code, v: "" }, false)
     }
     private stop(message: string) {

@@ -111,7 +111,7 @@ export class AdventureScene extends Game {
         })
         this.geometry = new DungeonGeometry(map)
         this.nav = new DungeonNavigation(this.geometry)
-        this.sight = new DungeonVisibility(this.geometry)
+        this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()

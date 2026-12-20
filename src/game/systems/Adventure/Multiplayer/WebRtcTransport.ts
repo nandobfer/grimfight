@@ -204,7 +204,18 @@ export class WebRtcTransport {
                 this.release(id)
                 return
             }
-            const link = this.link(id, m.epoch)
+            this.pending.add(id)
+            let servers: RTCIceServer[]
+            try {
+                servers = await this.servers()
+            } catch {
+                this.release(id)
+                return
+            } finally {
+                this.pending.delete(id)
+            }
+            if (this.subscriptions.get(id) !== c || !c.subscribed) return
+            const link = this.link(id, m.epoch, servers)
             try {
                 const sdp = await description(link.pc, true)
                 if (this.links.get(id) === link && c.subscribed) c.trigger(event, { ...base, sdp })
@@ -246,7 +257,15 @@ export class WebRtcTransport {
         clearTimeout(this.timer)
         if (m.error) return this.hooks.error(Object.values(messages).includes(m.error) ? m.error : messages.ice)
         if (m.sdp?.type !== "offer") return this.hooks.error(messages.version)
-        const link = this.link("host", m.epoch)
+        let servers: RTCIceServer[]
+        try {
+            servers = await this.servers()
+        } catch {
+            if (!this.abort.signal.aborted) this.hooks.error(messages.offline)
+            return
+        }
+        if (this.abort.signal.aborted || m.epoch !== this.epoch || this.links.has("host")) return
+        const link = this.link("host", m.epoch, servers)
         try {
             await link.pc.setRemoteDescription(m.sdp)
             const sdp = await description(link.pc, false)
@@ -255,10 +274,16 @@ export class WebRtcTransport {
             this.fail("host", link)
         }
     }
-    private link(id: string, epoch: string) {
+    private async servers(): Promise<RTCIceServer[]> {
+        const { id, token, iceServers } = this.access
+        if (!iceServers.some((s) => s.username)) return iceServers
+        // Each allocation needs a fresh TURN ticket, even for the same participant.
+        return (await this.request({ op: "ice", id, token })).iceServers
+    }
+    private link(id: string, epoch: string, servers: RTCIceServer[]) {
         this.links.get(id)?.close()
         const link: Link = new Link(
-            this.access.iceServers,
+            servers,
             epoch,
             this.host,
             () => this.hooks.open(id),

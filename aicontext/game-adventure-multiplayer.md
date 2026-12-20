@@ -12,4 +12,6 @@ Decisões de 19/12/2026 (GRI-179):
 
 `AdventureSession` sobrevive à troca de tela e ao reinício. `AdventureScene` registra os personagens na equipe sem loja ou fusão. Solo e anfitrião usam a mesma física e os mesmos controladores. O convidado mantém as criaturas no estado de apresentação, recebe os quadros do rig e aplica a posição e os recursos oficiais. `AdventureReplication` usa revisões por tentativa, memória em blocos e eventos de impacto emitidos antes da morte. A predição reavalia deslocamentos pendentes contra a geometria conhecida. Reiniciar descarta sequências, histórico e objetos de apresentação. Sair fecha os canais e cancela as reservas. Não há alteração no formato dos saves.
 
+Após a barreira inicial, cada convidado que retorna confirma a planta individualmente e recebe a reposição integral da memória e do estado, mesmo com outra vaga reservada. A visão predita é transitória; só o anfitrião grava exploração. Pausa e retomada têm controle de sequência independente do movimento. Se a sessão terminar durante o carregamento, o menu libera um novo início.
+
 [Operação](../docs/adventure-multiplayer.md) · [Testes reais](../docs/evidence/gri-179/README.md)

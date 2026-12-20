@@ -52,4 +52,42 @@ test("packaged lobby: real clip, shared settings, readiness and late rejection",
     await a.keyboard.press("Escape")
     await click(a, /Voltar ao menu/i)
     await b.getByText(/O anfitrião encerrou/).waitFor()
+
+    // Hold the new guest in the preloader until the host leaves before game-ready.
+    await a.evaluate(() => {
+        const send = RTCDataChannel.prototype.send
+        RTCDataChannel.prototype.send = function (text) {
+            if (this.label === "control" && text.startsWith("{")) {
+                const packet = JSON.parse(text)
+                if (packet.kind === "start") window.leave = () => send.call(this, JSON.stringify({ ...packet, kind: "leave", data: null }))
+            }
+            return send.call(this, text)
+        }
+    })
+    await click(a, "Jogar")
+    await click(a, "Aventura")
+    await click(a, /Convidar amigos/i)
+    const guest = await open(chromium, "#aventura=" + (await a.getByTestId("room").innerText()))
+    await guest.waitForFunction(() => document.body.innerText.includes("J2"))
+    await click(guest, /Laherce/i)
+    await click(guest, /Estou pronto/i)
+    const blocked = Promise.withResolvers()
+    const release = Promise.withResolvers()
+    const hold = async (route) => {
+        blocked.resolve()
+        await release.promise
+        await route.continue()
+    }
+    await guest.route("**/assets/**", hold)
+    try {
+        await start.click()
+        await blocked.promise
+        await a.evaluate(() => window.leave())
+        await guest.getByText(/O anfitrião encerrou/).waitFor()
+    } finally {
+        await guest.unroute("**/assets/**", hold)
+        release.resolve()
+    }
+    await click(guest, /Iniciar aventura/i)
+    await guest.getByText(/Pausar · Esc/i).waitFor()
 })

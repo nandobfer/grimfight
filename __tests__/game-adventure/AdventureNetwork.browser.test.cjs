@@ -65,7 +65,7 @@ test("Soketi private channels and real RTC data in both directions", { skip: !pr
                 return window.ready
             })
     }
-    for (const p of pages) {
+    async function verify(p) {
         await p
             .waitForFunction(
                 () => {
@@ -93,6 +93,32 @@ test("Soketi private channels and real RTC data in both directions", { skip: !pr
         })
         t.diagnostic(JSON.stringify(result))
         require("node:assert").equal(result[0] === "relay", !!process.env.RELAY)
+    }
+    for (const p of pages) await verify(p)
+    if (process.env.RELAY) {
+        const renewals = pages.map((p) =>
+            p.waitForResponse((r) => r.url().endsWith("/adventure/signal") && r.request().postDataJSON().op === "ice" && r.ok()),
+        )
+        for (const p of pages)
+            await p.evaluate(() => {
+                window.originalId = net.access.id
+                const turn = net.access.iceServers.find((s) => s.username)
+                turn.username = `1:${net.room}:${net.access.id}`
+                turn.credential = "expired"
+                window.received = false
+            })
+        await pages[1].evaluate(() => net.links.get("host").channels.get("state").close())
+        for (const p of pages) await p.waitForFunction(() => window.error === "lost" && !net.links.size)
+        for (const p of pages)
+            await p.evaluate(() => {
+                window.error = undefined
+            })
+        await pages[1].evaluate(() => net.knock())
+        await Promise.all(renewals)
+        for (const p of pages) {
+            await verify(p)
+            require("node:assert").ok(await p.evaluate(() => originalId === net.access.id))
+        }
     }
     const closed = pages[0].waitForResponse((r) => r.url().endsWith("/adventure/signal") && r.status() === 204)
     for (const p of pages) await p.evaluate(() => net.close())

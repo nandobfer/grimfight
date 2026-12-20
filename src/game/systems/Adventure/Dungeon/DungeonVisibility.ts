@@ -25,13 +25,20 @@ export class DungeonVisibility {
     private source = { x: -Infinity, y: -Infinity }
     private geometry = -1
     revision = 0
-    constructor(readonly geo: DungeonGeometry) {
+    constructor(readonly geo: DungeonGeometry, private readonly recordExploration = true) {
         this.visible = new Uint8Array(geo.map.cells.length)
         this.exposedFace = new Uint8Array(this.visible.length)
         this.explored = new Uint8Array(this.visible.length)
         this.floorView = new Int32Array(this.visible.length * fogSize)
         this.floorMemory = new Int32Array(this.floorView.length)
         this.scan = new Int32Array(geo.map.width)
+    }
+    clearMemory() {
+        // Invalidate cached minimap cells even if the new snapshot omits them.
+        for (let i = 0; i < this.explored.length; i++) if (this.explored[i]) this.changes.push(i)
+        this.explored.fill(0)
+        this.floorMemory.fill(0)
+        this.revision++
     }
     sees(a: Point, b: Point) {
         return distance(a, b) <= training.sight && clearLine(a, b, this.geo)
@@ -92,9 +99,9 @@ export class DungeonVisibility {
                 const k = y * width + x
                 visible[k] = 1
                 this.exposedFace[k] |= Number(solid)
-                if (solid && geo.map.cells[k]) this.floorMemory.fill(-1, k * fogSize, (k + 1) * fogSize)
+                if (this.recordExploration && solid && geo.map.cells[k]) this.floorMemory.fill(-1, k * fogSize, (k + 1) * fogSize)
                 current.push(k)
-                if (solid && !this.explored[k]) {
+                if (this.recordExploration && solid && !this.explored[k]) {
                     this.explored[k] = 1
                     changes.push(k)
                 }
@@ -146,6 +153,7 @@ export class DungeonVisibility {
                     added = 0
                 for (let i = k * fogSize; i < (k + 1) * fogSize; i++) {
                     seen |= floorView[i]
+                    if (!this.recordExploration) continue
                     added |= floorView[i] & ~floorMemory[i]
                     floorMemory[i] |= floorView[i]
                 }
