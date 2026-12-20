@@ -28,9 +28,13 @@ export class Archangelstaff extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
         creature.addStatValue("abilityPower", (AP_PERCENT * creature.baseAbilityPower) / 100)
         creature.manaPerSecond += (MANA_REGEN_PERCENT * creature.baseManaPerSecond) / 100
+        if (this.expedition?.preview) {
+            creature.addStatValue("abilityPower", (this.expedition.hits * STACK_PERCENT * creature.baseAbilityPower) / 100)
+            return
+        }
+        const scope = this.modifierScope(creature)
 
         let applied = 0
         scope.bindTo(creature)
@@ -67,8 +71,17 @@ export class Archangelstaff extends Item {
                 const elapsed = now - progress.lastAt
                 progress.lastAt = now
                 if (!creature.active || creature.health <= 0) return
-                progress.aliveMs += elapsed
+                if (
+                    !this.expedition ||
+                    creature.target?.active ||
+                    creature
+                        .getEnemyTeam()
+                        .getChildren()
+                        .some((e) => e.active && e.target === creature)
+                )
+                    progress.aliveMs += elapsed
                 const { ticks } = consumePeriodicTicks(0, progress.aliveMs, INTERVAL_MS)
+                if (this.expedition) this.expedition.hits = ticks
                 const bonus = (ticks * STACK_PERCENT * creature.baseAbilityPower) / 100
                 if (bonus === applied) return
                 creature.addStatValue("abilityPower", bonus - applied)

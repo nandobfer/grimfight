@@ -95,7 +95,7 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
         for (const creature of creatures) {
             creature.destroyUi()
             for (const item of creature.items) {
-                item.sprite.destroy(true)
+                if (!item.expedition) item.sprite.destroy(true)
             }
         }
         super.clear(removeFromScene, destroyChild)

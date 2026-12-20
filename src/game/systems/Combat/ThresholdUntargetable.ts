@@ -10,6 +10,7 @@ type UntargetableEntry = {
     duration: number
     source: string
     triggered: boolean
+    onSpend?:()=>void
 }
 
 type ThresholdCreatureState = {
@@ -97,6 +98,7 @@ function getOrCreateThresholdState(creature: Creature): ThresholdCreatureState {
 
 function triggerThresholdUntargetable(creature: Creature, entry: UntargetableEntry): void {
     entry.triggered = true
+    entry.onSpend?.()
     creature.removeFromEnemyTarget(entry.duration)
     creature.glowTemporarily(0xffffff, 2, Math.min(entry.duration, 600))
 

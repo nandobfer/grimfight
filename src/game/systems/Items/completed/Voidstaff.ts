@@ -18,6 +18,7 @@ export class Voidstaff extends Item {
         creature.attackSpeed += creature.baseAttackSpeed * 0.1
         creature.manaPerSecond += 3
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
         const drainMana = (victim: Creature) => {
@@ -25,7 +26,6 @@ export class Voidstaff extends Item {
             victim.gainMana(-manaToDrain)
             creature.gainMana(manaToDrain)
         }
-
 
         scope.on(creature, "afterAttack", drainMana)
     }

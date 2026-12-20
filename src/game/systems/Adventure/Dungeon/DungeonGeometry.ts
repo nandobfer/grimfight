@@ -52,7 +52,7 @@ export class DungeonGeometry {
             }
         this.doors = map.doors.map((b) => new DungeonDoor(b))
         this.walls.push(...map.doors)
-        this.interaction = new AdventureInteraction(this.doors, this.walls)
+        this.interaction = new AdventureInteraction([...this.doors], this.walls)
         this.index()
     }
     private index() {

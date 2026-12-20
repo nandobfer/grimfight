@@ -21,6 +21,7 @@ export class Spiritvisage extends Item {
         creature.armor += 5
         creature.manaPerSecond += 3
 
+        if (this.expedition?.preview) return
         const factor = creature instanceof Character ? 0.05 : 0.03
 
         const scope = this.modifierScope(creature)
@@ -32,7 +33,7 @@ export class Spiritvisage extends Item {
             creature.heal(creature.maxHealth * factor * multiplier, { healer: creature, source: this.name })
         }
 
-
-        scope.addTimer(this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 1000 }))
+        if (this.expedition) this.periodicRegen(creature, scope, 1000, regenLife)
+        else scope.addTimer(this.scene.time.addEvent({ callback: regenLife, loop: true, delay: 1000 }))
     }
 }

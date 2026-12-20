@@ -1,0 +1,251 @@
+import type { Game } from "../../../scenes/Game"
+import type { Creature } from "../../../creature/Creature"
+import { ItemRegistry } from "../../Items/ItemRegistry"
+import { EventBus } from "../../../tools/EventBus"
+import { Lifetime } from "../../../tools/Lifetime"
+import { AdventureEconomy, type Market, type Panel, type Action, requestValid } from "../Economy/AdventureEconomy"
+import { AdventureEquipment, preview, stats, statKeys, type Progress, type Stats } from "../Economy/AdventureEquipment"
+import { AdventureLoot, type Source } from "../Economy/AdventureLoot"
+import type { Copy, Wallet } from "../Economy/AdventureInventory"
+import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
+import type { Config } from "../Dungeon/DungeonGenerator"
+import { economyLayout } from "../Dungeon/DungeonEconomyLayout"
+import { DungeonEconomyVisuals, DungeonObject } from "../Dungeon/DungeonEconomyVisuals"
+import type { Participant } from "./AdventureReplication"
+import type { AdventureSession } from "./AdventureSession"
+import type { Interactive } from "../AdventureInteraction"
+import type { Point } from "../AdventureTypes"
+
+type Snapshot = {
+    wallet: Wallet
+    market: Market
+    revision: number
+    seq: number
+    epoch: number
+    panel: Panel
+    temporary: Copy[]
+    hits: Progress
+    stats: Stats
+    message?: string
+    full?: boolean
+}
+export type EconomyView = Snapshot & { compare: (item: Copy) => ReturnType<typeof preview> }
+type Request = { floor: number; seq: number; action: Action }
+
+export class AdventureEconomyReplication {
+    readonly world: DungeonEconomyVisuals
+    readonly local: Participant
+    readonly authority?: AdventureEconomy
+    private gear: AdventureEquipment
+    private lifetime = new Lifetime()
+    private sources = new Map<Creature, { source: Source; id: string }>()
+    private counter = 0
+    private sent = new Map<string, Snapshot>()
+    private current?: Snapshot
+    private interval = 0
+    private pending = false
+    get blocked() {
+        return this.pending || this.local.controller.browsing
+    }
+    constructor(
+        game: Game,
+        private party: Participant[],
+        private sight: DungeonVisibility,
+        private config: Config,
+        private clear: () => void,
+        private session?: AdventureSession,
+    ) {
+        this.local = party.find((p) => p.encounter.playerId === (session?.id ?? "local"))!
+        const layout = economyLayout(sight.geo.map, config),
+            loot = new AdventureLoot(config, ItemRegistry)
+        this.world = new DungeonEconomyVisuals(game, sight, layout, (id) => this.submit({ op: "use", id }))
+        this.gear = new AdventureEquipment(loot)
+        if (!session || session.host) {
+            this.authority = new AdventureEconomy(
+                loot,
+                new Map(layout.chests.map((c) => [c.id, c.source])),
+                party.map((p) => p.encounter.playerId),
+            )
+            this.lifetime.on(game.enemyTeam, "died", (u: Creature) => {
+                const source = this.sources.get(u)
+                if (source && this.authority!.reward(source.source, source.id, this.access(u))) this.broadcast()
+            })
+        }
+        this.lifetime.on(EventBus, "adventure-item", this.submit)
+        this.lifetime.on(EventBus, "adventure-query", () => this.publish())
+    }
+    register(u: Creature, id: string, strong: boolean) {
+        this.sources.set(u, { id, source: strong ? "strong" : "common" })
+    }
+    private access(u: Point, key?: string) {
+        return { position: this.world.objects.get(key ?? "") ?? u, near: (id: string) => this.world.nearby(u, id), place: this.world.place }
+    }
+    private publish() {
+        const s = this.current
+        if (s)
+            EventBus.emit("adventure-economy", {
+                ...s,
+                compare: (item: Copy) => preview(this.local.unit, s.wallet.equipped, item, s.hits),
+            } satisfies EconomyView)
+    }
+    private halt(p: Participant, browsing: boolean) {
+        p.controller.browsing = browsing
+        p.encounter.command = undefined
+        p.unit.stopMoving()
+        p.unit.target = undefined
+        if (p === this.local) this.clear()
+    }
+    private apply(s: Snapshot) {
+        if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
+        if (s.full || this.current?.panel !== s.panel || (this.pending && s.seq >= this.counter)) {
+            this.halt(this.local, !!s.panel)
+            this.pending = false
+        }
+        this.local.epoch = s.epoch
+        this.counter = Math.max(this.counter, s.seq)
+        if (!this.authority) {
+            this.world.sync(s.market, s.full)
+            const u = this.local.unit
+            for (const k of statKeys) {
+                if (k === "attackDamage") u.attributes.damage.reset(s.stats[k])
+                else if (k === "abilityPower") u.attributes.power.reset(s.stats[k])
+                else u[k] = s.stats[k]
+            }
+        }
+        const gain = s.wallet.gold - (this.current?.wallet.gold ?? s.wallet.gold)
+        if (!s.full && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
+        this.current = s
+        this.publish()
+    }
+    private send(p: Participant, message?: string, full = false) {
+        const a = this.authority!,
+            id = p.encounter.playerId,
+            wallet = a.players.get(id)
+        if (!wallet || (this.session && !this.session.lobby.find(id)?.online)) return
+        const panel = a.panels.get(id) ?? ""
+        if (!!panel !== p.controller.browsing) {
+            p.epoch++
+            this.halt(p, !!panel)
+        }
+        const snapshot: Snapshot = {
+            wallet,
+            market: a.market,
+            revision: a.revision,
+            seq: a.sequences.get(id) ?? 0,
+            epoch: p.epoch,
+            panel,
+            temporary: this.gear.temporary(wallet.equipped),
+            stats: stats(p.unit),
+            hits: Object.fromEntries([...p.unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
+            message,
+            full,
+        }
+        this.sent.set(id, snapshot)
+        if (p === this.local) this.apply(structuredClone(snapshot))
+        else this.session?.send("economy-state", snapshot, false, id)
+    }
+    sync(to?: string) {
+        for (const p of this.party) if (!to || to === p.encounter.playerId) this.send(p, undefined, true)
+    }
+    private broadcast(actor?: Participant, message?: string) {
+        this.world.sync(this.authority!.market)
+        for (const p of this.party) this.send(p, p === actor ? message : undefined)
+    }
+    private execute(p: Participant, r: Request) {
+        const a = this.authority!,
+            id = p.encounter.playerId,
+            action = r?.action
+        if (
+            !p.unit.active ||
+            p.unit.health <= 0 ||
+            r?.floor !== this.config.floor ||
+            !requestValid(action) ||
+            !Number.isSafeInteger(r.seq) ||
+            !Number.isSafeInteger(r.seq + 1)
+        )
+            return
+        const wallet = a.players.get(id)
+        if (!wallet) return
+        const before = a.revision,
+            rev = a.sequences.get(id) ?? 0
+        if (r.seq <= rev) return this.send(p)
+        if (action.op === "use" && action.id.startsWith("door:")) {
+            const door = this.sight.geo.doors.find((d) => "door:" + d.id === action.id)
+            if (door && !p.controller.browsing && this.sight.geo.interaction.eligible(p.unit, door)) door.activate()
+            a.sequences.set(id, r.seq)
+            return
+        }
+        const message = a.run(id, r.seq, action, this.access(p.unit, action.op === "use" ? action.id : undefined))
+        if (a.revision === before) return this.send(p, message)
+        this.gear.sync(p.unit, wallet.equipped)
+        this.broadcast(p, message)
+    }
+    receive(id: string, kind: string, data: unknown) {
+        if (this.authority) {
+            const p = this.party.find((p) => p.encounter.playerId === id)
+            if (p && kind === "economy" && this.session?.lobby.find(id)?.online) this.execute(p, data as Request)
+        } else if (kind === "economy-state") this.apply(data as Snapshot)
+    }
+    activate = (target: Interactive) => (target instanceof DungeonObject ? target.activate() : this.submit({ op: "use", id: "door:" + target.id }))
+    toggle = () => this.submit({ op: this.blocked ? "close" : "bag", id: "" })
+    submit = (action: Action) => {
+        const p = this.local
+        if (!this.current || this.pending || !p.unit.active || this.session?.deadline || this.session?.suspended || p.encounter.phase !== "playing")
+            return
+        const r = { floor: this.config.floor, seq: ++this.counter, action }
+        if (this.authority) this.execute(p, r)
+        else {
+            if (action.op === "bag" || action.op === "close" || (action.op === "use" && action.id === "shop")) {
+                this.pending = true
+                this.halt(p, true)
+            }
+            this.session?.send("economy", r)
+        }
+    }
+    disconnect(p: Participant, removed = false) {
+        const id = p.encounter.playerId,
+            a = this.authority
+        if (a) {
+            if (removed && a.players.delete(id)) {
+                this.gear.sync(p.unit, [])
+                a.revision++
+            }
+            if (a.panels.delete(id)) p.epoch++
+        }
+        if (p === this.local) {
+            this.pending = false
+            if (this.current) {
+                this.current.panel = ""
+                this.current.message = ""
+                this.publish()
+            }
+        }
+        this.halt(p, false)
+    }
+    tick(delta: number) {
+        const a = this.authority
+        if (!a) return
+        this.interval += delta
+        const check = this.interval >= 150
+        if (check) this.interval = 0
+        for (const p of this.party) {
+            const id = p.encounter.playerId,
+                panel = a.panels.get(id)
+            if (panel && (!p.unit.active || (panel === "shop" && !this.world.nearby(p.unit, "shop")))) {
+                a.panels.delete(id)
+                a.revision++
+                this.send(p, p.unit.active ? "Você está longe do comerciante." : "")
+                continue
+            }
+            const last = this.sent.get(id)
+            if (check && last && p.unit.active && statKeys.some((k) => last.stats[k] !== p.unit[k])) this.send(p)
+        }
+    }
+    dispose() {
+        this.lifetime.dispose()
+        this.world.dispose()
+        this.sources.clear()
+        this.sent.clear()
+        this.current = undefined
+    }
+}

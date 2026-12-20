@@ -29,10 +29,17 @@ export class Sterak extends Item {
         creature.maxHealth += creature.baseMaxHealth * 0.2
         creature.health += creature.baseMaxHealth * 0.2
 
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
-        armHealthThresholdTrigger(scope, creature, STERAK_THRESHOLD, () => {
-            creature.gainShield(creature.maxHealth * STERAK_SHIELD_RATIO, { healer: creature, source: this.name })
-        }, this.battleCharge(creature))
+        armHealthThresholdTrigger(
+            scope,
+            creature,
+            STERAK_THRESHOLD,
+            () => {
+                creature.gainShield(creature.maxHealth * STERAK_SHIELD_RATIO, { healer: creature, source: this.name })
+            },
+            this.battleCharge(creature),
+        )
     }
 }

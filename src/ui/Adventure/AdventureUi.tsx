@@ -5,6 +5,7 @@ import { DungeonInspector } from "./DungeonSettings"
 import { training, type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { useMuiTheme } from "../hooks/useMuiTheme"
+import { AdventureEconomyHud } from './AdventureEconomyHud'
 
 function Meter({ value, max, extra = 0, color }: { value: number; max: number; extra?: number; color: string }) {
     const span = Math.max(max, value + extra, 1)
@@ -44,6 +45,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
             <Paper
                 sx={{
                     position: "fixed",
+                    zIndex: 2,
                     left: 16,
                     top: 16,
                     p: 1.5,
@@ -67,6 +69,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                     </Stack>
                 </Stack>
                 {view.group && <small>{view.group}</small>}
+                {phase==='playing'&&hp>0&&!view.notice&&<AdventureEconomyHud view={view}/>}
                 {view.notice && (
                     <Typography color="warning.light" role="status">
                         {view.notice}

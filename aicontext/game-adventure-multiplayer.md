@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+Extensão A05: [economia](game-adventure-economy.md). O canal confiável transporta pedidos e revisões individuais; cada mudança de bloqueio invalida os comandos anteriores pelo campo `epoch`. A reposição integral inclui a mochila e o mundo econômico. Os limites de vida e mana dos humanos acompanham os quadros de combate.
+
 Decisões de 19/12/2026 (GRI-179):
 
 1. **D1 — Quantos humanos?** De um a três, com heróis exclusivos. O anfitrião arbitra a reserva no `AdventureLobby`. Mudanças de escala ou seed invalidam confirmações; trocar o próprio herói exige nova prontidão.

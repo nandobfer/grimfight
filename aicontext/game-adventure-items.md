@@ -1,0 +1,36 @@
+# Equipamentos da Aventura · matriz de compatibilidade
+
+`AdventureEquipment` mantém as instâncias equipadas sem sprite. A composição parte do perfil e ordena fontes antes das conversões. A troca preserva a fração de vida, o escudo e a mana limitada ao novo máximo. `CreatureAttributes.refresh` emite `stats-rebuilt` sem executar o reset de rodada. `projectStats` aplica o mesmo cálculo a uma ficha isolada, sem escopos de combate. O ciclo das passivas usa `modifierScope`, a remoção do equipamento e o descarte da cena. A Torre continua usando seu fluxo de rodada.
+
+| Classes do catálogo | Contrato durante o andar |
+|---|---|
+| Belt, Bow, Cloak, Gloves, Rod, Sword, Tear, Vest | Componentes com atributos diretos e receitas do registro. |
+| Warmog, Evenshroud, Gargoylestoneplate | Vida e/ou defesa enquanto equipados. |
+| Bluebuff, Shojin | Limite, regeneração ou ganho de mana por ataque. |
+| Giantslayer, Lastwhisper, Infinityedge, Jeweledgauntlet, Handofjustice | Atributos ofensivos, penetração, críticos ou roubo de vida conforme a classe. |
+| Deathblade, Rabadon | Amplificação final por fonte. |
+| Adaptivehelm | Configuração intermediária, independente da posição no mapa. |
+| Quicksilver, Strikersflail | Conversão de armadura em crítico e de crítico em vida, respectivamente. |
+| Guinsoo, Krakenslayer | Ataques acumulam velocidade ou dano físico; o recálculo mantém o progresso da cópia equipada. |
+| Nashor, Voidstaff | Reação ao ataque e drenagem conforme o alvo. |
+| Redbuff, Morello, Sunfire, Bramblevest | Reações a dano, queimaduras e retaliação; cobertura verificada nas retaliações espaciais. |
+| Steadfastheart, Hextechgunblade | Escudo reativo ou cura para aliados elegíveis. |
+| Sterak, Bloodthirster, Nightedge | Limiar de vida; a carga consumida acompanha a identidade do item, inclusive ao trocar de dono. |
+| Crownguard, Protectorsvow | Primeira equipagem no andar, após recompor atributos. |
+| Archangelstaff | Tempo de confronto do portador vivo no relógio de combate. |
+| Titanresolve | Progresso por dano recebido; recuperação após reconstrução dos atributos. |
+| Dragonclaw, Spiritvisage | Regeneração periódica com resto de tempo por fonte. |
+| Ionicspark | Posições da conjuração, alcance em lajes e linha desobstruída. |
+| Thiefsgloves | Ocupa os espaços de equipamento com itens distintos vinculados à luva. O sorteio do andar é estável e os temporários ficam fora da carteira e do transporte. |
+
+## Artefatos reservados
+
+Excluídos do mercado, recompensas, luvas e transporte desta etapa. Classificação para uma integração futura:
+
+| Dependência a revisar | Classes |
+|---|---|
+| Alcance, deslocamento ou vizinhança | RapidFireCannon, ProwlersClaw, Hullcrusher |
+| Área, direção e cobertura | TitanicHydra, LudensTempest, UnendingDespair |
+| Tempo ou acúmulo de combate | TalismanOfAscension, FlickerBlade, SeekersArmGuard |
+| Conjuração, recurso e carga inicial | Dawncore, Manazane, InnervatingLocket, LichBane |
+| Atributos, impacto e execução | TrinityForce, WitsEnd, GoldCollector |

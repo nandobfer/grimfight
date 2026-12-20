@@ -61,9 +61,13 @@ export abstract class AdventureCombat {
 }
 
 export class AdventureController extends AdventureCombat {
+    browsing = false
+    override canCast() {
+        return !this.browsing && super.canCast()
+    }
     private aim?: Aim
     prepare(view: Rect, hero: Pilot, personalSight = false) {
-        const command = this.encounter.command
+        const command = this.browsing ? undefined : this.encounter.command
         this.aim = command && {
             command,
             view,
@@ -81,7 +85,7 @@ export class AdventureController extends AdventureCombat {
     }
     override decide() {
         const u = this.unit
-        if (!this.aim || !this.encounter.command || u.health <= 0) {
+        if (this.browsing || !this.aim || !this.encounter.command || u.health <= 0) {
             u.stopMoving()
             u.target = undefined
             return

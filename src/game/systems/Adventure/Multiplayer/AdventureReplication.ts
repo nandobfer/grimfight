@@ -14,11 +14,11 @@ import { AdventurePrediction, Sequence } from "./AdventurePrediction"
 import type { Packet } from "./WebRtcTransport"
 
 export class Participant {
+    epoch = 0
     controller: AdventureController
     screen = { x: 1366, y: 768 }
     last = 0
     ack = 0
-    interaction = new Sequence()
     view?: Rect
     constructor(
         readonly unit: Creature,
@@ -30,7 +30,7 @@ export class Participant {
         unit.control = this.controller
     }
 }
-type Actor = [number, number, number, number, number, number, string, number, boolean, number, boolean, number, Creature["facing"]]
+type Actor = [number, number, number, number, number, number, string, number, boolean, number, boolean, number, Creature["facing"], number?, number?]
 type Frame = { seq: number; actors: Actor[]; doors: number[]; shots: Shot[]; halt: boolean; end: boolean; full: boolean }
 const frequency = { command: 30, state: 20 }
 
@@ -61,6 +61,7 @@ export class AdventureReplication {
         private pause: () => void,
         private restart: () => void,
         private defeat: () => void,
+        private economy: import("./AdventureEconomyReplication").AdventureEconomyReplication,
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         for (const p of party)
@@ -86,6 +87,7 @@ export class AdventureReplication {
         session.onPacket = this.receive
         session.changed = () => {
             if (session.deadline) {
+                this.economy.disconnect(this.local)
                 this.ready = false
                 this.local.unit.stopMoving()
                 this.prediction.reset()
@@ -100,14 +102,14 @@ export class AdventureReplication {
         const { map } = this.sight.geo
         let hash = 0
         for (const x of map.cells) hash = Math.imul(hash ^ x, 16777619)
-        for (const c of JSON.stringify([map.doors, this.actors.map((a) => [a.name, a.x, a.y])]))
-            hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
+        for (const c of JSON.stringify([map.doors, this.actors.map((a) => [a.name, a.x, a.y])])) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
         this.session.spawned(String(hash))
     }
     private prune() {
         for (const p of this.party) {
             const m = this.session.lobby.find(p.encounter.playerId)
             if (!m?.online) {
+                this.economy.disconnect(p, !m)
                 p.encounter.command = undefined
                 p.unit.stopMoving()
             }
@@ -131,17 +133,17 @@ export class AdventureReplication {
                 const to = typeof data === "string" ? data : undefined
                 this.ready = true
                 this.memory(true, to)
+                this.economy.sync(to)
                 this.snapshot(true, to)
                 if (!to && !s.suspended && !this.ended) this.resume()
                 return
             }
             if (!this.ready || this.ended || s.suspended) return
+            if (!fast && kind === "economy") return this.economy.receive(id, kind, data)
             const p = this.party.find((m) => m.encounter.playerId === id)
-            if (!p?.unit.active || !Array.isArray(data)) return
+            if (!p?.unit.active || !Array.isArray(data) || p.controller.browsing || data[3] !== p.epoch) return
             const [c, w, h] = data as [AdventureCommand, number, number]
             if (!commandValid(c, id, s.lobby.attempt) || ![w, h].every((n) => Number.isFinite(n) && n > 0 && n <= 16384)) return
-            if (kind === "action" && !fast && c.interaction && p.interaction.accept(c.sequence))
-                this.sight.geo.interaction.resolve(p.unit, undefined, c.interaction)
             if (kind === "input" && fast && c.sequence > p.ack) {
                 p.encounter.submit(c)
                 p.screen = { x: w, y: h }
@@ -149,6 +151,7 @@ export class AdventureReplication {
             }
             return
         }
+        if (kind === "economy-state" && !fast) return this.economy.receive(id, kind, data)
         if (kind === "start") return this.restart()
         if (kind === "reset-memory" && !fast) return this.sight.clearMemory()
         if (kind === "memory" && !fast && Array.isArray(data)) {
@@ -203,6 +206,7 @@ export class AdventureReplication {
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
+            if (this.party[i]) actors[actors.length - 1].push(u.maxHealth, u.maxMana)
         })
         const frame: Frame = {
             seq: ++this.tick,
@@ -246,7 +250,7 @@ export class AdventureReplication {
             this.targets.clear()
         }
         for (const a of f.actors) {
-            if (!Array.isArray(a) || a.length !== 13) continue
+            if (!Array.isArray(a) || (a.length !== 13 && a.length !== 15)) continue
             const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing] = a,
                 u = this.actors[i]
             if (
@@ -260,6 +264,10 @@ export class AdventureReplication {
             )
                 continue
             this.observed.add(u)
+            if (this.party[i] && Number.isFinite(a[13]) && Number.isFinite(a[14])) {
+                u.maxHealth = a[13]!
+                u.maxMana = a[14]!
+            }
             u.health = hp
             u.shield = shield
             u.mana = mana
@@ -300,8 +308,7 @@ export class AdventureReplication {
             const v = velocity(c.moveX, c.moveY, u.speed, this.blocked)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })
-            const input = [c, g.camera.width, g.camera.height]
-            if (c.interaction) s.send("action", input)
+            const input = [c, g.camera.width, g.camera.height, local.epoch]
             this.sent += delta
             if (this.sent >= 1000 / frequency.command) {
                 this.sent %= 1000 / frequency.command
@@ -337,10 +344,12 @@ export class AdventureReplication {
     suspend(halt: boolean) {
         this.session.suspended = halt
         for (const p of this.party) {
+            if (halt) this.economy.disconnect(p)
             p.encounter.command = undefined
             p.unit.stopMoving()
         }
         if (this.ready) {
+            if (halt) this.economy.sync()
             this.snapshot(true)
             if (halt) this.pause()
             else this.resume()
