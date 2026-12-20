@@ -14,7 +14,7 @@ import type { AdventureParty } from "../Party/AdventureParty"
 import type { Pilot, Point } from "../AdventureTypes"
 import { AdventureExpedition, type Phase } from "./AdventureExpedition"
 import { AdventurePersistence, AdventureRoster, previewMode } from "./AdventurePersistence"
-import { AdventureBoss, drawStrike, type Strike, attacks } from "./AdventureBoss"
+import { AdventureBoss, drawStrike, type Strike } from "./AdventureBoss"
 import { scaleEnemy } from "./AdventureBalance"
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
@@ -357,14 +357,19 @@ export class ExpeditionRuntime {
                 }
             }
             if (f.phase === "battle") {
-                this.boss.tick(delta, this.game.playerTeam.getChildren())
-                if (
-                    f.resolve(
-                        this.party.people.some((p) => p.unit.active),
-                        this.king.active,
-                    ) === "won"
-                ) {
+                const previous = this.boss.strike
+                this.boss.tick(delta)
+                if (previous !== this.boss.strike) {
+                    this.party.warn(this.boss.strike)
+                    this.sync()
+                }
+                const result = f.resolve(this.party.people.some((p) => p.unit.active), this.king.active)
+                if (result) {
                     this.boss.strike = undefined
+                    this.party.warn(undefined)
+                    if (result === "lost") this.sync()
+                }
+                if (result === "won") {
                     this.gate.activate()
                     this.room(true)
                     this.economy.authority.prize(this.center)
@@ -405,7 +410,7 @@ export class ExpeditionRuntime {
             hp: Math.ceil(this.king.health),
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,
-            attack: s && attacks[s.kind],
+            attack: s?.name,
             strike: s,
             progress: ch && Math.floor((this.game.combatClock.nowMs - ch.start) / 30),
             preview: this.preview,
@@ -432,6 +437,7 @@ export class ExpeditionRuntime {
         this.flow.resolve(false, this.king.active)
         for (const ch of this.channels.values()) ch.cancel()
         this.boss.strike = undefined
+        this.party.warn(undefined)
         this.markers.clear()
         if (this.economy.authority) this.sync()
         if (this.economy.authority && this.roster.saved) {
@@ -445,6 +451,7 @@ export class ExpeditionRuntime {
     }
     dispose() {
         this.disposed = true
+        this.party.warn(undefined)
         EventBus.off("expedition-action", this.action)
         for (const c of this.channels.values()) c.cancel()
         this.art.destroy()

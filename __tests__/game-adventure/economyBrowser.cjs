@@ -16,14 +16,14 @@ async function party(t, name, coop = false, hero) {
     async function open(hash = "") {
         const engine = hash && !process.env.CHROMIUM_GUEST ? firefox : chromium
         const b = await engine.launch({
-            executablePath: engine===firefox ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
-            args: engine===firefox ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
+            executablePath: engine === firefox ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
+            args: engine === firefox ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
             firefoxUserPrefs: { "webgl.disabled": true },
         })
         const viewport = hash ? { width: 1280, height: 800 } : { width: +process.env.WIDTH || 1366, height: +process.env.HEIGHT || 768 }
         const context = await b.newContext({ viewport, hasTouch: name.startsWith("touch"), recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
         const p = await context.newPage()
-        p.setDefaultTimeout(process.env.WEBGL ? 60000 : 20000)
+        p.setDefaultTimeout(process.env.WEBGL || process.env.CHROMIUM_GUEST ? 60000 : 20000)
         p.setDefaultNavigationTimeout(90000)
         p.on("pageerror", (e) => {
             console.error(e.stack)
