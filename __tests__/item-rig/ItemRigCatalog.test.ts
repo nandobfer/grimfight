@@ -32,6 +32,7 @@ it("exports exactly the live registry and keeps anvil data free of sprites", () 
         expect(ItemRegistry.categoryOf(item)).toBe(category)
     }
     for (const [key, rig] of Object.entries(itemRigs)) expect(keys.get(key)).toBe(rig.category)
+    expect(Object.keys(itemRigs).sort()).toEqual([...keys.keys()].sort())
     expect(keys.has("table")).toBe(false)
     expect(keys.has("dragonsclaw")).toBe(false)
 })

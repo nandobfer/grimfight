@@ -3,7 +3,8 @@ import * as Phaser from "phaser"
 import type { PreviewAsset } from "./previewAssets"
 import { compareSources, compareTitle, type CompareSource } from "./previewSources"
 import { gameFpsConfig } from "../game/systems/Performance/FramePacing"
-import { creaturePreviewAnimations, creaturePreviewDirections, fxPreviewFrameCount } from "./previewAnimations"
+import { creaturePreviewAnimations, creaturePreviewDirections } from "./previewAnimations"
+import { JsonAtlasEffectVisualDefinition } from '../game/fx/visual/JsonAtlasEffectVisualDefinition'
 import { getJsonAtlasClipFrameRate, type CreatureJsonAtlasAnimationName, type JsonAtlasData } from "../game/creature/visual/JsonAtlasAnimation"
 import {
     alignedFrameNumber,
@@ -227,10 +228,9 @@ class AssetPreviewScene extends Phaser.Scene {
     }
 
     preload(): void {
-        this.load.spritesheet(this.textureKey, this.asset.path, {
-            frameWidth: 64,
-            frameHeight: 64,
-        })
+        const atlas = this.asset.atlas
+        if (!atlas) throw Error(`Missing FX atlas: ${this.asset.name}`)
+        this.load.atlas(this.textureKey, atlas.texture, atlas.json)
     }
 
     create(): void {
@@ -244,26 +244,34 @@ class AssetPreviewScene extends Phaser.Scene {
     }
 
     private createFxPreview(): void {
-        const animationKey = `${this.textureKey}-loop`
-        if (!this.anims.exists(animationKey)) {
-            this.anims.create({
-                key: animationKey,
-                frames: this.anims.generateFrameNumbers(this.textureKey, { start: 0, end: fxPreviewFrameCount - 1 }),
-                frameRate: 15,
-                repeat: -1,
-            })
-        }
+        const visual = new JsonAtlasEffectVisualDefinition(this.asset.name, this.textureKey, 'preview')
+        const {names, meta, clip} = visual.atlas(this.textures)
 
         this.add
-            .text(24, 18, `${this.asset.name} FX spritesheet`, {
+            .text(24, 18, `${this.asset.name} · ${clip.fps} FPS`, {
                 color: "#f8fafc",
                 fontFamily: "monospace",
                 fontSize: "18px",
             })
             .setDepth(2)
-        this.drawCell(360, 260, 260, 220)
-        this.addLabel("loop", 360, 168)
-        this.add.sprite(360, 280, this.textureKey).setScale(4).play(animationKey)
+        if (clip.phases[0][0] === 'variants') {
+            names.forEach((frame,i)=>{
+                const x=120+240*(i%3), y=155+190*Math.floor(i/3)
+                this.drawCell(x,y,220,170)
+                this.addLabel(frame,x,y-65)
+                this.add.sprite(x,y,this.textureKey,frame).setOrigin(meta.anchor.x,meta.anchor.y).setScale(1/meta.resolution)
+            })
+            return
+        }
+        const sprite=this.add.sprite(360,260,this.textureKey,names[0])
+        const animation=visual.createAnimation(sprite)
+        sprite.play(animation)
+        if (!clip.loop) {
+            this.addLabel('Clique para repetir',360,64)
+            const replay=()=>sprite.play(animation)
+            this.input.on('pointerdown',replay)
+            this.events.once('shutdown',()=>this.input.off('pointerdown',replay))
+        }
     }
 
     private drawCell(centerX: number, centerY: number, width: number, height: number): void {

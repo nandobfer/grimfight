@@ -4,7 +4,7 @@ import { createRequire } from "node:module"
 import { createPhaserRuntimeStub } from "../support/phaserRuntimeStub"
 import { fxTextures } from "../support/fxTextures"
 import { BloodPoolFx } from "../../src/game/fx/BloodPoolFx"
-import { burstBlood, createBurstEmitter } from "../../src/game/fx/Blood"
+import { burstBlood, burstParticles, createBurstEmitter } from "../../src/game/fx/Blood"
 import { ParticleBurstPool } from "../../src/game/fx/ParticleBurstPool"
 import { GRAPHICS_PROFILES } from "../../src/game/systems/Graphics/GraphicsQuality"
 import type { Game } from "../../src/game/scenes/Game"
@@ -83,6 +83,22 @@ it("keeps occupied slots through reset, hides only physical particles and reuses
     pool.dispose()
     pool.dispose()
     for (const emitter of create.mock.results) expect(emitter.value.destroy).toHaveBeenCalledTimes(1)
+})
+
+it('uses a centered smoke atlas without tint and releases the temporary timer',()=>{
+    const remove = vi.fn()
+    const emitter = Object.assign(new EventEmitter(), {explode:vi.fn()})
+    const particles = vi.fn(()=>emitter)
+    const scene = {textures:fxTextures,add:{particles},time:{delayedCall:()=>({remove})}} as unknown as Game
+    burstParticles(scene,'smoke',7,8,10)
+    const atlas=fxTextures.get('fx-threshold-smoke')!.customData
+    expect(particles).toHaveBeenCalledWith(7,8,'fx-threshold-smoke',expect.objectContaining({
+        frame:atlas.animations.play,scale:{start:1/atlas.meta.resolution,end:0},gravityY:expect.any(Number)
+    }))
+    expect(particles.mock.calls[0].at(-1)).not.toHaveProperty('tint')
+    expect(emitter.explode).toHaveBeenCalledOnce()
+    emitter.emit('destroy')
+    expect(remove).toHaveBeenCalledOnce()
 })
 
 it("uses the atlas variants in the fallback and cancels its cleanup on destroy", () => {

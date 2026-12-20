@@ -1,9 +1,9 @@
+import { goldCoin } from "../ui/GoldCoinVisual"
 // GoldCoinFx.ts
 import { Game } from "../scenes/Game"
 
 export class GoldCoinFx {
     private scene: Game
-    private textureKey = "goldcoin"
 
     constructor(scene: Game) {
         this.scene = scene
@@ -76,8 +76,13 @@ export class GoldCoinFx {
     ) {
         // spread angles evenly with slight jitter to avoid clumping
         for (let i = 0; i < quantity; i++) {
-            const coin = this.scene.add.image(ox, oy, this.textureKey).setDepth(opts.depth).setScale(0.5).setAlpha(1)
+            const coin = goldCoin(this.scene, ox, oy).setDepth(opts.depth).setScale(0.5).setAlpha(1)
 
+            let hold: Phaser.Time.TimerEvent | undefined
+            coin.once("destroy", () => {
+                hold?.remove(false)
+                this.scene.tweens.killTweensOf(coin)
+            })
             const baseAngle = (i / quantity) * Math.PI * 2
             const jitter = Phaser.Math.FloatBetween(-0.3, 0.3)
             const angle = baseAngle + jitter
@@ -94,7 +99,8 @@ export class GoldCoinFx {
                 ease: "Sine.easeOut",
                 onComplete: () => {
                     // 2) short hold, then fly to target & fade + shrink
-                    this.scene.time.delayedCall(opts.hold, () => {
+                    hold = this.scene.time.delayedCall(opts.hold, () => {
+                        hold = undefined
                         this.scene.tweens.add({
                             targets: coin,
                             x: targetX,

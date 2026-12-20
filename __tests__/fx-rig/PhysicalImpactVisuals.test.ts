@@ -27,6 +27,9 @@ it.each(Object.values(physicalImpactVisuals))("centers $id and preserves materia
         if (visual === physicalImpactVisuals.bone) {
             expect(red).toBe(0)
             expect(ivory).toBeGreaterThan(0)
+        } else if (visual === physicalImpactVisuals.smoke) {
+            expect(red).toBe(0)
+            expect(rgba.some((v,i)=>i%4===2 && v>rgba[i-2] && rgba[i+1]>128)).toBe(true)
         } else expect(red).toBeGreaterThan(0)
         if (visual !== physicalImpactVisuals.pool) {
             const { frame, spriteSourceSize: offset, sourceSize } = json.frames[name]
