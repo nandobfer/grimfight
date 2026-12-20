@@ -5,7 +5,8 @@ const dir = process.env.ADVENTURE_SHOTS
 const viewport = { width: 1366, height: 768 }
 const timeout = 60000
 test("Tower → Adventure → Continue: preserve the entire run and play the next round", async (t) => {
-    const browser = await chromium.launch({ args: ["--disable-webgl"] })
+    const browser = await chromium.launch({ executablePath:process.env.CHROME_PATH,args: ["--disable-webgl"] })
+    const {zone}=require('./inventoryCanvas.cjs')
     const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
     const relay=[]
     if(process.env.COOP && process.env.LOCAL_SIGNAL) await require('./partySignal.cjs')(p,relay)
@@ -107,10 +108,11 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
             await p.setViewportSize(viewport)
         }
         await p.keyboard.press("Escape")
-        await click(/Reiniciar encontro/i)
+        await zone(p,'Reiniciar encontro').click()
         await wait(() => s.attempt === 2 && s.combatClock.nowMs > 0)
         await p.keyboard.press("Escape")
-        await click(i === 2 ? /Voltar ao menu/i : /Trocar de herói/i)
+        await zone(p,i===2?'Voltar ao menu':'Trocar de herói').click()
+        await zone(p,'Confirmar').click()
         assert.deepEqual(await p.evaluate(() => [snap(), writes]), [before[0], []])
     }
     if(process.env.COOP){
@@ -128,7 +130,8 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
             await press(host,/Iniciar aventura/i)
             await p.waitForFunction(isHost=>window.s?.session?.host===isHost&&!s.loading&&s.combatClock.nowMs>0,host===p,{timeout})
             await p.keyboard.down('d');await p.waitForTimeout(500);await p.keyboard.up('d')
-            await p.keyboard.press('Escape');await click(/Voltar ao menu/i)
+            await p.keyboard.press('Escape');await zone(p,'Voltar ao menu').click()
+            if(p===host)await zone(p,'Confirmar').click()
             assert.deepEqual(await p.evaluate(()=>[snap(),writes]),[before[0],[]])
         }
         await friend.close()

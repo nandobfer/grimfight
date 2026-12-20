@@ -60,7 +60,7 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
         ),
         3,
     )
-    await zone(b,'bag:1').dragTo(b.locator(`.party-body [data-ally="${host}"]`))
+    await zone(b,'bag:1').dragTo(zone(b,'party:'+host))
     await wait(a, () => h.health > h.maxHealth / 2)
     const base = await a.evaluate(() => s.formation.npc.get(1).unit.attackDamage)
     await zone(b,'bag:0').dragTo(zone(b,'gear:0'))

@@ -33,7 +33,20 @@ export class AdventureInventoryHud {
     private readonly feedback: Phaser.GameObjects.Text
     private readonly abort = new AbortController()
     private view?: AdventureView
-    private layout?: Layout
+    layout?: Layout
+    character?: () => void
+    hudAt?: (x: number, y: number) => Zone | undefined
+    get busy() {
+        return !!this.press
+    }
+    toggle() {
+        this.economy.toggle()
+    }
+    cover(value: boolean) {
+        this.cancel()
+        this.root.setVisible(!value)
+        if (!value) this.draw()
+    }
     private press?: Press
     private pending?: Pending
     private flight?: { from: Point; to: Point; elapsed: number }
@@ -160,7 +173,15 @@ export class AdventureInventoryHud {
             old?.formation !== v.formation &&
             (roster?.length !== v.formation?.rows.length || roster?.some((r, i) => r.id !== v.formation?.rows[i].id))
         const living = v.hp > 0
-        if (!old || old.phase !== v.phase || old.expedition?.phase !== v.expedition?.phase || !!old.notice !== !!v.notice || old.hp > 0 !== living || changed) this.draw()
+        if (
+            !old ||
+            old.phase !== v.phase ||
+            old.expedition?.phase !== v.expedition?.phase ||
+            !!old.notice !== !!v.notice ||
+            old.hp > 0 !== living ||
+            changed
+        )
+            this.draw()
     }
     private sync = (data: EconomyView) => {
         const m = this.model,
@@ -247,8 +268,6 @@ export class AdventureInventoryHud {
         }
         this.feedback.setPosition(this.width / 2, this.height - 34).setScale(Math.min(1, (this.width - 20) / this.feedback.width))
         if (!open) {
-            this.scene.game.canvas.removeAttribute("data-stacked-inventory")
-            this.scene.game.canvas.removeAttribute("data-compact-battle-bag")
             if (!this.icon.visible || this.opened) this.cancel()
             if (!available) {
                 this.stopFlight()
@@ -268,9 +287,7 @@ export class AdventureInventoryHud {
             this.root.sendToBack(this.panel.root)
         }
         const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll, v.expedition?.phase === "battle"))
-        if (l.compactBattle) this.scene.game.canvas.setAttribute("data-compact-battle-bag", l.side ? "side" : "below")
-        else this.scene.game.canvas.removeAttribute("data-compact-battle-bag")
-        this.scene.game.canvas.toggleAttribute("data-stacked-inventory", l.stacked)
+        this.panel.character = this.character
         m.scroll = l.first
         this.panel.draw(l, m, v, this.send)
         this.icon.setPosition(l.bag.x + 25, l.bag.y + 22).setDisplaySize(40, 40)
@@ -306,7 +323,7 @@ export class AdventureInventoryHud {
         }
     }
     private hit(e: MouseEvent) {
-        if (!this.opened && !this.icon.visible) return
+        if (!this.root.visible || (!this.opened && !this.icon.visible)) return
         const { x, y } = canvasPoint(this.scene, e)
         for (let i = this.zones.length - 1; i >= 0; i--) if (rectContains(this.zones[i], x, y)) return this.zones[i]
     }
@@ -376,10 +393,9 @@ export class AdventureInventoryHud {
             m = this.model,
             l = this.layout!
         const { x, y } = canvasPoint(this.scene, e)
-        const element = document.elementFromPoint(e.clientX, e.clientY)
-        const canvas = element === this.scene.game.canvas
-        const z = canvas ? this.hit(e) : undefined
-        const portrait = z?.ally ?? element?.closest<HTMLElement>("[data-ally]")?.dataset.ally
+        const canvas = x >= 0 && y >= 0 && x < this.width && y < this.height
+        const z = canvas ? (this.hit(e) ?? this.hudAt?.(x, y)) : undefined
+        const portrait = z?.ally
         const match = z?.name.match(/^(bag|gear):(\d+)$/)
         let dest: Destination = "cancel"
         if (match && !(match[1] === "gear" && m.linked[+match[2] - m.gear.length]))
@@ -493,8 +509,6 @@ export class AdventureInventoryHud {
         this.clearTip()
     }
     dispose() {
-        this.scene.game.canvas.removeAttribute("data-stacked-inventory")
-        this.scene.game.canvas.removeAttribute("data-compact-battle-bag")
         this.abort.abort()
         this.cancel()
         this.stopFlight()

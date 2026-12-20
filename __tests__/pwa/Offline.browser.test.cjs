@@ -7,23 +7,7 @@ const { readFileSync, writeFileSync } = require("node:fs")
 const { createHash } = require("node:crypto")
 const dir = process.env.PWA_SHOTS
 
-// Observe the existing game-ready event from the shipped Phaser chunk. No debug build or source imports.
-async function observeScene(page) {
-    await page.evaluate(async () => {
-        const preload = document.querySelector('link[rel="modulepreload"][href*="/phaser-"]')
-        const chunk = await import(preload.href)
-        const requirePhaser = Object.values(chunk).find((value) => typeof value === "function" && value.length === 0)
-        const emitter = requirePhaser().Events.EventEmitter.prototype
-        const emit = emitter.emit
-        emitter.emit = function (name, ...args) {
-            if (name === "game-ready") {
-                window.scene = args[0]
-                emitter.emit = emit
-            }
-            return emit.call(this, name, ...args)
-        }
-    })
-}
+const observeScene = require('../game-adventure/observeScene.cjs')
 
 test("production install, offline solo modes, multitouch and deferred incremental update", async (t) => {
     if (dir)
@@ -193,7 +177,8 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await button(/Laherce/i).tap()
     await p.getByLabel("Seed", { exact: true }).fill("42")
     await button("Iniciar aventura").tap()
-    await p.locator(".stick.move").waitFor()
+    await p.waitForFunction(()=>window.scene?.adventureHud?.zones.some(z=>z.name==='move'))
+    const {zone}=require('../game-adventure/inventoryCanvas.cjs')
     // DungeonCoverage fixture: closed door between the hero and a stationary target.
     const initial = await p.evaluate(() => {
         window.door = scene.geometry.doors.find(d => d.bounds.width === 64 && !d.bounds.gate)
@@ -206,12 +191,13 @@ test("production install, offline solo modes, multitouch and deferred incrementa
         scene.view = undefined
         return { x: scene.hero.x, hp: targetEnemy.health }
     })
-    const action = button("Abrir porta")
+    await p.waitForFunction(()=>scene.geometry.interaction.near?.label==='Abrir porta')
+    const action = zone(p,'interact')
     await action.waitFor()
     const cdp = await ctx.newCDPSession(p)
     const points = []
     for (const side of ["move", "aim"]) {
-        const r = await p.locator(".stick." + side).boundingBox()
+        const r = await zone(p,side).boundingBox()
         points.push({ id: points.length + 1, x: r.x + r.width * 0.8, y: r.y + r.height * 0.5 })
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
     }
@@ -223,12 +209,12 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points })
     await p.waitForFunction(() => door.open && scene.encounter.command.moveX > 0 && scene.encounter.command.aimX > 0)
     // Keep aiming but stop walking before crossing the target.
-    points[0].x -= (await p.locator(".stick.move").boundingBox()).width * 0.3
+    points[0].x -= (await zone(p,'move').boundingBox()).width * 0.3
     await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: points })
     await p.waitForFunction(hp => targetEnemy.health < hp, initial.hp, { timeout: 15000 })
     t.diagnostic(JSON.stringify(await p.evaluate(({ x, hp }) => ({ moved: scene.hero.x - x, damage: hp - targetEnemy.health, open: door.open }), initial)))
     await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] })
-    await p.waitForFunction(() => [...document.querySelectorAll(".stick")].every((s) => !s.style.getPropertyValue("--knob")))
+    await p.waitForFunction(() => ['move','aim'].every(k=>!scene.controls.touch.vector(k)))
     await p.setViewportSize({ width: 360, height: 800 })
     await shot("touch/portrait")
     await ctx.setOffline(false)
@@ -252,7 +238,7 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     assert.equal(await response.text(), readFileSync("dist/index.html", "utf8"))
     assert.equal(await link.evaluate(async () => (await fetch("/style.css")).text()), readFileSync("dist/style.css", "utf8"))
     await link.close()
-    assert.ok(await p.locator(".stick.move").isVisible())
+    await zone(p,'move').waitFor()
     assert.ok(requests.every((f) => changes.has(f.file)))
     const comparison = {
         browser: browser.version(),

@@ -3,7 +3,7 @@ function zone(p, name) {
     const query = ({ name, box }) => {
         const hud = window.s?.inventoryHud
         if (!hud || s.scale.width !== s.game.canvas.width) return false
-        const r = hud.zones.find((z) => z.name === name || z.name.startsWith(name + " ·") || z.item?.key === name || z.item?.id === name)
+        const r = [...(s.adventureHud?.zones??[]),...(hud.root.visible?hud.zones:[])].find((z) => z.name === name || z.name.startsWith(name + " ·") || z.item?.key === name || z.item?.id === name)
         if (!r || !box) return !!r
         const c = s.game.canvas.getBoundingClientRect(),
             sx = c.width / s.scale.width,
@@ -30,6 +30,7 @@ function zone(p, name) {
     }
     const loc = {
         boundingBox,
+        innerText:()=>p.evaluate(name=>{const p=s.adventureHud.panel,r=p.zones.find(a=>a.name===name);return p.texts.filter(t=>t.visible&&t.x>=r.x&&t.x<=r.x+r.width&&t.y>=r.y&&t.y<=r.y+r.height).map(t=>t.text).join(' ')},name),
         waitFor,
         scrollIntoViewIfNeeded,
         click: async () => p.mouse.click(...(await center(loc))),

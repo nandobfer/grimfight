@@ -11,20 +11,18 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     await p.keyboard.press("e")
     await click(p, /^Enfrentar$/i)
     await p.setViewportSize({ width: 390, height: 568 })
-    const boss = p.getByText(/Rei Esqueleto · Fase/).locator("..")
+    const boss = zone(p,'boss')
     await boss.waitFor()
     await shot(p, "boss-mobile")
     assert.match(await boss.innerText(), /\d+ \/ \d+/)
     const panel = await boss.boundingBox()
-    const counters = p.locator(".game-counters > div")
-    assert.equal(await counters.count(), 3)
-    for (const counter of await counters.all()) {
+    for (const counter of ['floor','health','gold'].map(key=>zone(p,key))) {
         const r = await counter.boundingBox()
         assert.match(await counter.innerText(), /\d/)
         assert.ok(r.y + r.height <= panel.y && r.x >= 0 && r.x + r.width <= 390)
     }
     await p.keyboard.press("i")
-    const hero = p.locator(".adventure-hud.battling.browsing")
+    const hero = zone(p,'hero')
     await hero.waitFor()
     const hud = await hero.boundingBox()
     const bag = await zone(p, "inventory").boundingBox()

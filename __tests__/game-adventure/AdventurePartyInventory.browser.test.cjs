@@ -119,9 +119,9 @@ test("saque natural, compra, autocura e companheiros iguais", async (t) => {
     await first.click()
     await zone(p,'Usar em você').click()
     await wait(p, () => ec.wallet.inventory.length === 3 && h.health > h.maxHealth / 2)
-    await first.dragTo(p.locator('.party-body [data-ally="npc:1"]'))
+    await first.dragTo(zone(p,'party:npc:1'))
     assert.equal(await p.evaluate(() => ec.wallet.inventory.length), 3)
-    await first.dragTo(p.locator('.party-body [data-ally="npc:2"]'))
+    await first.dragTo(zone(p,'party:npc:2'))
     await wait(p, () => ec.wallet.inventory.length === 2 && s.formation.npc.get(2).unit.health > s.formation.npc.get(2).unit.maxHealth / 2)
     await shot(p, "mochila")
 })
@@ -203,7 +203,7 @@ test("toque: retrato e personagem no mapa", async (t) => {
         await wait(p,()=>s.inventoryHud.dragging)
         const target =
             width < height
-                ? await center(p.locator('.party-body [data-ally="npc:1"]'))
+                ? await center(zone(p,'ally:npc:1'))
                 : await p.evaluate(() => {
                       const r = s.game.canvas.getBoundingClientRect(),
                           u = s.formation.npc.get(1).unit,

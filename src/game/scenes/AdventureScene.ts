@@ -19,6 +19,7 @@ import { bodyExtentsOf } from "../systems/Movement/ArenaBounds"
 import { AdventureEncounter } from "../systems/Adventure/AdventureEncounter"
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
 import { AdventureInventoryHud } from '../ui/Adventure/AdventureInventoryHud'
+import { AdventureHud } from '../ui/Adventure/AdventureHud'
 import { AdventureController } from "../systems/Adventure/AdventureController"
 import { AdventureEconomyReplication } from "../systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventureEnemy } from "../systems/Adventure/AdventureEnemy"
@@ -97,6 +98,7 @@ export class AdventureScene extends Game {
     private replication?: AdventureReplication
     private economy: AdventureEconomyReplication
     private inventoryHud?: AdventureInventoryHud
+    private adventureHud?:AdventureHud
     private menu = false
     private loading = false
     private get focus() {
@@ -232,6 +234,7 @@ export class AdventureScene extends Game {
             if (!this.menu && !this.loading) this.economy.toggle()
         }, () => this.economy.debugging)
         this.inventoryHud = new AdventureInventoryHud(this,this.economy)
+        this.adventureHud=new AdventureHud(this,this.controls,this.inventoryHud,this.minimap,()=>!!this.roster.saved,this.restart)
         if (!session) this.economy.sync()
         if (session) {
             this.replication = new AdventureReplication(
@@ -277,9 +280,6 @@ export class AdventureScene extends Game {
         this.events.once("shutdown", this.cleanup)
         this.events.once("destroy", this.cleanup)
         EventBus.on("adventure-toggle", this.toggle)
-        EventBus.on("adventure-stick", this.controls.stick)
-        EventBus.on("adventure-interact", this.controls.interact)
-        EventBus.on("adventure-restart", this.restart)
         EventBus.on("adventure-query", this.query)
         EventBus.on("dungeon-apply", this.applySettings)
         EventBus.on("dungeon-jump", this.jump)
@@ -314,7 +314,7 @@ export class AdventureScene extends Game {
         if (this.session || !previewMode()) return
         if (this.encounter.phase !== "paused" || !valid(config)) return
         this.settings = { ...config }
-        this.restart()
+        EventBus.emit('adventure-restart')
     }
     private jump = (id: number) => {
         if (this.session || !previewMode() || this.layout.rooms[id]?.role === "chefe") return
@@ -562,12 +562,7 @@ export class AdventureScene extends Game {
     private restart = () => {
         if ((!this.menu && !this.economy.debugging && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
         if (this.roster.saved) {
-            if (!confirm("Apagar o checkpoint e iniciar nova partida?")) return
-            try {
-                new AdventurePersistence(ItemRegistry).write(this.roster.saved)
-            } catch {
-                return alert("Não foi possível apagar o checkpoint. Confira as outras abas.")
-            }
+            new AdventurePersistence(ItemRegistry).write(this.roster.saved)
         }
         this.roster = new AdventureRoster()
         this.settings = { ...this.settings, floor: 1 }
@@ -592,6 +587,8 @@ export class AdventureScene extends Game {
         this.expedition.dispose()
         this.formation.dispose()
         this.defenders.length = 0
+        this.adventureHud?.dispose()
+        this.adventureHud=undefined
         this.inventoryHud?.dispose()
         this.inventoryHud = undefined
         this.economy.dispose()
@@ -616,9 +613,6 @@ export class AdventureScene extends Game {
         this.events.off("shutdown", this.cleanup)
         this.events.off("destroy", this.cleanup)
         EventBus.off("adventure-toggle", this.toggle)
-        EventBus.off("adventure-stick", this.controls.stick)
-        EventBus.off("adventure-interact", this.controls.interact)
-        EventBus.off("adventure-restart", this.restart)
         EventBus.off("adventure-query", this.query)
         this.disposeSceneBindings()
     }

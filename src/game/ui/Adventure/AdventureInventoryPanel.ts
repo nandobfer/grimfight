@@ -10,7 +10,29 @@ import type { AdventureInventoryPresentation } from "../../systems/Adventure/Eco
 import type { AdventureView } from "../../systems/Adventure/AdventureTypes"
 import type { Action } from "../../systems/Adventure/Economy/AdventureEconomy"
 
+export function selector(
+    panel: AdventurePanel,
+    m: AdventureInventoryPresentation,
+    v: AdventureView,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    select: (id?: string) => void,
+) {
+    const party = v.formation,
+        members = party?.rows.filter((r) => !r.human || r.name === party.local) ?? []
+    const stride = Math.min(52, w / Math.max(1, members.length))
+    members.forEach((r, i) => {
+        const focus = r.human ? undefined : r.id,
+            box = rect(x + i * stride, y, stride - 4, h)
+        panel.portrait(r.id, r.name, box, m.focus === focus, () => select(focus))
+        if (focus) panel.label("#" + focus.split(":")[1], box.x + 2, box.y + 8, 10, gold)
+    })
+    return members.find((r) => (m.focus ? r.id === m.focus : r.human))
+}
 export class AdventureInventoryPanel extends AdventurePanel {
+    character?: () => void
     draw(l: Layout, m: AdventureInventoryPresentation, v: AdventureView, send: (a: Action) => void) {
         this.clear()
         const { x, y, width: w } = l.bag,
@@ -18,19 +40,11 @@ export class AdventureInventoryPanel extends AdventurePanel {
         this.frame("inventory", l.bag)
         this.label(`Mochila  ·  ${m.bag.length}/${economy.capacity}`, x + 50, y + 21, 16, gold, w - 192)
         this.button("close", "×", rect(x + w - 42, y + 6, 34, 30), () => send({ op: "close", id: "" }))
-        const party = v.formation
-        const members = party?.rows.filter((r) => !r.human || r.name === party.local) ?? []
-        const stride = Math.min(52, (w - 20) / Math.max(1, members.length))
-        members.forEach((r, i) => {
-            const focus = r.human ? undefined : r.id
-            const box = rect(x + 10 + i * stride, y + 41, stride - 5, l.compact ? 34 : 44)
-            this.portrait(r.id, r.name, box, m.focus === focus, () => {
-                m.focus = focus
-                m.pick()
-            })
-            if (focus) this.label("#" + focus.split(":")[1], box.x + 2, box.y + 8, 10, gold)
+        const target = selector(this, m, v, x + 9, y + 41, w - 110, l.compact ? 34 : 44, (id) => {
+            m.focus = id
+            m.pick()
         })
-        const target = members.find((r) => r.id === m.focus)
+        this.button("character", "Character · C", rect(x + w - 100, y + 42, 92, 32), this.character)
         const line = l.grid.y - (l.compact ? 48 : 60)
         this.label("Equipamento", x + 12, line + 9, 12, muted)
         this.label(target ? allyLabel(target.name, target.id) : allyLabel(v.hero, ""), x + 12, line + 29, 14, gold, w - 182)
@@ -73,7 +87,9 @@ export class AdventureInventoryPanel extends AdventurePanel {
         }
         const step = l.stacked ? (w - 16) / m.offers.length : (h - 44) / m.offers.length
         m.offers.forEach((o, i) => {
-            const r = l.stacked ? rect(x + 8 + i * step, y + (l.shortShop ? 5 : 36), step - 5, 60) : rect(x + 10, y + 40 + i * step, w - 20, step - 6)
+            const r = l.stacked
+                ? rect(x + 8 + i * step, y + (l.shortShop ? 5 : 36), step - 5, 60)
+                : rect(x + 10, y + 40 + i * step, w - 20, step - 6)
             this.slot("offer:" + i, r, undefined, o.id === m.selected, () => m.pick(o.id))
             const z = this.zones[this.zones.length - 1]
             if (!o.sold) z.item = o
@@ -121,7 +137,14 @@ export class AdventureInventoryPanel extends AdventurePanel {
         const key = result || item?.key
         if (key) this.icon(key, x + 22, y + 21, 28)
         const inlinePages = h < 136
-        this.label(key ? (result ? "Combinação: " : "") + describe(key).name : "Atributos", x + (key ? 42 : 12), y + 21, 15, gold, w - (inlinePages ? 166 : 90))
+        this.label(
+            key ? (result ? "Combinação: " : "") + describe(key).name : "Atributos",
+            x + (key ? 42 : 12),
+            y + 21,
+            15,
+            gold,
+            w - (inlinePages ? 166 : 90),
+        )
         const actions: { title: string; run?: () => void }[] = []
         const lines: { text: string; color?: string; run?: () => void }[] = []
         if (item) {
