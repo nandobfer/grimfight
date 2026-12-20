@@ -200,6 +200,8 @@ export class AdventureScene extends Game {
         this.events.once("shutdown", this.cleanup)
         this.events.once("destroy", this.cleanup)
         EventBus.on("adventure-toggle", this.toggle)
+        EventBus.on('adventure-stick', this.controls.stick)
+        EventBus.on('adventure-interact', this.controls.interact)
         EventBus.on("adventure-restart", this.restart)
         EventBus.on("adventure-query", this.query)
         EventBus.on("dungeon-apply", this.applySettings)
@@ -283,7 +285,10 @@ export class AdventureScene extends Game {
         c.setZoom(frame.zoom).centerOn(frame.x + frame.width / 2, frame.y + frame.height / 2)
         const enabled = !this.loading && !this.menu && !this.session?.deadline && this.hero.active
         if (enabled) this.controls.sample(this.hero, frame)
-        else this.encounter.command = undefined
+        else {
+            this.controls.clear()
+            this.encounter.command = undefined
+        }
         const authority = !this.session || this.session.host
         const delta = this.combatClock.frameDeltaMs
         this.replication?.before(delta)
@@ -344,9 +349,9 @@ export class AdventureScene extends Game {
             p = this.controls.cursor
         const g = this.marker.clear()
         if (t?.active && t.visible && t.health > 0) g.lineStyle(2, 0xff7642).strokeEllipse(t.x, t.y + 10, 48, 19)
-        if (p && cmd && (cmd.aimX || cmd.aimY)) {
+        if (cmd && (cmd.aimX || cmd.aimY)) {
             g.lineStyle(2, 0xffda88, 0.95).lineBetween(u.x + cmd.aimX * 23, u.y + cmd.aimY * 23, u.x + cmd.aimX * 37, u.y + cmd.aimY * 37)
-            g.lineStyle(1, 0xffffff).strokeCircle(p.x, p.y, 6)
+            if (p) g.lineStyle(1, 0xffffff).strokeCircle(p.x, p.y, 6)
         }
     }
 
@@ -354,6 +359,8 @@ export class AdventureScene extends Game {
     private publish = (force = false) => {
         const u = this.hero
         const snapshot: AdventureView = {
+            touch: u.active && !this.loading && !this.menu && !this.session?.deadline && !this.session?.suspended && this.encounter.phase==='playing' ? this.controls.touch : undefined,
+            action: this.geometry.interaction.near?.label,
             config: this.settings,
             preview: this.encounter.phase === "paused" ? { map: this.layout, walls: this.geometry.walls, hero: { x: u.x, y: u.y } } : undefined,
             phase: this.menu && this.encounter.phase === "playing" ? "paused" : this.encounter.phase,
@@ -478,6 +485,8 @@ export class AdventureScene extends Game {
         this.events.off("shutdown", this.cleanup)
         this.events.off("destroy", this.cleanup)
         EventBus.off("adventure-toggle", this.toggle)
+        EventBus.off('adventure-stick',this.controls.stick)
+        EventBus.off('adventure-interact',this.controls.interact)
         EventBus.off("adventure-restart", this.restart)
         EventBus.off("adventure-query", this.query)
         this.disposeSceneBindings()

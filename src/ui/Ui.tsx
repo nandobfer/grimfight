@@ -23,10 +23,7 @@ export const Ui: React.FC = () => {
             <Box
                 sx={{
                     position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
+                    inset: 'var(--top) var(--right) var(--bottom) var(--left)',
                     padding: { xs: 1, sm: 3, md: 5 },
                     paddingBottom: { xs: 10, sm: 12, md: 15 },
                     // border: "1px solid red",

@@ -26,11 +26,13 @@ export function CharacterDrawer({ game }: { game: Game }) {
                         paper: {
                             sx: {
                                 height: "min-content",
-                                maxHeight: "64vh",
+                                maxHeight: "calc(var(--usable) * .64)",
+                                right: 'var(--right)',
+                                overscrollBehavior: 'contain',
                                 overflowY: "auto",
                                 pointerEvents: view && !hidden ? "auto" : "none",
                                 opacity: hidden ? 0 : 1,
-                                top: "16vh",
+                                top: "calc(var(--top) + var(--usable) * .16)",
                                 padding: 2,
                                 gap: 1,
                                 flexDirection: "column",

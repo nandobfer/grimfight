@@ -12,6 +12,7 @@ const block = 8 * tile,
 type Chunk = { images: Phaser.GameObjects.Image[]; fx: ArenaAtmosphere; dispose(): void }
 
 export class DungeonRig {
+    private readonly touch = globalThis.matchMedia?.('(any-pointer: coarse)').matches
     private chunks = new Map<string, Chunk>()
     private last = ""
     private sprites: Phaser.GameObjects.Image[]
@@ -190,7 +191,7 @@ export class DungeonRig {
             const above = b.y - 10
             const y = above < view.y + 28 || Math.abs(above - hero.y) < 58 ? b.y + b.height + 34 : above
             this.hint
-                .setText(target === near ? "E · " + target.label : "Aproxime-se")
+                .setText(target === near ? (this.touch ? target.label : "E · " + target.label) : "Aproxime-se")
                 .setPosition(
                     Math.max(view.x + 90, Math.min(view.x + view.width - 90, b.x + b.width / 2)),
                     Math.min(y, view.y + view.height - 8),

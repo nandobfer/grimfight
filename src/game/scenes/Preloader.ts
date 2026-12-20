@@ -14,6 +14,8 @@ export class Preloader extends Scene {
     }
 
     init() {
+        this.failed = false
+        this.load.once('loaderror', this.fail, this)
         this.load.on("progress", (progress: number) => {
             EventBus.emit("load-progress", progress)
         })
@@ -44,7 +46,11 @@ export class Preloader extends Scene {
         this.loadItems()
     }
 
+    private failed = false
+    private fail() { this.failed = true }
     create() {
+        this.load.off('loaderror', this.fail, this)
+        if (this.failed) return void EventBus.emit('load-failed')
         this.scene.start(this.destination)
     }
 

@@ -87,10 +87,11 @@ export const ItemAnvilModal: React.FC<ItemAnvilModalProps> = (props) => {
                     sx={{
                         gap: 1,
                         maxWidth: "75vw",
-                        maxHeight: "75vh",
+                        maxHeight: "calc(var(--usable) * .75)",
+                        overscrollBehavior: 'contain',
                         overflow: "auto",
                         flexWrap: isMobile ? "nowrap" : "wrap",
-                        justifyContent: "center",
+                        justifyContent: isMobile ? 'flex-start' : 'center',
                         flexDirection: isMobile ? "column" : "row",
                     }}
                 >

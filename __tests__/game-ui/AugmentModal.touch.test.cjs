@@ -12,7 +12,7 @@ after(async () => browser?.close())
 
 for (const reroll of [true, false]) {
     test(`tapping the ${reroll ? "rerolled" : "original"} card applies the displayed augment`, async t => {
-        const page = await browser.newPage({ hasTouch: true, viewport: { width: 1400, height: 850 } })
+        const page = await browser.newPage({ hasTouch: true, viewport: reroll ? {width:390,height:844} : {width:844,height:390} })
         t.after(() => page.close())
         await page.goto(process.env.PREVIEW_URL ?? "http://localhost:8080")
         await page.evaluate(async () => {
@@ -38,7 +38,7 @@ for (const reroll of [true, false]) {
         const original = dialog.getByRole("button", { name: /^colossus\b/i })
         await original.waitFor()
         if (reroll) {
-            await dialog.getByRole("button", { name: "", exact: true }).first().tap()
+            await dialog.getByRole("button", { name: /^Trocar melhoria: colossus$/i }).tap()
             await original.waitFor({ state: "hidden" })
         }
         const expected = reroll ? "caster" : "colossus"

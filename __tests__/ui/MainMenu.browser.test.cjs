@@ -84,7 +84,7 @@ test('keyboard, touch, responsive cards, hero selection and navigation leave sto
     await button(p,'Voltar').tap()
     await button(p,'Torre Infinita').tap()
     assert.match(await selected(),/Retangular/i)
-    for (const [width,height] of [[1280,720],[1920,1080],[390,844],[360,720],[844,390]]) {
+    for (const [width,height] of [[1280,720],[1920,1080],[390,844],[360,720],[360,800],[768,1024],[1024,768],[640,360],[915,412],[844,390]]) {
         await p.setViewportSize({width,height})
         const cards = p.locator('button img')
         assert.equal(await cards.count(),8)

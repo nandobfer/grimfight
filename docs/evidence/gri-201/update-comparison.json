@@ -1,0 +1,20 @@
+{
+  "browser": "161.0.8219.4",
+  "version": "mxvc9513",
+  "groups": {
+    "arenas": 11364665,
+    "app": 3912708,
+    "items": 192294,
+    "particles": 17038747,
+    "portraits": 160886,
+    "spritesheets": 14269596,
+    "ui": 192820
+  },
+  "initialBytes": 47117594,
+  "update": [
+    "assets/index-CH1Jwrg1.js",
+    "style.css",
+    "assets/index-CH1Jwrg1.js"
+  ],
+  "updateBytes": 3438856
+}

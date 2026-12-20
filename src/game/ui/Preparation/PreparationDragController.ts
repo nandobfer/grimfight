@@ -7,6 +7,7 @@ import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import { inside, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
 import type { PreparationHud } from "./PreparationHud"
 import type { StoreDetailsButton } from './StoreDetailsButton'
+import { clientToCanvas } from '../../systems/Arena/ArenaProjection'
 
 type Source = "store" | "bench"
 export const LONG_PRESS_MS = 500
@@ -91,7 +92,7 @@ export class PreparationDragController {
     }
     private point(e: Pick<MouseEvent, "clientX" | "clientY">) {
         const r = this.scene.game.canvas.getBoundingClientRect()
-        return { x: ((e.clientX - r.left) * this.scene.scale.width) / r.width, y: ((e.clientY - r.top) * this.scene.scale.height) / r.height }
+        return clientToCanvas(e,r,this.scene.scale.width,this.scene.scale.height)
     }
     start(e: PointerEvent, zone: Zone, target: Element) {
         if (this.press || e.button !== 0 || zone.disabled || !this.scene.canPrepare() || this.scene.game.isPaused) return

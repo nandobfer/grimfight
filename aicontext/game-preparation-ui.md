@@ -1,5 +1,7 @@
 # Preparação da rodada
 
+Canvas e HUD usam a área útil definida em `public/style.css`. `PreparationDragController` lê o retângulo atual do canvas em cada evento e usa `clientToCanvas` de `ArenaProjection`; aplique a projeção da câmera apenas após essa conversão.
+
 O toque curto no recruta solicita a compra automática pelo ID e índice da oferta. `CharacterStore` usa as posições confirmadas e a ordem de `findOpenCell`: da última linha aliada para a frente, começando pelo centro de cada linha e alternando direita e esquerda em distâncias crescentes. Sem casa ou ao atingir a capacidade anterior à compra, o destino é a reserva, respeitando as regras de fusão. Arrastar mantém a escolha explícita da casa ou taverna.
 
 `ArenaPreparationLayout` reserva uma faixa para **Detalhes** acima de cada figura. `Guest` exibe a placa apenas na loja, junto das legendas de ofertas disponíveis. A zona `tapOnly` consulta `select-char` com o ID da oferta. O controlador exige soltura curta na mesma ação e oferta, sem cobertura do canvas. A placa integra o piso de venda para quem arrasta uma unidade do time. A figura da reserva continua consultando as cópias.

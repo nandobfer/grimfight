@@ -13,6 +13,13 @@ export class EffectVisualRegistry {
         return this.registry.get(name)
     }
 
+    static *atlasPaths() {
+        for (const visual of this.registry.values()) {
+            if (!(visual instanceof JsonAtlasEffectVisualDefinition)) throw Error(`Missing offline paths: ${visual.textureKey}`)
+            yield* visual.paths
+        }
+    }
+
     static preload(scene: Phaser.Scene): void {
         for (const visual of this.registry.values()) {
             visual.preload(scene)

@@ -1,5 +1,7 @@
 # Deploy e CI/CD
 
+O build distribui [a PWA](game-pwa.md) na raiz. Preserve revalidação de `/sw.js`, `/offline.json`, `/manifest.json` e do HTML também no proxy externo. A instalação exige HTTPS ou loopback. Não compartilhar a origem de teste com produção: o escopo do worker abrange a raiz.
+
 A imagem inclui o módulo HTTP njs do próprio nginx sem privilégios. A exceção D7 de 19/12/2026 restringe o assinador à Aventura. O Compose lê `.env.adventure` opcional em tempo de execução e separa canais pelo nome do projeto. Consulte [operação e teste do multiplayer](../docs/adventure-multiplayer.md). A ausência do arquivo preserva a Torre e o solo.
 
 - `.github/workflows/ci-cd.yml`: testes Vitest em PRs e main; build da imagem Docker

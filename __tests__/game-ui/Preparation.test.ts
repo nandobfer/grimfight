@@ -305,3 +305,11 @@ describe("real pointer release handlers", () => {
         expect(isCancelledDragEvent({ type: "unknown" })).toBe(true)
     })
 })
+import { clientToCanvas } from '../../src/game/systems/Arena/ArenaProjection'
+
+it('projects touches from the live inset canvas at both edges after resize',()=>{
+    const rect = {left:32,top:15,width:320,height:180}
+    expect(clientToCanvas({clientX:32,clientY:15},rect,640,360)).toEqual({x:0,y:0})
+    expect(clientToCanvas({clientX:351,clientY:194},rect,640,360)).toEqual({x:638,y:358})
+    expect(clientToCanvas({clientX:351,clientY:194},{...rect,width:640,height:360},640,360)).toEqual({x:319,y:179})
+})

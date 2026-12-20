@@ -94,7 +94,8 @@ export const AugmentModal: React.FC<AugmentModalProps> = (props) => {
                     sx={{
                         gap: 1,
                         maxWidth: "75vw",
-                        maxHeight: "75vh",
+                        maxHeight: "calc(var(--usable) * .75)",
+                        overscrollBehavior: 'contain',
                         overflow: "auto",
                         margin: -2,
                         padding: 2,

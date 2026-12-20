@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+Sem rede o lobby mantém a seleção e o convite em memória, bloqueia criar/entrar e mantém o solo. `AdventureSession.connect` também verifica a conectividade. O worker só atende arquivos públicos inventariados; sinalização e salas dependem da rede. A entrada virtual percorre a replicação existente.
+
 Decisões de 19/12/2026 (GRI-179):
 
 1. **D1 — Quantos humanos?** De um a três, com heróis exclusivos. O anfitrião arbitra a reserva no `AdventureLobby`. Mudanças de escala ou seed invalidam confirmações; trocar o próprio herói exige nova prontidão.
