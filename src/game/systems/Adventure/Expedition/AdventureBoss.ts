@@ -1,14 +1,19 @@
 import type { Creature } from "../../../creature/Creature"
 import { facingFromAngle } from "../../../creature/components/CreatureFacing"
 import { AdventureCombat } from "../AdventureController"
+import type { AdventureEncounter } from "../AdventureEncounter"
+import type { Obstacles } from "../AdventureGeometry"
 import type { Point } from "../AdventureTypes"
 import { distance } from "../Dungeon/DungeonNavigation"
 
-import { royalDamageLimit, royalStrikes } from "./AdventureBalance"
+import { royalStrikes, type BossAttack } from "./AdventureBalance"
 import { halfCone, hit, shapeOf, type Strike } from "./AdventureStrike"
 export { hit, type Strike } from "./AdventureStrike"
-export const attacks = royalStrikes.map(s => s.name)
 export class AdventureBoss extends AdventureCombat {
+    constructor(unit: Creature, encounter: AdventureEncounter, walls: Obstacles,
+        private readonly pattern: readonly [BossAttack, ...BossAttack[]] = royalStrikes) {
+        super(unit, encounter, walls)
+    }
     strike?: Strike
     enraged = false
     private cooldown = 500
@@ -37,13 +42,13 @@ export class AdventureBoss extends AdventureCombat {
             if ((s.remaining -= delta) > 0) return
             this.strike = undefined
             this.cooldown = this.enraged ? 700 : 1100
-            if (s.kind === 3) u.teleportTo(s.points[0].x, s.points[0].y)
+            const attack = this.pattern[s.kind]
+            if (attack.shape === "strip" && attack.charge) u.teleportTo(s.points[0].x, s.points[0].y)
             u.idle()
-            const attack = royalStrikes[s.kind]
-            const limit = royalDamageLimit(u.scene.floor)
+            const limit = attack.limit?.(u.scene.floor) ?? Infinity
             for (const t of new Set(targets ?? u.getEnemyTeam().getChildren(true, true))) {
                 if (!u.active || !t.active || t.health <= 0 || t.isInvulnerable || !hit(s, t) || !this.clearLine(u, t)) continue
-                const damage = u.calculateDamage((attack.basic ? u.attackDamage : u.abilityPower) * attack.factor)
+                const damage = u.calculateDamage(u[attack.attribute] * attack.factor)
                 t.takeDamage(Math.min(damage.value, limit), u, "normal", damage.crit, true, attack.name, attack.basic ? "basic-attack" : undefined)
             }
             return
@@ -54,8 +59,9 @@ export class AdventureBoss extends AdventureCombat {
         if (!t) return
         const angle = Math.atan2(t.y - u.y, t.x - u.x)
         u.facing = facingFromAngle(angle)
-        const kind = this.index % royalStrikes.length
-        if (kind < 2 && distance(u, t) > (kind ? 142 : 78) && this.cooldown > -1400) {
+        const kind = this.index % this.pattern.length
+        const attack = this.pattern[kind]
+        if (attack.approach !== undefined && distance(u, t) > attack.approach && this.cooldown > -1400) {
             u.setVelocity(Math.cos(angle) * u.speed, Math.sin(angle) * u.speed)
             u.animator.walk()
             return
@@ -63,19 +69,21 @@ export class AdventureBoss extends AdventureCombat {
         this.index++
         u.stopMoving()
         const origin = { x: u.x, y: u.y },
-            { duration, radius, shape } = royalStrikes[kind]
+            { duration, radius, shape, name, animation } = attack
         let length = 0
         const at = (d: number) => ({ x: u.x + d * Math.cos(angle), y: u.y + d * Math.sin(angle) })
-        if (kind === 3)
-            while (length < 360) {
-                const p = at(length + 4)
-                if (Math.max(Math.abs(p.x - this.center.x), Math.abs(p.y - this.center.y)) > 218) break
-                length += 4
+        if (attack.shape === "strip")
+            while (length < attack.length) {
+                const next = Math.min(length + 4, attack.length)
+                const p = at(next)
+                if (Math.max(Math.abs(p.x - this.center.x), Math.abs(p.y - this.center.y)) > attack.arenaLimit) break
+                length = next
             }
-        const points = kind === 3 ? [at(length)] : kind === 2 ? valid.map(({ x, y }) => ({ x, y })) : [origin]
-        this.strike = { kind, shape, origin, angle, points, length, radius, duration, remaining: duration }
-        const action = kind === 2 ? "casting" : kind === 1 ? "attacking2" : "attacking1"
-        const key = u.animator.keyFor(action)
+        const targeted = attack.shape === "circles" && attack.centers === "targets"
+        const points = shape === "strip" ? [at(length)] : targeted ? valid.map(({ x, y }) => ({ x, y })) : [origin]
+        const spikes = attack.shape === "circles" && attack.spikes
+        this.strike = { kind, name, shape, spikes, origin, angle, points, length, radius, duration, remaining: duration }
+        const key = u.animator.keyFor(animation)
         if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
     }
 }
@@ -108,7 +116,7 @@ export function drawStrike(g: Phaser.GameObjects.Graphics, s: Strike) {
                 .strokeCircle(p.x, p.y, r)
                 .strokeCircle(p.x, p.y, r * (1 - s.remaining / s.duration))
         }
-    if (s.kind === 2 && s.remaining < 320) {
+    if (s.spikes && s.remaining < 320) {
         const rise = 1 - s.remaining / 320
         g.fillStyle(0xffe5bc, rise).lineStyle(2, 0x431833, rise)
         for (const { x, y } of s.points) {

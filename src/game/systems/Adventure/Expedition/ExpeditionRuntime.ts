@@ -14,7 +14,7 @@ import type { AdventureParty } from "../Party/AdventureParty"
 import type { Pilot, Point } from "../AdventureTypes"
 import { AdventureExpedition, type Phase } from "./AdventureExpedition"
 import { AdventurePersistence, AdventureRoster, previewMode } from "./AdventurePersistence"
-import { AdventureBoss, drawStrike, type Strike, attacks } from "./AdventureBoss"
+import { AdventureBoss, drawStrike, type Strike } from "./AdventureBoss"
 import { scaleEnemy } from "./AdventureBalance"
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
@@ -408,7 +408,7 @@ export class ExpeditionRuntime {
             hp: Math.ceil(this.king.health),
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,
-            attack: s && attacks[s.kind],
+            attack: s?.name,
             strike: s,
             progress: ch && Math.floor((this.game.combatClock.nowMs - ch.start) / 30),
             preview: this.preview,

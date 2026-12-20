@@ -3,6 +3,8 @@ import { royalStrikes } from "./AdventureBalance"
 
 export type Strike = {
     kind: number
+    name?: string
+    spikes?: boolean
     shape?: "circles" | "cone" | "strip"
     angle: number
     origin: Point
@@ -90,7 +92,14 @@ export function exits(s: Strike, p: Point, margin: number) {
         if (shape === "strip") {
             local(-margin, y)
             local(s.length + margin, y)
-            for (const sign of [-1, 1]) for (const offset of [0, -32, 32, -64, 64]) local(x + offset, sign * r)
+            for (const sign of [-1, 1]) {
+                for (const offset of [0, -32, 32, -64, 64]) local(x + offset, sign * r)
+                // Intersect the edge with both wall-parallel paths through the actor.
+                // A perpendicular projection can land behind a wall in a tight corner.
+                const gap = sign * r - y
+                if (Math.abs(cos) > epsilon && Math.abs(gap / cos) <= s.length + 2 * r) add(p.x, p.y + gap / cos)
+                if (Math.abs(sin) > epsilon && Math.abs(gap / sin) <= s.length + 2 * r) add(p.x - gap / sin, p.y)
+            }
         } else {
             const angle = Math.atan2(y, x)
             local(r * Math.cos(angle), r * Math.sin(angle))

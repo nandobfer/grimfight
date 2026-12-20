@@ -3,7 +3,36 @@ import { corridor } from "./partyCorridor"
 import { AdventureCompanionEvasion } from "../../src/game/systems/Adventure/Party/AdventureCompanionEvasion"
 import { bodyExtentsOf } from "../../src/game/systems/Movement/ArenaBounds"
 import { hit, type Strike } from "../../src/game/systems/Adventure/Expedition/AdventureStrike"
-import { distance } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { distance, DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+
+it("após descongelar alcança a saída estreita da faixa no canto antes do impacto", () => {
+    const map = new DungeonLayout(14, 14, 0)
+    map.carve(1, 1, 12, 12)
+    const nav = new DungeonNavigation(new DungeonGeometry(map))
+    const body = { left: 16, right: 16, top: 24, bottom: 8 }
+    const point = (x: number, y: number) => ({ x: tile + body.left + x, y: tile + body.top + y })
+    const p = point(1, 20)
+    const strike: Strike = { kind: 3, shape: "strip", radius: 43, origin: point(15, 50), angle: -Math.PI / 4,
+        length: 100, points: [point(15 + 50 * Math.SQRT2, 50 - 50 * Math.SQRT2)], duration: 950, remaining: 400 }
+    const plan = new AdventureCompanionEvasion(strike)
+    expect(hit(strike, p)).toBe(true)
+    expect(plan.next(p, 0, nav, body, 0)).toBeUndefined()
+    const speed = 90, step = 10
+    while (strike.remaining > 0) {
+        const target = plan.next(p, speed, nav, body, strike.duration - strike.remaining)
+        if (target) {
+            const ratio = Math.min(1, speed * step / 1000 / distance(p, target))
+            const next = { x: p.x + ratio * (target.x - p.x), y: p.y + ratio * (target.y - p.y) }
+            expect(nav.clear(p, next, body)).toBe(true)
+            Object.assign(p, next)
+        }
+        strike.remaining -= step
+    }
+    expect(hit(strike, p)).toBe(false)
+    expect(distance(p, point(0, 0))).toBeLessThan(5)
+})
 
 function fixture() {
     const env = corridor()

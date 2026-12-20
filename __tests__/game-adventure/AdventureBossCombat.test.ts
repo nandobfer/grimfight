@@ -14,6 +14,32 @@ import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/Adven
 import { heroFactor, scaleEnemy, royalStrikes, royalDamageLimit } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 
+it("anuncia e executa uma investida no primeiro slot com teto próprio", () => {
+    const { scene } = createCreatureScene({ state: "fighting" })
+    const king = MonsterRegistry.create("skeleton_king", scene)
+    const target = CharacterRegistry.create("arthas", scene, "target")
+    king.refreshStats()
+    target.refreshStats()
+    king.setPosition(0, 0)
+    target.setPosition(100, 0)
+    const strip = royalStrikes.find(a => a.shape === "strip")!
+    const limit = () => 5
+    const boss = new AdventureBoss(king, new AdventureEncounter("king", "host"), [], [{ ...strip, limit }])
+    boss.center = { x: 0, y: 0 }
+    boss.tick(500, [target])
+    const s = boss.strike!
+    expect(s).toMatchObject({ kind: 0, shape: "strip", name: strip.name })
+    expect(s.length).toBeGreaterThan(target.x)
+    expect(s.points).toEqual([{ x: s.length, y: 0 }])
+    const hp = target.health
+    boss.tick(s.duration - 1, [target])
+    expect(king.x).toBe(0)
+    expect(target.health).toBe(hp)
+    boss.tick(1, [target])
+    expect(king.x).toBe(s.length)
+    expect(hp - target.health).toBe(limit())
+})
+
 it.each([1, 10, 50])("resolve os quatro golpes no andar %i", floor => {
     const { scene } = createCreatureScene({ state: "fighting" })
     const clock = new CombatClock()
