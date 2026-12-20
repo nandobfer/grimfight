@@ -34,7 +34,7 @@ export function BenchCopies({ game, copies, selected }: { game: Game; copies: Ch
                         ⠿
                     </span>
                     <Typography variant="caption">{String.fromCharCode(65 + i)} · Nv. {dto.level} ·&nbsp;</Typography>
-                    <GoldCoin quantity={game.playerTeam.store.getCost(dto.level)} size={14} fontSize={12} reverted />
+                    <GoldCoin quantity={game.playerTeam.store.getCost(dto.level)} size={14} fontSize={12} reverted price />
                     {selected === dto.id && <Typography variant="caption">&nbsp;✓</Typography>}
                 </Box>
             ))}

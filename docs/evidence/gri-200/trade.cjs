@@ -53,6 +53,8 @@ async function trade(browser, phase, url) {
     await shot('copy')
     if (phase === 'after') {
         assert.equal(await row.getAttribute('aria-current'), 'true')
+        assert.equal(await row.getByRole('heading').count(), 0)
+        assert.ok((await row.ariaSnapshot()).includes(`Preço: ${cost} de ouro`))
         assert.ok(await row.evaluate(el => [...el.querySelectorAll('*')].some(child => getComputedStyle(child).backgroundImage.includes('gold-coin.png'))))
     }
     const grip = await row.locator('[data-grip]').boundingBox()
