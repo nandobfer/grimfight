@@ -1,0 +1,35 @@
+{
+  "now": 14160.373333333324,
+  "stats": {
+    "attackDamage": 41.25,
+    "abilityPower": 75,
+    "armor": 0,
+    "attackSpeed": 1.5525,
+    "maxHealth": 300,
+    "maxMana": 100,
+    "manaPerSecond": 10,
+    "manaPerAttack": 10,
+    "manaOnHit": 2,
+    "critChance": 10,
+    "critDamageMultiplier": 2,
+    "lifesteal": 0,
+    "armorPenetration": 0
+  },
+  "hits": {
+    "i9007199254740991": 0,
+    "i9007199254740990": 0,
+    "arcanist": 0
+  },
+  "members": [
+    {
+      "id": "dungeon-1:hero",
+      "hp": 224.4987899951401,
+      "scale": 1,
+      "deadline": 0,
+      "generation": 1,
+      "damage": 41.25,
+      "ap": 75,
+      "speed": 1.5525
+    }
+  ]
+}
