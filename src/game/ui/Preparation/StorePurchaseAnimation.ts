@@ -4,7 +4,7 @@ import type { CharacterDto } from '../../creature/character/Character'
 import type { PreparationHud } from './PreparationHud'
 import { PreparationCharacterSprite } from './PreparationCharacterSprite'
 
-type Receipt = ReturnType<CharacterStore['buyAutomatic']>
+type Receipt = ReturnType<CharacterStore['buyAutomatic']> | { reason: 'refused'; dragged: PreparationCharacterSprite }
 
 /** An interruptible presentation of a purchase already settled by the store. */
 export class StorePurchaseAnimation {
@@ -33,8 +33,9 @@ export class StorePurchaseAnimation {
             receipt.donor.updateCharUi()
             return
         }
-        const ghost = new PreparationCharacterSprite(this.scene, name, x, r.foot, r.size, index)
-        this.hud.root.add(ghost)
+        const dragged = 'dragged' in receipt ? receipt.dragged : undefined
+        const ghost = dragged ?? new PreparationCharacterSprite(this.scene, name, x, r.foot, r.size, index)
+        if (!dragged) this.hud.root.add(ghost)
         const refused = 'reason' in receipt
         const unit = refused ? undefined : receipt.unit
         const incoming = !refused && !receipt.keeper ? unit : undefined
@@ -56,7 +57,7 @@ export class StorePurchaseAnimation {
                 this.hud.showReserveHint(ghost)
             }
         }
-        const tween = this.scene.tweens.add({
+        const animate = () => this.scene.tweens.add({
             targets: ghost,
             ...(refused ? {x:x-5, yoyo:true, duration:95, alpha:0.6} : {
                 ...target, duration: reserve ? 500 : 325,
@@ -66,6 +67,11 @@ export class StorePurchaseAnimation {
             ease:'Sine.easeInOut',
             onComplete: () => this.cancel(),
         })
+        // Keep ownership of the same sprite through return, recoil and cancellation.
+        let tween = dragged ? this.scene.tweens.add({
+            targets: dragged, x, y: r.foot, duration: 155,
+            onComplete: () => { tween = animate() },
+        }) : animate()
         this.finish = () => {
             this.finish = undefined
             if (tween.parent && !tween.isFinished()) {

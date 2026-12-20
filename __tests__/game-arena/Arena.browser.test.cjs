@@ -478,16 +478,28 @@ for (const webgl of [false,true]) test(`courtyard refusal pixels on click and dr
         if(scene.playerTeam.getCreatureInCell(0,3)) throw Error('Expected empty cell')
         return {from:[r.x+r.w/2,r.foot-9],to:scene.grid.worldToReact(cell.x,cell.y)}
     },webgl)
-    for(const drag of [false,true]) {
+    for(const drag of [false,true,'near']) {
         const before=await page.evaluate(()=>new Promise(resolve=>scene.game.events.once('postrender',()=>resolve(red()))))
         await page.mouse.move(...from)
         await page.mouse.down()
-        if(drag) await page.mouse.move(to.x,to.y,{steps:5})
-        await page.evaluate(()=>{
+        if(drag==='near') await page.mouse.move(from[0]+8,from[1])
+        else if(drag) await page.mouse.move(to.x,to.y,{steps:5})
+        await page.evaluate(near=>{
             window.peak=0
-            window.sample=()=>{peak=Math.max(peak,red())}
+            const hud=scene.preparation
+            const original=hud.recruits.guests.get('offer-6-0').sprite
+            const dragged=hud.drag.press.figure
+            if(near && (!dragged || hud.hit(dragged.x,hud.layout.offers[0].foot-9)?.offerIndex!==0)) throw Error('Expected drag inside offer')
+            window.frames=[]
+            window.sample=()=>{
+                peak=Math.max(peak,red())
+                if(near && hud.purchase.active) {
+                    const visible=hud.root.list.filter(s=>s instanceof original.constructor && s.visible && s.alpha>0 && s.texture===original.texture)
+                    frames.push(visible.length===1 && visible[0]===dragged && !original.visible)
+                }
+            }
             scene.game.events.on('postrender',sample)
-        })
+        },drag==='near')
         await page.mouse.up()
         await settle(page)
         await page.waitForFunction(()=>!scene.preparation.motion)
@@ -497,6 +509,7 @@ for (const webgl of [false,true]) test(`courtyard refusal pixels on click and dr
         })
         assert.ok(result[0]>before+20,JSON.stringify({drag,before,result}))
         assert.deepEqual(result.slice(1),[0,false,true])
+        if(drag==='near') assert.ok(await page.evaluate(()=>frames.length>0 && frames.every(Boolean)), 'Only the dragged recruit should be visible throughout refusal')
     }
 })
 

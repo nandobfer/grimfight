@@ -220,10 +220,7 @@ export class PreparationDragController {
         } else if (a.state === "scroll") this.hud.page(Math.sign(this.hud.layout.side ? a.y - e.clientY : a.x - e.clientX))
         else if (dto && source) {
             const success = this.resolve(dto, source, p, e)?.commit()
-            this.clear(a, !!success)
-            if (!success && source === 'store' && a.zone.offerIndex !== undefined && a.zone.figure?.active) {
-                this.hud.purchase.play(a.zone.offerIndex, dto.name, { reason: 'refused' }, a.zone.figure)
-            }
+            this.clear(a, success ? 'accepted' : 'refused')
         }
     }
     private release(a: Press) {
@@ -232,7 +229,7 @@ export class PreparationDragController {
         a.zone.details?.highlight('idle')
         if (a.target.hasPointerCapture(a.id)) a.target.releasePointerCapture(a.id)
     }
-    private clear(a: Press, success = false) {
+    private clear(a: Press, outcome: 'accepted' | 'refused' | 'cancelled' = 'cancelled') {
         const figure = a.figure
         if (!figure) return
         const { grid, shopkeeper, tavern } = this.scene
@@ -246,8 +243,10 @@ export class PreparationDragController {
         this.hud.indicate()
         if (a.zone.source === "store") this.hud.showReserveHint()
         if (a.zone.figure?.active) a.zone.figure.setAlpha(1)
-        if (success) figure.destroy()
-        else this.hud.returnFigure(figure, this.point({ clientX: a.x, clientY: a.y }))
+        if (outcome === 'accepted') figure.destroy()
+        else if (outcome === 'refused' && a.zone.source === 'store' && a.zone.offerIndex !== undefined && a.zone.figure?.active && a.zone.dto) {
+            this.hud.purchase.play(a.zone.offerIndex, a.zone.dto.name, { reason: 'refused', dragged: figure }, a.zone.figure)
+        } else this.hud.returnFigure(figure, this.point({ clientX: a.x, clientY: a.y }))
     }
     cancel = () => {
         const a = this.press
