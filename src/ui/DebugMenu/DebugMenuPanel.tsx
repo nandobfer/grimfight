@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react"
-import { Box, ClickAwayListener, IconButton, Paper, Popper, Tooltip, Typography } from "@mui/material"
+import { Box, ClickAwayListener, IconButton, Paper, Popper, Portal, Tooltip, Typography } from "@mui/material"
+import FocusTrap from "@mui/material/Unstable_TrapFocus"
 import { Code } from "@mui/icons-material"
 import { debugMenuVersionLabel } from "./debugMenuVersion"
 
@@ -30,7 +31,18 @@ export function DebugMenuPanel({
                     </IconButton>
                 </Tooltip>
                 {modal && open && (
-                    <Box onClick={close} sx={{ position: "fixed", inset: 0, zIndex: (theme) => theme.zIndex.drawer, touchAction: "none" }} />
+                    <Portal>
+                        <Box
+                            onClick={close}
+                            sx={{
+                                position: "fixed",
+                                inset: 0,
+                                zIndex: (theme) => theme.zIndex.drawer,
+                                touchAction: "none",
+                                pointerEvents: "auto",
+                            }}
+                        />
+                    </Portal>
                 )}
                 <Popper
                     open={open}
@@ -38,22 +50,28 @@ export function DebugMenuPanel({
                     placement="auto"
                     sx={{ pointerEvents: "auto", zIndex: (theme) => theme.zIndex.drawer + 1 }}
                 >
-                    <Paper
-                        sx={{
-                            display: "flex",
-                            flexDirection: "column",
-                            maxHeight: "85dvh",
-                            overflowY: "auto",
-                            gap: 1,
-                            padding: 1,
-                            width: { xs: 260, sm: 300 },
-                        }}
-                    >
-                        {children}
-                        <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
-                            {debugMenuVersionLabel}
-                        </Typography>
-                    </Paper>
+                    <FocusTrap open={modal && open}>
+                        <Paper
+                            role={modal ? "dialog" : undefined}
+                            aria-modal={modal || undefined}
+                            aria-label={modal ? "Debug menu" : undefined}
+                            tabIndex={modal ? -1 : undefined}
+                            sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                maxHeight: "85dvh",
+                                overflowY: "auto",
+                                gap: 1,
+                                padding: 1,
+                                width: { xs: 260, sm: 300 },
+                            }}
+                        >
+                            {children}
+                            <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
+                                {debugMenuVersionLabel}
+                            </Typography>
+                        </Paper>
+                    </FocusTrap>
                 </Popper>
             </Box>
         </ClickAwayListener>
