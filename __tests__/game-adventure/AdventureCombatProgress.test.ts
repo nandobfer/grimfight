@@ -23,6 +23,7 @@ import { DISENGAGE_MS } from "../../src/game/systems/Adventure/AdventureCombatSt
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
 import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
+import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import { STERAK_THRESHOLD } from "../../src/game/systems/Items/completed/Sterak"
 import { RNG } from "../../src/game/tools/RNG"
 import { heroFactor } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
@@ -60,9 +61,15 @@ it.each([1, 4])("Noble ignora XP e aumenta o ouro só depois da vitória no anda
     const gold = vi.fn()
     Object.assign(u.scene, { floor, addPlayerGold: gold })
     const flow = new AdventureExpedition()
-    const team = { activeTraits: [], getChildren: () => [u, npc] }
+    const expedition = Object.assign(Object.create(ExpeditionRuntime.prototype), { flow, config: { floor } }) as ExpeditionRuntime
+    const team = Object.assign(u.scene.playerTeam, { activeTraits: [], getChildren: () => [u, npc] })
     for (const unit of [u, npc]) Object.assign(unit, { team })
-    const apply = () => rebuild(u.team, [u, npc], gear, () => flow.bossesDefeated(floor))
+    const party = Object.assign(Object.create(AdventureParty.prototype), {
+        game: u.scene,
+        people: [{ unit: u }],
+        npc: new Map([[1, { unit: npc }]]),
+        economy: { authority: true, gear, expedition },
+    }) as AdventureParty
     const kills = (heroGold: number) => {
         gold.mockClear()
         u.emit("kill", v)
@@ -71,7 +78,7 @@ it.each([1, 4])("Noble ignora XP e aumenta o ouro só depois da vitória no anda
     }
     const chance = vi.spyOn(RNG, "chance").mockReturnValue(0)
     try {
-        apply()
+        party.restore([])
         for (const level of [1, 2, 3]) {
             u.setAdventureLevel(level, heroFactor(level))
             gear.rebuild(u)
@@ -81,7 +88,7 @@ it.each([1, 4])("Noble ignora XP e aumenta o ouro só depois da vitória no anda
         kills(floor + 1)
         expect(flow.resolve(true, false)).toBe("won")
         kills(floor + 2)
-        apply()
+        party.restore([])
         kills(floor + 2)
     } finally {
         chance.mockRestore()
