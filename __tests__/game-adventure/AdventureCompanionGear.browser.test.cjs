@@ -86,4 +86,30 @@ test("dano real, retirada e devolução com mochila cheia", async (t) => {
     await p.getByRole("button", { name: /Confirmar troca.*Chão: 1/i }).click()
     await wait(p, () => !s.formation.npc.has(1) && ec.market.ground.some((d) => d.item?.id === "i301"))
     await shot(p, "devolucao")
+    const verify = async () => {
+        await wait(p, () => window.s?.floor === 2 && !s.loading && window.ec?.market)
+        const copies = await p.evaluate(() => {
+            const a = s.economy.authority
+            return {
+                ground: a.market.ground.filter(d => d.item).map(d => d.item),
+                held: [...ec.wallet.inventory, ...ec.wallet.equipped, ...Object.values(ec.companions).flatMap(n => n.equipped)].map(i => i.id),
+                reserved: a.reserved.has("i301"),
+            }
+        })
+        assert.deepEqual(copies.ground, [{ id: "i301", key: "sword" }])
+        assert.ok(copies.reserved && !copies.held.includes("i301"))
+    }
+    await p.evaluate(() => {
+        s.economy.authority.put({kind: "item", item: {id: "i302", key: "belt"}}, h)
+        s.expedition.descend(2)
+    })
+    await verify()
+    await p.reload({ waitUntil: "domcontentloaded" })
+    await p.evaluate(async () => {
+        const { EventBus } = await import("/src/game/tools/EventBus.ts")
+        EventBus.on("game-ready", scene => window.s = scene)
+        EventBus.on("adventure-economy", data => window.ec = data)
+    })
+    for (const name of ["Jogar", "Aventura", /Continuar sozinho/i]) await p.getByRole("button", { name, exact: true }).click()
+    await verify()
 })

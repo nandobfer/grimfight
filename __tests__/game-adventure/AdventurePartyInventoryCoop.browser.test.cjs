@@ -65,6 +65,45 @@ test("convidado cura anfitrião e equipa NPC; duas disputas", async (t) => {
     await b.locator('[data-slot="bag:0"]').dragTo(b.locator('[data-slot="gear:0"]'))
     for (const p of pages) await wait(p, (n) => ec.companions["npc:1"].stats.attackDamage > n, base)
     await shot(b, "convidado")
+    const expected = await a.evaluate(() => {
+        const auth = s.economy.authority
+        return {
+            wallets: s.party.map((p) => auth.players.get(p.encounter.playerId)),
+            gear: s.formation.npc.get(1).gear.equipped,
+            stock: auth.market.offers.find((o) => o.id === "potion"),
+            hp: h.health,
+        }
+    })
+    assert.deepEqual(expected.gear, [{ key: "sword", id: "i900" }])
+    assert.equal(expected.stock.remaining, 0)
+    await b.evaluate(() => {
+        window.previousEconomy = ec
+        s.session.net.links.get("host").channels.get("state").close()
+    })
+    await wait(a, () => !s.session.lobby.members[1].online)
+    await wait(b, () => !s.session.deadline && ec !== previousEconomy && ec.full && !ec.panel)
+    for (const [index, p] of pages.entries()) {
+        const actual = await p.evaluate(() => ({
+            wallet: ec.wallet,
+            gear: ec.companions["npc:1"].equipped,
+            stock: ec.market.offers.find((o) => o.id === "potion"),
+            hp: s.party[0].unit.health,
+        }))
+        assert.deepEqual(actual.wallet, expected.wallets[index])
+        assert.deepEqual(actual.gear, expected.gear)
+        assert.deepEqual(actual.stock, expected.stock)
+        assert.equal(actual.hp, expected.hp)
+        if (await p.evaluate(() => !ec.panel)) await p.keyboard.press("i")
+        await p.locator('[role=dialog] [data-ally="npc:1"]').click()
+    }
+    assert.equal(await a.evaluate(() => {
+        const auth = s.economy.authority
+        return [
+            ...Array.from(auth.players.values()).flatMap(w => [...w.inventory, ...w.equipped]),
+            ...Array.from(s.formation.npc.values()).flatMap(n => n.gear.equipped),
+            ...auth.market.ground.map(d => d.item),
+        ].filter(i => i?.id === "i900").length
+    }), 1)
     const remove = (p) => p.locator('[data-slot="gear:0"]').dragTo(p.locator('[data-slot="bag:5"]'))
     await remove(a)
     await wait(a, () => ec.wallet.inventory.some((i) => i.id === "i900"))

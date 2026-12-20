@@ -12,7 +12,13 @@ Defina `ADVENTURE_SHOTS` com uma pasta de saída para obter os PNG e as gravaç�
 
 ### Solo · Dark Dungeon média · seed 44 · andar 1
 
-O cenário de saque e cura também passou com `WEBGL=1` (SwiftShader). As regressões `AdventureEconomy`, `AdventureEconomyTouch` e `AdventureEconomyReconnect` passaram com Canvas. A reconexão foi exercitada na suíte de comércio; a descida e a retomada com as novas cópias foram medidas em solo.
+O cenário de saque e cura também passou com `WEBGL=1` (SwiftShader). As regressões `AdventureEconomy`, `AdventureEconomyTouch` e `AdventureEconomyReconnect` passaram com Canvas. A descida e a retomada com as novas cópias foram medidas em solo.
+
+### Regressões da revisão 1 · Canvas, executadas após as gravações
+
+- `AdventureCompanionGear`: após a troca com mochila cheia, a espada `i301` reaparece uma vez na entrada após a descida e após retomar pelo menu. O cinto deixado como saque comum fica no andar anterior.
+- `AdventurePartyInventory`: em 1280×720, o teste troca a poção de posição e fixa os personagens sob um espaço vazio da mochila. Soltar sobre o inimigo a 12 px de Grok preserva vida e inventário. Soltar sobre Grok exibe a estimativa e consome uma unidade. O personagem visível mais próximo tem prioridade sobre a reorganização; em empate, o inimigo cancela o gesto.
+- `AdventurePartyInventoryCoop`: o convidado fecha o canal de estado após curar Maximus e equipar Grok. Após a sincronização integral, os dois clientes conferem vida, estoque esgotado, equipamento e suas respectivas carteiras. A autoridade confirma uma única `i900` antes de prosseguir com a disputa.
 
 - [Baú de tesouro 17](saque0.png), posição (2400, 2784), e [baú comum 6](saque1.png), posição (1312, 1248): sorteios naturais com poção adicional, coleta por clique e por E. O teste aproxima o herói por teleporte e congela inimigos para isolar os gestos.
 - [Comerciante](comerciante.png): saldo de teste de 100, três unidades a 30. Uma compra por botão e outra por arraste deixam uma unidade e saldo de 40. Com Grok #2 selecionado, **Usar em você** cura Maximus. Arrastar até Grok #1 cheio conserva o frasco; Grok #2 ferido recebe a próxima cura. [Mochila](mochila.png) · [Gravação](potion.mp4).

@@ -7,7 +7,7 @@ import { nonce } from "../Multiplayer/AdventureLobby"
 
 export type Recruit = { name: Companion; serial: number; owner: Pilot; equipped?: Wallet["equipped"] }
 export type Seat = { hero: Pilot; token: string; wallet: Wallet }
-export type Save = { version: 1; generator: 1; id: string; revision: number; date: number; config: Config; seats: Seat[]; members: Recruit[] }
+export type Save = { version: 1; generator: 1; id: string; revision: number; date: number; config: Config; seats: Seat[]; members: Recruit[]; returns?: Wallet["equipped"] }
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
 export function validate(s: Save, catalog: Catalog) {
     if (
@@ -42,6 +42,11 @@ export function validate(s: Save, catalog: Catalog) {
         if (m.equipped !== undefined) {
             restore({ version: 1, players: [{ playerId: `npc:${m.serial}`, gold: 0, inventory: [], equipped: m.equipped }] }, catalog, seen)
         }
+    if (s.returns !== undefined) {
+        if (!Array.isArray(s.returns)) throw Error("Devoluções inválidas")
+        for (const item of s.returns)
+            restore({ version: 1, players: [{ playerId: "return", gold: 0, inventory: [], equipped: [item] }] }, catalog, seen)
+    }
     return s
 }
 export class AdventurePersistence {

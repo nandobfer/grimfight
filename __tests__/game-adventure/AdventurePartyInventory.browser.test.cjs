@@ -126,6 +126,48 @@ test("saque natural, compra, autocura e companheiros iguais", async (t) => {
     await shot(p, "mochila")
 })
 
+test("mouse: cura atrás da mochila e cancelamento sobre inimigo adjacente", async (t) => {
+    const [p] = await party(t, "overlap")
+    await p.setViewportSize({ width: 1280, height: 720 })
+    await p.evaluate(() => {
+        s.formation.configure("+grok")
+        s.economy.authority.players.get("local").inventory.push({ id: "p1", key: "healthpotion" }, { id: "i1", key: "rod" })
+        s.economy.changed()
+    })
+    await p.keyboard.press("i")
+    const slot = index => p.locator(`[data-slot="bag:${index}"]`)
+    await slot(0).dragTo(slot(1))
+    await wait(p, () => ec.wallet.inventory[1].id === "p1")
+    const point = await slot(12).evaluate(el => {
+        // Keep the actual sprites stationary for both releases at the same screen coordinates.
+        s.scene.pause()
+        const box = el.getBoundingClientRect(), r = s.game.canvas.getBoundingClientRect(), v = s.cameras.main.worldView
+        const x = box.left + box.width / 2, y = box.top + box.height / 2
+        const u = s.formation.npc.get(1).unit
+        u.health = u.maxHealth / 3
+        u.setVisible(true).setPosition(v.x + (x - r.left) * v.width / r.width, v.y + (y - r.top) * v.height / r.height)
+        const enemy = window.neighbor = s.enemyTeam.getChildren().find(e => e.active)
+        enemy.setVisible(true).setAlpha(1).setPosition(u.x + 12 * v.width / r.width, u.y)
+        return { x, y, hp: u.health, bag: ec.wallet.inventory }
+    })
+    const drag = async x => {
+        const box = await slot(1).boundingBox()
+        await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await p.mouse.down()
+        await p.mouse.move(x, point.y, { steps: 5 })
+        await p.locator("[data-drag-overlay]").waitFor()
+    }
+    await drag(point.x + 12)
+    await p.mouse.up()
+    assert.deepEqual(await p.evaluate(() => ec.wallet.inventory), point.bag)
+    assert.equal(await p.evaluate(() => s.formation.npc.get(1).unit.health), point.hp)
+    await drag(point.x)
+    await p.getByText(/Curar Grok #1/).waitFor()
+    await p.mouse.up()
+    await wait(p, hp => ec.wallet.inventory.length === 1 && s.formation.npc.get(1).unit.health > hp, point.hp)
+    await p.evaluate(() => s.scene.resume())
+})
+
 test("toque: retrato e personagem no mapa", async (t) => {
     const [p] = await party(t, "touch-potion")
     await p.evaluate(() => {

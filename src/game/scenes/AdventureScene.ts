@@ -254,7 +254,8 @@ export class AdventureScene extends Game {
             this.scene.pause()
         }
         if (this.roster.saved && this.economy.authority) {
-            if (this.roster.dismissed.length && !this.economy.returnEquipment(this.economy.local,new AdventureCompanionEquipment(this.roster.dismissed))) {
+            const pending = this.roster.saved.returns ?? []
+            if (!this.economy.returnEquipment(this.economy.local, new AdventureCompanionEquipment(this.roster.dismissed), pending)) {
                 this.cleanup()
                 EventBus.emit('adventure-resume-failed','Sem espaço na entrada para os equipamentos.')
                 return

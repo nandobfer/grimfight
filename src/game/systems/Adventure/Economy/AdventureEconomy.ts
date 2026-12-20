@@ -10,7 +10,7 @@ export type Action = {
     id: string
     other?: string
 }
-type Drop = { kind: "item"; item: Copy } | { kind: "gold"; amount: number }
+type Drop = { kind: "item"; item: Copy; returned?: true } | { kind: "gold"; amount: number }
 export type Ground = Point & { id: string } & Drop
 export type Receipt = { share?: number; purchase?: { seq: number; id: string; target?: string } }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
@@ -92,7 +92,7 @@ export class AdventureEconomy {
         return id
     }
     dropCopy(item: Copy, point: Point) {
-        this.put({ kind: "item", item }, point)
+        this.put({ kind: "item", item, returned: true }, point)
     }
     private put(drop: Drop, point: Point) {
         this.market.ground.push({ id: "drop:" + ++this.serial, ...drop, x: point.x, y: point.y })

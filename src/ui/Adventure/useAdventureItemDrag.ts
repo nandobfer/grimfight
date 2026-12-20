@@ -65,9 +65,11 @@ export function useAdventureItemDrag(data: EconomyView, commit: (id: string, int
         const { wallet, market, panel } = latest.current
         const dest = destination(hit)
         const portrait = hit?.closest<HTMLElement>("[data-ally]")?.dataset.ally
-        if (p.key === Potion.key && wallet.inventory.some((i) => i.id === p.id) && (portrait || dest === "world")) {
+        // A translucent bag lets map targets win. Swap occupied slots only away from a character.
+        const bagSlot = typeof dest === "object" && dest.area === "bag"
+        if (p.key === Potion.key && wallet.inventory.some((i) => i.id === p.id) && (portrait || dest === "world" || bagSlot)) {
             const patient = latest.current.targetAt(p.x, p.y, portrait)
-            return { patient, intent: patient?.valid ? { op: "drink", target: patient.id } : { op: "cancel" } }
+            if (patient !== undefined || !bagSlot) return { patient, intent: patient?.valid ? { op: "drink", target: patient.id } : { op: "cancel" } }
         }
         const intent = resolver.resolve(p.id, dest, wallet, market.offers, panel === "shop")
         if (focus && wallet.equipped.some((i) => i.id === p.id) && (intent.op === "drop" || intent.op === "sell")) return { intent: { op: "cancel" } }
