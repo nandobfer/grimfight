@@ -4,6 +4,43 @@ const { party, wait } = require("./economyBrowser.cjs")
 const controls = require("./touchControls.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
+test("Coletar stays under the first finger when movement starts", async (t) => {
+    const [p] = await party(t, "touch-action-first", false, "Maximus")
+    await p.setViewportSize({ width: 390, height: 844 })
+    await wait(p, () => s.scale.width === 390 && s.scale.height === 844)
+    const { send, point, pause } = await controls(p)
+    const aim = { id: 2, x: 200, y: 600 }, move = { id: 1, x: 150, y: 550 }
+    await p.evaluate(() => {
+        s.economy.authority.put({ kind: "gold", amount: 7 }, { x: h.x, y: h.y })
+        s.economy.changed()
+    })
+    await wait(p, () => s.geometry.interaction.near?.verb === "Coletar")
+    for (const cancel of [true, false]) {
+        await send("touchStart", aim)
+        await send("touchEnd", aim)
+        const button = await point()
+        await send("touchStart", button)
+        await send("touchStart", move)
+        await pause()
+        assert.ok(await p.evaluate(() => s.adventureHud.pointer.actionPressed && !!s.controls.touch.bounds("move")))
+        assert.deepEqual(await point(), button)
+        if (cancel) {
+            await send("touchMove", { ...button, y: button.y - 70 })
+            assert.notDeepEqual(await point(), button)
+            assert.equal(await p.evaluate(() => s.adventureHud.pressed), false)
+        }
+        await send("touchEnd", button)
+        assert.ok(await p.evaluate(() => !!s.controls.touch.bounds("move")))
+        await send("touchEnd", move)
+        if (cancel) {
+            await pause()
+            assert.equal(await p.evaluate(() => ec.market.ground.length), 1)
+        }
+    }
+    await wait(p, () => !ec.market.ground.length)
+    assert.equal(await p.evaluate(() => ec.wallet.gold), 7)
+})
+
 for (const portrait of [true, false])
     test(`floating controls ${portrait ? "portrait" : "landscape"}`, async (t) => {
         const [p] = await party(t, portrait ? "touch-portrait" : "touch-landscape", false, portrait ? "Maximus" : "Laherce")

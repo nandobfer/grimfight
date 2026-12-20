@@ -34,6 +34,10 @@ Os vídeos de retrato e paisagem começam com o herói em x=310, duas pilhas já
 
 Em 390×844, as origens de movimento (150, 515) e mira (200, 600) reproduzem o conflito central. O teste verifica a ordem de desenho e a separação dos retângulos do botão e da base esquerda. A gravação do convidado mostra **Reanimar** sumir durante o progresso, reaparecer após interrupção por movimento e permitir a conclusão em uma nova tentativa.
 
+### Revisão 2
+
+[Coletar antes de iniciar o movimento](touch-action-first.webm) · Chromium 390×844, seed 42. Com a mira solta em (200, 600), o segundo contato começa em (150, 550). Antes da correção, o centro de **Coletar** saltava de y=515,35 para y=472,35. Agora o botão permanece sob o primeiro dedo. Arrastar para fora libera o reposicionamento e preserva o ouro; na segunda tentativa, soltar no ponto original recolhe a pilha uma vez e mantém o contato esquerdo ativo.
+
 ## Reprodução automatizada
 
 Com `pnpm dev-nolog` aberto, defina `PREVIEW_URL` para o endereço exibido e, se necessário, `CHROME_PATH` para o Chromium. Para gravar, defina `ADVENTURE_SHOTS=docs/evidence/gri-213`.

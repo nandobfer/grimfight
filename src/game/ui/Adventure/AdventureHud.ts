@@ -37,6 +37,7 @@ export class AdventureHud {
     private layout: ReturnType<typeof hudLayout>
     private origin?: Point
     private buttonBox?: Rect
+    private pressedBox?: Rect
     private readonly resize = () => {
         if (this.layout.w === this.scene.scale.width && this.layout.h === this.scene.scale.height) return
         this.origin = this.buttonBox = undefined
@@ -212,8 +213,18 @@ export class AdventureHud {
     }
     private paint = (z?: Zone, down = false) => {
         if (this.pointer.actionPressed) {
+            this.pressedBox ??= this.buttonBox
             z = this.zones.find(zone => zone.name === 'interact')
             down = true
+        } else if (this.pressedBox) {
+            // Keep the original hit area until release or cancellation, then apply the new layout.
+            const changed = this.pressedBox !== this.buttonBox
+            this.pressedBox = undefined
+            if (changed) {
+                this.highlight = undefined
+                this.pressed = false
+                return this.draw()
+            }
         }
         this.highlight = z?.name
         this.pressed = down
@@ -270,6 +281,7 @@ export class AdventureHud {
         const l = (this.layout = hudLayout(w, h, e?.phase === "battle", this.inventory.layout, d?.panel === "shop"))
         const world = this.layer === 'world' && !!v.touch
         this.pointer.sync(world, this.layer === 'map' && !!v.touch, v.actionTarget)
+        if (!this.pointer.actionPressed) this.pressedBox = undefined
         this.anchor()
         p.clear()
         this.shade.clear()
@@ -337,7 +349,7 @@ export class AdventureHud {
             const radius = l.aim.width/2
             const origin = this.origin ?? {x:l.aim.x+radius,y:l.aim.y+radius}
             this.buttonBox = actionBox(w,h,origin,radius,obstacles,this.scene.game.canvas.getBoundingClientRect(),this.buttonBox)
-            p.button('interact',target.verb,this.buttonBox,() => this.input.tap(target)).target = target
+            p.button('interact',target.verb,this.pressedBox ?? this.buttonBox,() => this.input.tap(target)).target = target
         }
         this.paint(this.highlight ? this.zones.find(z => z.name === this.highlight) : undefined, this.pressed)
     }
