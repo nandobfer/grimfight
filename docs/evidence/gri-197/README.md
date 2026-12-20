@@ -23,6 +23,14 @@ O roteiro [combat.mjs](combat.mjs) usa a cena Phaser do Vite, com dois esqueleto
 
 `EdnoSpectralShieldArcade.test.ts` compara os dois visuais com a mesma partida de (400; 200), em direção ao escudo e, separadamente, à parede. Exige igualdade do percurso, passo de descarte e coordenadas do efeito de contato. `RenoFrostLifecycle.test.ts` cobre também encerramento letal e liberação após renderização.
 
+## Último inimigo — revisão 1
+
+![Ruptura no quadro letal](lethal.png)
+
+Na mesma cena em Canvas, execute `pnpm exec node docs/evidence/gri-197/combat.mjs lethal`. O único esqueleto começa com 250 de vida. Os quatro tiros comuns saem sem clarão e deixam 46,99 de vida. No passo 422 o quinto disparo produz um único clarão na origem e no ângulo da lança. No passo 427, o alvo perde 115,97 de vida e morre. O jogo entra em `idle` por conta própria, com `roundFlow.isEnding` ativo. [Medições](lethal.json).
+
+O roteiro compara os pixels imediatamente antes e depois do desenho da própria ruptura em uma janela de 48 × 48 px centrada no alvo, considerando a transformação da câmera. Dos 1.162 pixels com mudança de cor significativa, 807 conservaram a cor desenhada até o fim do quadro. A verificação exige a destruição do sprite após o desenho nesse mesmo passo, sem emitir `render` manualmente. O caso de Slime ativo em divisão e a continuidade da perfuração são verificados em `RenoFrostLifecycle.test.ts`.
+
 ## Reprodução
 
 1. Sirva o worktree com `pnpm dev-nolog --host 127.0.0.1 --port 7719`.

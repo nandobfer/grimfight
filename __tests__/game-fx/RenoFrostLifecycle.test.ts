@@ -3,6 +3,7 @@ import { EventEmitter } from "node:events"
 import { afterEach, expect, it } from "vitest"
 import "../../src/game/scenes/Game"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import type { Reno } from "../../src/game/creature/classes/Reno"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { RenoFrostChargeFx } from "../../src/game/fx/RenoFrostChargeFx"
 import { RenoFrostReleaseFx } from "../../src/game/fx/RenoFrostReleaseFx"
@@ -22,7 +23,7 @@ function arena() {
     Object.assign(scene, { events, perRoundFx: { add: (s: Phaser.GameObjects.Sprite) => sprites.push(s) } })
     const enemy = addEnemy(MonsterRegistry.create("skeleton", scene), 200, 90)
     const archer = (id: string) => {
-        const r = addPlayer(CharacterRegistry.create("reno", scene, id))
+        const r = addPlayer(CharacterRegistry.create("reno", scene, id) as Reno)
         r.target = enemy
         return r
     }
@@ -32,8 +33,43 @@ function arena() {
     expect(charges()).toHaveLength(0)
     reno.landAttack()
     expect(charges()).toHaveLength(1)
-    return { scene, events, sprites, charges, archer, reno, enemy, overlaps, playAnimation }
+    return { scene, events, sprites, charges, archer, reno, enemy, overlaps, playAnimation, addEnemy }
 }
+
+it("flashes only once, at the fifth shot's bow origin and angle", () => {
+    const { reno, enemy, sprites, events } = arena()
+    const releases = () => sprites.filter((s) => s instanceof RenoFrostReleaseFx)
+    expect(releases()).toHaveLength(0)
+    reno.getAttackingAnimation()
+    const { x, y } = reno.shotOrigin()
+    reno.landAttack()
+    expect(releases()).toHaveLength(1)
+    expect(releases()[0]).toMatchObject({ x, y, rotation: Math.atan2(enemy.y - y, enemy.x - x) })
+    reno.landAttack()
+    expect(releases()).toHaveLength(1)
+    events.emit("gamestate", "idle")
+})
+
+it("pierces a splitting Slime without a false rupture and still hits the next enemy", () => {
+    const { scene, reno, enemy, overlaps, sprites, addEnemy, events } = arena()
+    const slime = addEnemy(MonsterRegistry.create("slime", scene), 100, 45)
+    reno.landAttack()
+    const shot = overlaps.at(-1)!.projectile
+    const hit = overlaps.find((o) => o.projectile === shot && o.group?.contains(slime))!
+    slime.castAbility()
+    expect(slime).toMatchObject({ active: true, isInvulnerable: true })
+    const hp = slime.health
+    hit.callback(shot, slime)
+    expect(slime.health).toBe(hp)
+    expect(shot.active).toBe(true)
+    const impacts = () => sprites.filter((s) => s instanceof RenoFrostImpactFx)
+    expect(impacts()).toHaveLength(0)
+    const before = enemy.health
+    hit.callback(shot, enemy)
+    expect(enemy.health).toBeLessThan(before)
+    expect(impacts()).toHaveLength(1)
+    events.emit("gamestate", "idle")
+})
 
 it("cancels a frozen windup without spending the charge or replaying the shot", () => {
     const { reno, enemy, playAnimation, overlaps, charges, events } = arena()
@@ -113,14 +149,16 @@ it("keeps the confirmed lethal impact for one render and releases the flight", (
     reno.landAttack()
     const shot = overlaps.at(-1)!.projectile
     const hit = overlaps.find((o) => o.projectile === shot && o.group?.contains(enemy))!
-    enemy.takeDamage = () => {
-        scene.endRoundSoon()
-        return 1
-    }
+    enemy.health = 1
     hit.callback(shot, enemy)
+    expect(enemy.health).toBeLessThanOrEqual(0)
+    expect(enemy.active).toBe(false)
+    expect(scene.state).toBe("idle")
+    expect(scene.roundFlow.isEnding).toBe(true)
     const impact = sprites.at(-1)!
     expect(impact).toBeInstanceOf(RenoFrostImpactFx)
-    expect(impact).toMatchObject({ active: true, x: enemy.x, y: enemy.y })
+    expect(impact).toMatchObject({ active: true, visible: true, x: enemy.x, y: enemy.y })
+    expect(impact.alpha * impact.scaleX * impact.scaleY).toBeGreaterThan(0)
     expect(shot.active).toBe(false)
     events.emit("render")
     expect(impact.active).toBe(false)

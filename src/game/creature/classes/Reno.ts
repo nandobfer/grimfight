@@ -107,8 +107,8 @@ Passive: Your attack speed is locked at [warning.main:${
         projectile.onHit = (target) => {
             const { value: damage, crit: isCrit } = this.calculateDamage(this.attackDamage + this.abilityPower)
 
-            // The accepted overlap owns the flash: lethal damage can synchronously dispose the projectile.
-            new RenoFrostImpactFx(projectile.scene, target.x, target.y, projectile.depth + 1)
+            // Check before damage: this hit may itself trigger a split or end the round.
+            if (!target.isInvulnerable) new RenoFrostImpactFx(projectile.scene, target.x, target.y, projectile.depth + 1)
             target.takeDamage(damage, this, "cold", isCrit, true, "Attack", "basic-attack")
             this.onHit(target)
         }

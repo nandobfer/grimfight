@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 
 const label = process.argv[2] ?? "after"
 const webgl = label.includes("webgl")
+const lethal = label === "lethal"
 const out = (name) => new URL(name, import.meta.url)
 const browser = await chromium.connectOverCDP("http://127.0.0.1:9417")
 const page = await browser.newPage({ viewport: { width: 768, height: 768 }, hasTouch: !webgl })
@@ -23,7 +24,7 @@ try {
     }, webgl)
     await page.waitForFunction(() => window.game.scene.getScene("Game")?.playerTeam, null, { timeout: 90000 })
     const { frames, shots, hits, path, mode, launches } = await page.evaluate(
-        async ({ webgl, after }) => {
+        async ({ webgl, after, lethal }) => {
             const { CharacterRegistry } = await import("/src/game/creature/CharacterRegistry.ts")
             const { MonsterRegistry } = await import("/src/game/creature/monsters/MonsterRegistry.ts")
             const { Freeze } = await import("/src/game/objects/StatusEffect/Freeze.ts")
@@ -41,6 +42,8 @@ try {
                 MonsterRegistry.create("skeleton", s),
                 MonsterRegistry.create("skeleton", s),
             ]
+            if (lethal) units.pop().destroy()
+            let verifyLethalFrame
             units.forEach((u, i) => {
                 ;(i ? s.enemyTeam : s.playerTeam).add(u)
                 u.refreshStats()
@@ -55,7 +58,7 @@ try {
             const visible = (o) => o.active && o.visible && o.alpha > 0 && o.scaleX > 0 && o.scaleY > 0
             const fx = (name) => s.children.list.filter((o) => o.texture?.key === `fx-reno-frost-${name}` && visible(o))
             units.forEach((u, i) => {
-                u.health = u.maxHealth = 5000
+                u.health = u.maxHealth = lethal && i ? 250 : 5000
                 u.update = (_, dt) => {
                     u.updateDepth()
                     u.status.tick(dt)
@@ -87,7 +90,52 @@ try {
                         [text.front, text.back].every((o) => visible(o) && o.text === String(Math.round(result)))
                     ))
                         throw Error("feedback " + result)
-                    hits.push({ step, i, type: args[2], loss: hp - u.health, pose, text: text.front.text })
+                    const hit = { step, i, type: args[2], loss: hp - u.health, pose, text: text.front.text }
+                    hits.push(hit)
+                    if (lethal) {
+                        Object.assign(hit, { hp, remaining: u.health, state: s.state, ending: s.roundFlow.isEnding })
+                        if (shots.length < 5) {
+                            if (!u.active || u.health <= 0 || s.state !== "fighting") throw Error("premature death")
+                        } else {
+                            if (u.active || u.health > 0 || s.state !== "idle" || !hit.ending) throw Error("expected lethal damage")
+                            const impact = fx("impact").find((o) => o.x === u.x && o.y === u.y)
+                            if (!impact) throw Error("no visible lethal impact")
+                            // Measure this sprite's actual contribution, excluding the shared ColdHit.
+                            const draw = impact.renderCanvas
+                            impact.renderCanvas = function (...params) {
+                                const camera = params[2]
+                                const point = camera.matrix.transformPoint(u.x - camera.scrollX, u.y - camera.scrollY)
+                                const x = Math.round(point.x),
+                                    y = Math.round(point.y)
+                                hit.screen = { x, y }
+                                const pixels = () => game.canvas.getContext("2d").getImageData(x - 24, y - 24, 48, 48).data
+                                const before = pixels()
+                                draw.apply(this, params)
+                                const after = pixels()
+                                const changed = []
+                                for (let k = 0; k < before.length; k += 4) {
+                                    if (
+                                        Math.abs(before[k] - after[k]) +
+                                            Math.abs(before[k + 1] - after[k + 1]) +
+                                            Math.abs(before[k + 2] - after[k + 2]) >
+                                        30
+                                    )
+                                        changed.push(k)
+                                }
+                                hit.changedPixels = changed.length
+                                verifyLethalFrame = () => {
+                                    const final = pixels()
+                                    hit.presentedPixels = changed.filter(
+                                        (k) => final[k] === after[k] && final[k + 1] === after[k + 1] && final[k + 2] === after[k + 2],
+                                    ).length
+                                    if (!hit.presentedPixels) throw Error("rupture covered before presentation")
+                                }
+                            }
+                            impact.once("destroy", () => {
+                                hit.removedAfterDraw = step === hit.step && hit.changedPixels > 0
+                            })
+                        }
+                    }
                     return result
                 }
             })
@@ -119,9 +167,17 @@ try {
                 const last = hits.length
                 game.step((time += 1000 / 60), 1000 / 60)
                 if (after && shots.length === 4 && fx("charge").length !== Number(!r.frozen)) throw Error("charge state")
+                if (after && launches.includes(step) && shots.length < 5 && fx("release").length) throw Error("ordinary flash")
                 if (after && launches[4] === step) {
                     const flash = fx("release")[0]
-                    if (!flash || flash.x !== p.startX || flash.y !== p.startY || fx("charge").length) throw Error("release")
+                    if (
+                        fx("release").length !== 1 ||
+                        flash.x !== p.startX ||
+                        flash.y !== p.startY ||
+                        flash.rotation !== p.rotation ||
+                        fx("charge").length
+                    )
+                        throw Error("release")
                 }
                 if (p?.active) {
                     const b = p.body
@@ -129,9 +185,15 @@ try {
                 }
                 if (after && hits.length > last && shots.length === 5) {
                     const target = units[hits.at(-1).i]
-                    if (!fx("impact").some((o) => o.x === target.x && o.y === target.y)) throw Error("impact missing")
+                    if (lethal) {
+                        if (!hits.at(-1).removedAfterDraw || fx("impact").length || p.active)
+                            throw Error(JSON.stringify({ hit: hits.at(-1), remaining: fx("impact").length, active: p.active }))
+                        verifyLethalFrame()
+                        c.getContext("2d").drawImage(game.canvas, 128, hits.at(-1).screen.y - 88, 512, 176, 0, 0, 512, 176)
+                        frames.push(c.toDataURL().split(",")[1])
+                    } else if (!fx("impact").some((o) => o.x === target.x && o.y === target.y)) throw Error("impact missing")
                 }
-                if (webgl ? shots.length === 5 && step - launches[4] <= 23 : step % 2 === 0) {
+                if (!lethal && (webgl ? shots.length === 5 && step - launches[4] <= 23 : step % 2 === 0)) {
                     c.getContext("2d").drawImage(game.canvas, 128, 296, 512, 176, 0, 0, 512, 176)
                     frames.push(c.toDataURL().split(",")[1])
                 }
@@ -140,7 +202,7 @@ try {
             r.target = a
             for (let i = 1; i <= 5; i++) {
                 r.startAttack()
-                while (r.attacking) tick()
+                while (r.attacking && s.state === "fighting") tick()
                 if (i === 4) {
                     r.setVelocityX(90)
                     for (let j = 0; j < 24; j++) tick()
@@ -150,17 +212,19 @@ try {
                 }
             }
             while (p.active) tick()
-            s.changeState("idle")
-            s.disposeRoundResources()
-            tick()
-            tick()
+            if (!lethal) {
+                s.changeState("idle")
+                s.disposeRoundResources()
+                tick()
+                tick()
+            }
             if (["charge", "release", "impact", "lance"].some((k) => fx(k).length)) throw Error("residue")
             return { shots, hits, path, frames, launches, mode: game.renderer.type }
         },
-        { webgl, after: label.startsWith("after") },
+        { webgl, lethal, after: lethal || label.startsWith("after") },
     )
     console.log(mode, shots, hits.length, path[0], path.at(-1))
-    assert.equal(hits.length, 6)
+    assert.equal(hits.length, lethal ? 5 : 6)
     assert.equal(mode, webgl ? 2 : 1)
     const report = { mode, shots, hits, path }
     if (label === "after") {
@@ -174,7 +238,10 @@ try {
         assert.deepEqual(report, before)
     }
     writeFileSync(out(`${label}.json`), JSON.stringify(report))
-    if (frames.length) {
+    if (lethal) {
+        assert.equal(frames.length, 1)
+        writeFileSync(out("lethal.png"), Buffer.from(frames[0], "base64"))
+    } else if (frames.length) {
         const raw = await Promise.all(frames.map((b) => sharp(Buffer.from(b, "base64")).removeAlpha().raw().toBuffer()))
         const save = (name, arr) =>
             sharp(Buffer.concat(arr), {
