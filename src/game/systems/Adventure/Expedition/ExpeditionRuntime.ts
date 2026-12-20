@@ -127,7 +127,7 @@ export class ExpeditionRuntime {
                 get bounds() {
                     return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }
                 },
-                available: () => !u.active && this.present(p),
+                available: () => this.canRevive(this.economy.local, p),
                 activate: () => {},
             }
             this.shrines.set(shrine, p)
@@ -197,11 +197,19 @@ export class ExpeditionRuntime {
         this.channels.set(to,{from,to,start,point,cancel})
         from.unit.on('damage-taken',cancel)
     }
+    private canRevive(from: Participant, victim: Participant) {
+        if (victim.unit.active || !this.online(victim)) return false
+        // With at most three players, any ongoing revival involves either
+        // the only living rescuer or the only fallen ally. Progress includes zero.
+        if (!this.economy.authority) return !this.view?.ready && this.view?.progress === undefined
+        if (this.flow.vote || this.channels.has(victim)) return false
+        for (const channel of this.channels.values()) if (channel.from === from) return false
+        return true
+    }
     use(p: Participant, item: Interactive) {
         const victim = this.shrines.get(item)
         if (victim) {
-            if (!this.online(victim) || this.channels.has(victim) || this.flow.vote || [...this.channels.values()].some((c) => c.from === p))
-                return true
+            if (!this.canRevive(p, victim)) return true
             this.revive(p,victim,this.game.combatClock.nowMs,{x:p.unit.x,y:p.unit.y})
             return true
         }

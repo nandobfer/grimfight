@@ -21,6 +21,7 @@ export class AdventureHudPointer {
         hit: (x: number, y: number, touch: boolean) => Zone | undefined,
         private paint: (z?: Zone, down?: boolean) => void,
         private aim: (x: number, y: number) => void,
+        private moveStarted?: () => void,
     ) {
         const canvas = scene.game.canvas,
             options = { capture: true, passive: false, signal: this.abort.signal }
@@ -53,6 +54,7 @@ export class AdventureHudPointer {
                     const point = input.worldPoint(e)
                     if (point) target = input.targetAt?.(point)
                     if (stick === "aim") this.aim(z.x + z.width / 2, z.y + z.height / 2)
+                    else this.moveStarted?.()
                 } else canvas.setPointerCapture(id)
                 this.held.set(id, { name: z.name, x: e.clientX, y: e.clientY, stick, target, start: e.timeStamp, dragged: false })
                 if (z.name === "interact" && !target) z.tap?.() // desktop

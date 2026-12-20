@@ -1,6 +1,6 @@
 const test = require("node:test")
 const assert = require("node:assert/strict")
-const { party, wait, shot } = require("./economyBrowser.cjs")
+const { party, wait } = require("./economyBrowser.cjs")
 const controls = require("./touchControls.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
@@ -11,6 +11,55 @@ for (const portrait of [true, false])
         await p.evaluate(() => {
             for (const e of s.enemyTeam.getChildren()) e.frozen = true
         })
+        const width = portrait ? 390 : 844, height = portrait ? 844 : 390
+        await p.setViewportSize({ width, height })
+        await wait(p, ([w, h]) => s.scale.width === w && s.scale.height === h, [width, height])
+        // Seed 42: open east-west passage in the starting room, before the first door.
+        await p.evaluate(() => {
+            h.teleportTo(310, 1920)
+            for (const x of [500, 730]) s.economy.authority.put({ kind: "gold", amount: 7 }, { x, y: h.y })
+            s.economy.changed()
+        })
+        await wait(p, () => ec.market.ground.length === 2 && !s.geometry.interaction.near)
+        const walk = { id: 1, x: portrait ? 150 : 110, y: portrait ? 515 : 280 }
+        const sight = { id: 2, x: portrait ? 200 : 580, y: portrait ? 600 : 260 }
+        const position = () => p.evaluate(() => h.x)
+        assert.ok(await p.evaluate(() => !s.adventureHud.origin && !s.adventureHud.zones.some(z => z.name === "interact")))
+        await send("touchStart", walk)
+        await send("touchMove", { ...walk, x: walk.x + 38 })
+        for (const afterAim of [false, true]) {
+            const count = afterAim ? 1 : 2
+            await wait(p, () => s.geometry.interaction.near?.verb === "Coletar")
+            if (afterAim) {
+                await send("touchStart", sight)
+                const anchor = await point()
+                await send("touchMove", { ...sight, x: sight.x + 50 })
+                assert.deepEqual(await point(), anchor)
+                await send("touchEnd", sight)
+                assert.deepEqual(await point(), anchor)
+                assert.ok(await p.evaluate(() => {
+                    const hud = s.adventureHud, b = hud.buttonBox, m = s.controls.touch.bounds("move")
+                    return hud.root.getIndex(hud.pads) < hud.root.getIndex(hud.panel.root) &&
+                        (b.x >= m.left + m.width || b.x + b.width <= m.left || b.y >= m.top + m.height || b.y + b.height <= m.top)
+                }))
+            } else assert.ok(await p.evaluate(() => !s.adventureHud.origin))
+            assert.equal(await zone(p, "interact").innerText(), "Coletar")
+            const button = await point(), before = await position()
+            await send("touchStart", button)
+            await wait(p, x => h.x > x + 5, before)
+            assert.deepEqual(await point(), button)
+            assert.equal(await p.evaluate(() => ec.market.ground.length), count)
+            if (process.env.ADVENTURE_SHOTS) await p.screenshot({ path: `${process.env.ADVENTURE_SHOTS}/gold-${width}-${afterAim}.png` })
+            const held = await position()
+            await send("touchEnd", button)
+            await wait(p, n => ec.market.ground.length === n - 1, count)
+            const collected = await position()
+            await wait(p, x => h.x > x + 5, collected)
+            assert.equal(await p.evaluate(() => ec.wallet.gold), (3 - count) * 7)
+            assert.equal(await p.evaluate(() => s.controls.touch.vector("move").x), 1)
+            t.diagnostic(JSON.stringify({ afterAim, before, held, collected, after: await position() }))
+        }
+        await send("touchEnd", walk)
         for (const [width, height] of portrait
             ? [
                   [320, 568],
@@ -101,32 +150,6 @@ for (const portrait of [true, false])
         move.x += 38
         await send("touchMove", move)
         await wait(p, () => h.body.right >= door.bounds.x - 1)
-        for (const afterAim of [false, true]) {
-            await p.evaluate(() => {
-                s.economy.authority.put({ kind: "gold", amount: 7 }, { x: h.x, y: h.y + 10 })
-                s.economy.changed()
-            })
-            await wait(p, () => s.geometry.interaction.near?.verb === "Coletar")
-            if (afterAim) {
-                await send("touchStart", aim)
-                const anchor = await point()
-                aim.x -= 65
-                aim.y += 45
-                await send("touchMove", aim)
-                await pause()
-                assert.deepEqual(await point(), anchor)
-                await send("touchEnd", aim)
-                assert.deepEqual(await point(), anchor)
-            }
-            await pause()
-            assert.equal(await p.evaluate(() => ec.market.ground.length), 1)
-            assert.equal(await zone(p, "interact").innerText(), "Coletar")
-            await shot(p, `gold-${w}-${afterAim}`)
-            await tap()
-            await wait(p, () => !ec.market.ground.length)
-            assert.equal(await p.evaluate(() => s.encounter.command.moveX), 1)
-        }
-        assert.equal(await p.evaluate(() => ec.wallet.gold), 14)
         if (!portrait) {
             await p.evaluate(() => {
                 window.enemy = s.enemyTeam.getChildren().find((u) => u.name === "skeleton" && u.active)

@@ -19,7 +19,20 @@ Referência antes da mudança (`50d2f421`): [retrato](base-390.png) · [paisagem
 
 Comparação da posição de **Coletar** antes e depois de iniciar outra mira: [retrato 1](gold-390-false.png) · [retrato 2](gold-390-true.png) · [paisagem 1](gold-844-false.png) · [paisagem 2](gold-844-true.png). [Após a rotação](rotation.png).
 
-Os roteiros usam Playwright e multitoque via CDP, com marcadores de contato exclusivos da gravação. A preparação posiciona herói, inimigo e objetos, congela inimigos ou encerra o combate com o chefe para alcançar cada situação. Os comandos passam pelo canvas. No cooperativo, dois clientes usam sinalização local. A coleta junto à porta mantém o comando de movimento mesmo quando o herói encosta na porta fechada.
+Os roteiros usam Playwright e multitoque via CDP, com marcadores de contato exclusivos da gravação. A preparação posiciona herói, inimigo e objetos, congela inimigos ou encerra o combate com o chefe para alcançar cada situação. Os comandos passam pelo canvas. No cooperativo, dois clientes usam sinalização local.
+
+### Revisão 1
+
+Os vídeos de retrato e paisagem começam com o herói em x=310, duas pilhas já no chão em x=500 e x=730 e nenhum botão de interação. O jogador mantém o mesmo contato esquerdo nos dois percursos. Na primeira coleta ainda não houve mira. Na segunda, ele arrasta e solta a mira antes de tocar em **Coletar**. Em cada caso a pilha permanece até a soltura e a carteira recebe o valor uma vez.
+
+| Tela e coleta | x antes de pressionar | x durante o toque | x após coletar | x ainda andando |
+|---|---:|---:|---:|---:|
+| Retrato, primeira | 403 | 427 | 448 | 454 |
+| Retrato, segunda | 670 | 733 | 769 | 784 |
+| Paisagem, primeira | 394 | 418 | 427 | 433 |
+| Paisagem, segunda | 658 | 793 | 838 | 864 |
+
+Em 390×844, as origens de movimento (150, 515) e mira (200, 600) reproduzem o conflito central. O teste verifica a ordem de desenho e a separação dos retângulos do botão e da base esquerda. A gravação do convidado mostra **Reanimar** sumir durante o progresso, reaparecer após interrupção por movimento e permitir a conclusão em uma nova tentativa.
 
 ## Reprodução automatizada
 

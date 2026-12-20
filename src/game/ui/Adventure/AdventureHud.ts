@@ -74,14 +74,16 @@ export class AdventureHud {
         this.layout = hudLayout(scene.scale.width, scene.scale.height, false)
         this.shade = scene.add.graphics().setScrollFactor(0).setDepth(80000)
         this.root = scene.add.container().setScrollFactor(0).setDepth(85000)
-        this.panel = new AdventureCharacterSheet(scene, this.root)
-        this.panel.refresh = this.draw
         this.pads = scene.add.graphics()
         this.root.add(this.pads)
+        this.panel = new AdventureCharacterSheet(scene, this.root)
+        this.panel.refresh = this.draw
         this.feedback = new AdventurePanel(scene, this.root)
         this.pointer = new AdventureHudPointer(scene, input, this.pointerHit, this.paint, (x,y) => {
             this.origin = {x,y}
             this.buttonBox = undefined
+            if (this.view?.actionTarget) this.draw()
+        }, () => {
             if (this.view?.actionTarget) this.draw()
         })
         inventory.hudAt = this.hit
@@ -327,6 +329,8 @@ export class AdventureHud {
         const target = v.actionTarget
         if (world && this.touch && target?.verb) {
             const obstacles: Rect[] = [...p.zones, ...this.inventory.zones]
+            const move = this.input.touch.bounds('move')
+            if (move) obstacles.push(rect(move.left, move.top, move.width, move.height))
             if (message) obstacles.push(message)
             const feedback = this.inventory.messageBounds
             if (feedback) obstacles.push(feedback)
