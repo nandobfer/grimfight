@@ -456,6 +456,105 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+for (const webgl of [false,true]) test(`courtyard refusal pixels on click and drag (webgl=${webgl})`,async t=>{
+    const page=await start(t,-1,!webgl)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,6)
+    const {from,to}=await page.evaluate(webgl=>{
+        if(!!scene.game.renderer.gl!==webgl) throw Error('Unexpected renderer')
+        scene.changePlayerGold(0)
+        const hud=scene.preparation, r=hud.layout.offers[0]
+        const canvas=document.createElement('canvas')
+        canvas.width=canvas.height=r.size
+        const ctx=canvas.getContext('2d')
+        window.red=()=>{
+            ctx.drawImage(scene.game.canvas,-Math.round(r.x+(r.w-r.size)/2),-Math.round(r.foot-r.size*0.85))
+            const pixels=ctx.getImageData(0,0,r.size,r.size).data
+            let count=0
+            for(let i=0;i<pixels.length;i+=4) if(pixels[i]>100 && pixels[i]>pixels[i+1]+55 && pixels[i]>pixels[i+2]+55) count++
+            return count
+        }
+        const cell=scene.grid.cellToCenter(0,3)
+        if(scene.playerTeam.getCreatureInCell(0,3)) throw Error('Expected empty cell')
+        return {from:[r.x+r.w/2,r.foot-9],to:scene.grid.worldToReact(cell.x,cell.y)}
+    },webgl)
+    for(const drag of [false,true]) {
+        const before=await page.evaluate(()=>new Promise(resolve=>scene.game.events.once('postrender',()=>resolve(red()))))
+        await page.mouse.move(...from)
+        await page.mouse.down()
+        if(drag) await page.mouse.move(to.x,to.y,{steps:5})
+        await page.evaluate(()=>{
+            window.peak=0
+            window.sample=()=>{peak=Math.max(peak,red())}
+            scene.game.events.on('postrender',sample)
+        })
+        await page.mouse.up()
+        await settle(page)
+        await page.waitForFunction(()=>!scene.preparation.motion)
+        const result=await page.evaluate(()=>{
+            scene.game.events.off('postrender',sample)
+            return [peak,scene.playerGold,scene.playerTeam.store.items[0].sold,scene.preparation.recruits.guests.get('offer-6-0').sprite.visible]
+        })
+        assert.ok(result[0]>before+20,JSON.stringify({drag,before,result}))
+        assert.deepEqual(result.slice(1),[0,false,true])
+    }
+})
+
+test('courtyard 640×200 keeps five reserve groups and one moving copy per purchase',async t=>{
+    const page=await start(t)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,6)
+    await page.evaluate(async()=>{
+        const {CharacterRegistry:reg}=await import('/src/game/creature/CharacterRegistry.ts')
+        window.team=scene.playerTeam
+        window.hud=scene.preparation
+        const names=team.store.items.map(i=>i.character.name)
+        for(const i of [0,1,4]) team.bench.characters.push(reg.definition(names[i]).offerDto('extra-'+i,1))
+        team.bench.save()
+    })
+    await page.waitForFunction(()=>!hud.motion&&!hud.dirty)
+    if(process.env.RESERVE_SHOT) await page.screenshot({path:process.env.RESERVE_SHOT})
+    const positions=await page.evaluate(()=>{
+        const zones=hud.zones.filter(z=>z.source==='bench' && z.figure)
+        if(zones.length!==5 || !zones.every(z=>hud.hit(z.rect.x+z.rect.w/2,z.rect.foot-10)===z)) throw Error('Missing reserve target')
+        const keeper=team.getById('field')
+        const id=team.store.items[1].character.id
+        const {origin,zoom,offers}=hud.layout
+        const r=offers[1]
+        hud.zones.find(z=>z.offerIndex===1 && z.figure).tap()
+        const donor=team.getById(id)
+        if(!donor.merging || !donor.visible || hud.purchase.active) throw Error('Duplicate or missing donor')
+        const distance=()=>Math.hypot(keeper.x-donor.x,keeper.y-donor.y)
+        const initial=distance()
+        if(Math.abs((donor.x-origin.x)*zoom-r.x-r.w/2)>1 || Math.abs((donor.y-origin.y)*zoom-r.foot)>1) throw Error('Wrong donor origin')
+        return new Promise(resolve=>{
+            const sample=()=>{
+                if(donor.scene && distance()===initial) return
+                scene.game.events.off('postrender',sample)
+                resolve([initial,distance(),donor.visible && donor.merging && donor.alpha>0])
+            }
+            scene.game.events.on('postrender',sample)
+        })
+    })
+    assert.ok(positions[2] && positions[1]<positions[0] && positions[1]>0,JSON.stringify(positions))
+    await page.waitForFunction(()=>team.getById('field').level===2 && !hud.motion && !hud.dirty)
+    await page.evaluate(async()=>{
+        const {CharacterRegistry:reg}=await import('/src/game/creature/CharacterRegistry.ts')
+        for(const name of reg.getAllRegistered()) {
+            if(team.isBoardFull()) break
+            if(!team.store.items.some(o=>o.character.name===name) && !team.getChildren().some(u=>u.name===name)) team.add(reg.create(name,scene,'fill-'+name))
+        }
+        hud.update()
+        window.nameOfGroup=team.store.items[3].character.name
+        window.group=hud.guests.guests.get(nameOfGroup)
+        const old=group.sub.text
+        hud.zones.find(z=>z.offerIndex===3 && z.figure).tap()
+        if(!hud.purchase.active || hud.guests.guests.get(nameOfGroup)!==group || group.motion || group.sub.text!==old) throw Error('Reserve group left or changed before arrival')
+    })
+    await page.waitForFunction(()=>!hud.motion&&!hud.dirty)
+    assert.deepEqual(await page.evaluate(()=>[hud.guests.guests.get(nameOfGroup)===group,group.sub.text]),[true,'×1 · ▲2'])
+})
+
 for (const touch of [true,false]) test(`courtyard one-click purchase and details (touch=${touch})`,async t=>{
     const page=await start(t)
     await readyForInput(page)

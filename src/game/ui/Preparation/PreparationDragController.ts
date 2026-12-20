@@ -46,7 +46,10 @@ export class PreparationDragController {
         canvas.addEventListener(
             "pointerdown",
             (e) => {
-                hud.purchase.cancel()
+                if (hud.purchase.active) {
+                    hud.purchase.cancel()
+                    hud.update()
+                }
                 const p = this.point(e),
                     zone = hud.hit(p.x, p.y)
                 if (!zone) {
@@ -218,6 +221,9 @@ export class PreparationDragController {
         else if (dto && source) {
             const success = this.resolve(dto, source, p, e)?.commit()
             this.clear(a, !!success)
+            if (!success && source === 'store' && a.zone.offerIndex !== undefined && a.zone.figure?.active) {
+                this.hud.purchase.play(a.zone.offerIndex, dto.name, { reason: 'refused' }, a.zone.figure)
+            }
         }
     }
     private release(a: Press) {

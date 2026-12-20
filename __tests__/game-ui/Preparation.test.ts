@@ -54,6 +54,10 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         const pitch = Math.floor(110 * Math.min(1.18, ...(side ? [wing / 284, h / 525] : [w / 432, original / 390])))
         const low = side && h < 360
         expect(details).toHaveLength(offers.length)
+        if (w === 640 && h === 200) {
+            expect(guests).toHaveLength(6)
+            expect(guests[4].y).toBeGreaterThan(guests[0].y)
+        }
         for (const [i,r] of details.entries()) {
             expect(r.y).toBeGreaterThanOrEqual(floorTop - 0.001)
             expect(r.x+r.w).toBeCloseTo(offers[i].x+offers[i].w)

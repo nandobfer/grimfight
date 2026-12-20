@@ -295,17 +295,18 @@ export class PreparationHud {
                       sub: `${cost}${highlight === 'merge' ? " ↑" : ""}`,
                       details: { rect: l.details[i], tap: () => this.inspect('store', dto) },
                       tap: () => {
+                          // receivePurchase replaces this array; retain the displayed groups until arrival.
+                          const previousReserve = team.bench.characters
                           const result = team.store.buyAutomatic(dto.id, i)
                           const figure = this.zones.find(z=>z.offerIndex===i && z.figure)?.figure
-                          this.purchase.play(i, dto.name, result, figure)
+                          this.purchase.play(i, dto.name, result, figure, previousReserve)
                           this.update()
                       },
                   }
               })
             : []
         this.recruits.sync(offers, this.zones)
-        const pending = this.purchase.pendingReserve
-        const all = groupsOf(pending ? team.bench.characters.filter(c => c.id !== pending) : team.bench.characters, this.selected)
+        const all = groupsOf(this.purchase.previousReserve ?? team.bench.characters, this.selected)
         this.offset = Math.min(this.offset, Math.max(0, (Math.ceil(all.length / l.count) - 1) * l.count))
         const groups = this.bench ? all.slice(this.offset, this.offset + l.count) : []
         this.guests.sync(

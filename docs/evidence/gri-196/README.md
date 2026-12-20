@@ -2,6 +2,8 @@
 
 ## Demonstrações
 
+As gravações abaixo são da primeira implementação. Na revisão da rodada 1, os 213 testes do Vitest e os 18 casos de navegador passaram. A [captura atualizada de 640×200](abyssal-void-640x200.png) mostra cinco grupos acessíveis em duas fileiras. O teste de navegador acompanha o doador da loja durante a fusão e confere a permanência do grupo da reserva até a atualização da legenda. Os outros dois casos novos medem o aumento de pixels vermelhos na oferta após clique e arraste recusados, em Canvas e WebGL. Para repetir a captura, defina `RESERVE_SHOT=docs/evidence/gri-196/abyssal-void-640x200.png` no ensaio de navegador.
+
 - [Mouse, Masmorra](mouse.webm): consulta de uma oferta de nível 2 sem ouro, recusa, compra para a última linha, fusão, compra com o campo cheio e arraste para a taverna.
 - [Toque emulado, Templo Celestial](toque.webm): consulta, recusa, compra, fusão e envio à reserva com a taverna recolhida.
 

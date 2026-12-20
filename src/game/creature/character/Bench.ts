@@ -11,7 +11,7 @@ import { PlayerTeam } from "./PlayerTeam"
 export class Bench {
     team: PlayerTeam
     characters: CharacterDto[] = []
-    private stagingPurchase?: { keeper?: Character }
+    private stagingPurchase?: { keeper?: Character; donor?: Character }
     scene: Game
 
     constructor(team: PlayerTeam) {
@@ -81,7 +81,7 @@ export class Bench {
             if (!accepted || result === false) return false
             const keeper = this.stagingPurchase.keeper
             const unit = keeper ?? (point && result ? this.team.getById(result.id) : undefined)
-            return { unit, keeper, id: keeper?.id ?? result?.id }
+            return { unit, keeper, donor: this.stagingPurchase.donor, id: keeper?.id ?? result?.id }
         } catch (error) {
             console.error("Could not prepare purchase", error)
             return false
@@ -140,6 +140,8 @@ export class Bench {
             if (!isPreparing(this.scene) || donors.some((d) => this.team.getById(d.id))) return false
             for (const donor of donors) prepared.push(CharacterRegistry.load(toBenchDto(donor), this.scene))
             for (const unit of prepared) this.team.add(unit)
+            // The incoming DTO is first, including when a reserve triplet produced a new ID.
+            if (this.stagingPurchase) this.stagingPurchase.donor = prepared[0]
             this.characters = previous.filter((d) => !this.mergeDonors.has(d.id))
             this.save()
             return true

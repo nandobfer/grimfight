@@ -17,6 +17,7 @@ export function preparationLayout(w: number, h: number, a: ArenaGeometry) {
     // In shallow windows the old vertical pitch barely covers the two lines of text.
     const low = side && h < 360
     const singleRow = low && h < 235
+    const singleReserveRow = low && h < 200
     const edge = perimeter(a)
     const wing = side ? Math.min(362, Math.max(211, w * 0.252)) : 0
     const head = side ? 6 : Math.min(75, h * 0.1)
@@ -44,10 +45,11 @@ export function preparationLayout(w: number, h: number, a: ArenaGeometry) {
     const reserveW = side ? span : start - reserveX - 5
     const pitch = low ? 52 : side ? unitH * COURTYARD_HEIGHT_SCALE : Math.min(76, (yard - 2 * header - 32) / 2)
     const rows = singleRow ? 1 : 2
-    const base = bottom + yard - 5 - rows * pitch
+    const reserveRows = singleReserveRow ? 1 : 2
+    const base = bottom + yard - 5 - reserveRows * pitch
     const offerPitch = singleRow ? 47 : Math.max(49, side ? pitch + (low ? 0 : 6) : Math.min(61, pitch))
     const marketTop = bottom + yard - 5 - rows * (offerPitch + header)
-    const floorTop = side ? Math.max(0, marketTop - (singleRow ? 42 : 16)) : bottom - 7
+    const floorTop = side ? Math.max(0, Math.min(marketTop - (singleRow ? 42 : 16), base - 38)) : bottom - 7
     function row(x: number, y: number, length: number, count: number, referenceWidth: number): PlaceRect[] {
         const size = low ? 36 : Math.min(referenceWidth * 1.08, (unitH - 34) * 1.24) * COURTYARD_CHARACTER_SCALE
         return Array.from({ length: count }, (_, i) => ({
@@ -72,12 +74,12 @@ export function preparationLayout(w: number, h: number, a: ArenaGeometry) {
         const width = Math.min(r.w, 75)
         return { x: r.x + r.w - width, y: r.y - header, w: width, h: header }
     })
-    const n = singleRow ? 4 : side ? 3 : 2
+    const n = singleReserveRow ? 4 : side ? 3 : 2
     const reserveWidth = reserveW / n - 1
     const guests = row(reserveX, base, reserveW, n, reserveWidth)
-    if (!singleRow) guests.push(...row(reserveX, base + pitch, reserveW, n, reserveWidth))
+    if (!singleReserveRow) guests.push(...row(reserveX, base + pitch, reserveW, n, reserveWidth))
     const market = { x: start, y: marketTop, w: span - 1, h: rows * (offerPitch + header) - 1 }
-    const reserve = { x: reserveX, y: base, w: reserveW - 1, h: rows * pitch - 1 }
+    const reserve = { x: reserveX, y: base, w: reserveW - 1, h: reserveRows * pitch - 1 }
     const controlsTop = project({ x: a.x, y: a.gridBounds.bottom }).y + 2
     // The fixed-size price and coin extend below the bell on short landscape screens.
     const controlsBottom = side ? h - 6 : marketTop - 7

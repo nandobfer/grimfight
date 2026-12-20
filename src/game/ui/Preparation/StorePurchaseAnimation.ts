@@ -1,5 +1,6 @@
 import type { Game } from '../../scenes/Game'
 import type { CharacterStore } from '../../creature/character/CharacterStore'
+import type { CharacterDto } from '../../creature/character/Character'
 import type { PreparationHud } from './PreparationHud'
 import { PreparationCharacterSprite } from './PreparationCharacterSprite'
 
@@ -8,7 +9,7 @@ type Receipt = ReturnType<CharacterStore['buyAutomatic']>
 /** An interruptible presentation of a purchase already settled by the store. */
 export class StorePurchaseAnimation {
     private finish?: () => void
-    pendingReserve?: string
+    previousReserve?: CharacterDto[]
 
     constructor(private scene: Game, private hud: PreparationHud) {}
 
@@ -20,11 +21,18 @@ export class StorePurchaseAnimation {
         this.finish?.()
     }
 
-    play(index: number, name: string, receipt: Receipt, figure?: PreparationCharacterSprite) {
+    play(index: number, name: string, receipt: Receipt, figure?: PreparationCharacterSprite, previousReserve?: CharacterDto[]) {
         this.cancel()
         const { offers, origin, zoom, tavern } = this.hud.layout
         const r = offers[index]
         const x = r.x + r.w / 2
+        // mergeTriplet reads the donor's live position on its first tween tick.
+        // Leave its confirmed cell untouched for persistence and interruption.
+        if ('donor' in receipt && receipt.donor) {
+            receipt.donor.setPosition(origin.x + x / zoom, origin.y + r.foot / zoom)
+            receipt.donor.updateCharUi()
+            return
+        }
         const ghost = new PreparationCharacterSprite(this.scene, name, x, r.foot, r.size, index)
         this.hud.root.add(ghost)
         const refused = 'reason' in receipt
@@ -43,7 +51,7 @@ export class StorePurchaseAnimation {
             incoming?.setPurchaseVisible(false)
             ghost.walk(target.x-x, target.y-r.foot)
             if (reserve) {
-                this.pendingReserve = receipt.id
+                this.previousReserve = previousReserve
                 this.hud.indicate('store','bench')
                 this.hud.showReserveHint(ghost)
             }
@@ -69,7 +77,7 @@ export class StorePurchaseAnimation {
             ghost.destroy()
             if (incoming?.scene) incoming.setPurchaseVisible(true)
             if (reserve) {
-                this.pendingReserve = undefined
+                this.previousReserve = undefined
                 this.hud.indicate()
                 this.hud.showReserveHint()
                 this.hud.refresh()
