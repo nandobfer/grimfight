@@ -30,6 +30,9 @@ function expectAllowedAndUnique(cells: Array<{ col: number; row: number } | null
 }
 
 describe("board geometry", () => {
+    it('fills the back line from the center, right before left, then advances', () => {
+        expect(allowedCells.slice(0,6).map(cellKey)).toEqual(['2:5','3:5','1:5','4:5','0:5','2:4'])
+    })
     it("maps cell centers back to their own cell and rejects points outside the grid", () => {
         for (const cell of allowedCells) {
             const point = cellToCenter(geometry, cell)

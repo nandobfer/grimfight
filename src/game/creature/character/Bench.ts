@@ -11,7 +11,7 @@ import { PlayerTeam } from "./PlayerTeam"
 export class Bench {
     team: PlayerTeam
     characters: CharacterDto[] = []
-    private stagingPurchase = false
+    private stagingPurchase?: { keeper?: Character }
     scene: Game
 
     constructor(team: PlayerTeam) {
@@ -72,18 +72,21 @@ export class Bench {
     receivePurchase(dto: CharacterDto, point?: { x: number; y: number }) {
         if (this.stagingPurchase) return false
         const previous = this.characters
-        this.stagingPurchase = true
+        this.stagingPurchase = {}
         this.characters = previous.slice()
         let accepted = false
         try {
             const result = this.add(dto)
             accepted = result !== false && (!point || result === null || this.summon(result.id, point))
-            return accepted
+            if (!accepted || result === false) return false
+            const keeper = this.stagingPurchase.keeper
+            const unit = keeper ?? (point && result ? this.team.getById(result.id) : undefined)
+            return { unit, keeper, id: keeper?.id ?? result?.id }
         } catch (error) {
             console.error("Could not prepare purchase", error)
             return false
         } finally {
-            this.stagingPurchase = false
+            this.stagingPurchase = undefined
             if (!accepted) this.characters = previous
         }
     }
@@ -106,6 +109,7 @@ export class Bench {
                 // once one of them is summoned while idle.
                 if (this.scene.state !== "idle") return dto
 
+                if (this.stagingPurchase) this.stagingPurchase.keeper = matchingCharsInBoard[0]
                 return this.summonForMerge([dto, ...matchingCharsInBench].slice(0, Math.max(1, 3 - matchingCharsInBoard.length))) ? null : false
             } else {
                 const donors = [...matchingCharsInBench.slice(0, 2), dto]

@@ -1,5 +1,11 @@
 # Preparação da rodada
 
+O toque curto no recruta solicita a compra automática pelo ID e índice da oferta. `CharacterStore` usa as posições confirmadas e a ordem de `findOpenCell`: da última linha aliada para a frente, começando pelo centro de cada linha e alternando direita e esquerda em distâncias crescentes. Sem casa ou ao atingir a capacidade anterior à compra, o destino é a reserva, respeitando as regras de fusão. Arrastar mantém a escolha explícita da casa ou taverna.
+
+`ArenaPreparationLayout` reserva uma faixa para **Detalhes** acima de cada figura. `Guest` exibe a placa apenas na loja, junto das legendas de ofertas disponíveis. A zona `tapOnly` consulta `select-char` com o ID da oferta. O controlador exige soltura curta na mesma ação e oferta, sem cobertura do canvas. A placa integra o piso de venda para quem arrasta uma unidade do time. A figura da reserva continua consultando as cópias.
+
+`StorePurchaseAnimation` apresenta a entrega já confirmada, com caminhada até a unidade em campo (inclusive o sobrevivente de fusão) ou a entrada da taverna. A figura transitória dá lugar à unidade definitiva ao chegar ou quando o gesto seguinte interrompe a apresentação. A recusa usa recuo avermelhado. Nenhum término de animação cobra ou entrega unidades.
+
 Na loja, `PreparationHud` resolve `offerHighlight` ao sincronizar as ofertas. A posse considera o nome no time ou em toda a reserva, inclusive recolhida. A fusão tem precedência e vem de `Bench.wouldLevelUp`; o mesmo estado comanda a seta no preço e o desenho. O saldo só afeta preço e moeda. `StoreOfferHighlightVisual` desenha o círculo e o halo atrás da figura, com pulsação exclusiva da fusão. `highlightGeometry` usa o `PlaceRect` projetado. A caminhada oculta as camadas e encerra o tween; a chegada sincroniza pelo estado atual. Vendidos e taverna ficam sem o componente.
 
 O pátio compacto separa a escala da figura da área de toque. `PlaceRect` ancora a sombra e a figura pelos pés e reserva espaço para a identificação dentro do alvo. `market` e `reserve` incluem os intervalos entre as figuras. A venda abrange também os lugares vendidos. O piso da loja só aceita vendas com o grupo aberto e sem transição. `PreparationHud.targetAt` consulta a interface, inventário, controles, fachadas e pisos antes de liberar a grade. O mesmo destino orienta o realce e a soltura.

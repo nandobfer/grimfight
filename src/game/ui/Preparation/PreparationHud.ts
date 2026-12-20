@@ -11,6 +11,7 @@ import { preparationLayout, center, inside, type Court, type Rect } from "../../
 import { courtyard } from "../../systems/Arena/ArenaPreparationComposition"
 import { CourtyardGroup, inscription, type Place } from "./CourtyardGroup"
 import { offerHighlight } from './StoreOfferHighlight'
+import { StorePurchaseAnimation } from './StorePurchaseAnimation'
 
 const changes = ["characters-change", "gold-change", "character-store", "character-bench"]
 export type PreparationTarget = "store" | "bench" | "block" | undefined
@@ -18,6 +19,7 @@ export class PreparationHud {
     readonly root: Phaser.GameObjects.Container
     private fixtures: Phaser.GameObjects.Container
     private drag: PreparationDragController
+    readonly purchase: StorePurchaseAnimation
     private store: StoreDrawerVisibility
     private unsubscribe: () => void
     private zones: Zone[] = []
@@ -39,7 +41,7 @@ export class PreparationHud {
     private hovered?: Zone
     layout!: Court
     get motion() {
-        return this.recruits?.moving || this.guests?.moving
+        return this.recruits?.moving || this.guests?.moving || this.purchase.active
     }
     constructor(
         private scene: Game,
@@ -48,6 +50,7 @@ export class PreparationHud {
         this.root = scene.add.container().setDepth(15000)
         this.fixtures = new Phaser.GameObjects.Container(scene)
         this.glow = new Phaser.GameObjects.Graphics(scene)
+        this.purchase = new StorePurchaseAnimation(scene, this)
         this.drag = new PreparationDragController(scene, this)
         this.store = new StoreDrawerVisibility(EventBus, this.transition)
         this.unsubscribe = this.store.subscribe()
@@ -133,7 +136,10 @@ export class PreparationHud {
         EventBus.emit("select-char", null)
         this.resize()
     }
-    cancel = () => this.drag.cancel()
+    cancel = () => {
+        this.purchase.cancel()
+        this.drag.cancel()
+    }
     refresh = () => {
         this.drag.validate()
         this.dirty = true
@@ -165,6 +171,8 @@ export class PreparationHud {
     hover(x: number, y: number) {
         const z = this.hit(x, y)
         if (this.hovered === z) return
+        this.hovered?.details?.highlight('idle')
+        z?.details?.highlight('hover')
         if (this.hovered?.figure?.active) this.hovered.figure.clearTint()
         this.hovered = z
         z?.figure?.setTint(0xffdc98)
@@ -269,6 +277,7 @@ export class PreparationHud {
         this.dirty = false
         this.locked = locked
         this.zones = []
+        this.hovered?.details?.highlight('idle')
         if (this.hovered?.figure?.active) this.hovered.figure.clearTint()
         this.hovered = undefined
         const l = this.layout
@@ -284,12 +293,19 @@ export class PreparationHud {
                       highlight,
                       poor: cost > s.playerGold,
                       sub: `${cost}${highlight === 'merge' ? " ↑" : ""}`,
-                      tap: () => this.inspect("store", dto),
+                      details: { rect: l.details[i], tap: () => this.inspect('store', dto) },
+                      tap: () => {
+                          const result = team.store.buyAutomatic(dto.id, i)
+                          const figure = this.zones.find(z=>z.offerIndex===i && z.figure)?.figure
+                          this.purchase.play(i, dto.name, result, figure)
+                          this.update()
+                      },
                   }
               })
             : []
         this.recruits.sync(offers, this.zones)
-        const all = groupsOf(team.bench.characters, this.selected)
+        const pending = this.purchase.pendingReserve
+        const all = groupsOf(pending ? team.bench.characters.filter(c => c.id !== pending) : team.bench.characters, this.selected)
         this.offset = Math.min(this.offset, Math.max(0, (Math.ceil(all.length / l.count) - 1) * l.count))
         const groups = this.bench ? all.slice(this.offset, this.offset + l.count) : []
         this.guests.sync(

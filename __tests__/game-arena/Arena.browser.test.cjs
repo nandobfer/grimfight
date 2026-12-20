@@ -456,6 +456,13 @@ async function readyForInput(page) {
     await page.mouse.move(4, 4)
 }
 
+for (const touch of [true,false]) test(`courtyard one-click purchase and details (touch=${touch})`,async t=>{
+    const page=await start(t)
+    await readyForInput(page)
+    await require('../../docs/evidence/gri-196/capture.cjs').setup(page,touch?5:0)
+    await require('./offerFlow.cjs')(page,touch)
+})
+
 test('courtyard highlights follow purchases, summons, sales and merges without reopening', async t => {
     const page = await start(t)
     await readyForInput(page)
@@ -633,7 +640,7 @@ for (const touch of [false, true])
         const cdp = await context.newCDPSession(page)
         const dispatch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints })
         const records = []
-        for (const dest of ["bell", "flag", "cancel", "refused", "closed", "opening", "inventory", "offer", "sold", "gap", "door"]) {
+        for (const dest of ["bell", "flag", "cancel", "refused", "closed", "opening", "inventory", "details", "offer", "sold", "gap", "door"]) {
             if (dest === "closed") {
                 await page.evaluate(() => hud.store.closeStore())
                 await ready()
@@ -641,7 +648,7 @@ for (const touch of [false, true])
             const { from, to, before, cost, id } = await page.evaluate((dest) => {
                 const l = hud.layout
                 if (dest === "bell") scene.changePlayerGold(100)
-                if (["sold", "gap", "door"].includes(dest)) {
+                if (["offer", "sold", "gap", "door"].includes(dest)) {
                     const item = team.store.items.find((o) => !o.sold)
                     if (!team.store.buy(item.character.id, { kind: "board", cell: { col: 0, row: 4 } })) throw Error("purchase failed")
                 }
@@ -649,7 +656,7 @@ for (const touch of [false, true])
                 if (!u.items.size) u.equipItem(registry.create("vest", scene))
                 if (!u.items.size) throw Error("missing equipment")
                 if (dest === "refused") team.canRemove = () => false
-                const r = dest === "flag" ? l.fight : dest === "bell" ? l.reroll : l.offers[0]
+                const r = dest === "flag" ? l.fight : dest === "bell" ? l.reroll : dest === 'details' ? l.details[0] : dest === 'offer' ? l.offers[1] : l.offers[0]
                 const to = dest === "door" ? l.shop : { x: r.x + (dest === "gap" ? r.w + 0.5 : r.w / 2), y: r.y + r.h / 2 }
                 if (dest === "inventory") scene.inventoryBag.blocksPoint = () => true
                 return { from: scene.grid.worldToReact(u.boardX, u.boardY - 8), to, before: snapshot(), id: u.id, cost: team.store.getCost(u.level) }
@@ -687,7 +694,7 @@ for (const touch of [false, true])
             }, dest)
             await ready()
             records.push({ dest, before, after, id })
-            if (["offer", "sold", "gap", "door"].includes(dest)) {
+            if (["details", "offer", "sold", "gap", "door"].includes(dest)) {
                 assert.deepEqual(after, { ...before, gold: before.gold + cost, board: [], inventory: [...before.inventory, "vest"] }, dest)
             } else assert.deepEqual(after, before, dest)
         }
@@ -780,7 +787,7 @@ for (const [width, height, touch] of [[1920,1080,false],[1280,720,false],[390,84
         await page.waitForFunction(()=>!scene.preparation.motion&&!scene.preparation.dirty)
         const offer=await page.evaluate(()=>{
             const h=scene.preparation,team=scene.playerTeam
-            const zone=h.zones.find(z=>z.source==='store'&&z.dto&&!team.bench.wouldLevelUp(z.dto.name,z.dto.level,z.dto.id).wouldLevelUp)
+            const zone=h.zones.find(z=>z.source==='store'&&z.figure&&!team.bench.wouldLevelUp(z.dto.name,z.dto.level,z.dto.id).wouldLevelUp)
             const {x,y,w,h:height}=zone.rect
             const g=scene.grid, geo=g.geometry()
             for(let row=geo.allowedRowStart;row<geo.rows;row++) for(let col=0;col<geo.cols;col++) {
@@ -863,20 +870,21 @@ test("board drag follows the mouse across the open damage chart and rejects rele
     }, startPoint.id), [startPoint.boardX, startPoint.boardY, startPoint.boardX, startPoint.boardY, false, true, 0])
 })
 
-test("640×140: inspect and drag the fifth recruit by the head below the damage chart", async (t) => {
+test("640×140: inspect the fifth recruit via Detalhes and drag by the head below the damage chart", async (t) => {
     const page = await start(t)
     await page.setViewportSize({ width: 640, height: 140 })
     await readyForInput(page)
     await page.waitForFunction(() => scene.preparation.layout.h === 140 && !scene.preparation.motion)
-    const { head, top, id, gold, cost, destination } = await page.evaluate(() => {
-        const { offers, reserve } = scene.preparation.layout
+    const { head, button, top, id, gold, cost, destination } = await page.evaluate(() => {
+        const { offers, reserve, details } = scene.preparation.layout
         const r = offers[4]
         const { character, cost } = scene.playerTeam.store.items[4]
         scene.changePlayerGold(100)
         bus.once("select-char", (selection) => { window.inspected = selection?.offerId })
         return {
             head: { x: r.x + r.w / 2, y: r.foot - r.size * 0.65 },
-            top: r.y,
+            top: details[4].y,
+            button: [details[4].x+details[4].w/2,details[4].y+details[4].h/2],
             id: character.id,
             gold: scene.playerGold,
             cost,
@@ -887,9 +895,10 @@ test("640×140: inspect and drag the fifth recruit by the head below the damage 
     const box = await chart.boundingBox()
     assert.ok(box && box.y + box.height <= top, `Chart button overlaps the fifth offer: ${JSON.stringify({ box, top })}`)
     if (process.env.ARENA_SHOTS) await page.screenshot({ path: `${process.env.ARENA_SHOTS}/paisagem-140-grafico.png` })
-    await page.touchscreen.tap(head.x, head.y)
+    await page.touchscreen.tap(...button)
     await settle(page)
     assert.equal(await page.evaluate(() => window.inspected), id)
+    assert.equal(await page.evaluate(() => scene.playerGold), gold)
     assert.ok(await chart.isVisible())
     await page.locator('.MuiDrawer-paper [data-testid="CloseIcon"]').last().tap()
     await page.locator(".MuiDrawer-paper").last().waitFor({ state: "hidden" })

@@ -544,6 +544,28 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(runState(reload().game)).toEqual(after)
     })
 
+    it('persists the automatic placement, cost and sale together after pending writes', () => {
+        const {game,team} = loaded()
+        const index = team.store.items.findIndex(i=>!i.sold && !team.bench.wouldLevelUp(i.character.name,i.character.level,i.character.id).wouldLevelUp)
+        const {character:{id},cost}=team.store.items[index]
+        const gold=game.playerGold
+        const from=writes.length
+        game.runPersistence.batch(()=>{
+            team.store.save()
+            game.saveProgress()
+            game.savePlayerCharacters(team.getChildren().map(unit=>unit.getDto()))
+            expect(team.store.buyAutomatic(id,index)).toMatchObject({unit:{id}})
+            expect(writes.length).toBe(from)
+        })
+        const {boardX,boardY}=team.getById(id)!
+        // Loading repairs consumed offers. Check the journal before that repair can mask a stale write.
+        expect(JSON.parse(localData.get('store')!)[index].sold).toBe(true)
+        const resumed=reload()
+        expect(resumed.team.getById(id)).toMatchObject({boardX,boardY})
+        expect(resumed.game.playerGold).toBe(gold-cost)
+        expect(resumed.team.store.items[index].sold).toBe(true)
+    })
+
     it("cancels board gestures before pausing the game", () => {
         const { game, team } = loaded()
         const unit = team.getChildren()[0]
@@ -553,7 +575,7 @@ describe("reloading after each preparation action keeps the run", () => {
         expect(unit.cancelPendingDrag).toHaveBeenCalledBefore(pause)
     })
 
-    it("flushes a redirected purchase once and reloads the paid reserve copy", () => {
+    it.each(['click','drag'])("flushes a redirected purchase once and reloads the paid reserve copy (%s)", gesture => {
         loadFixtureSave()
         const { game, team } = createScene()
         const [unit] = JSON.parse(fixture("characters"))
@@ -569,10 +591,12 @@ describe("reloading after each preparation action keeps the run", () => {
             team.bench.save()
             team.store.save()
             game.saveProgress()
-            expect(team.store.buy(id, { kind: "board", cell: cells[cells.length - 1] })).toBe(true)
+            if (gesture === 'click') expect(team.store.buyAutomatic(id,team.store.items.indexOf(offer))).toMatchObject({id})
+            else expect(team.store.buy(id, { kind: "board", cell: cells[cells.length - 1] })).toBe(true)
             expect(writes.length).toBe(from)
         })
         expect(writesPerKey(from)).toEqual({ bench: 1, store: 1, progress: 1 })
+        expect(JSON.parse(localData.get('store')!)[team.store.items.indexOf(offer)].sold).toBe(true)
         const resumed = reload()
         expect(resumed.team.bench.characters).toMatchObject([{ id, items: [], boardX: 0, boardY: 0 }])
         expect(resumed.team.store.items.find(o => o.character.id === id)?.sold).toBe(true)

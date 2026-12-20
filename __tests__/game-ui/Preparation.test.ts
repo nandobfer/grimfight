@@ -35,10 +35,11 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         [844, 390],
     ])("keeps entrances, controls and groups reachable at %i x %i", (w, h) => {
         const arena = new ArenaGeometry(preset)
-        const { offers, guests, signs, fight, reroll, origin, zoom, shop, tavern } = preparationLayout(w, h, arena)
+        const { offers, details, guests, signs, fight, reroll, origin, zoom, shop, tavern } = preparationLayout(w, h, arena)
         const g = arena.gridBounds
         const rects = [
             ...offers,
+            ...details,
             ...guests,
             ...signs,
             fight,
@@ -49,10 +50,16 @@ describe.each(arenas)("courtyard: $name", (preset) => {
         expect(offers).toHaveLength(5)
         const { yard, side, market, reserve, bottom, floorTop, wing } = preparationLayout(w, h, arena)
         const original = side ? (h < 500 ? 48 : 86) : Math.min(392, Math.max(268, h * 0.435))
-        expect(yard * 2).toBe(original)
+        expect(yard).toBe(original/2 + (side ? 0 : 2 * details[0].h))
         const pitch = Math.floor(110 * Math.min(1.18, ...(side ? [wing / 284, h / 525] : [w / 432, original / 390])))
         const low = side && h < 360
-        if (side && !low) expect((bottom + yard - floorTop) * 2).toBeCloseTo(92 + 2 * pitch)
+        expect(details).toHaveLength(offers.length)
+        for (const [i,r] of details.entries()) {
+            expect(r.y).toBeGreaterThanOrEqual(floorTop - 0.001)
+            expect(r.x+r.w).toBeCloseTo(offers[i].x+offers[i].w)
+            expect(r.y+r.h).toBeCloseTo(offers[i].y)
+            expect(r.y+r.h).toBeLessThanOrEqual(bottom+yard)
+        }
         if (low) expect(fight.w).toBeGreaterThanOrEqual(32)
         for (const [places, region, columns] of [
             [offers, market, side ? 3 : 2],
@@ -135,13 +142,41 @@ function setup() {
     return { controller, press, send, settle, tap, scene, blocked, hud, advance }
 }
 describe("real pointer release handlers", () => {
+    it('only accepts a short release on the same current store action and uncovered canvas', () => {
+        const { controller, scene, hud, send, advance } = setup()
+        controller.cancel()
+        const dto = {id:'offer'}
+        let current = true
+        const store = {currentOffer: () => current ? {character:dto} : undefined}
+        Object.assign(scene.playerTeam,{store})
+        const tap = vi.fn()
+        const zone = {source:'store' as const, dto:dto as never, offerIndex:0, tap, tapOnly:false}
+        const hit = vi.fn(()=>zone)
+        Object.assign(hud,{hit})
+        const over = vi.fn(()=>scene.game.canvas)
+        Object.assign(document,{elementFromPoint:over})
+        const start = (tapOnly=false) => controller.start({button:0, pointerId:1, clientX:20, clientY:20,timeStamp:0} as PointerEvent,
+            {...zone,tapOnly},scene.game.canvas as never)
+        start(); send('pointerup',20)
+        start(true); send('pointerup',20)
+        hit.mockReturnValueOnce({...zone,tapOnly:true})
+        start(); send('pointerup',20)
+        start(true); send('pointermove',80); send('pointerup',20)
+        start(); over.mockReturnValueOnce(new EventTarget()); send('pointerup',20)
+        start(); current=false; send('pointerup',20)
+        current=true
+        start(); advance(LONG_PRESS_MS); send('pointerup',20)
+        expect(tap).toHaveBeenCalledTimes(1)
+        expect(scene.grid.showDropOverlay).not.toHaveBeenCalled()
+        controller.dispose()
+    })
     it("previews the reserve, clears the cell and revalidates the requested cell on release", () => {
         const { controller, scene, hud, send } = setup()
         controller.cancel()
         const dto = { id: "offer", name: "clover" }
         const buy = vi.fn(() => true)
         const plan = vi.fn(() => ({ destination: { kind: "bench" } }))
-        Object.assign(scene.playerTeam, { store: { items: [{ character: dto }], plan, buy } })
+        Object.assign(scene.playerTeam, { store: { currentOffer: () => ({ character: dto }), plan, buy } })
         Object.assign(scene.grid, { geometry: () => ({ left: 0, top: 0, cellW: 20, cellH: 20, cols: 5, rows: 5, allowedRowStart: 0 }) })
         Object.assign(scene.tavern, { renderStoreLabel: vi.fn() })
         const hint = vi.fn()

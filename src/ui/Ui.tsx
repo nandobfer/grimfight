@@ -53,11 +53,11 @@ export const Ui: React.FC = () => {
                                 marginLeft: "auto",
                                 gap: 1,
                                 // Keep the collapsed damage chart above the recruits in shallow landscape.
-                                "@media (min-width: 620px) and (max-height: 220px)": {
+                                "@media (min-width: 620px) and (max-height: 270px)": {
                                     position: "absolute",
                                     top: 4,
                                     right: { sm: 24, md: 40 },
-                                    gap: 0.5,
+                                    gap: 0,
                                 },
                             }}
                         >

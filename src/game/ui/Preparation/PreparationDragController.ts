@@ -6,6 +6,7 @@ import { CANCEL_EVENT_TYPES, isCancelledDragEvent } from "../../creature/charact
 import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import { inside, type Rect } from "../../systems/Arena/ArenaPreparationLayout"
 import type { PreparationHud } from "./PreparationHud"
+import type { StoreDetailsButton } from './StoreDetailsButton'
 
 type Source = "store" | "bench"
 export const LONG_PRESS_MS = 500
@@ -16,6 +17,8 @@ export type Zone = {
     dto?: CharacterDto
     scroll?: boolean
     tapOnly?: boolean
+    offerIndex?: number
+    details?: StoreDetailsButton
     disabled?: boolean
     plate?: Phaser.GameObjects.Image
     figure?: PreparationCharacterSprite
@@ -43,6 +46,7 @@ export class PreparationDragController {
         canvas.addEventListener(
             "pointerdown",
             (e) => {
+                hud.purchase.cancel()
                 const p = this.point(e),
                     zone = hud.hit(p.x, p.y)
                 if (!zone) {
@@ -90,6 +94,7 @@ export class PreparationDragController {
         if (this.press || e.button !== 0 || zone.disabled || !this.scene.canPrepare() || this.scene.game.isPaused) return
         target.setPointerCapture(e.pointerId)
         zone.plate?.setTint(0xffb475)
+        zone.details?.highlight('pressed')
         this.press = { id: e.pointerId, startedAt: e.timeStamp, zone, target, x: e.clientX, y: e.clientY, state: "pressed" }
     }
     private valid(zone: Zone) {
@@ -97,7 +102,7 @@ export class PreparationDragController {
             team = this.scene.playerTeam
         if (zone.disabled || !this.scene.canPrepare() || this.scene.game.isPaused) return false
         if (!dto) return true
-        return source === "store" ? team.store.items.some((i) => i.character === dto && !i.sold) : team.bench.getCharacter(dto.id) === dto
+        return source === "store" ? team.store.currentOffer(dto.id, zone.offerIndex ?? -1)?.character === dto : team.bench.getCharacter(dto.id) === dto
     }
     validate() {
         if (this.press && !this.valid(this.press.zone)) this.cancel()
@@ -200,6 +205,13 @@ export class PreparationDragController {
         this.release(a)
         if (a.state === "pressed") {
             if (e.timeStamp - a.startedAt >= LONG_PRESS_MS) return
+            if (source === 'store') {
+                if (Math.hypot(e.clientX-a.x,e.clientY-a.y) >= (e.pointerType === 'touch' ? 10 : 6)) return
+                if (document.elementFromPoint(e.clientX,e.clientY) !== this.scene.game.canvas) return
+                const hit = this.hud.hit(p.x,p.y)
+                if (!hit || hit.dto !== dto || hit.tapOnly !== a.zone.tapOnly || hit.offerIndex !== a.zone.offerIndex) return
+                return hit.tap()
+            }
             // Pointer capture keeps event.target on the pressed row even after crossing its edge.
             if (a.zone.rect ? inside(a.zone.rect, p.x, p.y) : a.target.contains(document.elementFromPoint(e.clientX, e.clientY))) a.zone.tap()
         } else if (a.state === "scroll") this.hud.page(Math.sign(this.hud.layout.side ? a.y - e.clientY : a.x - e.clientX))
@@ -211,6 +223,7 @@ export class PreparationDragController {
     private release(a: Press) {
         this.press = undefined
         a.zone.plate?.clearTint()
+        a.zone.details?.highlight('idle')
         if (a.target.hasPointerCapture(a.id)) a.target.releasePointerCapture(a.id)
     }
     private clear(a: Press, success = false) {

@@ -6,6 +6,8 @@ import { PreparationCharacterSprite } from "./PreparationCharacterSprite"
 import type { Zone } from "./PreparationDragController"
 import type { StoreOfferHighlight } from './StoreOfferHighlight'
 import { StoreOfferHighlightVisual } from './StoreOfferHighlightVisual'
+import { StoreDetailsButton } from './StoreDetailsButton'
+import type { Rect } from '../../systems/Arena/ArenaPreparationLayout'
 
 type Point = { x: number; y: number }
 export function inscription(parent: Phaser.GameObjects.Container, x: number, y: number, size: number) {
@@ -28,6 +30,7 @@ export type Place = {
     highlight?: StoreOfferHighlight
     poor?: boolean
     sold?: boolean
+    details?: { rect: Rect; tap: () => void }
     tap: () => void
 }
 class Guest {
@@ -37,6 +40,7 @@ class Guest {
     private sub: Phaser.GameObjects.Text
     private coin: Phaser.GameObjects.Image
     private readonly highlight?: StoreOfferHighlightVisual
+    readonly details?: StoreDetailsButton
     private shadow?: Phaser.GameObjects.Ellipse
     motion?: Phaser.Tweens.Tween
     readonly home: Point
@@ -63,6 +67,7 @@ class Guest {
             if (place.highlight !== undefined) this.highlight = new StoreOfferHighlightVisual(this.root)
             this.sprite = new PreparationCharacterSprite(scene, dto.name, 0, 0, rect.size, index)
             this.root.add(this.sprite)
+            if (place.details) this.details = new StoreDetailsButton(this.root)
         }
         this.name = inscription(this.root, 0, 6, 12)
         this.sub = inscription(this.root, 0, 18, 11)
@@ -100,6 +105,7 @@ class Guest {
         for (const t of [this.name, this.sub]) t.setScale(Math.min(1, (rect.w - 2) / Math.max(1, t.width)))
         this.coin.setVisible(store && !sold).setAlpha(poor ? 0.38 : 1)
         this.highlight?.sync(p.highlight ?? 'none', rect)
+        if (p.details) this.details?.sync(p.details.rect, this.home)
     }
     travel(door: Point, out: boolean, delay: number, done: () => void) {
         const target = out ? door : this.home
@@ -109,6 +115,7 @@ class Guest {
         this.name.visible = this.sub.visible = false
         this.coin.visible = false
         this.highlight?.hide()
+        this.details?.hide()
         this.motion = this.scene.tweens.add({
             targets: this.root,
             ...target,
@@ -191,7 +198,10 @@ export class CourtyardGroup {
             guest.position(p.rect, this.reposition)
             if (guest.motion) return
             guest.sync(p, this.source === "store")
-            if (!p.sold) zones.push({ rect: p.rect, dto: p.dto, source: this.source, tap: p.tap, figure: guest.sprite })
+            if (p.sold) return
+            const identity = { dto: p.dto, source: this.source, offerIndex: p.details ? i : undefined }
+            if (p.details) zones.push({ ...identity, ...p.details, tapOnly: true, details: guest.details })
+            zones.push({ ...identity, rect: p.rect, tap: p.tap, figure: guest.sprite })
         })
         if (this.reposition) this.group.sort("y")
         this.reposition = false
