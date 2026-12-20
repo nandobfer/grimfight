@@ -19,6 +19,13 @@ import { AdventureEquipment, projectStats, stats } from "../../src/game/systems/
 import { composition, synergies, rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import type { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
 import { RNG } from "../../src/game/tools/RNG"
+import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
+import { Dot } from "../../src/game/objects/StatusEffect/Dot"
+import { EventBus } from "../../src/game/tools/EventBus"
+
+vi.mock("../../src/game/systems/Adventure/Dungeon/DungeonRecruit", () => ({
+    DungeonRecruit: class { x = 100; y = 100; set() {}; dispose() {} },
+}))
 
 function group(...names: string[]) {
     const { scene } = createCreatureScene({ state: "fighting", events: new Phaser.Events.EventEmitter(), combatClock: { nowMs: 0 } })
@@ -32,6 +39,79 @@ function group(...names: string[]) {
     const gear = new AdventureEquipment(new AdventureLoot({ size: "medium", theme: "dark-dungeon", seed: 42, floor: 1 }, ItemRegistry))
     return { scene, units, gear, apply: (members = units) => rebuild(team, members, gear) }
 }
+
+it("converte a armadura de Colossi em crítico e depois em vida na ficha e no combate", () => {
+    const { units, gear, apply } = group("maximus", "grok")
+    const [u] = units
+    const items = ["strikersflail", "quicksilver"].map(key => ({ key, id: key }))
+    gear.sync(u, items)
+    const before = stats(u), bare = projectStats(u, [], {})
+    apply()
+    const active = projectStats(u, [], {})
+    expect(active.armor).toBeGreaterThan(bare.armor)
+    expect(u.critChance - before.critChance).toBeCloseTo(active.armor - bare.armor)
+    expect(u.maxHealth - before.maxHealth).toBeGreaterThan(active.maxHealth - bare.maxHealth)
+    expect(stats(u)).toEqual(projectStats(u, items, {}))
+    apply([u])
+    expect(stats(u)).toEqual(before)
+    expect(projectStats(u, items, {})).toEqual(before)
+})
+
+function previewParty() {
+    const { scene, units, gear } = group("maximus", "megumin")
+    const people = units.map(unit => ({ unit, encounter: { playerId: unit.name, phase: "playing" } }))
+    Object.assign(scene.playerTeam, { on: vi.fn(), off: vi.fn(), addCombatant: vi.fn() })
+    vi.stubGlobal("location", { search: "?preview=party" })
+    try {
+        return new AdventureParty(scene, people as never, { clear: () => true } as never,
+            { sees: () => true, geo: { interaction: { eligible: () => true } } } as never,
+            { size: "medium", theme: "dark-dungeon", seed: 42, floor: 1 },
+            { authority: {}, gear, changed: vi.fn() } as never,
+            { id: "maximus", lobby: { find: () => ({ online: true }) } } as never)
+    } finally { vi.unstubAllGlobals() }
+}
+
+it("restaura uma oferta compatível após a saída de Megumin e recusa Yue obsoleta na autoridade", () => {
+    const party = previewParty(), r = party.recruitment
+    try {
+        EventBus.emit("party-preview", "yue")
+        expect(r.offer).toBe("yue")
+        expect(party.decide(party.people[0], r.key, "decline")).toBe(true)
+        party.people.pop()
+        party.tick()
+        EventBus.emit("party-preview", "restore")
+        expect(["arthas", "grok"]).toContain(r.offer)
+        r.set("yue")
+        expect(party.decide(party.people[0], r.key, "accept")).toBe(false)
+        expect(party.npc.size).toBe(0)
+    } finally { party.dispose() }
+})
+
+it("a troca de Yue interrompe só seus pulsos de Incendiary na vítima", () => {
+    const party = previewParty(), r = party.recruitment, human = party.people[0]
+    try {
+        EventBus.emit("party-preview", "yue")
+        expect(party.decide(human, r.key, "accept")).toBe(true)
+        const yue = [...party.npc.values()][0].unit
+        const victim = CharacterRegistry.create("grok", yue.scene, "victim")
+        Object.assign(yue.scene.enemyTeam, { getChildren: () => [victim] })
+        const hit = vi.spyOn(victim, "takeDamage").mockReturnValue(1)
+        const burns = [yue, party.people[1].unit].map(user => {
+            const dot = new Dot({ target: victim, user, abilityName: "Incendiary", duration: 500, tickRate: 100, tickDamage: 1, damageType: "fire" })
+            dot.start()
+            dot.update(1)
+            return dot
+        })
+        expect(hit).toHaveBeenCalledTimes(2)
+        hit.mockClear()
+        EventBus.emit("party-preview", "grok")
+        expect(party.decide(human, r.key, yue.id)).toBe(true)
+        for (const dot of burns) dot.update(dot.tickRate)
+        expect(hit).toHaveBeenCalledTimes(1)
+        expect(hit.mock.calls[0][1]).toBe(party.people[1].unit)
+        expect([...victim.statusEffects]).toEqual([burns[1]])
+    } finally { party.dispose() }
+})
 
 it("mantém vida proporcional, escudo, trava, carga de equipamento e projeção com Colossi", () => {
     const { units, gear, apply } = group("maximus", "grok")

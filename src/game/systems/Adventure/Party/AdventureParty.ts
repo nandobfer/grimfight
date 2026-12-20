@@ -2,6 +2,7 @@ import type { Game } from "../../../scenes/Game"
 import { CharacterRegistry } from "../../../creature/CharacterRegistry"
 import type { Character } from "../../../creature/character/Character"
 import type { Creature } from "../../../creature/Creature"
+import { Dot } from "../../../objects/StatusEffect/Dot"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
 import { EventBus } from "../../../tools/EventBus"
 import { Lifetime } from "../../../tools/Lifetime"
@@ -68,10 +69,12 @@ export class AdventureParty {
     get names() {
         return this.humans.map((p) => p.unit.name)
     }
+    private eligible(name?: Companion) {
+        return candidates(this.names, memberships).some((c) => c.name === name)
+    }
     private rollOffer(name?: Companion) {
         this.recruitment.set(
-            name ??
-                draw(
+            this.eligible(name) ? name : draw(
                     this.config,
                     this.names,
                     [...this.npc.values()].map((n) => n.unit.name),
@@ -89,6 +92,7 @@ export class AdventureParty {
         if (
             !this.economy.authority ||
             this.roster !== this.names.join(",") ||
+            !this.eligible(this.recruitment.offer) ||
             !p.unit.active ||
             !this.nearby(p.unit) ||
             p.encounter.phase !== "playing"
@@ -156,7 +160,11 @@ export class AdventureParty {
         const u = this.npc.get(k)!.unit
         this.register?.(k)
         this.npc.delete(k)
-        for (const t of this.game.enemyTeam.getChildren()) if (t.target === u) t.target = undefined
+        for (const t of this.game.enemyTeam.getChildren()) {
+            if (t.target === u) t.target = undefined
+            // Every pulse still calls the caster's calculateDamage. Only dismissal ends it early.
+            for (const effect of t.statusEffects) if (effect instanceof Dot && effect.user === u) effect.cancel()
+        }
         u.active = false
         u.canBeTargeted = false
         u.destroy()

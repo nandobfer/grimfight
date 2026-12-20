@@ -36,10 +36,11 @@ import type { Trait } from "../../Traits/Trait"
 function compose(u: Creature, items: Item[], projected?: Trait[]) {
     u.attributes.calculateStats()
     u.attributes.calculateSpeeds()
-    for (const i of items) i.applyModifier(u)
     if (projected) {
         for (const t of projected) if (t.comp.includes(u.name) && ["Attacker", "Colossi"].includes(t.name)) t.applyModifier(u as Character)
     } else (u as Character).reapplyTraits?.()
+    // Colossi supplies armor for Quicksilver, whose crit feeds Striker's Flail.
+    for (const i of items) i.applyModifier(u)
     u.maxMana = Math.max(1, u.maxMana)
 }
 function make(u: Creature, i: Copy, preview: boolean, hits = 0) {
