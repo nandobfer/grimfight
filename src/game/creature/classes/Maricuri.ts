@@ -60,6 +60,7 @@ interface MaricuriFlaskConfig {
 }
 
 interface MaricuriCloudConfig {
+    armedByLaunch?: Creature["pendingAttackBonuses"]
     radius: number
     dotTickDamage: number
     dotDurationMs: number
@@ -228,7 +229,7 @@ class MaricuriGasCloud {
         const { ticks, remainderMs } = consumePeriodicTicks(this.damageElapsed, delta, this.config.cloudTickRateMs)
         this.damageElapsed = remainderMs
 
-        for (let pulse = 0; pulse < ticks; pulse++) {
+        for (let pulse = 0; pulse < ticks && !this.cleaned; pulse++) {
             this.applyDamagePulse()
         }
     }
@@ -236,6 +237,14 @@ class MaricuriGasCloud {
     private applyDamagePulse(): void {
         for (const enemy of this.owner.getValidEnemies()) {
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.config.radius) continue
+
+            const armedByLaunch = this.config.armedByLaunch
+            if (armedByLaunch && this.owner.combat.canLandAttack(enemy)) {
+                this.config.armedByLaunch = undefined
+                this.owner.combat.consumeAttackBonuses(enemy, armedByLaunch)
+                if (this.cleaned || this.scene.state !== "fighting") return
+                if (!this.owner.combat.canLandAttack(enemy)) continue
+            }
 
             new Dot({
                 abilityName: this.config.abilityName,
@@ -300,10 +309,20 @@ export class Maricuri extends Character {
 
         // Mana from this hit can synchronously replace the attack frame with casting.
         const origin = this.flaskOrigin()
+        if (!this.combat.canLandAttack(target)) return
+        const beforeHit = this.pendingAttackBonuses.size ? new Map(this.pendingAttackBonuses) : undefined
         this.onHit(target)
 
+        // Only charges created by this onHit are reserved for a different attack.
+        const armedByLaunch = new Map(this.pendingAttackBonuses)
+        for (const [key, bonus] of armedByLaunch) {
+            if (beforeHit?.get(key) === bonus) armedByLaunch.delete(key)
+        }
+
         const point = clampMaricuriPointToBounds(this.getArenaBounds(), target.randomPointAround())
-        this.throwFlask(point, Maricuri.attackFlaskConfig, this.buildAttackCloudConfig(), origin)
+        const cloud = this.buildAttackCloudConfig()
+        cloud.armedByLaunch = armedByLaunch
+        this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin)
     }
 
     override castAbility(multiplier = 1): boolean | void {

@@ -152,7 +152,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         }
         const hitTarget = () => {
             if (cleaned) return
-            if (target.active && this.active) {
+            if (target.active && this.active && this.beginBasicHit(target) && !cleaned) {
                 const { value, crit } = this.calculateDamage(this.attackDamage)
                 target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
                 this.onHit(target)

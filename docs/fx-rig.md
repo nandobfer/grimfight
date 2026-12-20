@@ -1,6 +1,8 @@
 # FX Rig 2D
 
-## Artefatos (GRI-152)
+## Artefatos (GRI-152 e GRI-198)
+
+O setor da Hydra dobrou de área mantendo a abertura e o recuo. O desenho usa o raio fracionário do combate; apenas as dimensões do quadro recebem arredondamento para cima. O pivô continua no vértice do setor.
 
 `artifactVisuals` registra `fx-ludens-tempest` (burst, 14 quadros) e `fx-titanic-hydra` (cleave, 10 quadros). Ambos rodam uma vez a 40 fps, com alcance visível no quadro zero. Os materiais em `parts/artifact-impact.ts` são compostos offline. A pré-carga é exclusiva do registro. Para regenerar, use `pnpm atlas:fx` e `pnpm atlas:fx --check`.
 

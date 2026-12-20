@@ -32,6 +32,8 @@ export class LichBane extends Item {
         }
 
         scope.on(creature, "cast", onCast)
+        scope.on(creature, "sorcerer-recast", onCast)
+        if (this.sprite) scope.on(this.sprite, "destroy", () => this.removeFrom(creature))
         scope.add(() => creature.pendingAttackBonuses.delete(key))
     }
 }

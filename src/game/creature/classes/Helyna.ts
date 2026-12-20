@@ -376,7 +376,7 @@ ${human}`
 
         const bounds = this.scaleCleaveBounds(this.getCleaveBounds(cells), HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER)
         const hitBounds = expandFandralFlameSlashBoundsForVisualSweep(bounds, this.facing, this.scene.grid.cellW, this.scene.grid.cellH)
-        this.drawBearCleave(cells, bounds, this.facing, () => this.hitBearCleave(hitBounds))
+        this.drawBearCleave(cells, bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
     }
 
     private scaleCleaveBounds(bounds: FandralFlameSlashBounds, multiplier: number): FandralFlameSlashBounds {
@@ -393,12 +393,17 @@ ${human}`
         }
     }
 
-    private hitBearCleave(bounds: FandralFlameSlashBounds) {
+    private hitBearCleave(bounds: FandralFlameSlashBounds, primary = this.target) {
         const targets = this.getEnemyTeam()
             .getChildren(true, true)
             .filter((enemy) => enemy.active && enemy.canBeTargeted && doFandralFlameSlashBoundsIntersect(bounds, this.getCreatureHitBounds(enemy)))
 
+        // One contact for the entire sweep, even if a later onHit arms a new charge.
+        const contact = primary && targets.includes(primary) && this.combat.canLandAttack(primary)
+            ? primary : targets.find(target => this.combat.canLandAttack(target))
+        if (contact) this.beginBasicHit(contact)
         for (const target of targets) {
+            if (!this.combat.canLandAttack(target)) continue
             const { value, crit } = this.calculateDamage(this.attackDamage)
             target.takeDamage(value, this, "normal", crit, true, "Bear Cleave", "basic-attack")
             this.onHit(target)

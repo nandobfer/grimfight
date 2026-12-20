@@ -37,6 +37,27 @@ import { createCombatArena, type CombatArena } from "../support/combatArena"
 
 void Game
 
+it("detaches the consumed batch before callbacks and stops when a callback ends combat", () => {
+    const arena = createCombatArena()
+    const owner = ranged(arena)
+    const target = melee(arena)
+    const next = vi.fn(() => 0)
+    const extra = vi.fn(() => 0)
+    owner.pendingAttackBonuses.set("first", () => {
+        expect(owner.pendingAttackBonuses.size).toBe(0)
+        owner.pendingAttackBonuses.set("first", next)
+        arena.scene.state = "idle"
+        return 0
+    })
+    owner.pendingAttackBonuses.set("second", extra)
+    const hp = target.health
+    owner.onAttackLand("normal", target)
+    expect(target.health).toBe(hp)
+    expect(extra).not.toHaveBeenCalled()
+    expect(next).not.toHaveBeenCalled()
+    expect(owner.pendingAttackBonuses.get("first")).toBe(next)
+})
+
 /** Abilities stay out of the cases that are not about them. */
 function noCasts<T extends Creature>(creature: T): T {
     creature.manaLocked = true

@@ -70,7 +70,7 @@ Itens são reaplicados por `item.reapply`, que remove a aplicação anterior (cl
 
 `resourceScopes` (`src/game/tools/ResourceScopes.ts`) guarda os recursos de modificadores da criatura, um escopo `Lifetime` por fonte (`item:<id>`, `trait:<nome>`, `aura:<id>`). Renovar uma chave descarta o que o registro anterior possuía; liberar é idempotente e só remove os handlers exatos registrados, nunca listeners de terceiros. Listeners de input da criatura ficam em `inputListeners`, liberados por `clearMouseEvents` sem afetar outros listeners dos mesmos eventos. Augments vêm do time do próprio combatente ou do time do master quando a criatura é minion. Auras podem vir da própria criatura, do time e do time do master.
 
-Bônus de um único acerto (por exemplo de artefatos) ficam em `pendingAttackBonuses`, uma entrada por fonte. Cada fonte arma e desarma só a própria entrada, e o próximo ataque que acerta consome todas de uma vez, num único ponto de leitura.
+Bônus de um único acerto ficam em `pendingAttackBonuses`, uma entrada por fonte. `CreatureCombat.consumeAttackBonuses` é o ponto de consumo do ataque padrão e de `Creature.beginBasicHit` nos ataques personalizados. Exige combate em andamento e vítima ativa, viva e vulnerável. Retira as cargas antes dos callbacks, preservando novas conjurações, e revalida o impacto entre bônus e antes do dano principal. O ganho de mana vem depois. O ataque do urso prioriza o alvo original se atingido e usa apenas um contato por varredura. Efeitos secundários e habilidades não consomem cargas.
 
 Esse contrato evita acúmulo indevido de bônus entre rounds, refreshes e mudanças de composição.
 

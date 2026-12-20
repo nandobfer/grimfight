@@ -1,10 +1,34 @@
 import { it, expect, vi } from "vitest"
 import { arena } from "../support/robiltonArena"
+import { LichBane } from "../../src/game/systems/Items/artifact/LichBane"
 import * as numbers from "../../src/game/ui/DamageNumbers"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { robiltonVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { ROBILTON_ATTACK_PROJECTILE_SPEED } from "../../src/game/creature/classes/RobiltonNeutronStar"
 import { calculateRobiltonExplosionRadius, calculateRobiltonCastDuration } from "../../src/game/creature/classes/RobiltonNeutronStar"
+
+it("resolves Lich Bane on the gravity arrow contact, once, alongside its orb", () => {
+    const { r, s, target, overlaps } = arena()
+    r.equipItem(new LichBane(s), true)
+    r.refreshStats()
+    r.target = target
+    r.startCastingAbility()
+    expect(r.pendingAttackBonuses.size).toBe(1)
+    r.frozen = true
+    r.frozen = false
+    r.target = target
+    r.critChance = -1
+    r.minDamageMultiplier = r.maxDamageMultiplier = 1
+    target.armor = 0
+    const hp = target.health
+    r.landAttack()
+    expect(target.health).toBe(hp)
+    const shot = overlaps.at(-1)!
+    shot.callback(shot.projectile, target)
+    expect(hp - target.health).toBeCloseTo(r.attackDamage + 2 * r.abilityPower)
+    expect(r["gravityOrbs"].get(target)?.stacks).toBe(1)
+    expect(r.pendingAttackBonuses.size).toBe(0)
+})
 
 it("cancels star preparation without disabling an existing hole for other enemies", () => {
     const { r, counters, overlaps, target, enemy } = arena()

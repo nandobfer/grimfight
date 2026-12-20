@@ -179,7 +179,7 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
 
     override landAttack(): void {
         const target = this.target
-        if (!target?.active || !this.active) return
+        if (!target?.active || !this.active || !this.beginBasicHit(target)) return
 
         const { value, crit } = this.calculateDamage(this.attackDamage)
         target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")

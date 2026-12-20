@@ -1,5 +1,11 @@
 # Game Projectiles
 
+### Bônus do próximo ataque básico
+
+O projétil comum resolve o bônus em `owner.onAttackLand`. A flecha gravitacional, Silver Bolt, Soul Knife e a bolha básica de Lucio usam `beginBasicHit` na colisão. O disparo perfurante de Reno considera apenas o primeiro acerto válido, mesmo se outro bônus for armado durante o voo. Parede, perda do disparo, Volley, Poison Nova e pulsos de veneno não consomem cargas.
+
+Maricuri mantém `onHit` no lançamento. O primeiro contato válido da nuvem do frasco básico consome as cargas pendentes naquele instante, inclusive as armadas durante o voo. Apenas as cargas geradas pelo próprio `onHit` ficam reservadas para outro ataque. Se ninguém entrar, a carga permanece disponível. A nuvem da habilidade não participa.
+
 ### Deathbolt dos esqueletos
 
 Drainer e Necromancer usam o mesmo `Projectile` sombrio. `fire` mira a partir da posição original; `DeathboltCombatGeometry` compensa o deslocamento legado após a mira e converte o raio pelo tamanho de exibição. O núcleo acompanha o centro físico. O primeiro inimigo ou invocado elegível intercepta o ataque e recebe o acerto via `owner.onAttackLand`. Parede, égide, prazo e fim de rodada descartam o disparo independentemente da animação.

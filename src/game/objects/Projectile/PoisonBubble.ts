@@ -65,6 +65,8 @@ export class PoisonBubble extends Projectile {
     override onHit(target: Creature): void {
         if (!this.splash()) return
         if (!target?.active) return this.destroy(true)
+        if (this.triggerOnHit && !this.owner.beginBasicHit(target)) return this.destroy(true)
+        if (this.lifecycle.disposed) return
 
         new Dot({
             damageType: "poison",

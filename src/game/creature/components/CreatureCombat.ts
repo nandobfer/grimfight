@@ -71,8 +71,9 @@ export class CreatureCombat {
     landAttack(damagetype: DamageType, target?: Creature, attackDamage?: number) {
         const owner = this.owner
         const victim = target ?? owner.target
+        if (!victim) return 0
         const bonusDamage = this.consumeAttackBonuses(victim)
-        if (!victim?.active) return bonusDamage
+        if (!this.canLandAttack(victim)) return bonusDamage
 
         const { value: damage, crit: isCrit } = owner.calculateDamage(attackDamage || owner.attackDamage)
 
@@ -81,20 +82,31 @@ export class CreatureCombat {
         return damage + bonusDamage
     }
 
-    /**
-     * Fires every bonus armed in the creature's `pendingAttackBonuses` once, in a single
-     * read (the landing attack consumes them, even on a missing victim).
-     */
-    private consumeAttackBonuses(victim: Creature | undefined) {
-        const pending = this.owner.pendingAttackBonuses
-        if (!pending || pending.size === 0) return 0
+    canLandAttack(victim: Creature) {
+        return this.owner.scene?.state === "fighting" && victim.active && victim.health > 0 && !victim.isInvulnerable
+    }
 
-        const bonuses = Array.from(pending.values())
-        pending.clear()
+    /** Take only the charges present at contact. A synchronous cast arms the next attack. */
+    consumeAttackBonuses(victim: Creature, armedByLaunch?: Creature["pendingAttackBonuses"]) {
+        const pending = this.owner.pendingAttackBonuses
+        if (!pending?.size || !this.canLandAttack(victim)) return 0
+
+        const bonuses = []
+        for (const [key, bonus] of pending) {
+            if (armedByLaunch?.get(key) === bonus) continue
+            bonuses.push(bonus)
+            pending.delete(key)
+        }
 
         let total = 0
         for (const bonus of bonuses) {
-            if (victim?.active) total += bonus(victim)
+            if (!this.canLandAttack(victim)) break
+            total += bonus(victim)
+        }
+        // A lethal bonus skips the main hit and onHit, but still anchors impact effects.
+        // Delayed flask contacts already emitted their impact at launch.
+        if (!armedByLaunch && victim.health <= 0 && this.owner.scene?.state === "fighting") {
+            this.owner.emit("attack-impact", victim)
         }
         return total
     }

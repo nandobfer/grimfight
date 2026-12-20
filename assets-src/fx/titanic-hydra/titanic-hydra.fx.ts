@@ -3,7 +3,7 @@ import { TitanicHydraCone } from "../../../src/game/systems/Items/TitanicHydraCo
 import { arc, blade, inside, interiorOpacity, materials, point, splinters } from "../parts/artifact-impact.ts"
 
 const { radius, halfAngle: half } = new TitanicHydraCone({ x: 0, y: 0 }, { x: 1, y: 0 })
-const width = radius + 16
+const width = Math.ceil(radius) + 16
 const sector = `${arc(radius, -half, half)}L0 0Z`
 export const titanicHydra: FxRigDefinition = {
     id: "titanic-hydra",

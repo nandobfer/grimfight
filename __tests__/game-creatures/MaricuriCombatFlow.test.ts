@@ -9,8 +9,10 @@ vi.mock("phaser", () => new Proxy({ default: runtime }, { get: (o, k) => (k === 
 
 import { setup, detonation } from "../support/maricuriArena"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { DamageChart } from "../../src/game/tools/DamageChart"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { Maricuri } from "../../src/game/creature/classes/Maricuri"
+import { LichBane } from "../../src/game/systems/Items/artifact/LichBane"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { fxTextures } from "../support/fxTextures"
 import { maricuriVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
@@ -29,6 +31,108 @@ import {
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
     vi.restoreAllMocks()
+})
+
+it("keeps Lich Bane through a missed flask and spends it on the next basic cloud's first valid contact", () => {
+    const { unit, scene, target, tick } = setup()
+    unit.equipItem(new LichBane(scene), true)
+    unit.refreshStats()
+    unit.target = target
+    unit.minDamageMultiplier = unit.maxDamageMultiplier = 1
+    unit.critChance = -1
+    target.armor = 0
+    const hp = target.health = 10000
+    unit.startCastingAbility()
+    unit.landAttack()
+    expect(target.health).toBe(hp)
+    target.teleportTo(300 + large + 1, 300)
+    tick(detonation)
+    tick(duration)
+    expect(target.health).toBe(hp)
+    expect(unit.pendingAttackBonuses.size).toBe(1)
+    unit.landAttack()
+    tick(detonation)
+    target.teleportTo(300 + small + 0.01, 300)
+    tick(1)
+    expect(target.health).toBe(hp)
+    target.teleportTo(300 + small, 300)
+    tick(period)
+    expect(hp - target.health).toBeCloseTo(2 * unit.abilityPower)
+    expect(unit.pendingAttackBonuses.size).toBe(0)
+    unit.emit("cast")
+    tick(period)
+    expect(unit.pendingAttackBonuses.size).toBe(1)
+})
+
+it("credits Lich Bane on first contact when Maricuri casts during the basic flask's flight", () => {
+    const { unit, scene, target, tick, arena } = setup()
+    unit.equipItem(new LichBane(scene), true)
+    unit.refreshStats()
+    unit.target = target
+    unit.minDamageMultiplier = unit.maxDamageMultiplier = 1
+    unit.critChance = -1
+    target.armor = target.shield = 0
+    const hp = target.health = 10000
+    const chart = new DamageChart(arena.playerTeam)
+    Object.assign(arena.playerTeam, { damageChart: chart })
+
+    unit.landAttack()
+    expect(unit.pendingAttackBonuses.size).toBe(0)
+    tick(flight / 2)
+    unit.gainMana(unit.maxMana)
+    expect(unit.pendingAttackBonuses.size).toBe(1)
+    tick(detonation - flight / 2)
+    expect(target.health).toBe(hp)
+
+    // Keep showDamageText real and inspect its container, counting the outline and face as one number.
+    class TextLayer extends Phaser.GameObjects.Sprite {
+        text = ""
+        setText(text: string) { this.text = text; return this }
+        setShadow() { return this }
+    }
+    const numbers: (Phaser.GameObjects.Sprite & { layers: TextLayer[] })[] = []
+    Object.assign(scene.add, {
+        text: (x: number, y: number) => new TextLayer(scene, x, y, ""),
+        container: (x: number, y: number, layers: TextLayer[]) => {
+            const entry = Object.assign(new Phaser.GameObjects.Sprite(scene, x, y, ""), { layers })
+            numbers.push(entry)
+            return entry
+        },
+    })
+    target.teleportTo(300 + small / 2, 300 + small / 2)
+    tick(1)
+    const expected = 2 * unit.abilityPower
+    expect(numbers).toHaveLength(1)
+    const [entry] = numbers
+    const front = entry.layers[1]
+    expect(front.text).toBe(String(Math.round(expected)))
+    expect(front.tint).toBe(0x6600aa) // dark
+    for (const object of [entry, front]) {
+        expect(object.active && object.visible).toBe(true)
+        expect(object.alpha).toBeGreaterThan(0)
+        expect(object.scale).toBeGreaterThan(0)
+    }
+    // The arena stub picks the midpoint of the horizontal jitter range.
+    expect(entry.x + front.x).toBe(target.x)
+    expect(entry.y + front.y).toBe(target.y - 18)
+    expect(hp - target.health).toBeCloseTo(expected)
+    expect(unit.pendingAttackBonuses.size).toBe(0)
+    chart.flush()
+    expect(chart.getState().damage[0].details.find(d => d.name === "Lich Bane")?.magical).toBeCloseTo(expected)
+})
+
+it("neither the flask that filled mana nor its spell cloud consumes the resulting cast", () => {
+    const { unit, scene, target, tick } = setup()
+    unit.equipItem(new LichBane(scene), true)
+    unit.refreshStats()
+    unit.target = target
+    unit.mana = unit.maxMana - unit.manaPerAttack
+    unit.landAttack()
+    expect(unit.pendingAttackBonuses.size).toBe(1)
+    tick(detonation)
+    tick(1)
+    expect(target.statusEffects.size).toBe(2)
+    expect(unit.pendingAttackBonuses.size).toBe(1)
 })
 
 it("ignores atlas duration, trim and resolution for launch, arrival and pulse timing", () => {
