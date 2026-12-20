@@ -250,7 +250,7 @@ export class AdventureHud {
                 p.zone("map", l.map, () => this.key("KeyM"))
                 if (v.action || this.touch) {
                     const width = Math.min(260, w - 2 * (l.move.x + l.move.width) - 12)
-                    p.button("interact", (v.action ?? "Interagir") + " · E", rect((w - width) / 2, victory?.buttonY ?? h - 56, width, 40), () =>
+                    p.button("interact", (v.action ?? "Interagir") + " · E", rect((w - width) / 2, victory?.buttonY ?? h - 56, width, victory?.buttonHeight ?? 40), () =>
                         this.input.interact(),
                     )
                 }

@@ -15,6 +15,8 @@ Em [320×375](boss-group-320-375.png) e [320×320](boss-group-320-320.png), o ca
 
 Na [vitória em 320×320](victory-group-320-320.png), a recompensa e a indicação da escadaria ficam entre os controles, abaixo da mana de Arthas #5 e acima de Interagir. `AdventureBossHud` aplica dano letal ao Rei Esqueleto em combate, aguarda a vitória e compara os limites do texto renderizado com os cards, sinergias, mapa e controles. A recompensa já incluída na mensagem dispensa o aviso duplicado do inventário.
 
+Na [vitória em 320×310](victory-group-320-310.png), o botão Interagir usa a altura disponível abaixo da mensagem e mantém espaço para o contorno. O teste verifica em 320×310 e 320×320 que toda a área de toque fica dentro do canvas e que a mensagem permanece separada dos cards e controles.
+
 ## Reprodução
 
 Com o Chromium e o FFmpeg do Playwright disponíveis, inicie `pnpm dev-nolog --host 127.0.0.1 --port 18212` e execute em outro terminal:
