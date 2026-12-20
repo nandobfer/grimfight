@@ -29,6 +29,7 @@ it.each([
     [390, 540],
     [844, 390],
     [568, 320],
+    [524, 320],
 ])("fits the entire floor and separates controls at %i × %i", (w, h) => {
     for (const [width, height] of [
         [930, 520],

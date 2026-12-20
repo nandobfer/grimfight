@@ -7,7 +7,8 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     const top = narrow || bag ? 50 : 8
     const left = bag && !stacked ? (shop ? bag.shopBox.x : bag.bag.x) : battle && tiny && !bag ? w - 82 : w
     const split = battle && (tiny || (!!bag && left < 620))
-    const column = split && left < 245
+    // A lateral inspector needs the portrait row directly below the hero, beside the boss.
+    const column = split && left < 245 && !(bag?.compactBattle && bag.side)
     const heroWidth = Math.min(narrow || bag ? 205 : 285, (split && !column ? left * 0.47 : left) - 14)
     const hero = rect(7, top, heroWidth, short || bag || narrow ? 62 : 86)
     const bossWidth = split ? (column ? left - 12 : left - heroWidth - 21) : Math.min(350, w - 2 * (heroWidth + 24))
