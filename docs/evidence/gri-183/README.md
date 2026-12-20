@@ -40,6 +40,12 @@ Para reproduzir, iniciar `pnpm dev-nolog`, definir `PREVIEW_URL` para a origem l
 
 Faltam a comparação visual individual com a Torre e os pilotos, a verificação dos casos especiais de cada kit em corredor, a descida e retomada com chefe, a reconexão com o serviço configurado e a conferência manual de uma run salva da Torre. A atuação como humano foi gravada em dupla para Mordred e Edno.
 
+### Revisão 2 · Steel Tempest
+
+No Chromium, o teste fornece uma entrada determinística a `rollDestiny` somente durante a rolagem de Iago. Em solo (seed 42), exige o lançamento durante o movimento pelo teclado. No cooperativo (seed 182, sinalização local), Iago atua como NPC junto de Clover. Nos dois casos o teste acompanha o sprite desde a origem, mede o avanço em linha reta na direção do alvo e exige uma perda de vida atribuída a Steel Tempest nesse alvo. O convidado também precisa exibir `fx-iago-whirlwind` na trajetória observada pelo anfitrião. Os dois cenários passaram.
+
+Controle negativo em uma sessão solo isolada: substituí `landAttack` na instância de Iago pelo ataque básico seguido da rolagem, omitindo o lançamento. Houve um impacto e a rolagem máxima, com zero tornados. A verificação de Steel Tempest rejeitou esse cenário.
+
 ### Revisão 1 · verificações adicionais (sem substituir as gravações acima)
 
 Solo, Chromium, seed 42: os 14 heróis passaram. O teste registra a vida antes e depois de `takeDamage`, o atacante e a fonte. Confere a catalisação de Lizwan e os sprites no alvo, o congelamento e descongelamento do inimigo vivo de Ymir, o escudo obtido, a cura de Frank, a aceleração de Grok e os impactos das habilidades ofensivas. Para Iago observa a rolagem real, sem exigir um resultado específico do dado. Em Mordred, o adversário recebe vida adicional no teste para sobreviver a um teletransporte crítico até o ataque básico.

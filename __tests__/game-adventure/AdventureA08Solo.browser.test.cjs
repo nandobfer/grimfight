@@ -24,14 +24,7 @@ test("A08: troca rápida, equipamento, movimento e combate com os 14 heróis", a
                 const enemy = s.enemyTeam.getChildren().find((u) => u.active)
                 enemy.health = enemy.maxHealth = Math.max(enemy.maxHealth, 10000)
             }
-            if (h.name === "iago") {
-                const roll = h.rollDestiny.bind(h)
-                h.rollDestiny = (...args) => {
-                    const value = roll(...args)
-                    count.rolls = (count.rolls ?? 0) + 1
-                    return value
-                }
-            }
+            if (h.name === "iago") armTempest(h)
             if (h.name === "frank")
                 h.on("healed", (value, healer) => {
                     if (healer === h && value > 0) count.healed = true
@@ -62,6 +55,14 @@ test("A08: troca rápida, equipamento, movimento e combate com os 14 heróis", a
             await p.mouse.move(...point)
         }
         await aim()
+        if (name === "iago") {
+            // Strafe in short alternating steps to stay in melee range through the impact frame.
+            for (let i = 0; i < 30 && !(await p.evaluate(() => !!window.tempest)); i++) {
+                await p.keyboard.press(i % 2 ? "d" : "a", { delay: 80 })
+                await aim()
+            }
+            await require("./a08Tempest.cjs")(p)
+        }
         await p.waitForTimeout(400)
         await shot(p, "solo-" + name)
         await aim()
@@ -93,7 +94,6 @@ test("A08: troca rápida, equipamento, movimento e combate com os 14 heróis", a
             if (h.name === "dracula") return own.some((i) => i.type === "dark")
             if (h.name === "grok") return own.length && h.attackSpeed > h.bonusAttackSpeed && h.speed > h.bonusSpeed
             if (h.name === "frank") return count.healed
-            if (h.name === "iago") return own.length && count.rolls > 0
             if (h.name === "ymir") return own.length && count.shielded && visuals.some((v) => v.key === "fx-freezing-nova")
             if (h.name === "edno") return own.length && visuals.some((v) => v.key === "fx-edno-spectral-shield")
             return own.length > 0

@@ -54,6 +54,7 @@ for (const name of (
                     const enemy = s.enemyTeam.getChildren().find((u) => u.active)
                     enemy.health = enemy.maxHealth = Math.max(enemy.maxHealth, 10000)
                     names.forEach((n) => run("+" + n))
+                    if (names.includes("iago")) armTempest([...s.formation.npc.values()].find((n) => n.unit.name === "iago").unit)
                     run("fight")
                     run("resource")
                 }, names)
@@ -98,6 +99,10 @@ for (const name of (
                     { timeout: 4000 },
                 )
                 t.diagnostic(batch + ": dano individual e " + key + " nos dois clientes")
+                if (names.includes("iago")) {
+                    await require("./a08Tempest.cjs")(p, pages[1])
+                    t.diagnostic("Iago: Steel Tempest acertou o alvo alinhado e o tornado apareceu nos dois clientes")
+                }
                 await Promise.all(pages.map((page, i) => shot(page, names.join("-") + "-" + i)))
             }
         }
