@@ -8,15 +8,14 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
     const [p] = await party(t, "hud")
     const counters = () =>
         p.evaluate(() => {
-            const nodes = document.querySelectorAll(".game-counters > div")
-            return [...nodes].map((n) => n.textContent.trim())
+            return s.adventureHud.panel.texts.slice(0,3).map(t=>t.text)
         })
     const initial = await counters()
     assert.deepEqual(
         initial,
         await p.evaluate(() => [String(s.floor), `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)}`, String(ec.wallet.gold)]),
     )
-    assert.equal(await p.locator("#gold-coin-counter").count(), 1)
+    assert.equal(await p.evaluate(()=>s.adventureHud.panel.coins.filter(c=>c.visible&&c.anims.isPlaying).length), 1)
     await p.evaluate(() => {
         window.oldHud = s.inventoryHud
         h.health = h.maxHealth / 2
@@ -25,7 +24,9 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
         w.inventory.push({ key: "rod", id: "i901" }, { key: "rod", id: "i902" })
         s.economy.changed()
     })
-    await wait(p, () => document.querySelector("#gold-coin-counter").textContent === "99")
+    // The wallet publishes synchronously; health follows on the next scene update.
+    await wait(p, () => s.adventureHud.panel.texts[2].text === "99" &&
+        s.adventureHud.panel.texts[1].text === `${Math.ceil(h.health)}/${Math.ceil(h.maxHealth)}`)
     assert.notEqual((await counters())[1], initial[1])
     await zone(p, "chest").click()
     await wait(p, () => ec.panel === "bag")
@@ -72,9 +73,16 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
     await p.keyboard.press("Escape")
     await wait(p, () => !ec.panel)
     await p.keyboard.press("Escape")
-    await p.getByRole("button", { name: "Reiniciar encontro" }).click()
+    await p.evaluate(async () => {
+        const { EventBus } = await import('/src/game/tools/EventBus.ts')
+        EventBus.once('game-ready', scene => {
+            window.firstFrame = scene.adventureHud.panel.texts.slice(0, 3).map(t => t.text)
+        })
+    })
+    await zone(p,'Reiniciar encontro').click()
     await wait(p, () => s.inventoryHud && oldHud !== s.inventoryHud && !s.loading && oldHud.abort.signal.aborted)
-    await wait(p, () => document.querySelector("#gold-coin-counter")?.textContent === String(ec.wallet.gold))
+    await wait(p, () => s.adventureHud.panel.texts[2].text === String(ec.wallet.gold))
     assert.deepEqual(await counters(), initial)
+    assert.deepEqual(await p.evaluate(() => window.firstFrame), initial)
     assert.equal(await p.evaluate(() => oldHud.root.scene == null), true)
 })

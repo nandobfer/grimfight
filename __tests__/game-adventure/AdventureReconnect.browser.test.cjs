@@ -73,7 +73,7 @@ test(
         }
         await b.evaluate(() => s.session.net.links.get("host").channels.get("control").close())
         await a.waitForFunction(() => !s.session.lobby.members[1].online)
-        await b.getByText(/Reconectando à aventura/).waitFor()
+        await b.waitForFunction(() => s.adventureHud.panel.texts.some(t => t.visible && t.text.includes('Reconectando à aventura')))
         await a.waitForFunction(() => s.session.lobby.members.length === 1)
         await b.getByText(/O tempo para reconectar terminou/).waitFor()
         assert.equal(await a.evaluate(() => s.party[1].unit.active), false)

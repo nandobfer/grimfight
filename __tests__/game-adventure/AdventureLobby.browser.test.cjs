@@ -2,6 +2,8 @@ const { test } = require("node:test")
 const { chromium, firefox } = require("playwright-core")
 const assert = require("node:assert/strict")
 const url = process.env.ADVENTURE_IMAGE_URL
+const observeScene = require('./observeScene.cjs')
+const { zone } = require('./inventoryCanvas.cjs')
 const click = (p, name) => p.getByRole("button", { name, exact: typeof name === "string" }).click()
 test("packaged lobby: real clip, shared settings, readiness and late rejection", { skip: !url, timeout: 120000 }, async (t) => {
     const clients = []
@@ -45,12 +47,14 @@ test("packaged lobby: real clip, shared settings, readiness and late rejection",
     await b.getByRole("button", { name: /Estou pronto/i }).waitFor()
     assert.ok(await start.isDisabled())
     await click(b, /Estou pronto/i)
+    await Promise.all([a, b].map(observeScene))
     await start.click()
-    await Promise.all([a, b].map((p) => p.getByText(/Menu · Esc/i).waitFor()))
+    await Promise.all([a, b].map((p) => zone(p, 'menu').waitFor()))
     const c = await open(chromium, hash)
     await c.getByText("Esta aventura já começou.").waitFor()
     await a.keyboard.press("Escape")
-    await click(a, /Voltar ao menu/i)
+    await zone(a, 'Voltar ao menu').click()
+    await zone(a, 'Confirmar').click()
     await b.getByText(/O anfitrião encerrou/).waitFor()
 
     // Hold the new guest in the preloader until the host leaves before game-ready.
@@ -88,6 +92,7 @@ test("packaged lobby: real clip, shared settings, readiness and late rejection",
         await guest.unroute("**/assets/**", hold)
         release.resolve()
     }
+    await observeScene(guest)
     await click(guest, /Iniciar aventura/i)
-    await guest.getByText(/Pausar · Esc/i).waitFor()
+    await zone(guest, 'menu').waitFor()
 })

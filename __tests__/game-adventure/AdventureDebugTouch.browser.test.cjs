@@ -5,7 +5,7 @@ process.env.EXPEDITION_PREVIEW = "1"
 
 test("toque em tela baixa, teclado, pausa real e expiração independente dos NPCs", async (t) => {
     const [p] = await party(t, "toque", false, "Megumin")
-    const opener = p.getByRole("button", { name: "Open debug menu" })
+    const opener = require('./inventoryCanvas.cjs').zone(p,'debug')
     const checkpoint = () => p.evaluate(() => [s.floor, h.health, JSON.stringify(localStorage)])
     const initial = await checkpoint()
     for (const name of ["Queda", "5"]) {
@@ -14,7 +14,13 @@ test("toque em tela baixa, teclado, pausa real e expiração independente dos NP
         await opener.click()
         const dialog = p.getByRole("dialog", { name: "Debug menu" })
         await dialog.waitFor()
-        await command.focus()
+        await command.waitFor({ state: 'hidden' })
+        await p.evaluate(() => {
+            const canvas = s.game.canvas
+            canvas.tabIndex = -1
+            canvas.focus()
+            canvas.removeAttribute('tabindex')
+        })
         for (const key of ["Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
             await p.keyboard.press(key)
             assert.ok(await dialog.evaluate((node) => node.contains(document.activeElement)))
@@ -22,12 +28,12 @@ test("toque em tela baixa, teclado, pausa real e expiração independente dos NP
         await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
         await wait(p, () => !ec.panel)
         await dialog.waitFor({ state: "hidden" })
-        assert.ok(await opener.evaluate((node) => node === document.activeElement))
+        await opener.waitFor()
         assert.deepEqual(await checkpoint(), initial)
     }
     const cdp = await p.context().newCDPSession(p)
     async function tap(name) {
-        const target = p.getByRole("button", { name, exact: true })
+        const target = name==='Open debug menu'?opener:p.getByRole("button", { name, exact: true })
         await target.scrollIntoViewIfNeeded()
         const box = await target.boundingBox()
         const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }

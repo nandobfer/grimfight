@@ -20,8 +20,10 @@ import type { AdventureParty, Formation } from "../Party/AdventureParty"
 import type { Receipt } from "../Economy/AdventureEconomy"
 import { AdventureCompanionEquipment } from "../Economy/AdventureCompanionEquipment"
 import { potionTarget } from "../Economy/AdventureItemTargets"
+import { characterChanged, characterDetails, type Details } from "../AdventureCharacterPresentation"
 type Snapshot = Receipt & {
-    companions: Record<string, { equipped: Copy[]; temporary: Copy[]; stats: Stats; hits: Progress }>
+    details: Details
+    companions: Record<string, { equipped: Copy[]; temporary: Copy[]; stats: Stats; hits: Progress; details: Details }>
     formation?: Formation
     wallet: Wallet
     market: Market
@@ -57,7 +59,9 @@ export class AdventureEconomyReplication {
     private lifetime = new Lifetime()
     private sources = new Map<Creature, { source: Source; id: string }>()
     private counter = 0
-    get nextSequence() { return this.counter + 1 }
+    get nextSequence() {
+        return this.counter + 1
+    }
     private sent = new Map<string, Snapshot>()
     private current?: Snapshot
     private interval = 0
@@ -202,6 +206,7 @@ export class AdventureEconomyReplication {
                         equipped: gear.equipped,
                         temporary: this.gear.temporary(gear.equipped),
                         stats: stats(unit),
+                        details: characterDetails(unit),
                         hits: {
                             ...Object.fromEntries([...unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
                             arcanist: unit.adventureCombat?.arcane.bonus ?? 0,
@@ -219,6 +224,7 @@ export class AdventureEconomyReplication {
             panel,
             temporary: this.gear.temporary(wallet.equipped),
             stats: stats(p.unit),
+            details: characterDetails(p.unit),
             hits: {
                 ...Object.fromEntries([...p.unit.items].map((i) => [i.id, i.expedition?.hits ?? 0])),
                 arcanist: p.unit.adventureCombat?.arcane.bonus ?? 0,
@@ -236,7 +242,8 @@ export class AdventureEconomyReplication {
     }
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
-        for (const p of this.party) this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { share: receipt?.share })
+        for (const p of this.party)
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { share: receipt?.share })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,
@@ -313,7 +320,14 @@ export class AdventureEconomyReplication {
     toggle = () => this.submit({ op: this.blocked ? "close" : "bag", id: "" })
     submit = (action: Action) => {
         const p = this.local
-        if (!this.current || this.pending || !p.unit.active || this.session?.deadline || this.session?.suspended || p.encounter.phase !== "playing")
+        if (
+            !this.current ||
+            this.pending ||
+            !p.unit.active ||
+            this.session?.deadline ||
+            this.session?.suspended ||
+            p.encounter.phase !== "playing"
+        )
             return
         const r = { floor: this.config.floor, seq: ++this.counter, action }
         if (this.authority) this.execute(p, r)
@@ -390,13 +404,8 @@ export class AdventureEconomyReplication {
                 check &&
                 last &&
                 p.unit.active &&
-                (statKeys.some((k) => last.stats[k] !== p.unit[k]) ||
-                    last.hits.arcanist !== (p.unit.adventureCombat?.arcane.bonus ?? 0) ||
-                    [...p.unit.items].some((i) => last.hits[i.id] !== (i.expedition?.hits ?? 0)) ||
-                    (panel &&
-                        Array.from(this.formation?.npc.values() ?? []).some(({ unit }) =>
-                            statKeys.some((k) => last.companions[unit.id]?.stats[k] !== unit[k]),
-                        )))
+                (characterChanged(last, p.unit) ||
+                    Array.from(this.formation?.npc.values() ?? []).some(({ unit }) => characterChanged(last.companions[unit.id], unit)))
             )
                 this.send(p)
         }

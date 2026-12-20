@@ -220,8 +220,8 @@ test("independent party, authoritative movement, recovery, death and restart", {
         mark("menu")
     }
     await b.keyboard.press("Escape")
-    await b.getByText("Continuar", { exact: true }).waitFor()
-    await click(b, /Continuar/i)
+    const {zone}=require('./inventoryCanvas.cjs')
+    await zone(b,'Continuar').click()
     const absent = process.env.SCENARIOS && players[2]
     if (absent) {
         await absent.evaluate(() => {
@@ -309,7 +309,7 @@ test("independent party, authoritative movement, recovery, death and restart", {
                 }
             }
         })
-        await click(a, /Continuar/i)
+        await zone(a,'Continuar').click()
         await b.waitForFunction(() => window.overtaken && !s.session.suspended && !s.scene.isPaused(), null, { timeout: 5000 })
         await b.waitForTimeout(1200)
     }
@@ -321,9 +321,10 @@ test("independent party, authoritative movement, recovery, death and restart", {
             }
     })
     await wait(b, () => s.encounter.phase === "defeat")
-    await click(a, /Reiniciar encontro/i)
+    await zone(a,'Nova partida').click()
     await wait(b, () => s.attempt === 2 && h.active && !s.loading)
     await a.keyboard.press("Escape")
-    await click(a, /Voltar ao menu/i)
+    await zone(a,'Voltar ao menu').click()
+    await zone(a,'Confirmar').click()
     await b.getByText(/O anfitrião encerrou/).waitFor({ timeout: 40000 })
 })

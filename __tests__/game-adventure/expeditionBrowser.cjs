@@ -131,14 +131,15 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             )
         }
         await p.reload({ waitUntil: "domcontentloaded" })
-        const observeHost = async (page) =>
+        const observeRun = async (page) =>
             page.evaluate(async () => {
                 const { EventBus } = await import("/src/game/tools/EventBus.ts")
                 EventBus.once("game-ready", (scene) => {
-                    window.hostUnit = scene.party.find((member) => member.encounter.playerId === "host").unit
+                    window.s = scene
+                    window.hostUnit = scene.party.find((member) => member.encounter.playerId === "host")?.unit
                 })
             })
-        if (q) await observeHost(p)
+        await observeRun(p)
         await click(p, "Jogar")
         await click(p, "Aventura")
         if (q) {
@@ -147,27 +148,20 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await q.goto("about:blank")
             await q.goto(process.env.PREVIEW_URL + "/?preview=expedition#aventura=" + room, { waitUntil: "domcontentloaded" })
             await wait(q, () => document.body.innerText.includes("J2"))
-            await observeHost(q)
+            await observeRun(q)
             await click(q, /Laherce/i)
             await click(q, /Estou pronto/i)
             await click(p, /Iniciar aventura/i)
-            await q.waitForFunction(()=>document.querySelector('.game-counters')?.textContent.startsWith('3') && document.querySelector('.game-counters')?.textContent.endsWith('60'),null,{timeout:60000})
+            await q.waitForFunction(()=>window.s?.adventureHud?.panel.texts[0]?.text==='3'&&s.adventureHud.panel.texts[2]?.text==='60',null,{timeout:60000})
         } else await click(p, /Continuar sozinho/i)
-        await p.waitForFunction(()=>document.querySelector('.game-counters')?.textContent.startsWith('3'),null,{timeout:60000})
+        await p.waitForFunction(()=>window.s?.adventureHud?.panel.texts[0]?.text==='3',null,{timeout:60000})
         await click(p, /Queda/i)
         if (q) {
             const clients = [p, q]
             await Promise.all(clients.map((page) => wait(page, () => !hostUnit.active && hostUnit.health <= 0)))
             await wait(q, () => hostUnit.scene.geometry.interaction.near?.label.startsWith("Reanimar"))
             await q.keyboard.press("e")
-            await q
-                .getByText(/Reanimando/i)
-                .first()
-                .waitFor()
-            await q
-                .getByText(/Reanimando/i)
-                .first()
-                .waitFor({ state: "hidden" })
+            for(const visible of [true,false])await wait(q,v=>s.adventureHud.panel.texts.some(t=>t.visible&&t.text.includes('Reanimando'))===v,visible)
             await Promise.all(clients.map((page) => wait(page, () => hostUnit.active && hostUnit.health > 0)))
             const before = await Promise.all(clients.map((page) => page.evaluate(() => hostUnit.y)))
             await p.keyboard.down("s")
@@ -183,7 +177,7 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
             await click(p, /Queda/i)
             await click(p, /Queda/i)
         }
-        await p.getByText(/Expedição encerrada/i).waitFor()
+        await wait(p,()=>s.adventureHud.panel.texts.some(t=>t.visible&&t.text.includes('Expedição encerrada')))
         assert.equal(
             await p.evaluate(() => JSON.parse(localStorage.getItem("grimfight:adventure:expedition:preview:expedition")).ended),
             true,

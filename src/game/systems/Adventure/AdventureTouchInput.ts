@@ -2,7 +2,7 @@ import { unit } from "./AdventureProjection"
 import type { Point } from "./AdventureTypes"
 
 export type Stick = "move" | "aim"
-type Press = { id: number; target: HTMLElement; vector: Point }
+type Press = { id: number; target: HTMLElement; vector: Point; bounds: Pick<DOMRect, "left" | "top" | "width" | "height"> }
 const deadZone = 0.16
 
 export class AdventureTouchInput {
@@ -10,29 +10,26 @@ export class AdventureTouchInput {
     vector(stick: Stick) {
         return this.presses.get(stick)?.vector
     }
-    start(stick: Stick, id: number, target: HTMLElement) {
+    start(stick: Stick, id: number, target: HTMLElement, bounds: Press["bounds"] = target.getBoundingClientRect()) {
         if (this.presses.has(stick) || [...this.presses.values()].some((p) => p.id === id)) return false
         target.setPointerCapture(id)
-        this.presses.set(stick, { id, target, vector: { x: 0, y: 0 } })
+        this.presses.set(stick, { id, target, bounds, vector: { x: 0, y: 0 } })
         return true
     }
     update(stick: Stick, id: number, x: number, y: number) {
         const press = this.presses.get(stick)
         if (!press || press.id !== id) return
-        const rect = press.target.getBoundingClientRect()
+        const rect = press.bounds
         const radius = Math.max(1, rect.width / 2)
         const dx = x - rect.left - radius,
             dy = y - rect.top - rect.height / 2
         const length = Math.hypot(dx, dy)
         press.vector = length < radius * deadZone ? { x: 0, y: 0 } : unit(dx, dy)
-        const offset = Math.min(length, radius * 0.63)
-        press.target.style.setProperty("--knob", `translate(${press.vector.x * offset}px,${press.vector.y * offset}px)`)
     }
     end(stick: Stick, id: number) {
         const press = this.presses.get(stick)
         if (!press || press.id !== id) return
         this.presses.delete(stick)
-        press.target.style.removeProperty("--knob")
         if (press.target.hasPointerCapture(id)) press.target.releasePointerCapture(id)
     }
     clear() {

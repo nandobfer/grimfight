@@ -1,0 +1,415 @@
+import { EventBus } from "../../tools/EventBus"
+import type { AdventureView } from "../../systems/Adventure/AdventureTypes"
+import type { AdventureInput } from "../../systems/Adventure/AdventureInput"
+import type { DungeonMinimap } from "../../systems/Adventure/Dungeon/DungeonMinimap"
+import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
+import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
+import { rectContains } from "../../systems/Items/InventoryBagLayout"
+import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigation"
+import { hudLayout } from "../../systems/Adventure/AdventureHudLayout"
+import { abilityState } from "../../systems/Adventure/AdventureCharacterPresentation"
+import { AdventureHudPointer } from "./AdventureHudPointer"
+import { AdventureCharacterSheet, meter } from "./AdventureCharacterSheet"
+import { AdventurePanel, cream, gold, muted, type Zone } from "./AdventurePanel"
+import type { AdventureInventoryHud } from "./AdventureInventoryHud"
+
+const act = (key: string) => EventBus.emit("expedition-action", key)
+const toggle = () => EventBus.emit("adventure-toggle")
+export class AdventureHud {
+    private root: Phaser.GameObjects.Container
+    private shade: Phaser.GameObjects.Graphics
+    private panel: AdventureCharacterSheet
+    private pointer: AdventureHudPointer
+    private feedback: AdventurePanel
+    private pads: Phaser.GameObjects.Graphics
+    private view?: AdventureView
+    private character = false
+    private confirm = ""
+    private error = ""
+    private covered = false
+    private highlight?: string
+    private pressed = false
+    private touch = window.matchMedia("(any-pointer:coarse)").matches || navigator.maxTouchPoints > 0
+    private layout: ReturnType<typeof hudLayout>
+    private get data() {
+        return this.inventory.model.data
+    }
+    get zones() {
+        return this.panel.zones
+    }
+    get layer(): Layer {
+        const v = this.view,
+            market = this.data?.panel
+        if (!v) return "waiting"
+        if (this.confirm) return "confirm"
+        if (v.phase !== "playing") return "menu"
+        if (market === "debug") return "debug"
+        if ((v.notice && !v.notice.startsWith("Observando")) || !this.data) return "waiting"
+        if (market === "recruit") return this.panel.choice ? "confirm" : "recruit"
+        if (v.expedition?.ready) return "ready"
+        if (this.character) return "character"
+        if (this.map.expanded) return "map"
+        return market || "world"
+    }
+    constructor(
+        private scene: Phaser.Scene,
+        private input: AdventureInput,
+        private inventory: AdventureInventoryHud,
+        private map: DungeonMinimap,
+        private saved: () => boolean,
+        private restart: () => void,
+    ) {
+        this.layout = hudLayout(scene.scale.width, scene.scale.height, false)
+        this.shade = scene.add.graphics().setScrollFactor(0).setDepth(80000)
+        this.root = scene.add.container().setScrollFactor(0).setDepth(85000)
+        this.panel = new AdventureCharacterSheet(scene, this.root)
+        this.panel.refresh = this.draw
+        this.pads = scene.add.graphics()
+        this.root.add(this.pads)
+        this.feedback = new AdventurePanel(scene, this.root)
+        this.pointer = new AdventureHudPointer(scene, input, (x, y) => (inventory.busy ? undefined : this.hit(x, y)), this.paint)
+        inventory.hudAt = this.hit
+        inventory.character = () => this.key("KeyC")
+        input.navigate = (e) => {
+            const layer = this.layer
+            if (layer === "debug") return e.code !== "Escape"
+            if (e.code === "KeyR" && layer === "menu" && this.view?.phase !== "paused") {
+                if (!e.repeat && this.view?.host !== false) this.request("restart")
+                return true
+            }
+            if (!["KeyI", "KeyM", "KeyC", "Escape", "Tab"].includes(e.code))
+                return (layer !== "world" && layer !== "map") || (layer === "map" && e.code === "KeyE")
+            if (e.code === "Tab" && command(layer, e.code) === "map") e.preventDefault()
+            if (!e.repeat) this.key(e.code)
+            return true
+        }
+        EventBus.on("adventure-view", this.sync)
+        EventBus.on("adventure-economy", this.draw)
+        EventBus.on("adventure-restart", this.askRestart)
+        scene.events.on("postupdate", this.anchor)
+        scene.scale.on("resize", this.draw)
+    }
+    private askRestart = () => this.request("restart")
+    private request(action: string) {
+        if (action === "restart" ? this.saved() : this.view?.phase !== "defeat" && this.view?.host !== false) {
+            this.confirm = action
+            this.draw()
+        } else this.execute(action)
+    }
+    private execute(action: string) {
+        if (action !== "restart") return EventBus.emit("adventure-exit", action)
+        try {
+            this.restart()
+        } catch {
+            this.error = "Falha ao apagar checkpoint. Confira as outras abas e tente novamente."
+            this.draw()
+        }
+    }
+    private key(code: string) {
+        const m = this.inventory.model,
+            layer = this.layer
+        if (m.selling) {
+            if (code === "Escape") {
+                m.pick()
+                this.inventory.cover(false)
+            }
+            return
+        }
+        switch (command(layer, code)) {
+            case "toggle":
+                return toggle()
+            case "bag":
+                return this.inventory.toggle()
+            case "ready":
+                return act("cancel")
+            case "confirm":
+                this.confirm = this.error = this.panel.choice = ""
+                break
+            case "character":
+                if (layer === "world") {
+                    m.focus = undefined
+                    m.pick()
+                }
+                this.character = !this.character
+                this.panel.reset()
+                break
+            case "map":
+                this.map.expanded = !this.map.expanded
+                break
+            default:
+                return
+        }
+        this.draw()
+    }
+    private hit = (x: number, y: number) => {
+        if (!this.covered && this.inventory.zones.some((z) => rectContains(z, x, y))) return
+        for (let i = this.zones.length - 1; i >= 0; i--) {
+            const z = this.zones[i]
+            if (rectContains(z, x, y)) return z
+        }
+    }
+    private sync = (v: AdventureView) => {
+        this.view = v
+        this.draw()
+    }
+    private anchor = () => {
+        const c = this.scene.cameras.main
+        for (const root of [this.root, this.shade])
+            root.setScale(1 / c.zoom).setPosition((c.width / 2) * (1 - 1 / c.zoom), (c.height / 2) * (1 - 1 / c.zoom))
+    }
+    private paint = (z?: Zone, down = false) => {
+        this.highlight = z?.name
+        this.pressed = down
+        const { w } = this.layout,
+            p = this.feedback
+        p.clear()
+        this.pads.clear()
+        for (const name of ["move", "aim"] as const) {
+            const r = this.zones.find((a) => a.name === name)
+            if (!r) continue
+            const vector = this.input.touch.vector(name),
+                radius = r.width / 2,
+                x = r.x + radius,
+                y = r.y + radius
+            this.pads
+                .fillStyle(0x110c16, 0.58)
+                .fillCircle(x, y, radius)
+                .lineStyle(2, vector ? 0xffda88 : 0xb99567, 0.85)
+                .strokeCircle(x, y, radius)
+                .fillStyle(0xffda88, vector ? 1 : 0.55)
+                .fillCircle(x + (vector?.x ?? 0) * radius * 0.6, y + (vector?.y ?? 0) * radius * 0.6, radius * 0.35)
+        }
+        if (z?.hint) {
+            const width = Math.min(316, w - 16),
+                x = Math.max(8, Math.min(w - width - 8, z.x)),
+                lines = z.hint.match(/.{1,40}(?:\s|$)|\S+/g) ?? [],
+                height = lines.length * 19 + 16,
+                y = z.y > height + 10 ? z.y - height - 6 : z.y + z.height + 6
+            p.frame("hint", rect(x, y, width, height))
+            lines.forEach((line, i) => p.label(line, x + 10, y + 16 + 19 * i, 13, gold, width - 20))
+        } else if (z?.tap) {
+            p.outline(z, down ? 0xffffff : 0xffdc91)
+            if (down) p.g.fillStyle(0xffde89, 0.22).fillRoundedRect(z.x, z.y, z.width, z.height, 5)
+        }
+    }
+    private draw = () => {
+        const v = this.view
+        if (!v) return
+        const p = this.panel,
+            m = this.inventory.model,
+            d = this.data,
+            e = v.expedition
+        const { width: w, height: h } = this.scene.scale
+        if (v.phase !== "playing" || (v.notice && !v.notice.startsWith("Observando")) || e?.ready || d?.panel === "recruit" || d?.panel === "debug")
+            this.character = this.map.expanded = false
+        if (d?.panel !== "recruit") p.choice = ""
+        const cover = this.character || this.map.expanded || !!this.confirm || !!e?.ready
+        if (this.covered !== cover) {
+            this.covered = cover
+            this.inventory.cover(cover)
+            if (cover && !this.map.expanded) this.pointer.clear()
+            EventBus.emit("adventure-overlay", cover)
+        }
+        const l = (this.layout = hudLayout(w, h, e?.phase === "battle", this.inventory.layout, d?.panel === "shop"))
+        this.anchor()
+        p.clear()
+        this.shade.clear()
+        const modal = this.character || v.phase !== "playing" || d?.panel === "recruit" || !!this.confirm || !!e?.ready
+        if (modal || this.map.expanded) {
+            this.shade.fillStyle(0x090611, modal ? 0.78 : 0.68).fillRect(0, 0, w, h)
+            p.zone(modal ? "block" : "map-surface", rect(0, 0, w, h))
+        }
+        if (this.confirm || v.phase !== "playing") this.menu(v)
+        else if (this.character) p.character(m, v, l.modal, () => this.key("KeyC"))
+        else if (d?.panel === "recruit") p.recruit(m, v, l.modal, toggle)
+        else if (e?.ready) {
+            const width = Math.min(430, w - 18),
+                x = (w - width) / 2,
+                y = h / 2 - 72,
+                title = v.group ? "Estou pronto" : e.phase === "won" ? "Descer" : "Enfrentar"
+            p.frame("ready", rect(x, y, width, 144))
+            p.label(
+                e.phase === "won" ? `Descer para o andar ${v.config.floor + 1}` : "Rei Esqueleto",
+                w / 2,
+                y + 28,
+                20,
+                gold,
+                width - 18,
+                true,
+            )
+            p.label(`${e.names?.join(" · ")} · ${e.ready.length}/${e.names?.length} prontos`, w / 2, y + 62, 14, cream, width - 16, true)
+            p.button(title, title, rect(x + 12, y + 88, width / 2 - 18, 40), () => act("ready"))
+            p.button("Cancelar", "Cancelar", rect(w / 2 + 6, y + 88, width / 2 - 18, 40), () => act("cancel"))
+        } else if (this.map.expanded) p.button("close-map", "Mapa · M / Tab    ×", rect(w / 2 - 85, 9, 170, 36), () => this.key("KeyM"))
+        else if (d) {
+            this.status(v)
+            if (!d.panel && !v.notice) {
+                p.zone("map", l.map, () => this.key("KeyM"))
+                if (v.action || this.touch) {
+                    const width = Math.min(260, w - 2 * (l.move.x + l.move.width) - 12)
+                    p.button("interact", (v.action ?? "Interagir") + " · E", rect((w - width) / 2, h - 56, width, 40), () =>
+                        this.input.interact(),
+                    )
+                }
+            }
+        }
+        if (!modal && this.touch && v.touch && !d?.panel) for (const stick of ["move", "aim"] as const) p.zone(stick, l[stick])
+        const msg =
+            v.notice ||
+            (e?.progress !== undefined ? `Reanimando · ${e.progress}%` : e?.warning) ||
+            (d?.panel === "recruit" ? d.message : "")
+        if (msg && v.phase === "playing") p.label(msg, w / 2, modal ? 18 : h - 82, 15, gold, w - 24, true).setBackgroundColor("#180e22")
+        this.paint(this.highlight ? this.zones.find(z => z.name === this.highlight) : undefined, this.pressed)
+    }
+    private status(v: AdventureView) {
+        const { w, h, hero: r, boss: b, move } = this.layout,
+            p = this.panel,
+            d = this.data!,
+            e = v.expedition,
+            party = v.formation
+        const counters = [String(v.config.floor), `${v.hp}/${v.max}`, String(d.wallet.gold)]
+        const start = w - Math.min(w - 6, 356)
+        let at = start
+        counters.forEach((value, i) => {
+            const width = [55, 121, 72][i]
+            p.frame(["floor", "health", "gold"][i], rect(at, 7, width, 35))
+            if (i === 2) p.coin(at + 16, 24)
+            else p.icon(i ? "health" : "floor", at + 16, 24, 23, "hud-")
+            p.label(value, at + 30, 24, 14, gold, width - 34)
+            at += width + 4
+        })
+        if (!d.panel) p.button("menu", v.group ? "Menu · Esc" : "Pausa · Esc", rect(at, 7, w - at - 7, 35), () => this.key("Escape"))
+        const local = party?.rows.find((a) => a.human && a.name === party.local),
+            small = r.height < 80,
+            size = Math.min(small ? 42 : 58, r.width * 0.26)
+        p.frame("hero", r)
+        const zone = p.zone("hero-sheet", r, () => this.key("KeyC"))
+        zone.ally = local?.id
+        const state = abilityState(d.details, v.mana, v.capacity),
+            title = `${allyLabel(v.hero, "")} · Nv. ${local?.level ?? ""}`
+        zone.hint = `Character · C  —  ${v.ability} · ${state}` + (d.details.passive ? "" : ` · ${v.mana}/${v.capacity}`)
+        p.icon(v.hero, r.x + size / 2 + 6, r.y + r.height / 2, size, "hud-")
+        const x = r.x + size + 12,
+            width = r.width - size - 19
+        p.label(title, x, r.y + 14, small ? 13 : 16, gold, width)
+        meter(p, rect(x, r.y + (small ? 24 : 30), width, small ? 9 : 14), v.hp, v.max, v.shield)
+        if (!d.details.passive) meter(p, rect(x, r.y + (small ? 35 : 47), width, small ? 6 : 12), v.mana, v.capacity, 0, 0x3882d9)
+        p.label(width < 128 ? state : `${v.ability} · ${state}`, x, r.y + r.height - 11, small ? 11 : 13, cream, width)
+        if (e?.phase === "battle") {
+            p.frame("boss", b)
+            const cx = b.x + b.width / 2,
+                ww = b.width - 12
+            p.label(`Rei Esqueleto · Fase ${e.rage ? 2 : 1}`, cx, b.y + 16, 15, gold, ww, true)
+            meter(p, rect(b.x + 6, b.y + 30, ww, 18), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
+            p.label(`${e.hp} / ${e.max}`, cx, b.y + 39, 13, "#ffffff", ww, true)
+            p.label(e.attack || "", cx, b.y + 63, 14, cream, ww, true)
+        }
+        // The equipment selector already offers NPCs, but never other players.
+        const humansOnly = d.panel === "bag" && (this.inventory.layout?.stacked || r.width < 175)
+        const allies = party?.rows.filter((a) => a.human ? a !== local : !humansOnly) ?? [],
+            ty = e?.phase === "battle" && b.y > r.y ? b.y + b.height + 5 : r.y + r.height + (humansOnly ? 2 : 5)
+        const compact = h < 520 || w < 620 || !!d.panel,
+            room = this.touch ? move.y : h
+        if (!d.panel || d.panel === "bag") {
+            const stride = Math.min(40, (r.width - 2) / Math.max(1, allies.length))
+            allies.forEach((a, i) => {
+                const box = compact ? rect(r.x + i * stride, ty, stride - 2, humansOnly ? 32 : 36) : rect(r.x, ty + i * 49, Math.min(r.width, 240), 46)
+                p.frame("member", box)
+                p.icon(
+                    a.name,
+                    box.x + (box.width / 2) * (compact ? 1 : 0) + (compact ? 0 : 22),
+                    box.y + (compact ? 15 : 22),
+                    compact ? 26 : 34,
+                    "hud-",
+                )
+                const z = p.zone("party:" + a.id, box, () => {})
+                z.ally = a.id
+                const name = allyLabel(a.name, a.id) + " · Nv. " + a.level
+                z.hint = `${name} · ${a.state} · ${a.hp}/${a.max} + ${a.shield}`
+                if (!compact) {
+                    p.label(name, box.x + 43, box.y + 12, 12, gold, box.width - 49)
+                    p.label(a.state, box.x + 43, box.y + 26, 11, muted, box.width - 50)
+                }
+                meter(p, rect(box.x + (compact ? 2 : 43), box.y + box.height - 9, box.width - (compact ? 4 : 50), 6), a.hp, a.max, a.shield)
+            })
+            let next = ty + (compact ? (allies.length ? 40 : 0) : allies.length * 49)
+            if (!d.panel) {
+                for (const t of party?.traits ?? []) {
+                    if (!t.stage || next + 24 > room - 32) continue
+                    const box = rect(8, next, Math.min(166, r.width), 22)
+                    p.frame("trait", box)
+                    p.label(`${t.name} · ${t.count}${t.next ? " / " + t.next : ""}`, 14, next + 11, 12, gold, box.width - 12)
+                    p.zone("trait:" + t.name, box, () => {}).hint = t.effect
+                    next += 25
+                }
+                if (v.touch && next + 30 < room)
+                    p.button("debug", "</>", rect(8, next, 44, 28), () => EventBus.emit("adventure-item", { op: "debug", id: "" }))
+            }
+        }
+    }
+    private menu(v: AdventureView) {
+        const { w, h } = this.layout,
+            p = this.panel,
+            ww = Math.min(w - 16, 420),
+            x = (w - ww) / 2,
+            y = (h - 292) / 2
+        p.frame("menu-dialog", rect(x, y, ww, 292))
+        const title = this.confirm
+            ? this.confirm === "restart"
+                ? "Apagar checkpoint?"
+                : `Sair${v.group ? " e encerrar a sala" : ""}?`
+            : v.phase === "paused"
+              ? v.group
+                  ? "Menu"
+                  : "Pausa"
+              : v.phase === "defeat"
+                ? "Expedição encerrada"
+                : "Vitória"
+        p.label(title, w / 2, y + 29, 23, gold, ww - 30, true)
+        const line = this.confirm
+            ? this.error ||
+              (this.confirm === "restart"
+                  ? "Iniciar nova partida?"
+                  : v.config.floor === 1
+                    ? "Ainda não existe progresso salvo."
+                    : `Retomada no início do andar ${v.config.floor}.`)
+            : `Andar ${v.config.floor} · Inimigos restantes: ${v.remaining}`
+        p.label(line, w / 2, y + 60, 14, cream, ww - 22, true)
+        if (v.phase === "defeat")
+            p.label(
+                `Chefes derrotados: ${v.expedition?.bossesDefeated ?? v.config.floor - 1} · ${v.formation?.rows.map((a) => a.name).join(", ")}`,
+                w / 2,
+                y + 79,
+                13,
+                muted,
+                ww - 18,
+                true,
+            )
+        let yy = y + 97
+        const button = (name: string, tap: () => void) => {
+            p.button(name, name, rect(x + 20, yy, ww - 40, 38), tap)
+            yy += 46
+        }
+        if (this.confirm) {
+            button("Confirmar", () => this.execute(this.confirm))
+            button("Cancelar", () => this.key("Escape"))
+            return
+        }
+        if (v.phase === "paused") button("Continuar", toggle)
+        if (v.host !== false) button(v.phase === "defeat" ? "Nova partida" : "Reiniciar encontro", this.askRestart)
+        button(v.group ? "Sair para o lobby" : "Trocar de herói", () => this.request("choose"))
+        button("Voltar ao menu", () => this.request("quit"))
+    }
+    dispose() {
+        this.input.navigate = undefined
+        this.pointer.dispose()
+        this.scene.events.off("postupdate", this.anchor)
+        this.scene.scale.off("resize", this.draw)
+        EventBus.off("adventure-view", this.sync)
+        EventBus.off("adventure-economy", this.draw)
+        EventBus.off("adventure-restart", this.askRestart)
+        EventBus.emit("adventure-overlay", false)
+        this.root.destroy()
+        this.shade.destroy()
+    }
+}
