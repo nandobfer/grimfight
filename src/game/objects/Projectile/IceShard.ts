@@ -9,8 +9,8 @@ export class IceShard extends Projectile {
     /** Ice shatters on the arena walls instead of lodging in them. */
     override destroyOnWallHit = true
 
-    constructor(scene: Game, x: number, y: number, owner: Creature, speed = 300) {
-        super(scene, x, y, owner, iceVisuals.iceshard.textureKey, "cold", { flipX: false, autoPlayVisual: true })
+    constructor(scene: Game, x: number, y: number, owner: Creature, speed = 300, visual = iceVisuals.iceshard) {
+        super(scene, x, y, owner, visual.textureKey, "cold", { flipX: false, autoPlayVisual: true })
         this.speed = speed
         applyCombatBounds(this, shardBounds)
         this.addLightEffect({ color: 0x66ddff, intensity: 10, radius: 45 })

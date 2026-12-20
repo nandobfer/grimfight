@@ -116,7 +116,9 @@ No `FireEffect`, `fireSpriteScale` compensa a redução da textura por eixo; par
 
 A tempestade tem expiração própria baseada na duração do dano configurada pelo conjurador, contada a partir da criação. A janela usa `combatDelta`, no mesmo relógio dos status em `Creature.selfUpdate`, inclusive na prorrogação. O fim da tempestade não depende dos efeitos aplicados nos alvos: ela termina mesmo sem atingir ninguém, devolve os colliders do mundo ao valor anterior e libera o channeling ou os locks do conjurador uma única vez. Como efeito persistente, continua ativa se o conjurador morrer até expirar ou a rodada terminar.
 
-`iceVisuals` registra os atlas de `IceShard`, `ColdHit`, `Blizzard` e `Frozen`. O corpo do disparo comum e o do disparo ampliado do Reno são independentes do recorte visual. `ColdHit` sinaliza dano, sem aplicar condições. Os `Freeze` sobrepostos compartilham uma prisão por alvo, que acompanha posição, escala e profundidade após a física e é liberada com a última condição. A animação de formação não controla o tempo de congelamento. `IceSpike` continua usando sua folha legada.
+`iceVisuals` registra os atlas de `IceShard`, `ColdHit`, `Blizzard` e `Frozen`. O corpo do disparo comum e o do disparo ampliado do Reno são independentes do recorte visual. `ColdHit` sinaliza dano, sem aplicar condições. Os `Freeze` sobrepostos compartilham uma prisão por alvo, que acompanha posição, escala e profundidade após a física e é liberada com a última condição. A animação de formação não controla o tempo de congelamento.
+
+O tiro especial de Reno seleciona `iceVisuals.renoLance` na construção de `IceShard`. `enlarge` compensa o pivô e reaplica `largeShardBounds` depois da escala. A ruptura glacial complementa o `ColdHit` em cada contato aceito pela perfuração. O rastro é parte da animação e termina com o projétil. A carga e os clarões são sprites sem corpo em `perRoundFx`.
 
 ## Fixes
 

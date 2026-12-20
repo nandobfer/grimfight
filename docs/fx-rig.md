@@ -233,6 +233,12 @@ O atlas `chainlightning` reproduz pulso e filamentos nas âncoras. `FxLifecycle`
 
 `parts/ice.ts` fornece cristais facetados, reflexos, gradientes e fragmentos. O estilhaço aponta para a direita e gira com a velocidade. O impacto de frio se dissipa; a prisão mantém o último quadro até a última condição expirar. A tempestade usa um perímetro quadrado, com folga transparente fora da área física. `IceCombatGeometry` distingue o estilhaço comum deslocado, o ampliado centralizado e a área proporcional da tempestade. Confira as [comparações em movimento](evidence/gri-112/README.md).
 
+### Reno — Frozen Fingers (GRI-197)
+
+`iceVisuals` reúne `reno-frost-charge`, `reno-frost-release`, `reno-frost-lance` e `reno-frost-impact`. `parts/reno-frost.ts` combina a paleta e os cristais de `parts/ice.ts` com a convergência da carga, as duas fitas do rastro e a ruptura. A carga acompanha o corpo em `postupdate`; a soltura recebe a posição absoluta de `Reno.shotOrigin()` e o ângulo do disparo. A lança aponta para a direita, com ponta a 15 px lógicos da âncora antes da ampliação. Mantenha essa distância alinhada a `IceShard.enlarge` ao editar a silhueta.
+
+Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, o evento `render` libera a ruptura após a apresentação do quadro letal. [Comparação e reprodução](evidence/gri-197/README.md).
+
 ### Arthas
 
 `froststrike` e `froststrike-wide` compartilham o corte de `parts/froststrike.ts`. A segunda composição acrescenta um contra-arco e fraturas mais densas. A lâmina gira e o sprite auxiliar `froststrike-rim` permanece alinhado aos eixos até o descarte do corte amplo. Ele sinaliza os quatro lados sem corpo físico ou luz adicional. `applyCombatBounds` fixa o quadrado de mundo no ponto da conjuração, depois da correção de resolução. O relógio dos overlaps reproduz os passos do clipe antigo, inclusive nas entradas tardias. Cada instância mantém seu próprio conjunto de atingidos, compartilhado pelos dois grupos.

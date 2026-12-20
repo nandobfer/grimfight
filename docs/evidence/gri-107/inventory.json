@@ -902,7 +902,35 @@
       "json": 4406,
       "w": 412,
       "h": 234
+    },
+    "reno-frost-charge": {
+      "rgba": 1932404,
+      "png": 390250,
+      "json": 9701,
+      "w": 823,
+      "h": 587
+    },
+    "reno-frost-release": {
+      "rgba": 820800,
+      "png": 101116,
+      "json": 4061,
+      "w": 144,
+      "h": 1425
+    },
+    "reno-frost-lance": {
+      "rgba": 461680,
+      "png": 129553,
+      "json": 5048,
+      "w": 290,
+      "h": 398
+    },
+    "reno-frost-impact": {
+      "rgba": 1174240,
+      "png": 281000,
+      "json": 5248,
+      "w": 1790,
+      "h": 164
     }
   },
-  "runtimeRgba": 67674548
+  "runtimeRgba": 72063672
 }

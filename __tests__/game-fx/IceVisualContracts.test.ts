@@ -14,6 +14,8 @@ it("loads all ice clips once and rejects mismatched definitions", () => {
         froststrike: [16, 16, 0], "froststrike-wide": [16, 16, 0], icespike: [8, 40, 0],
         "froststrike-rim": [4, 4, 0],
         "freezing-nova": [10, 24, 0],
+        "reno-frost-charge": [24, 30, -1], "reno-frost-release": [9, 45, 0],
+        "reno-frost-lance": [12, 36, -1], "reno-frost-impact": [12, 40, 0],
     }
     for (const visual of Object.values(iceVisuals)) {
         expect(atlas.mock.calls.filter(([key]) => key === visual.textureKey)).toHaveLength(1)

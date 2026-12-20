@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "reno-frost-lance-0": {
+      "frame": {
+        "x": 2,
+        "y": 332,
+        "w": 140,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 140,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-2": {
+      "frame": {
+        "x": 146,
+        "y": 134,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-3": {
+      "frame": {
+        "x": 146,
+        "y": 200,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-4": {
+      "frame": {
+        "x": 146,
+        "y": 2,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-5": {
+      "frame": {
+        "x": 2,
+        "y": 68,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-6": {
+      "frame": {
+        "x": 144,
+        "y": 332,
+        "w": 140,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 140,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-7": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-8": {
+      "frame": {
+        "x": 146,
+        "y": 266,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-9": {
+      "frame": {
+        "x": 146,
+        "y": 68,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-10": {
+      "frame": {
+        "x": 2,
+        "y": 266,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "reno-frost-lance-11": {
+      "frame": {
+        "x": 2,
+        "y": 200,
+        "w": 142,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 152,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 142,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "reno-frost-lance-0",
+      "reno-frost-lance-1",
+      "reno-frost-lance-2",
+      "reno-frost-lance-3",
+      "reno-frost-lance-4",
+      "reno-frost-lance-5",
+      "reno-frost-lance-6",
+      "reno-frost-lance-7",
+      "reno-frost-lance-8",
+      "reno-frost-lance-9",
+      "reno-frost-lance-10",
+      "reno-frost-lance-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 36,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "reno-frost-lance",
+    "version": 1,
+    "seed": 197,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.75,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 290,
+      "h": 398
+    },
+    "logical": {
+      "w": 76,
+      "h": 36
+    },
+    "uniqueFrames": 12
+  }
+}
