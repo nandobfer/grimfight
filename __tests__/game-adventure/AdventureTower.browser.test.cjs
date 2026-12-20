@@ -8,6 +8,7 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
     const browser = await chromium.launch({ args: ["--disable-webgl"] })
     const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
     const errors = []
+    p.setDefaultNavigationTimeout(90000)
     p.on('dialog', dialog => dialog.accept())
     p.on("pageerror", (e) => {
         errors.push(e.message)
@@ -49,6 +50,15 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
     await click(/Ampliado/)
     await click("Catedral Congelada")
     await wait(() => window.s?.canPrepare())
+    const count = await p.evaluate(() => s.inventory.size)
+    await click('Open debug menu')
+    const search = p.getByRole('combobox', {name: 'item', exact: true})
+    await search.fill('krakenslayer')
+    await p.getByRole('option', {name:'krakenslayer', exact:true}).click()
+    await p.locator('form').filter({has:search}).getByRole('button', {name:'spawn'}).click()
+    await p.waitForFunction(n => s.inventory.size === n + 1, count, {timeout})
+    await p.mouse.click(5, 5)
+    await search.waitFor({state:'hidden'})
     const before = await p.evaluate(() => [snap(), tower()])
     await p.reload({ waitUntil: "domcontentloaded" })
     await watch()

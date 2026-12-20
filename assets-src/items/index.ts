@@ -88,3 +88,4 @@ export const itemRigs = registerRigs(
     {shojin}, {hullcrusher}, {titanichydra}, {strikersflail},
     {dragonclaw}, {nashor}, {prowlersclaw},
 )
+export { healthpotion } from './consumables/healthpotion.ts'

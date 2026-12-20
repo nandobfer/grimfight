@@ -115,10 +115,13 @@ it("a troca de Yue interrompe só seus pulsos de Incendiary na vítima", () => {
 
 it("mantém vida proporcional, escudo, trava, carga de equipamento e projeção com Colossi", () => {
     const { units, gear, apply } = group("maximus", "grok")
-    const [u, g] = units,
+    const [u] = units,
         titan = { key: "titanresolve", id: "titan" }
     gear.sync(u, [titan])
-    u.emit("damage-taken", 1, g)
+    const enemy = CharacterRegistry.create('laherce',u.scene,'enemy')
+    Object.assign(enemy,{team:u.scene.enemyTeam})
+    u.adventureCombat!.contact(enemy)
+    u.emit("damage-taken", 1, enemy)
     u.health = u.maxHealth / 3
     u.shield = 23
     u.manaLocked = true

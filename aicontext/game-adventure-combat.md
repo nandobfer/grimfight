@@ -1,0 +1,11 @@
+# Confronto individual na Aventura
+
+`AdventureEquipment.rebuild` associa um `AdventureCombatState` a cada humano e companheiro na autoridade. `AdventureScene` avança esses estados em `preupdate` após o relógio da cena. `AdventureCombat.beginAttack` registra a execução validada. `CreatureCombat.takeDamage` registra o dano hostil positivo resolvido, incluindo absorção, antes da morte e independentemente da emissão de passivas. A equipe da origem efetiva determina a hostilidade. Invocações não transferem atividade ao mestre.
+
+O prazo é exclusivo. A expiração precede a próxima ação e recompõe somente o portador afetado. A pausa da simulação congela o relógio. Unidades caídas deixam de ganhar tempo, mas podem expirar. Caminhar, mirar, mudar de sala e consultar painéis não alteram o prazo. Uma nova cena começa sem progresso.
+
+`AdventureCombatProgress` pertence à aplicação contínua de uma cópia equipada. [Itens acumulativos](game-adventure-items.md) usam os gatilhos originais e o pulso `adventure-combat-time`. Titan sinaliza ganhos de armadura para as conversões de Quicksilver e Striker’s Flail. A recomposição ordena as fontes e reaplica as conversões uma vez. Arcanist guarda o progresso no personagem enquanto elegível. A comparação recebe o AP da trait e as cargas por cópia. Os escopos de listeners são renováveis independentemente dos contadores.
+
+O conjunto de consumos acompanha a cópia durante o andar, incluindo temporários identificados pela luva e posição. `AdventureRoster.consume` atualiza somente o campo opcional `spent` do checkpoint e sua revisão, mantendo a composição salva. O campo ausente é compatível com saves antigos. A descida cria outro snapshot. Nenhum prazo ou ganho temporário é persistido.
+
+O [debug](ui-debug-menu.md) usa `debug`, `spawn` e `close` no protocolo econômico. A sessão valida a tentativa; a economia valida andar, participante, sequência, estado do painel, catálogo e espaço. IDs descendentes separam as cópias gratuitas da sequência usada por loot e luvas. O bloqueio individual invalida ataques pendentes, limpa a entrada e deixa a simulação e os projéteis em andamento.

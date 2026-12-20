@@ -13,6 +13,7 @@ export function velocity(x: number, y: number, speed: number, blocked: boolean) 
 
 export abstract class AdventureCombat {
     private action = 0
+    protected cancelPendingAttack() { this.action++ }
     constructor(
         protected unit: Creature,
         protected encounter: AdventureEncounter,
@@ -52,6 +53,7 @@ export abstract class AdventureCombat {
             const selected = u.target
             u.target = target
             try {
+                u.adventureCombat?.contact(target)
                 u.landAttack()
             } finally {
                 u.target = selected?.active && selected.health > 0 ? selected : undefined
@@ -66,6 +68,10 @@ export class AdventureController extends AdventureCombat {
         return !this.browsing && super.canCast()
     }
     private aim?: Aim
+    clearInput() {
+        this.aim = undefined
+        this.cancelPendingAttack()
+    }
     prepare(view: Rect, hero: Pilot, personalSight = false) {
         const command = this.browsing ? undefined : this.encounter.command
         this.aim = command && {

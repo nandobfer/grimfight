@@ -4,9 +4,10 @@ import type { EconomyView } from "../../game/systems/Adventure/Multiplayer/Adven
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
 import type { Copy } from "../../game/systems/Adventure/Economy/AdventureInventory"
 import { EventBus } from "../../game/tools/EventBus"
+import { AdventureHealthPotion as Potion } from "../../game/systems/Adventure/Economy/AdventureHealthPotion"
 
 type Press = Copy & { pointer: number; node: HTMLElement; touch: boolean; x: number; y: number; active: boolean }
-export type DragView = Copy & { x: number; y: number; target?: string; intent: Intent }
+export type DragView = Copy & { x: number; y: number; target?: string; intent: Intent; patient?: ReturnType<EconomyView["targetAt"]> }
 
 function destination(hit: Element | null): Destination {
     if (hit?.closest("[data-merchant]")) return "shop"
@@ -30,7 +31,7 @@ function scrollEdge(hit: Element | null, y: number) {
     return false
 }
 
-export function useAdventureItemDrag(data: EconomyView, commit: (id: string, intent: Intent) => void) {
+export function useAdventureItemDrag(data: EconomyView, commit: (id: string, intent: Intent) => void, focus?: string) {
     const [resolver] = useState(() => new AdventureItemDrag(ItemRegistry))
     const [view, show] = useState<DragView>()
     const press = useRef<Press | undefined>(undefined),
@@ -45,6 +46,7 @@ export function useAdventureItemDrag(data: EconomyView, commit: (id: string, int
         cancelAnimationFrame(frame.current)
         if (p.node.hasPointerCapture(p.pointer)) p.node.releasePointerCapture(p.pointer)
         show(undefined)
+        EventBus.emit("potion-focus", undefined)
         EventBus.emit("item-tooltip", null)
     }
     useEffect(() => {
@@ -59,10 +61,18 @@ export function useAdventureItemDrag(data: EconomyView, commit: (id: string, int
             clear()
         }
     }, [])
-    function resolve(p: Press, hit: Element | null) {
+    function resolve(p: Press, hit: Element | null): Pick<DragView, "intent" | "target" | "patient"> {
         const { wallet, market, panel } = latest.current
         const dest = destination(hit)
+        const portrait = hit?.closest<HTMLElement>("[data-ally]")?.dataset.ally
+        // Occupied slots always resolve as inventory gestures, even above a wounded ally.
+        const emptySlot = typeof dest === "object" && dest.area === "bag" && !wallet.inventory[dest.index]
+        if (p.key === Potion.key && wallet.inventory.some((i) => i.id === p.id) && (portrait || dest === "world" || emptySlot)) {
+            const patient = latest.current.targetAt(p.x, p.y, portrait)
+            return { patient, intent: patient?.valid ? { op: "drink", target: patient.id } : { op: "cancel" } }
+        }
         const intent = resolver.resolve(p.id, dest, wallet, market.offers, panel === "shop")
+        if (focus && wallet.equipped.some((i) => i.id === p.id) && (intent.op === "drop" || intent.op === "sell")) return { intent: { op: "cancel" } }
         return { intent, target: typeof dest === "object" && intent.op !== "cancel" ? `${dest.area}:${dest.index}` : undefined }
     }
     function update() {
@@ -70,18 +80,21 @@ export function useAdventureItemDrag(data: EconomyView, commit: (id: string, int
         if (!p?.active) return
         cancelAnimationFrame(frame.current)
         const hit = document.elementFromPoint(p.x, p.y)
-        const { intent, target } = resolve(p, hit)
-        show({ id: p.id, key: p.key, x: p.x, y: p.y - (p.touch ? 40 : 0), intent, target })
+        const { intent, target, patient } = resolve(p, hit)
+        if (p.key === Potion.key) EventBus.emit("potion-focus", patient?.id)
+        show({ id: p.id, key: p.key, x: p.x, y: p.y - (p.touch ? 40 : 0), intent, target, patient })
         EventBus.emit("item-tooltip", intent.result ? ItemRegistry.describe(intent.result) : null, { clientX: p.x, clientY: p.y })
-        if (scrollEdge(hit, p.y)) frame.current = requestAnimationFrame(update)
+        if (scrollEdge(hit, p.y) || (p.key === Potion.key && latest.current.wallet.inventory.some((i) => i.id === p.id)))
+            frame.current = requestAnimationFrame(update)
     }
+    useEffect(() => clear(), [focus, data.epoch, data.formation?.revision])
     useEffect(() => {
         const p = press.current
         if (!p) return
         const { inventory, equipped } = data.wallet
-        if (!p.node.isConnected || ![...inventory, ...equipped, ...data.market.offers].some((item) => item.id === p.id)) clear()
+        if (data.full || !p.node.isConnected || ![...inventory, ...equipped, ...data.market.offers].some((item) => item.id === p.id)) clear()
         else update()
-    }, [data])
+    }, [data.wallet.inventory, data.wallet.equipped, data.market, data.full])
     const cancel = (e: PointerEvent) => {
         if (press.current?.pointer === e.pointerId) clear()
     }
@@ -113,6 +126,8 @@ export function useAdventureItemDrag(data: EconomyView, commit: (id: string, int
         onPointerUp(e: PointerEvent) {
             const p = press.current
             if (!p || e.pointerId !== p.pointer) return
+            p.x = e.clientX
+            p.y = e.clientY
             const { intent } = resolve(p, document.elementFromPoint(e.clientX, e.clientY))
             clear()
             if (p.active) commit(p.id, intent)

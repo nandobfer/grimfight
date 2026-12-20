@@ -22,7 +22,10 @@ describe("Debug menu version label", () => {
 
 describe("Debug menu wiring", () => {
     it("renders the shared version label inside the debug menu panel", () => {
-        const source = readFileSync(join(root, "src/ui/DebugMenu/DebugMenu.tsx"), "utf8")
+        const source = readFileSync(join(root, "src/ui/DebugMenu/DebugMenuPanel.tsx"), "utf8")
+        for (const component of ['DebugMenu/DebugMenu', 'Adventure/AdventureDebugMenu']) {
+            expect(readFileSync(join(root, `src/ui/${component}.tsx`), 'utf8')).toContain('<DebugMenuPanel')
+        }
 
         expect(source).toContain("debugMenuVersionLabel")
         expect(source).toContain("{debugMenuVersionLabel}")

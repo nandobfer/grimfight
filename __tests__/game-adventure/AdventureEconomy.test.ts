@@ -73,7 +73,8 @@ it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
     expect(loot.roll("strong", "one")).toEqual(before)
 })
 it("aplica as taxas D2 e gera estoque de três componentes e um completo", () => {
-    expect(loot.stock().map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
+    expect(loot.stock().filter(o=>o.remaining===undefined).map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
+    expect(loot.stock().at(-1)).toMatchObject({key:'healthpotion',price:economy.complete.price,remaining:3})
     const rules = { common: [1, 4, 0.08, 0.01], strong: [3, 6, 0.15, 0.02], chest: [9, 16, 0.6, 0], treasure: [18, 28, 1, 0.1] }
     for (const source of Object.keys(rules) as (keyof typeof rules)[]) {
         const rule = economy[source]
@@ -325,7 +326,9 @@ it("mantém amplificação, cargas, temporários e acúmulos durante recálculo"
     g.sync(v, [...list].reverse())
     expect(stats(u)).toEqual(stats(v))
     const damage = u.attackDamage
-    u.emit("afterAttack", v)
+    const enemy = Object.assign(hero(), { team: u.scene.enemyTeam })
+    u.adventureCombat!.contact(enemy)
+    u.emit("afterAttack", enemy)
     expect(u.attackDamage).toBeGreaterThan(damage)
     const boosted = u.attackDamage
     g.sync(u, list.slice(0, 2))
@@ -352,7 +355,8 @@ it("inclui a armadura acumulada por Titan na conversão de Quicksilver ao reequi
     const titan = { key: "titanresolve", id: "i1" },
         silver = { key: "quicksilver", id: "i2" }
     g.sync(u, [titan])
-    u.emit("damage-taken", 1, hero())
+    const enemy = Object.assign(hero(), {team:u.scene.enemyTeam})
+    u.takeDamage(1,enemy,'true')
     const expected = projectStats(u, [titan, silver], { i1: 1 })
     g.sync(u, [silver, titan])
     expect(stats(u)).toEqual(expected)
@@ -378,6 +382,7 @@ it("só conta confronto, preserva o resto e descarta o escopo do cajado", () => 
         previous = u.scene.events.listenerCount(event)
     const advance = (dt: number) => {
         clock.nowMs += dt
+        u.adventureCombat?.advance()
         u.scene.events.emit(event)
     }
     const staff = [{ key: "archangelstaff", id: "i1" }],
@@ -387,6 +392,10 @@ it("só conta confronto, preserva o resto e descarta o escopo do cajado", () => 
     advance(2 * INTERVAL_MS)
     expect(u.abilityPower).toBe(ap)
     u.target = hero()
+    Object.assign(u.target, {team:u.scene.enemyTeam})
+    advance(INTERVAL_MS)
+    expect(u.abilityPower).toBe(ap)
+    u.adventureCombat!.contact(u.target)
     advance(INTERVAL_MS / 2)
     g.sync(u, [...staff, { id: "i2", key: "bow" }])
     advance(INTERVAL_MS / 2)
@@ -395,7 +404,9 @@ it("só conta confronto, preserva o resto e descarta o escopo do cajado", () => 
     u.target = undefined
     advance(INTERVAL_MS)
     g.sync(u, staff)
-    expect(u.abilityPower).toBeCloseTo(earned)
+    expect(u.abilityPower).toBeGreaterThan(earned)
+    advance(5000)
+    expect(u.abilityPower).toBeCloseTo(ap)
     g.sync(u, [])
     expect(u.abilityPower).toBe(base)
     expect(u.scene.events.listenerCount(event)).toBe(previous)

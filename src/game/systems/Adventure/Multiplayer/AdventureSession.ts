@@ -47,7 +47,10 @@ export class AdventureSession {
     private loaded = new Map<string, string>()
     private started = false
     private accepted = false
-    constructor(private launch: (request: Launch) => void, private readCheckpoint?: () => Save | undefined) {}
+    constructor(
+        private launch: (request: Launch) => void,
+        private readCheckpoint?: () => Save | undefined,
+    ) {}
     get host() {
         return this.id === "host"
     }
@@ -78,13 +81,7 @@ export class AdventureSession {
                 this.id = id
             },
             admit: (id) =>
-                this.lobby.find(id)
-                    ? undefined
-                    : this.lobby.attempt
-                      ? messages.started
-                      : this.lobby.members.length >= 3
-                        ? messages.full
-                        : undefined,
+                this.lobby.find(id) ? undefined : this.lobby.attempt ? messages.started : this.lobby.members.length >= 3 ? messages.full : undefined,
             open: (id) => {
                 if (net !== this.net || !this.host) return
                 if (id === "host") {
@@ -269,15 +266,23 @@ export class AdventureSession {
         const saved = expected && this.current(expected)
         if (expected && !saved) return
         const needsDismissal = saved && saved.members.length + this.lobby.members.length > 6
+        const dismissed: AdventureRoster["dismissed"] = []
         while (saved && saved.members.length + this.lobby.members.length > 6) {
-            const index = Number(prompt("Escolha o NPC a dispensar: " + saved.members.map((m, i) => `${i + 1}. ${m.name}`).join(", "))) - 1
+            const index =
+                Number(
+                    prompt(
+                        "Equipamentos voltam à mochila do anfitrião; o excedente fica na entrada. Escolha o NPC a dispensar: " +
+                            saved.members.map((m, i) => `${i + 1}. ${m.name} #${m.serial}`).join(", "),
+                    ),
+                ) - 1
             if (!saved.members[index]) return
-            saved.members.splice(index, 1)
+            dismissed.push(...(saved.members.splice(index, 1)[0].equipped ?? []))
         }
         if (saved) {
             // A different tab can finish the expedition while the dismissal prompt is open.
             if (needsDismissal && !this.current(saved)) return
             this.roster = new AdventureRoster(saved)
+            this.roster.dismissed.push(...dismissed)
         }
         if (!this.lobby.seed) this.lobby.config.seed = crypto.getRandomValues(new Uint32Array(1))[0]
         if (this.lobby.members.length === 1) {

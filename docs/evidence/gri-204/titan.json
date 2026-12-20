@@ -1,0 +1,44 @@
+{
+  "now": 11797.333333333294,
+  "stats": {
+    "attackDamage": 28.125000000000036,
+    "abilityPower": 93.75,
+    "armor": 27.5,
+    "attackSpeed": 1.1,
+    "maxHealth": 637.5,
+    "maxMana": 120,
+    "manaPerSecond": 10,
+    "manaPerAttack": 10,
+    "manaOnHit": 2,
+    "critChance": 10,
+    "critDamageMultiplier": 2,
+    "lifesteal": 0,
+    "armorPenetration": 0
+  },
+  "hits": {
+    "i9007199254740991": 25,
+    "arcanist": 0
+  },
+  "members": [
+    {
+      "id": "0CDEEF746C13585C:host",
+      "hp": 617.75,
+      "scale": 1.5,
+      "deadline": 15390.893333333355,
+      "generation": 1,
+      "damage": 28.125000000000036,
+      "ap": 93.75,
+      "speed": 1.1
+    },
+    {
+      "id": "0CDEEF746C13585C:aaaaaaaaaaaaaaaaaaaaaaaa",
+      "hp": 299,
+      "scale": 1,
+      "deadline": 15390.893333333355,
+      "generation": 1,
+      "damage": 37.5,
+      "ap": 90,
+      "speed": 1
+    }
+  ]
+}

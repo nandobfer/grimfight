@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { itemPath } from "../src/game/systems/Items/ItemIconLayout.ts"
-import { itemRigs } from "../assets-src/items/index.ts"
+import { itemRigs, healthpotion } from "../assets-src/items/index.ts"
 import { catalog } from "./item-rig/catalog.ts"
 import { render } from "./item-rig/render.ts"
 import { validate } from "./item-rig/validate.ts"
@@ -10,11 +10,12 @@ const keys = catalog()
 for (const [key, rig] of Object.entries(itemRigs)) {
     if (keys.get(key) !== rig.category) throw Error(`Unknown item or category mismatch: ${key}`)
 }
-for (const [key] of keys) {
+const icons = { ...itemRigs, healthpotion }
+for (const key of [...keys.keys(), 'healthpotion'] as (keyof typeof icons)[]) {
     try {
         const path = `public/assets/${itemPath(key)}`
-        if (!itemRigs[key]) throw Error(`Missing item rig: ${key}`)
-        const png = await render(itemRigs[key])
+        if (!icons[key]) throw Error(`Missing item rig: ${key}`)
+        const png = await render(icons[key])
         if (check) await validate(png, existsSync(path) ? readFileSync(path) : undefined)
         else writeFileSync(path, png)
     } catch (error) {
@@ -22,4 +23,4 @@ for (const [key] of keys) {
         process.exitCode = 1
     }
 }
-if (!process.exitCode) console.log(`${keys.size} item icons ${check ? "verified" : "generated"}`)
+if (!process.exitCode) console.log(`${Object.keys(icons).length} item icons ${check ? "verified" : "generated"}`)

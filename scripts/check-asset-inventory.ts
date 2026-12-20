@@ -29,6 +29,7 @@ function pair(base: string) {
     expected.add(base + ".json")
 }
 const items = catalog()
+expected.add('items/healthpotion.png')
 if (items.size !== Object.keys(itemRigs).length) throw Error("Item catalog mismatch")
 for (const [key, category] of items) {
     if (itemRigs[key]?.category !== category) throw Error(`Invalid item rig ${key}`)

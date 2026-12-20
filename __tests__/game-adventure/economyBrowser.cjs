@@ -14,7 +14,7 @@ async function party(t, name, coop = false, hero) {
     const errors = []
     const relay = []
     async function open(hash = "") {
-        const engine = hash && !process.env.COOP_WEBGL ? firefox : chromium
+        const engine = hash && !process.env.CHROMIUM_GUEST && !process.env.COOP_WEBGL ? firefox : chromium
         const b = await engine.launch({
             executablePath: engine === firefox ? process.env.FIREFOX_PATH : process.env.CHROME_PATH,
             args: engine === firefox ? [] : [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"],
@@ -23,7 +23,7 @@ async function party(t, name, coop = false, hero) {
         const viewport = engine === firefox ? { width: 1280, height: 800 } : { width: +process.env.WIDTH || 1366, height: +process.env.HEIGHT || 768 }
         const context = await b.newContext({ viewport, hasTouch: name.startsWith("touch"), recordVideo: dir ? { dir: "/tmp", size: viewport } : undefined })
         const p = await context.newPage()
-        p.setDefaultTimeout(process.env.WEBGL ? 60000 : 20000)
+        p.setDefaultTimeout(process.env.WEBGL || process.env.CHROMIUM_GUEST ? 60000 : 20000)
         p.setDefaultNavigationTimeout(90000)
         p.on("pageerror", (e) => {
             console.error(e.stack)
@@ -259,7 +259,9 @@ async function trade(t, name, reconnect) {
             s.party[0].unit.scale = s.party[0].unit.baseScale
         })
         await wait(b, () => !s.session.deadline && ec.full && !ec.panel)
-        await wait(b, (size) => s.party[0].unit.scale === size, grown)
+        // Reconnection never grants a new combat window. Check the host deadline.
+        const current = await a.evaluate(() => h.adventureCombat.fighting ? h.scale : h.baseScale)
+        await wait(b, (size) => s.party[0].unit.scale === size, current)
         assert.deepEqual(await b.evaluate(() => ec.wallet), original)
         assert.equal(await b.evaluate(() => ec.market.offers[0].sold), false)
         await b.keyboard.press("e")
@@ -299,7 +301,8 @@ async function trade(t, name, reconnect) {
         assert.deepEqual(after.wallet.equipped, before.equipped)
         assert.equal(after.panel, "")
         assert.ok(after.market.offers[0].sold)
-        assert.equal(await b.evaluate(() => s.party[0].unit.scale), grown)
+        await wait(a, () => !h.adventureCombat.fighting)
+        for (const page of [a, b]) await wait(page, (size) => s.party[0].unit.scale === size, base)
         await a.keyboard.press("i")
         await a.getByRole("dialog").getByRole("button", { name: "Titan's Resolve", exact: true }).last().click()
         await click(a, "Remover")

@@ -1,6 +1,7 @@
 import type { Game } from "../../../scenes/Game"
 import { dungeon } from "../../Arena/themes/DarkDungeon"
 import { ItemRegistry } from "../../Items/ItemRegistry"
+import { AdventureHealthPotion as Potion } from '../Economy/AdventureHealthPotion'
 import { freeSpawn } from "../AdventureGeometry"
 import type { Interactive } from "../AdventureInteraction"
 import type { Point } from "../AdventureTypes"
@@ -53,7 +54,9 @@ export class DungeonObject implements Interactive {
                     .text(x, y + 11, `${drop.amount}`, { fontSize: "14px", color: "#ffdf74", stroke: "#231223", strokeThickness: 3 })
                     .setOrigin(0.5, 0)
             } else {
-                this.label = "Coletar " + ItemRegistry.describe(drop.item.key).name
+                const potion = drop.item.key === Potion.key
+                if (potion) this.base.setTint(0xff425a)
+                this.label = "Coletar " + (potion ? Potion.name : ItemRegistry.describe(drop.item.key).name)
                 this.image = scene.add.image(x, y, "item-" + drop.item.key).setDisplaySize(32, 32)
             }
             this.image.setVisible(false)

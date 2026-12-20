@@ -1,5 +1,7 @@
 # Grim Fight
 
+Adventure boss preview: open `/?preview=expedition`, select **Jogar → Aventura**, use seed `42`, then **Grupo completo → Antessala → E → Enfrentar**. [Companion dodges, damage comparison and co-op recordings](docs/evidence/gri-205/README.md).
+
 In Adventure, click loot, press **E** nearby or tap the interaction button. Gold is split among human players on pickup. Open **I** to manage gear. Drag a merchant offer into your bag to buy it, or over a component to preview a recipe. Confirm the merge with **Combinar**. Drag your own item to the merchant to sell, or onto the dungeon floor to share it with a teammate.
 
 A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item crafting, and flashy abilities.
@@ -19,6 +21,8 @@ Play solo offline or choose **Convidar amigos** in the lobby to share a temporar
 In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.
 
 Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
+
+Use the **`<>`** button beside your gold to search for an item and press **spawn**. Each click adds one free copy to your own backpack. Press **Esc**, then **I** to equip it. The game keeps running while you browse. Each hero and companion loses temporary combat stacks after five seconds without attacking, dealing or taking hostile damage.
 
 Patrols chase you through open doors. Turn a corner and keep moving to lose them. The minimap remembers the paths you explored and shows enemies only while you can see them. [Exploration videos](docs/evidence/gri-178/README.md).
 
@@ -103,3 +107,5 @@ Issues, balance notes, and PRs welcome. Please include:
 ### Expedições na Dark Dungeon
 
 Na Aventura, interaja com o portão usando **E** e confirme a entrada. Após vencer o Rei Esqueleto, recolha o prêmio e use a escadaria ao norte para salvar e descer. O anfitrião pode continuar sozinho ou reunir os convidados em uma nova sala. A queda de todos os humanos encerra a expedição. Veja o [roteiro de prévia](docs/evidence/gri-182/README.md).
+
+Abra a **Mochila** com **I**. Selecione uma poção e clique em **Usar em você** ou arraste o frasco até um aliado no mapa ou no retrato do grupo. Monstros e baús podem deixar poções, e o Comerciante vende três por andar para o grupo. Selecione o retrato de um companheiro na mochila para equipá-lo ou retirar peças. O número ao lado do nome distingue companheiros iguais. [Exemplos e testes](docs/evidence/gri-203/README.md).

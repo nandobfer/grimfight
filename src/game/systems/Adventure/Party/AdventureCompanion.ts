@@ -9,10 +9,13 @@ import { distance, type DungeonNavigation } from "../Dungeon/DungeonNavigation"
 import { DungeonOccupancy } from "../Dungeon/DungeonOccupancy"
 import { tile } from "../Dungeon/DungeonGenerator"
 import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
+import { clearance, crosses, hit, type Strike } from "../Expedition/AdventureStrike"
+import { AdventureCompanionEvasion } from "./AdventureCompanionEvasion"
 
 const leash = tile * 5
 export class AdventureCompanion extends AdventureCombat {
     private occupancy = new DungeonOccupancy()
+    private evasion?: AdventureCompanionEvasion
     private waypoint?: Point
     private next = 0
     private revision = -1
@@ -28,6 +31,17 @@ export class AdventureCompanion extends AdventureCombat {
         private sight?: DungeonVisibility,
     ) {
         super(unit, encounter, nav.geo)
+    }
+    warn(strike?: Strike) {
+        if (strike === this.evasion?.strike) return
+        this.evasion = strike && new AdventureCompanionEvasion(strike)
+        this.occupancy = new DungeonOccupancy()
+        this.waypoint = this.lastGoal = undefined
+        this.next = 0
+        if (this.state === "Esquivando") this.state = "Acompanhando"
+    }
+    override canCast() {
+        return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
     local(t: Creature) {
         return (
@@ -45,8 +59,33 @@ export class AdventureCompanion extends AdventureCombat {
             l = this.leader,
             nav = this.nav,
             now = u.scene.combatClock.nowMs
-        if (!l?.active || this.encounter.phase !== "playing" || u.casting || u.frozen || u.health <= 0) {
+        if (!u.active || this.encounter.phase !== "playing" || u.casting || u.frozen || u.health <= 0) {
             if (!u.casting) u.target = undefined
+            return u.stopMoving()
+        }
+        const danger = this.evasion?.strike
+        if (this.evasion && danger) {
+            const speed = training.speedFactor * u.speed
+            const inside = hit(danger, u)
+            const body = bodyExtentsOf(u)
+            const q = !u.moveLocked && this.evasion.next(u, speed, nav, body, now)
+            if (inside || (q && !crosses(danger, u, q))) {
+                this.state = "Esquivando"
+                u.target = undefined
+                if (u.attacking) u.animator.stop()
+                if (!q) return u.stopMoving()
+                // Yield to neighbours only with enough time for the remaining direct path.
+                if (inside && distance(u, q) > 24 && nav.clear(u, q, body)) {
+                    const aim = this.occupancy.steer(u, q)
+                    if (aim !== u && distance(u, aim) + distance(aim, q) < speed * (danger.remaining - 34) / 1000 &&
+                        distance(aim, q) < distance(u, q) && clearance(danger, aim) > clearance(danger, u) &&
+                        nav.clear(u, aim, body) && nav.clear(aim, q, body)) return this.walk(aim, speed)
+                }
+                return this.walk(q, speed)
+            }
+        }
+        if (!l?.active) {
+            u.target = undefined
             return u.stopMoving()
         }
         const gap = distance(u, l),
@@ -103,7 +142,7 @@ export class AdventureCompanion extends AdventureCombat {
         }
         const point = this.waypoint
         if (!point || distance(u, point) < 9 || (!enemy && point === l && gap < 40)) return stop()
-        if (this.occupancy.stalled(u, now)) {
+        if (!danger && this.occupancy.stalled(u, now)) {
             this.next = 0
             if (!enemy && gap > leash && this.occupancy.failures >= 4) {
                 const path = nav.route(u, l, e),
@@ -123,8 +162,13 @@ export class AdventureCompanion extends AdventureCombat {
         const steer = this.occupancy.steer(u, point)
         if (steer === u) return stop()
         const aim = nav.clear(u, steer, e) ? steer : point
+        if (danger && (crosses(danger, u, point) || crosses(danger, u, aim))) return stop()
+        const speed = training.speedFactor * (danger ? u.speed : Math.max(u.speed, l.speed * (gap > tile * 2 ? 1.35 : 1)))
+        this.walk(aim, speed)
+    }
+    private walk(aim: Point, speed: number) {
+        const u = this.unit
         const angle = Math.atan2(aim.y - u.y, aim.x - u.x)
-        const speed = training.speedFactor * Math.max(u.speed, l.speed * (gap > tile * 2 ? 1.35 : 1))
         u.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed)
         u.moving = true
         u.emit("move", u)

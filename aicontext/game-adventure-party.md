@@ -1,5 +1,9 @@
 # Aventura · Grupo e recrutamento
 
+`AdventureParty` associa `AdventureCompanionEquipment` ao serial do NPC. Todo humano ativo pode equipar um companheiro ou devolver peças à própria mochila, inclusive se o companheiro estiver caído. A substituição planeja a devolução das peças permanentes à mochila do autor e reserva posições para o excedente no chão. Falta de espaço seguro preserva a oferta e o NPC. A retirada desmonta os efeitos na unidade antiga antes da destruição.
+
+`AdventureParty.warn` entrega o aviso na atualização do chefe. `AdventureCompanionEvasion` guarda por NPC uma rota transitória e determinística, validada com o corpo da unidade e o tempo de combate restante. Dentro da área, o NPC interrompe ataques básicos pendentes e suspende novas conjurações; projéteis lançados continuam independentes. Bloqueios de movimento e velocidade efetiva prevalecem. Fora da área pode atacar sem atravessar a marcação. Durante o aviso não há teleporte nem aceleração de formação. Ao terminar, descartam-se rota e histórico de travamento.
+
 Na [descida](game-adventure-expedition.md), restaure os NPCs por serial e recrutador na entrada. A evolução de `Character` na Aventura usa o perfil de origem e o nível coletivo, independentemente da Torre.
 
 `AdventureParty` pertence à cena. A autoridade escolhe o recruta com o fluxo de seed do andar reservado a recrutamento. `AdventureRecruitment` só usa os humanos para determinar elegibilidade e prioridade. Primeiro esgota nomes compatíveis ausentes na formação, depois permite cópias com identidade própria. A prévia explícita habilita a preparação de cenários no anfitrião.
