@@ -166,6 +166,7 @@ describe("Dark Dungeon", () => {
     })
     it("mantém a mira travada até o impacto, cancela ao congelar e não acerta duas vezes", () => {
         const unit = {
+            scene: { floor: 1 },
             active: true,
             health: 10,
             maxHealth: 10,

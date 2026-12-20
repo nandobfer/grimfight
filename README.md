@@ -1,5 +1,7 @@
 # Grim Fight
 
+Adventure boss preview: open `/?preview=expedition`, select **Jogar → Aventura**, use seed `42`, then **Grupo completo → Antessala → E → Enfrentar**. [Companion dodges, damage comparison and co-op recordings](docs/evidence/gri-205/README.md).
+
 In Adventure, click loot, press **E** nearby or tap the interaction button. Gold is split among human players on pickup. Open **I** to manage gear. Drag a merchant offer into your bag to buy it, or over a component to preview a recipe. Confirm the merge with **Combinar**. Drag your own item to the merchant to sell, or onto the dungeon floor to share it with a teammate.
 
 A snappy roguelite auto-battler with drag-and-drop squad building, crunchy item crafting, and flashy abilities.

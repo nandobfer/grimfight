@@ -14,6 +14,7 @@ import { distance, type DungeonNavigation } from "../Dungeon/DungeonNavigation"
 import { DungeonRecruit } from "../Dungeon/DungeonRecruit"
 import { tile, world, type Config } from "../Dungeon/DungeonGenerator"
 import { AdventureCompanion } from "./AdventureCompanion"
+import type { Strike } from "../Expedition/AdventureStrike"
 import type { Point } from "../AdventureTypes"
 import { chooseLeader } from "./AdventureCompanionBehavior"
 import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, type Companion } from "./AdventureRecruitment"
@@ -162,7 +163,15 @@ export class AdventureParty {
         if (remote) {
             unit.anims.stop()
             unit.body.enable = false
-        } else unit.control = ai
+        } else {
+            unit.control = ai
+            const clear = () => ai.warn(undefined)
+            unit.on("died", clear)
+            unit.once("destroy", () => {
+                unit.off("died", clear)
+                clear()
+            })
+        }
         this.npc.set(serial, { unit, ai, owner })
         this.register?.(serial, unit)
         return true
@@ -266,6 +275,10 @@ export class AdventureParty {
             [...this.npc.values()].map((n) => n.unit),
         )
         this.recompose()
+    }
+    warn(strike?: Strike) {
+        if (!this.economy.authority) return
+        for (const { ai, unit } of this.npc.values()) ai.warn(unit.active ? strike : undefined)
     }
     tick() {
         const now = this.game.combatClock.nowMs
@@ -393,6 +406,7 @@ export class AdventureParty {
         this.economy.changed(true)
     }
     dispose() {
+        this.warn(undefined)
         this.life.dispose()
         this.recruit.dispose()
         this.npc.clear()
