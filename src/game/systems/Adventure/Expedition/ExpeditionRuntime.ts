@@ -152,6 +152,11 @@ export class ExpeditionRuntime {
     locked(id: string) {
         return !!this.flow.vote?.ready.includes(id)
     }
+    allowsDebug(p: Participant) {
+        if (this.flow.vote || this.flow.phase === 'lost' || this.flow.phase === 'loading' || this.disposed) return false
+        for (const channel of this.channels.values()) if (channel.from === p) return false
+        return true
+    }
     use(p: Participant, item: Interactive) {
         const victim = this.shrines.get(item)
         if (victim) {

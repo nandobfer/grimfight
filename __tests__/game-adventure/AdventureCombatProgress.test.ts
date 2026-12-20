@@ -1,0 +1,162 @@
+import { it, expect, vi } from "vitest"
+const runtime = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    return Object.assign(globalThis, { Phaser: createPhaserRuntimeStub() }).Phaser
+})
+vi.mock(
+    "phaser",
+    () =>
+        new Proxy(
+            { __esModule: true },
+            {
+                get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)),
+                has: () => true,
+            },
+        ),
+)
+import { createCreatureScene } from "../support/creatureWorld"
+import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { AdventureEquipment, stats, projectStats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
+import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { DISENGAGE_MS } from "../../src/game/systems/Adventure/AdventureCombatState"
+import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
+import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
+
+function setup(keys: string[]) {
+    const clock = { nowMs: 0 }
+    const { scene } = createCreatureScene({ state: "fighting", events: new Phaser.Events.EventEmitter(), combatClock: clock })
+    const u = CharacterRegistry.create("maximus", scene, "a"),
+        v = CharacterRegistry.create("laherce", scene, "b")
+    u.refreshStats()
+    v.refreshStats()
+    Object.assign(scene, {
+        enemyTeam: { getChildren: () => [v] },
+        onHitFx: vi.fn(),
+        playerTeam: { contains: () => true, damageChart: { plotHealing: vi.fn() } },
+    })
+    Object.assign(v, { team: scene.enemyTeam })
+    const gear = new AdventureEquipment(new AdventureLoot({ size: "medium", seed: 42, floor: 1, theme: "dark-dungeon" }, ItemRegistry))
+    const list = keys.map((key, i) => ({ key, id: "i" + (i + 1) }))
+    gear.rebuild(u)
+    gear.sync(u, list)
+    const state = u.adventureCombat!
+    const advance = (dt: number) => {
+        clock.nowMs += dt
+        state.advance()
+    }
+    return { u, v, gear, state, list, advance }
+}
+
+it.each([true, false, "received-only"] as const)("registra dano hostil mesmo sob escudo com emissão %s", (mode) => {
+    const { u, v, state, advance } = setup(["archangelstaff"])
+    u.shield = 100
+    const hp = u.health
+    u.takeDamage(0, v, "normal", false, mode)
+    expect(state.fighting).toBe(false)
+    u.takeDamage(1, v, "true", false, mode)
+    expect(u.health).toBe(hp)
+    expect(state.fighting).toBe(true)
+    advance(DISENGAGE_MS - 1)
+    u.takeDamage(1, v, "true", false, mode)
+    advance(1)
+    expect(state.generation).toBe(1)
+    u.revivalProtectionUntil = state.deadline + 1
+    u.takeDamage(1, v, "true", false, mode)
+    advance(DISENGAGE_MS - 1)
+    expect(state.fighting).toBe(false)
+})
+
+it("atribui dano letal à fonte efetiva e ignora o mestre de uma invocação", () => {
+    const { u, v, state } = setup([])
+    Object.assign(v, { scene: u.scene, die: vi.fn() })
+    const clone = CharacterRegistry.create("maximus", u.scene, "clone")
+    clone.master = u
+    v.takeDamage(1, clone, "true", false, false)
+    expect(state.fighting).toBe(false)
+    v.takeDamage(v.maxHealth, u, "true", false, false)
+    expect(v.die).toHaveBeenCalledOnce()
+    expect(state.fighting).toBe(true)
+})
+
+it.each([
+    ["krakenslayer", "deathblade", "attackDamage"],
+    ["guinsoo", "bow", "attackSpeed"],
+    ["archangelstaff", "rabadon", "abilityPower"],
+] as const)("%s preserva por cópia, expira e recomeça sem deriva", (key, other, stat) => {
+    const { u, v, gear, state, list, advance } = setup([key, key, other])
+    const base = u[stat],
+        count = u.listenerCount("afterAttack")
+    for (let n = 0; n < 3; n++) {
+        state.contact(v)
+        u.emit("afterAttack", v)
+        advance(DISENGAGE_MS - 1)
+        const gained = u[stat]
+        expect(gained).toBeGreaterThan(base)
+        gear.rebuild(u)
+        expect(u[stat]).toBeCloseTo(gained)
+        gear.sync(u, list.slice(1))
+        gear.sync(u, list)
+        expect(u[stat]).toBeGreaterThan(base)
+        expect(u[stat]).toBeLessThan(gained)
+        advance(1)
+        expect(u[stat]).toBeCloseTo(base)
+        expect(u.listenerCount("afterAttack")).toBe(count)
+    }
+    gear.sync(u, [])
+    expect(u.listenerCount("adventure-combat-time")).toBe(0)
+})
+
+it("Titan recompõe conversões, escala, fração de vida, escudo e escuta após o teto", () => {
+    const { u, v, gear, state, list, advance } = setup(["titanresolve", "quicksilver", "strikersflail"])
+    const base = stats(u),
+        scale = u.scale
+    u.health = u.maxHealth / 2
+    u.shield = 12
+    for (let n = 0; n < 3; n++) {
+        state.contact(v)
+        for (let j = 0; j < 100 && u.scale === scale; j++) u.emit("damage-taken", 1, v)
+        expect(u.scale).toBeGreaterThan(scale)
+        const grown = u.scale
+        const hits = [...u.items].find((i) => i.key === "titanresolve")!.expedition!.hits
+        const expected = projectStats(u, list, { i1: hits })
+        for (const k of ["attackDamage", "abilityPower", "critChance", "maxHealth", "armor"] as const) expect(u[k]).toBeCloseTo(expected[k])
+        gear.rebuild(u)
+        expect(u.scale).toBeCloseTo(grown)
+        advance(DISENGAGE_MS)
+        expect(stats(u)).toEqual(base)
+        expect(u.scale).toBeCloseTo(scale)
+        expect(u.health / u.maxHealth).toBeCloseTo(0.5)
+        expect(u.shield).toBe(12)
+    }
+})
+
+it("Arcanist usa o estágio atual e apenas o tempo vivo do participante", () => {
+    const { u, v, gear, state, advance } = setup([])
+    const trait = new ArcanistTrait([u.name]),
+        team = { activeTraits: [trait], getChildren: () => [u] }
+    Object.assign(u, { team })
+    const base = u.abilityPower
+    for (const [stage, rule] of trait.stages) {
+        trait.activeStage = stage
+        gear.rebuild(u)
+        advance(rule.delay)
+        expect(u.abilityPower).toBe(base)
+        state.contact(v)
+        advance(rule.delay / 2)
+        u.active = false
+        advance(100)
+        u.active = true
+        gear.rebuild(u)
+        expect(u.abilityPower).toBe(base)
+        advance(rule.delay / 2)
+        expect(u.abilityPower).toBeGreaterThan(base)
+        advance(DISENGAGE_MS)
+        expect(u.abilityPower).toBe(base)
+    }
+    state.contact(v)
+    advance(state.arcane.period)
+    rebuild(u.team, [u], gear)
+    expect(u.abilityPower).toBe(base)
+    expect(u.listenerCount("adventure-combat-time")).toBe(0)
+})

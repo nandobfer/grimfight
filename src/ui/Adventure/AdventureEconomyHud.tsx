@@ -14,6 +14,7 @@ import { labels, statKeys, type Stats } from "../../game/systems/Adventure/Econo
 import { economy } from "../../game/systems/Adventure/Economy/AdventureEconomyBalance"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { AdventureRecruitmentPanel } from "./AdventureRecruitmentPanel"
+import { AdventureDebugMenu } from "./AdventureDebugMenu"
 import { useAdventureItemDrag } from "./useAdventureItemDrag"
 import { AdventureItemDragOverlay } from "./AdventureItemDragOverlay"
 
@@ -70,6 +71,7 @@ export function AdventureEconomyHud({ view }: { view: AdventureView }) {
                 <>
                     <Stack direction="row" alignItems="center" justifyContent="space-between" mt={0.5}>
                         <Gold value={data.wallet.gold} />
+                        {(!data.panel || data.panel === "debug") && <AdventureDebugMenu open={data.panel === "debug"} restart={view.host !== false} />}
                         <Button startIcon={<Backpack />} size="small" onClick={() => send(data.panel ? "close" : "bag")}>
                             Mochila · I &nbsp; {data.wallet.inventory.length}/{economy.capacity}
                         </Button>
@@ -84,7 +86,7 @@ export function AdventureEconomyHud({ view }: { view: AdventureView }) {
                                   revision={data.formation.revision}
                               />
                           )
-                        : data.panel && <Inventory key={data.panel} data={data} view={view} />}
+                        : data.panel && data.panel !== "debug" && <Inventory key={data.panel} data={data} view={view} />}
                 </>
             )}
             {(notice || reward) && (

@@ -23,7 +23,8 @@ export class Guinsoo extends Item {
 
         const scope = this.modifierScope(creature)
 
-        const onHit = (victim: Creature) => {
+        const onHit = () => {
+            if (floor && (!creature.adventureCombat?.fighting || !creature.active || creature.health <= 0)) return
             creature.addStatPercent("attackSpeed", 1)
             if (floor) floor.hits++
 

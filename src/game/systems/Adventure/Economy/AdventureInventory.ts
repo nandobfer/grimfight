@@ -3,6 +3,7 @@ import type { Catalog } from "./AdventureLoot"
 import { economy } from "./AdventureEconomyBalance"
 
 export type Copy = { id: string; key: string }
+export const supportedItems = (catalog: Catalog) => new Set([...catalog.components(), ...catalog.completed()])
 export type Wallet = { playerId: string; gold: number; inventory: Copy[]; equipped: Copy[] }
 export function transfer(catalog: Catalog, equipped: Copy[], item: Copy, commit?: (result: Copy[]) => void, resultId = "preview") {
     const rules: ItemTransferRules<Copy> = {
@@ -31,7 +32,7 @@ export function restore(data: Carry, catalog: Catalog) {
     const seen = new Set<string>(),
         players = new Map<string, Wallet>()
     if (data?.version !== 1 || !Array.isArray(data.players) || !data.players.length || data.players.length > 3) throw Error("Expedição inválida")
-    const keys = new Set([...catalog.components(), ...catalog.completed()])
+    const keys = supportedItems(catalog)
     for (const p of data.players) {
         if (
             !p ||

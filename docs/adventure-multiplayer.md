@@ -4,7 +4,9 @@ Na retomada, o anfitrião escolhe **Reunir grupo** e compartilha o novo convite.
 
 ### Recrutamento · GRI-181
 
-Todos precisam do protocolo `adventure-3:dark-1:pilots-1:economy-3:party-1:expedition-2`. Qualquer humano vivo junto ao recruta pode decidir. A primeira decisão válida recebida pelo anfitrião fecha a oferta para todos. A ficha só bloqueia os comandos de quem a consulta. O companheiro segue quem o recrutou e procura outro humano se perder seu guia. A reconexão recupera o grupo atual. [Roteiro e gravações](evidence/gri-181/README.md).
+Todos precisam do protocolo `adventure-3:dark-1:pilots-1:economy-4:party-1:expedition-2`. Qualquer humano vivo junto ao recruta pode decidir. A primeira decisão válida recebida pelo anfitrião fecha a oferta para todos. A ficha só bloqueia os comandos de quem a consulta. O companheiro segue quem o recrutou e procura outro humano se perder seu guia. A reconexão recupera o grupo atual. [Roteiro e gravações](evidence/gri-181/README.md).
+
+O painel de código está disponível aos participantes vivos. O anfitrião valida a abertura e cada criação pelo canal confiável, vinculando a mochila à conexão. O jogador continua vulnerável com o painel aberto. A reconexão recebe a ficha atual e os acúmulos ainda válidos de cada cópia. [Validação de debug e combate](evidence/gri-204/README.md).
 
 ### Equipamentos compartilháveis · GRI-180
 

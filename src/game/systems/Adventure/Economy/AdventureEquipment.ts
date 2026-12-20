@@ -1,4 +1,6 @@
 import type { Creature } from "../../../creature/Creature"
+import { AdventureCombatState } from "../AdventureCombatState"
+import { AdventureCombatProgress } from "./AdventureCombatProgress"
 import { CreatureAttributes } from "../../../creature/components/CreatureAttributes"
 import { CREATURE_PROFILE_KEYS } from "../../../creature/CreatureProfile"
 import type { Item } from "../../Items/Item"
@@ -68,21 +70,29 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
         ordered(list).map((i) => make(u, i, true, progress[i.id])),
         (u as Character).team?.activeTraits ?? [],
     )
+    sheet.addStatValue("abilityPower", progress.arcanist ?? 0)
     return stats(sheet)
 }
-export function preview(u: Creature, equipped: Copy[], item: Copy, hits: Progress) {
+export function preview(u: Creature, equipped: Copy[], item: Copy, hits: Progress, gear?: AdventureEquipment) {
     let next: Copy[] | undefined, result: string | undefined
     if (equipped.some((i) => i.id === item.id)) next = equipped.filter((i) => i.id !== item.id)
     else {
         const plan = transfer(ItemRegistry, equipped, item, (r) => (next = r))
         if (plan.kind === "merge") result = plan.resultKey
     }
+    if (next && gear && !result) next = [...next, ...gear.temporary(next)]
     return { result, stats: next && projectStats(u, next, hits) }
 }
 
 export class AdventureEquipment {
-    private spent = new Set<string>()
-    constructor(private loot: AdventureLoot) {}
+    private spent: Set<string>
+    constructor(
+        private loot: AdventureLoot,
+        spent: string[] = [],
+        private record: (id: string) => void = () => {},
+    ) {
+        this.spent = new Set(spent)
+    }
     temporary(list: Copy[]) {
         return list[0]?.key === "thiefsgloves" ? this.loot.gloves(list[0].id) : []
     }
@@ -90,14 +100,29 @@ export class AdventureEquipment {
         const next = ordered([...list, ...this.temporary(list)]),
             old = [...u.items]
         if (old.length === next.length && old.every((i, n) => i.id === next[n].id)) return
-        const items = next.map((i) => old.find((o) => o.id === i.id) ?? make(u, i, false))
+        const items = next.map((i) => {
+            const existing = old.find((o) => o.id === i.id)
+            if (existing) return existing
+            const item = make(u, i, false)
+            item.expedition = new AdventureCombatProgress(i.id, this.spent, this.record)
+            return item
+        })
         for (const i of old) {
-            if (i.expedition?.spent) this.spent.add(i.id)
             if (!items.includes(i)) u.equipment.detach(i)
         }
         this.rebuild(u, items)
     }
     rebuild(u: Creature, items = [...u.items]) {
+        u.adventureCombat ??= new AdventureCombatState(u, () => {
+            let changed = !!u.adventureCombat?.arcane.period
+            for (const item of u.items) {
+                const state = item.expedition
+                if (!state || (!state.hits && item.key !== "archangelstaff")) continue
+                state.hits = state.elapsed = 0
+                changed = true
+            }
+            if (changed) this.rebuild(u)
+        })
         const fraction = u.health / u.maxHealth,
             mana = u.mana,
             shield = u.shield
@@ -105,7 +130,6 @@ export class AdventureEquipment {
             for (const i of items) if (i.user === u) i.removeFrom(u)
             u.items.clear()
             for (const i of items) {
-                i.expedition!.spent ||= this.spent.has(i.id)
                 u.equipment.attach(i)
             }
             compose(u, items)

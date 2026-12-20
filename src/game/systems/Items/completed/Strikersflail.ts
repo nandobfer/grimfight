@@ -22,5 +22,13 @@ export class Strikersflail extends Item {
         const multiplierFromCrit = creature.critChance / 100
         creature.maxHealth += creature.baseMaxHealth * multiplierFromCrit
         creature.health += creature.baseMaxHealth * multiplierFromCrit
+        if (this.expedition && !this.expedition.preview) {
+            this.modifierScope(creature).on(creature, 'adventure-crit-gain', (gain: number) => {
+                const fraction = creature.health / creature.maxHealth
+                creature.maxHealth += creature.baseMaxHealth * gain / 100
+                creature.health = creature.maxHealth * fraction
+                creature.hud?.showHealth()
+            })
+        }
     }
 }

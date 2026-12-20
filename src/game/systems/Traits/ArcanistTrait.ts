@@ -1,5 +1,6 @@
 import type { Character } from "../../creature/character/Character"
 import { Trait } from "./Trait"
+import { advanceProgress } from '../Adventure/Economy/AdventureCombatProgress'
 
 type ArcanistStage = {
     apMultiplier: number
@@ -26,6 +27,20 @@ export class ArcanistTrait extends Trait {
         if (!values) return
 
         const scope = this.modifierScope(character)
+        const p = character.adventureCombat?.arcane
+        if (p) {
+            if (p.period) p.elapsed *= values.delay / p.period
+            p.period = values.delay
+            character.addStatValue('abilityPower', p.bonus)
+            scope.on(character, 'adventure-combat-time', (dt: number, expiring = false) => {
+                const ticks = advanceProgress(p, dt, values.delay, expiring)
+                if (!ticks) return
+                const gain = ticks * character.baseAbilityPower * values.apMultiplier
+                p.bonus += gain
+                character.addStatValue('abilityPower', gain)
+            })
+            return
+        }
 
         const buff = () => {
             if (character.scene.state === "fighting") {

@@ -7,7 +7,18 @@ import { nonce } from "../Multiplayer/AdventureLobby"
 
 export type Recruit = { name: Companion; serial: number; owner: Pilot }
 export type Seat = { hero: Pilot; token: string; wallet: Wallet }
-export type Save = { version: 1; generator: 1; id: string; revision: number; date: number; config: Config; seats: Seat[]; members: Recruit[] }
+export type Save = { version: 1; generator: 1; id: string; revision: number; date: number; config: Config; seats: Seat[]; members: Recruit[]; spent?: string[] }
+function checkpointSources(s: Save) {
+    const ids = new Set<string>()
+    for (const {wallet} of s.seats) for (const item of [...wallet.inventory, ...wallet.equipped]) {
+        ids.add(item.id)
+        if (item.key === 'thiefsgloves') {
+            ids.add(`${item.id}~0`)
+            ids.add(`${item.id}~1`)
+        }
+    }
+    return ids
+}
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
 export function validate(s: Save, catalog: Catalog) {
     if (
@@ -37,6 +48,11 @@ export function validate(s: Save, catalog: Catalog) {
     )
         throw Error("Expedição incompatível")
     restore({ version: 1, players: s.seats.map((p) => p.wallet) }, catalog)
+    if (s.spent !== undefined) {
+        const sources = checkpointSources(s)
+        if (!Array.isArray(s.spent) || new Set(s.spent).size !== s.spent.length || s.spent.some(id => !sources.has(id)))
+            throw Error('Consumos inválidos')
+    }
     return s
 }
 export class AdventurePersistence {
@@ -98,6 +114,13 @@ export class AdventureRoster {
             this.seats.push(seat)
         }
         return seat
+    }
+    consume(id: string, catalog: Catalog, storage?: AdventurePersistence) {
+        const saved = this.saved
+        if (!saved || saved.spent?.includes(id) || !checkpointSources(saved).has(id)) return
+        const next = {...saved, revision: saved.revision + 1, spent: [...(saved.spent ?? []), id]}
+        ;(storage ?? new AdventurePersistence(catalog)).write(saved, next)
+        this.saved = next
     }
     snapshot(config: Config, members: Recruit[]): Save {
         return {

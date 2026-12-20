@@ -45,6 +45,7 @@ export class Titanresolve extends Item {
             this.battle = battle
         }
 
+        if (this.expedition) this.stacks = this.expedition.hits
         const speed = (creature.baseAttackSpeed * AS_PERCENT) / 100
         const ad = (creature.baseAttackDamage * STACK_PERCENT) / 100
         const ap = (creature.baseAbilityPower * STACK_PERCENT) / 100
@@ -92,10 +93,12 @@ export class Titanresolve extends Item {
         // Stop listening at the cap without undoing the equipped bonuses.
         const hits = new Lifetime()
         scope.add(() => hits.dispose())
-        hits.on(creature, "damage-taken", () => {
+        hits.on(creature, "damage-taken", (amount: number) => {
             if (hits.disposed || this.stacks >= MAX_STACKS) return
+            if (this.expedition && (amount <= 0 || !creature.adventureCombat?.fighting || !creature.active || creature.health <= 0)) return
             this.stacks++
             if (!creature.isRefreshing) restore()
+            if (this.expedition && !creature.isRefreshing) creature.emit('adventure-armor-gain', STACK_ARMOR)
             if (this.stacks === MAX_STACKS) hits.dispose()
         })
     }

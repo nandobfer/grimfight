@@ -148,6 +148,7 @@ export class AdventureScene extends Game {
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
         this.installCombatClock()
+        this.events.on('preupdate', this.advanceCombat)
         this.installPhysicsProgress()
         this.installPhysicsRate()
         this.installTweenClockResync()
@@ -226,7 +227,7 @@ export class AdventureScene extends Game {
         this.drawnRange = undefined
         this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart, this.blur, () => {
             if (!this.menu && !this.loading) this.economy.toggle()
-        })
+        }, () => this.economy.debugging)
         if (!session) this.economy.sync()
         if (session) {
             this.replication = new AdventureReplication(
@@ -553,7 +554,7 @@ export class AdventureScene extends Game {
         })
     }
     private restart = () => {
-        if ((!this.menu && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
+        if ((!this.menu && !this.economy.debugging && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
         if (this.roster.saved) {
             if (!confirm("Apagar o checkpoint e iniciar nova partida?")) return
             try {
@@ -576,7 +577,12 @@ export class AdventureScene extends Game {
         this.cleanup()
         this.scene.restart()
     }
+    private advanceCombat = () => {
+        if (this.state !== 'fighting') return
+        for (const u of this.playerTeam.getChildren()) u.adventureCombat?.advance()
+    }
     private cleanup = () => {
+        this.events.off('preupdate', this.advanceCombat)
         this.expedition.dispose()
         this.formation.dispose()
         this.defenders.length = 0

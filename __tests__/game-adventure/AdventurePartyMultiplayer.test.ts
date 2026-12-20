@@ -81,7 +81,7 @@ it("autoriza uma decisão próxima após a consulta e ignora sequências antigas
     const recruitment = new AdventureRecruitment()
     recruitment.set("vania")
     const id = "guest", unit = { active: true, health: 1, items: [], stopMoving: vi.fn() }
-    const member = { unit, controller: { browsing: false }, epoch: 0, encounter: { playerId: id, command: { moveX: 1 } } }
+    const member = { unit, controller: { browsing: false, clearInput: vi.fn() }, epoch: 0, encounter: { playerId: id, command: { moveX: 1 } } }
     const authority = { panels: new Map(), players: new Map([[id, { playerId: id }]]), revision: 0, sequences: new Map() }
     const connection = { online: true }, nearby = vi.fn(() => true), decide = vi.fn(() => true)
     const send = vi.fn()

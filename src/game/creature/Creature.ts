@@ -75,6 +75,7 @@ export type AttributeStatus =
  * on the shared steering and resource services.
  */
 export class Creature extends Phaser.Physics.Arcade.Sprite {
+    adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
     control?: {
         local?(target:Creature):boolean
         decide(): void
