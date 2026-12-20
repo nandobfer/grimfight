@@ -33,13 +33,17 @@ it.each(["canvas", "low", "normal"])("aplica o fade ao resultado final e só atu
     map.carve(1, 1, 7, 7)
     const sight = new DungeonVisibility(new DungeonGeometry(map)),
         p = world({ x: 4, y: 4 })
-    const image = {
+    const image = () => ({
         setOrigin: vi.fn().mockReturnThis(),
         setDepth: vi.fn().mockReturnThis(),
         setScale: vi.fn().mockReturnThis(),
         setTexture: vi.fn(),
         setPosition: vi.fn(),
-    }
+        setVisible: vi.fn(),
+        setCrop: vi.fn(),
+        destroy: vi.fn(),
+    })
+    const images: ReturnType<typeof image>[] = []
     const context = {
         canvas: {},
         fillRect: vi.fn(),
@@ -66,8 +70,14 @@ it.each(["canvas", "low", "normal"])("aplica o fade ao resultado final e só atu
         texSubImage2D: vi.fn(),
     }
     const scene = {
-        add: { image: () => image },
-        textures: { createCanvas: () => texture },
+        add: {
+            image: () => {
+                const part = image()
+                images.push(part)
+                return part
+            },
+        },
+        textures: { createCanvas: () => texture, remove: vi.fn() },
         game: { loop: { delta: 16 }, renderer: { gl: preset === "canvas" ? undefined : gl } },
     }
     const recall = vi.fn()
@@ -103,6 +113,46 @@ it.each(["canvas", "low", "normal"])("aplica o fade ao resultado final e só atu
         context.putImageData.mockClear()
         frame()
         expect(context.putImageData).not.toHaveBeenCalled()
+        const paint = vi.spyOn(fog as unknown as { paint: () => void }, "paint")
+        for (const [x, y, count] of [
+            [4, 3, 6],
+            [4, 4, 6],
+            [3, 3, 11],
+            [2, 2, 11],
+        ]) {
+            gl.texSubImage2D.mockClear()
+            context.putImageData.mockClear()
+            paint.mockClear()
+            const view = { x: x * tile, y: y * tile, width: 3 * tile, height: 3 * tile }
+            fog.sync(view, preset !== "normal")
+            expect(paint).toHaveBeenCalledTimes(count)
+            expect(texture.refresh).toHaveBeenCalledOnce()
+            expect(context.putImageData.mock.calls.reduce((n, c) => n + c[5] * c[6], 0)).toBe(count * fogSize ** 2)
+            if (preset !== "canvas")
+                expect(gl.texSubImage2D.mock.calls.reduce((n, c) => n + c[4] * c[5], 0)).toBe(count * fogSize ** 2)
+            expect(opacity()).toBeLessThan(50)
+            // Each world tile must be drawn exactly once, including across both seams.
+            const drawn = new Set<string>()
+            for (const part of images) {
+                if (!part.setVisible.mock.lastCall![0]) continue
+                const [px, py] = part.setPosition.mock.lastCall!
+                const [cx, cy, w, h] = part.setCrop.mock.lastCall!
+                for (let j = cy; j < cy + h; j += fogSize)
+                    for (let i = cx; i < cx + w; i += fogSize) {
+                        const wx = px / tile + i / fogSize,
+                            wy = py / tile + j / fogSize
+                        expect(wx >= x - 1 && wx < x + 5 && wy >= y - 1 && wy < y + 5).toBe(true)
+                        expect(drawn.has(`${wx}:${wy}`)).toBe(false)
+                        drawn.add(`${wx}:${wy}`)
+                        if (wx === 4 && wy === 4) expect([i, j]).toEqual([2 * fogSize, 2 * fogSize])
+                    }
+            }
+            expect(drawn.size).toBe(36)
+            // Let newly entered tiles finish their own reveal before the next crossing.
+            for (let n = 0; n < 30; n++) fog.sync(view, preset !== "normal")
+        }
+        fog.dispose()
+        for (const part of images) expect(part.destroy).toHaveBeenCalledOnce()
     } finally {
         vi.unstubAllGlobals()
     }

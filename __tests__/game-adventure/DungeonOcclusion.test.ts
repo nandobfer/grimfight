@@ -82,6 +82,41 @@ it("cruza a tangente oeste sem apagar uma faixa da quina", () => {
     expect(weight(-2)).toBeGreaterThan(weight(-1.9))
     expect(weight(-0.01)).toEqual(weight(0.01))
 })
+it("mantém a penumbra contínua nos bytes enviados ao WebGL ao avançar a face oeste", () => {
+    const map = new DungeonLayout(10, 10, 1)
+    map.carve(1, 1, 4, 8)
+    const v = new DungeonVisibility(new DungeonGeometry(map)),
+        p = { x: 0, y: tile * 4.5 }
+    const texture = { source: [{ glTexture: {} }], setFilter: vi.fn(), destroy: vi.fn() }
+    const atlas = new DungeonShadowAtlas(
+        { game: { renderer: new EventEmitter() }, textures: { addUint8Array: () => texture } } as never,
+        1,
+        2,
+    )
+    const upload = vi.fn()
+    const gl = { activeTexture: vi.fn(), bindTexture: vi.fn(), texSubImage2D: upload }
+    const sample = (distance: number) => {
+        p.x = 5 * tile - distance
+        v.update(p)
+        atlas.sync(gl as never, v.sources as never)
+        const { left, top } = atlas.slots.get(p as never)!
+        const call = upload.mock.lastCall!
+        const start = (top + p.y / atlas.step) * call[4] + left + (5 * tile) / atlas.step
+        return [11, 12, 13].map((col) => call[8][(start + col) * 4] as number)
+    }
+    const before = sample(24.99),
+        after = sample(25.01),
+        middle = sample(26),
+        full = sample(27)
+    expect(before[0]).toBeGreaterThan(0)
+    expect(Math.abs(after[0] - before[0])).toBeLessThanOrEqual(2)
+    expect(middle[0]).toBeGreaterThan(after[0])
+    expect(middle[0]).toBeLessThan(full[0])
+    expect(before[1]).toBe(0)
+    expect(middle[1]).toBeGreaterThan(0)
+    expect(full[2]).toBe(0)
+    atlas.dispose()
+})
 it("reenvia o atlas após restaurar WebGL com as fontes paradas e remove o listener", () => {
     const map = new DungeonLayout(10, 10, 1)
     map.carve(1, 1, 8, 8)

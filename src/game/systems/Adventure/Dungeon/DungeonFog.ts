@@ -50,11 +50,15 @@ class FogTile {
 }
 
 export class DungeonFog {
-    private image: Phaser.GameObjects.Image
+    private readonly images: Phaser.GameObjects.Image[]
     private texture: Phaser.Textures.CanvasTexture
     private cache = new Map<number, FogTile>()
     private frame = 0
-    private window = ""
+    private left = 0
+    private top = 0
+    private splitX = 0
+    private splitY = 0
+    private simplified = false
     private revision = -1
     private pending = false
     private readonly terrain = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
@@ -70,7 +74,27 @@ export class DungeonFog {
     ) {
         this.terrain.canvas.width = this.terrain.canvas.height = size
         this.texture = scene.textures.createCanvas("adventure-fog", size, size)!
-        this.image = scene.add.image(0, 0, this.texture.key).setOrigin(0).setDepth(11500).setScale(unit)
+        this.images = Array.from({ length: 4 }, () =>
+            scene.add.image(0, 0, this.texture.key).setOrigin(0).setDepth(11500).setScale(unit),
+        )
+    }
+    // The texture is a circular buffer on both axes. Cropping at the wrap
+    // points keeps overlapping world tiles in their original GPU slots.
+    private position(cols: number, rows: number) {
+        for (let i = 0; i < 4; i++) {
+            const x = i & 1 ? 0 : this.splitX,
+                y = i & 2 ? 0 : this.splitY
+            const w = i & 1 ? this.splitX : cols - x,
+                h = i & 2 ? this.splitY : rows - y
+            const image = this.images[i]
+            image.setVisible(w > 0 && h > 0)
+            if (!w || !h) continue
+            image.setCrop(x * size, y * size, w * size, h * size)
+            image.setPosition(
+                (this.left - this.splitX + (i & 1 ? cols : 0)) * tile,
+                (this.top - this.splitY + (i & 2 ? rows : 0)) * tile,
+            )
+        }
     }
     sync(view: Rect, simplified = false) {
         const x0 = Math.floor(view.x / tile) - 1,
@@ -79,22 +103,31 @@ export class DungeonFog {
             rows = Math.ceil(view.height / tile) + 3
         const { sight, texture } = this,
             { map } = sight.geo
-        const key = [x0, y0, cols, rows, simplified].join(":")
-        const moved = key !== this.window,
+        const dx = x0 - this.left,
+            dy = y0 - this.top
+        const resized = texture.width !== cols * size || texture.height !== rows * size
+        const rebuild = resized || simplified !== this.simplified || Math.abs(dx) >= cols || Math.abs(dy) >= rows
+        const moved = rebuild || dx !== 0 || dy !== 0,
             changed = this.revision !== sight.revision
         if (!moved && !changed && !this.pending) return
-        this.window = key
         this.revision = sight.revision
         this.pending = false
         this.frame++
-        if (texture.width !== cols * size || texture.height !== rows * size) {
+        if (resized) {
             texture.setSize(cols * size, rows * size)
-            this.image.setTexture(texture.key)
+            for (const image of this.images) image.setTexture(texture.key)
             this.pixels = texture.context.createImageData(texture.width, texture.height)
             this.packed = new Uint32Array(this.pixels.data.buffer)
             this.upload = new Uint8Array(texture.width * size * 4)
         }
-        this.image.setPosition(x0 * tile, y0 * tile)
+        if (moved) {
+            this.splitX = rebuild ? 0 : (this.splitX + dx + cols) % cols
+            this.splitY = rebuild ? 0 : (this.splitY + dy + rows) % rows
+            this.left = x0
+            this.top = y0
+            this.simplified = simplified
+            this.position(cols, rows)
+        }
         this.sources.length = 0
         let gradientChanged = this.generations.size !== sight.sources.size
         if (simplified)
@@ -117,22 +150,24 @@ export class DungeonFog {
         for (let j = 0; j < rows; j++) {
             let start = -1
             for (let i = 0; i <= cols; i++) {
-                const x = x0 + i,
-                    y = y0 + j,
+                const x = x0 + i - this.splitX + (i < this.splitX ? cols : 0),
+                    y = y0 + j - this.splitY + (j < this.splitY ? rows : 0),
                     k = y * map.width + x
-                let dirty = false
+                const oldX = x - x0 + dx,
+                    oldY = y - y0 + dy
+                let dirty = i < cols && (rebuild || oldX < 0 || oldX >= cols || oldY < 0 || oldY >= rows)
                 if (i < cols && x >= 0 && x < map.width && k >= 0 && k < map.cells.length) {
                     let cell = this.cache.get(k)
                     if (!cell) this.cache.set(k, (cell = new FogTile()))
                     cell.frame = this.frame
-                    dirty = moved || cell.pending
+                    dirty ||= cell.pending
                     const solid = !map.cells[k] || !!sight.geo.closedDoorAt(k)
                     if (solid !== cell.solid) {
                         cell.solid = solid
                         cell.terrain = undefined
                         dirty = true
                     }
-                    if (changed || moved || dirty)
+                    if (changed || dirty)
                         for (let r = 0; r < size; r++) {
                             const index = k * size + r
                             const v = sight.floorView[index] | (solid ? sight.faceView[index] : 0)
@@ -156,14 +191,14 @@ export class DungeonFog {
                         this.paint(cell, k, x, y, i, j, reveal, hide, simplified)
                         this.pending ||= cell.pending
                     }
-                } else if (moved && i < cols) {
+                } else if (dirty) {
                     for (let r = 0; r < size; r++) {
                         const p = ((j * size + r) * texture.width + i * size) * 4
                         this.pixels.data.fill(0, p, p + size * 4)
                         for (let b = p + 3; b < p + size * 4; b += 4) this.pixels.data[b] = 255
                     }
                 }
-                if (moved) continue
+                if (rebuild) continue
                 if (dirty && start < 0) start = i
                 if (!dirty && start >= 0) {
                     if (!uploading && gl && !gl.isContextLost()) {
@@ -185,8 +220,8 @@ export class DungeonFog {
             gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip)
             gl.bindTexture(gl.TEXTURE_2D, previous)
         }
-        if (moved) {
-            for (const [k, c] of this.cache) if (c.frame !== this.frame) this.cache.delete(k)
+        if (moved) for (const [k, c] of this.cache) if (c.frame !== this.frame) this.cache.delete(k)
+        if (rebuild) {
             texture.context.putImageData(this.pixels, 0, 0)
             texture.refresh()
         }
@@ -275,7 +310,7 @@ export class DungeonFog {
         this.generations.clear()
         this.cache.clear()
         this.sources.length = 0
-        this.image.destroy()
+        for (const image of this.images) image.destroy()
         this.scene.textures.remove(this.texture.key)
     }
 }

@@ -8,6 +8,7 @@ export class DungeonShadowAtlas {
     readonly slots = new Map<Light, Slot>()
     readonly texture: Phaser.Textures.Texture
     private pixels: Uint8Array
+    private readonly coverage: Uint8Array
     private size: number
     private cols: number
     private readonly invalidate = () => {
@@ -25,6 +26,7 @@ export class DungeonShadowAtlas {
         this.texture = scene.textures.addUint8Array("dungeon-shadow", new Uint8Array(w * h * 4), w, h)!
         this.texture.setFilter(1)
         this.pixels = new Uint8Array(this.size * this.size * 4)
+        this.coverage = new Uint8Array(this.size * this.size)
         scene.game.renderer.on("restorewebgl", this.invalidate)
     }
     sync(gl: WebGLRenderingContext, sources: Map<Light, DungeonOcclusion>) {
@@ -40,7 +42,7 @@ export class DungeonShadowAtlas {
             }
             slot.source = source
             slot.generation = source.generation
-            const { step, size, pixels } = this,
+            const { step, size, pixels, coverage } = this,
                 tx = this.texture.source[0].glTexture
             const x0 = (slot.index % this.cols) * size,
                 y0 = Math.floor(slot.index / this.cols) * size
@@ -48,7 +50,7 @@ export class DungeonShadowAtlas {
                 top = Math.floor(source.y / step) - Math.floor(size / 2)
             slot.left = x0 - left
             slot.top = y0 - top
-            pixels.fill(0)
+            coverage.fill(0)
             const stride = (step * fogSize) / tile,
                 span = tile / step
             for (const k of source.keys) {
@@ -69,17 +71,19 @@ export class DungeonShadowAtlas {
                                 for (let c = 0; c < stride; c++)
                                     weight = Math.min(weight, source.faceWeight(k, i * stride + c, j * stride + r))
                         }
-                        pixels[((y + j) * size + x + i) * 4] = Math.round(255 * weight)
+                        coverage[(y + j) * size + x + i] = Math.round(255 * weight)
                     }
                 }
             }
-            // Soften inwards only. A blocked texel stays at zero even on a shared sight boundary.
-            for (let i = size * 4; i < pixels.length - size * 4; i += 4)
-                if (pixels[i]) {
-                    pixels[i + 3] = 255
-                    if (!pixels[i - 4] || !pixels[i + 4] || !pixels[i - 4 * size] || !pixels[i + 4 * size])
-                        pixels[i] = Math.round((pixels[i] * 120) / 255)
-                }
+            // Interpolate from edge to interior using the original coverage,
+            // independent of traversal order. Never spread light into a blocker.
+            pixels.fill(0)
+            for (let i = size; i < coverage.length - size; i++) {
+                if (!coverage[i]) continue
+                const neighbor = Math.min(coverage[i - 1], coverage[i + 1], coverage[i - size], coverage[i + size])
+                pixels[i * 4] = Math.round((coverage[i] * (120 + ((255 - 120) * neighbor) / 255)) / 255)
+                pixels[i * 4 + 3] = 255
+            }
             gl.activeTexture(gl.TEXTURE2)
             gl.bindTexture(gl.TEXTURE_2D, tx!.webGLTexture)
             gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
