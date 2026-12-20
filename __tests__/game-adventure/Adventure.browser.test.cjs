@@ -56,7 +56,6 @@ function watchRange(scene, hero) {
 // the Arcade step that delivered a projectile, before onHit can destroy it.
 function observe() {
     window.log = []
-    window.foes = s.enemyTeam.getChildren()
     const at = (event, data = {}) => log.push({ event, time: s.combatClock.nowMs, step: s.physicsProgress.nowMs, ...data })
     const pose = (u) => ({
         x: u.x,
@@ -217,6 +216,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
             if (draws !== 2 || s.graphicsQuality.preset !== 'low') throw Error(`Range: unexpected redraw count ${draws}`)
         })
         await wait(() => Math.abs(s.view.y + s.view.height / 2 - h.y) < 2)
+        await p.evaluate(require('./positionFoes.cjs'))
         await p.evaluate(observe)
         const shot = async (id) => {
             if (dir) await p.screenshot({ path: `${dir}/${name}-${id}.jpg` })
@@ -356,12 +356,16 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.screenshot()
         await p.keyboard.press("r")
         await wait(() => starts === 2 && s.combatClock.nowMs > 0)
+        await p.evaluate(require('./positionFoes.cjs'))
         await p.evaluate(() => {
-            // Start each opponent in finishing range; only combat can end the encounter.
+            // Resolve the surplus groups through real damage. Leave the final melee
+            // and ranged opponents for the pilot's automatic attacks at short range.
             armCleanup()
-            for (const [i, u] of s.enemyTeam.getChildren().entries()) {
+            for (const u of foes.slice(1,-1)) u.takeDamage(u.maxHealth*10,h,'true')
+            for (const [i, u] of [foes[0],foes.at(-1)].entries()) {
                 u.health = 1
-                u.teleportTo(h.x + 44 + i * 3, h.y)
+                u.teleportTo(h.x + 44 + i * 8, h.y)
+                u.frozen = true
             }
         })
         await p.mouse.move(viewport.width * 0.9, viewport.height / 2)
@@ -374,9 +378,10 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         await p.keyboard.press('Escape')
         await click(/Reiniciar encontro/)
         await wait(() => starts === 3 && s.combatClock.nowMs > 0)
+        await p.evaluate(require('./positionFoes.cjs'))
         if (name === 'Maximus') {
             await p.evaluate(() => {
-                window.skeleton = s.enemyTeam.getChildren()[0]
+                window.skeleton = foes.find(u=>u.name==='skeleton')
                 skeleton.teleportTo(h.x + 48, h.y)
                 skeleton.target = h
                 h.attackLocked = h.manaLocked = skeleton.attackLocked = true

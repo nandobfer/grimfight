@@ -10,6 +10,7 @@ export interface Interactive {
 }
 export const reach = 96
 export class AdventureInteraction {
+    visible?: (hero: Point, bounds: Rect) => boolean
     hovered?: Interactive
     near?: Interactive
     constructor(
@@ -23,6 +24,7 @@ export class AdventureInteraction {
         for (const item of this.elements) {
             if (!item.available()) continue
             const b = item.bounds
+            if (this.visible && !this.visible(hero, b)) continue
             const hover = pointer && inside(pointer, b)
             if (hover) this.hovered = item
             const at = { x: Math.max(b.x, Math.min(hero.x, b.x + b.width)), y: Math.max(b.y, Math.min(hero.y, b.y + b.height)) }

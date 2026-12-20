@@ -31,13 +31,14 @@ export class DungeonDoor {
 }
 
 export class DungeonGeometry {
+    revision = 0
     readonly walls: Rect[] = []
     readonly doors: DungeonDoor[]
     readonly interaction: AdventureInteraction
     readonly floor: Rect
     private buckets = new Map<number, Rect[]>()
     private scratch: Rect[] = []
-    constructor(map: DungeonLayout) {
+    constructor(readonly map: DungeonLayout) {
         this.floor = { x: 0, y: 0, width: map.width * tile, height: map.height * tile }
         for (let y = 0; y < map.height; y++)
             for (let x = 0; x < map.width;) {
@@ -84,6 +85,7 @@ export class DungeonGeometry {
                 if (d.open) {
                     this.walls.splice(this.walls.indexOf(d.bounds), 1)
                     this.index()
+                    this.revision++
                     release(d.bounds)
                 }
             }

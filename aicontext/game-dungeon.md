@@ -1,5 +1,9 @@
 # Planta da Aventura
 
+`DungeonEncounters` ordena salas comuns por distância navegável da entrada, distribui grupos por profundidade e escolhe combinações pelo CR das definições reais, relativo ao esqueleto. Os pontos de patrulha ficam no interior das salas. `DungeonNavigation` usa busca ortogonal e varredura do corpo entre pontos. `DungeonOccupancy` coordena a fila com os vizinhos de `CombatProximity`. A revisão de `DungeonGeometry` muda na liberação física da porta e invalida rotas e visão juntas.
+
+`DungeonVisibility` mantém as células visíveis e a descoberta acumulada fora do cache do rig. A posição real determina a visibilidade das criaturas. A cena sincroniza a apresentação depois da física; `DungeonMinimap` mantém o terreno descoberto em memória durante a tentativa. O mapa completo da pausa continua exclusivo da inspeção. Reiniciar recria a descoberta, sem gravá-la no navegador.
+
 `DungeonGenerator.generate` recebe tema, andar, tamanho e seed. Gera um grafo ortogonal conectado com ciclos, define entrada e extremidade do chefe, escava salas e passagens e valida a distância sobre as células. A busca é limitada e guarda o candidato válido mais próximo da faixa do preset. O último candidato usa uma árvore em ordem fixa. Herói e câmera não entram na geração. A formação usa um fluxo local de sorteio separado do acabamento e da topologia.
 
 `DungeonLayout` guarda centros e áreas de sala em células, portas e posições de combate em pixels. `world` converte o centro da célula. Os identificadores de sala são locais à planta. O portão é o único acesso à sala vazia do chefe. A sala anterior é reservada ao recrutamento. Loja e tesouros são reservas arquitetônicas sem interação.

@@ -23,6 +23,71 @@ import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { Explosion } from "../../src/game/fx/Explosion"
 import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
+import { generate, type Config, DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
+import { AdventureEnemySimulation } from "../../src/game/systems/Adventure/AdventureEnemySimulation"
+
+it("seleciona todas as espécies reais sem alterar a planta ou o sorteio de combate", () => {
+    const pool = MonsterRegistry.normalDefinitions(),
+        names = new Set<string>()
+    const pick = vi.spyOn(Phaser.Math.RND, "pick")
+    for (let seed = 0; seed < 25; seed++) {
+        const c: Config = { floor: 1, size: "medium", seed, theme: "dark-dungeon" }
+        const map = generate(c),
+            groups = encounters(map, c, pool)
+        expect(groups).toEqual(encounters(generate(c), c, pool))
+        const members = groups.flatMap((g) => g.members.map((u) => u.name))
+        expect(members).toContain("skeleton_archer")
+        expect(members).toContain("skeleton")
+        members.forEach((n) => names.add(n))
+    }
+    expect(pick).not.toHaveBeenCalled()
+    expect([...names].sort()).toEqual(["armored_skeleton", "skeleton", "skeleton_archer", "zombie"])
+})
+
+it("o arqueiro revalida cobertura no impacto, sem cancelar flechas já disparadas", () => {
+    const { scene, hero, e, effects } = setup("laherce")
+    const archer = MonsterRegistry.create("skeleton_archer", scene)
+    archer.refreshStats()
+    archer.setPosition(220, 100)
+    Object.assign(hero, { visible: true, active: true })
+    Object.assign(archer, { visible: true, active: true })
+    const m = new DungeonLayout(8, 4, 1)
+    m.carve(1, 1, 6, 2)
+    m.doors.push({ id: 0, gate: false, x: 128, y: 64, width: 64, height: 128 })
+    const geo = new DungeonGeometry(m),
+        group = new AdventureEnemySimulation()
+    const ctrl = new AdventureEnemy(
+        archer,
+        e,
+        hero,
+        new DungeonNavigation(geo),
+        { id: "a", name: archer.name, origin: { x: 220, y: 100 }, patrol: [], seed: 1 },
+        group,
+    )
+    archer.control = ctrl
+    archer.attacking = true
+    archer.target = hero
+    ctrl.behavior.state = "combat"
+    expect(ctrl.canCast()).toBe(false)
+    ctrl.beginAttack(hero)()
+    expect(effects.some((x) => x instanceof Arrow)).toBe(false)
+    geo.doors[0].activate()
+    geo.tick(Infinity, () => {})
+    expect(ctrl.canCast()).toBe(true)
+    ctrl.beginAttack(hero)()
+    archer.castAbility()
+    const shots = effects.filter((x) => x instanceof Arrow)
+    expect(shots).toHaveLength(2)
+    group.update(hero)
+    group.update({ x: 5000, y: 5000 })
+    ctrl.decide()
+    expect(archer.target).toBeUndefined()
+    expect(shots.every((a) => !a.lifecycle.disposed)).toBe(true)
+})
 
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
@@ -104,7 +169,14 @@ it.each(["laherce", "megumin"] as const)("%s sweeps a skipped wall on worldstep 
     const wall = vi.spyOn(shot, "onHitWall")
     walls.push({ x: 120, y: 95, width: 2, height: 10 })
     const fx = vi.spyOn(scene, "onHitFx")
-    Object.assign(shot.body, { prevFrame: { x: 100, y: 99 }, prev: { x: 110, y: 99 }, position: { x: 140, y: 99 }, width: 2, height: 2, isCircle: false })
+    Object.assign(shot.body, {
+        prevFrame: { x: 100, y: 99 },
+        prev: { x: 110, y: 99 },
+        position: { x: 140, y: 99 },
+        width: 2,
+        height: 2,
+        isCircle: false,
+    })
     expect(world.listenerCount("worldstep")).toBe(1)
     expect([shot.active, shot.x, shot.y, shot.startX, shot.startY]).toEqual([true, 100, 100, 100, 100])
     world.emit("worldstep")

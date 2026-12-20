@@ -36,7 +36,6 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
             EventBus.on("game-ready", (s) => {
                 window.s = s
                 window.h = s.playerTeam.getChildren()[0]
-                window.foes = s.enemyTeam.getChildren()
             })
         })
         await click("Jogar")
@@ -84,6 +83,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 }
             })
         })
+        await p.evaluate(require('./positionFoes.cjs'))
         await p.evaluate((isVolley)=>{
             const room=s.layout.room('chefe')
             const x=room.x*64+32,y=room.y*64+32
@@ -92,7 +92,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
                 foes[0].teleportTo(x + 24, y)
                 foes[0].frozen = true
                 h.mana = 0
-            } else for(const [i,u] of foes.entries())u.teleportTo(x+60+i*38,y+(i%2)*45)
+            } else for(const [i,u] of [foes[0],foes.at(-1)].entries())u.teleportTo(x+60+i*38,y+(i%2)*45)
         }, name === "Laherce")
         if (name === "Laherce") {
             await wait(() => s.view)

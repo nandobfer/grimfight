@@ -3,7 +3,7 @@ import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
 import { clearLine, type Obstacles } from "./AdventureGeometry"
 import { wallContact, type FlightBody } from "./AdventureFlight"
-import { reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
+import { score, selectTarget, type Aim } from "./AdventureTargeting"
 import { training, type Point, type Pilot, type Rect } from "./AdventureTypes"
 
 export function velocity(x: number, y: number, speed: number, blocked: boolean) {
@@ -105,31 +105,5 @@ export class AdventureController extends AdventureCombat {
             if (u.moving) u.animator.walk()
             else u.idle()
         }
-    }
-}
-
-export class TrainingEnemy extends AdventureCombat {
-    constructor(
-        unit: Creature,
-        encounter: AdventureEncounter,
-        walls: Obstacles,
-        private hero: Creature,
-    ) {
-        super(unit, encounter, walls)
-    }
-    protected override eligible(target: Creature) {
-        return reachable(this.unit, target, this.unit.calculateAttackRange(), this.walls)
-    }
-    override decide() {
-        const u = this.unit
-        u.target = reachable(u, this.hero, training.detection, this.walls) ? this.hero : undefined
-        if (!u.target || u.frozen || u.casting || u.health <= 0) {
-            u.stopMoving()
-            if (!u.attacking && !u.frozen && !u.casting) u.idle()
-            return
-        }
-        u.updateFacingDirection()
-        if (u.attacking || u.moveLocked) u.stopMoving()
-        u.withTargetUpdate()
     }
 }

@@ -14,7 +14,15 @@ import { classic } from "../systems/Arena/ArenaPresets"
 import { bodyExtentsOf } from "../systems/Movement/ArenaBounds"
 import { AdventureEncounter } from "../systems/Adventure/AdventureEncounter"
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
-import { AdventureController, TrainingEnemy } from "../systems/Adventure/AdventureController"
+import { AdventureController } from "../systems/Adventure/AdventureController"
+import { AdventureEnemy } from "../systems/Adventure/AdventureEnemy"
+import { AdventureEnemySimulation } from "../systems/Adventure/AdventureEnemySimulation"
+import { encounters } from "../systems/Adventure/Dungeon/DungeonEncounters"
+import { DungeonNavigation } from "../systems/Adventure/Dungeon/DungeonNavigation"
+import { DungeonVisibility } from "../systems/Adventure/Dungeon/DungeonVisibility"
+import { DungeonLighting } from "../systems/Adventure/Dungeon/DungeonLighting"
+import { DungeonFog } from "../systems/Adventure/Dungeon/DungeonFog"
+import { DungeonMinimap } from "../systems/Adventure/Dungeon/DungeonMinimap"
 import { cameraView } from "../systems/Adventure/AdventureProjection"
 import { freeSpawn } from "../systems/Adventure/AdventureGeometry"
 import { training, type Pilot, type AdventureView, type Rect } from "../systems/Adventure/AdventureTypes"
@@ -58,6 +66,12 @@ export class AdventureScene extends Game {
     private layout: DungeonLayout
     private geometry: DungeonGeometry
     private rig: DungeonRig
+    private groups: AdventureEnemySimulation[] = []
+    private nav: DungeonNavigation
+    private sight: DungeonVisibility
+    private lighting: DungeonLighting
+    private fog: DungeonFog
+    private minimap: DungeonMinimap
     private bodies = new Map<Rect, Phaser.GameObjects.GameObject>()
     constructor(
         private pilot: Pilot,
@@ -81,6 +95,9 @@ export class AdventureScene extends Game {
             margins: { left: 0, top: 0, right: 0, bottom: 0 },
         })
         this.geometry = new DungeonGeometry(map)
+        this.nav = new DungeonNavigation(this.geometry)
+        this.sight = new DungeonVisibility(this.geometry)
+        this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
         this.installCombatClock()
@@ -93,7 +110,7 @@ export class AdventureScene extends Game {
         })
         this.camera = this.cameras.main
         this.createLight()
-        this.lights.setAmbientColor(0xdad4cf)
+        this.lights.setAmbientColor(0xc5bfd0)
         this.createGraphicsQuality()
         this.rig = new DungeonRig(this, map, this.geometry)
         this.buildCover()
@@ -110,22 +127,30 @@ export class AdventureScene extends Game {
         this.spawn(hero, entry.x, entry.y)
         this.controller = new AdventureController(hero, this.encounter, this.geometry)
         hero.control = this.controller
-        for (const [index, [name, x, y]] of map.formation.entries()) {
-            const enemy = MonsterRegistry.create(name, this)
-            enemy.id = this.encounter.id + ":enemy:" + index
-            this.enemyTeam.add(enemy)
-            this.spawn(enemy, x, y)
-            enemy.control = new TrainingEnemy(enemy, this.encounter, this.geometry, hero)
+        for (const plan of encounters(map, this.settings, MonsterRegistry.normalDefinitions())) {
+            const group = new AdventureEnemySimulation()
+            this.groups.push(group)
+            for (const member of plan.members) {
+                const enemy = MonsterRegistry.create(member.name, this)
+                enemy.id = this.encounter.id + ":enemy:" + member.id
+                this.enemyTeam.add(enemy)
+                this.spawn(enemy, member.origin.x, member.origin.y)
+                enemy.disableInteractive()
+                enemy.control = new AdventureEnemy(enemy, this.encounter, hero, this.nav, member, group)
+            }
         }
+        this.lighting = new DungeonLighting(this)
+        this.fog = new DungeonFog(this, this.sight, this.rig)
+        this.minimap = new DungeonMinimap(this, this.sight)
         this.marker = this.add.graphics().setDepth(-0.1)
         this.rangeRing = this.add.graphics().setDepth(rangeStyle.depth)
         this.drawnRange = undefined
         this.controls = new AdventureInput(this.game.canvas, this.encounter, this.toggle, this.restart)
-        this.syncIndicators()
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = "fighting"
         this.events.emit("gamestate", this.state)
         this.sample()
+        this.syncIndicators()
         this.events.on("preupdate", this.sample)
         this.events.once("shutdown", this.cleanup)
         this.events.once("destroy", this.cleanup)
@@ -213,14 +238,32 @@ export class AdventureScene extends Game {
             this.bodies.get(r)?.destroy()
             this.bodies.delete(r)
         })
+        for (const group of this.groups) group.update(this.hero)
         this.geometry.interaction.resolve(this.hero, this.controls.cursor, this.encounter.command?.interaction)
         this.rig.update(frame, this.hero)
         this.controller.prepare(frame, this.pilot)
     }
 
+    private reveal() {
+        this.sight.update(this.hero)
+        for (const u of this.enemyTeam.getChildren()) {
+            const visible = this.sight.sees(this.hero, u)
+            if (u.visible !== visible) {
+                u.setVisible(visible)
+                u.hud?.setVisible(visible && u.active)
+            }
+        }
+        for (const shot of this.projectiles.getChildren())
+            if (shot instanceof Phaser.GameObjects.Sprite && shot.active) shot.setVisible(this.sight.sees(this.hero, shot))
+    }
+
     // Arcade commits the sprite position in postupdate. The effective range
     // already includes any character scaling, so the ring stays at world scale.
     private syncIndicators = () => {
+        this.reveal()
+        this.lighting.sync(this.hero)
+        if (this.view) this.fog.sync(this.view, this.hero)
+        this.minimap.sync(this.hero, this.encounter.phase === "playing")
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
@@ -243,7 +286,7 @@ export class AdventureScene extends Game {
             cmd = this.encounter.command,
             p = this.controls.cursor
         const g = this.marker.clear()
-        if (t?.active && t.health > 0) g.lineStyle(2, 0xff7642).strokeEllipse(t.x, t.y + 10, 48, 19)
+        if (t?.active && t.visible && t.health > 0) g.lineStyle(2, 0xff7642).strokeEllipse(t.x, t.y + 10, 48, 19)
         if (p && cmd && (cmd.aimX || cmd.aimY)) {
             g.lineStyle(2, 0xffda88, 0.95).lineBetween(
                 u.x + cmd.aimX * 23,
@@ -322,6 +365,11 @@ export class AdventureScene extends Game {
         this.state = "idle"
         clearDamagePool(this)
         this.controls.dispose()
+        this.groups.length = 0
+        this.lighting.dispose()
+        this.fog.dispose()
+        this.minimap.dispose()
+        this.marker.destroy()
         this.rig.dispose()
         this.bodies.clear()
         EventBus.off("dungeon-apply", this.applySettings)

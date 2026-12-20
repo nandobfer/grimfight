@@ -40,7 +40,7 @@ test("Porta real: mira, passo físico, rajada, passagem e retorno", async (t) =>
         s.graphicsQuality.setPreset("low")
         window.d = s.geometry.doors.find((d) => d.bounds.width === 64 && !d.bounds.gate)
         const { x, y } = d.bounds
-        window.enemy = s.enemyTeam.getChildren()[0]
+        window.enemy = s.enemyTeam.getChildren().find(u=>u.name==='skeleton')
         enemy.teleportTo(x + 160, y + 64)
         for (const u of s.enemyTeam.getChildren()) u.frozen = true
         h.teleportTo(x - 80, y + 64)
@@ -54,7 +54,7 @@ test("Porta real: mira, passo físico, rajada, passagem e retorno", async (t) =>
     await p.keyboard.down("d")
     await p.waitForFunction(() => h.body.right >= d.bounds.x - 1)
     await p.keyboard.up("d")
-    assert.ok(await p.evaluate(() => !h.target && !enemy.target && !h.control.clearLine(h, enemy)))
+    assert.ok(await p.evaluate(() => !enemy.visible && !enemy.hud.healthBar.elements.some(o=>o.visible) && !h.target && !enemy.target && !h.control.clearLine(h, enemy)))
     await p.evaluate(async () => {
         const { Arrow } = await import("/src/game/objects/Projectile/Arrow.ts")
         window.shots = [-0.18, 0, 0.18].map((angle) => new Arrow(s, h.x - 50, h.y, h).fireAtAngle(angle, h.x - 50, h.y))

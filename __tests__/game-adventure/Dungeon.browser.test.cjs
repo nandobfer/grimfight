@@ -35,6 +35,15 @@ for (const size of ["Pequena", "Média", "Grande"])
         await p.getByLabel("Seed", { exact: true }).fill("42")
         await click(/Iniciar aventura/i)
         await p.waitForFunction(() => window.s?.view)
+        const initial = () => p.evaluate(() => ({
+            spawns: s.enemyTeam.getChildren().map(u=>[u.control.spawn.id,u.name,u.x,u.y]),
+            explored:s.sight.explored.join(''),
+            textures:s.textures.getTextureKeys().filter(k=>k.startsWith('adventure-')).sort(),
+            listeners:s.events.listeners('postupdate').filter(fn=>fn===s.syncIndicators).length,
+            lights:s.lights.lights.length,
+            objects:s.children.list.length,
+        }))
+        const originalState=await initial()
         const shot = async (name) => {
             if (dir) await p.screenshot({ path: `${dir}/${size}-${name}.jpg` })
         }
@@ -157,6 +166,10 @@ for (const size of ["Pequena", "Média", "Grande"])
         assert.ok(count >= 2)
         assert.ok(await p.evaluate(()=>peak<=16&&s.textures.getTextureKeys().filter(k=>k.startsWith('dungeon:')).length===s.rig.chunks.size*2))
         await shot("chefe")
+        assert.ok(await p.evaluate(()=>{
+            const m=s.layout,r=m.room('entrada'),key=r.y*m.width+r.x
+            return s.sight.explored[key] && !s.sight.visible[key] && !s.rig.chunks.has(`dungeon:${Math.floor(r.x/8)}:${Math.floor(r.y/8)}`)
+        }))
         const cells = () => p.evaluate(() => s.layout.cells.join(""))
         const original = await cells()
         for (const n of [2, 3]) {
@@ -166,6 +179,11 @@ for (const size of ["Pequena", "Média", "Grande"])
             await click("Aplicar seed")
             await p.waitForFunction((n) => s.attempt === n && s.view, n)
             assert.equal(original === (await cells()), n === 2)
+            if(n===2){
+                const reset=await initial()
+                assert.deepEqual(reset,originalState)
+                t.diagnostic(JSON.stringify({...reset,explored:undefined,spawns:reset.spawns.length}))
+            }
             assert.ok(await p.evaluate(() => s.geometry.doors.every((d) => d.available())))
             assert.ok(await p.evaluate(()=>s.textures.getTextureKeys().filter(k=>k.startsWith('dungeon:')).length===s.rig.chunks.size*2))
         }
