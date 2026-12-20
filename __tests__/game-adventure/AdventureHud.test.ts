@@ -24,6 +24,7 @@ it("formats current and maximum independently of shield, including changed caps"
 })
 
 it.each([
+    [320, 447],
     [320, 568],
     [390, 540],
     [390, 844],
@@ -48,6 +49,13 @@ it.each([
                 occupied.push(r)
             }
         }
+})
+
+it("leaves space for active traits above the movement control with a full party", () => {
+    const layout = hudLayout(390, 568, false)
+    const group = partyLayout(layout, 5, 3)
+    expect(group.box(4).y + group.box(4).height).toBeLessThan(group.next)
+    expect(group.next + 3 * 25 + 32).toBeLessThanOrEqual(layout.move.y)
 })
 
 it("reserves map shortcuts exclusively during play and restores the upper layer", () => {

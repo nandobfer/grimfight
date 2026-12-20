@@ -1,4 +1,5 @@
 import { rect, type inventoryLayout } from "./Economy/AdventureInventoryLayout"
+const compactStep = 39
 export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnType<typeof inventoryLayout>, shop = false) {
     const tiny = w < 620,
         narrow = w < 940,
@@ -7,14 +8,15 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     const top = narrow || bag ? 50 : 8
     const left = bag && !stacked ? (shop ? bag.shopBox.x : bag.bag.x) : battle && tiny && !bag ? w - 82 : w
     const split = battle && (tiny || (!!bag && left < 620))
-    // A lateral inspector needs the portrait row directly below the hero, beside the boss.
-    const column = split && left < 245 && !(bag?.compactBattle && bag.side)
+    const pad = Math.min(138, h * 0.28, w * 0.27),
+        edge = Math.min(26, h * 0.04)
+    // Stack the boss only when the full party still fits between it and the touch controls.
+    const roomBelowBoss = h - edge - pad - (top + 76 + 4 + 116 + 4)
+    const column = split && left < 245 && (bag ? !(bag.compactBattle && bag.side) : roomBelowBoss >= 5 * compactStep)
     const heroWidth = Math.min(narrow || bag ? 205 : 285, (split && !column ? left * 0.47 : left) - 14)
     const hero = shop && left < 150 ? rect(7, 4, Math.min(205, w - 208), 44) : rect(7, top, heroWidth, bag ? 56 : short || narrow ? 76 : 92)
     const bossWidth = split ? (column ? left - 12 : left - heroWidth - 21) : Math.min(350, w - 2 * (heroWidth + 24))
     const boss = rect(split ? (column ? 6 : heroWidth + 14) : (w - bossWidth) / 2, top + (column ? hero.height + 4 : 0), bossWidth, column ? 116 : stacked ? 56 : 82)
-    const pad = Math.min(138, h * 0.28, w * 0.27),
-        edge = Math.min(26, h * 0.04)
     const mapRoom = column ? w - (boss.x + boss.width) - 18 : w
     const mapScale = Math.min(1, h / 700, w / 620, (h - pad - edge - 140) / 150, mapRoom / 180)
     const map = rect(w - 12 - 180 * mapScale, 138, 180 * mapScale, 150 * mapScale)
@@ -22,16 +24,19 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     return { w, h, hero, boss, map, modal, battle, bag, move: rect(edge, h - edge - pad, pad, pad), aim: rect(w - edge - pad, h - edge - pad, pad, pad) }
 }
 
-export function partyLayout({ hero, boss, battle, bag, map, move, w, h }: ReturnType<typeof hudLayout>, count: number) {
+export function partyLayout({ hero, boss, battle, bag, map, move, w, h }: ReturnType<typeof hudLayout>, count: number, activeTraits = 0) {
     const besideBoss = battle && bag?.side && boss.y === hero.y
     const top = Math.max(hero.y + hero.height, battle && !besideBoss ? boss.y + boss.height : 0) + 4
     const inspector = bag?.side && bag.info.x < 260
     const bottom = bag ? (bag.stacked ? bag.bag.y : inspector ? bag.info.y : h) : move.y
     const right = besideBoss ? boss.x : !bag ? map.x : bag.stacked ? w : bag.side && !inspector ? bag.info.x : bag.bag.x
     const available = right - hero.x - (bag ? 1 : 4)
-    const detailed = !bag && w >= 620 && top + count * 75 <= bottom
-    const step = detailed ? 75 : !bag && top + count * 54 <= bottom ? 54 : bag && available < 125 ? 48 : 39
-    const rows = Math.max(1, Math.floor((bottom - top) / step))
+    // Reserve trait rows and the debug button without forcing the bars into narrower columns.
+    const reserve = !bag && activeTraits ? activeTraits * 25 + 32 : 0
+    const space = bottom - top
+    const detailed = !bag && w >= 620 && count * 75 + reserve <= space
+    const step = detailed ? 75 : !bag && count * 54 + reserve <= space ? 54 : bag && available < 125 ? 48 : compactStep
+    const rows = Math.max(1, Math.floor(space / step))
     // The lateral inspector can leave only one row. Use free space before the counters for overflow.
     const overflow = bag ? Math.max(0, count - rows * Math.max(1, Math.floor(available / 113))) : 0
     const columns = Math.max(1, Math.ceil((count - overflow) / rows))

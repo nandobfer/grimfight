@@ -68,6 +68,17 @@ test("Recursos individuais, escudo, cura e grupo completo por toque", async (t) 
         await p.setViewportSize({ width, height })
         await wait(p, ([w, h]) => s.adventureHud.layout.w === w && s.adventureHud.layout.h === h, [width, height])
         await shot(p, `group-${width}-${height}`)
+        if (width === 390 && height === 568) {
+            const traits = await p.evaluate(() => {
+                const { zones } = s.adventureHud.panel
+                const obstacles = zones.filter(z => ["member", "move", "aim", "map", "interact"].includes(z.name))
+                return s.formation.view.traits.filter(t => t.stage).map(t => {
+                    const r = zones.find(z => z.name === "trait:" + t.name)
+                    return !!r && obstacles.every(b => r.x+r.width <= b.x || b.x+b.width <= r.x || r.y+r.height <= b.y || b.y+b.height <= r.y)
+                })
+            })
+            assert.ok(traits.length > 0 && traits.every(Boolean), JSON.stringify(traits))
+        }
         const cards = await p.evaluate(() => {
             const { zones, texts } = s.adventureHud.panel
             return s.formation.view.rows.map((row) => {

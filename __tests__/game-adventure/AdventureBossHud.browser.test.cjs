@@ -3,6 +3,33 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
+test("320 × 447: barras legíveis dos cinco aliados contra o Rei Esqueleto", async (t) => {
+    process.env.EXPEDITION_PREVIEW = "1"
+    const [p] = await party(t, "touch-boss-group")
+    await p.evaluate(() => s.formation.configure("fill"))
+    await wait(p, () => s.formation.view.rows.length === 6)
+    await click(p, /Antessala/i)
+    await wait(p, () => s.geometry.interaction.near?.bounds.gate)
+    await p.keyboard.press("e")
+    await click(p, /^Enfrentar$/i)
+    await p.setViewportSize({ width: 320, height: 447 })
+    await wait(p, () => s.adventureHud.layout.w === 320 && s.adventureHud.layout.battle)
+    await shot(p, "boss-group-320-447")
+    const cards = await p.evaluate(() => {
+        const { zones, texts } = s.adventureHud.panel
+        return zones.filter(z => z.name.startsWith("party:")).map(r => {
+            const row = s.formation.view.rows.find(a => a.id === r.ally)
+            const bars = texts.filter(t => t.visible && t.text.endsWith("%)") && t.x >= r.x && t.x < r.x+r.width && t.y >= r.y && t.y < r.y+r.height)
+            return { expected: row.passive ? 1 : 2, bars: bars.map(t => ({ text: t.text, size: parseFloat(t.style.fontSize) * t.scaleX })) }
+        })
+    })
+    assert.equal(cards.length, 5)
+    for (const { bars, expected } of cards) {
+        assert.equal(bars.length, expected)
+        for (const bar of bars) assert.ok(bar.size >= 10, JSON.stringify(bar))
+    }
+})
+
 test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, "touch-boss")

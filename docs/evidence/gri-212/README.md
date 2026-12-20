@@ -9,6 +9,8 @@ Na [gravação da prévia](touch-resources.webm), o grupo tem dois Arthas com HP
 - Paisagem: [844×390](group-844-390.png), [568×320](group-568-320.png), [524×320](group-524-320.png).
 - Rei Esqueleto: [combate](boss-mobile.png), [mochila](boss-inventory.png), [área segura](boss-safe-area.png), [equipamento em retrato](boss-gear-safe-area.png) e [em paisagem](boss-gear-landscape.png).
 
+Na [luta com grupo completo em 320×447](boss-group-320-447.png), os cinco aliados ficam em uma coluna. O teste `AdventureBossHud` mede o tamanho efetivo da fonte de cada barra após a escala e exige pelo menos 10 px. Na [exploração em 390×568](group-390-568.png), Attacker, Colossi e Noble aparecem abaixo do grupo, acima do controle de movimento. `AdventureHudResources` verifica a presença e os limites de cada sinergia ativa.
+
 ## Reprodução
 
 Com o Chromium e o FFmpeg do Playwright disponíveis, inicie `pnpm dev-nolog --host 127.0.0.1 --port 18212` e execute em outro terminal:

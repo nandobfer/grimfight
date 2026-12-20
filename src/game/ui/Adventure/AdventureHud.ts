@@ -322,7 +322,8 @@ export class AdventureHud {
         const allies = party?.rows.filter((a) => a.human ? a !== local : !humansOnly) ?? [],
             room = this.touch ? move.y : h
         if (!d.panel || d.panel === "bag") {
-            const group = partyLayout(this.layout, allies.length)
+            const activeTraits = party?.traits.reduce((n, t) => n + (t.stage ? 1 : 0), 0) ?? 0
+            const group = partyLayout(this.layout, allies.length, activeTraits)
             allies.forEach((a, i) => {
                 const box = group.box(i), compact = box.height < 50, detailed = box.height >= 70
                 const stacked = compact && box.height >= 45
