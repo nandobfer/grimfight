@@ -17,6 +17,30 @@ export const gold = "#ffda88",
     muted = "#c4ac8a"
 export const descriptionLines = (key: string) => describe(key).descriptionLines.flatMap((line) => line.match(/.{1,36}(?:\s|$)|\S+/g) ?? [])
 
+// Canvas renderers ignore tints, so fallen portraits use a luminance copy created once per texture.
+export function greyTexture(scene: Phaser.Scene, key: string) {
+    const grey = key + "-grey"
+    if (scene.textures.exists(grey)) return grey
+    const source = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement
+    const canvas = scene.textures.createCanvas(grey, source.width, source.height)
+    if (!canvas) return key
+    const ctx = canvas.context
+    ctx.drawImage(source, 0, 0)
+    try {
+        const image = ctx.getImageData(0, 0, source.width, source.height),
+            data = image.data
+        for (let i = 0; i < data.length; i += 4) {
+            const l = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]
+            data[i] = data[i + 1] = data[i + 2] = l * 0.7
+        }
+        ctx.putImageData(image, 0, 0)
+    } catch {
+        // A tainted source keeps its colours; the caller still dims the portrait.
+    }
+    canvas.refresh()
+    return grey
+}
+
 // Keep display objects stable across selections, wallet snapshots and pointer moves.
 export class AdventurePanel {
     readonly root: Phaser.GameObjects.Container
@@ -71,18 +95,20 @@ export class AdventurePanel {
         t.setText(value)
             .setOrigin(center ? 0.5 : 0, 0.5)
             .setPosition(Math.round(x), Math.round(y))
+            .setAlpha(1)
             .setVisible(true)
         t.setScale(Math.min(1, max / Math.max(1, t.width)))
         return t
     }
-    icon(key: string, x: number, y: number, size = 36, prefix = "item-") {
+    icon(key: string, x: number, y: number, size = 36, prefix = "item-", grey = false) {
         const i = this.iconIndex++
+        const texture = grey ? greyTexture(this.scene, prefix + key) : prefix + key
         let o = this.icons[i]
         if (!o) {
-            o = this.icons[i] = this.scene.add.image(x, y, prefix + key)
+            o = this.icons[i] = this.scene.add.image(x, y, texture)
             this.root.add(o)
         }
-        if (o.texture.key !== prefix + key) o.setTexture(prefix + key)
+        if (o.texture.key !== texture) o.setTexture(texture)
         return o.clearTint().setPosition(x, y).setAlpha(1).setVisible(true).setDisplaySize(size, size)
     }
     portrait(id: string, name: string, r: Rect, active: boolean, tap: () => void) {
@@ -99,13 +125,13 @@ export class AdventurePanel {
         if (active) this.outline(r)
         this.zone("ally:" + id, r, tap).ally = id
     }
-    coin(x: number, y: number) {
+    coin(x: number, y: number, size = 18) {
         const i = this.coinIndex++
         if (!this.coins[i]) {
-            this.coins[i] = goldCoin(this.scene, x, y).setDisplaySize(18, 18)
+            this.coins[i] = goldCoin(this.scene, x, y)
             this.root.add(this.coins[i])
         }
-        this.coins[i].setVisible(true).setPosition(x, y)
+        this.coins[i].setVisible(true).setPosition(x, y).setDisplaySize(size, size)
     }
     slot(name: string, r: Rect, item: Copy | undefined, selected: boolean, tap: () => void, linked = false) {
         slotFrame(this.g, r, !!item)

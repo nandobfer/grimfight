@@ -54,3 +54,9 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
 export function abilityState(d: Details, mana: number, max: number) {
     return d.passive ? "Passiva" : d.active ? "Ativa" : mana >= max ? "Pronta" : "Carregando"
 }
+// Ring around the hero portrait: partial while charging, full when ready or active, absent for passives.
+export function abilityRing(d: Pick<Details, "passive" | "active">, mana: number, max: number) {
+    const state = abilityState(d as Details, mana, max)
+    const progress = state === "Passiva" ? 0 : state === "Carregando" ? Math.min(1, Math.max(0, mana / Math.max(1, max))) : 1
+    return { state, progress }
+}

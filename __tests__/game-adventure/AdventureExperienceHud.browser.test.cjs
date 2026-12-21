@@ -18,12 +18,12 @@ test("barra renderizada, evolução na ficha e checkpoint após falha", async (t
     await wait(p, () => ec.formation.total > 0)
     const bar = await p.evaluate(async () => {
         const { requirement } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
-        const r = s.adventureHud.layout.hero,
-            small = r.height < 80,
-            tight = r.width < 155,
-            inset = tight ? 4 : (small ? 38 : 58) + 10,
-            row = Math.floor(r.height - (r.height >= 76 ? 7 : 5) + (r.height >= 76 ? 2 : 1))
-        const expected = ((r.width - inset - 5) * ec.formation.xp) / requirement(h.level)
+        const { heroParts } = await import("/src/game/systems/Adventure/AdventureHudLayout.ts")
+        const l = s.adventureHud.layout,
+            r = l.hero,
+            xp = heroParts(r, l.s).xp,
+            row = Math.floor(xp.y - r.y + xp.height / 2)
+        const expected = (xp.width * ec.formation.xp) / requirement(h.level)
         return new Promise((resolve) =>
             s.game.events.once("postrender", () => {
                 const canvas = s.game.canvas,

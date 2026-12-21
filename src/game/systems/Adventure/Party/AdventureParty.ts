@@ -22,6 +22,7 @@ import { chooseLeader } from "./AdventureCompanionBehavior"
 import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, type Companion } from "./AdventureRecruitment"
 import { memberships, rebuild, composition, synergies } from "./AdventureTraits"
 import { passiveAbility } from "../AdventureCharacterPresentation"
+import { fallenState } from "../AdventureHudPresentation"
 import {initialStance} from '../Heroes/AdventureA10'
 
 import { AdventureExperience, companionLevel, entryProgress, validExperience, type Experience } from '../Expedition/AdventureExperience'
@@ -385,7 +386,7 @@ export class AdventureParty {
                 mana: Math.floor(u.getCurrentResourceValue()),
                 capacity: u.getCurrentResourceMax(),
                 passive: passiveAbility(u),
-                state: u.active ? state : "Caído",
+                state: u.active ? state : fallenState,
             })
         for (const p of people) add(p.unit, true, online(p) ? "Humano" : "Desconectado")
         for (const { unit: u, ai, owner } of this.npc.values()) {

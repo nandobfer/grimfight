@@ -70,19 +70,35 @@ test("Recursos individuais, escudo, cura e grupo completo por toque", async (t) 
         await shot(p, `group-${width}-${height}`)
         if (width === 390 && height === 540) await zone(p, "debug").waitFor()
         {
-            const traits = await p.evaluate(() => {
+            const pill = await p.evaluate(() => {
                 const { zones } = s.adventureHud.panel
-                if (zones.some(z=>z.name==='move'||z.name==='aim')) return []
-                const obstacles = zones.filter(z => ["member", "map", "interact", "hero", "debug", "menu", "chest"].includes(z.name))
-                return s.formation.view.traits.filter(t => t.stage).map(t => {
-                    const r = zones.find(z => z.name === "trait:" + t.name)
-                    if (!r || r.x < 0 || r.y < 0 || r.x+r.width > s.scale.width || r.y+r.height > s.scale.height) return false
-                    const clear = obstacles.every(b => r.x+r.width <= b.x || b.x+b.width <= r.x || r.y+r.height <= b.y || b.y+b.height <= r.y)
-                    obstacles.push(r)
-                    return clear
-                })
+                const obstacles = [...zones.filter(z => ["member", "map", "interact", "hero", "debug", "menu", "floor", "lives", "gold"].includes(z.name)), ...s.inventoryHud.zones]
+                const r = zones.find(z => z.name === "traits")
+                const clear = !!r && obstacles.every(b => r.x+r.width <= b.x || b.x+b.width <= r.x || r.y+r.height <= b.y || b.y+b.height <= r.y)
+                const inside = !!r && r.x >= 0 && r.y >= 0 && r.x+r.width <= s.scale.width && r.y+r.height <= s.scale.height
+                const active = s.formation.view.traits.filter(t => t.stage).length
+                const label = s.adventureHud.panel.texts.some(t => t.visible && t.text === `Traits · ${active}`)
+                return { clear, inside, label, active, list: zones.some(z => z.name.startsWith("trait:")), hint: r?.hint }
             })
-            assert.ok(traits.length > 0 && traits.every(Boolean), `${width}x${height}: ${JSON.stringify(traits)}`)
+            assert.ok(pill.clear && pill.inside && pill.label && pill.active > 0 && !pill.list, `${width}x${height}: ${JSON.stringify(pill)}`)
+            if ((width === 390 && height === 568) || width === 1366) {
+                const select = () => (width === 1366 ? zone(p, "traits").click() : zone(p, "traits").tap())
+                await select()
+                await wait(p, () => s.adventureHud.zones.some(z => z.name === "traits-panel"))
+                await shot(p, `traits-${width}-${height}`)
+                const list = await p.evaluate(() => {
+                    const { zones, texts } = s.adventureHud.panel
+                    const panel = zones.find(z => z.name === "traits-panel")
+                    const rows = zones.filter(z => z.name.startsWith("trait:"))
+                    const shown = texts.filter(t => t.visible).map(t => t.text)
+                    const first = s.formation.view.traits.find(t => t.name === rows[0]?.name.slice(6))
+                    const inside = rows.every(r => r.x >= panel.x && r.y >= panel.y && r.x + r.width <= panel.x + panel.width && r.y + r.height <= panel.y + panel.height)
+                    return { rows: rows.length, inside, effect: !!first && shown.join(" ").replace(/\s+/g, " ").includes(first.effect.split(" ").slice(0, 3).join(" ")) }
+                })
+                assert.ok(list.rows > 0 && list.inside && list.effect, JSON.stringify(list))
+                await select()
+                await wait(p, () => !s.adventureHud.zones.some(z => z.name === "traits-panel" || z.name.startsWith("trait:")))
+            }
         }
         const cards = await p.evaluate(() => {
             const { zones, texts } = s.adventureHud.panel
@@ -112,4 +128,26 @@ test("Recursos individuais, escudo, cura e grupo completo por toque", async (t) 
             assert.ok(card.fits, `${width} ${JSON.stringify(card)}`)
         }
     }
+    await p.setViewportSize({ width: 390, height: 844 })
+    await p.evaluate(() => {
+        const u = s.formation.npc.get(2).unit
+        window.fallenId = u.id
+        u.takeDamage(u.health + u.shield + 1e6, s.enemyTeam.getChildren()[0], "true")
+    })
+    await wait(p, () => s.formation.view.rows.find(r => r.id === fallenId)?.state === "Caído")
+    await shot(p, "fallen-390-844")
+    const down = await p.evaluate(() => {
+        const { zones, texts } = s.adventureHud.panel
+        const r = zones.find(z => z.ally === fallenId && z.name.startsWith("party:"))
+        const within = o => o.visible && o.x >= r.x && o.x <= r.x + r.width && o.y >= r.y && o.y <= r.y + r.height
+        const row = s.formation.view.rows.find(a => a.id === fallenId)
+        return {
+            texts: texts.filter(within).map(t => t.text),
+            expected: `0/${row.max} (0%)`,
+            grey: s.adventureHud.panel.icons.filter(within).map(i => i.texture.key),
+        }
+    })
+    assert.ok(down.texts.includes(down.expected), JSON.stringify(down))
+    assert.ok(down.texts.every(t => t.endsWith("%)")), JSON.stringify(down))
+    assert.ok(down.grey.length === 1 && down.grey[0].endsWith("-grey"), JSON.stringify(down))
 })

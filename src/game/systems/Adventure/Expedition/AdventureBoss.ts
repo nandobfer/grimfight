@@ -99,7 +99,7 @@ export class AdventureBoss extends AdventureCombat {
             return
         }
         this.reroute -= delta
-        if (u.health < u.maxHealth / 2 && !this.enraged) {
+        if (u.health < u.maxHealth * bossBalance.enrage && !this.enraged) {
             this.enraged = true
             u.setTint(0x72faff)
         }

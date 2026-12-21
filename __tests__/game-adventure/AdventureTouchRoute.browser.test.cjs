@@ -8,11 +8,16 @@ test("contextual chest, loot, shop, recruit, gate and stairs", async (t) => {
     const [p] = await party(t, "touch-context")
     await p.setViewportSize({ width: 844, height: 390 })
     const { tap, send, pause } = await controls(p)
+    // The DOM preview panel sits in the bottom-right corner, where the action anchors beside the aim pad.
+    const overlay = (visibility) =>
+        p.evaluate((v) => document.querySelectorAll(".MuiPaper-root").forEach((e) => (e.style.visibility = v)), visibility)
     const action = async (verb) => {
         await wait(p, (v) => s.adventureHud.zones.some((z) => z.target?.verb === v), verb)
         assert.equal(await zone(p, "interact").innerText(), verb)
         await pause()
+        await overlay("hidden")
         await tap()
+        await overlay("")
     }
     await p.evaluate(() => {
         for (const e of s.enemyTeam.getChildren()) e.frozen = true

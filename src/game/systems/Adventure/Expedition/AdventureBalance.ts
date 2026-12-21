@@ -26,7 +26,8 @@ export type BossAttack = {
     | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; layout?: 'grid'|'fan'; wide?: boolean }
 )
 
-export const bossBalance = { size: 1.6, interval: 935, furiousInterval: 560, fury: 1.15 }
+// `enrage` is the health share below which the boss enters its second phase.
+export const bossBalance = { size: 1.6, interval: 935, furiousInterval: 560, fury: 1.15, enrage: 0.5 }
 
 export const royalStrikes = [
     { name: "Golpe real", shape: "circles", centers: "origin", radius: 97, duration: 680, approach: 92, animation: "attacking1",

@@ -30,14 +30,14 @@ const explanations: Record<string, string> = {
     maxHealth: "Capacidade de vida sem escudo",
     maxMana: "Mana necessária para ativar a habilidade",
 }
-export function meter(p: AdventurePanel, r: Rect, n: number, max: number, extra = 0, color = 0x359568) {
+export function meter(p: AdventurePanel, r: Rect, n: number, max: number, extra = 0, color = 0x359568, alpha = 1) {
     const ratio = r.width / Math.max(1, max, n + extra)
     p.g
-        .fillStyle(0x080811)
+        .fillStyle(0x080811, alpha)
         .fillRect(r.x, r.y, r.width, r.height)
-        .fillStyle(color)
+        .fillStyle(color, alpha)
         .fillRect(r.x, r.y, ratio * n, r.height)
-    if (extra) p.g.fillStyle(0xeac677).fillRect(r.x + ratio * n, r.y, ratio * extra, r.height)
+    if (extra) p.g.fillStyle(0xeac677, alpha).fillRect(r.x + ratio * n, r.y, ratio * extra, r.height)
 }
 export class AdventureCharacterSheet extends AdventurePanel {
     page = 0
