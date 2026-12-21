@@ -15,6 +15,15 @@ As seis classes estendem `DungeonMonster`/`DungeonBoss` (o Rei Esqueleto replica
 - Teia: círculo na posição do alvo no anúncio, dano e teia por `bind`.
 - Chefes: `TowerBossPattern` executa os quatro golpes do padrão original em ordem, um por barra de mana, recomeçando a cada rodada; golpes impossíveis de posicionar são pulados antes do gasto. `TowerStrikePlacement` adapta cones, círculos direcionados, faixas paralelas/radiais e investidas ao tabuleiro real; `TowerMonsterBalance` guarda a mana efetiva, os avisos e a parcela do fator de dano da Torre, sem alterar a Aventura. O tema visual (`fx-boss-*`) vem da espécie.
 
+### Monstro ou chefe novo da Aventura
+
+Regra do dono (21/12/2026): toda espécie nova criada para a Aventura, comum ou chefe, entra também na Torre Infinita na mesma entrega, nunca só na Aventura. Lista de conferência:
+
+- A classe estende `DungeonMonster` (comum) ou `DungeonBoss` (chefe) e é registrada no `MonsterRegistry` com papel na Torre: `register(nome, classe, false, "common")` para entrar em `encounterDefinitions()` ou `register(nome, classe, false, "boss")` para entrar só nos andares de chefe por `bossDefinitions()`. Chefes declaram `Monster.maxScale`. Nunca registrar sem papel na Torre. O `LEGACY_ENCOUNTER_CATALOG` continua só com o catálogo original.
+- A habilidade é uma implementação só, com a mesma geometria, o mesmo dano e efeito e o mesmo visual nos dois modos. O dano passa por `applyStrikeImpact`, e na Torre o golpe é anunciado por `TowerMonsterAbility`/`TowerBossPattern`, posicionado por `TowerStrikePlacement` e balanceado em `TowerMonsterBalance`. Diferenças de gatilho ou de balanceamento entre os modos ficam explícitas e documentadas aqui.
+- O atlas do rig, o tema visual `fx-boss-*` (chefes) e a pré-carga por `towerDefinitions()` valem para a Torre.
+- Os testes cobrem a espécie na Torre (planejamento do encontro e aviso/impacto da habilidade), além dos testes da Aventura.
+
 ## Congelamento
 
 A divisão passiva de Slime preserva o congelamento do original. O gelo cancela a investida do Skeleton Assassin antes do golpe de chegada, interrompe o canal de Life Drain e descarta disparos de Demonic e Skeleton Cryomancer que ainda aguardavam lançamento. Os projéteis em voo continuam ativos.
