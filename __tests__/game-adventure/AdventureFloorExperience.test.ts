@@ -28,6 +28,7 @@ import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/Dung
 
 import {dungeons} from '../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry'
 import {validate} from '../../src/game/systems/Adventure/Expedition/AdventurePersistence'
+import { legacyBossPlan } from '../../src/game/systems/Adventure/Expedition/AdventureBossPlan'
 import {patterns} from '../../src/game/systems/Adventure/Expedition/SanctuaryAttacks'
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
 
@@ -88,6 +89,8 @@ it.each(['dark-dungeon','forgotten-forest','frozen-cathedral'] as const)("%s: o 
     const flow = {
         phase: "explore",
         ruler: king,
+        plan: legacyBossPlan(theme),
+        group: { extras: () => [], lineageState: () => undefined, minionState: () => undefined },
         snapshot: () => ({ phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } }),
     }
     const authority = { players: new Map(), snapshot: () => economy.snapshot(), loot: { catalog } }

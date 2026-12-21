@@ -4,16 +4,19 @@ const { party, wait, shot, click } = require("./economyBrowser.cjs")
 process.env.EXPEDITION_PREVIEW = "1"
 process.env.DUNGEON_SIZE = "Pequena"
 const coop = !!process.env.LOCAL_SIGNAL
-for (const [theme, label, boss] of [
-    ["frozen-cathedral", "Catedral Congelada", "glacial_guardian"],
-    ["forgotten-forest", "Floresta Esquecida", "ancient_ent"],
+for (const [theme, label] of [
+    ["frozen-cathedral", "Catedral Congelada"],
+    ["forgotten-forest", "Floresta Esquecida"],
 ]) {
     test(label, async (t) => {
         process.env.DUNGEON_THEME = label
         const id = theme + (coop ? "-dupla" : "-solo")
         const pages = await party(t, id, coop, "Maximus"),
             p = pages[0]
-        for (const page of pages) assert.deepEqual(await page.evaluate(() => [s.settings.theme, s.expedition.ruler.name]), [theme, boss])
+        // Every participant materializes the host's procedural boss.
+        const boss = await p.evaluate(() => s.expedition.plan)
+        for (const page of pages)
+            assert.deepEqual(await page.evaluate(() => [s.settings.theme, s.expedition.ruler.name, s.expedition.plan]), [theme, boss.monster, boss])
         await p.keyboard.down("d")
         await p.waitForTimeout(650)
         await p.keyboard.up("d")
@@ -55,9 +58,11 @@ for (const [theme, label, boss] of [
         await wait(p, () => s.expedition.boss.strike?.kind === 1)
         await Promise.all(pages.map((page, i) => shot(page, id + "-aviso-" + i)))
         await p.evaluate(() => {
-            const k = s.expedition.ruler
-            k.health = 0
-            k.die()
+            for (const k of s.expedition.group.lineage)
+                if (k.active) {
+                    k.health = 0
+                    k.die()
+                }
         })
         await wait(p, () => s.expedition.phase === "won" && s.expedition.gate.open)
         await p.evaluate(() => {
@@ -101,7 +106,7 @@ for (const [theme, label, boss] of [
             )
             await shot(page, id + "-retomada-" + i)
         }
-        if (coop && boss === "ancient_ent") {
+        if (coop && theme === "forgotten-forest") {
             // Replay a transition on a real guest, before the host acknowledges its input.
             const result = await pages[1].evaluate(
                 () =>

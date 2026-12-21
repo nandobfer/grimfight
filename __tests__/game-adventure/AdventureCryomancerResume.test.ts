@@ -22,6 +22,7 @@ import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/Dung
 import { dungeons } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { bossPlan } from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
 import { AdventureExperience } from "../../src/game/systems/Adventure/Expedition/AdventureExperience"
 import { AdventureFloorSnapshot } from "../../src/game/systems/Adventure/Expedition/AdventureFloorSnapshot"
 import { AdventurePersistence, AdventureRoster, upgradeLegacy } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
@@ -51,6 +52,7 @@ function checkpointFloor() {
     const origin = world(hall)
     const heroAt = world({ x: hall.x + 2, y: hall.y })
     const id = `${hall.id}:0`
+    const plan = bossPlan(config)
     const plans = [{ room: hall.id, zone: 0, cost: 1, members: [{ name: "skeleton_cryomancer", origin, patrol: [origin], seed: 1, id }] }]
     let raw: string | null = null
     const store = {
@@ -69,7 +71,7 @@ function checkpointFloor() {
     const open = () => {
         const room = adventureRoom({ map })
         const { unit, agent } = room.cryomancer(origin.x, origin.y, id)
-        const king = MonsterRegistry.create(dungeons[config.theme].boss, room.scene)
+        const king = MonsterRegistry.create(plan.monster, room.scene)
         king.setPosition(world(map.room("chefe")).x, world(map.room("chefe")).y)
         king.setActive(false)
         const shots: IceShard[] = []
@@ -89,6 +91,8 @@ function checkpointFloor() {
         const flow = {
             phase: "explore",
             ruler: king,
+            plan,
+            group: { extras: () => [], restore: () => {}, replayMinions: () => {}, minionState: () => undefined, lineageState: () => undefined },
             snapshot: () => ({ phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } }),
             resume: () => {},
         }

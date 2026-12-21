@@ -5,6 +5,9 @@ import type { Point, Strike } from "./StrikeGeometry"
  * geometry (shape, centers, layout, charge, control); controllers never decide it by the
  * strike's position in the pattern.
  */
+/** Crowd control a strike applies to every survivor it hits; the strike declares it, never the caster's species. */
+export type BindKind = "freeze" | "root" | "web"
+
 export type BossAttack = {
     name: string
     radius: number
@@ -16,7 +19,7 @@ export type BossAttack = {
     factor: number
     limit?: (floor: number) => number
 } & (
-    | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean; control?: boolean }
+    | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean; control?: BindKind }
     | { shape: "cone" }
     | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; layout?: "grid" | "fan"; wide?: boolean }
 )
@@ -69,7 +72,7 @@ function sanctuaryPattern(ice: boolean): BossPattern {
             name: ice ? "Prisão Cristalina" : "Emaranhado",
             shape: "circles",
             centers: "targets",
-            control: true,
+            control: ice ? "freeze" : "root",
             radius: 59,
             duration: 1280,
             factor: 3.1,

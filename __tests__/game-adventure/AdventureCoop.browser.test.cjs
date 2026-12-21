@@ -68,7 +68,7 @@ test("independent party, authoritative movement, recovery, death and restart", {
         await click(fourth, /Estou pronto/i)
         players.push(fourth)
         const fifth = await open(hash)
-        await fifth.getByText('A sala já possui 4 jogadores.').waitFor()
+        await fifth.getByText('Grupo cheio: os 4 lugares estão ocupados.').waitFor()
     }
     await click(a, /Iniciar aventura/i)
     await Promise.all(players.map((p) => wait(p, () => window.s && !s.loading && s.combatClock.nowMs > 0)))

@@ -2,8 +2,6 @@ import type { Creature } from "../../creature/Creature"
 import { SkeletonCryomancer } from "../../creature/monsters/SkeletonCryomancer"
 import { adventureCryomancerMana, cryomancerBlizzard } from "../MonsterAttacks/CryomancerBlizzardBalance"
 import type { Strike } from "./Expedition/AdventureStrike"
-import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
-import { bind } from "../../objects/StatusEffect/WoodlandBind"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import { RNG } from "../../tools/RNG"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
@@ -17,6 +15,8 @@ import type { Spawn } from "./Dungeon/DungeonEncounters"
 import { distance, type DungeonNavigation } from "./Dungeon/DungeonNavigation"
 import { DungeonOccupancy } from "./Dungeon/DungeonOccupancy"
 import { tile } from "./Dungeon/DungeonGenerator"
+import { AdventureSpeciesAbility } from "./AdventureSpeciesAbility"
+import { bind } from "../../objects/StatusEffect/WoodlandBind"
 
 export class AdventureEnemy extends AdventureCombat {
     readonly behavior = new AdventureEnemyBehavior()
@@ -29,19 +29,16 @@ export class AdventureEnemy extends AdventureCombat {
     private patrol?: Point
     private cell = -1
     private within = true
-    /** Timed special of the wolf, spider and ice elemental (also the warning a guest receives). */
-    private timed?: Strike
+    private readonly ability: AdventureSpeciesAbility
     /** Saved Nevasca waiting for the actions phase of the resume. */
     private deferred?: Strike
     /** The area this enemy announced: its timed special or the Cryomancer's Nevasca. */
     get warning(): Strike | undefined {
-        return this.timed ?? this.blizzard?.warning ?? this.deferred
+        return this.ability.warning ?? this.blizzard?.warning ?? this.deferred
     }
-    set warning(strike: Strike | undefined) {
-        this.timed = strike
+    set warning(s: Strike | undefined) {
+        this.ability.warning = s
     }
-    private readyAt = 0
-    private announcedAt = 0
     /** The Cryomancer casts its Nevasca by mana; the other timed specials keep their clock. */
     private get blizzard() {
         return this.actor instanceof SkeletonCryomancer ? this.actor.blizzard : undefined
@@ -74,68 +71,13 @@ export class AdventureEnemy extends AdventureCombat {
         return blizzard.active
     }
     private special(now: number, seen: boolean, d: number) {
-        const { actor: u, hero, group, nav } = this
-        const wolf = u.name === "forest_wolf",
-            web = u.name === "forest_spider",
-            ice = u.name === "ice_elemental"
-        if (!wolf && !web && !ice) return false
-        if (this.warning) {
-            const s = this.warning
-            u.stopMoving()
-            s.remaining = s.duration - (now - this.announcedAt)
-            if (s.remaining > 0) return true
-            this.warning = undefined
-            this.readyAt = now + 3900
-            const p = s.points[0]
-            if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return true
-            if (wolf) u.teleportTo(p.x, p.y)
-            u.idle()
-            applyStrikeImpact(u, s, this.party ?? [hero], {
-                type: ice ? "cold" : "normal",
-                accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
-                roll: () => ({ value: u.attackDamage * 1.3, crit: false }),
-                afterHit: wolf ? undefined : (t) => bind(u, t),
-            })
-            return true
-        }
-        if (
-            !seen ||
-            now < this.readyAt ||
-            u.attacking ||
-            u.moveLocked ||
-            d > (wolf ? 142 : ice ? 99 : 195) ||
-            this.behavior.state === "return" ||
-            group.agents.some((a) => a.actor.active && a.warning)
-        )
-            return false
-        const origin = { x: u.x, y: u.y },
-            angle = Math.atan2(hero.y - u.y, hero.x - u.x),
-            duration = wolf ? 650 : 1100
-        const p = ice ? origin : { x: hero.x, y: hero.y }
-        if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return false
-        this.warning = {
-            kind: 0,
-            name: wolf ? "Bote" : ice ? "Ruptura" : "Teia",
-            shape: wolf ? "strip" : "circles",
-            origin,
-            points: [p],
-            angle,
-            length: d,
-            radius: wolf ? 27 : ice ? 86 : 52,
-            duration,
-            remaining: duration,
-        }
-        this.announcedAt = now
-        u.stopMoving()
-        u.facing = facingFromAngle(angle)
-        const key = u.animator.keyFor(wolf ? "attacking1" : "casting")
-        if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
-        return true
+        const blocked = this.behavior.state === "return" || this.group.agents.some((a) => a.actor.active && a.warning)
+        return this.ability.step(now, seen, d, this.hero, this.party ?? [this.hero], !this.ability.warning && blocked)
     }
     snapshot(now: number) {
         return {
+            ...this.ability.snapshot(now),
             warning: structuredClone(this.warning),
-            cooldown: Math.max(0, this.readyAt - now),
             behavior: this.behavior.snapshot(now),
             rest: Math.max(0, this.rest - now),
             patrol: this.patrol,
@@ -147,13 +89,14 @@ export class AdventureEnemy extends AdventureCombat {
     resume(s: ReturnType<AdventureEnemy["snapshot"]>, now: number) {
         this.invalidate()
         this.rng.restore(s.rng)
-        this.readyAt = now + (s.cooldown ?? 0)
+        this.ability.resume(s, now)
         this.blizzard?.cancel()
-        this.timed = this.deferred = undefined
         // The Nevasca resumes with the actions, after the combat is on; its legacy cooldown is unused.
-        if (this.blizzard) this.deferred = structuredClone(s.warning)
-        else this.timed = structuredClone(s.warning)
-        if (this.timed) this.announcedAt = now + this.timed.remaining - this.timed.duration
+        this.deferred = undefined
+        if (this.blizzard) {
+            this.deferred = this.ability.warning
+            this.ability.cancel()
+        }
         this.group.band = s.band
         this.behavior.resume(s.behavior, now)
         this.rest = now + s.rest
@@ -179,12 +122,13 @@ export class AdventureEnemy extends AdventureCombat {
         super(actor, encounter, nav.geo)
         this.rng = new RNG(spawn.seed)
         group.agents.push(this)
+        this.ability = new AdventureSpeciesAbility(actor, nav, (a, b) => this.clearLine(a, b), bind)
         if (actor instanceof SkeletonCryomancer) {
             const mana = adventureCryomancerMana
             Object.assign(actor, mana, { maxMana: mana.baseMaxMana, manaPerSecond: mana.baseManaPerSecond, manaPerAttack: mana.baseManaPerAttack })
         }
         const interrupt = () => {
-            this.timed = this.deferred = undefined
+            this.deferred = undefined
         }
         actor.on("frozen", interrupt).on("died", interrupt)
         actor.once("destroy", () => actor.off("frozen", interrupt).off("died", interrupt))
@@ -227,7 +171,7 @@ export class AdventureEnemy extends AdventureCombat {
             return
         }
         if (group.band === "far" || u.health <= 0 || u.casting || u.frozen || this.encounter.phase !== "playing") {
-            this.timed = undefined
+            this.ability.cancel()
             u.target = undefined
             if (u.moving) this.stop()
             return

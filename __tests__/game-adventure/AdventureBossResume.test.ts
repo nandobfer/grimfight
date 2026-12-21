@@ -1,0 +1,493 @@
+import { describe, expect, it, vi } from "vitest"
+const runtime = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    return Object.assign(globalThis, { Phaser: createPhaserRuntimeStub() }).Phaser
+})
+vi.mock("phaser", () => new Proxy({ __esModule: true }, {
+    get: (o, k) => k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k), has: () => true,
+}))
+import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
+import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
+import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { skeletonSummons } from "../../src/game/creature/monsters/MonsterRoster"
+import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
+import type { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
+import type { SkeletonPyromancer } from "../../src/game/creature/monsters/SkeletonPyromancer"
+import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
+import type { Creature } from "../../src/game/creature/Creature"
+import type { Game } from "../../src/game/scenes/Game"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
+import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { generate, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { economyLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonEconomyLayout"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
+import { bossBalance } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
+import { AdventureBossGroup } from "../../src/game/systems/Adventure/Expedition/AdventureBossGroup"
+import { bossTitle } from "../../src/game/systems/Adventure/Expedition/AdventureBossNames"
+import { bossPattern, bossPlan, type AdventureBossPlan } from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
+import { AdventureFloorSnapshot } from "../../src/game/systems/Adventure/Expedition/AdventureFloorSnapshot"
+import type { FloorState } from "../../src/game/systems/Adventure/Expedition/AdventureFloorState"
+import { AdventurePersistence, AdventureRoster } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
+import { AdventureExperience } from "../../src/game/systems/Adventure/Expedition/AdventureExperience"
+import { CombatClock } from "../../src/game/systems/CombatClock"
+import { AdventureWarningRelay } from "../../src/game/systems/Adventure/Expedition/AdventureWarningRelay"
+import type { Strike } from "../../src/game/systems/Adventure/Expedition/AdventureStrike"
+
+const config = { theme: "dark-dungeon", size: "small", seed: 4, floor: 2 } as const
+const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
+const nav = { geo: [], clear: () => true, route: () => ({ path: [] }) } as unknown as DungeonNavigation
+const map = generate(config)
+const center = world(map.room("chefe"))
+
+function planFor(monster: string): AdventureBossPlan {
+    const base = bossPlan(config)
+    return { ...base, monster, title: bossTitle(monster, base.primaryAttack) }
+}
+
+function arena() {
+    const { scene } = createCreatureScene({
+        state: "fighting",
+        floor: config.floor,
+        combatClock: new CombatClock(),
+        perRoundFx: permissive({ add() {} }),
+        time: permissive({ timeScale: 1, delayedCall: () => ({ remove() {} }) }),
+        onHitFx() {},
+        projectiles: { getChildren: () => [] },
+    })
+    const playerTeam = new CreatureGroup(scene, true) as CreatureGroup & { activeTraits: unknown[] }
+    playerTeam.activeTraits = []
+    const enemyTeam = new EnemyTeam(scene, true)
+    Object.assign(scene, { playerTeam, enemyTeam })
+    const hero = CharacterRegistry.create("arthas", scene, "hero")
+    playerTeam.add(hero)
+    hero.refreshStats()
+    hero.setPosition(center.x + 200, center.y)
+    return { scene, hero }
+}
+
+/** One floor of the boss encounter, saved and resumed through the real snapshot and persistence. */
+function floor(plan: AdventureBossPlan, store: Storage) {
+    const { scene, hero } = arena()
+    const king = MonsterRegistry.create(plan.monster, scene)
+    king.id = "king"
+    scene.enemyTeam.add(king)
+    king.refreshStats()
+    king.teleportTo(center.x, center.y)
+    const group = new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(plan), vi.fn(), true)
+    group.center = center
+    const layout = economyLayout(map, config),
+        geo = new DungeonGeometry(map),
+        sight = new DungeonVisibility(geo)
+    const economy = new AdventureEconomy(new AdventureLoot(config, catalog), new Map(layout.chests.map((c) => [c.id, c.source])), ["maximus"])
+    const roster = new AdventureRoster(new AdventurePersistence(catalog, store).read())
+    roster.seat("maximus")
+    const party = {
+        humans: [],
+        people: [],
+        npc: new Map(),
+        experience: new AdventureExperience({ level: 1, xp: 0, total: 0 }),
+        flushExperience() {},
+        snapshot: () => ({ members: [] }),
+        selection: () => ({ revision: 1, serial: 0, roll: 0 }),
+        resumeSelection() {},
+    }
+    const resumed = vi.fn()
+    const flow = {
+        phase: "battle",
+        ruler: king,
+        plan,
+        group,
+        snapshot: () => ({ phase: "battle", channels: [], revision: 0, boss: group.rotation.snapshot(), group: group.snapshot() }),
+        resume: resumed,
+    }
+    const authority = { players: new Map(), snapshot: () => economy.snapshot(), loot: { catalog } }
+    const snapshot = new AdventureFloorSnapshot(
+        config,
+        { formation: party, roster, authority, layout, gear: { consumed: [], rebuild() {} } } as never,
+        sight,
+        [],
+        flow as never,
+        [],
+    )
+    return { scene, hero, king, group, snapshot, resumed }
+}
+
+function storage() {
+    let raw: string | null = null
+    const store = {
+        getItem: () => raw,
+        setItem: (_: string, value: string) => void (raw = value),
+        removeItem: () => void (raw = null),
+    } as unknown as Storage
+    vi.stubGlobal("localStorage", store)
+    return store
+}
+const read = (store: Storage) => new AdventurePersistence(catalog, store).read()!
+/** Health the target actually lost on each Nevasca impact. */
+function nevascaDrops(target: Creature) {
+    const drops: number[] = []
+    const original = target.takeDamage.bind(target)
+    target.takeDamage = ((...args: Parameters<Creature["takeDamage"]>) => {
+        const before = target.health
+        const result = original(...args)
+        if (args[5] === "Nevasca") drops.push(before - target.health)
+        return result
+    }) as Creature["takeDamage"]
+    return drops
+}
+
+describe("retomada do chefe procedural", () => {
+    it.each(skeletonSummons.filter((n, i) => skeletonSummons.indexOf(n) === i))("grava e restaura a invocação %s do Necromante uma única vez", (name) => {
+        const store = storage()
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        a.group.begin()
+        const summon = MonsterRegistry.create(name, a.scene)
+        summon.master = a.king
+        a.scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 30, center.y)
+        a.group.adopt(summon)
+        expect(() => a.snapshot.save()).not.toThrow()
+        const saved = read(store)
+        const actor = saved.floor!.actors.find((u) => u.id === "king:summon:1")!
+        expect(actor.name).toBe(name)
+        expect(actor.minion).toBeDefined()
+        expect(actor.summon).toBeUndefined()
+        expect(saved.boss).toEqual(plan)
+
+        const b = floor(saved.boss!, store)
+        b.snapshot.resume(saved.floor!, () => {})
+        expect(b.group.minions).toHaveLength(1)
+        const [back] = b.group.minions
+        expect(back.name).toBe(name)
+        expect(back.id).toBe("king:summon:1")
+        expect(back.master).toBe(b.king)
+        expect(back.getEnemyTeam()).toBe(b.scene.playerTeam)
+        vi.unstubAllGlobals()
+    })
+
+    it("o Slime original volta com o tamanho e a geração da divisão, sem virar clone", () => {
+        const store = storage()
+        const plan = planFor("slime")
+        const a = floor(plan, store)
+        a.group.begin()
+        const king = a.king as Slime
+        const scale = king.baseScale
+        king.health = king.maxHealth * slimeSplitHealthThreshold + 1
+        king.takeDamage(2, a.hero, "true")
+        expect(a.group.lineage).toHaveLength(2)
+        expect(king.splitGeneration).toBeGreaterThan(0)
+        expect(king.baseScale).toBeLessThan(scale)
+        a.snapshot.save()
+        const saved = read(store)
+        expect(saved.floor!.actors.find((u) => u.id === "king")!.lineage).toEqual({
+            generation: king.splitGeneration,
+            scale: king.baseScale,
+            maxHealth: king.maxHealth,
+        })
+
+        const b = floor(saved.boss!, store)
+        const original = b.king as Slime
+        expect(original.baseScale).not.toBe(king.baseScale)
+        b.snapshot.resume(saved.floor!, () => {})
+        expect(original.splitGeneration).toBe(king.splitGeneration)
+        expect(original.baseScale).toBe(king.baseScale)
+        expect(original.scale).toBe(king.baseScale)
+        expect(original.isClone).toBe(false)
+        expect(b.group.lineage).toHaveLength(2)
+        expect((b.group.lineage[1] as Slime).isClone).toBe(true)
+        vi.unstubAllGlobals()
+    })
+
+    it("um save sem estado do grupo retoma a vida máxima do chefe e ainda entra em fúria", () => {
+        const store = storage()
+        const plan = planFor("skeleton")
+        const a = floor(plan, store)
+        a.group.begin()
+        a.king.health = a.king.maxHealth * 0.9
+        a.snapshot.save()
+        const saved = read(store)
+        // Saves written before the boss group existed carry no `expedition.group`.
+        const legacy = structuredClone(saved.floor!) as FloorState
+        delete (legacy.expedition as { group?: unknown }).group
+
+        const b = floor(saved.boss!, store)
+        b.snapshot.resume(legacy, () => {})
+        const boss = b.king.control as AdventureBoss
+        expect(b.group.vitality().max).toBe(b.king.maxHealth)
+        expect(boss.enraged).toBe(false)
+        b.king.target = b.hero
+        boss.tick(1, [b.hero])
+        expect(boss.enraged).toBe(false)
+        b.king.health = b.king.maxHealth * bossBalance.enrage * 0.9
+        boss.tick(1, [b.hero])
+        expect(boss.enraged).toBe(true)
+        vi.unstubAllGlobals()
+    })
+
+    it("a composição e o golpe em preparação sobrevivem à gravação e à hidratação", () => {
+        const store = storage()
+        const plan = planFor("zombie")
+        const a = floor(plan, store)
+        a.group.begin()
+        const boss = a.king.control as AdventureBoss
+        a.king.target = a.hero
+        a.hero.setPosition(center.x + 20, center.y)
+        boss.resume({ index: 1, enraged: false, cooldown: 0, strike: undefined })
+        boss.tick(1, [a.hero])
+        const held = boss.strike!
+        expect(held).toBeDefined()
+        a.snapshot.save()
+        const saved = read(store)
+        expect(saved.boss).toEqual(plan)
+
+        const b = floor(saved.boss!, store)
+        b.snapshot.resume(saved.floor!, () => {})
+        const back = b.king.control as AdventureBoss
+        back.resume(saved.floor!.expedition.boss)
+        expect(b.king.name).toBe(plan.monster)
+        expect(back.pattern.map((x) => x.name)).toEqual(bossPattern(plan).map((x) => x.name))
+        expect(back.strike).toBeDefined()
+        expect(back.strike!.kind).toBe(held.kind)
+        expect(back.strike!.name).toBe(held.name)
+        expect(back.strike!.name).toBe(bossPattern(plan)[held.kind].name)
+        expect(back.strike!.shape).toBe(held.shape)
+        expect(back.strike!.remaining).toBeCloseTo(held.remaining)
+        vi.unstubAllGlobals()
+    })
+})
+
+describe("aviso entregue à formação", () => {
+    it("entrega o aviso de espécie criado no update da criatura e o cancelamento, uma vez cada", () => {
+        const warn = vi.fn()
+        const relay = new AdventureWarningRelay(warn)
+        const bote = { kind: 0, origin: center, points: [center], angle: 0, radius: 1, length: 40, duration: 500, remaining: 500, shape: "strip" } as Strike
+        let warning: Strike | undefined
+        // Frame 1: the creature update announces the Bote before the rotation tick reads it.
+        warning = bote
+        expect(relay.deliver(warning)).toBe(true)
+        expect(warn).toHaveBeenLastCalledWith(bote)
+        // Frame 2: nothing changed, nothing is sent again.
+        expect(relay.deliver(warning)).toBe(false)
+        // Frame 3: the update lands and clears the warning.
+        warning = undefined
+        expect(relay.deliver(warning)).toBe(true)
+        expect(warn).toHaveBeenLastCalledWith(undefined)
+        expect(warn).toHaveBeenCalledTimes(2)
+        // Resuming hands the same source again, even if it matches the last delivery.
+        relay.deliver(bote)
+        expect(relay.deliver(bote, true)).toBe(true)
+        expect(warn).toHaveBeenCalledTimes(4)
+        relay.silence()
+        expect(relay.deliver(undefined)).toBe(false)
+    })
+})
+
+describe("habilidade nativa do chefe", () => {
+    it.each(["skeleton", "zombie", "skeleton_archer", "skeleton_assassin", "skeleton_drainer", "skeleton_pyromancer", "demonic"])(
+        "%s não causa dano fora da rotação anunciada",
+        (name) => {
+            const { scene, hero } = arena()
+            const king = MonsterRegistry.create(name, scene) as Creature
+            scene.enemyTeam.add(king)
+            king.refreshStats()
+            king.teleportTo(hero.x - 10, hero.y)
+            new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(planFor(name)), vi.fn(), true)
+            const boss = king.control as AdventureBoss
+            king.target = hero
+            king.mana = king.maxMana
+            expect(boss.canCast()).toBe(false)
+        },
+    )
+    it.each(["slime", "skeleton_necromancer", "armored_skeleton"])("%s mantém a própria conjuração, que não fere heróis", (name) => {
+        const { scene, hero } = arena()
+        const king = MonsterRegistry.create(name, scene) as Creature
+        scene.enemyTeam.add(king)
+        king.refreshStats()
+        king.teleportTo(hero.x - 10, hero.y)
+        new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(planFor(name)), vi.fn(), true)
+        king.target = hero
+        king.mana = king.maxMana
+        expect((king.control as AdventureBoss).canCast()).toBe(true)
+    })
+    it("o Piromante invocado pelo Necromante planta a abóbora pela mana regenerada, e o Piromante chefe não", () => {
+        const { scene, hero } = arena()
+        const king = MonsterRegistry.create("skeleton_necromancer", scene) as Creature
+        scene.enemyTeam.add(king)
+        king.refreshStats()
+        king.teleportTo(center.x, center.y)
+        const group = new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(planFor("skeleton_necromancer")), vi.fn(), true)
+        const summon = MonsterRegistry.create("skeleton_pyromancer", scene) as SkeletonPyromancer
+        summon.master = king
+        scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 30, center.y)
+        group.adopt(summon)
+        summon.target = hero
+        expect(summon.mana).toBe(0)
+        const casts: number[] = []
+        const cast = summon.castAbility.bind(summon)
+        summon.castAbility = () => {
+            // Mana is spent before the cast runs; the pumpkin count proves it was not planted early.
+            casts.push(summon.pendingPumpkins().length)
+            return cast()
+        }
+        let frames = 0
+        while (casts.length < 2 && frames++ < 10_000) summon.regenMana(16)
+        expect(casts).toEqual([0, 1])
+        expect(summon.pendingPumpkins()).toHaveLength(2)
+        expect(summon.mana).toBeLessThan(summon.maxMana)
+
+        const boss = MonsterRegistry.create("skeleton_pyromancer", scene) as SkeletonPyromancer
+        scene.enemyTeam.add(boss)
+        boss.refreshStats()
+        new AdventureBossGroup(scene as Game, boss, new AdventureEncounter("king", "host"), nav, bossPattern(planFor("skeleton_pyromancer")), vi.fn(), true)
+        boss.target = hero
+        for (let i = 0; i < 2000; i++) boss.regenMana(16)
+        expect(boss.mana).toBe(boss.maxMana)
+        expect(boss.pendingPumpkins()).toHaveLength(0)
+    })
+    it("a abóbora pendente do Piromante invocado some com ele quando o Necromante morre", () => {
+        const { scene, hero } = arena()
+        const king = MonsterRegistry.create("skeleton_necromancer", scene) as Creature
+        scene.enemyTeam.add(king)
+        king.refreshStats()
+        king.teleportTo(center.x, center.y)
+        const group = new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(planFor("skeleton_necromancer")), vi.fn(), true)
+        group.begin()
+        const summon = MonsterRegistry.create("skeleton_pyromancer", scene) as SkeletonPyromancer
+        summon.master = king
+        scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 30, center.y)
+        group.adopt(summon)
+        summon.target = hero
+        let frames = 0
+        while (summon.pendingPumpkins().length === 0 && frames++ < 10_000) summon.regenMana(16)
+        const planted = (summon as unknown as { pumpkins: Set<{ onExplode(): void; once(e: string, f: () => void): void }> }).pumpkins
+        const pumpkins = [...planted]
+        expect(pumpkins).toHaveLength(1)
+        const defused = vi.fn()
+        for (const p of pumpkins) p.once("destroy", defused)
+        // The party kills the master before the fuse ends and stays in the room.
+        king.health = 1
+        king.takeDamage(king.maxHealth * 10, hero, "true")
+        expect(group.minions).toHaveLength(0)
+        expect(defused).toHaveBeenCalledTimes(pumpkins.length)
+        expect(planted.size).toBe(0)
+        // Phaser clears the scene of a destroyed creature: a late detonation must not reach it.
+        Object.assign(summon, { scene: undefined })
+        for (const p of pumpkins) expect(() => p.onExplode()).not.toThrow()
+    })
+    /** The invocation builds mana by the normal regeneration until its Nevasca is announced. */
+    function summonedCryomancer(a: ReturnType<typeof floor>) {
+        a.group.begin()
+        const summon = MonsterRegistry.create("skeleton_cryomancer", a.scene) as SkeletonCryomancer
+        summon.master = a.king
+        a.scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 100, center.y)
+        a.group.adopt(summon)
+        summon.target = a.hero
+        const announce = () => {
+            for (let i = 0; i < 10_000 && !summon.blizzard.warning; i++) summon.regenMana(16)
+            return summon.blizzard.warning
+        }
+        return { summon, announce }
+    }
+    it("a Nevasca anunciada pelo Criomante invocado volta com a mesma área, o tempo restante e um único impacto", () => {
+        const store = storage()
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        const { summon, announce } = summonedCryomancer(a)
+        const control = summon.control as AdventureBoss
+        expect(announce()).toBeDefined()
+        const announced = structuredClone(control.warning!)
+        expect(announced.name).toBe("Nevasca")
+        a.scene.combatClock.advance(400)
+        summon.update(a.scene.combatClock.nowMs, 400)
+        const remaining = control.warning!.remaining
+        expect(remaining).toBeLessThan(announced.duration)
+        a.snapshot.save()
+        const saved = read(store)
+        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.actions.blizzard).toBeDefined()
+
+        const b = floor(saved.boss!, store)
+        // Every clip the resumed summon plays, in order: the idle pose first, then the cast again.
+        const clips: unknown[] = []
+        b.group.onJoin = (u) => {
+            const play = u.play.bind(u)
+            u.play = ((key: Parameters<Creature["play"]>[0], ignore?: boolean) => (clips.push(key), play(key, ignore))) as Creature["play"]
+            u.getAnimation = () => ({}) as never
+        }
+        b.snapshot.resume(saved.floor!, () => {})
+        b.snapshot.resumeActions(saved.floor!)
+        const [back] = b.group.minions
+        const resumed = back.control as AdventureBoss
+        expect(clips.length).toBeGreaterThan(1)
+        expect(clips.at(-1)).toMatchObject({ key: back.animator.keyFor("casting"), repeat: 0 })
+        expect(resumed.warning).toBeDefined()
+        expect(resumed.warning!.points).toEqual(announced.points)
+        expect(resumed.warning!.origin).toEqual(announced.origin)
+        expect(resumed.warning!.radius).toBe(announced.radius)
+        expect(resumed.warning!.remaining).toBeCloseTo(remaining)
+        // The resume spends no mana again: the bar stays as saved.
+        expect(back.mana).toBe(summon.mana)
+        // The hero stands inside the announced area: the Nevasca lands once.
+        b.hero.setPosition(announced.points[0].x, announced.points[0].y)
+        back.target = b.hero
+        const drops = nevascaDrops(b.hero)
+        for (let i = 0; i < 20; i++) {
+            b.scene.combatClock.advance(100)
+            back.update(b.scene.combatClock.nowMs, 100)
+        }
+        expect(drops).toHaveLength(1)
+        expect(drops[0]).toBeGreaterThan(0)
+        expect(resumed.warning).toBeUndefined()
+        vi.unstubAllGlobals()
+    })
+    it("a mana do Criomante invocado continua da gravada depois do impacto, sem Nevasca imediata", () => {
+        const store = storage()
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        const { summon, announce } = summonedCryomancer(a)
+        expect(announce()).toBeDefined()
+        for (let i = 0; i < 20 && summon.blizzard.warning; i++) {
+            a.scene.combatClock.advance(100)
+            summon.update(a.scene.combatClock.nowMs, 100)
+        }
+        expect(summon.blizzard.warning).toBeUndefined()
+        // Part of the bar refills before the save; that part must survive it.
+        for (let i = 0; i < 40; i++) summon.regenMana(16)
+        const mana = summon.mana
+        expect(mana).toBeGreaterThan(0)
+        expect(mana).toBeLessThan(summon.maxMana)
+        a.snapshot.save()
+        const saved = read(store)
+        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.mana).toBe(mana)
+
+        const b = floor(saved.boss!, store)
+        b.snapshot.resume(saved.floor!, () => {})
+        b.snapshot.resumeActions(saved.floor!)
+        const [back] = b.group.minions as SkeletonCryomancer[]
+        back.target = b.hero
+        expect(back.mana).toBe(mana)
+        expect(back.blizzard.warning).toBeUndefined()
+        let frames = 0
+        while (!back.blizzard.warning && frames++ < 10_000) back.regenMana(16)
+        expect(back.blizzard.warning).toBeDefined()
+        expect(back.mana).toBeLessThan(back.maxMana)
+        vi.unstubAllGlobals()
+    })
+    it("a lista de invocações validada é a mesma que o Necromante usa", () => {
+        expect(Skeleton.weightedList).toEqual([...skeletonSummons])
+    })
+})

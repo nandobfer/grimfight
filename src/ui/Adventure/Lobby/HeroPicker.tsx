@@ -20,6 +20,8 @@ export function HeroPicker({
     onFilter,
     onChoose,
     compact,
+    npcSlot,
+    onCancel,
 }: {
     entries: readonly HeroEntry[]
     view: LobbyView
@@ -27,12 +29,16 @@ export function HeroPicker({
     onFilter: (filter: HeroFilter) => void
     onChoose: (hero: Pilot) => void
     compact: boolean
+    /** Seat whose NPC hero is being chosen; the grid then follows that NPC's reservations. */
+    npcSlot?: number
+    onCancel?: () => void
 }) {
-    const locked = view.heroLocked
+    const locked = npcSlot === undefined ? view.heroLocked : undefined
+    const state = (hero: Pilot) => view.heroState(hero, npcSlot)
     const shown = locked
         ? entries.filter((e) => e.id === locked)
-        : orderHeroes(filterHeroes(entries, filter), (hero) => view.heroState(hero as Pilot).reservedBy)
-    const states = shown.map((e) => view.heroState(e.id))
+        : orderHeroes(filterHeroes(entries, filter), (hero) => state(hero as Pilot).reservedBy)
+    const states = shown.map((e) => state(e.id))
     const roving = useRovingFocus(
         states.map((s) => ({ selected: s.mine, disabled: s.unavailable })),
         true,
@@ -41,6 +47,18 @@ export function HeroPicker({
     return (
         // Compact: the tab panel is the only vertical scroll region, so the grid grows with its cards.
         <Stack sx={compact ? { flexShrink: 0, gap: 1 } : { minHeight: 0, flex: 1, gap: 1 }}>
+            {npcSlot !== undefined && (
+                <Stack direction="row" role="status" sx={{ alignItems: "center", gap: 1, p: 0.75, borderRadius: 1.5, border: "1px solid #4a5a66", bgcolor: "#0f1218" }}>
+                    <Typography component="span" sx={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14 }}>
+                        Escolha o herói do NPC · Lugar {npcSlot}
+                    </Typography>
+                    {onCancel && (
+                        <Button size="small" variant="outlined" onClick={onCancel} sx={{ minHeight: 44 }}>
+                            Cancelar
+                        </Button>
+                    )}
+                </Stack>
+            )}
             {locked ? (
                 <Typography variant="body2" sx={{ color: "#d8c3b4" }}>
                     Herói da expedição: a retomada continua com o mesmo herói.

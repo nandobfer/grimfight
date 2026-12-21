@@ -1,6 +1,6 @@
 # Game Monsters
 
-`ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. Rei Esqueleto, Guardião Glacial e Ent Ancestral usam ataques básicos corpo a corpo e alternam com o padrão do tema.
+`ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. O chefe de cada andar é procedural (ver `game-adventure-expedition.md`): qualquer espécie da pool do tema, promovida por `AdventureBossPromotion`, alterna o ataque básico com a rotação sorteada. Todo dano do chefe ao herói passa por golpe anunciado: só as conjurações nativas que não ferem heróis (divisão e cura do Slime, invocação do Necromante, escudo do Esqueleto Blindado) continuam, e as versões telegrafadas da Aventura (Bote, Teia, Ruptura, Nevasca) usam o mesmo aviso e janela de esquiva. O Slime chefe divide-se pelo evento `split` (inócuo na Torre) e o Necromante chefe invoca aliados do time inimigo.
 
 O Criomante permanece compartilhado: a Nevasca (`CryomancerBlizzard`) é a mesma habilidade por mana na Torre e na Aventura, e os disparos básicos de `IceShard` não mudam. Na Aventura, `AdventureEnemy` só autoriza a conjuração e aplica a mana própria do modo (ver [combate da Aventura](game-adventure-combat.md)). O cooldown e a geometria pendente dos especiais temporizados (Lobo, Aranha e Elemental) são reconstruídos pelo relógio do andar.
 
@@ -17,7 +17,7 @@ As seis classes estendem `DungeonMonster`/`DungeonBoss` (o Rei Esqueleto replica
 
 ### Monstro ou chefe novo da Aventura
 
-Regra do dono (21/12/2026): toda espécie nova criada para a Aventura, comum ou chefe, entra também na Torre Infinita na mesma entrega, nunca só na Aventura. Lista de conferência:
+Regra do dono: toda espécie nova criada para a Aventura, comum ou chefe, entra também na Torre Infinita na mesma entrega, nunca só na Aventura. Lista de conferência:
 
 - A classe estende `DungeonMonster` (comum) ou `DungeonBoss` (chefe) e é registrada no `MonsterRegistry` com papel na Torre: `register(nome, classe, false, "common")` para entrar em `encounterDefinitions()` ou `register(nome, classe, false, "boss")` para entrar só nos andares de chefe por `bossDefinitions()`. Chefes declaram `Monster.maxScale`. Nunca registrar sem papel na Torre. O `LEGACY_ENCOUNTER_CATALOG` continua só com o catálogo original.
 - A habilidade é uma implementação só, com a mesma geometria, o mesmo dano e efeito e o mesmo visual nos dois modos. O dano passa por `applyStrikeImpact`, e na Torre o golpe é anunciado por `TowerMonsterAbility`/`TowerBossPattern`, posicionado por `TowerStrikePlacement` e balanceado em `TowerMonsterBalance`. Diferenças de gatilho ou de balanceamento entre os modos ficam explícitas e documentadas aqui.

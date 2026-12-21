@@ -31,7 +31,8 @@ test('A luta mostra só o nome e a barra do chefe; a derrota inclui o básico le
         assert.notEqual(text, fight.attack)
         assert.doesNotMatch(text, /Dano do chefe|^Fase [12]/)
     }
-    assert.match(await bossText(p), /^Rei Esqueleto$/)
+    // The floor boss is procedural: the bar shows the plan's own title.
+    assert.equal(await bossText(p), await p.evaluate(() => s.expedition.plan.title))
     await shot(p, 'boss-fight')
     await p.evaluate(() => {
         const king = s.expedition.king
@@ -56,7 +57,7 @@ test('A luta mostra só o nome e a barra do chefe; a derrota inclui o básico le
     await shot(p, 'boss-damage-defeat')
 })
 
-for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400,true],[447,true]]) test(`320 × ${height} (${touch?'toque':'mouse'}): barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
+for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400,true],[447,true]]) test(`320 × ${height} (${touch?'toque':'mouse'}): barras legíveis dos cinco aliados contra o chefe do andar`, async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, touch ? "touch-boss-group" : "mouse-boss-group")
     await p.evaluate(() => s.formation.configure("fill"))
@@ -83,10 +84,10 @@ for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400
     }
     if (height <= 320) {
         const header = await bossText(p)
-        assert.equal(header, 'Rei Esqueleto')
+        assert.equal(header, await p.evaluate(() => s.expedition.plan.title))
         await p.evaluate(() => {
-            const king = s.expedition.king
-            king.takeDamage(king.health + king.shield + 1, h, "true")
+            // Every body of the lineage must fall (a Slime boss may have split).
+            for (const u of s.expedition.group.lineage) if (u.active) u.takeDamage(u.health + u.shield + 1, h, "true")
         })
         await wait(p, () => s.expedition.flow.phase === "won" && s.adventureHud.panel.texts.some(t => t.visible && t.text.startsWith("Vitória!")))
         if (!touch) {
@@ -132,7 +133,7 @@ for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400
     }
 })
 
-test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
+test("PV do chefe do andar e contadores simultâneos em retrato", async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, "touch-boss")
     await click(p, /Antessala/i)
@@ -155,7 +156,7 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     const boss = zone(p,'boss')
     await boss.waitFor()
     await shot(p, "boss-mobile")
-    assert.equal(await bossText(p), 'Rei Esqueleto')
+    assert.equal(await bossText(p), await p.evaluate(() => s.expedition.plan.title))
     const panel = await boss.boundingBox()
     assert.equal(await zone(p, 'lives').innerText(), '1')
     for (const counter of ['floor','lives','gold'].map(key=>zone(p,key))) {

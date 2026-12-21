@@ -4,7 +4,8 @@ import type { Pilot, Launch } from "../AdventureTypes"
 import { readLobby } from "./AdventureProtocol"
 import { AdventureRoster, heroFallen, type Save } from "../Expedition/AdventurePersistence"
 import { pilots } from "../AdventureTypes"
-import { capacity, humanLimit } from '../Party/PartyLimits'
+import { floorBossPlan } from "../Expedition/AdventureBossPlan"
+import { capacity } from '../Party/PartyLimits'
 
 // Host decisions shown as game dialogs. Each answer names the request it answers (ticket) and revalidates the lobby, since it may change while the dialog is open.
 export type SessionDecision =
@@ -42,6 +43,9 @@ export class AdventureSession {
         this.lobby.config = { ...save.config }
         this.lobby.seed = String(save.config.seed)
         this.lobby.shared = false
+        // The saved companions come back from the checkpoint; NPCs picked for a new adventure do not.
+        this.lobby.npcs = []
+        this.lobby.companions = save.members.map((m) => m.name)
         this.choose(save.seats[0].hero)
         if (solo) this.start()
         else this.connect()
@@ -162,7 +166,7 @@ export class AdventureSession {
                 this.id = id
             },
             admit: (id) =>
-                this.lobby.find(id) ? undefined : this.lobby.attempt ? messages.started : this.lobby.members.length >= humanLimit ? messages.full : undefined,
+                this.lobby.find(id) ? undefined : this.lobby.attempt ? messages.started : !this.lobby.freeSlot ? messages.full : undefined,
             open: (id) => {
                 if (net !== this.net || !this.host) return
                 if (id === "host") {
@@ -342,6 +346,18 @@ export class AdventureSession {
             this.send("choose", [hero, token])
         }
     }
+    /** Only who can invite (solo or host of a new adventure) seats, switches or removes NPCs. */
+    get managesNpcs() {
+        return this.host && !this.roster.saved && !this.lobby.attempt && !this.busy
+    }
+    setNpc(slot: number, hero: Pilot) {
+        if (!this.managesNpcs) return
+        this.status = this.lobby.setNpc(slot, hero) ?? ""
+        this.update()
+    }
+    removeNpc(slot: number) {
+        if (this.managesNpcs && this.lobby.removeNpc(slot)) this.update()
+    }
     ready() {
         this.send("ready", [this.lobby.revision, !this.me?.ready])
     }
@@ -383,11 +399,14 @@ export class AdventureSession {
         if (saved) {
             this.roster = new AdventureRoster(saved)
             this.roster.dismissed.push(...dismissed)
+        } else {
+            this.roster = new AdventureRoster()
+            this.roster.lineup = this.lobby.npcs.map((n) => n.hero)
         }
         if (!this.lobby.seed) this.lobby.config.seed = crypto.getRandomValues(new Uint32Array(1))[0]
         if (this.lobby.members.length === 1) {
             this.close()
-            this.launch({ kind: "adventure", hero: this.me!.hero!, config: this.lobby.config, ...(saved ? { roster: this.roster } : {}) })
+            this.launch({ kind: "adventure", hero: this.me!.hero!, config: this.lobby.config, ...(saved || this.roster.lineup.length ? { roster: this.roster } : {}) })
             return
         }
         this.restart()
@@ -418,6 +437,7 @@ export class AdventureSession {
                 encounters: floor.encounters.map(g => ({ ...g, members: g.members.map(m => ({ ...m, patrol: [] })) })),
             }
             this.lobby.actors = this.lobby.members.map(({ id, slot, hero }) => ({ id, slot, hero }))
+            this.lobby.boss = floorBossPlan(this.roster.saved, this.lobby.config)
             this.send("start", this.lobby)
         }
     }

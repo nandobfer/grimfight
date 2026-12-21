@@ -355,9 +355,9 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         lava: u instanceof Ragnaros && Number.isFinite(u.lastLavaRetaliationAt) ? now - u.lastLavaRetaliationAt : undefined,
         aegis: u instanceof Edno ? u.protection() : undefined,
         novaCast: u instanceof Ymir ? u.novaCastSnapshot() : undefined,
-        // Summoned Cryomancers keep their Nevasca here; the enemy AI saves it with its own state.
+        // Summoned and boss Cryomancers keep their Nevasca here; the enemy AI (the only controller with a `behavior`) saves it with its own state.
         blizzard:
-            u instanceof SkeletonCryomancer && u.blizzard.warning && !(control && "warning" in control)
+            u instanceof SkeletonCryomancer && u.blizzard.warning && !(control && "behavior" in control && "warning" in control)
                 ? structuredClone(u.blizzard.warning)
                 : undefined,
         slash: u instanceof Fandral && u.slash ? { ...u.slash } : undefined,

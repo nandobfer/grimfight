@@ -19,8 +19,9 @@ import { openingMs } from "../Dungeon/DungeonGeometry"
 import { restore } from "../Economy/AdventureInventory"
 import type { Catalog } from "../Economy/AdventureLoot"
 import type { Save } from "./AdventurePersistence"
-import { companions } from "../Party/AdventureRecruitment"
-import {patterns} from "./SanctuaryAttacks"
+import { recruitable } from "../Party/AdventureRecruitment"
+import { bossPattern, legacyBossPlan } from "./AdventureBossPlan"
+import { skeletonSummons } from "../../../creature/monsters/MonsterRoster"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 
 export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" | "rage" | "energy" | "shield" | "facing" | "active"> & {
@@ -34,6 +35,10 @@ export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" |
     combat?: ReturnType<AdventureCombatState["snapshot"]>
     items: { id: string; hits: number; elapsed: number; armed?: boolean }[]
     bases?: { baseMaxHealth: number; baseAttackDamage: number; baseAbilityPower: number }
+    /** A Slime half of the boss lineage (`king:slime:N`). */
+    lineage?: import("./AdventureBossGroup").LineageState
+    /** An enemy summon of the boss (`king:summon:N`). */
+    minion?: import("./AdventureBossGroup").MinionState
 }
 export type FloorState = {
     treasure?: Treasure
@@ -68,7 +73,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     requireValid(
         [serial, potionSerial, debugSerial, s.selection.serial, s.selection.revision, s.selection.roll, s.expedition.revision].every(count),
     )
-    requireValid(!s.selection.offer || companions.includes(s.selection.offer))
+    requireValid(!s.selection.offer || (recruitable as readonly string[]).includes(s.selection.offer))
     const map = validationMap(save.config)
     const walkable = (p: { x: number; y: number }) => inside(p) && map.free(Math.floor(p.x / tile), Math.floor(p.y / tile))
     requireValid(
@@ -170,6 +175,44 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         )
         validIds.add(a.id)
     }
+    const plan = save.boss ?? legacyBossPlan(save.config.theme),
+        pattern = bossPattern(plan)
+    // Boss encounter extras: Slime halves of the lineage and the boss' own summons.
+    let extras = 0
+    for (const a of s.actors) {
+        if (a.id === "king") {
+            // The original Slime body also changes size and generation when it splits.
+            const l = a.lineage
+            requireValid(
+                !a.minion &&
+                    (!l || (plan.monster === "slime" && a.name === "slime" && count(l.generation) &&
+                        [l.scale, l.maxHealth].every((v) => Number.isFinite(v) && v > 0))),
+            )
+            continue
+        }
+        const m = /^king:(slime|summon):([1-9]\d{0,8})$/.exec(a.id)
+        if (!m) {
+            requireValid(!a.lineage && !a.minion)
+            continue
+        }
+        const l = a.lineage, n = a.minion
+        requireValid(
+            !validIds.has(a.id) && !a.summon && !a.ai && !!a.bases &&
+                (m[1] === "slime"
+                    ? plan.monster === "slime" && a.name === "slime" && !!l && !n && count(l.generation) && l.generation > 0 &&
+                      [l.scale, l.maxHealth].every((v) => Number.isFinite(v) && v > 0)
+                    : plan.monster === "skeleton_necromancer" && skeletonSummons.includes(a.name) && !!n && !l &&
+                      Number.isFinite(n.baseScale) && n.baseScale > 0),
+        )
+        extras = Math.max(extras, Number(m[2]))
+        validIds.add(a.id)
+    }
+    const groupState = s.expedition.group
+    if (groupState)
+        requireValid(
+            count(groupState.serial) && groupState.serial >= extras && Number.isFinite(groupState.max) && groupState.max >= 0 &&
+                (groupState.carrier === "king" || (/^king:slime:\d+$/.test(groupState.carrier) && ids.includes(groupState.carrier))),
+        )
     for (const u of enemies) {
         requireValid(
             /^\d+:\d+$/.test(u.id) &&
@@ -239,14 +282,15 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
         if(a.id==='king') {
-            requireValid(a.name===dungeons[save.config.theme].boss)
+            requireValid(a.name===plan.monster)
             const {attack,pending}=a.actions
             if (pending !== undefined) requireValid(!!attack && pending !== a.id && validIds.has(pending))
             if (attack) requireValid(!s.expedition.boss.strike && typeof attack.key === 'string' && count(attack.startFrame) &&
                 [attack.frameRate,attack.impact,attack.accumulator,attack.nextTick].every(Number.isFinite) && attack.frameRate > 0)
         }
         if(a.actions.recovery!==undefined)requireValid(Number.isFinite(a.actions.recovery)&&a.actions.recovery>=0)
-        if(a.actions.binds)requireValid(a.actions.binds.every(b=>save.config.theme==='forgotten-forest'&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
+        // Boss strikes carry their own control, so a root or web can come from any theme's boss.
+        if(a.actions.binds)requireValid(a.actions.binds.every(b=>(save.config.theme==='forgotten-forest'||b.user==='king'||b.user.startsWith('king:'))&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
         for (const w of [a.ai?.warning, a.actions.blizzard]) {
             if (!w) continue
             requireValid(['forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
@@ -556,16 +600,32 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             phase === "battle" &&
                 count(t.kind) &&
                 [t.angle,t.duration,t.radius,t.length].every(Number.isFinite) && t.radius > 0 && t.length >= 0 &&
-                t.kind < patterns[save.config.theme].length &&
-                (!t.name||t.name===patterns[save.config.theme][t.kind].name)&&
-                (!t.shape||t.shape===patterns[save.config.theme][t.kind].shape)&&
-                (save.config.theme==='dark-dungeon'||!!t.lanes===(t.shape==='strip'))&&
-                (!t.lanes||(save.config.theme!=='dark-dungeon'&&t.lanes.length>0&&t.lanes.length<=6&&t.lanes.every(l=>!l.lanes&&inside(l.origin)&&l.points.length===1&&l.points.every(inside)&&l.shape==='strip'&&Number.isFinite(l.angle)&&l.radius>0&&l.length>0)))&&
+                t.kind < pattern.length &&
+                (!t.name||t.name===pattern[t.kind].name)&&
+                (!t.shape||t.shape===pattern[t.kind].shape)&&
+                !!t.lanes===laned(pattern[t.kind])&&
+                (!t.lanes||(t.lanes.length>0&&t.lanes.length<=6&&t.lanes.every(l=>!l.lanes&&inside(l.origin)&&l.points.length===1&&l.points.every(inside)&&l.shape==='strip'&&Number.isFinite(l.angle)&&l.radius>0&&l.length>0)))&&
                 t.remaining > 0 &&
                 t.remaining <= t.duration &&
                 inside(t.origin) &&
                 t.points.length > 0 &&
                 t.points.every(inside),
         )
+    const speciesWarning = (name: string, w: NonNullable<typeof boss.species>["warning"]) =>
+        !w ||
+        (phase === "battle" &&
+            ["forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
+            w.shape === (name === "forest_wolf" ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
+            inside(w.origin) && w.remaining > 0 && w.remaining <= w.duration && !w.lanes &&
+            [w.angle, w.duration, w.radius, w.length].every(Number.isFinite) && w.radius > 0)
+    if (boss.species?.warning)
+        requireValid(plan.monster === s.actors.find((a) => a.id === "king")?.name && speciesWarning(plan.monster, boss.species.warning))
+    // A summon's species ability (the Cryomancer's Nevasca) resumes with its own warning and cooldown.
+    for (const a of s.actors) {
+        const sp = a.minion?.species
+        if (sp) requireValid(Number.isFinite(sp.cooldown) && sp.cooldown >= 0 && speciesWarning(a.name, sp.warning))
+    }
+    if (boss.damage !== undefined) requireValid(Number.isFinite(boss.damage) && boss.damage >= 0)
 }
 import { validActions } from "./AdventureA09Validation"
+const laned = (a: ReturnType<typeof bossPattern>[number]) => a.shape === "strip" && !!a.layout
