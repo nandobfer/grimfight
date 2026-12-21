@@ -1,8 +1,8 @@
-import { pilots, type Pilot, type AdventureCommand } from "../AdventureTypes"
+import { aimSources, pilots, type Pilot, type AdventureCommand } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
 import { humanLimit } from '../Party/PartyLimits'
-export const version = "adventure-4:dark-2:pilots-4:economy-7:party-5:expedition-6:surfaces-1:lights-1:themes-1"
+export const version = "adventure-4:dark-2:pilots-4:economy-7:party-5:expedition-6:surfaces-1:lights-1:themes-1:aim-1"
 export const reservedMs = 30000
 export const messages = {
     full: `A sala já possui ${humanLimit} jogadores.`,
@@ -37,6 +37,7 @@ export function commandValid(c: AdventureCommand, id: string, attempt: string) {
         [c.moveX, c.moveY, c.aimX, c.aimY].every(Number.isFinite) &&
         Math.hypot(c.moveX, c.moveY) <= 1.00001 &&
         Math.hypot(c.aimX, c.aimY) <= 1.00001 &&
+        (c.aimSource === undefined || aimSources.includes(c.aimSource)) &&
         (p === undefined ||
             p === "key" ||
             (!!p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) < 10000 && Math.abs(p.y) < 10000))

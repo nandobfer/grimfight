@@ -126,7 +126,8 @@ export class AdventureInput {
         const move = this.touch.vector("move") ?? movement(this.keys)
         const cursor = (this.cursor = project(this.raw, this.canvas.getBoundingClientRect(), view))
         // A zero vector explicitly means no aim.
-        const aim = this.touch.vector("aim") ?? (cursor ? unit(cursor.x - hero.x, cursor.y - hero.y) : { x: 0, y: 0 })
+        const stick = this.touch.vector("aim")
+        const aim = stick ?? (cursor ? unit(cursor.x - hero.x, cursor.y - hero.y) : { x: 0, y: 0 })
         this.encounter.submit({
             playerId: this.encounter.playerId,
             encounterId: this.encounter.id,
@@ -135,6 +136,7 @@ export class AdventureInput {
             moveY: move.y,
             aimX: aim.x,
             aimY: aim.y,
+            aimSource: stick ? "touch" : "mouse",
             interaction: this.action,
         })
         this.action = undefined

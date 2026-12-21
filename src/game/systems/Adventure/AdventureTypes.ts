@@ -36,8 +36,12 @@ export type AdventureCommand = {
     moveY: number
     aimX: number
     aimY: number
+    /** Device that produced a non-zero aim: a mouse aim never stops a melee hero from striking on its own. */
+    aimSource?: AimSource
     interaction?: "key" | Point
 }
+export const aimSources = ["mouse", "touch"] as const
+export type AimSource = (typeof aimSources)[number]
 export type Phase = "playing" | "paused" | "victory" | "defeat"
 export type AdventureView = {
     formation?:import('./Party/AdventureParty').PartyView
