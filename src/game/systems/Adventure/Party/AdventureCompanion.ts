@@ -14,6 +14,8 @@ import { clearance, crosses, hit, type Strike } from "../Expedition/AdventureStr
 import { AdventureCompanionEvasion } from "./AdventureCompanionEvasion"
 import { crossing, type Crossing } from '../Heroes/AdventureSpecialActions'
 import { ranged } from '../Heroes/AdventureA09'
+import { approachDistance, settled } from "../AdventureApproach"
+import { heroRange } from "../Lobby/AdventureHeroCatalog"
 
 const leash = tile * 5
 export class AdventureCompanion extends AdventureCombat {
@@ -23,6 +25,8 @@ export class AdventureCompanion extends AdventureCombat {
     private next = 0
     private revision = -1
     private lastGoal?: Creature
+    /** Target this unit settled on: it holds position while that target stays in attack range. */
+    private settledOn?: Creature
     leader?: Creature
     state = "Acompanhando"
     private nearby: Creature[] = []
@@ -40,7 +44,7 @@ export class AdventureCompanion extends AdventureCombat {
         if (strike === this.evasion?.strike) return
         this.evasion = strike && new AdventureCompanionEvasion(strike)
         this.occupancy = new DungeonOccupancy()
-        this.waypoint = this.lastGoal = undefined
+        this.waypoint = this.lastGoal = this.settledOn = undefined
         this.next = 0
         if (this.state === "Esquivando") this.state = "Acompanhando"
     }
@@ -121,21 +125,27 @@ export class AdventureCompanion extends AdventureCombat {
             if(this.crossing)return this.walk(this.crossing.end,u.speed*training.speedFactor)
         }
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
+        // In range but short of the stop point: strike while closing the remaining gap.
+        let closing = false
         if (enemy && this.eligible(enemy)) {
             this.state = "Combatendo"
-            u.stopMoving()
+            const stop = approachDistance(range, heroRange(u.baseAttackRange) === "melee", training.approach)
+            const hold = settled(distance(u, enemy), range, stop, this.settledOn === enemy) || u.rooted || u.moveLocked
+            this.settledOn = hold ? enemy : undefined
+            if (hold || u.casting) u.stopMoving()
             if(u.casting)return
             u.updateFacingDirection()
-            if(u.name==='dranho')u.withTargetUpdate()
+            if(u.name==='dranho'){if(hold)u.withTargetUpdate()}
             else if(u.name!=='saulo')u.startAttack()
-            return
-        }
-        if (u.rooted || u.moveLocked || u.attacking) return u.stopMoving()
+            if (hold) return
+            closing = true
+        } else this.settledOn = undefined
+        if (u.rooted || u.moveLocked || (u.attacking && !closing)) return u.stopMoving()
         const e = bodyExtentsOf(u),
             goal = enemy ?? l
         const stop = () => {
             u.stopMoving()
-            u.idle()
+            if (!u.attacking) u.idle()
         }
         if (now >= this.next || this.revision !== nav.geo.revision || goal !== this.lastGoal) {
             this.revision = nav.geo.revision
@@ -184,15 +194,17 @@ export class AdventureCompanion extends AdventureCombat {
         const aim = nav.clear(u, steer, e) ? steer : point
         if (danger && (crosses(danger, u, point) || crosses(danger, u, aim))) return stop()
         const speed = training.speedFactor * (danger ? u.speed : Math.max(u.speed, l.speed * (gap > tile * 2 ? 1.35 : 1)))
-        this.walk(aim, speed)
+        this.walk(aim, speed, closing && u.attacking)
     }
-    private walk(aim: Point, speed: number) {
+    /** `keepPose` moves the unit without touching facing or animation, so a strike in progress keeps its frames. */
+    private walk(aim: Point, speed: number, keepPose = false) {
         const u = this.unit
         const angle = Math.atan2(aim.y - u.y, aim.x - u.x)
         if(u.webbed)speed*=.4
         u.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed)
         u.moving = true
         u.emit("move", u)
+        if (keepPose) return
         u.facing = facingFromAngle(angle)
         u.animator.walk()
     }

@@ -31,7 +31,8 @@ import { Explosion } from "../../src/game/fx/Explosion"
 import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
-import { generate, type Config, DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { generate, type Config, DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { approachDistance } from "../../src/game/systems/Adventure/AdventureApproach"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
@@ -334,7 +335,7 @@ it.each(['manual', 'automático', 'companheiro'])('atinge o guarda isolado com a
         const map = new DungeonLayout(12, 12, 1)
         map.carve(1, 1, 10, 10)
         const ai = new AdventureCompanion(hero, e, new DungeonNavigation(new DungeonGeometry(map)), 0)
-        Object.assign(scene, {combatProximity: {queryCircle: () => [hero, enemy]}})
+        Object.assign(scene, {combatProximity: {queryCircle: () => [hero, enemy], queryAvoidanceNeighbors: () => []}})
         hero.control = ai
         ai.leader = hero
         ai.decide()
@@ -919,4 +920,78 @@ it("painel aberto ou comando ausente bloqueiam o automático", () => {
     hero.update(0, 0)
     expect(hero.target).toBeUndefined()
     expect(attack).not.toHaveBeenCalled()
+})
+
+function approachRoom(name: string) {
+    const { scene, hero, e } = setup("laherce")
+    const clock = { nowMs: 0 }
+    Object.assign(scene, { combatClock: clock, combatProximity: { invalidate: vi.fn(), queryAvoidanceNeighbors: () => [] } })
+    const map = new DungeonLayout(13, 5, 1)
+    map.carve(1, 1, 11, 2)
+    const nav = new DungeonNavigation(new DungeonGeometry(map)), group = new AdventureEnemySimulation()
+    const unit = MonsterRegistry.create(name, scene)
+    unit.refreshStats()
+    Object.assign(unit, { visible: true, active: true, team: scene.enemyTeam })
+    const origin = { x: 200, y: 96 }
+    unit.setPosition(origin.x, origin.y)
+    const ctrl = new AdventureEnemy(unit, e, hero, nav, { id: name, name, origin, patrol: [origin], seed: 1 }, group)
+    unit.control = ctrl
+    Object.assign(hero, { visible: true, active: true })
+    const swing = vi.spyOn(unit, "onAnimationFrame").mockImplementation(() => {})
+    const walk = vi.spyOn(unit.animator, "walk")
+    const step = () => {
+        clock.nowMs += 1000 / 60
+        group.update(hero)
+        ctrl.decide()
+        const { x, y } = unit.moving ? unit.body!.velocity : { x: 0, y: 0 }
+        unit.setPosition(unit.x + x / 60, unit.y + y / 60)
+    }
+    const range = unit.calculateAttackRange()
+    const stop = approachDistance(range, range <= tile, training.approach)
+    const gap = () => Math.hypot(hero.x - unit.x, hero.y - unit.y)
+    return { hero, unit, ctrl, step, swing, walk, range, stop, gap }
+}
+
+it("o monstro corpo a corpo golpeia ao entrar no alcance, fecha até a parada e não para ao herói recuar dentro do alcance", () => {
+    const { hero, unit, ctrl, step, swing, walk, range, stop, gap } = approachRoom("skeleton")
+    expect(range).toBeLessThanOrEqual(tile)
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.attacking).toBe(true)
+    expect(swing).toHaveBeenCalledOnce()
+    expect(unit.moving).toBe(true)
+    expect(unit.body!.velocity.x).toBeGreaterThan(0)
+    walk.mockClear()
+    for (let i = 0; unit.moving && i < 120; i++) step()
+    expect(unit.moving).toBe(false)
+    expect(walk).not.toHaveBeenCalled()
+    expect(gap()).toBeLessThanOrEqual(stop)
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    const land = vi.spyOn(unit, "landAttack").mockImplementation(() => 0)
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.moving).toBe(false)
+    swing.mock.calls[0][2]()
+    expect(land).toHaveBeenCalledOnce()
+    hero.setPosition(unit.x + range + 8, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("pursuit")
+})
+
+it("o monstro à distância fecha até a parada sem recuar e só recua abaixo da distância de recuo", () => {
+    const { hero, unit, ctrl, step, range, stop, gap } = approachRoom("skeleton_archer")
+    expect(range).toBeGreaterThan(tile)
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.body!.velocity.x).toBeGreaterThan(0)
+    for (let i = 0; unit.moving && i < 120; i++) step()
+    expect(gap()).toBeLessThanOrEqual(stop)
+    expect(gap()).toBeGreaterThan(range * training.kite)
+    unit.attacking = false
+    hero.setPosition(unit.x + (range * training.kite) / 2, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.body!.velocity.x).toBeLessThan(0)
 })
