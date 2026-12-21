@@ -14,6 +14,7 @@ import { AdventureParty } from "../../src/game/systems/Adventure/Party/Adventure
 import { AdventureExperience, requirement } from '../../src/game/systems/Adventure/Expedition/AdventureExperience'
 import { progression } from '../../src/game/systems/Adventure/Expedition/AdventureBalance'
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
+import { EventBus } from "../../src/game/tools/EventBus"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 
 it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", () => {
@@ -144,14 +145,14 @@ it("publica e aplica o progresso de cada NPC na formação cooperativa", () => {
         return { party, experience, npc, join }
     }
     const refused = guest()
-    refused.party.apply({ ...formation, members: [{ ...formation.members[0], xp: requirement(2) }] })
+    expect(refused.party.apply({ ...formation, members: [{ ...formation.members[0], xp: requirement(2) }] })).toBe(false)
     expect(refused.join).not.toHaveBeenCalled()
     expect(refused.experience.progress).toEqual({ level: 1, xp: 0, total: 0 })
     const above = guest()
     above.party.apply({ ...formation, members: [{ ...formation.members[0], total: formation.total + 1 }] })
     expect(above.join).not.toHaveBeenCalled()
     const ok = guest()
-    ok.party.apply(structuredClone(formation))
+    expect(ok.party.apply(structuredClone(formation))).toBe(true)
     expect(ok.experience.progress).toEqual(host.progress)
     expect(ok.experience.member(3)).toEqual(host.member(3))
     expect(ok.npc.get(3)!.unit.level).toBe(2)
@@ -171,11 +172,52 @@ it("publica e aplica o progresso de cada NPC na formação cooperativa", () => {
         { level: 2, xp: 7, total: 200 },
         { level: 3, xp: 0, total: 94 },
     ]) {
-        known.party.apply({ ...ahead, members: [{ ...formation.members[0], ...member }] })
+        expect(known.party.apply({ ...ahead, members: [{ ...formation.members[0], ...member }] })).toBe(false)
         expect(state()).toEqual(before)
     }
-    known.party.apply({ ...ahead, members: [{ ...formation.members[0], level: 3, xp: 4, total: 120 }] })
+    expect(known.party.apply({ ...ahead, members: [{ ...formation.members[0], level: 3, xp: 4, total: 120 }] })).toBe(true)
     expect(state()).toEqual({ progress: { level: 5, xp: 0, total: 900 }, member: { level: 3, xp: 4, total: 120 }, hero: 5, npc: 3 })
+})
+it("a ficha do convidado continua na última formação aceita quando o pacote da economia traz um NPC regressivo", () => {
+    const experience = new AdventureExperience()
+    const npc = new Map<number, { unit: ReturnType<typeof levelled>; ai: { state: string } }>()
+    const join = vi.fn((_name: string, _owner: string, _replace: undefined, m: { serial: number; level: number }) => {
+        npc.set(m.serial, { unit: levelled(m.level), ai: { state: "" } })
+        return true
+    })
+    const hero = levelled(1)
+    const party = Object.assign(Object.create(AdventureParty.prototype), {
+        experience, npc, join, people: [{ unit: hero, encounter: { playerId: "guest" } }], recruitment: { revision: 0 },
+        recruit: { set: vi.fn() }, recompose: vi.fn(),
+    }) as AdventureParty
+    const local = {
+        unit: { ...hero, stopMoving: vi.fn(), attributes: { damage: { reset: vi.fn() }, power: { reset: vi.fn() } } },
+        controller: { browsing: false, clearInput: vi.fn() }, epoch: 0, encounter: { playerId: "guest" },
+    }
+    const receiver = Object.assign(Object.create(AdventureEconomyReplication.prototype), {
+        local, party: [local], formation: party, world: { sync: vi.fn() }, game: { events: { emit: vi.fn() } }, clear: vi.fn(), counter: 0,
+    }) as AdventureEconomyReplication
+    const member = { serial: 3, name: "grok", owner: "host", level: 3, xp: 4, total: 120, x: 1, y: 2, state: "Seguindo" }
+    const accepted = { revision: 1, level: 4, xp: 0, total: 500, members: [member] }
+    const packet = (seq: number, formation: unknown) => ({
+        wallet: { playerId: "guest", gold: 0 }, revision: seq, seq, epoch: 0, panel: "", stats: {}, market: {}, companions: {}, details: {}, formation,
+    })
+    const published: { formation?: unknown }[] = []
+    const listen = (s: { formation?: unknown }) => published.push(structuredClone({ formation: s.formation }))
+    EventBus.on("adventure-economy", listen)
+    try {
+        receiver.receive("host", "economy-state", packet(1, accepted))
+        expect(experience.member(3)).toEqual({ level: 3, xp: 4, total: 120 })
+        // The party total moved on, but the known companion came back one level lower with a valid bar.
+        const regressive = { ...accepted, revision: 2, level: 5, total: 900, members: [{ ...member, level: 2, xp: 7, total: 200 }] }
+        receiver.receive("host", "economy-state", packet(2, regressive))
+    } finally {
+        EventBus.off("adventure-economy", listen)
+    }
+    expect(published.map((s) => s.formation)).toEqual([accepted, accepted])
+    expect(experience.member(3)).toEqual({ level: 3, xp: 4, total: 120 })
+    expect(npc.get(3)!.unit.level).toBe(3)
+    expect(experience.progress).toEqual({ level: 4, xp: 0, total: 500 })
 })
 it("retoma o NPC de checkpoint antigo no nível do andar em que ele foi gravado", () => {
     const experience = new AdventureExperience({ level: 3, xp: 0, total: 400 })

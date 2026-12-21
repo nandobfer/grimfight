@@ -186,7 +186,8 @@ export class AdventureEconomyReplication {
         this.counter = Math.max(this.counter, s.seq)
         if (!this.authority) {
             this.world.sync(s.market, s.full)
-            if (s.formation) this.formation?.apply(s.formation)
+            // A refused formation is never published: the sheet keeps reading the last one the party accepted.
+            if (s.formation && this.formation && !this.formation.apply(s.formation)) s.formation = this.current?.formation
             const u = this.local.unit
             for (const k of statKeys) {
                 if (k === "attackDamage") u.attributes.damage.reset(s.stats[k])

@@ -317,7 +317,8 @@ export class AdventureParty {
             })),
         }
     }
-    apply(f: Formation) {
+    /** Returns whether the formation was accepted; a refused one leaves the party untouched. */
+    apply(f: Formation): boolean {
         if (
             !f ||
             !Array.isArray(f.members) ||
@@ -326,13 +327,13 @@ export class AdventureParty {
             f.revision < this.recruitment.revision ||
             (f.offer && !(recruitable as readonly string[]).includes(f.offer))
         )
-            return
+            return false
         if (
             !validExperience(f) || f.total < this.experience.progress.total || f.level < this.experience.progress.level ||
             f.members.length + this.humans.length > capacity ||
             new Set(f.members.map((m) => m?.serial)).size !== f.members.length
         )
-            return
+            return false
         if (
             f.members.some(
                 (m) =>
@@ -348,7 +349,7 @@ export class AdventureParty {
                     typeof m.state !== "string",
             )
         )
-            return
+            return false
         this.experience.sync({ level: f.level, xp: f.xp, total: f.total })
         Object.assign(this.recruitment, { revision: f.revision, offer: f.offer })
         this.recruit.set(f.offer)
@@ -366,6 +367,7 @@ export class AdventureParty {
             f.members.map((m) => ({ unit: this.npc.get(m.serial)!.unit, level: m.level })),
         )
         this.recompose()
+        return true
     }
     /** A companion already in the formation never loses level or experience through a snapshot. */
     private regresses(m: Member) {
