@@ -7,7 +7,7 @@ import type { HeroState } from "../../../game/systems/Adventure/Lobby/AdventureL
 const line = { width: 1, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } as const
 
 export function heroCardLabel(entry: HeroEntry, level: number, state: HeroState) {
-    return [entry.name, `Nv. ${level}`, entry.styleLabel, entry.abilityName, state.reservedBy ? `reservado por J${state.reservedBy}` : ""]
+    return [entry.name, `Nv. ${level}`, entry.styleLabel, entry.abilityName, state.reservedBy ? `reservado por ${state.npc ? "NPC " : ""}J${state.reservedBy}` : ""]
         .filter(Boolean)
         .join(" · ")
 }
@@ -69,7 +69,7 @@ export function HeroCard({
                     component="span"
                     sx={{ position: "absolute", top: 4, right: 4, px: 0.5, borderRadius: 1, fontSize: 11, fontWeight: 700, bgcolor: "#3a1f2b", color: "#ffd7a1" }}
                 >
-                    Com J{state.reservedBy}
+                    Com {state.npc ? "NPC " : ""}J{state.reservedBy}
                 </Box>
             )}
             <Typography component="span" sx={{ ...line, fontWeight: 700, fontSize: compact ? 13 : 14 }}>

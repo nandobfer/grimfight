@@ -27,6 +27,22 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     const wide = useMediaQuery("(min-width:1280px)", { noSsr: true })
     const [tab, setTab] = useState<LobbyTab>(() => (s.host && checkpoint && !s.code ? "expedition" : "hero"))
     const [filter, setFilter] = useState<HeroFilter>(noFilter)
+    // Seat whose NPC hero is being chosen with the shared hero grid.
+    const [npcSlot, setNpcSlot] = useState<number>()
+    const editedSeat = npcSlot === undefined ? undefined : view.seats.find((seat) => seat.slot === npcSlot)
+    const editable = !!editedSeat && view.managesNpcs && (editedSeat.empty || editedSeat.npc)
+    useEffect(() => {
+        // A guest took the seat, the room started connecting or the adventure began: drop the pending pick.
+        if (npcSlot !== undefined && !editable) setNpcSlot(undefined)
+    }, [npcSlot, editable])
+    const finishNpc = () => {
+        setNpcSlot(undefined)
+        if (compact) setTab("party")
+    }
+    const editNpc = (slot: number) => {
+        setNpcSlot(slot)
+        if (compact) setTab("hero")
+    }
     const entries = useMemo(
         () => heroEntries({ pilots, profile: (hero) => CharacterRegistry.definition(hero).profile, memberships }),
         [],
@@ -66,13 +82,36 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     const party = view.role === "joining" ? (
         <Typography sx={{ color: "#d8c3b4" }}>Entrando na sala…</Typography>
     ) : (
-        <PartySeats seats={view.seats} members={view.members} />
+        <PartySeats
+            seats={view.seats}
+            members={view.members}
+            editing={npcSlot}
+            companions={view.savedCompanions}
+            onAddNpc={editNpc}
+            onRemoveNpc={(slot) => {
+                if (slot === npcSlot) setNpcSlot(undefined)
+                s.removeNpc(slot)
+            }}
+        />
     )
     const invite = (
         <InvitePanel invite={view.invite} code={code} onCode={setCode} onInvite={actions.invite} onJoin={actions.join} busy={s.busy} />
     )
     const picker = (
-        <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => s.choose(hero)} compact={compact} />
+        <HeroPicker
+            entries={entries}
+            view={view}
+            filter={filter}
+            onFilter={setFilter}
+            onChoose={(hero) => {
+                if (npcSlot === undefined) return s.choose(hero)
+                s.setNpc(npcSlot, hero)
+                finishNpc()
+            }}
+            compact={compact}
+            npcSlot={npcSlot}
+            onCancel={finishNpc}
+        />
     )
     const detail = <HeroDetail entry={chosen} level={view.level} locked={!!view.heroLocked} compact={compact || !wide} />
 

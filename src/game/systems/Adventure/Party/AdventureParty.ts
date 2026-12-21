@@ -19,7 +19,7 @@ import { AdventureCompanion } from "./AdventureCompanion"
 import type { Strike } from "../Expedition/AdventureStrike"
 import type { Point } from "../AdventureTypes"
 import { chooseLeader } from "./AdventureCompanionBehavior"
-import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, type Companion } from "./AdventureRecruitment"
+import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, recruitable, type Companion } from "./AdventureRecruitment"
 import { memberships, rebuild, composition, synergies } from "./AdventureTraits"
 import { passiveAbility } from "../AdventureCharacterPresentation"
 import { fallenState } from "../AdventureHudPresentation"
@@ -158,6 +158,14 @@ export class AdventureParty {
             this.economy.gear.sync(n.unit, n.gear.equipped)
         }
         if (members.length) this.rollOffer()
+        this.recompose()
+    }
+    /** NPCs chosen in the lobby join at the entrance, around the host, through the same path as every companion. */
+    enlist(names: readonly Companion[]) {
+        if (!this.economy.authority || !names.length) return
+        const owner = this.people[0].encounter.playerId
+        for (const name of names) if (!this.join(name, owner, undefined, undefined, this.serial + 1)) throw Error("Entrada ocupada")
+        this.rollOffer()
         this.recompose()
     }
     private join(name: Companion, owner: string, replace?: string, remote?: Member, saved?: number) {
@@ -312,7 +320,7 @@ export class AdventureParty {
             f.members.length >= capacity ||
             !Number.isSafeInteger(f.revision) ||
             f.revision < this.recruitment.revision ||
-            (f.offer && !companions.includes(f.offer))
+            (f.offer && !(recruitable as readonly string[]).includes(f.offer))
         )
             return
         if (
@@ -416,7 +424,7 @@ export class AdventureParty {
     view?: PartyView
     prepareGroup() {
         for (let i = this.npc.size; i < capacity - this.humans.length; i++)
-            this.join(companions[i % companions.length], this.people[0].encounter.playerId, undefined, undefined, this.serial + 1)
+            this.join(recruitable[i % recruitable.length], this.people[0].encounter.playerId, undefined, undefined, this.serial + 1)
         this.recompose()
         this.economy.changed(true)
     }

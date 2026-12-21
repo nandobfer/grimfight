@@ -20,6 +20,8 @@ A assinatura de entrada usa a formação inicial dos inimigos, a reserva e o lay
 
 O protocolo da [expedição](game-adventure-expedition.md) acrescenta credencial individual, votos por revisão e apresentação confiável do chefe. Cada descida troca a tentativa e reaproveita a sala.
 
+A revisão `party-6` do protocolo acrescenta `npcs` ao lobby publicado. `readLobby` exige a lista, recusa lugar fora de 2..4, lugar já ocupado por humano ou NPC, herói repetido entre humanos e NPCs, herói desconhecido e total acima dos quatro lugares. Só o anfitrião altera NPCs (não há mensagem de convidado para isso); a admissão e a efetivação da entrada usam a mesma vaga livre de `AdventureLobby`, preservando o lugar de quem reconecta. Na partida os NPCs do lobby chegam ao convidado como qualquer companheiro, pela formação replicada. [Lobby](game-adventure-lobby.md#npcs-no-lobby).
+
 A06: [grupo e recrutamento](game-adventure-party.md). A oferta, revisão, painel, nível coletivo e composição acompanham os estados confiáveis da A05. Os índices dos NPCs são exclusivos por tentativa. Quadros ou impactos antigos não podem atingir um substituto.
 
 Extensão A05: [economia](game-adventure-economy.md). O canal confiável transporta pedidos e revisões individuais; cada mudança de bloqueio invalida os comandos anteriores pelo campo `epoch`. A reposição integral inclui a mochila e o mundo econômico. Os limites de vida e mana dos humanos acompanham os quadros de combate.

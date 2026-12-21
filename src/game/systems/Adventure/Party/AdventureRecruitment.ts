@@ -4,14 +4,18 @@ import type { Config } from "../Dungeon/DungeonGenerator"
 import { melee } from '../Heroes/AdventureA08'
 import { ranged } from '../Heroes/AdventureA09'
 import { specialists } from '../Heroes/AdventureA10'
-export const companions = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists] as const)]
+import { pioneers } from "../AdventureTypes"
+/** Heroes the recruitment offer draws from, in the order its seeded draw depends on. */
+export const recruitable = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists] as const)]
+/** Every hero that can join the party as an NPC: the recruitable ones plus the pioneers picked in the lobby. */
+export const companions = [...new Set([...recruitable, ...pioneers])]
 export type Companion = (typeof companions)[number]
 import { capacity } from './PartyLimits'
 export { capacity }
 export type Membership = { name: string; comp: string[] }
 export function candidates(humans: string[], traits: Membership[]) {
     const shared = traits.map((t) => ({ ...t, heroes: humans.filter((h) => t.comp.includes(h)) })).filter((t) => t.heroes.length)
-    return companions
+    return recruitable
         .map((name) => {
             const reasons = shared.filter((t) => t.comp.includes(name))
             return { name, reasons, priority: Math.max(0, ...reasons.map((t) => t.heroes.length)) }
