@@ -222,7 +222,17 @@ export class Slime extends Monster {
         this.enterSplitSplashState()
         clone.enterSplitSplashState()
         Freeze.inherit(this, clone)
+        // Encounter owners (the Adventure boss lineage) adopt the new half; the Tower ignores it.
+        this.emit("split", clone, this)
     }
+
+    /** Rebuilds a saved split body: generation, size and health pool, without a new split. */
+    restoreSplit(generation: number, scale: number, maxHealth: number, clone = true): void {
+        this.isClone = clone
+        this.splitGeneration = generation
+        this.applySplitStats(maxHealth, scale)
+    }
+
 
     private inheritEncounterStatsFrom(parent: Slime): void {
         for (const stat of slimeInheritedBaseStats) {

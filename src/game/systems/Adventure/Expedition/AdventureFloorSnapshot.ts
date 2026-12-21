@@ -30,6 +30,7 @@ export class AdventureFloorSnapshot {
         for (const [id, n] of party.npc) units.set(`npc:${id}`, n.unit)
         for (const g of this.groups) for (const a of g.agents) units.set(a.spawn.id, a.actor)
         units.set("king", this.flow.ruler)
+        for (const [u, id] of this.flow.group.extras()) units.set(id, u)
         for (const u of this.flow.ruler.scene.playerTeam?.minions?.getChildren() ?? [])
             if (u.master && u.id.startsWith("summon:")) units.set(u.id, u)
         return units
@@ -64,6 +65,8 @@ export class AdventureFloorSnapshot {
         )
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.actor, a] as const)))
         for (const [id, u] of units) {
+            // Boss summons are saved once, as `minion`; `summon` stays for the heroes' summons.
+            const minion = this.flow.group.minionState(u)
             const { name, x, y, active, health, mana, energy, rage, shield, facing, baseAttackDamage, baseAbilityPower, baseMaxHealth } = u
             actors.push({
                 id,
@@ -79,12 +82,14 @@ export class AdventureFloorSnapshot {
                 facing,
                 target: u.target && ids.get(u.target),
                 actions: pendingCombat(u, ids, now),
-                summon: summonState(u, ids, now),
+                summon: minion ? undefined : summonState(u, ids, now),
                 form: u instanceof Helyna ? u.formState() : undefined,
                 protection: Math.max(0, u.revivalProtectionUntil - now),
                 ai: agents.get(u)?.snapshot(now),
                 combat: u.adventureCombat?.snapshot(now),
-                bases: agents.has(u) || id === "king" ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
+                bases: agents.has(u) || id === "king" || id.startsWith("king:") ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
+                lineage: this.flow.group.lineageState(u),
+                minion,
                 items: [...u.items].flatMap((i) =>
                     i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined }] : [],
                 ),
@@ -95,8 +100,9 @@ export class AdventureFloorSnapshot {
                 const previous = roster.saved?.floor?.actors.find((a) => a.id === seat.hero)
                 if (previous) actors.push({ ...previous, target: undefined })
             }
-        saved.version = 2
+        saved.version = 3
         saved.generator = 2
+        saved.boss = this.flow.plan
         saved.goldRemainder = authority.goldRemainder
         saved.floor = {
             actors,
@@ -117,6 +123,9 @@ export class AdventureFloorSnapshot {
         roster.saved = saved
     }
     resume(s: FloorState, release: (r: Rect) => void) {
+        // Saved halves and summons exist again before any actor state or target is applied.
+        const battle = s.expedition.phase === "battle"
+        if (battle) this.flow.group.restore(s.actors, s.expedition.group)
         const party = this.economy.formation!,
             units = this.actors(),
             now = this.flow.ruler.scene.combatClock.nowMs
@@ -134,6 +143,7 @@ export class AdventureFloorSnapshot {
                 u.baseAttackDamage = a.bases.baseAttackDamage
                 u.refreshStats()
             }
+            if (battle && a.id === "king") this.flow.group.restoreOriginal(a.lineage)
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
                 for (const i of u.items) {
@@ -154,6 +164,7 @@ export class AdventureFloorSnapshot {
             u.energy = a.energy
             u.shield = a.shield
             u.revivalProtectionUntil = a.protection ? now + a.protection : 0
+            if (battle && a.id === "king" && !s.expedition.group) this.flow.group.begin()
             u.setActive(a.active).setVisible(a.active)
             u.body.enable = a.active
             u.hud?.setVisible(a.active)
@@ -164,6 +175,7 @@ export class AdventureFloorSnapshot {
                 u.hud?.showResource(u.mana, u.maxMana)
             } else u.anims.stop()
         }
+        if (battle) this.flow.group.replayMinions()
         for (const a of s.actors) {
             const u = units.get(a.id)
             if (!u) continue

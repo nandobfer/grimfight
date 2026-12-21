@@ -94,6 +94,7 @@ for (const name of ['skeleton_king','glacial_guardian','ancient_ent'] as const) 
             const send = vi.fn()
             const expedition = Object.assign(Object.create(ExpeditionRuntime.prototype), {
                 boss, king, flow:{phase:'battle',bossesDefeated:()=>0}, config:{floor:1}, channels:new Map(),session:{send},
+                plan:{title:'Rei Esqueleto'}, group:{rotation:boss.rotation,vitality:()=>({health:king.health,max:king.maxHealth})},
             }) as ExpeditionRuntime
             expedition.sync()
             expect(expedition.view?.bossDamage).toBeCloseTo(hp-target.health)

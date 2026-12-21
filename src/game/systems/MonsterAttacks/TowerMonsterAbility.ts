@@ -289,7 +289,8 @@ export class TowerBossPattern {
             if (isFreeLanding(end, bodyExtentsOf(owner), { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
         }
         const raw = owner[attack.attribute] * towerStrikeFactor(attack)
-        const control = attack.shape === "circles" && attack.control ? (t: Creature) => bind(owner, t) : undefined
+        const kind = attack.shape === "circles" ? attack.control : undefined
+        const control = kind ? (t: Creature) => bind(owner, t, kind) : undefined
         hitAll(owner, strike, "normal", raw, control, attack.basic ? "basic-attack" : undefined)
     }
 }

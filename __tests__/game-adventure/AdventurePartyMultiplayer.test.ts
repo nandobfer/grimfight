@@ -24,6 +24,7 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     const guest = Object.assign(Object.create(ExpeditionRuntime.prototype), {
         economy: {local: {seat:'vania'}},
         flow: new AdventureExpedition(), king: {}, boss: {tick:vi.fn()}, config:{floor:1}, resolved:-1, effects:{resolve},
+        plan: {monster: 'skeleton_king'},
     }) as ExpeditionRuntime
     const send = vi.fn((_kind, view) => guest.apply(structuredClone(view)))
     const boss: {strike?: typeof strike; sequence:number} = {strike, sequence:1}
@@ -31,6 +32,7 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     const host = Object.assign(Object.create(ExpeditionRuntime.prototype), {
         economy: {local: {seat:'maximus'}}, game: {combatClock: {nowMs: 1000}},
         flow, king: {health:100,maxHealth:100}, config:{floor:1}, boss, channels,session:{send},
+        plan: {title: 'Rei Esqueleto'}, group: {rotation: {damage: 0}, vitality: () => ({health: 100, max: 100})},
     }) as ExpeditionRuntime
     host.sync()
     host.sync("returning")

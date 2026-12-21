@@ -8,14 +8,14 @@ process.env.DUNGEON_SIZE = 'Pequena'
 if (process.env.ADVENTURE_SHOTS) fs.mkdirSync(process.env.ADVENTURE_SHOTS,{recursive:true})
 const trio = !!process.env.LOCAL_SIGNAL
 
-for (const [theme,sequence] of [
-    ['Catedral Congelada',['Martelo Glacial','Galerias de Gelo','Prisão Cristalina']],
-    ['', ['Golpe real','Decreto do Rei','Sepultura profana','Execução real']],
-]) test(`Rupturas até a derrota: ${theme || 'Rei'}`, async t => {
+for (const theme of ['Catedral Congelada', '']) test(`Rupturas até a derrota: ${theme || 'Masmorra Sombria'}`, async t => {
     process.env.DUNGEON_THEME=theme
     const name = (trio ? 'trio' : 'fragile') + (theme ? '-ice' : '-king')
     const pages = await party(t,name,trio ? 3 : false,trio ? 'Maximus' : 'Vania')
     const [host] = pages
+    // The procedural rotation of the floor: one full pass, in the plan's own order.
+    const pattern = await host.evaluate(()=>s.expedition.boss.pattern.map(a=>({name:a.name,spikes:!!a.spikes,laned:a.shape==='strip'&&!!a.layout})))
+    const sequence = pattern.map(a=>a.name)
     await click(host,/Antessala/i)
     await wait(host,()=>s.geometry.interaction.near?.bounds.gate)
     await Promise.all(pages.map(page=>page.evaluate(()=>{
@@ -81,8 +81,8 @@ for (const [theme,sequence] of [
         assert.deepEqual(result.resolved.map(e=>e[1]),sequence)
         assert.deepEqual(result.impacts,result.geometry)
         assert.equal(JSON.stringify(result.geometry),JSON.stringify(results[0].geometry))
-        assert.equal(result.geometry.some(g=>g.spikes),!theme)
-        if(theme) assert.ok(result.geometry.some(g=>g.lanes?.some(l=>l.regions?.length)))
+        assert.equal(result.geometry.some(g=>g.spikes),pattern.some(a=>a.spikes))
+        if(pattern.some(a=>a.laned)) assert.ok(result.geometry.some(g=>g.lanes?.some(l=>l.regions?.length)))
         if(result.started.some(e=>e[3]))assert.ok(result.frames.length>1)
     }
 })

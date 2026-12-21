@@ -1,5 +1,4 @@
 export type Point = { x: number; y: number }
-import { royalStrikes } from "./MonsterAttackPatterns"
 
 export type Strike = {
     lanes?: Strike[]
@@ -18,7 +17,9 @@ export type Strike = {
 }
 
 export const halfCone = Math.PI / 3
-export const shapeOf = (s: Strike) => s.shape ?? royalStrikes[s.kind].shape
+// Every strike carries its own shape. Legacy saves without one are normalized from their
+// pattern when the rotation resumes (`BossRotation.resume`), never from a fixed list.
+export const shapeOf = (s: Strike) => s.shape ?? "circles"
 const epsilon = 1e-8
 
 // Positive on the inside of a counterclockwise convex piece.

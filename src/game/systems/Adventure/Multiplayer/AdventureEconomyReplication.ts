@@ -111,7 +111,8 @@ export class AdventureEconomyReplication {
             for (const p of party) this.gear.sync(p.unit, this.authority.players.get(p.encounter.playerId)!.equipped)
             this.lifetime.on(game.enemyTeam, "died", (u: Creature) => {
                 const source = this.sources.get(u)
-                if(!u.active&&u.health<=0&&!u.master&&!u.isClone&&(source||u===this.expedition?.ruler)){
+                // A boss rolls Destiny once, on the lineage's final death (a Slime half may outlive the original).
+                if(!u.active&&u.health<=0&&!u.master&&(source?!u.isClone:!!this.expedition?.finalBoss(u))){
                     for(const caster of game.playerTeam.getChildren(false,true)){
                         if(caster.name!=='sorita'||!caster.control?.clearLine(caster,u)||Math.hypot(caster.x-u.x,caster.y-u.y)>training.detection)continue
                         const identity=party.find(p=>p.unit===caster)?.seat??caster.id

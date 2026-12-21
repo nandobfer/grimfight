@@ -4,6 +4,7 @@ import { Game } from "../../scenes/Game"
 import { BONE_BURST_PARTICLES, burstParticles } from "../../fx/Blood"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
+import { skeletonSummons } from "./MonsterRoster"
 
 export class Skeleton extends Monster {
     static override readonly profile: CreatureProfileOverrides = {
@@ -13,17 +14,7 @@ export class Skeleton extends Monster {
         abilityName: "Slam",
     }
 
-    static weightedList = [
-        "skeleton",
-        "skeleton",
-        "skeleton_archer",
-        "armored_skeleton",
-        "skeleton_assassin",
-        "skeleton_drainer",
-        "skeleton_pyromancer",
-        "skeleton_cryomancer",
-        // "skeleton_necromancer"
-    ]
+    static weightedList = [...skeletonSummons]
 
     /** Origin, body offset and scale before the running Slam, restored when it ends. */
     private slamRest?: { originY: number; bodyOffsetY: number; scale: number }

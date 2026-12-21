@@ -11,6 +11,7 @@ import { generate, tile, world } from "../../src/game/systems/Adventure/Dungeon/
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { dungeons, type DungeonTheme } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { capacity, humanLimit } from "../../src/game/systems/Adventure/Party/PartyLimits"
+import { bossPlan } from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
 
 const config = { theme: "dark-dungeon", size: "small", floor: 1, seed: 12 } as const
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
@@ -72,7 +73,10 @@ it("usa a primeira vaga livre e valida J4 antes da barreira de geração", () =>
     l.choose(ids[3], "megumin")
     l.attempt = nonce()
     l.actors = structuredClone(l.members)
+    expect(readLobby(l, l.attempt, ids[2])).toBeUndefined()
+    l.boss = bossPlan(l.config)
     expect(readLobby(l, l.attempt, ids[2])?.actors).toHaveLength(4)
+    expect(readLobby(l, l.attempt, ids[2])?.boss).toEqual(l.boss)
     l.actors[2].slot = 5
     expect(readLobby(l, l.attempt, ids[2])).toBeUndefined()
 })
@@ -82,6 +86,7 @@ it("valida encontros históricos antes da assinatura, inclusive sem tesouro na s
     lobby.config = config
     lobby.attempt = nonce()
     lobby.actors = structuredClone(lobby.members)
+    lobby.boss = bossPlan(config)
     const map = generate(config, 24, {})
     lobby.materialized = {
         layout: economyLayout(map, config),
