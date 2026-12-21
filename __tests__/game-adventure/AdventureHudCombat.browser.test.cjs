@@ -2,6 +2,7 @@ const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
+const controls = require("./touchControls.cjs")
 
 process.env.EXPEDITION_PREVIEW = "1"
 // Megumin with these companions activates at least eight traits; the assertion below checks the count.
@@ -169,4 +170,32 @@ test("HUD de combate com grupo completo e muitos traits em todos os formatos", a
     assert.deepEqual(open.covered, [], JSON.stringify(open))
     assert.ok(open.inside, JSON.stringify(open))
     await shot(p, "combat-xp-gain-bag-390-540")
+    // Closing the bag keeps the alert where it is; a pad started under it pushes it away.
+    await zone(p, "close").tap()
+    await wait(p, () => !s.inventoryHud.opened)
+    await p.evaluate(() => s.events.emit("experience-gained", 7, 0))
+    const alert = () =>
+        p.evaluate(() => {
+            const label = s.adventureHud.panel.texts.find((t) => t.visible && t.text.endsWith(" XP"))
+            if (!label) return
+            const c = s.game.canvas.getBoundingClientRect(),
+                k = c.width / s.scale.width
+            const b = { x: label.x - label.displayWidth / 2, y: label.y - label.displayHeight / 2, width: label.displayWidth, height: label.displayHeight }
+            return { b, client: { x: c.left + label.x * k, y: c.top + label.y * k } }
+        })
+    const before = await alert()
+    assert.ok(before && Math.abs(before.b.y - open.b.y) < 1, JSON.stringify({ before, open }))
+    const { send } = await controls(p)
+    const finger = { id: 9, ...before.client }
+    await send("touchStart", finger)
+    await wait(p, () => !!s.controls.touch.bounds("move") || !!s.controls.touch.bounds("aim"))
+    const during = await alert()
+    const pads = await p.evaluate(() =>
+        ["move", "aim"].map((n) => s.controls.touch.bounds(n)).filter(Boolean).map((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height })),
+    )
+    await send("touchEnd", finger)
+    assert.ok(during, "o aviso continua visível")
+    const hits = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    assert.ok(pads.length > 0, JSON.stringify(pads))
+    assert.deepEqual(pads.filter((r) => hits(r, during.b)), [], JSON.stringify({ pads, during }))
 })

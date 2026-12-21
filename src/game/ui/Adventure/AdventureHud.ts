@@ -124,9 +124,10 @@ export class AdventureHud {
         this.pointer = new AdventureHudPointer(scene, input, this.pointerHit, this.paint, (x,y) => {
             this.origin = {x,y}
             this.buttonBox = undefined
-            if (this.view?.actionTarget) this.draw()
+            // A visible XP alert moves away from a pad that starts under it.
+            if (this.view?.actionTarget || this.gained) this.draw()
         }, () => {
-            if (this.view?.actionTarget) this.draw()
+            if (this.view?.actionTarget || this.gained) this.draw()
         })
         inventory.hudAt = this.hit
         inventory.character = () => this.key("KeyC")
@@ -421,6 +422,11 @@ export class AdventureHud {
             const feedback = this.inventory.messageBounds
             if (feedback) obstacles.push(feedback)
             if (this.touch) obstacles.push(l.move, l.aim)
+            // Floating pads start anywhere free, so their real bounds count too.
+            for (const name of ["move", "aim"] as const) {
+                const pad = this.input.touch.bounds(name)
+                if (pad) obstacles.push(rect(pad.left, pad.top, pad.width, pad.height))
+            }
             const preferred = { x: w / 2, y: message ? message.y - 4 - label.displayHeight / 2 : victory?.y ?? h - 82 }
             const spot = (this.gainSpot = alertSpot(w, h, label.displayWidth, label.displayHeight, preferred, obstacles, this.gainSpot))
             label.setPosition(spot.x, spot.y)
