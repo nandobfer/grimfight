@@ -776,6 +776,55 @@ it("a soltura descarta o golpe automático quando a vítima sai do alcance", () 
     hit()
     expect(release).not.toHaveBeenCalled()
 })
+it.each([
+    ["sem mira", 0, 0, undefined, true],
+    ["mouse para fora", -1, 0, "mouse", true],
+    ["toque para fora", -1, 0, "touch", false],
+] as const)("o golpe automático tira vida da vítima pelo herói: %s", (_, aimX, aimY, source, damaged) => {
+    const { hero, enemy, tick, hit } = setup("maximus")
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
+    tick(0, 0, undefined, 0)
+    tick(aimX, aimY, source, 0)
+    hit()
+    expect(enemy.health < before).toBe(damaged)
+    if (damaged) expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+    else expect(taken).not.toHaveBeenCalled()
+})
+it("o golpe pendente não acerta o alvo antigo nem passa ao novo quando o mouse escolhe outro inimigo", () => {
+    const { hero, enemy, scene, tick, hit } = setup("maximus")
+    const other = MonsterRegistry.create("skeleton", scene)
+    other.refreshStats()
+    other.setPosition(60, 100)
+    Object.assign(other, { visible: true, active: true })
+    Object.assign(scene.enemyTeam, { getChildren: () => [enemy, other] })
+    const release = vi.spyOn(hero, "landAttack").mockImplementation(() => {})
+    tick(1, 0, "mouse", 0)
+    expect(hero.target).toBe(enemy)
+    expect(hero.attacking).toBe(true)
+    tick(-1, 0, "mouse", 0)
+    expect(hero.target).toBe(other)
+    expect(hero.facing).toBe("left")
+    hit()
+    hit()
+    expect(release).not.toHaveBeenCalled()
+})
+it("Saulo sem mira não recebe alvo automático e Toxic Overdrive só provoca o alvo da mira", () => {
+    const { hero, enemy, tick, attack } = setup("saulo")
+    const taunt = vi.spyOn(hero, "taunt").mockImplementation(() => {})
+    for (const [aimX, source] of [[0, undefined], [-1, "mouse"]] as const) {
+        tick(aimX, 0, source, 0)
+        expect(hero.target).toBeUndefined()
+        hero.castAbility()
+        expect(taunt).not.toHaveBeenCalled()
+    }
+    tick(1, 0, "mouse", 0)
+    expect(hero.target).toBe(enemy)
+    hero.castAbility()
+    expect(taunt).toHaveBeenCalledWith(enemy)
+    expect(attack).not.toHaveBeenCalled()
+})
 it.each(["mordred", "dracula", "fandral", "rukia"] as const)("%s só conjura sozinho contra quem está no alcance básico", (name) => {
     const { hero, scene, enemy, tick } = setup(name)
     Object.assign(scene, { combatProximity: { invalidate: vi.fn(), queryCircle: () => [], queryAvoidanceNeighbors: () => [] } })

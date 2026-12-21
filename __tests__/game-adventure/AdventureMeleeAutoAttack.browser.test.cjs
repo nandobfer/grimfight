@@ -15,19 +15,29 @@ async function stage(p, index = 0, dx = 40) {
             Object.assign(foe, { maxHealth: 1e9, health: 1e9, speed: 0, baseSpeed: 0 })
             window.foe = foe
             window.log = []
-            foe.on("damage-taken", () => log.push({ at: s.combatClock.nowMs, facing: u.facing, target: u.target === foe }))
+            foe.on("damage-taken", (amount, attacker) =>
+                log.push({ at: s.combatClock.nowMs, facing: u.facing, target: u.target === foe, amount, hero: attacker === u }),
+            )
             u.on("afterAttack", () => log.push({ at: s.combatClock.nowMs, facing: u.facing, target: u.target === foe, after: true }))
             s.view = undefined
         },
         [index, dx],
     )
 }
-/** Hits recorded from now on, read on the game's own afterAttack events. */
+/** Swings read on the game's afterAttack events, the damage the hero dealt to the foe and the foe's real health loss. */
 async function hitsAfter(p, ms = 2500) {
-    const start = await p.evaluate(() => log.length)
+    const start = await p.evaluate(() => ({ at: log.length, health: foe.health }))
     await p.waitForTimeout(ms)
-    return p.evaluate((start) => log.slice(start).filter((e) => e.after), start)
+    return p.evaluate((start) => {
+        const events = log.slice(start.at)
+        const hits = events.filter((e) => e.after)
+        hits.damage = events.filter((e) => !e.after && e.hero).reduce((sum, e) => sum + e.amount, 0)
+        hits.lost = start.health - foe.health
+        return { hits, damage: hits.damage, lost: hits.lost }
+    }, start)
 }
+const struck = ({ hits, damage, lost }) => hits.length > 0 && damage > 0 && lost > 0
+const spared = ({ hits, damage }) => hits.length === 0 && damage === 0
 async function mouseAt(p, dx, dy) {
     const point = await p.evaluate(
         ([dx, dy]) => {
@@ -38,42 +48,46 @@ async function mouseAt(p, dx, dy) {
     )
     await p.mouse.move(...point)
 }
-const stick = (p, x, y) =>
-    p.evaluate(
-        ([x, y]) => {
-            const pad = {
-                setPointerCapture() {},
-                releasePointerCapture() {},
-                hasPointerCapture: () => true,
-                style: { setProperty() {}, removeProperty() {} },
-                getBoundingClientRect: () => ({ left: 40, top: 120, width: 100, height: 100 }),
-            }
-            const t = s.controls.touch
-            if (!t.vector("aim")) {
-                t.start("aim", 77, pad)
-                s.controls.stick("aim")
-            }
-            t.update("aim", 77, 90 + x * 50, 170 + y * 50)
+/** Right-stick gestures through real touch events on the canvas (the Touch.browser.test.cjs pattern). */
+async function rightStick(p) {
+    const cdp = await p.context().newCDPSession(p)
+    const base = await p.evaluate(() => {
+        const r = s.game.canvas.getBoundingClientRect()
+        return { x: Math.round(r.x + r.width * 0.72), y: Math.round(r.y + r.height * 0.62) }
+    })
+    let down = false
+    const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints })
+    return {
+        async aim(x, y) {
+            if (!down) await send("touchStart", [{ id: 7, ...base }])
+            down = true
+            await send("touchMove", [{ id: 7, x: base.x + x * 60, y: base.y + y * 60 }])
+            await p.waitForFunction(([x]) => s.encounter.command.aimSource === "touch" && Math.sign(s.encounter.command.aimX) === x, [x])
         },
-        [x, y],
-    )
+        async release() {
+            await send("touchEnd", [])
+            down = false
+            await p.waitForFunction(() => !s.controls.touch.vector("aim"))
+        },
+    }
+}
 
 test("desktop: Maximus ataca sozinho sem mira e com o mouse no vazio", async (t) => {
     const [p] = await party(t, "melee-desktop", false, "Maximus")
     await stage(p)
     await p.evaluate(() => s.game.canvas.dispatchEvent(new PointerEvent("pointerleave")))
     const idle = await hitsAfter(p)
-    t.diagnostic(JSON.stringify({ step: "sem mira", hits: idle }))
-    assert.ok(idle.length > 0 && idle.every((e) => e.target && e.facing === "right"))
+    t.diagnostic(JSON.stringify({ step: "sem mira", ...idle }))
+    assert.ok(struck(idle) && idle.hits.every((e) => e.target && e.facing === "right"))
     await shot(p, "desktop-sem-mira")
     await mouseAt(p, -150, 0)
     const away = await hitsAfter(p)
-    t.diagnostic(JSON.stringify({ step: "mouse no vazio", hits: away, aim: await p.evaluate(() => s.encounter.command) }))
-    assert.ok(away.length > 0 && away.every((e) => e.target && e.facing === "right"))
+    t.diagnostic(JSON.stringify({ step: "mouse no vazio", ...away, aim: await p.evaluate(() => s.encounter.command) }))
+    assert.ok(struck(away) && away.hits.every((e) => e.target && e.facing === "right"))
     await shot(p, "desktop-mouse-vazio")
     await mouseAt(p, 40, 0)
     const aimed = await hitsAfter(p)
-    assert.ok(aimed.length > 0)
+    assert.ok(struck(aimed))
     await p.evaluate(() => s.game.canvas.dispatchEvent(new PointerEvent("pointerleave")))
     await p.keyboard.down("a")
     await p.waitForFunction(() => h.moving)
@@ -92,8 +106,8 @@ test("desktop: Maximus ataca sozinho sem mira e com o mouse no vazio", async (t)
     const gone = await p.evaluate(() => Math.hypot(foe.x - h.x, foe.y - h.y) > h.calculateAttackRange())
     if (gone) {
         const far = await hitsAfter(p, 1500)
-        t.diagnostic(JSON.stringify({ step: "fora do alcance", hits: far.length }))
-        assert.equal(far.length, 0)
+        t.diagnostic(JSON.stringify({ step: "fora do alcance", ...far }))
+        assert.ok(spared(far))
     }
     await shot(p, "desktop-fora-do-alcance")
 })
@@ -101,40 +115,47 @@ test("desktop: Maximus ataca sozinho sem mira e com o mouse no vazio", async (t)
 test("toque: direcional solto ataca, mira para fora segura e mira no alvo ataca", async (t) => {
     const [p] = await party(t, "touch-melee", false, "Maximus")
     await stage(p)
+    const stick = await rightStick(p)
     const loose = await hitsAfter(p)
-    t.diagnostic(JSON.stringify({ step: "direcional solto", hits: loose }))
-    assert.ok(loose.length > 0 && loose.every((e) => e.target && e.facing === "right"))
+    t.diagnostic(JSON.stringify({ step: "direcional solto", ...loose }))
+    assert.ok(struck(loose) && loose.hits.every((e) => e.target && e.facing === "right"))
     await shot(p, "toque-solto")
-    await stick(p, -1, 0)
+    await stick.aim(-1, 0)
     await p.waitForTimeout(800)
     const held = await hitsAfter(p, 2000)
     const state = await p.evaluate(() => ({ target: !!h.target, command: s.encounter.command }))
-    t.diagnostic(JSON.stringify({ step: "mira para fora", hits: held.length, ...state }))
-    assert.equal(held.length, 0)
+    t.diagnostic(JSON.stringify({ step: "mira para fora", ...held, ...state }))
+    assert.ok(spared(held))
     assert.equal(state.target, false)
     await shot(p, "toque-mira-fora")
-    await stick(p, 1, 0)
+    await stick.aim(1, 0)
     const aimed = await hitsAfter(p)
-    assert.ok(aimed.length > 0)
-    await p.evaluate(() => s.controls.touch.end("aim", 77))
+    t.diagnostic(JSON.stringify({ step: "mira no inimigo", ...aimed, command: await p.evaluate(() => s.encounter.command) }))
+    assert.ok(struck(aimed))
+    await stick.release()
     const again = await hitsAfter(p)
-    t.diagnostic(JSON.stringify({ step: "soltou de novo", hits: again.length }))
-    assert.ok(again.length > 0)
+    t.diagnostic(JSON.stringify({ step: "soltou de novo", ...again, command: await p.evaluate(() => s.encounter.command) }))
+    assert.ok(struck(again))
 })
 
 test("cooperativo: o anfitrião aplica a regra ao convidado corpo a corpo", { skip: !process.env.LOCAL_SIGNAL }, async (t) => {
-    const [a, b] = await party(t, "melee-coop", true, "Maximus", "Grok")
+    const [a, b] = await party(t, "touch-melee-coop", true, "Maximus", "Grok")
     await stage(a, 1)
     const guest = () => a.evaluate(() => ({ target: s.party[1].unit.target === foe, facing: s.party[1].unit.facing }))
-    await b.evaluate(() => s.game.canvas.dispatchEvent(new PointerEvent("pointerleave")))
     await wait(a, () => s.party[1].unit.target === foe)
     t.diagnostic(JSON.stringify({ step: "convidado sem mira", ...(await guest()) }))
     const loose = await hitsAfter(a)
-    assert.ok(loose.length > 0)
+    t.diagnostic(JSON.stringify({ step: "convidado sem mira: golpes", ...loose }))
+    assert.ok(struck(loose))
     await shot(b, "coop-convidado")
-    await stick(b, -1, 0)
+    const stick = await rightStick(b)
+    await stick.aim(-1, 0)
     await a.waitForTimeout(800)
     const held = await hitsAfter(a, 2000)
-    t.diagnostic(JSON.stringify({ step: "convidado mira para fora", hits: held.length, ...(await guest()) }))
-    assert.equal(held.length, 0)
+    t.diagnostic(JSON.stringify({ step: "convidado mira para fora", ...held, ...(await guest()) }))
+    assert.ok(spared(held))
+    await stick.release()
+    const again = await hitsAfter(a)
+    t.diagnostic(JSON.stringify({ step: "convidado soltou", ...again }))
+    assert.ok(struck(again))
 })

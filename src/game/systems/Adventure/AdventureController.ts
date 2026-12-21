@@ -136,14 +136,16 @@ export class AdventureController extends AdventureCombat {
     protected override aimed(t: Creature) {
         return (!!this.aim && Number.isFinite(score(t, { ...this.aim, range: training.detection }))) || this.automatic(t)
     }
-    /** Melee heroes, by their registered profile, strike on their own unless a touch aim points elsewhere. */
+    /** Melee heroes, by their registered profile, strike on their own unless a touch aim points elsewhere; Saulo has no basic attack. */
     private get autonomous() {
         const c = this.aim?.command
-        return !!c && heroRange(this.unit.baseAttackRange) === "melee" && ((!c.aimX && !c.aimY) || c.aimSource === "mouse")
+        return !!c && this.unit.name !== "saulo" && heroRange(this.unit.baseAttackRange) === "melee" && ((!c.aimX && !c.aimY) || c.aimSource === "mouse")
     }
-    /** Automatic choices never reach past the basic attack range, even for longer abilities. */
+    /** Automatic choices never reach past the basic attack range, even for longer abilities, and yield to an enemy the aim already picked. */
     private automatic(t: Creature) {
-        return !!this.aim && this.autonomous && autoReachable(t, this.aim)
+        if (!this.aim || !this.autonomous || !autoReachable(t, this.aim)) return false
+        const manual = selectTarget(this.unit.getEnemyTeam().getChildren(), this.aim)
+        return !manual || manual === t
     }
     clearInput() {
         this.aim = undefined
