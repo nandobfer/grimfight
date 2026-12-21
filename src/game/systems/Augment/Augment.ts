@@ -17,8 +17,8 @@ export class Augment {
     }
 
     // each augment must override
-    applyModifier(creature: Creature) {}
+    applyModifier(creature: Creature) { void creature }
 
     // each augment must override
-    onPick(team: CreatureGroup) {}
+    onPick(team: CreatureGroup) { void team }
 }

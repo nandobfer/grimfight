@@ -44,7 +44,7 @@ async function party(t, name, coop = false, hero) {
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
         if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
-        const query=process.env.A08_PREVIEW?'?preview=a08':process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
+        const query=process.env.A10_PREVIEW?'?preview=a10':process.env.A08_PREVIEW?'?preview=a08':process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
         await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")

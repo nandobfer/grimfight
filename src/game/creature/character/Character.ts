@@ -116,8 +116,10 @@ export class Character extends Creature {
     }
 
     /** Rolls fate `destinyRolls` times, keeping the highest value. */
+    previewDestiny?:number
     rollDestiny(max = 100): number {
-        return maxOfRolls(this.destinyRolls, () => Phaser.Math.Between(1, max))
+        const fixed=this.control&&max===100?this.previewDestiny:undefined
+        return maxOfRolls(this.destinyRolls, () => fixed??Phaser.Math.Between(1, max))
     }
 
     /** Traits are released together with items and auras when the unit goes away. */

@@ -4,7 +4,8 @@ import { economy } from "./AdventureEconomyBalance"
 import { AdventureHealthPotion } from "./AdventureHealthPotion"
 
 export type Copy = { id: string; key: string }
-export const supportedItems = (catalog: Catalog) => new Set([...catalog.components(), ...catalog.completed()])
+import {artifacts} from './AdventureArtifacts'
+export const supportedItems = (catalog: Catalog) => new Set([...catalog.components(), ...catalog.completed(),...artifacts(catalog)])
 export type Wallet = { playerId: string; gold: number; inventory: Copy[]; equipped: Copy[] }
 export function transfer(catalog: Catalog, equipped: Copy[], item: Copy, commit?: (result: Copy[]) => void, resultId = "preview") {
     if (item.key === AdventureHealthPotion.key) return { kind: "reject", reason: "consumable" } as const

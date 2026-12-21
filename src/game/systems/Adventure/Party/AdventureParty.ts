@@ -22,6 +22,7 @@ import { chooseLeader } from "./AdventureCompanionBehavior"
 import { AdventureRecruitment, advanceParty, candidates, capacity, companions, draw, type Companion } from "./AdventureRecruitment"
 import { memberships, rebuild, composition, synergies } from "./AdventureTraits"
 import { passiveAbility } from "../AdventureCharacterPresentation"
+import {initialStance} from '../Heroes/AdventureA10'
 
 import { AdventureExperience, companionLevel, entryProgress, validExperience, type Experience } from '../Expedition/AdventureExperience'
 type Member = { serial: number; name: Companion; owner: string; level: number; earned: number; x: number; y: number; leader?: string; state: string }
@@ -83,10 +84,10 @@ export class AdventureParty {
         this.recruit = new DungeonRecruit(game, sight, () => economy.submit({ op: "use", id: this.recruitment.key }))
         economy.formation = this
         if (economy.authority) {
-            this.preview = ['party','a08'].includes(new URLSearchParams(location.search).get('preview')??'')
+            this.preview = ['party','a08','a10'].includes(new URLSearchParams(location.search).get('preview')??'')
             if (this.preview) this.life.on(EventBus, "party-preview", this.configure)
             this.rollOffer()
-            for(const p of people)if(p.unit.name==='lalatina')p.unit.stance=economy.roster?.saved?.seats.find(s=>s.hero===p.seat)?.stance??'front'
+            for(const p of people)if(initialStance(p.unit.name))p.unit.stance=economy.roster?.saved?.seats.find(s=>s.hero===p.seat)?.stance??initialStance(p.unit.name)
             this.recompose()
         }
     }
@@ -157,7 +158,7 @@ export class AdventureParty {
         const serial = remote?.serial ?? saved ?? ++this.serial
         this.serial = Math.max(this.serial, serial)
         const unit = CharacterRegistry.create(name, this.game, `npc:${serial}`)
-        if(name==='lalatina')unit.stance=this.economy.roster?.saved?.members.find(m=>m.serial===serial)?.stance??'front'
+        if(initialStance(name))unit.stance=this.economy.roster?.saved?.members.find(m=>m.serial===serial)?.stance??initialStance(name)
         const level = remote?.level ?? companionLevel(this.people[0].unit.level, this.config.floor)
         unit.setAdventureLevel(level, heroFactor(level))
         unit.refreshStats()
@@ -225,6 +226,7 @@ export class AdventureParty {
         this.register?.(k)
         this.npc.delete(k)
         this.experience.leave(k)
+        for(const ally of this.game.playerTeam.getChildren(true,true))for(const effect of ally.statusEffects)if(effect.user===u)effect.cancel()
         for (const t of this.game.enemyTeam.getChildren()) {
             if (t.target === u) t.target = undefined
             // Every pulse still calls the caster's calculateDamage. Only dismissal ends it early.
@@ -238,7 +240,7 @@ export class AdventureParty {
     changeStance(p:Participant,id:string){
         const npc=this.companion(id)
         const u=id===p.unit.id?p.unit:npc?.owner===p.encounter.playerId?npc.unit:undefined
-        if(!u?.active||u.name!=='lalatina'||u.adventureCombat?.fighting||u.casting||u.attacking||u.frozen)return false
+        if(!u?.active||!initialStance(u.name)||u.adventureCombat?.fighting||u.casting||u.attacking||u.frozen||u.resourceType!=='mana')return false
         u.stance=u.stance==='middle'?'back':u.stance==='back'?'front':'middle'
         this.recompose()
         return true
@@ -374,8 +376,8 @@ export class AdventureParty {
                 hp: Math.max(0, Math.ceil(u.health)),
                 max: Math.ceil(u.maxHealth),
                 shield: Math.ceil(u.shield),
-                mana: Math.floor(u.mana),
-                capacity: u.maxMana,
+                mana: Math.floor(u.getCurrentResourceValue()),
+                capacity: u.getCurrentResourceMax(),
                 passive: passiveAbility(u),
                 state: u.active ? state : "Caído",
             })
@@ -414,7 +416,16 @@ export class AdventureParty {
     private configure = (action: string) => {
         if (this.game.state !== "fighting" || this.session?.suspended || this.people[0].encounter.phase !== "playing") return
         const owner = this.people[0].encounter.playerId
-        if(action==='resource'){
+        if(action.startsWith('destiny:')&&new URLSearchParams(location.search).get('preview')==='a10'){
+            const n=Number(action.slice(8))
+            if(Number.isInteger(n)&&n>=0&&n<=100)for(const u of this.game.playerTeam.getChildren())(u as Character).previewDestiny=n||undefined
+        }else if(action==='split'){
+            const entry=world(this.nav.geo.map.room('entrada'))
+            const second=this.people[1]?.unit??this.npc.values().next().value?.unit
+            if(second&&this.nav.clear(entry,entry,bodyExtentsOf(second)))second.teleportTo(entry.x,entry.y)
+        }else if(action==='wound'){
+            for(const u of this.game.playerTeam.getChildren())if(u.active)u.health=Math.max(1,Math.ceil(u.health/2))
+        }else if(action==='resource'){
             for(const u of this.game.playerTeam.getChildren())if(u.active&&u.baseMaxMana&&!u.manaLocked)u.gainMana(u.maxMana)
         }else if(action.startsWith('-')){
             const k=Number(action.slice(1))

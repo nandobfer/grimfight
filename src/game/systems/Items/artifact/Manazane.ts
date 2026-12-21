@@ -18,7 +18,24 @@ export class Manazane extends Item {
         creature.addStatPercent("attackDamage", 30)
         creature.addStatValue("manaPerAttack", 3)
 
+        if(this.expedition?.preview)return
         const scope = this.modifierScope(creature)
+        const p=this.expedition
+        if(p){
+            if(p.elapsed>0)creature.addStatValue('manaPerSecond',40)
+            scope.on(creature,'cast',()=>{
+                if(p.spent)return
+                p.spent=true
+                p.elapsed=5000
+                creature.addStatValue('manaPerSecond',40)
+            })
+            scope.on(creature.scene.events,'preupdate',()=>{
+                if(p.elapsed<=0)return
+                p.elapsed=Math.max(0,p.elapsed-creature.scene.combatClock.frameDeltaMs)
+                if(!p.elapsed)creature.addStatValue('manaPerSecond',-40)
+            })
+            return
+        }
 
         const onCast = () => {
             if (!creature.buffs.has(`manazane_${this.id}`)) {

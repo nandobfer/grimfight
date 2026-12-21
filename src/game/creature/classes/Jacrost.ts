@@ -54,6 +54,11 @@ export class Jacrost extends Character {
     }
 
     override castAbility(): void {
+        this.resumeStorm({elapsed:0,impacted:false})
+    }
+    storm?:{elapsed:number;impacted:boolean}
+    resumeStorm(state:NonNullable<Jacrost['storm']>){
+        this.storm=state
         this.casting = true
         this.moveLocked = true
 
@@ -64,7 +69,7 @@ export class Jacrost extends Character {
         if (!this.active) return
 
         for (const ally of this.team.getChildren(true, true)) {
-            if (!ally.active) continue
+            if (!ally.active || (ally!==this&&this.control?.local?.(ally)===false)) continue
 
             const { value } = this.calculateDamage(this.abilityPower * protectiveFrostShieldApRatio)
             ally.gainShield(value, { healer: this, source: this.abilityName })
@@ -72,7 +77,7 @@ export class Jacrost extends Character {
         }
 
         for (const enemy of this.getEnemyTeam().getChildren(true, true)) {
-            if (!enemy.active) continue
+            if (!enemy.active || this.control?.local?.(enemy)===false) continue
             new Freeze(enemy, this, protectiveFrostFreezeDuration).start()
         }
     }
@@ -80,10 +85,12 @@ export class Jacrost extends Character {
     private drawProtectiveFrost(onImpact: () => void): void {
         const cast = new Lifetime()
         const finish = () => cast.dispose()
-        const frost = new ProtectiveFrostFx(this.scene, this.depth + 8, finish)
-        let impacted = false
+        const frost = new ProtectiveFrostFx(this.scene, this.depth + 8, finish,this.control?this:undefined)
+        const state=this.storm!
+        const start=state.elapsed
         cast.add(() => {
             frost.destroy()
+            this.storm=undefined
             this.moveLocked = false
             this.casting = false
         })
@@ -95,15 +102,16 @@ export class Jacrost extends Character {
         const tween = this.scene.tweens.addCounter({
             from: 0,
             to: 1,
-            duration: protectiveFrostDuration,
-            ease: "Sine.easeInOut",
+            duration: Math.max(1,protectiveFrostDuration-start),
+            ease:this.control?'Linear':'Sine.easeInOut',
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cast.disposed) return
-                const progress = activeTween.getValue() as number
+                state.elapsed=start+(protectiveFrostDuration-start)*(activeTween.getValue() as number)
+                const progress=this.control?Math.sin(Math.PI*state.elapsed/(2*protectiveFrostDuration))**2:activeTween.getValue() as number
                 frost.update(progress, protectiveFrostImpactProgress)
 
-                if (!impacted && progress >= protectiveFrostImpactProgress) {
-                    impacted = true
+                if (!state.impacted && progress+Number.EPSILON >= protectiveFrostImpactProgress) {
+                    state.impacted = true
                     onImpact()
                 }
             },

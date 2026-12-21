@@ -3,7 +3,7 @@ import type { Config } from "../Dungeon/DungeonGenerator"
 import { economy } from "./AdventureEconomyBalance"
 import { AdventureHealthPotion } from "./AdventureHealthPotion"
 
-export type Catalog = { components(): string[]; completed(): string[]; combinationResultFor(a: string, b: string): string | null }
+export type Catalog = { components(): string[]; completed(): string[]; artifacts?():string[]; combinationResultFor(a: string, b: string): string | null }
 export type Source = "common" | "strong" | "chest" | "treasure"
 export function stream(c: Config, key: string) {
     let seed = 1

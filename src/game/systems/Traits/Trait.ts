@@ -33,7 +33,7 @@ export class Trait {
     }
 
     // each augment must override
-    applyModifier(character: Character) {}
+    applyModifier(character: Character) { void character }
 
     startApplying(characters: Character[]) {
         const compCharacters = characters.filter((c) => belongsTo(c, this.name, this.comp))
@@ -70,7 +70,7 @@ export class Trait {
     }
 
     // each augment must override
-    afterApplying(characters: Character[]) {}
+    afterApplying(characters: Character[]) { void characters }
 
     /** Reverts trait state kept outside the resource scope. */
     cleanup(_character: Character) {}

@@ -466,12 +466,18 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         this.overdriveHot.start()
     }
 
-    private applySpeedBoost(): void {
+    resumeOverdrive(effect:Hot){ this.overdriveHot=effect }
+    rebuildOverdrive(){
+        if(!this.speedBoostTimer)return
+        this.speedBoostBonus=calculateSauloSpeedBoost(this.speed)
+        this.speed+=this.speedBoostBonus
+    }
+    private applySpeedBoost(duration=SAULO_OVERDRIVE_DURATION_MS): void {
         this.cleanupSpeedBoost()
 
         this.speedBoostBonus = calculateSauloSpeedBoost(this.speed)
         this.speed += this.speedBoostBonus
-        this.speedBoostTimer = this.scene.time.delayedCall(SAULO_OVERDRIVE_DURATION_MS, () => this.cleanupSpeedBoost())
+        this.speedBoostTimer = this.scene.time.delayedCall(duration, () => this.cleanupSpeedBoost())
     }
 
     private cleanupSpeedBoost(): void {
@@ -498,8 +504,18 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
         this.createGasCloud(this.x, this.y)
     }
 
-    private createGasCloud(x: number, y: number): void {
-        const cloud: SauloGasCloud = { x, y, age: 0, alive: true }
+    gasState(){
+        return {clouds:this.gasClouds.map(({x,y,age})=>({x,y,age})),last:this.lastGasPosition,emit:this.gasEmitElapsed,pulse:this.gasDamageElapsed,boost:this.speedBoostTimer?.getRemaining()}
+    }
+    restoreGas(state:ReturnType<Saulo['gasState']>){
+        this.gasDamageElapsed=state.pulse
+        this.gasEmitElapsed=state.emit
+        this.lastGasPosition=state.last
+        for(const c of state.clouds)this.createGasCloud(c.x,c.y,c.age)
+        if(state.boost)this.applySpeedBoost(state.boost)
+    }
+    private createGasCloud(x: number, y: number,age=0): void {
+        const cloud: SauloGasCloud = { x, y, age, alive: true }
         this.gasClouds.push(cloud)
         if (!this.gasFx) {
             this.gasFx = new SauloPoisonGasFx(this.scene)
@@ -560,7 +576,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
 
     private isEnemyInsideGas(enemy: Creature, clouds: SauloGasCloud[]): boolean {
         for (const cloud of clouds) {
-            if (Phaser.Math.Distance.Between(cloud.x, cloud.y, enemy.x, enemy.y) <= SAULO_GAS_RADIUS) return true
+            if (Phaser.Math.Distance.Between(cloud.x, cloud.y, enemy.x, enemy.y) <= SAULO_GAS_RADIUS&&this.control?.clearLine(cloud,enemy)!==false) return true
         }
 
         return false

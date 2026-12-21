@@ -55,6 +55,12 @@ export class ExplosivePumpkinFx extends FxSprite {
             this.sample(index)
             return
         }
+        this.advanceFuse(dt)
+    }
+
+    get pendingMs() { return this.burstStart === undefined ? this.fuse.elapsedMs : undefined }
+
+    advanceFuse(dt: number) {
         const action = this.fuse.advance(dt)
         if (action === "discard") return this.cleanup()
         if (action === "arm") this.lifecycle.delayedCall(this.scene.time, 0, () => this.detonate())

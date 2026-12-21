@@ -1,5 +1,7 @@
 # Confronto individual na Aventura
 
+Para os [kits A10](game-adventure-heroes-a10.md), a elegibilidade local inclui cobertura antes de consumir recurso. O humano controla o percurso de Saulo. A IA mantém o destino da travessia até passar pela vítima. Dranho interrompe o canal ao se deslocar ou perder o alvo.
+
 A [evolução por abate](game-adventure-experience.md) preserva a janela individual, o progresso de cada cópia equipada e a fração de vida. A morte de um aliado mantém a participação na XP sem reanimação automática ao evoluir.
 
 `AdventureEquipment.rebuild` associa um `AdventureCombatState` a cada humano e companheiro na autoridade. `AdventureScene` avança esses estados em `preupdate` após o relógio da cena. `AdventureCombat.beginAttack` registra a execução validada. `CreatureCombat.takeDamage` registra o dano hostil positivo resolvido, incluindo absorção, antes da morte e independentemente da emissão de passivas. A equipe da origem efetiva determina a hostilidade. Invocações não transferem atividade ao mestre.

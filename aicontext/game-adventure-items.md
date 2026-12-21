@@ -1,6 +1,6 @@
 # Equipamentos da Aventura · matriz de compatibilidade
 
-Sinergizer é um artefato exclusivo da Torre. Assim como os demais artefatos, fica fora de `AdventureInventory.supportedItems`, dos sorteios e do transporte da Aventura.
+Sinergizer é exclusivo da Torre. `AdventureArtifacts` filtra o registro de artefatos para `AdventureInventory.supportedItems` e para o prêmio máximo de Sorita. Os demais podem circular pelo chão, mochila, equipamento e save. Loja, baús, chefe e luvas continuam consultando os conjuntos originais. A projeção da ficha usa `expedition.preview` e não instala efeitos. Cada cópia real carrega o próprio progresso de combate.
 
 Character compartilha o seletor da mochila. A consulta preserva a época do painel econômico e usa o ID da cópia do NPC. A saída da formação devolve o foco ao herói. O destino de uma poção considera as áreas de aliados do HUD e do seletor antes de procurar alvos no cenário.
 

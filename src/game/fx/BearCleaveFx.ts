@@ -27,7 +27,7 @@ export class BearCleaveFx {
         const width = bounds.maxX - bounds.minX
         const height = bounds.maxY - bounds.minY
         const sign = facing === "up" || facing === "right" ? 1 : -1
-        this.sweep = sign * getFandralFlameSlashVisualSweepDistance(facing, scene.grid.cellW, scene.grid.cellH)
+        this.sweep = sign * getFandralFlameSlashVisualSweepDistance(facing, scene.grid?.cellW??64, scene.grid?.cellH??64)
         sprite.setDepth(depth)
         sprite.setRotation({ up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 }[facing])
         sprite.setScale(

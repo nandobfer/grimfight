@@ -21,7 +21,7 @@ export class Hextechgunblade extends Item {
         if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
 
-        const healFriend = (victim: Creature, damage: number) => {
+        const healFriend = (_victim: Creature, damage: number) => {
             const friend = creature.team.getLowestHealth()
             friend?.heal(damage * 0.2, { healer: creature, source: this.name })
         }

@@ -21,5 +21,10 @@ export class Hullcrusher extends Item {
         creature.addStatPercent("maxHealth", 20 * factor)
         creature.addStatPercent("health", 20 * factor)
         creature.addStatValue("armor", 10 * factor)
+        if(this.expedition&&!this.expedition.preview){
+            this.modifierScope(creature).on(creature.scene.events,'preupdate',()=>{
+                if(creature.active&&(creature.getAdjacentAllies().length===0)!==(factor===2))creature.emit('isolation-change')
+            })
+        }
     }
 }

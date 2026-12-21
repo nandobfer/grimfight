@@ -1,5 +1,7 @@
 # Grim Fight
 
+Adventure A10: open `/?preview=a10` and select **Jogar → Aventura**. Use **Prévia · Grupo** to stage fights, wound allies or choose a Destiny roll. Open **C** outside combat to change Helyna’s form preference or Chichi’s clone role. [Roster and rules](aicontext/game-adventure-heroes-a10.md) · [Recordings](docs/evidence/gri-185/README.md).
+
 Adventure A08: open `/?preview=a08`, select **Jogar → Aventura**, choose a hero and enter seed `42`. **Prévia · Grupo** lets you set up a fight, refill resources and change companions. In solo mode, selecting another hero there starts a new attempt. Use **C** to change Lalatina’s stance outside combat. [Hero roster and rules](aicontext/game-adventure-heroes-a08.md) · [Validation](docs/evidence/gri-183/README.md).
 
 During Adventure, press **C** or tap the hero to inspect Character. From the bag or shop, **Character · C** opens the selected companion. **C**, **Esc** or **×** returns to the previous screen. Press **M** or **Tab**, or tap the minimap, to see the explored floor while moving. Either key, **Esc** or **×** closes the map.

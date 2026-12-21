@@ -8,11 +8,18 @@ import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
 import { Sequence } from "./AdventurePrediction"
 import { showDamageText } from "../../../ui/DamageNumbers"
+import { SoritaDiceFx } from "../../../fx/SoritaDiceFx"
+import { ChainLightningFx } from "../../../fx/ChainLightningFx"
+import type { Point } from "../AdventureTypes"
+type Outcome =
+    | { kind: "dice"; roll: number; x: number; y: number }
+    | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
 
 type Hit = Parameters<Game["onHitFx"]>[0]
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
 const companionParts = new Set([
-    ednoVisuals.impact.textureKey,ednoVisuals.shield.textureKey,
+    ednoVisuals.impact.textureKey,
+    ednoVisuals.shield.textureKey,
     fireVisuals.raySegment.textureKey,
     fireVisuals.rayTip.textureKey,
     iceVisuals.froststrikeRim.textureKey,
@@ -20,7 +27,9 @@ const companionParts = new Set([
 type CombatEvent = {
     seq: number
     index: number
-    action: "attack" | "launch" | "cast" | "death" | "impact" | "door"
+    action: "attack" | "launch" | "cast" | "death" | "impact" | "door" | "result" | "lightning"
+    route?: (Point & { actor: number })[]
+    outcome?: Outcome
     frame?: string
     kind?: Hit
     value?: number
@@ -82,6 +91,8 @@ export class AdventureCombatEvents {
         if (!session.host) return
         for (const [i, u] of actors.entries()) this.watch(i, u)
         game.events.on("adventure-impact", this.impact)
+        game.events.on("adventure-result", this.result)
+        game.events.on("adventure-lightning", this.lightning)
         game.events.on("adventure-attack", this.attack)
         game.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, this.add)
         game.events.on(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)
@@ -118,8 +129,12 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
-    private impact = (u: Creature, kind: Hit, value: number) =>
-        this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+    private lightning = (follow: Creature[], points: Point[]) => {
+        const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
+        this.send({ action: "lightning", index: route[0].actor, route })
+    }
+    private result = (u: Creature, outcome: Outcome) => this.send({ action: "result", index: this.actors.indexOf(u), outcome })
+    private impact = (u: Creature, kind: Hit, value: number) => this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
         this.send({ action: "door", index })
@@ -130,6 +145,28 @@ export class AdventureCombatEvents {
         if (e.action === "door") return this.openDoor(e.index)
         const u = this.actors[e.index]
         if (!u) return
+        if (e.action === "lightning") {
+            const path = e.route
+            if (u.name !== "rodolfo" || !Array.isArray(path) || path.length < 2 || path.length > this.actors.length ||
+                path[0]?.actor !== e.index || !path.every(p => p && Number.isInteger(p.actor) && this.actors[p.actor] &&
+                    Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) <= 1e5 && Math.abs(p.y) <= 1e5)) return
+            new ChainLightningFx(this.game, path[0], path.slice(1), { follow: path.map(p => this.actors[p.actor]) })
+            return
+        }
+        if (e.action === "result" && e.outcome) {
+            const o = e.outcome
+            if (
+                o.kind === "dice" &&
+                u.name === "sorita" &&
+                Number.isInteger(o.roll) &&
+                o.roll >= 1 &&
+                o.roll <= 6 &&
+                [o.x, o.y].every(Number.isFinite)
+            )
+                new SoritaDiceFx(u, o.roll, o.x, o.y)
+            this.game.events.emit("adventure-result", u, o)
+            return
+        }
         if (e.action === "impact" && typeof e.value === "number" && Number.isFinite(e.value) && u.visible) {
             showDamageText(this.game, u.x, u.y, Math.round(e.value), { source: u, type: e.kind })
         }
@@ -186,14 +223,9 @@ export class AdventureCombatEvents {
             const light = shot[14]
             if (validEmission(light)) this.emitter?.emitLight(sprite, light.params, light.elapsed)
             this.displayed.set(id, sprite)
-            sprite
-                .setFrame(frame)
-                .setRotation(rotation)
-                .setScale(sx, sy)
-                .setFlip(fx, fy)
-                .setOrigin(ox, oy)
-                .setDepth(depth)
-                .setAlpha(alpha)
+            if (sprite.texture && sprite.texture.key !== key) sprite.setTexture(key, frame)
+            else sprite.setFrame(frame)
+            sprite.setRotation(rotation).setScale(sx, sy).setFlip(fx, fy).setOrigin(ox, oy).setDepth(depth).setAlpha(alpha)
             this.targets.set(sprite, { x, y })
         }
         for (const [id, o] of this.displayed)
@@ -205,6 +237,8 @@ export class AdventureCombatEvents {
     }
     dispose() {
         this.game.events.off("adventure-impact", this.impact)
+        this.game.events.off("adventure-result", this.result)
+        this.game.events.off("adventure-lightning", this.lightning)
         this.game.events.off("adventure-attack", this.attack)
         this.game.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, this.add)
         this.game.events.off(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)

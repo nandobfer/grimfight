@@ -48,7 +48,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         )}] [info.main:(25% AP)].`
     }
 
-    createHealingBeam(target: Creature) {
+    createHealingBeam(target: Creature,existing?:Hot) {
         this.destroyHealingBeam()
         const beam = new RenewingMistChannel(target, this)
         this.soothingMist = beam
@@ -64,6 +64,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
             }
         }
 
+        if(existing){this.renewingMist=existing;existing.fx=RenewingMistBreezeFx;return}
         this.renewingMist = new Hot({
             abilityName: "Renewing Mist",
             duration: 5000,
@@ -87,10 +88,12 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         this.renewingMist = undefined
     }
 
-    override castAbility(): void {
+    cloneUntil=0
+    override castAbility(): void {this.invoke()}
+    invoke(remaining?:number,position?:{x:number;y:number}) {
         this.casting = true
 
-        this.clone = this.makeClone()
+        this.clone = this.makeClone(position)
         if(!this.clone){this.casting=false;return}
         this.manaLocked = true
 
@@ -107,7 +110,9 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         life.once(clone, "destroy", () => {
             if (this.clone === clone) this.releaseClone(clone)
         })
-        life.addTimer(this.scene.scheduleRoundCall(5000, () => {
+        const duration=remaining??5000
+        this.cloneUntil=(this.scene.combatClock?.nowMs??0)+duration
+        life.addTimer(this.scene.scheduleRoundCall(duration, () => {
             if (this.clone === clone) this.destroyClone()
         }))
 
@@ -118,13 +123,15 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
                 if (this.target) {
                     this.clone.target = this.target
                     this.target.target = this.clone
+                    this.target.control?.provoke?.(this.clone)
                 }
 
                 this.landAttack = this.tankAttack.bind(this)
                 break
             case "middle":
-                const target = this.getFartestEnemy()
-                if (target) {
+                const target = this.control?this.getEnemyTeam().getChildren(true,true).filter(t=>this.control?.local?.(t)).sort((a,b)=>Math.hypot(b.x-this.x,b.y-this.y)-Math.hypot(a.x-this.x,a.y-this.y))[0]:this.getFartestEnemy()
+                if(target&&this.control&&remaining===undefined)this.control.approach?.(this.clone,target)
+                else if (target&&!this.control) {
                     const position = target.randomPointAround()
                     this.clone.dashTo(position.x, position.y)
                     this.clone.target = target
@@ -138,7 +145,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
                 this.clone.withTargetUpdate = this.clone.healerUpdate.bind(this.clone)
 
                 this.clone.startChanneling()
-                this.clone.teleportTo(this.boardX, this.boardY)
+                if(!this.control)this.clone.teleportTo(this.boardX, this.boardY)
                 // this.clone.glowTemporarily(0x00ff88, 5, 4500)
 
                 // Set initial target for healing
@@ -146,9 +153,10 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
 
                 break
         }
-        new LeavesFx(this.scene, this.clone.x, this.clone.y, "arrival")
+        if(remaining===undefined)new LeavesFx(this.scene, this.clone.x, this.clone.y, "arrival")
 
         this.casting = false
+        return clone
     }
 
     tankAttack() {
@@ -163,17 +171,23 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
     dpsAttack() {
         super.landAttack()
 
+        this.prepareOrb()
+    }
+    private readonly orbs=new Map<WindRazor,()=>{x:number;y:number;remaining:number}>()
+    orbState(){return Array.from(this.orbs.values(),get=>get())}
+    prepareOrb(state?:{x:number;y:number;remaining:number}){
         if (this.clone && !this.clone.frozen) {
             const clone = this.clone
             const life = this.invocation
-            const { x, y } = clone.randomPointAround(false, true)
+            const { x, y } = state??clone.randomPointAround(false, true)
             const razor = new WindRazor(this.scene, clone.x, clone.y, clone).setVisible(true)
             this.scene.perRoundFx.add(razor)
             const cancel = () => razor.destroy()
             life?.add(cancel)
             let cancelled = false
-            const timer = this.scene.scheduleRoundCall(Phaser.Math.FloatBetween(200, 800), () => {
+            const timer = this.scene.scheduleRoundCall(state?.remaining??Phaser.Math.FloatBetween(200, 800), () => {
                 if (cancelled) return
+                this.orbs.delete(razor)
                 razor.off("destroy", stopPreparation)
                 clone.off("frozen", cancel)
                 life?.release(cancel)
@@ -183,13 +197,13 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
                     return
                 }
 
-                razor.onHit = (target) => {
-                    razor.destroy(true)
-                    const { value, crit } = this.calculateDamage(this.abilityPower * 0.5 + this.attackDamage * 1)
-                    target.takeDamage(value, this, "normal", crit, true, "Ki Orb")
-                }
+                this.armOrb(razor)
                 razor.fire(clone.target, x, y)
             })
+            if(this.control){
+                this.orbs.set(razor,()=>({x,y,remaining:timer.getRemaining()}))
+                razor.once('destroy',()=>this.orbs.delete(razor))
+            }
             function stopPreparation() {
                 cancelled = true
                 clone.off("frozen", cancel)
@@ -201,6 +215,13 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         }
     }
 
+    armOrb(razor:WindRazor){
+        razor.onHit = (target) => {
+            razor.destroy(true)
+            const { value, crit } = this.calculateDamage(this.abilityPower * 0.5 + this.attackDamage)
+            target.takeDamage(value, this, "normal", crit, true, "Ki Orb")
+        }
+    }
     healerAttack() {
         super.landAttack()
 
@@ -211,11 +232,12 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
     }
 
     newHealerTarget() {
+        if(this.control)return this.master?.team.getChildren(true,true).filter(a=>a!==this&&a.health<a.maxHealth&&this.control?.local?.(a)).sort((a,b)=>a.health/a.maxHealth-b.health/b.maxHealth)[0]
         return this.master?.team.getLowestHealth() || undefined
     }
 
     healerUpdate() {
-        if (this.target && this.target.active && this.target.health < this.target.maxHealth) {
+        if (this.target && this.target.active && this.target.health < this.target.maxHealth&&this.control?.local?.(this.target)!==false) {
             if (this.renewingMist?.target !== this.target) {
                 this.createHealingBeam(this.target)
             }
@@ -225,16 +247,17 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         }
     }
 
-    makeClone() {
+    makeClone(position?:{x:number;y:number}) {
         const clone = new Chichi(this.scene, this.id + "_clone")
         clone.master = this
-        clone.levelUpTo(this.level)
-        const { x, y } = this.randomPointAround()
+        if(this.control){clone.level=this.level;clone.baseMaxHealth=this.baseMaxHealth}
+        else clone.levelUpTo(this.level)
+        const { x, y } = position??this.randomPointAround()
         clone.boardX = this.boardX
         clone.boardY = this.boardY
         this.team.minions.add(clone)
         clone.reset()
-        const spawn=resolveSpawn(clone,{x,y})
+        const spawn=position??this.control?.destination??resolveSpawn(clone,{x,y})
         if(!spawn) return
         clone.teleportTo(spawn.x,spawn.y)
         // After `reset`, which restores full opacity: the ki clone stays translucent for its whole life.
@@ -255,6 +278,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         clone.manaLocked = true
         clone.maxMana = 0
         clone.mana = 0
+        if(this.control)this.scene.events.emit('adventure-summon',clone)
 
         return clone
     }

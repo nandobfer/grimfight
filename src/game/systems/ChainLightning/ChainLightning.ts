@@ -19,7 +19,15 @@ export class ChainLightning {
         const candidates = [...new Set(caster.getEnemyTeam().getChildren(true, true))]
             .filter((enemy) => enemy !== primary && enemy.active && enemy.canBeTargeted)
             .map((target) => ({ target, x: target.x, y: target.y }))
-        targets.push(...orderChainTargets(targets[0] ?? origin, candidates, config.limit - targets.length))
+        if(caster.control&&config.visual==='rodolfo'){
+            while(targets.length<config.limit){
+                const last=targets[targets.length-1]??origin
+                const valid=candidates.filter(c=>!targets.includes(c.target)&&caster.control?.local?.(c.target)&&caster.control.clearLine(last,c))
+                const next=orderChainTargets(last,valid,1)[0]
+                if(!next)break
+                targets.push(next)
+            }
+        }else targets.push(...orderChainTargets(targets[0] ?? origin, candidates, config.limit - targets.length))
         if (!targets.length) return
 
         // A damage reaction may move another unit or end the fight synchronously.
@@ -36,7 +44,10 @@ export class ChainLightning {
             target.takeDamage(value, caster, "lightning", crit, true, config.source)
         }
         if (scene.state !== "fighting" || !contacts.length) return
-        if (follow) new ChainLightningFx(scene, start, contacts, { follow })
+        if (follow) {
+            new ChainLightningFx(scene, start, contacts, { follow })
+            if (caster.control) scene.events.emit("adventure-lightning", follow, [start, ...contacts])
+        }
         else new ChainLightningFx(scene, start, contacts)
     }
 }
