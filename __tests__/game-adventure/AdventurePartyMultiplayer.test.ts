@@ -11,7 +11,8 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import { fireVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { AdventureRecruitment } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
 import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
-import { AdventureExperience } from '../../src/game/systems/Adventure/Expedition/AdventureExperience'
+import { AdventureExperience, requirement } from '../../src/game/systems/Adventure/Expedition/AdventureExperience'
+import { progression } from '../../src/game/systems/Adventure/Expedition/AdventureBalance'
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 
@@ -92,6 +93,68 @@ it("só a autoridade distribui avisos; a formação publica o estado de evasão"
     expect(party.snapshot().members[0]).toMatchObject({state: ai.state, x: unit.x, y: unit.y})
     party.warn(undefined)
     expect(warn).toHaveBeenLastCalledWith(undefined)
+})
+const levelled = (level: number) => ({
+    level,
+    setAdventureLevel: vi.fn(function (this: { level: number }, n: number) {
+        this.level = n
+    }),
+    advanceProfile: vi.fn(),
+})
+it("o abate sobe cada NPC pela própria barra e só refaz quem mudou de nível", () => {
+    const near = requirement(1) - 1
+    const experience = new AdventureExperience({ level: 1, xp: near, total: near }, { ...progression, boss: 1 })
+    experience.prepare(1, [])
+    experience.join(1)
+    experience.join(2, { level: 1, xp: near, total: near })
+    const hero = levelled(1), fresh = levelled(1), full = levelled(1)
+    const rebuild = vi.fn(), changed = vi.fn()
+    const party = Object.assign(Object.create(AdventureParty.prototype), {
+        pending: new Set(["king"]), experience, people: [{ unit: hero, encounter: { playerId: "local" } }],
+        npc: new Map([[1, { unit: fresh }], [2, { unit: full }]]), economy: { gear: { rebuild }, changed }, tick: vi.fn(),
+    }) as AdventureParty
+    party.flushExperience()
+    expect(hero.level).toBe(2)
+    expect(full.level).toBe(2)
+    expect(fresh.level).toBe(1)
+    expect(experience.member(1)).toEqual({ level: 1, xp: 1, total: 1 })
+    expect(rebuild.mock.calls.map(([u]) => u)).toEqual([hero, full])
+    expect(changed).toHaveBeenCalledTimes(1)
+})
+it("publica e aplica o progresso de cada NPC na formação cooperativa", () => {
+    const host = new AdventureExperience({ level: 4, xp: 10, total: 500 })
+    host.join(3, { level: 2, xp: 7, total: 90 })
+    const unit = { name: "grok", active: true, level: 2, x: 1, y: 2 }
+    const source = Object.assign(Object.create(AdventureParty.prototype), {
+        npc: new Map([[3, { ai: { state: "Seguindo" }, unit, owner: "local" }]]), people: [], recruitment: { revision: 2 }, experience: host,
+    }) as AdventureParty
+    const formation = source.snapshot()
+    expect(formation.members[0]).toMatchObject({ serial: 3, level: 2, xp: 7, total: 90 })
+    const guest = () => {
+        const experience = new AdventureExperience()
+        const npc = new Map<number, { unit: ReturnType<typeof levelled>; ai: { state: string } }>()
+        const join = vi.fn((_name: string, _owner: string, _replace: undefined, m: { serial: number; level: number }) => {
+            npc.set(m.serial, { unit: levelled(m.level), ai: { state: "" } })
+            return true
+        })
+        const party = Object.assign(Object.create(AdventureParty.prototype), {
+            experience, npc, join, people: [{ unit: levelled(1), encounter: { playerId: "guest" } }], recruitment: { revision: 0 },
+            recruit: { set: vi.fn() }, recompose: vi.fn(),
+        }) as AdventureParty
+        return { party, experience, npc, join }
+    }
+    const refused = guest()
+    refused.party.apply({ ...formation, members: [{ ...formation.members[0], xp: requirement(2) }] })
+    expect(refused.join).not.toHaveBeenCalled()
+    expect(refused.experience.progress).toEqual({ level: 1, xp: 0, total: 0 })
+    const above = guest()
+    above.party.apply({ ...formation, members: [{ ...formation.members[0], total: formation.total + 1 }] })
+    expect(above.join).not.toHaveBeenCalled()
+    const ok = guest()
+    ok.party.apply(structuredClone(formation))
+    expect(ok.experience.progress).toEqual(host.progress)
+    expect(ok.experience.member(3)).toEqual(host.member(3))
+    expect(ok.npc.get(3)!.unit.level).toBe(2)
 })
 it.each([
     ["accept", "decline"],

@@ -4,11 +4,11 @@ import type { AdventureInventoryPresentation } from "../../systems/Adventure/Eco
 import { labels, statKeys } from "../../systems/Adventure/Economy/AdventureEquipment"
 import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
 import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
-import { abilityState } from "../../systems/Adventure/AdventureCharacterPresentation"
+import { abilityState, experienceInfo } from "../../systems/Adventure/AdventureCharacterPresentation"
 import type { AdventureView, Rect } from "../../systems/Adventure/AdventureTypes"
 import { memberships, synergies } from "../../systems/Adventure/Party/AdventureTraits"
 import { candidates, capacity } from "../../systems/Adventure/Party/AdventureRecruitment"
-import { companionLevel, requirement } from '../../systems/Adventure/Expedition/AdventureExperience'
+import { companionLevel } from '../../systems/Adventure/Expedition/AdventureExperience'
 import { adventureSheet } from '../../systems/Adventure/AdventureCharacterPresentation'
 import { economy } from "../../systems/Adventure/Economy/AdventureEconomyBalance"
 import { CharacterRegistry } from "../../creature/CharacterRegistry"
@@ -153,13 +153,9 @@ export class AdventureCharacterSheet extends AdventurePanel {
         const progress = m.data.formation
         const npc = progress?.members.find(n => `npc:${n.serial}` === row.id)
         if (progress) {
-            const { level, xp } = progress, needed = requirement(level)
-            const info = npc ? `Grupo: ${xp}/${needed} XP · Desde ingresso: ${npc.earned}` : `XP: ${xp}/${needed} · Faltam ${needed - xp}`
+            const { info, rule } = experienceInfo(progress, npc)
             this.label(info, cx, cy + 76, 12, gold, cw, true)
-            if (npc) {
-                const rule = v.config.floor === 1 ? 'Nv. 1 neste andar · Depois, grupo − 1' : `Grupo − 1 · Próximo no Nv. ${row.level + 2} do grupo`
-                this.label(rule, cx, cy + 92, 12, cream, cw, true)
-            }
+            if (rule) this.label(rule, cx, cy + 92, 12, cream, cw, true)
         }
         const tabs = ["Atributos", "Habilidade", "Itens", "Traits"],
             ty = y + (short ? 168 : 188)
@@ -273,7 +269,7 @@ export class AdventureCharacterSheet extends AdventurePanel {
             npcs = rows.filter((a) => !a.human),
             full = rows.length >= capacity
         const def = CharacterRegistry.definition(offer),
-            s = adventureSheet(def, companionLevel(data.formation!.level, v.config.floor))
+            s = adventureSheet(def, companionLevel(data.formation!.level))
         const after = synergies([...rows.filter((a) => a !== removed).map((a) => a.name), offer])
         const reasons = candidates(
             rows.filter((a) => a.human).map((a) => a.name),

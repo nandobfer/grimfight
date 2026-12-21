@@ -98,10 +98,10 @@ for (const [width, height] of [
         )
         assert.ok(party.every((n) => n.owner === "local" && n.active))
         assert.equal(new Set(party.map((n) => n.serial)).size, 3)
-        // The first floor keeps lobby NPCs on the minimum companion level.
+        // Lobby NPCs join one level below the hero, never below the first level.
         const first = await p.evaluate(async () => {
             const { companionLevel } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
-            return companionLevel(s.hero.level, 1)
+            return companionLevel(s.hero.level)
         })
         assert.ok(party.every((n) => n.level === first))
         // NPCs join at the entrance, apart from each other and the hero.
@@ -205,7 +205,7 @@ test("autosave guarda os NPCs vivos e a retomada os restaura sem duplicar", asyn
     )
 })
 
-test("NPCs do lobby ficam no nível mínimo no primeiro andar e um nível abaixo do herói depois da descida", async (t) => {
+test("NPCs do lobby entram um nível abaixo do herói e descer não altera nenhum nível", async (t) => {
     const p = await open(t)
     await enter(p)
     await fillSeed(p, "42")
@@ -213,30 +213,41 @@ test("NPCs do lobby ficam no nível mínimo no primeiro andar e um nível abaixo
     await pickNpc(p, 3, "Grok")
     await button(p, "Iniciar aventura").click()
     await p.waitForFunction(() => window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
-    const level = (floor) =>
-        p.evaluate(async (floor) => {
-            const { companionLevel } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
-            return { hero: s.hero.level, expected: companionLevel(s.hero.level, floor) }
-        }, floor)
-    const start = await npcs(p)
-    const first = await level(1)
-    assert.ok(start.every((n) => n.level === first.expected))
-    // Two levels above the start, then the real descent path writes the next floor and rebuilds the scene.
+    const state = () =>
+        p.evaluate(() => ({
+            hero: s.hero.level,
+            party: s.formation.experience.snapshot(),
+            npcs: [...s.formation.npc].map(([serial, n]) => [serial, n.unit.name, n.unit.level, s.formation.experience.member(serial)]),
+        }))
+    const start = await state()
+    const entry = await p.evaluate(async () => {
+        const { companionLevel } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
+        return companionLevel(s.hero.level)
+    })
+    assert.ok(start.npcs.every(([, , level, progress]) => level === entry && progress.level === entry && progress.xp === 0))
+    // A kill credit still pending when the stairs are taken enters the checkpoint before the scene rebuilds.
     await p.evaluate(() => {
-        const x = s.formation.experience.progress
-        s.formation.experience.sync({ ...x, level: x.level + 2 })
+        const f = s.formation
+        f.experience.prepare(s.floor, [{ id: "probe", strong: true }])
+        s.state = "fighting"
+        f.defeated("probe")
         s.expedition.descend(2)
     })
     await p.waitForFunction(() => window.s && s.floor === 2 && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
-    const after = await npcs(p)
-    const second = await level(2)
-    assert.ok(second.hero > first.hero)
-    assert.ok(second.expected > first.expected)
-    assert.deepEqual(
-        after.map((n) => [n.serial, n.name, n.level]),
-        start.map((n) => [n.serial, n.name, second.expected]),
+    const after = await state()
+    const amount = after.party.total - start.party.total
+    assert.ok(amount > 0)
+    // Every member gains the same credit through its own bar; the floor changes nothing.
+    const expected = await p.evaluate(
+        async ({ start, amount }) => {
+            const { gain } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
+            return { party: gain(start.party, amount), npcs: start.npcs.map(([serial, name, , progress]) => [serial, name, gain(progress, amount).level, gain(progress, amount)]) }
+        },
+        { start, amount },
     )
-    assert.ok(after.every((n) => n.level === second.hero - 1))
+    assert.deepEqual(after.party, expected.party)
+    assert.equal(after.hero, expected.party.level)
+    assert.deepEqual(after.npcs, expected.npcs)
 })
 
 test("cooperativo: o convidado vê os companheiros salvos no lobby de retomada", async (t) => {

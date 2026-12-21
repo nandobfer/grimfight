@@ -25,8 +25,8 @@ import { passiveAbility } from "../AdventureCharacterPresentation"
 import { fallenState } from "../AdventureHudPresentation"
 import {initialStance} from '../Heroes/AdventureA10'
 
-import { AdventureExperience, companionLevel, entryProgress, validExperience, type Experience } from '../Expedition/AdventureExperience'
-type Member = { serial: number; name: Companion; owner: string; level: number; earned: number; x: number; y: number; leader?: string; state: string }
+import { AdventureExperience, companionLevel, entryProgress, memberProgress, validExperience, type Experience } from '../Expedition/AdventureExperience'
+type Member = { serial: number; name: Companion; owner: string; level: number; xp: number; total: number; x: number; y: number; leader?: string; state: string }
 export type Formation = Experience & { revision: number; offer?: Companion; members: Member[] }
 export type PartyView = {
     local: string
@@ -148,10 +148,10 @@ export class AdventureParty {
         }
         return ok
     }
-    restore(members: (Pick<Member, "name" | "owner" | "serial"> & { equipped?: Copy[]; earned?: number })[]) {
+    restore(members: (Pick<Member, "name" | "owner" | "serial"> & { equipped?: Copy[]; experience?: Experience; earned?: number })[]) {
         for (const m of members) {
-            if (!this.join(m.name, m.owner, undefined, undefined, m.serial)) throw Error("Entrada ocupada")
-            this.experience.join(m.serial, m.earned)
+            const progress = memberProgress(m, this.experience.progress, this.config.floor)
+            if (!this.join(m.name, m.owner, undefined, undefined, m.serial, progress)) throw Error("Entrada ocupada")
             const n = this.npc.get(m.serial)!
             n.gear.equipped = structuredClone(m.equipped ?? [])
             this.economy.authority!.reserve({ inventory: [], equipped: n.gear.equipped })
@@ -168,14 +168,17 @@ export class AdventureParty {
         this.rollOffer()
         this.recompose()
     }
-    private join(name: Companion, owner: string, replace?: string, remote?: Member, saved?: number) {
+    private join(name: Companion, owner: string, replace?: string, remote?: Member, saved?: number, progress?: Experience) {
         this.flushExperience()
+        // A recruit joins one level below the heroes with an empty bar; the floor plays no part.
+        const entry: Experience = remote
+            ? { level: remote.level, xp: remote.xp, total: remote.total }
+            : progress ?? { level: companionLevel(this.experience.progress.level), xp: 0, total: 0 }
         const serial = remote?.serial ?? saved ?? ++this.serial
         this.serial = Math.max(this.serial, serial)
         const unit = CharacterRegistry.create(name, this.game, `npc:${serial}`)
         if(initialStance(name))unit.stance=this.economy.roster?.saved?.members.find(m=>m.serial===serial)?.stance??initialStance(name)
-        const level = remote?.level ?? companionLevel(this.people[0].unit.level, this.config.floor)
-        unit.setAdventureLevel(level, heroFactor(level))
+        unit.setAdventureLevel(entry.level, heroFactor(entry.level))
         unit.refreshStats()
         if (!unit.baseMaxMana) unit.manaLocked = true
         const e = bodyExtentsOf(unit)
@@ -227,7 +230,7 @@ export class AdventureParty {
             })
         }
         this.npc.set(serial, { unit, ai, owner, gear: new AdventureCompanionEquipment() })
-        this.experience.join(serial, remote?.earned)
+        this.experience.join(serial, entry)
         this.register?.(serial, unit)
         return true
     }
@@ -278,17 +281,18 @@ export class AdventureParty {
     flushExperience() {
         if (!this.pending.size) return
         const before = this.experience.progress
+        const levels = new Map([...this.npc.keys()].map((k) => [k, this.experience.member(k)?.level]))
         for (const id of this.pending) this.experience.claim(id)
         this.pending.clear()
         const after = this.experience.progress
         if (before === after) return
-        if (before.level !== after.level) {
-            const units = this.humans.map(p => p.unit as Character)
-            const npcs = [...this.npc.values()].map(n => n.unit)
-            advanceParty(after.level, units, npcs, this.config.floor)
-            for (const u of units) this.economy.gear.rebuild(u)
-            if (companionLevel(before.level, this.config.floor) !== companionLevel(after.level, this.config.floor))
-                for (const u of npcs) this.economy.gear.rebuild(u)
+        const humans = this.humans.map((p) => p.unit as Character)
+        const npcs = [...this.npc].map(([k, n]) => ({ unit: n.unit, level: this.experience.member(k)?.level ?? n.unit.level, before: levels.get(k) }))
+        const raised = npcs.filter((n) => n.level !== n.before)
+        if (before.level !== after.level || raised.length) {
+            advanceParty(after.level, humans, npcs)
+            if (before.level !== after.level) for (const u of humans) this.economy.gear.rebuild(u)
+            for (const n of raised) this.economy.gear.rebuild(n.unit)
         }
         this.next = 0
         this.tick()
@@ -301,11 +305,10 @@ export class AdventureParty {
             offer,
             ...this.experience.snapshot(),
             members: [...this.npc].map(([serial, { unit: u, owner, ai }]) => ({
-                earned: this.experience.earned(serial),
+                ...(this.experience.member(serial) ?? { level: u.level, xp: 0, total: 0 }),
                 serial,
                 name: u.name as Companion,
                 owner,
-                level: u.level,
                 x: u.x,
                 y: u.y,
                 leader: this.people.find((p) => p.unit === ai.leader)?.encounter.playerId,
@@ -337,8 +340,8 @@ export class AdventureParty {
                     !Number.isSafeInteger(m.serial) ||
                     m.serial < 1 ||
                     m.serial > 100000 ||
-                    m.level !== companionLevel(f.level, this.config.floor) ||
-                    !Number.isSafeInteger(m.earned) || m.earned < 0 || m.earned > f.total ||
+                    !validExperience({ level: m.level, xp: m.xp, total: m.total }) ||
+                    m.total > f.total ||
                     ![m.x, m.y].every(Number.isFinite) ||
                     typeof m.state !== "string",
             )
@@ -350,7 +353,7 @@ export class AdventureParty {
         for (const k of this.npc.keys()) if (!f.members.some((m) => m.serial === k)) this.remove(k)
         for (const m of f.members) {
             if (!this.npc.has(m.serial)) this.join(m.name, m.owner, undefined, m)
-            this.experience.join(m.serial, m.earned)
+            this.experience.join(m.serial, { level: m.level, xp: m.xp, total: m.total })
             const ai = this.npc.get(m.serial)!.ai
             ai.leader = this.people.find((p) => p.encounter.playerId === m.leader)?.unit
             ai.state = m.state
@@ -358,8 +361,7 @@ export class AdventureParty {
         advanceParty(
             f.level,
             this.people.map((p) => p.unit as Character),
-            [...this.npc.values()].map((n) => n.unit),
-            this.config.floor,
+            f.members.map((m) => ({ unit: this.npc.get(m.serial)!.unit, level: m.level })),
         )
         this.recompose()
     }
