@@ -22,7 +22,7 @@ export const ROW = 256
  * group bands, the AI decisions, mana regeneration and the attack animations all run as in the
  * game; the hero stands still (nobody walks: velocities are not integrated).
  */
-export function adventureRoom(options: { door?: boolean } = {}) {
+export function adventureRoom(options: { door?: boolean; map?: DungeonLayout } = {}) {
     const { scene, anims } = createCreatureScene({ state: "fighting" })
     const clock = new CombatClock()
     const hero = CharacterRegistry.create("maximus", scene, "hero")
@@ -37,22 +37,22 @@ export function adventureRoom(options: { door?: boolean } = {}) {
         enemyTeam: { contains: (u: Creature) => enemies.includes(u), getChildren: () => enemies, minions: { getChildren: () => [] } },
     })
     hero.team = scene.playerTeam
-    const map = new DungeonLayout(40, 8, 1)
-    map.carve(1, 1, 38, 6)
+    const map = options.map ?? new DungeonLayout(40, 8, 1)
+    if (!options.map) map.carve(1, 1, 38, 6)
     if (options.door) map.doors.push({ id: 0, gate: false, x: 448, y: 64, width: 64, height: 384 })
     const geo = new DungeonGeometry(map)
     const nav = new DungeonNavigation(geo)
     const encounter = new AdventureEncounter("a", "p")
     const group = new AdventureEnemySimulation()
     const animations: ReturnType<typeof installAnimationClock>[] = []
-    const add = (name: string, x: number, y = ROW) => {
+    const add = (name: string, x: number, y = ROW, id = `e${enemies.length + 1}`) => {
         const u = MonsterRegistry.create(name, scene)
         enemies.push(u)
         u.team = scene.enemyTeam
         u.refreshStats()
         u.setPosition(x, y)
         Object.assign(u, { visible: true, active: true })
-        const agent = new AdventureEnemy(u, encounter, hero, nav, { id: `e${enemies.length}`, name, origin: { x, y }, patrol: [{ x, y }], seed: enemies.length }, group)
+        const agent = new AdventureEnemy(u, encounter, hero, nav, { id, name, origin: { x, y }, patrol: [{ x, y }], seed: enemies.length }, group)
         u.control = agent
         // The bases of a new floor are applied before the last rebuild of its stats.
         u.refreshStats()
@@ -60,8 +60,8 @@ export function adventureRoom(options: { door?: boolean } = {}) {
         animations.push(installAnimationClock(u, [...anims.animations.values()].map((a) => ({ key: a.key, frames: a.frames.length }))))
         return { unit: u, agent }
     }
-    const cryomancer = (x: number, y = ROW) => {
-        const { unit, agent } = add("skeleton_cryomancer", x, y)
+    const cryomancer = (x: number, y = ROW, id?: string) => {
+        const { unit, agent } = add("skeleton_cryomancer", x, y, id)
         return { unit: unit as SkeletonCryomancer, agent }
     }
     /** What AdventureScene does on a new floor, after the last rebuild: the bar opens full. */

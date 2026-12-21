@@ -47,8 +47,9 @@ export class SkeletonCryomancer extends Skeleton {
     }
 
     /**
-     * A swing is never cut before its impact, so the Cryomancer does not start one that its own
-     * regeneration would outlast: the Nevasca goes out as soon as the bar fills.
+     * A swing is never cut before its impact. In the Adventure (the only mode whose controller gates
+     * the mana gain) the Cryomancer does not start one that its own regeneration would outlast, so
+     * the Nevasca keeps its cadence; in the Tower the swing starts as before and the full bar waits.
      */
     override startAttack(): void {
         if (this.blizzardImminent()) return
@@ -57,7 +58,8 @@ export class SkeletonCryomancer extends Skeleton {
 
     private blizzardImminent(): boolean {
         const missing = this.maxMana - this.mana
-        if (missing <= 0 || this.manaPerSecond <= 0 || this.manaLocked || this.control?.canGainMana?.() === false) return false
+        const control = this.control
+        if (!control?.canGainMana || missing <= 0 || this.manaPerSecond <= 0 || this.manaLocked || !control.canGainMana()) return false
         const swing = 1000 / Math.max(0.01, this.getAttackingSpeed())
         return (missing / this.manaPerSecond) * 1000 < swing
     }

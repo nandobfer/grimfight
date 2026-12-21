@@ -65,7 +65,83 @@ function blizzardArena() {
     return { ...a, caster, victim, step, advance, untilCast, nevasca, blizzardHits }
 }
 
+/** Chainable stand-in for a Phaser game object that records every call made on it. */
+function recorder() {
+    const calls: unknown[][] = []
+    const object: Record<string, unknown> = new Proxy({} as Record<string, unknown>, {
+        // Assigned fields (a container's layers) read back as stored; every other member is a recorded call.
+        get: (target, key) =>
+            key === "then" ? undefined : key in target ? target[key as string] : (...args: unknown[]) => (calls.push([key, ...args]), object),
+        has: () => true,
+    })
+    return { object, calls }
+}
+
+/** Records the warning graphics and the damage texts the scene creates from now on. */
+function watchDrawing(scene: Game) {
+    const graphics: ReturnType<typeof recorder>[] = []
+    const texts: ReturnType<typeof recorder>[] = []
+    Object.assign(scene.add, {
+        graphics: () => {
+            const r = recorder()
+            graphics.push(r)
+            return r.object
+        },
+        text: () => {
+            const r = recorder()
+            texts.push(r)
+            return r.object
+        },
+        bitmapText: () => {
+            const r = recorder()
+            texts.push(r)
+            return r.object
+        },
+        container: () => recorder().object,
+    })
+    const hitFx = vi.spyOn(scene, "onHitFx")
+    /** Last content written on any damage text. */
+    const lastText = () => texts.flatMap((t) => t.calls.filter((c) => c[0] === "setText")).at(-1)?.[1]
+    return { graphics, texts, hitFx, lastText }
+}
+
 describe("Nevasca (Skeleton Cryomancer) in the Tower", () => {
+    it("draws its own warning on the announced point and shows the cold hit and the damage on the victim, cast after cast", () => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        a.caster.target = target
+        const drawing = watchDrawing(a.scene)
+        const spy = a.nevasca(target)
+        for (const round of [0, 1]) {
+            const before = drawing.graphics.length
+            const cast = a.untilCast()!
+            expect(cast).toBeDefined()
+            // One new warning graphic per cast, drawn on the announced circle.
+            expect(drawing.graphics.length).toBe(before + 1)
+            const ring = drawing.graphics[before]
+            const { x, y } = cast.strike.points[0]
+            expect(x).toBe(target.x)
+            expect(ring.calls).toContainEqual(["fillCircle", x, y, cryomancerBlizzard.radius])
+            expect(ring.calls).toContainEqual(["strokeCircle", x, y, cryomancerBlizzard.radius])
+            expect(ring.calls.some((c) => c[0] === "destroy")).toBe(false)
+            const health = target.health
+            const fxBefore = drawing.hitFx.mock.calls.length
+            const hitsBefore = a.blizzardHits(spy).length
+            a.advance(cryomancerBlizzard.warning + 48)
+            expect(a.blizzardHits(spy)).toHaveLength(hitsBefore + 1)
+            const dealt = spy.mock.results.at(-1)!.value as number
+            expect(dealt).toBeGreaterThan(0)
+            expect(target.health).toBeCloseTo(health - dealt, 6)
+            expect(drawing.hitFx.mock.calls.slice(fxBefore)).toContainEqual(["cold", target.x, target.y, target])
+            expect(drawing.lastText()).toBe(String(Math.round(dealt)))
+            // The warning graphic of this cast is gone with its impact.
+            expect(ring.calls.some((c) => c[0] === "destroy")).toBe(true)
+            target.health = target.maxHealth
+            if (round === 0) a.advance(2500)
+        }
+        expect(drawing.graphics[0]).not.toBe(drawing.graphics[1])
+    })
+
     it("is the Cryomancer's only ability, cast by a full bar from regeneration", () => {
         const a = blizzardArena()
         const target = a.victim(260, 200)
@@ -223,17 +299,28 @@ describe("Nevasca (Skeleton Cryomancer) in the Tower", () => {
         expect(a.caster.mana).toBeLessThan(a.caster.maxMana)
     })
 
-    it("does not start a swing its regeneration would outlast, so the cast is not delayed", () => {
+    it("starts its basic attacks as before when the bar is about to fill, and the full bar waits for the swing", () => {
         const a = blizzardArena()
         const target = a.victim(200, 200)
         a.caster.target = target
+        const fire = vi.spyOn(IceShard.prototype, "fire")
+        const casts = vi.fn()
+        a.caster.on("cast", casts)
         const swing = 1000 / a.caster.getAttackingSpeed()
-        while ((a.caster.maxMana - a.caster.mana) / a.caster.manaPerSecond * 1000 >= swing || a.caster.attacking) a.step()
-        a.caster.startAttack()
-        expect(a.caster.attacking).toBe(false)
-        a.caster.manaLocked = true
+        while (((a.caster.maxMana - a.caster.mana) / a.caster.manaPerSecond) * 1000 >= swing / 2 || a.caster.attacking) a.step()
+        expect(a.caster.mana).toBeLessThan(a.caster.maxMana)
+        const shots = fire.mock.calls.length
         a.caster.startAttack()
         expect(a.caster.attacking).toBe(true)
+        // The bar fills during the swing: the shard is thrown at the impact, then the Nevasca goes out.
+        for (let i = 0; i < 200 && a.caster.mana < a.caster.maxMana; i++) a.frame()
+        expect(a.caster.mana).toBe(a.caster.maxMana)
+        expect(a.caster.attacking).toBe(true)
+        expect(casts).not.toHaveBeenCalled()
+        a.playAnimation(a.caster)
+        expect(fire.mock.calls.length).toBe(shots + 1)
+        a.frame()
+        expect(casts).toHaveBeenCalledTimes(1)
     })
 
     it("a frozen Cryomancer whose bar fills keeps it full and announces nothing", () => {

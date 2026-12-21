@@ -64,6 +64,39 @@ describe("Nevasca do Criomante na Aventura", () => {
         for (const call of hits()) expect(call[0]).toBeCloseTo(unit.blizzard.damage(), 9)
     })
 
+    it("não começa um golpe que a regeneração terminaria antes do impacto, para manter a cadência", () => {
+        const room = adventureRoom()
+        const { unit } = room.cryomancer(300)
+        room.hero.setPosition(420, ROW)
+        const swing = 1000 / unit.getAttackingSpeed()
+        for (let i = 0; i < 2000 && (((unit.maxMana - unit.mana) / unit.manaPerSecond) * 1000 >= swing / 2 || unit.attacking); i++) room.step()
+        expect(unit.mana).toBeLessThan(unit.maxMana)
+        unit.startAttack()
+        expect(unit.attacking).toBe(false)
+    })
+
+    it("espera o fim de um puxão para conjurar com a barra cheia", () => {
+        const room = adventureRoom()
+        const { unit, agent } = room.cryomancer(300)
+        room.hero.setPosition(5000, ROW)
+        room.newFloor(unit)
+        const casts = room.casts(unit)
+        // What Silvia's pull does to its target while the tween drags it: stop and lock the movement.
+        unit.stopMoving()
+        unit.moveLocked = true
+        room.hero.setPosition(450, ROW)
+        room.advance(500)
+        expect(casts).toHaveLength(0)
+        expect(unit.mana).toBe(unit.maxMana)
+        expect(agent.warning).toBeUndefined()
+        unit.moveLocked = false
+        // A basic swing started during the pull still reaches its impact; the Nevasca follows it.
+        for (let i = 0; i < 150 && !casts.length; i++) room.step()
+        expect(casts).toHaveLength(1)
+        expect(casts[0].mana).toBe(0)
+        expect(agent.warning?.points[0]).toEqual({ x: 450, y: ROW })
+    })
+
     it("não ganha mana em patrulha, busca ou retorno e guarda a mana ao perder o herói", () => {
         const room = adventureRoom()
         const { unit, agent } = room.cryomancer(300)

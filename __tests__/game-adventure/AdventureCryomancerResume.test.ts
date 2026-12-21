@@ -11,7 +11,20 @@ vi.mock(
             { get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)), has: () => true },
         ),
 )
-import { upgradeLegacy } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
+import "../support/creatureWorld"
+import "../../src/game/creature/CharacterRegistry"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
+import { IceShard } from "../../src/game/objects/Projectile/IceShard"
+import { generate, world, type Config } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { economyLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonEconomyLayout"
+import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import { dungeons } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
+import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
+import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { AdventureExperience } from "../../src/game/systems/Adventure/Expedition/AdventureExperience"
+import { AdventureFloorSnapshot } from "../../src/game/systems/Adventure/Expedition/AdventureFloorSnapshot"
+import { AdventurePersistence, AdventureRoster, upgradeLegacy } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
 import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/CryomancerBlizzardBalance"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { adventureRoom, ROW } from "../support/adventureCryomancerRoom"
@@ -21,6 +34,91 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
+const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
+
+/**
+ * A frozen-cathedral floor whose only encounter is one Cryomancer, written and read back through the
+ * real checkpoint path: `AdventureFloorSnapshot.save` → `AdventurePersistence.write`/`read` (legacy
+ * upgrade and validation included) → `AdventureFloorSnapshot.resume` and `resumeActions`.
+ */
+function checkpointFloor() {
+    let seed = 1
+    while (generate({ theme: "frozen-cathedral", size: "small", floor: 1, seed }).treasure) seed++
+    const config: Config = { theme: "frozen-cathedral", size: "small", floor: 1, seed }
+    const map = generate(config)
+    const layout = economyLayout(map, config)
+    const hall = map.rooms.find((r) => r.role === "sala" && map.free(r.x + 2, r.y))!
+    const origin = world(hall)
+    const heroAt = world({ x: hall.x + 2, y: hall.y })
+    const id = `${hall.id}:0`
+    const plans = [{ room: hall.id, zone: 0, cost: 1, members: [{ name: "skeleton_cryomancer", origin, patrol: [origin], seed: 1, id }] }]
+    let raw: string | null = null
+    const store = {
+        getItem: () => raw,
+        setItem: (_: string, value: string) => void (raw = value),
+        removeItem: () => void (raw = null),
+    }
+    vi.stubGlobal("localStorage", store)
+    const db = new AdventurePersistence(catalog, store)
+    const roster = new AdventureRoster()
+    roster.seat("maximus")
+    db.write(undefined, roster.snapshot(config, []))
+    roster.saved = db.read()
+    const economy = new AdventureEconomy(new AdventureLoot(config, catalog), new Map(layout.chests.map((c) => [c.id, c.source])), ["maximus"])
+    /** One scene of the floor: the room, its Cryomancer and the checkpoint over them. */
+    const open = () => {
+        const room = adventureRoom({ map })
+        const { unit, agent } = room.cryomancer(origin.x, origin.y, id)
+        const king = MonsterRegistry.create(dungeons[config.theme].boss, room.scene)
+        king.setPosition(world(map.room("chefe")).x, world(map.room("chefe")).y)
+        king.setActive(false)
+        const shots: IceShard[] = []
+        Object.assign(room.scene, {
+            projectiles: { getChildren: () => shots.filter((s) => s.active), add: (s: IceShard) => shots.push(s), remove: () => {} },
+        })
+        const party = {
+            humans: [],
+            people: [],
+            npc: new Map(),
+            experience: new AdventureExperience({ level: 1, xp: 0, total: 0 }),
+            flushExperience: () => {},
+            snapshot: () => ({ members: [] }),
+            selection: () => ({ revision: 1, serial: 0, roll: 0 }),
+            resumeSelection: () => {},
+        }
+        const flow = {
+            phase: "explore",
+            ruler: king,
+            snapshot: () => ({ phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } }),
+            resume: () => {},
+        }
+        const authority = { players: new Map(), snapshot: () => economy.snapshot(), loot: { catalog }, goldRemainder: 0 }
+        const floor = new AdventureFloorSnapshot(
+            config,
+            { formation: party, roster, authority, layout, gear: { consumed: [], rebuild: () => {} } } as never,
+            new DungeonVisibility(room.geo),
+            [room.group],
+            flow as never,
+            plans,
+        )
+        return { room, unit, agent, floor, shots }
+    }
+    /** Reads the checkpoint as the next session would, then restores the floor in its two phases. */
+    const reload = () => {
+        const saved = new AdventurePersistence(catalog, store).read()!
+        roster.saved = saved
+        const next = open()
+        next.room.hero.setPosition(heroAt.x, heroAt.y)
+        next.floor.resume(saved.floor!, () => {})
+        return { ...next, saved, restoreActions: () => next.floor.resumeActions(saved.floor!) }
+    }
+    const edit = (change: (save: Record<string, any>) => void) => {
+        const save = JSON.parse(raw!)
+        change(save)
+        raw = JSON.stringify(save)
+    }
+    return { open, reload, edit, heroAt, id }
+}
 
 /** A Cryomancer in the middle of its Nevasca, then the state the floor checkpoint would keep. */
 function midNevasca(elapsed: number) {
@@ -33,6 +131,88 @@ function midNevasca(elapsed: number) {
     expect(agent.warning).toBeDefined()
     return { saved: agent.snapshot(room.clock.nowMs), mana: unit.mana, frozenBefore: room.hero.frozen }
 }
+
+describe("Checkpoint do andar com o Criomante", () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    it("grava e relê a mana parcial sem encher a barra", () => {
+        const floor = checkpointFloor()
+        const first = floor.open()
+        first.room.hero.setPosition(floor.heroAt.x, floor.heroAt.y)
+        first.room.newFloor(first.unit)
+        // The opening cast, then regeneration in combat until the bar is partly filled again.
+        first.room.step()
+        expect(first.unit.blizzard.active).toBe(true)
+        first.room.advance(cryomancerBlizzard.warning + 500)
+        expect(first.unit.blizzard.active).toBe(false)
+        const mana = first.unit.mana
+        expect(mana).toBeGreaterThan(0)
+        expect(mana).toBeLessThan(first.unit.maxMana)
+        first.floor.save()
+        const next = floor.reload()
+        expect(next.saved.floor!.actors.find((a) => a.id === floor.id)!.mana).toBe(mana)
+        expect(next.unit.mana).toBe(mana)
+        next.restoreActions()
+        expect(next.unit.mana).toBe(mana)
+        expect(next.unit.blizzard.active).toBe(false)
+    })
+
+    it("retoma o aviso gravado com o tempo restante, sem gastar mana nem anunciar de novo", () => {
+        const floor = checkpointFloor()
+        const first = floor.open()
+        first.room.hero.setPosition(floor.heroAt.x, floor.heroAt.y)
+        first.room.newFloor(first.unit)
+        first.room.step()
+        expect(first.agent.warning).toBeDefined()
+        first.room.advance(400)
+        const warning = structuredClone(first.agent.warning!)
+        first.floor.save()
+        const next = floor.reload()
+        expect(next.unit.mana).toBe(0)
+        const casts = next.room.casts(next.unit)
+        const hits = next.room.nevasca(next.room.hero)
+        next.restoreActions()
+        expect(next.unit.blizzard.active).toBe(true)
+        expect(next.agent.warning?.points).toEqual(warning.points)
+        expect(next.agent.warning?.remaining).toBe(warning.remaining)
+        expect(next.unit.mana).toBe(0)
+        next.room.advance(warning.remaining - 48)
+        expect(hits()).toHaveLength(0)
+        next.room.advance(96)
+        expect(hits()).toHaveLength(1)
+        expect(casts).toHaveLength(0)
+        expect(next.room.hero.frozen).toBe(true)
+    })
+
+    it("lê um checkpoint legado com Frost Barrage e recarga: descarta os fragmentos e relança o IceShard básico", () => {
+        const floor = checkpointFloor()
+        const first = floor.open()
+        first.unit.mana = 37
+        first.floor.save()
+        const { x, y } = first.unit
+        floor.edit((save) => {
+            save.floor.shots.push(
+                { owner: floor.id, x, y, angle: 0, kind: "barrage", remaining: 120 },
+                { owner: floor.id, x, y, angle: 0, kind: "ice" },
+            )
+            save.floor.actors.find((a: { id: string }) => a.id === floor.id).ai.cooldown = 60_000
+        })
+        const fire = vi.spyOn(IceShard.prototype, "fireAtAngle")
+        const next = floor.reload()
+        expect(next.saved.floor!.shots.map((s) => s.kind)).toEqual(["ice"])
+        expect(next.unit.mana).toBe(37)
+        next.restoreActions()
+        expect(fire).toHaveBeenCalledTimes(1)
+        expect(fire.mock.contexts[0]).toBeInstanceOf(IceShard)
+        expect((fire.mock.contexts[0] as IceShard).owner).toBe(next.unit)
+        expect(next.unit).toBeInstanceOf(SkeletonCryomancer)
+        // The legacy cooldown does not hold the bar: it fills by regeneration in combat and casts.
+        next.room.hero.setPosition(floor.heroAt.x, floor.heroAt.y)
+        const casts = next.room.casts(next.unit)
+        next.room.advance(4000)
+        expect(casts.length).toBeGreaterThanOrEqual(1)
+    })
+})
 
 describe("Retomada da Nevasca do Criomante", () => {
     it("volta o mesmo círculo com o tempo restante, sem gastar mana nem anunciar de novo, e acerta uma vez", () => {

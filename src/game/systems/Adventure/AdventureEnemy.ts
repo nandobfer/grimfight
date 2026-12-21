@@ -53,7 +53,8 @@ export class AdventureEnemy extends AdventureCombat {
     override canCast() {
         if (!this.blizzard) return super.canCast()
         const { actor: u, hero, group, behavior } = this
-        if (!this.ready || u.manaLocked || group.band === "far") return false
+        // A pull (Silvia) moves the Cryomancer by tween while it is move-locked: the cast waits for the landing.
+        if (!this.ready || u.manaLocked || u.moveLocked || group.band === "far") return false
         if (behavior.state !== "combat" && behavior.state !== "pursuit") return false
         if (hero.control?.local?.(u) === false || !this.local(hero) || !reachable(u, hero, cryomancerBlizzard.reach, this.walls)) return false
         if (group.agents.some((a) => a !== this && a.actor.active && a.warning)) return false
