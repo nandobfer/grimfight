@@ -129,8 +129,50 @@ for (const n of [4, 1, 2, 3])
                     }),
                 ),
             )
+        if (n === 2)
+            await pages[1].evaluate(() => {
+                const receive = s.session.onPacket
+                s.session.onPacket = (id, msg, fast) => {
+                    if (msg.kind !== "boss-bases") return receive(id, msg, fast)
+                    s.session.onPacket = receive
+                    window.deliverBases = () => receive(id, msg, fast)
+                }
+            })
         await vote(pages, false)
         await Promise.all(pages.map((p) => wait(p, () => s.expedition.phase === "battle")))
+        if (n === 2) {
+            const guest = pages[1]
+            await wait(guest, () => !!window.deliverBases)
+            const wounded = await host.evaluate(() => {
+                const boss = s.expedition.ruler
+                boss.health = Math.floor(boss.maxHealth / 2)
+                return boss.health
+            })
+            await wait(guest, (hp) => s.expedition.ruler.health > 0 && s.expedition.ruler.health <= hp, wounded)
+            const result = await guest.evaluate(() => {
+                const boss = s.expedition.ruler
+                const state = () => [boss.health, boss.shield, boss.mana, boss.active, boss.target?.name]
+                const before = state(),
+                    old = boss.baseMaxHealth
+                window.deliverBases()
+                return {
+                    before,
+                    after: state(),
+                    old,
+                    updated: boss.baseMaxHealth,
+                    stats: [boss.maxHealth, boss.attackDamage, boss.abilityPower],
+                }
+            })
+            assert.notEqual(result.old, result.updated)
+            assert.deepEqual(result.after, result.before)
+            assert.deepEqual(
+                result.stats,
+                await host.evaluate(() => {
+                    const boss = s.expedition.ruler
+                    return [boss.maxHealth, boss.attackDamage, boss.abilityPower]
+                }),
+            )
+        }
         const battle = await parity(pages)
         assert.equal(battle.groups.bossGroup.humans.length, n)
         assert.equal(battle.groups.bossGroup.npcs.length, n === 1 || n === 4 ? 6 - n : 0)

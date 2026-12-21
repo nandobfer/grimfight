@@ -67,7 +67,29 @@ Chromium headless, Canvas, qualidade baixa, um navegador independente por partic
 
 Todos sobreviveram, com 13 XP coletivos e nenhum saque nesse encontro. A abertura do quarteto foi mais rápida que a solo e custou mais vida ao anfitrião. Na repetição com quatro jogadores, o abate aconteceu em 7,36 s, com perda de 80,8 de vida e confirmação dos 13 XP nos quatro clientes. A amostra não permite estimar taxa de vitória. O percurso completo, o consumo de poções e a duração natural dos chefes ainda precisam de avaliação jogável.
 
+### Mesma rota jogável na main e na GRI-214 (revisão 1)
+
+Dark Dungeon pequena, andar 1, seed 12. Partimos da entrada (8), enfrentamos o grupo da sala 4, voltamos pela entrada e atravessamos a sala 9 até o baú comum da 5. A meta era chegar ao centro da sala 6. A mesma automação enviou WASD, mira pelo ponteiro e E para portas, baú e coleta. Sem teleporte, alterações de atributos, compra, recrutamento ou saque injetado. Maximus liderou, seguido por Laherce, Megumin e Vania conforme o tamanho do grupo. Apenas Maximus coletou. Nenhuma poção caiu ou foi usada.
+
+Cada linha registra **uma partida até Maximus chegar ou cair**. Encontros contam grupos distintos vistos a menos de 450 px; vida gasta soma as reduções observadas na vida de Maximus entre quadros, sem descontar curas. Ouro é o crédito por carteira após a divisão. As peças são o total recolhido pelo grupo.
+
+| Versão | Humanos | Encontros | Abates | Vida gasta J1 | Poções usadas | Ouro por pessoa | Peças | J1 |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| `0ba39b77` | 1 | 2 | 2 | 271,6 | 0 | 12 | vest, cloak | chegou |
+| GRI-214 | 1 | 3 | 3 | 431,2 | 0 | 9 | cloak | caiu |
+| `0ba39b77` | 2 | 2 | 2 | 82,1 | 0 | 6 | vest, cloak | chegou |
+| GRI-214 | 2 | 3 | 4 | 427,3 | 0 | 4 | cloak | caiu |
+| `0ba39b77` | 3 | 2 | 2 | 0 | 0 | 4 | vest, cloak | chegou |
+| GRI-214 | 3 | 3 | 4 | 447,8 | 0 | 3 | cloak | caiu |
+| GRI-214 | 4 | 3 | 4 | 436,9 | 0 | 2 | cloak | caiu |
+
+Nesta rota, a main tinha inimigos nas salas 4 e 5. Na nova versão, os encontros ocorreram nas salas 4, 9 e 6. O grupo da 6 derrubou Maximus nas quatro formações. A dupla também perdeu J2. No trio e quarteto, os sobreviventes chegaram a seis abates; cinco moedas ficaram no chão até o limite de 95 s porque o coletor estava caído. Essas moedas ficaram fora da tabela. A queda de J1 não implica derrota coletiva. Os dados mostram mais pressão e menos recursos neste percurso; uma seed e uma estratégia sem reanimação não medem a taxa de vitória geral.
+
+Para repetir, sirva cada revisão separadamente com `pnpm dev-nolog`. Execute o teste **desta branch** contra cada `PREVIEW_URL` com a configuração de navegador acima: `pnpm exec node --test --test-name-pattern='rota: [123]' __tests__/game-adventure/AdventureRouteComparison.browser.test.cjs` para a main e retire o filtro para a GRI-214. O teste aceita chegada ou queda e registra os resultados observados. Dano, movimento e latência podem variar.
+
 ### Cenários técnicos
+
+Na dupla, `AdventureDifficulty.browser.test.cjs` reteve `boss-bases` no convidado até receber um quadro com o chefe ferido. A entrega posterior alterou as bases e igualou vida máxima, AD e AP aos valores do anfitrião, preservando vida atual, escudo, mana, estado ativo e alvo.
 
 `AdventureDifficulty.browser.test.cjs` usa a grande, seed 14. As quatro entradas foram (5664, 4128), (5600, 4128), (5728, 4128) e (5664, 4192). O primeiro esqueleto tinha 302,25 de vida, 12,675 de AD e 42,25 de AP no quarteto. O recrutamento posterior preservou a escala desse esqueleto. Com dois NPCs, o Rei Esqueleto entrou com 6.660 de vida, 48,3 de AD e 75,9 de AP. Completamos a formação e encerramos o combate por preparação programática para testar a votação, a descida e o próximo andar. Esses tempos não representam duração de combate.
 

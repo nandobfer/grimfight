@@ -261,10 +261,13 @@ export class AdventureReplication {
         if (!Array.isArray(values) || values.length !== 3 || !values.every(Number.isFinite) || values[0] <= 0) return false
         const [hp,ad,ap] = values
         if (u.baseMaxHealth !== hp || u.baseAttackDamage !== ad || u.baseAbilityPower !== ap) {
+            // A faster combat frame may already have applied wounds, shields or death.
+            u.maxHealth = hp
+            u.addStatValue('attackDamage', ad - u.baseAttackDamage)
+            u.addStatValue('abilityPower', ap - u.baseAbilityPower)
             u.baseMaxHealth = hp
             u.baseAttackDamage = ad
             u.baseAbilityPower = ap
-            u.refreshStats()
         }
         return true
     }
