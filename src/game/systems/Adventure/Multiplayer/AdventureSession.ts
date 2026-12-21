@@ -6,13 +6,13 @@ import { AdventureRoster, heroFallen, type Save } from "../Expedition/AdventureP
 import { pilots } from "../AdventureTypes"
 import { capacity, humanLimit } from '../Party/PartyLimits'
 
-// Host decisions shown as game dialogs. Each answer revalidates the lobby, since it may change while the dialog is open.
+// Host decisions shown as game dialogs. Each answer names the request it answers (ticket) and revalidates the lobby, since it may change while the dialog is open.
 export type SessionDecision =
-    | { kind: "authorize"; id: string; slot: number; hero: Pilot }
-    | { kind: "dismiss"; members: { name: string; serial: number }[]; excess: number }
+    | { kind: "authorize"; ticket: number; id: string; slot: number; hero: Pilot }
+    | { kind: "dismiss"; ticket: number; members: { name: string; serial: number }[]; excess: number }
 export const fallenMessage = "Seu herói está caído. Reúna o grupo com um herói vivo para reanimá-lo."
-type Authorization = { id: string; hero: Pilot; saved: Save }
-type Dismissal = { members: { name: string; serial: number }[]; excess: number }
+type Authorization = { ticket: number; id: string; hero: Pilot; saved: Save }
+type Dismissal = { ticket: number; members: { name: string; serial: number }[]; excess: number }
 
 export class AdventureSession {
     static fallen(save: Save, hero = save.seats[0].hero) {
@@ -65,20 +65,27 @@ export class AdventureSession {
     private accepted = false
     private authorizations: Authorization[] = []
     private dismissal?: Dismissal
+    private tickets = 0
     get decision(): SessionDecision | undefined {
         const request = this.authorizations[0]
-        if (request) return { kind: "authorize", id: request.id, slot: this.lobby.find(request.id)?.slot ?? 0, hero: request.hero }
+        if (request)
+            return { kind: "authorize", ticket: request.ticket, id: request.id, slot: this.lobby.find(request.id)?.slot ?? 0, hero: request.hero }
         if (this.dismissal) return { kind: "dismiss", ...this.dismissal }
     }
-    /** Answers the pending decision: a boolean for an authorization, the chosen indices (or undefined to cancel) for a dismissal. */
-    decide(answer: boolean | number[] | undefined) {
-        if (typeof answer === "boolean") this.authorize(answer)
-        else this.dismiss(answer)
+    /**
+     * Answers the decision identified by `ticket`: a boolean for an authorization, the chosen indices in selection order
+     * (or undefined to cancel) for a dismissal. An answer to a request that is no longer the pending one is ignored.
+     */
+    decide(ticket: number, answer: boolean | number[] | undefined) {
+        if (typeof answer === "boolean") this.authorize(ticket, answer)
+        else this.dismiss(ticket, answer)
     }
-    private authorize(approve: boolean) {
-        const request = this.authorizations.shift()
-        if (!request) return
-        const { id, hero, saved } = request
+    private dismissalOf(members: Save["members"], excess: number): Dismissal {
+        return { ticket: ++this.tickets, members: members.map(({ name, serial }) => ({ name, serial })), excess }
+    }
+    private authorize(ticket: number, approve: boolean) {
+        if (this.authorizations[0]?.ticket !== ticket) return
+        const { id, hero, saved } = this.authorizations.shift()!
         const member = this.lobby.find(id)
         // lobby.choose refuses a hero taken meanwhile or an attempt already started.
         if (approve && member?.online && this.roster.saved === saved && this.roster.seats.some((p) => p.hero === hero)) {
@@ -90,9 +97,9 @@ export class AdventureSession {
         if (member?.online) this.send("error", messages.busy, false, id)
         this.changed()
     }
-    private dismiss(indices: number[] | undefined) {
+    private dismiss(ticket: number, indices: number[] | undefined) {
         const pending = this.dismissal
-        if (!pending) return
+        if (!pending || pending.ticket !== ticket) return
         this.dismissal = undefined
         if (!indices || !this.host || !this.lobby.canStart) return this.changed()
         const expected = this.roster.saved
@@ -113,11 +120,12 @@ export class AdventureSession {
             indices.some((i) => !Number.isInteger(i) || !saved.members[i])
         ) {
             // The party changed or the answer is incomplete: ask again with the current numbers.
-            if (excess > 0) this.dismissal = { members: saved.members.map(({ name, serial }) => ({ name, serial })), excess }
+            if (excess > 0) this.dismissal = this.dismissalOf(saved.members, excess)
             return this.changed()
         }
-        const dismissed: AdventureRoster["dismissed"] = []
-        for (const i of [...chosen].sort((a, b) => b - a)) dismissed.push(...(saved.members.splice(i, 1)[0].equipped ?? []))
+        // Equipment returns in the order the host chose (the first ones get the free bag slots); removal goes from the end.
+        const dismissed = indices.flatMap((i) => saved.members[i].equipped ?? [])
+        for (const i of [...chosen].sort((a, b) => b - a)) saved.members.splice(i, 1)
         this.begin(saved, dismissed)
     }
     constructor(
@@ -291,7 +299,7 @@ export class AdventureSession {
                     return
                 }
                 if (saved && seat!.token !== token && this.lobby.find(id)?.hero !== hero) {
-                    this.authorizations.push({ id, hero, saved })
+                    this.authorizations.push({ ticket: ++this.tickets, id, hero, saved })
                     this.changed()
                     return
                 }
@@ -337,8 +345,25 @@ export class AdventureSession {
     ready() {
         this.send("ready", [this.lobby.revision, !this.me?.ready])
     }
+    /** Whether `start` can begin right now (resume checks still run inside it). */
+    get startable() {
+        return this.host && this.lobby.canStart
+    }
+    /**
+     * Starts a new adventure over the saved checkpoint: `discard` runs only when the room can start right now,
+     * so a room that stopped being ready keeps the save. Returns why nothing started.
+     */
+    startOver(discard: () => void): "blocked" | "failed" | undefined {
+        if (!this.startable) return "blocked"
+        try {
+            discard()
+        } catch {
+            return "failed"
+        }
+        this.start()
+    }
     start() {
-        if (!this.host || !this.lobby.canStart) return
+        if (!this.startable) return
         const expected = this.roster.saved
         const saved = expected && this.current(expected)
         if (expected && !saved) return
@@ -348,7 +373,7 @@ export class AdventureSession {
         }
         const excess = saved ? saved.members.length + this.lobby.members.length - capacity : 0
         if (saved && excess > 0) {
-            this.dismissal = { members: saved.members.map(({ name, serial }) => ({ name, serial })), excess }
+            this.dismissal = this.dismissalOf(saved.members, excess)
             this.changed()
             return
         }

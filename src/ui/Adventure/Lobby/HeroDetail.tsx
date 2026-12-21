@@ -54,7 +54,7 @@ export function HeroDetail({
         )
     const expanded = !compact || open
     return (
-        <Stack sx={{ gap: 0.75, minHeight: 0 }} aria-label={`Herói escolhido: ${entry.name}`} role="region">
+        <Stack sx={{ gap: 0.75, minHeight: 0, flexShrink: 0 }} aria-label={`Herói escolhido: ${entry.name}`} role="region">
             <Stack direction={compact ? "row" : "column"} sx={{ alignItems: "center", gap: compact ? 1 : 0.5 }}>
                 <Box sx={{ display: "flex", justifyContent: "center", flexShrink: 0 }}>
                     <AdventureHeroPreview key={entry.id} hero={entry.id} scale={compact ? 1 : 1.8} />

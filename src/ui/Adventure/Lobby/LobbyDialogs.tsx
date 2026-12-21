@@ -1,5 +1,5 @@
 import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack, Typography } from "@mui/material"
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import type { SessionDecision } from "../../../game/systems/Adventure/Multiplayer/AdventureSession"
 import type { CheckpointView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
 import { heroDisplayName } from "../../../game/systems/Adventure/Lobby/AdventureHeroCatalog"
@@ -85,18 +85,26 @@ function DismissContent({
     )
 }
 
-/** Host decisions requested by the session, answered without blocking the page. */
-export function DecisionDialog({ decision, onDecide }: { decision?: SessionDecision; onDecide: (answer: boolean | number[] | undefined) => void }) {
-    const key = decision?.kind === "authorize" ? `a:${decision.id}:${decision.hero}` : decision ? `d:${decision.excess}:${decision.members.length}` : ""
+/**
+ * Host decisions requested by the session, answered without blocking the page. Each answer carries the ticket of the
+ * request on screen, and the controls remount when the request changes, so a press never lands on the next request.
+ */
+export function DecisionDialog({
+    decision,
+    onDecide,
+}: {
+    decision?: SessionDecision
+    onDecide: (ticket: number, answer: boolean | number[] | undefined) => void
+}) {
     return (
         <Dialog
             open={!!decision}
-            onClose={() => onDecide(decision?.kind === "authorize" ? false : undefined)}
+            onClose={() => decision && onDecide(decision.ticket, decision.kind === "authorize" ? false : undefined)}
             aria-labelledby="decision-title"
             slotProps={paper}
         >
             {decision?.kind === "authorize" && (
-                <>
+                <Fragment key={decision.ticket}>
                     <DialogTitle id="decision-title">Autorizar recuperação?</DialogTitle>
                     <DialogContent>
                         <Typography>
@@ -104,14 +112,16 @@ export function DecisionDialog({ decision, onDecide }: { decision?: SessionDecis
                         </Typography>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => onDecide(false)}>Recusar</Button>
-                        <Button variant="contained" onClick={() => onDecide(true)}>
+                        <Button onClick={() => onDecide(decision.ticket, false)}>Recusar</Button>
+                        <Button variant="contained" onClick={() => onDecide(decision.ticket, true)}>
                             Autorizar
                         </Button>
                     </DialogActions>
-                </>
+                </Fragment>
             )}
-            {decision?.kind === "dismiss" && <DismissContent key={key} decision={decision} onDecide={onDecide} />}
+            {decision?.kind === "dismiss" && (
+                <DismissContent key={decision.ticket} decision={decision} onDecide={(indices) => onDecide(decision.ticket, indices)} />
+            )}
         </Dialog>
     )
 }

@@ -6,6 +6,7 @@ import type { Launch } from "../../../game/systems/Adventure/AdventureTypes"
 import { lobbyView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
 
 export const discardFailed = "O checkpoint mudou ou o armazenamento está indisponível. Reabra a Aventura."
+export const startBlocked = "A sala não pode iniciar agora: confira quem está pronto. Nada foi apagado."
 
 /** Owns the lobby session for the screen's lifetime: storage, connectivity, invite links and decisions. */
 export function useAdventureLobby(start: (request: Launch) => void) {
@@ -101,15 +102,13 @@ export function useAdventureLobby(start: (request: Launch) => void) {
         },
         confirmNew() {
             if (!checkpoint) return setConfirmNew(undefined)
-            try {
+            // The room is revalidated before discarding: someone may have cancelled readiness while the dialog was open.
+            const refused = s.startOver(() => {
                 new AdventurePersistence(ItemRegistry).discard(checkpoint)
-            } catch {
-                setConfirmNew({ error: discardFailed })
-                return
-            }
-            setConfirmNew(undefined)
-            setCheckpoint(undefined)
-            s.start()
+                setCheckpoint(undefined)
+                setConfirmNew(undefined)
+            })
+            if (refused) setConfirmNew({ error: refused === "blocked" ? startBlocked : discardFailed })
         },
         resume(save: Save, solo: boolean) {
             setJoining(false)

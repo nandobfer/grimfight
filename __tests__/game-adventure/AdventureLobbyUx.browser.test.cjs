@@ -95,6 +95,72 @@ for (const [width, height] of screens) {
     })
 }
 
+test("landscape phone: with Detalhes open the tab is the only scroll and a tap picks any hero", async (t) => {
+    const p = await open(t, { width: 640, height: 360, hasTouch: true })
+    await enter(p)
+    await openTab(p, "Herói")
+    await button(p, "Detalhes").click()
+    const grid = p.getByTestId("hero-grid")
+    assert.ok(await grid.evaluate((g) => g.scrollHeight <= g.clientHeight + 1), "hero grid scrolls on its own")
+    const last = grid.locator("button").last()
+    const name = (await last.getAttribute("aria-label")).split(" · ")[0]
+    await last.scrollIntoViewIfNeeded()
+    const box = await last.boundingBox()
+    assert.ok(box && box.height >= 44 && box.y >= 0 && box.y + box.height <= 360, "card is cut off")
+    await last.tap()
+    await p.getByRole("region", { name: `Herói escolhido: ${name}` }).waitFor()
+    assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "page scrolls")
+})
+
+test("copy feedback stays with the room it was produced for", async (t) => {
+    const p = await open(t)
+    await enter(p)
+    const result = await p.evaluate(async () => {
+        // Same React instance as the app: reuse the optimized deps the page already loaded.
+        const dep = (name) => performance.getEntriesByType("resource").map((e) => e.name).find((u) => u.includes(`/.vite/deps/${name}.js`))
+        const react = await import(dep("react"))
+        const React = react.default ?? react
+        const client = await import(dep("react-dom_client"))
+        const { createRoot } = client.createRoot ? client : client.default
+        const { InvitePanel } = await import("/src/ui/Adventure/Lobby/InvitePanel.tsx")
+        const host = document.body.appendChild(document.createElement("div"))
+        const root = createRoot(host)
+        const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)))
+        const render = async (invite) => {
+            root.render(React.createElement(InvitePanel, { invite, code: "", onCode() {}, onInvite() {}, onJoin() {}, busy: false }))
+            await frame()
+        }
+        const manual = () => host.querySelector("input[readonly]")?.value
+        const copyLink = async () => {
+            ;[...host.querySelectorAll("button")].find((b) => b.textContent === "Copiar link").click()
+            await frame()
+        }
+        const steps = {}
+        let reject
+        navigator.clipboard.writeText = () => Promise.reject(new Error("denied"))
+        await render({ kind: "room", code: "A".repeat(16) })
+        await copyLink()
+        steps.failedA = manual()
+        // The room closes (back to solo) and the host opens room B without leaving the lobby.
+        await render({ kind: "create", enabled: true })
+        await render({ kind: "room", code: "B".repeat(16) })
+        steps.roomB = manual()
+        // A copy still pending when the room changes never reports on the new room.
+        navigator.clipboard.writeText = () => new Promise((_, r) => (reject = r))
+        await copyLink()
+        await render({ kind: "room", code: "C".repeat(16) })
+        reject(new Error("denied"))
+        await frame()
+        steps.roomC = manual()
+        root.unmount()
+        host.remove()
+        return steps
+    })
+    assert.match(result.failedA, /#aventura=A{16}$/)
+    assert.equal(result.roomB, undefined)
+    assert.equal(result.roomC, undefined)
+})
+
 test("hero search, filters and empty state", async (t) => {
     const p = await open(t)
     await enter(p)
@@ -130,6 +196,30 @@ test("Nova aventura asks in the game dialog and only discards on confirm", async
     await dialog.getByRole("button", { name: "Apagar e começar" }).click()
     await p.waitForFunction((key) => JSON.parse(localStorage.getItem(key) || "{}").ended === true, key)
     await p.getByText(title).waitFor({ state: "detached" })
+})
+
+test("Nova aventura keeps the checkpoint when the room stops being ready with the dialog open", async (t) => {
+    const relay = []
+    const host = await open(t, { relay })
+    const saved = await seedCheckpoint(host)
+    await enter(host)
+    await button(host, "Convidar amigos").click()
+    const guest = await open(t, { relay, hash: "#aventura=" + (await host.getByTestId("room").innerText()) })
+    await button(guest, /^Megumin/).click()
+    await button(guest, "Estou pronto").click()
+    await host.getByText("Pronto", { exact: true }).waitFor()
+    await button(host, "Nova aventura").click()
+    const dialog = host.getByRole("dialog", { name: "Começar nova aventura?" })
+    await dialog.waitFor()
+    await button(guest, "Cancelar prontidão").click()
+    await host.getByText("Pronto", { exact: true }).waitFor({ state: "detached" })
+    await dialog.getByRole("button", { name: "Apagar e começar" }).click()
+    await dialog.getByRole("alert").getByText(/Nada foi apagado/).waitFor()
+    assert.equal(await host.evaluate((key) => localStorage.getItem(key), key), saved)
+    await dialog.getByRole("button", { name: "Cancelar" }).click()
+    await dialog.waitFor({ state: "hidden" })
+    await host.getByText(title).waitFor()
+    assert.equal(await host.evaluate((key) => localStorage.getItem(key), key), saved)
 })
 
 test("cooperative lobby: seats, reserved hero, copy feedback, authorization and dismissal", async (t) => {

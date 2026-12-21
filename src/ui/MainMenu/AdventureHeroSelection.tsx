@@ -130,7 +130,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 onCancel={actions.cancelNew}
                 onConfirm={actions.confirmNew}
             />
-            <DecisionDialog decision={view.role === "host" || view.role === "solo" ? s.decision : undefined} onDecide={(answer) => s.decide(answer)} />
+            <DecisionDialog decision={view.role === "host" || view.role === "solo" ? s.decision : undefined} onDecide={(ticket, answer) => s.decide(ticket, answer)} />
         </Stack>
     )
 }

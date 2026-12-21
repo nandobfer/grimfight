@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react"
 import type { InviteView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
 import { SectionTitle } from "./PartySeats"
 
-type Copy = { ok: true; text: string } | { ok: false; value: string }
+// Feedback belongs to the room it was produced for; another room never shows it.
+type Copy = { room: string } & ({ ok: true; text: string } | { ok: false; value: string })
 
 export function InvitePanel({
     invite,
@@ -20,21 +21,30 @@ export function InvitePanel({
     onJoin: () => void
     busy: boolean
 }) {
-    const [copy, setCopy] = useState<Copy>()
+    const [feedback, setCopy] = useState<Copy>()
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+    const room = useRef("")
+    room.current = invite.kind === "room" ? invite.code : ""
     useEffect(() => () => clearTimeout(timer.current), [])
     if (invite.kind === "none") return null
     async function clipboard(value: string, text: string) {
+        const from = room.current
         clearTimeout(timer.current)
+        let ok = true
         try {
             await navigator.clipboard.writeText(value)
-            setCopy({ ok: true, text })
-            timer.current = setTimeout(() => setCopy(undefined), 2500)
         } catch {
-            setCopy({ ok: false, value })
+            ok = false
         }
+        // The room may have closed or been replaced while the clipboard answered.
+        if (!from || room.current !== from) return
+        if (ok) {
+            setCopy({ room: from, ok, text })
+            timer.current = setTimeout(() => setCopy(undefined), 2500)
+        } else setCopy({ room: from, ok, value })
     }
     if (invite.kind === "room") {
+        const copy = feedback?.room === invite.code ? feedback : undefined
         const link = location.origin + location.pathname + "#aventura=" + invite.code
         return (
             <Stack component="section" aria-label="Convite" sx={{ gap: 0.75 }}>

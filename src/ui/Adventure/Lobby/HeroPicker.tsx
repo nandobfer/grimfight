@@ -39,7 +39,8 @@ export function HeroPicker({
     )
     const filtered = filter.query || filter.style !== "all" || filter.trait
     return (
-        <Stack sx={{ minHeight: 0, flex: 1, gap: 1 }}>
+        // Compact: the tab panel is the only vertical scroll region, so the grid grows with its cards.
+        <Stack sx={compact ? { flexShrink: 0, gap: 1 } : { minHeight: 0, flex: 1, gap: 1 }}>
             {locked ? (
                 <Typography variant="body2" sx={{ color: "#d8c3b4" }}>
                     Herói da expedição: a retomada continua com o mesmo herói.
@@ -92,11 +93,7 @@ export function HeroPicker({
                         alignContent: "start",
                         gridAutoRows: "max-content",
                         gap: 0.75,
-                        flex: 1,
-                        minHeight: 0,
-                        overflowY: "auto",
-                        overscrollBehavior: "contain",
-                        touchAction: "pan-y",
+                        ...(compact ? { flexShrink: 0 } : { flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y" }),
                         p: 0.5,
                     }}
                 >

@@ -17,17 +17,19 @@ A tela `AdventureHeroSelection` (React/MUI) organiza o lobby na ordem de leitura
 
 ## Decisões do anfitrião
 
-`AdventureSession` publica decisões em `decision` e as recebe em `decide`, sem diálogos nativos:
+`AdventureSession` publica decisões em `decision` e as recebe em `decide`, sem diálogos nativos. Cada decisão tem um `ticket` próprio; a resposta precisa trazer o ticket do pedido que estava na tela, e uma resposta a um pedido que já saiu (jogador saiu, pedido substituído, dispensa republicada) é ignorada sem consumir o próximo. O diálogo remonta os controles a cada ticket:
 
 - Autorização: um `choose` sem credencial na retomada entra numa fila por ordem de chegada; um novo pedido do mesmo jogador substitui o anterior e a saída do jogador descarta o pedido. A resposta só entrega o herói se o jogador continua online, a expedição retomada é a mesma e o lugar existe; `AdventureLobby.choose` ainda recusa herói tomado ou tentativa iniciada. Recusa ou revalidação falha enviam o aviso de herói ocupado.
-- Dispensa: quando o grupo retomado passa da capacidade, `start` publica a lista e o excedente. A resposta precisa trazer exatamente o excedente atual; se o número mudou (alguém saiu), a decisão é publicada de novo. A resposta reexecuta `canStart`, a conferência do checkpoint (outra aba pode tê-lo mudado) e a necessidade de aliado.
-- Nova aventura com checkpoint abre o diálogo do jogo; cancelar não toca no armazenamento, confirmar descarta e então inicia. Falha no descarte aparece dentro do diálogo.
+- Dispensa: quando o grupo retomado passa da capacidade, `start` publica a lista e o excedente. A resposta precisa trazer exatamente o excedente atual, na ordem em que o anfitrião escolheu: os equipamentos voltam nessa ordem, e os primeiros ocupam as vagas livres da mochila; se o número mudou (alguém saiu), a decisão é publicada de novo. A resposta reexecuta `canStart`, a conferência do checkpoint (outra aba pode tê-lo mudado) e a necessidade de aliado.
+- Nova aventura com checkpoint abre o diálogo do jogo; cancelar não toca no armazenamento. Confirmar passa por `startOver`, que revalida se a sala pode iniciar antes de descartar: se alguém deixou de estar pronto com o diálogo aberto, nada é apagado e o motivo aparece no diálogo. Falha no descarte também aparece ali.
 
 Nada disso muda mensagens de rede, a versão do protocolo ou o formato do save.
 
 ## Nomes estáveis
 
 Os testes de navegador dependem dos nomes acessíveis: Iniciar aventura, Nova aventura, Estou pronto, Cancelar prontidão, Voltar, Continuar sozinho, Reunir grupo, Convidar amigos, Entrar com código, Código da sala, Copiar código, Copiar link, Seed, Nova seed, Pequena/Média/Grande, `data-testid="room"`. O card de herói começa pelo nome do herói. `__tests__/game-adventure/lobbyBrowser.cjs` abre a aba e as opções avançadas nos dois layouts.
+
+No modo compacto o painel da aba é a única região de rolagem vertical: a grade de heróis cresce com os cards. O retorno da cópia (sucesso ou campo manual) pertence ao código da sala em que foi feito e some quando a sala muda.
 
 ## Testes
 
