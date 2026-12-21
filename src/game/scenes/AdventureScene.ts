@@ -38,7 +38,7 @@ import { DungeonLighting } from "../systems/Adventure/Dungeon/DungeonLighting"
 import { DungeonFog } from "../systems/Adventure/Dungeon/DungeonFog"
 import { DungeonMinimap } from "../systems/Adventure/Dungeon/DungeonMinimap"
 import { cameraView } from "../systems/Adventure/AdventureProjection"
-import { freeSpawn } from "../systems/Adventure/AdventureGeometry"
+import { entryPosition, freeSpawn } from "../systems/Adventure/AdventureGeometry"
 import { training, type Pilot, type AdventureView, type Rect } from "../systems/Adventure/AdventureTypes"
 import { generate, valid, world, tile, type Config, type DungeonLayout } from "../systems/Adventure/Dungeon/DungeonGenerator"
 import { DungeonGeometry } from "../systems/Adventure/Dungeon/DungeonGeometry"
@@ -152,7 +152,8 @@ export class AdventureScene extends Game {
         this.menu = false
         this.loading = !!session
         this.encounter = new AdventureEncounter(session?.lobby.attempt ?? `dungeon-${this.attempt}`, session?.id ?? "local")
-        const map = (this.layout = generate(this.settings,24,saved?.floor))
+        const materialized = saved?.floor ?? session?.lobby.materialized
+        const map = (this.layout = generate(this.settings,24,materialized))
         this.room = new ArenaGeometry({
             ...classic,
             cols: map.width,
@@ -192,12 +193,14 @@ export class AdventureScene extends Game {
         this.events.once('shutdown',()=>this.events.off('adventure-summon',this.bindSummon,this))
         for (const m of session?.lobby.actors ?? session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
             const encounter = m.id === this.encounter.playerId ? this.encounter : new AdventureEncounter(this.encounter.id, m.id)
-            const name = session?.lobby.shared ? ["laherce", "vania", "megumin"][m.slot - 1] : m.hero!
+            const name = session?.lobby.shared ? ["laherce", "vania", "megumin", "maximus"][m.slot - 1] : m.hero!
             const u = CharacterRegistry.create(name, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
             this.playerTeam.addCombatant(u)
             const { level } = entryProgress(saved)
             u.setAdventureLevel(level, heroFactor(level))
-            this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
+            const point = entryPosition(entry, m.slot, tile)
+            this.spawn(u, point.x, point.y)
+            if (!freeSpawn(u.body, this.geometry.floor, this.party.map(p => p.unit.body))) throw Error('Entrada ocupada')
             const p = new Participant(u, name as Pilot, encounter, this.sight, m.hero!)
             this.party.push(p)
             this.living.push(u)
@@ -219,13 +222,12 @@ export class AdventureScene extends Game {
         const definitions = MonsterRegistry.definitions()
         const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
         const sources: SourceXP[] = []
-        const plans = saved?.floor?.encounters ?? encounters(map, this.settings, definitions)
+        const plans = materialized?.encounters ?? encounters(map, this.settings, definitions)
         for (const plan of plans) {
             const group = new AdventureEnemySimulation()
             this.groups.push(group)
             for (const member of plan.members) {
                 const enemy = MonsterRegistry.create(member.name, this)
-                scaleEnemy(enemy, this.floor, this.party.length, this.roster.saved?.members.length ?? 0)
                 enemy.id = this.encounter.id + ":enemy:" + member.id
                 this.enemyTeam.add(enemy)
                 const strong = definitions.find((d) => d.name === member.name)!.challengeRating > reference
@@ -297,6 +299,16 @@ export class AdventureScene extends Game {
         let restoreActions:(()=>void)|undefined
         if(this.economy.authority){
             const state=new AdventureFloorSnapshot(this.settings,this.economy,this.sight,this.groups,this.expedition,plans)
+            // Restored actors already carry their own bases. Fresh floors count the restored party once.
+            if (!saved?.floor) {
+                const group = this.formation.difficultyGroup()
+                this.expedition.floorGroup = group
+                for (const g of this.groups) for (const {actor} of g.agents) {
+                    scaleEnemy(actor, this.floor, group.humans.length, group.npcs.length, false, MonsterRegistry.definition(actor.name).profile)
+                    actor.refreshStats()
+                    actor.health = actor.maxHealth
+                }
+            }
             if(saved?.floor){
                 const floor=saved.floor
                 state.resume(floor,this.release)

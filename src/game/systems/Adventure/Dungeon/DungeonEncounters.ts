@@ -3,12 +3,8 @@ import type { MonsterDefinition } from "../../../creature/monsters/MonsterDefini
 import { RNG } from "../../../tools/RNG"
 import { type Config, type DungeonLayout, world, tile } from "./DungeonGenerator"
 
-export const densities = { small: [3, 4], medium: [6, 8], large: [10, 13] }
-export const budgets = [
-    [1, 2],
-    [2, 3.5],
-    [3, 4.5],
-]
+import { budgets, groupCount } from './DungeonEncounterBalance'
+export { densities, budgets } from './DungeonEncounterBalance'
 
 type Definition = Pick<MonsterDefinition, "name" | "challengeRating">
 
@@ -31,8 +27,7 @@ export function encounters(map: DungeonLayout, config: Config, definitions: read
     const rooms = map.rooms
         .filter((r) => r.role === "sala")
         .sort((a, b) => distances[a.y * map.width + a.x] - distances[b.y * map.width + b.x])
-    const [min, max] = densities[config.size]
-    const count = min + rng.int(max - min + 1)
+    const count = groupCount(config.size, rng.int(100))
     // Stratify by navigable depth so short branches and the far end both get encounters.
     const groups = Array.from({ length: count }, (_, i) => {
         const first = Math.floor((i * rooms.length) / count)

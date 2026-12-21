@@ -1,10 +1,11 @@
 import { pilots, type Pilot, type AdventureCommand } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
-export const version = "adventure-3:dark-2:pilots-4:economy-6:party-4:expedition-5:surfaces-1:lights-1:themes-1"
+import { humanLimit } from '../Party/PartyLimits'
+export const version = "adventure-4:dark-2:pilots-4:economy-7:party-5:expedition-6:surfaces-1:lights-1:themes-1"
 export const reservedMs = 30000
 export const messages = {
-    full: "A sala já possui três jogadores.",
+    full: `A sala já possui ${humanLimit} jogadores.`,
     busy: "Este herói já foi escolhido por outro jogador.",
     started: "Esta aventura já começou.",
     invalid: "Convite inválido. Confira o código informado.",
@@ -41,8 +42,9 @@ export function commandValid(c: AdventureCommand, id: string, attempt: string) {
             (!!p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.abs(p.x) < 10000 && Math.abs(p.y) < 10000))
     )
 }
-// D1/D4 (19/12/2026): three exclusive seats; readiness belongs to one configuration.
+import type { FloorState } from '../Expedition/AdventureFloorState'
 export class AdventureLobby {
+    materialized?: Pick<FloorState,'treasure'|'layout'|'encounters'>
     // Actor indices remain fixed until the next attempt, even after a permanent departure.
     actors?: Pick<Member, "id" | "slot" | "hero">[]
     expedition?: string
@@ -57,8 +59,9 @@ export class AdventureLobby {
     }
     add(id: string) {
         if (this.attempt) return messages.started
-        if (this.members.length >= 3 || this.find(id)) return messages.full
-        const slot = this.members.some((m) => m.slot === 2) ? 3 : 2
+        if (this.members.length >= humanLimit || this.find(id)) return messages.full
+        let slot = 2
+        while (this.members.some(m => m.slot === slot)) slot++
         this.members.push({ id, slot, ready: false, online: true })
     }
     configure(size: Config["size"], seed: string,theme=this.config.theme) {

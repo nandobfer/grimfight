@@ -1,7 +1,7 @@
 // Test-only SDP exchange for offline runs. Data channels and all game traffic stay on RTCPeerConnection.
 module.exports = async (p, pages) => {
     pages.push(p)
-    const guestId = (pages.length === 3 ? "b" : "a").repeat(24)
+    const guestId = (pages.length + 8).toString(16).repeat(24)
     await p.route("**/adventure/signal", (r) =>
         r.fulfill({ json: { id: r.request().postDataJSON().op === "create" ? "host" : guestId, iceServers: [], prefix: "local" } }),
     )

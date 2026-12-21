@@ -69,6 +69,8 @@ test("sem tesouro: continuar durante aviso, vitória e próximo andar", async (t
     const after = await saved()
     assert.equal(after.floor.expedition.phase, "battle")
     assert.equal(after.members.length, before.members.length)
+    assert.deepEqual(after.floor.actors.find(a=>a.id==='king').bases,before.floor.actors.find(a=>a.id==='king').bases)
+    assert.deepEqual(after.floor.expedition.bossGroup,before.floor.expedition.bossGroup)
     assert.ok(after.floor.actors.find((a) => a.id === "king").health <= before.floor.actors.find((a) => a.id === "king").health)
     await shot(p, "rei-retomado")
     await p.evaluate(() => {

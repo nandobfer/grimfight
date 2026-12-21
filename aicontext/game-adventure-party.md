@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+`PartyLimits` separa vagas humanas da capacidade total. `entryPosition` preserva as posições anteriores e coloca J4 abaixo do anfitrião. `AdventureParty.difficultyGroup()` usa as pessoas presentes no lobby, inclusive caídas e com vaga reservada, e os seriais de NPCs ativos. Assentos históricos ausentes, dispensados, clones e invocações ficam fora da contagem. [Medições](../docs/evidence/gri-214/README.md).
+
 O [lote A09](game-adventure-heroes-a09.md) completa os candidatos com as mesmas chaves dos heróis do lobby. Vania e Yue conservam a posição original na ordem de recrutamento.
 
 As [invocações A10](game-adventure-heroes-a10.md) usam a navegação de companheiros com o mestre como líder. O serial do NPC identifica o proprietário mesmo com outros NPCs da mesma classe. A dispensa destrói as invocações desse NPC. O seletor de postura atende Lalatina, Helyna e Chichi.

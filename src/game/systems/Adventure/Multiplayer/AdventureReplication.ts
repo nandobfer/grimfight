@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import type { Strike } from '../Expedition/AdventureStrike'
+import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
@@ -52,7 +54,9 @@ type Actor = [
     number?,
 ]
 type Frame = {
-    risks?: [number,Creature['webbed'],boolean,import('../Expedition/AdventureStrike').Strike?][]
+    risks?: [number,Creature['webbed'],boolean,Strike?][]
+    bases?: [number,number,number][]
+    groups?: ReturnType<ExpeditionRuntime['groups']>
     special?:ReturnType<AdventureA10Events['capture']>
     forms?:[number,string,Creature['resourceType'],number,number,number,Creature['stance']][]
     companions?: [number, string, number][]
@@ -206,6 +210,11 @@ export class AdventureReplication {
             }
             return
         }
+        if (kind === 'boss-bases' && !fast && this.economy.expedition) {
+            const entry = data as { group: ExpeditionRuntime['bossGroup']; bases: [number,number,number] }
+            if (entry && this.applyBases(this.economy.expedition.ruler,entry.bases)) this.economy.expedition.bossGroup = entry.group
+            return
+        }
         if (kind === "expedition" && !fast) return this.economy.expedition?.apply(data)
         if (kind === "economy-state" && !fast) {
             const epoch = this.local.epoch
@@ -248,6 +257,17 @@ export class AdventureReplication {
         if (rows.length) this.session.send("memory", rows, false, to)
         if (!to) this.dirty.clear()
     }
+    private applyBases(u: Creature, values: number[]) {
+        if (!Array.isArray(values) || values.length !== 3 || !values.every(Number.isFinite) || values[0] <= 0) return false
+        const [hp,ad,ap] = values
+        if (u.baseMaxHealth !== hp || u.baseAttackDamage !== ad || u.baseAbilityPower !== ap) {
+            u.baseMaxHealth = hp
+            u.baseAttackDamage = ad
+            u.baseAbilityPower = ap
+            u.refreshStats()
+        }
+        return true
+    }
     private snapshot(full: boolean, to?: string) {
         const actors: Actor[] = [],
             shots = this.combat.capture(full)
@@ -276,6 +296,8 @@ export class AdventureReplication {
             if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
         }
         const frame: Frame = {
+            bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
+            groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
             special:this.special.capture(),
             forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
@@ -307,6 +329,13 @@ export class AdventureReplication {
             (f.full && (typeof f.halt !== "boolean" || typeof f.end !== "boolean" || !this.transitions.accept(f.seq)))
         )
             return
+        if (f.full && Array.isArray(f.bases) && f.bases.length === this.base - this.party.length) {
+            f.bases.forEach((values,i) => this.applyBases(this.actors[this.party.length+i], values))
+            if (this.economy.expedition) {
+                this.economy.expedition.floorGroup = f.groups?.floorGroup
+                this.economy.expedition.bossGroup = f.groups?.bossGroup
+            }
+        }
         // A state packet can overtake control. Never rewind movement to apply a transition.
         if (this.frames.accept(f.seq)) this.applyWorld(f)
         if (f.full) {

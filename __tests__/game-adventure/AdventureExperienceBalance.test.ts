@@ -39,7 +39,7 @@ it("compara duas curvas sobre a mesma população ao longo de descidas consecuti
     const definitions = MonsterRegistry.normalDefinitions(),
         cr = (name: string) => definitions.find((d) => d.name === name)!.challengeRating
     const rows = [
-        "size,seed,floor,curve,route,rooms,encounters,population,common,strong,commonXP,strongXP,level,xp,factor,bossXP,nextLevel,nextXP",
+        "size,seed,floor,curve,route,rooms,encounters,population,common,strong,commonXP,strongXP,level,xp,factor,bossXP,nextLevel,nextXP,firstLevelKills",
     ]
     const seeds = [42, 182, ...Array.from({ length: 28 }, (_, i) => i)]
     for (const size of ["small", "medium", "large"] as const)
@@ -77,9 +77,12 @@ it("compara duas curvas sobre a mesma população ao longo de descidas consecuti
                             strong = 0,
                             a = 0,
                             b = 0
+                        let firstLevelKills = 0
                         for (const m of sources)
                             if (visited.includes(m.room)) {
                                 const n = xp.claim(m.id)
+                                if (!firstLevelKills && xp.progress.level > 1) firstLevelKills = common + strong + 1
+                                if (xp.claim(m.id) !== 0) throw Error('XP duplicada')
                                 if (!Number.isInteger(n) || n <= 0) throw Error("recompensa inválida")
                                 if (m.strong) {
                                     strong++
@@ -114,6 +117,7 @@ it("compara duas curvas sobre a mesma população ao longo de descidas consecuti
                                     boss,
                                     xp.progress.level,
                                     xp.progress.xp,
+                                    floor === 1 ? firstLevelKills : '',
                                 ].join(","),
                             )
                     }

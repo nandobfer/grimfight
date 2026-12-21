@@ -84,9 +84,13 @@ async function fightGuards(t, pages) {
     t.diagnostic(JSON.stringify(kills))
     assert.deepEqual(kills.map((k) => k.id).sort(), ["11:0", "11:1", "11:2"])
     const ground = kills.flatMap((k) => k.drops)
-    const item = kills.find((k) => k.drops.length === 1 && k.drops[0].kind === "item")?.drops[0]
+    const expected = await p.evaluate(() => s.groups.at(-1).agents.map(({spawn},i) => {
+        const roll = s.economy.authority.loot.roll(i ? 'common' : 'strong',spawn.id)
+        return {id:spawn.id, rewards:[...(roll.gold ? [roll.gold] : []),...roll.keys,...(roll.potion ? ['healthpotion'] : [])]}
+    }))
+    for (const {id,rewards} of expected) assert.deepEqual(kills.find(k=>k.id===id).drops.map(d=>d.amount??d.item.key),rewards)
     const pile = kills.find((k) => k.id === "11:0").drops.find((d) => d.kind === "gold")
-    assert.ok(item && item.item.key !== "healthpotion" && pile.amount >= pages.length)
+    assert.ok(pile.amount >= pages.length && pile.source === 'strong')
     for (const page of pages) {
         await wait(page, (n) => ec.market.ground.length === n && s.groups.at(-1).agents.every((a) => !a.actor.active), ground.length)
         assert.deepEqual(await page.evaluate(() => ec.market.ground), ground)
@@ -162,6 +166,19 @@ test("andar materializado sobrevive ao fechamento e retomada", async (t) => {
     await require("./inventoryCanvas.cjs").zone(p, "Confirmar").click()
     await wait(p, () => document.body.innerText.includes("Jogar"))
     const before = await saved()
+    if (process.env.LEGACY_DENSITY && !guards) {
+        // Represent a pre-rebalance floor: three ordinary rooms and the extra guard group.
+        const removed = before.floor.encounters.splice(3, before.floor.encounters.length - 4)
+        const ids = removed.flatMap(g => g.members.map(m => m.id))
+        before.floor.actors = before.floor.actors.filter(a => !ids.includes(a.id))
+        const first = before.floor.actors.find(a => a.id === before.floor.encounters[0].members[0].id)
+        first.bases.baseAttackDamage = 9.75
+        first.bases.baseAbilityPower = 32.5
+        first.bases.baseMaxHealth = first.health = 97.5 * (coop ? 1.35 : 1)
+        delete before.floor.expedition.floorGroup
+        delete before.goldRemainder
+        await p.evaluate(([key,save])=>localStorage.setItem(key,JSON.stringify(save)),[key,before])
+    }
     t.diagnostic(`Bytes: ${Buffer.byteLength(JSON.stringify(before))}`)
     if (guards) assert.equal(before.floor.actors.find((a) => a.id === "megumin").active, false)
     else assert.equal(before.floor.economy.market.offers[0].sold, true)
@@ -213,6 +230,10 @@ test("andar materializado sobrevive ao fechamento e retomada", async (t) => {
         assert.equal(state.open, true)
         assert.equal(state.dead, false)
         assert.equal(state.wallet.gold, before.seats[pages.indexOf(page)].wallet.gold)
+        const restored = await page.evaluate(()=>s.groups.flatMap(g=>g.agents.map(({actor,spawn})=>({
+            id:spawn.id,baseMaxHealth:actor.baseMaxHealth,baseAttackDamage:actor.baseAttackDamage,baseAbilityPower:actor.baseAbilityPower,
+        }))))
+        assert.deepEqual(restored,before.floor.encounters.flatMap(g=>g.members.map(({id})=>({id,...before.floor.actors.find(a=>a.id===id).bases}))))
         await shot(page, page === p ? name + "-retomada" : "convidado-retomada")
     }
     const after = await saved()

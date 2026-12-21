@@ -1,5 +1,7 @@
 # Expedições
 
+`AdventureBalance.enemyFactors` escala vida e poder ofensivo com o andar e a formação, com peso menor para NPCs. A autoridade fixa `floorGroup` ao materializar o andar após a restauração da equipe e `bossGroup` ao confirmar o portão. O save do andar conserva as bases de cada inimigo; retornar com outra formação mantém as bases salvas. Gravações anteriores podem omitir os grupos históricos. O saldo `goldRemainder` acompanha tanto o autosave como a descida. [Curvas e validação](../docs/evidence/gri-214/README.md).
+
 `king` é a identidade lógica do chefe. A espécie vem de `DungeonThemeRegistry` e o padrão de `SanctuaryAttacks`. A autoridade fixa a união das faixas no anúncio, testa saídas e resolve o impacto por alvo. `AdventureFloorState` valida o tema e a família; os campos adicionais de preparação, controle e recuperação preservam o save v2. Um golpe já resolvido volta em recuperação.
 
 [Ações A09](game-adventure-heroes-a09.md): `AdventurePendingCombat` registra também voos, contadores e conjurações. `AdventureA09Snapshot` discrimina estados compostos por herói; `AdventureA09Validation` valida referências e fases antes da remontagem.

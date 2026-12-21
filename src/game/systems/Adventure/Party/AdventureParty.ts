@@ -94,6 +94,12 @@ export class AdventureParty {
     get humans() {
         return this.people.filter((p) => !this.session || this.session.lobby.find(p.encounter.playerId))
     }
+    difficultyGroup() {
+        return {
+            humans: this.humans.map(p => p.seat),
+            npcs: [...this.npc].filter(([,n]) => n.unit.active).map(([serial]) => serial),
+        }
+    }
     get names() {
         return this.humans.map((p) => p.unit.name)
     }

@@ -44,6 +44,7 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
             roster.seat("maximus").wallet = wallet
             const next = roster.snapshot(config, [])
             next.version = 2
+            next.goldRemainder = 3
             next.generator = 2
             const actor = {
                 ...position,
@@ -92,6 +93,13 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
     const saved = new AdventurePersistence(catalog, store).read()!,
         floor = saved.floor!
     expect(saved.version).toBe(2)
+    expect(saved.goldRemainder).toBe(3)
+    const ground = floor.economy.market.ground.find(d=>d.kind==='gold')
+    expect(ground).toMatchObject({source:'chest'})
+    const invalidGold = structuredClone(saved)
+    invalidGold.revision++
+    Object.assign(invalidGold.floor!.economy.market.ground.find(d=>d.kind==='gold')!,{source:'king'})
+    expect(()=>db.write(saved,invalidGold)).toThrow()
     expect(saved.seats[0].wallet.inventory.map((i) => i.key)).toEqual(["armor", "healthpotion"])
     const b = new AdventureEconomy(loot, chests, ["maximus"], { version: 1, players: [saved.seats[0].wallet] })
     b.resume(floor.economy)

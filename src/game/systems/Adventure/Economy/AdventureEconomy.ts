@@ -10,9 +10,9 @@ export type Action = {
     id: string
     other?: string
 }
-type Drop = { kind: "item"; item: Copy; returned?: true } | { kind: "gold"; amount: number }
+type Drop = { kind: "item"; item: Copy; returned?: true } | { kind: "gold"; amount: number; source?: Source }
 export type Ground = Point & { id: string } & Drop
-export type Receipt = { share?: number; purchase?: { seq: number; id: string; target?: string } }
+export type Receipt = { share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string } }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
 export type Panel = "bag" | "shop" | "recruit" | "debug" | ""
 export type Access = {
@@ -72,6 +72,7 @@ export class AdventureEconomy {
         ids: string[],
         carry?: Carry,
         saved?:ReturnType<AdventureEconomy['snapshot']>,
+        public goldRemainder = 0,
     ) {
         this.market = { offers: saved?[]:loot.stock(), opened: [], ground: [] }
         if(saved)this.resume(saved)
@@ -160,7 +161,7 @@ export class AdventureEconomy {
         this.rewarded.add(id)
         const { gold, keys, potion } = this.loot.roll(source, id)
         const place = () => access.place(access.position, this.market.ground) ?? access.position
-        if(gold) this.put({ kind: "gold", amount: gold }, place())
+        if(gold) this.put({ kind: "gold", amount: gold, source }, place())
         else this.serial++ // Preserve the old coin slot in the equipment/gloves sequence.
         if(!gold && !keys.length && !potion) return false
         for (const key of keys) this.put({ kind: "item", item: { id: this.next(), key } }, place())
@@ -225,7 +226,13 @@ export class AdventureEconomy {
             const next=this.entryQueue.pop()
             if(next)this.dropCopy(next,d)
             if (d.kind === "gold") {
-                const share = Math.floor(d.amount / this.players.size)
+                const monster = d.source === 'common' || d.source === 'strong'
+                const total = d.amount + (monster ? this.goldRemainder : 0)
+                const share = Math.floor(total / this.players.size)
+                if (monster) {
+                    this.goldRemainder = total % this.players.size
+                    if (!share) receipt.pooled = true
+                }
                 for (const wallet of this.players.values()) wallet.gold += share
                 receipt.share = share
                 return ok()

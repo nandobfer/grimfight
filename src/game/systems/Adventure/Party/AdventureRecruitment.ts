@@ -6,7 +6,8 @@ import { ranged } from '../Heroes/AdventureA09'
 import { specialists } from '../Heroes/AdventureA10'
 export const companions = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists] as const)]
 export type Companion = (typeof companions)[number]
-export const capacity = 6
+import { capacity } from './PartyLimits'
+export { capacity }
 export type Membership = { name: string; comp: string[] }
 export function candidates(humans: string[], traits: Membership[]) {
     const shared = traits.map((t) => ({ ...t, heroes: humans.filter((h) => t.comp.includes(h)) })).filter((t) => t.heroes.length)

@@ -1,3 +1,4 @@
+import { humanLimit } from '../../game/systems/Adventure/Party/PartyLimits'
 import {dungeonChoices,dungeonLabel} from "../../game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { AdventurePersistence } from "../../game/systems/Adventure/Expedition/AdventurePersistence"
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
@@ -143,7 +144,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                     Prévia · Humanos com trait comum
                 </Button>
             )}
-            {l.shared && <small>Prévia cooperativa: J1 Laherce, J2 Vania e J3 Megumin ao iniciar.</small>}
+            {l.shared && <small>Prévia cooperativa: J1 Laherce, J2 Vania, J3 Megumin e J4 Maximus ao iniciar.</small>}
             <Stack direction="row" spacing={1}>
                 {dungeonChoices.map(({id,label})=><Button key={id} disabled={!s.host||!!s.roster.saved} aria-pressed={l.config.theme===id} variant={l.config.theme===id?'contained':'outlined'} onClick={()=>s.configure(l.config.size,l.seed,id)}>
                     <Stack alignItems="center"><img src={`/assets/arenas/previews/${id}/classic.webp`} width={88} alt=""/>{label}</Stack>
@@ -207,7 +208,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 {chosen ? renderDescription(CharacterRegistry.definition(chosen).ctor.describeAbility(adventureSheet(CharacterRegistry.definition(chosen), level))) : "Selecione um herói disponível."}
             </Typography>
             <Stack direction="row" spacing={2} alignItems="center">
-                <strong>Grupo · {l.members.length}/3</strong>
+                <strong>Grupo · {l.members.length}/{humanLimit}</strong>
                 {l.members.map((m) => (
                     <Typography key={m.id} color={m.ready && m.online ? "success.light" : "warning.light"}>
                         J{m.slot}

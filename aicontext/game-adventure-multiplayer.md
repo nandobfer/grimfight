@@ -4,7 +4,7 @@ O protocolo de temas leva a escolha pela configuração da sala. A autoridade re
 
 [A09](game-adventure-heroes-a09.md) acrescenta linhas de corrente e constelação aos frames. O convidado desenha a geometria recebida; apenas o anfitrião decide contatos e aplica efeitos.
 
-A A10 atualiza o protocolo de heróis para `pilots-3`. `AdventureA10Events` reconcilia invocações e efeitos compostos por quadro; `AdventureCombatEvents` ordena resultados pontuais do anfitrião. [Contrato e roteiro](../docs/adventure-multiplayer.md).
+O protocolo `pilots-4` identifica cada reanimação por socorrista e aliado caído. `AdventureA10Events` reconcilia invocações e efeitos compostos por quadro; `AdventureCombatEvents` ordena resultados pontuais do anfitrião. [Contrato e roteiro](../docs/adventure-multiplayer.md).
 
 O anfitrião envia a [experiência](game-adventure-experience.md) absoluta em `Formation` com a revisão de `economy-state`. O convidado usa a mesma curva para derivar o requisito local. Na sincronização integral não há aviso retroativo de ganho. A sessão filtra tentativas antigas antes de entregar mensagens à cena.
 
@@ -26,7 +26,7 @@ Sem rede o lobby mantém a seleção e o convite em memória, bloqueia criar/ent
 
 Decisões de 19/12/2026 (GRI-179):
 
-1. **D1 — Quantos humanos?** De um a três, com heróis exclusivos. O anfitrião arbitra a reserva no `AdventureLobby`. Mudanças de escala ou seed invalidam confirmações; trocar o próprio herói exige nova prontidão.
+1. **D1 — Quantos humanos?** Até quatro com heróis exclusivos desde a [GRI-214](../docs/evidence/gri-214/README.md). `AdventureLobby` reserva a primeira vaga disponível. Mudanças de escala ou seed invalidam confirmações; trocar o próprio herói exige nova prontidão. No protocolo `adventure-4`, `materialized` transporta a planta econômica, o tesouro e os encontros já definidos antes da assinatura da tentativa. A sincronização integral leva as bases dos inimigos na ordem fixa dos atores e as identidades usadas na escala. `boss-bases` comunica a escala na entrada do chefe. Os quadros rápidos continuam sem essas bases.
 2. **D2 — Qual sinalização?** Soketi compartilhado via WSS. Um canal privado por sala anuncia o ingresso. Canais individuais recebem as descrições SDP com candidatos ICE. O tráfego de jogo segue pelos canais de dados.
 3. **D3 — Quais caminhos?** Direto e relay de teste isolado. TURN público depende da configuração do operador.
 4. **D4 — Quando entrar?** Lobby aberto antes do início. Durante a partida, somente reconexão na mesma aba por até 30 segundos. A credencial individual fica em memória. Sem comando o herói permanece vulnerável. A simulação aguarda as assinaturas de planta e elenco na carga inicial.

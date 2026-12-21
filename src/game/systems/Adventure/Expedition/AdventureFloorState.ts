@@ -1,3 +1,4 @@
+import { capacity, humanLimit } from '../Party/PartyLimits'
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
@@ -456,7 +457,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         }
         requireValid(
             ["left", "right", "up", "down"].includes(a.facing) &&
-                (!a.bases || [a.bases.baseMaxHealth, a.bases.baseAbilityPower, a.bases.baseAttackDamage].every(Number.isFinite)),
+                (!a.bases || (a.bases.baseMaxHealth > 0 && [a.bases.baseMaxHealth, a.bases.baseAbilityPower, a.bases.baseAttackDamage].every(Number.isFinite))),
         )
         if (attack)
             requireValid(
@@ -492,7 +493,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (d) =>
                     /^drop:p?\d+$/.test(d.id) &&
                     walkable(d) &&
-                    (d.kind === "item" || (d.kind === "gold" && count(d.amount) && d.amount > 0)),
+                    (d.kind === "item" || (d.kind === "gold" && count(d.amount) && d.amount > 0 &&
+                        (d.source === undefined || ['common','strong','chest','treasure'].includes(d.source)))),
             ),
     )
     for (const item of [...queue, ...market.ground.flatMap((d) => (d.kind === "item" ? [d.item] : []))])
@@ -513,6 +515,15 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         t = boss.strike
     const seats = new Set(save.seats.map((s) => s.hero)),
         vote = s.expedition.vote
+    // Counted companions may have left since the floor or boss was materialized.
+    for (const group of [s.expedition.floorGroup, s.expedition.bossGroup]) {
+        if (group === undefined) continue
+        requireValid(Array.isArray(group.humans) && Array.isArray(group.npcs) &&
+            group.humans.length > 0 && group.humans.length <= humanLimit &&
+            group.humans.length + group.npcs.length <= capacity &&
+            unique(group.humans) && group.humans.every(hero => seats.has(hero)) &&
+            new Set(group.npcs).size === group.npcs.length && group.npcs.every(id => count(id) && id > 0))
+    }
     requireValid(
         s.expedition.channels.every(
             (c) =>

@@ -16,7 +16,7 @@ it("mantém o desnível e não repete níveis", () => {
     }
     expect(advanceParty(2, [h], [n])).toBe(false)
 })
-it.each([1, 2, 3])("exige troca explícita se há %d humanos e grupo cheio", (count) => {
+it.each([1, 2, 3, 4])("exige troca explícita se há %d humanos e grupo cheio", (count) => {
     const r = new AdventureRecruitment(),
         join = vi.fn(() => true)
     r.set("yue")
