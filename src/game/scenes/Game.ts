@@ -1025,6 +1025,9 @@ export class Game extends Scene {
             this.currentEncounter = record
             if (this.encounterReplay) this.encounterReplay.saved = record
             this.saveProgress()
+        } else if (replayed) {
+            // Back from the preview: the rebuilt floor is again the run's encounter for the next save.
+            this.currentEncounter = record
         }
 
         // add to group; positions come from enemyTeam.reset() honoring preferredPosition

@@ -28,7 +28,18 @@ export function bodiesOverlap(a: Point, ea: BodyExtents, b: PlacedBody, gap = 0)
     return a.x - ea.left < b.x + eb.right + gap - 1e-6 && b.x - eb.left < a.x + ea.right + gap - 1e-6 && a.y - ea.top < b.y + eb.bottom + gap - 1e-6 && b.y - eb.top < a.y + ea.bottom + gap - 1e-6
 }
 
-const reachOf = (e: BodyExtents) => Math.max(e.left, e.right, e.top, e.bottom)
+/**
+ * Shortest distance from the goal along `angle` at which the landing body clears the goal's body
+ * by `gap`: the boxes only need to separate on one axis, each axis using the facing extents.
+ */
+export function contactDistance(angle: number, landing: BodyExtents, goal: BodyExtents, gap: number): number {
+    const c = Math.cos(angle)
+    const s = Math.sin(angle)
+    const along = (component: number, ahead: number, behind: number) => (Math.abs(component) < 1e-9 ? Infinity : (ahead + behind + gap) / Math.abs(component))
+    const dx = c > 0 ? along(c, landing.left, goal.right) : along(c, landing.right, goal.left)
+    const dy = s > 0 ? along(s, landing.top, goal.bottom) : along(s, landing.bottom, goal.top)
+    return Math.min(dx, dy) + 1e-3
+}
 
 const inside = (p: Point, extents: BodyExtents, bounds?: ArenaBounds) => {
     if (!bounds) return true
@@ -48,13 +59,12 @@ export function isFreeLanding(p: Point, extents: BodyExtents, world: PlacementWo
 export function freeLanding(goal: PlacedBody, from: Point, extents: BodyExtents, world: PlacementWorld): Point | undefined {
     const approach = Math.atan2(from.y - goal.y, from.x - goal.x)
     const candidates: Point[] = []
-    // Contact distance grows with both bodies, so a large target is never landed on.
-    const contact = reachOf(goal.extents) + reachOf(extents) + world.spacing
     for (const ring of [1, 1.5]) {
         for (let k = 0; k < 8; k++) {
             const turn = k === 0 ? 0 : (Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI) / 4
             const angle = approach + turn
-            const d = contact * ring
+            // Contact along this direction, from the facing extents of both bodies.
+            const d = contactDistance(angle, extents, goal.extents, world.spacing) * ring
             const raw = { x: goal.x + Math.cos(angle) * d, y: goal.y + Math.sin(angle) * d }
             candidates.push(world.bounds ? clampBodyInsideArena(raw.x, raw.y, extents, world.bounds) : raw)
         }

@@ -167,6 +167,60 @@ describe("Tower encounter catalogs", () => {
         expect(describe(added[1])).toEqual(expected)
     })
 
+    it("advance a floor in the preview, return, save and reload: the run keeps the original encounter", () => {
+        const floor = ENCOUNTER_BOSS_FLOOR_INTERVAL
+        const { scene: source } = createCreatureScene()
+        const saved = generateEncounter(source, floor, 1337, 9).record
+        let batch: Monster[] = []
+        const { scene } = createCreatureScene({
+            floor,
+            runArena: { definition: { capacity: { enemies: 9 } } },
+            enemyTeam: { add: (m: Monster) => batch.push(m), augments: [] },
+            resetFloor() {},
+            handleAugmentsFloor() {},
+            handleArtifactsFloor() {},
+            handleEnemiesAugments() {},
+            saveProgress() {},
+        })
+        const game = scene as unknown as Game & {
+            floor: number
+            pendingEncounter?: unknown
+            currentEncounter?: typeof saved
+            buildFloor(replay?: EncounterReplay): void
+            encounterReplay?: EncounterReplay
+        }
+        const rnd = Phaser.Math.RND as unknown as Record<string, unknown>
+        const hadState = "state" in rnd
+        if (!hadState) rnd.state = () => "stream"
+        onTestFinished(() => {
+            if (!hadState) delete rnd.state
+        })
+        const build = (replay?: EncounterReplay) => {
+            batch = []
+            game.buildFloor(replay)
+            return batch.map((m) => [m.name, [...m.items].map((i) => i.key)])
+        }
+        game.pendingEncounter = { floor, catalog: saved.catalog, encounter: structuredClone(saved), changed: false }
+        const original = build()
+        const replay = game.encounterReplay!
+        // In the preview the player wins and the next floor is drawn, replacing the scene's record.
+        game.floor = floor + 1
+        build()
+        expect(game.currentEncounter?.floor).toBe(floor + 1)
+        // Back to the run: the original floor is rebuilt from the replay.
+        game.floor = floor
+        expect(build(replay)).toEqual(original)
+        // What the next save writes (`getProgress` keeps the record of the active floor only).
+        expect(game.currentEncounter?.floor).toBe(floor)
+        expect(game.currentEncounter).toEqual(saved)
+        // Reload: the persisted record is the pending encounter of the loaded floor.
+        const persisted = JSON.parse(JSON.stringify(game.currentEncounter))
+        game.pendingEncounter = { floor, catalog: persisted.catalog, encounter: persisted, changed: false }
+        const roll = vi.spyOn(ItemRegistry, "randomCompleted")
+        expect(build()).toEqual(original)
+        expect(roll).not.toHaveBeenCalled()
+    })
+
     it("records the encounter it built and rebuilds it without any draw", () => {
         const { scene } = createCreatureScene()
         let floor = 1

@@ -162,6 +162,23 @@ describe("Bote (Lobo da Floresta) in the Tower", () => {
         expect(bodiesOverlap(wolf, bodyExtentsOf(wolf), { x: giant.x, y: giant.y, extents: bodyExtentsOf(giant) })).toBe(false)
     })
 
+    it("with a free landing ahead, leaps toward the target and stops just clear of its body", () => {
+        const a = createTowerAbilityArena()
+        const wolf = a.spawn("forest_wolf", "enemy", 180, 200)
+        const target = a.spawn("zombie", "player", 260, 200)
+        const start = Math.abs(target.x - wolf.x)
+        a.untilCast(wolf)
+        a.advance(towerCommonAbilities.forest_wolf.warning + 32)
+        expect(wolf.y).toBeCloseTo(200, 6)
+        expect(wolf.x).toBeGreaterThan(180)
+        expect(wolf.x).toBeLessThan(target.x)
+        expect(Math.abs(target.x - wolf.x)).toBeLessThan(start)
+        const extents = { wolf: bodyExtentsOf(wolf), target: bodyExtentsOf(target) }
+        expect(bodiesOverlap(wolf, extents.wolf, { x: target.x, y: target.y, extents: extents.target })).toBe(false)
+        // Contact: the facing edges are only the landing gap apart.
+        expect(target.x - extents.target.left - (wolf.x + extents.wolf.right)).toBeLessThan(4)
+    })
+
     it("stays put when its landing is taken during the warning", () => {
         const scenario = () => {
             const a = createTowerAbilityArena()
