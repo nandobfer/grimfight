@@ -295,7 +295,7 @@ export class AdventureScene extends Game {
                     owner: this.party.find((p) => p.seat === m.owner)?.encounter.playerId ?? m.owner,
                 })),
             )
-        }
+        } else if (this.economy.authority) this.formation.enlist(this.roster.lineup)
         let restoreActions:(()=>void)|undefined
         if(this.economy.authority){
             const state=new AdventureFloorSnapshot(this.settings,this.economy,this.sight,this.groups,this.expedition,plans)
@@ -667,7 +667,10 @@ export class AdventureScene extends Game {
             new AdventurePersistence(ItemRegistry).write(this.roster.saved)
         }
         this.autosave?.cancel()
+        const lineup = this.roster.lineup
         this.roster = new AdventureRoster()
+        // Starting over keeps the NPCs chosen in the lobby; recruits and replacements belong to the run that ended.
+        this.roster.lineup = lineup
         this.settings = { ...this.settings, floor: 1 }
         if (this.session) {
             this.session.roster = this.roster

@@ -4,6 +4,10 @@
 
 Na sala do chefe, a busca de uma saída para cada companheiro usa a geometria publicada. Um NPC sem rota, lento ou imobilizado mantém o mesmo risco dos demais integrantes. A validação prévia das saídas considera os humanos livres para se mover.
 
+`companions` reúne todo herói que pode integrar a formação como NPC, inclusive os pioneiros escolhidos no lobby. `recruitable` é o subconjunto que o recrutamento sorteia, na ordem de que o sorteio por seed depende; ofertas e `selection.offer` só aceitam nomes desse subconjunto, enquanto saves, formação replicada e ingresso aceitam qualquer companheiro.
+
+`AdventureParty.enlist(names)` incorpora, só na autoridade, os NPCs escolhidos no lobby (`AdventureRoster.lineup`) quando não há checkpoint a restaurar: usa o mesmo `join` dos recrutas, com serial próprio, o anfitrião como dono e o nível de companheiro, posicionado ao redor do anfitrião na entrada. Depois sorteia a oferta e recompõe a formação, antes do cálculo de dificuldade do andar e do primeiro autosave. Reiniciar a tentativa do primeiro andar conserva o `lineup`; descida e retomada usam só os companheiros salvos.
+
 O [lote A09](game-adventure-heroes-a09.md) completa os candidatos com as mesmas chaves dos heróis do lobby. Vania e Yue conservam a posição original na ordem de recrutamento.
 
 As [invocações A10](game-adventure-heroes-a10.md) usam a navegação de companheiros com o mestre como líder. O serial do NPC identifica o proprietário mesmo com outros NPCs da mesma classe. A dispensa destrói as invocações desse NPC. O seletor de postura atende Lalatina, Helyna e Chichi.

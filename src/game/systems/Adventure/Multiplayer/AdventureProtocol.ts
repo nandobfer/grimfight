@@ -78,6 +78,20 @@ export function readLobby(input: unknown, attempt: string, id: string) {
             return
         lobby.members.push(m)
     }
+    if (!Array.isArray(l.npcs) || l.npcs.length > humanLimit - lobby.members.length) return
+    for (const n of l.npcs) {
+        if (
+            !n ||
+            !Number.isInteger(n.slot) ||
+            n.slot < 2 ||
+            n.slot > humanLimit ||
+            !pilots.includes(n.hero) ||
+            lobby.occupied(n.slot) ||
+            lobby.taken(n.hero)
+        )
+            return
+        lobby.npcs.push({ slot: n.slot, hero: n.hero })
+    }
     if (attempt) {
         const actors = l.actors
         if (!Array.isArray(actors) || actors.length > humanLimit || actors[0]?.id !== "host") return

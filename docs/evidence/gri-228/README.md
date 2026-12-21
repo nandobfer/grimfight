@@ -1,0 +1,34 @@
+# GRI-228 · NPCs no lobby da Aventura
+
+Os lugares livres do lobby podem ser preenchidos por companheiros controlados pela IA. No solo e como anfitrião, use **Adicionar NPC**, **Trocar personagem** e **Remover**. Os convidados acompanham as mudanças, mas não as editam. Ao iniciar, cada NPC entra na formação pelo mesmo caminho dos recrutas, perto da entrada e com o anfitrião como dono. Com os quatro lugares ocupados, a entrada é recusada com “Grupo cheio”.
+
+| Captura | O que mostra |
+|---|---|
+| [solo-1366.png](solo-1366.png) | Solo com três NPCs (Grupo 4/4), controles de troca e remoção |
+| [solo-1366-entrada.png](solo-1366-entrada.png) | Partida iniciada com Laherce, Megumin e Vania ao redor do herói na entrada |
+| [solo-390.png](solo-390.png), [solo-390-entrada.png](solo-390-entrada.png) | O mesmo fluxo no layout compacto (abas) |
+| [coop-anfitriao.png](coop-anfitriao.png), [coop-convidado.png](coop-convidado.png) | Formação mista: J2 convidado, J3 e J4 NPCs; o convidado vê os NPCs sem controles |
+| [coop-grupo-cheio.png](coop-grupo-cheio.png) | Terceiro navegador recusado com “Grupo cheio” |
+| [retomada.png](retomada.png) | Card do checkpoint listando o companheiro salvo |
+
+## Verificação
+
+- `pnpm exec tsc --noEmit`, `pnpm test` (538 arquivos e 7955 testes passaram; 64 foram pulados) e `pnpm build-nolog` concluíram sem erro.
+- `__tests__/game-adventure/AdventureLobbyNpc.test.ts` cobre ocupação, troca, remoção, reservas entre humanos e NPCs, prontidão, protocolo, permissões, transporte da formação, retomada, catálogo e ordem do recrutamento.
+- `__tests__/game-adventure/AdventureLobbyNpc.browser.test.cjs` testa o solo em 1366×768 e 390×844, o cooperativo com “Grupo cheio” e a mesma formação no anfitrião e no convidado, e também o autosave com retomada. No caso de autosave, o teste pede a gravação, remove um NPC com o pedido ainda pendente, conclui a escrita, relê pelo `AdventurePersistence.read()` e continua a expedição. Só o companheiro restante volta, com o mesmo serial.
+- Prova de mutação: quando a gravação usa a lista de companheiros do checkpoint anterior em vez da formação viva, o caso de autosave falha, porque a gravação é recusada por inconsistência. Ao restaurar o código, o teste volta a passar.
+- Regressão no navegador: `AdventureLobbyUx` e `AdventureLobby` passaram (16 de 17; 1 foi pulado por variável de ambiente). `AdventureCoop` ficou pulado neste ambiente. A mensagem esperada ali foi atualizada para “Grupo cheio”.
+
+Pendência: o caso de quatro jogadores de `AdventureCoop.browser.test.cjs` não rodou aqui, porque depende do ambiente cooperativo completo.
+
+## Reprodução
+
+```sh
+pnpm dev-nolog --host 127.0.0.1 --port 18228 --strictPort
+W=$PWD; docker run --rm --name gri228-npc-$$ --network host --ipc=host -v "$W:$W" -w "$W" \
+  -e PREVIEW_URL=http://127.0.0.1:18228 -e CHROME_PATH=/ms-playwright/chromium-1255/chrome-linux64/chrome \
+  -e NPC_SHOTS=docs/evidence/gri-228 -e LOCAL_SIGNAL=1 \
+  mcr.microsoft.com/playwright:v1.65.1-noble node --test __tests__/game-adventure/AdventureLobbyNpc.browser.test.cjs
+```
+
+Ambiente: Linux, Chromium 1255 da imagem `mcr.microsoft.com/playwright:v1.65.1-noble`, Canvas (`--disable-webgl`) e qualidade Econômica.

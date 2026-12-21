@@ -2,10 +2,10 @@ import { aimSources, pilots, type Pilot, type AdventureCommand } from "../Advent
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
 import { humanLimit } from '../Party/PartyLimits'
-export const version = "adventure-4:dark-2:pilots-4:economy-7:party-5:expedition-6:surfaces-1:lights-1:themes-1:aim-1"
+export const version = "adventure-4:dark-2:pilots-4:economy-7:party-6:expedition-6:surfaces-1:lights-1:themes-1:aim-1"
 export const reservedMs = 30000
 export const messages = {
-    full: `A sala já possui ${humanLimit} jogadores.`,
+    full: `Grupo cheio: os ${humanLimit} lugares estão ocupados.`,
     busy: "Este herói já foi escolhido por outro jogador.",
     started: "Esta aventura já começou.",
     invalid: "Convite inválido. Confira o código informado.",
@@ -26,6 +26,8 @@ export function invite(s: string) {
     return /^[A-F0-9]{16}$/.test(key) ? key : undefined
 }
 export type Member = { id: string; slot: number; hero?: Pilot; ready: boolean; online: boolean }
+/** A lobby seat taken by an AI companion. It is always ready and never counts as a human. */
+export type LobbyNpc = { slot: number; hero: Pilot }
 export function commandValid(c: AdventureCommand, id: string, attempt: string) {
     const p = c?.interaction
     return (
@@ -51,6 +53,7 @@ export class AdventureLobby {
     expedition?: string
     shared = false
     members: Member[] = [{ id: "host", slot: 1, hero: "maximus", ready: true, online: true }]
+    npcs: LobbyNpc[] = []
     config: Config = { theme: "dark-dungeon", size: "medium", seed: 0, floor: 1 }
     seed = ""
     revision = 0
@@ -58,12 +61,36 @@ export class AdventureLobby {
     find(id: string) {
         return this.members.find((m) => m.id === id)
     }
+    occupied(slot: number) {
+        return this.members.some((m) => m.slot === slot) || this.npcs.some((n) => n.slot === slot)
+    }
+    /** First seat nobody holds: players, players reconnecting and NPCs all keep theirs. */
+    get freeSlot() {
+        for (let slot = 2; slot <= humanLimit; slot++) if (!this.occupied(slot)) return slot
+    }
+    /** Who holds the hero: a player other than `id`, or an NPC on a seat other than `slot`. */
+    taken(hero: Pilot, except: { id?: string; slot?: number } = {}) {
+        return this.members.some((m) => m.id !== except.id && m.hero === hero) || this.npcs.some((n) => n.slot !== except.slot && n.hero === hero)
+    }
     add(id: string) {
         if (this.attempt) return messages.started
-        if (this.members.length >= humanLimit || this.find(id)) return messages.full
-        let slot = 2
-        while (this.members.some(m => m.slot === slot)) slot++
+        const slot = this.freeSlot
+        if (!slot || this.find(id)) return messages.full
         this.members.push({ id, slot, ready: false, online: true })
+    }
+    /** Seats an NPC on a free seat or switches the hero of the NPC already there. Saved expeditions keep their own companions. */
+    setNpc(slot: number, hero: Pilot) {
+        if (this.attempt) return messages.started
+        if (this.expedition || !Number.isInteger(slot) || slot < 2 || slot > humanLimit || this.members.some((m) => m.slot === slot)) return messages.full
+        if (!pilots.includes(hero) || this.taken(hero, { slot })) return messages.busy
+        const current = this.npcs.find((n) => n.slot === slot)
+        if (current) current.hero = hero
+        else this.npcs = [...this.npcs, { slot, hero }].sort((a, b) => a.slot - b.slot)
+    }
+    removeNpc(slot: number) {
+        if (this.attempt || !this.npcs.some((n) => n.slot === slot)) return false
+        this.npcs = this.npcs.filter((n) => n.slot !== slot)
+        return true
     }
     configure(size: Config["size"], seed: string,theme=this.config.theme) {
         if (this.attempt || seed.length > 32) return
@@ -75,7 +102,7 @@ export class AdventureLobby {
     }
     choose(id: string, hero: Pilot) {
         const m = this.find(id)
-        if (this.attempt || !m || !pilots.includes(hero) || this.members.some((n) => n !== m && n.hero === hero)) return messages.busy
+        if (this.attempt || !m || !pilots.includes(hero) || this.taken(hero, { id })) return messages.busy
         if (m.hero !== hero) {
             m.hero = hero
             m.ready = id === "host"

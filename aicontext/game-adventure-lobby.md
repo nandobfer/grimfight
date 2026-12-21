@@ -15,6 +15,15 @@ A tela `AdventureHeroSelection` (React/MUI) organiza o lobby na ordem de leitura
 - Compacto (celular em retrato ou paisagem): abas Herói, Expedição e Grupo; só o painel da aba rola. A aba inicial é Expedição quando há checkpoint a retomar. Busca e filtros ficam no orquestrador e sobrevivem à troca de aba. Alvos de toque têm pelo menos 44 px.
 - A grade mostra retratos estáticos (`characterPortraitPath`); há uma única prévia animada (`AdventureHeroPreview`, `data-testid="hero-preview"`) no herói escolhido. A semente fica em "Opções avançadas", junto da prévia `?preview=party`.
 
+## NPCs no lobby
+
+`AdventureLobby.npcs` guarda os lugares ocupados por companheiros (`LobbyNpc`: lugar e herói), separados de `members`, que continua só com humanos (conexão, reconexão, comandos, prontidão, carteiras, ouro e votação não veem NPCs). `occupied`, `freeSlot` e `taken` são a única regra de ocupação e de reserva de heróis entre humanos e NPCs; `add` (entrada de convidado), `admit` da sessão, `choose` e `setNpc` passam por elas. Um NPC está sempre pronto e não entra em `canStart`; adicionar, trocar ou remover NPC não desfaz a prontidão dos convidados.
+
+- Só o solo ou o anfitrião de uma nova aventura edita NPCs (`AdventureSession.managesNpcs`): fora de conexão em andamento, de tentativa iniciada e de retomada. Convidados só veem. A autoridade revalida lugar e herói em cada operação, então um convidado que tomou a vaga durante a escolha prevalece.
+- Todo lugar livre de 2 em diante oferece "Adicionar NPC"; o lugar de NPC oferece "Trocar personagem" e "Remover". A escolha reutiliza `HeroPicker` com o lugar em edição: `heroState(hero, npcSlot)` aplica a mesma reserva com o lugar do próprio NPC liberado, e o card indica `reservado por NPC J`*n*. A escolha confirma ao clicar; "Cancelar" não muda nada. No compacto, editar abre a aba Herói e concluir volta à aba Grupo. A edição pendente cai sozinha se o lugar deixar de ser editável.
+- O contador do grupo soma humanos e NPCs. Grupo cheio recusa a entrada com `messages.full`.
+- Ao iniciar uma nova aventura, a sessão grava os heróis dos NPCs em ordem de lugar em `AdventureRoster.lineup`, que acompanha o lançamento solo e o cooperativo. A retomada limpa os NPCs transitórios; os companheiros salvos aparecem só em leitura (card do checkpoint e "Companheiros da expedição" no grupo), separados dos lugares de entrada.
+
 ## Decisões do anfitrião
 
 `AdventureSession` publica decisões em `decision` e as recebe em `decide`, sem diálogos nativos. Cada decisão tem um `ticket` próprio; a resposta precisa trazer o ticket do pedido que estava na tela, e uma resposta a um pedido que já saiu (jogador saiu, pedido substituído, dispensa republicada) é ignorada sem consumir o próximo. O diálogo remonta os controles a cada ticket:
@@ -33,4 +42,4 @@ No modo compacto o painel da aba é a única região de rolagem vertical: a grad
 
 ## Testes
 
-`AdventureHeroCatalog.test.ts`, `AdventureLobbyView.test.ts`, `AdventureLobbyDecisions.test.ts`, `__tests__/ui/AdventureLobbyRoving.test.ts` e, no navegador, `AdventureLobbyUx.browser.test.cjs` (sete resoluções, busca, diálogos e cópia).
+`AdventureHeroCatalog.test.ts`, `AdventureLobbyView.test.ts`, `AdventureLobbyNpc.test.ts`, `AdventureLobbyNpc.browser.test.cjs` (NPCs no solo, no compacto, no cooperativo e na retomada), `AdventureLobbyDecisions.test.ts`, `__tests__/ui/AdventureLobbyRoving.test.ts` e, no navegador, `AdventureLobbyUx.browser.test.cjs` (sete resoluções, busca, diálogos e cópia).

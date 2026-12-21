@@ -1,4 +1,4 @@
-import { messages, type Member } from "../Multiplayer/AdventureLobby"
+import { messages, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
 import type { SessionDecision } from "../Multiplayer/AdventureSession"
 import { heroFallen, type Save } from "../Expedition/AdventurePersistence"
 import { entryProgress } from "../Expedition/AdventureExperience"
@@ -23,6 +23,7 @@ export type LobbySnapshot = {
     needsAlly: boolean
     lobby: {
         members: readonly Member[]
+        npcs: readonly LobbyNpc[]
         config: Config
         seed: string
         validSeed: boolean
@@ -40,9 +41,13 @@ export type LobbySnapshot = {
 export type LobbyRole = "solo" | "creating" | "joining" | "host" | "guest"
 export type SeatState = "Anfitrião" | "Pronto" | "Aguardando" | "Escolhendo" | "Reconectando"
 export type LobbySeat =
-    | { slot: number; empty: false; you: boolean; host: boolean; hero?: Pilot; heroName: string; state: SeatState; online: boolean; ready: boolean }
-    | { slot: number; empty: true; text: string }
-export type HeroState = { mine: boolean; reservedBy?: number; unavailable: boolean }
+    | { slot: number; empty: false; npc: false; you: boolean; host: boolean; hero?: Pilot; heroName: string; state: SeatState; online: boolean; ready: boolean }
+    | { slot: number; empty: false; npc: true; hero: Pilot; heroName: string; state: "Pronto"; editable: boolean }
+    | { slot: number; empty: true; text: string; addNpc: boolean }
+/** `reservedBy` is the seat holding the hero; `npc` tells whether that seat is an NPC. */
+export type HeroState = { mine: boolean; reservedBy?: number; npc?: boolean; unavailable: boolean }
+export const npcBadge = "NPC"
+export const emptyHostText = "Lugar livre · convide um amigo"
 export type NoticeSeverity = "error" | "warning" | "info"
 export type LobbyNotice = { key: string; severity: NoticeSeverity; text: string }
 export type CheckpointView =
@@ -93,7 +98,12 @@ export type LobbyView = {
     checkpoint?: CheckpointView
     primary: PrimaryAction
     notices: LobbyNotice[]
-    heroState: (hero: Pilot) => HeroState
+    /** Hero states for the local player's pick or, with `npcSlot`, for the NPC being chosen on that seat. */
+    heroState: (hero: Pilot, npcSlot?: number) => HeroState
+    /** Whether this player seats, switches and removes NPCs. */
+    managesNpcs: boolean
+    /** Companions of the expedition being resumed, read-only and apart from the seats players take. */
+    savedCompanions: { hero: Pilot; name: string }[]
 }
 
 export const offlineNotice = "Sem conexão: só a aventura solo está disponível."
@@ -172,14 +182,22 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
     const guestSide = role === "guest" || role === "joining"
     const level = s.saved ? entryProgress(s.saved).level : training.level
     const heroLocked = s.host && s.saved ? s.saved.seats[0].hero : undefined
+    const managesNpcs = s.host && !s.saved && !s.busy && (role === "solo" || role === "host")
+    const npcs = role === "joining" ? [] : lobby.npcs
     const seats: LobbySeat[] = []
     for (let slot = 1; slot <= humanLimit; slot++) {
         const m = role === "joining" ? undefined : lobby.members.find((n) => n.slot === slot)
+        const npc = npcs.find((n) => n.slot === slot)
+        if (npc && !m) {
+            seats.push({ slot, empty: false, npc: true, hero: npc.hero, heroName: heroDisplayName(npc.hero), state: "Pronto", editable: managesNpcs })
+            continue
+        }
         seats.push(
             m
                 ? {
                       slot,
                       empty: false,
+                      npc: false,
                       you: m.id === s.id,
                       host: m.id === "host",
                       hero: m.hero,
@@ -188,7 +206,12 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
                       online: m.online,
                       ready: m.ready,
                   }
-                : { slot, empty: true, text: role === "host" || role === "solo" || role === "creating" ? "Lugar livre · convide um amigo" : "Lugar livre" },
+                : {
+                      slot,
+                      empty: true,
+                      text: role === "host" || role === "solo" || role === "creating" ? emptyHostText : "Lugar livre",
+                      addNpc: managesNpcs,
+                  },
         )
     }
     const editable = s.host && !s.saved && (role === "solo" || role === "host")
@@ -247,9 +270,18 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
     if (s.needsAlly) notices.push({ key: "ally", severity: "warning", text: allyText })
     if (!lobby.validSeed) notices.push({ key: "seed", severity: "error", text: seedHint })
     if (lobby.shared) notices.push({ key: "shared", severity: "info", text: sharedText })
-    const heroState = (hero: Pilot): HeroState => {
-        const owner = role === "joining" ? undefined : lobby.members.find((m) => m.hero === hero && m.id !== s.id)
-        return { mine: you?.hero === hero, reservedBy: owner?.slot, unavailable: !!owner || role === "joining" || s.busy }
+    // One reservation rule for players and NPCs: whoever else holds the hero, a player or another NPC seat.
+    const heroState = (hero: Pilot, npcSlot?: number): HeroState => {
+        const editing = npcSlot !== undefined
+        const player = role === "joining" ? undefined : lobby.members.find((m) => m.hero === hero && (editing || m.id !== s.id))
+        const npc = npcs.find((n) => n.hero === hero && n.slot !== npcSlot)
+        const reservedBy = player?.slot ?? npc?.slot
+        return {
+            mine: editing ? npcs.some((n) => n.slot === npcSlot && n.hero === hero) : you?.hero === hero,
+            reservedBy,
+            ...(reservedBy !== undefined && !player ? { npc: true } : {}),
+            unavailable: reservedBy !== undefined || role === "joining" || s.busy || (editing && !managesNpcs),
+        }
     }
     return {
         role,
@@ -257,7 +289,7 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
         you,
         level,
         seats,
-        members: role === "joining" ? 0 : lobby.members.length,
+        members: role === "joining" ? 0 : lobby.members.length + npcs.length,
         heroLocked,
         config,
         invite,
@@ -265,5 +297,7 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
         primary,
         notices,
         heroState,
+        managesNpcs,
+        savedCompanions: (s.saved?.members ?? []).map((m) => ({ hero: m.name, name: heroDisplayName(m.name) })),
     }
 }

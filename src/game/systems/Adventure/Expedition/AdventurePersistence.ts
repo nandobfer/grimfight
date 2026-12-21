@@ -147,6 +147,8 @@ export class AdventurePersistence {
 // The pilot is unique within the expedition. Transport ids only address the current scene.
 export class AdventureRoster {
     readonly dismissed: Wallet["equipped"] = []
+    /** NPCs chosen in the lobby for a new expedition, in slot order. Only a party without a saved checkpoint enlists them. */
+    lineup: Companion[] = []
     private identity?: string
     get id() {
         return this.saved?.id ?? (this.identity ??= nonce(16))

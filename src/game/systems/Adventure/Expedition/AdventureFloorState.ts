@@ -19,7 +19,7 @@ import { openingMs } from "../Dungeon/DungeonGeometry"
 import { restore } from "../Economy/AdventureInventory"
 import type { Catalog } from "../Economy/AdventureLoot"
 import type { Save } from "./AdventurePersistence"
-import { companions } from "../Party/AdventureRecruitment"
+import { recruitable } from "../Party/AdventureRecruitment"
 import {patterns} from "./SanctuaryAttacks"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 
@@ -68,7 +68,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     requireValid(
         [serial, potionSerial, debugSerial, s.selection.serial, s.selection.revision, s.selection.roll, s.expedition.revision].every(count),
     )
-    requireValid(!s.selection.offer || companions.includes(s.selection.offer))
+    requireValid(!s.selection.offer || (recruitable as readonly string[]).includes(s.selection.offer))
     const map = validationMap(save.config)
     const walkable = (p: { x: number; y: number }) => inside(p) && map.free(Math.floor(p.x / tile), Math.floor(p.y / tile))
     requireValid(
