@@ -68,7 +68,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                                 ...scrollBody,
                                 position: "fixed",
                                 right: 12,
-                                bottom: previewMode()==='a08'?180:18,
+                                bottom: ['a08','a10'].includes(previewMode()??'')?180:18,
                                 width: 190,
                                 background: "#17101afa",
                                 border: "1px solid #97724b",
@@ -77,13 +77,16 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                             }}
                         >
                             <summary style={{ cursor: "pointer" }}>Prévia · Grupo</summary>
-                            {previewMode()==='a08'&&<>
+                            {['a08','a10'].includes(previewMode()??'')&&<>
                                 {!view.group&&<label>Trocar de herói · nova tentativa
                                     <select aria-label="Trocar de herói" value={view.hero} onChange={e=>EventBus.emit('a08-hero',e.target.value)}>
                                         {pilots.map(n=><option key={n}>{n}</option>)}
                                     </select>
                                 </label>}
                                 <Button fullWidth onClick={()=>EventBus.emit('party-preview','resource')}>Completar recurso</Button>
+                                {previewMode()==='a10'&&<Button fullWidth onClick={()=>EventBus.emit('party-preview','wound')}>Ferir grupo</Button>}
+                                {previewMode()==='a10'&&<Button fullWidth onClick={()=>EventBus.emit('party-preview','split')}>Separar grupo</Button>}
+                                {previewMode()==='a10'&&<label>Destino <select onChange={e=>EventBus.emit('party-preview','destiny:'+e.target.value)}>{[0,1,40,60,70,80,90,95,100].map(n=><option key={n} value={n}>{n||'Aleatório'}</option>)}</select></label>}
                                 {party.rows.filter(r=>!r.human).map(r=><Button key={r.id} onClick={()=>EventBus.emit('party-preview','-'+r.id.slice(4))}>Remover {r.name}</Button>)}
                             </>}
                             {Object.entries({

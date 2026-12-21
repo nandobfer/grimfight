@@ -25,6 +25,7 @@ export class TitanicHydra extends Item {
         creature.addStatPercent("health", 35)
         creature.addStatPercent("attackDamage", 35)
 
+        if(this.expedition?.preview)return
         const scope = this.modifierScope(creature)
 
         const cleave = (victim?: Creature) => {
@@ -36,6 +37,7 @@ export class TitanicHydra extends Item {
             const cone = new TitanicHydraCone(creature, victim)
             const targets = new Set<Creature>()
             for (const enemy of enemies.getChildren(true, true)) {
+                if(creature.control?.clearLine(victim,enemy)===false)continue
                 if (enemy === victim || cone.contains(enemy)) targets.add(enemy)
             }
 

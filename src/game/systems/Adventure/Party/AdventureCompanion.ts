@@ -11,6 +11,7 @@ import { tile } from "../Dungeon/DungeonGenerator"
 import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
 import { clearance, crosses, hit, type Strike } from "../Expedition/AdventureStrike"
 import { AdventureCompanionEvasion } from "./AdventureCompanionEvasion"
+import { crossing, type Crossing } from '../Heroes/AdventureSpecialActions'
 
 const leash = tile * 5
 export class AdventureCompanion extends AdventureCombat {
@@ -23,6 +24,7 @@ export class AdventureCompanion extends AdventureCombat {
     leader?: Creature
     state = "Acompanhando"
     private nearby: Creature[] = []
+    crossing?: Crossing
     constructor(
         unit: Creature,
         encounter: AdventureEncounter,
@@ -66,6 +68,7 @@ export class AdventureCompanion extends AdventureCombat {
         }
         const danger = this.evasion?.strike
         if (this.evasion && danger) {
+            if(u.name==='dranho'&&hit(danger,u))u.emit('interrupt-channel')
             const speed = training.speedFactor * u.speed
             const inside = hit(danger, u)
             const body = bodyExtentsOf(u)
@@ -86,6 +89,7 @@ export class AdventureCompanion extends AdventureCombat {
             }
         }
         if (!l?.active) {
+            if(u.name==='dranho')u.emit('interrupt-channel')
             u.target = undefined
             return u.stopMoving()
         }
@@ -93,22 +97,33 @@ export class AdventureCompanion extends AdventureCombat {
             range = u.calculateAttackRange()
         let enemy: Creature | undefined,
             best = Infinity
+        let count=0
         if (gap < leash)
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
                 if (t.team !== u.scene.enemyTeam || !this.local(t)) continue
-                const score = distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0)
+                count++
+                const score = u.name==='saulo'?-distance(u,t):distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0)
                 if (score < best) {
                     best = score
                     enemy = t
                 }
             }
+        if(u.target!==enemy)this.crossing=undefined
         u.target = enemy
+        if(u.name==='dranho'&&(!enemy||!this.eligible(enemy)))u.emit('interrupt-channel')
+        if(u.name==='saulo'&&enemy&&!u.moveLocked){
+            const body=bodyExtentsOf(u)
+            this.state='Combatendo'
+            this.crossing=crossing(u,enemy,count===1&&enemy.target===u,tile,p=>distance(p,l)<leash&&nav.clear(u,p,body),this.crossing)
+            if(this.crossing)return this.walk(this.crossing.end,u.speed*training.speedFactor)
+        }
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         if (enemy && this.eligible(enemy)) {
             this.state = "Combatendo"
             u.stopMoving()
             u.updateFacingDirection()
-            u.startAttack()
+            if(u.name==='dranho')u.withTargetUpdate()
+            else if(u.name!=='saulo')u.startAttack()
             return
         }
         if (u.rooted || u.moveLocked || u.attacking) return u.stopMoving()

@@ -42,6 +42,7 @@ export class AdventureEconomy {
     readonly market: Market
     readonly panels = new Map<string, Panel>()
     readonly sequences = new Map<string, number>()
+    private dice=new Set<string>()
     private rewarded = new Set<string>()
     private serial = 0
     private potionSerial = 0
@@ -52,7 +53,7 @@ export class AdventureEconomy {
     revision = 0
     snapshot(){
         return {market:structuredClone(this.market),rewarded:[...this.rewarded],serial:this.serial,potionSerial:this.potionSerial,
-            debugSerial:this.debugSerial,queue:structuredClone(this.entryQueue)}
+            dice:[...this.dice] as string[]|undefined,debugSerial:this.debugSerial,queue:structuredClone(this.entryQueue)}
     }
     resume(s:ReturnType<AdventureEconomy['snapshot']>){
         Object.assign(this.market,structuredClone(s.market))
@@ -60,6 +61,7 @@ export class AdventureEconomy {
         this.debugSerial=s.debugSerial
         this.potionSerial=s.potionSerial
         this.rewarded=new Set(s.rewarded)
+        this.dice=new Set(s.dice)
         this.entryQueue=structuredClone(s.queue)
         this.reserve({inventory:this.entryQueue,equipped:this.market.ground.flatMap(d=>d.kind==='item'?[d.item]:[])})
     }
@@ -104,6 +106,23 @@ export class AdventureEconomy {
         do id = "p" + ++this.potionSerial
         while (this.reserved.has(id))
         return id
+    }
+    destiny(source:string,roll:()=>number,access:Access){
+        if(this.dice.has(source))return
+        this.dice.add(source)
+        const face=roll(),tier=resolveSoritaDrop(face),catalog=this.loot.catalog
+        if(!tier)return {face}
+        const pool=tier==='artifact'?artifacts(catalog):tier==='completed'?catalog.completed():catalog.components()
+        if(!pool.length)return {face}
+        let id:string
+        do id='i'+this.debugSerial--
+        while(this.reserved.has(id))
+        this.reserved.add(id)
+        const item={id,key:destinyStream(this.loot.config,'sorita:'+source).pick(pool)}
+        const point=access.place(access.position,this.market.ground)
+        if(point)this.market.ground.push({id:'drop:'+id.slice(1),kind:'item',item,...point})
+        else this.entryQueue.unshift(item)
+        return {face,item}
     }
     private next() {
         let id: string
@@ -302,3 +321,6 @@ export class AdventureEconomy {
         return "Operação incompatível."
     }
 }
+import {artifacts} from './AdventureArtifacts'
+import {stream as destinyStream} from './AdventureLoot'
+import {resolveSoritaDrop} from '../../../creature/classes/SoritaDice'

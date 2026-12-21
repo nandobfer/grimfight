@@ -79,6 +79,8 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     sheet.addStatPercent = attributes.addPercent.bind(attributes)
     sheet.health = 0
     sheet.name = u.name
+    sheet.getAdjacentAllies=()=>u.getAdjacentAllies()
+    // Artifact projections apply only static stats. Never attach to a live emitter.
     compose(
         sheet,
         ordered(list).map((i) => make(u, i, true, progress[i.id])),
@@ -141,12 +143,18 @@ export class AdventureEquipment {
         this.rebuild(u, items)
     }
     rebuild(u: Creature, items = [...u.items]) {
+        if(!u.adventureCombat){
+            const refresh=()=>this.rebuild(u)
+            u.on('isolation-change',refresh)
+            u.once('destroy',()=>u.off('isolation-change',refresh))
+        }
         u.adventureCombat ??= new AdventureCombatState(u, () => {
             let changed = !!u.adventureCombat?.arcane.period || !!u.adventureCombat?.blood
             if(u.adventureCombat)u.adventureCombat.blood=0
             for (const item of u.items) {
                 const state = item.expedition
-                if (!state || (!state.hits && item.key !== "archangelstaff")) continue
+                if (!state || (!state.hits && !state.elapsed && item.key !== "archangelstaff")) continue
+                if(['manazane','unendingdespair','lichbane'].includes(item.key))continue
                 state.hits = state.elapsed = 0
                 changed = true
             }
@@ -163,6 +171,10 @@ export class AdventureEquipment {
                 u.equipment.attach(i)
             }
             compose(u, items)
+            for(const effect of u.statusEffects)if('rebuildBonus' in effect&&typeof effect.rebuildBonus==='function')effect.rebuildBonus()
+            if('rebuildPassive' in u&&typeof u.rebuildPassive==='function')u.rebuildPassive()
+            if('rebuildForm' in u&&typeof u.rebuildForm==='function')u.rebuildForm()
+            if('rebuildOverdrive' in u&&typeof u.rebuildOverdrive==='function')u.rebuildOverdrive()
             if(u.adventureCombat?.blood)u.addStatValue('attackDamage',u.adventureCombat.blood)
             u.health = scaledHealth(hp, previous, u.maxHealth)
             u.shield = shield

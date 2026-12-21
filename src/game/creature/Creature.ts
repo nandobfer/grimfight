@@ -79,6 +79,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
         warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
+        approach?(unit:Creature, target:Creature):void
+        canPull?(unit:Creature, point:{x:number;y:number}):boolean
+        provoke?(unit:Creature):void
+        offensive?(unit:Creature):boolean
         destination?: {x:number;y:number}
         motion?: import('../systems/Adventure/Heroes/AdventureDisplacement').AdventureDisplacement
         local?(target:Creature):boolean
@@ -479,13 +483,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.updateResourceUi()
     }
 
-    protected getCurrentResourceValue(): number {
+    getCurrentResourceValue(): number {
         if (this.resourceType === "rage") return this.rage
         if (this.resourceType === "energy") return this.energy
         return this.mana
     }
 
-    protected getCurrentResourceMax(): number {
+    getCurrentResourceMax(): number {
         if (this.resourceType === "rage") return this.maxRage
         if (this.resourceType === "energy") return this.maxEnergy
         return this.maxMana
@@ -738,6 +742,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     getPlacement(): "front" | "middle" | "back" | null {
+        if(this.stance)return this.stance
         const grid = this.scene.grid
         if (!grid) return null
 

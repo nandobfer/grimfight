@@ -2,60 +2,60 @@
   "frames": {
     "wild-roots-0": {
       "frame": {
-        "x": 36,
-        "y": 458,
-        "w": 12,
-        "h": 12
+        "x": 182,
+        "y": 166,
+        "w": 38,
+        "h": 39
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 42,
-        "y": 42,
-        "w": 12,
-        "h": 12
+        "x": 29,
+        "y": 29,
+        "w": 38,
+        "h": 39
       },
       "rotated": false,
       "trimmed": true
     },
     "wild-roots-1": {
       "frame": {
-        "x": 2,
-        "y": 458,
-        "w": 32,
-        "h": 32
+        "x": 132,
+        "y": 166,
+        "w": 48,
+        "h": 48
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 32,
-        "y": 32,
-        "w": 32,
-        "h": 32
+        "x": 24,
+        "y": 24,
+        "w": 48,
+        "h": 48
       },
       "rotated": false,
       "trimmed": true
     },
     "wild-roots-2": {
       "frame": {
-        "x": 2,
-        "y": 404,
-        "w": 52,
-        "h": 52
+        "x": 72,
+        "y": 166,
+        "w": 58,
+        "h": 58
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 22,
-        "y": 22,
-        "w": 52,
-        "h": 52
+        "x": 19,
+        "y": 19,
+        "w": 58,
+        "h": 58
       },
       "rotated": false,
       "trimmed": true
@@ -63,47 +63,47 @@
     "wild-roots-3": {
       "frame": {
         "x": 2,
-        "y": 330,
-        "w": 72,
-        "h": 72
+        "y": 166,
+        "w": 68,
+        "h": 68
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 12,
-        "y": 12,
-        "w": 72,
-        "h": 72
+        "x": 14,
+        "y": 14,
+        "w": 68,
+        "h": 68
       },
       "rotated": false,
       "trimmed": true
     },
     "wild-roots-4": {
       "frame": {
-        "x": 2,
+        "x": 166,
         "y": 84,
-        "w": 80,
-        "h": 80
+        "w": 78,
+        "h": 78
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 8,
-        "y": 8,
-        "w": 80,
-        "h": 80
+        "x": 9,
+        "y": 9,
+        "w": 78,
+        "h": 78
       },
       "rotated": false,
       "trimmed": true
     },
     "wild-roots-5": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -122,8 +122,8 @@
     },
     "wild-roots-6": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -142,8 +142,8 @@
     },
     "wild-roots-7": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -162,8 +162,8 @@
     },
     "wild-roots-8": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -182,8 +182,8 @@
     },
     "wild-roots-9": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -202,8 +202,8 @@
     },
     "wild-roots-10": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -222,8 +222,8 @@
     },
     "wild-roots-11": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 84,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -263,7 +263,7 @@
     "wild-roots-13": {
       "frame": {
         "x": 2,
-        "y": 248,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -282,8 +282,8 @@
     },
     "wild-roots-14": {
       "frame": {
-        "x": 2,
-        "y": 166,
+        "x": 84,
+        "y": 84,
         "w": 80,
         "h": 80
       },
@@ -302,7 +302,7 @@
     },
     "wild-roots-15": {
       "frame": {
-        "x": 2,
+        "x": 166,
         "y": 2,
         "w": 80,
         "h": 80
@@ -370,13 +370,13 @@
     },
     "orientation": "radial",
     "size": {
-      "w": 84,
-      "h": 492
+      "w": 248,
+      "h": 236
     },
     "logical": {
       "w": 96,
       "h": 96
     },
-    "uniqueFrames": 8
+    "uniqueFrames": 10
   }
 }

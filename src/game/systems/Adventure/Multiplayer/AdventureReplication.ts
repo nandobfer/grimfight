@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { AdventureCombatEvents, type Shot } from "./AdventureCombatEvents"
@@ -52,6 +53,8 @@ type Actor = [
 ]
 type Frame = {
     risks?: [number,Creature['webbed'],boolean,import('../Expedition/AdventureStrike').Strike?][]
+    special?:ReturnType<AdventureA10Events['capture']>
+    forms?:[number,string,Creature['resourceType'],number,number,number,Creature['stance']][]
     companions?: [number, string, number][]
     seq: number
     actors: Actor[]
@@ -64,6 +67,7 @@ type Frame = {
 const frequency = { command: 30, state: 20 }
 
 export class AdventureReplication {
+    readonly special:AdventureA10Events
     private actors: Creature[]
     private base: number
     private readonly spawnSignature:string
@@ -95,6 +99,7 @@ export class AdventureReplication {
         private economy: import("./AdventureEconomyReplication").AdventureEconomyReplication,
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
+        this.special=new AdventureA10Events(game,this.actors)
         this.base = this.actors.length
         this.spawnSignature=JSON.stringify(this.actors.map(a=>[a.name,a.x,a.y]))
         if (economy.formation)
@@ -271,6 +276,8 @@ export class AdventureReplication {
         }
         const frame: Frame = {
             risks,
+            special:this.special.capture(),
+            forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
             companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
                 k,
                 n.ai.state,
@@ -325,6 +332,18 @@ export class AdventureReplication {
                     n.ai.leader = this.party[row[2]]?.unit
                 }
             }
+        if(Array.isArray(f.forms))for(const row of f.forms){
+            if(!Array.isArray(row))continue
+            const [index,texture,type,value,max,speed,stance]=row,u=this.actors[index]
+            if(!u||![value,max,speed].every(Number.isFinite)||!['mana','energy','rage'].includes(type))continue
+            if(['front','middle','back'].includes(stance??''))u.stance=stance
+            u.speed=speed
+            if(u.name!=='helyna')continue
+            if(this.game.textures.exists(texture)&&u.texture.key!==texture)u.setTexture(texture)
+            if(type==='energy'){u.energy=value;u.maxEnergy=max}
+            if(type==='rage'){u.rage=value;u.maxRage=max}
+            if(type!==u.resourceType)u.setResourceType(type)
+        }
         for (const a of f.actors) {
             if (!Array.isArray(a) || a.length !== 16) continue
             const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing, maxHealth, maxMana, scale] = a,
@@ -368,7 +387,7 @@ export class AdventureReplication {
             u.setFrame(frame).setRotation(rotation)
             u.hud?.showHealth()
             u.hud?.showShield()
-            u.hud?.showResource(mana, u.maxMana)
+            u.hud?.showResource(u.getCurrentResourceValue(),u.getCurrentResourceMax())
             if (!alive && u.active) {
                 u.hud?.setVisible(false)
                 u.body.enable = false
@@ -393,6 +412,7 @@ export class AdventureReplication {
             } else this.targets.set(u, { x, y })
         }
         this.combat.apply(f.shots)
+        if(f.special)this.special.apply(f.special)
     }
     before(delta: number) {
         const { session: s, game: g } = this,
@@ -460,6 +480,7 @@ export class AdventureReplication {
     }
     dispose() {
         this.combat.dispose()
+        this.special.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}
         this.session.onPacket = () => {}

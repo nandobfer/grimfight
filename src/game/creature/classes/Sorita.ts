@@ -66,6 +66,7 @@ Passive: whenever an enemy dies, she rolls a hundred-sided die and keeps the bes
 
         const roll = this.rollDestiny(SORITA_DIE_FACES)
         const { x, y } = this.randomPointAround()
+        if(this.control)this.scene.events.emit('adventure-result',this,{kind:'dice',roll,x,y})
         new SoritaDiceFx(this, roll, x, y)
 
         const { value, crit } = this.calculateDamage(soritaRollDamage(this.attackDamage, roll), soritaRollsCrit(roll))
@@ -91,6 +92,7 @@ Passive: whenever an enemy dies, she rolls a hundred-sided die and keeps the bes
     }
 
     private onEnemyDeath(creature: Creature): void {
+        if(this.control)return
         if (!this.active || !isSoritaDropTarget(creature)) return
 
         const drop = resolveSoritaDrop(this.rollDestiny(100))

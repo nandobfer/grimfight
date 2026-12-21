@@ -18,14 +18,14 @@ export class SeekersArmGuard extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatValue("armor", 10)
 
-        const scope = this.modifierScope(creature)
-
-        const onKill = (victim: Creature) => {
+        const add = () => {
             creature.addStatPercent("abilityPower", 20)
             creature.addStatPercent("armor", 7)
         }
 
 
-        scope.on(creature, "kill", onKill)
+        for(let i=0;i<(this.expedition?.hits??0);i++)add()
+        if(this.expedition?.preview)return
+        this.modifierScope(creature).on(creature, "kill", ()=>{if(this.expedition)this.expedition.hits++;add()})
     }
 }

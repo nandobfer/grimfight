@@ -13,7 +13,8 @@ import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 import { a08 } from '../../game/systems/Adventure/Heroes/AdventureA08'
 import { characterPortraitPath } from '../../game/creature/visual/CreatureRigCatalog'
-const style = { ...a08, maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
+import {a10} from '../../game/systems/Adventure/Heroes/AdventureA10'
+const style = { ...a08, ...a10, maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
 import { entryProgress } from '../../game/systems/Adventure/Expedition/AdventureExperience'
 import { adventureSheet } from '../../game/systems/Adventure/AdventureCharacterPresentation'
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
@@ -190,7 +191,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                             bgcolor: hero === chosen ? "#65341466" : "#130d18",
                         }}
                     >
-                        {hero === chosen ? <AdventureHeroPreview hero={hero} /> : <img loading="lazy" width={84} height={84} alt="" src={characterPortraitPath(hero)} />}
+                        {hero === chosen ? <AdventureHeroPreview hero={hero} /> : <img loading="lazy" width={84} height={84} alt="" src={`/assets/${characterPortraitPath(hero)}`} />}
                         {hero[0].toUpperCase() + hero.slice(1)} · Nv. {level}
                         <Typography variant="caption">
                             {l.members.some((m) => m.hero === hero && m.id !== s.id)

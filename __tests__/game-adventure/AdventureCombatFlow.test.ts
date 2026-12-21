@@ -497,7 +497,15 @@ it.each([false, true])("esquiva com animação real: flecha já lançada = %s", 
     }
 })
 
-it.each(pilots)("%s keeps impact and completion time on the Phaser clock while turning", (name) => {
+const basicAttackers=pilots.filter(name=>name!=='dranho'&&name!=='saulo')
+it.each(['saulo','dranho'] as const)('%s never begins a basic attack while retreating',name=>{
+    const {hero,tick}=setup(name)
+    const attack=vi.spyOn(hero,'startAttack')
+    tick()
+    expect(attack).not.toHaveBeenCalled()
+    expect(hero.attacking).toBeFalsy()
+})
+it.each(basicAttackers)("%s keeps impact and completion time on the Phaser clock while turning", (name) => {
     function timeline(turn: boolean) {
         const { hero, anims, attack, tick } = setup(name)
         attack.mockRestore()
@@ -574,7 +582,7 @@ it("explosion skips primary and covered enemies; an exposed victim can be hit on
     callback(null, other)
     expect(secondary).toHaveBeenCalledOnce()
 })
-it.each(pilots)("%s attacks while retreating, keeps one action when turning and lands once", (name) => {
+it.each(basicAttackers)("%s attacks while retreating, keeps one action when turning and lands once", (name) => {
     const { hero, tick, hit, attack, effects } = setup(name)
     const velocity = vi.spyOn(hero, "setVelocity"),
         land = vi.spyOn(hero, "landAttack")

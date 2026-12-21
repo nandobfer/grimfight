@@ -26,23 +26,29 @@ export class SkeletonAssassin extends Skeleton {
     }
 
     override castAbility(): void {
+        if (this.control) {
+            if (this.target && this.control.destination) this.control.motion?.start(this.target, this.control.destination)
+            return
+        }
         this.casting = true
 
         const target = this.getFartestEnemy()
         if (target) {
             const position = target.randomPointAround()
-            this.dashTo(position.x, position.y, () => {
-                const damage = this.calculateDamage(this.abilityPower)
-                target?.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
-            })
+            this.dashTo(position.x, position.y, () => this.arrive(target))
             this.target = target
         }
 
         this.casting = false
     }
 
+    arrive(target: NonNullable<typeof this.target>) {
+        const damage = this.calculateDamage(this.abilityPower)
+        target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
+    }
+
     override refreshStats(): void {
         super.refreshStats()
-				this.gainMana(this.maxMana * 0.8)
+        this.gainMana(this.maxMana * 0.8)
     }
 }

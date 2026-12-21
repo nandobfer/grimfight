@@ -1,5 +1,5 @@
 import type { Creature } from "../../creature/Creature"
-import { AdventureDisplacement, landing } from "./Heroes/AdventureDisplacement"
+import { AdventureDisplacement, landing, clearPath } from "./Heroes/AdventureDisplacement"
 import { distance } from "./Dungeon/DungeonNavigation"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
@@ -28,6 +28,12 @@ export abstract class AdventureCombat {
         this.motion = new AdventureDisplacement(unit, walls)
     }
     readonly motion: AdventureDisplacement
+    approach(unit:Creature,target:Creature){
+        const p=landing(unit,target,this.walls)
+        if(p)unit.control?.motion?.start(target,p,0)
+    }
+    canPull(unit:Creature,p:Point){return clearPath(unit,p,this.walls)}
+    offensive(t:Creature){return this.aimed(t)}
     destination?: Point
     local(t: Creature) {
         return t.active && t.health > 0 && t.canBeTargeted && distance(this.unit, t) <= training.detection && this.clearLine(this.unit, t)
@@ -59,13 +65,26 @@ export abstract class AdventureCombat {
         const u = this.unit
         if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
-        if (["mordred", "dracula", "rukia", "fandral", "edno"].includes(u.name)) {
+        if(u.name==='dranho')return false
+        if(u.name==='helyna'&&u.stance!=='back')return u.resourceType==='mana'&&u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
+        if(u.name==='melo'||(u.name==='helyna'&&u.stance==='back'))
+            return u.team.getChildren(true,true).some(a=>a.health<a.maxHealth&&(a===u||this.local(a)))
+        if(u.name==='jacrost'||u.name==='melisandre'||u.name==='saulo')
+            return u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
+        if(u.name==='silvia')return u.getEnemyTeam().getChildren(true,true).some(t=>this.aimed(t)||
+            (this.local(t)&&t.target&&t.target!==u&&this.local(t.target)))
+        if(u.name==='zairon'||u.name==='chichi'){
+            if(!u.target||!this.eligible(u.target))return false
+            this.destination=landing(u,u,this.walls)
+            return !!this.destination
+        }
+        if (["mordred", "dracula", "rukia", "fandral", "edno", "skeleton_assassin"].includes(u.name)) {
             const candidates = u
                 .getEnemyTeam()
                 .getChildren(true, true)
                 .filter((t) => this.aimed(t))
             const priority = (t: Creature) =>
-                u.name === "dracula" ? t.health / t.maxHealth : distance(u, t) * (u.name === "mordred" ? -1 : 1)
+                u.name === "dracula" ? t.health / t.maxHealth : distance(u, t) * (u.name === "mordred" || u.name==='skeleton_assassin' ? -1 : 1)
             candidates.sort((a, b) => priority(a) - priority(b))
             for (const t of candidates) {
                 this.destination = u.name === "edno" || (u.name === "fandral" && this.eligible(t)) ? undefined : landing(u, t, this.walls)
@@ -139,11 +158,13 @@ export class AdventureController extends AdventureCombat {
         const u = this.unit
         if (this.motion.tick()) return
         if (this.browsing || !this.aim || !this.encounter.command || u.health <= 0) {
+            if(u.name==='dranho')u.emit('interrupt-channel')
             u.stopMoving()
             u.target = undefined
             return
         }
         const { aimX, aimY, moveX, moveY } = this.aim.command
+        if(u.name==='dranho'&&(moveX||moveY))u.emit('interrupt-channel')
         const v = velocity(moveX, moveY, u.speed*(u.webbed?.4:1), u.rooted || u.frozen || u.moveLocked || u.casting)
         u.setVelocity(v.x, v.y)
         u.moving = !!(v.x || v.y)
@@ -158,7 +179,10 @@ export class AdventureController extends AdventureCombat {
                 u.faceCurrentDirection()
             }
         }
-        if (u.target) u.startAttack()
+        if(u.name==='dranho'){
+            if(u.target&&!u.moving){u.withTargetUpdate();return}
+            u.emit('interrupt-channel')
+        }else if (u.target&&u.name!=='saulo') u.startAttack()
         if (!u.attacking) {
             if (u.moving) u.animator.walk()
             else u.idle()

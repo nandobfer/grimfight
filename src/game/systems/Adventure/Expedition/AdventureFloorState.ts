@@ -1,5 +1,8 @@
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
+import type { summonState } from "../Heroes/AdventureSummons"
+import type { Helyna } from "../../../creature/classes/Helyna"
+import { FANDRAL_FLAME_SLASH_DURATION_MS } from "../../../creature/classes/FandralFlameSlash"
 import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
 import type { AdventureEnemy } from "../AdventureEnemy"
 import type { AdventureCombatState } from "../AdventureCombatState"
@@ -24,6 +27,8 @@ export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" |
     target?: string
     protection: number
     actions: ReturnType<typeof pendingCombat>
+    summon?: ReturnType<typeof summonState>
+    form?: ReturnType<Helyna["formState"]>
     ai?: ReturnType<AdventureEnemy["snapshot"]>
     combat?: ReturnType<AdventureCombatState["snapshot"]>
     items: { id: string; hits: number; elapsed: number }[]
@@ -115,6 +120,55 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 g.members.every((u, i) => u.id === `${g.room}:${i}` && count(u.seed)),
         ),
     )
+    const owners = new Map<string, string>([
+        ...save.seats.map((p) => [p.hero, p.hero] as const),
+        ...save.members.map((m) => [`npc:${m.serial}`, m.name] as const),
+    ])
+    const clones = new Set<string>()
+    const dice = s.economy.dice
+    if (dice !== undefined)
+        requireValid(
+            Array.isArray(dice) && unique(dice) && dice.every((k) => typeof k === "string" && /^(sorita|npc:\d+):(king|\d+:\d+)$/.test(k)),
+        )
+    for (const a of s.actors) {
+        const m = a.summon
+        if (!m) continue
+        const clone = owners.get(m.owner) === "chichi"
+        if (clone) {
+            requireValid(!clones.has(m.owner))
+            clones.add(m.owner)
+        }
+        requireValid(
+            /^summon:[1-9]\d{0,8}$/.test(a.id) &&
+                !validIds.has(a.id) &&
+                (clone
+                    ? a.name === "chichi" && Number.isFinite(m.remaining) && (m.remaining ?? -1) >= 0
+                    : owners.get(m.owner) === "zairon" &&
+                      [
+                          "skeleton",
+                          "skeleton_archer",
+                          "armored_skeleton",
+                          "skeleton_assassin",
+                          "skeleton_drainer",
+                          "skeleton_pyromancer",
+                          "skeleton_cryomancer",
+                      ].includes(a.name)) &&
+                [
+                    m.baseScale,
+                    m.baseSpeed,
+                    m.baseMaxHealth,
+                    m.baseAttackDamage,
+                    m.baseAbilityPower,
+                    m.damage,
+                    m.power,
+                    m.maxHealth,
+                    m.armor,
+                    m.speed,
+                    m.attackSpeed,
+                ].every(Number.isFinite),
+        )
+        validIds.add(a.id)
+    }
     for (const u of enemies) {
         requireValid(
             /^\d+:\d+$/.test(u.id) &&
@@ -145,10 +199,30 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 validIds.has(f.owner) &&
                 inside(f) &&
                 Number.isFinite(f.angle) &&
-                (!f.hit||f.hit.every(k=>validIds.has(k)))&&
-                (f.kind!=='shield'||(count(f.bounces!)&&f.bounces!>0&&f.bounces!<=3))&&
-                (f.kind!=='cleave'||Number.isFinite(f.multiplier))&&
-                ["basic", "piercing", "volley", "silver", "ice", "fireball","shield","cleave"].includes(f.kind),
+                (!f.hit || f.hit.every((k) => validIds.has(k))) &&
+                (f.kind !== "shield" || (count(f.bounces!) && f.bounces! > 0 && f.bounces! <= 3)) &&
+                (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
+                (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
+                (!f.intended || validIds.has(f.intended)) &&
+                (!f.orb || Object.entries(f.orb).every(([k, v]) => (k === "source" ? typeof v === "string" : Number.isFinite(v)))) &&
+                (f.remaining === undefined || (Number.isFinite(f.remaining) && f.remaining >= 0)) &&
+                [
+                    "basic",
+                    "piercing",
+                    "volley",
+                    "silver",
+                    "fireball",
+                    "shield",
+                    "cleave",
+                    "holy",
+                    "snow",
+                    "water",
+                    "drill",
+                    "orb",
+                    "deathbolt",
+                    "ice",
+                    "barrage",
+                ].includes(f.kind),
         ),
     )
     for (const a of s.actors) {
@@ -174,25 +248,184 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 count(a.combat.generation) && Number.isFinite(a.combat.remaining) && Object.values(a.combat.arcane).every(Number.isFinite),
             )
         const { attack, freezes, burns, ray, follow } = a.actions
-        const {step,lava,aegis,slash,waves,winds}=a.actions
+        const { step, lava, aegis, slash, waves, winds } = a.actions
         const cast = a.actions.novaCast
-        if (cast) requireValid(a.name === 'ymir' && (cast.pending === true || (cast.pending === false && count(cast.startFrame) &&
-            Number.isFinite(cast.accumulator) && cast.accumulator >= 0 && Number.isFinite(cast.nextTick) && cast.nextTick > 0)))
-        if (a.combat?.recasts) requireValid(a.combat.recasts.every(r => Number.isFinite(r.remaining) && r.remaining >= 0 && Number.isFinite(r.multiplier) && r.multiplier > 0))
-        if(a.combat)requireValid([a.combat.blood??0,a.combat.revival??0].every(v=>Number.isFinite(v)&&v>=0))
-        if(step)requireValid(['fandral','dracula','rukia'].includes(a.name)&&inside(step.end)&&validIds.has(step.target!)&&validIds.has(step.original!)&&count(step.count)&&Number.isFinite(step.remaining)&&step.remaining>0)
-        if(lava!==undefined)requireValid(a.name==='ragnaros'&&Number.isFinite(lava)&&lava>=0)
-        if(aegis)requireValid(a.name==='edno'&&inside(aegis)&&['left','right','up','down'].includes(aegis.facing)&&count(aegis.roll)&&aegis.roll>=1&&aegis.roll<=4&&Number.isFinite(aegis.shield)&&Number.isFinite(aegis.age)&&aegis.age>=0)
-        if(slash)requireValid(a.name==='fandral'&&slash.progress>=0&&slash.progress<=1&&Number.isFinite(slash.multiplier)&&Object.values(slash.bounds).every(Number.isFinite))
-        if(waves)requireValid(a.name==='ymir'&&waves.every(w=>inside(w)&&w.progress>=0&&w.progress<=1&&w.hit.every(k=>validIds.has(k))))
-        if(winds)requireValid(a.name==='iago'&&winds.every(w=>inside(w)&&[w.travelled,w.angle,w.damage].every(Number.isFinite)&&w.hit.every(k=>validIds.has(k))))
+        if (cast)
+            requireValid(
+                a.name === "ymir" &&
+                    (cast.pending === true ||
+                        (cast.pending === false &&
+                            count(cast.startFrame) &&
+                            Number.isFinite(cast.accumulator) &&
+                            cast.accumulator >= 0 &&
+                            Number.isFinite(cast.nextTick) &&
+                            cast.nextTick > 0)),
+            )
+        if (a.combat?.recasts)
+            requireValid(
+                a.combat.recasts.every(
+                    (r) => Number.isFinite(r.remaining) && r.remaining >= 0 && Number.isFinite(r.multiplier) && r.multiplier > 0,
+                ),
+            )
+        if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
+        const { gas, storm, heals } = a.actions
+        if (a.actions.cleaves !== undefined) {
+            requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
+            for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
+                requireValid((target === undefined || validIds.has(target)) && ["up", "down", "left", "right"].includes(facing) &&
+                    typeof impacted === "boolean" && Number.isFinite(remaining) && remaining >= 0 && remaining <= FANDRAL_FLAME_SLASH_DURATION_MS &&
+                    !!bounds && [bounds.minX, bounds.minY, bounds.maxX, bounds.maxY].every(Number.isFinite) &&
+                    bounds.minX < bounds.maxX && bounds.minY < bounds.maxY)
+            }
+        }
+        const crossing = a.actions.companion?.crossing
+        if (crossing) requireValid(a.name === "saulo" && inside(crossing.end) && typeof crossing.fleeing === "boolean")
+        if (a.actions.orbs)
+            requireValid(a.name === "chichi" && a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && o.remaining >= 0))
+        const { chains, channel, fire, nukes } = a.actions
+        if (chains)
+            requireValid(
+                a.name === "silvia" &&
+                    chains.every(
+                        (c) =>
+                            validIds.has(c.target!) &&
+                            [c.progress, c.remaining, c.multiplier].every(Number.isFinite) &&
+                            c.progress >= 0 &&
+                            c.progress <= 1 &&
+                            c.remaining >= 0 &&
+                            (!c.destination || inside(c.destination)),
+                    ),
+            )
+        if (channel)
+            requireValid(a.name === "dranho" && validIds.has(channel.target) && Number.isFinite(channel.elapsed) && channel.elapsed >= 0)
+        if (fire)
+            requireValid(
+                fire.every(
+                    (e) =>
+                        validIds.has(e.user) &&
+                        [e.duration, e.elapsed, e.speed, e.ratio].every(Number.isFinite) &&
+                        e.duration > e.elapsed &&
+                        e.elapsed >= 0,
+                ),
+            )
+        if (nukes)
+            requireValid(
+                a.name === "rodolfo" &&
+                    nukes.every(
+                        (n) =>
+                            inside(n) &&
+                            [n.baseDamage, n.radius, n.elapsed].every(Number.isFinite) &&
+                            n.elapsed >= 0 &&
+                            typeof n.damaged === "boolean",
+                    ),
+            )
+        if (a.form)
+            requireValid(
+                a.name === "helyna" &&
+                    ["bear", "cat"].includes(a.form.form) &&
+                    [a.form.remaining, a.form.rake, a.form.energy, a.form.rage].every(Number.isFinite) &&
+                    a.form.remaining >= 0,
+            )
+        if (a.actions.brood)
+            requireValid(
+                a.name === "antonio" &&
+                    a.actions.brood.eggs.every((e) => validIds.has(e.target!) && count(e.count)) &&
+                    a.actions.brood.ants.every(
+                        (t) => validIds.has(t.target!) && inside(t) && [t.angle, t.tick, t.elapsed].every(Number.isFinite),
+                    ),
+            )
+        if (gas)
+            requireValid(
+                a.name === "saulo" &&
+                    [gas.emit, gas.pulse, gas.boost ?? 0].every((n) => Number.isFinite(n) && n >= 0) &&
+                    gas.clouds.every((c) => inside(c) && Number.isFinite(c.age) && c.age >= 0),
+            )
+        if (storm)
+            requireValid(
+                a.name === "jacrost" && Number.isFinite(storm.elapsed) && storm.elapsed >= 0 && typeof storm.impacted === "boolean",
+            )
+        if (a.actions.pumpkins)
+            requireValid(
+                a.name === "skeleton_pyromancer" &&
+                    a.actions.pumpkins.every((p) => inside(p) && Number.isFinite(p.elapsed) && p.elapsed >= 0),
+            )
+        if (heals)
+            requireValid(
+                heals.every(
+                    (h) =>
+                        validIds.has(h.user) &&
+                        [h.value, h.duration, h.tickRate, h.totalTimePassed, h.timeSinceLastTick].every(Number.isFinite) &&
+                        h.tickRate > 0 &&
+                        h.duration > h.totalTimePassed,
+                ),
+            )
+        if (step)
+            requireValid(
+                ["fandral", "dracula", "rukia", "helyna", "chichi", "skeleton_assassin"].includes(a.name) &&
+                    inside(step.end) &&
+                    validIds.has(step.target!) &&
+                    validIds.has(step.original!) &&
+                    count(step.count) &&
+                    Number.isFinite(step.remaining) &&
+                    step.remaining > 0,
+            )
+        if (lava !== undefined) requireValid(a.name === "ragnaros" && Number.isFinite(lava) && lava >= 0)
+        if (aegis)
+            requireValid(
+                a.name === "edno" &&
+                    inside(aegis) &&
+                    ["left", "right", "up", "down"].includes(aegis.facing) &&
+                    count(aegis.roll) &&
+                    aegis.roll >= 1 &&
+                    aegis.roll <= 4 &&
+                    Number.isFinite(aegis.shield) &&
+                    Number.isFinite(aegis.age) &&
+                    aegis.age >= 0,
+            )
+        if (slash)
+            requireValid(
+                a.name === "fandral" &&
+                    slash.progress >= 0 &&
+                    slash.progress <= 1 &&
+                    Number.isFinite(slash.multiplier) &&
+                    Object.values(slash.bounds).every(Number.isFinite),
+            )
+        if (waves)
+            requireValid(
+                a.name === "ymir" &&
+                    waves.every((w) => inside(w) && w.progress >= 0 && w.progress <= 1 && w.hit.every((k) => validIds.has(k))),
+            )
+        if (winds)
+            requireValid(
+                a.name === "iago" &&
+                    winds.every(
+                        (w) => inside(w) && [w.travelled, w.angle, w.damage].every(Number.isFinite) && w.hit.every((k) => validIds.has(k)),
+                    ),
+            )
         if (a.actions.frost !== undefined) {
-            const enemy = (id: string) => id === "king" || enemies.some(u => u.id === id)
-            requireValid(a.name === "arthas" && Array.isArray(a.actions.frost) && a.actions.frost.every(f =>
-                inside(f) && enemy(f.target) && Array.isArray(f.hit) && unique(f.hit) && f.hit.every(enemy) &&
-                Number.isFinite(f.rotation) && Number.isFinite(f.damage) && f.damage >= 0 && [0.5, 1.4].includes(f.scaleFactor) &&
-                count(f.clock.remaining) && f.clock.remaining > 0 && f.clock.remaining <= frostStrikeClock.frames &&
-                f.clock.accumulator >= 0 && f.clock.accumulator <= frostStrikeClock.frameMs && Number.isFinite(f.clock.accumulator)))
+            const enemy = (id: string) => id === "king" || enemies.some((u) => u.id === id)
+            requireValid(
+                a.name === "arthas" &&
+                    Array.isArray(a.actions.frost) &&
+                    a.actions.frost.every(
+                        (f) =>
+                            inside(f) &&
+                            enemy(f.target) &&
+                            Array.isArray(f.hit) &&
+                            unique(f.hit) &&
+                            f.hit.every(enemy) &&
+                            Number.isFinite(f.rotation) &&
+                            Number.isFinite(f.damage) &&
+                            f.damage >= 0 &&
+                            [0.5, 1.4].includes(f.scaleFactor) &&
+                            count(f.clock.remaining) &&
+                            f.clock.remaining > 0 &&
+                            f.clock.remaining <= frostStrikeClock.frames &&
+                            f.clock.accumulator >= 0 &&
+                            f.clock.accumulator <= frostStrikeClock.frameMs &&
+                            Number.isFinite(f.clock.accumulator),
+                    ),
+            )
         }
         requireValid(
             ["left", "right", "up", "down"].includes(a.facing) &&

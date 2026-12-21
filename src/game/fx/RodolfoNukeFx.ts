@@ -40,7 +40,17 @@ export class RodolfoNukeFx {
         this.light = undefined
     }
 
-    constructor(caster: Creature, x: number, y: number, baseDamage: number, radius: number, source: string) {
+    private static readonly active=new WeakMap<Creature,Set<RodolfoNukeFx>>()
+    private elapsed=0
+    static snapshot(caster:Creature){
+        return Array.from(this.active.get(caster)??[],n=>({x:n.x,y:n.y,radius:n.radius,baseDamage:n.baseDamage,elapsed:n.elapsed,source:n.source,damaged:n.damaged}))
+    }
+    constructor(caster: Creature, x: number, y: number, baseDamage: number, radius: number, source: string,resume?:{elapsed:number;damaged:boolean}) {
+        if(caster.control){
+            const set=RodolfoNukeFx.active.get(caster)??new Set<RodolfoNukeFx>()
+            set.add(this)
+            RodolfoNukeFx.active.set(caster,set)
+        }
         this.caster = caster
         this.scene = caster.scene
         this.x = x
@@ -49,7 +59,7 @@ export class RodolfoNukeFx {
         this.radius = radius
         this.source = source
 
-        const depth = (this.scene.grid.worldToCell(x, y)?.row ?? 0) + 2
+        const depth = (this.scene.grid?.worldToCell(x, y)?.row ?? y) + 2
         this.controller = this.scene.add.zone(x, y, 1, 1)
         this.scene.perRoundFx.add(this.controller)
         this.lifecycle = new FxLifecycle(this.scene.events, () => {
@@ -61,7 +71,9 @@ export class RodolfoNukeFx {
         this.lifecycle.start()
         const visual = rodolfoVisuals.ignition
         this.sprite = this.scene.add.sprite(x, y, visual.textureKey, visual.firstFrame).setDepth(depth)
-        this.phase(visual, 1)
+        this.damaged=resume?.damaged??false
+        this.phase(this.damaged?rodolfoVisuals.blast:visual,this.damaged?radius/80:1)
+        if(caster.control)this.scene.perRoundFx.add(this.sprite)
 
         this.light = acquireDynamicLight(this.scene, x, y, radius, 0xa855f7, 2, this.onLightRevoked)
         if (this.light && shouldAnimateDynamicLights(this.scene)) {
@@ -78,11 +90,15 @@ export class RodolfoNukeFx {
         this.controller.once("destroy", () => this.cleanup(false))
 
         this.tween = this.scene.tweens.addCounter({
-            from: 0,
+            from: resume?resume.elapsed/totalMs:0,
             to: 1,
-            duration: totalMs,
-            ease: "Sine.easeIn",
-            onUpdate: (activeTween: Phaser.Tweens.Tween) => this.draw(activeTween.getValue() as number),
+            duration: Math.max(1,totalMs-(resume?.elapsed??0)),
+            ease: caster.control?'Linear':"Sine.easeIn",
+            onUpdate: (activeTween: Phaser.Tweens.Tween) => {
+                const p=activeTween.getValue() as number
+                this.elapsed=p*totalMs
+                this.draw(caster.control?1-Math.cos(p*Math.PI/2):p)
+            },
             onComplete: () => this.cleanup(),
             onStop: () => this.cleanup(),
         })
@@ -113,6 +129,7 @@ export class RodolfoNukeFx {
 
         for (const enemy of this.caster.getEnemyTeam().getChildren(true, true)) {
             if (!enemy.active || !enemy.canBeTargeted) continue
+            if(this.caster.control?.clearLine({x:this.x,y:this.y},enemy)===false)continue
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.radius) continue
 
             const { value, crit } = this.caster.calculateDamage(this.baseDamage)
@@ -124,6 +141,7 @@ export class RodolfoNukeFx {
         if (this.cleaned) return
 
         this.cleaned = true
+        RodolfoNukeFx.active.get(this.caster)?.delete(this)
         this.lifecycle.release()
         this.scene.events.off("shutdown", this.stop)
         this.sprite.destroy()

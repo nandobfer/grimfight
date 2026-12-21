@@ -3,6 +3,9 @@ import "../../src/game/scenes/Game"
 import { EventEmitter } from "node:events"
 import { afterEach, expect, it, vi } from "vitest"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import type { Jacrost } from "../../src/game/creature/classes/Jacrost"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { createCombatArena } from "../support/combatArena"
@@ -14,7 +17,7 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-function setup() {
+function setup(adventure = false, saved?: Jacrost["storm"]) {
     const { scene, addEnemy, addPlayer } = createCombatArena()
     const hero = addPlayer(CharacterRegistry.create("jacrost", scene, "jac"))
     const enemy = addEnemy(MonsterRegistry.create("armored_skeleton", scene))
@@ -40,7 +43,9 @@ function setup() {
             return { stop, remove }
         },
     })
-    hero.castAbility()
+    if (adventure) hero.control = new AdventureController(hero, new AdventureEncounter("a", "b"), [])
+    if (saved) (hero as Jacrost).resumeStorm(saved)
+    else hero.castAbility()
     return {
         scene,
         hero,
@@ -52,6 +57,24 @@ function setup() {
         end: () => counter.onComplete(),
     }
 }
+
+it.each([0.25, 0.75])("resumes the adventure storm at %s without repeating the impact", (progress) => {
+    const first = setup(true)
+    first.advance(progress)
+    const saved = JSON.parse(JSON.stringify((first.hero as Jacrost).storm))
+    const shield = first.hero.shield
+    first.end()
+    const next = setup(true, saved)
+    next.hero.shield = shield
+    const gain = vi.spyOn(next.hero, "gainShield")
+    next.advance(0)
+    expect((next.hero as Jacrost).storm).toEqual(saved)
+    next.advance(1)
+    next.end()
+    expect(next.hero.shield).toBeGreaterThan(0)
+    expect(gain).toHaveBeenCalledTimes(shield ? 0 : 1)
+    expect(next.hero.casting || next.hero.moveLocked).toBe(false)
+})
 
 it.each([0.5, 0.79])("applies once on crossing the midpoint at %s, including late summons", (p) => {
     const { scene, hero, enemy, advance, end, sprites } = setup()

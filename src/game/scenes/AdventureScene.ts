@@ -3,6 +3,8 @@ import { Game } from "./Game"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { AdventureRoster, AdventurePersistence, previewMode } from "../systems/Adventure/Expedition/AdventurePersistence"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { AdventureCombatState } from '../systems/Adventure/AdventureCombatState'
+import {AdventureCompanion} from '../systems/Adventure/Party/AdventureCompanion'
 import { ExpeditionRuntime } from "../systems/Adventure/Expedition/ExpeditionRuntime"
 import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
 import { entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
@@ -184,6 +186,8 @@ export class AdventureScene extends Game {
         this.playerTeam = new PlayerTeam(this, true)
         this.enemyTeam = new EnemyTeam(this, true)
         this.configurePhysics()
+        this.events.on('adventure-summon',this.bindSummon,this)
+        this.events.once('shutdown',()=>this.events.off('adventure-summon',this.bindSummon,this))
         for (const m of session?.lobby.actors ?? session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
             const encounter = m.id === this.encounter.playerId ? this.encounter : new AdventureEncounter(this.encounter.id, m.id)
             const name = session?.lobby.shared ? ["laherce", "vania", "megumin"][m.slot - 1] : m.hero!
@@ -319,13 +323,28 @@ export class AdventureScene extends Game {
         EventBus.on("adventure-query", this.query)
         EventBus.on("dungeon-apply", this.applySettings)
         EventBus.on("dungeon-jump", this.jump)
-        if(!session&&previewMode()==='a08')EventBus.on('a08-hero',this.switchPreview)
+        if(!session&&['a08','a10'].includes(previewMode()??''))EventBus.on('a08-hero',this.switchPreview)
         this.publish()
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
         this.replication?.start()
     }
 
+    private summonSerial=0
+    private bindSummon(u:Creature){
+        const master=u.master!
+        do u.id=`summon:${++this.summonSerial}`
+        while(this.playerTeam.minions.getChildren().some(v=>v!==u&&v.id===u.id))
+        const ai=new AdventureCompanion(u,this.encounter,this.nav,this.summonSerial%6,this.sight)
+        ai.leader=master
+        if(u.name==='chichi'&&master.stance==='back')ai.decide=()=>u.withTargetUpdate()
+        u.control=ai
+        if(u.name!=='chichi')u.adventureCombat=new AdventureCombatState(u,()=>{})
+        u.disableInteractive()
+        const remove=()=>u.destroy(true)
+        master.once('destroy',remove)
+        u.once('destroy',()=>master.off('destroy',remove))
+    }
     private spawn(unit: Creature, x: number, y: number) {
         unit.refreshStats()
         if (!unit.baseMaxMana) unit.manaLocked = true
@@ -394,6 +413,7 @@ export class AdventureScene extends Game {
         }
         this.defenders.length = 0
         this.defenders.push(...this.living)
+        for(const u of this.playerTeam.minions.getChildren())if(u.active)this.defenders.push(u)
         for (const { unit, ai } of this.formation.npc.values())
             if (unit.active && ai.leader && this.sight.sees(ai.leader, unit)) this.defenders.push(unit)
         const c = this.camera
@@ -538,8 +558,8 @@ export class AdventureScene extends Game {
             hp: Math.max(0, Math.ceil(u.health)),
             max: Math.ceil(u.maxHealth),
             shield: Math.ceil(u.shield),
-            mana: Math.floor(u.mana),
-            capacity: u.maxMana,
+            mana: Math.floor(u.getCurrentResourceValue()),
+            capacity: u.getCurrentResourceMax(),
             ability: u.abilityName,
             remaining: this.enemyTeam.countActive(),
         }
@@ -647,7 +667,7 @@ export class AdventureScene extends Game {
     }
     private advanceCombat = () => {
         if (this.state !== 'fighting') return
-        for (const u of this.playerTeam.getChildren()) {
+        for (const u of this.playerTeam.getChildren(true)) {
             const state = u.adventureCombat
             if (!state) continue
             if (state.revival && state.revival <= this.combatClock.nowMs) u.emit('adventure-revive')

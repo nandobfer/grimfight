@@ -77,7 +77,7 @@ export class ExpeditionRuntime {
     private last = ""
     private next = 0
     private disposed = false
-    private preview = ['expedition','a08'].includes(previewMode()??'')
+    private preview = ['expedition','a08','a10'].includes(previewMode()??'')
     view?: ExpeditionView
     constructor(
         private game: Game,
@@ -326,6 +326,16 @@ export class ExpeditionRuntime {
                 origin = c
             return { x: origin.x + dx * d + dy * offset, y: origin.y + dy * d + dx * offset }
         })
+        for(const minion of this.game.playerTeam.minions.getChildren(false,true)){
+            const candidates=Array.from({length:64},(_,i)=>{
+                const offset=(i%8-3.5)*45,d=80+Math.floor(i/8)*44
+                return {x:c.x+dx*d+dy*offset,y:c.y+dy*d+dx*offset}
+            })
+            const p=candidates.find(p=>points.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>40)&&this.nav.clear(p,p,bodyExtentsOf(minion))&&this.nav.clear(c,p,bodyExtentsOf(minion)))
+            if(!p)continue
+            points.push(p)
+            all.push(minion)
+        }
         if (!all.every((u, i) => this.nav.clear(points[i], points[i], bodyExtentsOf(u)))) {
             return false
         }

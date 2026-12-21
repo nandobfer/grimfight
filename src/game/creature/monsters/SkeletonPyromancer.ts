@@ -39,21 +39,37 @@ export class SkeletonPyromancer extends Skeleton {
 
         this.casting = true
 
-        const { x, y } = this.target.randomPointAround()
+        const point = this.target.randomPointAround()
+        const { x, y } = this.control?.clearLine(this.target, point) === false ? this.target : point
+        this.plant(x, y)
+        this.casting = false
+    }
+
+    private readonly pumpkins = new Set<ExplosivePumpkinFx>()
+
+    pendingPumpkins() {
+        return [...this.pumpkins].flatMap((p) => (p.pendingMs === undefined ? [] : [{ x: p.x, y: p.y, elapsed: p.pendingMs }]))
+    }
+
+    plant(x: number, y: number, elapsed = 0) {
         const pumpkin = new ExplosivePumpkinFx(this.scene, x, y, 1)
+        if (this.control) {
+            this.pumpkins.add(pumpkin)
+            pumpkin.once("destroy", () => this.pumpkins.delete(pumpkin))
+        }
         pumpkin.onExplode = () => {
             const enemyTeam = this.getEnemyTeam()
             const enemies = enemyTeam.getChildren(true, true)
 
             for (const enemy of enemies) {
                 const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
-                if (distance <= PUMPKIN_RADIUS) {
+                if (distance <= PUMPKIN_RADIUS && this.control?.clearLine({ x, y }, enemy) !== false) {
                     const damage = this.calculateDamage(this.abilityPower * 2)
                     enemy.takeDamage(damage.value, this, "fire", damage.crit, true, this.abilityName)
                 }
             }
         }
 
-        this.casting = false
+        if (elapsed) pumpkin.advanceFuse(elapsed)
     }
 }

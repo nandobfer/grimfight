@@ -3,8 +3,8 @@ import { MelisandreFireAura } from "../../fx/MelisandreFireAura"
 import { StatusEffect } from "./StatusEffect"
 
 export class FireEmpowerment extends StatusEffect {
-    private readonly attackSpeedPercent: number
-    private readonly damageApRatio: number
+    readonly attackSpeedPercent: number
+    readonly damageApRatio: number
     private attackSpeedBonus = 0
     private aura?: MelisandreFireAura
 
@@ -36,13 +36,14 @@ export class FireEmpowerment extends StatusEffect {
 
     override onApply(): void {
         super.onApply()
-
-        this.attackSpeedBonus = this.target.attackSpeed * this.attackSpeedPercent
-        this.target.attackSpeed += this.attackSpeedBonus
+        this.rebuildBonus()
         this.target.on("afterAttack", this.onAfterAttack)
-
         this.aura = new MelisandreFireAura(this.target)
         this.aura.update(this.totalTimePassed)
+    }
+    rebuildBonus(){
+        this.attackSpeedBonus = this.target.attackSpeed * this.attackSpeedPercent
+        this.target.attackSpeed += this.attackSpeedBonus
     }
 
     override update(delta: number): void {

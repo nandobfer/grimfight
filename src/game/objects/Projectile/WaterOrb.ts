@@ -20,7 +20,7 @@ export class WaterOrb extends Projectile {
     protected override readonly lightUpdateEvent = "postupdate"
     override destroyOnWallHit = true
 
-    private readonly config: WaterOrbConfig
+    readonly config: WaterOrbConfig
 
     constructor(scene: Game, x: number, y: number, owner: Creature, config: WaterOrbConfig = {}) {
         const visual = config.damage === undefined ? rodolfoVisuals.water : rodolfoVisuals.large
@@ -67,6 +67,7 @@ export class WaterOrb extends Projectile {
 
         for (const enemy of this.owner.getEnemyTeam().getChildren(true, true)) {
             if (enemy === origin || !enemy.canBeTargeted) continue
+            if(this.owner.control?.clearLine(origin,enemy)===false)continue
             if (Phaser.Math.Distance.Between(origin.x, origin.y, enemy.x, enemy.y) > radius) continue
 
             const { value, crit } = this.owner.calculateDamage(splashDamage)

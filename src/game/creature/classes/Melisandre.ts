@@ -48,7 +48,7 @@ export class Melisandre extends Character {
     override castAbility(): void {
         this.casting = true
 
-        const targets = Phaser.Utils.Array.Shuffle([...this.team.getChildren(true, true)])
+        const targets = Phaser.Utils.Array.Shuffle(this.team.getChildren(true,true).filter(a=>a===this||this.control?.local?.(a)!==false))
             .sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)
             .slice(0, fireEmpowermentTargets)
 

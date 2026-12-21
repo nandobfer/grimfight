@@ -2,8 +2,6 @@ import { RNG } from "../../tools/RNG"
 import { AnvilAugment } from "./AnvilAugment"
 import { AttackerAugment } from "./AttackerAugment"
 import { Augment } from "./Augment"
-import { BattlemageAugment } from "./BattlemageAugment"
-import { BonusGoldAugment } from "./BonusGoldAugment"
 import { BonusHealthAugment } from "./BonusHealthAugment"
 import { CasterAugment } from "./CasterAugment"
 import { ColossusAugment } from "./ColossusAugment"
@@ -11,9 +9,7 @@ import { CriticalAugment } from "./CriticalAugment"
 import { DevastatorAugment } from "./DevastatorAugment"
 import { DexterousAugment } from "./DexterousAugment"
 import { ItemAugment } from "./ItemAugment"
-import { LifedrinkerAugment } from "./LifedrinkerAugment"
 import { PowerfulAugment } from "./PowerfulAugment"
-import { SniperAugment } from "./SniperAugment"
 
 type Ctor = new () => Augment
 

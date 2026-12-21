@@ -37,11 +37,12 @@ export class Dranho extends Character {
     private channeling = false
     private lastUpdateTime = 0
     private lastUpdateDelta = 0
-    private readonly channel = new DranhoChannelController<Creature>()
+    readonly channel = new DranhoChannelController<Creature>()
 
     constructor(scene: Game, id: string) {
         super(scene, "dranho", id)
         this.once("destroy", () => this.cleanupChannel())
+        if(!scene.usesBoard)this.on('interrupt-channel',this.cleanupChannel,this)
     }
 
     static override describeAbility(sheet: DranhoSheet): string {
@@ -173,7 +174,7 @@ export class Dranho extends Character {
     private getActiveAlliesExcludingSelf(): Creature[] {
         if (!this.team) return []
 
-        return this.team.getChildren(false, true).filter((ally) => ally !== this && ally.active)
+        return this.team.getChildren(false, true).filter((ally) => ally !== this && ally.active && this.control?.local?.(ally)!==false)
     }
 
     /**

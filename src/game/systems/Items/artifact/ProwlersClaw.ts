@@ -24,9 +24,10 @@ export class ProwlersClaw extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
         creature.addStatPercent("attackDamage", 30)
         creature.addStatValue("critDamageMultiplier", 0.35)
+        if(this.expedition?.preview)return
+        const scope = this.modifierScope(creature)
 
         const canStrike = () => !creature.frozen && creature.active && creature.health > 0 && creature.scene.state === "fighting"
         const validEnemy = (enemy: Creature) =>
@@ -35,7 +36,7 @@ export class ProwlersClaw extends Item {
         scope.on(creature, "kill", (victim: Creature) => {
             if (!canStrike()) return
             const enemies = creature.getEnemyTeam()
-            const candidates = enemies.getChildren(true, true).filter(enemy => enemy !== victim && validEnemy(enemy))
+            const candidates = enemies.getChildren(true, true).filter(enemy => enemy !== victim && validEnemy(enemy)&&creature.control?.local?.(enemy)!==false&&creature.control?.canPull?.(creature,enemy)!==false)
             const target = enemies.getLowestHealth(candidates)
             if (!target) return
 

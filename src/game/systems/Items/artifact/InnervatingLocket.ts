@@ -19,6 +19,7 @@ export class InnervatingLocket extends Item {
         creature.addStatPercent("health", 30)
         creature.addStatValue("manaOnHit", 3)
 
+        if(this.expedition?.preview)return
         const scope = this.modifierScope(creature)
 
         const onCast = () => {

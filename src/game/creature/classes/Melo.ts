@@ -30,12 +30,12 @@ export class Melo extends AlternatingAttackCharacter {
     }
 
     override castAbility(): void {
-        if (!this.target) return
+        if (!this.target && !this.control) return
 
         this.casting = true
 
         try {
-            const targets = [...this.team.getChildren(true, true)].sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth).slice(0, 3)
+            const targets = this.team.getChildren(true,true).filter(a=>!this.control||(a.health<a.maxHealth&&(a===this||this.control.local?.(a)))).sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth).slice(0, 3)
 
             targets.forEach((target) => {
                 const { value } = this.calculateDamage(this.abilityPower)

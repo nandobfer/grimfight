@@ -27,10 +27,13 @@ export class Dawncore extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
         creature.addStatValue("manaPerSecond", MANA_PER_SECOND)
-        this.reduceMaxMana(creature, INITIAL_REDUCTION)
-        scope.on(creature, "cast", () => this.reduceMaxMana(creature, CAST_REDUCTION))
+        this.reduceMaxMana(creature, INITIAL_REDUCTION+(this.expedition?.hits??0)*CAST_REDUCTION)
+        if(this.expedition?.preview)return
+        this.modifierScope(creature).on(creature, "cast", () => {
+            if(this.expedition)this.expedition.hits++
+            this.reduceMaxMana(creature, CAST_REDUCTION)
+        })
     }
 
     private reduceMaxMana(creature: Creature, requestedReduction: number): void {
