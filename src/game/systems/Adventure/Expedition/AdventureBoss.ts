@@ -1,4 +1,5 @@
 import { lanes } from "./SanctuaryAttacks"
+import { clipIce } from './IceVisibility'
 import { exits } from "./AdventureStrike"
 import type { DungeonNavigation } from "../Dungeon/DungeonNavigation"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
@@ -36,6 +37,7 @@ export class AdventureBoss extends AdventureCombat {
         this.enraged = s.enraged
         this.cooldown = s.cooldown
         this.strike = structuredClone(s.strike)
+        if (this.strike?.lanes && this.unit.name === 'glacial_guardian') clipIce(this.strike, this.walls)
         if (this.enraged) this.unit.setTint(0x72faff)
     }
     center: Point
@@ -67,7 +69,7 @@ export class AdventureBoss extends AdventureCombat {
             u.idle()
             const limit = attack.limit?.(u.scene.floor) ?? Infinity
             for (const t of new Set(targets ?? u.getEnemyTeam().getChildren(true, true))) {
-                if (!u.active || !t.active || t.health <= 0 || t.isInvulnerable || !hit(s, t) || !this.clearLine(u, t)) continue
+                if (!u.active || !t.active || t.health <= 0 || t.isInvulnerable || !hit(s, t) || !this.clearLine(s.lanes ? s.origin : u, t)) continue
                 const damage = u.calculateDamage(u[attack.attribute] * attack.factor)
                 t.takeDamage(
                     Math.min(damage.value, limit),
@@ -118,14 +120,16 @@ export class AdventureBoss extends AdventureCombat {
             const warning = this.strike
             if (attack.shape === "strip")
                 warning.lanes = lanes(warning, this.center, u.name === "glacial_guardian", this.enraged, Math.floor((this.index - 1) / 4))
-            const safe = () =>
-                valid.every(
+            const safe = () => {
+                if (warning.lanes && u.name === 'glacial_guardian') clipIce(warning, this.walls)
+                return valid.every(
                     (v) =>
                         !hit(warning, v) ||
                         exits(warning, v, 8).some(
                             (q) => distance(v, q) < (v.speed * 1.8 * duration) / 1000 && this.nav!.clear(v, q, bodyExtentsOf(v)),
                         ),
                 )
+            }
             while (!safe()) {
                 if (warning.lanes && warning.lanes.length > 1) warning.lanes.pop()
                 else if (warning.radius > 20) {
@@ -150,7 +154,13 @@ export function drawStrike(g: Phaser.GameObjects.Graphics, s: Strike) {
     }
     const { origin: o, radius: r, angle: a } = s
     g.lineStyle(3, 0xffc076).fillStyle(0xff3827, 0.16 + 0.35 * (1 - s.remaining / s.duration))
-    if (shapeOf(s) === "cone")
+    if (s.regions) {
+        for (const poly of s.regions) {
+            g.beginPath().moveTo(poly[0].x,poly[0].y)
+            for (let i=1;i<poly.length;i++) g.lineTo(poly[i].x,poly[i].y)
+            g.closePath().fillPath().strokePath()
+        }
+    } else if (shapeOf(s) === "cone")
         g.beginPath()
             .moveTo(o.x, o.y)
             .arc(o.x, o.y, r, a - halfCone, a + halfCone)

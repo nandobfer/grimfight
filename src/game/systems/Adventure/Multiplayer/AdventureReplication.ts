@@ -258,7 +258,7 @@ export class AdventureReplication {
                 u.rotation,
                 u.active,
                 u.target ? this.actors.indexOf(u.target) : -1,
-                u.moveLocked || u.frozen || u.casting,
+                u.moveLocked || u.frozen || u.casting || u.rooted,
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
@@ -382,9 +382,10 @@ export class AdventureReplication {
             }
             u.active = alive
             if (u === this.local.unit) {
-                this.blocked = blocked
+                this.blocked = blocked || u.rooted
+                if (u.rooted) this.prediction.reset()
                 const p =
-                    f.full || blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                    f.full || this.blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
             } else if (f.full || blocked || u.name==='mordred' || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)

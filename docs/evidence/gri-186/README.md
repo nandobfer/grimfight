@@ -63,4 +63,31 @@ Com `WIDTH=1024 HEIGHT=640 DUNGEON_SEED=39` e `--test-name-pattern=Floresta`, o 
 - `pnpm test --maxWorkers=4 --testTimeout=180000`: 6.725 passaram, 64 ignorados, um timeout na exportação de retratos. `VIPS_CONCURRENCY=2 RAYON_NUM_THREADS=2 pnpm exec vitest run __tests__/creature-rig/RigPortraitExporter.test.ts` passou com o catálogo completo em 478 segundos. A execução global precedeu o ajuste das curvas.
 - Build e inventários de `public` e `dist` aprovados: 139 FX, 61 itens, 60 visuais de criaturas. As 24 miniaturas foram verificadas.
 - `pnpm exec tsc --noEmit` reportou 23 declarações sem uso (TS6133) em arquivos fora da alteração.
-- Faltam medições comparativas da Torre e da Dark Dungeon, ciclos prolongados de memória, WebGL nos diferentes presets e a matriz de desconexão, disputas de interação, reanimação e retomada em dupla para os novos temas.
+- Faltam ciclos prolongados de memória, WebGL nos diferentes presets e a matriz de desconexão durante combate, disputas de interação e reanimação para os novos temas.
+
+## Revisão 1 — contratação e retomada em dupla
+
+`AdventureA11.browser.test.cjs`, seed 186, pequena, Chromium/Canvas, 1024 × 640. O anfitrião aproxima-se por teleporte, conversa com **E** e contrata pelo botão **Recrutar**. Após a entrada coletiva e o segundo aviso, o roteiro força a morte do chefe para isolar a transição. As lutas completas estão nos vídeos anteriores. Ambos confirmam a descida. O anfitrião recarrega a página e usa **Reunir grupo**; o convidado entra na nova sala. O teste exige o segundo andar, tema original, dois humanos, candidato ativo e relógio avançando em ambos os clientes. Sinalização local e canais WebRTC reais.
+
+| Tema | Contratação preservada | Gravações simultâneas |
+|---|---|---|
+| Catedral | Vania | [Anfitrião](retomada/frozen-cathedral-dupla.webm) · [Convidado](retomada/frozen-cathedral-dupla-j2.webm) |
+| Floresta | Ragnaros | [Anfitrião](retomada/forgotten-forest-dupla.webm) · [Convidado](retomada/forgotten-forest-dupla-j2.webm) |
+
+Na Floresta, após a reunião, o teste injeta no convidado um passo pendente e o estado de raiz sobre um quadro incremental real. Verifica a posição oficial imediatamente e depois da liberação sem confirmação adicional.
+
+## Revisão 1 — comparação em movimento
+
+`AdventureA11Visual.browser.test.cjs`, seed 42, Chromium headless, Canvas, Econômico, 1024 × 640, Maximus. Trechos finais de oito segundos, sem redimensionamento. A Torre está em preparação, com a câmera fixa; na Aventura o herói percorre a entrada. Medidas de 120 quadros da cena antes da compressão, sob carga variável do host compartilhado. A amostra permite comparar a leitura visual; não estabelece desempenho sustentado nem isola o custo de cada tema.
+
+| Cena | FPS | p95 do quadro |
+|---|---:|---:|
+| [Catedral — Torre](comparacao/torre-frozen-cathedral.webm) | 34,32 | 60 ms |
+| [Catedral — Aventura](comparacao/aventura-frozen-cathedral.webm) | 42,61 | 42 ms |
+| [Floresta — Torre](comparacao/torre-forgotten-forest.webm) | 34,82 | 50 ms |
+| [Floresta — Aventura](comparacao/aventura-forgotten-forest.webm) | 16,55 | 122 ms |
+| [Dark Dungeon — Aventura](comparacao/aventura-dark-dungeon.webm) | 22,15 | 120 ms |
+
+## Revisão 1 — combate
+
+`AdventureA11Impact.browser.test.cjs` usa Laherce na batalha ativa da seed 42. Para cada ataque, avança o relógio do chefe até o impacto fora da marca, restaura a preparação e repete dentro dela. Nos oito casos, a esquiva preservou a vida e o acerto reduziu a vida, criou texto com o dano arredondado e emitiu partículas visíveis junto ao alvo. A preparação é acelerada pelo teste. `AdventureThemeBoss.test.ts` também confere o desenho, a rota do companheiro e o dano em dois pontos da mesma faixa separados por uma coluna. Regressão da Aventura: 391 testes em 43 arquivos.

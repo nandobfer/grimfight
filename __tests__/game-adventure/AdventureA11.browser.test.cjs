@@ -36,7 +36,17 @@ for (const [theme, label, boss] of [
         await p.keyboard.press("e")
         await wait(p, () => ec.market.opened.length)
         await shot(p, id + "-bau")
-        await click(p, /Grupo completo/i)
+        await p.evaluate(() => {
+            const { x, y } = s.formation.recruit
+            h.teleportTo(x, y)
+        })
+        await wait(p, () => s.geometry.interaction.near === s.formation.recruit)
+        await p.keyboard.press("e")
+        await wait(p, () => !!ec.formation.offer)
+        const hire = await p.evaluate(() => ec.formation.offer)
+        await shot(p, id + "-candidato")
+        await click(p, "Recrutar")
+        await wait(p, () => s.formation.npc.size === 1 && !ec.panel)
         await click(p, /Antessala/i)
         await wait(p, () => s.geometry.interaction.near?.bounds.gate)
         await p.keyboard.press("e")
@@ -58,13 +68,64 @@ for (const [theme, label, boss] of [
         await p.keyboard.press("e")
         for (const page of pages) await click(page, coop ? "Estou pronto" : "Descer")
         for (const page of pages) await wait(page, (theme) => s.floor === 2 && s.settings.theme === theme && s.combatClock.nowMs > 0, theme)
-        if (!coop) {
-            await p.reload()
-            await p.evaluate(async () => {
+        const observe = (page) =>
+            page.evaluate(async () => {
                 ;(await import("/src/game/tools/EventBus.ts")).EventBus.on("game-ready", (scene) => (window.s = scene))
             })
-            for (const name of ["Jogar", "Aventura", /Continuar sozinho/i]) await click(p, name)
-            await p.waitForFunction((theme) => window.s?.floor === 2 && s.settings.theme === theme, theme, { timeout: 90000 })
+        await shot(p, id + "-descida")
+        await p.reload({ waitUntil: "domcontentloaded" })
+        await observe(p)
+        for (const name of ["Jogar", "Aventura"]) await click(p, name)
+        if (coop) {
+            await click(p, /Reunir grupo/i)
+            const room = await p.getByTestId("room").innerText(),
+                q = pages[1]
+            await q.goto("about:blank")
+            await q.goto(process.env.PREVIEW_URL + "/?preview=expedition#aventura=" + room, { waitUntil: "domcontentloaded" })
+            await observe(q)
+            await wait(q, () => document.body.innerText.includes("J2"))
+            await click(q, /Laherce/i)
+            await click(q, /Estou pronto/i)
+            await click(p, /Iniciar aventura/i)
+        } else await click(p, /Continuar sozinho/i)
+        for (const [i, page] of pages.entries()) {
+            await page.waitForFunction(
+                ([theme, hire, n]) =>
+                    window.s?.floor === 2 &&
+                    s.settings.theme === theme &&
+                    s.party.length === n &&
+                    s.playerTeam.getChildren().some((u) => u.active && u.name === hire) &&
+                    s.combatClock.nowMs > 0,
+                [theme, hire, pages.length],
+                { timeout: 90000 },
+            )
+            await shot(page, id + "-retomada-" + i)
+        }
+        if (coop && boss === "ancient_ent") {
+            // Replay a transition on a real guest, before the host acknowledges its input.
+            const result = await pages[1].evaluate(
+                () =>
+                    new Promise((resolve) => {
+                        const r = s.replication,
+                            apply = r.applyWorld
+                        r.applyWorld = function (f) {
+                            const u = r.local.unit,
+                                i = r.actors.indexOf(u),
+                                row = f.actors.find((a) => a[0] === i)
+                            if (!row || f.full) return apply.call(r, f)
+                            r.applyWorld = apply
+                            const [, x, y] = row
+                            row[10] = false
+                            u.setPosition(x + 10, y)
+                            r.prediction.push({ sequence: row[11] + 1, x: 10, y: 0 })
+                            apply.call(r, { ...f, risks: [[i, false, true]] })
+                            const fixed = u.x === x && u.y === y && u.rooted
+                            apply.call(r, { ...f, risks: [] })
+                            resolve([fixed, u.x === x && u.y === y && !u.rooted])
+                        }
+                    }),
+            )
+            assert.deepEqual(result, [true, true])
         }
     })
 }
