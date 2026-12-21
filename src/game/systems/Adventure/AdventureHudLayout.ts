@@ -176,6 +176,31 @@ export function traitListArea(panel: Rect, s: number, pager: boolean) {
     return rect(panel.x + 8 * s, panel.y + 26 * s, panel.width - 16 * s, panel.height - (pager ? 50 : 32) * s)
 }
 
+// Panels the open bag draws over the HUD (bag, inspector and, with the shop, the shop box).
+export function bagPanels({ bag }: HudLayout, shop: boolean) {
+    return bag ? [bag.bag, bag.info, ...(shop ? [bag.shopBox] : [])] : []
+}
+
+// Centre for a brief alert: the preferred point when it is free, otherwise the nearest free spot,
+// searching rows by distance and, in each row, columns by distance. Falls back to the preferred point.
+export function alertSpot(w: number, h: number, width: number, height: number, preferred: { x: number; y: number }, obstacles: readonly Rect[], last?: { x: number; y: number }) {
+    const free = (x: number, y: number) => {
+        const l = x - width / 2,
+            t = y - height / 2
+        if (l < 2 || t < 2 || l + width > w - 2 || t + height > h - 2) return false
+        for (const o of obstacles) if (l < right(o) && o.x < l + width && t < bottom(o) && o.y < t + height) return false
+        return true
+    }
+    if (last && free(last.x, last.y)) return last
+    const rowStep = 6,
+        columnStep = 12
+    for (let d = 0; d <= h; d += rowStep)
+        for (const y of d ? [preferred.y - d, preferred.y + d] : [preferred.y])
+            for (let e = 0; e <= w / 2; e += columnStep)
+                for (const x of e ? [preferred.x - e, preferred.x + e] : [preferred.x]) if (free(x, y)) return { x, y }
+    return preferred
+}
+
 export function mapFit(w: number, h: number, width: number, height: number) {
     const scale = Math.min((w - 24) / width, (h - 72) / height)
     return { x: (w - width * scale) / 2, y: 24 + (h - height * scale) / 2, scale }

@@ -17,6 +17,8 @@ import {
     secondaryAlpha,
     traitLayout,
     traitListArea,
+    alertSpot,
+    bagPanels,
     traitPanel,
     victoryLayout,
 } from "../../systems/Adventure/AdventureHudLayout"
@@ -234,6 +236,7 @@ export class AdventureHud {
         this.draw()
     }
     private gained = 0
+    private gainSpot?: { x: number; y: number }
     private attained = 0
     private until = 0
     private gain = (amount: number, level: number) => {
@@ -407,15 +410,22 @@ export class AdventureHud {
                 }
             }
         }
-        // The XP gain is a brief alert in the message area, stacked above a visible message,
-        // so it never covers the hero or the party cards.
+        // The XP gain is a brief alert in the message area, stacked above a visible message. It moves to the
+        // nearest free spot when the HUD, the open bag (with its inspector or shop) or the touch pads cover it.
         let gain: Rect | undefined
         if (this.gained && hud) {
             const label = p.label(`+${this.gained} XP` + (this.attained ? ` · Nível ${this.attained}!` : ""), w / 2, 0, Math.round(11 * l.s), gold, w - 24, true, 2)
                 .setBackgroundColor("rgba(24, 14, 34, 0.85)")
-            label.y = message ? message.y - 4 - label.displayHeight / 2 : victory?.y ?? h - 82
+            const obstacles: Rect[] = [...p.zones, ...this.inventory.zones, ...bagPanels(l, d?.panel === "shop")].filter((z) => z.width < w || z.height < h)
+            if (message) obstacles.push(message)
+            const feedback = this.inventory.messageBounds
+            if (feedback) obstacles.push(feedback)
+            if (this.touch) obstacles.push(l.move, l.aim)
+            const preferred = { x: w / 2, y: message ? message.y - 4 - label.displayHeight / 2 : victory?.y ?? h - 82 }
+            const spot = (this.gainSpot = alertSpot(w, h, label.displayWidth, label.displayHeight, preferred, obstacles, this.gainSpot))
+            label.setPosition(spot.x, spot.y)
             gain = rect(label.x - label.displayWidth / 2, label.y - label.displayHeight / 2, label.displayWidth, label.displayHeight)
-        }
+        } else this.gainSpot = undefined
         const target = v.actionTarget
         if (world && this.touch && target?.verb) {
             const obstacles: Rect[] = [...p.zones, ...this.inventory.zones]

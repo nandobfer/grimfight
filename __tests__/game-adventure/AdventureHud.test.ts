@@ -1,6 +1,8 @@
 import { it, expect, describe } from "vitest"
 import { actionBox } from '../../src/game/systems/Adventure/AdventureTouchLayout'
 import {
+    alertSpot,
+    bagPanels,
     bossParts,
     cardParts,
     heroParts,
@@ -59,6 +61,35 @@ function world(l: HudLayout, count: number) {
     const { pill } = traitLayout(l, group.next)
     return { group, cards, pill }
 }
+
+describe("brief alert placement", () => {
+    const hits = (a: Rect, b: Rect) => !clear(a, b)
+    const box = (c: { x: number; y: number }, width: number, height: number) => ({ x: c.x - width / 2, y: c.y - height / 2, width, height })
+
+    it("keeps the preferred point when it is free", () => {
+        expect(alertSpot(390, 540, 120, 18, { x: 195, y: 458 }, [])).toEqual({ x: 195, y: 458 })
+    })
+
+    it.each([[390, 540], [390, 844], [844, 390], [568, 320], [1280, 720]])("moves the XP alert off the open bag and its inspector at %i × %i", (w, h) => {
+        for (const shop of [false, true]) {
+            const bag = inventoryLayout(w, h, shop, 0, true)
+            const l = hudLayout(w, h, true, bag, shop)
+            const group = partyLayout(l, 5)
+            const obstacles = [...bagPanels(l, shop), l.hero, l.strip, l.chest, ...Array.from({ length: 5 }, (_, i) => group.box(i))]
+            expect(bagPanels(l, shop)).toContainEqual(bag.info)
+            const spot = alertSpot(w, h, 120, 18, { x: w / 2, y: h - 82 }, obstacles)
+            const r = box(spot, 120, 18)
+            expect(inside(r, w, h)).toBe(true)
+            for (const o of obstacles) expect(hits(r, o), JSON.stringify({ w, h, shop, r, o })).toBe(false)
+        }
+    })
+
+    it("stays where it was while that spot remains free", () => {
+        const last = { x: 100, y: 60 }
+        expect(alertSpot(390, 540, 120, 18, { x: 195, y: 458 }, [], last)).toBe(last)
+        expect(alertSpot(390, 540, 120, 18, { x: 195, y: 458 }, [{ x: 0, y: 40, width: 390, height: 40 }], last)).toEqual({ x: 195, y: 458 })
+    })
+})
 
 describe("fixed-corner HUD", () => {
     it.each(matrix)("keeps every element apart and on screen at %i × %i", (w, h) => {

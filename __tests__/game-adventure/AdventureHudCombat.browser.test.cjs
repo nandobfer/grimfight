@@ -148,4 +148,25 @@ test("HUD de combate com grupo completo e muitos traits em todos os formatos", a
     assert.deepEqual(gain.covered, [], JSON.stringify(gain))
     assert.deepEqual(gain.crossed, [], JSON.stringify(gain))
     await shot(p, "combat-xp-gain-390-844")
+    // With the bag and its Atributos inspector open, the alert moves to a spot the bag does not cover.
+    await wait(p, () => !s.adventureHud.panel.texts.some((t) => t.visible && t.text.includes(" XP")))
+    await p.setViewportSize({ width: 390, height: 540 })
+    await wait(p, () => s.adventureHud.layout.w === 390 && s.adventureHud.layout.h === 540)
+    await p.keyboard.press("i")
+    await zone(p, "stats").tap()
+    await zone(p, "info").waitFor()
+    await p.evaluate(() => s.events.emit("experience-gained", 7, 0))
+    await wait(p, () => s.adventureHud.panel.texts.some((t) => t.visible && t.text === "+7 XP"))
+    const open = await p.evaluate(() => {
+        const label = s.adventureHud.panel.texts.find((t) => t.visible && t.text === "+7 XP")
+        const b = { x: label.x - label.displayWidth / 2, y: label.y - label.displayHeight / 2, width: label.displayWidth, height: label.displayHeight }
+        const hits = (a) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+        const bag = s.inventoryHud.zones.filter((z) => ["inventory", "info", "shop"].includes(z.name))
+        const hud = s.adventureHud.panel.zones.filter((z) => /^(hero|boss|traits|floor|lives|gold|party:)/.test(z.name))
+        return { b, panels: bag.map((z) => z.name), covered: [...bag, ...hud].filter(hits).map((z) => z.name), inside: b.x >= 0 && b.y >= 0 && b.x + b.width <= 390 && b.y + b.height <= 540 }
+    })
+    assert.ok(open.panels.includes("info"), JSON.stringify(open))
+    assert.deepEqual(open.covered, [], JSON.stringify(open))
+    assert.ok(open.inside, JSON.stringify(open))
+    await shot(p, "combat-xp-gain-bag-390-540")
 })
