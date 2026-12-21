@@ -13,6 +13,8 @@ Itens guardados usam `store`, que esconde o sprite e o mantém fora do board at�
 
 Chave, nome e descrição de cada item ficam numa definição estática da classe (`static override readonly metadata: ItemMetadata`); o construtor de `Item` copia essa definição para a instância, então a mesma definição serve ao item real e às consultas de metadados.
 
+A `key` é a identidade estável do item: saves, receitas, textura `item-*`, histórico e rede usam a chave, que nunca muda. O `name` é só o nome exibido (tooltip, bolsa, Recount) e pode mudar sem migração; por isso nada compara pelo `name`. O histórico grava a chave e mostra o nome atual via `ItemRegistry.describe`.
+
 Toda subclasse de item recebe `(scene, _texture?, dataOnly = false)` e repassa `dataOnly` ao `super`. Um item só de dados guarda a cena que recebeu (para o tooltip), mas não cria sprite, borda nem listeners. As opções da bigorna usam esse modo.
 
 `ItemIconLayout` define o caminho e tamanho comum do PNG usado pelo Preloader e pelo React. Apenas a fileira equipada usa meia escala. Arrastar restaura o tamanho nativo; cancelar restaura a apresentação da origem. O encaixe usa o plano da transferência e procura espaço livre perto do alvo, evitando unidades e o contador. Se houver recusa ou faltar espaço, o ícone acompanha o ponteiro. A autoria e a normalização offline são descritas em `docs/item-rig.md`.

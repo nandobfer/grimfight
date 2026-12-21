@@ -77,12 +77,12 @@ test("Tower → Adventure → Continue: preserve the entire run and play the nex
     })
     await click("Jogar")
     await click("Aventura")
-    for (const [i, name] of ["Maximus", "Laherce", "Megumin"].entries()) {
+    for (const [i, [name, key]] of [["Maximus", "maximus"], ["Laherce", "laherce"], ["Megamin", "megumin"]].entries()) {
         await click(new RegExp(name, "i"))
         await click(i ? 'Nova aventura' : 'Iniciar aventura')
         // Discarding the saved expedition is confirmed in the game's own dialog.
         if (i) await p.getByRole('dialog').getByRole('button', { name: 'Apagar e começar' }).click()
-        await p.waitForFunction((hero) => window.h?.name === hero && s.combatClock.nowMs > 0, name.toLowerCase(), { timeout })
+        await p.waitForFunction((hero) => window.h?.name === hero && s.combatClock.nowMs > 0, key, { timeout })
         if(process.env.PARTY_PREVIEW){
             await p.evaluate(()=>s.formation.configure('fill'))
             await wait(()=>s.formation.npc.size===5)

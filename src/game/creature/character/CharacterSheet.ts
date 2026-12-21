@@ -6,6 +6,7 @@ import {
     type CreatureComputedStats,
     type CreatureProfile,
 } from "../CreatureProfile"
+import { characterDisplayName } from "../CharacterDisplayName"
 
 export type CharacterPlacement = "front" | "middle" | "back"
 
@@ -16,6 +17,8 @@ export type CharacterPlacement = "front" | "middle" | "back"
  */
 export interface CharacterSheet extends CreatureComputedStats, CreatureComputedSpeeds {
     name: string
+    /** Name the player sees (`characterDisplayName`); `name` stays the registry key. */
+    displayName: string
     level: number
     abilityName: string
     baseAttackSpeed: number
@@ -36,6 +39,7 @@ export function buildCharacterSheet(name: string, profile: CreatureProfile, leve
         ...computeCreatureStats(base),
         ...computeCreatureSpeeds(base),
         name,
+        displayName: characterDisplayName(name),
         level,
         abilityName: base.abilityName,
         baseAttackSpeed: base.baseAttackSpeed,
@@ -45,12 +49,13 @@ export function buildCharacterSheet(name: string, profile: CreatureProfile, leve
     }
 }
 
-type CharacterSheetSource = Omit<CharacterSheet, "placement">
+type CharacterSheetSource = Omit<CharacterSheet, "placement" | "displayName">
 
 /** Copies the sheet fields of a live character (its current stats). */
 export function characterSheetFrom(source: CharacterSheetSource, placement: CharacterPlacement | null = null): CharacterSheet {
     return {
         name: source.name,
+        displayName: characterDisplayName(source.name),
         level: source.level,
         abilityName: source.abilityName,
         maxHealth: source.maxHealth,

@@ -147,6 +147,8 @@ describe("visão do lobby", () => {
         expect(v.notices).toContainEqual({ key: "seed", severity: "error", text: seedHint })
         lobby.shared = true
         expect(lobbyView(snapshot({}, lobby)).notices.map((n) => n.text)).toContain(sharedText)
+        expect(sharedText).not.toContain("Megumin")
+        expect(sharedText).toContain("Megamin")
         expect(lobbyView(snapshot({ status: messages.started })).notices[0].severity).toBe("error")
         expect(lobbyView(snapshot({ status: messages.busy })).notices[0].severity).toBe("warning")
         expect(lobbyView(snapshot({ status: "Conectando…" })).notices[0].severity).toBe("info")

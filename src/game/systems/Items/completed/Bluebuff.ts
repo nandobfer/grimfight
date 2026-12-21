@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Bluebuff extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "bluebuff",
-        name: "Blue Buff",
+        name: "Azure Brand",
         descriptionLines: ["+5 mana/s", "Passive: Maximum mana reduced by 15"],
     }
 

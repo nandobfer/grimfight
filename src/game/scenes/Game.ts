@@ -32,6 +32,7 @@ import { Shopkeeper } from "../systems/Shopkeeper"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
 import { GameRecord } from "../systems/GameRecord"
 import { GameRecordTraits } from "../systems/GameRecordTraits"
+import { characterDisplayName } from "../creature/CharacterDisplayName"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { itemKey, saveItem, type SavedItem } from "../systems/Items/SavedItem"
 import { TraitsRegistry } from "../systems/Traits/TraitsRegistry"
@@ -1211,6 +1212,8 @@ export class Game extends Scene {
 
         const progress = this.getProgress()
         this.currentRecord = this.getCurrentRecord(progress)
+        // the name the player saw is recorded with the run; older records keep the key they were saved with
+        this.currentRecord.comp = this.currentRecord.comp.map((character) => ({ ...character, displayName: characterDisplayName(character.name) }))
         this.currentRecord.finishedAt = Date.now()
         this.currentRecord.traits = GameRecordTraits.fromComposition(this.currentRecord.comp.map(character => character.name), this.currentRecord.comp)
         this.currentRecord.runId = this.runProgression.runId

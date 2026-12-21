@@ -6,6 +6,10 @@ O congelamento interrompe o canal de Dranho, as investidas e o retorno de Rukia,
 
 Ragnaros não consome a recarga de retaliação durante o gelo. Helyna suspende as habilidades animais e, se a transformação terminar durante o congelamento em combate, volta à forma humana após a liberação.
 
+## Nome exibido e chave interna
+
+O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`, retrato, atlas, comparações da Aventura e rede) é uma chave interna estável e nunca muda. O texto que o jogador vê passa por `characterDisplayName(key)` (`src/game/creature/CharacterDisplayName.ts`, módulo puro sem Phaser): a tabela `CHARACTER_DISPLAY_NAMES` dá o nome novo dos personagens renomeados na auditoria de PI da Steam e os demais aparecem com a inicial maiúscula. `renamedCharacter(key)` devolve só o nome novo (ou `undefined`) para lugares que também mostram monstros e minions, que continuam como estão. `CharacterDefinition.displayName` e `CharacterSheet.displayName` expõem o mesmo valor. Menus de debug e de prévia continuam mostrando a chave. Textos de habilidade (`describeAbility`) citam o nome exibido, nunca a chave. As seções abaixo usam o nome da classe/chave.
+
 ## Features
 
 ### Rodolfo — Fate Sorcery

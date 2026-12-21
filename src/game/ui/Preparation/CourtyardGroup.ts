@@ -8,6 +8,7 @@ import type { Zone } from "./PreparationDragController"
 import type { StoreOfferHighlight } from './StoreOfferHighlight'
 import { StoreOfferHighlightVisual } from './StoreOfferHighlightVisual'
 import { StoreDetailsButton } from './StoreDetailsButton'
+import { characterDisplayName } from "../../creature/CharacterDisplayName"
 import type { Rect } from '../../systems/Arena/ArenaPreparationLayout'
 
 type Point = { x: number; y: number }
@@ -93,7 +94,7 @@ class Guest {
     sync(p: Place, store: boolean) {
         const { dto, sub, rect, poor, sold } = p
         this.name
-            .setText(sold ? "Vendido" : `${dto.name[0].toUpperCase() + dto.name.slice(1)} · ${dto.level}`)
+            .setText(sold ? "Vendido" : `${characterDisplayName(dto.name)} · ${dto.level}`)
             .setColor(sold ? "#c2b098" : convertColorToString(colorFromLevel(dto.level)))
         this.sub
             .setText(sold ? "" : sub)

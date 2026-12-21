@@ -5,6 +5,7 @@ import type { AdventureInput } from "../../systems/Adventure/AdventureInput"
 import type { DungeonMinimap } from "../../systems/Adventure/Dungeon/DungeonMinimap"
 import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
 import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
+import { characterDisplayName } from "../../creature/CharacterDisplayName"
 import { rectContains } from "../../systems/Items/InventoryBagLayout"
 import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigation"
 import {
@@ -663,7 +664,7 @@ export class AdventureHud {
         p.label(line, w / 2, y + 60, 14, cream, ww - 22, true)
         if (v.phase === "defeat")
             p.label(
-                `Chefes derrotados: ${v.expedition?.bossesDefeated ?? v.config.floor - 1} · ${v.formation?.rows.map((a) => a.name).join(", ")}`,
+                `Chefes derrotados: ${v.expedition?.bossesDefeated ?? v.config.floor - 1} · ${v.formation?.rows.map((a) => characterDisplayName(a.name)).join(", ")}`,
                 w / 2,
                 y + 79,
                 13,

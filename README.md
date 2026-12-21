@@ -2,9 +2,9 @@
 
 Adventure A09: open `/?preview=a09`, choose **Jogar → Aventura** and use seed `42`. In **Prévia · Grupo**, switch heroes in solo, add companions, refill resources and toggle the nearest ordinary door in the corridor. [Ranged heroes](aicontext/game-adventure-heroes-a09.md) · [Browser recordings](docs/evidence/gri-184/README.md).
 
-Adventure A10: open `/?preview=a10` and select **Jogar → Aventura**. Use **Prévia · Grupo** to stage fights, wound allies or choose a Destiny roll. Open **C** outside combat to change Helyna’s form preference or Chichi’s clone role. [Roster and rules](aicontext/game-adventure-heroes-a10.md) · [Recordings](docs/evidence/gri-185/README.md).
+Adventure A10: open `/?preview=a10` and select **Jogar → Aventura**. Use **Prévia · Grupo** to stage fights, wound allies or choose a Destiny roll. Open **C** outside combat to change Helyna’s form preference or Titi’s clone role. [Roster and rules](aicontext/game-adventure-heroes-a10.md) · [Recordings](docs/evidence/gri-185/README.md).
 
-Adventure A08: open `/?preview=a08`, select **Jogar → Aventura**, choose a hero and enter seed `42`. **Prévia · Grupo** lets you set up a fight, refill resources and change companions. In solo mode, selecting another hero there starts a new attempt. Use **C** to change Lalatina’s stance outside combat. [Hero roster and rules](aicontext/game-adventure-heroes-a08.md) · [Validation](docs/evidence/gri-183/README.md).
+Adventure A08: open `/?preview=a08`, select **Jogar → Aventura**, choose a hero and enter seed `42`. **Prévia · Grupo** lets you set up a fight, refill resources and change companions. In solo mode, selecting another hero there starts a new attempt. Use **C** to change Lalatrina’s stance outside combat. [Hero roster and rules](aicontext/game-adventure-heroes-a08.md) · [Validation](docs/evidence/gri-183/README.md).
 
 During Adventure, press **C** or tap the hero to inspect Character. From the bag or shop, **Character · C** opens the selected companion. **C**, **Esc** or **×** returns to the previous screen. Press **M** or **Tab**, or tap the minimap, to see the explored floor while moving. Either key, **Esc** or **×** closes the map.
 
@@ -28,7 +28,7 @@ Play solo offline or choose **Convidar amigos** in the lobby to share a temporar
 
 In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.
 
-Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Melee heroes also strike the closest enemy in reach on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-225](docs/evidence/gri-225/README.md)). Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
+Choose **Jogar → Aventura**, select Maximus, Laherce or Megamin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Melee heroes also strike the closest enemy in reach on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-225](docs/evidence/gri-225/README.md)). Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
 On touch screens, drag anywhere clear on the left to move and on the right to aim. Each stick starts under your thumb and disappears when you lift it. Tap an object in reach or use the action button near your last aim position. [Mobile test route and recordings](docs/evidence/gri-213/README.md).
 
@@ -86,8 +86,8 @@ Try **Masmorra**, **Trono Infernal**, [Catedral Congelada](docs/evidence/gri-153
 Components combine 2-by-2 into completed items. Examples:
 
 * Sword + Sword → Deathblade
-* Sword + Tear → Shojin
-* Rod + Rod → Rabadon
+* Sword + Tear → Spirit Spear
+* Rod + Rod → Archmage’s Death Cap
 * Gloves + Gloves → Thief’s Gloves (limits other slots)
 
 In-game tooltips show possible recipes and highlight what’s craftable with your current stash.

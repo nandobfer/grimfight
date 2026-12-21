@@ -2,6 +2,7 @@ import type { Game } from "../../scenes/Game"
 import { resolveCreatureProfile, type CreatureProfile } from "../CreatureProfile"
 import type { Character, CharacterDto } from "./Character"
 import { buildCharacterSheet, type CharacterSheet } from "./CharacterSheet"
+import { characterDisplayName } from "../CharacterDisplayName"
 
 /** A registered playable class: constructor plus the static members the definition reads. */
 export type CharacterClass = (new (scene: Game, name: string, id: string, boardX?: number, boardY?: number) => Character) & {
@@ -19,6 +20,11 @@ export class CharacterDefinition {
         readonly name: string,
         readonly ctor: CharacterClass
     ) {}
+
+    /** Name the player sees; `name` stays the registry key. */
+    get displayName(): string {
+        return characterDisplayName(this.name)
+    }
 
     get profile(): Readonly<CreatureProfile> {
         this.resolvedProfile ??= Object.freeze(resolveCreatureProfile(this.ctor))

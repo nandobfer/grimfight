@@ -7,7 +7,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Morello extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "morello",
-        name: "Morellonomicon",
+        name: "Necronomicon",
         descriptionLines: [
             "+10% max health",
             "+20% AP",

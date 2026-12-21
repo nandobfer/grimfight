@@ -10,7 +10,7 @@ export class Rabadon extends Item {
     override readonly amplifiesAbilityPower = true
     static override readonly metadata: ItemMetadata = {
         key: "rabadon",
-        name: "Rabadon's Death Cap",
+        name: "Archmage's Death Cap",
         descriptionLines: [
             `+${BASE_AP_PERCENT}% of base AP`,
             `Passive: Increases total AP by ${TOTAL_AP_PERCENT}%, including this item's bonus and combat effects.`,

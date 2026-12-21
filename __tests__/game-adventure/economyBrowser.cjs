@@ -83,13 +83,13 @@ async function party(t, name, coop = false, hero, guest) {
         const b = await open(invite)
         pages.push(b)
         await wait(b, () => document.body.innerText.includes("J2"))
-        await click(b, guest ? new RegExp(guest,'i') : hero?.toLowerCase() === 'laherce' ? /Megumin/i : /Laherce/i)
+        await click(b, guest ? new RegExp(guest,'i') : hero?.toLowerCase() === 'laherce' ? /Megamin/i : /Laherce/i)
         await click(b, /Estou pronto/i)
         for (let slot = 3; slot <= coop; slot++) {
             const c = await open("#aventura=" + (await a.getByTestId("room").innerText()))
             pages.push(c)
             await wait(c, n => document.body.innerText.includes(`J${n}`), slot)
-            await click(c, slot === 3 ? /Megumin/i : /Vania/i)
+            await click(c, slot === 3 ? /Megamin/i : /Vania/i)
             await click(c, /Estou pronto/i)
         }
     }

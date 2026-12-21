@@ -1,5 +1,6 @@
 import React from "react"
-import { Badge, Box, capitalize, Divider, Typography } from "@mui/material"
+import { Badge, Box, Divider, Typography } from "@mui/material"
+import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import type { DamageMeterSnapshot, DamageSourceSnapshot, HealingMeterSnapshot, HealingSourceSnapshot } from "../../game/tools/DamageChart"
 import { CharacterAvatar } from "../CharacterSheet/CharacterAvatar"
 import { TftDamageBar } from "./RecountChart"
@@ -25,7 +26,7 @@ export const DetailedChart: React.FC<DetailedChartProps> = (props) => {
                 >
                     <CharacterAvatar name={character.name} size={30} />
                 </Badge>
-                <Typography variant="subtitle2">{capitalize(character.name)}</Typography>
+                <Typography variant="subtitle2">{characterDisplayName(character.name)}</Typography>
             </Box>
 
             {details

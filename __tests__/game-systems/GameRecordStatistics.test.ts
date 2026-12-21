@@ -1,11 +1,30 @@
 import { describe, expect, it, vi } from "vitest"
 import { GameRecordStatistics, normalizeGameRecords } from "../../src/game/systems/GameRecordStatistics"
+import { recordedCharacterName } from "../../src/game/systems/GameRecord"
 
 const record = (floor: number, finishedAt = new Date(2026, 0, 10, 12).getTime(), names = ["clover"]) => ({
     floor, finishedAt, comp: names.map((name, index) => ({ name, id: String(index) })), augments: [],
 })
 
 describe("GameRecordStatistics", () => {
+    it("shows the name recorded with a run and keeps legacy records with the key they were saved with", () => {
+        const legacy = record(20, new Date(2026, 0, 1).getTime(), ["megumin"])
+        const current = { ...record(30, new Date(2026, 0, 2).getTime(), []), comp: [{ name: "megumin", id: "0", displayName: "Megamin" }] }
+        const [normalizedLegacy, normalizedCurrent] = normalizeGameRecords([legacy, current])
+        expect(normalizedCurrent.comp[0]).toMatchObject({ name: "megumin", displayName: "Megamin" })
+        expect(normalizedLegacy.comp[0].displayName).toBeUndefined()
+        expect(recordedCharacterName(normalizedCurrent.comp[0])).toBe("Megamin")
+        expect(recordedCharacterName(normalizedLegacy.comp[0])).toBe("megumin")
+        const statistics = new GameRecordStatistics([legacy, current], () => [])
+        expect(statistics.characters.map((c) => c.name).sort()).toEqual(["Megamin", "megumin"])
+    })
+
+    it("ignores an empty or non-text recorded name", () => {
+        const run = { ...record(10), comp: [{ name: "clover", id: "0", displayName: " " }, { name: "nala", id: "1", displayName: 3 }] }
+        const [normalized] = normalizeGameRecords([run])
+        expect(normalized.comp.map(recordedCharacterName)).toEqual(["clover", "nala"])
+    })
+
     it("counts every run including lower and equal floors independently of input order", () => {
         const runs = [record(30), record(20), record(40), record(40)]
         for (const input of [runs, [...runs].reverse()]) {

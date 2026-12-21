@@ -1,4 +1,4 @@
-import type { GameRecord, GameRecordTrait } from "./GameRecord"
+import { recordedCharacterName, type GameRecord, type GameRecordCharacter, type GameRecordTrait } from "./GameRecord"
 import { isSavedItem } from "./Items/SavedItem"
 
 export type RecordMetric = "floor" | "count"
@@ -24,9 +24,10 @@ export function normalizeGameRecords(input: unknown): GameRecord[] {
         if (!isObject(value) || typeof value.finishedAt !== "number" || value.finishedAt <= 0 ||
             !Number.isFinite(new Date(value.finishedAt).getTime()) || typeof value.floor !== "number" ||
             !Number.isInteger(value.floor) || value.floor < 1 || !Array.isArray(value.comp)) return []
-        const comp = value.comp.flatMap((character: unknown, index: number) => {
+        const comp = value.comp.flatMap((character: unknown, index: number): GameRecordCharacter[] => {
             if (!isObject(character) || typeof character.name !== "string" || !character.name.trim()) return []
             return [{
+                ...(typeof character.displayName === "string" && character.displayName.trim() ? { displayName: character.displayName } : {}),
                 name: character.name,
                 id: typeof character.id === "string" ? character.id : `legacy-${index}`,
                 level: typeof character.level === "number" && Number.isFinite(character.level) ? character.level : 1,
@@ -78,7 +79,7 @@ export class GameRecordStatistics {
             day.floor = Math.max(day.floor, record.floor)
             days.set(timestamp, day)
             const names = [...new Set(record.comp.map((character) => character.name))]
-            for (const name of names) add(characters, name, record.floor)
+            for (const name of new Set(record.comp.map(recordedCharacterName))) add(characters, name, record.floor)
             const snapshot = record.traits ?? resolveLegacyTraits(names, record.comp)
             for (const name of new Set(snapshot.map((trait) => trait.name))) add(traits, name, record.floor)
         }

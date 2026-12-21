@@ -2,6 +2,7 @@ import { a08 } from "../Heroes/AdventureA08"
 import { a09 } from "../Heroes/AdventureA09"
 import { a10 } from "../Heroes/AdventureA10"
 import type { Pilot } from "../AdventureTypes"
+import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 
 /** Short style of each hero, shown next to the attack range. */
 export const heroStyles: Record<string, string> = { ...a08, ...a09, ...a10, maximus: "Defesa", laherce: "Arco", megumin: "Magia" }
@@ -35,7 +36,7 @@ export type HeroFilter = { query: string; style: HeroStyleFilter; trait: string 
 export const noFilter: HeroFilter = { query: "", style: "all", trait: "" }
 
 export function heroDisplayName(id: string) {
-    return id ? id[0].toUpperCase() + id.slice(1) : id
+    return characterDisplayName(id)
 }
 
 export function heroRange(baseAttackRange: number): HeroRange {

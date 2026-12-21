@@ -7,7 +7,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Redbuff extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "redbuff",
-        name: "Red Buff",
+        name: "Crimson Brand",
         descriptionLines: [
             "+15% AS",
             "+10% max health",

@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Shojin extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "shojin",
-        name: "Shojin's Spear",
+        name: "Spirit Spear",
         descriptionLines: ["+15% AD", "+5 mana /attack"],
     }
 

@@ -35,13 +35,13 @@ export class Ragnaros extends Character {
     }
 
     static override describeAbility(sheet: CharacterSheet): string {
-        return `Ragnaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.
+        return `Magmaros é um colosso flamejante de lava viva, moldado para segurar a linha de frente e punir quem ousa atacá-lo.
 
-Passiva: ao receber dano em combate, Ragnaros cospe lava em um cone na direção do atacante, causando [error.main:${Math.round(
+Passiva: ao receber dano em combate, Magmaros cospe lava em um cone na direção do atacante, causando [error.main:${Math.round(
             calculateRagnarosLavaRetaliationDamage(sheet.abilityPower)
         )} (80% AP)] de dano de fogo aos inimigos atingidos. Esse efeito tem [primary.main:2 segundos] de recarga.
 
-Cada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Ragnaros conjura.`
+Cada erupção conta como uma conjuração contra o atacante, ativando Incendiary e outros efeitos que disparam quando Magmaros conjura.`
     }
 
     override takeDamage(...args: Parameters<Creature["takeDamage"]>) {

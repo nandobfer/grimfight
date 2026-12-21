@@ -115,7 +115,7 @@ async function fightGuards(t, pages) {
 }
 test("andar materializado sobrevive ao fechamento e retomada", async (t) => {
     const name = guards ? "guardas" : coop ? "dupla" : "solo"
-    const pages = await party(t, name, coop, guards ? "Megumin" : "Maximus"),
+    const pages = await party(t, name, coop, guards ? "Megamin" : "Maximus"),
         [p, q] = pages
     const key = "grimfight:adventure:expedition:preview:expedition"
     const saved = () => p.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)

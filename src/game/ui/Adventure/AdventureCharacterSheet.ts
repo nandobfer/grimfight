@@ -13,6 +13,7 @@ import { adventureSheet } from '../../systems/Adventure/AdventureCharacterPresen
 import { economy } from "../../systems/Adventure/Economy/AdventureEconomyBalance"
 import { CharacterRegistry } from "../../creature/CharacterRegistry"
 import { EventBus } from "../../tools/EventBus"
+import { characterDisplayName } from "../../creature/CharacterDisplayName"
 
 const colors: Record<string, string> = { "info.main": "#76c9ff", "success.main": "#8ce8af", "primary.main": gold, "error.main": "#ff9385" }
 const explanations: Record<string, string> = {
@@ -280,7 +281,7 @@ export class AdventureCharacterSheet extends AdventurePanel {
         ).find((c) => c.name === offer)?.reasons
         const lines = [
             `[primary.main:${s.abilityName}] · ${def.ctor.describeAbility(s)}`,
-            reasons?.map((t) => `${t.name} com ${t.heroes.join(" e ")}`).join(" · "),
+            reasons?.map((t) => `${t.name} com ${t.heroes.map(characterDisplayName).join(" e ")}`).join(" · "),
         ]
         if (rows.some((a) => a.name === offer)) lines.push("Cópias não aumentam a contagem de sinergias.")
         for (const name of new Set([...party.traits, ...after].map((t) => t.name))) {

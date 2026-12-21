@@ -38,7 +38,7 @@ test("contadores, baú, zoom, cancelamento e reinício da cena", async (t) => {
         await zone(p, "bag:0").hover()
         await p.mouse.down()
         await zone(p, "bag:1").hover()
-        await wait(p, () => s.inventoryHud.dragging && s.inventoryHud.hint.includes("Rabadon"))
+        await wait(p, () => s.inventoryHud.dragging && s.inventoryHud.hint.includes("Archmage"))
     }
     await gesture()
     await p.evaluate(() => {

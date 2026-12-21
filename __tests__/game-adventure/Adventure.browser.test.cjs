@@ -143,7 +143,7 @@ function observe() {
     })
 }
 
-for (const name of ["Maximus", "Laherce", "Megumin"])
+for (const name of ["Maximus", "Laherce", "Megamin"])
     test(name, async (t) => {
         const browser = await chromium.launch({ args: [process.env.WEBGL ? "--enable-unsafe-swiftshader" : "--disable-webgl"] })
         const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
@@ -279,7 +279,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         if (name !== "Laherce") await wait(() => log.some((e) => e.event === "fx" && e.frame >= 3))
         await shot("skill")
         if (name === "Laherce") await wait(() => window.volleyHit)
-        else if (name === "Megumin") await wait(() => log.some((e) => e.event === "contact"))
+        else if (name === "Megamin") await wait(() => log.some((e) => e.event === "contact"))
         const events = await p.evaluate(() => log)
         if (dir) fs.writeFileSync(`${dir}/${name}.json`, JSON.stringify(events, null, 2))
         for (const { projectile: q, victim: v } of events.filter((e) => e.event === "contact")) {
@@ -408,7 +408,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
         } else {
             await p.evaluate(observe)
             await p.evaluate(()=>{h.teleportTo(...center);s.view=undefined})
-            if (name === 'Megumin') {
+            if (name === 'Megamin') {
                 await p.evaluate(() => {
                     h.attackLocked = true
                     foes[0].teleportTo(h.x + 150, h.y)
@@ -482,7 +482,7 @@ for (const name of ["Maximus", "Laherce", "Megumin"])
                     }
                     return fx
                 }
-            }, name === 'Megumin')
+            }, name === 'Megamin')
             await wait(() => window.wallImpact)
             const impact = await p.evaluate(() => wallImpact)
             t.diagnostic(JSON.stringify(impact))

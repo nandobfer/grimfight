@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Nashor extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "nashor",
-        name: "Nashor's Tooth",
+        name: "Wyrm's Tooth",
         descriptionLines: ["+15% AS", "+20% AP", "Passive: Deals 15% of AP when attacking."],
     }
 

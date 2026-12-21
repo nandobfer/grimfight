@@ -12,7 +12,7 @@ export const STERAK_SHIELD_RATIO = 0.4
 export class Sterak extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "sterak",
-        name: "Sterak's Gauge",
+        name: "Last Stand Gauntlet",
         descriptionLines: [
             "+20% AD",
             "+20% max health",

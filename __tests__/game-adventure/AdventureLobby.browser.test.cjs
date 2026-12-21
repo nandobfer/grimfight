@@ -41,7 +41,7 @@ test("packaged lobby: real clip, shared settings, readiness and late rejection",
     const hash = "#aventura=" + (await a.getByTestId("room").innerText())
     const b = await open(firefox, hash, 1920, 1080)
     await b.waitForFunction(() => document.body.innerText.includes("J2"))
-    await click(b, /Megumin/i)
+    await click(b, /Megamin/i)
     await click(b, /Estou pronto/i)
     await a.waitForFunction(() => document.body.innerText.includes("Pronto"))
     await click(a, "Pequena")

@@ -9,7 +9,7 @@ for (const [name, size, hero] of perf
     ? [["perf", "Grande", "Laherce"]]
     : [
           ["exploracao", "Média", "Laherce"],
-          ["grande", "Grande", "Megumin"],
+          ["grande", "Grande", "Megamin"],
           ["patrulha", "Pequena", "Maximus"],
       ])
     test(name, async (t) => {

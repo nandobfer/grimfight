@@ -3,6 +3,7 @@ import { damageMeterType } from '../../tools/RecountLedger'
 import { DamageType, showDamageText } from "../../ui/DamageNumbers"
 import { RNG } from "../../tools/RNG"
 import { calculateRageFromDamageTaken } from "../CreatureResources"
+import { minionSourceName } from "../CharacterDisplayName"
 import type { Creature, DamageEvents } from "../Creature"
 import { type DamageOrigin, grantedShield, healedHealth, resolveIncomingDamage } from "./CreatureDamage"
 
@@ -146,7 +147,7 @@ export class CreatureCombat {
         try {
             showDamageText(scene, owner.x, owner.y, Math.round(finalDamage), { crit, type, ...(owner.control && {source:owner}) })
             if (finalDamage > 0 && (attacker.team === scene.playerTeam || attacker.team === scene.playerTeam.minions)) {
-                const sourceName = attacker.team === scene.playerTeam.minions ? `${attacker.name.replace("_", " ")}: ${source}` : source
+                const sourceName = attacker.team === scene.playerTeam.minions ? minionSourceName(attacker.name, source) : source
                 scene.playerTeam.damageChart.plotDamage(attacker.master || attacker, finalDamage, type, sourceName)
             }
         } catch (error) {}

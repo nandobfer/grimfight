@@ -14,6 +14,7 @@ import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
 import type { Creature } from "../creature/Creature"
 import { EventBus } from "../tools/EventBus"
+import { characterDisplayName } from "../creature/CharacterDisplayName"
 import { clearDamagePool } from "../ui/DamageNumbers"
 import { CombatProximity } from "../systems/Movement/CombatProximity"
 import { RunPersistence } from "../systems/Run/RunPersistence"
@@ -567,7 +568,7 @@ export class AdventureScene extends Game {
                     .filter((p) => this.session?.lobby.find(p.encounter.playerId))
                     .map(
                         (p) =>
-                            `${p.pilot}: ${!p.unit.active ? "morto" : !this.session?.lobby.find(p.encounter.playerId)?.online ? "desconectado" : Math.ceil(p.unit.health) + " HP"}`,
+                            `${characterDisplayName(p.pilot)}: ${!p.unit.active ? "morto" : !this.session?.lobby.find(p.encounter.playerId)?.online ? "desconectado" : Math.ceil(p.unit.health) + " HP"}`,
                     )
                     .join(" · "),
             notice: this.session?.deadline
@@ -577,7 +578,7 @@ export class AdventureScene extends Game {
                   : this.session?.suspended
                     ? "Aventura suspensa pelo anfitrião"
                     : this.focus !== u
-                      ? `Observando ${this.focus.name}`
+                      ? `Observando ${characterDisplayName(this.focus.name)}`
                       : "",
             hero: this.pilot,
             hp: Math.max(0, Math.ceil(u.health)),

@@ -18,7 +18,10 @@ import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { TitanicHydra } from "../../src/game/systems/Items/artifact/TitanicHydra"
 import { TitanicHydraCone } from "../../src/game/systems/Items/TitanicHydraCone"
 import { createCombatArena } from "../support/combatArena"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 void Game
+// The damage source the Recount shows is the item's current display name.
+const hydraName = ItemRegistry.describe("titanichydra").name
 
 function setup() {
     const arena = createCombatArena({ state: "idle" })
@@ -77,7 +80,7 @@ describe("Titanic Hydra", () => {
         const proc = vi.spyOn(victim, "takeDamage").mockImplementation((...args) => {
             const before = victim.health
             const result = takeDamage(...args)
-            if (args[5] === "Titanic Hydra") primaryLosses.push(before - victim.health)
+            if (args[5] === hydraName) primaryLosses.push(before - victim.health)
             return result
         })
         const events = vi.fn()
@@ -95,7 +98,7 @@ describe("Titanic Hydra", () => {
         resolveProjectiles()
         const bonus = holder.maxHealth * 0.03
         expect(proc).toHaveBeenCalledTimes(2)
-        expect(proc).toHaveBeenLastCalledWith(bonus, holder, "normal", false, false, "Titanic Hydra")
+        expect(proc).toHaveBeenLastCalledWith(bonus, holder, "normal", false, false, hydraName)
         expect(primaryLosses).toHaveLength(1)
         expect(primaryLosses[0]).toBeCloseTo(bonus)
         expect(roll).toHaveBeenCalledTimes(4)
@@ -155,7 +158,7 @@ describe("Titanic Hydra", () => {
         roll.mockReturnValue({ value: 21, crit: true })
         holder.onHit(victim)
         expect(roll).toHaveBeenCalledWith(holder.maxHealth * 0.03)
-        expect(hit).toHaveBeenCalledWith(21, holder, "normal", true, false, "Titanic Hydra")
+        expect(hit).toHaveBeenCalledWith(21, holder, "normal", true, false, hydraName)
     })
 
     it("renews stats and listeners across resets, re-equipping, transfer and destruction", () => {

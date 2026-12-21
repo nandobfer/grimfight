@@ -3,7 +3,7 @@
 ## Features
 
 ### Contabilização síncrona
-`DamageChart` (`src/game/tools/DamageChart.ts`) é o ponto de entrada do jogo: `Creature.takeDamage`, `heal` e `gainShield` chamam `plotDamage`/`plotHealing` para unidades do jogador e seus minions (o dano de minion é atribuído ao mestre, com o nome do minion na fonte). A soma é feita na hora por `RecountLedger` (`src/game/tools/RecountLedger.ts`, sem Phaser): totais por unidade e por fonte, `total` sempre igual à soma das partes, e um contador de revisão por mudança. Plotar não cria arrays, snapshots nem eventos.
+`DamageChart` (`src/game/tools/DamageChart.ts`) é o ponto de entrada do jogo: `Creature.takeDamage`, `heal` e `gainShield` chamam `plotDamage`/`plotHealing` para unidades do jogador e seus minions (o dano de minion é atribuído ao mestre, com o nome do minion na fonte, montado por `minionSourceName`: um personagem renomeado, como o clone da Titi, usa o nome exibido; os demais minions usam a chave com `_` trocado por espaço). A soma é feita na hora por `RecountLedger` (`src/game/tools/RecountLedger.ts`, sem Phaser): totais por unidade e por fonte, `total` sempre igual à soma das partes, e um contador de revisão por mudança. Plotar não cria arrays, snapshots nem eventos.
 
 O ledger gera, sob demanda, um snapshot imutável (`RecountSnapshot`) com uma cópia de id, nome e nível da unidade. Linhas que não mudaram desde o snapshot anterior mantêm a mesma referência, o que permite memoização rasa na UI.
 
