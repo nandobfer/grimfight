@@ -145,6 +145,9 @@ it("prioritizes alignment, keeps eligible targets within margin and breaks ties 
     expect(selectTarget([{ ...a, x: a.x + 0.001 }], boundary)).toBeUndefined()
     expect(selectTarget([b, a], aim)).toBe(a)
     expect(selectTarget([b, a], aim, b)).toBe(b)
+    expect(selectTarget([b], aim, undefined, [a])).toBe(a)
+    expect(selectTarget([a], aim, b, [b])).toBe(b)
+    expect(selectTarget([{ ...a, id: 'z' }], aim, undefined, [a])).toBe(a)
     expect(selectTarget([{ ...a, id: "z" }, a], aim)).toBe(a)
     expect(selectTarget([{ ...b, x: 25, y: 35 }, a], aim)).toBe(a)
     for (const invalid of [{ health: 0 }, { visible: false }, { active: false }, { canBeTargeted: false }, { x: 91 }, { y: 80 }]) {
@@ -172,6 +175,9 @@ it("automatic choice ignores the aim, keeps the current target while reachable a
     expect(nearestTarget([{ ...a, x: a.x + 0.001 }], boundary)).toBeUndefined()
     expect(nearestTarget([a, b], aim)).toBe(b)
     expect(nearestTarget([b, a], aim, a)).toBe(a)
+    expect(nearestTarget([a], aim, undefined, [b])).toBe(b)
+    expect(nearestTarget([b], aim, a, [a])).toBe(a)
+    expect(nearestTarget([{ ...a, id: 'z' }], aim, undefined, [a])).toBe(a)
     expect(nearestTarget([a, b], { ...aim, command: { ...command, aimX: -1 } })).toBe(b)
     expect(nearestTarget([{ ...a, id: "z", x: 50 }, { ...a, x: 50 }], aim)?.id).toBe("a")
     for (const invalid of [{ health: 0 }, { visible: false }, { active: false }, { canBeTargeted: false }, { x: 91 }, { y: 140 }]) {
