@@ -137,9 +137,12 @@ describe("fixed-corner HUD", () => {
                 expect(r.x + r.width).toBeLessThanOrEqual(l.chest.x)
                 expect(clear(r, l.hero)).toBe(true)
                 expect(clear(r, pill)).toBe(true)
+                // The minimap's tap zone is drawn later; the list and its × must not share its area.
+                expect(clear(r, l.map), JSON.stringify({ w, h, count, r, map: l.map })).toBe(true)
                 if (battle) expect(clear(r, l.boss)).toBe(true)
             }
     })
+
 
     it.each(matrix)("keeps resource numbers readable at %i × %i", (w, h) => {
         const l = hudLayout(w, h, true)

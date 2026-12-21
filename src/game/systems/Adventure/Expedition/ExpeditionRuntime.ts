@@ -29,6 +29,8 @@ export type ExpeditionView = {
     ready?: string[]
     names?: string[]
     warning: string
+    // Counts warning publications, so the same text after a new failed attempt shows again.
+    warned?: number
     hp: number
     max: number
     rage: boolean
@@ -90,7 +92,15 @@ export class ExpeditionRuntime {
     private readonly markers
     private shrines = new Map<Interactive, Participant>()
     private channels = new Map<Participant, Channel>()
-    private warning = ""
+    private text = ""
+    private warned = 0
+    private get warning() {
+        return this.text
+    }
+    private set warning(text: string) {
+        this.text = text
+        if (text) this.warned++
+    }
     private last = ""
     private next = 0
     private disposed = false
@@ -532,6 +542,7 @@ export class ExpeditionRuntime {
             ready: f.vote?.ready.slice(),
             names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot),
             warning: this.saveError||this.warning,
+            warned: this.warned,
             hp: Math.ceil(this.king.health),
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,

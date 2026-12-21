@@ -120,6 +120,32 @@ test("HUD de combate com grupo completo e muitos traits em todos os formatos", a
         await zone(p, "traits-next").tap()
         await shot(p, "combat-traits-page-2-390-844")
     }
+    // The list and its controls stay off the minimap, so × closes the list without opening the map.
+    const apart = await p.evaluate(() => {
+        const { zones } = s.adventureHud.panel
+        const map = zones.find((z) => z.name === "map")
+        const hits = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+        return zones.filter((z) => z.name.startsWith("traits-") && map && hits(z, map)).map((z) => z.name)
+    })
+    assert.deepEqual(apart, [])
     await zone(p, "traits-close").tap()
     await wait(p, () => !s.adventureHud.zones.some((z) => z.name === "traits-panel"))
+    assert.equal(await p.evaluate(() => s.minimap.expanded), false)
+    assert.equal(await p.evaluate(() => s.adventureHud.layer), "world")
+    // The XP gain alert shows in the message area, away from the hero and the five party cards.
+    await p.evaluate(() => s.events.emit("experience-gained", 25, 3))
+    await wait(p, () => s.adventureHud.panel.texts.some((t) => t.visible && t.text.startsWith("+25 XP")))
+    const gain = await p.evaluate(() => {
+        const { zones, texts } = s.adventureHud.panel
+        const label = texts.find((t) => t.visible && t.text.startsWith("+25 XP"))
+        const b = { x: label.x - label.displayWidth / 2, y: label.y - label.displayHeight / 2, width: label.displayWidth, height: label.displayHeight }
+        const hits = (a) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+        const covered = zones.filter((z) => /^(hero|boss|traits|map|floor|lives|gold|menu|party:)/.test(z.name) && hits(z)).map((z) => z.name)
+        const crossed = texts.filter((t) => t !== label && t.visible && hits({ x: t.x - (t.originX ?? 0) * t.displayWidth, y: t.y - (t.originY ?? 0) * t.displayHeight, width: t.displayWidth, height: t.displayHeight })).map((t) => t.text)
+        return { cards: zones.filter((z) => z.name.startsWith("party:")).length, covered, crossed }
+    })
+    assert.equal(gain.cards, 5, JSON.stringify(gain))
+    assert.deepEqual(gain.covered, [], JSON.stringify(gain))
+    assert.deepEqual(gain.crossed, [], JSON.stringify(gain))
+    await shot(p, "combat-xp-gain-390-844")
 })

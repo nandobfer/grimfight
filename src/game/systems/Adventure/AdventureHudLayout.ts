@@ -161,13 +161,19 @@ export function traitLayout({ s, hero }: HudLayout, next: number) {
 }
 
 // The expanded list opens below the pill, or over the party when the space below is short.
-export function traitPanel({ s, hero, chest, move }: HudLayout, pill: Rect) {
-    const width = Math.min(traitList.width * s, chest.x - gap * s - pill.x)
+// It stays left of the bag and the minimap, so its controls never fall on the map's tap zone.
+export function traitPanel({ s, hero, chest, map, move }: HudLayout, pill: Rect) {
+    const width = Math.min(traitList.width * s, Math.min(chest.x, map.x) - gap * s - pill.x)
     const belowTop = bottom(pill) + 4 * s
     const below = rect(pill.x, belowTop, width, move.y - 4 * s - belowTop)
     const aboveTop = bottom(hero) + 4 * s
     const above = rect(pill.x, aboveTop, width, pill.y - 4 * s - aboveTop)
     return below.height >= traitList.min * s || below.height >= above.height ? below : above
+}
+
+// Text area inside the expanded list, leaving room for the title and, with several pages, the pager.
+export function traitListArea(panel: Rect, s: number, pager: boolean) {
+    return rect(panel.x + 8 * s, panel.y + 26 * s, panel.width - 16 * s, panel.height - (pager ? 50 : 32) * s)
 }
 
 export function mapFit(w: number, h: number, width: number, height: number) {

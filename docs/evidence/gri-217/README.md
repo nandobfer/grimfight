@@ -20,7 +20,8 @@ Referência anterior: [GRI-212](../gri-212/README.md). O HUD agora tem o mesmo d
 
 O chefe aparece só com o nome e uma barra fina, com a marca da fase 2 no meio. A cor da barra muda com a fase. Durante a luta não aparecem números, "Fase", "Dano do chefe" nem o nome do golpe. Em 320 px de largura (D1), a barra fica na faixa livre à direita do herói. Nos demais formatos, fica centralizada abaixo dos contadores.
 
-- **Lista aberta:** a [primeira página](combat-traits-open-390-844.png) mostra a lista em opacidade total sobre o grupo esmaecido. A [segunda página](combat-traits-page-2-390-844.png) aparece pela paginação ‹ ›.
+- **Lista aberta:** a [primeira página](combat-traits-open-390-844.png) mostra a lista em opacidade total sobre o grupo esmaecido. A [segunda página](combat-traits-page-2-390-844.png) aparece pela paginação ‹ ›. A lista fica à esquerda do minimapa: o teste confirma que nenhum controle dela cruza a zona do mapa e que o × fecha a lista sem expandir o mapa. Um efeito maior que a página continua na seguinte com "(cont.)"; `AdventureHudTraitList.test.ts` confere o texto inteiro de cada trait ativo do grupo acima em 320 × 310 a 447.
+- **Ganho de XP:** em [combat-xp-gain-390-844](combat-xp-gain-390-844.png), o aviso aparece na área de mensagens com os cinco aliados no grupo; o teste confirma que ele não cruza herói, cards, contadores, pílula, mapa nem outro texto.
 - **Piscar:** na [captura do piscar](trait-blink-390-844.png), um companheiro sai e volta, o trait sobe de estágio e a pílula acende por instantes.
 - **Gravação:** [touch-hud-combat.webm](touch-hud-combat.webm) mostra a sequência inteira numa janela fixa. Confira a resolução original nos PNGs.
 - **Aliado caído:** em [fallen-390-844](fallen-390-844.png), o terceiro card tem o retrato em cinza e nenhum texto de estado. O cinza vem de uma textura derivada, que também funciona no renderizador Canvas.

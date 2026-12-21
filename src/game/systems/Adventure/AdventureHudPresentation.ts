@@ -38,25 +38,41 @@ export function wrap(text: string, columns: number) {
 export const glyph = 0.58
 export const traitRow = { title: 1.5, line: 1.3, gap: 0.5 }
 
-export type TraitEntry = { trait: TraitRow; lines: string[]; y: number; height: number }
-// Splits the active traits into pages that never exceed the available height.
+export type TraitEntry = { trait: TraitRow; lines: string[]; y: number; height: number; continued: boolean }
+// Splits the active traits into pages that never exceed the available height. A trait that fits a page
+// moves whole to the next one; an effect taller than a page continues on the following pages.
 export function traitPages(traits: readonly TraitRow[], width: number, height: number, font: number) {
     const columns = Math.max(8, Math.floor(width / (font * glyph)))
+    const title = traitRow.title * font,
+        line = traitRow.line * font,
+        fresh = Math.max(1, Math.floor((height - title) / line))
     const pages: TraitEntry[][] = []
     let page: TraitEntry[] = [],
         y = 0
+    const turn = () => {
+        pages.push(page)
+        page = []
+        y = 0
+    }
     for (const trait of activeTraits(traits)) {
-        const lines = wrap(trait.effect, columns)
-        const room = Math.max(0, Math.floor((height - traitRow.title * font) / (traitRow.line * font)))
-        const shown = lines.slice(0, Math.max(1, room))
-        const size = (traitRow.title + shown.length * traitRow.line) * font
-        if (page.length && y + size > height) {
-            pages.push(page)
-            page = []
-            y = 0
+        let lines = wrap(trait.effect, columns),
+            continued = false
+        if (page.length && lines.length <= fresh && y + title + lines.length * line > height) turn()
+        for (;;) {
+            let room = Math.floor((height - y - title) / line)
+            if (room < 1 && page.length) {
+                turn()
+                room = fresh
+            }
+            const shown = lines.slice(0, Math.max(1, room))
+            lines = lines.slice(shown.length)
+            const size = title + shown.length * line
+            page.push({ trait, lines: shown, y, height: size, continued })
+            y += size + traitRow.gap * font
+            if (!lines.length) break
+            continued = true
+            turn()
         }
-        page.push({ trait, lines: shown, y, height: size })
-        y += size + traitRow.gap * font
     }
     if (page.length) pages.push(page)
     return pages
@@ -80,21 +96,25 @@ export function blinkAlpha(remaining: number) {
 }
 
 // Decides whether a HUD message is visible: persistent messages stay, warnings fade once.
+// A publication id tells a repeated warning (the same text after a new failed attempt) from a redraw.
 export class MessageFade {
     private text = ""
+    private id?: number
     private until = 0
-    show(text: string, persistent: boolean, now: number) {
+    show(text: string, persistent: boolean, now: number, id?: number) {
         if (!text) {
             this.text = ""
             return false
         }
         if (persistent) {
             this.text = text
+            this.id = id
             this.until = Infinity
             return true
         }
-        if (text !== this.text) {
+        if (text !== this.text || id !== this.id) {
             this.text = text
+            this.id = id
             this.until = now + messageDuration
         }
         return now < this.until

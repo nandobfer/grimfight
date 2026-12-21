@@ -21,23 +21,42 @@ describe("trait list", () => {
     const long = "Aliados deste trait recebem um bônus bastante longo de atributos que precisa quebrar em várias linhas dentro do painel compacto"
     const twelve = Array.from({ length: 12 }, (_, i) => trait("Trait" + i, 2 + (i % 3), 1 + (i % 2), i % 2 ? long : "Curto", 4))
 
-    it("splits active traits into pages that never overflow and lists each one exactly once", () => {
+    it("splits active traits into pages that never overflow and keeps every effect whole", () => {
         const font = 10
         for (const [width, height] of [
+            [150, 60],
             [150, 120],
             [222, 240],
             [260, 400],
         ]) {
             const pages = traitPages(twelve, width, height, font)
-            const names = pages.flatMap((page) => page.map((e) => e.trait.name))
-            expect(names).toEqual(activeTraits(twelve).map((t) => t.name))
-            for (const page of pages)
+            const entries = pages.flat()
+            // Traits keep their order; a long effect may continue on the next page.
+            expect([...new Set(entries.map((e) => e.trait.name))]).toEqual(activeTraits(twelve).map((t) => t.name))
+            for (const t of activeTraits(twelve)) {
+                const parts = entries.filter((e) => e.trait === t)
+                expect(parts.map((e) => e.lines.join(" ")).join(" ")).toBe(t.effect)
+                expect(parts.map((e) => e.continued)).toEqual(parts.map((_, i) => i > 0))
+            }
+            for (const page of pages) {
+                expect(new Set(page.map((e) => e.trait.name)).size).toBe(page.length)
                 for (const entry of page) {
                     expect(entry.y + entry.height).toBeLessThanOrEqual(height)
                     expect(entry.height).toBe((traitRow.title + entry.lines.length * traitRow.line) * font)
                     for (const line of entry.lines) expect(line.length * font * 0.58).toBeLessThanOrEqual(width + font)
                 }
+            }
         }
+    })
+
+    it("moves a trait that fits a page whole instead of splitting it", () => {
+        const font = 10,
+            three = "um dois tres quatro cinco seis sete oito nove dez onze doze treze"
+        const list = [trait("A", 2, 1, three), trait("B", 2, 1, three)]
+        const lines = wrap(three, Math.floor(100 / (font * 0.58))).length
+        const height = (traitRow.title + lines * traitRow.line) * font + (traitRow.title + traitRow.line) * font + traitRow.gap * font
+        const pages = traitPages(list, 100, height, font)
+        expect(pages.map((page) => page.map((e) => [e.trait.name, e.continued]))).toEqual([[["A", false]], [["B", false]]])
     })
 
     it("ignores inactive traits and summarises the active ones", () => {
@@ -91,6 +110,20 @@ describe("messages", () => {
         expect(fade.show("Entrada bloqueada", false, 50000)).toBe(true)
         expect(fade.show("", false, 50001)).toBe(false)
         expect(fade.show("Entrada bloqueada", false, 50002)).toBe(true)
+    })
+
+    it("shows a repeated warning again when a new attempt publishes it, but not on redraws", () => {
+        const fade = new MessageFade(),
+            text = "Reanime os aliados ou aguarde a reconexão."
+        expect(fade.show(text, false, 0, 1)).toBe(true)
+        expect(fade.show(text, false, messageDuration, 1)).toBe(false)
+        // Redraws with the same publication keep it hidden.
+        expect(fade.show(text, false, messageDuration * 2, 1)).toBe(false)
+        // The next failed attempt publishes it again with a new id and a fresh duration.
+        expect(fade.show(text, false, messageDuration * 3, 2)).toBe(true)
+        expect(fade.expiry(messageDuration * 3)).toBe(messageDuration * 4)
+        expect(fade.show(text, false, messageDuration * 4 - 1, 2)).toBe(true)
+        expect(fade.show(text, false, messageDuration * 4, 2)).toBe(false)
     })
 })
 

@@ -16,6 +16,7 @@ import {
     resourceRow,
     secondaryAlpha,
     traitLayout,
+    traitListArea,
     traitPanel,
     victoryLayout,
 } from "../../systems/Adventure/AdventureHudLayout"
@@ -239,6 +240,7 @@ export class AdventureHud {
         this.gained += amount
         this.attained = level || this.attained
         this.until = this.scene.time.now + 1350
+        this.draw()
     }
     private anchor = () => {
         const now = this.scene.time.now
@@ -337,6 +339,7 @@ export class AdventureHud {
             this.shade.fillStyle(0x090611, modal ? 0.78 : 0.68).fillRect(0, 0, w, h)
             p.zone(modal ? "block" : "map-surface", rect(0, 0, w, h))
         }
+        let hud = false
         if (this.confirm || v.phase !== "playing") this.menu(v)
         else if (this.character) p.character(m, v, l.modal, () => this.key("KeyC"),()=>this.inventory.economy.submit({op:'use',id:'stance',other:m.focus||undefined}))
         else if (d?.panel === "recruit") p.recruit(m, v, l.modal, toggle)
@@ -360,6 +363,7 @@ export class AdventureHud {
             p.button("Cancelar", "Cancelar", rect(w / 2 + 6, y + 88, width / 2 - 18, 40), () => act("cancel"))
         } else if (this.map.expanded) p.button("close-map", "Mapa · M / Tab    ×", rect(w / 2 - 85, 9, 170, 36), () => this.key("KeyM"))
         else if (d) {
+            hud = true
             this.status(v)
             if (!d.panel && !v.notice) {
                 p.zone("map", l.map, () => this.key("KeyM"))
@@ -379,7 +383,7 @@ export class AdventureHud {
             (e?.progress !== undefined ? `Reanimando · ${e.progress}%` : e?.warning) ||
             (d?.panel === "recruit" ? d.message : "")
         const now = this.scene.time.now
-        const msg = this.fade.show(published ?? "", persistent, now) ? published : ""
+        const msg = this.fade.show(published ?? "", persistent, now, published === e?.warning ? e?.warned : undefined) ? published : ""
         this.messageUntil = this.fade.expiry(now)
         if (msg && v.phase === "playing") {
             if (victory) this.inventory.dismissVictoryReward(msg)
@@ -403,12 +407,22 @@ export class AdventureHud {
                 }
             }
         }
+        // The XP gain is a brief alert in the message area, stacked above a visible message,
+        // so it never covers the hero or the party cards.
+        let gain: Rect | undefined
+        if (this.gained && hud) {
+            const label = p.label(`+${this.gained} XP` + (this.attained ? ` · Nível ${this.attained}!` : ""), w / 2, 0, Math.round(11 * l.s), gold, w - 24, true, 2)
+                .setBackgroundColor("rgba(24, 14, 34, 0.85)")
+            label.y = message ? message.y - 4 - label.displayHeight / 2 : victory?.y ?? h - 82
+            gain = rect(label.x - label.displayWidth / 2, label.y - label.displayHeight / 2, label.displayWidth, label.displayHeight)
+        }
         const target = v.actionTarget
         if (world && this.touch && target?.verb) {
             const obstacles: Rect[] = [...p.zones, ...this.inventory.zones]
             const move = this.input.touch.bounds('move')
             if (move) obstacles.push(rect(move.left, move.top, move.width, move.height))
             if (message) obstacles.push(message)
+            if (gain) obstacles.push(gain)
             const feedback = this.inventory.messageBounds
             if (feedback) obstacles.push(feedback)
             const radius = l.aim.width/2
@@ -495,9 +509,6 @@ export class AdventureHud {
             meter(p, parts.xp, xp, requirement(level), 0, 0xe5b552)
             zone.hint += ` · XP ${xp}/${requirement(level)}`
         }
-        if (this.gained)
-            p.label(`+${this.gained} XP` + (this.attained ? ` · Nível ${this.attained}!` : ""), r.x + r.width / 2, r.y + r.height + 8 * s, Math.round(11 * s), gold, r.width, true, 2)
-                .setBackgroundColor("rgba(24, 14, 34, 0.85)")
     }
     private boss(v: AdventureView) {
         const e = v.expedition!,
@@ -560,17 +571,16 @@ export class AdventureHud {
             this.traitsOpen = false
             this.draw()
         })
-        const area = (pager: boolean) => rect(r.x + 8 * s, r.y + 26 * s, r.width - 16 * s, r.height - (pager ? 50 : 32) * s)
-        let box = area(false),
+        let box = traitListArea(r, s, false),
             pages = traitPages(list, box.width, box.height, font)
-        if (pages.length > 1) pages = traitPages(list, (box = area(true)).width, box.height, font)
+        if (pages.length > 1) pages = traitPages(list, (box = traitListArea(r, s, true)).width, box.height, font)
         if (!active.length) p.label("Nenhum trait ativo", box.x, box.y + font, font, muted, box.width)
         const page = (this.traitPage = Math.min(this.traitPage, Math.max(0, pages.length - 1)))
         for (const entry of pages[page] ?? []) {
             const y = box.y + entry.y,
                 t = entry.trait
             p.zone("trait:" + t.name, rect(box.x, y, box.width, entry.height))
-            p.label(`${t.name} · ${traitCount(t)}`, box.x, y + (traitRow.title * font) / 2, Math.round(11 * s), gold, box.width)
+            p.label(`${t.name} · ${traitCount(t)}` + (entry.continued ? " (cont.)" : ""), box.x, y + (traitRow.title * font) / 2, Math.round(11 * s), gold, box.width)
             entry.lines.forEach((line, i) =>
                 p.label(line, box.x, y + (traitRow.title + traitRow.line * (i + 0.5)) * font, font, cream, box.width),
             )
