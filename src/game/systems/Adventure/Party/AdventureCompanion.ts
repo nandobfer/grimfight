@@ -130,11 +130,14 @@ export class AdventureCompanion extends AdventureCombat {
         if (enemy && this.eligible(enemy)) {
             this.state = "Combatendo"
             const stop = approachDistance(range, heroRange(u.baseAttackRange) === "melee", training.approach)
-            const hold = settled(distance(u, enemy), range, stop, this.settledOn === enemy) || u.rooted || u.moveLocked
-            this.settledOn = hold ? enemy : undefined
+            // Arrival is recorded only by reaching the stop point; a movement lock just pauses the approach.
+            const arrived = settled(distance(u, enemy), range, stop, this.settledOn === enemy)
+            const hold = arrived || u.rooted || u.moveLocked
+            this.settledOn = arrived ? enemy : undefined
             if (hold || u.casting) u.stopMoving()
             if(u.casting)return
-            u.updateFacingDirection()
+            // A strike in progress while closing keeps the facing it started with.
+            if (hold || !u.attacking) u.updateFacingDirection()
             if(u.name==='dranho'){if(hold)u.withTargetUpdate()}
             else if(u.name!=='saulo')u.startAttack()
             if (hold) return

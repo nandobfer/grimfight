@@ -154,3 +154,17 @@ it.each(["rooted", "moveLocked"] as const)("preso (%s) dentro do alcance ataca p
     expect(actor.vx).toBe(0)
     expect(actor.attacks).toBe(1)
 })
+
+it.each(["rooted", "moveLocked"] as const)("ao fim da trava (%s) com o mesmo alvo no alcance, volta a fechar até a parada", (key) => {
+    const { actor, ai, open, enemy } = corridor()
+    open()
+    const range = actor.calculateAttackRange()
+    actor.x = enemy.x - (gapStops(range).ranged + range) / 2
+    Object.assign(actor, { [key]: true })
+    ai.decide()
+    expect(actor.vx).toBe(0)
+    Object.assign(actor, { [key]: false })
+    actor.scene.combatClock.nowMs += 200
+    ai.decide()
+    expect(actor.vx).toBeGreaterThan(0)
+})

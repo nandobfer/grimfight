@@ -33,6 +33,7 @@ export class AdventureEnemy extends AdventureCombat {
     private within = true
     /** Hero this enemy settled on: it holds position while that hero stays in attack range. */
     private settledOn?: Creature
+    private retreating = false
     private readonly ability: AdventureSpeciesAbility
     /** Saved Nevasca waiting for the actions phase of the resume. */
     private deferred?: Strike
@@ -255,9 +256,10 @@ export class AdventureEnemy extends AdventureCombat {
         if (b.state !== "combat") this.settledOn = undefined
         else {
             const stop = approachDistance(range, range <= tile, training.approach)
-            const hold = settled(d, range, stop, this.settledOn === hero) || u.moveLocked || u.rooted
-            this.settledOn = hold ? hero : undefined
-            closing = !hold
+            // Arrival is recorded only by reaching the stop point; a movement lock just pauses the approach.
+            const arrived = settled(d, range, stop, this.settledOn === hero)
+            this.settledOn = arrived ? hero : undefined
+            closing = !(arrived || u.moveLocked || u.rooted)
         }
         if (u.moveLocked || (u.attacking && !closing)) {
             u.stopMoving()
@@ -274,8 +276,11 @@ export class AdventureEnemy extends AdventureCombat {
             const slot = { x: hero.x + Math.cos(angle) * range * 0.85, y: hero.y + Math.sin(angle) * range * 0.85 }
             if (nav.clear(u, slot, e) && this.clearLine(slot, hero)) goal = slot
         }
+        const wasRetreating = this.retreating
+        this.retreating = false
         if (b.state === "combat" && closing) {
-            u.updateFacingDirection()
+            // A strike in progress while closing keeps the facing it started with.
+            if (!u.attacking) u.updateFacingDirection()
             u.startAttack()
         } else if (b.state === "combat") {
             u.updateFacingDirection()
@@ -293,6 +298,12 @@ export class AdventureEnemy extends AdventureCombat {
                 return
             }
             goal = retreat
+            this.retreating = true
+            // The approach route still points at the hero: drop it before backing away.
+            if (!wasRetreating) {
+                this.next = 0
+                this.waypoint = undefined
+            }
         } else if (b.state === "return") goal = spawn.origin
         else if (b.state === "patrol") {
             if (now < this.rest) return this.stop()
