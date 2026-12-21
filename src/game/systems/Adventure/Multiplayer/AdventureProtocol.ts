@@ -1,7 +1,8 @@
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import { generate, tile, valid } from "../Dungeon/DungeonGenerator"
 import { pilots, type Point } from "../AdventureTypes"
-import { humanLimit } from "../Party/PartyLimits"
+import { capacity, humanLimit } from "../Party/PartyLimits"
+import { companions } from "../Party/AdventureRecruitment"
 import { AdventureLobby, invite, version } from "./AdventureLobby"
 
 export type Packet = { kind: string; data?: unknown; attempt: string; v: string; room: string }
@@ -87,11 +88,20 @@ export function readLobby(input: unknown, attempt: string, id: string) {
             n.slot > humanLimit ||
             !pilots.includes(n.hero) ||
             lobby.occupied(n.slot) ||
-            lobby.taken(n.hero)
+            !lobby.npcCanUse(n.hero, n.slot)
         )
             return
         lobby.npcs.push({ slot: n.slot, hero: n.hero })
     }
+    // Saved companions only exist when resuming, and never beside NPCs of a new adventure.
+    if (
+        !Array.isArray(l.companions) ||
+        l.companions.length >= capacity ||
+        (l.companions.length && (!lobby.expedition || lobby.npcs.length)) ||
+        !l.companions.every((c) => (companions as readonly string[]).includes(c))
+    )
+        return
+    lobby.companions = [...l.companions]
     if (attempt) {
         const actors = l.actors
         if (!Array.isArray(actors) || actors.length > humanLimit || actors[0]?.id !== "host") return

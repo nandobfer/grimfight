@@ -21,6 +21,13 @@ Os lugares livres do lobby podem ser preenchidos por companheiros controlados pe
 
 Pendência: o caso de quatro jogadores de `AdventureCoop.browser.test.cjs` não rodou aqui, porque depende do ambiente cooperativo completo.
 
+### Revisão — rodada 1
+
+- F1: o convidado vê os companheiros salvos no lobby de retomada (`retomada-convidado.png`), pelo resumo `companions` publicado pelo anfitrião. Prova de mutação: sem ler o resumo replicado na visão do lobby, o caso cooperativo de retomada falha; restaurado, passa.
+- F2: na prévia com trait comum, o NPC não pode usar o herói efetivo de um lugar humano, e os NPCs que passam a coincidir são retirados ao ligar a prévia ou quando um convidado entra (Vitest).
+- F3: o teste de navegador confere o nível dos NPCs do lobby no primeiro andar e, após a descida com o herói acima do nível mínimo, confirma que eles ficam um nível abaixo do herói, com os mesmos seriais.
+- Os 6 casos de `AdventureLobbyNpc.browser.test.cjs` passaram, e a regressão de `AdventureLobbyUx`/`AdventureLobby` passou de novo (16 de 17, 1 pulado).
+
 ## Reprodução
 
 ```sh

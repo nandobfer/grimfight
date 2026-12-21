@@ -26,6 +26,12 @@ export function invite(s: string) {
     return /^[A-F0-9]{16}$/.test(key) ? key : undefined
 }
 export type Member = { id: string; slot: number; hero?: Pilot; ready: boolean; online: boolean }
+/** Heroes the shared-trait preview gives each human seat, whatever the player picked. */
+export const sharedHeroes = ["laherce", "vania", "megumin", "maximus"] as const satisfies readonly Pilot[]
+/** The hero a human seat actually fights with: the shared preview replaces the pick by seat. */
+export function seatHero(shared: boolean, m: Pick<Member, "slot" | "hero">): Pilot | undefined {
+    return shared ? sharedHeroes[m.slot - 1] : m.hero
+}
 /** A lobby seat taken by an AI companion. It is always ready and never counts as a human. */
 export type LobbyNpc = { slot: number; hero: Pilot }
 export function commandValid(c: AdventureCommand, id: string, attempt: string) {
@@ -54,6 +60,8 @@ export class AdventureLobby {
     shared = false
     members: Member[] = [{ id: "host", slot: 1, hero: "maximus", ready: true, online: true }]
     npcs: LobbyNpc[] = []
+    /** Heroes of the companions saved in the expedition being resumed, shown read-only to everyone in the lobby. */
+    companions: Pilot[] = []
     config: Config = { theme: "dark-dungeon", size: "medium", seed: 0, floor: 1 }
     seed = ""
     revision = 0
@@ -72,17 +80,29 @@ export class AdventureLobby {
     taken(hero: Pilot, except: { id?: string; slot?: number } = {}) {
         return this.members.some((m) => m.id !== except.id && m.hero === hero) || this.npcs.some((n) => n.slot !== except.slot && n.hero === hero)
     }
+    /** Whether an NPC on `slot` may use the hero: nobody else picked it and no human seat fights with it. */
+    npcCanUse(hero: Pilot, slot: number) {
+        return !this.taken(hero, { slot }) && !this.members.some((m) => seatHero(this.shared, m) === hero)
+    }
+    /** Drops NPCs whose hero a human seat now fights with (a guest took a seat or the shared preview turned on). */
+    reconcileNpcs() {
+        const kept = this.npcs.filter((n) => !this.members.some((m) => seatHero(this.shared, m) === n.hero))
+        const changed = kept.length !== this.npcs.length
+        if (changed) this.npcs = kept
+        return changed
+    }
     add(id: string) {
         if (this.attempt) return messages.started
         const slot = this.freeSlot
         if (!slot || this.find(id)) return messages.full
         this.members.push({ id, slot, ready: false, online: true })
+        this.reconcileNpcs()
     }
     /** Seats an NPC on a free seat or switches the hero of the NPC already there. Saved expeditions keep their own companions. */
     setNpc(slot: number, hero: Pilot) {
         if (this.attempt) return messages.started
         if (this.expedition || !Number.isInteger(slot) || slot < 2 || slot > humanLimit || this.members.some((m) => m.slot === slot)) return messages.full
-        if (!pilots.includes(hero) || this.taken(hero, { slot })) return messages.busy
+        if (!pilots.includes(hero) || !this.npcCanUse(hero, slot)) return messages.busy
         const current = this.npcs.find((n) => n.slot === slot)
         if (current) current.hero = hero
         else this.npcs = [...this.npcs, { slot, hero }].sort((a, b) => a.slot - b.slot)
@@ -98,6 +118,7 @@ export class AdventureLobby {
         this.config = valid(config) ? config : { ...config, seed: 0 }
         this.seed = seed
         this.revision++
+        this.reconcileNpcs()
         for (const m of this.members) m.ready = m.id === "host"
     }
     choose(id: string, hero: Pilot) {

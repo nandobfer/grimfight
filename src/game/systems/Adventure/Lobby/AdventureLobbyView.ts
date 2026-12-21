@@ -1,4 +1,4 @@
-import { messages, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
+import { messages, seatHero, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
 import type { SessionDecision } from "../Multiplayer/AdventureSession"
 import { heroFallen, type Save } from "../Expedition/AdventurePersistence"
 import { entryProgress } from "../Expedition/AdventureExperience"
@@ -24,6 +24,8 @@ export type LobbySnapshot = {
     lobby: {
         members: readonly Member[]
         npcs: readonly LobbyNpc[]
+        /** Saved companions replicated by the host while resuming. */
+        companions?: readonly Pilot[]
         config: Config
         seed: string
         validSeed: boolean
@@ -273,7 +275,11 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
     // One reservation rule for players and NPCs: whoever else holds the hero, a player or another NPC seat.
     const heroState = (hero: Pilot, npcSlot?: number): HeroState => {
         const editing = npcSlot !== undefined
-        const player = role === "joining" ? undefined : lobby.members.find((m) => m.hero === hero && (editing || m.id !== s.id))
+        // An NPC also cannot take the hero a human seat fights with in the shared preview.
+        const player =
+            role === "joining"
+                ? undefined
+                : lobby.members.find((m) => (m.hero === hero || (editing && seatHero(lobby.shared, m) === hero)) && (editing || m.id !== s.id))
         const npc = npcs.find((n) => n.hero === hero && n.slot !== npcSlot)
         const reservedBy = player?.slot ?? npc?.slot
         return {
@@ -298,6 +304,7 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
         notices,
         heroState,
         managesNpcs,
-        savedCompanions: (s.saved?.members ?? []).map((m) => ({ hero: m.name, name: heroDisplayName(m.name) })),
+        // Guests have no checkpoint: the host replicates the saved companions with the lobby.
+        savedCompanions: (s.saved?.members.map((m): Pilot => m.name) ?? lobby.companions ?? []).map((hero) => ({ hero, name: heroDisplayName(hero) })),
     }
 }

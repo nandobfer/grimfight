@@ -44,6 +44,7 @@ export class AdventureSession {
         this.lobby.shared = false
         // The saved companions come back from the checkpoint; NPCs picked for a new adventure do not.
         this.lobby.npcs = []
+        this.lobby.companions = save.members.map((m) => m.name)
         this.choose(save.seats[0].hero)
         if (solo) this.start()
         else this.connect()

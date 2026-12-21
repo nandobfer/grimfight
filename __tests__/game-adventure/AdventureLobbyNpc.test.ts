@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AdventureLobby, messages } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
+import { AdventureLobby, messages, sharedHeroes } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { readLobby } from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
 import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AdventureRoster, validate, type Save } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
 import { lobbyView, type LobbySnapshot } from "../../src/game/systems/Adventure/Lobby/AdventureLobbyView"
 import { candidates, companions, draw, recruitable } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
-import { humanLimit } from "../../src/game/systems/Adventure/Party/PartyLimits"
+import { capacity, humanLimit } from "../../src/game/systems/Adventure/Party/PartyLimits"
 import { pilots, pioneers } from "../../src/game/systems/Adventure/AdventureTypes"
 import type { Catalog } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 
@@ -249,5 +249,79 @@ describe("NPCs no lobby: catálogo e persistência", () => {
             { name: "grok", owner: "vania", serial: 5 },
         ]
         expect(() => validate(roster.snapshot(config, members), catalog)).not.toThrow()
+    })
+})
+
+describe("NPCs no lobby: prévia com trait comum", () => {
+    it("o NPC não usa o herói que uma vaga humana recebe na prévia", () => {
+        const l = new AdventureLobby()
+        l.shared = true
+        // J1 fights as sharedHeroes[0] whatever the host picked.
+        expect(l.find("host")!.hero).not.toBe(sharedHeroes[0])
+        expect(l.setNpc(3, sharedHeroes[0])).toBe(messages.busy)
+        expect(l.setNpc(3, "grok")).toBeUndefined()
+        const v = lobbyView(snapshot(l))
+        expect(v.heroState(sharedHeroes[0], 3)).toMatchObject({ reservedBy: 1, unavailable: true })
+    })
+    it("ativar a prévia ou a entrada de um convidado revalida os NPCs escolhidos", () => {
+        const l = new AdventureLobby()
+        l.setNpc(3, sharedHeroes[0])
+        l.setNpc(4, sharedHeroes[1])
+        l.shared = true
+        l.configure(l.config.size, l.seed)
+        expect(l.npcs.map((n) => n.hero)).toEqual([sharedHeroes[1]])
+        l.add(guest(1))
+        expect(l.find(guest(1))!.slot).toBe(2)
+        expect(l.npcs).toEqual([])
+    })
+    it("o protocolo recusa NPC com o herói de uma vaga humana da prévia", () => {
+        const l = new AdventureLobby()
+        l.shared = true
+        l.add(guest(1))
+        l.setNpc(3, "grok")
+        const base = JSON.parse(JSON.stringify(l)) as AdventureLobby
+        expect(readLobby(base, "", guest(1))?.npcs).toEqual([{ slot: 3, hero: "grok" }])
+        expect(readLobby({ ...base, npcs: [{ slot: 3, hero: sharedHeroes[1] }] }, "", guest(1))).toBeUndefined()
+    })
+})
+
+describe("NPCs no lobby: companheiros salvos na retomada", () => {
+    function resumed() {
+        const roster = new AdventureRoster()
+        roster.seat("maximus")
+        const save = roster.snapshot({ ...config, floor: 2 }, [
+            { name: "grok", owner: "maximus", serial: 1 },
+            { name: "grok", owner: "maximus", serial: 2 },
+        ])
+        const s = new AdventureSession(vi.fn(), () => structuredClone(save))
+        sessions.push(s)
+        vi.spyOn(s, "connect").mockImplementation(() => {})
+        s.resume(structuredClone(save), false)
+        return s
+    }
+    it("o anfitrião publica o resumo e o convidado o vê sem o checkpoint", () => {
+        const s = resumed()
+        s.lobby.add(guest(1))
+        expect(s.lobby.companions).toEqual(["grok", "grok"])
+        const received = readLobby(JSON.parse(JSON.stringify(s.lobby)), "", guest(1))!
+        expect(received.companions).toEqual(["grok", "grok"])
+        const v = lobbyView(snapshot(received, { id: guest(1), host: false }))
+        expect(v.savedCompanions.map((c) => c.hero)).toEqual(["grok", "grok"])
+        expect(v.managesNpcs).toBe(false)
+        expect(v.seats.every((seat) => !seat.npc)).toBe(true)
+    })
+    it("o protocolo recusa resumo inválido ou fora de uma retomada", () => {
+        const s = resumed()
+        s.lobby.add(guest(1))
+        const base = JSON.parse(JSON.stringify(s.lobby)) as AdventureLobby
+        expect(readLobby({ ...base, companions: undefined } as never, "", guest(1))).toBeUndefined()
+        expect(readLobby({ ...base, companions: ["skeleton"] } as never, "", guest(1))).toBeUndefined()
+        expect(readLobby({ ...base, companions: Array(capacity).fill("grok") }, "", guest(1))).toBeUndefined()
+        expect(readLobby({ ...base, expedition: undefined }, "", guest(1))).toBeUndefined()
+    })
+    it("uma nova aventura não leva resumo de companheiros", () => {
+        const l = new AdventureLobby()
+        l.add(guest(1))
+        expect(readLobby(JSON.parse(JSON.stringify(l)), "", guest(1))?.companions).toEqual([])
     })
 })

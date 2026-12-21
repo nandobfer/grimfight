@@ -98,6 +98,12 @@ for (const [width, height] of [
         )
         assert.ok(party.every((n) => n.owner === "local" && n.active))
         assert.equal(new Set(party.map((n) => n.serial)).size, 3)
+        // The first floor keeps lobby NPCs on the minimum companion level.
+        const first = await p.evaluate(async () => {
+            const { companionLevel } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
+            return companionLevel(s.hero.level, 1)
+        })
+        assert.ok(party.every((n) => n.level === first))
         // NPCs join at the entrance, apart from each other and the hero.
         const spread = await p.evaluate(() => {
             const units = s.playerTeam.getChildren()
@@ -197,4 +203,69 @@ test("autosave guarda os NPCs vivos e a retomada os restaura sem duplicar", asyn
         (await npcs(p)).map((n) => [n.serial, n.name]),
         [[2, "grok"]],
     )
+})
+
+test("NPCs do lobby ficam no nível mínimo no primeiro andar e um nível abaixo do herói depois da descida", async (t) => {
+    const p = await open(t)
+    await enter(p)
+    await fillSeed(p, "42")
+    await pickNpc(p, 2, "Megumin")
+    await pickNpc(p, 3, "Grok")
+    await button(p, "Iniciar aventura").click()
+    await p.waitForFunction(() => window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
+    const level = (floor) =>
+        p.evaluate(async (floor) => {
+            const { companionLevel } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
+            return { hero: s.hero.level, expected: companionLevel(s.hero.level, floor) }
+        }, floor)
+    const start = await npcs(p)
+    const first = await level(1)
+    assert.ok(start.every((n) => n.level === first.expected))
+    // Two levels above the start, then the real descent path writes the next floor and rebuilds the scene.
+    await p.evaluate(() => {
+        const x = s.formation.experience.progress
+        s.formation.experience.sync({ ...x, level: x.level + 2 })
+        s.expedition.descend(2)
+    })
+    await p.waitForFunction(() => window.s && s.floor === 2 && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
+    const after = await npcs(p)
+    const second = await level(2)
+    assert.ok(second.hero > first.hero)
+    assert.ok(second.expected > first.expected)
+    assert.deepEqual(
+        after.map((n) => [n.serial, n.name, n.level]),
+        start.map((n) => [n.serial, n.name, second.expected]),
+    )
+    assert.ok(after.every((n) => n.level === second.hero - 1))
+})
+
+test("cooperativo: o convidado vê os companheiros salvos no lobby de retomada", async (t) => {
+    const relay = process.env.LOCAL_SIGNAL ? [] : undefined
+    const host = await open(t, { relay })
+    await enter(host)
+    await fillSeed(host, "182")
+    await pickNpc(host, 3, "Grok")
+    await button(host, "Iniciar aventura").click()
+    await host.waitForFunction(() => window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
+    await host.evaluate(() => {
+        s.autosave.request()
+        return s.autosave.flush()
+    })
+    await host.reload({ waitUntil: "domcontentloaded" })
+    await enter(host)
+    await openTab(host, "Expedição")
+    await button(host, "Reunir grupo").click()
+    await openTab(host, "Grupo")
+    const room = await host.getByTestId("room").innerText()
+    const guest = await open(t, { relay, hash: "#aventura=" + room })
+    await guest.getByText("J2").first().waitFor({ timeout: 60000 })
+    await openTab(guest, "Grupo")
+    const saved = guest.getByRole("region", { name: "Companheiros da expedição" })
+    await saved.getByText(/Grok/).waitFor()
+    await saved.getByText("Companheiros da expedição · 1").waitFor()
+    // Read-only and apart from the seats players take.
+    assert.equal(await guest.getByRole("button", { name: "Adicionar NPC" }).count(), 0)
+    assert.equal(await saved.getByRole("button").count(), 0)
+    await host.getByRole("region", { name: "Companheiros da expedição" }).getByText(/Grok/).waitFor()
+    await shot(guest, "retomada-convidado")
 })
