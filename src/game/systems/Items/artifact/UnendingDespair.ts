@@ -26,10 +26,13 @@ export class UnendingDespair extends Item {
         creature.addStatPercent("health", 30)
         creature.addStatValue("armor", 20)
 
+        if(this.expedition?.preview)return
+        if(this.expedition)this.shieldValue=this.expedition.elapsed
         const scope = this.modifierScope(creature)
 
         const onGainShield = (value: number) => {
             this.shieldValue += value
+            if(this.expedition)this.expedition.elapsed=this.shieldValue
         }
 
         const onShieldBroken = () => {
@@ -41,6 +44,7 @@ export class UnendingDespair extends Item {
             }
 
             this.shieldValue = 0
+            if(this.expedition)this.expedition.elapsed=0
         }
 
 

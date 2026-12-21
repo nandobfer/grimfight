@@ -42,8 +42,10 @@ export class SkeletonDrainer extends Skeleton {
         const state = this.anims
         const previous = state.currentFrame
         // Only a release already drawn on the previous update can need recovery.
-        const recovery = this.attacking && this.visualFeetRow !== undefined && previous?.isLast && this.frame === previous.frame
-            ? state.currentAnim?.frames[0].textureFrame : undefined
+        const recovery =
+            this.attacking && this.visualFeetRow !== undefined && previous?.isLast && this.frame === previous.frame
+                ? state.currentAnim?.frames[0].textureFrame
+                : undefined
         super.preUpdate(time, delta)
 
         if (this.coveredCastingFrame) {
@@ -88,7 +90,14 @@ export class SkeletonDrainer extends Skeleton {
 
     override castAbility(): void {
         if (!this.target || !this.active) return
+        this.beginDrain(this.target)
+    }
 
+    beginDrain(
+        target: NonNullable<typeof this.target>,
+        saved?: Pick<Dot, "duration" | "tickDamage" | "tickRate" | "totalTimePassed" | "timeSinceLastTick">,
+    ) {
+        this.target = target
         this.casting = true
 
         this.startChanneling()
@@ -108,10 +117,10 @@ export class SkeletonDrainer extends Skeleton {
         const drain = new Dot({
             abilityName: this.abilityName,
             damageType: "dark",
-            duration: 5000,
+            duration: saved?.duration ?? 5000,
             target: this.target,
-            tickDamage: this.abilityPower * 0.4,
-            tickRate: 750,
+            tickDamage: saved?.tickDamage ?? this.abilityPower * 0.4,
+            tickRate: saved?.tickRate ?? 750,
             user: this,
             onExpire: () => {
                 this.off("frozen", interrupt)
@@ -123,7 +132,12 @@ export class SkeletonDrainer extends Skeleton {
                 if (this.active && !this.attacking) this.idle()
             },
             onTick: (damage) => {
-                const lowestHealth = this.team.getLowestHealth()
+                const lowestHealth = this.control
+                    ? this.master?.team
+                          .getChildren(true, true)
+                          .filter((a) => a.health < a.maxHealth && this.control?.local?.(a))
+                          .sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)[0]
+                    : this.team.getLowestHealth()
                 if (lowestHealth) {
                     lowestHealth.heal(damage)
                     new SoulParticles(this.scene, lowestHealth.x, lowestHealth.y)
@@ -132,5 +146,9 @@ export class SkeletonDrainer extends Skeleton {
         })
         this.once("frozen", interrupt)
         drain.start()
+        if (saved) {
+            drain.totalTimePassed = saved.totalTimePassed
+            drain.timeSinceLastTick = saved.timeSinceLastTick
+        }
     }
 }

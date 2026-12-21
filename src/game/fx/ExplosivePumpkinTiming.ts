@@ -9,6 +9,8 @@ export class ExplosivePumpkinTiming {
     private readonly legacyClip = new LegacyFrameWindow(26, frameMs)
     private elapsed = 0
 
+    get elapsedMs() { return this.elapsed }
+
     get progress() {
         return Math.min(1, this.elapsed / (intervals * frameMs))
     }

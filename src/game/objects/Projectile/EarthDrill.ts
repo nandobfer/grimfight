@@ -11,12 +11,13 @@ export class EarthDrill extends Projectile {
     protected override readonly lightUpdateEvent = "postupdate"
     override destroyOnWallHit = true
 
-    private readonly baseDamage: number
+    readonly baseDamage: number
+    get remaining(){return this.lifespan?.getRemaining()??0}
     private readonly source: string
     private lifespan?: Phaser.Time.TimerEvent
     private readonly stopDrill = () => this.destroy()
 
-    constructor(scene: Game, x: number, y: number, owner: Creature, baseDamage: number, source: string) {
+    constructor(scene: Game, x: number, y: number, owner: Creature, baseDamage: number, source: string,remaining=earthDrillLifetime) {
         super(scene, x, y, owner, rodolfoVisuals.drill.textureKey, "normal", { flipX: false, autoPlayVisual: true })
 
         this.baseDamage = baseDamage
@@ -31,7 +32,7 @@ export class EarthDrill extends Projectile {
         this.addLightEffect({ color: 0xc98a3c, intensity: 2, radius: 40, minIntensity: 1, maxIntensity: 3, duration: 400 })
 
         scene.perRoundFx.add(this)
-        this.lifespan = scene.time.delayedCall(earthDrillLifetime, this.stopDrill)
+        this.lifespan = scene.time.delayedCall(remaining, this.stopDrill)
         owner.once("died", this.stopDrill)
         owner.once("destroy", this.stopDrill)
     }

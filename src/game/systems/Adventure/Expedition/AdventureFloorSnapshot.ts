@@ -1,4 +1,6 @@
 import type { Creature } from "../../../creature/Creature"
+import { Helyna } from "../../../creature/classes/Helyna"
+import { summonState, restoreSummon } from "../Heroes/AdventureSummons"
 import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
 import type { Config } from "../Dungeon/DungeonGenerator"
 import type { AdventureEnemySimulation } from "../AdventureEnemySimulation"
@@ -27,6 +29,8 @@ export class AdventureFloorSnapshot {
         for (const [id, n] of party.npc) units.set(`npc:${id}`, n.unit)
         for (const g of this.groups) for (const a of g.agents) units.set(a.spawn.id, a.actor)
         units.set("king", this.flow.ruler)
+        for (const u of this.flow.ruler.scene.playerTeam?.minions?.getChildren() ?? [])
+            if (u.master && u.id.startsWith("summon:")) units.set(u.id, u)
         return units
     }
     save() {
@@ -44,19 +48,17 @@ export class AdventureFloorSnapshot {
             const wallet = authority.players.get(p.encounter.playerId)!
             roster.seat(p.seat).wallet = { ...wallet, playerId: p.seat }
         }
-        for(const p of party.humans)roster.seat(p.seat).stance=p.unit.stance
+        for (const p of party.humans) roster.seat(p.seat).stance = p.unit.stance
         const saved = roster.snapshot(
             this.config,
-            party
-                .snapshot()
-                .members.map(({ serial, name, owner, earned }) => ({
-                    earned,
-                    serial,
-                    name,
-                    owner: party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
-                    equipped: structuredClone(party.npc.get(serial)!.gear.equipped),
-                    stance:party.npc.get(serial)!.unit.stance,
-                })),
+            party.snapshot().members.map(({ serial, name, owner, earned }) => ({
+                earned,
+                serial,
+                name,
+                owner: party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),
+                equipped: structuredClone(party.npc.get(serial)!.gear.equipped),
+                stance: party.npc.get(serial)!.unit.stance,
+            })),
             party.experience.snapshot(),
         )
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.actor, a] as const)))
@@ -76,6 +78,8 @@ export class AdventureFloorSnapshot {
                 facing,
                 target: u.target && ids.get(u.target),
                 actions: pendingCombat(u, ids, now),
+                summon: summonState(u, ids, now),
+                form: u instanceof Helyna ? u.formState() : undefined,
                 protection: Math.max(0, u.revivalProtectionUntil - now),
                 ai: agents.get(u)?.snapshot(now),
                 combat: u.adventureCombat?.snapshot(now),
@@ -119,6 +123,7 @@ export class AdventureFloorSnapshot {
         party.resumeSelection(s.selection)
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.spawn.id, a] as const)))
         for (const a of s.actors) {
+            if (a.summon) restoreSummon(a, units)
             const u = units.get(a.id)
             if (!u) continue
             if (a.bases) {
@@ -136,7 +141,7 @@ export class AdventureFloorSnapshot {
                         i.expedition.elapsed = p.elapsed
                     }
                 }
-                this.economy.gear.rebuild(u)
+                if (!a.summon) this.economy.gear.rebuild(u)
             }
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
@@ -169,6 +174,11 @@ export class AdventureFloorSnapshot {
         const units = this.actors()
         for (const actor of s.actors) {
             const u = units.get(actor.id)
+            if (u instanceof Helyna && actor.form) {
+                u.restoreForm(actor.form)
+                u.health = actor.health
+                u.hud?.showHealth()
+            }
             if (u) resumeCombat(u, actor.actions, units)
         }
         launch(s.shots, units)

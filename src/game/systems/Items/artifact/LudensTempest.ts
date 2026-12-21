@@ -27,6 +27,7 @@ export class LudensTempest extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatValue("manaPerSecond", 3)
 
+        if(this.expedition?.preview)return
         const scope = this.modifierScope(creature)
 
         scope.on(creature, "cast", () => {
@@ -36,6 +37,7 @@ export class LudensTempest extends Item {
             // A summon belongs to a subgroup, so query the caster's entire opposing side.
             const targets = [primaryTarget]
             for (const enemy of creature.getEnemyTeam().getChildren(true, true)) {
+                if(creature.control?.clearLine(primaryTarget,enemy)===false)continue
                 if (enemy === primaryTarget || enemy.isInvulnerable) continue
                 if (isWithinRange(primaryTarget.x, primaryTarget.y, enemy.x, enemy.y, EXPLOSION_RADIUS)) {
                     targets.push(enemy)

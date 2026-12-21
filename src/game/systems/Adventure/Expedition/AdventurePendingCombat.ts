@@ -6,6 +6,11 @@ import { Arthas } from "../../../creature/classes/Arthas"
 import { FrostStrike } from "../../../fx/FrostStrike"
 import { SkeletonArcher } from "../../../creature/monsters/SkeletonArcher"
 import { Arrow } from "../../../objects/Projectile/Arrow"
+import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
+import { IceShard } from "../../../objects/Projectile/IceShard"
+import { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
+import { SkeletonDrainer } from "../../../creature/monsters/SkeletonDrainer"
+import { SkeletonPyromancer } from "../../../creature/monsters/SkeletonPyromancer"
 import { Fireball } from "../../../objects/Projectile/Fireball"
 import { Dot } from "../../../objects/StatusEffect/Dot"
 import { Freeze } from "../../../objects/StatusEffect/Freeze"
@@ -21,13 +26,31 @@ import { Fandral } from "../../../creature/classes/Fandral"
 import { IagoWhirlwindFx } from "../../../fx/IagoWhirlwindFx"
 import { DarkCleave } from "../../../objects/Projectile/DarkCleave"
 import { HolyShield } from "../../../objects/Projectile/HolyShield"
+import { Holybolt } from "../../../objects/Projectile/Holybolt"
+import { Snowball } from "../../../objects/Projectile/Snowball"
+import { WaterOrb } from "../../../objects/Projectile/WaterOrb"
+import { EarthDrill } from "../../../objects/Projectile/EarthDrill"
+import { Hot } from "../../../objects/StatusEffect/Hot"
+import { Saulo } from "../../../creature/classes/Saulo"
+import { Antonio } from "../../../creature/classes/Antonio"
+import { Chichi } from "../../../creature/classes/Chichi"
+import { WindRazor } from "../../../objects/Projectile/WindRazor"
+import { Silvia } from "../../../creature/classes/Silvia"
+import { Dranho } from "../../../creature/classes/Dranho"
+import { FireEmpowerment } from "../../../objects/StatusEffect/FireEmpowerment"
+import { RodolfoNukeFx } from "../../../fx/RodolfoNukeFx"
+import { Jacrost } from "../../../creature/classes/Jacrost"
 
 export type Flight = {
     owner: string
     x: number
     y: number
     angle: number
-    kind: Arrow["shot"] | "fireball" | "cleave" | "shield"
+    kind: Arrow["shot"] | "fireball" | "cleave" | "shield" | "holy" | "snow" | "water" | "drill" | "orb" | "deathbolt" | "ice" | "barrage"
+    intended?: string
+    orb?: WaterOrb["config"]
+    remaining?: number
+    damage?: number
     hit?: string[]
     multiplier?: number
     bounces?: number
@@ -37,6 +60,46 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
     const shots: Flight[] = []
     for (const shot of game.projectiles.getChildren()) {
         if (!shot.active) continue
+        if (shot instanceof Deathbolt || (shot instanceof IceShard && shot.owner instanceof SkeletonCryomancer)) {
+            const owner = ids.get(shot.owner)
+            if (owner)
+                shots.push({
+                    owner,
+                    x: shot.x,
+                    y: shot.y,
+                    angle: shot.rotation,
+                    kind: shot instanceof Deathbolt ? "deathbolt" : shot.barrage ? "barrage" : "ice",
+                    remaining:
+                        shot instanceof IceShard && shot.releaseAt !== undefined
+                            ? Math.max(0, shot.releaseAt - game.combatClock.nowMs)
+                            : undefined,
+                })
+            continue
+        }
+        if (shot instanceof WindRazor && shot.owner.master instanceof Chichi) {
+            const owner = ids.get(shot.owner.master),
+                { x, y } = shot.body.velocity
+            if (owner && (x || y)) shots.push({ owner, x: shot.x, y: shot.y, angle: Math.atan2(y, x), kind: "orb" })
+            continue
+        }
+        if (shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
+            const owner = ids.get(shot.owner)
+            if (!owner) continue
+            const point = { owner, x: shot.x, y: shot.y, angle: Math.atan2(shot.body.velocity.y, shot.body.velocity.x) }
+            if (shot instanceof Holybolt)
+                shots.push({ ...point, kind: "holy", intended: shot.intendedTarget && ids.get(shot.intendedTarget) })
+            else if (shot instanceof Snowball) shots.push({ ...point, kind: "snow" })
+            else if (shot instanceof WaterOrb) shots.push({ ...point, kind: "water", orb: shot.config })
+            else
+                shots.push({
+                    ...point,
+                    kind: "drill",
+                    damage: shot.baseDamage,
+                    remaining: shot.remaining,
+                    hit: [...shot.alreadyOverlaped].flatMap((t) => ids.get(t) ?? []),
+                })
+            continue
+        }
         if (shot instanceof DarkCleave || shot instanceof HolyShield) {
             const owner = ids.get(shot.owner),
                 hit = [...shot.alreadyOverlaped].flatMap((t) => ids.get(t) ?? [])
@@ -60,10 +123,35 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
     return shots
 }
 export function launch(shots: Flight[], units: Map<string, Creature>) {
-    for (const { owner, x, y, angle, kind, hit, multiplier, bounces, smite } of shots) {
+    for (const { owner, x, y, angle, kind, hit, multiplier, bounces, smite, intended, orb, damage, remaining } of shots) {
         const u = units.get(owner)
         if (!u) continue
-        if (kind === "cleave")
+        if (kind === "deathbolt") new Deathbolt(u.scene, x, y, u).resumeFlight(angle)
+        else if (kind === "ice") new IceShard(u.scene, x, y, u).fireAtAngle(angle, x, y)
+        else if (kind === "barrage") {
+            if (u instanceof SkeletonCryomancer) u.prepareShard(x, y, angle, remaining)
+        } else if (kind === "orb") {
+            if (u instanceof Chichi) {
+                const shot = new WindRazor(u.scene, x, y, u)
+                u.armOrb(shot)
+                shot.fireAtAngle(angle, x, y)
+            }
+        } else if (kind === "holy") {
+            const bolt = new Holybolt(u.scene, x, y, u).fireAtAngle(angle, x, y)
+            if (intended) {
+                bolt.intendedTarget = units.get(intended)
+                if (!bolt.intendedTarget) bolt.destroy()
+            }
+        } else if (kind === "snow") new Snowball(u.scene, x, y, u).fireAtAngle(angle, x, y)
+        else if (kind === "water") new WaterOrb(u.scene, x, y, u, orb).fireAtAngle(angle, x, y)
+        else if (kind === "drill") {
+            const drill = new EarthDrill(u.scene, x, y, u, damage!, u.abilityName, remaining)
+            for (const k of hit ?? []) {
+                const t = units.get(k)
+                if (t) drill.alreadyOverlaped.add(t)
+            }
+            drill.fireAtAngle(angle, x, y)
+        } else if (kind === "cleave")
             new DarkCleave(
                 u.scene,
                 u,
@@ -108,10 +196,17 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     const ray = u instanceof Yue && u.rayState,
         follow = u instanceof Arthas && u.followUp
     const burns: Burn[] = [],
+        heals: (Pick<Hot, "value" | "tickRate" | "valueType" | "duration" | "abilityName" | "timeSinceLastTick" | "totalTimePassed"> & {
+            user: string
+        })[] = [],
         freezes: { user: string; remaining: number }[] = []
     for (const effect of u.statusEffects) {
         const user = ids.get(effect.user)
         if (!user || !effect.isActive) continue
+        if (effect instanceof Hot) {
+            const { value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed } = effect
+            heals.push({ user, value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed })
+        }
         if (effect instanceof Freeze) freezes.push({ user, remaining: effect.duration - effect.totalTimePassed })
         if (effect instanceof Dot) {
             const { duration, tickDamage, tickRate, abilityName, damageType, emitDamageEvents, timeSinceLastTick, totalTimePassed } = effect
@@ -131,7 +226,31 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         }
     }
     const step = control?.motion?.step
+    const channel = u instanceof Dranho ? u.channel.snapshot() : undefined
+    const fire = [...u.statusEffects].flatMap((e) =>
+        e instanceof FireEmpowerment && e.isActive && ids.has(e.user)
+            ? [
+                  {
+                      user: ids.get(e.user)!,
+                      duration: e.duration,
+                      elapsed: e.totalTimePassed,
+                      speed: e.attackSpeedPercent,
+                      ratio: e.damageApRatio,
+                  },
+              ]
+            : [],
+    )
     return {
+        fire,
+        chains: u instanceof Silvia ? u.chains(ids) : undefined,
+        nukes: u.name === "rodolfo" ? RodolfoNukeFx.snapshot(u) : undefined,
+        channel: channel && ids.has(channel.target) ? { target: ids.get(channel.target)!, elapsed: channel.elapsed } : undefined,
+        heals,
+        gas: u instanceof Saulo ? u.gasState() : undefined,
+        storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
+        brood: u instanceof Antonio ? u.brood(ids) : undefined,
+        pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
+        orbs: u instanceof Chichi && !u.master ? u.orbState() : undefined,
         step: step && { ...step, target: ids.get(step.target), original: ids.get(step.original) },
         empowered: u instanceof Dracula ? u.empowered : undefined,
         lava: u instanceof Ragnaros && Number.isFinite(u.lastLavaRetaliationAt) ? now - u.lastLavaRetaliationAt : undefined,
@@ -147,7 +266,9 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
-            control instanceof AdventureCompanion ? { state: control.state, leader: control.leader && ids.get(control.leader) } : undefined,
+            control instanceof AdventureCompanion
+                ? { state: control.state, leader: control.leader && ids.get(control.leader), crossing: control.crossing }
+                : undefined,
         attacks: u instanceof Vania || u instanceof Frank ? u.attacksCount : undefined,
         casts: u instanceof Arthas ? u.castsCount : undefined,
         ...(u instanceof Arthas && { frost: FrostStrike.snapshot(u, ids) }),
@@ -156,6 +277,34 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
+    for (const n of s.nukes ?? []) new RodolfoNukeFx(u, n.x, n.y, n.baseDamage, n.radius, n.source, n)
+    if (s.chains && u instanceof Silvia) u.resumeChains(s.chains, units)
+    if (s.channel && u instanceof Dranho) {
+        const t = units.get(s.channel.target)
+        if (t?.active) u.channel.resume(t, s.channel.elapsed)
+    }
+    for (const f of s.fire ?? []) {
+        const user = units.get(f.user)
+        if (!user || !u.active) continue
+        const e = new FireEmpowerment(u, user, f.duration, f.speed, f.ratio)
+        e.start()
+        e.totalTimePassed = f.elapsed
+    }
+    if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
+    if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
+    if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
+    if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
+    if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
+    for (const h of s.heals ?? []) {
+        const user = units.get(h.user)
+        if (!user || !u.active) continue
+        const effect = new Hot({ ...h, user, target: u, duration: h.duration - 100 })
+        effect.start()
+        effect.totalTimePassed = h.totalTimePassed
+        effect.timeSinceLastTick = h.timeSinceLastTick
+        if (user === u && u instanceof Saulo && h.abilityName === u.abilityName) u.resumeOverdrive(effect)
+        if (user instanceof Chichi && h.abilityName === "Renewing Mist") user.clone?.createHealingBeam(u, effect)
+    }
     if (u instanceof Vania || u instanceof Frank) u.attacksCount = s.attacks ?? 0
     if (u instanceof Dracula) u.empowered = !!s.empowered
     if (u instanceof Ragnaros && s.lava !== undefined) u.lastLavaRetaliationAt = u.scene.combatClock.nowMs - s.lava
@@ -172,6 +321,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     if (!u.active) return
     if (s.companion && u.control instanceof AdventureCompanion) {
         u.control.state = s.companion.state
+        u.control.crossing = s.companion.crossing
         if (s.companion.leader) u.control.leader = units.get(s.companion.leader)
     }
     if (s.shieldLock) {
@@ -188,6 +338,10 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     for (const b of s.burns) {
         const user = units.get(b.user)
         if (!user) continue
+        if (user instanceof SkeletonDrainer && user.active && b.abilityName === user.abilityName) {
+            user.beginDrain(u, b)
+            continue
+        }
         const effect = new Dot({ ...b, user, target: u })
         const item = [...user.items].find((i) => i.id === b.item)
         if (item && "burns" in item && item.burns instanceof WeakMap) item.burns.set(u, effect)

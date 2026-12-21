@@ -75,6 +75,26 @@ it("keeps counts per host and owner, including critical overflow, and samples on
     expect(heal).toHaveBeenCalledTimes(1)
 })
 
+it("restores eggs and an already hatched swarm without a second bite or heal", () => {
+    const { a, z, k } = setup()
+    a.manaLocked = true
+    a.landAttack()
+    a.castAbility()
+    a.target = k
+    a.landAttack()
+    const saved = a.brood(new Map([[z, "z"], [k, "k"]]))
+    expect(saved.ants.length).toBeGreaterThan(0)
+    expect(saved.eggs.map(e => e.target)).toEqual(["k"])
+    const next = setup()
+    const heal = vi.spyOn(next.a, "heal")
+    const bite = vi.spyOn(next.z, "takeDamage")
+    next.a.resumeBroodState(JSON.parse(JSON.stringify(saved)), new Map([["z", next.z], ["k", next.k]]))
+    expect(next.a.brood(new Map([[next.z, "z"], [next.k, "k"]]))).toEqual(saved)
+    expect(heal).not.toHaveBeenCalled()
+    expect(bite).not.toHaveBeenCalled()
+    expect(next.parts("hatch")).toHaveLength(0)
+})
+
 it("casts twice on regeneration, spending mana before each independent rupture", () => {
     const { a, parts } = setup()
     const trigger = a.startCastingAbility.bind(a),

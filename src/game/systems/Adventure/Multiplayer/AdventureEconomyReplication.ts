@@ -1,4 +1,6 @@
 import type { Game } from "../../../scenes/Game"
+import {training} from '../AdventureTypes'
+import type {Character} from '../../../creature/character/Character'
 import type { Creature } from "../../../creature/Creature"
 import { ItemRegistry } from "../../Items/ItemRegistry"
 import { EventBus } from "../../../tools/EventBus"
@@ -108,6 +110,15 @@ export class AdventureEconomyReplication {
             for (const p of party) this.gear.sync(p.unit, this.authority.players.get(p.encounter.playerId)!.equipped)
             this.lifetime.on(game.enemyTeam, "died", (u: Creature) => {
                 const source = this.sources.get(u)
+                if(!u.active&&u.health<=0&&!u.master&&!u.isClone&&(source||u===this.expedition?.ruler)){
+                    for(const caster of game.playerTeam.getChildren(false,true)){
+                        if(caster.name!=='sorita'||!caster.control?.clearLine(caster,u)||Math.hypot(caster.x-u.x,caster.y-u.y)>training.detection)continue
+                        const identity=party.find(p=>p.unit===caster)?.seat??caster.id
+                        const result=this.authority!.destiny(`${identity}:${source?.id??'king'}`,()=>(caster as Character).rollDestiny(100),this.access(u))
+                        if(result)game.events.emit('adventure-result',caster,{kind:'reward',...result})
+                        if(result?.item)this.changed()
+                    }
+                }
                 if (source && !u.active && u.health <= 0 && !u.master && !u.isClone) this.formation?.defeated(source.id)
                 if (source && this.authority!.reward(source.source, source.id, this.access(u))) this.broadcast()
             })

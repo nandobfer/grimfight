@@ -9,7 +9,7 @@ export class Holybolt extends Projectile {
     override destroyOnWallHit = true
     // Arcade commits the sprite displacement in its earlier postupdate listener.
     protected override readonly lightUpdateEvent = "postupdate"
-    private intendedTarget?: Creature
+    intendedTarget?: Creature
 
     constructor(scene: Game, x: number, y: number, owner: Creature) {
         super(scene, x, y, owner, holyVisuals.bolt.textureKey, "holy", {

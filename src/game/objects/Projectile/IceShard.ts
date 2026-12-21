@@ -6,6 +6,8 @@ import { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
 
 export class IceShard extends Projectile {
+    barrage=false
+    releaseAt?:number
     /** Ice shatters on the arena walls instead of lodging in them. */
     override destroyOnWallHit = true
 

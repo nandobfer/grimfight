@@ -75,6 +75,7 @@ ${rows.join("\n")}
         this.playCastingAnimation()
 
         const roll = this.rollDestiny(100)
+        if(this.control)this.scene.events.emit('adventure-result',this,{kind:'fate',roll})
         const outcome = resolveRodolfoOutcome(roll)
         this.executeFate(outcome, target, multiplier)
 

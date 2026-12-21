@@ -19,9 +19,7 @@ export class FlickerBlade extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatPercent("attackSpeed", 40)
 
-        const scope = this.modifierScope(creature)
-
-        const onHit = (victim: Creature) => {
+        const add = () => {
             creature.addStatPercent("attackSpeed", 1)
             creature.addStatPercent("attackDamage", 1)
             creature.addStatPercent("abilityPower", 1)
@@ -30,6 +28,8 @@ export class FlickerBlade extends Item {
         }
 
 
-        scope.on(creature, "afterAttack", onHit)
+        for(let i=0;i<(this.expedition?.hits??0);i++)add()
+        if(this.expedition?.preview)return
+        this.modifierScope(creature).on(creature, "afterAttack", ()=>{if(this.expedition)this.expedition.hits++;add()})
     }
 }

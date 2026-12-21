@@ -25,7 +25,7 @@ export class AdventureEnemy extends AdventureCombat {
     private cell = -1
     private within = true
     snapshot(now:number){
-        return {behavior:this.behavior.snapshot(now),rest:Math.max(0,this.rest-now),patrol:this.patrol,band:this.group.band,rng:this.rng.state}
+        return {behavior:this.behavior.snapshot(now),rest:Math.max(0,this.rest-now),patrol:this.patrol,band:this.group.band,rng:this.rng.state,provoked:this.provoked!==undefined&&this.actor.target===this.provoked}
     }
     resume(s:ReturnType<AdventureEnemy['snapshot']>,now:number){
         this.invalidate()
@@ -35,6 +35,7 @@ export class AdventureEnemy extends AdventureCombat {
         this.rest=now+s.rest
         this.patrol=s.patrol
         if(this.actor.target)this.hero=this.actor.target
+        this.provoked=s.provoked?this.actor.target:undefined
     }
     constructor(
         readonly actor: Creature,
@@ -62,8 +63,12 @@ export class AdventureEnemy extends AdventureCombat {
         if (u.moving) u.stopMoving()
         if (!u.attacking && !u.casting && !u.frozen) u.idle()
     }
+    private provoked?:Creature
+    provoke(source:Creature){this.provoked=source}
     override decide() {
-        if (this.party && this.group.band !== "far" && (this.party.length>1||!reachable(this.unit, this.hero, training.detection, this.walls))) {
+        if(this.provoked&&this.local(this.provoked)&&this.party?.includes(this.provoked))this.hero=this.provoked
+        else this.provoked=undefined
+        if (!this.provoked&&this.party && this.group.band !== "far" && (this.party.length>1||!this.party.includes(this.hero)||!reachable(this.unit, this.hero, training.detection, this.walls))) {
             let nearest = Infinity
             for (const p of this.party) {
                 if(p.control?.local&&!p.control.local(this.unit))continue

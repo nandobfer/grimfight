@@ -127,6 +127,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         super.destroy(fromScene)
     }
 
+    rebuildPassive(){
+        this.passiveMaxHealthBonus=this.passiveAbilityPowerBonus=0
+        this.syncPassiveBonuses()
+    }
     private syncPassiveBonuses(): void {
         const bonuses = calculateSilviaPassiveBonuses(this.getExternalAbilityPower(), this.getExternalMaxHealth())
         const maxHealthDelta = bonuses.maxHealthBonus - this.passiveMaxHealthBonus
@@ -161,7 +165,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     private getLowestHealthThreatenedAlly(excludedTargets?: Set<Creature>): Creature | undefined {
         const allies = this.team
             .getChildren(true, true)
-            .filter((ally) => ally !== this && ally.active && ally.health > 0) as Creature[]
+            .filter((ally) => ally !== this && ally.active && ally.health > 0 && this.control?.local?.(ally)!==false) as Creature[]
 
         let chosen: Creature | undefined
         let chosenHealthFraction = Number.POSITIVE_INFINITY
@@ -182,7 +186,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     private getClosestEnemyTargeting(ally: Creature, excludedTargets?: Set<Creature>): Creature | undefined {
         const enemies = this.getEnemyTeam()
             .getChildren(true, true)
-            .filter((enemy) => !excludedTargets?.has(enemy) && enemy.active && enemy.canBeTargeted && enemy.target === ally) as Creature[]
+            .filter((enemy) => !excludedTargets?.has(enemy) && enemy.active && enemy.canBeTargeted && enemy.target === ally&&this.control?.local?.(enemy)!==false) as Creature[]
 
         let chosen: Creature | undefined
         let chosenDistance = Number.POSITIVE_INFINITY
@@ -201,7 +205,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     private getFarthestEnemy(excludedTargets?: Set<Creature>): Creature | undefined {
         const enemies = this.getEnemyTeam()
             .getChildren(true, true)
-            .filter((enemy) => !excludedTargets?.has(enemy) && enemy.active && enemy.canBeTargeted) as Creature[]
+            .filter((enemy) => !excludedTargets?.has(enemy) && enemy.active && enemy.canBeTargeted&&this.control?.offensive?.(enemy)!==false) as Creature[]
 
         let chosen: Creature | undefined
         let chosenDistance = Number.NEGATIVE_INFINITY
@@ -222,20 +226,49 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         this.play({ key, frameRate: SILVIA_CASTING_FRAME_RATE, repeat: -1 }, true)
     }
 
-    private launchChains(target: Creature, multiplier: number): void {
+    private chainSerial=0
+    private readonly actions=new Set<()=>{target:Creature;multiplier:number;remaining:number;progress:number;destination?:SilviaPoint}>()
+    visualChains(){
+        return Array.from(this.actions,get=>{
+            const {target,progress,destination}=get(),end=this.getTargetAnchor(target)
+            const strand=(side:-1|1)=>({start:this.getHandAnchor(side),progress,lateralOffset:side*Math.max(28,Math.min(68,Math.hypot(end.x-this.x,end.y-this.y)*0.34))})
+            return {id:this.chainSerial,depth:this.depth+13,end,left:strand(-1),right:strand(1),pull:destination?progress:undefined}
+        })
+    }
+    chains(ids:Map<Creature,string>){
+        return Array.from(this.actions,read=>{const state=read();return {...state,target:ids.get(state.target)}}).filter(s=>s.target)
+    }
+    resumeChains(states:ReturnType<Silvia['chains']>,units:Map<string,Creature>){
+        for(const state of states){
+            const target=units.get(state.target!)
+            if(!target?.active)continue
+            if(!state.destination){this.casting=true;this.startChanneling();this.playCastingAnimation()}
+            this.launchChains(target,state.multiplier,state)
+        }
+    }
+    private launchChains(target: Creature, multiplier: number,state?:ReturnType<Silvia['chains']>[number]): void {
+        this.chainSerial++
         const chains: ChainState[] = [
             this.createChainState(-1, target),
             this.createChainState(1, target),
         ]
         const fx = new SilviaChainsFx(this.scene, this.depth + 13, chains, this.getTargetAnchor(target))
+        if(state?.destination){
+            for(const c of chains)this.destroyRoundFx(c.hitbox)
+            fx.pull(this.getHandAnchor(-1),this.getHandAnchor(1),this.getTargetAnchor(target),state.progress)
+            return this.pullTargetToFront(target,fx,state)
+        }
+        if(state)for(const c of chains)c.progress=state.progress
         let transferred = false
         let resolved = false
         let cleaned = false
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
+        const read=()=>({target,multiplier,progress:chains[0].progress,remaining:lifespanTimer?.getRemaining()??0})
+        this.actions.add(read)
 
         const hitTarget = () => {
             if (cleaned || resolved) return
-            if (!target.active || !this.active || this.scene.state !== "fighting") {
+            if (!target.active || !this.active || this.scene.state !== "fighting"||this.control?.clearLine(this,target)===false) {
                 cleanup()
                 return
             }
@@ -276,6 +309,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             if (cleaned) return
             cleaned = true
             this.scene.events.off("update", updateChains)
+            this.actions.delete(read)
             this.scene.events.off("gamestate", stopChains)
             target.off("destroy", stopChains)
             target.off("died", stopChains)
@@ -306,7 +340,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         this.scene.events.once("gamestate", stopChains)
         target.once("destroy", stopChains)
         target.once("died", stopChains)
-        lifespanTimer = this.scene.time.delayedCall(SILVIA_CHAIN_MAX_DURATION_MS, cleanup)
+        lifespanTimer = this.scene.time.delayedCall(state?.remaining??SILVIA_CHAIN_MAX_DURATION_MS, cleanup)
         this.activeFxCleanups.add(stopChains)
     }
 
@@ -339,12 +373,16 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         return { x: target.x, y: target.y - 18 }
     }
 
-    private pullTargetToFront(target: Creature, fx: SilviaChainsFx): void {
-        const destination = getSilviaPullDestination({ x: this.x, y: this.y }, { x: target.x, y: target.y }, this.facing)
+    private pullTargetToFront(target: Creature, fx: SilviaChainsFx,state?:ReturnType<Silvia['chains']>[number]): void {
+        const destination = state?.destination??getSilviaPullDestination({ x: this.x, y: this.y }, { x: target.x, y: target.y }, this.facing)
+        if(this.control?.canPull?.(target,destination)===false){fx.destroy();return}
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
         const previousMoveLocked = target.moveLocked
         const hideChains = () => fx.destroy()
+        const duration=state?.remaining??SILVIA_PULL_DURATION_MS
+        const read=()=>{const remaining=duration*(1-(tween?.progress??0));return {target,destination,remaining,progress:1-remaining/SILVIA_PULL_DURATION_MS,multiplier:1}}
+        this.actions.add(read)
 
         target.stopMoving()
         target.moveLocked = true
@@ -353,6 +391,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             if (cleaned) return
             cleaned = true
             this.scene.events.off("gamestate", stopPull)
+            this.actions.delete(read)
             target.off("destroy", stopPull)
             target.off("died", stopPull)
             target.off("frozen", stopPull)
@@ -386,12 +425,12 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             targets: target,
             x: destination.x,
             y: destination.y,
-            duration: SILVIA_PULL_DURATION_MS,
+            duration,
             ease: "Cubic.easeOut",
             onUpdate: (current: Phaser.Tweens.Tween) => {
                 if (cleaned) return
                 target.body?.reset(target.x, target.y)
-                fx.pull(this.getHandAnchor(-1), this.getHandAnchor(1), this.getTargetAnchor(target), current.progress)
+                fx.pull(this.getHandAnchor(-1), this.getHandAnchor(1), this.getTargetAnchor(target), state?read().progress:current.progress)
             },
             onComplete: () => cleanup(true),
             onStop: () => cleanup(false),

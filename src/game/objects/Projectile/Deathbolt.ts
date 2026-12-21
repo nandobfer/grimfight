@@ -33,6 +33,8 @@ export class Deathbolt extends Projectile {
         }
     }
 
+    resumeFlight(angle:number){return super.fireAtAngle(angle,this.x,this.y)}
+
     override fireAtAngle(angle: number, startX?: number, startY?: number): this {
         super.fireAtAngle(angle, startX, startY)
         if (this.active) this.setPosition(this.x + deathboltLaunchOffset, this.y + deathboltLaunchOffset)

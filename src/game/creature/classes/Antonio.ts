@@ -50,6 +50,14 @@ class AntonioAntling {
         this.visual = new AntonioAntlingFx(scene, x, y, this.angle, owner.depth + 10, index)
     }
 
+    snapshot(ids:Map<Creature,string>){
+        return {target:ids.get(this.target),x:this.x,y:this.y,angle:this.angle,elapsed:this.elapsed,tick:this.tickElapsed}
+    }
+    restore(s:ReturnType<AntonioAntling['snapshot']>){
+        this.angle=s.angle
+        this.elapsed=s.elapsed
+        this.tickElapsed=s.tick
+    }
     get isCleaned(): boolean {
         return this.cleaned
     }
@@ -73,6 +81,7 @@ class AntonioAntling {
 
         const distance = Phaser.Math.Distance.Between(this.x, this.y, this.target.x, this.target.y)
         const step = Math.min((antSpeed * delta) / 1000, distance)
+        if(this.owner.control?.clearLine({x:this.x,y:this.y},this.target)===false)return this.cleanup()
         this.x += Math.cos(this.angle) * step
         this.y += Math.sin(this.angle) * step
 
@@ -230,6 +239,23 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         this.play({ key, frameRate: 14, repeat: 0 }, true)
     }
 
+    brood(ids:Map<Creature,string>){
+        const eggs=Array.from(this.eggs,([target,s])=>({target:ids.get(target),count:s.eggs})).filter(e=>e.target)
+        const ants=this.antlings.filter(a=>!a.isCleaned).map(a=>a.snapshot(ids)).filter(a=>a.target)
+        return {eggs,ants}
+    }
+    resumeBroodState(s:ReturnType<Antonio['brood']>,units:Map<string,Creature>){
+        this.bindRound()
+        for(const e of s.eggs){const t=units.get(e.target!);if(t)this.addEggs(t,e.count)}
+        for(const [index,a] of s.ants.entries()){
+            const t=units.get(a.target!)
+            if(!t?.active)continue
+            const ant=new AntonioAntling(this.scene,this,t,a.x,a.y,index)
+            ant.restore(a)
+            this.antlings.push(ant)
+        }
+        if(!this.active)this.suspend()
+    }
     private spawnAnts(target: Creature, count: number): void {
         for (let index = 0; index < count; index++) {
             const x = this.x + Phaser.Math.FloatBetween(-10, 10)

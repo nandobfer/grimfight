@@ -1,5 +1,7 @@
 # Economia da expedição
 
+`AdventureEconomy.destiny` registra a morte por Sorita e por vítima no andar. O prêmio de [Loaded Dice](game-adventure-heroes-a10.md) entra no chão ou na fila de devoluções e tem sorteio independente de loja, luvas e baús. O catálogo de transporte inclui os artefatos compartilhados.
+
 `AdventureInventoryPresentation` mantém seleção por ID sobre `EconomyView`. Uma compra sobre ingrediente só propõe combinação quando chega o recibo da autoridade. Uma atualização integral descarta a confirmação e o gesto anteriores. O voo do sprite representa o resultado e não executa comandos. O debug continua em React; o recrutamento e os painéis econômicos pertencem à execução de `AdventureScene`.
 
 `AdventureHealthPotion` é um consumível individual. O Comerciante vende uma unidade por vez pelo preço do equipamento completo. A oferta compartilhada permanece esgotada após a última compra até a descida. O saque adicional usa fluxo próprio por fonte. O serial `p` das poções é independente do `i` dos equipamentos para conservar os sorteios das luvas. A mochila permite reorganizar e consumir a poção, bloqueando venda, descarte, transferência, fusão e equipamento.
