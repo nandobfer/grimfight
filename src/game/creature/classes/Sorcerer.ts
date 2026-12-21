@@ -1,3 +1,4 @@
+import { canReach } from '../../systems/Adventure/Heroes/AdventureRangedGeometry'
 import { Blizzard } from "../../fx/Blizzard"
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
@@ -38,7 +39,8 @@ export class Sorcerer extends Character {
         iceshard.fire(this.target)
     }
 
-    override castAbility(multiplier = 1): void {
+    override castAbility(multiplier = 1): boolean|void {
+        if(this.control&&(!this.target||!canReach(this,this.target)))return false
         if (!this.target) {
             return
         }

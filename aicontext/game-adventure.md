@@ -2,6 +2,8 @@
 
 O lobby usa `DungeonThemeRegistry` para limitar a seleção e obter a identidade da arena. A expedição mantém o tema e a seed-base ao descer; a retomada usa a configuração persistida. A Dark Dungeon permanece como padrão.
 
+[A09](game-adventure-heroes-a09.md) acrescenta os heróis de alcance e a prévia `?preview=a09`. Só essa prévia permite fechar uma porta comum desocupada.
+
 O [lote A10](game-adventure-heroes-a10.md) acrescenta suportes, transformações, invocações e Destiny. A prévia `/?preview=a10` tem armazenamento próprio.
 
 O diamante marca um encontro opcional depois da descoberta. O baú aceita a mesma interação dos comuns, mesmo com defensores em combate. A [expedição](game-adventure-expedition.md) grava o andar em andamento no navegador da autoridade desde o início da exploração. A seleção permite continuar sozinho ou reunir o grupo.

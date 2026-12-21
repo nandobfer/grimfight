@@ -18,9 +18,9 @@ export class PoisonBubble extends Projectile {
     override speed = 150
     override destroyOnWallHit = true
     protected override readonly lightUpdateEvent = "postupdate"
-    private readonly abilityName: string
-    private readonly multiplier: number
-    private readonly triggerOnHit: boolean
+    readonly abilityName: string
+    readonly multiplier: number
+    readonly triggerOnHit: boolean
     private hasSplashed = false
     private flight?: PoisonBubbleFx
 

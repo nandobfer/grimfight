@@ -138,6 +138,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     }
 
     private handleOverlap(enemy: Creature) {
+        if(this.owner.control&&!this.active)return
         if (!this.canHit(enemy)) return
         if (this.alreadyOverlaped.has(enemy)) return
         if (this.owner.control) {
@@ -157,6 +158,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.onHit(enemy)
     }
 
+    get flightRemaining(){return this.lifecycle.remaining}
     fire(target: Creature, startX?: number, startY?: number) {
         const fromX = startX ?? this.owner.x
         const fromY = startY ?? this.owner.y
@@ -189,6 +191,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
 
         return this
+    }
+
+    resumeFlight(angle:number,x:number,y:number,remaining?:number){
+        this.fireAtAngle(angle,x,y)
+        if(remaining!==undefined&&this.active)this.lifecycle.armFlight(remaining)
     }
 
     /** Longest straight line inside the visible arena. */

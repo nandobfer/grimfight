@@ -113,6 +113,13 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
     expect(() => db.write(saved, broken)).toThrow()
     expect(db.read()).toEqual(saved)
 
+    const shot = { ...position, owner: 'maximus', angle: 0, kind: 'basic' as const }
+    const invalid = structuredClone(saved)
+    invalid.revision++
+    invalid.floor!.shots.push({ ...shot, velocity: { x: 1, y: NaN } })
+    expect(() => db.write(saved, invalid)).toThrow()
+    expect(db.read()).toEqual(saved)
+
     const launch = vi.fn()
     const session = new AdventureSession(launch, () => db.read())
     session.resume(saved, true)

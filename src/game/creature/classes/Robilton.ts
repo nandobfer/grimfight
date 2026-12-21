@@ -31,13 +31,63 @@ interface GravityOrbState {
     removeListeners: () => void
 }
 
+import { sweepZone } from "../../systems/Adventure/Heroes/AdventureRangedEffects"
+import { canReach } from "../../systems/Adventure/Heroes/AdventureRangedGeometry"
 type ZoneWithBody = Phaser.GameObjects.Zone & { body?: Phaser.Physics.Arcade.Body }
 type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
 
 const attackProjectileHitboxSize = 12
 const neutronProjectileHitboxSize = 20
 
+type GravityFlight = { x: number; y: number; angle: number; remaining: number }
 export class Robilton extends Character {
+    private channel?: { until: number; multiplier: number; radius: number; duration: number }
+    private holes = new Set<{ x: number; y: number; until: number; radius: number; strength: number }>()
+    private flying = new Map<
+        Phaser.GameObjects.Zone,
+        { angle: number; timer: Phaser.Time.TimerEvent; target?: Creature; multiplier: number; radius: number }
+    >()
+    gravity(ids: Map<Creature, string>) {
+        const remaining = (until: number) => Math.max(1, until - this.scene.combatClock.nowMs)
+        return {
+            marks: [...this.gravityOrbs].map(([t, s]) => ({ target: ids.get(t), stacks: s.stacks })),
+            channel: this.channel && {
+                multiplier: this.channel.multiplier,
+                radius: this.channel.radius,
+                duration: this.channel.duration,
+                remaining: remaining(this.channel.until),
+            },
+            holes: [...this.holes].map(({ until, ...h }) => ({ ...h, remaining: remaining(until) })),
+            flying: [...this.flying].map(([z, f]) => ({
+                x: z.x,
+                y: z.y,
+                angle: f.angle,
+                remaining: f.timer.getRemaining(),
+                target: f.target ? ids.get(f.target) : undefined,
+                multiplier: f.multiplier,
+                radius: f.radius,
+            })),
+        }
+    }
+    resumeGravity(s: ReturnType<Robilton["gravity"]>, units: Map<string, Creature>) {
+        for (const m of s.marks) {
+            const t = units.get(m.target!)
+            if (t?.active) for (let i = 0; i < m.stacks; i++) this.addGravityOrb(t)
+        }
+        for (const h of s.holes) this.createBlackHole(h.x, h.y, h)
+        for (const f of s.flying) {
+            if (f.target) {
+                const t = units.get(f.target)
+                if (t?.active) this.launchGravityArrow(t, f)
+            } else this.releaseNeutronStar(f.multiplier, f.radius, f)
+        }
+        if (s.channel && this.active) {
+            this.casting = true
+            this.startChanneling()
+            this.playCastingAnimation()
+            this.channelNeutronStar(s.channel.multiplier, s.channel)
+        }
+    }
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 1,
         baseSpeed: 105,
@@ -115,11 +165,16 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         if (object.scene) object.destroy()
     }
 
-    private launchGravityArrow(target: Creature): void {
-        const hitbox = this.scene.add.zone(this.x, this.y - 16, attackProjectileHitboxSize, attackProjectileHitboxSize) as ZoneWithBody
+    private launchGravityArrow(target: Creature, saved?: GravityFlight): void {
+        const hitbox = this.scene.add.zone(
+            saved?.x ?? this.x,
+            saved?.y ?? this.y - 16,
+            attackProjectileHitboxSize,
+            attackProjectileHitboxSize,
+        ) as ZoneWithBody
 
         let cleaned = false
-        let overlap: Phaser.Physics.Arcade.Collider | undefined
+        let overlap: { destroy(): void } | undefined
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
 
         this.trackRoundFx(hitbox)
@@ -135,7 +190,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
         body.allowGravity = false
         body.setCircle(attackProjectileHitboxSize / 2)
-        const angle = Phaser.Math.Angle.Between(hitbox.x, hitbox.y, target.x, target.y - 12)
+        const angle = saved?.angle ?? Phaser.Math.Angle.Between(hitbox.x, hitbox.y, target.x, target.y - 12)
         const visual = new RobiltonGravityArrowFx(this.scene, hitbox, angle, this.depth + 10)
 
         const cleanup = () => {
@@ -144,6 +199,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             visual.destroy()
             this.scene.events.off("gamestate", cleanup)
             target.off("destroy", cleanup)
+            this.flying.delete(hitbox)
+            target.off("died", cleanup)
             overlap?.destroy()
             lifespanTimer?.remove(false)
             this.activeFxCleanups.delete(cleanup)
@@ -168,8 +225,12 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
         this.scene.events.once("gamestate", cleanup)
         target.once("destroy", cleanup)
-        overlap = this.scene.physics.add.overlap(hitbox, target, hitTarget)
-        lifespanTimer = this.scene.time.delayedCall(1500, () => cleanup())
+        if (this.control) target.once("died", cleanup)
+        overlap = this.control
+            ? sweepZone(this, body, target, hitTarget, cleanup)
+            : this.scene.physics.add.overlap(hitbox, target, hitTarget)
+        lifespanTimer = this.scene.time.delayedCall(saved?.remaining ?? 1500, () => cleanup())
+        if (this.control) this.flying.set(hitbox, { target, angle, timer: lifespanTimer, multiplier: 1, radius: 0 })
         this.activeFxCleanups.add(cleanup)
 
         this.scene.physics.velocityFromRotation(angle, ROBILTON_ATTACK_PROJECTILE_SPEED, body.velocity)
@@ -184,7 +245,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         }
 
         // Preserve the original phase draw even on a lethal attack.
-        const seed = Phaser.Math.FloatBetween(0, Math.PI * 2)
+        const seed = this.control ? this.gravityOrbs.size * 2.4 : Phaser.Math.FloatBetween(0, Math.PI * 2)
         if (!target.active || !this.active || this.scene.state !== "fighting") return
         const cleanup = () => {
             this.consumeGravityOrbs(target)
@@ -225,6 +286,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
     }
 
     private getCastTarget(): Creature | undefined {
+        if (this.control) return this.target && canReach(this, this.target) ? this.target : undefined
         if (this.target?.active && this.target.canBeTargeted) return this.target
 
         this.newTarget()
@@ -241,9 +303,16 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         )
     }
 
-    private channelNeutronStar(multiplier: number): void {
-        const finalRadius = calculateRobiltonStarRadius(this.abilityPower)
-        const duration = calculateRobiltonCastDuration(this.getAttackingSpeed())
+    private channelNeutronStar(multiplier: number, saved?: { radius: number; remaining: number; duration: number }): void {
+        const finalRadius = saved?.radius ?? calculateRobiltonStarRadius(this.abilityPower)
+        const duration = saved?.remaining ?? calculateRobiltonCastDuration(this.getAttackingSpeed())
+        if (this.control)
+            this.channel = {
+                until: this.scene.combatClock.nowMs + duration,
+                multiplier,
+                radius: finalRadius,
+                duration: saved?.duration ?? duration,
+            }
         const visual = new RobiltonNeutronStarFx(this.scene, this, finalRadius, this.depth + 12)
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
@@ -253,6 +322,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             cleaned = true
             this.scene.events.off("gamestate", stopChannel)
             releaseRound()
+            this.channel = undefined
             this.activeFxCleanups.delete(stopChannel)
 
             if (tween) {
@@ -277,7 +347,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         this.activeFxCleanups.add(stopChannel)
 
         tween = this.scene.tweens.addCounter({
-            from: 0,
+            from: saved ? 1 - duration / saved.duration : 0,
             to: 1,
             duration,
             ease: "Sine.easeInOut",
@@ -290,18 +360,20 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         })
     }
 
-    private releaseNeutronStar(multiplier: number, starRadius: number): void {
-        const target = this.getCastTarget()
+    private releaseNeutronStar(multiplier: number, starRadius: number, saved?: GravityFlight): void {
+        const target = saved ? this : this.getCastTarget()
         if (!target) return
 
-        this.target = target
-        this.updateFacingDirection()
-        const startX = this.x
-        const startY = this.y - 24
+        if (!saved) {
+            this.target = target
+            this.updateFacingDirection()
+        }
+        const startX = saved?.x ?? this.x
+        const startY = saved?.y ?? this.y - 24
         const hitbox = this.scene.add.zone(startX, startY, neutronProjectileHitboxSize, neutronProjectileHitboxSize) as ZoneWithBody
 
         let cleaned = false
-        let overlap: Phaser.Physics.Arcade.Collider | undefined
+        let overlap: { destroy(): void } | undefined
         let wallCollider: Phaser.Physics.Arcade.Collider | undefined
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
 
@@ -318,7 +390,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
         body.allowGravity = false
         body.setCircle(neutronProjectileHitboxSize / 2)
-        const angle = Phaser.Math.Angle.Between(startX, startY, target.x, target.y - 12)
+        const angle = saved?.angle ?? Phaser.Math.Angle.Between(startX, startY, target.x, target.y - 12)
         const visual = new RobiltonNeutronStarFx(this.scene, hitbox, starRadius, this.depth + 14, true)
         const detonate = (detonationX = hitbox.x, detonationY = hitbox.y) => {
             if (cleaned) return
@@ -338,6 +410,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             visual.destroy()
             this.scene.events.off("gamestate", cleanup)
             overlap?.destroy()
+            this.flying.delete(hitbox)
             wallCollider?.destroy()
             lifespanTimer?.remove(false)
             this.activeFxCleanups.delete(cleanup)
@@ -351,9 +424,20 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         })
 
         this.scene.events.once("gamestate", cleanup)
-        overlap = this.scene.physics.add.overlap(hitbox, this.getEnemyTeam(), detonateOnEnemy)
-        wallCollider = this.scene.physics.add.collider(hitbox, this.scene.walls, () => detonate())
-        lifespanTimer = this.scene.time.delayedCall(2200, detonate)
+        if (this.control)
+            overlap = sweepZone(
+                this,
+                body,
+                undefined,
+                (t) => detonateOnEnemy(hitbox, t),
+                (p) => detonate(p.x, p.y),
+            )
+        else {
+            overlap = this.scene.physics.add.overlap(hitbox, this.getEnemyTeam(), detonateOnEnemy)
+            wallCollider = this.scene.physics.add.collider(hitbox, this.scene.walls, () => detonate())
+        }
+        lifespanTimer = this.scene.time.delayedCall(saved?.remaining ?? 2200, detonate)
+        if (this.control) this.flying.set(hitbox, { angle, timer: lifespanTimer, multiplier, radius: starRadius })
         this.activeFxCleanups.add(cleanup)
 
         this.scene.physics.velocityFromRotation(angle, ROBILTON_NEUTRON_STAR_SPEED, body.velocity)
@@ -364,7 +448,13 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const radius = calculateRobiltonExplosionRadius(this.abilityPower)
         const affected = this.getEnemyTeam()
             .getChildren(true, true)
-            .filter((enemy) => enemy.active && enemy.canBeTargeted && Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= radius)
+            .filter(
+                (enemy) =>
+                    enemy.active &&
+                    enemy.canBeTargeted &&
+                    Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= radius &&
+                    this.control?.clearLine({ x, y }, enemy) !== false,
+            )
 
         for (const enemy of affected) {
             if (this.scene.state !== "fighting") return
@@ -386,10 +476,13 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         if (this.scene.state === "fighting") this.createBlackHole(x, y)
     }
 
-    private createBlackHole(x: number, y: number): void {
-        const radius = calculateRobiltonBlackHoleRadius(this.abilityPower)
-        const pullStrength = calculateRobiltonBlackHolePullStrength(this.abilityPower)
-        const startedAt = combatNow(this.scene, this.scene.time.now)
+    private createBlackHole(x: number, y: number, saved?: { remaining: number; radius: number; strength: number }): void {
+        const radius = saved?.radius ?? calculateRobiltonBlackHoleRadius(this.abilityPower)
+        const pullStrength = saved?.strength ?? calculateRobiltonBlackHolePullStrength(this.abilityPower)
+        const remaining = saved?.remaining ?? ROBILTON_BLACK_HOLE_DURATION_MS
+        const startedAt = combatNow(this.scene, this.scene.time.now) + remaining - ROBILTON_BLACK_HOLE_DURATION_MS
+        const hole = { x, y, radius, strength: pullStrength, until: startedAt + ROBILTON_BLACK_HOLE_DURATION_MS }
+        if (this.control) this.holes.add(hole)
         const visual = new RobiltonBlackHoleFx(this.scene, x, y, radius, this.depth + 12)
         let cleaned = false
         let timer: Phaser.Time.TimerEvent | undefined
@@ -399,13 +492,14 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             const time = combatNow(this.scene, rawTime)
             const delta = combatDelta(this.scene, rawDelta)
             const progress = Phaser.Math.Clamp((time - startedAt) / ROBILTON_BLACK_HOLE_DURATION_MS, 0, 1)
-            this.pullEnemiesToBlackHole(x, y, pullStrength, delta)
-            this.pullProjectilesToBlackHole(x, y, pullStrength, delta)
+            this.pullEnemiesToBlackHole(x, y, pullStrength, delta, radius)
+            this.pullProjectilesToBlackHole(x, y, pullStrength, delta, radius)
             visual.sample(progress)
         }
         const cleanup = () => {
             if (cleaned) return
             cleaned = true
+            this.holes.delete(hole)
             this.scene.events.off("update", updateBlackHole)
             this.scene.events.off("gamestate", cleanup)
             releaseRound()
@@ -417,11 +511,11 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const releaseRound = this.scene.onRoundDispose(cleanup)
         this.scene.events.on("update", updateBlackHole)
         this.scene.events.once("gamestate", cleanup)
-        timer = this.scene.time.delayedCall(ROBILTON_BLACK_HOLE_DURATION_MS, cleanup)
+        timer = this.scene.time.delayedCall(remaining, cleanup)
         this.activeFxCleanups.add(cleanup)
     }
 
-    private pullEnemiesToBlackHole(x: number, y: number, pullStrength: number, delta: number): void {
+    private pullEnemiesToBlackHole(x: number, y: number, pullStrength: number, delta: number, radius: number): void {
         const pullDistance = pullStrength * (delta / 1000)
 
         for (const enemy of this.getEnemyTeam().getChildren(true, true)) {
@@ -429,6 +523,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
             const distance = Phaser.Math.Distance.Between(enemy.x, enemy.y, x, y)
             if (distance <= 1) continue
+            if (this.control && (!enemy.canBeTargeted || distance > radius || !this.control.clearLine(enemy, { x, y }))) continue
 
             const angle = Phaser.Math.Angle.Between(enemy.x, enemy.y, x, y)
             const step = Math.min(distance, pullDistance)
@@ -436,13 +531,14 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         }
     }
 
-    private pullProjectilesToBlackHole(x: number, y: number, pullStrength: number, delta: number): void {
+    private pullProjectilesToBlackHole(x: number, y: number, pullStrength: number, delta: number, radius: number): void {
         const frameScale = delta / 1000
         const projectilePullStrength = pullStrength * 3
 
         for (const child of this.scene.children.list) {
             if (!(child instanceof Projectile)) continue
             if (!child.active || !child.body) continue
+            if (this.control && (Math.hypot(child.x - x, child.y - y) > radius || !this.control.clearLine(child, { x, y }))) continue
 
             const angle = Phaser.Math.Angle.Between(child.x, child.y, x, y)
             child.body.velocity.x += Math.cos(angle) * projectilePullStrength * frameScale

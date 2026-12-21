@@ -1,3 +1,4 @@
+import { adjacent } from '../Heroes/AdventureRangedGeometry'
 import type { Creature } from "../../../creature/Creature"
 import { facingFromAngle } from "../../../creature/components/CreatureFacing"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
@@ -12,6 +13,7 @@ import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
 import { clearance, crosses, hit, type Strike } from "../Expedition/AdventureStrike"
 import { AdventureCompanionEvasion } from "./AdventureCompanionEvasion"
 import { crossing, type Crossing } from '../Heroes/AdventureSpecialActions'
+import { ranged } from '../Heroes/AdventureA09'
 
 const leash = tile * 5
 export class AdventureCompanion extends AdventureCombat {
@@ -62,7 +64,7 @@ export class AdventureCompanion extends AdventureCombat {
             l = this.leader,
             nav = this.nav,
             now = u.scene.combatClock.nowMs
-        if (!u.active || this.encounter.phase !== "playing" || u.casting || u.frozen || u.health <= 0) {
+        if (!u.active || this.encounter.phase !== "playing" || (u.casting&&u.name!=='yue') || u.frozen || u.health <= 0) {
             if (!u.casting) u.target = undefined
             return u.stopMoving()
         }
@@ -102,14 +104,14 @@ export class AdventureCompanion extends AdventureCombat {
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
                 if (t.team !== u.scene.enemyTeam || !this.local(t)) continue
                 count++
-                const score = u.name==='saulo'?-distance(u,t):distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0)
+                const score = u.name==='saulo'?-distance(u,t):distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0) - (u.name==='freud'&&adjacent(u,t)?training.detection:0)
                 if (score < best) {
                     best = score
                     enemy = t
                 }
             }
         if(u.target!==enemy)this.crossing=undefined
-        u.target = enemy
+        if(!u.casting||!(ranged as string[]).includes(u.name))u.target = enemy
         if(u.name==='dranho'&&(!enemy||!this.eligible(enemy)))u.emit('interrupt-channel')
         if(u.name==='saulo'&&enemy&&!u.moveLocked){
             const body=bodyExtentsOf(u)
@@ -121,6 +123,7 @@ export class AdventureCompanion extends AdventureCombat {
         if (enemy && this.eligible(enemy)) {
             this.state = "Combatendo"
             u.stopMoving()
+            if(u.casting)return
             u.updateFacingDirection()
             if(u.name==='dranho')u.withTargetUpdate()
             else if(u.name!=='saulo')u.startAttack()

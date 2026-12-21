@@ -2,6 +2,8 @@
 
 O protocolo de temas leva a escolha pela configuração da sala. A autoridade replica os avisos dos inimigos e teias e raízes por ator; o convidado aplica as restrições à predição local. O aviso composto do chefe viaja na visão da expedição, inclusive na reposição integral.
 
+[A09](game-adventure-heroes-a09.md) acrescenta linhas de corrente e constelação aos frames. O convidado desenha a geometria recebida; apenas o anfitrião decide contatos e aplica efeitos.
+
 A A10 atualiza o protocolo de heróis para `pilots-3`. `AdventureA10Events` reconcilia invocações e efeitos compostos por quadro; `AdventureCombatEvents` ordena resultados pontuais do anfitrião. [Contrato e roteiro](../docs/adventure-multiplayer.md).
 
 O anfitrião envia a [experiência](game-adventure-experience.md) absoluta em `Formation` com a revisão de `economy-state`. O convidado usa a mesma curva para derivar o requisito local. Na sincronização integral não há aviso retroativo de ganho. A sessão filtra tentativas antigas antes de entregar mensagens à cena.

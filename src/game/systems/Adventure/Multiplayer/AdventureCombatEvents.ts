@@ -1,3 +1,13 @@
+import { validLine, type Line } from "./AdventureLines"
+import {
+    rokmoraVisuals,
+    robiltonVisuals,
+    maricuriVisuals,
+    nalaVisuals,
+    poisonVisuals,
+    lightningVisuals,
+    vaniaVisuals,
+} from "../../../fx/visual/EffectVisualRegistry"
 import Phaser from "phaser"
 import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
@@ -18,6 +28,17 @@ type Outcome =
 type Hit = Parameters<Game["onHitFx"]>[0]
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
 const companionParts = new Set([
+    ...[
+        rokmoraVisuals,
+        robiltonVisuals,
+        maricuriVisuals,
+        nalaVisuals,
+        poisonVisuals,
+        lightningVisuals,
+        vaniaVisuals,
+        iceVisuals,
+        fireVisuals,
+    ].flatMap((group) => Object.values(group).map((v) => v.textureKey)),
     ednoVisuals.impact.textureKey,
     ednoVisuals.shield.textureKey,
     fireVisuals.raySegment.textureKey,
@@ -75,6 +96,9 @@ export class AdventureCombatEvents {
     private seen = new Sequence()
     private sequence = 0
     private next = 0
+    private links: Phaser.GameObjects.Graphics[] = []
+    private sampled = new Set<number>()
+    private brief: Shot[] = []
     private tracked = new Map<Phaser.GameObjects.Sprite, number>()
     private listeners: (() => void)[] = []
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
@@ -89,6 +113,7 @@ export class AdventureCombatEvents {
         private openDoor: (index: number) => void,
     ) {
         if (!session.host) return
+        for (const o of game.children?.list ?? []) this.add(o)
         for (const [i, u] of actors.entries()) this.watch(i, u)
         game.events.on("adventure-impact", this.impact)
         game.events.on("adventure-result", this.result)
@@ -124,6 +149,25 @@ export class AdventureCombatEvents {
             this.tracked.set(o, ++this.next)
     }
     private remove = (o: Phaser.GameObjects.Sprite) => {
+        const id = this.tracked.get(o)
+        if (id !== undefined && !this.sampled.delete(id) && o.visible && o.texture && o.frame && companionParts.has(o.texture.key)) {
+            this.brief.push([
+                id,
+                o.texture.key,
+                o.frame.name,
+                o.x,
+                o.y,
+                o.rotation,
+                o.scaleX,
+                o.scaleY,
+                o.flipX,
+                o.flipY,
+                o.depth,
+                o.originX,
+                o.originY,
+                o.alpha,
+            ])
+        }
         this.tracked.delete(o)
     }
     private send(event: Omit<CombatEvent, "seq">) {
@@ -178,8 +222,8 @@ export class AdventureCombatEvents {
         }
         if (e.frame && u.texture.has(e.frame)) u.setFrame(e.frame)
     }
-    capture() {
-        const shots: Shot[] = []
+    capture(full = false) {
+        const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked)
@@ -202,11 +246,19 @@ export class AdventureCombatEvents {
                 ]
                 const light = this.emitter?.emissionOf(o)
                 if (light) shot[14] = light
+                if (!full) this.sampled.add(id)
                 shots.push(shot)
             }
         return shots
     }
-    apply(shots: Shot[]) {
+    apply(shots: Shot[], lines: Line[] = []) {
+        const paths = Array.isArray(lines) ? lines.slice(0, 128).filter(validLine) : []
+        while (this.links.length > paths.length) this.links.pop()?.destroy()
+        paths.forEach((l, i) => {
+            const g = (this.links[i] ??= this.game.add.graphics().setBlendMode(Phaser.BlendModes.ADD))
+            g.clear().setDepth(l.depth).lineStyle(l.width, l.color, l.alpha)
+            if (l.points.length > 1) g.strokePoints(l.points)
+        })
         const seen = new Set<number>()
         for (const shot of shots) {
             if (!Array.isArray(shot) || (shot.length !== 14 && shot.length !== 15)) continue
@@ -244,6 +296,9 @@ export class AdventureCombatEvents {
         this.game.events.off(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.remove)
         for (const detach of this.listeners) detach()
         for (const o of this.displayed.values()) o.destroy()
+        for (const g of this.links) g.destroy()
+        this.links.length = this.brief.length = 0
+        this.sampled.clear()
         this.tracked.clear()
         this.displayed.clear()
         this.listeners.length = 0

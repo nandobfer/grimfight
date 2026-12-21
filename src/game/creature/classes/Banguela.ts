@@ -1,3 +1,4 @@
+import { canReach } from "../../systems/Adventure/Heroes/AdventureRangedGeometry"
 import { FlamingOrbFx } from "../../fx/FlamingOrbFx"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
@@ -29,7 +30,7 @@ export class Banguela extends AlternatingAttackCharacter {
 
     static override describeAbility(sheet: CharacterSheet): string {
         return `Launches [info.main:${Math.floor(sheet.abilityPower * 0.05)} (5% AP)] fireballs at the target, each dealing [error.main:${Math.round(
-            sheet.attackDamage * 1
+            sheet.attackDamage * 1,
         )} (100% AD)] damage.`
     }
 
@@ -37,7 +38,7 @@ export class Banguela extends AlternatingAttackCharacter {
         return "fire"
     }
 
-    private createFireball() {
+    createFireball() {
         return new Fireball(this.scene, this.x, this.y, this, Banguela.FIREBALL_VISUAL_SCALE)
     }
 
@@ -66,20 +67,23 @@ export class Banguela extends AlternatingAttackCharacter {
      * launch timer. If the target is lost, Banguela dies or the round ends before launch,
      * everything is released without firing.
      */
-    private prepareFlamingOrb() {
-        const { x, y } = this.randomPointAround()
-        const lifetime = new Lifetime()
-
+    readonly preparing = new Set<{ x: number; y: number; until: number }>()
+    orbShot() {
         const fireball = this.createFireball()
-        const releaseFireball = () => fireball.destroy(true)
-        lifetime.add(releaseFireball)
-
         fireball.onHit = (target) => {
             fireball.destroy(true)
             const { value, crit } = this.calculateDamage(this.attackDamage * 1)
             target.takeDamage(value, this, "fire", crit, true, this.abilityName)
         }
 
+        return fireball
+    }
+    prepareFlamingOrb(point = this.randomPointAround(), remaining?: number) {
+        const { x, y } = point
+        const lifetime = new Lifetime()
+        const fireball = this.orbShot()
+        const releaseFireball = () => fireball.destroy(true)
+        lifetime.add(releaseFireball)
         const orb = new FlamingOrbFx(this.scene, x, y)
         orb.setDepth(fireball.depth)
         fireball.light?.setPosition(x, y)
@@ -95,11 +99,21 @@ export class Banguela extends AlternatingAttackCharacter {
         lifetime.bindTo(this, ["frozen"])
         lifetime.add(this.scene.onRoundDispose(() => lifetime.dispose()))
 
+        const delay = remaining ?? Phaser.Math.FloatBetween(200, 1200)
+        if (this.control) {
+            const state = { x, y, until: this.scene.combatClock.nowMs + delay }
+            this.preparing.add(state)
+            lifetime.add(() => this.preparing.delete(state))
+        }
         lifetime.addTimer(
-            this.scene.time.delayedCall(Phaser.Math.FloatBetween(200, 1200), () => {
+            this.scene.time.delayedCall(delay, () => {
                 if (lifetime.disposed) return
                 const target = resolveBanguelaOrbTarget(this.active, this.target)
                 if (!target) {
+                    lifetime.dispose()
+                    return
+                }
+                if (this.control && (!canReach(this, target) || !this.control.clearLine({ x, y }, target))) {
                     lifetime.dispose()
                     return
                 }
@@ -113,7 +127,9 @@ export class Banguela extends AlternatingAttackCharacter {
                 // Follow the actual physics displacement, including accelerated combat.
                 const exit = new Lifetime()
                 exit.add(releaseOrb)
-                exit.add(() => { fireball.alpha = 1 })
+                exit.add(() => {
+                    fireball.alpha = 1
+                })
                 exit.bindTo(fireball)
                 exit.add(this.scene.onRoundDispose(() => exit.dispose()))
                 fireball.alpha = 0
@@ -130,11 +146,10 @@ export class Banguela extends AlternatingAttackCharacter {
                     orb.alpha = 1 - progress * progress
                     fireball.alpha = progress
                 })
-            })
+            }),
         )
 
         lifetime.bindTo(this, ["destroy", "died"])
         lifetime.listen(EventBus, "gamestate")
     }
-
 }

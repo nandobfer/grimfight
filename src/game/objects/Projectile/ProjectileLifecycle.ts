@@ -7,6 +7,7 @@
  */
 
 export interface ProjectileTimerHandle {
+    getRemaining?(): number
     remove(dispatchCallback?: boolean): void
 }
 
@@ -43,6 +44,7 @@ export function resolveWallPolicy(destroyOnWallHit: boolean): ProjectileWallPoli
 
 export class ProjectileLifecycle {
     private readonly disposers: ProjectileDisposer[] = []
+    get remaining(){return this.flightTimer?.getRemaining?.()}
     private flightTimer?: ProjectileTimerHandle
     private lingerTimer?: ProjectileTimerHandle
     private isDisposed = false

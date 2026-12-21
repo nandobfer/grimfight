@@ -8,6 +8,8 @@ const runtime = await vi.hoisted(async () => {
 vi.mock("phaser", () => new Proxy({ default: runtime }, { get: (o, k) => (k === "default" ? o.default : runtime[k]), has: () => true }))
 
 import { setup, detonation } from "../support/maricuriArena"
+import { clearLine } from "../../src/game/systems/Adventure/AdventureGeometry"
+import type { Point, Rect } from "../../src/game/systems/Adventure/AdventureTypes"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { DamageChart } from "../../src/game/tools/DamageChart"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
@@ -31,6 +33,22 @@ import {
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
     vi.restoreAllMocks()
+})
+
+it.each([0.05, 0.8])('checks only the remaining flask path when a door closes at %s of flight time', fraction => {
+    const { unit, tick } = setup()
+    const walls: Rect[] = []
+    Object.assign(unit, {control: {clearLine: (a: Point, b: Point) => clearLine(a,b,walls)}})
+    unit.castAbility()
+    tick(flight * fraction)
+    walls.push({x:200,y:360,width:200,height:10})
+    tick(flight * (1-fraction))
+    const [flask] = unit.alchemy().flasks
+    expect(flask.phase).toBe('priming')
+    if (fraction < 0.5) {
+        expect(flask.point.y).toBeGreaterThan(370)
+        expect(flask.point.y).toBeCloseTo(370, 1)
+    } else expect(flask.point).toEqual({x:300,y:300})
 })
 
 it("keeps Lich Bane through a missed flask and spends it on the next basic cloud's first valid contact", () => {

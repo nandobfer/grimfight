@@ -17,7 +17,7 @@ export class ChainLightning {
         if (!caster.active || scene.state !== "fighting" || config.limit <= 0) return
         const targets = primary.active && primary.canBeTargeted ? [primary] : []
         const candidates = [...new Set(caster.getEnemyTeam().getChildren(true, true))]
-            .filter((enemy) => enemy !== primary && enemy.active && enemy.canBeTargeted)
+            .filter((enemy) => enemy !== primary && enemy.active && enemy.canBeTargeted && caster.control?.local?.(enemy)!==false)
             .map((target) => ({ target, x: target.x, y: target.y }))
         if(caster.control&&config.visual==='rodolfo'){
             while(targets.length<config.limit){
@@ -27,11 +27,11 @@ export class ChainLightning {
                 if(!next)break
                 targets.push(next)
             }
-        }else targets.push(...orderChainTargets(targets[0] ?? origin, candidates, config.limit - targets.length))
+        }else targets.push(...orderChainTargets(targets[0] ?? origin, candidates, config.limit - targets.length,caster.control?.clearLine.bind(caster.control)))
         if (!targets.length) return
 
         // A damage reaction may move another unit or end the fight synchronously.
-        const start = { x: caster.x, y: caster.y }
+        const start = caster.control && targets[0] !== primary ? origin : { x: caster.x, y: caster.y }
         const points = targets.map(({ x, y }) => ({ x, y }))
         const contacts = []
         const follow = config.visual === "rodolfo" ? [caster] : undefined

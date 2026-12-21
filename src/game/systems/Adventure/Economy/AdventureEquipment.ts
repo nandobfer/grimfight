@@ -25,7 +25,7 @@ export const labels = {
 }
 export const statKeys = Object.keys(labels) as (keyof typeof labels)[]
 export function stats(u: Creature) {
-    return Object.fromEntries(statKeys.map((k) => [k, u[k]])) as Record<keyof typeof labels, number>
+    return Object.fromEntries(statKeys.map((k) => [k, k==='attackSpeed' && u.name==='reno'?u.baseAttackSpeed:u[k]])) as Record<keyof typeof labels, number>
 }
 export type Stats = ReturnType<typeof stats>
 export type Progress = Record<string, number>
@@ -89,6 +89,7 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     )
     if(progress.blood)sheet.addStatValue('attackDamage',progress.blood)
     sheet.addStatValue("abilityPower", progress.arcanist ?? 0)
+    if(sheet.name==='reno')sheet.addStatPercent('attackDamage',100*(sheet.attackSpeed/sheet.baseAttackSpeed-1))
     return stats(sheet)
 }
 export function heroProgress(u:Creature):Progress{
@@ -164,6 +165,7 @@ export class AdventureEquipment {
             previous = u.maxHealth,
             mana = u.mana,
             shield = u.shield
+        const pending = new Map(u.pendingAttackBonuses)
         u.attributes.refresh(() => {
             for (const i of items) if (i.user === u) i.removeFrom(u)
             u.items.clear()
@@ -171,11 +173,19 @@ export class AdventureEquipment {
                 u.equipment.attach(i)
             }
             compose(u, items)
+            for(const i of items){
+                const charge=pending.get(i.scopeKey)
+                if(charge)u.pendingAttackBonuses.set(i.scopeKey,charge)
+            }
             for(const effect of u.statusEffects)if('rebuildBonus' in effect&&typeof effect.rebuildBonus==='function')effect.rebuildBonus()
             if('rebuildPassive' in u&&typeof u.rebuildPassive==='function')u.rebuildPassive()
             if('rebuildForm' in u&&typeof u.rebuildForm==='function')u.rebuildForm()
             if('rebuildOverdrive' in u&&typeof u.rebuildOverdrive==='function')u.rebuildOverdrive()
             if(u.adventureCombat?.blood)u.addStatValue('attackDamage',u.adventureCombat.blood)
+            if('scaleAdFromAs' in u && typeof u.scaleAdFromAs==='function'){
+                Object.assign(u,{convertedAttackDamage:0})
+                u.scaleAdFromAs()
+            }
             u.health = scaledHealth(hp, previous, u.maxHealth)
             u.shield = shield
             u.mana = Math.min(mana, u.maxMana)

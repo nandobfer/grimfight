@@ -1,3 +1,4 @@
+import { accessiblePoint, canReach } from "../../systems/Adventure/Heroes/AdventureRangedGeometry"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
 import { combatDelta } from "../../systems/CombatClock"
@@ -88,6 +89,21 @@ class MaricuriFlaskThrow {
         }
 
         const delta = combatDelta(this.scene, rawDelta)
+        if (this.phase === "flying" && this.owner.control) {
+            const c = this.owner.control
+            // The arc is visual. Sweep only this step on the dungeon floor.
+            const from = this.groundPosition(this.elapsed)
+            const next = this.groundPosition(this.elapsed + delta)
+            if (!c.clearLine(from, next)) {
+                const start = { x: this.startX, y: this.startY }
+                // A door can also close around the flask itself.
+                this.point = accessiblePoint(c.clearLine(from, from) ? from : start, next, (a, b) => c.clearLine(a, b))
+                this.elapsed = this.config.flightMs
+                this.phase = "priming"
+                this.draw()
+                return
+            }
+        }
         this.elapsed += delta
         this.advance(delta)
         if (this.cleaned) return
@@ -96,13 +112,13 @@ class MaricuriFlaskThrow {
 
     constructor(
         private readonly scene: Game,
-        owner: Maricuri,
+        private readonly owner: Maricuri,
         private readonly startX: number,
         private readonly startY: number,
         point: MaricuriPoint,
         private readonly config: MaricuriFlaskConfig,
         private readonly onDetonate: (x: number, y: number) => void,
-        private readonly onCleanup: () => void
+        private readonly onCleanup: () => void,
     ) {
         this.point = { ...point }
         this.fx = new MaricuriFlaskFx(scene, startX, startY, owner.depth + 12, config.size, config.scale)
@@ -120,6 +136,23 @@ class MaricuriFlaskThrow {
         this.onCleanup()
     }
 
+    state() {
+        return {
+            startX: this.startX,
+            startY: this.startY,
+            point: this.point,
+            elapsed: this.elapsed,
+            phase: this.phase,
+            burstElapsed: this.burstElapsed,
+        }
+    }
+    restore(s: ReturnType<MaricuriFlaskThrow["state"]>) {
+        this.phase = s.phase
+        this.elapsed = s.elapsed
+        this.burstElapsed = s.burstElapsed
+        this.detonated = s.phase === "bursting"
+        this.draw()
+    }
     private draw() {
         const { x, y } = this.currentPosition()
         const { flightMs, primeMs } = this.config
@@ -157,14 +190,17 @@ class MaricuriFlaskThrow {
         }
     }
 
+    private groundPosition(elapsed: number) {
+        const eased = Phaser.Math.Easing.Quadratic.Out(Phaser.Math.Clamp(elapsed / this.config.flightMs, 0, 1))
+        return { x: Phaser.Math.Linear(this.startX, this.point.x, eased), y: Phaser.Math.Linear(this.startY, this.point.y, eased) }
+    }
+
     private currentPosition(): MaricuriPoint {
         if (this.phase === "flying") {
             const t = Phaser.Math.Clamp(this.elapsed / this.config.flightMs, 0, 1)
-            const eased = Phaser.Math.Easing.Quadratic.Out(t)
-            return {
-                x: Phaser.Math.Linear(this.startX, this.point.x, eased),
-                y: Phaser.Math.Linear(this.startY, this.point.y, eased) - Math.sin(t * Math.PI) * 26 * this.config.scale,
-            }
+            const p = this.groundPosition(this.elapsed)
+            p.y -= Math.sin(t * Math.PI) * 26 * this.config.scale
+            return p
         }
 
         return this.point
@@ -175,6 +211,14 @@ class MaricuriFlaskThrow {
 class MaricuriGasCloud {
     private readonly fx: MaricuriGasCloudFx
     private readonly lifetime: FxLifecycle
+    state() {
+        return { x: this.x, y: this.y, age: this.age, remainder: this.damageElapsed }
+    }
+    restore(s: ReturnType<MaricuriGasCloud["state"]>) {
+        this.age = s.age
+        this.damageElapsed = s.remainder
+        this.fx.sample(this.age, this.config.cloudDurationMs)
+    }
     private age = 0
     private damageElapsed = 0
     private cleaned = false
@@ -206,7 +250,7 @@ class MaricuriGasCloud {
         private readonly x: number,
         private readonly y: number,
         private readonly config: MaricuriCloudConfig,
-        private readonly onCleanup: () => void
+        private readonly onCleanup: () => void,
     ) {
         this.fx = new MaricuriGasCloudFx(scene, x, y, owner.depth - 1, config.radius)
         this.lifetime = trackAlchemy(scene, owner, this.update, () => this.cleanup())
@@ -236,6 +280,7 @@ class MaricuriGasCloud {
 
     private applyDamagePulse(): void {
         for (const enemy of this.owner.getValidEnemies()) {
+            if (this.owner.control?.clearLine({ x: this.x, y: this.y }, enemy) === false) continue
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.config.radius) continue
 
             const armedByLaunch = this.config.armedByLaunch
@@ -273,6 +318,34 @@ export class Maricuri extends Character {
     }
 
     private readonly attackFlaskSource = "Acid Flask"
+    private readonly flasks = new Map<MaricuriFlaskThrow, MaricuriCloudConfig>()
+    private readonly clouds = new Map<MaricuriGasCloud, MaricuriCloudConfig>()
+    alchemy() {
+        const config = (c: MaricuriCloudConfig) => ({
+            basic: c.abilityName === this.attackFlaskSource,
+            pending: !!c.armedByLaunch,
+            damage: c.dotTickDamage,
+            reserved: [...(c.armedByLaunch ?? [])].flatMap(([k, v]) => (this.pendingAttackBonuses.get(k) === v ? [k] : [])),
+        })
+        return {
+            flasks: [...this.flasks].map(([f, c]) => ({ ...f.state(), ...config(c) })),
+            clouds: [...this.clouds].map(([f, c]) => ({ ...f.state(), ...config(c) })),
+        }
+    }
+    resumeAlchemy(s: ReturnType<Maricuri["alchemy"]>) {
+        const config = (c: { basic: boolean; pending: boolean; damage: number; reserved: string[] }) => {
+            const cfg = c.basic ? this.buildAttackCloudConfig() : this.buildCastCloudConfig(1)
+            cfg.dotTickDamage = c.damage
+            if (c.pending) cfg.armedByLaunch = new Map([...this.pendingAttackBonuses].filter(([k]) => c.reserved.includes(k)))
+            return cfg
+        }
+        for (const f of s.flasks)
+            this.throwFlask(f.point, f.basic ? Maricuri.attackFlaskConfig : Maricuri.castFlaskConfig, config(f), {
+                x: f.startX,
+                y: f.startY,
+            }).restore(f)
+        for (const c of s.clouds) this.spawnGasCloud(c.x, c.y, config(c)).restore(c)
+    }
     private readonly effectCleanups = new Set<() => void>()
 
     private static readonly castFlaskConfig: MaricuriFlaskConfig = {
@@ -295,9 +368,13 @@ export class Maricuri extends Character {
 
     static override describeAbility(sheet: CharacterSheet): string {
         const flaskDamage = Math.round(calculateMaricuriFlaskTotalRawDamage(sheet.abilityPower))
-        const flaskRatio = Math.round(MARICURI_FLASK_AP_RATIO_PER_TICK * (MARICURI_FLASK_DOT_DURATION_MS / MARICURI_FLASK_DOT_TICK_RATE_MS) * 100)
+        const flaskRatio = Math.round(
+            MARICURI_FLASK_AP_RATIO_PER_TICK * (MARICURI_FLASK_DOT_DURATION_MS / MARICURI_FLASK_DOT_TICK_RATE_MS) * 100,
+        )
         const cloudDamage = Math.round(calculateMaricuriCloudDotTotalRawDamage(sheet.abilityPower))
-        const cloudRatio = Math.round(MARICURI_BIG_FLASK_AP_RATIO_PER_TICK * (MARICURI_BIG_FLASK_DOT_DURATION_MS / MARICURI_BIG_FLASK_DOT_TICK_RATE_MS) * 100)
+        const cloudRatio = Math.round(
+            MARICURI_BIG_FLASK_AP_RATIO_PER_TICK * (MARICURI_BIG_FLASK_DOT_DURATION_MS / MARICURI_BIG_FLASK_DOT_TICK_RATE_MS) * 100,
+        )
         const cloudSeconds = MARICURI_BIG_FLASK_CLOUD_DURATION_MS / 1000
 
         return `Attacks lob a small alchemy flask that detonates after a moment into a [primary.main:poison cloud], dealing no direct damage but applying [info.main:${flaskDamage} poison damage] over time ([info.main:${flaskRatio}% AP]) to enemies inside. When casting [primary.main:${sheet.abilityName}], Maricuri lobs a large flask into the surroundings of a random enemy. It primes, then detonates into a much larger [primary.main:poison cloud] that lingers for [primary.main:${cloudSeconds} seconds], applying [info.main:${cloudDamage} poison damage] over time ([info.main:${cloudRatio}% AP]) to enemies inside.`
@@ -319,7 +396,7 @@ export class Maricuri extends Character {
             if (beforeHit?.get(key) === bonus) armedByLaunch.delete(key)
         }
 
-        const point = clampMaricuriPointToBounds(this.getArenaBounds(), target.randomPointAround())
+        const point = this.destination(target)
         const cloud = this.buildAttackCloudConfig()
         cloud.armedByLaunch = armedByLaunch
         this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin)
@@ -328,7 +405,7 @@ export class Maricuri extends Character {
     override castAbility(multiplier = 1): boolean | void {
         if (!this.active) return false
 
-        const enemies = this.getValidEnemies()
+        const enemies = this.getValidEnemies().filter((t) => canReach(this, t))
         if (enemies.length === 0) return false
 
         this.casting = true
@@ -336,7 +413,7 @@ export class Maricuri extends Character {
         this.playCastingAnimation()
 
         const enemy = RNG.pick(enemies)
-        const point = clampMaricuriPointToBounds(this.getArenaBounds(), enemy.randomPointAround())
+        const point = this.destination(enemy)
 
         this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier), this.flaskOrigin())
 
@@ -391,7 +468,7 @@ export class Maricuri extends Character {
         return this.getWorldTransformMatrix().transformPoint(hand.x - this.displayOriginX, hand.y - this.displayOriginY)
     }
 
-    private throwFlask(point: MaricuriPoint, flaskConfig: MaricuriFlaskConfig, cloudConfig: MaricuriCloudConfig, origin: MaricuriPoint): void {
+    private throwFlask(point: MaricuriPoint, flaskConfig: MaricuriFlaskConfig, cloudConfig: MaricuriCloudConfig, origin: MaricuriPoint) {
         let cleanup = () => {}
         const flask = new MaricuriFlaskThrow(
             this.scene,
@@ -401,23 +478,33 @@ export class Maricuri extends Character {
             point,
             flaskConfig,
             (detonationX, detonationY) => this.spawnGasCloud(detonationX, detonationY, cloudConfig),
-            () => this.effectCleanups.delete(cleanup)
+            () => {
+                this.flasks.delete(flask)
+                this.effectCleanups.delete(cleanup)
+            },
         )
         cleanup = () => {
             flask.cleanup()
             this.effectCleanups.delete(cleanup)
         }
         this.effectCleanups.add(cleanup)
+        if (this.control) this.flasks.set(flask, cloudConfig)
+        return flask
     }
 
-    private spawnGasCloud(x: number, y: number, cloudConfig: MaricuriCloudConfig): void {
+    private spawnGasCloud(x: number, y: number, cloudConfig: MaricuriCloudConfig) {
         let cleanup = () => {}
-        const cloud = new MaricuriGasCloud(this.scene, this, x, y, cloudConfig, () => this.effectCleanups.delete(cleanup))
+        const cloud = new MaricuriGasCloud(this.scene, this, x, y, cloudConfig, () => {
+            this.clouds.delete(cloud)
+            this.effectCleanups.delete(cleanup)
+        })
         cleanup = () => {
             cloud.cleanup()
             this.effectCleanups.delete(cleanup)
         }
         this.effectCleanups.add(cleanup)
+        if (this.control) this.clouds.set(cloud, cloudConfig)
+        return cloud
     }
 
     private cleanupEffects(): void {
@@ -427,6 +514,11 @@ export class Maricuri extends Character {
         this.effectCleanups.clear()
     }
 
+    private destination(enemy: Creature) {
+        const p = enemy.randomPointAround(),
+            c = this.control
+        return c ? accessiblePoint(this, p, (a, b) => c.clearLine(a, b)) : clampMaricuriPointToBounds(this.getArenaBounds(), p)
+    }
     private getArenaBounds(): MaricuriBounds {
         return this.scene.arena.gridBounds
     }
