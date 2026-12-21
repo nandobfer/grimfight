@@ -12,6 +12,5 @@ export class SkeletonKing extends Skeleton {
     }
     constructor(game: Game) {
         super(game, "skeleton_king")
-        this.manaLocked = true
     }
 }

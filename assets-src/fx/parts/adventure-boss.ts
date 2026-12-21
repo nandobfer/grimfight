@@ -1,0 +1,27 @@
+import type { FxRigDefinition } from '../../../scripts/fx-rig/compose.ts'
+
+const materials = {
+    royal: ['#ffaf41','#9c1637','M-5 -9L-3 -27L0 -40L4 -25L5 -9L0 -4Z'],
+    glacial: ['#87fdff','#3161d6','M-8 -12L-6 -28L3 -41L8 -18L1 -6Z'],
+    ancient: ['#dcff61','#704027','M-6 -7Q6 -19 -5 -40Q6 -34 5 -22L12 -28Q9 -13 2 -6Z'],
+}
+
+export function bossRune(theme: keyof typeof materials): FxRigDefinition {
+    const [light, dark, shard] = materials[theme]
+    return {
+        id: `boss-${theme}`, width: 96, height: 96, resolution: 1, seed: 215,
+        orientation: 'radial', anchor: {x: .5,y: .5}, palette: {light,dark},
+        clip: { count: 20, fps: 30, loop: false, phases: [['warning',0],['rupture',.4],['fade',.72]] },
+        defs: () => `<radialGradient id="aura"><stop stop-color="#fff"/><stop offset=".45" stop-color="${light}"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient>`,
+        layers: [{id:'seal', draw(t, random) {
+            const charge = t < .4, p = Math.max(0,(t-.4)/.6)
+            const alpha = charge ? .65 + .8*t : Math.min(1,2*(1-p)+.03)
+            return `<g opacity="${alpha}"><circle r="${charge?20+t*56:46}" fill="url(#aura)" opacity="${charge?.45:1-p}"/>
+                <circle r="${charge?34:29+14*p}" fill="none" stroke="${light}" stroke-width="${charge?1:4*(1-p)}"/>
+                ${Array.from({length:10},(_,i)=>`<g transform="rotate(${36*i+(charge?t*60:0)})">
+                    ${charge ? `<path d="M-6 -31L0 -41L6 -31M0 -32V-21L4 -17L0 -9" fill="none" stroke="${light}" stroke-width="2"/><circle cx="9" cy="${-19-random()*12}" r="1.5" fill="#fffde7"/>` :
+                    `<g transform="scale(${(.73+random()*.25)*Math.min(1,.65+p*2)})"><path d="${shard}" fill="${dark}" stroke="${light}" stroke-width="2"/><path d="M-3 -12L0 -36L2 -22Z" fill="#fffde7"/></g>
+                    <path transform="translate(9 ${-13-28*p})" d="M-2 0L0 -4L2 0L1 3Z" fill="${light}"/>`}</g>`).join('')}</g>`
+        }}],
+    }
+}

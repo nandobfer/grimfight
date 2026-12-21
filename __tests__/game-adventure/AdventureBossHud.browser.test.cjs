@@ -3,9 +3,50 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
-for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
+test('Dano do chefe permanece durante o aviso e inclui o básico letal na derrota', async t => {
+    process.env.EXPEDITION_PREVIEW = '1'
+    const [p] = await party(t, 'boss-damage', false, 'Vania')
+    await click(p, /Antessala/i)
+    await wait(p, () => s.geometry.interaction.near?.bounds.gate)
+    await p.keyboard.press('e')
+    await click(p, /^Enfrentar$/i)
+    await wait(p, () => s.expedition.phase === 'battle')
+    await p.evaluate(() => {
+        h.shield = h.maxHealth * 100
+        h.teleportTo(s.expedition.king.x + 45, s.expedition.king.y)
+    })
+    await wait(p, () => {
+        const e = s.expedition.view
+        const visible = text => s.adventureHud.panel.texts.some(t => t.visible && t.text === text)
+        return e.attack && visible(e.attack) && visible(`Dano do chefe: ${Math.round(e.bossDamage)}`)
+    })
+    await shot(p, 'boss-damage-warning')
+    await p.evaluate(() => {
+        const king = s.expedition.king
+        const nextBasic = unit => {
+            if (unit !== king) return
+            s.events.off('adventure-attack', nextBasic)
+            window.beforeBasic = s.expedition.boss.bossDamage.snapshot().damage[0].total
+            h.shield = 0
+            h.health = 1
+        }
+        s.events.on('adventure-attack', nextBasic)
+    })
+    await wait(p, () => s.adventureHud.panel.texts.some(t => t.visible && t.text === 'Expedição encerrada'))
+    const result = await p.evaluate(() => ({
+        before: window.beforeBasic,
+        total: s.expedition.boss.bossDamage.snapshot().damage[0].total,
+        labels: s.adventureHud.panel.texts.filter(t => t.visible).map(t => t.text),
+    }))
+    assert.ok(Number.isFinite(result.before))
+    assert.ok(Math.abs(result.total - result.before - 1) < 1e-6)
+    assert.ok(result.labels.includes(`Dano do chefe: ${Math.round(result.total)}`), JSON.stringify(result))
+    await shot(p, 'boss-damage-defeat')
+})
+
+for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400,true],[447,true]]) test(`320 × ${height} (${touch?'toque':'mouse'}): barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
-    const [p] = await party(t, "touch-boss-group")
+    const [p] = await party(t, touch ? "touch-boss-group" : "mouse-boss-group")
     await p.evaluate(() => s.formation.configure("fill"))
     await wait(p, () => s.formation.view.rows.length === 6)
     await click(p, /Antessala/i)
@@ -29,30 +70,61 @@ for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras l
         for (const bar of bars) assert.ok(bar.size >= 10, JSON.stringify(bar))
     }
     if (height <= 320) {
+        const header = await p.evaluate(() => {
+            const { boss } = s.adventureHud.layout
+            return s.adventureHud.panel.texts.filter(t => {
+                return t.visible && t.x - t.displayWidth/2 >= boss.x && t.x + t.displayWidth/2 <= boss.x + boss.width &&
+                    t.y - t.displayHeight/2 >= boss.y && t.y + t.displayHeight/2 <= boss.y + boss.height
+            }).map(t => t.text).join('\n')
+        })
+        assert.match(header, /Rei Esqueleto/)
+        assert.match(header, /Fase [12]/)
+        assert.match(header, /Dano: \d+/)
         await p.evaluate(() => {
             const king = s.expedition.king
             king.takeDamage(king.health + king.shield + 1, h, "true")
         })
         await wait(p, () => s.expedition.flow.phase === "won" && s.adventureHud.panel.texts.some(t => t.visible && t.text.startsWith("Vitória!")))
-        await shot(p, `victory-group-320-${height}`)
+        if (!touch) {
+            await p.evaluate(() => {
+                const c = s.expedition.center
+                h.teleportTo(c.x, c.y - 180)
+                s.view = undefined
+            })
+            await wait(p, () => s.adventureHud.panel.texts.some(t => t.visible && /^Descer para o andar .* · E$/.test(t.text)))
+        }
+        await shot(p, `victory-group-320-${height}-${touch?'touch':'mouse'}`)
         const result = await p.evaluate(() => {
             const { zones, texts } = s.adventureHud.panel
             const message = texts.find(t => t.visible && t.text.startsWith("Vitória!"))
-            const bounds = message.getBounds()
+            const damage = texts.find(t => t.visible && /^Dano do chefe: \d+$/.test(t.text))
+            const bounds = [message,damage].map(t => ({x:t.x-t.displayWidth/2,y:t.y-t.displayHeight/2,width:t.displayWidth,height:t.displayHeight}))
+            const intersects = (a,b) => a.x+a.width>b.x && b.x+b.width>a.x && a.y+a.height>b.y && b.y+b.height>a.y
             const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "trait"].includes(z.name))
-            const overlaps = occupied.filter(r => bounds.right > r.x && bounds.left < r.x+r.width && bounds.bottom > r.y && bounds.top < r.y+r.height)
+            const overlaps = occupied.filter(r => bounds.some(b => intersects(b,r)))
+            if (intersects(...bounds)) throw Error('Dano sobre a recompensa')
             const feedback = s.adventureHud.inventory.feedback
             const button = occupied.find(r => r.name === "interact")
-            return { button, near: !!s.geometry.interaction.near, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
+            const size = parseFloat(message.style.fontSize) * message.scaleX
+            return { size, button, near: !!s.geometry.interaction.near, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
         })
         const b = result.button
         assert.equal(!!b,result.near)
-        if (b) assert.ok(b.x >= 0 && b.y >= 0 && b.width >= 44 && b.height >= 44 && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
+        if (b) assert.ok(b.x >= 0 && b.y >= 0 && b.width >= 44 && b.height >= (touch ? 44 : 30) && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
         assert.match(result.text, /Escadaria ao norte/)
+        assert.match(result.text, /Vitória! .*ouro · Nível/)
+        assert.ok(result.size >= 11, JSON.stringify(result))
         assert.equal(result.duplicate, false)
         assert.equal(result.names.filter(n => n === "member").length, 5)
         for (const name of ["move", "aim"]) assert.ok(!result.names.includes(name))
         assert.deepEqual(result.overlaps, [])
+        if (!touch) {
+            assert.ok(b.y <= 278)
+            await p.mouse.click(b.x + b.width / 2, b.y + 4)
+            await wait(p, () => s.adventureHud.panel.zones.some(z => z.name === 'Descer'))
+            await click(p, 'Descer')
+            await wait(p, () => s.floor === 2)
+        }
     }
 })
 
@@ -63,6 +135,8 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     await wait(p, () => s.geometry.interaction.near?.bounds.gate)
     await p.keyboard.press("e")
     await click(p, /^Enfrentar$/i)
+    // Layout-only scenario: keep the solo hero alive across inventory and viewport changes.
+    await p.evaluate(() => { h.shield = h.maxHealth * 100 })
     await p.setViewportSize({ width: 320, height: 568 })
     await wait(p, () => s.scale.width === 320 && s.expedition.flow.phase === 'battle')
     const kingBox = await zone(p, 'boss').boundingBox()

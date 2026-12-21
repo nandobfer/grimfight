@@ -239,12 +239,18 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
-        if(a.id==='king')requireValid(a.name===dungeons[save.config.theme].boss)
+        if(a.id==='king') {
+            requireValid(a.name===dungeons[save.config.theme].boss)
+            const {attack,pending}=a.actions
+            if (pending !== undefined) requireValid(!!attack && pending !== a.id && validIds.has(pending))
+            if (attack) requireValid(!s.expedition.boss.strike && typeof attack.key === 'string' && count(attack.startFrame) &&
+                [attack.frameRate,attack.impact,attack.accumulator,attack.nextTick].every(Number.isFinite) && attack.frameRate > 0)
+        }
         if(a.actions.recovery!==undefined)requireValid(Number.isFinite(a.actions.recovery)&&a.actions.recovery>=0)
         if(a.actions.binds)requireValid(a.actions.binds.every(b=>save.config.theme==='forgotten-forest'&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
         if(a.ai?.warning){
             const w=a.ai.warning
-            requireValid(save.config.theme!=='dark-dungeon' && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
+            requireValid(['forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
         }
         const spawn = enemies.find((e) => e.id === a.id)
         if (spawn) requireValid(spawn.name === a.name && !!a.ai && !!a.bases && a.active !== rewarded.includes(a.id))
@@ -542,6 +548,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     requireValid(
         ["explore", "battle", "won"].includes(phase) &&
             count(boss.index) &&
+            typeof boss.enraged === 'boolean' &&
             Number.isFinite(boss.cooldown) &&
             (phase === "won") === rewarded.includes("king"),
     )
@@ -549,6 +556,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             phase === "battle" &&
                 count(t.kind) &&
+                [t.angle,t.duration,t.radius,t.length].every(Number.isFinite) && t.radius > 0 && t.length >= 0 &&
                 t.kind < patterns[save.config.theme].length &&
                 (!t.name||t.name===patterns[save.config.theme][t.kind].name)&&
                 (!t.shape||t.shape===patterns[save.config.theme][t.kind].shape)&&

@@ -100,6 +100,12 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
     invalidGold.revision++
     Object.assign(invalidGold.floor!.economy.market.ground.find(d=>d.kind==='gold')!,{source:'king'})
     expect(()=>db.write(saved,invalidGold)).toThrow()
+    expect(db.read()).toEqual(saved)
+    const malformed = structuredClone(saved)
+    malformed.revision++
+    malformed.floor!.actors.find(a=>a.id==='king')!.actions.pending = 'maximus'
+    expect(()=>db.write(saved,malformed)).toThrow()
+    expect(db.read()).toEqual(saved)
     expect(saved.seats[0].wallet.inventory.map((i) => i.key)).toEqual(["armor", "healthpotion"])
     const b = new AdventureEconomy(loot, chests, ["maximus"], { version: 1, players: [saved.seats[0].wallet] })
     b.resume(floor.economy)

@@ -12,6 +12,5 @@ export class GlacialGuardian extends Monster {
     }
     constructor(game: Game) {
         super(game, "glacial_guardian")
-        this.manaLocked = true
     }
 }

@@ -45,6 +45,13 @@ export class ProgressBar extends UiElement {
         this.interpolateColor = !!options.interpolateColor
     }
 
+    resize(width: number) {
+        this.width = width
+        this.setOffset(-width / 2, this.offsetY)
+        this.lastRatio = -1
+        this.redrawBg()
+    }
+
     setValue(current: number, max: number): void {
         const ratio = Phaser.Math.Clamp(max > 0 ? current / max : 0, 0, 1)
         this.setVisible(this.target.active && (!this.target.control || this.target.visible))

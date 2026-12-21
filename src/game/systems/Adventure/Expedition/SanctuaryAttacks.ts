@@ -1,5 +1,5 @@
 import type { DungeonTheme } from "../Dungeon/DungeonThemeRegistry"
-import { type BossAttack, royalStrikes, royalDamageLimit } from "./AdventureBalance"
+import { type BossAttack, royalStrikes } from "./AdventureBalance"
 import type { Strike } from "./AdventureStrike"
 import type { Point } from "../AdventureTypes"
 
@@ -9,20 +9,18 @@ function pattern(ice: boolean): Pattern {
         basic: false,
         attribute: "abilityPower",
         animation: "casting",
-        limit: royalDamageLimit,
     } as const
     return [
         {
             name: ice ? "Martelo Glacial" : "Esmagamento",
             basic: true,
             shape: "cone",
-            factor: 2.1,
+            factor: 4.2,
             attribute: "attackDamage",
             approach: 110,
-            radius: 145,
-            duration: 1050,
+            radius: 160,
+            duration: 840,
             animation: "attacking1",
-            limit: royalDamageLimit,
         },
         {
             ...spell,
@@ -31,18 +29,20 @@ function pattern(ice: boolean): Pattern {
             length: 480,
             arenaLimit: 246,
             charge: false,
-            radius: 31,
-            duration: 1350,
-            factor: 1.65,
+            layout: ice ? 'grid' : 'fan',
+            radius: 34,
+            duration: 1080,
+            factor: 3.3,
         },
         {
             ...spell,
             name: ice ? "Prisão Cristalina" : "Emaranhado",
             shape: "circles",
             centers: "targets",
-            radius: 54,
-            duration: 1600,
-            factor: 1.55,
+            control: true,
+            radius: 59,
+            duration: 1280,
+            factor: 3.1,
         },
         {
             ...spell,
@@ -51,9 +51,11 @@ function pattern(ice: boolean): Pattern {
             length: 480,
             arenaLimit: 246,
             charge: false,
-            radius: 36,
-            duration: 1550,
-            factor: 2,
+            layout: ice ? 'grid' : 'fan',
+            wide: true,
+            radius: 40,
+            duration: 1240,
+            factor: 4,
             animation: "attacking2",
         },
     ]
@@ -65,8 +67,7 @@ export const patterns: Record<DungeonTheme, Pattern> = {
 }
 
 // Immutable world segments: the guest, navigator and damage resolver use the same union.
-export function lanes(s: Strike, center: Point, ice: boolean, rage: boolean, cycle: number) {
-    const last = s.kind === 3
+export function lanes(s: Strike, center: Point, ice: boolean, rage: boolean, cycle: number, last = false) {
     const lines: Strike[] = []
     const add = (o: Point, angle: number, length: number) => {
         const end = {

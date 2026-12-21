@@ -20,12 +20,13 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     flow.phase = "battle"
     const origin = { x: 20, y: 30 }
     const strike = { kind: 0, origin, points: [origin], angle: 0, radius: 10, length: 0, duration: 300, remaining: 123 }
+    const resolve = vi.fn()
     const guest = Object.assign(Object.create(ExpeditionRuntime.prototype), {
         economy: {local: {seat:'vania'}},
-        flow: new AdventureExpedition(), king: {}, boss: {tick:vi.fn()},
+        flow: new AdventureExpedition(), king: {}, boss: {tick:vi.fn()}, config:{floor:1}, resolved:-1, effects:{resolve},
     }) as ExpeditionRuntime
     const send = vi.fn((_kind, view) => guest.apply(structuredClone(view)))
-    const boss: {strike?: typeof strike} = {strike}
+    const boss: {strike?: typeof strike; sequence:number} = {strike, sequence:1}
     const channels = new Map()
     const host = Object.assign(Object.create(ExpeditionRuntime.prototype), {
         economy: {local: {seat:'maximus'}}, game: {combatClock: {nowMs: 1000}},
@@ -37,6 +38,16 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     expect(guest.view?.strike).toEqual(strike)
     boss.strike = undefined
     host.sync()
+    expect(guest.view?.strike).toBeUndefined()
+    expect(resolve).not.toHaveBeenCalled()
+    boss.sequence++
+    boss.strike = strike
+    host.sync()
+    boss.strike = undefined
+    host.sync(undefined, strike)
+    host.sync(undefined, strike)
+    host.sync('returning')
+    expect(resolve).toHaveBeenCalledExactlyOnceWith(strike, boss.sequence)
     expect(guest.view?.strike).toBeUndefined()
     channels.set(1, {from:{seat:'maximus'},to:{seat:'laherce'},start:0})
     channels.set(2, {from:{seat:'vania'},to:{seat:'megumin'},start:1000})

@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { damageMeterType } from '../../tools/RecountLedger'
 import { DamageType, showDamageText } from "../../ui/DamageNumbers"
 import { RNG } from "../../tools/RNG"
 import { calculateRageFromDamageTaken } from "../CreatureResources"
@@ -134,6 +135,8 @@ export class CreatureCombat {
             shield: owner.shield,
         }
         const resolved = resolveIncomingDamage(hit)
+        if (resolved.finalDamage > 0) attacker.control?.bossDamage?.plotDamage(attacker,
+            Math.min(resolved.finalDamage, hit.healthBefore + resolved.absorbed), damageMeterType(resolved.type), source)
         const { finalDamage, type } = resolved
         if (finalDamage > 0 && owner.active && owner.health > 0) {
             owner.adventureCombat?.contact(attacker)

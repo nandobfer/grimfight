@@ -1,5 +1,7 @@
 # Game Monsters
 
+`ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. Rei Esqueleto, Guardião Glacial e Ent Ancestral usam ataques básicos corpo a corpo e alternam com o padrão do tema.
+
 `MonsterRegistry.towerDefinitions()` exclui o conjunto `adventureOnly`. O Criomante permanece compartilhado: `AdventureEnemy` substitui a conjuração na Aventura e mantém os disparos básicos de `IceShard`. O cooldown e a geometria pendente dos especiais são reconstruídos pelo relógio do andar.
 
 `SkeletonKing` é exclusivo da [Aventura](game-adventure-expedition.md). A Torre usa `towerDefinitions()` ou `normalDefinitions()`; o registro completo também inclui monstros exclusivos.

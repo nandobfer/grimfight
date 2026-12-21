@@ -78,6 +78,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
     stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
+        bossDamage?: import('../tools/RecountLedger').RecountLedger
         warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
         approach?(unit:Creature, target:Creature):void
         canPull?(unit:Creature, point:{x:number;y:number}):boolean

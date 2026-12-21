@@ -18,7 +18,8 @@ import type { Pilot, Point } from "../AdventureTypes"
 import { AdventureExpedition, type Phase } from "./AdventureExpedition"
 import { AdventurePersistence, AdventureRoster, previewMode } from "./AdventurePersistence"
 import { AdventureBoss, drawStrike, type Strike } from "./AdventureBoss"
-import { scaleEnemy } from "./AdventureBalance"
+import { bossBalance, scaleEnemy } from "./AdventureBalance"
+import { AdventureBossEffects } from './AdventureBossEffects'
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
 export type ExpeditionView = {
@@ -32,14 +33,20 @@ export type ExpeditionView = {
     max: number
     rage: boolean
     attack?: string
+    bossDamage?: number
     progress?: number
     revivals?: { from: Pilot; to: Pilot; progress: number }[]
     strike?: Strike
+    sequence?: number
+    impact?: Strike
+    floor?: number
     preview: boolean
 }
 export class ExpeditionRuntime {
     floorGroup?: ReturnType<AdventureParty['difficultyGroup']>
     bossGroup?: ReturnType<AdventureParty['difficultyGroup']>
+    private readonly effects: AdventureBossEffects
+    private resolved = -1
     private flow = new AdventureExpedition()
     get bossesDefeated() {
         return this.flow.bossesDefeated(this.config.floor)
@@ -62,6 +69,7 @@ export class ExpeditionRuntime {
         this.flow.resume(s.phase,s.revision)
         this.room(s.phase==='won')
         this.boss.resume(s.boss)
+        if (this.king.active && !this.nav.clear(this.king,this.king,bodyExtentsOf(this.king))) this.king.teleportTo(this.center.x,this.center.y)
         this.party.warn(this.boss.strike)
         const humans=this.party.humans,now=this.game.combatClock.nowMs
         const vote=s.vote
@@ -102,16 +110,23 @@ export class ExpeditionRuntime {
         this.gate = nav.geo.doors.find((d) => d.bounds.gate)!
         this.center = world(nav.geo.map.room("chefe"))
         this.king = MonsterRegistry.create(dungeons[config.theme].boss, game)
-        this.boss = new AdventureBoss(this.king, party.people[0].encounter, nav.geo,patterns[config.theme],config.theme==="dark-dungeon"?undefined:nav,bind)
+        this.boss = new AdventureBoss(this.king, party.people[0].encounter, nav.geo,patterns[config.theme],nav,bind)
+        this.effects = new AdventureBossEffects(game,config.theme)
+        this.boss.onImpact = (strike,sequence) => {
+            this.effects.resolve(strike,sequence)
+            this.sync(undefined,strike)
+        }
         this.art = game.add.graphics().setDepth(-0.5)
-        this.markers = game.add.graphics().setDepth(9000)
+        this.markers = game.add.graphics().setDepth(11600)
         const k = this.king,
             c = this.center
         this.boss.center = c
         k.control = this.boss
         k.id = "king"
         k.disableInteractive()
-        k.setScale(1.65)
+        k.baseScale = 1.65 * bossBalance.size
+        k.setScale(k.baseScale)
+        k.hud?.placeAbove(30*k.baseScale,40*k.baseScale)
         game.enemyTeam.add(k)
         if (economy.authority) party.life.on(k, 'died', () => {
             if (this.flow.phase === 'battle' && !k.active && k.health <= 0) party.defeated('king')
@@ -351,7 +366,7 @@ export class ExpeditionRuntime {
             points.push(p)
             all.push(minion)
         }
-        if (!all.every((u, i) => this.nav.clear(points[i], points[i], bodyExtentsOf(u)))) {
+        if (!this.nav.clear(c,c,bodyExtentsOf(this.king)) || !all.every((u, i) => this.nav.clear(points[i], points[i], bodyExtentsOf(u)))) {
             return false
         }
         for (const p of this.party.humans) {
@@ -491,7 +506,10 @@ export class ExpeditionRuntime {
         const g = this.markers.clear(),
             s = this.economy.authority ? this.boss.strike : this.view?.strike
         if (s) drawStrike(g, s)
-        if(this.config.theme!=='dark-dungeon'){
+        if (f.phase === 'battle') this.effects.tick(delta,s,this.economy.authority ? this.boss.sequence : this.view?.sequence ?? 0)
+        else if (f.phase === 'lost') this.effects.finish()
+        else this.effects.clear()
+        {
             for(const enemy of this.game.enemyTeam.getChildren())if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
             for(const u of this.game.playerTeam.getChildren())if(u.active&&(u.rooted||u.webbed))g.lineStyle(3,u.rooted?0xc8ea63:0xeabfff).strokeEllipse(u.x,u.y+12,45,16)
         }
@@ -501,7 +519,7 @@ export class ExpeditionRuntime {
                     .lineBetween(p.unit.x - 9, p.unit.y, p.unit.x + 9, p.unit.y)
                     .lineBetween(p.unit.x, p.unit.y - 9, p.unit.x, p.unit.y + 9)
     }
-    sync(to?: string) {
+    sync(to?: string, impact?: Strike) {
         const f = this.flow,
             s = this.boss.strike,
             revivals = this.channels.size ? Array.from(this.channels.values(), ch => ({
@@ -518,10 +536,17 @@ export class ExpeditionRuntime {
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,
             attack: s?.name,
+            bossDamage: this.boss.bossDamage?.snapshot().damage[0]?.total ?? 0,
             strike: s,
             revivals,
             progress: this.revivalProgress(revivals),
+            sequence: this.boss.sequence,
+            floor: this.config.floor,
             preview: this.preview,
+        }
+        if (impact) {
+            this.session?.send('expedition',{...view,impact},false)
+            return
         }
         const key = JSON.stringify(view)
         if (!to && key === this.last) return
@@ -539,12 +564,23 @@ export class ExpeditionRuntime {
     apply(data: unknown) {
         const v = data as ExpeditionView
         if (!v || !Number.isSafeInteger(v.revision) || v.revision < this.flow.revision) return
+        if (v.floor !== undefined && v.floor !== this.config.floor) return
+        const sequence = v.sequence ?? 0
+        if (sequence < (this.view?.sequence ?? 0) || (v.strike && sequence <= this.resolved)) return
+        if (!v.strike) {
+            if (v.impact && sequence > this.resolved && v.phase === 'battle') this.effects.resolve(v.impact,sequence)
+            this.resolved = sequence
+        }
         if (v.phase === "won" && this.flow.phase !== "won") this.room(true)
         this.flow.phase = v.phase
         this.flow.revision = v.revision
         if (!Array.isArray(v.revivals)) v.revivals = undefined
         v.progress = this.revivalProgress(v.revivals)
         this.view = v
+        if (v.phase === 'lost') {
+            this.markers.clear()
+            this.effects.finish()
+        }
         this.king.maxHealth = v.max
         if (v.rage) this.king.setTint(0x72faff)
     }
@@ -554,6 +590,7 @@ export class ExpeditionRuntime {
         this.boss.strike = undefined
         this.party.warn(undefined)
         this.markers.clear()
+        this.effects.finish()
         if (this.economy.authority) this.sync()
         if (this.economy.authority && this.roster.saved) {
             try {
@@ -570,6 +607,7 @@ export class ExpeditionRuntime {
         EventBus.off("expedition-action", this.action)
         for (const c of this.channels.values()) c.cancel()
         this.art.destroy()
+        this.effects.destroy()
         this.markers.destroy()
     }
 }
