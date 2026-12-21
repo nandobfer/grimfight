@@ -1,0 +1,271 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+const phaser = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    const runtime = createPhaserRuntimeStub()
+    ;(globalThis as Record<string, unknown>).Phaser = runtime
+    return { runtime }
+})
+vi.mock("phaser", () => new Proxy({ __esModule: true }, {
+    get: (target, key) => (key === "default" ? phaser.runtime : key in target ? Reflect.get(target, key) : phaser.runtime[key]),
+    has: () => true,
+}))
+
+import { Game } from "../../src/game/scenes/Game"
+import type { Creature } from "../../src/game/creature/Creature"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
+import { IceShard } from "../../src/game/objects/Projectile/IceShard"
+import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
+import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/CryomancerBlizzardBalance"
+import type { Strike } from "../../src/game/systems/MonsterAttacks/StrikeGeometry"
+import { createTowerAbilityArena } from "../support/towerAbilityArena"
+
+void Game
+afterEach(() => vi.restoreAllMocks())
+
+/**
+ * Tower arena with a real Cryomancer: mana only from regeneration, the combat clock advanced by the
+ * frame loop and the Cryomancer's own basic attacks played to their impact (projectiles never land,
+ * so every health change comes from the Nevasca). Victims never cast.
+ */
+function blizzardArena() {
+    const a = createTowerAbilityArena()
+    const caster = a.spawn("skeleton_cryomancer", "enemy", 100, 200) as SkeletonCryomancer
+    const victim = (x: number, y: number, team: "player" | "enemy" = "player") => {
+        const unit = a.spawn("zombie", team, x, y)
+        unit.manaLocked = true
+        return unit
+    }
+    const step = (delta = 16) => {
+        a.frame(delta)
+        if (caster.attacking) a.playAnimation(caster)
+    }
+    const advance = (ms: number) => {
+        for (let t = 0; t < ms; t += 16) step()
+    }
+    /** Frames until the next Nevasca starts; the mana read when the cast began and the warning. */
+    const untilCast = (maxFrames = 4000) => {
+        let cast: { manaAtStart: number; manaAfter: number; strike: Strike } | undefined
+        let manaAtStart = 0
+        const start = vi.spyOn(caster, "startCastingAbility")
+        start.mockImplementation(function (this: SkeletonCryomancer) {
+            manaAtStart = this.mana
+            return SkeletonCryomancer.prototype.startCastingAbility.call(this)
+        })
+        const listener = () => (cast = { manaAtStart, manaAfter: caster.mana, strike: structuredClone(caster.blizzard.warning!) })
+        caster.once("cast", listener)
+        for (let i = 0; i < maxFrames && !cast; i++) step()
+        caster.off("cast", listener)
+        start.mockRestore()
+        return cast
+    }
+    const nevasca = (unit: Creature) => vi.spyOn(unit, "takeDamage")
+    const blizzardHits = (spy: ReturnType<typeof nevasca>) => spy.mock.calls.filter((call) => call[5] === "Nevasca")
+    return { ...a, caster, victim, step, advance, untilCast, nevasca, blizzardHits }
+}
+
+describe("Nevasca (Skeleton Cryomancer) in the Tower", () => {
+    it("is the Cryomancer's only ability, cast by a full bar from regeneration", () => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        a.caster.target = target
+        expect(a.caster.abilityName).toBe("Nevasca")
+        const cast = a.untilCast()!
+        expect(cast).toBeDefined()
+        expect(cast.manaAtStart).toBe(a.caster.maxMana)
+        expect(cast.manaAfter).toBe(0)
+        expect(cast.strike.points[0]).toEqual({ x: target.x, y: target.y })
+        expect(cast.strike.radius).toBe(cryomancerBlizzard.radius)
+        expect(cast.strike.duration).toBe(cryomancerBlizzard.warning)
+        expect(a.caster.casting).toBe(true)
+        expect(a.lastPlay(a.caster)).toBe(a.caster.animator.keyFor("casting"))
+    })
+
+    it("freezes and deals cold damage from the ability power to each enemy inside, once, at the impact", () => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        const edge = a.victim(260 + cryomancerBlizzard.radius - 4, 200)
+        const outside = a.victim(260 + cryomancerBlizzard.radius + 40, 200)
+        const ally = a.victim(260, 210, "enemy")
+        const hidden = a.victim(250, 200)
+        const shielded = a.victim(270, 200)
+        const summon = MonsterRegistry.create("zombie", a.scene)
+        a.playerTeam.minions.add(summon)
+        a.record(summon)
+        summon.refreshStats()
+        summon.teleportTo(260, 190)
+        summon.manaLocked = true
+        hidden.canBeTargeted = false
+        a.caster.target = target
+        const spies = [target, edge, outside, ally, hidden, shielded, summon].map(a.nevasca)
+        a.untilCast()
+        shielded.revivalProtectionUntil = a.clock.nowMs + 60_000
+        const before = a.health([target, edge, outside, ally, hidden, shielded, summon])
+        a.advance(cryomancerBlizzard.warning - 48)
+        expect(spies.flatMap(a.blizzardHits)).toHaveLength(0)
+        const damage = a.caster.blizzard.damage()
+        a.advance(96)
+        const hits = spies.map((spy) => a.blizzardHits(spy).length)
+        expect(hits).toEqual([1, 1, 0, 0, 1, 0, 1])
+        for (const call of spies.flatMap(a.blizzardHits)) expect(call.slice(0, 7)).toEqual([damage, a.caster, "cold", false, true, "Nevasca", undefined])
+        const after = a.health([target, edge, outside, ally, hidden, shielded, summon])
+        expect(after[0]).toBeLessThan(before[0])
+        expect(after.slice(2, 4)).toEqual(before.slice(2, 4))
+        expect(after[5]).toBe(before[5])
+        for (const unit of [target, edge, hidden, summon]) expect(unit.frozen).toBe(true)
+        for (const unit of [outside, ally, shielded]) expect(unit.frozen).toBe(false)
+        expect(a.caster.casting).toBe(false)
+        expect(a.caster.blizzard.active).toBe(false)
+    })
+
+    it("keeps the circle where it was announced: whoever leaves escapes, whoever enters is hit", () => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        const late = a.victim(380, 380)
+        a.caster.target = target
+        const [stays, enters] = [target, late].map(a.nevasca)
+        const cast = a.untilCast()!
+        target.teleportTo(380, 200)
+        late.teleportTo(cast.strike.points[0].x, cast.strike.points[0].y)
+        a.advance(cryomancerBlizzard.warning + 48)
+        expect(a.blizzardHits(stays)).toHaveLength(0)
+        expect(a.blizzardHits(enters)).toHaveLength(1)
+    })
+
+    it("still resolves on the announced area when the first target dies during the warning", () => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        const beside = a.victim(270, 210)
+        a.caster.target = target
+        const spy = a.nevasca(beside)
+        a.untilCast()
+        target.takeDamage(target.health * 10, a.caster, "true", false, false, "test")
+        a.advance(cryomancerBlizzard.warning + 48)
+        expect(a.blizzardHits(spy)).toHaveLength(1)
+    })
+
+    it("grows only with the effective ability power", () => {
+        const raw = (ability: number, attack: number) => {
+            const a = blizzardArena()
+            const target = a.victim(260, 200)
+            a.caster.target = target
+            // Floor or difficulty scaling: the bases change and the stats are rebuilt.
+            a.caster.baseAbilityPower *= ability
+            a.caster.baseAttackDamage *= attack
+            a.caster.refreshStats()
+            const spy = a.nevasca(target)
+            a.untilCast()
+            a.advance(cryomancerBlizzard.warning + 48)
+            return a.blizzardHits(spy)[0][0] as number
+        }
+        const base = raw(1, 1)
+        expect(base).toBeGreaterThan(0)
+        expect(raw(2, 1)).toBeCloseTo(base * 2, 6)
+        expect(raw(1, 3)).toBeCloseTo(base, 6)
+        expect(raw(2, 2)).toBeCloseTo(base * 2, 6)
+    })
+
+    it("keeps the full bar and announces nothing without a valid target", () => {
+        const a = blizzardArena()
+        const casts = vi.fn()
+        a.caster.on("cast", casts)
+        a.advance(15_000)
+        expect(casts).not.toHaveBeenCalled()
+        expect(a.caster.mana).toBe(a.caster.maxMana)
+        expect(a.caster.blizzard.active).toBe(false)
+        const target = a.victim(260, 200)
+        a.step()
+        expect(casts).toHaveBeenCalledTimes(1)
+        expect(a.caster.blizzard.warning?.points[0]).toEqual({ x: target.x, y: target.y })
+    })
+
+    it("lets a running basic attack reach its impact before the warning starts", () => {
+        const a = blizzardArena()
+        const target = a.victim(200, 200)
+        a.caster.target = target
+        const fire = vi.spyOn(IceShard.prototype, "fire")
+        while (a.caster.mana < a.caster.maxMana / 2) a.frame()
+        a.caster.startAttack()
+        expect(a.caster.attacking).toBe(true)
+        // An outside gain (an item, an ally) fills the bar before the swing lands.
+        a.caster.gainMana(a.caster.maxMana)
+        a.frame()
+        expect(a.caster.mana).toBe(a.caster.maxMana)
+        expect(a.caster.attacking).toBe(true)
+        expect(a.caster.blizzard.active).toBe(false)
+        expect(fire).not.toHaveBeenCalled()
+        a.playAnimation(a.caster)
+        expect(fire).toHaveBeenCalledTimes(1)
+        a.frame()
+        expect(a.caster.blizzard.active).toBe(true)
+        expect(fire).toHaveBeenCalledTimes(1)
+    })
+
+    it.each(["freeze", "death", "round end"] as const)("is cancelled by %s during the warning: no refund, no late impact", (cause) => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        a.caster.target = target
+        const spy = a.nevasca(target)
+        a.untilCast()
+        a.advance(200)
+        if (cause === "freeze") new Freeze(a.caster, target, 300).start()
+        if (cause === "death") a.caster.emit("died", a.caster)
+        if (cause === "round end") {
+            a.scene.state = "idle"
+            a.frame()
+        }
+        expect(a.caster.blizzard.active).toBe(false)
+        expect(a.caster.casting).toBe(false)
+        if (cause === "round end") a.scene.state = "fighting"
+        a.advance(cryomancerBlizzard.warning * 2)
+        expect(a.blizzardHits(spy)).toHaveLength(0)
+        expect(a.caster.mana).toBeLessThan(a.caster.maxMana)
+    })
+
+    it("does not start a swing its regeneration would outlast, so the cast is not delayed", () => {
+        const a = blizzardArena()
+        const target = a.victim(200, 200)
+        a.caster.target = target
+        const swing = 1000 / a.caster.getAttackingSpeed()
+        while ((a.caster.maxMana - a.caster.mana) / a.caster.manaPerSecond * 1000 >= swing || a.caster.attacking) a.step()
+        a.caster.startAttack()
+        expect(a.caster.attacking).toBe(false)
+        a.caster.manaLocked = true
+        a.caster.startAttack()
+        expect(a.caster.attacking).toBe(true)
+    })
+
+    it("a lethal hit that fills the bar starts nothing", () => {
+        const a = blizzardArena()
+        const target = a.victim(260, 200)
+        a.caster.target = target
+        while (a.caster.mana < a.caster.maxMana - a.caster.manaOnHit) a.frame()
+        const casts = vi.fn()
+        a.caster.on("cast", casts)
+        a.caster.takeDamage(a.caster.health * 10, target, "true", false, false, "test")
+        a.advance(cryomancerBlizzard.warning * 2)
+        expect(casts).not.toHaveBeenCalled()
+        expect(a.caster.blizzard.active).toBe(false)
+    })
+
+    it("is cast by summoned copies with the same ability", () => {
+        const a = blizzardArena()
+        const summoned = MonsterRegistry.create("skeleton_cryomancer", a.scene) as SkeletonCryomancer
+        a.enemyTeam.minions.add(summoned)
+        a.record(summoned)
+        summoned.refreshStats()
+        summoned.teleportTo(120, 300)
+        const target = a.victim(260, 300)
+        summoned.target = target
+        a.caster.manaLocked = true
+        const casts = vi.fn()
+        summoned.on("cast", casts)
+        for (let i = 0; i < 2000 && !casts.mock.calls.length; i++) {
+            a.frame()
+            if (summoned.attacking) a.playAnimation(summoned)
+        }
+        expect(casts).toHaveBeenCalledTimes(1)
+        expect(summoned.blizzard.warning?.points[0]).toEqual({ x: target.x, y: target.y })
+    })
+})

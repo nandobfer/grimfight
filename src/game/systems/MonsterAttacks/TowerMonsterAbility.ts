@@ -24,6 +24,11 @@ export interface TowerCast {
 
 const WARNING_DEPTH = 11600
 
+export interface TowerMonsterAbilityOptions {
+    /** The mode draws the warning itself (the Adventure reads `warning`): no graphics of its own. */
+    readonly externalWarning?: () => boolean
+}
+
 /**
  * Runs one announced ability of a dungeon species in the Infinite Tower, from the mana cast to
  * the impact. While the warning lasts the caster neither moves nor attacks. Freezing, death,
@@ -31,13 +36,14 @@ const WARNING_DEPTH = 11600
  * mana is not refunded, nothing already resolved repeats and no movement starts on the way out.
  */
 export class TowerMonsterAbility {
-    private pending?: { cast: TowerCast; remaining: number; life: Lifetime; graphics?: Phaser.GameObjects.Graphics }
+    private pending?: { cast: TowerCast; remaining: number; life: Lifetime; view: Strike; graphics?: Phaser.GameObjects.Graphics }
     private effects?: BossStrikeEffects
     private sequence = 0
 
     constructor(
         private readonly owner: Creature,
         private readonly theme?: BossVisualTheme,
+        private readonly options: TowerMonsterAbilityOptions = {},
     ) {}
 
     /** Whether a warning is pending. */
@@ -49,12 +55,22 @@ export class TowerMonsterAbility {
         return this.pending?.cast.strike
     }
 
-    start(cast: TowerCast) {
+    /** The pending warning with its current remaining time (the same object while it lasts). */
+    get warning(): Strike | undefined {
+        return this.pending?.view
+    }
+
+    /**
+     * Announces a cast. `remaining` resumes a saved warning: the same strike, only the time left,
+     * with the animation continued from the matching frame.
+     */
+    start(cast: TowerCast, remaining = cast.strike.duration) {
         this.cancel()
         const owner = this.owner
         const scene = owner.scene
         const life = new Lifetime()
-        const pending: NonNullable<TowerMonsterAbility["pending"]> = { cast, remaining: cast.strike.duration, life }
+        const left = Math.min(cast.strike.duration, Math.max(0, remaining))
+        const pending: NonNullable<TowerMonsterAbility["pending"]> = { cast, remaining: left, life, view: { ...cast.strike, remaining: left } }
         this.pending = pending
         this.sequence++
         // Invalidate before releasing: a release that re-enters never reaches the impact.
@@ -74,7 +90,7 @@ export class TowerMonsterAbility {
         })
         const release = scene.onRoundDispose?.(stop)
         if (release) life.add(release)
-        const graphics = scene.add?.graphics?.()
+        const graphics = this.options.externalWarning?.() ? undefined : scene.add?.graphics?.()
         if (graphics) {
             pending.graphics = graphics
             graphics.setDepth?.(WARNING_DEPTH)
@@ -84,7 +100,13 @@ export class TowerMonsterAbility {
         owner.stopMoving()
         owner.facing = facingFromAngle(strike.angle)
         const key = owner.animator.keyFor(cast.animation)
-        if (owner.getAnimation(key)) owner.play({ key, duration: strike.duration, repeat: 0 })
+        const animation = owner.getAnimation(key)
+        if (animation) {
+            const frames = animation.frames?.length ?? 0
+            const elapsed = strike.duration > 0 ? (strike.duration - left) / strike.duration : 0
+            const startFrame = frames > 1 ? Math.min(frames - 1, Math.floor(frames * elapsed)) : 0
+            owner.play(startFrame ? { key, duration: strike.duration, repeat: 0, startFrame } : { key, duration: strike.duration, repeat: 0 })
+        }
         this.draw(0)
     }
 
@@ -116,7 +138,8 @@ export class TowerMonsterAbility {
     private draw(delta: number) {
         const pending = this.pending
         if (!pending) return
-        const strike = { ...pending.cast.strike, remaining: Math.max(0, pending.remaining) }
+        pending.view.remaining = Math.max(0, pending.remaining)
+        const strike = pending.view
         if (pending.graphics) {
             pending.graphics.clear()
             drawStrike(pending.graphics, strike)

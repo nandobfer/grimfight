@@ -30,6 +30,8 @@ A sessão relê o ID e a revisão ao retomar e ao iniciar a partida. Uma falha a
 
 Com o anfitrião caído, o seletor explica por que a retomada solo está indisponível. `AdventureSession.start` exige pelo menos um humano vivo entre os heróis selecionados. Reunir o grupo mantém o estado caído até a reanimação normal. Assentos sem estado de combate salvo entram vivos.
 
+A Nevasca do Criomante retoma pela mana gravada (zerada, parcial ou cheia; só o andar novo enche a barra) e ignora o `cooldown` legado do controle. O aviso do inimigo fica no estado da IA; o de uma invocação, em `AdventurePendingCombat`. Os dois são reconstruídos na etapa de retomada das ações, depois de o combate ligar, com o mesmo círculo, direção, tempo restante e quadro proporcional do clipe de conjuração, sem gastar mana, sem anunciar outra conjuração e sem repetir um impacto já resolvido. Um Criomante congelado no save não retoma o aviso. A Frost Barrage não existe mais: `upgradeLegacy` (na leitura de `AdventurePersistence`, antes da validação) descarta fragmentos `barrage` de checkpoints antigos e preserva os `IceShard` básicos em voo, sem mudar a versão do save.
+
 As áreas de Frost Strike já lançadas são independentes do próximo golpe preparado. Cada área conserva posição, escala, rotação, dano, quadros restantes, fração de quadro e identidades atingidas. A retomada reconstrói as colisões contra a equipe original, mesmo se o alvo se deslocou.
 
 Após o preload, antes de criar o primeiro andar retomado, `AdventureScene` confere novamente ID e revisão no armazenamento do solo ou anfitrião. Se a confirmação falhar, `adventure-resume-failed` fecha a sessão e devolve o jogador ao seletor com um aviso. O convidado depende da autorização do anfitrião.

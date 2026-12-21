@@ -231,7 +231,6 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "water",
                     "drill",
                     "deathbolt",
-                    "barrage",
                 ].includes(f.kind),
         ),
     )
@@ -248,9 +247,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         }
         if(a.actions.recovery!==undefined)requireValid(Number.isFinite(a.actions.recovery)&&a.actions.recovery>=0)
         if(a.actions.binds)requireValid(a.actions.binds.every(b=>save.config.theme==='forgotten-forest'&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
-        if(a.ai?.warning){
-            const w=a.ai.warning
-            requireValid(['forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
+        for (const w of [a.ai?.warning, a.actions.blizzard]) {
+            if (!w) continue
+            requireValid(['forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
         }
         const spawn = enemies.find((e) => e.id === a.id)
         if (spawn) requireValid(spawn.name === a.name && !!a.ai && !!a.bases && a.active !== rewarded.includes(a.id))

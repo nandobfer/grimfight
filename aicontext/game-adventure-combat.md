@@ -19,3 +19,13 @@ O prazo é exclusivo. A expiração precede a próxima ação e recompõe soment
 O conjunto de consumos acompanha a cópia durante o andar, incluindo temporários identificados pela luva e posição. No andar materializado, `AdventureFloorSnapshot` guarda os consumos junto do resultado aplicado, dos acúmulos, da janela de combate e dos recursos. `AdventurePendingCombat` reconstrói os vínculos por identidade, a fase da animação, disparos, queimaduras, congelamentos e preparações. O ataque guarda o alvo do impacto somente até o disparo; após esse ponto continua a animação sem repetir o ataque. A descida inicia novas cargas.
 
 O [debug](ui-debug-menu.md) usa `debug`, `spawn` e `close` no protocolo econômico. A sessão valida a tentativa; a economia valida andar, participante, sequência, estado do painel, catálogo e espaço. IDs descendentes separam as cópias gratuitas da sequência usada por loot e luvas. O bloqueio individual invalida ataques pendentes, limpa a entrada e deixa a simulação e os projéteis em andamento.
+
+## Nevasca do Criomante
+
+O Skeleton Cryomancer inimigo conjura a Nevasca por mana, pela mesma implementação da Torre ([monstros](game-monsters.md#skeletoncryomancer)). `AdventureEnemy` não monta nem resolve a área: só decide quando ela é permitida e aplica a mana própria do modo (`adventureCryomancerMana` em `CryomancerBlizzardBalance`), com regeneração calibrada para conjurações regulares em combate contínuo e sem mana por ataque. Não existe cooldown paralelo.
+
+- Andar novo: a `AdventureScene` enche a barra depois do último `refreshStats()` da criação, só na autoridade e só fora da retomada. A primeira Nevasca sai assim que o herói é percebido e elegível, antes do primeiro ataque básico.
+- `canGainMana` do controle bloqueia regeneração e ganhos por contato fora do estado de combate (patrulha, busca, retorno, grupo distante ou encontro parado). A mana acumulada é mantida ao perder o herói.
+- `canCast` exige o herói local percebido, com linha livre e dentro do alcance próprio da Nevasca (um pouco além do ataque básico, verificado separadamente dele), o Criomante fora do retorno e nenhuma outra área anunciada no grupo. A Nevasca anunciada também bloqueia Bote, Teia e Ruptura do grupo, que mantêm seus tempos fixos.
+- Durante o aviso, `decide` mantém o Criomante parado, com alvo e pose; o grupo se afastar ou o encontro parar cancela a área. Cobertura e paredes protegem a vítima no impacto.
+- O aviso é exposto em `control.warning` (o mesmo objeto, com o tempo restante) e desenhado por `ExpeditionRuntime`; o executor não cria um segundo gráfico. Invocações sem esse controle desenham o próprio aviso; no cooperativo `AdventureA10Events` transporta o aviso das invocações junto da apresentação dos minions.
