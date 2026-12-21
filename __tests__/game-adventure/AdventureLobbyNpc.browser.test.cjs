@@ -269,3 +269,21 @@ test("cooperativo: o convidado vê os companheiros salvos no lobby de retomada",
     await host.getByRole("region", { name: "Companheiros da expedição" }).getByText(/Grok/).waitFor()
     await shot(guest, "retomada-convidado")
 })
+
+test("prévia com trait comum marcada no solo mantém o NPC escolhido e lança com o herói do jogador", async (t) => {
+    const p = await open(t, { hash: "?preview=party" })
+    await enter(p)
+    await fillSeed(p, "42")
+    await pickNpc(p, 3, "Laherce")
+    await openTab(p, "Expedição")
+    await button(p, "Prévia · Humanos com trait comum").click()
+    await openTab(p, "Grupo")
+    await seat(p, 3).getByText("Laherce").waitFor()
+    await button(p, "Iniciar aventura").click()
+    await p.waitForFunction(() => window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
+    assert.equal(await p.evaluate(() => s.hero.name), "maximus")
+    assert.deepEqual(
+        (await npcs(p)).map((n) => n.name),
+        ["laherce"],
+    )
+})

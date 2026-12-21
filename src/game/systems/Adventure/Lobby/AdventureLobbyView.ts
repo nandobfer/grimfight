@@ -1,4 +1,4 @@
-import { messages, seatHero, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
+import { messages, seatHero, sharedPreview, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
 import type { SessionDecision } from "../Multiplayer/AdventureSession"
 import { heroFallen, type Save } from "../Expedition/AdventurePersistence"
 import { entryProgress } from "../Expedition/AdventureExperience"
@@ -279,7 +279,7 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
         const player =
             role === "joining"
                 ? undefined
-                : lobby.members.find((m) => (m.hero === hero || (editing && seatHero(lobby.shared, m) === hero)) && (editing || m.id !== s.id))
+                : lobby.members.find((m) => (m.hero === hero || (editing && seatHero(sharedPreview(lobby), m) === hero)) && (editing || m.id !== s.id))
         const npc = npcs.find((n) => n.hero === hero && n.slot !== npcSlot)
         const reservedBy = player?.slot ?? npc?.slot
         return {

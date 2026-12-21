@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { AdventureLobby, messages, sharedHeroes } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
+import { AdventureLobby, messages, seatHero, sharedHeroes, sharedPreview } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { readLobby } from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
 import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AdventureRoster, validate, type Save } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
@@ -253,9 +253,21 @@ describe("NPCs no lobby: catálogo e persistência", () => {
 })
 
 describe("NPCs no lobby: prévia com trait comum", () => {
-    it("o NPC não usa o herói que uma vaga humana recebe na prévia", () => {
+    it("sozinho, ligar a prévia mantém a formação: o lançamento solo usa o herói escolhido", () => {
+        const l = new AdventureLobby()
+        expect(l.setNpc(3, sharedHeroes[0])).toBeUndefined()
+        l.shared = true
+        l.configure(l.config.size, l.seed)
+        expect(sharedPreview(l)).toBe(false)
+        expect(seatHero(sharedPreview(l), l.find("host")!)).toBe(l.find("host")!.hero)
+        expect(l.npcs).toEqual([{ slot: 3, hero: sharedHeroes[0] }])
+        expect(l.setNpc(4, sharedHeroes[1])).toBeUndefined()
+        expect(lobbyView(snapshot(l)).heroState(sharedHeroes[2], 4).unavailable).toBe(false)
+    })
+    it("com companhia, o NPC não usa o herói que uma vaga humana recebe na prévia", () => {
         const l = new AdventureLobby()
         l.shared = true
+        l.add(guest(1))
         // J1 fights as sharedHeroes[0] whatever the host picked.
         expect(l.find("host")!.hero).not.toBe(sharedHeroes[0])
         expect(l.setNpc(3, sharedHeroes[0])).toBe(messages.busy)
@@ -263,15 +275,23 @@ describe("NPCs no lobby: prévia com trait comum", () => {
         const v = lobbyView(snapshot(l))
         expect(v.heroState(sharedHeroes[0], 3)).toMatchObject({ reservedBy: 1, unavailable: true })
     })
-    it("ativar a prévia ou a entrada de um convidado revalida os NPCs escolhidos", () => {
+    it("a entrada de um convidado com a prévia ligada revalida os NPCs escolhidos", () => {
         const l = new AdventureLobby()
-        l.setNpc(3, sharedHeroes[0])
-        l.setNpc(4, sharedHeroes[1])
+        l.setNpc(3, sharedHeroes[1])
+        l.setNpc(4, "grok")
         l.shared = true
         l.configure(l.config.size, l.seed)
-        expect(l.npcs.map((n) => n.hero)).toEqual([sharedHeroes[1]])
+        expect(l.npcs.map((n) => n.hero)).toEqual([sharedHeroes[1], "grok"])
         l.add(guest(1))
         expect(l.find(guest(1))!.slot).toBe(2)
+        expect(l.npcs).toEqual([{ slot: 4, hero: "grok" }])
+    })
+    it("com convidado presente, ligar a prévia revalida os NPCs", () => {
+        const l = new AdventureLobby()
+        l.add(guest(1))
+        l.setNpc(3, sharedHeroes[0])
+        l.shared = true
+        l.configure(l.config.size, l.seed)
         expect(l.npcs).toEqual([])
     })
     it("o protocolo recusa NPC com o herói de uma vaga humana da prévia", () => {

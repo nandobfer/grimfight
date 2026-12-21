@@ -28,9 +28,16 @@ export function invite(s: string) {
 export type Member = { id: string; slot: number; hero?: Pilot; ready: boolean; online: boolean }
 /** Heroes the shared-trait preview gives each human seat, whatever the player picked. */
 export const sharedHeroes = ["laherce", "vania", "megumin", "maximus"] as const satisfies readonly Pilot[]
-/** The hero a human seat actually fights with: the shared preview replaces the pick by seat. */
+/**
+ * The hero a human seat actually fights with: the shared preview replaces the pick by seat.
+ * Pass `sharedPreview(lobby)`: a solo launch drops the session, so the preview only applies with company.
+ */
 export function seatHero(shared: boolean, m: Pick<Member, "slot" | "hero">): Pilot | undefined {
     return shared ? sharedHeroes[m.slot - 1] : m.hero
+}
+/** Whether the shared-trait preview replaces the human heroes: only a cooperative launch keeps it. */
+export function sharedPreview(lobby: { shared: boolean; members: readonly unknown[] }) {
+    return lobby.shared && lobby.members.length > 1
 }
 /** A lobby seat taken by an AI companion. It is always ready and never counts as a human. */
 export type LobbyNpc = { slot: number; hero: Pilot }
@@ -82,11 +89,11 @@ export class AdventureLobby {
     }
     /** Whether an NPC on `slot` may use the hero: nobody else picked it and no human seat fights with it. */
     npcCanUse(hero: Pilot, slot: number) {
-        return !this.taken(hero, { slot }) && !this.members.some((m) => seatHero(this.shared, m) === hero)
+        return !this.taken(hero, { slot }) && !this.members.some((m) => seatHero(sharedPreview(this), m) === hero)
     }
-    /** Drops NPCs whose hero a human seat now fights with (a guest took a seat or the shared preview turned on). */
+    /** Drops NPCs whose hero a human seat now fights with (a guest took a seat with the shared preview on, or it turned on with company). */
     reconcileNpcs() {
-        const kept = this.npcs.filter((n) => !this.members.some((m) => seatHero(this.shared, m) === n.hero))
+        const kept = this.npcs.filter((n) => !this.members.some((m) => seatHero(sharedPreview(this), m) === n.hero))
         const changed = kept.length !== this.npcs.length
         if (changed) this.npcs = kept
         return changed

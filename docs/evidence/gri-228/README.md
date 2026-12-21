@@ -28,6 +28,10 @@ Pendência: o caso de quatro jogadores de `AdventureCoop.browser.test.cjs` não 
 - F3: o teste de navegador confere o nível dos NPCs do lobby no primeiro andar e, após a descida com o herói acima do nível mínimo, confirma que eles ficam um nível abaixo do herói, com os mesmos seriais.
 - Os 6 casos de `AdventureLobbyNpc.browser.test.cjs` passaram, e a regressão de `AdventureLobbyUx`/`AdventureLobby` passou de novo (16 de 17, 1 pulado).
 
+### Revisão — rodada 2
+
+- F4: sozinho, ligar a prévia com trait comum mantém os NPCs escolhidos e o lançamento solo usa o herói do jogador; a reserva dos heróis fixos só vale com mais de um humano (`sharedPreview`). Coberto em Vitest e no navegador (`?preview=party`, Laherce em J3, prévia ligada, início com Maximus e Laherce). Prova de mutação: aplicando a prévia também sozinho, o caso de navegador falha; restaurado, passa. Os 7 casos de `AdventureLobbyNpc.browser.test.cjs` passaram.
+
 ## Reprodução
 
 ```sh
