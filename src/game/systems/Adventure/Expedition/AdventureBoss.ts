@@ -66,11 +66,14 @@ export type BossOptions = {
     rotation?: BossRotation
     /** The species keeps its own ability next to the rotation (D3); original bosses do not. */
     native?: boolean
+    /** A summon of the boss: not part of the boss lineage, it keeps every native cast. */
+    summoned?: boolean
 }
 
 export class AdventureBoss extends AdventureCombat {
     readonly rotation: BossRotation
     private readonly native: boolean
+    private readonly summoned: boolean
     private readonly species?: AdventureSpeciesAbility
     constructor(
         unit: Creature,
@@ -84,6 +87,7 @@ export class AdventureBoss extends AdventureCombat {
         super(unit, encounter, walls)
         this.rotation = options.rotation ?? new BossRotation(unit, pattern)
         this.native = !!options.native
+        this.summoned = !!options.summoned
         if (this.native && nav && AdventureSpeciesAbility.supports(unit.name))
             this.species = new AdventureSpeciesAbility(unit, nav, (a, b) => this.clearLine(a, b), controlHit)
     }
@@ -123,7 +127,9 @@ export class AdventureBoss extends AdventureCombat {
     center: Point
     // The host advances the clock once per preupdate, before player commands.
     override canCast() {
-        if (!this.native || !AdventureSpeciesAbility.bossCast(this.unit.name)) return false
+        if (!this.native) return false
+        // Only the boss lineage is held to unharmful casts; its summons keep their own ability.
+        if (!this.summoned && !AdventureSpeciesAbility.bossCast(this.unit.name)) return false
         if ((this.carrier && this.rotation.strike) || this.species?.warning) return false
         return super.canCast()
     }

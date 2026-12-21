@@ -57,8 +57,12 @@ export class AdventureBossGroup {
     extras() {
         return [...this.ids].filter(([u]) => u !== this.king && !!u.scene)
     }
-    private control(u: Creature, rotation: BossRotation) {
-        const c = new AdventureBoss(u, this.encounter, this.nav.geo, rotation.pattern, this.nav, this.controlHit, { rotation, native: this.native })
+    private control(u: Creature, rotation: BossRotation, summoned = false) {
+        const c = new AdventureBoss(u, this.encounter, this.nav.geo, rotation.pattern, this.nav, this.controlHit, {
+            rotation,
+            native: this.native || summoned,
+            summoned,
+        })
         if (this.center) c.center = this.center
         u.control = c
         return c
@@ -94,7 +98,7 @@ export class AdventureBossGroup {
         u.id = id
         this.ids.set(u, id)
         this.minions.push(u)
-        this.control(u, new BossRotation(master, this.rotation.pattern))
+        this.control(u, new BossRotation(master, this.rotation.pattern), true)
         u.disableInteractive()
         const remove = () => this.dismiss(u)
         master.once("died", remove).once("destroy", remove)

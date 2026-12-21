@@ -14,6 +14,7 @@ import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { skeletonSummons } from "../../src/game/creature/monsters/MonsterRoster"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
+import type { SkeletonPyromancer } from "../../src/game/creature/monsters/SkeletonPyromancer"
 import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
@@ -303,6 +304,43 @@ describe("habilidade nativa do chefe", () => {
         king.target = hero
         king.mana = king.maxMana
         expect((king.control as AdventureBoss).canCast()).toBe(true)
+    })
+    it("o Piromante invocado pelo Necromante planta a abóbora pela mana regenerada, e o Piromante chefe não", () => {
+        const { scene, hero } = arena()
+        const king = MonsterRegistry.create("skeleton_necromancer", scene) as Creature
+        scene.enemyTeam.add(king)
+        king.refreshStats()
+        king.teleportTo(center.x, center.y)
+        const group = new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(planFor("skeleton_necromancer")), vi.fn(), true)
+        const summon = MonsterRegistry.create("skeleton_pyromancer", scene) as SkeletonPyromancer
+        summon.master = king
+        scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 30, center.y)
+        group.adopt(summon)
+        summon.target = hero
+        expect(summon.mana).toBe(0)
+        const casts: number[] = []
+        const cast = summon.castAbility.bind(summon)
+        summon.castAbility = () => {
+            // Mana is spent before the cast runs; the pumpkin count proves it was not planted early.
+            casts.push(summon.pendingPumpkins().length)
+            return cast()
+        }
+        let frames = 0
+        while (casts.length < 2 && frames++ < 10_000) summon.regenMana(16)
+        expect(casts).toEqual([0, 1])
+        expect(summon.pendingPumpkins()).toHaveLength(2)
+        expect(summon.mana).toBeLessThan(summon.maxMana)
+
+        const boss = MonsterRegistry.create("skeleton_pyromancer", scene) as SkeletonPyromancer
+        scene.enemyTeam.add(boss)
+        boss.refreshStats()
+        new AdventureBossGroup(scene as Game, boss, new AdventureEncounter("king", "host"), nav, bossPattern(planFor("skeleton_pyromancer")), vi.fn(), true)
+        boss.target = hero
+        for (let i = 0; i < 2000; i++) boss.regenMana(16)
+        expect(boss.mana).toBe(boss.maxMana)
+        expect(boss.pendingPumpkins()).toHaveLength(0)
     })
     it("a lista de invocações validada é a mesma que o Necromante usa", () => {
         expect(Skeleton.weightedList).toEqual([...skeletonSummons])
