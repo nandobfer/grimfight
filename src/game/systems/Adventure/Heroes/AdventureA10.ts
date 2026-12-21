@@ -1,0 +1,24 @@
+export const a10 = {
+    zairon: "Invocação de esqueletos",
+    helyna: "Cura e transformação",
+    chichi: "Clone de ki",
+    melo: "Cura em grupo",
+    jacrost: "Escudos e gelo",
+    melisandre: "Fortalecimento de fogo",
+    dranho: "Canalização arcana",
+    silvia: "Correntes e provocação",
+    saulo: "Rastro venenoso",
+    antonio: "Enxame devorador",
+    rodolfo: "Magia do destino",
+    sorita: "Dados e saque",
+} as const
+export const specialists = Object.keys(a10) as (keyof typeof a10)[]
+export function initialStance(name: string) {
+    if (name === "helyna") return "back"
+    if (name === "chichi" || name === "lalatina") return "front"
+}
+export function stanceNames(name: string) {
+    if (name === "helyna") return { front: "Urso", middle: "Gato", back: "Humana" }
+    if (name === "chichi") return { front: "Proteção", middle: "Ofensiva", back: "Cura" }
+    return { front: "Proteção", middle: "Smite", back: "Guardian" }
+}

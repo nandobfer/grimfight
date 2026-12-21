@@ -59,7 +59,7 @@ export class ChainLightningFx {
             return [from, ...Array.from({ length: segments - 1 }, () => ({ x: 0, y: 0 })), to]
         })
 
-        const depth = (this.scene.grid?.worldToCell(caster.x, caster.y)?.row ?? Math.floor(caster.y/64)) + 3
+        const depth = (scene.grid ? scene.grid.worldToCell(caster.x, caster.y)?.row ?? 0 : caster.y / 64) + 3
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
         if(scene.usesBoard===false)shareLines(scene,this.graphic,this.lines)
         this.scene.perRoundFx.add(this.graphic)

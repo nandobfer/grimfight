@@ -1,5 +1,7 @@
 # Aventura cooperativa · GRI-179
 
+Na A10, `pilots-3` exige a mesma versão nos participantes. O anfitrião envia textura, postura, recurso e velocidade antes da aplicação do quadro. Invocações têm IDs `summon:` próprios; os pares desenham sprites e barras, sem combatentes locais. O quadro do clone de Chichi identifica o beneficiário de Renewing Mist em `mist` pelo índice do ator ou ID da invocação. A ausência do vínculo encerra o feixe. Resultados de Destiny, o trajeto dos raios de Rodolfo e variantes de invocação viajam em `combat` com sequência monotônica. A reconexão repõe os canais ativos sem repetir os impactos. [Roteiro com dois clientes](evidence/gri-185/README.md).
+
 O anfitrião concede a experiência integral de cada abate ao grupo, inclusive a caídos e vagas reservadas. Ao reconectar, o participante recebe o saldo atual. Na ficha **C**, a XP individual do companheiro conta só os abates posteriores ao recrutamento. O nível dele acompanha o grupo a partir do segundo andar. A escada confirma o progresso no navegador do anfitrião. Use a mesma versão do jogo em todos os clientes.
 
 Na retomada, o anfitrião escolhe **Reunir grupo** e compartilha o novo convite. Selecione o mesmo herói no navegador original para apresentar a credencial local. Em outro navegador, peça ao anfitrião que aprove a recuperação. Todos confirmam a entrada do chefe e a descida. Para reanimar, aproxime-se do aliado, pressione E e fique parado até a conclusão.

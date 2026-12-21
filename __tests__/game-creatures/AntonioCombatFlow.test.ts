@@ -12,6 +12,11 @@ import {
 } from "../../src/game/creature/classes/AntonioAnts"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { CombatClock } from "../../src/game/systems/CombatClock"
+import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { tile, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import type { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 
 vi.mock("phaser", async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
@@ -73,6 +78,80 @@ it("keeps counts per host and owner, including critical overflow, and samples on
     z.active = false
     expect(a.castAbility()).toBe(false)
     expect(heal).toHaveBeenCalledTimes(1)
+})
+
+it("restores eggs and an already hatched swarm without a second bite or heal", () => {
+    const { a, z, k } = setup()
+    a.manaLocked = true
+    a.landAttack()
+    a.castAbility()
+    a.target = k
+    a.landAttack()
+    const saved = a.brood(new Map([[z, "z"], [k, "k"]]))
+    expect(saved.ants.length).toBeGreaterThan(0)
+    expect(saved.eggs.map(e => e.target)).toEqual(["k"])
+    const next = setup()
+    const heal = vi.spyOn(next.a, "heal")
+    const bite = vi.spyOn(next.z, "takeDamage")
+    next.a.resumeBroodState(JSON.parse(JSON.stringify(saved)), new Map([["z", next.z], ["k", next.k]]))
+    expect(next.a.brood(new Map([[next.z, "z"], [next.k, "k"]]))).toEqual(saved)
+    expect(heal).not.toHaveBeenCalled()
+    expect(bite).not.toHaveBeenCalled()
+    expect(next.parts("hatch")).toHaveLength(0)
+})
+
+it("routes the swarm around a corner, skips distant pulses and expires on schedule", () => {
+    Object.assign(Phaser.Math.Angle, { RotateTo: (_: number, angle: number) => angle })
+    const { a, z, scene, parts } = setup()
+    const wall = { x: tile * 2, y: 0, width: tile, height: tile * 3 }
+    const geo = {
+        map: { width: 5, cells: Uint8Array.from("0000001010010100111000000", Number) },
+        floor: { width: 5 * tile, height: 5 * tile }, revision: 0, nearby: () => [wall],
+    } as unknown as DungeonGeometry
+    Object.assign(scene, { nav: new DungeonNavigation(geo) })
+    a.control = new AdventureController(a, new AdventureEncounter("a", "b"), geo)
+    const start = world({ x: 1, y: 1 })
+    z.setPosition(start.x, start.y)
+    a.resumeBroodState({ eggs: [], ants: [{ ...start, target: "z", angle: 0, elapsed: 0, tick: 0 }] }, new Map([["z", z]]))
+    const end = world({ x: 3, y: 1 })
+    z.setPosition(end.x, end.y)
+    expect(a.control.clearLine(start, z)).toBe(false)
+    const damage = vi.spyOn(z, "takeDamage")
+    const text = vi.mocked(showDamageText).mockClear()
+    const hp = z.health
+    let firstPulse = false
+    let from = start, turned = false
+    const ids = new Map([[z, "z"]])
+    for (let ms = 0; ms < duration; ms += 10) {
+        a["updateAnts"](10)
+        if (ms + 10 >= duration) break
+        const [ant] = a.brood(ids).ants
+        expect(ant).toBeDefined()
+        expect(a.control.clearLine(from, ant)).toBe(true)
+        if (ant.y > wall.height) turned = true
+        if (!firstPulse) {
+            const contact = Math.hypot(ant.x - z.x, ant.y - z.y) <= 1 && a.control.clearLine(ant, z)
+            if (contact && Math.floor((ms + 10) / period) > Math.floor(ms / period)) {
+                expect(z.health).toBeLessThan(hp)
+                expect(damage).toHaveBeenCalledOnce()
+                expect(damage.mock.calls[0][1]).toBe(a)
+                expect(damage.mock.calls[0][2]).toBe("poison")
+                expect(hp - z.health).toBeCloseTo(damage.mock.results[0].value)
+                expect(text).toHaveBeenCalledOnce()
+                expect(text).toHaveBeenCalledWith(scene, z.x, z.y, Math.round(hp - z.health), expect.objectContaining({ type: "poison" }))
+                firstPulse = true
+            } else {
+                expect(z.health).toBe(hp)
+                expect(damage).not.toHaveBeenCalled()
+                expect(text).not.toHaveBeenCalled()
+            }
+        }
+        from = ant
+    }
+    expect(turned).toBe(true)
+    expect(firstPulse).toBe(true)
+    expect(a.brood(ids).ants).toEqual([])
+    expect(parts("antling").some(sprite => sprite.active)).toBe(false)
 })
 
 it("casts twice on regeneration, spending mana before each independent rupture", () => {

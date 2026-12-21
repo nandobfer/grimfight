@@ -1,7 +1,7 @@
 import { pilots, type Pilot, type AdventureCommand } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
-export const version = "adventure-3:dark-2:pilots-3:economy-5:party-3:expedition-4:surfaces-1:lights-1"
+export const version = "adventure-3:dark-2:pilots-4:economy-6:party-4:expedition-5:surfaces-1:lights-1"
 export const reservedMs = 30000
 export const messages = {
     full: "A sala já possui três jogadores.",

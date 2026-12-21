@@ -13,6 +13,6 @@ export const a09 = {
     maricuri: "Alquimia",
 } as const
 export const ranged = Object.keys(a09) as (keyof typeof a09)[]
-export const heroPreview = () => ["a08", "a09"].includes(new URLSearchParams(globalThis.location?.search).get("preview") ?? "")
+export const heroPreview = () => ["a08", "a09", "a10"].includes(new URLSearchParams(globalThis.location?.search).get("preview") ?? "")
 export const movementBlocked = (u: { frozen: boolean; moveLocked: boolean; casting: boolean; name: string }) =>
     u.frozen || u.moveLocked || (u.casting && u.name !== "yue")

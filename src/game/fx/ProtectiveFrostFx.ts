@@ -7,10 +7,11 @@ import { snowVisuals } from "./visual/EffectVisualRegistry"
 export class ProtectiveFrostFx {
     private readonly lifecycle = new FxLifecycle(EventBus, () => this.destroy())
     private readonly bands: Phaser.GameObjects.Sprite[] = []
-    private readonly arena: Game["arena"]
+    private readonly arena: Pick<Game['arena'],'x'|'y'|'width'|'height'>
 
-    constructor(scene: Game, depth: number, onCancel: () => void) {
-        this.arena = scene.arena
+    constructor(scene: Game, depth: number, onCancel: () => void, center?:{x:number;y:number}) {
+        const r=training.detection
+        this.arena = center?{x:center.x-r,y:center.y-r,width:r*2,height:r*2}:scene.arena
         const visual = snowVisuals.frost
         this.lifecycle.start()
         this.lifecycle.addDisposer(onCancel)
@@ -23,7 +24,7 @@ export class ProtectiveFrostFx {
             band.setScale(scale, i % 2 ? -scale : scale)
             band.setDepth(depth).setAlpha(0)
             band.play({ key, startFrame: (i * 5) % count })
-            if (i === 0) scene.perRoundFx.add(band)
+            if (i === 0||center) scene.perRoundFx.add(band)
             const removed = () => this.destroy(band)
             band.once("destroy", removed)
             this.lifecycle.addDisposer(() => band.off("destroy", removed))
@@ -51,3 +52,4 @@ export class ProtectiveFrostFx {
         this.bands.length = 0
     }
 }
+import {training} from '../systems/Adventure/AdventureTypes'

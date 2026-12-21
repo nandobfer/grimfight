@@ -29,8 +29,6 @@ export class TalismanOfAscension extends Item {
     private readonly deadlines = new WeakMap<Creature, { battle: number; at: number }>()
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
-        const charge = this.battleCharge(creature)
         const contributions = stats.map((stat) => {
             if (stat === "attackDamage" || stat === "abilityPower") {
                 const contribution = { stat, extra: 0 }
@@ -46,6 +44,9 @@ export class TalismanOfAscension extends Item {
             return { stat, extra: ascensionBonus(bonus) }
         })
         creature.addStatValue("health", initialBonus(creature.health))
+        if(this.expedition?.preview)return
+        const scope = this.modifierScope(creature)
+        const charge = this.battleCharge(creature)
 
         const grow = () => {
             const previousMax = creature.maxHealth
@@ -60,6 +61,18 @@ export class TalismanOfAscension extends Item {
             return
         }
 
+        const progress=this.expedition
+        if(progress){
+            scope.on(creature,'adventure-combat-time',(delta:number)=>{
+                if(!charge.available())return
+                progress.elapsed+=delta
+                if(progress.elapsed<ASCENSION_DELAY_MS)return
+                charge.consume()
+                grow()
+                new MagicCircleFx(this.scene,creature.x,creature.y)
+            })
+            return
+        }
         const start = () => {
             const battle = this.scene.roundFlow.startedRounds
             const prior = this.deadlines.get(creature)

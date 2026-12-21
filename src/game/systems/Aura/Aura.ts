@@ -18,7 +18,7 @@ export class Aura {
     }
 
     // each aura must override
-    applyModifier(creature: Creature) {}
+    applyModifier(creature: Creature) { void creature }
 
     tryApply(creature: Creature) {
         this.removeFrom(creature)
@@ -42,7 +42,7 @@ export class Aura {
     }
 
     // each aura must override
-    afterApplying(creatures: Creature[]) {}
+    afterApplying(creatures: Creature[]) { void creatures }
 
     /** Reverts aura state kept outside the resource scope. */
     cleanup(_creature: Creature) {}

@@ -27,10 +27,11 @@ export class GoldCollector extends Item {
     }
 
     override applyModifier(creature: Creature): void {
-        const scope = this.modifierScope(creature)
         creature.addStatValue("attackDamage", ATTACK_DAMAGE)
         creature.addStatValue("critChance", CRIT_CHANCE)
         creature.addStatValue("critDamageMultiplier", CRIT_DAMAGE_BONUS)
+        if(this.expedition?.preview)return
+        const scope = this.modifierScope(creature)
 
         scope.on(creature, "dealt-damage", (victim: Creature, _damage: number, _type: string, _source: string, hit?: DamageHit) => {
             if (isAtOrBelowHealthRatio(victim.health, victim.maxHealth, EXECUTE_RATIO, hit)) {

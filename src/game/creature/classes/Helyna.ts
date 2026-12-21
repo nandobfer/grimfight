@@ -67,6 +67,8 @@ const bearAbilitySource = "Regeneração Frenética"
 const HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER = 0.75
 const HELYNA_BEAR_ARMOR = 10
 
+type BearSweep = { bounds: FandralFlameSlashBounds; facing: Direction; remaining: number; impacted: boolean }
+
 export class Helyna extends Character {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 1,
@@ -201,23 +203,40 @@ ${human}`
         this.druidForm = form
     }
 
-    private shapeshift(form: HelynaForm, multiplier: number) {
+    formState(){
+        if(this.druidForm==='human')return
+        return {form:this.druidForm,remaining:this.transformationTimer?.getRemaining()??0,pending:this.returnPending,rake:this.rakeCooldownMs,energy:this.energy,rage:this.rage}
+    }
+    restoreForm(state:NonNullable<ReturnType<Helyna['formState']>>){
+        this.shapeshift(state.form,1,state.remaining)
+        this.returnPending=state.pending
+        this.rakeCooldownMs=state.rake
+        this.energy=state.energy
+        this.rage=state.rage
+    }
+    rebuildForm(){
+        const state=this.formState()
+        this.druidForm='human'
+        this.captureHuman()
+        if(state)this.restoreForm(state)
+    }
+    private shapeshift(form: HelynaForm, multiplier: number, remaining?:number) {
         if (form === "human") return
 
         this.clearTransformationTimer()
         this.changeForm(form)
-        new DruidMistFx(this)
+        if(remaining===undefined)new DruidMistFx(this)
 
         if (form === "bear") {
-            this.makeBear(multiplier)
+            this.makeBear(multiplier,remaining!==undefined)
         } else {
-            this.makeCat()
+            this.makeCat(remaining!==undefined)
         }
 
         this.manaLocked = true
         this.stopTransformationOnStateChange = () => this.returnToHuman()
         this.scene.events.once("gamestate", this.stopTransformationOnStateChange)
-        this.transformationTimer = this.scene.time.delayedCall(HELYNA_TRANSFORMATION_DURATION_MS, () => this.returnToHuman())
+        this.transformationTimer = this.scene.time.delayedCall(remaining??HELYNA_TRANSFORMATION_DURATION_MS, () => this.returnToHuman())
     }
 
     private clearTransformationTimer() {
@@ -262,7 +281,7 @@ ${human}`
     }
 
     private castHumanAbility(multiplier = 1) {
-        const targets = selectHelynaHealingTargets(this.team.getChildren(true, true), 2)
+        const targets = selectHelynaHealingTargets(this.team.getChildren(true, true).filter(a=>!this.control||(a.health<a.maxHealth&&(a===this||this.control.local?.(a)))), 2)
         for (const target of targets) {
             this.castRegrowthAndRejuvenation(target, multiplier)
         }
@@ -320,7 +339,7 @@ ${human}`
         }).start()
     }
 
-    private makeBear(multiplier: number) {
+    private makeBear(multiplier: number,resume=false) {
         this.setFormTexture("druid_bear")
         this.attackRange = 1
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
@@ -334,10 +353,10 @@ ${human}`
         this.rage = 0
         this.setResourceType("rage")
         this.updateHealthUi()
-        this.castRegrowthAndRejuvenation(this, multiplier)
+        if(!resume)this.castRegrowthAndRejuvenation(this, multiplier)
     }
 
-    private makeCat() {
+    private makeCat(resume=false) {
         this.setFormTexture("druid_cat")
         this.attackRange = 1
         this.unamplifiedAttackDamage = calculateHelynaCatAttackDamage(this.baseFormAD, this.abilityPower)
@@ -349,17 +368,19 @@ ${human}`
         this.energyPerSecond = HELYNA_ENERGY_REGEN_PER_SECOND
         this.rakeCooldownMs = 0
         this.setResourceType("energy")
+        if(resume)return
 
         const target = this.getValidTarget()
         if (target) {
             this.target = target
-            this.pounceToTarget(target)
+            if(this.control)this.control.approach?.(this,target)
+            else this.pounceToTarget(target)
         }
     }
 
     private getValidTarget(): Creature | undefined {
         if (this.target?.active && this.target.canBeTargeted) return this.target
-        return this.getClosestEnemy()
+        return this.control?undefined:this.getClosestEnemy()
     }
 
     private landBearCleave() {
@@ -368,6 +389,12 @@ ${human}`
 
         this.target = target
         this.updateFacingDirection()
+        if(this.control){
+            const horizontal=this.facing==='up'||this.facing==='down'
+            const w=tile*(horizontal?3:1)/2,h=tile*(horizontal?1:3)/2
+            const bounds=expandFandralFlameSlashBounds({minX:target.x-w,maxX:target.x+w,minY:target.y-h,maxY:target.y+h})
+            return this.resumeCleave({ bounds, facing: this.facing, remaining: FANDRAL_FLAME_SLASH_DURATION_MS, impacted: false }, target)
+        }
         const targetCell = this.scene.grid.worldToCell(target.x, target.y)
         if (!targetCell) return
 
@@ -376,7 +403,7 @@ ${human}`
 
         const bounds = this.scaleCleaveBounds(this.getCleaveBounds(cells), HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER)
         const hitBounds = expandFandralFlameSlashBoundsForVisualSweep(bounds, this.facing, this.scene.grid.cellW, this.scene.grid.cellH)
-        this.drawBearCleave(cells, bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
+        this.drawBearCleave(bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
     }
 
     private scaleCleaveBounds(bounds: FandralFlameSlashBounds, multiplier: number): FandralFlameSlashBounds {
@@ -396,7 +423,7 @@ ${human}`
     private hitBearCleave(bounds: FandralFlameSlashBounds, primary = this.target) {
         const targets = this.getEnemyTeam()
             .getChildren(true, true)
-            .filter((enemy) => enemy.active && enemy.canBeTargeted && doFandralFlameSlashBoundsIntersect(bounds, this.getCreatureHitBounds(enemy)))
+            .filter((enemy) => enemy.active && enemy.canBeTargeted && this.control?.local?.(enemy)!==false && doFandralFlameSlashBoundsIntersect(bounds, this.getCreatureHitBounds(enemy)))
 
         // One contact for the entire sweep, even if a later onHit arms a new charge.
         const contact = primary && targets.includes(primary) && this.combat.canLandAttack(primary)
@@ -440,22 +467,41 @@ ${human}`
         })
     }
 
-    private drawBearCleave(cells: FandralGridCell[], bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void) {
-        if (cells.length === 0) {
-            onImpact()
-            return
-        }
+    private readonly cleaves = new Map<BearSweep, Creature | undefined>()
+
+    pendingCleaves(ids: Map<Creature, string>) {
+        return Array.from(this.cleaves, ([state, target]) => ({ ...state, target: target && ids.get(target) }))
+    }
+
+    resumeCleave(state: BearSweep, target?: Creature) {
+        const { bounds, facing } = state
+        const hit = expandFandralFlameSlashBoundsForVisualSweep(bounds, facing, tile, tile)
+        this.cleaves.set(state, target)
+        this.drawBearCleave(bounds, facing, () => this.hitBearCleave(hit, target), state)
+    }
+
+    private drawBearCleave(bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void, state?: BearSweep) {
 
         const fx = new BearCleaveFx(this.scene, bounds, facing, this.depth + 8)
         const graphic = fx.sprite
 
         let cleaned = false
-        let impacted = false
+        let impacted = state?.impacted ?? false
+        const remaining = state?.remaining ?? FANDRAL_FLAME_SLASH_DURATION_MS
+        const sample = (timeLeft: number) => Math.cos(Math.PI * timeLeft / (2 * FANDRAL_FLAME_SLASH_DURATION_MS)) ** 2
+        if (state) fx.sample(sample(remaining))
+        const impact = () => {
+            if (impacted) return
+            impacted = true
+            if (state) state.impacted = true
+            onImpact()
+        }
         let tween: Phaser.Tweens.Tween | undefined
 
         const cleanup = (destroyGraphic = true) => {
             if (cleaned) return
             cleaned = true
+            if (state) this.cleaves.delete(state)
 
             this.scene.events.off("gamestate", stopSlash)
             this.scene.events.off("shutdown", stopSlash)
@@ -483,21 +529,20 @@ ${human}`
         tween = this.scene.tweens.addCounter({
             from: 0,
             to: 1,
-            duration: FANDRAL_FLAME_SLASH_DURATION_MS,
-            ease: "Sine.easeInOut",
+            duration: Math.max(1, remaining),
+            ease: state ? "Linear" : "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
-                const progress = activeTween.getValue() as number
                 if (cleaned) return
+                const fraction = activeTween.getValue() as number
+                if (state) state.remaining = remaining * (1 - fraction)
+                const progress = state ? sample(state.remaining) : fraction
                 fx.sample(progress)
 
-                if (!impacted && progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) {
-                    impacted = true
-                    onImpact()
-                }
+                if (progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) impact()
             },
             onComplete: () => {
                 if (cleaned) return
-                if (!impacted) onImpact()
+                impact()
                 cleanup()
             },
             onStop: () => cleanup(),
@@ -535,13 +580,7 @@ ${human}`
         super.refreshStats()
         this.setFormTexture(this.name)
         this.druidForm = "human"
-        this.baseFormSpeed = this.speed
-        this.baseFormMaxHealth = this.maxHealth
-        this.baseFormAD = this.unamplifiedAttackDamage
-        this.baseFormAttackSpeed = this.attackSpeed
-        this.baseFormCriticalChance = this.critChance
-        this.baseFormScale = this.scale / this.traitScale
-        this.baseFormAttackRange = this.attackRange
+        this.captureHuman()
         this.maxRage = HELYNA_RAGE_MAX
         this.rage = 0
         this.maxEnergy = HELYNA_ENERGY_MAX
@@ -550,6 +589,15 @@ ${human}`
         this.rakeCooldownMs = 0
         this.setResourceType("mana")
         this.gainMana(this.maxMana * 0.35)
+    }
+    private captureHuman(){
+        this.baseFormSpeed = this.speed
+        this.baseFormMaxHealth = this.maxHealth
+        this.baseFormAD = this.unamplifiedAttackDamage
+        this.baseFormAttackSpeed = this.attackSpeed
+        this.baseFormCriticalChance = this.critChance
+        this.baseFormScale = this.scale / this.traitScale
+        this.baseFormAttackRange = this.attackRange
     }
 
     override update(time: number, delta: number): void {
@@ -570,3 +618,4 @@ ${human}`
     }
 
 }
+import {tile} from '../../systems/Adventure/Dungeon/DungeonGenerator'

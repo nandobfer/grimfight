@@ -3,7 +3,8 @@ import type { Config } from "../Dungeon/DungeonGenerator"
 
 import { melee } from '../Heroes/AdventureA08'
 import { ranged } from '../Heroes/AdventureA09'
-export const companions = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged] as const)]
+import { specialists } from '../Heroes/AdventureA10'
+export const companions = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists] as const)]
 export type Companion = (typeof companions)[number]
 export const capacity = 6
 export type Membership = { name: string; comp: string[] }

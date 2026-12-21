@@ -1,5 +1,4 @@
 import { DarkSlashFx } from "../../fx/DarkSlashFx"
-import { MagicCircleFx } from "../../fx/MagicCircleFx"
 import { Game } from "../../scenes/Game"
 import { Summon } from "../../systems/Summon"
 import { DeathEaterTrait } from "../../systems/Traits/DeathEaterTrait"
@@ -39,7 +38,7 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
     override landAttack() {
         if (!this.target) return
 
-        const slash = new DarkSlashFx(this.target)
+        new DarkSlashFx(this.target)
         this.onAttackLand("dark", this.target)
     }
 
@@ -55,15 +54,18 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
         })
 
         if(!skeleton){this.casting=false;return}
+        this.blessSkeleton(skeleton)
+        if(this.control)this.scene.events.emit('adventure-result',this,{kind:'summon',variant:skeleton.name})
+        this.casting = false
+    }
+    blessSkeleton(skeleton:NonNullable<ReturnType<typeof Summon.summon>>){
         skeleton.setTint(0x6645aa)
 
         const deathEater = this.team.activeTraits.find((trait) => trait.name === "Deatheater") as DeathEaterTrait | undefined
         if (deathEater) {
-            console.log("aplicando deatheater no esqueleto")
             deathEater.applyModifier(skeleton)
         }
 
-        this.casting = false
     }
 
     override refreshStats(): void {

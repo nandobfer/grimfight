@@ -87,7 +87,7 @@ export class UiElement {
             targets: { a: 1 },
             a: 0,
             duration: 300,
-            onUpdate: (tw, target: any) => {
+            onUpdate: (_tw, target: any) => {
                 this.setAlpha(target.a)
             },
             onComplete: () => {

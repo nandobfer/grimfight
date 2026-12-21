@@ -33,6 +33,7 @@ export class CreatureTargeting {
 
         target.stopMoving()
         target.target = owner
+        target.control?.provoke?.(owner)
         target.updateFacingDirection()
     }
 
@@ -67,6 +68,7 @@ export class CreatureTargeting {
     creaturesInNeighborCells(group: CreatureGroup, includeCurrentCell = false) {
         const owner = this.owner
         const grid = owner.scene.grid
+        if(owner.control)return group.getChildren(false,true).filter(t=>t!==owner&&Math.hypot(t.x-owner.x,t.y-owner.y)<=64&&owner.control?.clearLine(owner,t))
         const cell = grid.worldToCell(owner.x, owner.y)
         if (!cell) return []
 

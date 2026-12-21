@@ -17,7 +17,9 @@ export class LichBane extends Item {
     arm(creature:Creature){
         const key=this.scopeKey
         if(creature.pendingAttackBonuses.has(key))return
+        if(this.expedition)this.expedition.hits=1
         creature.pendingAttackBonuses.set(key,(victim)=>{
+            if(this.expedition)this.expedition.hits=0
             const {value,crit}=creature.calculateDamage(creature.abilityPower*2)
             return victim.takeDamage(value,creature,'dark',crit,false,this.name)
         })
@@ -25,6 +27,7 @@ export class LichBane extends Item {
     override applyModifier(creature: Creature): void {
         creature.addStatPercent("abilityPower", 40)
 
+        if(this.expedition?.preview)return
         const scope = this.modifierScope(creature)
         const key = this.scopeKey
 
@@ -32,6 +35,7 @@ export class LichBane extends Item {
         // each other's attack, and releasing the scope (reapply, unequip, destroy) disarms it.
         const onCast = () => this.arm(creature)
 
+        if(this.expedition?.hits)onCast()
         scope.on(creature, "cast", onCast)
         scope.on(creature, "sorcerer-recast", onCast)
         if (this.sprite) scope.on(this.sprite, "destroy", () => this.removeFrom(creature))

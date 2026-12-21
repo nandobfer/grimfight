@@ -15,6 +15,7 @@ import { ItemRegistry as catalog } from "../../src/game/systems/Items/ItemRegist
 import { MAX_EQUIPPED_ITEMS } from "../../src/game/systems/Items/ItemTransfer"
 import { AdventureEconomy, type Action, requestValid } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { artifacts } from "../../src/game/systems/Adventure/Economy/AdventureArtifacts"
 import { economy } from "../../src/game/systems/Adventure/Economy/AdventureEconomyBalance"
 import { restore, type Copy } from "../../src/game/systems/Adventure/Economy/AdventureInventory"
 import { AdventureEquipment, projectStats, stats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
@@ -72,6 +73,19 @@ it("gera rotas, desvios, loja e recompensas independentes da ordem", () => {
     loot.roll("common", "two")
     loot.stock()
     expect(loot.roll("strong", "one")).toEqual(before)
+})
+it("sorteia o prêmio do chefe entre completos e artefatos da Aventura na proporção 90/10", () => {
+    const rare = new Set(artifacts(catalog))
+    const complete = new Set(catalog.completed())
+    const samples = 10000
+    let count = 0
+    expect(economy.king.artifactChance).toBe(0.1)
+    for (let seed = 0; seed < samples; seed++) {
+        const key = new AdventureLoot({ ...config, seed }, catalog).king()
+        if (rare.has(key)) count++
+        else if (!complete.has(key)) throw Error(`Prêmio inválido na seed ${seed}: ${key}`)
+    }
+    expect(Math.abs(count / samples - economy.king.artifactChance)).toBeLessThan(0.01)
 })
 it("aplica as taxas D2 e gera estoque de três componentes e um completo", () => {
     expect(loot.stock().filter(o=>o.remaining===undefined).map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])

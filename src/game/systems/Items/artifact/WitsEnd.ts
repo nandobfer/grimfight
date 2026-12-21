@@ -18,6 +18,7 @@ export class WitsEnd extends Item {
         creature.addStatPercent("attackSpeed", 30)
         creature.addStatPercent("abilityPower", 30)
 
+        if(this.expedition?.preview)return
         const scope = this.modifierScope(creature)
 
         const afterAttack = (victim: Creature) => {

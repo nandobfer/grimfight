@@ -30,7 +30,8 @@ export class DranhoArcaneChannelFx {
         private readonly caster: Creature,
         readonly target: Creature,
         private readonly sources: (limit: number) => Creature[],
-        onRelease: () => void
+        onRelease: () => void,
+        private readonly remote=false
     ) {
         this.lifecycle.addDisposer(onRelease)
         const scene = caster.scene
@@ -82,7 +83,7 @@ export class DranhoArcaneChannelFx {
     private readonly draw = () => {
         if (this.released) return
         const { caster, target, time, path } = this
-        if (!caster.active || caster.target !== target || !target.active || !target.canBeTargeted || caster.scene.state !== "fighting")
+        if (!caster.active || caster.target !== target || !target.active || !target.canBeTargeted || (!this.remote&&caster.scene.state !== "fighting"))
             return this.destroy()
         // Arcade may have moved the victim since Dranho's combat update.
         if (!caster.isInAttackRange()) return this.destroy()

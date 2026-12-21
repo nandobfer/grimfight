@@ -209,7 +209,7 @@ export class SauloPoisonGasFx {
         const {x, y} = cloud
         const angle = gasVisualRotation(this.sequence++, x, y)
         const grid = this.scene.grid
-        const placement = gasFrontPlacement(angle, y, grid.geometry())
+        const placement = gasFrontPlacement(angle, y, grid?.geometry()??{top:0,cellH:1,rows:this.scene.physics.world.bounds.height})
         const back = this.plane(poisonVisuals.gas, x, y, cloud.age)
         back.sprite.setDepth(SAULO_POISON_GAS_DEPTH).setRotation(angle)
         const front = this.plane(poisonVisuals.gasFront, x + placement.offsetX, y + placement.offsetY, cloud.age, placement.width, placement.height)

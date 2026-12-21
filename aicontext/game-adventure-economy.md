@@ -1,12 +1,14 @@
 # Economia da expedição
 
+`AdventureEconomy.destiny` registra a morte por Sorita e por vítima no andar. O prêmio de [Loaded Dice](game-adventure-heroes-a10.md) entra no chão ou na fila de devoluções e tem sorteio independente de loja, luvas e baús. O catálogo de transporte inclui os artefatos compartilhados.
+
 `AdventureInventoryPresentation` mantém seleção por ID sobre `EconomyView`. Uma compra sobre ingrediente só propõe combinação quando chega o recibo da autoridade. Uma atualização integral descarta a confirmação e o gesto anteriores. O voo do sprite representa o resultado e não executa comandos. O debug continua em React; o recrutamento e os painéis econômicos pertencem à execução de `AdventureScene`.
 
 `AdventureHealthPotion` é um consumível individual. O Comerciante vende uma unidade por vez pelo preço do equipamento completo. A oferta compartilhada permanece esgotada após a última compra até a descida. O saque adicional usa fluxo próprio por fonte. O serial `p` das poções é independente do `i` dos equipamentos para conservar os sorteios das luvas. A mochila permite reorganizar e consumir a poção, bloqueando venda, descarte, transferência, fusão e equipamento.
 
 `drink` resolve o autor por padrão ou o aliado pelo ID atual na formação. A autoridade verifica a posse, aplica `heal` com base na vida máxima do alvo vivo e só então remove a cópia se a vida aumentou. O retrato alcança aliados distantes; o mapa usa as posições visíveis enquanto o ponteiro estiver capturado.
 
-A [expedição](game-adventure-expedition.md) restaura a carteira por herói exclusivo e reserva os identificadores de itens dos ausentes. O prêmio do chefe entra na economia antes da confirmação de descida.
+A [expedição](game-adventure-expedition.md) restaura a carteira por herói exclusivo e reserva os identificadores de itens dos ausentes. Antes da confirmação de descida, `AdventureEconomy.prize` credita o ouro de cada jogador e deixa uma única peça no chão por chefe. `AdventureLoot.king` sorteia a categoria pela chance de artefato de `AdventureEconomyBalance`; o restante da probabilidade é de item completo. Sem artefatos compatíveis, o prêmio é sempre um item completo. A escolha da peça usa a seed do andar e independe da passiva de Sorita, que pode gerar um prêmio adicional na mesma vitória.
 
 `AdventureScene` cria `AdventureEconomyReplication` por tentativa. Solo e anfitrião mantêm `AdventureEconomy`. A autoridade registra apenas os membros originais de `DungeonEncounters` e consome cada fonte uma vez. O CR relativo ao esqueleto escolhe a faixa de recompensa. Todos os humanos ainda no grupo recebem a mesma quantia, inclusive mortos e vagas reservadas. A remoção definitiva descarta a carteira.
 

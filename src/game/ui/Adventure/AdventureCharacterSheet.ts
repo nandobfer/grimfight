@@ -132,7 +132,8 @@ export class AdventureCharacterSheet extends AdventurePanel {
         const hp = row.human ? v.hp : row.hp,
             shield = row.human ? v.shield : row.shield,
             mana = row.human ? v.mana : row.mana
-        const ability = `${d.ability} · ${abilityState(d, mana, stats.maxMana)}`
+        const capacity=row.human?v.capacity:row.capacity
+        const ability = `${d.ability} · ${abilityState(d, mana, capacity)}`
         const center = x + w / 2,
             side = Math.min(270, w * 0.32),
             size = wide ? 192 : short ? 77 : 114
@@ -142,12 +143,12 @@ export class AdventureCharacterSheet extends AdventurePanel {
             cy = y + (wide ? 268 : 64),
             cw = wide ? 222 : w - size - 44
         this.label((wide ? "" : "Character · ") + title, cx, cy, wide ? 21 : 16, gold, cw, true)
-        if(d.stance)this.button('stance','Postura: '+({front:'Proteção',middle:'Smite',back:'Guardian'})[d.stance]+' ›',rect(cx-cw/2,cy+10,cw,23),stance)
+        if(d.stance)this.button('stance','Postura: '+stanceNames(row.name)[d.stance]+' ›',rect(cx-cw/2,cy+10,cw,23),stance)
         else this.label(row.state, cx, cy + 21, 12, muted, cw, true)
         meter(this, rect(cx - cw / 2, cy + 34, cw, 15), hp, stats.maxHealth, shield)
         this.label(`${hp} / ${Math.ceil(stats.maxHealth)}${shield ? " + " + shield : ""}`, cx, cy + 41, 12, "#fff", cw, true)
-        if (!d.passive) meter(this, rect(cx - cw / 2, cy + 51, cw, 15), mana, stats.maxMana, 0, 0x24579c)
-        this.label(d.passive ? ability : `${mana} / ${stats.maxMana}`, cx, cy + 58, 12, "#fff", cw, true)
+        if (!d.passive) meter(this, rect(cx - cw / 2, cy + 51, cw, 15), mana, capacity, 0, 0x24579c)
+        this.label(d.passive ? ability : `${mana} / ${capacity}`, cx, cy + 58, 12, "#fff", cw, true)
         const progress = m.data.formation
         const npc = progress?.members.find(n => `npc:${n.serial}` === row.id)
         if (progress) {
@@ -340,3 +341,4 @@ export class AdventureCharacterSheet extends AdventurePanel {
         }
     }
 }
+import {stanceNames} from '../../systems/Adventure/Heroes/AdventureA10'

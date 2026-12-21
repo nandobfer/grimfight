@@ -40,6 +40,11 @@ export function isDranhoChannelTargetValid<T extends DranhoChannelTarget>(target
 export class DranhoChannelController<T extends DranhoChannelTarget> {
     private channelTarget?: T
     private elapsed = 0
+    snapshot(){return this.channelTarget&&{target:this.channelTarget,elapsed:this.elapsed}}
+    resume(target:T,elapsed:number){
+        this.channelTarget=target
+        this.elapsed=elapsed
+    }
 
     get target(): T | undefined {
         return this.channelTarget

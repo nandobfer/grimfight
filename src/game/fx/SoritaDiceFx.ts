@@ -25,7 +25,7 @@ export class SoritaDiceFx {
                 strokeThickness: 3,
             })
             .setOrigin(0, 0.5)
-        const group = scene.add.container(x, y, [die, number]).setDepth((scene.grid.worldToCell(x, y)?.row ?? 0) + 2)
+        const group = scene.add.container(x, y, [die, number]).setDepth((scene.grid?.worldToCell(x, y)?.row ?? caster.depth) + 2)
         scene.perRoundFx.add(group)
 
         const clock = { ms: 0 }
@@ -56,7 +56,7 @@ export class SoritaDiceFx {
             if (finalFrame) stop()
         }
         const life = new FxLifecycle(scene.events, () => {
-            if (rendered || !scene.roundFlow.isEnding) return stop()
+            if (rendered || !scene.roundFlow?.isEnding) return stop()
             // A lethal cast can enter idle before the first draw. Give the renderer
             // ownership of one fully legible frame, even if round cleanup runs first.
             scene.perRoundFx.remove(group)

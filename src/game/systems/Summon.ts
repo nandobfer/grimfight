@@ -13,7 +13,7 @@ export interface SummonOpts {
 }
 
 export class Summon {
-    static summon(monster: string, master: Creature, opts?: Partial<SummonOpts>) {
+    static summon(monster: string, master: Creature, opts?: Partial<SummonOpts>,resume?:{x:number;y:number}) {
         const summon = MonsterRegistry.create(monster, master.scene)
         summon.master = master
         master.team.minions.add(summon)
@@ -32,14 +32,14 @@ export class Summon {
         // Summons collide with the arena walls: a point in front of a master standing by a
         // wall may be beyond it, so the spawn keeps the summon's whole body inside, measured
         // from its origin (not its center) at the scale reset applied.
-        const around = master.randomPointAround(true)
-        const point=resolveSpawn(summon,around)
+        const point=resume??master.control?.destination??resolveSpawn(summon,master.randomPointAround(true))
         if(!point) return
         const {x,y}=point
-        new MagicCircleFx(master.scene, x, y)
+        if(!resume)new MagicCircleFx(master.scene, x, y)
         summon.teleportTo(x, y)
         summon.updateDepth()
         summon.target = master.target
+        if(master.control)master.scene.events.emit('adventure-summon',summon)
 
         return summon
     }
