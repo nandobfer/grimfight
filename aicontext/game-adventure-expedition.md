@@ -1,5 +1,7 @@
 # Expedição da Dark Dungeon
 
+[Ações A09](game-adventure-heroes-a09.md): `AdventurePendingCombat` registra também voos, contadores e conjurações. `AdventureA09Snapshot` discrimina estados compostos por herói; `AdventureA09Validation` valida referências e fases antes da remontagem.
+
 O retrato do andar inclui os [estados A10](game-adventure-heroes-a10.md) opcionais. A restauração reconstrói as invocações antes de resolver alvos e projéteis. A postura pertence ao assento ou NPC, enquanto a forma, as invocações e as ações em curso pertencem ao andar.
 
 O checkpoint leva as poções nas mochilas e as peças permanentes em `Recruit.equipped` (ausência equivale a lista vazia). A validação compartilha o conjunto de IDs entre NPCs e todos os assentos. Na retomada, dispensas por excesso de humanos ficam na cópia de trabalho até o próximo checkpoint. A entrada devolve os itens ao anfitrião, com excedente no chão. Cargas, temporários e estoque recomeçam por andar.

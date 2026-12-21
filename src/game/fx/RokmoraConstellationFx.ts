@@ -1,3 +1,4 @@
+import {shareLines,type Line} from '../systems/Adventure/Multiplayer/AdventureLines'
 import type { Game } from "../scenes/Game"
 import type { RokmoraConstellation } from "../creature/classes/RokmoraConstellations"
 import { rokmoraVisuals } from "./visual/EffectVisualRegistry"
@@ -5,6 +6,7 @@ import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
 
 /** Only links depend on two moving endpoints. All other strokes live in the atlas. */
 export class RokmoraConstellationFx {
+    private readonly line:Line={depth:0,color:0,width:1,alpha:1,points:[]}
     private readonly links: Phaser.GameObjects.Graphics
     private readonly figures: Record<RokmoraConstellation, Phaser.GameObjects.Sprite>
     private readonly stars: Phaser.GameObjects.Sprite[] = []
@@ -18,6 +20,7 @@ export class RokmoraConstellationFx {
 
     constructor(private readonly scene: Game) {
         this.links = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD)
+        if(scene.usesBoard===false)shareLines(scene,this.links,[this.line])
         this.figures = { archer: this.make("archer"), dragon: this.make("dragon"), chalice: this.make("chalice") }
     }
 
@@ -39,6 +42,8 @@ export class RokmoraConstellationFx {
     begin(x: number, y: number, depth: number, phase: RokmoraConstellation, transition: number, color: number, alpha: number) {
         this.depth = depth
         this.links.clear().setDepth(depth).lineStyle(1, color, alpha)
+        this.line.points.length=0
+        this.line.depth=depth;this.line.color=color;this.line.alpha=alpha
         this.count = 0
         // Leave the face and level badge open on the right of the orbit.
         x -= 19
@@ -79,6 +84,7 @@ export class RokmoraConstellationFx {
     }
 
     point(x: number, y: number, size: number, alpha: number, charged = false) {
+        if(this.scene.usesBoard===false)this.line.points.push({x,y})
         if (this.count) this.links.lineBetween(this.lastX, this.lastY, x, y)
         const sprite = this.star(this.stars, this.count, charged)
         sprite

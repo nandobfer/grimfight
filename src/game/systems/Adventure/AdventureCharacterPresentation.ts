@@ -42,7 +42,8 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     const d = last.details
     return (
         d.stance!==u.stance ||
-        (Object.keys(last.stats) as (keyof Stats)[]).some((k) => last.stats[k] !== u[k]) ||
+        (Object.keys(last.stats) as (keyof Stats)[]).some((k) =>
+            last.stats[k] !== (k === 'attackSpeed' && u.name === 'reno' ? u.baseAttackSpeed : u[k])) ||
         d.speed !== u.speed * training.speedFactor ||
         d.range !== u.calculateAttackRange() ||
         d.active !== (u.casting || (u.name === "maximus" && u.manaLocked)) ||

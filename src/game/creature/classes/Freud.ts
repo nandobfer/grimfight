@@ -33,14 +33,17 @@ export class Freud extends AlternatingAttackCharacter {
         return `Passiva - [primary.main:Mente Ágil]: quando um inimigo entra no alcance corpo a corpo de Freud, ele muda para esse alvo e tenta atacá-lo imediatamente.
 
 Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Math.round(
-            sheet.abilityPower * 0.5
+            sheet.abilityPower * 0.5,
         )} (50% AP)] de dano mágico adicional com crítico garantido. Freud recebe um escudo equivalente ao dano adicional causado.`
     }
 
     override landAttack() {
         if (!this.target || !this.active) return
 
-        const soulKnife = new SoulKnife(this.scene, this.x, this.y, this)
+        this.knife(this.x, this.y).fire(this.target)
+    }
+    knife(x: number, y: number) {
+        const soulKnife = new SoulKnife(this.scene, x, y, this)
         soulKnife.onHit = (target) => {
             if (!this.beginBasicHit(target) || !soulKnife.active) return soulKnife.destroy()
             const { value, crit } = this.calculateDamage(this.attackDamage)
@@ -58,11 +61,11 @@ Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Mat
             soulKnife.destroy()
         }
 
-        soulKnife.fire(this.target)
+        return soulKnife
     }
 
     private handleGameState(state: GameState) {
-        if (state === "fighting") {
+        if (state === "fighting" && !this.control) {
             this.observeEnemiesForMindAgile()
             return
         }
@@ -90,6 +93,7 @@ Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Mat
     }
 
     private tryMindAgileRetarget(enemy: Creature) {
+        if (this.control) return
         if (this.scene.state !== "fighting" || !this.active || !enemy.active || !enemy.canBeTargeted) return
         if (this.target === enemy || this.casting || this.frozen) return
 

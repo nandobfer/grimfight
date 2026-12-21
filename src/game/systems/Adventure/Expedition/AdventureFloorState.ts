@@ -30,7 +30,7 @@ export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" |
     form?: ReturnType<Helyna["formState"]>
     ai?: ReturnType<AdventureEnemy["snapshot"]>
     combat?: ReturnType<AdventureCombatState["snapshot"]>
-    items: { id: string; hits: number; elapsed: number }[]
+    items: { id: string; hits: number; elapsed: number; armed?: boolean }[]
     bases?: { baseMaxHealth: number; baseAttackDamage: number; baseAbilityPower: number }
 }
 export type FloorState = {
@@ -188,7 +188,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     (!a.target || validIds.has(a.target)) &&
                     typeof a.active === "boolean" &&
                     [a.health, a.mana, a.energy, a.rage, a.shield, a.protection].every(Number.isFinite) &&
-                    a.items.every((i) => count(i.hits) && Number.isFinite(i.elapsed)),
+                    a.items.every(
+                        (i) => count(i.hits) && Number.isFinite(i.elapsed) && (i.armed === undefined || typeof i.armed === "boolean"),
+                    ),
             ),
     )
     requireValid(
@@ -197,6 +199,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 validIds.has(f.owner) &&
                 inside(f) &&
                 Number.isFinite(f.angle) &&
+                (f.velocity === undefined || (Number.isFinite(f.velocity?.x) && Number.isFinite(f.velocity?.y))) &&
+                (f.consumed === undefined || typeof f.consumed === "boolean") &&
+                (f.multiplier === undefined || Number.isFinite(f.multiplier)) &&
                 (!f.hit || f.hit.every((k) => validIds.has(k))) &&
                 (f.kind !== "shield" || (count(f.bounces!) && f.bounces! > 0 && f.bounces! <= 3)) &&
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
@@ -212,18 +217,24 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "fireball",
                     "shield",
                     "cleave",
+                    "ice",
+                    "lance",
+                    "knife",
+                    "orb",
+                    "bubble",
+                    "nova",
                     "holy",
                     "snow",
                     "water",
                     "drill",
-                    "orb",
                     "deathbolt",
-                    "ice",
                     "barrage",
                 ].includes(f.kind),
         ),
     )
     for (const a of s.actors) {
+        if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
+        if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
         const spawn = enemies.find((e) => e.id === a.id)
         if (spawn) requireValid(spawn.name === a.name && !!a.ai && !!a.bases && a.active !== rewarded.includes(a.id))
@@ -238,6 +249,19 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             requireValid(
                 count(a.combat.generation) && Number.isFinite(a.combat.remaining) && Object.values(a.combat.arcane).every(Number.isFinite),
             )
+        if (a.actions.storms)
+            requireValid(
+                a.actions.storms.every(
+                    (b) =>
+                        a.name === "jadis" &&
+                        inside(b) &&
+                        [b.elapsed, b.duration, b.damage, b.freeze].every(Number.isFinite) &&
+                        b.elapsed >= 0 &&
+                        b.elapsed < b.duration &&
+                        b.hit.every((id) => validIds.has(id)),
+                ),
+            )
+        if (a.actions.ranged) requireValid(validActions(a.actions.ranged, a.name, validIds, inside))
         const { attack, freezes, burns, ray, follow } = a.actions
         const { step, lava, aegis, slash, waves, winds } = a.actions
         const cast = a.actions.novaCast
@@ -272,7 +296,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         const crossing = a.actions.companion?.crossing
         if (crossing) requireValid(a.name === "saulo" && inside(crossing.end) && typeof crossing.fleeing === "boolean")
         if (a.actions.orbs)
-            requireValid(a.name === "chichi" && a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && o.remaining >= 0))
+            requireValid(
+                ["chichi", "banguela"].includes(a.name) &&
+                    a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
+            )
         const { chains, channel, fire, nukes } = a.actions
         if (chains)
             requireValid(
@@ -510,3 +537,4 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 t.points.every(inside),
         )
 }
+import { validActions } from "./AdventureA09Validation"

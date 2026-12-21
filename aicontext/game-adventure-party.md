@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+O [lote A09](game-adventure-heroes-a09.md) completa os candidatos com as mesmas chaves dos heróis do lobby. Vania e Yue conservam a posição original na ordem de recrutamento.
+
 As [invocações A10](game-adventure-heroes-a10.md) usam a navegação de companheiros com o mestre como líder. O serial do NPC identifica o proprietário mesmo com outros NPCs da mesma classe. A dispensa destrói as invocações desse NPC. O seletor de postura atende Lalatina, Helyna e Chichi.
 
 O andar guarda oferta, decisão, revisão e contadores da seleção. A retomada resolve os donos por assento e os companheiros por serial antes de restabelecer alvos e líderes. Devoluções sem área livre continuam na fila; cada coleta libera uma posição. Chão, fila, mochilas e equipamentos são validados em conjunto.

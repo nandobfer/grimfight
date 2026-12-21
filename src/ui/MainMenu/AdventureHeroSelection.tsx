@@ -12,8 +12,9 @@ import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
 
 import { a08 } from '../../game/systems/Adventure/Heroes/AdventureA08'
 import { characterPortraitPath } from '../../game/creature/visual/CreatureRigCatalog'
+import { a09 } from '../../game/systems/Adventure/Heroes/AdventureA09'
 import {a10} from '../../game/systems/Adventure/Heroes/AdventureA10'
-const style = { ...a08, ...a10, maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
+const style = { ...a08, ...a09, ...a10, maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
 import { entryProgress } from '../../game/systems/Adventure/Expedition/AdventureExperience'
 import { adventureSheet } from '../../game/systems/Adventure/AdventureCharacterPresentation'
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {

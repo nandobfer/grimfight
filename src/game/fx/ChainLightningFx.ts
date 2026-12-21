@@ -1,3 +1,4 @@
+import {shareLines,type Line} from '../systems/Adventure/Multiplayer/AdventureLines'
 import Phaser from "phaser"
 import type { Game } from "../scenes/Game"
 import { lightningVisuals, rodolfoVisuals } from "./visual/EffectVisualRegistry"
@@ -23,6 +24,7 @@ export class ChainLightningFx {
         pulse: Phaser.GameObjects.Sprite
         offset: number
     }[] = []
+    private readonly lines:Line[]=[]
     private readonly paths: ChainPoint[][]
     private readonly lifecycle = new FxLifecycle(EventBus, () => this.cleanup())
 
@@ -59,6 +61,7 @@ export class ChainLightningFx {
 
         const depth = (scene.grid ? scene.grid.worldToCell(caster.x, caster.y)?.row ?? 0 : caster.y / 64) + 3
         this.graphic = this.scene.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD)
+        if(scene.usesBoard===false)shareLines(scene,this.graphic,this.lines)
         this.scene.perRoundFx.add(this.graphic)
 
         this.lifecycle.start()
@@ -118,6 +121,7 @@ export class ChainLightningFx {
     private draw(progress: number, follow = false): void {
         if (this.lifecycle.isReleased) return
 
+        this.lines.length=0
         this.graphic.clear()
         const fate = this.tracking.length > 0
         if (follow) {
@@ -141,6 +145,7 @@ export class ChainLightningFx {
             const points = this.paths[i]
             this.buildBolt(points, jitter, i + 1 + Math.floor(progress * 24) * 101)
 
+            if(this.scene.usesBoard===false)for(const [width,color,alpha] of [[7,chainColorDark,0.3],[3,chainColorMid,0.8],[1.2,chainColorBright,0.95]])this.lines.push({depth:this.graphic.depth,width,color,alpha:alpha*fade,points})
             this.graphic.lineStyle(7, fate ? 0x6624ed : chainColorDark, 0.3 * fade)
             this.strokePoints(points)
             this.graphic.lineStyle(3, fate ? 0x855fff : chainColorMid, 0.8 * fade)

@@ -68,7 +68,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                                 ...scrollBody,
                                 position: "fixed",
                                 right: 12,
-                                bottom: ['a08','a10'].includes(previewMode()??'')?180:18,
+                                bottom: heroPreview()?180:18,
                                 width: 190,
                                 background: "#17101afa",
                                 border: "1px solid #97724b",
@@ -77,7 +77,8 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                             }}
                         >
                             <summary style={{ cursor: "pointer" }}>Prévia · Grupo</summary>
-                            {['a08','a10'].includes(previewMode()??'')&&<>
+                            {heroPreview()&&<>
+                                {previewMode()==='a09' && <Button fullWidth onClick={()=>EventBus.emit('party-preview','door')}>Abrir/fechar porta próxima</Button>}
                                 {!view.group&&<label>Trocar de herói · nova tentativa
                                     <select aria-label="Trocar de herói" value={view.hero} onChange={e=>EventBus.emit('a08-hero',e.target.value)}>
                                         {pilots.map(n=><option key={n}>{n}</option>)}
@@ -91,7 +92,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
                             </>}
                             {Object.entries({
                                 gate: "Ir à antessala",
-                                fight: previewMode()==='a08'?'Sala aberta':"Preparar combate",
+                                fight: ['a08','a09'].includes(previewMode()??'')?'Sala aberta':"Preparar combate",
                                 corridor: "Combate no corredor",
                                 roll: "Sortear oferta",
                                 restore: "Restaurar oferta",
@@ -187,3 +188,4 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
         </ThemeProvider>
     )
 }
+import { heroPreview } from '../../game/systems/Adventure/Heroes/AdventureA09'

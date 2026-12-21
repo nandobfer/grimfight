@@ -74,7 +74,7 @@ export class ExpeditionRuntime {
     private last = ""
     private next = 0
     private disposed = false
-    private preview = ['expedition','a08','a10'].includes(previewMode()??'')
+    private preview = ['expedition','a08','a09','a10'].includes(previewMode()??'')
     view?: ExpeditionView
     constructor(
         private game: Game,

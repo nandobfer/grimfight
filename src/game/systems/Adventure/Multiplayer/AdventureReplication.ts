@@ -59,6 +59,7 @@ type Frame = {
     actors: Actor[]
     doors: number[]
     shots: Shot[]
+    lines?:Line[]
     halt: boolean
     end: boolean
     full: boolean
@@ -248,7 +249,7 @@ export class AdventureReplication {
     }
     private snapshot(full: boolean, to?: string) {
         const actors: Actor[] = [],
-            shots = this.combat.capture()
+            shots = this.combat.capture(full)
         this.actors.forEach((u, i) => {
             if (i >= this.party.length && !u.visible && u.active) return
             actors.push([
@@ -262,7 +263,7 @@ export class AdventureReplication {
                 u.rotation,
                 u.active,
                 u.target ? this.actors.indexOf(u.target) : -1,
-                u.moveLocked || u.frozen || u.casting,
+                movementBlocked(u),
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
@@ -279,6 +280,7 @@ export class AdventureReplication {
             seq: ++this.tick,
             actors,
             shots,
+            lines:linesOf(this.game),
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
             halt: this.session.suspended,
@@ -399,7 +401,7 @@ export class AdventureReplication {
                 u.setPosition(x, y)
             } else this.targets.set(u, { x, y })
         }
-        this.combat.apply(f.shots)
+        this.combat.apply(f.shots,f.lines)
         if(f.special)this.special.apply(f.special)
     }
     before(delta: number) {
@@ -474,3 +476,5 @@ export class AdventureReplication {
         this.session.onPacket = () => {}
     }
 }
+import { movementBlocked } from '../Heroes/AdventureA09'
+import { linesOf,type Line } from './AdventureLines'

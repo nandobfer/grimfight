@@ -8,6 +8,7 @@ export class AdventureCombatState {
     generation = 0
     blood = 0
     used = false
+    sniperSpent = false
     revival = 0
     reborn = false
     readonly recasts: { due: number; multiplier: number }[] = []
@@ -41,6 +42,7 @@ export class AdventureCombatState {
             arcane: { ...this.arcane },
             blood: this.blood,
             used: this.used,
+            sniperSpent:this.sniperSpent,
             reborn: this.reborn,
             revival: this.revival ? Math.max(1, this.revival - now) : 0,
             recasts,
@@ -52,6 +54,7 @@ export class AdventureCombatState {
         for (const r of s.recasts ?? []) this.recasts.push({ due: now + r.remaining, multiplier: r.multiplier })
         this.blood = s.blood ?? 0
         this.used = !!s.used
+        this.sniperSpent=!!s.sniperSpent
         this.reborn = !!s.reborn
         this.revival = s.revival ? now + s.revival : 0
         this.generation = s.generation

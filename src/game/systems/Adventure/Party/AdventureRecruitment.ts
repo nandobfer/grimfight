@@ -2,8 +2,9 @@ import { stream } from "../Economy/AdventureLoot"
 import type { Config } from "../Dungeon/DungeonGenerator"
 
 import { melee } from '../Heroes/AdventureA08'
+import { ranged } from '../Heroes/AdventureA09'
 import { specialists } from '../Heroes/AdventureA10'
-export const companions = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...specialists] as const)]
+export const companions = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists] as const)]
 export type Companion = (typeof companions)[number]
 export const capacity = 6
 export type Membership = { name: string; comp: string[] }

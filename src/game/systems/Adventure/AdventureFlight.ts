@@ -5,7 +5,7 @@ export type FlightBody = { prev: Point; position: Point; width: number; height: 
 
 // Arcade uses the rounded halfWidth for both center offset and radius. In
 // particular, both arrow variants are points even though their width is positive.
-function contactFraction(body: FlightBody, rect: Rect) {
+export function contactFraction(body: FlightBody, rect: Rect) {
     const { prev, position, width, height } = body
     if (!body.isCircle) return entryFraction(prev, position, rect, width, height)
     const r = body.halfWidth ?? Math.floor(width / 2)
@@ -15,8 +15,8 @@ function contactFraction(body: FlightBody, rect: Rect) {
     const a = { x: prev.x + r, y: prev.y + r }
     const b = { x: position.x + r, y: position.y + r }
     let first = Math.min(
-        entryFraction(a, b, { ...rect, x: rect.x - r, width: rect.width + 2 * r }),
-        entryFraction(a, b, { ...rect, y: rect.y - r, height: rect.height + 2 * r }),
+        entryFraction(a, b, { x: rect.x - r,y:rect.y, width: rect.width + 2 * r,height:rect.height }),
+        entryFraction(a, b, { x:rect.x,width:rect.width, y: rect.y - r, height: rect.height + 2 * r }),
     )
     const dx = b.x - a.x, dy = b.y - a.y
     const lengthSquared = dx * dx + dy * dy

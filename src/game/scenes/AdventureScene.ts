@@ -24,6 +24,7 @@ import { pilots } from '../systems/Adventure/AdventureTypes'
 import { AdventureInput } from "../systems/Adventure/AdventureInput"
 import { AdventureInventoryHud } from '../ui/Adventure/AdventureInventoryHud'
 import { AdventureHud } from '../ui/Adventure/AdventureHud'
+import { heroPreview } from '../systems/Adventure/Heroes/AdventureA09'
 import { AdventureController } from "../systems/Adventure/AdventureController"
 import { AdventureEconomyReplication } from "../systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { AdventureEnemy } from "../systems/Adventure/AdventureEnemy"
@@ -65,6 +66,7 @@ export class AdventureScene extends Game {
         for (const wallet of a.players.values()) wallet.gold += gold
         this.economy.changed()
     }
+    override get isAdventureReplica() { return this.session?.host === false }
     override get usesBoard() {
         return false
     }
@@ -196,7 +198,7 @@ export class AdventureScene extends Game {
             const { level } = entryProgress(saved)
             u.setAdventureLevel(level, heroFactor(level))
             this.spawn(u, entry.x + (m.slot === 1 ? 0 : m.slot === 2 ? -tile : tile), entry.y)
-            const p = new Participant(u, name === "vania" ? "laherce" : (name as Pilot), encounter, this.sight, m.hero!)
+            const p = new Participant(u, name as Pilot, encounter, this.sight, m.hero!)
             this.party.push(p)
             this.living.push(u)
             if (encounter === this.encounter) {
@@ -323,7 +325,7 @@ export class AdventureScene extends Game {
         EventBus.on("adventure-query", this.query)
         EventBus.on("dungeon-apply", this.applySettings)
         EventBus.on("dungeon-jump", this.jump)
-        if(!session&&['a08','a10'].includes(previewMode()??''))EventBus.on('a08-hero',this.switchPreview)
+        if(!session&&heroPreview())EventBus.on('a08-hero',this.switchPreview)
         this.publish()
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
@@ -357,7 +359,7 @@ export class AdventureScene extends Game {
         this.physics.world.setBounds(0, 0, width, height)
         this.arenaBounds = { left: 0, top: 0, right: width, bottom: height }
         this.walls = this.physics.add.staticGroup()
-        for (const r of this.geometry.walls)
+        this.geometry.restoreBody = r => {
             this.bodies.set(
                 r,
                 this.walls
@@ -366,6 +368,8 @@ export class AdventureScene extends Game {
                     .setVisible(false)
                     .refreshBody(),
             )
+        }
+        for (const r of this.geometry.walls) this.geometry.restoreBody(r)
     }
     private applySettings = (config: Config) => {
         if (this.session || !previewMode()) return

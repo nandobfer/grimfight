@@ -91,9 +91,19 @@ export class DungeonGeometry {
         })
         return this.scratch
     }
+    restoreBody?: (r: Rect) => void
+    close(d: DungeonDoor) {
+        if (!d.open || d.bounds.gate) return
+        d.elapsed = -1
+        this.walls.push(d.bounds)
+        this.index()
+        this.revision++
+        this.restoreBody?.(d.bounds)
+    }
     applyDoors(elapsed: readonly number[], release: (r: Rect) => void) {
         this.doors.forEach((d, i) => {
             const n = elapsed[i]
+            if (n === -1 && d.open) this.close(d)
             if (!d.open && Number.isFinite(n) && n >= 0) this.advance(d, n, release)
         })
     }

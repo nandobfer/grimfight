@@ -1,3 +1,4 @@
+import { LichBane } from '../../Items/artifact/LichBane'
 import type { Creature } from "../../../creature/Creature"
 import { Helyna } from "../../../creature/classes/Helyna"
 import { summonState, restoreSummon } from "../Heroes/AdventureSummons"
@@ -85,7 +86,7 @@ export class AdventureFloorSnapshot {
                 combat: u.adventureCombat?.snapshot(now),
                 bases: agents.has(u) || id === "king" ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
                 items: [...u.items].flatMap((i) =>
-                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed }] : [],
+                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined }] : [],
                 ),
             })
         }
@@ -137,6 +138,7 @@ export class AdventureFloorSnapshot {
                 for (const i of u.items) {
                     const p = a.items.find((v) => v.id === i.id)
                     if (p && i.expedition) {
+                        if(p.armed&&i instanceof LichBane)i.arm(u)
                         i.expedition.hits = p.hits
                         i.expedition.elapsed = p.elapsed
                     }
