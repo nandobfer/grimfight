@@ -17,6 +17,7 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
 import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
+import { ColdHit } from "../../src/game/fx/ColdHit"
 import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/CryomancerBlizzardBalance"
 import type { Strike } from "../../src/game/systems/MonsterAttacks/StrikeGeometry"
 import { createTowerAbilityArena } from "../support/towerAbilityArena"
@@ -77,11 +78,25 @@ function recorder() {
     return { object, calls }
 }
 
-/** Records the warning graphics and the damage texts the scene creates from now on. */
+/**
+ * Records the warning graphics, the damage texts and the cold contacts the scene creates from now
+ * on. The game's own `onHitFx` dispatcher runs, so a `ColdHit` only appears if it really creates one.
+ */
 function watchDrawing(scene: Game) {
     const graphics: ReturnType<typeof recorder>[] = []
     const texts: ReturnType<typeof recorder>[] = []
+    const contacts: ColdHit[] = []
+    const played = new Map<ColdHit, string>()
+    const existing = scene.add.existing.bind(scene.add)
+    Object.assign(scene, { onHitFx: Game.prototype.onHitFx })
     Object.assign(scene.add, {
+        existing: (object: unknown) => {
+            if (object instanceof ColdHit) {
+                contacts.push(object)
+                Object.assign(object, { play: (key: string) => (played.set(object, key), object) })
+            }
+            return existing(object as never)
+        },
         graphics: () => {
             const r = recorder()
             graphics.push(r)
@@ -99,10 +114,9 @@ function watchDrawing(scene: Game) {
         },
         container: () => recorder().object,
     })
-    const hitFx = vi.spyOn(scene, "onHitFx")
     /** Last content written on any damage text. */
     const lastText = () => texts.flatMap((t) => t.calls.filter((c) => c[0] === "setText")).at(-1)?.[1]
-    return { graphics, texts, hitFx, lastText }
+    return { graphics, texts, contacts, played, lastText }
 }
 
 describe("Nevasca (Skeleton Cryomancer) in the Tower", () => {
@@ -125,14 +139,23 @@ describe("Nevasca (Skeleton Cryomancer) in the Tower", () => {
             expect(ring.calls).toContainEqual(["strokeCircle", x, y, cryomancerBlizzard.radius])
             expect(ring.calls.some((c) => c[0] === "destroy")).toBe(false)
             const health = target.health
-            const fxBefore = drawing.hitFx.mock.calls.length
+            const contactsBefore = drawing.contacts.length
             const hitsBefore = a.blizzardHits(spy).length
             a.advance(cryomancerBlizzard.warning + 48)
             expect(a.blizzardHits(spy)).toHaveLength(hitsBefore + 1)
             const dealt = spy.mock.results.at(-1)!.value as number
             expect(dealt).toBeGreaterThan(0)
             expect(target.health).toBeCloseTo(health - dealt, 6)
-            expect(drawing.hitFx.mock.calls.slice(fxBefore)).toContainEqual(["cold", target.x, target.y, target])
+            // Exactly one new cold contact sprite, on the victim, with the cold hit texture.
+            const created = drawing.contacts.slice(contactsBefore)
+            expect(created).toHaveLength(1)
+            expect([created[0].x, created[0].y, created[0].sprite, drawing.played.get(created[0])]).toEqual([
+                target.x,
+                target.y,
+                "fx-coldhit",
+                "rig:fx-coldhit:contact",
+            ])
+            created[0].emit("animationcomplete")
             expect(drawing.lastText()).toBe(String(Math.round(dealt)))
             // The warning graphic of this cast is gone with its impact.
             expect(ring.calls.some((c) => c[0] === "destroy")).toBe(true)
