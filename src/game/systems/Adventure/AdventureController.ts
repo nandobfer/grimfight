@@ -144,7 +144,7 @@ export class AdventureController extends AdventureCombat {
     /** Automatic choices never reach past the basic attack range, even for longer abilities, and yield to an enemy the aim already picked. */
     private automatic(t: Creature) {
         if (!this.aim || !this.autonomous || !autoReachable(t, this.aim)) return false
-        const manual = selectTarget(this.unit.getEnemyTeam().getChildren(), this.aim)
+        const manual = selectTarget(this.unit.getEnemyTeam().getChildren(true), this.aim)
         return !manual || manual === t
     }
     clearInput() {
@@ -186,7 +186,7 @@ export class AdventureController extends AdventureCombat {
         u.moving = !!(v.x || v.y)
         if (u.moving) u.emit("move", u)
         if(u.casting && u.name==='yue')return
-        const enemies=u.getEnemyTeam().getChildren()
+        const enemies = u.getEnemyTeam().getChildren(true)
         const threat=u.name==='freud'?enemies.find(t=>adjacent(u,t)&&this.eligible(t)):undefined
         const manual = threat ? undefined : selectTarget(enemies, this.aim, u.target)
         const auto = threat || manual || !this.autonomous ? undefined : nearestTarget(enemies, this.aim, u.target)

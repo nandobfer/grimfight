@@ -20,8 +20,20 @@ test('Necrópole: posição, limites, retomada e economia dos guardas comuns', a
         window.rewards=()=>JSON.stringify([s.economy.authority.snapshot().rewarded,s.economy.authority.snapshot().dice,s.economy.authority.market.ground,s.formation.experience.progress,[...s.economy.authority.players.values()].map(p=>p.gold)])
     })
     await setup()
+    // Only isolate the encounter. Mana, acquisition, casting and the first spawn run in-game.
+    await p.evaluate(async()=>{
+        const {bodyExtentsOf}=await import('/src/game/systems/Movement/ArenaBounds.ts')
+        for(const u of s.enemyTeam.getChildren()) if(u!==master) u.frozen=true
+        const point = [0,Math.PI/2,Math.PI,-Math.PI/2].map(a=>({x:master.x+120*Math.cos(a),y:master.y+120*Math.sin(a)}))
+            .find(q=>s.nav.clear(master,q,bodyExtentsOf(h)))
+        if(!point || guards().length) throw Error('Preparação do encontro inválida')
+        h.teleportTo(point.x,point.y)
+    })
+    await wait(p,()=>master.target===h && guards().length===1)
+    const firstId=await p.evaluate(()=>guards()[0].id)
+    if(coop) await wait(pages[1],id=>s.enemyTeam.minions.getChildren().some(u=>u.id===id && u.master?.name==='skeleton_necromancer'),firstId)
     const id=await p.evaluate(()=>{
-        const u=raise()
+        const [u]=guards()
         if(!u || raise() || u.getEnemyTeam()!==s.playerTeam || u.target?.team===s.enemyTeam || !master.control.guardClear(u,u)) throw Error('Guarda inválido')
         const before=rewards()
         u.health=0
