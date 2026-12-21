@@ -32,6 +32,10 @@ Pendência: o caso de quatro jogadores de `AdventureCoop.browser.test.cjs` não 
 
 - F4: sozinho, ligar a prévia com trait comum mantém os NPCs escolhidos e o lançamento solo usa o herói do jogador; a reserva dos heróis fixos só vale com mais de um humano (`sharedPreview`). Coberto em Vitest e no navegador (`?preview=party`, Laherce em J3, prévia ligada, início com Maximus e Laherce). Prova de mutação: aplicando a prévia também sozinho, o caso de navegador falha; restaurado, passa. Os 7 casos de `AdventureLobbyNpc.browser.test.cjs` passaram.
 
+### Revisão — rodada 3
+
+- F5: a cena voltou a seguir o `shared` da sessão cooperativa; `sharedPreview` ficou só nas reservas antes do início. Caso de navegador novo: `?preview=party&shared`, início com um convidado, o anfitrião luta com o herói fixo da prévia, o convidado sai de vez e a descida para o andar 2 mantém esse herói. Prova de mutação: exigindo mais de um humano também na cena, o caso falha; restaurado, passa. Os 8 casos de `AdventureLobbyNpc.browser.test.cjs` passaram.
+
 ## Reprodução
 
 ```sh

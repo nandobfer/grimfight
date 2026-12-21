@@ -38,7 +38,7 @@ import { DungeonLighting } from "../systems/Adventure/Dungeon/DungeonLighting"
 import { DungeonFog } from "../systems/Adventure/Dungeon/DungeonFog"
 import { DungeonMinimap } from "../systems/Adventure/Dungeon/DungeonMinimap"
 import { cameraView } from "../systems/Adventure/AdventureProjection"
-import { seatHero, sharedPreview } from "../systems/Adventure/Multiplayer/AdventureLobby"
+import { seatHero } from "../systems/Adventure/Multiplayer/AdventureLobby"
 import { entryPosition, freeSpawn } from "../systems/Adventure/AdventureGeometry"
 import { training, type Pilot, type AdventureView, type Rect } from "../systems/Adventure/AdventureTypes"
 import { generate, valid, world, tile, type Config, type DungeonLayout } from "../systems/Adventure/Dungeon/DungeonGenerator"
@@ -194,7 +194,9 @@ export class AdventureScene extends Game {
         this.events.once('shutdown',()=>this.events.off('adventure-summon',this.bindSummon,this))
         for (const m of session?.lobby.actors ?? session?.lobby.members ?? [{ id: "local", hero: this.pilot, slot: 1 }]) {
             const encounter = m.id === this.encounter.playerId ? this.encounter : new AdventureEncounter(this.encounter.id, m.id)
-            const name = seatHero(!!session && sharedPreview(session.lobby), m)!
+            // Only a cooperative launch passes the session, so its `shared` flag holds for the whole expedition,
+            // even after the last guest leaves.
+            const name = seatHero(!!session?.lobby.shared, m)!
             const u = CharacterRegistry.create(name, this, session ? encounter.id + ":" + m.id : encounter.id + ":hero")
             this.playerTeam.addCombatant(u)
             const { level } = entryProgress(saved)

@@ -287,3 +287,33 @@ test("prévia com trait comum marcada no solo mantém o NPC escolhido e lança c
         ["laherce"],
     )
 })
+
+test("prévia com trait comum no cooperativo mantém o herói da prévia depois que o último convidado sai e o grupo desce", async (t) => {
+    const relay = process.env.LOCAL_SIGNAL ? [] : undefined
+    const host = await open(t, { relay, hash: "?preview=party&shared" })
+    await enter(host)
+    await fillSeed(host, "182")
+    await openTab(host, "Grupo")
+    await button(host, /Convidar amigos/i).click()
+    const room = await host.getByTestId("room").innerText()
+    const guest = await open(t, { relay, hash: "#aventura=" + room })
+    await guest.getByText("J2").first().waitFor({ timeout: 60000 })
+    await openTab(guest, "Herói")
+    await guest.getByRole("button", { name: /^Megumin ·/ }).click()
+    await button(guest, /Estou pronto/i).click()
+    await button(host, /Iniciar aventura/i).click()
+    await Promise.all([host, guest].map((p) => p.waitForFunction(() => window.s && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })))
+    const expected = await host.evaluate(async () => {
+        const { sharedHeroes } = await import("/src/game/systems/Adventure/Multiplayer/AdventureLobby.ts")
+        return sharedHeroes[0]
+    })
+    // The host picked Maximus, but the shared preview fights as the fixed hero of seat 1.
+    assert.notEqual(expected, "maximus")
+    assert.equal(await host.evaluate(() => s.hero.name), expected)
+    // The last guest leaves for good: the host keeps the cooperative session alone.
+    await guest.evaluate(() => s.session.close())
+    await host.waitForFunction(() => s.session.lobby.members.length === 1, null, { timeout: 60000 })
+    await host.evaluate(() => s.expedition.descend(2))
+    await host.waitForFunction(() => window.s && s.floor === 2 && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
+    assert.equal(await host.evaluate(() => s.hero.name), expected)
+})
