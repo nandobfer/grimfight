@@ -13,7 +13,7 @@ import { adventureSheet } from '../../systems/Adventure/AdventureCharacterPresen
 import { economy } from "../../systems/Adventure/Economy/AdventureEconomyBalance"
 import { CharacterRegistry } from "../../creature/CharacterRegistry"
 import { EventBus } from "../../tools/EventBus"
-import { characterDisplayName } from "../../creature/CharacterDisplayName"
+import { characterDisplayName, localizeCharacterText } from "../../creature/CharacterDisplayName"
 
 const colors: Record<string, string> = { "info.main": "#76c9ff", "success.main": "#8ce8af", "primary.main": gold, "error.main": "#ff9385" }
 const explanations: Record<string, string> = {
@@ -134,7 +134,7 @@ export class AdventureCharacterSheet extends AdventurePanel {
             shield = row.human ? v.shield : row.shield,
             mana = row.human ? v.mana : row.mana
         const capacity=row.human?v.capacity:row.capacity
-        const ability = `${d.ability} · ${abilityState(d, mana, capacity)}`
+        const ability = `${localizeCharacterText(d.ability)} · ${abilityState(d, mana, capacity)}`
         const center = x + w / 2,
             side = Math.min(270, w * 0.32),
             size = wide ? 192 : short ? 77 : 114
@@ -254,7 +254,7 @@ export class AdventureCharacterSheet extends AdventurePanel {
         if (wide || this.tab === "Habilidade") {
             const yy = wide ? y + h - 118 : top
             this.label(ability, left, yy + 6, 15, gold, wide ? w - side - 44 : width)
-            this.textBox(d.description, rect(left, yy + 24, wide ? w - side - 44 : width, bottom - yy - 24), "abilityPage")
+            this.textBox(localizeCharacterText(d.description), rect(left, yy + 24, wide ? w - side - 44 : width, bottom - yy - 24), "abilityPage")
         }
     }
     recruit(m: AdventureInventoryPresentation, v: AdventureView, r: Rect, close: () => void) {

@@ -1,4 +1,4 @@
-import type { LicenseId } from "./licenseTexts"
+import { LICENSE_TEXTS, type LicenseId } from "./licenseTexts"
 
 export interface ThirdPartyCredit {
     /** Packages covered by this notice, as published on npm. */
@@ -6,7 +6,39 @@ export interface ThirdPartyCredit {
     license: LicenseId | "MIT AND ISC"
     copyright: string
     note?: string
+    /** The package's own license text, verbatim, when it differs from the standard text of its license. */
+    text?: string
 }
+
+const HOIST_NON_REACT_STATICS_LICENSE = `Software License Agreement (BSD License)
+========================================
+
+Copyright (c) 2015, Yahoo! Inc. All rights reserved.
+----------------------------------------------------
+
+Redistribution and use of this software in source and binary forms, with or
+without modification, are permitted provided that the following conditions are
+met:
+
+  * Redistributions of source code must retain the above copyright notice, this
+    list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+  * Neither the name of Yahoo! Inc. nor the names of YUI's contributors may be
+    used to endorse or promote products derived from this software without
+    specific prior written permission of Yahoo! Inc.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`
 
 export const CREDITS_AUTHOR = "Fernando Burgos - nandoburgos.dev"
 export const CREDITS_AUTHOR_URL = "https://nandoburgos.dev"
@@ -67,7 +99,12 @@ export const THIRD_PARTY_CREDITS: readonly ThirdPartyCredit[] = [
         license: "BSD-3-Clause",
         copyright: "Copyright (c) 2018, React Community. Forked from React (https://github.com/facebook/react) Copyright 2013-present, Facebook, Inc.",
     },
-    { packages: ["hoist-non-react-statics"], license: "BSD-3-Clause", copyright: "Copyright (c) 2015, Yahoo! Inc. All rights reserved." },
+    {
+        packages: ["hoist-non-react-statics"],
+        license: "BSD-3-Clause",
+        copyright: "Copyright (c) 2015, Yahoo! Inc. All rights reserved.",
+        text: HOIST_NON_REACT_STATICS_LICENSE,
+    },
     { packages: ["recharts"], license: "MIT", copyright: "Copyright (c) 2015-present recharts" },
     {
         packages: ["victory-vendor"],
@@ -76,7 +113,8 @@ export const THIRD_PARTY_CREDITS: readonly ThirdPartyCredit[] = [
         note: "Reexporta bibliotecas d3 (ISC), listadas abaixo.",
     },
     { packages: ["d3-array"], license: "ISC", copyright: "Copyright 2010-2023 Mike Bostock" },
-    { packages: ["d3-color", "d3-path", "d3-shape", "d3-time"], license: "ISC", copyright: "Copyright 2010-2022 Mike Bostock" },
+    { packages: ["d3-color", "d3-shape", "d3-time"], license: "ISC", copyright: "Copyright 2010-2022 Mike Bostock" },
+    { packages: ["d3-path"], license: "ISC", copyright: "Copyright 2015-2022 Mike Bostock" },
     { packages: ["d3-format"], license: "ISC", copyright: "Copyright 2010-2026 Mike Bostock" },
     { packages: ["d3-interpolate", "d3-scale", "d3-time-format"], license: "ISC", copyright: "Copyright 2010-2021 Mike Bostock" },
     { packages: ["internmap"], license: "ISC", copyright: "Copyright 2021 Mike Bostock" },
@@ -101,8 +139,19 @@ export const THIRD_PARTY_CREDITS: readonly ThirdPartyCredit[] = [
     },
 ]
 
-/** Licenses whose full text the credits show: every license some notice cites. */
+/**
+ * Full license texts the credits show: the standard text of every cited license once, plus the
+ * package's own text wherever it differs from the standard one.
+ */
+export function licenseBlocks(credits: readonly ThirdPartyCredit[] = THIRD_PARTY_CREDITS): { title: string; text: string }[] {
+    return [
+        ...citedLicenses(credits).map((id) => ({ title: id, text: LICENSE_TEXTS[id] })),
+        ...credits.flatMap((c) => (c.text ? [{ title: `${c.packages.join(", ")} (${c.license})`, text: c.text }] : [])),
+    ]
+}
+
+/** Licenses whose standard text the credits show: every license some notice without its own text cites. */
 export function citedLicenses(credits: readonly ThirdPartyCredit[] = THIRD_PARTY_CREDITS): LicenseId[] {
-    const ids = credits.flatMap((c) => (c.license === "MIT AND ISC" ? (["MIT", "ISC"] as const) : [c.license]))
+    const ids = credits.filter((c) => !c.text).flatMap((c) => (c.license === "MIT AND ISC" ? (["MIT", "ISC"] as const) : [c.license]))
     return [...new Set<LicenseId>(ids)]
 }

@@ -198,10 +198,10 @@ Lista conferida com `pnpm licenses list --prod` e com os módulos que o build de
 | clsx | 2.1.1 | MIT | Copyright (c) Luke Edwards |
 | dom-helpers | 5.2.1 | MIT | Copyright (c) 2015 Jason Quense |
 | react-transition-group | 4.4.5 | BSD-3-Clause | Copyright (c) 2018, React Community; Copyright 2013-present, Facebook, Inc. |
-| hoist-non-react-statics | 3.3.2 | BSD-3-Clause | Copyright (c) 2015, Yahoo! Inc. |
+| hoist-non-react-statics | 3.3.2 | BSD-3-Clause (texto próprio, com a cláusula de Yahoo! e dos contribuidores do YUI, reproduzido literalmente nos Créditos) | Copyright (c) 2015, Yahoo! Inc. |
 | recharts | 3.8.1 | MIT | Copyright (c) 2015-present recharts |
 | victory-vendor | 37.3.6 | MIT AND ISC | Copyright (c) Formidable (reexporta d3) |
-| d3-array, d3-color, d3-format, d3-interpolate, d3-path, d3-scale, d3-shape, d3-time, d3-time-format, internmap | 3.x / 4.x / 2.x | ISC | Copyright Mike Bostock |
+| d3-array, d3-color, d3-format, d3-interpolate, d3-path, d3-scale, d3-shape, d3-time, d3-time-format, internmap | 3.x / 4.x / 2.x | ISC | Copyright Mike Bostock (os anos de cada pacote, como 2015-2022 no d3-path, aparecem nos Créditos como publicados) |
 | @reduxjs/toolkit | 2.12.0 | MIT | Copyright (c) 2018 Mark Erikson |
 | redux, redux-thunk, react-redux | 5.0.1 / 3.1.0 / 9.3.0 | MIT | Copyright (c) 2015-present Dan Abramov |
 | reselect | 5.1.1 | MIT | Copyright (c) 2015-2018 Reselect Contributors |
@@ -239,5 +239,6 @@ Texto pronto para o formulário de divulgação de conteúdo gerado por IA da St
 ## 5. Riscos residuais
 
 - **Aventura retomada de um save antigo:** queimaduras e curas gravadas no snapshot de combate pendente guardam o nome da fonte do momento em que foram salvas (por exemplo "Red Buff"). O **Recount** pode mostrar esse nome até o efeito acabar. É um valor gravado, coerente com a regra de não reescrever o que já foi salvo.
-- **Aventura entre versões diferentes:** as chaves internas são as mesmas, então a partida não quebra; cada jogador vê os nomes da própria versão.
+- **Aventura entre versões diferentes:** as chaves internas são as mesmas, então a partida não quebra. A votação da expedição replica chaves e cada cliente resolve o nome exibido. O nome e a descrição da habilidade que o anfitrião monta para a ficha passam por `localizeCharacterText`, que troca os nomes antigos ("Megumin", "Lalatina", "Guinsoo's Rage"...) pelos desta versão; assim, um convidado atualizado vê os nomes novos mesmo com anfitrião antigo, e um convidado antigo continua vendo os da própria versão nos textos que ele mesmo monta.
+- **Histórico de itens:** registros novos gravam o nome de cada item (`itemNames`); registros antigos mostram a chave com que foram gravados.
 - **Histórico:** "megumin" (registros antigos) e "Megamin" (registros novos) aparecem como entradas separadas nas estatísticas. Não há fusão retroativa.

@@ -12,7 +12,8 @@ vi.mock(
         ),
 )
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
-import { CHARACTER_DISPLAY_NAMES, characterDisplayName, minionSourceName, renamedCharacter } from "../../src/game/creature/CharacterDisplayName"
+import { readFileSync } from "node:fs"
+import { CHARACTER_DISPLAY_NAMES, characterDisplayName, localizeCharacterText, minionSourceName, renamedCharacter } from "../../src/game/creature/CharacterDisplayName"
 
 // Saves, records, portraits and the Adventure network key characters by these names: they must never change.
 const REGISTERED_KEYS = [
@@ -52,6 +53,33 @@ describe("nome exibido dos personagens", () => {
             for (const former of FORMER_NAMES) expect(visible, `${key} cita ${former}`).not.toContain(former)
         }
         expect(CharacterRegistry.definition("statikk").profile.abilityName).toBe("Gnu's Rage")
+    })
+
+    it("na Aventura, o texto replicado por um anfitrião de versão anterior aparece com os nomes desta versão", () => {
+        for (const key of REGISTERED_KEYS) {
+            const definition = CharacterRegistry.definition(key)
+            const current = [definition.profile.abilityName, definition.describe(1)]
+            // a host on this version sends the current text: shown unchanged
+            for (const text of current) expect(localizeCharacterText(text)).toBe(text)
+            // a host on the previous version sends the former names
+            const former = current.map((text) =>
+                Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage")),
+            )
+            expect(former.map(localizeCharacterText), key).toEqual(current)
+        }
+        expect(localizeCharacterText("Lalatina protege os aliados; Ragnaros queima")).toBe("Lalatrina protege os aliados; Magmaros queima")
+        expect(localizeCharacterText("Guinsoo's Rage")).toBe("Gnu's Rage")
+        expect(localizeCharacterText("Rokmora e Arthasian")).toBe("Rokmora e Arthasian")
+    })
+
+    it("a votação da expedição replica chaves e cada cliente resolve o nome exibido", () => {
+        const runtime = readFileSync("src/game/systems/Adventure/Expedition/ExpeditionRuntime.ts", "utf8")
+        expect(runtime).toMatch(/names: f\.vote\?\.all\.map\(.*\)!\.pilot\),/)
+        expect(runtime).not.toMatch(/names:.*characterDisplayName/)
+        expect(readFileSync("src/game/ui/Adventure/AdventureHud.ts", "utf8")).toContain("e.names?.map(characterDisplayName)")
+        const sheet = readFileSync("src/game/ui/Adventure/AdventureCharacterSheet.ts", "utf8")
+        expect(sheet).toContain("localizeCharacterText(d.ability)")
+        expect(sheet).toContain("localizeCharacterText(d.description)")
     })
 
     it("no Recount o minion de um personagem renomeado usa o nome novo e o de monstro fica igual", () => {

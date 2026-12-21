@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { GameRecordStatistics, normalizeGameRecords } from "../../src/game/systems/GameRecordStatistics"
-import { recordedCharacterName } from "../../src/game/systems/GameRecord"
+import { recordCharacter, recordedCharacterName, recordedItemName } from "../../src/game/systems/GameRecord"
 
 const record = (floor: number, finishedAt = new Date(2026, 0, 10, 12).getTime(), names = ["clover"]) => ({
     floor, finishedAt, comp: names.map((name, index) => ({ name, id: String(index) })), augments: [],
@@ -17,6 +17,22 @@ describe("GameRecordStatistics", () => {
         expect(recordedCharacterName(normalizedLegacy.comp[0])).toBe("megumin")
         const statistics = new GameRecordStatistics([legacy, current], () => [])
         expect(statistics.characters.map((c) => c.name).sort()).toEqual(["Megamin", "megumin"])
+    })
+
+    it("keeps the item names recorded with a run and shows the saved key for legacy records", () => {
+        const unit = { name: "megumin", id: "0", level: 1, boardX: 0, boardY: 0, abilityDescription: "", baseCritDamageMultiplier: 1, items: ["redbuff", { key: "sinergizer", trait: "arcanist" }] }
+        const names: Record<string, string> = { redbuff: "Crimson Brand", sinergizer: "Sinergizer" }
+        const recorded = recordCharacter(unit, (key) => names[key])
+        expect(recorded).toMatchObject({ displayName: "Megamin", itemNames: ["Crimson Brand", "Sinergizer"] })
+        const [legacy, current] = normalizeGameRecords([
+            { ...record(10), comp: [unit] },
+            { ...record(20), comp: [JSON.parse(JSON.stringify(recorded))] },
+        ])
+        expect(recordedItemName(legacy.comp[0], 0)).toBe("redbuff")
+        expect(recordedItemName(current.comp[0], 0)).toBe("Crimson Brand")
+        // a later rename does not reach what was already recorded
+        names.redbuff = "Another Name"
+        expect(recordedItemName(current.comp[0], 0)).toBe("Crimson Brand")
     })
 
     it("ignores an empty or non-text recorded name", () => {

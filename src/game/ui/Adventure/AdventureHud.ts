@@ -5,7 +5,7 @@ import type { AdventureInput } from "../../systems/Adventure/AdventureInput"
 import type { DungeonMinimap } from "../../systems/Adventure/Dungeon/DungeonMinimap"
 import { rect } from "../../systems/Adventure/Economy/AdventureInventoryLayout"
 import { allyLabel } from "../../systems/Adventure/Economy/AdventureItemTargets"
-import { characterDisplayName } from "../../creature/CharacterDisplayName"
+import { characterDisplayName, localizeCharacterText } from "../../creature/CharacterDisplayName"
 import { rectContains } from "../../systems/Items/InventoryBagLayout"
 import { command, type Layer } from "../../systems/Adventure/AdventureHudNavigation"
 import {
@@ -363,7 +363,7 @@ export class AdventureHud {
                 width - 18,
                 true,
             )
-            p.label(`${e.names?.join(" · ")} · ${e.ready.length}/${e.names?.length} prontos`, w / 2, y + 62, 14, cream, width - 16, true)
+            p.label(`${e.names?.map(characterDisplayName).join(" · ")} · ${e.ready.length}/${e.names?.length} prontos`, w / 2, y + 62, 14, cream, width - 16, true)
             p.button(title, title, rect(x + 12, y + 88, width / 2 - 18, 40), () => act("ready"))
             p.button("Cancelar", "Cancelar", rect(w / 2 + 6, y + 88, width / 2 - 18, 40), () => act("cancel"))
         } else if (this.map.expanded) p.button("close-map", "Mapa · M / Tab    ×", rect(w / 2 - 85, 9, 170, 36), () => this.key("KeyM"))
@@ -511,7 +511,7 @@ export class AdventureHud {
             cy = portrait.y + portrait.height / 2,
             radius = portrait.width / 2 + 1.5 * s
         zone.hint =
-            `${allyLabel(v.hero, "")} · Nv. ${local?.level ?? ""} — Character · C — ${v.ability} · ${ring.state}` +
+            `${allyLabel(v.hero, "")} · Nv. ${local?.level ?? ""} — Character · C — ${localizeCharacterText(v.ability)} · ${ring.state}` +
             (d.details.passive ? "" : ` · ${v.mana}/${v.capacity}`)
         p.icon(v.hero, cx, cy, portrait.width - 2 * s, "hud-")
         if (ring.state !== "Passiva") {

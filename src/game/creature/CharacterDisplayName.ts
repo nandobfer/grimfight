@@ -31,3 +31,17 @@ export function characterDisplayName(key: string): string {
 export function minionSourceName(key: string, source: string): string {
     return `${renamedCharacter(key) ?? key.replace("_", " ")}: ${source}`
 }
+
+/**
+ * Names an older game version showed before the renaming (the capitalized key and Statik's former ability).
+ * Text built by another player's game, such as an Adventure host on an older version, may still carry them.
+ */
+const FORMER_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
+    [/\bGuinsoo's Rage\b/g, "Gnu's Rage"],
+    ...Object.entries(CHARACTER_DISPLAY_NAMES).map(([key, name]) => [new RegExp(`\\b${key[0].toUpperCase()}${key.slice(1)}\\b`, "g"), name] as const),
+]
+
+/** Shows replicated text (ability name, ability description) with this version's names. */
+export function localizeCharacterText(text: string): string {
+    return FORMER_TEXT.reduce((result, [former, current]) => result.replace(former, current), text)
+}

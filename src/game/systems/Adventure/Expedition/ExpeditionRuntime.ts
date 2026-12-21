@@ -562,7 +562,7 @@ export class ExpeditionRuntime {
             phase: f.phase,
             revision: f.revision,
             ready: f.vote?.ready.slice(),
-            names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot).map(characterDisplayName),
+            names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot),
             warning: this.saveError||this.warning,
             warned: this.warned,
             hp: Math.ceil(pool.health),

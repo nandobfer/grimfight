@@ -278,7 +278,7 @@ describe("GameRecord contracts", () => {
         expect(source).toContain("export class GameRecord")
         expect(source).toContain("finishedAt: number")
         expect(source).toContain("floor: number")
-        expect(source).toContain("export type GameRecordCharacter = CharacterDto & { displayName?: string }")
+        expect(source).toContain("export type GameRecordCharacter = CharacterDto & { displayName?: string; itemNames?: string[] }")
         expect(source).toContain("comp: GameRecordCharacter[]")
         expect(source).toContain("augments: Augment[]")
     })

@@ -28,6 +28,9 @@ export function normalizeGameRecords(input: unknown): GameRecord[] {
             if (!isObject(character) || typeof character.name !== "string" || !character.name.trim()) return []
             return [{
                 ...(typeof character.displayName === "string" && character.displayName.trim() ? { displayName: character.displayName } : {}),
+                ...(Array.isArray(character.itemNames) && character.itemNames.every((name) => typeof name === "string")
+                    ? { itemNames: character.itemNames as string[] }
+                    : {}),
                 name: character.name,
                 id: typeof character.id === "string" ? character.id : `legacy-${index}`,
                 level: typeof character.level === "number" && Number.isFinite(character.level) ? character.level : 1,
