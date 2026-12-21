@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
@@ -21,7 +22,7 @@ test("a third touch opens a real door without releasing movement or aim", async 
     })
     const button = (name) => page.getByRole("button", { name, exact: typeof name === "string" })
     for (const name of ["Jogar", "Aventura", /Laherce/i]) await button(name).tap()
-    await page.getByLabel("Seed", { exact: true }).fill("42")
+    await fillSeed(page, "42")
     await button("Iniciar aventura").tap()
     const {zone}=require('./inventoryCanvas.cjs')
     await page.waitForFunction(()=>window.s?.geometry.interaction.near?.label==='Abrir porta')

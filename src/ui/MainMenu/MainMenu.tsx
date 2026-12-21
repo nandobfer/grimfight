@@ -64,6 +64,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
         props.onLaunch(request)
     }
     const choosing = (step === "arena" || step === 'heroes') && !props.isLoading
+    const heroes = step === 'heroes' && !props.isLoading
 
     return (
         <ThemeProvider theme={theme}>
@@ -128,7 +129,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                         animation: "grimMenuPulse 7s ease-in-out infinite",
                     }}
                 />
-                <Box sx={{ position: "relative", maxWidth:'100%', zIndex: 1, flexDirection: "column", alignItems: "center", gap: 2, width: choosing ? "min(94vw, 1080px)" : { xs: "min(86vw, 340px)", sm: "min(92vw, 520px)" } }}>
+                <Box sx={{ position: "relative", maxWidth:'100%', zIndex: 1, flexDirection: "column", alignItems: "center", gap: 2, width: heroes ? "min(96vw, 1280px)" : choosing ? "min(94vw, 1080px)" : { xs: "min(86vw, 340px)", sm: "min(92vw, 520px)" } }}>
                     <Paper
                         key={step}
                         elevation={18}
@@ -140,11 +141,12 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             gap: choosing ? 1 : { xs: 1.25, sm: 3 },
                             boxSizing: "border-box",
                             maxHeight: props.isLoading ? "calc(var(--usable) * .72)" : "calc(var(--usable) - 20px)",
+                            ...(heroes && { height: "calc(var(--usable) - 20px)" }),
                             '@media(max-height:480px)': {py:1,gap:1,'& > .MuiAvatar-root':{maxHeight:'16dvh','& img':{objectFit:'contain'}}},
-                            overflowY: "auto",
+                            overflowY: heroes ? "hidden" : "auto",
                             width: 1,
-                            px: choosing ? {xs: 1, sm: 3} : { xs: 2, sm: 6 },
-                            py: choosing ? 2 : { xs: 2.5, sm: 5 },
+                            px: heroes ? { xs: 1, sm: 2 } : choosing ? {xs: 1, sm: 3} : { xs: 2, sm: 6 },
+                            py: heroes ? { xs: 1, sm: 1.5 } : choosing ? 2 : { xs: 2.5, sm: 5 },
                             "& > *": { flexShrink: 0 },
                             border: "1px solid rgba(250, 204, 21, 0.22)",
                             background:

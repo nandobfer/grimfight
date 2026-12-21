@@ -1,0 +1,127 @@
+import { Box, Button, MenuItem, Stack, TextField, Typography } from "@mui/material"
+import {
+    filterHeroes,
+    orderHeroes,
+    styleFilters,
+    traitOptions,
+    type HeroEntry,
+    type HeroFilter,
+} from "../../../game/systems/Adventure/Lobby/AdventureHeroCatalog"
+import type { LobbyView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
+import type { Pilot } from "../../../game/systems/Adventure/AdventureTypes"
+import { HeroCard } from "./HeroCard"
+import { OptionGroup } from "./OptionGroup"
+import { useRovingFocus } from "./useRovingFocus"
+
+export function HeroPicker({
+    entries,
+    view,
+    filter,
+    onFilter,
+    onChoose,
+    compact,
+}: {
+    entries: readonly HeroEntry[]
+    view: LobbyView
+    filter: HeroFilter
+    onFilter: (filter: HeroFilter) => void
+    onChoose: (hero: Pilot) => void
+    compact: boolean
+}) {
+    const locked = view.heroLocked
+    const shown = locked
+        ? entries.filter((e) => e.id === locked)
+        : orderHeroes(filterHeroes(entries, filter), (hero) => view.heroState(hero as Pilot).reservedBy)
+    const states = shown.map((e) => view.heroState(e.id))
+    const roving = useRovingFocus(
+        states.map((s) => ({ selected: s.mine, disabled: s.unavailable })),
+        true,
+    )
+    const filtered = filter.query || filter.style !== "all" || filter.trait
+    return (
+        <Stack sx={{ minHeight: 0, flex: 1, gap: 1 }}>
+            {locked ? (
+                <Typography variant="body2" sx={{ color: "#d8c3b4" }}>
+                    Herói da expedição: a retomada continua com o mesmo herói.
+                </Typography>
+            ) : (
+                <Stack sx={{ gap: 0.75 }}>
+                    <Stack direction="row" sx={{ gap: 1 }}>
+                        <TextField
+                            size="small"
+                            type="search"
+                            label="Buscar herói"
+                            value={filter.query}
+                            onChange={(e) => onFilter({ ...filter, query: e.target.value })}
+                            sx={{ flex: 1, minWidth: 0 }}
+                        />
+                        <TextField
+                            select
+                            size="small"
+                            label="Trait"
+                            value={filter.trait}
+                            onChange={(e) => onFilter({ ...filter, trait: e.target.value })}
+                            sx={{ width: compact ? 120 : 160 }}
+                        >
+                            <MenuItem value="">Todos</MenuItem>
+                            {traitOptions(entries).map((t) => (
+                                <MenuItem key={t} value={t}>
+                                    {t}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                    </Stack>
+                    <OptionGroup
+                        label="Estilo"
+                        options={styleFilters.map((f) => ({ id: f.id, label: f.label }))}
+                        value={filter.style}
+                        onChange={(style) => onFilter({ ...filter, style })}
+                        sx={compact ? { flexWrap: "nowrap", overflowX: "auto", pb: 0.5 } : undefined}
+                        itemSx={{ minHeight: compact ? 44 : 36, px: 1.25, fontSize: 13, flexShrink: 0, borderRadius: 4 }}
+                    />
+                </Stack>
+            )}
+            {shown.length ? (
+                <Box
+                    data-testid="hero-grid"
+                    role="group"
+                    aria-label="Heróis"
+                    sx={{
+                        display: "grid",
+                        gridTemplateColumns: `repeat(auto-fill, minmax(${compact ? 92 : 112}px, 1fr))`,
+                        alignContent: "start",
+                        gridAutoRows: "max-content",
+                        gap: 0.75,
+                        flex: 1,
+                        minHeight: 0,
+                        overflowY: "auto",
+                        overscrollBehavior: "contain",
+                        touchAction: "pan-y",
+                        p: 0.5,
+                    }}
+                >
+                    {shown.map((entry, i) => (
+                        <HeroCard
+                            key={entry.id}
+                            entry={entry}
+                            level={view.level}
+                            state={states[i]}
+                            compact={compact}
+                            onChoose={() => onChoose(entry.id)}
+                            roving={roving(i)}
+                        />
+                    ))}
+                </Box>
+            ) : (
+                <Stack sx={{ alignItems: "center", gap: 1, py: 3 }}>
+                    <Typography>Nenhum herói encontrado.</Typography>
+                    {filtered && (
+                        <Button variant="outlined" onClick={() => onFilter({ query: "", style: "all", trait: "" })}>
+                            Limpar filtros
+                        </Button>
+                    )}
+                </Stack>
+            )}
+        </Stack>
+    )
+}

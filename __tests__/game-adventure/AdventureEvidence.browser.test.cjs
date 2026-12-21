@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 // Short capture sequences. The longer Adventure.browser suite checks the whole lifecycle.
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
@@ -43,11 +44,11 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
         if (name === "Entrada") {
             for (const hero of ["Laherce", "Megumin", "Maximus"]) {
                 await click(new RegExp(hero, "i"))
-                await p.locator("button[aria-pressed=true] img").evaluate((img) => img.decode())
+                await p.locator("[data-testid=hero-grid] button[aria-pressed=true] img").evaluate((img) => img.decode())
                 await p.mouse.move(960, 805, { steps: 22 })
             }
         } else await click(new RegExp(name, "i"))
-        if (name === "Laherce") await p.getByLabel("Seed", { exact: true }).fill("42")
+        if (name === "Laherce") await fillSeed(p, "42")
         await click(/Iniciar aventura/i)
         await wait(() => window.h?.active && s.combatClock.nowMs > 0)
         if (name === "Entrada") return

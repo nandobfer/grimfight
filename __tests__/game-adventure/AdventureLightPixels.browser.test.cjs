@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
@@ -21,8 +22,9 @@ test("Light2D: cada lado da porta recebe somente a própria fonte até a abertur
         const { EventBus } = await import("/src/game/tools/EventBus.ts")
         EventBus.on("game-ready", (scene) => (window.s = scene))
     })
-    for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i, /Média/]) await p.getByRole("button", { name }).click()
-    await p.getByLabel("Seed", { exact: true }).fill("42")
+    for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i]) await p.getByRole("button", { name }).click()
+    await fillSeed(p, "42")
+    await p.getByRole("button", { name: /Média/ }).click()
     await p.getByRole("button", { name: /Iniciar aventura/i }).click()
     await p.waitForFunction(() => window.s?.hero?.active)
     await p.evaluate(() => {

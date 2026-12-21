@@ -24,6 +24,8 @@ Extensão A05: [economia](game-adventure-economy.md). O canal confiável transpo
 
 Sem rede o lobby mantém a seleção e o convite em memória, bloqueia criar/entrar e mantém o solo. `AdventureSession.connect` também verifica a conectividade. O worker só atende arquivos públicos inventariados; sinalização e salas dependem da rede. A entrada virtual percorre a replicação existente.
 
+As decisões do anfitrião no lobby (autorizar a recuperação de um herói sem credencial e dispensar companheiros excedentes) não bloqueiam mais a página: a sessão as publica em `decision`, a tela responde por `decide` e cada resposta revalida o lobby. Veja [lobby](game-adventure-lobby.md).
+
 Decisões de 19/12/2026 (GRI-179):
 
 1. **D1 — Quantos humanos?** Até quatro com heróis exclusivos desde a [GRI-214](../docs/evidence/gri-214/README.md). `AdventureLobby` reserva a primeira vaga disponível. Mudanças de escala ou seed invalidam confirmações; trocar o próprio herói exige nova prontidão. No protocolo `adventure-4`, `materialized` transporta a planta econômica, o tesouro e os encontros já definidos antes da assinatura da tentativa. A sincronização integral leva as bases dos inimigos na ordem fixa dos atores e as identidades usadas na escala. `boss-bases` comunica a escala na entrada do chefe. Os quadros rápidos continuam sem essas bases. Como podem chegar antes do pacote confiável, aplicar as bases preserva a vida atual, o escudo, a mana, o alvo e o estado ativo já recebidos.

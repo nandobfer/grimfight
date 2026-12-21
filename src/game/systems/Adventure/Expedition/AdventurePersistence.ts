@@ -44,6 +44,11 @@ export function checkpointSources(s: Save) {
     }
     return ids
 }
+/** The hero fell on the saved floor and needs a living ally to be revived. */
+export function heroFallen(save: Save, hero = save.seats[0].hero) {
+    const actor = save.floor?.actors.find((a) => a.id === hero)
+    return !!actor && !actor.combat?.revival && (!actor.active || actor.health <= 0)
+}
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
 export function validate(s: Save, catalog: Catalog) {
     if (

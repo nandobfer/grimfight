@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { CREATURE_RIG_CATALOG } from "../../game/creature/visual/CreatureRigCatalog"
 import { versionRuntimeAsset } from "../../game/creature/visual/runtimeAssetUrl"
 
-export function AdventureHeroPreview({ hero }: { hero: string }) {
+export function AdventureHeroPreview({ hero, scale = 1.8 }: { hero: string; scale?: number }) {
     const rig = CREATURE_RIG_CATALOG.find((r) => r.name === hero)!
     const image = useRef<HTMLImageElement>(null)
     useEffect(() => {
@@ -37,7 +37,10 @@ export function AdventureHeroPreview({ hero }: { hero: string }) {
         }
     }, [rig])
     return (
-        <span style={{ width: 64, height: 64, margin: 22, transform: "scale(1.8)", overflow: "hidden", position: "relative" }}>
+        <span
+            data-testid="hero-preview"
+            style={{ display: "block", flexShrink: 0, width: 64, height: 64, margin: (22 * (scale - 1)) / 0.8, transform: `scale(${scale})`, overflow: "hidden", position: "relative" }}
+        >
             <img
                 alt=""
                 ref={image}

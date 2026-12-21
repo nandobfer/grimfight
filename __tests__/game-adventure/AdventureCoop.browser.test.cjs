@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium, firefox } = require("playwright-core")
@@ -46,7 +47,7 @@ test("independent party, authoritative movement, recovery, death and restart", {
     const a = await open()
     await click(a, "Jogar")
     await click(a, "Aventura")
-    await a.getByLabel("Seed", { exact: true }).fill("42")
+    await fillSeed(a, "42")
     await click(a, /Convidar amigos/i)
     const hash = "#aventura=" + (await a.getByTestId("room").innerText())
     const b = await open(hash)
