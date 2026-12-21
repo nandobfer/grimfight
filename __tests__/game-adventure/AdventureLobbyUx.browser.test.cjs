@@ -14,8 +14,9 @@ before(async () => {
 })
 after(async () => browser?.close())
 
-async function open(t, { width = 1366, height = 768, hasTouch = false, relay, hash = "" } = {}) {
+async function open(t, { width = 1366, height = 768, hasTouch = false, relay, hash = "", init } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch })
+    if (init) await context.addInitScript(init)
     const page = await context.newPage()
     page.setDefaultTimeout(30000)
     const errors = []
@@ -147,6 +148,60 @@ test("landscape guest: a pick confirmed on Grupo keeps that tab's scroll and sho
     assert.equal(await panel.evaluate((el) => el.scrollTop), bottom, "Grupo jumped when the pick was confirmed")
     await openTab(guest, "Herói")
     await guest.getByRole("region", { name: "Herói escolhido: Megumin" }).waitFor()
+    await guest.waitForFunction(() => {
+        const panel = document.querySelector("[role=tabpanel]").getBoundingClientRect()
+        const preview = document.querySelector("[data-testid=hero-preview]")?.getBoundingClientRect()
+        return !!preview && preview.height > 0 && preview.top >= panel.top - 1 && preview.bottom <= panel.bottom + 1
+    })
+})
+
+/** Lets a test hold the peer messages a page receives and deliver them later, in order. */
+function holdablePeerMessages() {
+    const native = Object.getOwnPropertyDescriptor(RTCDataChannel.prototype, "onmessage")
+    Object.defineProperty(RTCDataChannel.prototype, "onmessage", {
+        configurable: true,
+        get() {
+            return native.get.call(this)
+        },
+        set(fn) {
+            native.set.call(this, fn && ((e) => (window.__held ? window.__held.push(() => fn.call(this, e)) : fn.call(this, e))))
+        },
+    })
+    window.__hold = () => (window.__held = [])
+    window.__release = () => {
+        const held = window.__held
+        window.__held = undefined
+        held.forEach((deliver) => deliver())
+    }
+}
+
+test("landscape guest: the confirmed pick shows even when a later pick is refused", async (t) => {
+    const relay = []
+    const host = await open(t, { relay })
+    await seedCheckpoint(host, 0, ["megumin"])
+    await enter(host)
+    await button(host, "Reunir grupo").click()
+    const code = await host.getByTestId("room").innerText()
+    const guest = await open(t, { relay, width: 640, height: 360, hasTouch: true, hash: "#aventura=" + code, init: holdablePeerMessages })
+    await guest.getByText("Convidado · J2").waitFor()
+    await openTab(guest, "Herói")
+    const grid = guest.getByTestId("hero-grid")
+    await grid.getByRole("button", { name: /^Megumin/ }).tap()
+    const authorize = host.getByRole("dialog", { name: "Autorizar recuperação?" })
+    await authorize.getByText(/^J2 quer recuperar Megumin/).waitFor()
+    // Megumin's confirmation is held on its way to the guest, who picks Laherce before it lands.
+    await guest.evaluate(() => window.__hold())
+    await authorize.getByRole("button", { name: "Autorizar" }).click()
+    await authorize.waitFor({ state: "hidden" })
+    await grid.getByRole("button", { name: /^Laherce/ }).tap()
+    await authorize.getByText(/^J2 quer recuperar Laherce/).waitFor()
+    const panel = guest.locator("[role=tabpanel]")
+    assert.ok((await panel.evaluate((el) => el.scrollTop)) > 0, "the grid should be scrolled past the detail")
+    await guest.evaluate(() => window.__release())
+    await authorize.getByRole("button", { name: "Recusar" }).click()
+    await guest.getByRole("region", { name: "Herói escolhido: Megumin" }).waitFor()
+    await guest.waitForTimeout(300)
+    assert.equal(await grid.locator("button[aria-pressed=true]").getAttribute("aria-label").then((l) => l.split(" · ")[0]), "Megumin")
     await guest.waitForFunction(() => {
         const panel = document.querySelector("[role=tabpanel]").getBoundingClientRect()
         const preview = document.querySelector("[data-testid=hero-preview]")?.getBoundingClientRect()

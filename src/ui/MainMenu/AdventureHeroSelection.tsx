@@ -33,14 +33,20 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     )
     const chosen = entries.find((e) => e.id === view.you?.hero)
     // Compact: the detail sits above the grid in the same scroll, so a pick made further down scrolls back to it.
-    // A pick confirmed while another tab is open waits until Herói is shown again.
+    // Any change of the confirmed hero counts, whichever pick it came from; one confirmed while another tab
+    // is open waits until Herói is shown again.
     const panel = useRef<HTMLDivElement>(null)
-    const reveal = useRef<string>(undefined)
+    const confirmed = useRef(chosen?.id)
+    const reveal = useRef(false)
     useEffect(() => {
-        if (!reveal.current || chosen?.id !== reveal.current) return
-        if (!compact) reveal.current = undefined
+        if (chosen?.id !== confirmed.current) {
+            confirmed.current = chosen?.id
+            reveal.current = !!chosen
+        }
+        if (!reveal.current) return
+        if (!compact) reveal.current = false
         else if (tab === "hero") {
-            reveal.current = undefined
+            reveal.current = false
             panel.current?.scrollTo({ top: 0 })
         }
     }, [chosen, compact, tab])
@@ -66,12 +72,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         <InvitePanel invite={view.invite} code={code} onCode={setCode} onInvite={actions.invite} onJoin={actions.join} busy={s.busy} />
     )
     const picker = (
-        <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => {
-                reveal.current = hero !== view.you?.hero ? hero : undefined
-                s.choose(hero)
-            }}
-            compact={compact}
-        />
+        <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => s.choose(hero)} compact={compact} />
     )
     const detail = <HeroDetail entry={chosen} level={view.level} locked={!!view.heroLocked} compact={compact || !wide} />
 

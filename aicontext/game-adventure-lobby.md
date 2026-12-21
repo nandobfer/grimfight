@@ -29,7 +29,7 @@ Nada disso muda mensagens de rede, a versão do protocolo ou o formato do save.
 
 Os testes de navegador dependem dos nomes acessíveis: Iniciar aventura, Nova aventura, Estou pronto, Cancelar prontidão, Voltar, Continuar sozinho, Reunir grupo, Convidar amigos, Entrar com código, Código da sala, Copiar código, Copiar link, Seed, Nova seed, Pequena/Média/Grande, `data-testid="room"`. O card de herói começa pelo nome do herói. `__tests__/game-adventure/lobbyBrowser.cjs` abre a aba e as opções avançadas nos dois layouts.
 
-No modo compacto o painel da aba é a única região de rolagem vertical: a grade de heróis cresce com os cards, e escolher um herói volta a aba Herói ao topo para mostrar o detalhe atualizado. Uma escolha confirmada pela sessão enquanto outra aba está aberta não mexe na rolagem dessa aba; o retorno ao topo fica para quando o jogador voltar a Herói. O retorno da cópia (sucesso ou campo manual) pertence ao código da sala em que foi feito e some quando a sala muda.
+No modo compacto o painel da aba é a única região de rolagem vertical: a grade de heróis cresce com os cards, e a aba Herói volta ao topo sempre que o herói confirmado no lobby muda, para mostrar o detalhe atualizado, mesmo que a confirmação seja de um pedido anterior ao último toque. Uma escolha confirmada pela sessão enquanto outra aba está aberta não mexe na rolagem dessa aba; o retorno ao topo fica para quando o jogador voltar a Herói. O retorno da cópia (sucesso ou campo manual) pertence ao código da sala em que foi feito e some quando a sala muda.
 
 ## Testes
 
