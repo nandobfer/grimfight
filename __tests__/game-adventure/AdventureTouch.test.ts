@@ -88,3 +88,48 @@ it("samples two sticks and one action, reprojects a stationary mouse and cancels
         vi.unstubAllGlobals()
     }
 })
+
+it("tags the aim with the device that produced it and lets hybrid devices switch", () => {
+    const w = new EventTarget(),
+        doc = new EventTarget()
+    vi.stubGlobal("window", w)
+    vi.stubGlobal("document", doc)
+    const canvas = Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ x: 20, y: 10, width: 200, height: 150 }) })
+    const encounter = new AdventureEncounter("a", "host")
+    const input = new AdventureInput(canvas as HTMLCanvasElement, encounter, vi.fn(), vi.fn(), vi.fn())
+    const sample = () => input.sample({ x: 0, y: 0 }, { x: 0, y: 0, width: 400, height: 300 })
+    const mouse = (clientX: number) =>
+        canvas.dispatchEvent(Object.assign(new Event("pointermove"), { pointerType: "mouse", clientX, clientY: 60 }))
+    try {
+        mouse(70)
+        sample()
+        expect(encounter.command).toMatchObject({ aimSource: "mouse" })
+        expect(encounter.command!.aimX).toBeGreaterThan(0)
+        sample()
+        expect(encounter.command).toMatchObject({ aimSource: "mouse" })
+        canvas.dispatchEvent(new Event("pointerleave"))
+        sample()
+        expect(encounter.command).toMatchObject({ aimX: 0, aimY: 0 })
+        input.touch.start("move", 1, target())
+        input.touch.update("move", 1, 140, 170)
+        sample()
+        expect(encounter.command).toMatchObject({ moveX: 1, aimX: 0, aimY: 0 })
+        input.touch.start("aim", 2, target())
+        input.stick("aim")
+        sample()
+        expect(encounter.command).toMatchObject({ aimX: 0, aimY: 0, aimSource: "touch" })
+        input.touch.update("aim", 2, 40, 170)
+        mouse(200)
+        sample()
+        expect(encounter.command).toMatchObject({ aimX: -1, aimY: 0, aimSource: "touch" })
+        input.touch.end("aim", 2)
+        sample()
+        expect(encounter.command).toMatchObject({ aimX: 0, aimY: 0 })
+        mouse(70)
+        sample()
+        expect(encounter.command).toMatchObject({ aimSource: "mouse" })
+    } finally {
+        input.dispose()
+        vi.unstubAllGlobals()
+    }
+})

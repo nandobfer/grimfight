@@ -60,3 +60,24 @@ export function selectTarget<T extends Candidate>(opponents: readonly T[], aim: 
     }
     return best && retained <= min + aim.margin ? current : best
 }
+
+/** Candidate a melee hero may strike without a manual aim: framed, alive, within the basic attack range and in sight. */
+export function autoReachable(b: Candidate, aim: Aim) {
+    return inside(b, aim.view) && reachable(aim.origin, b, Math.min(aim.range, training.sight), aim.walls, aim.personalSight)
+}
+
+/** Keeps the current target while it stays reachable; otherwise the closest one, ties broken by ID. */
+export function nearestTarget<T extends Candidate>(opponents: readonly T[], aim: Aim, current?: T) {
+    let best: T | undefined,
+        distance = Infinity
+    for (const b of opponents) {
+        if (!autoReachable(b, aim)) continue
+        if (b === current) return current
+        const d = Math.hypot(b.x - aim.origin.x, b.y - aim.origin.y)
+        if (d < distance || (d === distance && best && b.id < best.id)) {
+            distance = d
+            best = b
+        }
+    }
+    return best
+}

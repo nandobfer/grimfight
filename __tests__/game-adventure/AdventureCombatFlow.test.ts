@@ -23,7 +23,8 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
-import { pilots, training, type Pilot } from "../../src/game/systems/Adventure/AdventureTypes"
+import { pilots, training, type AimSource, type Pilot } from "../../src/game/systems/Adventure/AdventureTypes"
+import { heroRange } from "../../src/game/systems/Adventure/Lobby/AdventureHeroCatalog"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { Fireball } from "../../src/game/objects/Projectile/Fireball"
 import { Explosion } from "../../src/game/fx/Explosion"
@@ -310,8 +311,8 @@ function setup(name: Pilot) {
     hero.control = ctrl
     const move = vi.spyOn(hero, "moveToTarget")
     let sequence = 0
-    const tick = (aimX = 1, aimY = 0) => {
-        e.submit({ encounterId: "a", playerId: "p", sequence: ++sequence, aimX, aimY, moveX: -1, moveY: 0 })
+    const tick = (aimX = 1, aimY = 0, aimSource?: AimSource, moveX = -1) => {
+        e.submit({ encounterId: "a", playerId: "p", sequence: ++sequence, aimX, aimY, aimSource, moveX, moveY: 0 })
         ctrl.prepare({ x: 0, y: 0, width: 600, height: 600 }, name)
         hero.update(sequence, 0)
         expect(move).not.toHaveBeenCalled()
@@ -690,4 +691,196 @@ it("does not transfer a wind-up to the replacement target and rejects obsolete c
     next()
     next()
     expect(landed).toEqual([enemy.id, replacement.id])
+})
+
+const meleeOf = (name: Pilot) => heroRange(CharacterRegistry.definition(name).profile.baseAttackRange) === "melee"
+it.each([
+    ["sem mira", 0, 0, undefined, true],
+    ["mira no inimigo", 1, 0, undefined, true],
+    ["mouse para fora", -1, 0, "mouse", true],
+    ["toque para fora", -1, 0, "touch", false],
+] as const)("Maximus com %s no alcance, caminhando para o lado oposto", (_, aimX, aimY, source, strikes) => {
+    const { hero, enemy, tick, attack } = setup("maximus")
+    tick(aimX, aimY, source)
+    expect(hero.target).toBe(strikes ? enemy : undefined)
+    expect(attack).toHaveBeenCalledTimes(Number(strikes))
+    expect(hero.attacking).toBe(strikes)
+    if (strikes && !aimX) expect(hero.facing).toBe("right")
+    if (source === "mouse") expect(hero.facing).toBe("right")
+})
+it.each([[0, 0, undefined], [-1, 0, "mouse"]] as const)("Maximus sem inimigo no alcance não ataca: %s", (aimX, aimY, source) => {
+    const { hero, enemy, tick, attack } = setup("maximus")
+    enemy.x = 100 + hero.calculateAttackRange() + 1
+    tick(aimX, aimY, source)
+    expect(hero.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
+    enemy.x = 100 + hero.calculateAttackRange()
+    tick(aimX, aimY, source)
+    expect(hero.target).toBe(enemy)
+})
+// Freud keeps his own adjacent reaction; Saulo and Dranho never start basic attacks.
+it.each(pilots.filter((name) => name !== "saulo" && name !== "dranho" && name !== "freud"))("%s segue a classificação original sem mira", (name) => {
+    const { hero, enemy, tick, attack, effects } = setup(name)
+    tick(0, 0)
+    const melee = meleeOf(name)
+    expect(hero.target).toBe(melee ? enemy : undefined)
+    expect(attack).toHaveBeenCalledTimes(Number(melee))
+    if (melee) expect(hero.facing).toBe("right")
+    expect(effects.filter((x) => x instanceof Arrow || x instanceof Fireball)).toHaveLength(0)
+})
+it("o alvo automático persiste enquanto válido e cede ao alvo da mira", () => {
+    const { hero, enemy, scene, tick, walls } = setup("maximus")
+    const other = MonsterRegistry.create("skeleton", scene)
+    other.refreshStats()
+    other.setPosition(100, 140)
+    Object.assign(other, { visible: true, active: true })
+    Object.assign(scene.enemyTeam, { getChildren: () => [other, enemy] })
+    enemy.x = 130
+    tick(0, 0)
+    expect(hero.target).toBe(enemy)
+    enemy.x = 138
+    other.y = 120
+    tick(0, 0)
+    expect(hero.target).toBe(enemy)
+    tick(-1, 0, "mouse")
+    expect(hero.target).toBe(enemy)
+    tick(0, 1, "touch")
+    expect(hero.target).toBe(other)
+    tick(0, 0)
+    expect(hero.target).toBe(other)
+    walls.push({ x: 90, y: 108, width: 20, height: 4 })
+    tick(0, 0)
+    expect(hero.target).toBe(enemy)
+    enemy.health = 0
+    tick(0, 0)
+    expect(hero.target).toBeUndefined()
+})
+it.each([
+    ["mouse para fora", -1, 0, "mouse", 1],
+    ["toque para fora", -1, 0, "touch", 0],
+    ["sem mira", 0, 0, undefined, 1],
+] as const)("a soltura automática revalida a vítima: %s", (_, aimX, aimY, source, landed) => {
+    const { hero, tick, hit } = setup("maximus")
+    const release = vi.spyOn(hero, "landAttack").mockImplementation(() => {})
+    tick(0, 0)
+    tick(aimX, aimY, source)
+    hit()
+    hit()
+    expect(release).toHaveBeenCalledTimes(landed)
+})
+it("a soltura descarta o golpe automático quando a vítima sai do alcance", () => {
+    const { hero, enemy, tick, hit } = setup("maximus")
+    const release = vi.spyOn(hero, "landAttack").mockImplementation(() => {})
+    tick(0, 0)
+    enemy.x = 100 + hero.calculateAttackRange() + 1
+    hit()
+    expect(release).not.toHaveBeenCalled()
+})
+it.each([
+    ["sem mira", 0, 0, undefined, true],
+    ["mouse para fora", -1, 0, "mouse", true],
+    ["toque para fora", -1, 0, "touch", false],
+] as const)("o golpe automático tira vida da vítima pelo herói: %s", (_, aimX, aimY, source, damaged) => {
+    const { hero, enemy, tick, hit } = setup("maximus")
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
+    tick(0, 0, undefined, 0)
+    tick(aimX, aimY, source, 0)
+    hit()
+    expect(enemy.health < before).toBe(damaged)
+    if (damaged) expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+    else expect(taken).not.toHaveBeenCalled()
+})
+it("o golpe pendente não acerta o alvo antigo nem passa ao novo quando o mouse escolhe outro inimigo", () => {
+    const { hero, enemy, scene, tick, hit } = setup("maximus")
+    const other = MonsterRegistry.create("skeleton", scene)
+    other.refreshStats()
+    other.setPosition(60, 100)
+    Object.assign(other, { visible: true, active: true })
+    Object.assign(scene.enemyTeam, { getChildren: () => [enemy, other] })
+    const release = vi.spyOn(hero, "landAttack").mockImplementation(() => {})
+    tick(1, 0, "mouse", 0)
+    expect(hero.target).toBe(enemy)
+    expect(hero.attacking).toBe(true)
+    tick(-1, 0, "mouse", 0)
+    expect(hero.target).toBe(other)
+    expect(hero.facing).toBe("left")
+    hit()
+    hit()
+    expect(release).not.toHaveBeenCalled()
+})
+it("Saulo sem mira não recebe alvo automático e Toxic Overdrive só provoca o alvo da mira", () => {
+    const { hero, enemy, tick, attack } = setup("saulo")
+    const taunt = vi.spyOn(hero, "taunt").mockImplementation(() => {})
+    for (const [aimX, source] of [[0, undefined], [-1, "mouse"]] as const) {
+        tick(aimX, 0, source, 0)
+        expect(hero.target).toBeUndefined()
+        hero.castAbility()
+        expect(taunt).not.toHaveBeenCalled()
+    }
+    tick(1, 0, "mouse", 0)
+    expect(hero.target).toBe(enemy)
+    hero.castAbility()
+    expect(taunt).toHaveBeenCalledWith(enemy)
+    expect(attack).not.toHaveBeenCalled()
+})
+it.each(["mordred", "dracula", "fandral", "rukia"] as const)("%s só conjura sozinho contra quem está no alcance básico", (name) => {
+    const { hero, scene, enemy, tick } = setup(name)
+    Object.assign(scene, { combatProximity: { invalidate: vi.fn(), queryCircle: () => [], queryAvoidanceNeighbors: () => [] } })
+    const far = MonsterRegistry.create("skeleton", scene)
+    far.refreshStats()
+    far.setPosition(240, 100)
+    Object.assign(far, { visible: true, active: true })
+    Object.assign(scene.enemyTeam, { getChildren: () => [far] })
+    enemy.active = false
+    tick(0, 0)
+    expect(hero.control!.canCast()).toBe(false)
+    tick(-1, 0, "mouse")
+    expect(hero.control!.canCast()).toBe(false)
+    tick(1, 0, "mouse")
+    expect(hero.control!.canCast()).toBe(true)
+    expect(hero.target).toBe(far)
+    enemy.active = true
+    Object.assign(scene.enemyTeam, { getChildren: () => [far, enemy] })
+    tick(0, 0)
+    expect(hero.control!.canCast()).toBe(true)
+    expect(hero.target).toBe(enemy)
+})
+it("Chichi libera a habilidade pelo alvo automático; Maximus segue sem alvo", () => {
+    expect(meleeOf("chichi")).toBe(true)
+    const chichi = setup("chichi")
+    Object.assign(chichi.scene, { combatProximity: { invalidate: vi.fn(), queryCircle: () => [], queryAvoidanceNeighbors: () => [] } })
+    chichi.tick(-1, 0, "touch")
+    expect(chichi.hero.control!.canCast()).toBe(false)
+    chichi.tick(0, 0)
+    expect(chichi.hero.target).toBe(chichi.enemy)
+    expect(chichi.hero.control!.canCast()).toBe(true)
+    const maximus = setup("maximus")
+    maximus.enemy.x = 500
+    maximus.tick(0, 0)
+    expect(maximus.hero.control!.canCast()).toBe(true)
+})
+it("Laherce continua exigindo mira", () => {
+    const { hero, enemy, tick, attack } = setup("laherce")
+    tick(0, 0)
+    tick(-1, 0, "mouse")
+    expect(hero.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
+    tick(1, 0, "mouse")
+    expect(hero.target).toBe(enemy)
+})
+it("painel aberto ou comando ausente bloqueiam o automático", () => {
+    const { hero, tick, attack, e } = setup("maximus")
+    const ctrl = hero.control as AdventureController
+    ctrl.browsing = true
+    tick(0, 0)
+    expect(attack).not.toHaveBeenCalled()
+    expect(hero.target).toBeUndefined()
+    ctrl.browsing = false
+    e.toggle()
+    ctrl.prepare({ x: 0, y: 0, width: 600, height: 600 }, "maximus")
+    hero.update(0, 0)
+    expect(hero.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
 })

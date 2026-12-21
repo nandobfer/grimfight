@@ -6,6 +6,8 @@ O protocolo de temas leva a escolha pela configuração da sala. A autoridade re
 
 O protocolo `pilots-4` identifica cada reanimação por socorrista e aliado caído. `AdventureA10Events` reconcilia invocações e efeitos compostos por quadro; `AdventureCombatEvents` ordena resultados pontuais do anfitrião. [Contrato e roteiro](../docs/adventure-multiplayer.md).
 
+O comando de entrada leva `aimSource` (`mouse` ou `touch`) junto do vetor de mira; `commandValid` rejeita outras origens e a revisão `aim-1` do protocolo separa clientes sem o campo. O anfitrião classifica o herói do convidado, interpreta a origem, escolhe e revalida o [alvo automático corpo a corpo](game-adventure.md#ataque-automático-corpo-a-corpo) e replica orientação, animação e dano nos quadros. Comando válido com mira nula libera o automático; comando ausente, expirado ou bloqueado por painel não.
+
 O anfitrião envia a [experiência](game-adventure-experience.md) absoluta em `Formation` com a revisão de `economy-state`. O convidado usa a mesma curva para derivar o requisito local. Na sincronização integral não há aviso retroativo de ganho. A sessão filtra tentativas antigas antes de entregar mensagens à cena.
 
 `characterDetails` projeta alcance, movimento, funcionamento e descrição da habilidade a partir do combatente efetivo do anfitrião. `characterChanged` detecta mudanças de atributos e cargas inclusive sem mochila aberta. Recursos atuais chegam nos quadros de combate. Uma consulta local por C não envia comandos de formação nem de equipamento.

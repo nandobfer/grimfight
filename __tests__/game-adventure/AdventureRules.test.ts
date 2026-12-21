@@ -3,7 +3,7 @@ import { movement, cameraView, project, unit } from "../../src/game/systems/Adve
 import { inside, clearLine, freeSpawn } from "../../src/game/systems/Adventure/AdventureGeometry"
 import { velocity } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
-import { selectTarget, type Aim } from "../../src/game/systems/Adventure/AdventureTargeting"
+import { nearestTarget, selectTarget, type Aim } from "../../src/game/systems/Adventure/AdventureTargeting"
 import { wallContact, flightPosition } from "../../src/game/systems/Adventure/AdventureFlight"
 
 const clearFlight = (...args: Parameters<typeof wallContact>) => !wallContact(...args)
@@ -153,4 +153,32 @@ it("prioritizes alignment, keeps eligible targets within margin and breaks ties 
     }
     for (const change of [{ walls: [rect] }, { range: 55 }, { command: { ...command, aimX: 0 } }])
         expect(selectTarget([a], { ...aim, ...change }, a)).toBeUndefined()
+})
+it("automatic choice ignores the aim, keeps the current target while reachable and breaks ties by ID", () => {
+    const aim: Aim = {
+        origin: { x: 0, y: 25 },
+        command: { ...command, aimX: 0, aimY: 0 },
+        range: 100,
+        view: { x: 0, y: 0, width: 90, height: 100 },
+        walls: [],
+        halfAngle: 0.5,
+        alignment: 0.8,
+        margin: 0.05,
+    }
+    const a = { id: "a", x: 60, y: 25, active: true, visible: true, health: 5, canBeTargeted: true },
+        b = { ...a, id: "b", x: 0, y: 75 }
+    const boundary = { ...aim, range: Math.hypot(a.x - aim.origin.x, a.y - aim.origin.y) }
+    expect(nearestTarget([a], boundary)).toBe(a)
+    expect(nearestTarget([{ ...a, x: a.x + 0.001 }], boundary)).toBeUndefined()
+    expect(nearestTarget([a, b], aim)).toBe(b)
+    expect(nearestTarget([b, a], aim, a)).toBe(a)
+    expect(nearestTarget([a, b], { ...aim, command: { ...command, aimX: -1 } })).toBe(b)
+    expect(nearestTarget([{ ...a, id: "z", x: 50 }, { ...a, x: 50 }], aim)?.id).toBe("a")
+    for (const invalid of [{ health: 0 }, { visible: false }, { active: false }, { canBeTargeted: false }, { x: 91 }, { y: 140 }]) {
+        const old = { ...a, ...invalid }
+        expect(nearestTarget([old, b], aim, old)).toBe(b)
+    }
+    expect(nearestTarget([a], { ...aim, walls: [rect] }, a)).toBeUndefined()
+    expect(nearestTarget([a], { ...aim, range: 55 }, a)).toBeUndefined()
+    expect(nearestTarget([{ ...a, visible: false }], { ...aim, personalSight: true })).toBeDefined()
 })

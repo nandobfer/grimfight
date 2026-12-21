@@ -80,7 +80,12 @@ it("validates invitation and packet identity, finite unit vectors and attempt", 
     expect(invite(room + "-host")).toBeUndefined()
     const c = { moveX: 1, moveY: 0, aimX: 0, aimY: 1, sequence: 1, playerId: "a", encounterId: "run" }
     expect(commandValid(c, "a", "run")).toBe(true)
+    for (const aimSource of ["mouse", "touch"] as const) expect(commandValid({ ...c, aimSource }, "a", "run")).toBe(true)
+    expect(commandValid({ ...c, aimX: 0, aimY: 0, aimSource: "touch" }, "a", "run")).toBe(true)
+    expect(version.split(":")).toContain("aim-1")
     for (const change of [
+        { aimSource: "pen" as "touch" },
+        { aimSource: null as unknown as "touch" },
         { moveY: 1 },
         { aimX: Infinity },
         { sequence: -1 },

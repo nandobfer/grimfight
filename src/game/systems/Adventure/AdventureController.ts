@@ -7,7 +7,8 @@ import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
 import { clearLine, inside, type Obstacles } from "./AdventureGeometry"
 import { wallContact, type FlightBody } from "./AdventureFlight"
-import { reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
+import { autoReachable, nearestTarget, reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
+import { heroRange } from "./Lobby/AdventureHeroCatalog"
 import { training, type Point, type Pilot, type Rect } from "./AdventureTypes"
 
 export function velocity(x: number, y: number, speed: number, blocked: boolean) {
@@ -133,7 +134,18 @@ export class AdventureController extends AdventureCombat {
     }
     private aim?: Aim
     protected override aimed(t: Creature) {
-        return !!this.aim && Number.isFinite(score(t, { ...this.aim, range: training.detection }))
+        return (!!this.aim && Number.isFinite(score(t, { ...this.aim, range: training.detection }))) || this.automatic(t)
+    }
+    /** Melee heroes, by their registered profile, strike on their own unless a touch aim points elsewhere; Saulo has no basic attack. */
+    private get autonomous() {
+        const c = this.aim?.command
+        return !!c && this.unit.name !== "saulo" && heroRange(this.unit.baseAttackRange) === "melee" && ((!c.aimX && !c.aimY) || c.aimSource === "mouse")
+    }
+    /** Automatic choices never reach past the basic attack range, even for longer abilities, and yield to an enemy the aim already picked. */
+    private automatic(t: Creature) {
+        if (!this.aim || !this.autonomous || !autoReachable(t, this.aim)) return false
+        const manual = selectTarget(this.unit.getEnemyTeam().getChildren(), this.aim)
+        return !manual || manual === t
     }
     clearInput() {
         this.aim = undefined
@@ -156,7 +168,7 @@ export class AdventureController extends AdventureCombat {
     protected override eligible(target: Creature) {
         if (this.unit.name === 'freud' && this.aim && adjacent(this.unit, target))
             return inside(target, this.aim.view) && reachable(this.unit, target, this.unit.calculateAttackRange(), this.walls, this.aim.personalSight)
-        return !!this.aim && Number.isFinite(score(target, this.aim))
+        return (!!this.aim && Number.isFinite(score(target, this.aim))) || this.automatic(target)
     }
     override decide() {
         const u = this.unit
@@ -176,11 +188,14 @@ export class AdventureController extends AdventureCombat {
         if(u.casting && u.name==='yue')return
         const enemies=u.getEnemyTeam().getChildren()
         const threat=u.name==='freud'?enemies.find(t=>adjacent(u,t)&&this.eligible(t)):undefined
-        u.target = threat ?? selectTarget(enemies, this.aim, u.target)
+        const manual = threat ? undefined : selectTarget(enemies, this.aim, u.target)
+        const auto = threat || manual || !this.autonomous ? undefined : nearestTarget(enemies, this.aim, u.target)
+        u.target = threat ?? manual ?? auto
         if (u.frozen || u.casting) return
         const aiming = aimX || aimY
-        if (aiming || u.moving || threat) {
-            const facing = facingFromAngle(threat && !u.attacking ? Math.atan2(threat.y-u.y,threat.x-u.x) : aiming ? Math.atan2(aimY, aimX) : Math.atan2(v.y, v.x))
+        const facingTarget = auto ?? (threat && !u.attacking ? threat : undefined)
+        if (aiming || u.moving || threat || auto) {
+            const facing = facingFromAngle(facingTarget ? Math.atan2(facingTarget.y-u.y,facingTarget.x-u.x) : aiming ? Math.atan2(aimY, aimX) : Math.atan2(v.y, v.x))
             if (facing !== u.facing) {
                 u.facing = facing
                 u.faceCurrentDirection()
