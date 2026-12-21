@@ -2,9 +2,18 @@
 
 `ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. Rei Esqueleto, Guardião Glacial e Ent Ancestral usam ataques básicos corpo a corpo e alternam com o padrão do tema.
 
-`MonsterRegistry.towerDefinitions()` exclui o conjunto `adventureOnly`. O Criomante permanece compartilhado: `AdventureEnemy` substitui a conjuração na Aventura e mantém os disparos básicos de `IceShard`. O cooldown e a geometria pendente dos especiais são reconstruídos pelo relógio do andar.
+O Criomante permanece compartilhado: `AdventureEnemy` substitui a conjuração na Aventura e mantém os disparos básicos de `IceShard`. O cooldown e a geometria pendente dos especiais são reconstruídos pelo relógio do andar.
 
-`SkeletonKing` é exclusivo da [Aventura](game-adventure-expedition.md). A Torre usa `towerDefinitions()` ou `normalDefinitions()`; o registro completo também inclui monstros exclusivos.
+## Espécies das masmorras na Torre
+
+O `MonsterRegistry` separa os papéis: `normalDefinitions()` (catálogo legado da Torre), `encounterDefinitions()` (legado mais Elemental de Gelo, Lobo e Aranha da Floresta), `bossDefinitions()` (os comuns mais Rei Esqueleto, Guardião Glacial e Ent Ancestral), `towerDefinitions()` (pré-carga) e `definitions()` (catálogo completo da Aventura). `encounterCatalog(versão)` devolve as listas de um catálogo versionado; o legado (`LEGACY_ENCOUNTER_CATALOG`) reproduz exatamente o sorteio anterior. Os chefes das masmorras só aparecem em andares de chefe; os comuns também podem ser promovidos por `makeBoss`. CR, escala e itens seguem o fluxo normal; os três chefes declaram `Monster.maxScale`, aplicado do mesmo jeito no planejamento (`MonsterDefinition.maxScale`) e na instância.
+
+As seis classes estendem `DungeonMonster`/`DungeonBoss` (o Rei Esqueleto replica os mesmos overrides sobre `Skeleton`, sem herdar o Slam). Com um controlador da Aventura (`control`) nada muda; na Torre `canStartAbility()` planeja o golpe antes de qualquer gasto de mana (sem alvo válido a barra cheia espera) e `castAbility()` anuncia o aviso em `TowerMonsterAbility` (`src/game/systems/MonsterAttacks/`). Durante o aviso o monstro fica parado; no fim, o impacto resolve a geometria anunciada pela posição real das vítimas, uma vez por vítima. Congelamento, morte, destruição, fim de rodada e encerramento da cena cancelam o aviso sem devolver mana e sem impacto atrasado.
+
+- Ruptura: círculo ao redor do Elemental, dano de frio e congelamento por `bind`.
+- Bote: faixa até o inimigo válido mais distante (desempate por id), fixada no anúncio; o salto vai por `teleportTo` a uma chegada livre, revalidada no impacto, e não acontece se o Lobo estiver enraizado ou sem chegada válida.
+- Teia: círculo na posição do alvo no anúncio, dano e teia por `bind`.
+- Chefes: `TowerBossPattern` executa os quatro golpes do padrão original em ordem, um por barra de mana, recomeçando a cada rodada; golpes impossíveis de posicionar são pulados antes do gasto. `TowerStrikePlacement` adapta cones, círculos direcionados, faixas paralelas/radiais e investidas ao tabuleiro real; `TowerMonsterBalance` guarda a mana efetiva, os avisos e a parcela do fator de dano da Torre, sem alterar a Aventura. O tema visual (`fx-boss-*`) vem da espécie.
 
 ## Congelamento
 

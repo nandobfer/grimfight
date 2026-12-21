@@ -20,6 +20,8 @@ vi.mock("../../src/game/creature/character/Character", async () => {
         health = 100
         moveLocked = false
         frozen = false
+        rooted = false
+        get movementSpeed() { return this.rooted ? 0 : this.speed }
         facing = "right"
         depth = 1
         target?: Creature
