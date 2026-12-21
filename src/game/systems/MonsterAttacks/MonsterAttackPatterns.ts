@@ -1,0 +1,156 @@
+import type { Point, Strike } from "./StrikeGeometry"
+
+/**
+ * Boss strikes shared by the Adventure and the Infinite Tower. Each strike declares its own
+ * geometry (shape, centers, layout, charge, control); controllers never decide it by the
+ * strike's position in the pattern.
+ */
+export type BossAttack = {
+    name: string
+    radius: number
+    duration: number
+    approach?: number
+    animation: "attacking1" | "attacking2" | "casting"
+    basic: boolean
+    attribute: "attackDamage" | "abilityPower"
+    factor: number
+    limit?: (floor: number) => number
+} & (
+    | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean; control?: boolean }
+    | { shape: "cone" }
+    | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; layout?: "grid" | "fan"; wide?: boolean }
+)
+
+export type BossPattern = readonly [BossAttack, ...BossAttack[]]
+
+export const royalStrikes = [
+    { name: "Golpe real", shape: "circles", centers: "origin", radius: 97, duration: 680, approach: 92, animation: "attacking1",
+        basic: true, attribute: "attackDamage", factor: 4.8 },
+    { name: "Decreto do Rei", shape: "cone", radius: 191, duration: 880, approach: 156, animation: "attacking2",
+        basic: false, attribute: "abilityPower", factor: 4 },
+    { name: "Sepultura profana", shape: "circles", centers: "targets", spikes: true, radius: 68, duration: 1200, animation: "casting",
+        basic: false, attribute: "abilityPower", factor: 4.8 },
+    { name: "Execução real", shape: "strip", length: 396, arenaLimit: 218, charge: true, radius: 47, duration: 760, animation: "attacking1",
+        basic: false, attribute: "abilityPower", factor: 4.4 },
+] as const satisfies readonly BossAttack[]
+
+function sanctuaryPattern(ice: boolean): BossPattern {
+    const spell = {
+        basic: false,
+        attribute: "abilityPower",
+        animation: "casting",
+    } as const
+    return [
+        {
+            name: ice ? "Martelo Glacial" : "Esmagamento",
+            basic: true,
+            shape: "cone",
+            factor: 4.2,
+            attribute: "attackDamage",
+            approach: 110,
+            radius: 160,
+            duration: 840,
+            animation: "attacking1",
+        },
+        {
+            ...spell,
+            name: ice ? "Galerias de Gelo" : "Raízes Rastejantes",
+            shape: "strip",
+            length: 480,
+            arenaLimit: 246,
+            charge: false,
+            layout: ice ? "grid" : "fan",
+            radius: 34,
+            duration: 1080,
+            factor: 3.3,
+        },
+        {
+            ...spell,
+            name: ice ? "Prisão Cristalina" : "Emaranhado",
+            shape: "circles",
+            centers: "targets",
+            control: true,
+            radius: 59,
+            duration: 1280,
+            factor: 3.1,
+        },
+        {
+            ...spell,
+            name: ice ? "Sentença Invernal" : "Ira da Floresta",
+            shape: "strip",
+            length: 480,
+            arenaLimit: 246,
+            charge: false,
+            layout: ice ? "grid" : "fan",
+            wide: true,
+            radius: 40,
+            duration: 1240,
+            factor: 4,
+            animation: "attacking2",
+        },
+    ]
+}
+
+export const glacialStrikes = sanctuaryPattern(true)
+export const ancientStrikes = sanctuaryPattern(false)
+
+/** Boss species whose pattern comes from the dungeons, with the theme that owns its effect atlas. */
+export const BOSS_SPECIES = {
+    skeleton_king: { pattern: royalStrikes as BossPattern, theme: "dark-dungeon" },
+    glacial_guardian: { pattern: glacialStrikes, theme: "frozen-cathedral" },
+    ancient_ent: { pattern: ancientStrikes, theme: "forgotten-forest" },
+} as const satisfies Record<string, { pattern: BossPattern; theme: string }>
+
+export type BossSpecies = keyof typeof BOSS_SPECIES
+export const isBossSpecies = (name: string): name is BossSpecies => Object.prototype.hasOwnProperty.call(BOSS_SPECIES, name)
+
+/** Geometry of the parallel/radial lanes of a strip pattern with a layout, around the given lengths. */
+export interface LaneSpan {
+    /** Half extent of the grid (the lanes run 2 × span). */
+    span: number
+    /** Distance between parallel lanes. */
+    spacing: number
+    /** Offset of the extra rage lane. */
+    rageOffset: number
+    /** Length of each radial lane. */
+    reach: number
+}
+
+export const SANCTUARY_LANES: LaneSpan = { span: 252, spacing: 160, rageOffset: 80, reach: 290 }
+
+// Immutable world segments: the guest, navigator and damage resolver use the same union.
+export function lanes(s: Strike, center: Point, ice: boolean, rage: boolean, cycle: number, last = false, size: LaneSpan = SANCTUARY_LANES) {
+    const lines: Strike[] = []
+    const add = (o: Point, angle: number, length: number) => {
+        const end = {
+            x: o.x + Math.cos(angle) * length,
+            y: o.y + Math.sin(angle) * length,
+        }
+        lines.push({ ...s, angle, length, origin: o, points: [end] })
+    }
+    if (ice) {
+        const vertical = last !== !!(cycle % 2)
+        for (const d of [-size.spacing, 0, size.spacing])
+            add(
+                {
+                    x: center.x + (vertical ? d : -size.span),
+                    y: center.y + (vertical ? -size.span : d),
+                },
+                vertical ? Math.PI / 2 : 0,
+                size.span * 2,
+            )
+        if (rage)
+            add(
+                {
+                    x: center.x + (vertical ? -size.span : size.rageOffset),
+                    y: center.y + (vertical ? size.rageOffset : -size.span),
+                },
+                vertical ? 0 : Math.PI / 2,
+                size.span * 2,
+            )
+    } else {
+        const n = last ? (rage ? 6 : 4) : rage ? 3 : 2
+        for (let i = 0; i < n; i++) add(s.origin, s.angle + (last ? (i * 2 * Math.PI) / n : (i - Math.floor(n / 2)) * 0.85), size.reach)
+    }
+    return lines
+}

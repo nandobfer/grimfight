@@ -2,6 +2,8 @@
 
 `WoodlandBind` registra teia ou raiz no ledger de condições do alvo. Teia reduz a velocidade e raiz bloqueia o deslocamento. O congelamento usa `Freeze`. A autoridade impede reaplicação durante a janela de recuperação e restaura a duração restante em `AdventurePendingCombat`. O fim da condição limpa seu efeito visual.
 
+Na Torre, `Creature.movementSpeed` aplica a teia (fração de `WEB_SPEED_FACTOR`) e a raiz (zero) à perseguição direta, ao desvio de obstáculos e à corrida do Saulo; o enraizado continua atacando no alcance e conjurando. Habilidades com deslocamento próprio dos monstros das masmorras (Bote, Execução real) não se movem com raiz. `Game.resetFloor` zera a janela de recuperação (`recoverUntil`) para que uma rodada não proteja a seguinte.
+
 ## Features
 
 ### Lifecycle And Cleanup

@@ -1,6 +1,6 @@
 import type { Creature } from "../../creature/Creature"
 import type { Strike } from "./Expedition/AdventureStrike"
-import { hit } from "./Expedition/AdventureStrike"
+import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
 import { bind } from "../../objects/StatusEffect/WoodlandBind"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import { RNG } from "../../tools/RNG"
@@ -50,11 +50,12 @@ export class AdventureEnemy extends AdventureCombat {
             if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return true
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
-            for (const t of this.party ?? [hero]) {
-                if (!t.active || t.health <= 0 || t.isInvulnerable || !hit(s, t) || !this.clearLine(u, t)) continue
-                t.takeDamage(u.attackDamage * 1.3, u, ice || u.name === "skeleton_cryomancer" ? "cold" : "normal", false, true, s.name)
-                if (!wolf) bind(u, t)
-            }
+            applyStrikeImpact(u, s, this.party ?? [hero], {
+                type: ice || u.name === "skeleton_cryomancer" ? "cold" : "normal",
+                accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
+                roll: () => ({ value: u.attackDamage * 1.3, crit: false }),
+                afterHit: wolf ? undefined : (t) => bind(u, t),
+            })
             return true
         }
         if (
