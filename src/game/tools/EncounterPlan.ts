@@ -11,10 +11,22 @@ export { ENCOUNTER_BOSS_FLOOR_INTERVAL, isBossFloor } from "./BossFloor"
 export interface EncounterMonsterDefinition {
     readonly name: string
     readonly challengeRating: number
+    /** Scale cap the live monster applies (`Monster.maxScale`). */
+    readonly maxScale?: number
     stats(): CreatureProfile
 }
 
 export { ENCOUNTER_MAX_MONSTERS }
+
+/** One list for every floor, or separate candidates for ordinary and boss floors. */
+export type EncounterCandidates =
+    | readonly EncounterMonsterDefinition[]
+    | { readonly normal: readonly EncounterMonsterDefinition[]; readonly boss: readonly EncounterMonsterDefinition[] }
+
+function candidatesOf(candidates: EncounterCandidates, boss: boolean): readonly EncounterMonsterDefinition[] {
+    if ("normal" in candidates && !Array.isArray(candidates)) return boss ? candidates.boss : candidates.normal
+    return candidates as readonly EncounterMonsterDefinition[]
+}
 export const ENCOUNTER_MIN_GROUP = 2
 export const ENCOUNTER_CR_TOLERANCE = 0.35
 
@@ -70,7 +82,7 @@ function scaleDraftToCR(draft: Draft, targetCR: number): void {
     const mult = Math.max(1, targetCR / base)
     scaleMonsterStats(draft.stats, mult)
     draft.challengeRating = crOf(draft.stats)
-    draft.baseScale = scaledMonsterBaseScale(draft.baseScale, mult / 2)
+    draft.baseScale = scaledMonsterBaseScale(draft.baseScale, mult / 2, draft.definition.maxScale)
     draft.scaleSteps.push(mult)
 }
 
@@ -96,7 +108,7 @@ function pickBoss(rng: RNG, definitions: readonly EncounterMonsterDefinition[], 
         scaleSteps: [],
         bossTargetCR: targetCR,
         challengeRating: crOf(stats),
-        baseScale: scaledMonsterBaseScale(stats.baseScale, mult),
+        baseScale: scaledMonsterBaseScale(stats.baseScale, mult, definition.maxScale),
     }
 }
 
@@ -105,12 +117,13 @@ function pickBoss(rng: RNG, definitions: readonly EncounterMonsterDefinition[], 
  * scaling or discarding. `rng` is consumed in the same order as the live encounter, so the
  * caller can keep using it (item rolls) after instantiating the plan.
  */
-export function planEncounter(floor: number, rng: RNG, definitions: readonly EncounterMonsterDefinition[], hardMax = ENCOUNTER_MAX_MONSTERS, reserveAtCap = true): EncounterPlan {
+export function planEncounter(floor: number, rng: RNG, candidates: EncounterCandidates, hardMax = ENCOUNTER_MAX_MONSTERS, reserveAtCap = true): EncounterPlan {
     const targetCR = encounterTargetCR(floor)
 
     if (isBossFloor(floor)) {
-        return { isBoss: true, targetCR, monsters: [pickBoss(rng, definitions, targetCR)] }
+        return { isBoss: true, targetCR, monsters: [pickBoss(rng, candidatesOf(candidates, true), targetCR)] }
     }
+    const definitions = candidatesOf(candidates, false)
 
     const pool = definitions.map((definition) => ({ definition, cr: definition.challengeRating })).sort((a, b) => a.cr - b.cr)
     const minCR = pool[0]?.cr ?? 1

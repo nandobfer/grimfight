@@ -14,6 +14,8 @@ export interface EncounterReplay {
     limit: number
     random: string
     demo?: boolean
+    /** Monster catalog of the replayed floor (a legacy floor keeps its catalog on the round trip). */
+    catalog?: number
 }
 
 function captureChoices(game: Game) {

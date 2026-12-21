@@ -71,6 +71,8 @@ import { RunProgression, RunProgressionHost, STARTING_PLAYER_GOLD, STARTING_PLAY
 import type { ItemChoiceSource, PendingItemChoices } from "../systems/Run/RunProgression"
 import { RoundFlow, RoundFlowHost } from "../systems/Run/RoundFlow"
 import { RunCatalog, SavedAugment, sanitizeCharacterDtos, sanitizeProgress } from "../systems/Run/RunSaveSchema"
+import { restoreEncounter, type EncounterCatalogCheck, type EncounterRestore, type SavedEncounter } from "../systems/Run/RunEncounter"
+import { ENCOUNTER_CATALOG, ENCOUNTER_CATALOGS, LEGACY_ENCOUNTER_CATALOG, MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
 import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
 
@@ -100,6 +102,8 @@ export interface GameProgressDto {
     /** Identity of the run, so its record is kept once. */
     runId?: string
     configuration: RunConfiguration
+    /** Enemies of the floor in progress (missing on saves written before it existed). */
+    encounter?: SavedEncounter
 }
 
 export const starting_player_lives = STARTING_PLAYER_LIVES
@@ -114,6 +118,13 @@ const registryCatalog: RunCatalog = {
     hasTrait: (name) => TraitsRegistry.names().includes(name),
     hasAugment: (name) => AugmentsRegistry.has(name),
     hasCharacter: (name) => CharacterRegistry.has(name),
+}
+
+const encounterCatalogCheck: EncounterCatalogCheck = {
+    hasMonster: (name) => MonsterRegistry.names().includes(name),
+    hasItem: (key) => ItemRegistry.has(key),
+    hasTrait: (name) => TraitsRegistry.names().includes(name),
+    hasCatalog: (version) => (ENCOUNTER_CATALOGS as readonly number[]).includes(version),
 }
 
 export class Game extends Scene {
@@ -148,6 +159,10 @@ export class Game extends Scene {
         return this.arenaDebug.active || original.theme !== this.appearance.theme || original.seed !== this.appearance.seed
     }
     encounterReplay?:EncounterReplay
+    /** Enemies of the floor in progress, saved with the progress. */
+    currentEncounter?: SavedEncounter
+    /** What the loaded save said about the encounter of its floor, until that floor is built. */
+    private pendingEncounter?: EncounterRestore & { floor: number }
     applyArenaTheme(appearance: ArenaAppearance) {
         this.arenaDebug.assertReady(this)
         const previous=resolveTheme(this.arenaDebug.appearance)
@@ -996,9 +1011,18 @@ export class Game extends Scene {
     }
 
     buildFloor(replay?:EncounterReplay) {
+        // A loaded save names the encounter of its own floor only; any later build draws anew.
+        const pending = this.pendingEncounter?.floor === this.floor ? this.pendingEncounter : undefined
+        this.pendingEncounter = undefined
+        const catalog = replay ? replay.catalog ?? ENCOUNTER_CATALOG : pending?.catalog ?? ENCOUNTER_CATALOG
         if(replay) Phaser.Math.RND.state(replay.random)
-        this.encounterReplay=replay ?? (this.arena ? {seed:1337,limit:this.arena.definition.capacity.enemies,random:Phaser.Math.RND.state()}:undefined)
-        const { monsters } = generateEncounter(this, this.floor,replay?.seed,this.encounterReplay?.limit,replay?.demo)
+        this.encounterReplay=replay ?? (this.arena ? {seed:1337,limit:this.arena.definition.capacity.enemies,random:Phaser.Math.RND.state(),catalog}:undefined)
+        // A replay restores the RNG and rolls the same items again, keeping every later draw.
+        const { monsters, record } = generateEncounter(this, this.floor,replay?.seed,this.encounterReplay?.limit,replay?.demo,{catalog,saved:replay?undefined:pending?.encounter})
+        if (!replay) {
+            this.currentEncounter = record
+            this.saveProgress()
+        }
 
         // add to group; positions come from enemyTeam.reset() honoring preferredPosition
         for (const m of monsters) {
@@ -1133,6 +1157,8 @@ export class Game extends Scene {
     resetFloor() {
         this.changeState("idle") // wait for player to start
         this.disposeRoundResources()
+        // A bind recovery window belongs to the round that applied it.
+        for (const creature of this.roundCreatures()) creature.recoverUntil = 0
         this.enemyTeam.reset()
         this.playerTeam.reset()
         this.roundFlow.reset()
@@ -1194,6 +1220,8 @@ export class Game extends Scene {
     resetProgress() {
         this.runPersistence.batch(() => {
             this.roundFlow.reset()
+            this.currentEncounter = undefined
+            this.pendingEncounter = undefined
             this.runProgression.startNewRun()
             // Flights from the previous run must not survive the reset.
             this.inventoryBag?.cancelFlights()
@@ -1334,6 +1362,7 @@ export class Game extends Scene {
             pendingItemChoices: this.runProgression.pendingItemChoices,
             runId: this.runProgression.runId,
         }
+        if (this.currentEncounter?.floor === this.floor) progress.encounter = this.currentEncounter
         progress.record = this.getCurrentRecord(progress, characters)
         return progress
     }
@@ -1362,6 +1391,11 @@ export class Game extends Scene {
 
         this.runProgression.restore(progress)
         this.currentRecord = progress.record || this.getCurrentRecord(progress as unknown as GameProgressDto)
+
+        const rawEncounter = typeof saved.value === "object" && saved.value !== null ? (saved.value as { encounter?: unknown }).encounter : undefined
+        const encounter = restoreEncounter(rawEncounter, progress.floor, LEGACY_ENCOUNTER_CATALOG, encounterCatalogCheck)
+        this.pendingEncounter = { floor: progress.floor, ...encounter }
+        repaired ||= encounter.changed
 
         for (const key of progress.availableItems) {
             try {

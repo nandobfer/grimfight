@@ -1,0 +1,129 @@
+import { clampBodyInsideArena, type ArenaBounds, type BodyExtents } from "../Movement/ArenaBounds"
+import { lanes, type BossAttack } from "./MonsterAttackPatterns"
+import type { Point, Strike } from "./StrikeGeometry"
+import { TOWER_RANGE_UNIT, towerBossBalance, towerStrikeWarning } from "./TowerMonsterBalance"
+
+/**
+ * Board geometry of the Tower abilities (Phaser-free): where a strike lands, how far a charge
+ * runs and where a leap may end. Everything is decided from the arena walls and the positions
+ * at the announcement; the resolver later reads only the returned strike.
+ */
+
+export interface PlacementWorld {
+    bounds?: ArenaBounds
+    /** Feet of every other creature that blocks a landing. */
+    occupied: readonly Point[]
+    /** Minimum distance between the landing feet and any occupied point. */
+    spacing: number
+}
+
+const inside = (p: Point, extents: BodyExtents, bounds?: ArenaBounds) => {
+    if (!bounds) return true
+    const clamped = clampBodyInsideArena(p.x, p.y, extents, bounds)
+    return Math.abs(clamped.x - p.x) < 1e-6 && Math.abs(clamped.y - p.y) < 1e-6
+}
+
+/** Whether a body standing on `p` fits the walls and keeps its distance from the others. */
+export function isFreeLanding(p: Point, extents: BodyExtents, world: PlacementWorld): boolean {
+    return inside(p, extents, world.bounds) && world.occupied.every((o) => Math.hypot(o.x - p.x, o.y - p.y) >= world.spacing - 1e-6)
+}
+
+/**
+ * The free landing next to `goal` closest to the approach side (`from`), trying the contact point
+ * first and then a ring around the goal in a fixed order. Undefined when nothing is free.
+ */
+export function freeLanding(goal: Point, from: Point, extents: BodyExtents, world: PlacementWorld): Point | undefined {
+    const approach = Math.atan2(from.y - goal.y, from.x - goal.x)
+    const candidates: Point[] = []
+    for (const ring of [1, 1.5]) {
+        for (let k = 0; k < 8; k++) {
+            const turn = k === 0 ? 0 : (Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI) / 4
+            const angle = approach + turn
+            const d = world.spacing * ring
+            const raw = { x: goal.x + Math.cos(angle) * d, y: goal.y + Math.sin(angle) * d }
+            candidates.push(world.bounds ? clampBodyInsideArena(raw.x, raw.y, extents, world.bounds) : raw)
+        }
+    }
+    return candidates.find((p) => isFreeLanding(p, extents, world))
+}
+
+/** Farthest candidate, ties broken by id so the choice never depends on group order. */
+export function farthest<T extends Point & { id: string }>(from: Point, candidates: readonly T[]): T | undefined {
+    let best: T | undefined
+    let bestDistance = -Infinity
+    for (const c of candidates) {
+        const d = Math.hypot(c.x - from.x, c.y - from.y)
+        if (d > bestDistance + 1e-6 || (Math.abs(d - bestDistance) <= 1e-6 && best && c.id < best.id)) {
+            best = c
+            bestDistance = d
+        }
+    }
+    return best
+}
+
+export interface StrikeCaster extends Point {
+    extents: BodyExtents
+}
+
+const unit = (n: number) => n * TOWER_RANGE_UNIT
+
+/** Lane sizes fitted to the arena: the parallel lanes always leave free corridors between them. */
+export function towerLaneSpan(bounds: ArenaBounds | undefined, caster: Point) {
+    const width = bounds ? bounds.right - bounds.left : unit(6)
+    const height = bounds ? bounds.bottom - bounds.top : unit(6)
+    const center = bounds ? { x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2 } : { x: caster.x, y: caster.y }
+    const spacing = Math.min(width, height) / 3
+    return {
+        center,
+        span: { span: Math.max(width, height) / 2, spacing, rageOffset: spacing / 2, reach: unit(towerBossBalance.chargeReach) },
+        maxRadius: (spacing * (1 - towerBossBalance.laneGap)) / 2,
+    }
+}
+
+/**
+ * The Tower version of a boss strike, aimed from the caster at the ordered targets (nearest
+ * first). Reach, radius and number of centers are fitted to the board; the shape and the flags
+ * come from the strike itself. Undefined when the strike cannot be placed (a charge against a wall).
+ */
+export function buildTowerStrike(
+    attack: BossAttack,
+    kind: number,
+    caster: StrikeCaster,
+    targets: readonly Point[],
+    bounds: ArenaBounds | undefined,
+    cycle: number,
+): Strike | undefined {
+    const first = targets[0]
+    if (!first) return undefined
+    const origin = { x: caster.x, y: caster.y }
+    const angle = Math.atan2(first.y - origin.y, first.x - origin.x)
+    const duration = towerStrikeWarning(attack)
+    const base = { kind, name: attack.name, shape: attack.shape, origin, angle, duration, remaining: duration }
+    if (attack.shape === "cone") return { ...base, points: [origin], length: 0, radius: Math.min(attack.radius, unit(towerBossBalance.coneReach)) }
+    if (attack.shape === "circles") {
+        const spikes = !!attack.spikes
+        if (attack.centers === "origin")
+            return { ...base, spikes, points: [origin], length: 0, radius: Math.min(attack.radius, unit(towerBossBalance.coneReach)) }
+        const points = targets.slice(0, towerBossBalance.targetedCircles).map(({ x, y }) => ({ x, y }))
+        return { ...base, spikes, points, length: 0, radius: Math.min(attack.radius, unit(towerBossBalance.targetedRadius)) }
+    }
+    if (attack.layout) {
+        const fit = towerLaneSpan(bounds, origin)
+        const radius = Math.min(attack.radius, fit.maxRadius)
+        const strike: Strike = { ...base, points: [origin], length: 0, radius }
+        strike.lanes = lanes(strike, fit.center, attack.layout === "grid", false, cycle, !!attack.wide, fit.span)
+        return strike
+    }
+    // A charge runs toward the target and stops where the body would leave the arena.
+    const reach = Math.min(attack.length, unit(towerBossBalance.chargeReach))
+    let length = 0
+    while (length < reach) {
+        const next = Math.min(length + 4, reach)
+        const p = { x: origin.x + next * Math.cos(angle), y: origin.y + next * Math.sin(angle) }
+        if (!inside(p, caster.extents, bounds)) break
+        length = next
+    }
+    if (length <= 0) return undefined
+    const end = { x: origin.x + length * Math.cos(angle), y: origin.y + length * Math.sin(angle) }
+    return { ...base, points: [end], length, radius: attack.radius }
+}

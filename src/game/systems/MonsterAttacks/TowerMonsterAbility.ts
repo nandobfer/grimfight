@@ -1,0 +1,285 @@
+import { facingFromAngle } from "../../creature/components/CreatureFacing"
+import type { Creature } from "../../creature/Creature"
+import { bind } from "../../objects/StatusEffect/WoodlandBind"
+import type { DamageType } from "../../ui/DamageNumbers"
+import { Lifetime } from "../../tools/Lifetime"
+import { combatDelta } from "../CombatClock"
+import { bodyExtentsOf, type ArenaBounds } from "../Movement/ArenaBounds"
+import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
+import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
+import type { Strike } from "./StrikeGeometry"
+import { nearestTargets, strikeVictims } from "./StrikeResolver"
+import { TOWER_RANGE_UNIT, towerCommonAbilities, towerStrikeFactor, type CommonAbilityName } from "./TowerMonsterBalance"
+import { buildTowerStrike, farthest, freeLanding, isFreeLanding, type PlacementWorld } from "./TowerStrikePlacement"
+
+export type StrikeAnimation = BossAttack["animation"]
+
+/** An announced Tower ability: its warning, its animation and what happens on impact. */
+export interface TowerCast {
+    readonly strike: Strike
+    readonly animation: StrikeAnimation
+    /** Runs once, at the end of the warning, only if the execution is still valid. */
+    readonly impact: (strike: Strike) => void
+}
+
+const WARNING_DEPTH = 11600
+
+/**
+ * Runs one announced ability of a dungeon species in the Infinite Tower, from the mana cast to
+ * the impact. While the warning lasts the caster neither moves nor attacks. Freezing, death,
+ * destruction, the end of the round and the scene shutdown cancel the pending impact: the spent
+ * mana is not refunded, nothing already resolved repeats and no movement starts on the way out.
+ */
+export class TowerMonsterAbility {
+    private pending?: { cast: TowerCast; remaining: number; life: Lifetime; graphics?: Phaser.GameObjects.Graphics }
+    private effects?: BossStrikeEffects
+    private sequence = 0
+
+    constructor(
+        private readonly owner: Creature,
+        private readonly theme?: BossVisualTheme,
+    ) {}
+
+    /** Whether a warning is pending. */
+    get active() {
+        return !!this.pending
+    }
+
+    get pendingStrike(): Strike | undefined {
+        return this.pending?.cast.strike
+    }
+
+    start(cast: TowerCast) {
+        this.cancel()
+        const owner = this.owner
+        const scene = owner.scene
+        const life = new Lifetime()
+        const pending: NonNullable<TowerMonsterAbility["pending"]> = { cast, remaining: cast.strike.duration, life }
+        this.pending = pending
+        this.sequence++
+        // Invalidate before releasing: a release that re-enters never reaches the impact.
+        const stop = () => {
+            if (this.pending === pending) this.pending = undefined
+            life.dispose()
+        }
+        life.bindTo(owner, ["frozen", "died", "destroy"]).bindTo(scene.events, ["gamestate", "shutdown"])
+        life.add(() => {
+            if (this.pending === pending) this.pending = undefined
+        })
+        owner.casting = true
+        life.add(() => {
+            owner.casting = false
+        })
+        const release = scene.onRoundDispose?.(stop)
+        if (release) life.add(release)
+        const graphics = scene.add?.graphics?.()
+        if (graphics) {
+            pending.graphics = graphics
+            graphics.setDepth?.(WARNING_DEPTH)
+            life.add(() => graphics.destroy())
+        }
+        const { strike } = cast
+        owner.stopMoving()
+        owner.facing = facingFromAngle(strike.angle)
+        const key = owner.animator.keyFor(cast.animation)
+        if (owner.getAnimation(key)) owner.play({ key, duration: strike.duration, repeat: 0 })
+        this.draw(0)
+    }
+
+    /** Advances the warning by the combat time of this frame (`Monster.update`). */
+    tick(rawDelta: number) {
+        const owner = this.owner
+        const delta = combatDelta(owner.scene, rawDelta)
+        if (owner.scene.state !== "fighting") {
+            this.cancel()
+            this.effects?.clear()
+            return
+        }
+        const pending = this.pending
+        if (pending) {
+            pending.remaining -= delta
+            if (pending.remaining > 0) return this.draw(delta)
+            this.pending = undefined
+            pending.life.dispose()
+            if (!owner.active || owner.health <= 0 || owner.frozen) return
+            const strike = { ...pending.cast.strike, remaining: 0 }
+            owner.idle()
+            pending.cast.impact(strike)
+            this.effects?.resolve(strike, this.sequence)
+            return
+        }
+        if (this.effects?.presenting) this.effects.tick(delta, undefined, this.sequence)
+    }
+
+    private draw(delta: number) {
+        const pending = this.pending
+        if (!pending) return
+        const strike = { ...pending.cast.strike, remaining: Math.max(0, pending.remaining) }
+        if (pending.graphics) {
+            pending.graphics.clear()
+            drawStrike(pending.graphics, strike)
+        }
+        if (this.theme) {
+            this.effects ??= new BossStrikeEffects(this.owner.scene, this.theme)
+            this.effects.tick(delta, strike, this.sequence)
+        }
+    }
+
+    /** Only cleanup: never moves the caster and never resolves the pending impact. */
+    cancel() {
+        const pending = this.pending
+        if (!pending) return
+        this.pending = undefined
+        pending.life.dispose()
+        this.effects?.clear()
+    }
+
+    destroy() {
+        this.cancel()
+        this.effects?.destroy()
+        this.effects = undefined
+    }
+}
+
+// ---- shared helpers -------------------------------------------------------------------------
+
+function arenaOf(owner: Creature): ArenaBounds | undefined {
+    const bounds = owner.scene.arenaBounds
+    return bounds && Number.isFinite(bounds.left) ? bounds : undefined
+}
+
+function enemiesOf(owner: Creature): Creature[] {
+    return owner.getEnemyTeam().getChildren(true, true) as Creature[]
+}
+
+function landingWorld(owner: Creature): PlacementWorld {
+    const occupied: { x: number; y: number }[] = []
+    for (const team of [owner.getEnemyTeam(), owner.team]) {
+        for (const unit of (team?.getChildren(true, true) ?? []) as Creature[]) if (unit !== owner && unit.active) occupied.push({ x: unit.x, y: unit.y })
+    }
+    return { bounds: arenaOf(owner), occupied, spacing: TOWER_RANGE_UNIT / 2 }
+}
+
+function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {
+    for (const target of strikeVictims(strike, enemiesOf(owner))) {
+        if (!owner.active || owner.health <= 0) return
+        const damage = owner.calculateDamage(raw)
+        target.takeDamage(damage.value, owner, type, damage.crit, true, strike.name, origin)
+        if (after && target.active && target.health > 0) after(target)
+    }
+}
+
+// ---- common species -------------------------------------------------------------------------
+
+/** Ruptura, Bote and Teia: the Tower version of the dungeon commons' abilities. */
+export function prepareCommonCast(owner: Creature, species: CommonAbilityName): TowerCast | undefined {
+    const balance = towerCommonAbilities[species]
+    const enemies = enemiesOf(owner)
+    const raw = owner.attackDamage * balance.attackDamageRatio
+    const base = { kind: 0, name: owner.abilityName, duration: balance.warning, remaining: balance.warning, length: 0, radius: balance.radius }
+    if (species === "ice_elemental") {
+        const origin = { x: owner.x, y: owner.y }
+        const strike: Strike = { ...base, shape: "circles", origin, points: [origin], angle: 0 }
+        if (!nearestTargets(origin, enemies).some((t) => Math.hypot(t.x - origin.x, t.y - origin.y) <= balance.radius)) return undefined
+        return { strike, animation: "casting", impact: (s) => hitAll(owner, s, "cold", raw, (t) => bind(owner, t)) }
+    }
+    if (species === "forest_spider") {
+        const current = owner.target && nearestTargets(owner, [owner.target])[0]
+        const target = current ?? nearestTargets(owner, enemies)[0]
+        if (!target) return undefined
+        const center = { x: target.x, y: target.y }
+        const strike: Strike = { ...base, shape: "circles", origin: { x: owner.x, y: owner.y }, points: [center], angle: Math.atan2(center.y - owner.y, center.x - owner.x) }
+        return { strike, animation: "casting", impact: (s) => hitAll(owner, s, "normal", raw, (t) => bind(owner, t)) }
+    }
+    // Bote: leap at the farthest valid enemy, along a path fixed at the announcement.
+    const target = farthest(owner, nearestTargets(owner, enemies))
+    if (!target) return undefined
+    const extents = bodyExtentsOf(owner)
+    const landing = freeLanding(target, owner, extents, landingWorld(owner))
+    if (!landing) return undefined
+    const origin = { x: owner.x, y: owner.y }
+    const end = { x: target.x, y: target.y }
+    const length = Math.hypot(end.x - origin.x, end.y - origin.y)
+    const strike: Strike = { ...base, shape: "strip", origin, points: [end], angle: Math.atan2(end.y - origin.y, end.x - origin.x), length }
+    return {
+        strike,
+        animation: "attacking1",
+        impact: (s) => {
+            if (owner.rooted || !isFreeLanding(landing, bodyExtentsOf(owner), landingWorld(owner))) return
+            owner.teleportTo(landing.x, landing.y)
+            hitAll(owner, s, "normal", raw)
+        },
+    }
+}
+
+// ---- bosses ---------------------------------------------------------------------------------
+
+/**
+ * The dungeon pattern of a boss in the Tower: each full mana bar casts the next strike of the
+ * original pattern, in order, starting again from the first strike every round.
+ */
+export class TowerBossPattern {
+    private index = 0
+    private cycles = 0
+    private planned?: { cast: TowerCast; next: number }
+
+    constructor(
+        private readonly owner: Creature,
+        readonly pattern: BossPattern,
+    ) {}
+
+    /** Index of the strike the next cast tries first. */
+    get next() {
+        return this.index % this.pattern.length
+    }
+
+    reset() {
+        this.index = 0
+        this.cycles = 0
+        this.planned = undefined
+    }
+
+    /** Plans the next cast without spending anything; a strike that cannot be placed is skipped. */
+    prepare(): TowerCast | undefined {
+        const owner = this.owner
+        const targets = nearestTargets(owner, enemiesOf(owner))
+        this.planned = undefined
+        if (!targets.length) return undefined
+        for (let attempt = 0; attempt < this.pattern.length; attempt++) {
+            const kind = (this.index + attempt) % this.pattern.length
+            const attack = this.pattern[kind]
+            const cycle = Math.floor((this.index + attempt) / this.pattern.length)
+            const strike = buildTowerStrike(attack, kind, { x: owner.x, y: owner.y, extents: bodyExtentsOf(owner) }, targets, arenaOf(owner), cycle)
+            if (!strike) continue
+            const cast: TowerCast = { strike, animation: attack.animation, impact: (s) => this.resolve(attack, s) }
+            this.planned = { cast, next: this.index + attempt + 1 }
+            return cast
+        }
+        return undefined
+    }
+
+    /** Commits the planned cast (mana was spent): the pattern advances. */
+    take(): TowerCast | undefined {
+        const planned = this.planned
+        this.planned = undefined
+        if (!planned) return undefined
+        this.index = planned.next
+        this.cycles = Math.floor(this.index / this.pattern.length)
+        return planned.cast
+    }
+
+    get completedCycles() {
+        return this.cycles
+    }
+
+    private resolve(attack: BossAttack, strike: Strike) {
+        const owner = this.owner
+        if (attack.shape === "strip" && attack.charge && !owner.rooted) {
+            const end = strike.points[0]
+            if (isFreeLanding(end, bodyExtentsOf(owner), { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
+        }
+        const raw = owner[attack.attribute] * towerStrikeFactor(attack)
+        const control = attack.shape === "circles" && attack.control ? (t: Creature) => bind(owner, t) : undefined
+        hitAll(owner, strike, "normal", raw, control, attack.basic ? "basic-attack" : undefined)
+    }
+}
