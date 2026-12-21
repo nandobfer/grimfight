@@ -91,6 +91,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         local?(target:Creature):boolean
         decide(): void
         canCast(): boolean
+        /** Whether the unit may gain mana now (regeneration and contact); absent means always. */
+        canGainMana?(): boolean
         beginAttack(target: Creature): () => void
         clearLine(from: { x: number; y: number }, to: { x: number; y: number }): boolean
         wallContact(body: import('../systems/Adventure/AdventureFlight').FlightBody, victim?: Phaser.Physics.Arcade.Body): import("../systems/Adventure/AdventureFlight").WallContact | undefined
@@ -541,6 +543,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         if (this.frozen) return
         if (this.resourceType !== "mana") return
         if (this.manaLocked) return
+        if (this.control?.canGainMana?.() === false) return
 
         this.mana = Phaser.Math.Clamp(this.mana + manaGained, 0, this.maxMana)
         this.hud?.showResource(this.mana, this.maxMana)
@@ -558,6 +561,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         if (this.casting || this.frozen || this.manaLocked) return
         if (this.resourceType !== "mana") return
         if (this.mana === this.maxMana) return this.tryFullManaCast()
+        if (this.control?.canGainMana?.() === false) return
 
         this.gainMana(calculateResourceRegen(this.manaPerSecond, delta))
     }

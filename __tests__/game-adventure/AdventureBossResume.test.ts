@@ -14,6 +14,7 @@ import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { skeletonSummons } from "../../src/game/creature/monsters/MonsterRoster"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
+import type { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
 import type { SkeletonPyromancer } from "../../src/game/creature/monsters/SkeletonPyromancer"
 import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
 import type { Creature } from "../../src/game/creature/Creature"
@@ -386,29 +387,38 @@ describe("habilidade nativa do chefe", () => {
         Object.assign(summon, { scene: undefined })
         for (const p of pumpkins) expect(() => p.onExplode()).not.toThrow()
     })
-    it("a Nevasca anunciada pelo Criomante invocado volta com a mesma área, o tempo restante e um único impacto", () => {
-        const store = storage()
-        const plan = planFor("skeleton_necromancer")
-        const a = floor(plan, store)
+    /** The invocation builds mana by the normal regeneration until its Nevasca is announced. */
+    function summonedCryomancer(a: ReturnType<typeof floor>) {
         a.group.begin()
-        const summon = MonsterRegistry.create("skeleton_cryomancer", a.scene)
+        const summon = MonsterRegistry.create("skeleton_cryomancer", a.scene) as SkeletonCryomancer
         summon.master = a.king
         a.scene.enemyTeam.minions.add(summon)
         summon.reset()
         summon.teleportTo(center.x + 100, center.y)
         a.group.adopt(summon)
         summon.target = a.hero
+        const announce = () => {
+            for (let i = 0; i < 10_000 && !summon.blizzard.warning; i++) summon.regenMana(16)
+            return summon.blizzard.warning
+        }
+        return { summon, announce }
+    }
+    it("a Nevasca anunciada pelo Criomante invocado volta com a mesma área, o tempo restante e um único impacto", () => {
+        const store = storage()
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        const { summon, announce } = summonedCryomancer(a)
         const control = summon.control as AdventureBoss
-        control.decide()
+        expect(announce()).toBeDefined()
         const announced = structuredClone(control.warning!)
         expect(announced.name).toBe("Nevasca")
         a.scene.combatClock.advance(400)
-        control.decide()
+        summon.update(a.scene.combatClock.nowMs, 400)
         const remaining = control.warning!.remaining
         expect(remaining).toBeLessThan(announced.duration)
         a.snapshot.save()
         const saved = read(store)
-        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.minion!.species!.warning).toBeDefined()
+        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.actions.blizzard).toBeDefined()
 
         const b = floor(saved.boss!, store)
         // Every clip the resumed summon plays, in order: the idle pose first, then the cast again.
@@ -419,71 +429,62 @@ describe("habilidade nativa do chefe", () => {
             u.getAnimation = () => ({}) as never
         }
         b.snapshot.resume(saved.floor!, () => {})
+        b.snapshot.resumeActions(saved.floor!)
         const [back] = b.group.minions
         const resumed = back.control as AdventureBoss
         expect(clips.length).toBeGreaterThan(1)
-        expect(clips.at(-1)).toEqual({ key: back.animator.keyFor("casting"), duration: resumed.warning!.remaining, repeat: 0 })
+        expect(clips.at(-1)).toMatchObject({ key: back.animator.keyFor("casting"), repeat: 0 })
         expect(resumed.warning).toBeDefined()
         expect(resumed.warning!.points).toEqual(announced.points)
         expect(resumed.warning!.origin).toEqual(announced.origin)
         expect(resumed.warning!.radius).toBe(announced.radius)
         expect(resumed.warning!.remaining).toBeCloseTo(remaining)
-        // The hero stands inside the announced area: the Nevasca lands once, then cools down.
+        // The resume spends no mana again: the bar stays as saved.
+        expect(back.mana).toBe(summon.mana)
+        // The hero stands inside the announced area: the Nevasca lands once.
         b.hero.setPosition(announced.points[0].x, announced.points[0].y)
         back.target = b.hero
         const drops = nevascaDrops(b.hero)
         for (let i = 0; i < 20; i++) {
             b.scene.combatClock.advance(100)
-            resumed.decide()
+            back.update(b.scene.combatClock.nowMs, 100)
         }
         expect(drops).toHaveLength(1)
         expect(drops[0]).toBeGreaterThan(0)
         expect(resumed.warning).toBeUndefined()
         vi.unstubAllGlobals()
     })
-    it("a recarga da Nevasca do Criomante invocado continua do prazo salvo depois do impacto", () => {
+    it("a mana do Criomante invocado continua da gravada depois do impacto, sem Nevasca imediata", () => {
         const store = storage()
         const plan = planFor("skeleton_necromancer")
         const a = floor(plan, store)
-        a.group.begin()
-        const summon = MonsterRegistry.create("skeleton_cryomancer", a.scene)
-        summon.master = a.king
-        a.scene.enemyTeam.minions.add(summon)
-        summon.reset()
-        summon.teleportTo(center.x + 100, center.y)
-        a.group.adopt(summon)
-        summon.target = a.hero
-        const control = summon.control as AdventureBoss
-        control.decide()
-        const duration = control.warning!.duration
-        a.scene.combatClock.advance(duration)
-        control.decide()
-        expect(control.warning).toBeUndefined()
-        // Part of the cooldown runs before the save; the rest must survive it.
-        a.scene.combatClock.advance(500)
-        const cooldown = control.speciesState()!.cooldown
-        expect(cooldown).toBeGreaterThan(0)
+        const { summon, announce } = summonedCryomancer(a)
+        expect(announce()).toBeDefined()
+        for (let i = 0; i < 20 && summon.blizzard.warning; i++) {
+            a.scene.combatClock.advance(100)
+            summon.update(a.scene.combatClock.nowMs, 100)
+        }
+        expect(summon.blizzard.warning).toBeUndefined()
+        // Part of the bar refills before the save; that part must survive it.
+        for (let i = 0; i < 40; i++) summon.regenMana(16)
+        const mana = summon.mana
+        expect(mana).toBeGreaterThan(0)
+        expect(mana).toBeLessThan(summon.maxMana)
         a.snapshot.save()
         const saved = read(store)
-        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.minion!.species).toEqual({ cooldown })
+        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.mana).toBe(mana)
 
         const b = floor(saved.boss!, store)
         b.snapshot.resume(saved.floor!, () => {})
-        const [back] = b.group.minions
-        const resumed = back.control as AdventureBoss
+        b.snapshot.resumeActions(saved.floor!)
+        const [back] = b.group.minions as SkeletonCryomancer[]
         back.target = b.hero
-        const start = b.scene.combatClock.nowMs
-        let announcedAt: number | undefined
-        for (let i = 0; i < 200 && announcedAt === undefined; i++) {
-            b.scene.combatClock.advance(50)
-            // Only the species gate is under test: a basic swing left open by the stub must not block it.
-            back.attacking = false
-            resumed.decide()
-            if (resumed.warning) announcedAt = b.scene.combatClock.nowMs - start
-        }
-        expect(announcedAt).toBeDefined()
-        expect(announcedAt!).toBeGreaterThanOrEqual(cooldown)
-        expect(announcedAt!).toBeLessThan(cooldown + 100)
+        expect(back.mana).toBe(mana)
+        expect(back.blizzard.warning).toBeUndefined()
+        let frames = 0
+        while (!back.blizzard.warning && frames++ < 10_000) back.regenMana(16)
+        expect(back.blizzard.warning).toBeDefined()
+        expect(back.mana).toBeLessThan(back.maxMana)
         vi.unstubAllGlobals()
     })
     it("a lista de invocações validada é a mesma que o Necromante usa", () => {

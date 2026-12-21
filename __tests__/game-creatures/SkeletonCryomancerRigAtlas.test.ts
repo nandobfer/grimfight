@@ -5,6 +5,7 @@ import "../../src/game/scenes/Game"
 import { Necromancer } from "../../src/game/creature/classes/Necromancer"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { SkeletonNecromancer } from "../../src/game/creature/monsters/SkeletonNecromancer"
+import { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
 import { CreatureVisualRegistry } from "../../src/game/creature/visual/CreatureVisualRegistry"
 import { JsonAtlasCreatureVisualDefinition } from "../../src/game/creature/visual/JsonAtlasCreatureVisualDefinition"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
@@ -12,6 +13,7 @@ import { Summon } from "../../src/game/systems/Summon"
 import { RNG } from "../../src/game/tools/RNG"
 import { EventBus } from "../../src/game/tools/EventBus"
 import * as damageNumbers from "../../src/game/ui/DamageNumbers"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 import { createCombatArena } from "../support/combatArena"
 import { observeColdContacts } from "../support/coldContacts"
 import { createCreatureScene } from "../support/creatureWorld"
@@ -54,7 +56,7 @@ describe("loaded Cryomancer atlas", () => {
 describe("Cryomancer: atlas", () => {
     const arenaForMode = () => {
         const arena = createCombatArena()
-        const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene), 200, 140)
+        const caster = arena.addEnemy(MonsterRegistry.create(name, arena.scene) as SkeletonCryomancer, 200, 140)
         const target = arena.addPlayer(new Necromancer(arena.scene, "zairon-test"), 300, 160)
         caster.target = target
         return { ...arena, caster, target }
@@ -109,81 +111,63 @@ describe("Cryomancer: atlas", () => {
         expectContacts(target, 1)
     })
 
-    it("Frost Barrage launches on the round clock and inflicts visible cold damage on contact", () => {
-        const { caster, target, scene, frame, resolveProjectiles } = arenaForMode()
-        const expectContacts = observeColdContacts(scene)
-        // Keep the two units still; the round clock, projectile lifecycle and damage are real.
-        vi.spyOn(caster, "update").mockImplementation(() => {})
-        vi.spyOn(target, "update").mockImplementation(() => {})
-        const origins = vi.spyOn(caster, "randomPointAround")
-        const timers = vi.spyOn(scene, "scheduleRoundCall")
+    /** Real mana regeneration on the combat clock; the Cryomancer's basic attacks reach their impact. */
+    const nevascaArena = () => {
+        const arena = arenaForMode()
+        const clock = new CombatClock()
+        Object.assign(arena.scene, { combatClock: clock })
+        const plays = vi.spyOn(arena.caster, "play")
+        const step = () => {
+            clock.advance(16)
+            arena.frame(16)
+            if (arena.caster.attacking) arena.playAnimation(arena.caster)
+        }
+        const untilCast = () => {
+            const cast = vi.fn()
+            arena.caster.once("cast", cast)
+            for (let i = 0; i < 2000 && !cast.mock.calls.length; i++) step()
+            expect(cast).toHaveBeenCalledOnce()
+        }
+        return { ...arena, clock, plays, step, untilCast }
+    }
+
+    it("Nevasca plays the casting clip toward the target and hits it once with cold, without shards", () => {
+        const { caster, target, scene, plays, step, untilCast } = nevascaArena()
+        const hitFx = vi.spyOn(scene, "onHitFx")
         const fire = vi.spyOn(IceShard.prototype, "fire")
-        const text = vi.spyOn(damageNumbers, "showDamageText")
-        const damage = vi.fn()
-        caster.on("dealt-damage", damage)
+        untilCast()
+        const shards = fire.mock.calls.length
+        const casting = caster.animator.keyFor("casting")
+        expect(casting).toContain("casting")
+        expect(caster.facing).toBe("right")
+        expect(plays).toHaveBeenLastCalledWith(expect.objectContaining({ key: casting, repeat: 0 }))
+        expect(scene.anims.exists(casting)).toBe(true)
         const health = target.health
-        caster.castAbility()
-        const schedule = timers.mock.calls.map(([delay], i) => {
-            const { x, y } = origins.mock.results[i].value as { x: number; y: number }
-            return { delay, x, y }
-        })
-        expect(schedule.length).toBeGreaterThan(0)
-        expect(schedule).toHaveLength(origins.mock.calls.length)
-        let now = 0
-        for (const due of [...new Set(schedule.map(entry => entry.delay))].sort((a, b) => a - b)) {
-            expect(due).toBeGreaterThan(now)
-            const before = (due - now) / 2
-            frame(before)
-            expect(fire).toHaveBeenCalledTimes(schedule.filter(entry => entry.delay < due).length)
-            frame(due - now - before)
-            now = due
-            expect(fire).toHaveBeenCalledTimes(schedule.filter(entry => entry.delay <= due).length)
-        }
-        for (const [i, { x, y }] of schedule.sort((a, b) => a.delay - b.delay).entries()) {
-            expect(fire).toHaveBeenNthCalledWith(i + 1, target, x, y)
-            const shard = fire.mock.contexts[i] as IceShard
-            expect([shard.x, shard.y]).toEqual([x, y])
-            const { velocity } = shard.body!
-            expect(velocity.x * (target.x - x) + velocity.y * (target.y - y)).toBeGreaterThan(0)
-        }
-        expect(target.health).toBe(health)
-        expectContacts(target, 0)
-        const checkContact = () => expectContacts(target, 1)
-        caster.on("dealt-damage", checkContact)
-        resolveProjectiles()
-        caster.off("dealt-damage", checkContact)
-        expectContacts(target, 0)
+        const text = vi.spyOn(damageNumbers, "showDamageText")
+        while (caster.blizzard.active) step()
+        expect(fire).toHaveBeenCalledTimes(shards)
         expect(target.health).toBeLessThan(health)
-        expect(damage).toHaveBeenCalledTimes(schedule.length)
-        for (const [victim, amount, type, source] of damage.mock.calls) {
-            expect(victim).toBe(target)
-            expect(amount).toBeGreaterThan(0)
-            expect([type, source]).toEqual(["cold", caster.abilityName])
-            expect(text).toHaveBeenCalledWith(scene, target.x, target.y, Math.round(amount), expect.objectContaining({ type: "cold" }))
-        }
-        caster.off("dealt-damage", damage)
+        expect(hitFx.mock.calls.filter(call => call.includes("cold"))).toHaveLength(1)
+        expect(text).toHaveBeenCalledWith(scene, target.x, target.y, expect.any(Number), expect.objectContaining({ type: "cold" }))
+        expect(target.frozen).toBe(true)
     })
 
-    it("Frost Barrage drops pending shards on target loss", () => {
-        const { caster, scene, frame } = arenaForMode()
-        vi.spyOn(caster, "update").mockImplementation(() => {})
-        const initialListeners = EventBus.listenerCount("gamestate")
-        const origin = vi.spyOn(caster, "randomPointAround")
-        const timers = vi.spyOn(scene, "scheduleRoundCall")
-        const fire = vi.spyOn(IceShard.prototype, "fire")
-        const destroy = vi.spyOn(IceShard.prototype, "destroy")
-        caster.castAbility()
+    it("Nevasca keeps its pose and its target while the clip runs, even when the target falls", () => {
+        const { caster, target, plays, step, untilCast } = nevascaArena()
+        untilCast()
+        const casting = caster.animator.keyFor("casting")
+        const retarget = vi.spyOn(caster, "newTarget")
+        const played = plays.mock.calls.length
+        target.takeDamage(target.health * 10, caster, "true", false, false, "test")
+        // Until the impact nothing replaces the clip, nor does the Cryomancer look for a new target.
+        for (step(); caster.blizzard.active; step()) {
+            expect(caster.casting).toBe(true)
+            expect(plays).toHaveBeenCalledTimes(played)
+            expect(retarget).not.toHaveBeenCalled()
+        }
+        expect(plays.mock.calls[played - 1][0]).toMatchObject({ key: casting })
         expect(caster.casting).toBe(false)
-        expect(fire).not.toHaveBeenCalled()
-        expect(origin.mock.calls.length).toBeGreaterThan(1)
-        expect(timers.mock.calls).toHaveLength(origin.mock.calls.length)
-        caster.target = undefined
-        frame(Math.max(...timers.mock.calls.map(([delay]) => delay)))
-        expect(fire).not.toHaveBeenCalled()
-        expect(destroy).toHaveBeenCalledTimes(origin.mock.calls.length)
-        expect(destroy).toHaveBeenCalledWith(true)
         EventBus.emit("gamestate", "idle")
-        expect(EventBus.listenerCount("gamestate")).toBeLessThanOrEqual(initialListeners)
     })
 
     it("both summoners reuse the same animations, with Zairon's tint on his copy", () => {

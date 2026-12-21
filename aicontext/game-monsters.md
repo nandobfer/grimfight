@@ -2,7 +2,7 @@
 
 `ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. O chefe de cada andar é procedural (ver `game-adventure-expedition.md`): qualquer espécie da pool do tema, promovida por `AdventureBossPromotion`, alterna o ataque básico com a rotação sorteada. Todo dano do chefe ao herói passa por golpe anunciado: só as conjurações nativas que não ferem heróis (divisão e cura do Slime, invocação do Necromante, escudo do Esqueleto Blindado) continuam, e as versões telegrafadas da Aventura (Bote, Teia, Ruptura, Nevasca) usam o mesmo aviso e janela de esquiva. O Slime chefe divide-se pelo evento `split` (inócuo na Torre) e o Necromante chefe invoca aliados do time inimigo.
 
-O Criomante permanece compartilhado: `AdventureEnemy` substitui a conjuração na Aventura e mantém os disparos básicos de `IceShard`. O cooldown e a geometria pendente dos especiais são reconstruídos pelo relógio do andar.
+O Criomante permanece compartilhado: a Nevasca (`CryomancerBlizzard`) é a mesma habilidade por mana na Torre e na Aventura, e os disparos básicos de `IceShard` não mudam. Na Aventura, `AdventureEnemy` só autoriza a conjuração e aplica a mana própria do modo (ver [combate da Aventura](game-adventure-combat.md)). O cooldown e a geometria pendente dos especiais temporizados (Lobo, Aranha e Elemental) são reconstruídos pelo relógio do andar.
 
 ## Espécies das masmorras na Torre
 
@@ -26,7 +26,7 @@ Regra do dono: toda espécie nova criada para a Aventura, comum ou chefe, entra 
 
 ## Congelamento
 
-A divisão passiva de Slime preserva o congelamento do original. O gelo cancela a investida do Skeleton Assassin antes do golpe de chegada, interrompe o canal de Life Drain e descarta disparos de Demonic e Skeleton Cryomancer que ainda aguardavam lançamento. Os projéteis em voo continuam ativos.
+A divisão passiva de Slime preserva o congelamento do original. O gelo cancela a investida do Skeleton Assassin antes do golpe de chegada, interrompe o canal de Life Drain, descarta disparos de Demonic que ainda aguardavam lançamento e cancela a Nevasca anunciada do Skeleton Cryomancer, sem impacto atrasado. Os projéteis em voo continuam ativos.
 
 `EncounterPlan` recebe o teto de comuns da [arena](game-arena.md). `EnemyPlacement` distribui preferências e excedentes na zona inimiga sem sortear vagas. Chefes e invocações têm regras próprias.
 
@@ -115,11 +115,18 @@ A cada tick do status, a habilidade cura o aliado de menor vida do time do caste
 A abóbora permanece no ponto sorteado mesmo quando o alvo se move ou o conjurador morre. Na detonação, `SkeletonPyromancer` consulta os adversários ativos, incluindo invocações, dentro do círculo de combate (borda inclusiva). Cada vítima recebe seu próprio cálculo de dano de fogo com a habilidade como fonte. O raio independe da textura. `ExplosivePumpkinTiming` preserva o marco de combate e `FxLifecycle` cancela a resolução pendente quando a rodada ou o efeito é interrompido.
 
 ### SkeletonCryomancer
-O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. O clipe de conjuração só existe no atlas e não condiciona os disparos de Frost Barrage. As invocações usam o visual registrado pelo `MonsterRegistry`.
+O atlas do Cryomancer reutiliza a família Skeleton. As variantes de ataque alternam por instância, sem sorteio, e disparam pelo impacto declarado no atlas. A Nevasca toca explicitamente o clipe de conjuração do atlas, na direção do alvo. As invocações usam o visual registrado pelo `MonsterRegistry`.
 
-`SkeletonCryomancer` é uma variante de gelo da família de esqueletos. Seu ataque básico usa `IceShard`, e sua habilidade cria shards ao redor do caster que são disparados contra o alvo atual.
+`SkeletonCryomancer` é uma variante de gelo da família de esqueletos. Seu ataque básico usa `IceShard`: cada shard aplica dano cold pelo cálculo padrão e é destruído no contato.
 
-Cada shard configura `onHit`, aplica dano cold pelo cálculo padrão e destrói o projétil. Se o alvo deixa de existir antes do disparo, o shard é destruído.
+A única habilidade é a Nevasca, em `src/game/systems/MonsterAttacks/CryomancerBlizzard.ts`, executada por `TowerMonsterAbility` nos dois modos e disparada só pela barra cheia de mana:
+
+- `canStartAbility()` decide antes de qualquer gasto: criatura viva, ativa e livre de congelamento, combate em curso, nenhuma Nevasca pendente, nenhum ataque básico antes do impacto e um alvo selecionável. Recusada, a barra continua cheia e nada é anunciado. Com a barra cheia, a Nevasca vem antes de um novo ataque básico; um golpe já iniciado chega ao impacto e a barra cheia espera por ele. Só na Aventura, cujo controlador decide quando a mana pode subir, o Criomante também não começa um golpe que sua própria regeneração terminaria antes do impacto, para manter a cadência; na Torre os ataques básicos começam como antes.
+- O círculo fica no ponto em que o alvo estava no início da conjuração. Durante o aviso o Criomante fica parado, voltado para esse ponto, no clipe de conjuração, sem trocar de alvo.
+- No impacto, os adversários do time atual (invocações e clones incluídos) dentro do círculo pela posição real recebem, uma vez cada, dano de frio determinístico e o congelamento de `bind`. Invulneráveis são poupados; inalvejáveis não. A morte ou a fuga do alvo original não move nem cancela o círculo.
+- O dano cresce só com o poder de habilidade efetivo, por um coeficiente derivado do perfil original da classe (`CryomancerBlizzardBalance`); a escala de andar ou dificuldade entra uma única vez.
+- Congelamento, morte, destruição, fim ou reset de rodada e encerramento da cena cancelam o aviso pelo ponto de limpeza do executor, sem devolver mana e sem impacto atrasado.
+- Cópias invocadas (Zairon e Skeleton Necromancer) usam a mesma Nevasca, com o poder recebido do invocador.
 
 ### Zombie
 `Zombie` é um monstro frontal. Sua habilidade aplica dano poison ao alvo atual e cura o próprio monstro com base no dano resolvido.

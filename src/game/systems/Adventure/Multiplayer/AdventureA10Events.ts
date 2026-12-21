@@ -7,6 +7,9 @@ import type { Silvia } from "../../../creature/classes/Silvia"
 import type { Point } from "../AdventureTypes"
 import type { Chichi } from "../../../creature/classes/Chichi"
 import { RenewingMistChannel } from "../../../fx/RenewingMistChannel"
+import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
+import { drawStrike } from "../../MonsterAttacks/StrikeEffects"
+import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 
 type Minion = {
     id: string
@@ -24,7 +27,21 @@ type Minion = {
     max: number
     mana: number
     mist?: number | string
+    /** Warning of a summoned Cryomancer's Nevasca, drawn as the host draws it. */
+    warning?: Strike
 }
+
+const WARNING_DEPTH = 11600
+
+const validWarning = (w: Strike | undefined): w is Strike =>
+    !!w &&
+    w.shape === "circles" &&
+    Array.isArray(w.points) &&
+    w.points.length === 1 &&
+    [w.points[0]?.x, w.points[0]?.y, w.radius, w.duration, w.remaining].every(Number.isFinite) &&
+    w.radius > 0 &&
+    w.remaining > 0 &&
+    w.remaining <= w.duration
 type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
@@ -32,7 +49,10 @@ type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
-    readonly minions = new Map<string, { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle }>()
+    readonly minions = new Map<
+        string,
+        { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle; ring?: Phaser.GameObjects.Graphics }
+    >()
     private beams = new Map<number, { fx: DranhoArcaneChannelFx; sources: Creature[] }>()
     private mists = new Map<string, RenewingMistChannel>()
     private chains = new Map<string, { fx: SilviaChainsFx; strands: Strand[] }>()
@@ -47,6 +67,7 @@ export class AdventureA10Events {
         for (const u of this.game.playerTeam.minions.getChildren(false, true)) {
             if (!u.master || !u.visible) continue
             const mist = u.name === "chichi" ? (u as Chichi).soothingMist?.target as Creature | undefined : undefined
+            const warning = u.name === "skeleton_cryomancer" ? (u as SkeletonCryomancer).blizzard.warning : undefined
             minions.push({
                 mist: mist?.master ? mist.id : mist && this.actors.indexOf(mist),
                 id: u.id,
@@ -63,6 +84,7 @@ export class AdventureA10Events {
                 hp: u.health,
                 max: u.maxHealth,
                 mana: u.mana,
+                warning: warning && structuredClone(warning),
             })
         }
         this.actors.forEach((u, owner) => {
@@ -99,6 +121,14 @@ export class AdventureA10Events {
             entry.unit = m
             entry.sprite.setPosition(m.x, m.y).setFrame(m.frame).setScale(m.scale).setDepth(m.depth).setAlpha(m.alpha)
             if (m.name !== "chichi") entry.sprite.setTint(0x6645aa)
+            if (validWarning(m.warning)) {
+                entry.ring ??= this.game.add.graphics().setDepth(WARNING_DEPTH)
+                entry.ring.clear()
+                drawStrike(entry.ring, m.warning)
+            } else {
+                entry.ring?.destroy()
+                entry.ring = undefined
+            }
             entry.bar
                 .setPosition(m.x - 16, m.y - 46 * m.scale)
                 .setScale(Math.min(1, Math.max(0, m.hp / m.max)), 1)
@@ -110,6 +140,7 @@ export class AdventureA10Events {
             if (!live.has(id)) {
                 m.sprite.destroy()
                 m.bar.destroy()
+                m.ring?.destroy()
                 this.minions.delete(id)
             }
         // A clone may heal another summon later in the same snapshot.

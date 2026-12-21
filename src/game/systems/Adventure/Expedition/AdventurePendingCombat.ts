@@ -74,7 +74,6 @@ export type Flight = {
         | "water"
         | "drill"
         | "deathbolt"
-        | "barrage"
     consumed?: boolean
     intended?: string
     orb?: WaterOrb["config"]
@@ -98,11 +97,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
                     x: shot.x,
                     y: shot.y,
                     angle: shot.rotation,
-                    kind: shot instanceof Deathbolt ? "deathbolt" : shot.barrage ? "barrage" : "ice",
-                    remaining:
-                        shot instanceof IceShard && shot.releaseAt !== undefined
-                            ? Math.max(0, shot.releaseAt - game.combatClock.nowMs)
-                            : undefined,
+                    kind: shot instanceof Deathbolt ? "deathbolt" : "ice",
                 })
             continue
         }
@@ -191,9 +186,6 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
         let projectile: import('../../../objects/Projectile/Projectile').Projectile
         if (kind === "deathbolt") {
             new Deathbolt(u.scene, x, y, u).resumeFlight(angle)
-            continue
-        } else if (kind === "barrage") {
-            if (u instanceof SkeletonCryomancer) u.prepareShard(x, y, angle, remaining)
             continue
         } else if (kind === "orb" && u instanceof Chichi) {
             const shot = new WindRazor(u.scene, x, y, u)
@@ -363,6 +355,11 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         lava: u instanceof Ragnaros && Number.isFinite(u.lastLavaRetaliationAt) ? now - u.lastLavaRetaliationAt : undefined,
         aegis: u instanceof Edno ? u.protection() : undefined,
         novaCast: u instanceof Ymir ? u.novaCastSnapshot() : undefined,
+        // Summoned and boss Cryomancers keep their Nevasca here; the enemy AI (the only controller with a `behavior`) saves it with its own state.
+        blizzard:
+            u instanceof SkeletonCryomancer && u.blizzard.warning && !(control && "behavior" in control && "warning" in control)
+                ? structuredClone(u.blizzard.warning)
+                : undefined,
         slash: u instanceof Fandral && u.slash ? { ...u.slash } : undefined,
         waves: u instanceof Ymir ? [...u.waves].map((w) => ({ ...w, hit: [...w.hit].flatMap((t) => ids.get(t) ?? []) })) : undefined,
         winds: u.name === "iago" ? [...(IagoWhirlwindFx.active.get(u) ?? [])].map((w) => w.snapshot(ids)) : undefined,
@@ -504,4 +501,5 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})
     }
     if (!u.frozen && u instanceof Ymir && s.novaCast) u.beginNovaCast(s.novaCast)
+    if (!u.frozen && u instanceof SkeletonCryomancer && s.blizzard) u.blizzard.resume(s.blizzard)
 }

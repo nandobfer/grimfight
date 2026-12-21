@@ -10,6 +10,7 @@ import { floorBossPlan } from "../systems/Adventure/Expedition/AdventureBossPlan
 import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
 import { entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
+import { SkeletonCryomancer } from "../creature/monsters/SkeletonCryomancer"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
 import type { Creature } from "../creature/Creature"
@@ -314,6 +315,8 @@ export class AdventureScene extends Game {
                     scaleEnemy(actor, this.floor, group.humans.length, group.npcs.length, false, MonsterRegistry.definition(actor.name).profile)
                     actor.refreshStats()
                     actor.health = actor.maxHealth
+                    // A new floor's Cryomancer opens with its Nevasca; restored floors keep the saved mana.
+                    if (actor instanceof SkeletonCryomancer) actor.mana = actor.maxMana
                 }
             }
             if(saved?.floor){

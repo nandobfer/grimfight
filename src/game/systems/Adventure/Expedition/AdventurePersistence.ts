@@ -52,6 +52,15 @@ export function heroFallen(save: Save, hero = save.seats[0].hero) {
     const actor = save.floor?.actors.find((a) => a.id === hero)
     return !!actor && !actor.combat?.revival && (!actor.active || actor.health <= 0)
 }
+/**
+ * Reading boundary for older checkpoints: the Cryomancer's Frost Barrage no longer exists, so its
+ * pending shards are dropped before the current format is validated (basic ice shards stay).
+ */
+export function upgradeLegacy<T>(data: T): T {
+    const floor = (data as { floor?: { shots?: unknown } } | null)?.floor
+    if (floor && Array.isArray(floor.shots)) floor.shots = floor.shots.filter((shot) => (shot as { kind?: unknown })?.kind !== "barrage")
+    return data
+}
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
 export function validate(s: Save, catalog: Catalog) {
     if (
@@ -115,7 +124,7 @@ export class AdventurePersistence {
         if (!raw) return
         const data = JSON.parse(raw)
         if (data?.ended === true) return
-        return validate(data, this.catalog)
+        return validate(upgradeLegacy(data), this.catalog)
     }
     write(previous: Save | undefined, next?: Save) {
         const raw=this.store.getItem(this.key)

@@ -12,6 +12,7 @@ import type { Obstacles } from "../AdventureGeometry"
 import { training, type Point } from "../AdventureTypes"
 import { distance } from "../Dungeon/DungeonNavigation"
 import { AdventureSpeciesAbility } from "../AdventureSpeciesAbility"
+import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
 
 import { bossBalance, royalStrikes, type BindKind, type BossAttack } from "./AdventureBalance"
 import { hit, type Strike } from "./AdventureStrike"
@@ -104,7 +105,9 @@ export class AdventureBoss extends AdventureCombat {
     set enraged(v: boolean) { this.rotation.enraged = v }
     // The species warning (Bote, Teia, Ruptura, Nevasca) is drawn and replicated like a common enemy's.
     private shown?: Strike
-    get warning() { return this.species ? this.species.warning : this.shown }
+    get warning() { return this.species ? this.species.warning : this.shown ?? this.nevasca?.warning }
+    /** The Cryomancer's Nevasca is its own mana ability, drawn from this controller's warning like a species one. */
+    private get nevasca() { return this.unit.name === "skeleton_cryomancer" ? (this.unit as SkeletonCryomancer).blizzard : undefined }
     set warning(s: Strike | undefined) {
         if (this.species) this.species.warning = s
         else this.shown = s
@@ -134,6 +137,7 @@ export class AdventureBoss extends AdventureCombat {
     release() {
         if (this.carrier) this.rotation.strike = undefined
         this.species?.cancel()
+        this.nevasca?.cancel()
         this.cancelPendingAttack()
     }
     center: Point
@@ -142,7 +146,7 @@ export class AdventureBoss extends AdventureCombat {
         if (!this.native) return false
         // Only the boss lineage is held to unharmful casts; its summons keep their own ability.
         if (!this.summoned && !AdventureSpeciesAbility.bossCast(this.unit.name)) return false
-        if ((this.carrier && this.rotation.strike) || this.species?.warning) return false
+        if ((this.carrier && this.rotation.strike) || this.species?.warning || this.nevasca?.active) return false
         return super.canCast()
     }
     private targets() {
@@ -249,7 +253,7 @@ export class AdventureBoss extends AdventureCombat {
             })
             return
         }
-        if ((rotation.cooldown -= delta) > 0 || u.attacking || u.casting || this.species?.warning) return
+        if ((rotation.cooldown -= delta) > 0 || u.attacking || u.casting || this.species?.warning || this.nevasca?.active) return
         const valid = (targets ?? this.targets())
             .filter((t) => this.valid(t) && this.clearLine(u,t))
             .sort((a, b) => distance(a, u) - distance(b, u))

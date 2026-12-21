@@ -7,32 +7,30 @@ import type { Strike } from "./Expedition/AdventureStrike"
 import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
 import type { BindKind } from "../MonsterAttacks/MonsterAttackPatterns"
 
-const species = ["forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"] as const
+const species = ["forest_wolf", "forest_spider", "ice_elemental"] as const
 export type { BindKind }
 /** The control a dungeon species applies with its own ability. */
 export const speciesBind = (name: string): BindKind => (name === "forest_spider" ? "web" : name === "ancient_ent" ? "root" : "freeze")
 export type Binder = (user: Creature, target: Creature, kind: BindKind) => void
 
 /**
- * Telegraphed Adventure versions of the dungeon species' abilities (Bote, Teia, Ruptura,
- * Nevasca). Shared by common encounters and by a floor boss of the same species: the
+ * Telegraphed Adventure versions of the dungeon species' abilities (Bote, Teia, Ruptura).
+ * The Cryomancer's Nevasca is not here: it is the creature's own mana ability, the same in the
+ * Tower and in the Adventure (`CryomancerBlizzard`). Shared by common encounters and by a floor boss of the same species: the
  * warning, the dodge window, the damage and the control come from the same rule.
  */
 export class AdventureSpeciesAbility {
     static supports(name: string) {
         return (species as readonly string[]).includes(name)
     }
-    /** The Nevasca replaces the Cryomancer's native cast inside the dungeon. */
-    static replacesCast(name: string) {
-        return name === "skeleton_cryomancer"
-    }
     /**
      * Native casts a floor boss keeps: none of them hurts a hero directly (split and heal,
      * summons, shield). Every boss damage comes from an announced strike, so casts that
-     * strike at once (Slam, poison bite, piercing shot, dash, drain, fireballs) stay off.
+     * strike at once (Slam, poison bite, piercing shot, dash, drain, fireballs) stay off. The
+     * Cryomancer's Nevasca is an announced strike, so it stays on.
      */
     static bossCast(name: string) {
-        return name === "slime" || name === "skeleton_necromancer" || name === "armored_skeleton"
+        return name === "slime" || name === "skeleton_necromancer" || name === "armored_skeleton" || name === "skeleton_cryomancer"
     }
     warning?: Strike
     private readyAt = 0
@@ -57,7 +55,6 @@ export class AdventureSpeciesAbility {
         const u = this.actor,
             nav = this.nav
         const wolf = u.name === "forest_wolf",
-            web = u.name === "forest_spider",
             ice = u.name === "ice_elemental"
         if (!AdventureSpeciesAbility.supports(u.name)) return false
         if (this.warning) {
@@ -72,7 +69,7 @@ export class AdventureSpeciesAbility {
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
             applyStrikeImpact(u, s, targets, {
-                type: ice || u.name === "skeleton_cryomancer" ? "cold" : "normal",
+                type: ice ? "cold" : "normal",
                 accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
                 roll: () => ({ value: u.attackDamage * 1.3, crit: false }),
                 afterHit: wolf ? undefined : (t) => this.bind?.(u, t, speciesBind(u.name)),
@@ -87,7 +84,7 @@ export class AdventureSpeciesAbility {
         if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return false
         this.warning = {
             kind: 0,
-            name: wolf ? "Bote" : ice ? "Ruptura" : web ? "Teia" : "Nevasca",
+            name: wolf ? "Bote" : ice ? "Ruptura" : "Teia",
             shape: wolf ? "strip" : "circles",
             origin,
             points: [p],

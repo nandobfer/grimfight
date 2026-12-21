@@ -15,6 +15,10 @@ import { AdventureA10Events } from "../../src/game/systems/Adventure/Multiplayer
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import { createCreatureScene } from "../support/creatureWorld"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import type { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
+import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/CryomancerBlizzardBalance"
+import { createTowerAbilityArena } from "../support/towerAbilityArena"
 
 it("o convidado aplica resultados em ordem uma única vez e nunca rola Destiny", () => {
     const { scene } = createCreatureScene({ state: "fighting", events: new Phaser.Events.EventEmitter() })
@@ -26,6 +30,74 @@ it("o convidado aplica resultados em ordem uma única vez e nunca rola Destiny",
     for (const seq of [1, 1, 3, 2]) remote.receive({ action: "result", index: 0, seq, outcome: { kind: "fate", roll: seq } })
     expect(show.mock.calls.map(([, o]) => o.roll)).toEqual([1, 3])
     expect(roll).not.toHaveBeenCalled()
+})
+
+it("o convidado desenha o aviso da Nevasca de um Criomante invocado onde o anfitrião anunciou e o apaga ao fim ou sem a invocação", () => {
+    // Host: a summoned Cryomancer casts its Nevasca by mana in a real combat.
+    const host = createTowerAbilityArena()
+    const owner = host.spawn("zombie", "player", 60, 200)
+    owner.manaLocked = true
+    const victim = host.spawn("zombie", "enemy", 260, 300)
+    victim.manaLocked = true
+    const summoned = MonsterRegistry.create("skeleton_cryomancer", host.scene) as SkeletonCryomancer
+    host.playerTeam.minions.add(summoned)
+    host.record(summoned)
+    summoned.refreshStats()
+    summoned.teleportTo(120, 300)
+    Object.assign(summoned, { master: owner, id: "summon:3", visible: true })
+    summoned.target = victim
+    const sender = new AdventureA10Events(host.scene, [owner])
+    for (let i = 0; i < 2000 && !summoned.blizzard.active; i++) {
+        host.frame()
+        if (summoned.attacking) host.playAnimation(summoned)
+    }
+    expect(summoned.blizzard.active).toBe(true)
+    host.advance(300)
+    const announced = structuredClone(summoned.blizzard.warning!)
+
+    // Guest: presentation objects only, recorded.
+    const { scene } = createCreatureScene({ state: "fighting" })
+    const guestOwner = CharacterRegistry.create("zairon", scene, "p")
+    const made = () => {
+        const calls: unknown[][] = []
+        const object: Record<string, unknown> = new Proxy({}, {
+            get: (_, key) => (key === "calls" ? calls : (...args: unknown[]) => (calls.push([key, ...args]), object)),
+        })
+        return object as Record<string, unknown> & { calls: unknown[][] }
+    }
+    const rings: ReturnType<typeof made>[] = []
+    Object.assign(scene, {
+        textures: { exists: () => true, get: () => ({ has: () => true }) },
+        add: { sprite: made, rectangle: made, graphics: () => (rings.push(made()), rings.at(-1)) },
+    })
+    const guest = new AdventureA10Events(scene, [guestOwner])
+    const frame = JSON.parse(JSON.stringify(sender.capture()))
+    expect(frame.minions).toHaveLength(1)
+    guest.apply(frame)
+    expect(rings).toHaveLength(1)
+    const { x, y } = announced.points[0]
+    expect(rings[0].calls).toContainEqual(["fillCircle", x, y, cryomancerBlizzard.radius])
+    expect(rings[0].calls).toContainEqual(["strokeCircle", x, y, cryomancerBlizzard.radius])
+    expect(rings[0].calls).toContainEqual(["strokeCircle", x, y, cryomancerBlizzard.radius * (1 - announced.remaining / announced.duration)])
+
+    // The warning ends on the host: the next frame carries none and the guest drops its ring.
+    host.advance(cryomancerBlizzard.warning)
+    expect(summoned.blizzard.active).toBe(false)
+    guest.apply(JSON.parse(JSON.stringify(sender.capture())))
+    expect(rings[0].calls.some((c) => c[0] === "destroy")).toBe(true)
+    expect(guest.minions.get("summon:3")?.ring).toBeUndefined()
+
+    // A new warning, then the summon disappears: the ring goes with it.
+    for (let i = 0; i < 2000 && !summoned.blizzard.active; i++) {
+        host.frame()
+        if (summoned.attacking) host.playAnimation(summoned)
+    }
+    guest.apply(JSON.parse(JSON.stringify(sender.capture())))
+    expect(rings).toHaveLength(2)
+    host.playerTeam.minions.remove(summoned)
+    guest.apply(JSON.parse(JSON.stringify(sender.capture())))
+    expect(rings[1].calls.some((c) => c[0] === "destroy")).toBe(true)
+    expect(guest.minions.size).toBe(0)
 })
 
 it("o quadro completo recria e remove a invocação pela identidade do andar", () => {

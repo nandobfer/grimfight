@@ -1,6 +1,6 @@
 # Aventura A04 · Contratos
 
-O protocolo de temas leva a escolha pela configuração da sala. A autoridade replica os avisos dos inimigos e teias e raízes por ator; o convidado aplica as restrições à predição local. O aviso composto do chefe viaja na visão da expedição, inclusive na reposição integral.
+O protocolo de temas leva a escolha pela configuração da sala. A autoridade replica os avisos dos inimigos e teias e raízes por ator; o convidado aplica as restrições à predição local. A Nevasca do Criomante viaja pelo mesmo aviso por ator (com a mana e o quadro já replicados); cancelada no anfitrião, some no convidado no quadro seguinte. Cópias invocadas levam o aviso no estado do minion de `AdventureA10Events`, desenhado pelo convidado com o mesmo `drawStrike`. O aviso composto do chefe viaja na visão da expedição, inclusive na reposição integral.
 
 [A09](game-adventure-heroes-a09.md) acrescenta linhas de corrente e constelação aos frames. O convidado desenha a geometria recebida; apenas o anfitrião decide contatos e aplica efeitos.
 

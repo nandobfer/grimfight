@@ -1,4 +1,7 @@
 import type { Creature } from "../../creature/Creature"
+import { SkeletonCryomancer } from "../../creature/monsters/SkeletonCryomancer"
+import { adventureCryomancerMana, cryomancerBlizzard } from "../MonsterAttacks/CryomancerBlizzardBalance"
+import type { Strike } from "./Expedition/AdventureStrike"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import { RNG } from "../../tools/RNG"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
@@ -27,14 +30,45 @@ export class AdventureEnemy extends AdventureCombat {
     private cell = -1
     private within = true
     private readonly ability: AdventureSpeciesAbility
-    get warning() {
-        return this.ability.warning
+    /** Saved Nevasca waiting for the actions phase of the resume. */
+    private deferred?: Strike
+    /** The area this enemy announced: its timed special or the Cryomancer's Nevasca. */
+    get warning(): Strike | undefined {
+        return this.ability.warning ?? this.blizzard?.warning ?? this.deferred
     }
-    set warning(s) {
+    set warning(s: Strike | undefined) {
         this.ability.warning = s
     }
+    /** The Cryomancer casts its Nevasca by mana; the other timed specials keep their clock. */
+    private get blizzard() {
+        return this.actor instanceof SkeletonCryomancer ? this.actor.blizzard : undefined
+    }
+    /**
+     * The Nevasca is allowed on the hero it sees within the ability's own reach (a little beyond
+     * the basic attack), never while returning home or while another area of the group is up.
+     */
     override canCast() {
-        return !AdventureSpeciesAbility.replacesCast(this.actor.name) && super.canCast()
+        if (!this.blizzard) return super.canCast()
+        const { actor: u, hero, group, behavior } = this
+        // A pull (Silvia) moves the Cryomancer by tween while it is move-locked: the cast waits for the landing.
+        if (!this.ready || u.manaLocked || u.moveLocked || group.band === "far") return false
+        if (behavior.state !== "combat" && behavior.state !== "pursuit") return false
+        if (hero.control?.local?.(u) === false || !this.local(hero) || !reachable(u, hero, cryomancerBlizzard.reach, this.walls)) return false
+        if (group.agents.some((a) => a !== this && a.actor.active && a.warning)) return false
+        u.target = hero
+        return true
+    }
+    /** The Cryomancer only builds mana while it fights a hero. */
+    canGainMana() {
+        return !this.blizzard || (this.behavior.state === "combat" && this.group.band !== "far" && this.encounter.phase === "playing")
+    }
+    /** A full bar casts before a new basic attack starts. */
+    private castBlizzard() {
+        const u = this.actor
+        const blizzard = this.blizzard
+        if (!blizzard || u.maxMana <= 0 || u.mana < u.maxMana || u.attacking || u.casting) return false
+        u.startCastingAbility()
+        return blizzard.active
     }
     private special(now: number, seen: boolean, d: number) {
         const blocked = this.behavior.state === "return" || this.group.agents.some((a) => a.actor.active && a.warning)
@@ -43,6 +77,7 @@ export class AdventureEnemy extends AdventureCombat {
     snapshot(now: number) {
         return {
             ...this.ability.snapshot(now),
+            warning: structuredClone(this.warning),
             behavior: this.behavior.snapshot(now),
             rest: Math.max(0, this.rest - now),
             patrol: this.patrol,
@@ -55,12 +90,25 @@ export class AdventureEnemy extends AdventureCombat {
         this.invalidate()
         this.rng.restore(s.rng)
         this.ability.resume(s, now)
+        this.blizzard?.cancel()
+        // The Nevasca resumes with the actions, after the combat is on; its legacy cooldown is unused.
+        this.deferred = undefined
+        if (this.blizzard) {
+            this.deferred = this.ability.warning
+            this.ability.cancel()
+        }
         this.group.band = s.band
         this.behavior.resume(s.behavior, now)
         this.rest = now + s.rest
         this.patrol = s.patrol
         if (this.actor.target) this.hero = this.actor.target
         this.provoked = s.provoked ? this.actor.target : undefined
+    }
+    /** Restores a saved Nevasca: same circle and time left, without spending mana again. */
+    resumeActions() {
+        const warning = this.deferred
+        this.deferred = undefined
+        if (warning) this.blizzard?.resume(warning)
     }
     constructor(
         readonly actor: Creature,
@@ -75,6 +123,15 @@ export class AdventureEnemy extends AdventureCombat {
         this.rng = new RNG(spawn.seed)
         group.agents.push(this)
         this.ability = new AdventureSpeciesAbility(actor, nav, (a, b) => this.clearLine(a, b), bind)
+        if (actor instanceof SkeletonCryomancer) {
+            const mana = adventureCryomancerMana
+            Object.assign(actor, mana, { maxMana: mana.baseMaxMana, manaPerSecond: mana.baseManaPerSecond, manaPerAttack: mana.baseManaPerAttack })
+        }
+        const interrupt = () => {
+            this.deferred = undefined
+        }
+        actor.on("frozen", interrupt).on("died", interrupt)
+        actor.once("destroy", () => actor.off("frozen", interrupt).off("died", interrupt))
     }
     invalidate() {
         this.next = 0
@@ -107,8 +164,14 @@ export class AdventureEnemy extends AdventureCombat {
         }
         const { unit: u, hero, behavior: b, nav, spawn, group } = this
         const now = u.scene.combatClock.nowMs
+        if (group.band === "far" || u.health <= 0 || this.encounter.phase !== "playing") this.blizzard?.cancel()
+        // The Nevasca holds the caster, its target and its pose until the impact.
+        else if (this.blizzard?.active) {
+            if (u.moving) u.stopMoving()
+            return
+        }
         if (group.band === "far" || u.health <= 0 || u.casting || u.frozen || this.encounter.phase !== "playing") {
-            this.warning = undefined
+            this.ability.cancel()
             u.target = undefined
             if (u.moving) this.stop()
             return
@@ -140,7 +203,7 @@ export class AdventureEnemy extends AdventureCombat {
         const previous = b.state
         const homeDistance = distance(u, spawn.origin)
         b.step(now, seen ? hero : undefined, d <= range, homeDistance < 10, this.within && (!spawn.leash || homeDistance <= spawn.leash))
-        if (this.special(now, seen, d)) return
+        if (this.special(now, seen, d) || (seen && this.castBlizzard())) return
         if (previous === "patrol" && seen && b.state !== "return") {
             for (const a of group.agents)
                 if (

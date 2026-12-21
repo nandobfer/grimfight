@@ -60,7 +60,7 @@ export abstract class AdventureCombat {
                 : this.walls
         return wallContact(body, walls, victim)
     }
-    private get ready() {
+    protected get ready() {
         const u = this.unit
         return this.encounter.phase === "playing" && u.active && u.health > 0 && !u.frozen && !u.casting
     }

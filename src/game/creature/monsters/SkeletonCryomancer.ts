@@ -1,22 +1,37 @@
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { Game } from "../../scenes/Game"
+import { CryomancerBlizzard } from "../../systems/MonsterAttacks/CryomancerBlizzard"
+import { blizzardCoefficient } from "../../systems/MonsterAttacks/CryomancerBlizzardBalance"
 import { attackVariantAt } from "../AttackVariant"
+import { resolveCreatureProfile, type CreatureProfileOverrides } from "../CreatureProfile"
 import { Skeleton } from "./Skeleton"
-import { prepareStrike } from "../components/PreparedStrike"
-import type { CreatureProfileOverrides } from "../CreatureProfile"
 
+/**
+ * Ice caster of the skeleton family. Its basic attack throws an `IceShard`; its only ability is
+ * the Nevasca (`CryomancerBlizzard`), cast by mana in the Tower and in the Adventure alike.
+ */
 export class SkeletonCryomancer extends Skeleton {
     static override readonly profile: CreatureProfileOverrides = {
         baseMaxHealth: 375,
         baseAttackDamage: 30,
         baseAttackSpeed: 0.8,
         baseAttackRange: 3,
-        abilityName: "Frost Barrage",
+        abilityName: "Nevasca",
     }
+
+    /** Ice circle on the target's position; cold damage from the ability power and a short freeze. */
+    static describeAbility(sheet: { abilityPower: number }): string {
+        const ratio = blizzardCoefficient(resolveCreatureProfile(SkeletonCryomancer))
+        const damage = Math.round(sheet.abilityPower * ratio)
+        return `Conjura a [primary.main:Nevasca] onde o alvo está: depois de um breve aviso, o gelo explode em um círculo ao redor desse ponto, causando [info.main:${damage} (${Math.round(ratio * 100)}% AP)] de dano de frio e [primary.main:congelando] quem estiver dentro.`
+    }
+
+    readonly blizzard: CryomancerBlizzard
 
     constructor(scene: Game) {
         super(scene, "skeleton_cryomancer")
         this.preferredPosition = "middle"
+        this.blizzard = new CryomancerBlizzard(this, resolveCreatureProfile(SkeletonCryomancer))
     }
 
     private attacksPlayed = 0
@@ -31,51 +46,54 @@ export class SkeletonCryomancer extends Skeleton {
         new IceShard(this.scene, this.x, this.y, this).fire(target)
     }
 
-    override castAbility(): void {
-        if (!this.target || !this.active) return
-
-        this.casting = true
-
-        const shards = Math.floor(this.abilityPower * 0.1)
-
-        for (let i = 1; i <= shards; i++) {
-            const point = this.randomPointAround(false, true)
-            const { x, y } = this.control?.clearLine(this, point) === false ? this : point
-            const angle = Phaser.Math.Angle.Between(x, y, this.target.x, this.target.y)
-
-            this.prepareShard(x, y, angle, Phaser.Math.FloatBetween(200, 1500))
-        }
-        this.casting = false
+    /**
+     * A swing is never cut before its impact. In the Adventure (the only mode whose controller gates
+     * the mana gain) the Cryomancer does not start one that its own regeneration would outlast, so
+     * the Nevasca keeps its cadence; in the Tower the swing starts as before and the full bar waits.
+     */
+    override startAttack(): void {
+        if (this.blizzardImminent()) return
+        super.startAttack()
     }
 
-    prepareShard(x: number, y: number, angle: number, delay?: number) {
-        const shard = new IceShard(this.scene, x, y, this).setActive(true).setVisible(true).setRotation(angle)
-        shard.barrage = true
+    private blizzardImminent(): boolean {
+        const missing = this.maxMana - this.mana
+        const control = this.control
+        if (!control?.canGainMana || missing <= 0 || this.manaPerSecond <= 0 || this.manaLocked || !control.canGainMana()) return false
+        const swing = 1000 / Math.max(0.01, this.getAttackingSpeed())
+        return (missing / this.manaPerSecond) * 1000 < swing
+    }
 
-        shard.onHit = (target) => {
-            if (target) {
-                const damage = this.calculateDamage(this.abilityPower * 0.1)
-                target.takeDamage(damage.value, this, "cold", damage.crit, true, this.abilityName)
-            }
+    override canStartAbility(): boolean {
+        return this.blizzard.canStart()
+    }
 
-            shard.destroy(true)
+    override castAbility(): boolean {
+        return this.blizzard.cast()
+    }
+
+    /** A full bar casts before a new basic attack starts; the caster holds still during the warning. */
+    override withTargetUpdate(): void {
+        if (this.blizzard.active) return this.stopMoving()
+        if (this.maxMana > 0 && this.mana >= this.maxMana && !this.attacking && !this.casting) {
+            this.startCastingAbility()
+            if (this.blizzard.active) return this.stopMoving()
         }
+        super.withTargetUpdate()
+    }
 
-        if (delay === undefined) return shard.fireAtAngle(angle, x, y)
-        if (this.control) shard.releaseAt = this.scene.combatClock.nowMs + delay
-        prepareStrike(
-            this,
-            delay,
-            () => {
-                shard.releaseAt = undefined
-                if (!this.target) {
-                    shard.destroy(true)
-                    return
-                }
+    override update(time: number, delta: number): void {
+        super.update(time, delta)
+        this.blizzard.tick(delta)
+    }
 
-                shard.fire(this.target, x, y)
-            },
-            () => shard.destroy(true),
-        )
+    override reset(): void {
+        this.blizzard.cancel()
+        super.reset()
+    }
+
+    override destroy(fromScene?: boolean): void {
+        this.blizzard?.destroy()
+        super.destroy(fromScene)
     }
 }
