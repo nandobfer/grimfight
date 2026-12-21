@@ -6,6 +6,10 @@
 
 Na Aventura, `adventureLootVisuals` agrupa a pilha de moedas e os feixes prateado (componente) e dourado (completo). `DungeonObject` usa o pivô e a resolução do atlas no chão. O ciclo de desenho compartilhado seleciona os quadros em loop e controla a névoa e o destaque; o retângulo de interação permanece na base. Cada coleta destrói as duas camadas. Reflexos, partículas e pulso são gerados no exportador.
 
+## Golpes dos chefes das masmorras na Torre (GRI-227)
+
+Rei Esqueleto, Guardião Glacial e Ent Ancestral reutilizam na Torre os atlas `fx-boss-royal`, `fx-boss-glacial` e `fx-boss-ancient`, escolhidos pela espécie (`BOSS_SPECIES`), nunca pela arena. `BossStrikeEffects` (`src/game/systems/MonsterAttacks/StrikeEffects.ts`) recorta o atlas pela máscara do aviso (`StrikeWarning.drawStrike`) e avança preparação, impacto e dissipação pelo tempo de combate. A arte é só apresentação: o acerto vem da geometria anunciada. Nenhum atlas foi regenerado.
+
 ## Artefatos (GRI-152 e GRI-198)
 
 O setor da Hydra dobrou de área mantendo a abertura e o recuo. O desenho usa o raio fracionário do combate; apenas as dimensões do quadro recebem arredondamento para cima. O pivô continua no vértice do setor.

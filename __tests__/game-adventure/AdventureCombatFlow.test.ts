@@ -40,13 +40,17 @@ import {pendingCombat,resumeCombat} from '../../src/game/systems/Adventure/Exped
 import {WoodlandBind,bind} from '../../src/game/objects/StatusEffect/WoodlandBind'
 import {dungeons} from '../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry'
 
-it.each(['frozen-cathedral','forgotten-forest'] as const)('isola monstros da Torre e distribui a família real de %s',theme=>{
+it.each(['frozen-cathedral','forgotten-forest'] as const)('leva a família à Torre só pelos papéis declarados e distribui a família real de %s',theme=>{
     const {family,boss}=dungeons[theme]
-    const tower=MonsterRegistry.towerDefinitions().map(d=>d.name)
-    for(const name of [...family,boss]){
+    const normal=MonsterRegistry.encounterDefinitions().map(d=>d.name)
+    const bosses=MonsterRegistry.bossDefinitions().map(d=>d.name)
+    for(const name of family){
         expect(MonsterRegistry.definition(name).challengeRating).toBeGreaterThan(0)
-        expect(tower.includes(name)).toBe(name==='skeleton_cryomancer')
+        expect(normal).toContain(name)
+        expect(bosses).toContain(name)
     }
+    expect(normal).not.toContain(boss)
+    expect(bosses).toContain(boss)
     for(const floor of [1,3,15]){
         const config={theme,size:'large',floor,seed:186} as const
         const groups=encounters(generate(config),config,MonsterRegistry.definitions())

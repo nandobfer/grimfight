@@ -8,6 +8,9 @@ import { Creature } from "../Creature"
 import { scaleMonsterStats, scaledMonsterBaseScale } from "../CreatureProfile"
 
 export class Monster extends Creature {
+    /** Largest base scale this kind reaches when scaled (planner and instance read the same cap). */
+    static readonly maxScale?: number
+
     preferredPosition: PreferredPosition = "front"
     challengeRating = 1
     boss = false
@@ -31,7 +34,7 @@ export class Monster extends Creature {
     }
 
     scaleSize(mult: number) {
-        this.baseScale = scaledMonsterBaseScale(this.baseScale, mult)
+        this.baseScale = scaledMonsterBaseScale(this.baseScale, mult, (this.constructor as typeof Monster).maxScale)
     }
 
     makeBoss(targetCR: number) {

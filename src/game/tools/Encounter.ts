@@ -2,12 +2,21 @@
 import { Game } from "../scenes/Game"
 import { RNG } from "./RNG"
 import { Monster } from "../creature/monsters/Monster"
-import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
+import { ENCOUNTER_CATALOG, MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
+import { saveItem } from "../systems/Items/SavedItem"
+import type { SavedEncounter } from "../systems/Run/RunEncounter"
 import { invalidateCR } from "./ChallengeRating"
-import { planEncounter, type EncounterPlan, type PlannedMonster } from "./EncounterPlan"
+import { isBossFloor, planEncounter, type EncounterPlan, type PlannedMonster } from "./EncounterPlan"
 
-export type Encounter = { monsters: Monster[]; isBoss: boolean }
+export type Encounter = { monsters: Monster[]; isBoss: boolean; record: SavedEncounter }
+
+export interface EncounterOptions {
+    /** Monster catalog version (defaults to the current one). */
+    catalog?: number
+    /** A saved record of this floor: rebuilt as is, without rolling anything. */
+    saved?: SavedEncounter
+}
 
 /** Drops cached challenge ratings (CR parameters and every monster definition). */
 export function invalidateEncounterCRCache() {
@@ -20,8 +29,8 @@ export function encounterRng(floor: number, seedBase = 1337): RNG {
 }
 
 /** Plans the floor's encounter from monster definitions only (nothing is built). */
-export function planFloorEncounter(floor: number, seedBase = 1337, limit?: number): EncounterPlan {
-    return planEncounter(floor, encounterRng(floor, seedBase), MonsterRegistry.towerDefinitions(), limit)
+export function planFloorEncounter(floor: number, seedBase = 1337, limit?: number, catalog = ENCOUNTER_CATALOG): EncounterPlan {
+    return planEncounter(floor, encounterRng(floor, seedBase), MonsterRegistry.encounterCatalog(catalog), limit)
 }
 
 /** Builds one planned monster, replaying the same scaling steps the plan decided. */
@@ -44,18 +53,46 @@ function instantiatePlannedMonster(scene: Game, planned: PlannedMonster): Monste
  * The encounter is decided first from lightweight definitions; only the monsters that will
  * actually fight are built, and the same RNG then rolls their items.
  */
-export function generateEncounter(scene: Game, floor: number, seedBase = 1337, limit?: number, demo = false): Encounter {
+export function generateEncounter(scene: Game, floor: number, seedBase = 1337, limit?: number, demo = false, options: EncounterOptions = {}): Encounter {
+    const { saved } = options
+    if (saved) return rebuildEncounter(scene, saved)
+    const catalog = options.catalog ?? ENCOUNTER_CATALOG
     const rng = encounterRng(floor, seedBase)
     const selected = scene.arena?.definition.capacity.enemies
     const capacity = limit ?? (Number.isSafeInteger(selected) ? selected : undefined)
-    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.towerDefinitions(), demo ? 10 : capacity, !demo)
+    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.encounterCatalog(catalog), demo ? 10 : capacity, !demo)
     const monsters = plan.monsters.map((planned) => instantiatePlannedMonster(scene, planned))
 
     for (const monster of monsters) {
         equipMonsterWithCRItems(monster, rng)
     }
 
-    return { monsters, isBoss: plan.isBoss }
+    const record: SavedEncounter = {
+        catalog,
+        floor,
+        seed: seedBase,
+        monsters: plan.monsters.map((planned, index) => ({
+            name: planned.name,
+            scaleSteps: [...planned.scaleSteps],
+            ...(planned.bossTargetCR === undefined ? {} : { bossTargetCR: planned.bossTargetCR }),
+            items: [...monsters[index].items].map(saveItem),
+        })),
+    }
+    const recordLimit = demo ? 10 : capacity
+    if (recordLimit !== undefined) record.limit = recordLimit
+    return { monsters, isBoss: plan.isBoss, record }
+}
+
+/** Builds a saved encounter: same kinds, scaling and items, with no RNG draw. */
+function rebuildEncounter(scene: Game, saved: SavedEncounter): Encounter {
+    const monsters = saved.monsters.map((entry) => {
+        const monster = instantiatePlannedMonster(scene, { ...entry, challengeRating: 0, baseScale: 0 })
+        for (const key of entry.items) monster.equipItem(ItemRegistry.create(key, scene), true)
+        monster.refreshStats()
+        return monster
+    })
+    const record: SavedEncounter = { ...saved, monsters: saved.monsters.map((monster) => ({ ...monster, scaleSteps: [...monster.scaleSteps], items: [...monster.items] })) }
+    return { monsters, isBoss: isBossFloor(saved.floor) && saved.monsters.some((monster) => monster.bossTargetCR !== undefined), record }
 }
 
 /**

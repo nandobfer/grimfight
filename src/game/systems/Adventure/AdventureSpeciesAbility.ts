@@ -3,10 +3,12 @@ import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { Point } from "./AdventureTypes"
 import type { DungeonNavigation } from "./Dungeon/DungeonNavigation"
-import { hit, type Strike } from "./Expedition/AdventureStrike"
+import type { Strike } from "./Expedition/AdventureStrike"
+import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
+import type { BindKind } from "../MonsterAttacks/MonsterAttackPatterns"
 
 const species = ["forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"] as const
-export type BindKind = "freeze" | "root" | "web"
+export type { BindKind }
 /** The control a dungeon species applies with its own ability. */
 export const speciesBind = (name: string): BindKind => (name === "forest_spider" ? "web" : name === "ancient_ent" ? "root" : "freeze")
 export type Binder = (user: Creature, target: Creature, kind: BindKind) => void
@@ -69,11 +71,12 @@ export class AdventureSpeciesAbility {
             if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return true
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
-            for (const t of targets) {
-                if (!t.active || t.health <= 0 || t.isInvulnerable || !hit(s, t) || !this.clearLine(u, t)) continue
-                t.takeDamage(u.attackDamage * 1.3, u, ice || u.name === "skeleton_cryomancer" ? "cold" : "normal", false, true, s.name)
-                if (!wolf) this.bind?.(u, t, speciesBind(u.name))
-            }
+            applyStrikeImpact(u, s, targets, {
+                type: ice || u.name === "skeleton_cryomancer" ? "cold" : "normal",
+                accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
+                roll: () => ({ value: u.attackDamage * 1.3, crit: false }),
+                afterHit: wolf ? undefined : (t) => this.bind?.(u, t, speciesBind(u.name)),
+            })
             return true
         }
         if (!seen || now < this.readyAt || u.attacking || u.moveLocked || d > (wolf ? 142 : ice ? 99 : 195) || blocked) return false

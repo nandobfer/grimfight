@@ -10,37 +10,10 @@ export function heroFactor(level: number, curve = progression) {
 }
 const enemyPower = (floor: number) => 1 + 0.1 * (floor - 1)
 
-/** Crowd control a boss strike applies to every survivor it hits. */
-export type BindKind = import("../AdventureSpeciesAbility").BindKind
-export type BossAttack = {
-    name: string
-    radius: number
-    duration: number
-    approach?: number
-    animation: "attacking1" | "attacking2" | "casting"
-    basic: boolean
-    attribute: "attackDamage" | "abilityPower"
-    factor: number
-    limit?: (floor: number) => number
-} & (
-    | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean; control?: BindKind }
-    | { shape: "cone" }
-    | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; layout?: 'grid'|'fan'; wide?: boolean }
-)
+export { royalStrikes, type BindKind, type BossAttack } from "../../MonsterAttacks/MonsterAttackPatterns"
 
 // `enrage` is the health share below which the boss enters its second phase.
 export const bossBalance = { size: 1.6, interval: 935, furiousInterval: 560, fury: 1.15, enrage: 0.5 }
-
-export const royalStrikes = [
-    { name: "Golpe real", shape: "circles", centers: "origin", radius: 97, duration: 680, approach: 92, animation: "attacking1",
-        basic: true, attribute: "attackDamage", factor: 4.8 },
-    { name: "Decreto do Rei", shape: "cone", radius: 191, duration: 880, approach: 156, animation: "attacking2",
-        basic: false, attribute: "abilityPower", factor: 4 },
-    { name: "Sepultura profana", shape: "circles", centers: "targets", spikes: true, radius: 68, duration: 1200, animation: "casting",
-        basic: false, attribute: "abilityPower", factor: 4.8 },
-    { name: "Execução real", shape: "strip", length: 396, arenaLimit: 218, charge: true, radius: 47, duration: 760, animation: "attacking1",
-        basic: false, attribute: "abilityPower", factor: 4.4 },
-] as const satisfies readonly BossAttack[]
 
 /**
  * Procedural boss composition. Specials grow from `opening` to `full` between `rampFrom`
