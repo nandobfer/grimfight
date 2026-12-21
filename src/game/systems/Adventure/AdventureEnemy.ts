@@ -16,6 +16,7 @@ import { distance, type DungeonNavigation } from "./Dungeon/DungeonNavigation"
 import { DungeonOccupancy } from "./Dungeon/DungeonOccupancy"
 import { tile } from "./Dungeon/DungeonGenerator"
 import { AdventureSpeciesAbility } from "./AdventureSpeciesAbility"
+import { approachDistance, settled } from "./AdventureApproach"
 import { bind } from "../../objects/StatusEffect/WoodlandBind"
 import { guardsRaised, permittedGuard } from '../MonsterAttacks/EnemyGuards'
 
@@ -30,6 +31,11 @@ export class AdventureEnemy extends AdventureCombat {
     private patrol?: Point
     private cell = -1
     private within = true
+    /** Hero this enemy settled on: it holds position while that hero stays in attack range. */
+    private settledOn?: Creature
+    private retreating = false
+    /** The strike in progress ran while closing in: its facing is kept until it ends. */
+    private closingStrike = false
     private readonly ability: AdventureSpeciesAbility
     /** Saved Nevasca waiting for the actions phase of the resume. */
     private deferred?: Strike
@@ -142,6 +148,7 @@ export class AdventureEnemy extends AdventureCombat {
     }
     invalidate() {
         this.next = 0
+        this.settledOn = undefined
         this.waypoint = undefined
         this.cell = -1
     }
@@ -246,10 +253,22 @@ export class AdventureEnemy extends AdventureCombat {
             this.next = this.rest = 0
             this.waypoint = undefined
         }
-        if (u.attacking || u.moveLocked) {
+        // In range but short of the stop point: strike while closing the remaining gap.
+        let closing = false
+        if (b.state !== "combat") this.settledOn = undefined
+        else {
+            const stop = approachDistance(range, range <= tile, training.approach)
+            // Arrival is recorded only by reaching the stop point; a movement lock just pauses the approach.
+            const arrived = settled(d, range, stop, this.settledOn === hero)
+            this.settledOn = arrived ? hero : undefined
+            closing = !(arrived || u.moveLocked || u.rooted)
+        }
+        if (!u.attacking) this.closingStrike = false
+        if (u.moveLocked || (u.attacking && !closing)) {
             u.stopMoving()
             if (u.target) {
-                u.updateFacingDirection()
+                // A strike that ran while closing keeps the facing it started with until it ends.
+                if (!(u.attacking && this.closingStrike)) u.updateFacingDirection()
                 u.startAttack()
             }
             return
@@ -261,12 +280,19 @@ export class AdventureEnemy extends AdventureCombat {
             const slot = { x: hero.x + Math.cos(angle) * range * 0.85, y: hero.y + Math.sin(angle) * range * 0.85 }
             if (nav.clear(u, slot, e) && this.clearLine(slot, hero)) goal = slot
         }
-        if (b.state === "combat") {
+        const wasRetreating = this.retreating
+        this.retreating = false
+        if (b.state === "combat" && closing) {
+            // A strike in progress while closing keeps the facing it started with.
+            if (!u.attacking) u.updateFacingDirection()
+            u.startAttack()
+            if (u.attacking) this.closingStrike = true
+        } else if (b.state === "combat") {
             u.updateFacingDirection()
             const retreat = { x: u.x + (u.x - hero.x) * 0.5, y: u.y + (u.y - hero.y) * 0.5 }
             if (
                 range <= tile ||
-                d >= range * 0.55 ||
+                d >= range * training.kite ||
                 d < 1 ||
                 (spawn.leash && distance(retreat, spawn.origin) > spawn.leash) ||
                 !nav.clear(u, retreat, e) ||
@@ -277,6 +303,12 @@ export class AdventureEnemy extends AdventureCombat {
                 return
             }
             goal = retreat
+            this.retreating = true
+            // The approach route still points at the hero: drop it before backing away.
+            if (!wasRetreating) {
+                this.next = 0
+                this.waypoint = undefined
+            }
         } else if (b.state === "return") goal = spawn.origin
         else if (b.state === "patrol") {
             if (now < this.rest) return this.stop()
@@ -289,6 +321,11 @@ export class AdventureEnemy extends AdventureCombat {
         } else if (b.state === "search" && distance(u, goal) < 9) return this.stop()
         if (this.occupancy.stalled(u, now)) {
             this.next = 0
+            // Blocked while closing in: strike from here instead of giving up the fight.
+            if (closing) {
+                this.settledOn = hero
+                return this.stop()
+            }
             if (this.occupancy.failures >= 3) {
                 if (b.state === "patrol") this.patrol = undefined
                 else b.state = "return"
@@ -320,6 +357,8 @@ export class AdventureEnemy extends AdventureCombat {
         u.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed)
         u.moving = true
         u.emit("move", u)
+        // A strike in progress keeps its facing and frames while the unit closes in.
+        if (u.attacking) return
         u.facing = facingFromAngle(angle)
         u.animator.walk()
     }

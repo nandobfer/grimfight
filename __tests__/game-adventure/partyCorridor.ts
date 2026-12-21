@@ -27,6 +27,11 @@ export function corridor() {
         target: undefined,
         vx: 0,
         attacks: 0,
+        attacking: false,
+        rooted: false,
+        moveLocked: false,
+        facing: "right",
+        baseAttackRange: 3,
         calculateAttackRange: () => tile * 3,
         getEnemyTeam: () => ({ getChildren: () => [enemy] }),
         scene: {
@@ -34,7 +39,12 @@ export function corridor() {
             combatClock: { nowMs: 1 },
             combatProximity: { queryCircle: () => [enemy], queryAvoidanceNeighbors: () => [] },
         },
-        animator: { walk() {} },
+        animator: {
+            walks: 0,
+            walk() {
+                this.walks++
+            },
+        },
         emit() {},
         idle() {},
         updateFacingDirection() {},
