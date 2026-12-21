@@ -14,6 +14,16 @@ vi.mock(
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { readFileSync } from "node:fs"
 import { CHARACTER_DISPLAY_NAMES, characterDisplayName, localizeCharacterText, minionSourceName, renamedCharacter } from "../../src/game/creature/CharacterDisplayName"
+import { characterDetails } from "../../src/game/systems/Adventure/AdventureCharacterPresentation"
+import type { Creature } from "../../src/game/creature/Creature"
+
+/** The text the previous version built: the same sentence with the former names. */
+const previousVersionText = (text: string) =>
+    Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage"))
+
+/** What the character sheet shows of the replicated ability: as received (previous version) or localized (this version). */
+const sheetText = (version: "previous" | "current", details: { ability: string; description: string }) =>
+    version === "previous" ? [details.ability, details.description] : [localizeCharacterText(details.ability), localizeCharacterText(details.description)]
 
 // Saves, records, portraits and the Adventure network key characters by these names: they must never change.
 const REGISTERED_KEYS = [
@@ -62,14 +72,35 @@ describe("nome exibido dos personagens", () => {
             // a host on this version sends the current text: shown unchanged
             for (const text of current) expect(localizeCharacterText(text)).toBe(text)
             // a host on the previous version sends the former names
-            const former = current.map((text) =>
-                Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage")),
-            )
+            const former = current.map(previousVersionText)
             expect(former.map(localizeCharacterText), key).toEqual(current)
         }
         expect(localizeCharacterText("Lalatina protege os aliados; Ragnaros queima")).toBe("Lalatrina protege os aliados; Magmaros queima")
         expect(localizeCharacterText("Guinsoo's Rage")).toBe("Gnu's Rage")
         expect(localizeCharacterText("Rokmora e Arthasian")).toBe("Rokmora e Arthasian")
+    })
+
+    it("a ficha mostra a habilidade com os nomes da versão de quem a lê, nos dois sentidos da combinação de versões", () => {
+        for (const key of REGISTERED_KEYS) {
+            const definition = CharacterRegistry.definition(key)
+            const current = [definition.profile.abilityName, definition.describe(1)]
+            const unit = { name: key, abilityName: current[0], getAbilityDescription: () => current[1], baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1 } as unknown as Creature
+            // host on this version: details as this version replicates them
+            const fromCurrentHost = characterDetails(unit)
+            // host on the previous version: it sent its own text as is
+            const fromPreviousHost = { ability: previousVersionText(current[0]), description: previousVersionText(current[1]) }
+            expect(sheetText("previous", fromCurrentHost), `${key}: guest on the previous version, host on this one`).toEqual(current.map(previousVersionText))
+            expect(sheetText("current", fromCurrentHost), `${key}: both on this version`).toEqual(current)
+            expect(sheetText("current", fromPreviousHost), `${key}: guest on this version, host on the previous one`).toEqual(current)
+        }
+        const lalatina = CharacterRegistry.definition("lalatina")
+        const details = characterDetails({ name: "lalatina", abilityName: lalatina.profile.abilityName, getAbilityDescription: () => lalatina.describe(1), baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1 } as unknown as Creature)
+        expect(details.description).toContain("Lalatina")
+        expect(details.description).not.toContain("Lalatrina")
+        expect(localizeCharacterText(details.description)).toContain("Lalatrina")
+        const statik = characterDetails({ name: "statikk", abilityName: "Gnu's Rage", getAbilityDescription: () => "", baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1 } as unknown as Creature)
+        expect(statik.ability).toBe("Guinsoo's Rage")
+        expect(localizeCharacterText(statik.ability)).toBe("Gnu's Rage")
     })
 
     it("a votação da expedição replica chaves e cada cliente resolve o nome exibido", () => {

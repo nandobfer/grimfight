@@ -26,11 +26,13 @@ export function normalizeGameRecords(input: unknown): GameRecord[] {
             !Number.isInteger(value.floor) || value.floor < 1 || !Array.isArray(value.comp)) return []
         const comp = value.comp.flatMap((character: unknown, index: number): GameRecordCharacter[] => {
             if (!isObject(character) || typeof character.name !== "string" || !character.name.trim()) return []
+            // items and their recorded names are kept or dropped together, by their original position
+            const recordedNames = Array.isArray(character.itemNames) ? character.itemNames : undefined
+            const kept = (Array.isArray(character.items) ? character.items : []).flatMap((item: unknown, position: number) => isSavedItem(item) ? [{ item, name: recordedNames?.[position] }] : [])
+            const itemNames = recordedNames && kept.every(({ name }) => typeof name === "string") ? kept.map(({ name }) => name as string) : undefined
             return [{
                 ...(typeof character.displayName === "string" && character.displayName.trim() ? { displayName: character.displayName } : {}),
-                ...(Array.isArray(character.itemNames) && character.itemNames.every((name) => typeof name === "string")
-                    ? { itemNames: character.itemNames as string[] }
-                    : {}),
+                ...(itemNames ? { itemNames } : {}),
                 name: character.name,
                 id: typeof character.id === "string" ? character.id : `legacy-${index}`,
                 level: typeof character.level === "number" && Number.isFinite(character.level) ? character.level : 1,
@@ -38,7 +40,7 @@ export function normalizeGameRecords(input: unknown): GameRecord[] {
                 boardY: typeof character.boardY === "number" ? character.boardY : 0,
                 abilityDescription: typeof character.abilityDescription === "string" ? character.abilityDescription : "",
                 baseCritDamageMultiplier: typeof character.baseCritDamageMultiplier === "number" ? character.baseCritDamageMultiplier : 1,
-                items: Array.isArray(character.items) ? character.items.filter(isSavedItem) : [],
+                items: kept.map(({ item }) => item),
             }]
         })
         const traits = Array.isArray(value.traits) && value.traits.every((trait: unknown) =>

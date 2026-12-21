@@ -36,12 +36,23 @@ export function minionSourceName(key: string, source: string): string {
  * Names an older game version showed before the renaming (the capitalized key and Statik's former ability).
  * Text built by another player's game, such as an Adventure host on an older version, may still carry them.
  */
-const FORMER_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
-    [/\bGuinsoo's Rage\b/g, "Gnu's Rage"],
-    ...Object.entries(CHARACTER_DISPLAY_NAMES).map(([key, name]) => [new RegExp(`\\b${key[0].toUpperCase()}${key.slice(1)}\\b`, "g"), name] as const),
+const RENAMED_TEXT: ReadonlyArray<readonly [former: string, current: string]> = [
+    ["Guinsoo's Rage", "Gnu's Rage"],
+    ...Object.entries(CHARACTER_DISPLAY_NAMES).map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
 ]
+const word = (text: string) => new RegExp(`\\b${text}\\b`, "g")
+const TO_CURRENT = RENAMED_TEXT.map(([former, current]) => [word(former), current] as const)
+const TO_FORMER = RENAMED_TEXT.map(([former, current]) => [word(current), former] as const)
 
 /** Shows replicated text (ability name, ability description) with this version's names. */
 export function localizeCharacterText(text: string): string {
-    return FORMER_TEXT.reduce((result, [former, current]) => result.replace(former, current), text)
+    return text ? TO_CURRENT.reduce((result, [name, replacement]) => result.replace(name, replacement), text) : text
+}
+
+/**
+ * Replicated text in the form older versions expect: the former names. Fields that older Adventure
+ * clients render directly keep that form, and this version shows them through `localizeCharacterText`.
+ */
+export function formerCharacterText(text: string): string {
+    return text ? TO_FORMER.reduce((result, [name, replacement]) => result.replace(name, replacement), text) : text
 }

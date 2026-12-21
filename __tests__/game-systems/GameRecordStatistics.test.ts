@@ -35,6 +35,19 @@ describe("GameRecordStatistics", () => {
         expect(recordedItemName(current.comp[0], 0)).toBe("Crimson Brand")
     })
 
+    it("keeps each recorded item name with its item when an invalid entry before it is dropped", () => {
+        const unit = { name: "statikk", id: "0", level: 1, boardX: 0, boardY: 0, abilityDescription: "", baseCritDamageMultiplier: 1 }
+        const [kept, mismatched] = normalizeGameRecords([
+            { ...record(10), comp: [{ ...unit, items: [null, "redbuff", 7, "bluebuff"], itemNames: ["Lost", "Crimson Brand", "Seven", "Azure Brand"] }] },
+            { ...record(20), comp: [{ ...unit, items: ["redbuff", "bluebuff"], itemNames: ["Crimson Brand", 3] }] },
+        ])
+        expect(kept.comp[0].items).toEqual(["redbuff", "bluebuff"])
+        expect([0, 1].map((index) => recordedItemName(kept.comp[0], index))).toEqual(["Crimson Brand", "Azure Brand"])
+        // names that cannot be matched to every kept item are dropped and the saved keys are shown
+        expect(mismatched.comp[0].itemNames).toBeUndefined()
+        expect([0, 1].map((index) => recordedItemName(mismatched.comp[0], index))).toEqual(["redbuff", "bluebuff"])
+    })
+
     it("ignores an empty or non-text recorded name", () => {
         const run = { ...record(10), comp: [{ name: "clover", id: "0", displayName: " " }, { name: "nala", id: "1", displayName: 3 }] }
         const [normalized] = normalizeGameRecords([run])
