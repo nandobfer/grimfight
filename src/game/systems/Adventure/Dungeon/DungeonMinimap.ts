@@ -3,7 +3,7 @@ import type { Creature } from "../../../creature/Creature"
 import { tile } from "./DungeonGenerator"
 import type { DungeonVisibility } from "./DungeonVisibility"
 import { floorPath } from "./DungeonFog"
-import { hudLayout, mapFit } from "../AdventureHudLayout"
+import { hudLayout, mapAlpha, mapFit } from "../AdventureHudLayout"
 
 const w = 180,
     h = 150,
@@ -47,6 +47,7 @@ export class DungeonMinimap {
         this.image
             .setPosition(c.width / 2 + (r.x + r.width - c.width / 2) / c.zoom, c.height / 2 + (r.y - c.height / 2) / c.zoom)
             .setScale(r.width / w / c.zoom)
+            .setAlpha(mapAlpha(battle))
         const zoom = party ? Math.min(w / this.terrain.width, h / this.terrain.height) : 1
         const left = party ? 0 : offset(hero.x, map.width, w),
             top = party ? 0 : offset(hero.y, map.height, h)

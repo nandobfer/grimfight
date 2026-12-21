@@ -1,15 +1,34 @@
-import { it, expect } from "vitest"
+import { it, expect, describe } from "vitest"
 import { actionBox } from '../../src/game/systems/Adventure/AdventureTouchLayout'
-import { hudLayout, mapFit, partyLayout, traitLayout } from "../../src/game/systems/Adventure/AdventureHudLayout"
+import {
+    alertSpot,
+    bagPanels,
+    bossParts,
+    cardParts,
+    heroParts,
+    hudAlpha,
+    hudLayout,
+    hudScale,
+    hudScaleRange,
+    mapAlpha,
+    mapFit,
+    partyLayout,
+    secondaryAlpha,
+    traitLayout,
+    traitPanel,
+    type HudLayout,
+} from "../../src/game/systems/Adventure/AdventureHudLayout"
 import { inventoryLayout } from "../../src/game/systems/Adventure/Economy/AdventureInventoryLayout"
 import { command, type Layer } from "../../src/game/systems/Adventure/AdventureHudNavigation"
 import {
+    abilityRing,
     characterChanged,
     characterDetails,
     abilityState,
     resourceLabel,
 } from "../../src/game/systems/Adventure/AdventureCharacterPresentation"
 import type { Creature } from "../../src/game/creature/Creature"
+import type { Rect } from "../../src/game/systems/Items/InventoryBagLayout"
 
 it("formats current and maximum independently of shield, including changed caps", () => {
     expect(resourceLabel(75, 100)).toBe("75/100 (75%)")
@@ -24,67 +43,171 @@ it("formats current and maximum independently of shield, including changed caps"
     for (const max of [0, -1, NaN, Infinity]) expect(resourceLabel(1, max)).toBe("")
 })
 
-it.each([
-    [320, 320],
-    [320, 375],
-    [320, 400],
-    [320, 447],
-    [390, 568],
-    [320, 568],
-    [390, 540],
-    [390, 844],
-    [524, 320],
-    [568, 320],
-    [844, 390],
-    [960, 540],
-    [1366, 768],
-])("fits party cards at %i × %i", (w, h) => {
-    for (const battle of [false, true])
-        for (const count of [0, 2, 5]) {
-            const layout = hudLayout(w, h, battle)
-            const group = partyLayout(layout, count, 3)
-            const occupied = [layout.hero, layout.map, layout.move, layout.aim]
-            if (battle) occupied.push(layout.boss)
-            for (let i = 0; i < count; i++) {
-                const r = group.box(i)
-                const stacked = r.height === 45
-                expect(r.width - (stacked ? 10 : 38)).toBeGreaterThanOrEqual(87)
-                expect(r.y + r.height).toBeLessThanOrEqual(layout.move.y)
-                for (const b of occupied)
-                    expect(r.x + r.width <= b.x || b.x + b.width <= r.x || r.y + r.height <= b.y || b.y + b.height <= r.y).toBe(true)
-                occupied.push(r)
-            }
-            const traits = traitLayout(layout, group.next, 3)
-            for (let i = 0; i < 3; i++) {
-                const r = traits.box(i)
-                expect(r.width).toBeGreaterThanOrEqual(70)
-                expect(r.x + r.width).toBeLessThanOrEqual(w)
-                for (const b of occupied)
-                    expect(r.x + r.width <= b.x || b.x + b.width <= r.x || r.y + r.height <= b.y || b.y + b.height <= r.y, JSON.stringify({r,b,battle})).toBe(true)
-                occupied.push(r)
-            }
-            const {aim}=layout
-            const obstacles=occupied.filter(b=>b!==aim&&b!==layout.move)
-            const r=actionBox(w,h,{x:aim.x+aim.width/2,y:aim.y+aim.height/2},aim.width/2,obstacles,{width:w,height:h})
-            for(const b of obstacles) expect(r.x+r.width<=b.x||r.y+r.height<=b.y||r.x>=b.x+b.width||r.y>=b.y+b.height).toBe(true)
+const clear = (a: Rect, b: Rect) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+const inside = (r: Rect, w: number, h: number) => r.x >= 0 && r.y >= 0 && r.x + r.width <= w && r.y + r.height <= h
+const center = (r: Rect) => r.x + r.width / 2
+
+const portrait = [[320, 568], [360, 640], [390, 844], [390, 568], [390, 540]]
+const landscape = [[568, 320], [524, 320], [667, 375], [844, 390]]
+const tablet = [[768, 1024], [1024, 768]]
+const desktop = [[960, 540], [1280, 720], [1366, 768], [1920, 1080]]
+const sweep = Array.from({ length: 447 - 310 + 1 }, (_, i) => [320, 310 + i])
+const matrix = [...portrait, ...landscape, ...tablet, ...desktop, ...sweep]
+
+// Everything the world HUD draws with the bag closed, in drawing order.
+function world(l: HudLayout, count: number) {
+    const group = partyLayout(l, count)
+    const cards = Array.from({ length: count }, (_, i) => group.box(i))
+    const { pill } = traitLayout(l, group.next)
+    return { group, cards, pill }
+}
+
+describe("brief alert placement", () => {
+    const hits = (a: Rect, b: Rect) => !clear(a, b)
+    const box = (c: { x: number; y: number }, width: number, height: number) => ({ x: c.x - width / 2, y: c.y - height / 2, width, height })
+
+    it("keeps the preferred point when it is free", () => {
+        expect(alertSpot(390, 540, 120, 18, { x: 195, y: 458 }, [])).toEqual({ x: 195, y: 458 })
+    })
+
+    it.each([[390, 540], [390, 844], [844, 390], [568, 320], [1280, 720]])("moves the XP alert off the open bag and its inspector at %i × %i", (w, h) => {
+        for (const shop of [false, true]) {
+            const bag = inventoryLayout(w, h, shop, 0, true)
+            const l = hudLayout(w, h, true, bag, shop)
+            const group = partyLayout(l, 5)
+            const obstacles = [...bagPanels(l, shop), l.hero, l.strip, l.chest, ...Array.from({ length: 5 }, (_, i) => group.box(i))]
+            expect(bagPanels(l, shop)).toContainEqual(bag.info)
+            const spot = alertSpot(w, h, 120, 18, { x: w / 2, y: h - 82 }, obstacles)
+            const r = box(spot, 120, 18)
+            expect(inside(r, w, h)).toBe(true)
+            for (const o of obstacles) expect(hits(r, o), JSON.stringify({ w, h, shop, r, o })).toBe(false)
         }
+    })
+
+    it("stays where it was while that spot remains free", () => {
+        const last = { x: 100, y: 60 }
+        expect(alertSpot(390, 540, 120, 18, { x: 195, y: 458 }, [], last)).toBe(last)
+        expect(alertSpot(390, 540, 120, 18, { x: 195, y: 458 }, [{ x: 0, y: 40, width: 390, height: 40 }], last)).toEqual({ x: 195, y: 458 })
+    })
 })
 
-it("keeps full-width labels throughout short phone height transitions", () => {
-    for (let h = 320; h <= 447; h++) {
-        const layout = hudLayout(320, h, true)
-        const group = partyLayout(layout, 5, 3)
-        const card = group.box(4)
-        expect(card.width - (card.height === 45 ? 10 : 38), `height ${h}`).toBeGreaterThanOrEqual(87)
-        expect(card.y + card.height).toBeLessThanOrEqual(layout.move.y)
-    }
-})
+describe("fixed-corner HUD", () => {
+    it.each(matrix)("keeps every element apart and on screen at %i × %i", (w, h) => {
+        for (const battle of [false, true])
+            for (let count = 0; count <= 5; count++) {
+                const l = hudLayout(w, h, battle)
+                const { cards, pill } = world(l, count)
+                const fixed = [l.hero, l.strip, l.chest, l.map, l.move, l.aim, ...(battle ? [l.boss] : [])]
+                const all = [...fixed, ...cards, pill]
+                const context = JSON.stringify({ w, h, battle, count })
+                for (const r of all) expect(inside(r, w, h), context + JSON.stringify(r)).toBe(true)
+                for (let i = 0; i < all.length; i++)
+                    for (let j = i + 1; j < all.length; j++)
+                        if (!(all[i] === l.strip && all[j] === l.chest))
+                            expect(clear(all[i], all[j]), context + JSON.stringify([all[i], all[j]])).toBe(true)
+                expect(l.map.width).toBeGreaterThan(0)
+                // The touch action anchors clear of every HUD element.
+                const obstacles = all.filter((b) => b !== l.aim && b !== l.move)
+                const r = actionBox(w, h, { x: l.aim.x + l.aim.width / 2, y: l.aim.y + l.aim.height / 2 }, l.aim.width / 2, obstacles, { width: w, height: h })
+                for (const b of obstacles) expect(clear(r, b)).toBe(true)
+            }
+    })
 
-it("leaves space for active traits above the movement control with a full party", () => {
-    const layout = hudLayout(390, 568, false)
-    const group = partyLayout(layout, 5, 3)
-    expect(group.box(4).y + group.box(4).height).toBeLessThan(group.next)
-    expect(group.next + 3 * 25 + 32).toBeLessThanOrEqual(layout.move.y)
+    it.each(matrix)("sizes cards and pill independently of allies and traits at %i × %i", (w, h) => {
+        const l = hudLayout(w, h, true)
+        const sizes = new Set<string>()
+        for (let count = 0; count <= 5; count++) {
+            const { cards, pill } = world(l, count)
+            for (const r of [...cards, pill]) sizes.add(`${r.width}x${r.height}`)
+        }
+        // One card size and one pill size.
+        expect(sizes.size).toBe(2)
+    })
+
+    it.each(matrix)("places the boss bar below the counters and within the hero band at %i × %i", (w, h) => {
+        const l = hudLayout(w, h, true)
+        const { boss, hero, strip } = l
+        expect(boss.y).toBeGreaterThanOrEqual(strip.y + strip.height)
+        expect(boss.y + boss.height).toBeLessThanOrEqual(hero.y + hero.height)
+        expect(boss.width).toBeLessThanOrEqual(0.6 * w)
+        expect(boss.width).toBeLessThanOrEqual(560)
+        expect(boss.width).toBeGreaterThan(0)
+        const parts = bossParts(boss, l.s)
+        expect(parts.bar.y + parts.bar.height).toBeLessThanOrEqual(boss.y + boss.height)
+        expect(boss.x).toBeGreaterThan(hero.x + hero.width)
+        if (Math.abs(center(boss) - w / 2) > 0.5) {
+            // Narrow portraits centre it in the free band between the hero and the screen edge.
+            const band = { left: hero.x + hero.width, right: w - hero.x }
+            expect(Math.abs(boss.x - band.left - (band.right - boss.x - boss.width))).toBeLessThanOrEqual(2 * (boss.x - band.left))
+            expect(boss.x + boss.width).toBeLessThanOrEqual(band.right)
+        }
+    })
+
+    it.each([...landscape, ...tablet, ...desktop])("centres the boss on screen outside narrow portraits at %i × %i", (w, h) => {
+        const l = hudLayout(w, h, true)
+        expect(Math.abs(center(l.boss) - w / 2)).toBeLessThan(0.5)
+    })
+
+    it.each([[320, 568], [360, 640], [390, 844]])("moves the boss into the band beside the hero in narrow portrait %i × %i", (w, h) => {
+        const l = hudLayout(w, h, true)
+        const left = l.hero.x + l.hero.width
+        expect(Math.abs(center(l.boss) - w / 2)).toBeGreaterThan(0.5)
+        // Equal margins on both sides of the band: the gap to the hero and the screen margin.
+        expect(Math.abs(l.boss.x - left - (w - l.boss.x - l.boss.width) - (l.boss.x - left - l.hero.x))).toBeLessThanOrEqual(1)
+    })
+
+    it.each(matrix)("opens the trait list above the controls and left of the bag at %i × %i", (w, h) => {
+        for (const battle of [false, true])
+            for (const count of [0, 3, 5]) {
+                const l = hudLayout(w, h, battle)
+                const { pill } = world(l, count)
+                const r = traitPanel(l, pill)
+                expect(r.height, JSON.stringify({ w, h, count })).toBeGreaterThan(60)
+                expect(r.y + r.height).toBeLessThanOrEqual(l.move.y)
+                expect(r.y + r.height).toBeLessThanOrEqual(l.aim.y)
+                expect(r.x + r.width).toBeLessThanOrEqual(l.chest.x)
+                expect(clear(r, l.hero)).toBe(true)
+                expect(clear(r, pill)).toBe(true)
+                // The minimap's tap zone is drawn later; the list and its × must not share its area.
+                expect(clear(r, l.map), JSON.stringify({ w, h, count, r, map: l.map })).toBe(true)
+                if (battle) expect(clear(r, l.boss)).toBe(true)
+            }
+    })
+
+
+    it.each(matrix)("keeps resource numbers readable at %i × %i", (w, h) => {
+        const l = hudLayout(w, h, true)
+        const card = cardParts(partyLayout(l, 5).box(0), l.s)
+        const hero = heroParts(l.hero, l.s)
+        // Effective number font is 10 px times the scale; rows must hold it.
+        expect(10 * l.s).toBeGreaterThanOrEqual(10)
+        for (const row of [card.health, card.mana, hero.health, hero.mana]) {
+            expect(row.height).toBeGreaterThanOrEqual(10)
+            expect(row.width).toBeGreaterThanOrEqual(95)
+        }
+        expect(hero.xp.width).toBe(hero.health.width)
+        expect(hero.xp.y).toBeGreaterThanOrEqual(hero.mana.y + hero.mana.height)
+        expect(hero.xp.y + hero.xp.height).toBeLessThanOrEqual(l.hero.y + l.hero.height)
+    })
+
+    it("scales monotonically within its bounds", () => {
+        let last = 0
+        for (let side = 100; side <= 3000; side += 10) {
+            const s = hudScale(side, side * 2)
+            expect(s).toBeGreaterThanOrEqual(last)
+            expect(s).toBeGreaterThanOrEqual(hudScaleRange.min)
+            expect(s).toBeLessThanOrEqual(hudScaleRange.max)
+            expect(hudScale(side * 2, side)).toBe(s)
+            last = s
+        }
+    })
+
+    it("fades only the secondary HUD during the boss fight", () => {
+        expect(secondaryAlpha(false)).toBe(1)
+        expect(secondaryAlpha(true)).toBe(hudAlpha.secondary)
+        expect(hudAlpha.secondary).toBeLessThan(1)
+        expect(mapAlpha(true)).toBeLessThan(mapAlpha(false))
+    })
 })
 
 it("reserves map shortcuts exclusively during play and restores the upper layer", () => {
@@ -96,17 +219,7 @@ it("reserves map shortcuts exclusively during play and restores the upper layer"
     for (const layer of ["character", "shop", "bag", "world"] as const) expect(command(layer, "KeyC")).toBe("character")
     for (const layer of ["confirm", "character", "map", "ready"] as const) expect(command(layer, "Escape")).toBe(layer)
 })
-it.each([940,960,1024,1080,1366])('keeps the boss clear of the counters at width %i', w => {
-    const { boss } = hudLayout(w, 600, true)
-    expect(boss.y > 42 || boss.x + boss.width < w - 356).toBe(true)
-})
 
-it.each([320, 325, 327, 390])("keeps the closed-bag boss clear of the minimap at width %i", (width) => {
-    const { boss, map, aim } = hudLayout(width, 568, true)
-    expect(boss.x + boss.width < map.x || boss.y + boss.height < map.y).toBe(true)
-    expect(map.width).toBeGreaterThan(0)
-    expect(map.y + map.height).toBeLessThan(aim.y)
-})
 it.each([
     [1920, 1080],
     [1280, 720],
@@ -132,36 +245,38 @@ it.each([
     const { hero, boss, map, aim } = hudLayout(w, h, true, bag)
     expect(hero.x + hero.width).toBeLessThanOrEqual(boss.x)
     expect(map.y + map.height).toBeLessThan(aim.y)
-    expect(boss.x + boss.width <= bag.bag.x || boss.y + boss.height <= bag.bag.y).toBe(true)
+    expect(clear(boss, bag.bag)).toBe(true)
 })
-it.each([
-    [320, 568],
-    [390, 447],
-    [390, 540],
-    [524, 320],
-    [568, 320],
-    [844, 390],
-    [960, 540],
-    [1366, 768],
-])("keeps potion targets reachable beside equipment at %i × %i", (w, h) => {
-    for (const battle of [false, true]) {
-        const bag = inventoryLayout(w, h, false, 0, battle)
-        const layout = hudLayout(w, h, battle, bag)
-        const count = bag.stacked || layout.hero.width < 175 ? 2 : 5
-        const group = partyLayout(layout, count)
-        const occupied = [bag.bag, bag.info, layout.hero]
-        if (battle) occupied.push(layout.boss)
-        for (let i = 0; i < count; i++) {
-            const r = group.box(i)
-            expect(r.width).toBeGreaterThanOrEqual(95)
-            for (const b of occupied)
-                expect(
-                    r.x + r.width <= b.x || b.x + b.width <= r.x || r.y + r.height <= b.y || b.y + b.height <= r.y,
-                    JSON.stringify({ r, b, battle }),
-                ).toBe(true)
-            occupied.push(r)
+
+it.each([...portrait, ...landscape, ...tablet, ...desktop, [390, 447]])("keeps potion targets reachable beside equipment and the shop at %i × %i", (w, h) => {
+    for (const battle of [false, true])
+        for (const shop of [false, true]) {
+            const bag = inventoryLayout(w, h, shop, 0, battle)
+            const l = hudLayout(w, h, battle, bag, shop)
+            const occupied = [bag.bag, bag.info, ...(shop ? [bag.shopBox] : []), l.hero, l.strip, ...(battle ? [l.boss] : [])]
+            for (const r of occupied.slice(3)) for (const b of occupied.slice(0, 3)) expect(clear(r, b), JSON.stringify({ w, h, shop, battle, r, b })).toBe(true)
+            if (shop) continue
+            const all = partyLayout(l, 5)
+            const count = all.capacity >= 5 ? 5 : 2
+            const group = partyLayout(l, count)
+            for (let i = 0; i < count; i++) {
+                const r = group.box(i)
+                expect(inside(r, w, h)).toBe(true)
+                expect(cardParts(r, l.s).health.width).toBeGreaterThanOrEqual(87)
+                for (const b of occupied) expect(clear(r, b), JSON.stringify({ r, b, battle })).toBe(true)
+                occupied.push(r)
+            }
         }
-    }
+})
+
+it("draws the ability ring for each state", () => {
+    expect(abilityRing({ passive: true, active: false }, 0, 0)).toEqual({ state: "Passiva", progress: 0 })
+    expect(abilityRing({ passive: false, active: true }, 0, 80)).toEqual({ state: "Ativa", progress: 1 })
+    expect(abilityRing({ passive: false, active: false }, 80, 80)).toEqual({ state: "Pronta", progress: 1 })
+    const charging = abilityRing({ passive: false, active: false }, 20, 80)
+    expect(charging.state).toBe("Carregando")
+    expect(charging.progress).toBeCloseTo(20 / 80)
+    expect(abilityRing({ passive: false, active: false }, -5, 80).progress).toBe(0)
 })
 it("tracks effective movement, range and stacks outside economic panels and distinguishes shields from casts", () => {
     const u = {

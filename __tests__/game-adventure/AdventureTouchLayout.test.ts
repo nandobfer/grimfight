@@ -11,7 +11,7 @@ it.each([
     [960, 540],
 ])("anchors within %i × %i", (w, h) => {
     const l = hudLayout(w, h, true),
-        obstacles = [l.map, l.hero, l.boss, { x: w - 84, y: 51, width: 72, height: 72 }]
+        obstacles = [l.map, l.hero, l.boss, l.strip, l.chest]
     for (const scale of [1, 1.25])
         for (const x of [w / 2, w - 1])
             for (const y of [2, h / 2, h - 1]) {

@@ -3,7 +3,12 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
-test('Dano do chefe permanece durante o aviso e inclui o básico letal na derrota', async t => {
+const bossText = p => p.evaluate(() => {
+    const { boss } = s.adventureHud.layout
+    return s.adventureHud.panel.texts.filter(t => t.visible && t.x - t.displayWidth/2 >= boss.x - 1 && t.x + t.displayWidth/2 <= boss.x + boss.width + 1 &&
+        t.y >= boss.y && t.y <= boss.y + boss.height).map(t => t.text).join('\n')
+})
+test('A luta mostra só o nome e a barra do chefe; a derrota inclui o básico letal no dano', async t => {
     process.env.EXPEDITION_PREVIEW = '1'
     const [p] = await party(t, 'boss-damage', false, 'Vania')
     await click(p, /Antessala/i)
@@ -15,12 +20,19 @@ test('Dano do chefe permanece durante o aviso e inclui o básico letal na derrot
         h.shield = h.maxHealth * 100
         h.teleportTo(s.expedition.king.x + 45, s.expedition.king.y)
     })
-    await wait(p, () => {
+    await wait(p, () => s.expedition.view.attack && s.expedition.view.bossDamage > 0)
+    const fight = await p.evaluate(() => {
         const e = s.expedition.view
-        const visible = text => s.adventureHud.panel.texts.some(t => t.visible && t.text === text)
-        return e.attack && visible(e.attack) && visible(`Dano do chefe: ${Math.round(e.bossDamage)}`)
+        const texts = s.adventureHud.panel.texts.filter(t => t.visible).map(t => t.text)
+        return { attack: e.attack, texts, boss: s.adventureHud.zones.find(z => z.name === 'boss') }
     })
-    await shot(p, 'boss-damage-warning')
+    assert.ok(fight.boss && !fight.boss.hint && !fight.boss.tap, JSON.stringify(fight.boss))
+    for (const text of fight.texts) {
+        assert.notEqual(text, fight.attack)
+        assert.doesNotMatch(text, /Dano do chefe|^Fase [12]/)
+    }
+    assert.match(await bossText(p), /^Rei Esqueleto$/)
+    await shot(p, 'boss-fight')
     await p.evaluate(() => {
         const king = s.expedition.king
         const nextBasic = unit => {
@@ -70,16 +82,8 @@ for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400
         for (const bar of bars) assert.ok(bar.size >= 10, JSON.stringify(bar))
     }
     if (height <= 320) {
-        const header = await p.evaluate(() => {
-            const { boss } = s.adventureHud.layout
-            return s.adventureHud.panel.texts.filter(t => {
-                return t.visible && t.x - t.displayWidth/2 >= boss.x && t.x + t.displayWidth/2 <= boss.x + boss.width &&
-                    t.y - t.displayHeight/2 >= boss.y && t.y + t.displayHeight/2 <= boss.y + boss.height
-            }).map(t => t.text).join('\n')
-        })
-        assert.match(header, /Rei Esqueleto/)
-        assert.match(header, /Fase [12]/)
-        assert.match(header, /Dano: \d+/)
+        const header = await bossText(p)
+        assert.equal(header, 'Rei Esqueleto')
         await p.evaluate(() => {
             const king = s.expedition.king
             king.takeDamage(king.health + king.shield + 1, h, "true")
@@ -100,7 +104,7 @@ for (const [height, touch] of [[310,false],[310,true],[320,true],[375,true],[400
             const damage = texts.find(t => t.visible && /^Dano do chefe: \d+$/.test(t.text))
             const bounds = [message,damage].map(t => ({x:t.x-t.displayWidth/2,y:t.y-t.displayHeight/2,width:t.displayWidth,height:t.displayHeight}))
             const intersects = (a,b) => a.x+a.width>b.x && b.x+b.width>a.x && a.y+a.height>b.y && b.y+b.height>a.y
-            const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "trait"].includes(z.name))
+            const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "traits"].includes(z.name))
             const overlaps = occupied.filter(r => bounds.some(b => intersects(b,r)))
             if (intersects(...bounds)) throw Error('Dano sobre a recompensa')
             const feedback = s.adventureHud.inventory.feedback
@@ -141,9 +145,9 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     await wait(p, () => s.scale.width === 320 && s.expedition.flow.phase === 'battle')
     const kingBox = await zone(p, 'boss').boundingBox()
     const mini = await zone(p, 'map').boundingBox()
-    assert.ok(kingBox.x + kingBox.width < mini.x)
+    assert.ok(kingBox.y + kingBox.height <= mini.y)
     await wait(p, () => Math.abs(s.minimap.image.displayWidth * s.camera.zoom - s.adventureHud.layout.map.width) < 1)
-    await p.touchscreen.tap(kingBox.x + kingBox.width - 4, mini.y + 10)
+    await p.touchscreen.tap(mini.x - 4, mini.y + 10)
     assert.equal(await p.evaluate(() => s.minimap.expanded), false)
     await zone(p, 'map').tap()
     await zone(p, 'close-map').tap()
@@ -151,7 +155,7 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     const boss = zone(p,'boss')
     await boss.waitFor()
     await shot(p, "boss-mobile")
-    assert.match(await boss.innerText(), /\d+ \/ \d+/)
+    assert.equal(await bossText(p), 'Rei Esqueleto')
     const panel = await boss.boundingBox()
     assert.equal(await zone(p, 'lives').innerText(), '1')
     for (const counter of ['floor','lives','gold'].map(key=>zone(p,key))) {
