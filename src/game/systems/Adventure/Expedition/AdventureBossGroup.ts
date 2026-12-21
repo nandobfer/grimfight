@@ -162,6 +162,10 @@ export class AdventureBossGroup {
         if (!(u instanceof Slime) || !this.lineage.includes(u)) return
         return { generation: u.splitGeneration, scale: u.baseScale, maxHealth: u.maxHealth }
     }
+    /** After the resumed actors are idled: a summon in the middle of its warning casts again. */
+    replayMinions() {
+        for (const u of this.minions) (u.control as AdventureBoss | undefined)?.replaySpecies()
+    }
     minionState(u: Creature): MinionState | undefined {
         if (!this.minions.includes(u)) return
         const species = (u.control as AdventureBoss | undefined)?.speciesState()

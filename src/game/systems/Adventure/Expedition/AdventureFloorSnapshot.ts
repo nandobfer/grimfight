@@ -175,6 +175,7 @@ export class AdventureFloorSnapshot {
                 u.hud?.showResource(u.mana, u.maxMana)
             } else u.anims.stop()
         }
+        if (battle) this.flow.group.replayMinions()
         for (const a of s.actors) {
             const u = units.get(a.id)
             if (!u) continue

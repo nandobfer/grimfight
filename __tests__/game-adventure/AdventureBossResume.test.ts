@@ -129,6 +129,18 @@ function storage() {
     return store
 }
 const read = (store: Storage) => new AdventurePersistence(catalog, store).read()!
+/** Health the target actually lost on each Nevasca impact. */
+function nevascaDrops(target: Creature) {
+    const drops: number[] = []
+    const original = target.takeDamage.bind(target)
+    target.takeDamage = ((...args: Parameters<Creature["takeDamage"]>) => {
+        const before = target.health
+        const result = original(...args)
+        if (args[5] === "Nevasca") drops.push(before - target.health)
+        return result
+    }) as Creature["takeDamage"]
+    return drops
+}
 
 describe("retomada do chefe procedural", () => {
     it.each(skeletonSummons.filter((n, i) => skeletonSummons.indexOf(n) === i))("grava e restaura a invocação %s do Necromante uma única vez", (name) => {
@@ -399,9 +411,18 @@ describe("habilidade nativa do chefe", () => {
         expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.minion!.species!.warning).toBeDefined()
 
         const b = floor(saved.boss!, store)
+        // Every clip the resumed summon plays, in order: the idle pose first, then the cast again.
+        const clips: unknown[] = []
+        b.group.onJoin = (u) => {
+            const play = u.play.bind(u)
+            u.play = ((key: Parameters<Creature["play"]>[0], ignore?: boolean) => (clips.push(key), play(key, ignore))) as Creature["play"]
+            u.getAnimation = () => ({}) as never
+        }
         b.snapshot.resume(saved.floor!, () => {})
         const [back] = b.group.minions
         const resumed = back.control as AdventureBoss
+        expect(clips.length).toBeGreaterThan(1)
+        expect(clips.at(-1)).toEqual({ key: back.animator.keyFor("casting"), duration: resumed.warning!.remaining, repeat: 0 })
         expect(resumed.warning).toBeDefined()
         expect(resumed.warning!.points).toEqual(announced.points)
         expect(resumed.warning!.origin).toEqual(announced.origin)
@@ -410,13 +431,59 @@ describe("habilidade nativa do chefe", () => {
         // The hero stands inside the announced area: the Nevasca lands once, then cools down.
         b.hero.setPosition(announced.points[0].x, announced.points[0].y)
         back.target = b.hero
-        const hits = vi.spyOn(b.hero, "takeDamage")
+        const drops = nevascaDrops(b.hero)
         for (let i = 0; i < 20; i++) {
             b.scene.combatClock.advance(100)
             resumed.decide()
         }
-        expect(hits.mock.calls.filter((c) => c[5] === "Nevasca")).toHaveLength(1)
+        expect(drops).toHaveLength(1)
+        expect(drops[0]).toBeGreaterThan(0)
         expect(resumed.warning).toBeUndefined()
+        vi.unstubAllGlobals()
+    })
+    it("a recarga da Nevasca do Criomante invocado continua do prazo salvo depois do impacto", () => {
+        const store = storage()
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        a.group.begin()
+        const summon = MonsterRegistry.create("skeleton_cryomancer", a.scene)
+        summon.master = a.king
+        a.scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 100, center.y)
+        a.group.adopt(summon)
+        summon.target = a.hero
+        const control = summon.control as AdventureBoss
+        control.decide()
+        const duration = control.warning!.duration
+        a.scene.combatClock.advance(duration)
+        control.decide()
+        expect(control.warning).toBeUndefined()
+        // Part of the cooldown runs before the save; the rest must survive it.
+        a.scene.combatClock.advance(500)
+        const cooldown = control.speciesState()!.cooldown
+        expect(cooldown).toBeGreaterThan(0)
+        a.snapshot.save()
+        const saved = read(store)
+        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.minion!.species).toEqual({ cooldown })
+
+        const b = floor(saved.boss!, store)
+        b.snapshot.resume(saved.floor!, () => {})
+        const [back] = b.group.minions
+        const resumed = back.control as AdventureBoss
+        back.target = b.hero
+        const start = b.scene.combatClock.nowMs
+        let announcedAt: number | undefined
+        for (let i = 0; i < 200 && announcedAt === undefined; i++) {
+            b.scene.combatClock.advance(50)
+            // Only the species gate is under test: a basic swing left open by the stub must not block it.
+            back.attacking = false
+            resumed.decide()
+            if (resumed.warning) announcedAt = b.scene.combatClock.nowMs - start
+        }
+        expect(announcedAt).toBeDefined()
+        expect(announcedAt!).toBeGreaterThanOrEqual(cooldown)
+        expect(announcedAt!).toBeLessThan(cooldown + 100)
         vi.unstubAllGlobals()
     })
     it("a lista de invocações validada é a mesma que o Necromante usa", () => {

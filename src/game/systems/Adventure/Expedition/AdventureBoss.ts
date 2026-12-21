@@ -125,6 +125,10 @@ export class AdventureBoss extends AdventureCombat {
     resumeSpecies(s: { warning?: Strike; cooldown?: number }) {
         this.species?.resume(s, this.unit.scene.combatClock.nowMs)
     }
+    /** Shows the resumed species warning again once the actor's visual state is applied. */
+    replaySpecies() {
+        this.species?.replay()
+    }
     /** Ends what this creature prepared: the next carrier never lands a strike from a dead origin. */
     release() {
         if (this.carrier) this.rotation.strike = undefined

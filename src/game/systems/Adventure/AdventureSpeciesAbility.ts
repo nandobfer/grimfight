@@ -97,9 +97,21 @@ export class AdventureSpeciesAbility {
         this.announcedAt = now
         u.stopMoving()
         u.facing = facingFromAngle(angle)
-        const key = u.animator.keyFor(wolf ? "attacking1" : "casting")
-        if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
+        this.animate(duration)
         return true
+    }
+    private animate(duration: number) {
+        const u = this.actor
+        const key = u.animator.keyFor(u.name === "forest_wolf" ? "attacking1" : "casting")
+        if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
+    }
+    /** A resumed warning plays its clip again over the time left, ending on the impact like the original. */
+    replay() {
+        const w = this.warning
+        if (!w || !this.actor.active) return
+        this.actor.stopMoving()
+        this.actor.facing = facingFromAngle(w.angle)
+        this.animate(w.remaining)
     }
     snapshot(now: number) {
         return { warning: structuredClone(this.warning), cooldown: Math.max(0, this.readyAt - now) }
