@@ -1,3 +1,4 @@
+const { fillSeed, openTab } = require("./lobbyBrowser.cjs")
 const assert = require("node:assert/strict")
 const { chromium, firefox } = require("playwright-core")
 const { travel, aim, contest } = require("./economyRoute.cjs")
@@ -60,13 +61,17 @@ async function party(t, name, coop = false, hero, guest) {
     const a = await open()
     await click(a, "Jogar")
     await click(a, "Aventura")
+    if (process.env.DUNGEON_THEME || process.env.DUNGEON_SIZE) await openTab(a, "Expedição")
     if(process.env.DUNGEON_THEME)await click(a,process.env.DUNGEON_THEME)
     if(process.env.DUNGEON_SIZE)await click(a,process.env.DUNGEON_SIZE)
+    if (hero) await openTab(a, "Herói")
     if(hero)await click(a,new RegExp(hero,'i'))
+    if (process.env.DUNGEON_SIZE) await openTab(a, "Expedição")
     if (process.env.DUNGEON_SIZE) await click(a, process.env.DUNGEON_SIZE)
-    await a.getByLabel("Seed", { exact: true }).fill(process.env.DUNGEON_SEED || (coop ? "182" : "42"))
+    await fillSeed(a, process.env.DUNGEON_SEED || (coop ? "182" : "42"))
     const pages = [a]
     if (coop) {
+        await openTab(a, "Grupo")
         await click(a, /Convidar amigos/i)
         let invite = "#aventura=" + (await a.getByTestId("room").innerText())
         if (process.env.A09_PREVIEW) {

@@ -22,15 +22,16 @@ test("packaged lobby: real clip, shared settings, readiness and late rejection",
     const a = await open(chromium)
     await click(a, "Jogar")
     await click(a, "Aventura")
+    // A single animated preview lives in the chosen-hero panel; the grid shows static portraits.
     await a.waitForFunction(
         () =>
-            document.querySelectorAll("button[aria-pressed] img").length === 3 &&
-            [...document.querySelectorAll("button[aria-pressed] img")].every((i) => i.naturalWidth && i.style.clipPath),
+            document.querySelectorAll("[data-testid=hero-preview] img").length === 1 &&
+            [...document.querySelectorAll("[data-testid=hero-preview] img")].every((i) => i.naturalWidth && i.style.clipPath),
     )
-    const frames = await a.locator("button[aria-pressed] img").evaluateAll((list) => list.map((i) => i.style.transform + i.style.clipPath))
+    const frames = await a.locator("[data-testid=hero-preview] img").evaluateAll((list) => list.map((i) => i.style.transform + i.style.clipPath))
     await a.waitForFunction(
         (before) =>
-            [...document.querySelectorAll("button[aria-pressed] img")].some((i, k) => before[k] !== i.style.transform + i.style.clipPath),
+            [...document.querySelectorAll("[data-testid=hero-preview] img")].some((i, k) => before[k] !== i.style.transform + i.style.clipPath),
         frames,
     )
     const start = a.getByRole("button", { name: /Iniciar aventura/i })

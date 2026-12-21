@@ -1,3 +1,4 @@
+const { fillSeed, openTab } = require("../game-adventure/lobbyBrowser.cjs")
 // pnpm build-nolog, then pnpm exec node --test __tests__/pwa/Offline.browser.test.cjs
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
@@ -173,9 +174,12 @@ test("production install, offline solo modes, multitouch and deferred incrementa
     await observeScene(p)
     await button("Jogar").tap()
     await button("Aventura").tap()
+    await openTab(p, "Grupo")
     assert.ok(await button("Convidar amigos").isDisabled())
+    await p.getByText("Sem conexão: só a aventura solo está disponível.").first().waitFor()
+    await openTab(p, "Herói")
     await button(/Laherce/i).tap()
-    await p.getByLabel("Seed", { exact: true }).fill("42")
+    await fillSeed(p, "42")
     await button("Iniciar aventura").tap()
     await p.waitForFunction(()=>window.scene?.adventureHud?.layer==='world')
     const {zone}=require('../game-adventure/inventoryCanvas.cjs')

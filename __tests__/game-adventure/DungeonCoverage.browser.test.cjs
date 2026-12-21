@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const { chromium } = require("playwright-core")
 const assert = require("node:assert/strict")
@@ -33,7 +34,7 @@ test("Porta real: mira, passo físico, rajada, passagem e retorno", async (t) =>
     await click("Jogar")
     await click("Aventura")
     await click(/Laherce/i)
-    await p.getByLabel("Seed", { exact: true }).fill("42")
+    await fillSeed(p, "42")
     await click(/Iniciar aventura/i)
     await p.waitForFunction(() => window.h?.active)
     const renderer = await p.evaluate(() => {

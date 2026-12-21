@@ -1,266 +1,154 @@
-import { humanLimit } from '../../game/systems/Adventure/Party/PartyLimits'
-import {dungeonChoices,dungeonLabel} from "../../game/systems/Adventure/Dungeon/DungeonThemeRegistry"
-import { AdventurePersistence } from "../../game/systems/Adventure/Expedition/AdventurePersistence"
-import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
-import { useEffect, useReducer, useState } from "react"
-import { Button, Stack, Typography, TextField } from "@mui/material"
+import { Box, Chip, Stack, Tab, Tabs, Typography, useMediaQuery } from "@mui/material"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { CharacterRegistry } from "../../game/creature/CharacterRegistry"
-import { pilots, training } from "../../game/systems/Adventure/AdventureTypes"
-import { renderDescription } from "../../game/tools/TokenizedText"
-import { AdventureHeroPreview } from "../Adventure/AdventureHeroPreview"
-import { AdventureSession } from "../../game/systems/Adventure/Multiplayer/AdventureSession"
-import type { Launch } from "../../game/systems/Adventure/AdventureTypes"
-import { presets } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
+import { pilots, type Launch } from "../../game/systems/Adventure/AdventureTypes"
+import { memberships } from "../../game/systems/Adventure/Party/AdventureTraits"
+import { heroEntries, noFilter, type HeroFilter } from "../../game/systems/Adventure/Lobby/AdventureHeroCatalog"
+import { humanLimit } from "../../game/systems/Adventure/Party/PartyLimits"
+import { useAdventureLobby } from "../Adventure/Lobby/useAdventureLobby"
+import { CheckpointCard } from "../Adventure/Lobby/CheckpointCard"
+import { ExpeditionPanel } from "../Adventure/Lobby/ExpeditionPanel"
+import { HeroDetail } from "../Adventure/Lobby/HeroDetail"
+import { HeroPicker } from "../Adventure/Lobby/HeroPicker"
+import { InvitePanel } from "../Adventure/Lobby/InvitePanel"
+import { LobbyFooter } from "../Adventure/Lobby/LobbyFooter"
+import { DecisionDialog, NewAdventureDialog } from "../Adventure/Lobby/LobbyDialogs"
+import { PartySeats } from "../Adventure/Lobby/PartySeats"
 
-import { a08 } from '../../game/systems/Adventure/Heroes/AdventureA08'
-import { characterPortraitPath } from '../../game/creature/visual/CreatureRigCatalog'
-import { a09 } from '../../game/systems/Adventure/Heroes/AdventureA09'
-import {a10} from '../../game/systems/Adventure/Heroes/AdventureA10'
-const style = { ...a08, ...a09, ...a10, maximus: "Corpo a corpo · Defesa", laherce: "À distância · Arco", megumin: "À distância · Magia" }
-import { entryProgress } from '../../game/systems/Adventure/Expedition/AdventureExperience'
-import { adventureSheet } from '../../game/systems/Adventure/AdventureCharacterPresentation'
+/** Narrow or short screens switch to tabs; wider ones show every region side by side. */
+export const compactQuery = "(max-width:899px), (max-height:559px)"
+type LobbyTab = "hero" | "expedition" | "party"
+
+const scrollRegion = { minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y" } as const
+
 export function AdventureHeroSelection({ start, back }: { start: (request: Launch) => void; back: () => void }) {
-    const [checkpoint, setCheckpoint] = useState(() => {
-        try {
-            return new AdventurePersistence(ItemRegistry).read()
-        } catch {
-            return "invalid" as const
-        }
-    })
-    const [s] = useState(() => new AdventureSession(start, () => {
-        try {
-            const current = new AdventurePersistence(ItemRegistry).read()
-            setCheckpoint(current)
-            return current
-        } catch {
-            setCheckpoint("invalid")
-        }
-    }))
-    function begin() {
-        if (checkpoint && !s.roster.saved) {
-            if (!confirm("Nova aventura apagará a expedição anterior. Continuar?")) return
-            try {
-                new AdventurePersistence(ItemRegistry).discard(checkpoint)
-                setCheckpoint(undefined)
-            } catch {
-                return alert("O checkpoint mudou ou o armazenamento está indisponível. Reabra a Aventura.")
-            }
-        }
-        s.start()
-    }
-    const preview = new URLSearchParams(location.search).get("preview") === "party"
-    const level = s.roster.saved ? entryProgress(s.roster.saved).level : training.level
+    const { s, view, checkpoint, code, setCode, preview, confirmNew, actions } = useAdventureLobby(start)
+    const compact = useMediaQuery(compactQuery, { noSsr: true })
+    const wide = useMediaQuery("(min-width:1280px)", { noSsr: true })
+    const [tab, setTab] = useState<LobbyTab>(() => (s.host && checkpoint && !s.code ? "expedition" : "hero"))
+    const [filter, setFilter] = useState<HeroFilter>(noFilter)
+    const entries = useMemo(
+        () => heroEntries({ pilots, profile: (hero) => CharacterRegistry.definition(hero).profile, memberships }),
+        [],
+    )
+    const chosen = entries.find((e) => e.id === view.you?.hero)
+    // Compact: the detail sits above the grid in the same scroll, so a pick made further down scrolls back to it.
+    // Any change of the confirmed hero counts, whichever pick it came from; one confirmed while another tab
+    // is open waits until Herói is shown again.
+    const panel = useRef<HTMLDivElement>(null)
+    const confirmed = useRef(chosen?.id)
+    const reveal = useRef(false)
     useEffect(() => {
-        if (preview && new URLSearchParams(location.search).has("shared")) s.lobby.shared = true
-    }, [preview, s])
-    const [, refresh] = useReducer((n) => n + 1, 0)
-    const [code, setCode] = useState("")
-    const [copy, setCopy] = useState("")
-    const [online, setOnline] = useState(navigator.onLine)
-    useEffect(() => {
-        const update = () => setOnline(navigator.onLine)
-        window.addEventListener("online", update)
-        window.addEventListener("offline", update)
-        return () => {
-            window.removeEventListener("online", update)
-            window.removeEventListener("offline", update)
+        if (chosen?.id !== confirmed.current) {
+            confirmed.current = chosen?.id
+            reveal.current = !!chosen
         }
-    }, [])
-    useEffect(() => {
-        let cancelled = false
-        s.changed = refresh
-        queueMicrotask(() => {
-            if (!cancelled && location.hash.startsWith("#aventura=")) {
-                const invite = location.hash.slice(10)
-                setCode(invite)
-                if (navigator.onLine) s.connect(invite)
-                history.replaceState(null, "", location.pathname + location.search)
-            }
-        })
-        return () => {
-            cancelled = true
-            s.changed = () => {}
-            if (!s.active) s.close()
+        if (!reveal.current) return
+        if (!compact) reveal.current = false
+        else if (tab === "hero") {
+            reveal.current = false
+            panel.current?.scrollTo({ top: 0 })
         }
-    }, [s])
-    const chosen = s.me?.hero,
-        l = s.lobby
-    const link = location.origin + location.pathname + "#aventura=" + s.code
-    async function clipboard(value: string) {
-        try {
-            await navigator.clipboard.writeText(value)
-            setCopy("Copiado!")
-        } catch {
-            setCopy(value)
-        }
-    }
+    }, [chosen, compact, tab])
+    const configure = (size: Parameters<typeof s.configure>[0], seed: string, theme?: Parameters<typeof s.configure>[2]) => s.configure(size, seed, theme)
+    const primary = () => (view.primary.kind === "ready" ? s.ready() : actions.begin())
+
+    const checkpointCard = view.checkpoint && (
+        <CheckpointCard
+            checkpoint={view.checkpoint}
+            onSolo={() => checkpoint && checkpoint !== "invalid" && actions.resume(checkpoint, true)}
+            onGather={() => checkpoint && checkpoint !== "invalid" && actions.resume(checkpoint, false)}
+        />
+    )
+    const expedition = view.role !== "joining" && (
+        <ExpeditionPanel config={view.config} preview={preview && s.host} shared={s.lobby.shared} onConfigure={configure} onShared={actions.toggleShared} />
+    )
+    const party = view.role === "joining" ? (
+        <Typography sx={{ color: "#d8c3b4" }}>Entrando na sala…</Typography>
+    ) : (
+        <PartySeats seats={view.seats} members={view.members} />
+    )
+    const invite = (
+        <InvitePanel invite={view.invite} code={code} onCode={setCode} onInvite={actions.invite} onJoin={actions.join} busy={s.busy} />
+    )
+    const picker = (
+        <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => s.choose(hero)} compact={compact} />
+    )
+    const detail = <HeroDetail entry={chosen} level={view.level} locked={!!view.heroLocked} compact={compact || !wide} />
+
     return (
-        <Stack
-            spacing={1.25}
-            alignItems="center"
-            textAlign="center"
-            width="100%"
-            sx={{
-                "& > .MuiStack-root": { flexWrap: "wrap", justifyContent: "center", rowGap: 1 },
-                "& button[aria-pressed]": { minWidth: 140 },
-                overflowWrap: "anywhere",
-            }}
-        >
-            <Typography variant="h5">Aventura · Escolha seu herói</Typography>
-            {s.host &&
-                checkpoint &&
-                !s.code &&
-                (checkpoint === "invalid" ? (
-                    <strong>Expedição incompatível ou armazenamento indisponível.</strong>
-                ) : (
-                    <Stack>
-                        <strong>
-                            Continuar expedição · {checkpoint.seats[0].hero} · Andar {checkpoint.config.floor}
-                            {checkpoint.floor ? " em andamento" : ""} · Nv. {entryProgress(checkpoint).level}
-                        </strong>
-                        <small>
-                            <img width={58} alt="" src={`/assets/arenas/previews/${checkpoint.config.theme}/classic.webp`}/> {dungeonLabel(checkpoint.config.theme)} · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
-                            {[...checkpoint.seats.map((p) => p.hero), ...checkpoint.members.map((m) => m.name)].join(" · ")}
-                        </small>
-                        <Stack direction="row">
-                            <Button disabled={s.busy || AdventureSession.fallen(checkpoint)} onClick={() => s.resume(checkpoint, true)}>
-                                Continuar sozinho
-                            </Button>
-                            <Button disabled={!online || s.busy} onClick={() => s.resume(checkpoint, false)}>
-                                Reunir grupo
-                            </Button>
-                        </Stack>
-                        {AdventureSession.fallen(checkpoint) && <small>Seu herói está caído. Reúna o grupo com um herói vivo para reanimá-lo.</small>}
+        <Stack sx={{ width: 1, height: 1, minHeight: 0, gap: 1, textAlign: "left" }}>
+            <Stack direction="row" sx={{ alignItems: "center", gap: 1, flexShrink: 0 }}>
+                <Typography variant={compact ? "h6" : "h5"} component="h2" sx={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
+                    Aventura · Escolha seu herói
+                </Typography>
+                <Chip size="small" label={view.roleLabel} sx={{ bgcolor: "#3a2430", color: "#ffe3ad", fontWeight: 700 }} />
+            </Stack>
+            {compact ? (
+                <>
+                    <Tabs
+                        value={tab}
+                        onChange={(_, value: LobbyTab) => setTab(value)}
+                        variant="fullWidth"
+                        sx={{ flexShrink: 0, minHeight: 44, "& .MuiTab-root": { minHeight: 44, py: 0 } }}
+                    >
+                        <Tab value="hero" label="Herói" />
+                        <Tab value="expedition" label="Expedição" />
+                        <Tab value="party" label={view.role === "joining" ? "Grupo" : `Grupo ${view.members}/${humanLimit}`} />
+                    </Tabs>
+                    <Stack ref={panel} role="tabpanel" sx={{ ...scrollRegion, flex: 1, gap: 1.25, px: 0.25 }}>
+                        {tab === "hero" && (
+                            <>
+                                {detail}
+                                {picker}
+                            </>
+                        )}
+                        {tab === "expedition" && (
+                            <>
+                                {checkpointCard}
+                                {expedition}
+                            </>
+                        )}
+                        {tab === "party" && (
+                            <>
+                                {party}
+                                {invite}
+                            </>
+                        )}
                     </Stack>
-                ))}
-            {preview && s.host && (
-                <Button
-                    variant={l.shared ? "contained" : "outlined"}
-                    onClick={() => {
-                        l.shared = !l.shared
-                        s.configure(l.config.size, l.seed)
+                </>
+            ) : (
+                <Box
+                    sx={{
+                        flex: 1,
+                        minHeight: 0,
+                        display: "grid",
+                        gap: 1.5,
+                        gridTemplateColumns: wide ? "300px minmax(0, 1fr) 300px" : "280px minmax(0, 1fr)",
                     }}
                 >
-                    Prévia · Humanos com trait comum
-                </Button>
+                    <Stack sx={{ ...scrollRegion, gap: 1.5, pr: 0.5 }}>
+                        {checkpointCard}
+                        {expedition}
+                        {party}
+                        {invite}
+                    </Stack>
+                    <Stack sx={{ minHeight: 0, gap: 1 }}>
+                        {!wide && <Box sx={{ ...scrollRegion, display: "block", maxHeight: "34%", flexShrink: 0, p: 1, borderRadius: 1.5, bgcolor: "#130d1899" }}>{detail}</Box>}
+                        {picker}
+                    </Stack>
+                    {wide && <Box sx={{ ...scrollRegion, display: "block", p: 1, borderRadius: 1.5, bgcolor: "#130d1899" }}>{detail}</Box>}
+                </Box>
             )}
-            {l.shared && <small>Prévia cooperativa: J1 Laherce, J2 Vania, J3 Megumin e J4 Maximus ao iniciar.</small>}
-            <Stack direction="row" spacing={1}>
-                {dungeonChoices.map(({id,label})=><Button key={id} disabled={!s.host||!!s.roster.saved} aria-pressed={l.config.theme===id} variant={l.config.theme===id?'contained':'outlined'} onClick={()=>s.configure(l.config.size,l.seed,id)}>
-                    <Stack alignItems="center"><img src={`/assets/arenas/previews/${id}/classic.webp`} width={88} alt=""/>{label}</Stack>
-                </Button>)}
-            </Stack>
-            <Stack direction="row" alignItems="center" spacing={1}>
-                {(Object.keys(presets) as (keyof typeof presets)[]).map((size) => (
-                    <Button
-                        key={size}
-                        disabled={!s.host}
-                        variant={size === l.config.size ? "contained" : "outlined"}
-                        onClick={() => s.configure(size, l.seed)}
-                    >
-                        {presets[size].label}
-                    </Button>
-                ))}
-                <TextField
-                    size="small"
-                    label="Seed"
-                    placeholder="Aleatória"
-                    sx={{ width: 145 }}
-                    disabled={!s.host}
-                    value={l.seed}
-                    onChange={(e) => s.configure(l.config.size, e.target.value)}
-                />
-                {s.host && (
-                    <Button onClick={() => s.configure(l.config.size, String(crypto.getRandomValues(new Uint32Array(1))[0]))}>Nova seed</Button>
-                )}
-            </Stack>
-            <Stack width="100%" sx={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(155px,1fr))',gap:1, maxHeight:'45dvh',minHeight:140,overflowY:'auto',overscrollBehavior:'contain',touchAction:'pan-y'}}>
-                {pilots.map((hero) => (
-                    <Button
-                        key={hero}
-                        aria-pressed={hero === chosen}
-                        disabled={s.busy || l.members.some((m) => m.id !== s.id && m.hero === hero)}
-                        onClick={() => s.choose(hero)}
-                        variant="outlined"
-                        sx={{
-                            flex: 1,
-                            flexDirection: "column",
-                            gap: 0.3,
-                            py: 1,
-                            "&.Mui-disabled": { color: "#e0c0a8", opacity: 0.65 },
-                            color: "white",
-                            borderColor: hero === chosen ? "#f8be55" : "#60484c",
-                            bgcolor: hero === chosen ? "#65341466" : "#130d18",
-                        }}
-                    >
-                        {hero === chosen ? <AdventureHeroPreview hero={hero} /> : <img loading="lazy" width={84} height={84} alt="" src={`/assets/${characterPortraitPath(hero)}`} />}
-                        {hero[0].toUpperCase() + hero.slice(1)} · Nv. {level}
-                        <Typography variant="caption">
-                            {l.members.some((m) => m.hero === hero && m.id !== s.id)
-                                ? `Reservado · J${l.members.find((m) => m.hero === hero)?.slot}`
-                                : style[hero]}
-                        </Typography>
-                        <Typography color="warning.light">{CharacterRegistry.definition(hero).profile.abilityName}</Typography>
-                    </Button>
-                ))}
-            </Stack>
-            <Typography component="div">
-                {chosen ? renderDescription(CharacterRegistry.definition(chosen).ctor.describeAbility(adventureSheet(CharacterRegistry.definition(chosen), level))) : "Selecione um herói disponível."}
-            </Typography>
-            <Stack direction="row" spacing={2} alignItems="center">
-                <strong>Grupo · {l.members.length}/{humanLimit}</strong>
-                {l.members.map((m) => (
-                    <Typography key={m.id} color={m.ready && m.online ? "success.light" : "warning.light"}>
-                        J{m.slot}
-                        {m.id === s.id ? " (você)" : ""} · {m.hero || "Escolhendo"} ·{" "}
-                        {!m.online ? "Reconectando" : m.id === "host" ? "Anfitrião" : m.ready ? "Pronto" : "Aguardando"}
-                    </Typography>
-                ))}
-            </Stack>
-            {s.host && (
-                <Stack direction="row" spacing={1} alignItems="center">
-                    {s.code ? (
-                        <>
-                            <strong data-testid="room">{s.code}</strong>
-                            <Button onClick={() => clipboard(s.code)}>Copiar código</Button>
-                            <Button onClick={() => clipboard(link)}>Copiar link</Button>
-                            <span style={{ userSelect: "all" }}>{copy}</span>
-                        </>
-                    ) : (
-                        <>
-                            <Button disabled={!online || s.busy} variant="outlined" onClick={() => s.connect()}>
-                                Convidar amigos
-                            </Button>
-                            <TextField label="Código da sala" size="small" value={code} onChange={(e) => setCode(e.target.value)} />
-                            <Button disabled={!online || s.busy} onClick={() => s.connect(code)}>
-                                Entrar com código
-                            </Button>
-                        </>
-                    )}
-                </Stack>
-            )}
-            {!l.validSeed && <small>Seed: 0 a 4294967295</small>}
-            {s.needsAlly && <small>É preciso um herói vivo para reanimar o anfitrião.</small>}
-            {s.status && (
-                <Typography role="status" color="warning.light">
-                    {s.status}
-                </Typography>
-            )}
-            {!online && <strong role="status">O modo cooperativo precisa de conexão com a internet.</strong>}
-            <small className="touch-help">Mova com o direcional esquerdo, mire com o direito e toque na ação para abrir portas.</small>
-            <small className="mouse-help">WASD ou setas para mover · Mire com o mouse para atacar · E ou clique para abrir portas</small>
-            <Stack direction="row" spacing={2}>
-                <Button onClick={back}>Voltar</Button>
-                {s.host ? (
-                    <Button variant="contained" disabled={!l.canStart || s.busy || s.needsAlly} onClick={begin}>
-                        {checkpoint && !s.roster.saved ? "Nova aventura" : "Iniciar aventura"}
-                    </Button>
-                ) : (
-                    <Button variant="contained" disabled={!chosen || s.busy} onClick={() => s.ready()}>
-                        {s.me?.ready ? "Cancelar prontidão" : "Estou pronto"}
-                    </Button>
-                )}
-            </Stack>
+            <LobbyFooter primary={view.primary} notices={view.notices} onBack={back} onPrimary={primary} compact={compact} />
+            <NewAdventureDialog
+                open={!!confirmNew}
+                checkpoint={view.checkpoint}
+                error={confirmNew?.error}
+                onCancel={actions.cancelNew}
+                onConfirm={actions.confirmNew}
+            />
+            <DecisionDialog decision={view.role === "host" || view.role === "solo" ? s.decision : undefined} onDecide={(ticket, answer) => s.decide(ticket, answer)} />
         </Stack>
     )
 }

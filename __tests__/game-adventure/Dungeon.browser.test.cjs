@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
@@ -32,7 +33,7 @@ for (const size of ["Pequena", "Média", "Grande"])
         await click("Jogar")
         await click("Aventura")
         await click(size)
-        await p.getByLabel("Seed", { exact: true }).fill("42")
+        await fillSeed(p, "42")
         await click(/Iniciar aventura/i)
         await p.waitForFunction(() => window.s?.view)
         const initial = () => p.evaluate(() => ({

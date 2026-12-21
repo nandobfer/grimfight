@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { chromium } = require("playwright-core")
 const fs = require("node:fs")
 const route = [
@@ -33,8 +34,9 @@ async function run(profile, record) {
                 s.graphicsQuality.setPreset(profile === 'canvas' ? 'normal' : profile)
             })
         }, profile)
-        for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i, /Média/]) await p.getByRole("button", { name }).click()
-        await p.getByLabel("Seed", { exact: true }).fill("42")
+        for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i]) await p.getByRole("button", { name }).click()
+        await fillSeed(p, "42")
+        await p.getByRole("button", { name: /Média/ }).click()
         await p.getByRole("button", { name: /Iniciar aventura/i }).click()
         await p.waitForFunction(() => window.s?.hero?.active && !s.loading && s.combatClock.nowMs > 0)
         if (await p.evaluate(() => !!s.game.renderer.gl) !== (profile !== 'canvas')) throw Error('renderizador incorreto')

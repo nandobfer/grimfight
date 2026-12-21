@@ -131,22 +131,20 @@ describe("Dark Dungeon", () => {
         s.lobby.add(b)
         const choose = (id: string, hero: string, token: string) =>
             s["receive"](id, { kind: "choose", attempt: "", room: "", v: "", data: [hero, token] }, false)
-        const approve = vi.fn(() => false)
-        vi.stubGlobal("confirm", approve)
-        try {
-            choose(a, third.hero, third.token)
-            expect(s.lobby.find(a)?.hero).toBe(third.hero)
-            expect(approve).not.toHaveBeenCalled()
-            choose(b, second.hero, third.token)
-            expect(s.lobby.find(b)?.hero).toBeUndefined()
-            approve.mockReturnValue(true)
-            choose(b, second.hero, "")
-            expect(s.lobby.find(b)?.hero).toBe(second.hero)
-            choose(b, third.hero, third.token)
-            expect(s.lobby.find(b)?.hero).toBe(second.hero)
-        } finally {
-            vi.unstubAllGlobals()
-        }
+        choose(a, third.hero, third.token)
+        expect(s.lobby.find(a)?.hero).toBe(third.hero)
+        expect(s.decision).toBeUndefined()
+        choose(b, second.hero, third.token)
+        expect(s.decision).toMatchObject({ kind: "authorize", id: b, hero: second.hero })
+        s.decide(s.decision!.ticket, false)
+        expect(s.lobby.find(b)?.hero).toBeUndefined()
+        choose(b, second.hero, "")
+        expect(s.lobby.find(b)?.hero).toBeUndefined()
+        s.decide(s.decision!.ticket, true)
+        expect(s.lobby.find(b)?.hero).toBe(second.hero)
+        choose(b, third.hero, third.token)
+        expect(s.lobby.find(b)?.hero).toBe(second.hero)
+        expect(s.decision).toBeUndefined()
     })
     it("não espera vaga offline na barreira, mas exige a assinatura do participante conectado", () => {
         const s = new AdventureSession(vi.fn()),

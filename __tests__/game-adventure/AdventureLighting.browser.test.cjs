@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
@@ -33,7 +34,7 @@ test("luz após física, presets e arqueiro na sala inspecionada", async (t) => 
     await click("Jogar")
     await click("Aventura")
     await click(/Laherce/i)
-    await p.getByLabel("Seed", { exact: true }).fill("42")
+    await fillSeed(p, "42")
     await click(/Iniciar aventura/i)
     await p.waitForFunction(() => window.h?.active)
     const room = await p.evaluate(() => {

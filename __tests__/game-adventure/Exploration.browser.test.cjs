@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
@@ -39,7 +40,7 @@ for (const [name, size, hero] of perf
         await click("Aventura")
         await click(new RegExp(hero, "i"))
         await click(size)
-        await p.getByLabel("Seed", { exact: true }).fill("42")
+        await fillSeed(p, "42")
         await click(/Iniciar aventura/i)
         await p.waitForFunction(() => window.h?.active)
         const route = await p.evaluate((name) => {

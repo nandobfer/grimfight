@@ -1,3 +1,4 @@
+const { fillSeed } = require("./lobbyBrowser.cjs")
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { chromium } = require("playwright-core")
@@ -12,8 +13,9 @@ test("WebGL: a interpolação da névoa coincide com a textura contínua nas dua
         const { EventBus } = await import("/src/game/tools/EventBus.ts")
         EventBus.on("game-ready", (scene) => (window.s = scene))
     })
-    for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i, /Média/]) await page.getByRole("button", { name }).click()
-    await page.getByLabel("Seed", { exact: true }).fill("42")
+    for (const name of [/^Jogar$/, /^Aventura$/, /Laherce/i]) await page.getByRole("button", { name }).click()
+    await fillSeed(page, "42")
+    await page.getByRole("button", { name: /Média/ }).click()
     await page.getByRole("button", { name: /Iniciar aventura/i }).click()
     await page.waitForFunction(() => window.s?.hero?.active && !s.loading)
     const samples = await page.evaluate(async () => {
