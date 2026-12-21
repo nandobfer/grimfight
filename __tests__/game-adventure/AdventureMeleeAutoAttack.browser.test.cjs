@@ -139,7 +139,15 @@ test("toque: direcional solto ataca, mira para fora segura e mira no alvo ataca"
 })
 
 test("cooperativo: o anfitrião aplica a regra ao convidado corpo a corpo", { skip: !process.env.LOCAL_SIGNAL }, async (t) => {
+    // The guest's right stick is driven through CDP touch events, which only Chromium offers.
+    const guestEngine = process.env.CHROMIUM_GUEST
+    process.env.CHROMIUM_GUEST = "1"
+    t.after(() => {
+        if (guestEngine === undefined) delete process.env.CHROMIUM_GUEST
+        else process.env.CHROMIUM_GUEST = guestEngine
+    })
     const [a, b] = await party(t, "touch-melee-coop", true, "Maximus", "Grok")
+    assert.equal(b.context().browser().browserType().name(), "chromium")
     await stage(a, 1)
     const guest = () => a.evaluate(() => ({ target: s.party[1].unit.target === foe, facing: s.party[1].unit.facing }))
     await wait(a, () => s.party[1].unit.target === foe)

@@ -40,6 +40,8 @@ W=$PWD; docker run --rm --name gri225-melee-$$ --network host --ipc=host -v "$W:
   mcr.microsoft.com/playwright:v1.65.1-noble node --test __tests__/game-adventure/AdventureMeleeAutoAttack.browser.test.cjs
 ```
 
+O caso cooperativo abre o convidado sempre no Chromium (o direcional usa toques CDP), mesmo sem `CHROMIUM_GUEST`; com `LOCAL_SIGNAL=1` apenas, ele também passa.
+
 Ambiente: Linux, Chromium 1255 da imagem `mcr.microsoft.com/playwright:v1.65.1-noble`, Canvas (`--disable-webgl`), qualidade Econômica, 1366 × 768. O direcional de toque é acionado pelo próprio `AdventureTouchInput` (`start`/`update`/`end`) com uma base simulada.
 
 ## Pendências
