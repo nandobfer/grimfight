@@ -236,6 +236,24 @@ describe("Nevasca (Skeleton Cryomancer) in the Tower", () => {
         expect(a.caster.attacking).toBe(true)
     })
 
+    it("a frozen Cryomancer whose bar fills keeps it full and announces nothing", () => {
+        const a = blizzardArena()
+        a.advance(15_000)
+        expect(a.caster.mana).toBe(a.caster.maxMana)
+        const target = a.victim(260, 200)
+        a.caster.target = target
+        new Freeze(a.caster, target, 1000).start()
+        const casts = vi.fn()
+        a.caster.on("cast", casts)
+        a.caster.startCastingAbility()
+        a.advance(500)
+        expect(casts).not.toHaveBeenCalled()
+        expect(a.caster.blizzard.active).toBe(false)
+        expect(a.caster.mana).toBe(a.caster.maxMana)
+        a.advance(1500)
+        expect(casts).toHaveBeenCalledTimes(1)
+    })
+
     it("a lethal hit that fills the bar starts nothing", () => {
         const a = blizzardArena()
         const target = a.victim(260, 200)

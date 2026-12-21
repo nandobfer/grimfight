@@ -1,0 +1,207 @@
+{
+ "seed": 42,
+ "theme": "frozen-cathedral",
+ "log": [
+  {
+   "at": 50,
+   "cast": true,
+   "mana": 0,
+   "anim": "skeleton_cryomancer-casting-right"
+  },
+  {
+   "at": 50,
+   "warning": {
+    "radius": 52,
+    "remaining": 1083,
+    "point": {
+     "x": 2840,
+     "y": 416
+    }
+   }
+  },
+  {
+   "at": 1148,
+   "hit": 23
+  },
+  {
+   "at": 1148,
+   "warning": null
+  },
+  {
+   "at": 1148,
+   "frozen": true
+  },
+  {
+   "at": 1698,
+   "frozen": false
+  },
+  {
+   "at": 2498,
+   "hit": 20
+  },
+  {
+   "at": 3764,
+   "hit": 19
+  },
+  {
+   "at": 4048,
+   "cast": true,
+   "mana": 0,
+   "anim": "skeleton_cryomancer-casting-right"
+  },
+  {
+   "at": 4048,
+   "warning": {
+    "radius": 52,
+    "remaining": 1083,
+    "point": {
+     "x": 2840,
+     "y": 416
+    }
+   }
+  },
+  {
+   "at": 5148,
+   "hit": 23
+  },
+  {
+   "at": 5148,
+   "warning": null
+  },
+  {
+   "at": 5148,
+   "frozen": true
+  },
+  {
+   "at": 5698,
+   "frozen": false
+  },
+  {
+   "at": 6498,
+   "hit": 19
+  },
+  {
+   "at": 7764,
+   "hit": 20
+  },
+  {
+   "at": 8048,
+   "cast": true,
+   "mana": 0,
+   "anim": "skeleton_cryomancer-casting-right"
+  },
+  {
+   "at": 8048,
+   "warning": {
+    "radius": 52,
+    "remaining": 1083,
+    "point": {
+     "x": 2840,
+     "y": 416
+    }
+   }
+  },
+  {
+   "at": 9147,
+   "hit": 23
+  },
+  {
+   "at": 9147,
+   "warning": null
+  },
+  {
+   "at": 9147,
+   "frozen": true
+  },
+  {
+   "at": 9697,
+   "frozen": false
+  },
+  {
+   "at": 10497,
+   "hit": 18
+  },
+  {
+   "at": 11764,
+   "hit": 18
+  },
+  {
+   "at": 12047,
+   "cast": true,
+   "mana": 0,
+   "anim": "skeleton_cryomancer-casting-right"
+  },
+  {
+   "at": 12047,
+   "warning": {
+    "radius": 52,
+    "remaining": 1083,
+    "point": {
+     "x": 2840,
+     "y": 416
+    }
+   }
+  },
+  {
+   "at": 13147,
+   "hit": 23
+  },
+  {
+   "at": 13147,
+   "warning": null
+  },
+  {
+   "at": 13147,
+   "frozen": true
+  },
+  {
+   "at": 13697,
+   "frozen": false
+  },
+  {
+   "at": 14497,
+   "hit": 16
+  },
+  {
+   "at": 15764,
+   "hit": 15
+  },
+  {
+   "at": 16047,
+   "cast": true,
+   "mana": 0,
+   "anim": "skeleton_cryomancer-casting-right"
+  },
+  {
+   "at": 16047,
+   "warning": {
+    "radius": 52,
+    "remaining": 1083,
+    "point": {
+     "x": 2840,
+     "y": 416
+    }
+   }
+  },
+  {
+   "at": 17147,
+   "hit": 23
+  },
+  {
+   "at": 17147,
+   "warning": null
+  },
+  {
+   "at": 17147,
+   "frozen": true
+  },
+  {
+   "at": 17697,
+   "frozen": false
+  }
+ ],
+ "power": 32.5,
+ "mana": 28.17408000000001,
+ "maxMana": 100,
+ "ability": "Nevasca"
+}
