@@ -12,6 +12,5 @@ export class AncientEnt extends Monster {
     }
     constructor(game: Game) {
         super(game, "ancient_ent")
-        this.manaLocked = true
     }
 }

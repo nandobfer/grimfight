@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "boss-royal-0": {
+      "frame": {
+        "x": 262,
+        "y": 284,
+        "w": 82,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 82,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-1": {
+      "frame": {
+        "x": 90,
+        "y": 284,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-2": {
+      "frame": {
+        "x": 176,
+        "y": 284,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-3": {
+      "frame": {
+        "x": 2,
+        "y": 284,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-4": {
+      "frame": {
+        "x": 90,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-5": {
+      "frame": {
+        "x": 2,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-6": {
+      "frame": {
+        "x": 266,
+        "y": 372,
+        "w": 86,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 86,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-7": {
+      "frame": {
+        "x": 178,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-8": {
+      "frame": {
+        "x": 2,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-9": {
+      "frame": {
+        "x": 284,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-10": {
+      "frame": {
+        "x": 96,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-11": {
+      "frame": {
+        "x": 190,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-12": {
+      "frame": {
+        "x": 284,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-13": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-14": {
+      "frame": {
+        "x": 96,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-15": {
+      "frame": {
+        "x": 96,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-16": {
+      "frame": {
+        "x": 2,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-17": {
+      "frame": {
+        "x": 190,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-18": {
+      "frame": {
+        "x": 190,
+        "y": 190,
+        "w": 90,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 90,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-royal-19": {
+      "frame": {
+        "x": 282,
+        "y": 190,
+        "w": 88,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 5,
+        "w": 88,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "boss-royal-0",
+      "boss-royal-1",
+      "boss-royal-2",
+      "boss-royal-3",
+      "boss-royal-4",
+      "boss-royal-5",
+      "boss-royal-6",
+      "boss-royal-7",
+      "boss-royal-8",
+      "boss-royal-9",
+      "boss-royal-10",
+      "boss-royal-11",
+      "boss-royal-12",
+      "boss-royal-13",
+      "boss-royal-14",
+      "boss-royal-15",
+      "boss-royal-16",
+      "boss-royal-17",
+      "boss-royal-18",
+      "boss-royal-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "boss-royal",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 378,
+      "h": 458
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}

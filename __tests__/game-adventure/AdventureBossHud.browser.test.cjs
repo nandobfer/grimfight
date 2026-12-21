@@ -63,6 +63,8 @@ test("PV do Rei Esqueleto e contadores simultâneos em retrato", async (t) => {
     await wait(p, () => s.geometry.interaction.near?.bounds.gate)
     await p.keyboard.press("e")
     await click(p, /^Enfrentar$/i)
+    // Layout-only scenario: keep the solo hero alive across inventory and viewport changes.
+    await p.evaluate(() => { h.shield = h.maxHealth * 100 })
     await p.setViewportSize({ width: 320, height: 568 })
     await wait(p, () => s.scale.width === 320 && s.expedition.flow.phase === 'battle')
     const kingBox = await zone(p, 'boss').boundingBox()

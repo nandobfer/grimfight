@@ -1,5 +1,7 @@
 # FX Rig 2D
 
+`parts/adventure-boss.ts` compõe os selos do Rei, do Guardião e do Ent. `bossVisuals` declara os atlas. `AdventureBossEffects` amostra a preparação pelo tempo restante no aviso e a ruptura pelo relógio de combate. O recorte e a distribuição das imagens seguem `AdventureStrike`. Cada cliente compõe suas imagens localmente; elas ficam fora da replicação genérica de sprites e são descartadas ao terminar, cancelar ou sair da expedição.
+
 `assets-src/fx/parts/woodland.ts` define `silk-snare` e `wild-roots`. `WoodlandBind` acompanha o alvo com o atlas de contato; `AdventureStrike` define o alcance dos avisos e golpes. A dispersão visual usa a seed do exportador.
 
 Na Aventura, `adventureLootVisuals` agrupa a pilha de moedas e os feixes prateado (componente) e dourado (completo). `DungeonObject` usa o pivô e a resolução do atlas no chão. O ciclo de desenho compartilhado seleciona os quadros em loop e controla a névoa e o destaque; o retângulo de interação permanece na base. Cada coleta destrói as duas camadas. Reflexos, partículas e pulso são gerados no exportador.

@@ -21,22 +21,22 @@ export type BossAttack = {
     factor: number
     limit?: (floor: number) => number
 } & (
-    | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean }
+    | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean; control?: boolean }
     | { shape: "cone" }
-    | { shape: "strip"; length: number; arenaLimit: number; charge: boolean }
+    | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; layout?: 'grid'|'fan'; wide?: boolean }
 )
 
-export const royalDamageLimit = (floor: number) => 180 * enemyPower(floor)
+export const bossBalance = { size: 1.6, interval: 935, furiousInterval: 560, fury: 1.15 }
 
 export const royalStrikes = [
-    { name: "Golpe real", shape: "circles", centers: "origin", radius: 88, duration: 850, approach: 78, animation: "attacking1",
-        basic: true, attribute: "attackDamage", factor: 2.4, limit: royalDamageLimit },
-    { name: "Decreto do Rei", shape: "cone", radius: 174, duration: 1100, approach: 142, animation: "attacking2",
-        basic: false, attribute: "abilityPower", factor: 2, limit: royalDamageLimit },
-    { name: "Sepultura profana", shape: "circles", centers: "targets", spikes: true, radius: 62, duration: 1500, animation: "casting",
-        basic: false, attribute: "abilityPower", factor: 2.4, limit: royalDamageLimit },
-    { name: "Execução real", shape: "strip", length: 360, arenaLimit: 218, charge: true, radius: 43, duration: 950, animation: "attacking1",
-        basic: false, attribute: "abilityPower", factor: 2.2, limit: royalDamageLimit },
+    { name: "Golpe real", shape: "circles", centers: "origin", radius: 97, duration: 680, approach: 92, animation: "attacking1",
+        basic: true, attribute: "attackDamage", factor: 4.8 },
+    { name: "Decreto do Rei", shape: "cone", radius: 191, duration: 880, approach: 156, animation: "attacking2",
+        basic: false, attribute: "abilityPower", factor: 4 },
+    { name: "Sepultura profana", shape: "circles", centers: "targets", spikes: true, radius: 68, duration: 1200, animation: "casting",
+        basic: false, attribute: "abilityPower", factor: 4.8 },
+    { name: "Execução real", shape: "strip", length: 396, arenaLimit: 218, charge: true, radius: 47, duration: 760, animation: "attacking1",
+        basic: false, attribute: "abilityPower", factor: 4.4 },
 ] as const satisfies readonly BossAttack[]
 
 export function scaleEnemy(u: CharacterLevelScaledStats, floor: number, humans: number, npcs: number, king = false) {

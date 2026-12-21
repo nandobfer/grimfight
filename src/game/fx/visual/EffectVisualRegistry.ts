@@ -267,6 +267,12 @@ export const woodlandVisuals = {
     web:new JsonAtlasEffectVisualDefinition('silk-snare','fx-silk-snare','impact'),
 }
 for (const visual of Object.values(woodlandVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+export const bossVisuals = {
+    'dark-dungeon': new JsonAtlasEffectVisualDefinition('boss-royal','fx-boss-royal','seal'),
+    'frozen-cathedral': new JsonAtlasEffectVisualDefinition('boss-glacial','fx-boss-glacial','seal'),
+    'forgotten-forest': new JsonAtlasEffectVisualDefinition('boss-ancient','fx-boss-ancient','seal'),
+}
+for (const visual of Object.values(bossVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
 export const adventureLootVisuals = {
     pile: new JsonAtlasEffectVisualDefinition('adventure-gold-pile', 'fx-adventure-gold-pile', 'loot'),
     silver: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-silver', 'fx-adventure-loot-beam-silver', 'loot'),

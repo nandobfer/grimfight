@@ -9,6 +9,7 @@ import { AdventureBoss, drawStrike, hit } from '../../src/game/systems/Adventure
 import { crosses } from '../../src/game/systems/Adventure/Expedition/AdventureStrike'
 import { AdventureCompanionEvasion } from '../../src/game/systems/Adventure/Party/AdventureCompanionEvasion'
 import { patterns } from '../../src/game/systems/Adventure/Expedition/SanctuaryAttacks'
+import { bossBalance } from '../../src/game/systems/Adventure/Expedition/AdventureBalance'
 
 it('recorta o aviso da Sentença, o trajeto e o impacto na sombra da coluna',()=>{
     const map=new DungeonLayout(16,16,1)
@@ -49,12 +50,12 @@ it('recorta o aviso da Sentença, o trajeto e o impacto na sombra da coluna',()=
 
 for (const theme of ['frozen-cathedral','forgotten-forest'] as const) {
     const pattern = patterns[theme]
-    for(const [index,attack] of pattern.entries())it(`${attack.name}: aviso salvo, impacto único e interrupção`,()=>{
+    for(const [index,attack] of pattern.entries())it.each([false,true])(`${attack.name}: aviso salvo, impacto único e interrupção, fúria %s`,rage=>{
         const map = new DungeonLayout(16,16,1)
         map.carve(1,1,14,14)
         const nav = new DungeonNavigation(new DungeonGeometry(map))
-        const unit = {name:dungeons[theme].boss,scene:{floor:1},x:512,y:512,health:25,maxHealth:100,active:true,
-            abilityPower:10,attackDamage:10,getAnimation:()=>undefined,animator:{keyFor:()=>''},calculateDamage:()=>({value:5}),
+        const unit = {name:dungeons[theme].boss,scene:{floor:1},x:512,y:512,health:rage?25:100,maxHealth:100,active:true,
+            abilityPower:110,attackDamage:120,getAnimation:()=>undefined,animator:{keyFor:()=>''},calculateDamage:(value:number)=>({value}),
             setTint:vi.fn(),stopMoving:vi.fn(),idle:vi.fn(),frozen:false}
         const target = {x:536,y:512,active:true,health:100,speed:150,width:32,height:32,originX:.5,originY:.5,canBeTargeted:true,takeDamage:vi.fn()}
         const control = vi.fn()
@@ -63,11 +64,13 @@ for (const theme of ['frozen-cathedral','forgotten-forest'] as const) {
             b.center={x:512,y:512}
             return b
         }
-        const targets=[target as unknown as Creature]
+        const stuck = {...target, speed:0, frozen:true, takeDamage:vi.fn()}
+        const targets=[target,stuck,target] as unknown as Creature[]
         const caster=create()
         caster.resume({index,enraged:false,cooldown:0,strike:undefined})
         caster.tick(1,targets)
-        expect(caster.enraged).toBe(true)
+        expect(caster.enraged).toBe(rage)
+        expect(caster.strike?.radius).toBe(attack.radius)
         expect(caster.strike?.name).toBe(attack.name)
         caster.tick(attack.duration/2,targets)
         const saved=JSON.parse(JSON.stringify(caster.snapshot()))
@@ -75,16 +78,22 @@ for (const theme of ['frozen-cathedral','forgotten-forest'] as const) {
         restored.resume(saved)
         expect(restored.strike).toEqual(caster.strike)
         const s=restored.strike!
+        const impact = vi.fn()
+        restored.onImpact = caster.onImpact = impact
         expect(hit(s,target)).toBe(true)
         restored.tick(s.remaining,targets)
+        expect(impact).toHaveBeenCalledWith(s,restored.sequence)
+        expect(target.takeDamage.mock.calls[0][0]).toBeCloseTo(unit[attack.attribute]*attack.factor*(rage?bossBalance.fury:1))
         expect(target.takeDamage).toHaveBeenCalledOnce()
-        expect(control).toHaveBeenCalledTimes(Number(attack.shape==='circles'))
+        expect(stuck.takeDamage).toHaveBeenCalledOnce()
+        expect(control).toHaveBeenCalledTimes(attack.shape==='circles' && attack.control ? 2 : 0)
         const after=create()
         after.resume(restored.snapshot())
         after.tick(1,targets)
         unit.frozen=true
         caster.tick(attack.duration,targets)
         expect(caster.strike).toBeUndefined()
+        expect(impact).toHaveBeenCalledOnce()
         expect(target.takeDamage).toHaveBeenCalledOnce()
     })
 }

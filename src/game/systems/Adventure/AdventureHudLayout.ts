@@ -24,7 +24,8 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     const column = split && left < 245 && (bag ? !(bag.compactBattle && bag.side) : roomBelowBoss >= 5 * compactStep)
     const heroWidth = Math.min(narrow || bag ? 205 : 285, (split && !column ? left * 0.47 : left) - 14)
     const hero = shop && left < 150 ? rect(7, 4, Math.min(205, w - 208), 44) : rect(7, top, heroWidth, bag || compactHeader ? 56 : short || narrow ? 76 : 92)
-    const bossWidth = split ? (column ? left - 12 : left - heroWidth - 21) : Math.min(350, w - 2 * (heroWidth + 24))
+    const headerLimit = bag ? 350 : narrow ? 500 : Math.min(500, w - 2 * 360)
+    const bossWidth = split ? (column ? left - 12 : left - heroWidth - 21) : Math.min(headerLimit, w - 2 * (heroWidth + 24))
     const boss = rect(split ? (column ? 6 : heroWidth + 14) : (w - bossWidth) / 2, top + (column ? hero.height + 4 : 0), bossWidth, column ? 116 : stacked || compactHeader ? 56 : 82)
     const mapRoom = column ? w - (boss.x + boss.width) - 18 : w
     // Keep the three compact trait rows clear of the reduced party header and controls.

@@ -92,6 +92,11 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
     const saved = new AdventurePersistence(catalog, store).read()!,
         floor = saved.floor!
     expect(saved.version).toBe(2)
+    const malformed = structuredClone(saved)
+    malformed.revision++
+    malformed.floor!.actors.find(a=>a.id==='king')!.actions.pending = 'maximus'
+    expect(()=>db.write(saved,malformed)).toThrow()
+    expect(db.read()).toEqual(saved)
     expect(saved.seats[0].wallet.inventory.map((i) => i.key)).toEqual(["armor", "healthpotion"])
     const b = new AdventureEconomy(loot, chests, ["maximus"], { version: 1, players: [saved.seats[0].wallet] })
     b.resume(floor.economy)

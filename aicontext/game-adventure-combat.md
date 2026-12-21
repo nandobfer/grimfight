@@ -1,5 +1,7 @@
 # Confronto individual na Aventura
 
+`AdventureBoss.decide` persegue a vítima e usa `startAttack` entre preparações. `beginAttack` captura o alvo; o quadro de contato revalida alcance, cobertura e elegibilidade. `AdventurePendingCombat` preserva a animação e só restaura o acerto quando há vítima pendente. O chefe recebe mana, veta conjurações herdadas e consome a barra cheia ao resolver o especial. `CreatureCombat` registra dano efetivo por fonte no `RecountLedger` do chefe, separado do grupo.
+
 [Heróis A09](game-adventure-heroes-a09.md): os disparos com Zone usam `sweepZone` no passo da física. O alcance de Sniper e a vizinhança de Freud usam as lajes da masmorra.
 
 Para os [kits A10](game-adventure-heroes-a10.md), a elegibilidade local inclui cobertura antes de consumir recurso. O humano controla o percurso de Saulo. A IA mantém o destino da travessia até passar pela vítima. Dranho interrompe o canal ao se deslocar ou perder o alvo.
