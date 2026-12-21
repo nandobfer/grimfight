@@ -1,0 +1,281 @@
+[
+  {
+    "started": [
+      [
+        1,
+        "Martelo Glacial",
+        1796,
+        null
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        3955,
+        3
+      ],
+      [
+        3,
+        "Prisão Cristalina",
+        6530,
+        null
+      ]
+    ],
+    "resolved": [
+      [
+        1,
+        "Martelo Glacial",
+        2650,
+        1
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        5141,
+        27
+      ]
+    ],
+    "frames": [
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0"
+    ],
+    "scale": 2.64,
+    "body": 2.64,
+    "settings": {
+      "theme": "frozen-cathedral",
+      "size": "small",
+      "seed": 182,
+      "floor": 1
+    },
+    "damage": {
+      "revision": 8,
+      "damage": [
+        {
+          "character": {
+            "id": "king",
+            "name": "glacial_guardian",
+            "level": 1
+          },
+          "physical": 845,
+          "magical": 0,
+          "true": 0,
+          "total": 845,
+          "details": [
+            {
+              "name": "Martelo Glacial",
+              "physical": 535.3030459947324,
+              "magical": 0,
+              "true": 0,
+              "total": 535.3030459947324
+            },
+            {
+              "name": "Attack",
+              "physical": 74.7492615208425,
+              "magical": 0,
+              "true": 0,
+              "total": 74.7492615208425
+            },
+            {
+              "name": "Galerias de Gelo",
+              "physical": 15.918862123413803,
+              "magical": 0,
+              "true": 0,
+              "total": 15.918862123413803
+            },
+            {
+              "name": "Prisão Cristalina",
+              "physical": 219.02883036101133,
+              "magical": 0,
+              "true": 0,
+              "total": 219.02883036101133
+            }
+          ]
+        }
+      ],
+      "healing": []
+    },
+    "phase": "lost"
+  },
+  {
+    "started": [
+      [
+        1,
+        "Martelo Glacial",
+        6006,
+        null
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        8138,
+        3
+      ],
+      [
+        3,
+        "Prisão Cristalina",
+        10535,
+        null
+      ]
+    ],
+    "resolved": [
+      [
+        1,
+        "Martelo Glacial",
+        6888,
+        1
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        9473,
+        27
+      ]
+    ],
+    "frames": [
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0"
+    ],
+    "scale": 2.64,
+    "body": 2.64,
+    "settings": {
+      "theme": "frozen-cathedral",
+      "size": "small",
+      "seed": 182,
+      "floor": 1
+    },
+    "damage": {
+      "revision": 0,
+      "damage": [],
+      "healing": []
+    },
+    "phase": "lost"
+  },
+  {
+    "started": [
+      [
+        1,
+        "Martelo Glacial",
+        4010,
+        null
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        6220,
+        3
+      ],
+      [
+        3,
+        "Prisão Cristalina",
+        8893,
+        null
+      ]
+    ],
+    "resolved": [
+      [
+        1,
+        "Martelo Glacial",
+        5035,
+        1
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        7588,
+        27
+      ]
+    ],
+    "frames": [
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0"
+    ],
+    "scale": 2.64,
+    "body": 2.64,
+    "settings": {
+      "theme": "frozen-cathedral",
+      "size": "small",
+      "seed": 182,
+      "floor": 1
+    },
+    "damage": {
+      "revision": 0,
+      "damage": [],
+      "healing": []
+    },
+    "phase": "lost"
+  }
+]

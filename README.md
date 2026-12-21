@@ -120,6 +120,8 @@ Issues, balance notes, and PRs welcome. Please include:
 [Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.
 ### Expedições na Aventura
 
+Os chefes perseguem e golpeiam a linha de frente entre ataques em área. Para escapar do golpe direto, saia do alcance antes do contato. Nos especiais, atravesse o contorno do aviso antes da ruptura. Quando o chefe entrar em fúria, os golpes em área ficam mais fortes e o intervalo diminui.
+
 Escolha a Dark Dungeon, a Catedral Congelada ou a Floresta Esquecida no lobby. Na Catedral, afaste-se das marcas de congelamento e procure os intervalos entre as faixas do Guardião Glacial. Na Floresta, saia da trajetória dos lobos e desvie das raízes do Ent Ancestral. As teias reduzem sua velocidade. Mesmo enraizado, você pode atacar.
 
 Interaja com o portão usando **E** e confirme a entrada. Após vencer o chefe, recolha o prêmio e use a escadaria ao norte para salvar e descer. O anfitrião pode continuar sozinho ou reunir os convidados em uma nova sala. A queda de todos os humanos encerra a expedição. Veja os roteiros da [Dark Dungeon](docs/evidence/gri-182/README.md) e das [duas novas masmorras](docs/evidence/gri-186/README.md).

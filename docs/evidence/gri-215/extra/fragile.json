@@ -1,0 +1,116 @@
+[
+  {
+    "started": [
+      [
+        1,
+        "Martelo Glacial",
+        2165,
+        null
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        4300,
+        3
+      ],
+      [
+        3,
+        "Prisão Cristalina",
+        6581,
+        null
+      ]
+    ],
+    "resolved": [
+      [
+        1,
+        "Martelo Glacial",
+        3033,
+        1
+      ],
+      [
+        2,
+        "Galerias de Gelo",
+        5408,
+        27
+      ]
+    ],
+    "frames": [
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0",
+      "boss-glacial-0"
+    ],
+    "scale": 2.64,
+    "body": 2.64,
+    "settings": {
+      "theme": "frozen-cathedral",
+      "size": "small",
+      "seed": 42,
+      "floor": 1
+    },
+    "damage": {
+      "revision": 4,
+      "damage": [
+        {
+          "character": {
+            "id": "king",
+            "name": "glacial_guardian",
+            "level": 1
+          },
+          "physical": 200,
+          "magical": 0,
+          "true": 0,
+          "total": 200,
+          "details": [
+            {
+              "name": "Martelo Glacial",
+              "physical": 127.8678155175461,
+              "magical": 0,
+              "true": 0,
+              "total": 127.8678155175461
+            },
+            {
+              "name": "Attack",
+              "physical": 69.25201818223455,
+              "magical": 0,
+              "true": 0,
+              "total": 69.25201818223455
+            },
+            {
+              "name": "Prisão Cristalina",
+              "physical": 2.8801663002193436,
+              "magical": 0,
+              "true": 0,
+              "total": 2.8801663002193436
+            }
+          ]
+        }
+      ],
+      "healing": []
+    },
+    "phase": "lost"
+  }
+]

@@ -24,7 +24,8 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     const column = split && left < 245 && (bag ? !(bag.compactBattle && bag.side) : roomBelowBoss >= 5 * compactStep)
     const heroWidth = Math.min(narrow || bag ? 205 : 285, (split && !column ? left * 0.47 : left) - 14)
     const hero = shop && left < 150 ? rect(7, 4, Math.min(205, w - 208), 44) : rect(7, top, heroWidth, bag || compactHeader ? 56 : short || narrow ? 76 : 92)
-    const bossWidth = split ? (column ? left - 12 : left - heroWidth - 21) : Math.min(350, w - 2 * (heroWidth + 24))
+    const headerLimit = bag ? 350 : narrow ? 500 : Math.min(500, w - 2 * 360)
+    const bossWidth = split ? (column ? left - 12 : left - heroWidth - 21) : Math.min(headerLimit, w - 2 * (heroWidth + 24))
     const boss = rect(split ? (column ? 6 : heroWidth + 14) : (w - bossWidth) / 2, top + (column ? hero.height + 4 : 0), bossWidth, column ? 116 : stacked || compactHeader ? 56 : 82)
     const mapRoom = column ? w - (boss.x + boss.width) - 18 : w
     // Keep the three compact trait rows clear of the reduced party header and controls.
@@ -36,14 +37,15 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     return { w, h, hero, boss, map, modal, battle, bag, move: rect(edge, h - edge - pad, pad, pad), aim: rect(w - edge - pad, h - edge - pad, pad, pad) }
 }
 
-export function victoryLayout({ h, move, aim }: ReturnType<typeof hudLayout>) {
-    const width = aim.x - (move.x + move.width) - 12
-    // Cards end at move.y. Share the gap between sticks with the interaction button.
-    const lines = width >= 390 ? 1 : width >= 150 || h - move.y < 90 ? 2 : 3
-    const buttonY = Math.max(h - 56, Math.ceil(move.y) + (lines === 3 ? 46 : 30))
-    // Keep the button and its outline inside the canvas even on short viewports.
+export function victoryLayout({ w, h, move, aim }: ReturnType<typeof hudLayout>, touch = false) {
+    // Reserve the desktop interaction target first. Touch uses a floating button.
+    const buttonY = Math.max(h - 56, Math.ceil(move.y) + 30)
     const buttonHeight = Math.min(40, h - buttonY - 2)
-    return { width, lines, buttonY, buttonHeight, y: Math.max(h - 82, Math.round((move.y + buttonY) / 2)) }
+    const bottom = touch ? h - 2 : buttonY
+    const beside = bottom - move.y < 56
+    const width = beside ? w - 138 : Math.max(148, aim.x - (move.x + move.width) - 12)
+    const lines = width >= 390 ? 1 : 2
+    return { width, lines, buttonY, buttonHeight, beside, y: Math.round((move.y + bottom) / 2) }
 }
 
 export function partyLayout({ hero, boss, battle, bag, map, move, w, h }: ReturnType<typeof hudLayout>, count: number, activeTraits = 0) {

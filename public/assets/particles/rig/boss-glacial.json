@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "boss-glacial-0": {
+      "frame": {
+        "x": 262,
+        "y": 284,
+        "w": 82,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 82,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-1": {
+      "frame": {
+        "x": 90,
+        "y": 284,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-2": {
+      "frame": {
+        "x": 176,
+        "y": 284,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-3": {
+      "frame": {
+        "x": 2,
+        "y": 284,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-4": {
+      "frame": {
+        "x": 2,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-5": {
+      "frame": {
+        "x": 90,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-6": {
+      "frame": {
+        "x": 266,
+        "y": 372,
+        "w": 86,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 86,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-7": {
+      "frame": {
+        "x": 178,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-8": {
+      "frame": {
+        "x": 284,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-9": {
+      "frame": {
+        "x": 190,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-10": {
+      "frame": {
+        "x": 96,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-11": {
+      "frame": {
+        "x": 2,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-12": {
+      "frame": {
+        "x": 96,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-13": {
+      "frame": {
+        "x": 190,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-14": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-15": {
+      "frame": {
+        "x": 96,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-16": {
+      "frame": {
+        "x": 2,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-17": {
+      "frame": {
+        "x": 284,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-18": {
+      "frame": {
+        "x": 190,
+        "y": 190,
+        "w": 90,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 90,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-glacial-19": {
+      "frame": {
+        "x": 282,
+        "y": 190,
+        "w": 88,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 5,
+        "w": 88,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "boss-glacial-0",
+      "boss-glacial-1",
+      "boss-glacial-2",
+      "boss-glacial-3",
+      "boss-glacial-4",
+      "boss-glacial-5",
+      "boss-glacial-6",
+      "boss-glacial-7",
+      "boss-glacial-8",
+      "boss-glacial-9",
+      "boss-glacial-10",
+      "boss-glacial-11",
+      "boss-glacial-12",
+      "boss-glacial-13",
+      "boss-glacial-14",
+      "boss-glacial-15",
+      "boss-glacial-16",
+      "boss-glacial-17",
+      "boss-glacial-18",
+      "boss-glacial-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "boss-glacial",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 378,
+      "h": 458
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}

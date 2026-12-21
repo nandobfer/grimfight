@@ -67,7 +67,6 @@ export function crosses(s: Strike, a: Point, b: Point):boolean {
         const t = Math.max(lo, Math.min(hi, ((c.x - a.x) * dx + (c.y - a.y) * dy) / d2))
         return Math.hypot(a.x + t * dx - c.x, a.y + t * dy - c.y) <= s.radius + epsilon
     }
-    if (shapeOf(s) === "circles") return s.points.some(touches)
     function clip(start: number, change: number) {
         if (change > 0) lo = Math.max(lo, -start / change)
         else if (change < 0) hi = Math.min(hi, -start / change)
@@ -81,6 +80,7 @@ export function crosses(s: Strike, a: Point, b: Point):boolean {
             return clip(start, inward(v,w,b)-start)
         })
     })
+    if (shapeOf(s) === "circles") return s.points.some(touches)
     const cos = Math.cos(s.angle), sin = Math.sin(s.angle)
     const x = (a.x - s.origin.x) * cos + (a.y - s.origin.y) * sin
     const y = (a.y - s.origin.y) * cos - (a.x - s.origin.x) * sin

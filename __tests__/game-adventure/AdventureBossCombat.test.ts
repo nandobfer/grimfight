@@ -11,10 +11,94 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
-import { heroFactor, scaleEnemy, royalStrikes, royalDamageLimit } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
+import { ExpeditionRuntime } from '../../src/game/systems/Adventure/Expedition/ExpeditionRuntime'
+import { heroFactor, scaleEnemy, royalStrikes, bossBalance } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { CombatClock } from "../../src/game/systems/CombatClock"
+import { installAnimationClock } from '../support/phaserAnimationClock'
 
-it("anuncia e executa uma investida no primeiro slot com teto próprio", () => {
+for (const name of ['skeleton_king','glacial_guardian','ancient_ent'] as const) {
+    it.each(['lateral','far','wall','immune','frozen'])('%s: básico corpo a corpo de '+name, reason=>{
+        const combatClock = new CombatClock()
+        const { scene, anims } = createCreatureScene({state:'fighting',combatClock})
+        const king = MonsterRegistry.create(name,scene)
+        const target = CharacterRegistry.create('arthas',scene,'victim')
+        king.refreshStats()
+        target.refreshStats()
+        Object.assign(scene,{playerTeam:{contains:()=>false,getChildren:()=>[target],minions:{}},enemyTeam:{}})
+        king.team = scene.enemyTeam
+        target.team = scene.playerTeam
+        king.setPosition(100,100)
+        target.setPosition(180,100)
+        const walls: {x:number;y:number;width:number;height:number}[] = []
+        const boss = new AdventureBoss(king,new AdventureEncounter('king','host'),walls)
+        king.control = boss
+        const clock = installAnimationClock(king,[...anims.animations.values()].map(a=>({key:a.key,frames:a.frames.length})))
+        const after = vi.fn(), taken = vi.fn(), charge = vi.fn(()=>0)
+        king.on('afterAttack',after)
+        target.on('basic-attack-taken',taken)
+        king.pendingAttackBonuses.set('test',charge)
+        const hp = target.health
+        boss.decide()
+        expect(king.attacking).toBe(true)
+        expect(boss.pendingTarget).toBe(target)
+        target.setPosition(reason==='far'?400:180,112)
+        if(reason==='wall')walls.push({x:130,y:70,width:10,height:80})
+        if(reason==='immune')target.revivalProtectionUntil=Infinity
+        if(reason==='frozen')king.frozen=true
+        for(let i=0;i<240&&king.attacking;i++) {
+            combatClock.advance(1000/60)
+            boss.tick(combatClock.frameDeltaMs,[target])
+            clock.step(combatClock.frameDeltaMs)
+        }
+        const landed = reason==='lateral'
+        expect(target.health<hp).toBe(landed)
+        for(const event of [taken,after,charge])expect(event).toHaveBeenCalledTimes(Number(landed))
+        expect(king.pendingAttackBonuses.has('test')).toBe(!landed)
+        expect(boss.bossDamage.revision).toBe(Number(landed))
+        if(landed){
+            const send = vi.fn()
+            const expedition = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+                boss, king, flow:{phase:'battle',bossesDefeated:()=>0}, config:{floor:1}, channels:new Map(),session:{send},
+            }) as ExpeditionRuntime
+            expedition.sync()
+            expect(expedition.view?.bossDamage).toBeCloseTo(hp-target.health)
+            expect(send.mock.calls[0][1].bossDamage).toBeCloseTo(hp-target.health)
+            expect(king.mana).toBeGreaterThan(0)
+            expect(target.mana).toBeGreaterThan(0)
+            king.gainMana(king.maxMana)
+            expect(king.casting).toBe(false)
+            boss.tick(1,[target])
+            expect(boss.strike).toBeDefined()
+        }
+    })
+}
+
+it('volta da borda após perseguição e não anuncia uma faixa sem trajetória',()=>{
+    const {scene}=createCreatureScene({state:'fighting'})
+    const king=MonsterRegistry.create('skeleton_king',scene), target=CharacterRegistry.create('arthas',scene,'target')
+    king.refreshStats(); target.refreshStats()
+    const charge=royalStrikes.find(a=>a.shape==='strip')!
+    const boss=new AdventureBoss(king,new AdventureEncounter('king','host'),[],[charge,royalStrikes[0]])
+    boss.center={x:0,y:0}
+    king.setPosition(charge.arenaLimit+12,0)
+    target.setPosition(king.x-20,0)
+    boss.tick(500,[target])
+    const announced=boss.strike!, hp=target.health
+    expect(announced.length).toBeGreaterThan(20)
+    boss.tick(announced.duration,[target])
+    expect(king.x).toBe(announced.points[0].x)
+    expect(target.health).toBeLessThan(hp)
+    boss.resume({index:0,enraged:false,cooldown:0,strike:undefined})
+    king.setPosition(charge.arenaLimit+12,0)
+    target.setPosition(king.x+20,0)
+    target.health=hp
+    boss.tick(1,[target])
+    expect(boss.strike).toBeUndefined()
+    boss.tick(1,[target])
+    expect(boss.strike?.shape).toBe('circles')
+})
+
+it.each([0,1])("anuncia e executa uma investida no slot %i com teto próprio", (index) => {
     const { scene } = createCreatureScene({ state: "fighting" })
     const king = MonsterRegistry.create("skeleton_king", scene)
     const target = CharacterRegistry.create("arthas", scene, "target")
@@ -24,11 +108,12 @@ it("anuncia e executa uma investida no primeiro slot com teto próprio", () => {
     target.setPosition(100, 0)
     const strip = royalStrikes.find(a => a.shape === "strip")!
     const limit = () => 5
-    const boss = new AdventureBoss(king, new AdventureEncounter("king", "host"), [], [{ ...strip, limit }])
+    const boss = new AdventureBoss(king, new AdventureEncounter("king", "host"), [], index ? [royalStrikes[0],{ ...strip, limit }] : [{ ...strip, limit }])
+    boss.resume({index,enraged:false,cooldown:0,strike:undefined})
     boss.center = { x: 0, y: 0 }
     boss.tick(500, [target])
     const s = boss.strike!
-    expect(s).toMatchObject({ kind: 0, shape: "strip", name: strip.name })
+    expect(s).toMatchObject({ kind: index, shape: "strip", name: strip.name })
     expect(s.length).toBeGreaterThan(target.x)
     expect(s.points).toEqual([{ x: s.length, y: 0 }])
     const hp = target.health
@@ -57,6 +142,7 @@ it.each([1, 10, 50])("resolve os quatro golpes no andar %i", floor => {
         const level = floor + Number(i === 0 || i === 3)
         u.setAdventureLevel(level, heroFactor(level))
         u.refreshStats()
+        u.health = u.maxHealth *= 10 // isolate damage math from lethal cleanup
         u.setPosition(10, 0)
         return u
     })
@@ -92,7 +178,7 @@ it.each([1, 10, 50])("resolve os quatro golpes no andar %i", floor => {
         advance(s.duration - 1)
         for (const u of targets) expect(u.health).toBe(u.maxHealth)
         if (mode === "boundary") {
-            const x = kind === 3 ? s.length : s.points[0].x + s.radius
+            const x = attack.shape === 'strip' ? s.length : s.points[0].x + s.radius
             targets[0].setPosition(x, 0)
             targets[1].setPosition(x + 0.01, 0)
             targets[2].setPosition(10, 0)
@@ -106,13 +192,13 @@ it.each([1, 10, 50])("resolve os quatro golpes no andar %i", floor => {
         expect(getChildren).toHaveBeenLastCalledWith(true, true)
         expect(boss.strike).toBeUndefined()
         expect(basic).toHaveBeenCalledTimes(attack.basic ? 1 : 0)
-        const base = (attack.basic ? king.attackDamage : king.abilityPower) * attack.factor
-        const raw = mode === "critical" ? Math.min(base * king.critDamageMultiplier * 1.2, royalDamageLimit(floor)) : base
+        const base = king[attack.attribute] * attack.factor * (boss.enraged ? bossBalance.fury : 1)
+        const raw = mode === "critical" ? base * king.critDamageMultiplier * 1.2 : base
         for (const [i, u] of targets.entries()) {
-            const expected = mode !== "boundary" ? raw * (1 - u.armor / 100) : [raw, 0, raw - 10, 0][i]
+            const expected = mode !== "boundary" ? raw * (1 - u.armor / 100) : [raw, 0, 0, 0][i]
             expect(u.maxHealth - u.health, `${mode} ${attack.name} ${u.name}`).toBeCloseTo(expected)
             expect(u.health).toBeGreaterThan(0)
-            expect(u.shield).toBe(0)
+            expect(u.shield).toBe(mode === 'boundary' && i === 2 ? 10 : 0)
             u.health = u.maxHealth
         }
     }

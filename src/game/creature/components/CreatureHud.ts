@@ -32,8 +32,12 @@ export class CreatureHud {
     }
 
     /** Move both bars above a scaled sprite without stretching the bars themselves. */
-    placeAbove(height: number) {
+    placeAbove(height: number, width?: number) {
         if (this.destroyed) return
+        if (width) {
+            this.resourceBar.resize(width)
+            this.healthBar.resize(width)
+        }
         this.resourceBar.setOffset(this.resourceBar.offsetX, -height - 6)
         this.healthBar.setOffset(this.healthBar.offsetX, this.resourceBar.offsetY - 5)
         this.updatePosition()

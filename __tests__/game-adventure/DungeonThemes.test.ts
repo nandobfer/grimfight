@@ -117,7 +117,8 @@ for (const theme of ["frozen-cathedral", "forgotten-forest"] as const) {
                     remaining: attack.duration,
                     points: [origin],
                 }
-                s.lanes = lanes(s, origin, theme === "frozen-cathedral", rage, 0)
+                if (attack.shape !== 'strip') throw Error(attack.name)
+                s.lanes = lanes(s, origin, attack.layout === 'grid', rage, 0, attack.wide)
                 const saved = JSON.parse(JSON.stringify(s))
                 for (const line of s.lanes) {
                     expect(hit(saved, line.points[0])).toBe(true)

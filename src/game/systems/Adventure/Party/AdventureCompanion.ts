@@ -71,7 +71,8 @@ export class AdventureCompanion extends AdventureCombat {
         const danger = this.evasion?.strike
         if (this.evasion && danger) {
             if(u.name==='dranho'&&hit(danger,u))u.emit('interrupt-channel')
-            const speed = training.speedFactor * u.speed
+            const pace = training.speedFactor * u.speed
+            const speed = pace * (u.webbed ? .4 : 1)
             const inside = hit(danger, u)
             const body = bodyExtentsOf(u)
             const q = !u.rooted && !u.moveLocked && this.evasion.next(u, speed, nav, body, now)
@@ -85,9 +86,9 @@ export class AdventureCompanion extends AdventureCombat {
                     const aim = this.occupancy.steer(u, q)
                     if (aim !== u && distance(u, aim) + distance(aim, q) < speed * (danger.remaining - 34) / 1000 &&
                         distance(aim, q) < distance(u, q) && clearance(danger, aim) > clearance(danger, u) &&
-                        nav.clear(u, aim, body) && nav.clear(aim, q, body)) return this.walk(aim, speed)
+                        nav.clear(u, aim, body) && nav.clear(aim, q, body)) return this.walk(aim, pace)
                 }
-                return this.walk(q, speed)
+                return this.walk(q, pace)
             }
         }
         if (!l?.active) {
