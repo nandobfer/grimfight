@@ -111,15 +111,15 @@ export class Rokmora extends Character {
 Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelação dura [primary.main:3 segundos].
 
         [primary.main:Constelação do Arqueiro]: cada ataque adiciona uma estrela à constelação. Após um breve intervalo, ela se desprende e avança brilhando contra o alvo atual, causando [info.main:${Math.round(
-            calculateRokmoraArcherDamage(sheet.maxHealth, sheet.abilityPower)
+            calculateRokmoraArcherDamage(sheet.maxHealth, sheet.abilityPower),
         )} (10% vida máxima + 50% AP)] de dano radiante.
 
 [primary.main:Constelação do Dragão]: ao receber dano, ganha escudo equivalente ao dano pré-mitigação multiplicado por sua armadura atual. Com [primary.main:${Math.round(
-            sheet.armor
+            sheet.armor,
         )}%] de armadura, cada golpe recebido gera [success.main:${Math.round(Math.max(0, sheet.armor))}%] do dano como escudo.
 
         [primary.main:Constelação da Taça]: a cada segundo, uma aura verde suave emana de Rokmora. Ela distribui [success.main:${Math.round(
-            sheet.maxHealth * 0.1
+            sheet.maxHealth * 0.1,
         )} (10% da vida máxima)] de cura entre todos os aliados feridos, incluindo Rokmora.`
     }
 
@@ -133,11 +133,45 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         }
     }
 
-    private fireStarArrow(target: Creature) {
+    private readonly flights = new Map<
+        Phaser.GameObjects.Zone,
+        { angle: number; size: number; target: Creature; timer: Phaser.Time.TimerEvent }
+    >()
+    constellation(ids: Map<Creature, string>) {
+        return {
+            phase: this.activeConstellation,
+            elapsed: this.constellationElapsed,
+            pulse: this.chaliceElapsed,
+            waiting: this.orbitingArcherStars.map((s) => ({ target: ids.get(s.target), remaining: s.timer?.getRemaining() ?? 1 })),
+            flying: [...this.flights].map(([z, s]) => ({
+                target: ids.get(s.target),
+                remaining: s.timer.getRemaining(),
+                angle: s.angle,
+                size: s.size,
+                x: z.x,
+                y: z.y,
+            })),
+        }
+    }
+    resumeStars(state: ReturnType<Rokmora["constellation"]>, units: Map<string, Creature>) {
+        this.activeConstellation = state.phase
+        this.constellationColorFrom = this.constellationColorTo = constellationColors[state.phase]
+        this.constellationElapsed = state.elapsed
+        this.chaliceElapsed = state.pulse
+        for (const s of state.waiting) {
+            const t = units.get(s.target!)
+            if (t?.active) this.fireStarArrow(t, s.remaining)
+        }
+        for (const s of state.flying) {
+            const t = units.get(s.target!)
+            if (t?.active) this.launchArcherStarProjectile(t, s.x, s.y, s.size, s)
+        }
+    }
+    private fireStarArrow(target: Creature, remaining = ROKMORA_ARCHER_STAR_DELAY_MS) {
         if (this.frozen || !target.active) return
 
         const star = this.createOrbitingArcherStar(target)
-        star.timer = this.scene.time.delayedCall(ROKMORA_ARCHER_STAR_DELAY_MS, () => {
+        star.timer = this.scene.time.delayedCall(remaining, () => {
             star.timer = undefined
             this.releaseOrbitingArcherStar(star)
         })
@@ -193,7 +227,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
                 chaliceElapsedMs: this.chaliceElapsed,
             },
             delta,
-            this.scene.state === "fighting"
+            this.scene.state === "fighting",
         )
 
         for (const event of events) {
@@ -270,7 +304,10 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
     }
 
     private createOrbitingArcherStar(target: Creature): OrbitingArcherStar {
-        const lastStar = this.orbitingArcherStars.length > 0 ? this.orbitingArcherStars[this.orbitingArcherStars.length - 1] : constellationStars[constellationStars.length - 1]
+        const lastStar =
+            this.orbitingArcherStars.length > 0
+                ? this.orbitingArcherStars[this.orbitingArcherStars.length - 1]
+                : constellationStars[constellationStars.length - 1]
         const star: OrbitingArcherStar = {
             id: ++this.nextOrbitingArcherStarId,
             target,
@@ -316,9 +353,9 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         }
     }
 
-    private launchArcherStarProjectile(target: Creature, x: number, y: number, size: number) {
+    private launchArcherStarProjectile(target: Creature, x: number, y: number, size: number, saved?: { remaining: number; angle: number }) {
         const hitbox = this.scene.add.zone(x, y, archerStarHitboxSize, archerStarHitboxSize)
-        const angle = Phaser.Math.Angle.Between(x, y, target.x, target.y)
+        const angle = saved?.angle ?? Phaser.Math.Angle.Between(x, y, target.x, target.y)
         const scene = this.scene
         const color = constellationColors.archer
         // a preset switch may take the light back: the star keeps flying unlit
@@ -333,7 +370,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         let cleaned = false
         let pulseTween: Phaser.Tweens.Tween | undefined
         let lifespanTimer: Phaser.Time.TimerEvent | undefined
-        let overlap: Phaser.Physics.Arcade.Collider | undefined
+        let overlap: { destroy(): void } | undefined
         let wallCollider: Phaser.Physics.Arcade.Collider | undefined
 
         this.scene.perRoundFx.add(hitbox)
@@ -366,6 +403,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             target.off("destroy", end)
             overlap?.destroy()
             wallCollider?.destroy()
+            this.flights.delete(hitbox)
             lifespanTimer?.remove(false)
             lifespanTimer = undefined
 
@@ -400,10 +438,23 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             light?.setPosition(hitbox.x, hitbox.y)
         }
 
-        if (light && shouldAnimateDynamicLights(this.scene)) pulseTween = this.scene.tweens.add({ targets: light, radius: 64, intensity: 5, duration: 260, yoyo: true, repeat: -1, ease: "Sine.easeInOut" })
-        overlap = this.scene.physics.add.overlap(hitbox, target, hitTarget)
-        wallCollider = this.scene.physics.add.collider(hitbox, this.scene.walls, () => cleanup())
-        lifespanTimer = this.scene.time.delayedCall(2200, () => cleanup())
+        if (light && shouldAnimateDynamicLights(this.scene))
+            pulseTween = this.scene.tweens.add({
+                targets: light,
+                radius: 64,
+                intensity: 5,
+                duration: 260,
+                yoyo: true,
+                repeat: -1,
+                ease: "Sine.easeInOut",
+            })
+        if (this.control) overlap = sweepZone(this, body, target, hitTarget, end)
+        else {
+            overlap = this.scene.physics.add.overlap(hitbox, target, hitTarget)
+            wallCollider = this.scene.physics.add.collider(hitbox, this.scene.walls, () => cleanup())
+        }
+        lifespanTimer = this.scene.time.delayedCall(saved?.remaining ?? 2200, () => cleanup())
+        if (this.control) this.flights.set(hitbox, { angle, target, size, timer: lifespanTimer })
         hitbox.once("destroy", onZoneDestroy)
         scene.events.on("postupdate", updateProjectile)
         scene.events.once("shutdown", end)
@@ -425,7 +476,15 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         const alpha = 0.45 + pulse * 0.45 + transitionFlare * 0.18
         const lineAlpha = 0.12 + pulse * 0.16 + transitionFlare * 0.1
 
-        this.constellationGraphic.begin(this.x, this.y - 28, this.depth + 8, this.activeConstellation, this.constellationFx.transition, color, lineAlpha * 1.7)
+        this.constellationGraphic.begin(
+            this.x,
+            this.y - 28,
+            this.depth + 8,
+            this.activeConstellation,
+            this.constellationFx.transition,
+            color,
+            lineAlpha * 1.7,
+        )
 
         for (let index = 0; index < constellationStars.length; index++) {
             const star = constellationStars[index]
@@ -444,7 +503,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             const size = star.size + pulse * 1.7 + transitionFlare * 1.2
 
             const charge = star.timer?.getProgress() ?? 0
-            this.constellationGraphic.point(x, y, size + charge, .75 + charge * .25, true)
+            this.constellationGraphic.point(x, y, size + charge, 0.75 + charge * 0.25, true)
         }
         this.constellationGraphic.trim()
     }
@@ -482,7 +541,15 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
     }
 
     private emitChaliceAura() {
-        const woundedAllies = this.team.getChildren(true, true).filter((ally) => ally.active && ally.health < ally.maxHealth)
+        const woundedAllies = this.team
+            .getChildren(true, true)
+            .filter(
+                (ally) =>
+                    ally.active &&
+                    ally.health < ally.maxHealth &&
+                    (!this.control ||
+                        (Math.hypot(ally.x - this.x, ally.y - this.y) <= training.detection && this.control.clearLine(this, ally))),
+            )
         const healing = calculateRokmoraChaliceHealingPerAlly(this.maxHealth, woundedAllies.length)
 
         this.drawChaliceAura()
@@ -507,3 +574,5 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         super.destroy(fromScene)
     }
 }
+import { sweepZone } from "../../systems/Adventure/Heroes/AdventureRangedEffects"
+import { training } from "../../systems/Adventure/AdventureTypes"

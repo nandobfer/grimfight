@@ -15,7 +15,7 @@ const shot = async (p, name) => {
     }
 }
 const wait = (p, fn, arg) => p.waitForFunction(fn, arg)
-async function party(t, name, coop = false, hero) {
+async function party(t, name, coop = false, hero, guest) {
     const errors = []
     const relay = []
     async function open(hash = "") {
@@ -44,7 +44,7 @@ async function party(t, name, coop = false, hero) {
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
         if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
-        const query=process.env.A08_PREVIEW?'?preview=a08':process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
+        const query=process.env.A09_PREVIEW?'?preview=a09':process.env.A08_PREVIEW?'?preview=a08':process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
         await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
@@ -70,7 +70,7 @@ async function party(t, name, coop = false, hero) {
         const b = await open("#aventura=" + (await a.getByTestId("room").innerText()))
         pages.push(b)
         await wait(b, () => document.body.innerText.includes("J2"))
-        await click(b, hero?.toLowerCase() === 'laherce' ? /Megumin/i : /Laherce/i)
+        await click(b, guest ? new RegExp(guest,'i') : hero?.toLowerCase() === 'laherce' ? /Megumin/i : /Laherce/i)
         await click(b, /Estou pronto/i)
         if (coop === 3) {
             const c = await open("#aventura=" + (await a.getByTestId("room").innerText()))

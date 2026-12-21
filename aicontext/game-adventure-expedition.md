@@ -1,5 +1,7 @@
 # Expedição da Dark Dungeon
 
+[Ações A09](game-adventure-heroes-a09.md): `AdventurePendingCombat` registra também voos, contadores e conjurações. `AdventureA09Snapshot` discrimina estados compostos por herói; `AdventureA09Validation` valida referências e fases antes da remontagem.
+
 O checkpoint leva as poções nas mochilas e as peças permanentes em `Recruit.equipped` (ausência equivale a lista vazia). A validação compartilha o conjunto de IDs entre NPCs e todos os assentos. Na retomada, dispensas por excesso de humanos ficam na cópia de trabalho até o próximo checkpoint. A entrada devolve os itens ao anfitrião, com excedente no chão. Cargas, temporários e estoque recomeçam por andar.
 
 `AdventureBoss.tick` fixa o aviso ao anunciar o golpe. `AdventureStrike` descreve círculos, cone e faixa em coordenadas do mundo; desenho, companheiros e impacto compartilham essa geometria. A borda conta para acerto, a margem de fuga só orienta movimento. A seleção exige alvo válido; no impacto verifica-se cada integrante ativo do time adversário, incluindo invocações, uma vez, respeitando invulnerabilidade. `AdventureBalance` configura preparação, atributo e multiplicador por golpe e limita o pico após a rolagem conforme a progressão ofensiva do andar. `takeDamage` mantém as defesas e os eventos de ataque básico do Golpe real. Congelar ou matar o chefe cancela o aviso.

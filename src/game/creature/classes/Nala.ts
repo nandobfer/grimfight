@@ -1,5 +1,5 @@
-import { NalaSerpentFx } from '../../fx/NalaSerpentFx'
-import { NalaSerpentSplashFx } from '../../fx/NalaSerpentSplashFx'
+import { NalaSerpentFx } from "../../fx/NalaSerpentFx"
+import { NalaSerpentSplashFx } from "../../fx/NalaSerpentSplashFx"
 import { Arrow } from "../../objects/Projectile/Arrow"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
@@ -8,7 +8,21 @@ import { EventBus } from "../../tools/EventBus"
 import { attackVariantAt } from "../AttackVariant"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
-import { NALA_SERPENT_COUNT, NALA_SERPENT_SPAWN_RISE, NALA_SERPENT_DOT_AD_RATIO_PER_TICK, NALA_SERPENT_DOT_AP_RATIO_PER_TICK, NALA_SERPENT_DOT_DURATION_MS, NALA_SERPENT_DOT_TICK_RATE_MS, NALA_SERPENT_DURATION_MS, NALA_SERPENT_HOMING_DELAY_MS, NALA_SERPENT_IMPACT_AD_RATIO, NALA_SERPENT_IMPACT_AP_RATIO, calculateNalaSerpentDotTickDamage, calculateNalaSerpentDotTotalRawDamage, calculateNalaSerpentImpactDamage } from './NalaSerpents';
+import {
+    NALA_SERPENT_COUNT,
+    NALA_SERPENT_SPAWN_RISE,
+    NALA_SERPENT_DOT_AD_RATIO_PER_TICK,
+    NALA_SERPENT_DOT_AP_RATIO_PER_TICK,
+    NALA_SERPENT_DOT_DURATION_MS,
+    NALA_SERPENT_DOT_TICK_RATE_MS,
+    NALA_SERPENT_DURATION_MS,
+    NALA_SERPENT_HOMING_DELAY_MS,
+    NALA_SERPENT_IMPACT_AD_RATIO,
+    NALA_SERPENT_IMPACT_AP_RATIO,
+    calculateNalaSerpentDotTickDamage,
+    calculateNalaSerpentDotTotalRawDamage,
+    calculateNalaSerpentImpactDamage,
+} from "./NalaSerpents"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
@@ -17,13 +31,14 @@ const serpentInitialSpeed = 210
 const serpentHomingSpeed = 340
 const serpentTurnLerp = 0.24
 
+import { sweepZone } from "../../systems/Adventure/Heroes/AdventureRangedEffects"
 type ZoneWithBody = Phaser.GameObjects.Zone & { body?: Phaser.Physics.Arcade.Body }
 type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
 
 class NalaHomingSerpent {
     private readonly hitbox: ZoneWithBody
     private readonly visual?: NalaSerpentFx
-    private readonly colliders: Phaser.Physics.Arcade.Collider[] = []
+    private readonly colliders: { destroy(): void }[] = []
     private lifespanTimer?: Phaser.Time.TimerEvent
     private cleaned = false
     private elapsed = 0
@@ -65,9 +80,10 @@ class NalaHomingSerpent {
         x: number,
         y: number,
         angle: number,
-        index: number,
+        private readonly index: number,
         private readonly multiplier: number,
-        private readonly onCleanup: () => void
+        private readonly onCleanup: () => void,
+        elapsed = 0,
     ) {
         this.currentAngle = angle
         this.hitbox = scene.add.zone(x, y, serpentHitboxSize, serpentHitboxSize) as ZoneWithBody
@@ -83,12 +99,29 @@ class NalaHomingSerpent {
 
         body.allowGravity = false
         body.setCircle(serpentHitboxSize / 2)
-        scene.physics.velocityFromRotation(angle, serpentInitialSpeed, body.velocity)
+        scene.physics.velocityFromRotation(
+            angle,
+            elapsed >= NALA_SERPENT_HOMING_DELAY_MS ? serpentHomingSpeed : serpentInitialSpeed,
+            body.velocity,
+        )
 
-        this.addOverlap(owner.getEnemyTeam())
-        this.addOverlap(owner.getEnemyTeam().minions)
+        if (owner.control)
+            this.colliders.push(
+                sweepZone(
+                    owner,
+                    body,
+                    undefined,
+                    (t) => this.onHit(t),
+                    () => this.cleanup(),
+                ),
+            )
+        else {
+            this.addOverlap(owner.getEnemyTeam())
+            this.addOverlap(owner.getEnemyTeam().minions)
+        }
 
-        this.lifespanTimer = scene.time.addEvent({ delay: NALA_SERPENT_DURATION_MS, callback: () => this.cleanup() })
+        this.elapsed = elapsed
+        this.lifespanTimer = scene.time.addEvent({ delay: Math.max(1, NALA_SERPENT_DURATION_MS - elapsed), callback: () => this.cleanup() })
         scene.events.on("update", this.update)
         EventBus.once("gamestate", this.onRoundStateChange)
         owner.once("destroy", this.onOwnerDestroy)
@@ -98,21 +131,31 @@ class NalaHomingSerpent {
         } catch {
             // Missing flight art must not cancel an armed Zone or the rest of the volley.
         }
-        if (this.visual) scene.events.on('postupdate', this.present)
-        scene.events.once('shutdown', this.onRoundStateChange)
-        scene.events.once('destroy', this.onRoundStateChange)
-        this.hitbox.once('destroy', this.onZoneDestroy)
+        if (this.visual) scene.events.on("postupdate", this.present)
+        scene.events.once("shutdown", this.onRoundStateChange)
+        scene.events.once("destroy", this.onRoundStateChange)
+        this.hitbox.once("destroy", this.onZoneDestroy)
     }
 
+    snapshot() {
+        return {
+            x: this.hitbox.x,
+            y: this.hitbox.y,
+            elapsed: this.elapsed,
+            index: this.index,
+            angle: this.currentAngle,
+            multiplier: this.multiplier,
+        }
+    }
     cleanup(zoneDestroying = false): void {
         if (this.cleaned) return
         this.cleaned = true
 
         this.scene.events.off("update", this.update)
-        this.scene.events.off('postupdate', this.present)
-        this.scene.events.off('shutdown', this.onRoundStateChange)
-        this.scene.events.off('destroy', this.onRoundStateChange)
-        this.hitbox.off('destroy', this.onZoneDestroy)
+        this.scene.events.off("postupdate", this.present)
+        this.scene.events.off("shutdown", this.onRoundStateChange)
+        this.scene.events.off("destroy", this.onRoundStateChange)
+        this.hitbox.off("destroy", this.onZoneDestroy)
         EventBus.off("gamestate", this.onRoundStateChange)
         this.owner.off("destroy", this.onOwnerDestroy)
 
@@ -144,7 +187,9 @@ class NalaHomingSerpent {
     private onHit(target: Creature): void {
         // Arcade resolves overlaps before postUpdate synchronizes the Zone.
         const { x, y } = this.hitbox.body!.center
-        const impact = this.owner.calculateDamage(calculateNalaSerpentImpactDamage(this.owner.attackDamage, this.owner.abilityPower, this.multiplier))
+        const impact = this.owner.calculateDamage(
+            calculateNalaSerpentImpactDamage(this.owner.attackDamage, this.owner.abilityPower, this.multiplier),
+        )
         target.takeDamage(impact.value, this.owner, "poison", impact.crit, true, this.owner.abilityName)
 
         new Dot({
@@ -167,6 +212,17 @@ class NalaHomingSerpent {
     }
 
     private getHomingTarget(): Creature | undefined {
+        const c = this.owner.control
+        if (c) {
+            const valid = (t: Creature) => c.local?.(t) && c.clearLine(this.hitbox, t)
+            if (this.owner.target && valid(this.owner.target)) return this.owner.target
+            const distance = (t: Creature) => Math.hypot(t.x - this.hitbox.x, t.y - this.hitbox.y)
+            return this.owner
+                .getEnemyTeam()
+                .getChildren(true, true)
+                .filter(valid)
+                .sort((a, b) => distance(a) - distance(b))[0]
+        }
         if (this.owner.target?.active) return this.owner.target
         return this.owner.getClosestEnemy()
     }
@@ -196,6 +252,7 @@ export class Nala extends Character {
         abilityName: "Serpent Volley",
     }
 
+    readonly flying = new Set<NalaHomingSerpent>()
     private readonly serpentCleanups = new Set<() => void>()
     /** Attacks Nala played (`getAttackingAnimation`); visual only, never reset by stats. */
     private attacksPlayed = 0
@@ -212,9 +269,9 @@ export class Nala extends Character {
         const dotApRatio = Math.round(NALA_SERPENT_DOT_AP_RATIO_PER_TICK * dotTicks * 100)
 
         return `Fires [primary.main:${NALA_SERPENT_COUNT} homing venom snakes] in random directions. Each snake deals [info.main:${impactDamage} poison damage] on impact ([error.main:${Math.round(
-            NALA_SERPENT_IMPACT_AD_RATIO * 100
+            NALA_SERPENT_IMPACT_AD_RATIO * 100,
         )}% AD] + [info.main:${Math.round(
-            NALA_SERPENT_IMPACT_AP_RATIO * 100
+            NALA_SERPENT_IMPACT_AP_RATIO * 100,
         )}% AP]) and applies [info.main:${dotDamage} poison damage] over time ([error.main:${dotAdRatio}% AD] + [info.main:${dotApRatio}% AP]).`
     }
 
@@ -240,18 +297,32 @@ export class Nala extends Character {
 
         for (let index = 0; index < NALA_SERPENT_COUNT; index++) {
             const angle = baseAngle + Phaser.Math.FloatBetween(-0.9, 0.9)
-            let cleanup = () => {}
-            const serpent = new NalaHomingSerpent(this.scene, this, this.x, this.y - NALA_SERPENT_SPAWN_RISE, angle, index, multiplier, () => {
-                this.serpentCleanups.delete(cleanup)
-            })
-            cleanup = () => {
-                serpent.cleanup()
-                this.serpentCleanups.delete(cleanup)
-            }
-            this.serpentCleanups.add(cleanup)
+            this.launchSerpent({ x: this.x, y: this.y - NALA_SERPENT_SPAWN_RISE, angle, index, multiplier, elapsed: 0 })
         }
-
         this.casting = false
+    }
+    launchSerpent({ x, y, angle, index, multiplier, elapsed }: ReturnType<NalaHomingSerpent["snapshot"]>) {
+        let cleanup = () => {}
+        const serpent = new NalaHomingSerpent(
+            this.scene,
+            this,
+            x,
+            y,
+            angle,
+            index,
+            multiplier,
+            () => {
+                this.flying.delete(serpent)
+                this.serpentCleanups.delete(cleanup)
+            },
+            elapsed,
+        )
+        this.flying.add(serpent)
+        cleanup = () => {
+            serpent.cleanup()
+            this.serpentCleanups.delete(cleanup)
+        }
+        this.serpentCleanups.add(cleanup)
     }
 
     override refreshStats(): void {

@@ -2,7 +2,8 @@ import type { RunLaunch } from "../Run/RunConfiguration"
 
 import { melee } from './Heroes/AdventureA08'
 export const pioneers = ["maximus", "laherce", "megumin"] as const
-export const pilots = [...new Set([...pioneers,...melee])]
+import { ranged } from './Heroes/AdventureA09'
+export const pilots = [...new Set([...pioneers,...melee,...ranged])]
 export type Pilot = (typeof pilots)[number]
 import type { Config } from "./Dungeon/DungeonGenerator"
 export type Launch =
@@ -19,7 +20,7 @@ export const training = {
     far: 20,
     chaseCap: 0.8,
     patrolFactor: 0.6,
-    halfAngle: { ...Object.fromEntries(melee.map(name=>[name,55])), maximus: 55, laherce: 20, megumin: 20 } as Record<Pilot,number>,
+    halfAngle: { ...Object.fromEntries(ranged.map(name=>[name,20])), ...Object.fromEntries(melee.map(name=>[name,55])), statikk:55, rokmora:55, maximus: 55, laherce: 20, megumin: 20 } as Record<Pilot,number>,
     alignment: 0.8,
     margin: 0.05,
 }

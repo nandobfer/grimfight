@@ -21,6 +21,7 @@ export class Blizzard extends FxSprite {
     damageInstances = 5
     /** Combat time the storm has been active, on the same clock that advances the Dot it applies. */
     elapsed = 0
+    static readonly storms=new WeakMap<Creature,Set<Blizzard>>()
     private casterReleased = false
 
     constructor(caster: Creature, target: Creature, tickDamage: number, scaleFactor: number, damageDuration = 2500, freezeDuration = 1000) {
@@ -32,6 +33,11 @@ export class Blizzard extends FxSprite {
         this.tickDamage = tickDamage
         this.damageDuration = damageDuration
         this.freezeDuration = freezeDuration
+        if(caster.control){
+            const storms=Blizzard.storms.get(caster)??new Set<Blizzard>()
+            storms.add(this)
+            Blizzard.storms.set(caster,storms)
+        }
 
         this.addLightEffect({
             color: 0x66ddff,
@@ -66,6 +72,7 @@ export class Blizzard extends FxSprite {
     private onOverlap(enemy: Creature) {
         if (this.damagedEnemies.has(enemy) || !enemy.active) return
 
+        if(this.caster.control && (!enemy.canBeTargeted || !this.caster.control.clearLine(this,enemy)))return
         this.damagedEnemies.add(enemy)
         this.hit(enemy)
     }
@@ -79,6 +86,7 @@ export class Blizzard extends FxSprite {
 
     override destroy(fromScene = true): void {
         this.scene?.events.off("update", this.onSceneUpdate, this)
+        Blizzard.storms.get(this.caster)?.delete(this)
         this.releaseCaster()
         super.destroy(fromScene)
     }

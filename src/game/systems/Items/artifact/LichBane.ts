@@ -14,6 +14,14 @@ export class LichBane extends Item {
         super(scene, "item-lichbane", dataOnly)
     }
 
+    arm(creature:Creature){
+        const key=this.scopeKey
+        if(creature.pendingAttackBonuses.has(key))return
+        creature.pendingAttackBonuses.set(key,(victim)=>{
+            const {value,crit}=creature.calculateDamage(creature.abilityPower*2)
+            return victim.takeDamage(value,creature,'dark',crit,false,this.name)
+        })
+    }
     override applyModifier(creature: Creature): void {
         creature.addStatPercent("abilityPower", 40)
 
@@ -22,14 +30,7 @@ export class LichBane extends Item {
 
         // Each copy arms its own bonus, keyed by the item: copies never wrap or restore
         // each other's attack, and releasing the scope (reapply, unequip, destroy) disarms it.
-        const onCast = () => {
-            if (creature.pendingAttackBonuses.has(key)) return
-
-            creature.pendingAttackBonuses.set(key, (victim) => {
-                const { value, crit } = creature.calculateDamage(creature.abilityPower * 2)
-                return victim.takeDamage(value, creature, "dark", crit, false, this.name)
-            })
-        }
+        const onCast = () => this.arm(creature)
 
         scope.on(creature, "cast", onCast)
         scope.on(creature, "sorcerer-recast", onCast)

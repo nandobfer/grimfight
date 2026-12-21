@@ -1,3 +1,4 @@
+import { adjacent } from '../Heroes/AdventureRangedGeometry'
 import type { Creature } from "../../../creature/Creature"
 import { facingFromAngle } from "../../../creature/components/CreatureFacing"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
@@ -60,7 +61,7 @@ export class AdventureCompanion extends AdventureCombat {
             l = this.leader,
             nav = this.nav,
             now = u.scene.combatClock.nowMs
-        if (!u.active || this.encounter.phase !== "playing" || u.casting || u.frozen || u.health <= 0) {
+        if (!u.active || this.encounter.phase !== "playing" || (u.casting&&u.name!=='yue') || u.frozen || u.health <= 0) {
             if (!u.casting) u.target = undefined
             return u.stopMoving()
         }
@@ -96,17 +97,18 @@ export class AdventureCompanion extends AdventureCombat {
         if (gap < leash)
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
                 if (t.team !== u.scene.enemyTeam || !this.local(t)) continue
-                const score = distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0)
+                const score = distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0) - (u.name==='freud'&&adjacent(u,t)?training.detection:0)
                 if (score < best) {
                     best = score
                     enemy = t
                 }
             }
-        u.target = enemy
+        if(!u.casting)u.target = enemy
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         if (enemy && this.eligible(enemy)) {
             this.state = "Combatendo"
             u.stopMoving()
+            if(u.casting)return
             u.updateFacingDirection()
             u.startAttack()
             return

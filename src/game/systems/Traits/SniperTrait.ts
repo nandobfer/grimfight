@@ -2,6 +2,7 @@ import type { Character } from "../../creature/character/Character"
 import type { Creature } from "../../creature/Creature"
 import { applyThresholdUntargetable, cleanupThresholdUntargetable } from "../Combat/ThresholdUntargetable"
 import { Trait } from "./Trait"
+import { dungeonCell } from '../Adventure/Heroes/AdventureRangedGeometry'
 import { calculateSniperDamageMultiplier, calculateSniperGridDistance, type GridCell } from "./formulas/SniperTraitFormulas"
 
 type TraitBoosts = "damageMultiplierPerGrid" | "untargetableThreshold" | "untargetableDuration"
@@ -42,7 +43,10 @@ export class SniperTrait extends Trait {
 
         scope.on(character, "dealt-damage", amplifyDamageByDistance)
 
+        const state=character.adventureCombat
+        if(state?.sniperSpent)return
         applyThresholdUntargetable(character, {
+            onSpend:state?()=>{state.sniperSpent=true}:undefined,
             key: this.thresholdKey,
             threshold: values.untargetableThreshold,
             duration: values.untargetableDuration,
@@ -55,6 +59,7 @@ export class SniperTrait extends Trait {
     }
 
     private getGridDistance(character: Character, target: Creature): number {
+        if(character.control)return calculateSniperGridDistance(dungeonCell(character),dungeonCell(target))
         const attackerCell = this.getCell(character)
         const targetCell = this.getCell(target)
 

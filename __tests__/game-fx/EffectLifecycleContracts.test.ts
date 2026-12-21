@@ -78,7 +78,7 @@ describe("Temporary effect lifecycle contracts", () => {
 
     describe("Banguela flaming orbs", () => {
         const source = read("src/game/creature/classes/Banguela.ts")
-        const prepare = methodBody(source, "private prepareFlamingOrb()")
+        const prepare = methodBody(source, "prepareFlamingOrb(point")
 
         it("ties formation, hidden fireball and launch timer to one round lifetime", () => {
             expect(prepare).toContain("lifetime.add(releaseFireball)")

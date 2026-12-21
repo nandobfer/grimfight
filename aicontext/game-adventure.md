@@ -1,5 +1,7 @@
 # Aventura · Dark Dungeon
 
+[A09](game-adventure-heroes-a09.md) acrescenta os heróis de alcance e a prévia `?preview=a09`. Só essa prévia permite fechar uma porta comum desocupada.
+
 O diamante marca um encontro opcional depois da descoberta. O baú aceita a mesma interação dos comuns, mesmo com defensores em combate. A [expedição](game-adventure-expedition.md) grava o andar em andamento no navegador da autoridade desde o início da exploração. A seleção permite continuar sozinho ou reunir o grupo.
 
 O coração do `AdventureHud` indica uma vida provisória fixa do herói local, inclusive durante observação e reanimação. O card local usa `AdventureScene.publish` e os aliados usam a formação. As barras mostram `atual/máximo (percentual%)` no mesmo desenho que atualiza o preenchimento, com a convenção numérica de Character. O escudo ocupa um segmento próprio e fica fora da conta. A faixa de experiência do herói fica na borda inferior do card, e o aviso de ganho ocupa a linha da habilidade (ou o título, em cards sem essa linha). `AdventureHudLayout` reserva espaço para a formação, os controles e os painéis abertos.

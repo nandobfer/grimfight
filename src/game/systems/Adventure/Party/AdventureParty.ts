@@ -83,7 +83,7 @@ export class AdventureParty {
         this.recruit = new DungeonRecruit(game, sight, () => economy.submit({ op: "use", id: this.recruitment.key }))
         economy.formation = this
         if (economy.authority) {
-            this.preview = ['party','a08'].includes(new URLSearchParams(location.search).get('preview')??'')
+            this.preview = ['party','a08','a09'].includes(new URLSearchParams(location.search).get('preview')??'')
             if (this.preview) this.life.on(EventBus, "party-preview", this.configure)
             this.rollOffer()
             for(const p of people)if(p.unit.name==='lalatina')p.unit.stance=economy.roster?.saved?.seats.find(s=>s.hero===p.seat)?.stance??'front'
@@ -414,7 +414,19 @@ export class AdventureParty {
     private configure = (action: string) => {
         if (this.game.state !== "fighting" || this.session?.suspended || this.people[0].encounter.phase !== "playing") return
         const owner = this.people[0].encounter.playerId
-        if(action==='resource'){
+        if(action==='door' && new URLSearchParams(location.search).get('preview')==='a09') {
+            const p = this.people[0].unit, geo = this.nav.geo
+            const d = geo.doors.filter(d=>!d.bounds.gate).sort((a,b)=>distance(a.bounds,p)-distance(b.bounds,p))[0]
+            if (!d) return
+            if (!d.open) return d.activate()
+            const r=d.bounds
+            let blocked=false
+            this.game.forEachCombatant(u=>{
+                const b=u.body
+                if(u.active && b && b.right>r.x && b.x<r.x+r.width && b.bottom>r.y && b.y<r.y+r.height) blocked=true
+            })
+            if(!blocked) geo.close(d)
+        }else if(action==='resource'){
             for(const u of this.game.playerTeam.getChildren())if(u.active&&u.baseMaxMana&&!u.manaLocked)u.gainMana(u.maxMana)
         }else if(action.startsWith('-')){
             const k=Number(action.slice(1))

@@ -56,7 +56,11 @@ Passive: Your attack speed is locked at [warning.main:${
     private shot?: RenoShot
     private charge?: RenoFrostChargeFx
 
-    private showCharge() {
+    resumeBow(key: string) {
+        this.shot = key.includes("-attacking2-") ? "attacking2" : "attacking1"
+    }
+
+    showCharge() {
         if (this.attacksCount !== 4 || this.charge || this.frozen || !this.active || this.health <= 0 || this.scene?.state !== "fighting") return
         this.charge = new RenoFrostChargeFx(this)
         this.charge.once("destroy", () => { this.charge = undefined })
@@ -99,16 +103,18 @@ Passive: Your attack speed is locked at [warning.main:${
         else if (this.attacksCount === 4) this.showCharge()
     }
 
-    makeBigShot(projectile: IceShard) {
+    makeBigShot(projectile: IceShard, firstContact=true) {
+        projectile.lance=true
+        projectile.consumed=!firstContact
         projectile.enlarge()
         projectile.destroyOnWallHit = true
         projectile.speed += 300
 
-        let firstContact = true
         projectile.onHit = (target) => {
             if (!this.combat.canLandAttack(target)) return
             if (firstContact) {
                 firstContact = false
+                projectile.consumed=true
                 if (!this.beginBasicHit(target) || !projectile.active) return
             }
             const { value: damage, crit: isCrit } = this.calculateDamage(this.attackDamage + this.abilityPower)

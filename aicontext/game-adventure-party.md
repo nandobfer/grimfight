@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+O [lote A09](game-adventure-heroes-a09.md) completa os candidatos com as mesmas chaves dos heróis do lobby. Vania e Yue conservam a posição original na ordem de recrutamento.
+
 O andar guarda oferta, decisão, revisão e contadores da seleção. A retomada resolve os donos por assento e os companheiros por serial antes de restabelecer alvos e líderes. Devoluções sem área livre continuam na fila; cada coleta libera uma posição. Chão, fila, mochilas e equipamentos são validados em conjunto.
 
 Cada linha de `AdventureParty.view` publica os recursos atuais, máximos efetivos, escudo e indicação de passiva da própria unidade. Mudanças de capacidade também invalidam a visão. Os cards e os alvos de poção preservam o ID de cada cópia. A apresentação omite mana para kits passivos, mesmo quando o equipamento impõe uma capacidade mínima.
