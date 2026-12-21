@@ -1,6 +1,6 @@
 # Game Monsters
 
-`ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. Rei Esqueleto, Guardião Glacial e Ent Ancestral usam ataques básicos corpo a corpo e alternam com o padrão do tema.
+`ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. O chefe de cada andar é procedural (GRI-226, ver `game-adventure-expedition.md`): qualquer espécie da pool do tema, promovida por `AdventureBossPromotion`, alterna o ataque básico ou a habilidade nativa com a rotação sorteada. O Slime chefe divide-se pelo evento `split` (inócuo na Torre) e o Necromante chefe invoca aliados do time inimigo.
 
 `MonsterRegistry.towerDefinitions()` exclui o conjunto `adventureOnly`. O Criomante permanece compartilhado: `AdventureEnemy` substitui a conjuração na Aventura e mantém os disparos básicos de `IceShard`. O cooldown e a geometria pendente dos especiais são reconstruídos pelo relógio do andar.
 

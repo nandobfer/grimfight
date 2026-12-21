@@ -1,5 +1,4 @@
 import {bind} from '../../../objects/StatusEffect/WoodlandBind'
-import {patterns} from './SanctuaryAttacks'
 import {dungeons} from '../Dungeon/DungeonThemeRegistry'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
@@ -20,6 +19,9 @@ import { AdventurePersistence, AdventureRoster, previewMode } from "./AdventureP
 import { AdventureBoss, drawStrike, type Strike } from "./AdventureBoss"
 import { bossBalance, scaleEnemy } from "./AdventureBalance"
 import { AdventureBossEffects } from './AdventureBossEffects'
+import { bossPattern, bossPlan, type AdventureBossPlan } from './AdventureBossPlan'
+import { bossReference, promoteBoss } from './AdventureBossPromotion'
+import { AdventureBossGroup, type BossGroupState } from './AdventureBossGroup'
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
 export type ExpeditionView = {
@@ -33,6 +35,8 @@ export type ExpeditionView = {
     warned?: number
     hp: number
     max: number
+    /** Procedural name of the floor boss, the same for every participant. */
+    title?: string
     rage: boolean
     attack?: string
     bossDamage?: number
@@ -57,7 +61,7 @@ export class ExpeditionRuntime {
     get phase(){return this.flow.phase}
     snapshot(){
         const now=this.game.combatClock.nowMs,vote=this.flow.vote
-        return {phase:this.flow.phase,revision:this.flow.revision,boss:this.boss.snapshot(),
+        return {phase:this.flow.phase,revision:this.flow.revision,boss:this.boss.snapshot(),group:this.group.snapshot() as BossGroupState|undefined,
             ...this.groups(),
             channels:[...this.channels.values()].map(ch=>({from:ch.from.seat,to:ch.to.seat,elapsed:now-ch.start,point:ch.point})),
             vote:vote&&{remaining:Math.max(0,vote.until-now),all:this.party.humans.map(p=>p.seat),ready:this.party.humans.filter(p=>vote.ready.includes(p.encounter.playerId)).map(p=>p.seat)}}
@@ -88,6 +92,8 @@ export class ExpeditionRuntime {
     private readonly center
     private readonly king
     private readonly boss
+    readonly group: AdventureBossGroup
+    private readonly promoted
     private readonly art
     private readonly markers
     private shrines = new Map<Interactive, Participant>()
@@ -115,12 +121,19 @@ export class ExpeditionRuntime {
         private session: AdventureSession | undefined,
         private roster: AdventureRoster,
         private reload: (config: Config) => void,
+        readonly plan: AdventureBossPlan,
     ) {
         economy.expedition = this
         this.gate = nav.geo.doors.find((d) => d.bounds.gate)!
         this.center = world(nav.geo.map.room("chefe"))
-        this.king = MonsterRegistry.create(dungeons[config.theme].boss, game)
-        this.boss = new AdventureBoss(this.king, party.people[0].encounter, nav.geo,patterns[config.theme],nav,bind)
+        this.king = MonsterRegistry.create(plan.monster, game)
+        const originals = Object.values(dungeons).map((d) => d.boss as string)
+        const original = originals.includes(plan.monster)
+        this.promoted = promoteBoss(plan.monster, MonsterRegistry.definition(plan.monster).profile,
+            bossReference(originals.map((name) => MonsterRegistry.definition(name).profile)), original)
+        this.group = new AdventureBossGroup(game, this.king, party.people[0].encounter, nav, bossPattern(plan), bind, !original)
+        this.boss = this.group.boss as AdventureBoss
+        this.group.center = this.center
         this.effects = new AdventureBossEffects(game,config.theme)
         this.boss.onImpact = (strike,sequence) => {
             this.effects.resolve(strike,sequence)
@@ -138,9 +151,11 @@ export class ExpeditionRuntime {
         k.setScale(k.baseScale)
         k.hud?.placeAbove(30*k.baseScale,40*k.baseScale)
         game.enemyTeam.add(k)
-        if (economy.authority) party.life.on(k, 'died', () => {
-            if (this.flow.phase === 'battle' && !k.active && k.health <= 0) party.defeated('king')
-        })
+        // Every half of a Slime must fall: the encounter ends once, on the lineage's last death.
+        if (economy.authority) this.group.onDefeated = () => {
+            if (this.flow.phase === 'battle') party.defeated('king')
+        }
+        Object.assign(k, this.promoted)
         k.refreshStats()
         k.teleportTo(c.x, c.y)
         k.setActive(false).setVisible(false)
@@ -327,11 +342,12 @@ export class ExpeditionRuntime {
             const k = this.king
             const group = this.party.difficultyGroup()
             this.bossGroup = group
-            scaleEnemy(k, this.config.floor, group.humans.length, group.npcs.length, true, MonsterRegistry.definition(k.name).profile)
+            scaleEnemy(k, this.config.floor, group.humans.length, group.npcs.length, true, this.promoted)
             k.setActive(true).setVisible(true)
             k.body.enable = true
             k.refreshStats()
             k.health = k.maxHealth
+            this.group.begin()
             this.session?.send('boss-bases', { group, bases: [k.baseMaxHealth,k.baseAttackDamage,k.baseAbilityPower] })
             k.hud?.setVisible(true)
             k.teleportTo(this.center.x, this.center.y)
@@ -417,7 +433,9 @@ export class ExpeditionRuntime {
             )
             saved.returns = this.economy.authority!.pendingReturns()
             saved.goldRemainder = this.economy.authority!.goldRemainder
-            saved.version=2
+            // The entry checkpoint already names the next boss, avoiding the species just faced.
+            saved.boss = bossPlan(config, floor === this.config.floor + 1 ? this.plan.monster : undefined)
+            saved.version=3
             saved.generator=2
             new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
             this.roster.saved = saved
@@ -482,20 +500,21 @@ export class ExpeditionRuntime {
                 }
             }
             if (f.phase === "battle") {
-                const previous = this.boss.strike
-                this.boss.tick(delta)
-                if (previous !== this.boss.strike) {
-                    this.party.warn(this.boss.strike)
+                const previous = this.boss.strike, danger = this.danger
+                ;(this.group.rotation.carrier.control as AdventureBoss | undefined)?.tick(delta)
+                if (previous !== this.boss.strike || danger !== this.danger) {
+                    this.party.warn(this.danger)
                     this.sync()
                 }
                 if(!this.party.people.some(p=>p.unit.active)&&this.party.people.some(p=>p.unit.adventureCombat?.revival))return
-                const result = f.resolve(this.party.people.some((p) => p.unit.active), this.king.active)
+                const result = f.resolve(this.party.people.some((p) => p.unit.active), this.group.alive())
                 if (result) {
                     this.boss.strike = undefined
                     this.party.warn(undefined)
                     if (result === "lost") this.sync()
                 }
                 if (result === "won") {
+                    this.group.finish()
                     this.gate.activate()
                     this.room(true)
                     this.economy.authority.prize(this.center)
@@ -520,7 +539,7 @@ export class ExpeditionRuntime {
         else if (f.phase === 'lost') this.effects.finish()
         else this.effects.clear()
         {
-            for(const enemy of this.game.enemyTeam.getChildren())if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
+            for(const enemy of this.game.enemyTeam.getChildren(true))if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
             for(const u of this.game.playerTeam.getChildren())if(u.active&&(u.rooted||u.webbed))g.lineStyle(3,u.rooted?0xc8ea63:0xeabfff).strokeEllipse(u.x,u.y+12,45,16)
         }
         for (const p of this.party.people)
@@ -535,7 +554,9 @@ export class ExpeditionRuntime {
             revivals = this.channels.size ? Array.from(this.channels.values(), ch => ({
                 from: ch.from.seat, to: ch.to.seat, progress: Math.floor((this.game.combatClock.nowMs - ch.start) / 30),
             })) : undefined
+        const pool = this.group.vitality()
         const view: ExpeditionView = {
+            title: this.plan.title,
             bossesDefeated: this.bossesDefeated,
             phase: f.phase,
             revision: f.revision,
@@ -543,11 +564,11 @@ export class ExpeditionRuntime {
             names: f.vote?.all.map((id) => this.party.people.find((p) => p.encounter.playerId === id)!.pilot),
             warning: this.saveError||this.warning,
             warned: this.warned,
-            hp: Math.ceil(this.king.health),
-            max: Math.ceil(this.king.maxHealth),
+            hp: Math.ceil(pool.health),
+            max: Math.ceil(pool.max),
             rage: this.boss.enraged,
             attack: s?.name,
-            bossDamage: this.boss.bossDamage?.snapshot().damage[0]?.total ?? 0,
+            bossDamage: this.group.rotation.damage,
             strike: s,
             revivals,
             progress: this.revivalProgress(revivals),
@@ -592,11 +613,20 @@ export class ExpeditionRuntime {
             this.markers.clear()
             this.effects.finish()
         }
-        this.king.maxHealth = v.max
-        if (v.rage) this.king.setTint(0x72faff)
+        // A lineage's pool is the sum of its halves; each body keeps its own bar from the frame.
+        if (this.plan.monster !== 'slime') this.king.maxHealth = v.max
+        if (v.rage) for (const u of this.game.enemyTeam.getChildren()) if (u === this.king || u.id.startsWith('king:')) u.setTint(0x72faff)
+    }
+    /** The kill that ends the encounter (the last body of the lineage), never a half or a summon. */
+    finalBoss(u: Creature) {
+        return this.group.final(u)
+    }
+    /** The rotation strike or, between strikes, a species warning of the lineage. */
+    private get danger() {
+        return this.boss.strike ?? this.group.lineage.find((u) => u.active && u.control?.warning)?.control?.warning
     }
     defeat() {
-        this.flow.resolve(false, this.king.active)
+        this.flow.resolve(false, this.group.alive())
         for (const ch of this.channels.values()) ch.cancel()
         this.boss.strike = undefined
         this.party.warn(undefined)

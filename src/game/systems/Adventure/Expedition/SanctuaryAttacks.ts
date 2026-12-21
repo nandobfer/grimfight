@@ -39,7 +39,7 @@ function pattern(ice: boolean): Pattern {
             name: ice ? "Prisão Cristalina" : "Emaranhado",
             shape: "circles",
             centers: "targets",
-            control: true,
+            control: ice ? "freeze" : "root",
             radius: 59,
             duration: 1280,
             factor: 3.1,

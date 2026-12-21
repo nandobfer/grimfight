@@ -354,7 +354,7 @@ export class AdventureHud {
                 title = v.group ? "Estou pronto" : e.phase === "won" ? "Descer" : "Enfrentar"
             p.frame("ready", rect(x, y, width, 144))
             p.label(
-                e.phase === "won" ? `Descer para o andar ${v.config.floor + 1}` : dungeons[v.config.theme].title,
+                e.phase === "won" ? `Descer para o andar ${v.config.floor + 1}` : e.title ?? dungeons[v.config.theme].title,
                 w / 2,
                 y + 28,
                 20,
@@ -532,7 +532,7 @@ export class AdventureHud {
             p = this.panel,
             parts = bossParts(b, s)
         p.zone("boss", b)
-        p.label(dungeons[v.config.theme].title, parts.name.x, parts.name.y, Math.max(10, Math.round(10 * s)), cream, b.width, true, 2)
+        p.label(e.title ?? dungeons[v.config.theme].title, parts.name.x, parts.name.y, Math.max(10, Math.round(10 * s)), cream, b.width, true, 2)
         const bar = parts.bar
         meter(p, bar, e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
         p.g.lineStyle(1, 0x4a3328, 0.9).strokeRect(bar.x, bar.y, bar.width, bar.height)

@@ -132,8 +132,9 @@ export class SkeletonDrainer extends Skeleton {
                 if (this.active && !this.attacking) this.idle()
             },
             onTick: (damage) => {
+                // A controlled Drainer heals its side in sight: the summoner's party, or itself as a boss.
                 const lowestHealth = this.control
-                    ? this.master?.team
+                    ? (this.master?.team ?? this.team)
                           .getChildren(true, true)
                           .filter((a) => a.health < a.maxHealth && this.control?.local?.(a))
                           .sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)[0]

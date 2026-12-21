@@ -3,7 +3,7 @@ import {GlacialGuardian} from './GlacialGuardian'
 import {ForestWolf} from './ForestWolf'
 import {ForestSpider} from './ForestSpider'
 import {AncientEnt} from './AncientEnt'
-const adventureOnly=new Set(['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'skeleton_king'])
+import { adventureOnly } from './MonsterRoster'
 // src/game/characters/monsters/MonsterRegistry.ts
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
