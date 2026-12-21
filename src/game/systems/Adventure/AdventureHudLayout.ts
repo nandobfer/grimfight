@@ -37,14 +37,15 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
     return { w, h, hero, boss, map, modal, battle, bag, move: rect(edge, h - edge - pad, pad, pad), aim: rect(w - edge - pad, h - edge - pad, pad, pad) }
 }
 
-export function victoryLayout({ h, move, aim }: ReturnType<typeof hudLayout>) {
-    const width = aim.x - (move.x + move.width) - 12
-    // Cards end at move.y. Share the gap between sticks with the interaction button.
-    const lines = width >= 570 ? 1 : width >= 250 ? 2 : width >= 140 ? 3 : 4
-    const buttonY = Math.max(h - 56, Math.ceil(move.y) + Math.max(30, lines * 12 + 2))
-    // Keep the button and its outline inside the canvas even on short viewports.
+export function victoryLayout({ w, h, move, aim }: ReturnType<typeof hudLayout>, touch = false) {
+    // Reserve the desktop interaction target first. Touch uses a floating button.
+    const buttonY = Math.max(h - 56, Math.ceil(move.y) + 30)
     const buttonHeight = Math.min(40, h - buttonY - 2)
-    return { width, lines, buttonY, buttonHeight, y: Math.max(h - 82, Math.round((move.y + buttonY) / 2)) }
+    const bottom = touch ? h - 2 : buttonY
+    const beside = bottom - move.y < 56
+    const width = beside ? w - 138 : Math.max(148, aim.x - (move.x + move.width) - 12)
+    const lines = width >= 390 ? 1 : 2
+    return { width, lines, buttonY, buttonHeight, beside, y: Math.round((move.y + bottom) / 2) }
 }
 
 export function partyLayout({ hero, boss, battle, bag, map, move, w, h }: ReturnType<typeof hudLayout>, count: number, activeTraits = 0) {
