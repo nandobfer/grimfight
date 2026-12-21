@@ -12,6 +12,7 @@ vi.mock(
         ),
 )
 import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
 import { EventEmitter } from 'node:events'
 import { createCombatArena } from '../support/combatArena'
 import { Rukia } from '../../src/game/creature/classes/Rukia'
@@ -33,8 +34,7 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
 import { generate, type Config, DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
 import { approachDistance } from "../../src/game/systems/Adventure/AdventureApproach"
-import type { Reno } from "../../src/game/creature/classes/Reno"
-import { renoShotOffset } from "../../src/game/creature/visual/RenoBowShot"
+import { IceShard } from "../../src/game/objects/Projectile/IceShard"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
@@ -1057,26 +1057,41 @@ it("o aliado assentado segue parado e tira vida do próprio alvo quando ele recu
 })
 
 it("Reno para no meio do disparo sem virar o golpe e a flecha sai do encaixe da pose em curso", () => {
-    const { hero, ai, range, stop, place, hit, effects } = companionRoom("reno")
-    vi.spyOn(hero, "landAttack").mockImplementation(function (this: Reno) {
-        effects.push({ origin: this.shotOrigin() })
-    })
+    const { hero, enemy, scene, ai, range, stop, place, hit, effects } = companionRoom("reno")
+    const overlap = vi.fn((..._: unknown[]) => ({ destroy: vi.fn() }))
+    Object.assign(scene, { physics: permissive({ add: permissive({ overlap }) }) })
     hero.setPosition(384, 384)
     const edge = Math.PI / 4
     place((stop + range) / 2, -edge + 0.1)
     ai.decide()
     expect(hero.attacking).toBe(true)
     expect(hero.facing).toBe("right")
-    const expected = hero.shotOrigin()
+    const right = hero.shotOrigin()
     place(stop / 2, -edge - 0.3)
     ai.decide()
     expect(ai.state).toBe("Combatendo")
     expect(hero.moving).toBeFalsy()
     expect(hero.attacking).toBe(true)
     expect(hero.facing).toBe("right")
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
     hit()
-    expect(effects.at(-1)).toEqual({ origin: expected })
-    expect(renoShotOffset("attacking1", "up", hero.scaleX, hero.scaleY)).not.toEqual(renoShotOffset("attacking1", "right", hero.scaleX, hero.scaleY))
+    const shards = effects.filter((f): f is IceShard => f instanceof IceShard)
+    expect(shards).toHaveLength(1)
+    const [shard] = shards
+    expect([shard.startX, shard.startY]).toEqual([right.x, right.y])
+    expect([shard.startX, shard.startY]).not.toEqual([hero.x, hero.y])
+    hero.facing = "up"
+    const up = hero.shotOrigin()
+    hero.facing = "right"
+    expect([shard.startX, shard.startY]).not.toEqual([up.x, up.y])
+    const contact = overlap.mock.calls.find(([a, b]) => a === shard && b === hero.getEnemyTeam())
+    expect(contact).toBeDefined()
+    Object.assign(shard.body, { prevFrame: { x: shard.x, y: shard.y }, prev: { x: shard.x, y: shard.y }, position: { x: enemy.x, y: enemy.y } })
+    ;(contact![2] as (a: unknown, b: unknown) => void)(shard, enemy)
+    expect(enemy.health).toBeLessThan(before)
+    expect(taken.mock.calls.some(([amount, from]) => amount > 0 && from === hero)).toBe(true)
 })
 
 it("o monstro que para no meio do golpe iniciado na aproximação mantém a direção até o golpe acabar", () => {
