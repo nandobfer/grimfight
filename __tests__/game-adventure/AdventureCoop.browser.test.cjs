@@ -8,6 +8,7 @@ const click = (p, name) => p.getByRole("button", { name, exact: typeof name === 
 const wait = (p, fn) => p.waitForFunction(fn, null, { timeout: 90000 })
 test("independent party, authoritative movement, recovery, death and restart", { skip: !process.env.COOP }, async (t) => {
     const clients = [],
+        relay = [],
         errors = []
     t.after(async () => {
         for (const [i, { p, b }] of clients.entries()) {
@@ -18,17 +19,19 @@ test("independent party, authoritative movement, recovery, death and restart", {
         assert.deepEqual(errors, [])
     })
     async function open(hash = "") {
-        const engine = (clients.length === 1) !== reverse ? firefox : chromium
-        const b = await engine.launch({ args: engine === chromium ? ["--disable-webgl"] : [], firefoxUserPrefs: { "webgl.disabled": true } })
+        const engine = !process.env.CHROMIUM_GUEST && (clients.length === 1) !== reverse ? firefox : chromium
+        const b = await engine.launch({ executablePath: engine === chromium ? process.env.CHROME_PATH : process.env.FIREFOX_PATH, args: engine === chromium ? ["--disable-webgl"] : [], firefoxUserPrefs: { "webgl.disabled": true } })
         const viewport = clients.length === 1 ? { width: 1280, height: 800 } : { width: 1366, height: 768 }
         const p = await b.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
         clients.push({ b, p })
+        p.setDefaultNavigationTimeout(90000)
         t.diagnostic(`${engine.name()} ${b.version()}`)
         p.on("pageerror", (e) => {
             if (!errors.length) console.error(e.stack)
             errors.push(e.message)
         })
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
+        if (process.env.LOCAL_SIGNAL) await require('./partySignal.cjs')(p,relay)
         await p.goto(url + "/" + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async () => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
@@ -59,7 +62,12 @@ test("independent party, authoritative movement, recovery, death and restart", {
         await click(c, /Estou pronto/i)
         players.push(c)
         const fourth = await open(hash)
-        await fourth.getByText("A sala já possui três jogadores.").waitFor()
+        await wait(fourth, () => document.body.innerText.includes('J4'))
+        await click(fourth, /Vania/i)
+        await click(fourth, /Estou pronto/i)
+        players.push(fourth)
+        const fifth = await open(hash)
+        await fifth.getByText('A sala já possui 4 jogadores.').waitFor()
     }
     await click(a, /Iniciar aventura/i)
     await Promise.all(players.map((p) => wait(p, () => window.s && !s.loading && s.combatClock.nowMs > 0)))

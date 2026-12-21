@@ -90,15 +90,17 @@ it("sorteia o prêmio do chefe entre completos e artefatos da Aventura na propor
 it("aplica as taxas D2 e gera estoque de três componentes e um completo", () => {
     expect(loot.stock().filter(o=>o.remaining===undefined).map((o) => catalog.isComponent(o))).toEqual([true, true, true, false])
     expect(loot.stock().at(-1)).toMatchObject({key:'healthpotion',price:economy.complete.price,remaining:3})
-    const rules = { common: [1, 4, 0.08, 0.01], strong: [3, 6, 0.15, 0.02], chest: [9, 16, 0.6, 0], treasure: [40, 56, 2, 1] }
+    const rules = { common: [1, 3, 0.04, 0.005], strong: [2, 5, 0.08, 0.01], chest: [6, 12, 0.4, 0], treasure: [40, 56, 2, 1] }
     for (const source of Object.keys(rules) as (keyof typeof rules)[]) {
         const rule = economy[source]
         expect([rule.min, rule.max, "count" in rule ? rule.count : rule.component, rule.complete]).toEqual(rules[source])
         let coins=0,components = 0,
             completes = 0
-        const samples = 10000
+        const samples = 100000
+        let potions = 0
         for (let i = 0; i < samples; i++) {
-            const { gold, keys } = loot.roll(source, `sample:${i}`)
+            const { gold, keys, potion } = loot.roll(source, `sample:${i}`)
+            if (potion) potions++
             if(gold)coins++
             if ((gold!==0 && gold < rule.min) || gold > rule.max || (source === 'treasure'?keys.length!==3:keys.length>1)) throw Error(source)
             for (const key of keys)
@@ -106,7 +108,9 @@ it("aplica as taxas D2 e gera estoque de três componentes e um completo", () =>
                 else completes++
         }
         expect(Math.abs(components / samples - rules[source][2])).toBeLessThan(0.02)
-        expect(Math.abs(completes / samples - rule.complete)).toBeLessThan(0.02)
+        expect(Math.abs(completes / samples - rule.complete)).toBeLessThan(0.003)
+        expect(Math.abs(potions / samples - economy.potion.chance[source])).toBeLessThan(0.004)
+        if (process.env.GRI214_OUT) console.log(source,{coins,components,completes,potions})
         expect(Math.abs(coins/samples-('goldChance' in rule?rule.goldChance:1))).toBeLessThan(.02)
     }
 })
@@ -115,8 +119,9 @@ it.each([
     [2, 7, 3],
     [3, 7, 2],
     [3, 2, 0],
+    [4, 3, 0],
 ])("divide entre %i humanos inclusive carteiras reservadas", (count, amount, share) => {
-    const a = new AdventureEconomy(loot, new Map(), ["a", "b", "c"].slice(0, count))
+    const a = new AdventureEconomy(loot, new Map(), ["a", "b", "c", "d"].slice(0, count))
     const p = a.players.get("a")!
     while (p.inventory.length < economy.capacity) p.inventory.push({ id: `full${p.inventory.length}`, key: "rod" })
     a.market.ground.push({ id: "coins", kind: "gold", amount, x: 0, y: 0 })

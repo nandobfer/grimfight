@@ -1,5 +1,7 @@
 # Planta da Aventura
 
+`DungeonEncounterBalance` define as faixas, pesos cumulativos de quantidade e orçamentos por zona. `DungeonEncounters` consome um sorteio de quantidade por andar, independente da formação, antes de distribuir os grupos por profundidade navegável. A guarda do tesouro é adicional. Encontros já salvos têm prioridade. [Amostras dos três temas](../docs/evidence/gri-214/README.md).
+
 O gerador aplica a geometria do tema antes de validar a conectividade, inclusive na contingência. Galerias da Catedral e trilhas da Floresta usam o mesmo mapa de células para colisão, inspeção, patrulhas e descoberta. A reserva de tesouro e os encontros consultam a família do registro de masmorras. A câmara mantém a formação coletiva livre nos dois eixos.
 
 Na [Aventura cooperativa](game-adventure-multiplayer.md), a posição de qualquer aliado vivo ativa a simulação do grupo próximo. As máscaras atuais são combinadas por união bit a bit; a memória sobrevive à perda da fonte. O anfitrião valida cada abertura e cada ataque a partir do seu autor.

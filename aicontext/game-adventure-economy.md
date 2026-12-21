@@ -1,5 +1,7 @@
 # Economia da expedição
 
+O anfitrião marca a origem de cada pilha. Somente moedas de monstros comuns e fortes usam `goldRemainder`: soma-se o saldo, divide-se entre as carteiras humanas atuais e reserva-se o resto. Se a parcela for zero, o recibo `pooled` confirma a coleta ao grupo. A expedição persiste o saldo entre andares e inicializa saves antigos com zero. Pilhas sem origem e baús conservam a divisão isolada; prêmios, vendas e passivas são independentes. [Amostras econômicas](../docs/evidence/gri-214/README.md).
+
 `AdventureEconomy.destiny` registra a morte por Sorita e por vítima no andar. O prêmio de [Loaded Dice](game-adventure-heroes-a10.md) entra no chão ou na fila de devoluções e tem sorteio independente de loja, luvas e baús. O catálogo de transporte inclui os artefatos compartilhados.
 
 `AdventureInventoryPresentation` mantém seleção por ID sobre `EconomyView`. Uma compra sobre ingrediente só propõe combinação quando chega o recibo da autoridade. Uma atualização integral descarta a confirmação e o gesto anteriores. O voo do sprite representa o resultado e não executa comandos. O debug continua em React; o recrutamento e os painéis econômicos pertencem à execução de `AdventureScene`.

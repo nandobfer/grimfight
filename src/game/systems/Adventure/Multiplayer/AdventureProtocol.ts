@@ -1,8 +1,42 @@
-import { pilots } from "../AdventureTypes"
-import { valid } from "../Dungeon/DungeonGenerator"
+import { dungeons } from "../Dungeon/DungeonThemeRegistry"
+import { generate, tile, valid } from "../Dungeon/DungeonGenerator"
+import { pilots, type Point } from "../AdventureTypes"
+import { humanLimit } from "../Party/PartyLimits"
 import { AdventureLobby, invite, version } from "./AdventureLobby"
 
 export type Packet = { kind: string; data?: unknown; attempt: string; v: string; room: string }
+
+function validMaterialized(config: AdventureLobby["config"], floor: NonNullable<AdventureLobby["materialized"]>) {
+    const map = generate(config, 24, {})
+    const walkable = (p: Point) =>
+        p && Number.isFinite(p.x) && Number.isFinite(p.y) && map.free(Math.floor(p.x / tile), Math.floor(p.y / tile))
+    const { layout, treasure, encounters } = floor
+    const family: readonly string[] = dungeons[config.theme].family
+    return (
+        (!treasure || (map.rooms[treasure.room]?.role === "sala" && walkable(treasure.chest))) &&
+        walkable(layout?.shop) &&
+        Array.isArray(layout.chests) &&
+        layout.chests.every((c) => walkable(c) && /^chest:\d+$/.test(c.id) && ["chest", "treasure"].includes(c.source)) &&
+        Array.isArray(encounters) &&
+        encounters.length > 0 &&
+        new Set(encounters.map((g) => g?.room)).size === encounters.length &&
+        encounters.every(
+            (g) =>
+                map.rooms[g?.room]?.role === "sala" &&
+                Array.isArray(g.members) &&
+                g.members.length > 0 &&
+                g.members.length <= 3 &&
+                g.members.every(
+                    (m, i) =>
+                        m?.id === `${g.room}:${i}` &&
+                        family.includes(m.name) &&
+                        walkable(m.origin) &&
+                        Number.isSafeInteger(m.seed) &&
+                        Array.isArray(m.patrol),
+                ),
+        )
+    )
+}
 
 export function readLobby(input: unknown, attempt: string, id: string) {
     const l = input as AdventureLobby
@@ -11,7 +45,8 @@ export function readLobby(input: unknown, attempt: string, id: string) {
         !valid(l.config) ||
         !Array.isArray(l.members) ||
         l.members.length < 1 ||
-        l.members.length > 3 ||
+        l.members.length > humanLimit ||
+        l.members[0]?.slot !== 1 ||
         !Number.isSafeInteger(l.revision) ||
         l.revision < 0 ||
         typeof l.seed !== "string" ||
@@ -33,7 +68,7 @@ export function readLobby(input: unknown, attempt: string, id: string) {
             (m.id !== "host" && !/^[a-f0-9]{24}$/.test(m.id)) ||
             !Number.isInteger(m.slot) ||
             m.slot < 1 ||
-            m.slot > 3 ||
+            m.slot > humanLimit ||
             typeof m.online !== "boolean" ||
             typeof m.ready !== "boolean" ||
             (m.hero !== undefined && !pilots.includes(m.hero)) ||
@@ -45,14 +80,26 @@ export function readLobby(input: unknown, attempt: string, id: string) {
     }
     if (attempt) {
         const actors = l.actors
-        if (!Array.isArray(actors) || actors.length > 3 || actors[0]?.id !== "host") return
+        if (!Array.isArray(actors) || actors.length > humanLimit || actors[0]?.id !== "host") return
         for (const a of actors) {
-            if (!a?.hero || !pilots.includes(a.hero) || typeof a.id !== "string" ||
-                (a.id !== "host" && !/^[a-f0-9]{24}$/.test(a.id)) || !Number.isInteger(a.slot) || a.slot < 1 || a.slot > 3 ||
-                actors.some(b => b !== a && (b?.id === a.id || b?.slot === a.slot || b?.hero === a.hero))) return
+            if (
+                !a?.hero ||
+                !pilots.includes(a.hero) ||
+                typeof a.id !== "string" ||
+                (a.id !== "host" && !/^[a-f0-9]{24}$/.test(a.id)) ||
+                !Number.isInteger(a.slot) ||
+                a.slot < 1 ||
+                a.slot > humanLimit ||
+                actors.some((b) => b !== a && (b?.id === a.id || b?.slot === a.slot || b?.hero === a.hero))
+            )
+                return
         }
-        if (lobby.members.some(m => !actors.some(a => a.id === m.id && a.slot === m.slot && a.hero === m.hero))) return
+        if (lobby.members.some((m) => !actors.some((a) => a.id === m.id && a.slot === m.slot && a.hero === m.hero))) return
         lobby.actors = actors
+        if (l.materialized !== undefined) {
+            if (!l.materialized || !validMaterialized(l.config, l.materialized)) return
+            lobby.materialized = l.materialized
+        }
     }
     lobby.config = l.config
     lobby.seed = l.seed

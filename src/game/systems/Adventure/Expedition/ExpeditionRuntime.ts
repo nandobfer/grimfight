@@ -35,6 +35,7 @@ export type ExpeditionView = {
     attack?: string
     bossDamage?: number
     progress?: number
+    revivals?: { from: Pilot; to: Pilot; progress: number }[]
     strike?: Strike
     sequence?: number
     impact?: Strike
@@ -42,6 +43,8 @@ export type ExpeditionView = {
     preview: boolean
 }
 export class ExpeditionRuntime {
+    floorGroup?: ReturnType<AdventureParty['difficultyGroup']>
+    bossGroup?: ReturnType<AdventureParty['difficultyGroup']>
     private readonly effects: AdventureBossEffects
     private resolved = -1
     private flow = new AdventureExpedition()
@@ -53,10 +56,16 @@ export class ExpeditionRuntime {
     snapshot(){
         const now=this.game.combatClock.nowMs,vote=this.flow.vote
         return {phase:this.flow.phase,revision:this.flow.revision,boss:this.boss.snapshot(),
+            ...this.groups(),
             channels:[...this.channels.values()].map(ch=>({from:ch.from.seat,to:ch.to.seat,elapsed:now-ch.start,point:ch.point})),
             vote:vote&&{remaining:Math.max(0,vote.until-now),all:this.party.humans.map(p=>p.seat),ready:this.party.humans.filter(p=>vote.ready.includes(p.encounter.playerId)).map(p=>p.seat)}}
     }
+    groups(): Pick<ExpeditionRuntime, 'floorGroup' | 'bossGroup'> {
+        return { floorGroup: this.floorGroup, bossGroup: this.bossGroup }
+    }
     resume(s:ReturnType<ExpeditionRuntime['snapshot']>){
+        this.floorGroup = s.floorGroup
+        this.bossGroup = s.bossGroup
         this.flow.resume(s.phase,s.revision)
         this.room(s.phase==='won')
         this.boss.resume(s.boss)
@@ -145,7 +154,11 @@ export class ExpeditionRuntime {
                 get bounds() {
                     return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }
                 },
-                available: () => !u.adventureCombat?.revival && this.canRevive(this.economy.local, p),
+                available: (actor) => {
+                    if (u.active || u.adventureCombat?.revival) return false
+                    const rescuer = actor ? party.people.find(person => person.unit === actor) : this.economy.local
+                    return !!rescuer && this.canRevive(rescuer, p)
+                },
                 activate: () => {},
             }
             this.shrines.set(shrine, p)
@@ -232,9 +245,8 @@ export class ExpeditionRuntime {
     }
     private canRevive(from: Participant, victim: Participant) {
         if (victim.unit.active || !this.online(victim)) return false
-        // With at most three players, any ongoing revival involves either
-        // the only living rescuer or the only fallen ally. Progress includes zero.
-        if (!this.economy.authority) return !this.view?.ready && this.view?.progress === undefined
+        if (!this.economy.authority) return !this.view?.ready &&
+            !this.view?.revivals?.some(ch => ch.from === from.seat || ch.to === victim.seat)
         if (this.flow.vote || this.channels.has(victim)) return false
         for (const channel of this.channels.values()) if (channel.from === from) return false
         return true
@@ -303,11 +315,14 @@ export class ExpeditionRuntime {
             f.phase = "battle"
             this.warning = ""
             const k = this.king
-            scaleEnemy(k, this.config.floor, this.party.humans.length, [...this.party.npc.values()].filter((n) => n.unit.active).length, true)
+            const group = this.party.difficultyGroup()
+            this.bossGroup = group
+            scaleEnemy(k, this.config.floor, group.humans.length, group.npcs.length, true, MonsterRegistry.definition(k.name).profile)
             k.setActive(true).setVisible(true)
             k.body.enable = true
             k.refreshStats()
             k.health = k.maxHealth
+            this.session?.send('boss-bases', { group, bases: [k.baseMaxHealth,k.baseAttackDamage,k.baseAbilityPower] })
             k.hud?.setVisible(true)
             k.teleportTo(this.center.x, this.center.y)
         }
@@ -391,6 +406,7 @@ export class ExpeditionRuntime {
                 this.party.experience.snapshot(),
             )
             saved.returns = this.economy.authority!.pendingReturns()
+            saved.goldRemainder = this.economy.authority!.goldRemainder
             saved.version=2
             saved.generator=2
             new AdventurePersistence(ItemRegistry).write(this.roster.saved, saved)
@@ -506,7 +522,9 @@ export class ExpeditionRuntime {
     sync(to?: string, impact?: Strike) {
         const f = this.flow,
             s = this.boss.strike,
-            ch = this.channels.values().next().value
+            revivals = this.channels.size ? Array.from(this.channels.values(), ch => ({
+                from: ch.from.seat, to: ch.to.seat, progress: Math.floor((this.game.combatClock.nowMs - ch.start) / 30),
+            })) : undefined
         const view: ExpeditionView = {
             bossesDefeated: this.bossesDefeated,
             phase: f.phase,
@@ -520,9 +538,10 @@ export class ExpeditionRuntime {
             attack: s?.name,
             bossDamage: this.boss.bossDamage?.snapshot().damage[0]?.total ?? 0,
             strike: s,
+            revivals,
+            progress: this.revivalProgress(revivals),
             sequence: this.boss.sequence,
             floor: this.config.floor,
-            progress: ch && Math.floor((this.game.combatClock.nowMs - ch.start) / 30),
             preview: this.preview,
         }
         if (impact) {
@@ -537,6 +556,11 @@ export class ExpeditionRuntime {
         }
         this.session?.send("expedition", view, false, to)
     }
+    private revivalProgress(revivals: ExpeditionView['revivals']) {
+        if (!revivals?.length) return
+        const seat = this.economy.local.seat
+        return (revivals.find(ch => ch.from === seat || ch.to === seat) ?? revivals[0]).progress
+    }
     apply(data: unknown) {
         const v = data as ExpeditionView
         if (!v || !Number.isSafeInteger(v.revision) || v.revision < this.flow.revision) return
@@ -550,6 +574,8 @@ export class ExpeditionRuntime {
         if (v.phase === "won" && this.flow.phase !== "won") this.room(true)
         this.flow.phase = v.phase
         this.flow.revision = v.revision
+        if (!Array.isArray(v.revivals)) v.revivals = undefined
+        v.progress = this.revivalProgress(v.revivals)
         this.view = v
         if (v.phase === 'lost') {
             this.markers.clear()

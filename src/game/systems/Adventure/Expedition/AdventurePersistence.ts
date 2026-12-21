@@ -1,3 +1,4 @@
+import { capacity, humanLimit } from '../Party/PartyLimits'
 import { pilots, type Pilot } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 import { restore, type Wallet } from "../Economy/AdventureInventory"
@@ -11,6 +12,7 @@ import {stances,type Stance} from '../Heroes/AdventureA08'
 export type Recruit = { stance?:Stance; name: Companion; serial: number; owner: Pilot; earned?: number; equipped?: Wallet["equipped"] }
 export type Seat = { stance?:Stance; hero: Pilot; token: string; wallet: Wallet }
 export type Save = {
+    goldRemainder?: number
     experience?: Experience
     version: 1 | 2
     generator: 1 | 2
@@ -56,7 +58,8 @@ export function validate(s: Save, catalog: Catalog) {
         !Array.isArray(s.seats) ||
         !Array.isArray(s.members) ||
         [...s.seats,...s.members].some(p=>p.stance!==undefined&&!stances.includes(p.stance))||
-        s.members.length > 5 ||
+        s.members.length >= capacity ||
+        (s.goldRemainder !== undefined && (!Number.isInteger(s.goldRemainder) || s.goldRemainder < 0 || s.goldRemainder >= humanLimit)) ||
         new Set(s.seats.map((p) => p.hero)).size !== s.seats.length ||
         new Set(s.seats.map((p) => p.token)).size !== s.seats.length ||
         s.seats.some((p) => !pilots.includes(p.hero) || p.wallet.playerId !== p.hero || !/^[A-F0-9]{32}$/.test(p.token)) ||

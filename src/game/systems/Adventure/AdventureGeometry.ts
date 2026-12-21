@@ -1,4 +1,10 @@
 import type { Point, Rect } from "./AdventureTypes"
+import { humanLimit } from './Party/PartyLimits'
+
+export function entryPosition(entry: Point, slot: number, tile: number): Point {
+    if (!Number.isInteger(slot) || slot < 1 || slot > humanLimit) throw Error('Assento inválido')
+    return { x: entry.x + (slot === 2 ? -tile : slot === 3 ? tile : 0), y: entry.y + (slot === 4 ? tile : 0) }
+}
 
 export function inside(p: Point, r: Rect) {
     return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height

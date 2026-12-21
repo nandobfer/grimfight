@@ -6,7 +6,7 @@ export interface Interactive {
     id: number
     bounds: Rect
     label: string
-    available(): boolean
+    available(actor?: Point): boolean
     activate(actor: Point): void
 }
 export const reach = 96
@@ -25,13 +25,13 @@ export class AdventureInteraction {
         return d > reach || this.walls.some((w) => w !== b && obstructed(hero, at, w)) ? Infinity : d
     }
     eligible(hero: Point, item: Interactive) {
-        return item.available() && (!this.visible || this.visible(hero, item.bounds)) && this.distance(hero, item) <= reach
+        return item.available(hero) && (!this.visible || this.visible(hero, item.bounds)) && this.distance(hero, item) <= reach
     }
     private select(hero: Point, pointer?: Point) {
         let hovered: Interactive | undefined, near: Interactive | undefined
         let distance = Infinity
         for (const item of this.elements) {
-            if (!item.available()) continue
+            if (!item.available(hero)) continue
             const b = item.bounds
             if (this.visible && !this.visible(hero, b)) continue
             const hover = pointer && inside(pointer, b)

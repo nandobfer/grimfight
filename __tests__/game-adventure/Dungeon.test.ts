@@ -227,6 +227,18 @@ it("consome uma ação por passo, reprojeta o ponteiro e descarta entradas antig
         vi.unstubAllGlobals()
     }
 })
+it('valida a reanimação pelo socorrista que enviou o comando', () => {
+    const host = { x: 0, y: 0 }, guest = { x: 1, y: 0 }
+    const interactions = new AdventureInteraction([{
+        id: -513, label: 'Reanimar', bounds: { x: 10, y: 0, width: 5, height: 5 },
+        available: actor => actor === guest, activate() {},
+    }], [])
+    const shrine = interactions.elements[0]
+    expect(interactions.eligible(host, shrine)).toBe(false)
+    expect(interactions.eligible(guest, shrine)).toBe(true)
+    expect(interactions.at(guest, shrine.bounds)).toBe(shrine)
+    expect(interactions.at(host, shrine.bounds)).toBeUndefined()
+})
 it('revalidates the exact touched object, including after a same-label replacement',()=>{
     const hero={x:0,y:0}, item={id:1,label:'Coletar',bounds:{x:1,y:0,width:5,height:5},available:()=>true,activate() {}}
     const s=new AdventureInteraction([item],[]), used:number[]=[]

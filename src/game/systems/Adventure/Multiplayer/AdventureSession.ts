@@ -4,6 +4,7 @@ import type { Pilot, Launch } from "../AdventureTypes"
 import { readLobby } from "./AdventureProtocol"
 import { AdventureRoster, type Save } from "../Expedition/AdventurePersistence"
 import { pilots } from "../AdventureTypes"
+import { capacity, humanLimit } from '../Party/PartyLimits'
 
 export class AdventureSession {
     static fallen(save: Save, hero = save.seats[0].hero) {
@@ -89,7 +90,7 @@ export class AdventureSession {
                 this.id = id
             },
             admit: (id) =>
-                this.lobby.find(id) ? undefined : this.lobby.attempt ? messages.started : this.lobby.members.length >= 3 ? messages.full : undefined,
+                this.lobby.find(id) ? undefined : this.lobby.attempt ? messages.started : this.lobby.members.length >= humanLimit ? messages.full : undefined,
             open: (id) => {
                 if (net !== this.net || !this.host) return
                 if (id === "host") {
@@ -278,9 +279,9 @@ export class AdventureSession {
             if (!this.net) this.stop(message)
             return
         }
-        const needsDismissal = saved && saved.members.length + this.lobby.members.length > 6
+        const needsDismissal = saved && saved.members.length + this.lobby.members.length > capacity
         const dismissed: AdventureRoster["dismissed"] = []
-        while (saved && saved.members.length + this.lobby.members.length > 6) {
+        while (saved && saved.members.length + this.lobby.members.length > capacity) {
             const index =
                 Number(
                     prompt(
@@ -321,6 +322,13 @@ export class AdventureSession {
             this.started = false
             this.suspended = false
             this.lobby.attempt = nonce()
+            const floor = this.roster.saved?.floor
+            // Guests only render these actors. Patrol paths stay on the authority.
+            this.lobby.materialized = floor && {
+                treasure: floor.treasure,
+                layout: floor.layout,
+                encounters: floor.encounters.map(g => ({ ...g, members: g.members.map(m => ({ ...m, patrol: [] })) })),
+            }
             this.lobby.actors = this.lobby.members.map(({ id, slot, hero }) => ({ id, slot, hero }))
             this.send("start", this.lobby)
         }

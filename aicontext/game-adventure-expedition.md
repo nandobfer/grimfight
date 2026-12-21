@@ -1,5 +1,7 @@
 # Expedições
 
+`AdventureBalance.enemyFactors` escala vida e poder ofensivo com o andar e a formação, com peso menor para NPCs. A autoridade fixa `floorGroup` ao materializar o andar após a restauração da equipe e `bossGroup` ao confirmar o portão. O save do andar conserva as bases de cada inimigo; retornar com outra formação mantém as bases salvas. Gravações anteriores podem omitir os grupos históricos. O saldo `goldRemainder` acompanha tanto o autosave como a descida. [Curvas e validação](../docs/evidence/gri-214/README.md).
+
 O chefe fixa a cobertura das paredes em cada forma no anúncio. Aviso, esquiva, dano e ruptura compartilham as regiões expostas. A investida permite o retorno da borda e cede a vez ao próximo golpe se não houver percurso. Na derrota, a ruptura resolvida é liberada após a renderização da cena pausada; preparações canceladas são removidas imediatamente. A autoridade publica o total efetivo de `bossDamage` no retrato da expedição. O HUD reserva um campo para esse total durante toda a batalha, inclusive nos avisos. A mensagem de vitória e a tela de derrota mostram o dano final do chefe, incluindo o golpe letal.
 
 `king` é a identidade lógica do chefe. A espécie vem de `DungeonThemeRegistry` e o padrão de `SanctuaryAttacks`. A autoridade fixa a união das faixas no anúncio, testa saídas e resolve o impacto por alvo. `AdventureFloorState` valida o tema e a família; os campos adicionais de preparação, controle e recuperação preservam o save v2. Um golpe já resolvido volta em recuperação.

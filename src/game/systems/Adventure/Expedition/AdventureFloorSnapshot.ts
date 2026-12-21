@@ -97,6 +97,7 @@ export class AdventureFloorSnapshot {
             }
         saved.version = 2
         saved.generator = 2
+        saved.goldRemainder = authority.goldRemainder
         saved.floor = {
             actors,
             shots: flights(ids, this.flow.ruler.scene),

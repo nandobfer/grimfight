@@ -85,7 +85,7 @@ export class AdventureEconomyReplication {
         readonly roster?: import("../Expedition/AdventurePersistence").AdventureRoster,
     ) {
         this.local = party.find((p) => p.encounter.playerId === (session?.id ?? "local"))!
-        const layout = this.layout = roster?.saved?.floor?.layout??economyLayout(sight.geo.map, config),
+        const layout = this.layout = roster?.saved?.floor?.layout ?? session?.lobby.materialized?.layout ?? economyLayout(sight.geo.map, config),
             loot = new AdventureLoot(config, ItemRegistry)
         this.world = new DungeonEconomyVisuals(game, sight, layout, (id) => this.submit({ op: "use", id }))
         this.gear = new AdventureEquipment(loot, roster?.saved?.spent, (id) => {
@@ -105,6 +105,7 @@ export class AdventureEconomyReplication {
                     players: party.map((p) => ({ ...structuredClone(roster.seat(p.seat).wallet), playerId: p.encounter.playerId })),
                 },
                 roster?.saved?.floor?.economy,
+                roster?.saved?.goldRemainder,
             )
             for (const seat of roster?.seats ?? []) this.authority.reserve(seat.wallet)
             for (const p of party) this.gear.sync(p.unit, this.authority.players.get(p.encounter.playerId)!.equipped)
@@ -198,11 +199,13 @@ export class AdventureEconomyReplication {
         const gain = s.wallet.gold - (this.current?.wallet.gold ?? s.wallet.gold)
         if (!s.full && s.share === undefined && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
         if (s.share) s.message = `+${s.share} ouro`
+        if (s.pooled) s.message = 'Ouro acumulado para a próxima divisão.'
         this.current = s
         this.publish()
         // Queries re-publish state, never transient feedback.
         delete s.purchase
         delete s.share
+        delete s.pooled
         delete s.message
     }
     private send(p: Participant, message?: string, full = false, receipt?: Receipt) {
@@ -262,7 +265,7 @@ export class AdventureEconomyReplication {
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
         for (const p of this.party)
-            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { share: receipt?.share })
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { share: receipt?.share, pooled: receipt?.pooled })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,

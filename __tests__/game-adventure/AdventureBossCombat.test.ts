@@ -15,6 +15,41 @@ import { ExpeditionRuntime } from '../../src/game/systems/Adventure/Expedition/E
 import { heroFactor, scaleEnemy, royalStrikes, bossBalance } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { installAnimationClock } from '../support/phaserAnimationClock'
+import { patterns } from '../../src/game/systems/Adventure/Expedition/SanctuaryAttacks'
+import { dungeons, type DungeonTheme } from '../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry'
+
+it.each(Object.keys(dungeons) as DungeonTheme[])('aumenta o primeiro golpe de %s sem repetir o impacto ao retomar', theme => {
+    let previous = 0
+    for (let humans = 1; humans <= 4; humans++) {
+        const { scene } = createCreatureScene({ state: 'fighting' })
+        Object.assign(scene, { floor: 1 })
+        const u = MonsterRegistry.create(dungeons[theme].boss, scene)
+        scaleEnemy(u, 1, humans, 0, true)
+        u.refreshStats()
+        u.minDamageMultiplier = u.maxDamageMultiplier = 1
+        u.critChance = 0
+        u.setPosition(0, 0)
+        const target = CharacterRegistry.create('arthas', scene, 'hero')
+        target.refreshStats()
+        target.setPosition(10, 0)
+        const create = () => new AdventureBoss(u, new AdventureEncounter('boss', 'host'), [], patterns[theme])
+        const boss = create()
+        boss.center = {x:0,y:0}
+        boss.tick(boss.snapshot().cooldown, [target])
+        boss.tick(boss.strike!.duration / 2, [target])
+        const restored = create()
+        restored.resume(boss.snapshot())
+        expect(restored.strike).toEqual(boss.strike)
+        restored.tick(restored.strike!.remaining - 1, [target])
+        expect(target.health).toBe(target.maxHealth)
+        restored.tick(1, [target])
+        const damage = target.maxHealth - target.health
+        expect(damage).toBeGreaterThan(previous)
+        previous = damage
+        restored.tick(1, [target])
+        expect(target.maxHealth - target.health).toBe(damage)
+    }
+})
 
 for (const name of ['skeleton_king','glacial_guardian','ancient_ent'] as const) {
     it.each(['lateral','far','wall','immune','frozen'])('%s: básico corpo a corpo de '+name, reason=>{

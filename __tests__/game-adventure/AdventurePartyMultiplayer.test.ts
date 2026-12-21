@@ -22,12 +22,15 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     const strike = { kind: 0, origin, points: [origin], angle: 0, radius: 10, length: 0, duration: 300, remaining: 123 }
     const resolve = vi.fn()
     const guest = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        economy: {local: {seat:'vania'}},
         flow: new AdventureExpedition(), king: {}, boss: {tick:vi.fn()}, config:{floor:1}, resolved:-1, effects:{resolve},
     }) as ExpeditionRuntime
     const send = vi.fn((_kind, view) => guest.apply(structuredClone(view)))
     const boss: {strike?: typeof strike; sequence:number} = {strike, sequence:1}
+    const channels = new Map()
     const host = Object.assign(Object.create(ExpeditionRuntime.prototype), {
-        flow, king: {health:100,maxHealth:100}, config:{floor:1}, boss, channels:new Map(),session:{send},
+        economy: {local: {seat:'maximus'}}, game: {combatClock: {nowMs: 1000}},
+        flow, king: {health:100,maxHealth:100}, config:{floor:1}, boss, channels,session:{send},
     }) as ExpeditionRuntime
     host.sync()
     host.sync("returning")
@@ -46,6 +49,29 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     host.sync('returning')
     expect(resolve).toHaveBeenCalledExactlyOnceWith(strike, boss.sequence)
     expect(guest.view?.strike).toBeUndefined()
+    channels.set(1, {from:{seat:'maximus'},to:{seat:'laherce'},start:0})
+    channels.set(2, {from:{seat:'vania'},to:{seat:'megumin'},start:1000})
+    host.sync('returning')
+    expect(guest.view?.revivals).toHaveLength(2)
+    expect(guest.view?.progress).toBe(0)
+    channels.delete(2)
+    host.sync()
+    expect(guest.view?.progress).toBeGreaterThan(0)
+})
+
+it('congela a escala do andar e reconta somente vagas presentes e NPCs ativos para o chefe', () => {
+    const people = ['maximus', 'vania', 'laherce', 'megumin'].map((seat, index) => ({
+        seat, encounter: { playerId: seat }, unit: { active: index !== 1 },
+    }))
+    const lobby = new Map([['maximus', {online:true}], ['vania', {online:true}], ['laherce', {online:false}]])
+    const npc = new Map([[5, {unit:{active:true}}], [6, {unit:{active:false}}]])
+    const party = Object.assign(Object.create(AdventureParty.prototype), { people, npc, session: {lobby: {find: (id:string) => lobby.get(id)}} }) as AdventureParty
+    const floor = party.difficultyGroup()
+    lobby.delete('laherce')
+    npc.delete(5)
+    npc.set(7, {unit:{active:true}})
+    expect(party.difficultyGroup()).toEqual({humans:['maximus','vania'], npcs:[7]})
+    expect(floor).toEqual({humans:['maximus','vania','laherce'], npcs:[5]})
 })
 
 it("só a autoridade distribui avisos; a formação publica o estado de evasão", () => {

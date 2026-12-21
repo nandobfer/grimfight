@@ -1,5 +1,6 @@
 import { applyItemTransfer, planItemTransfer, type ItemTransferRules } from "../../Items/ItemTransfer"
 import type { Catalog } from "./AdventureLoot"
+import { humanLimit } from '../Party/PartyLimits'
 import { economy } from "./AdventureEconomyBalance"
 import { AdventureHealthPotion } from "./AdventureHealthPotion"
 
@@ -33,7 +34,7 @@ export type AdventureEconomyCarryDTO = { version: 1; players: Wallet[] }
 export type Carry = AdventureEconomyCarryDTO
 export function restore(data: Carry, catalog: Catalog, seen = new Set<string>()) {
     const players = new Map<string, Wallet>()
-    if (data?.version !== 1 || !Array.isArray(data.players) || !data.players.length || data.players.length > 3) throw Error("Expedição inválida")
+    if (data?.version !== 1 || !Array.isArray(data.players) || !data.players.length || data.players.length > humanLimit) throw Error("Expedição inválida")
     const keys = new Set(supportedItems(catalog))
     keys.add(AdventureHealthPotion.key)
     for (const p of data.players) {
