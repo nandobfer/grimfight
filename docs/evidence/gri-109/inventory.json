@@ -14,7 +14,8 @@
     "height": 1642,
     "rgba": 10259216,
     "png": 1339296,
-    "json": 38257
+    "json": 38257,
+    "normal": 582945
   },
   {
     "name": "frozen-cathedral",
@@ -40,7 +41,8 @@
     "height": 1520,
     "rgba": 10846720,
     "png": 1329616,
-    "json": 38615
+    "json": 38615,
+    "normal": 1312220
   },
   {
     "name": "celestial-temple",
@@ -92,5 +94,23 @@
     "png": 482778,
     "json": 14941,
     "normal": 381547
+  },
+  {
+    "name": "necropolis-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 367053,
+    "json": 14935,
+    "normal": 391972
+  },
+  {
+    "name": "infernal-throne-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 399471,
+    "json": 14940,
+    "normal": 211794
   }
 ]

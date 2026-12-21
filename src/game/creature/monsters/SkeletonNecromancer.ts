@@ -48,6 +48,11 @@ export class SkeletonNecromancer extends Skeleton {
 
     override castAbility(): void {
         if (!this.target || !this.active) return
+        if (this.control && this.team === this.scene.enemyTeam && this.id !== 'king') {
+            Summon.guard(this)
+            this.casting = false
+            return
+        }
 
         this.casting = true
 

@@ -8,3 +8,10 @@
 O summon copia posição de board do master, recebe ajustes opcionais de stats, scale e speed, executa reset, aplica auras e herda o alvo atual do master. O método retorna a criatura invocada para integrações como traits ou efeitos adicionais.
 
 ## Fixes
+
+
+## Guardas da Necrópole
+
+`Summon.guard` valida espécie, mestre, capacidade e posição livre antes de efetivar a convocação. `EnemyGuards` guarda o consumo por invocador. O Lich convoca ao concluir um golpe e o Necromante comum da Necrópole convoca no próprio encontro. Os guardas pertencem aos minions, sem fonte de recompensa, e saem com o mestre. O Necromante promovido conserva sua habilidade anterior.
+
+Na Aventura, a mira manual, o ataque automático e os companheiros incluem os minions hostis entre os alvos de ataques básicos. A seleção e a confirmação do golpe respeitam as mesmas regras de visão e alcance dos demais inimigos.

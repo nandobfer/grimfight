@@ -4,12 +4,16 @@ const { party, wait, shot, click } = require("./economyBrowser.cjs")
 process.env.EXPEDITION_PREVIEW = "1"
 process.env.DUNGEON_SIZE = "Pequena"
 const coop = !!process.env.LOCAL_SIGNAL
-for (const [theme, label] of [
+const seed = process.env.DUNGEON_SEED
+for (const [theme, label, recommended] of process.env.A12 ? [
+    ['infernal-throne','Trono Infernal','415'], ['necropolis','Necrópole','20']
+] : [
     ["frozen-cathedral", "Catedral Congelada"],
     ["forgotten-forest", "Floresta Esquecida"],
 ]) {
     test(label, async (t) => {
         process.env.DUNGEON_THEME = label
+        if (recommended) process.env.DUNGEON_SEED = seed || recommended
         const id = theme + (coop ? "-dupla" : "-solo")
         const pages = await party(t, id, coop, "Maximus"),
             p = pages[0]
@@ -56,6 +60,9 @@ for (const [theme, label] of [
         for (const page of pages) await click(page, coop ? "Estou pronto" : "Enfrentar")
         for (const page of pages) await wait(page, () => s.expedition.phase === "battle")
         await wait(p, () => s.expedition.boss.strike?.kind === 1)
+        if (boss.monster === 'lich') {
+            for (const page of pages) await wait(page, () => s.enemyTeam.minions.getChildren().some(u=>u.master===s.expedition.ruler))
+        }
         await Promise.all(pages.map((page, i) => shot(page, id + "-aviso-" + i)))
         await p.evaluate(() => {
             for (const k of s.expedition.group.lineage)
@@ -65,6 +72,7 @@ for (const [theme, label] of [
                 }
         })
         await wait(p, () => s.expedition.phase === "won" && s.expedition.gate.open)
+        if (boss.monster === 'lich') for (const page of pages) await wait(page,()=>!s.enemyTeam.minions.getChildren().some(u=>u.master===s.expedition.ruler))
         await p.evaluate(() => {
             const c = s.expedition.center
             h.teleportTo(c.x, c.y - 180)

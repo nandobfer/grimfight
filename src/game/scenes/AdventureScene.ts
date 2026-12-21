@@ -358,8 +358,14 @@ export class AdventureScene extends Game {
     private summonSerial=0
     private bindSummon(u:Creature){
         const master=u.master!
-        // The Necromancer boss raises enemies: they join its encounter, never the party's AI.
-        if(master.team===this.enemyTeam)return this.expedition.group.adopt(u)
+        if (master.team === this.enemyTeam) {
+            if (master === this.expedition.ruler) return this.expedition.group.adopt(u)
+            if (master.control instanceof AdventureEnemy && master.name === 'skeleton_necromancer' && u.name === 'skeleton') {
+                master.control.adoptGuard(u)
+                this.replication?.watchExtra(u)
+            } else u.destroy(true)
+            return
+        }
         do u.id=`summon:${++this.summonSerial}`
         while(this.playerTeam.minions.getChildren().some(v=>v!==u&&v.id===u.id))
         const ai=new AdventureCompanion(u,this.encounter,this.nav,this.summonSerial%6,this.sight)
@@ -480,7 +486,7 @@ export class AdventureScene extends Game {
 
     private reveal() {
         this.sight.update(this.focus, this.living.filter(u=>u.active&&u.health>0))
-        for (const u of this.enemyTeam.getChildren()) {
+        for (const u of this.enemyTeam.getChildren(true)) {
             const visible = this.replication
                 ? this.replication.visible(u) && this.living.some((a) => a.active && this.sight.sees(a, u))
                 : this.sight.sees(this.hero, u)

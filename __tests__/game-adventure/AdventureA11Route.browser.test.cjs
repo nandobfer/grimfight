@@ -7,10 +7,10 @@ const seed = process.env.DUNGEON_SEED
 const coop = !!process.env.LOCAL_SIGNAL
 const chamber = !!process.env.A11_CHAMBER
 if (chamber) process.env.EXPEDITION_PREVIEW='1'
-for (const [id,label] of [['frozen-cathedral','Catedral Congelada'],['forgotten-forest','Floresta Esquecida']]) {
+for (const [id,label,recommended] of process.env.A12 ? [['infernal-throne','Trono Infernal','415'],['necropolis','Necrópole','20'],['dark-dungeon','Masmorra','42']] : [['frozen-cathedral','Catedral Congelada'],['forgotten-forest','Floresta Esquecida']]) {
     test(label, async t=>{
         process.env.DUNGEON_THEME = label
-        process.env.DUNGEON_SEED = seed ?? (id === 'forgotten-forest' && !chamber ? '39' : '73')
+        process.env.DUNGEON_SEED = seed ?? recommended ?? (id === 'forgotten-forest' && !chamber ? '39' : '73')
         const name = id+(chamber?'-chamber-':'-route-')+process.env.DUNGEON_SEED+(coop?'-coop':'')
         const pages = await party(t,name,coop,'Laherce')
         const [p] = pages

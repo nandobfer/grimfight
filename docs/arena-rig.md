@@ -93,3 +93,8 @@ Na autoria offline, `paint` aceita gradientes (`materials`), balcão (`counter`)
 ## Aventura
 
 O [Dungeon Rig da Aventura](dungeon-rig.md) reutiliza os materiais da Dark Dungeon e exporta sua arquitetura em página separada.
+
+
+## Trono Infernal e Necrópole · GRI-187
+
+Trono Infernal e Necrópole reutilizam a página difusa da Torre e acrescentam páginas `-adventure` e normais de ambas as páginas. `ArenaAtmosphere` posiciona os efeitos de parede acima da alvenaria e abaixo das portas. O manifesto de referência para comparar os difusos anteriores está em `docs/evidence/gri-187/arenas.sha256`.

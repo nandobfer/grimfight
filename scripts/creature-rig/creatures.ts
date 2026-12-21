@@ -111,7 +111,7 @@ const INITIAL_FRAME = "idle_down_0"
 const ATTACK_OVERFLOW = 64
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
-    ...['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent'].map((name):CreatureRigEntry=>({name,kind:'monster',drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW},...expeditionRig(name),skinDir:'assets-src/creatures/'+name,feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME})),
+    ...['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich'].map((name):CreatureRigEntry=>({name,kind:'monster',drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW},...expeditionRig(name),skinDir:'assets-src/creatures/'+name,feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME})),
     {
         name: "dranho",
         kind: "character",

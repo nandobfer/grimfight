@@ -1,4 +1,6 @@
 import { LichBane } from '../../Items/artifact/LichBane'
+import { guardsRaised } from '../../MonsterAttacks/EnemyGuards'
+import { Summon } from '../../Summon'
 import type { Creature } from "../../../creature/Creature"
 import { Helyna } from "../../../creature/classes/Helyna"
 import { summonState, restoreSummon } from "../Heroes/AdventureSummons"
@@ -28,7 +30,7 @@ export class AdventureFloorSnapshot {
             units = new Map<string, Creature>()
         for (const p of party.humans) units.set(p.seat, p.unit)
         for (const [id, n] of party.npc) units.set(`npc:${id}`, n.unit)
-        for (const g of this.groups) for (const a of g.agents) units.set(a.spawn.id, a.actor)
+        for (const g of this.groups) for (const a of g.agents) if (!a.actor.master || a.actor.active) units.set(a.spawn.id, a.actor)
         units.set("king", this.flow.ruler)
         for (const [u, id] of this.flow.group.extras()) units.set(id, u)
         for (const u of this.flow.ruler.scene.playerTeam?.minions?.getChildren() ?? [])
@@ -82,7 +84,8 @@ export class AdventureFloorSnapshot {
                 facing,
                 target: u.target && ids.get(u.target),
                 actions: pendingCombat(u, ids, now),
-                summon: minion ? undefined : summonState(u, ids, now),
+                raised: guardsRaised.get(u),
+                summon: minion || agents.has(u) ? undefined : summonState(u, ids, now),
                 form: u instanceof Helyna ? u.formState() : undefined,
                 protection: Math.max(0, u.revivalProtectionUntil - now),
                 ai: agents.get(u)?.snapshot(now),
@@ -126,10 +129,18 @@ export class AdventureFloorSnapshot {
         // Saved halves and summons exist again before any actor state or target is applied.
         const battle = s.expedition.phase === "battle"
         if (battle) this.flow.group.restore(s.actors, s.expedition.group)
+        this.sight.geo.applyDoors(s.doors, release)
+        const masters = this.actors()
+        for (const a of s.actors) {
+            const guard = /^guard:(\d+:\d+):(\d+)$/.exec(a.id)
+            if (!guard) continue
+            const master = masters.get(guard[1])!
+            guardsRaised.set(master,Number(guard[2])-1)
+            Summon.summon(a.name,master,{scale:0.65},a)
+        }
         const party = this.economy.formation!,
             units = this.actors(),
             now = this.flow.ruler.scene.combatClock.nowMs
-        this.sight.geo.applyDoors(s.doors, release)
         this.sight.resume(s.memory)
         party.resumeSelection(s.selection)
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.spawn.id, a] as const)))
@@ -137,6 +148,7 @@ export class AdventureFloorSnapshot {
             if (a.summon) restoreSummon(a, units)
             const u = units.get(a.id)
             if (!u) continue
+            if (a.raised !== undefined) guardsRaised.set(u,a.raised)
             if (a.bases) {
                 u.baseMaxHealth = a.bases.baseMaxHealth
                 u.baseAbilityPower = a.bases.baseAbilityPower

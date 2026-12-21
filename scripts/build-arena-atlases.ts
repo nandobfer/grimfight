@@ -1,5 +1,7 @@
 import {sanctuary} from '../assets-src/arenas/shared/sanctuary.ts'
-const dungeonIds:('dark-dungeon'|'frozen-cathedral'|'forgotten-forest')[]=['dark-dungeon','frozen-cathedral','forgotten-forest']
+import { infernalDungeon } from '../assets-src/arenas/infernal-throne/adventure.ts'
+import { funeraryDungeon } from '../assets-src/arenas/necropolis/adventure.ts'
+const dungeonIds:('dark-dungeon'|'frozen-cathedral'|'forgotten-forest'|'necropolis'|'infernal-throne')[]=['dark-dungeon','frozen-cathedral','forgotten-forest','necropolis','infernal-throne']
 import { adventureArt } from '../assets-src/arenas/dark-dungeon/adventure.ts'
 import {basaltRelief} from '../assets-src/arenas/dark-dungeon/normals.ts'
 import {normalPage} from './arena-rig/normals.ts'
@@ -55,7 +57,7 @@ for (const theme of themes) {
 }
 for(const id of dungeonIds){
 const name=id+'-adventure'
-const {png,json,width,height}=await pack(name,id==='dark-dungeon'?await adventureArt(base):await sanctuary(sources[id],id==='frozen-cathedral'))
+const {png,json,width,height}=await pack(name,id==='dark-dungeon'?await adventureArt(base):id==='necropolis'?await funeraryDungeon(sources[id]):id==='infernal-throne'?await infernalDungeon(sources[id]):await sanctuary(sources[id],id==='frozen-cathedral'))
 await output(`${dir}/${name}.png`,png)
 await output(`${dir}/${name}.json`,json)
 inventory.push({name,width,height,rgba:width*height*4,png:png.length,json:Buffer.byteLength(json),normal:await normals(name,png,json)})
@@ -63,7 +65,7 @@ inventory.push({name,width,height,rgba:width*height*4,png:png.length,json:Buffer
 async function normals(name:string,png:Buffer,json:string){
  const data=await normalPage(png,json,name.startsWith('dark')?basaltRelief:(k,x,y,a)=>{
  const edge=Math.min(x,1-x,y,1-y), ice=name.startsWith('frozen')
- const relief=ice? Math.abs(x-.5)+.5*Math.abs(y-.5):Math.sin(x*32+Math.sin(y*9))*0.15
+ const relief=name.startsWith('infernal')? Math.abs(Math.sin(x*14+y*4))*.4 : name.startsWith('necropolis')? Math.cos(x*18)*.18+Math.sin(y*16)*.12 : ice? Math.abs(x-.5)+.5*Math.abs(y-.5):Math.sin(x*32+Math.sin(y*9))*0.15
  return a*(Math.min(1,edge*20)*4+relief*(k.startsWith('stone')?1:5))
 })
  await output(`${dir}/${name}-normal.png`,data)

@@ -301,7 +301,7 @@ function setup(name: Pilot) {
     Object.assign(enemy, { visible: true, active: true })
     Object.assign(scene, {
         playerTeam: { contains: () => true, minions: {}, damageChart: { plotHealing: vi.fn() } },
-        enemyTeam: { getChildren: () => [enemy], minions: {} },
+        enemyTeam: { getChildren: () => [enemy], minions: { getChildren: () => [] } },
     })
     enemy.team = scene.enemyTeam
     const effects: unknown[] = []
@@ -325,6 +325,38 @@ function setup(name: Pilot) {
     const hit = () => attack.mock.calls[0][2]()
     return { hero, enemy, walls, tick, hit, attack, e, effects, anims, scene }
 }
+it.each(['manual', 'automático', 'companheiro'])('atinge o guarda isolado com ataque básico: %s', mode => {
+    const {hero, enemy, scene, e, tick, hit} = setup('maximus')
+    enemy.team = scene.enemyTeam.minions
+    Object.assign(scene.enemyTeam, { getChildren: () => [] })
+    Object.assign(scene.enemyTeam.minions, { getChildren: () => [enemy] })
+    if (mode === 'companheiro') {
+        const map = new DungeonLayout(12, 12, 1)
+        map.carve(1, 1, 10, 10)
+        const ai = new AdventureCompanion(hero, e, new DungeonNavigation(new DungeonGeometry(map)), 0)
+        Object.assign(scene, {combatProximity: {queryCircle: () => [hero, enemy]}})
+        hero.control = ai
+        ai.leader = hero
+        ai.decide()
+    } else tick(mode === 'manual' ? 1 : 0, 0, mode === 'manual' ? 'touch' : undefined, 0)
+    expect(hero.target).toBe(enemy)
+    const before = enemy.health
+    hit()
+    expect(enemy.health).toBeLessThan(before)
+})
+it.each([false, true])('consulta a mira sem solicitar cópia do grupo na decisão e no impacto (guarda: %s)', guard => {
+    const { hero, enemy, scene, tick, hit } = setup('maximus')
+    const team = scene.enemyTeam
+    const enemies = guard ? [] : [enemy]
+    const minions = guard ? [enemy] : []
+    if (guard) enemy.team = team.minions
+    const read = vi.spyOn(team, 'getChildren').mockReturnValue(enemies)
+    vi.spyOn(team.minions, 'getChildren').mockReturnValue(minions)
+    tick(0, 0, undefined, 0)
+    expect(hero.target).toBe(enemy)
+    hit()
+    expect(read.mock.calls.some(([includeMinions]) => includeMinions)).toBe(false)
+})
 it.each(['livre','parede','afastamento'])('Freud reage sem mira enquanto caminha e revalida na soltura: %s', state => {
     const {hero,enemy,walls,tick,attack,hit}=setup('freud')
     const release=vi.spyOn(hero,'landAttack').mockImplementation(()=>{})

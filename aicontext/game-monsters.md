@@ -141,3 +141,8 @@ O visual do zombie é o primeiro monstro do rig de criaturas. O atlas `monsters/
 Cada fireball da habilidade configura `onHit`, aplica dano fire pelo cálculo padrão e destrói o projétil ao acertar.
 
 ## Fixes
+
+
+## Trono Infernal e Necrópole
+
+Bruto Infernal e Espectro dividem `UnderworldStrike` entre a Torre e a Aventura. O primeiro acerta em cone e o segundo drena em área. Arquidemônio e Lich usam os padrões de chefe compartilhados. O catálogo da Torre anterior continua disponível para partidas já geradas.

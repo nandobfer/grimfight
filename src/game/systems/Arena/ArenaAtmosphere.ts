@@ -18,7 +18,8 @@ export class ArenaAtmosphere {
                     .sprite(p.x, p.y, key, p.frame + p.phase)
                     .setOrigin(0)
                     .setDisplaySize(p.w, p.h)
-                    .setDepth(-1.8)
+                    .setDepth(p.wall ? -0.95 : -1.8)
+                if (p.horizontal) sprite.setPosition(p.x+p.w,p.y).setRotation(Math.PI/2)
                 this.sprites.push({ sprite, dust: p.frame === "dust" })
                 sprite.play({ key: animation, startFrame: p.phase })
             }

@@ -42,12 +42,16 @@ export function score(b: Candidate, aim: Aim) {
     return angle > halfAngle ? Infinity : (alignment * angle) / halfAngle + ((1 - alignment) * Math.hypot(x, y)) / range
 }
 
-export function selectTarget<T extends Candidate>(opponents: readonly T[], aim: Aim, current?: T) {
+const noMinions: readonly never[] = []
+
+// Score both groups in their original order without copying the floor's roster each frame.
+export function selectTarget<T extends Candidate>(opponents: readonly T[], aim: Aim, current?: T, minions: readonly T[] = noMinions) {
     let best: T | undefined,
         min = Infinity,
         retained = Infinity,
         distance = Infinity
-    for (const b of opponents) {
+    for (let i = 0; i < opponents.length + minions.length; i++) {
+        const b = i < opponents.length ? opponents[i] : minions[i - opponents.length]
         const value = score(b, aim)
         if (!Number.isFinite(value)) continue
         if (b === current) retained = value
@@ -67,10 +71,11 @@ export function autoReachable(b: Candidate, aim: Aim) {
 }
 
 /** Keeps the current target while it stays reachable; otherwise the closest one, ties broken by ID. */
-export function nearestTarget<T extends Candidate>(opponents: readonly T[], aim: Aim, current?: T) {
+export function nearestTarget<T extends Candidate>(opponents: readonly T[], aim: Aim, current?: T, minions: readonly T[] = noMinions) {
     let best: T | undefined,
         distance = Infinity
-    for (const b of opponents) {
+    for (let i = 0; i < opponents.length + minions.length; i++) {
+        const b = i < opponents.length ? opponents[i] : minions[i - opponents.length]
         if (!autoReachable(b, aim)) continue
         if (b === current) return current
         const d = Math.hypot(b.x - aim.origin.x, b.y - aim.origin.y)

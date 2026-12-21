@@ -22,9 +22,9 @@ const config = (theme: DungeonTheme, floor: number, seed = 7) => ({ theme, size:
 const seeds = Array.from({ length: 120 }, (_, i) => i * 7919 + 3)
 
 describe("catálogo", () => {
-    it("registra os doze golpes atuais com identidade, tema e papel, reaproveitando os valores de combate", () => {
-        expect(bossCatalog).toHaveLength(12)
-        expect(new Set(bossCatalog.map((e) => e.id)).size).toBe(12)
+    it("registra todos os golpes com identidade, tema e papel, reaproveitando os valores de combate", () => {
+        expect(bossCatalog).toHaveLength(themes.flatMap(theme => patterns[theme]).length)
+        expect(new Set(bossCatalog.map((e) => e.id)).size).toBe(bossCatalog.length)
         for (const theme of themes) {
             const source = theme === "dark-dungeon" ? royalStrikes : patterns[theme]
             const entries = bossCatalog.filter((e) => e.theme === theme)

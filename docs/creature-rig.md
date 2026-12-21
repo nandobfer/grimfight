@@ -301,3 +301,8 @@ The atlas JSON declares the feet row (`meta.feet`); the game hands it to the cre
 ground through `Creature.anchorScaleOnFeet`. The origin follows the scale and the body offset
 compensates it, so the position, the body and the hitbox stay where they would be without the
 anchoring (`src/game/creature/visual/FeetAnchor.ts`).
+
+
+## Trono Infernal e Necrópole · GRI-187
+
+Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.

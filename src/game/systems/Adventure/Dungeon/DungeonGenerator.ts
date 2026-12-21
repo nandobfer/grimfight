@@ -31,6 +31,9 @@ export const world = ({ x, y }: Point) => ({ x: (x + 0.5) * tile, y: (y + 0.5) *
 
 // Room coordinates are cells. Door bounds and combat positions are in world pixels.
 export class DungeonLayout {
+    readonly horizontalChannels = new Set<number>()
+    readonly channels = new Set<number>()
+    readonly bridges = new Set<number>()
     treasure?: Treasure
     readonly cells: Uint8Array
     readonly doors: Door[] = []
@@ -155,7 +158,8 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             row = Math.floor(id / cols)
         const x = Math.floor(((col + 0.5) * width) / cols),
             y = Math.floor(((row + 0.5) * height) / rows)
-        const side = () => (id === boss ? 4 : 2 + shape.int(3))
+        const palace = c.theme === "infernal-throne", crypt = c.theme === "necropolis"
+        const side = () => id === boss || palace ? 4 : crypt ? 3 + shape.int(2) : 2 + shape.int(3)
         const nave = c.theme === "frozen-cathedral" && id !== boss
         const l = nave ? 4 : side(),
             r = nave ? 4 : side(),
@@ -169,7 +173,9 @@ function candidate(c: Config, seed: number, fallback: boolean) {
                     const dx = Math.abs(i),
                         dy = Math.abs(j)
                     if (dx < 2 || dy < 2) continue
-                    const blocked =
+                    const blocked = palace ? dx === 3 && dy === 3 :
+                        crypt ? (id === boss ? dx + dy >= 7 :
+                            (dx >= 3 && dy >= 3) || (dx === 2 && dy === 3 && id % 2 === 0) || (dy === 2 && dx === 3 && id % 2 !== 0)) :
                         c.theme === "frozen-cathedral"
                             ? dx === 3 && dy === (id === boss ? 3 : 2)
                             : dx + dy >= (id === boss ? 7 : 5 + shape.int(2)) || (dx === 3 && dy === 2 && id !== boss && shape.int(4) === 0)
@@ -203,7 +209,21 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             const bend = trail ? Math.round(Math.sin(((i - start) * Math.PI * 2) / (end - start))) : 0
             // Keep two tiles of overlap through a turn. A one-tile throat requires
             // pixel-perfect alignment of a 64px Arcade body, even with an open door.
-            const span = trail && bend === 0 ? 2 : 3
+            const bridge = c.theme === "infernal-throne" && !gate && Math.abs(i-mid)<=2
+            const narrow = c.theme === "necropolis" && !gate && Math.abs(i-mid)<=1
+            const span = bridge || narrow || (trail && bend === 0) ? 2 : 3
+            if (bridge) {
+                for (const offset of [-2,-1,0,1]) {
+                    const q = p(i,line+offset), index = q.y * width + q.x
+                    if (offset === -2 || offset === 1) {
+                        if (!map.cells[index]) {
+                            map.channels.add(index)
+                            if (horizontal) map.horizontalChannels.add(index)
+                        }
+                    }
+                    else map.bridges.add(index)
+                }
+            }
             const shift = Math.min(0, bend)
             if (c.theme === "forgotten-forest") link.path.push(p(i, line + shift))
             const { x, y } = p(i, line - 1 + shift)

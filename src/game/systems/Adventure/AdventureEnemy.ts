@@ -17,6 +17,7 @@ import { DungeonOccupancy } from "./Dungeon/DungeonOccupancy"
 import { tile } from "./Dungeon/DungeonGenerator"
 import { AdventureSpeciesAbility } from "./AdventureSpeciesAbility"
 import { bind } from "../../objects/StatusEffect/WoodlandBind"
+import { guardsRaised, permittedGuard } from '../MonsterAttacks/EnemyGuards'
 
 export class AdventureEnemy extends AdventureCombat {
     readonly behavior = new AdventureEnemyBehavior()
@@ -48,6 +49,12 @@ export class AdventureEnemy extends AdventureCombat {
      * the basic attack), never while returning home or while another area of the group is up.
      */
     override canCast() {
+        if (this.actor.name === 'skeleton_necromancer') {
+            const u = this.actor
+            return !u.master && this.group.band !== 'far' && super.canCast() &&
+                permittedGuard(u.name,'skeleton',guardsRaised.get(u) ?? 0,this.group.agents.filter(a=>a.actor.master===u && a.actor.active).length)
+        }
+        if (this.actor.name === 'wraith' || this.actor.name === 'infernal_brute') return false
         if (!this.blizzard) return super.canCast()
         const { actor: u, hero, group, behavior } = this
         // A pull (Silvia) moves the Cryomancer by tween while it is move-locked: the cast waits for the landing.
@@ -137,6 +144,25 @@ export class AdventureEnemy extends AdventureCombat {
         this.next = 0
         this.waypoint = undefined
         this.cell = -1
+    }
+    guardClear(guard: Creature, point: Point) {
+        return this.nav.clear(this.actor,point,bodyExtentsOf(guard))
+    }
+    adoptGuard(guard: Creature) {
+        const master = this.actor
+        const serial = (guardsRaised.get(master) ?? 0) + 1
+        const id = `guard:${this.spawn.id}:${serial}`
+        guard.id = id
+        guard.disableInteractive()
+        const ai = new AdventureEnemy(guard,this.encounter,this.hero,this.nav,{...this.spawn,id},this.group,this.party)
+        guard.control = ai
+        const remove = () => guard.destroy(true)
+        master.once('died',remove).once('destroy',remove)
+        guard.once('destroy',()=>{
+            master.off('died',remove).off('destroy',remove)
+            const index = this.group.agents.indexOf(ai)
+            if (index >= 0) this.group.agents.splice(index,1)
+        })
     }
     protected override eligible(t: Creature) {
         return this.behavior.state === "combat" && reachable(this.unit, t, this.unit.calculateAttackRange(), this.walls)

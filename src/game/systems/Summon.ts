@@ -3,6 +3,7 @@ import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { MagicCircleFx } from "../fx/MagicCircleFx"
 import { BodyExtents, bodyExtentsOf } from "./Movement/ArenaBounds"
 import {resolveSpawn} from './Movement/Spawn'
+import { guardPosition, guardsRaised, permittedGuard } from './MonsterAttacks/EnemyGuards'
 
 export interface SummonOpts {
     abilityPower: number
@@ -10,9 +11,25 @@ export interface SummonOpts {
     maxHealth: number
     scale: number
     speed: number
+    place: (unit: Creature) => {x:number;y:number} | undefined
 }
 
 export class Summon {
+    static guard(master: Creature, name = 'skeleton') {
+        if (!master.active || master.health <= 0 || master.master || master.team !== master.scene.enemyTeam) return
+        const raised = guardsRaised.get(master) ?? 0
+        const living = master.team.minions.getChildren().filter(u => u.master === master && u.active).length
+        if (!permittedGuard(master.name,name,raised,living) || !MonsterRegistry.names().includes(name)) return
+        const guard = this.summon(name,master,{scale:0.65,place:u=>guardPosition(master,u)})
+        if (!guard?.scene) return
+        guardsRaised.set(master,raised+1)
+        if (!master.control) {
+            const remove = () => guard.destroy(true)
+            master.once('died',remove).once('destroy',remove)
+            guard.once('destroy',()=>master.off('died',remove).off('destroy',remove))
+        }
+        return guard
+    }
     static summon(monster: string, master: Creature, opts?: Partial<SummonOpts>,resume?:{x:number;y:number}) {
         const summon = MonsterRegistry.create(monster, master.scene)
         summon.master = master
@@ -32,8 +49,11 @@ export class Summon {
         // Summons collide with the arena walls: a point in front of a master standing by a
         // wall may be beyond it, so the spawn keeps the summon's whole body inside, measured
         // from its origin (not its center) at the scale reset applied.
-        const point=resume??master.control?.destination??resolveSpawn(summon,master.randomPointAround(true))
-        if(!point) return
+        const point=resume??(opts?.place ? opts.place(summon) : master.control?.destination??resolveSpawn(summon,master.randomPointAround(true)))
+        if(!point) {
+            if(opts?.place) summon.destroy(true)
+            return
+        }
         const {x,y}=point
         if(!resume)new MagicCircleFx(master.scene, x, y)
         summon.teleportTo(x, y)

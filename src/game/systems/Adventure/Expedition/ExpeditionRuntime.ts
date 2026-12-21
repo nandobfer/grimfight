@@ -132,7 +132,7 @@ export class ExpeditionRuntime {
         const originals = Object.values(dungeons).map((d) => d.boss as string)
         const original = originals.includes(plan.monster)
         this.promoted = promoteBoss(plan.monster, MonsterRegistry.definition(plan.monster).profile,
-            bossReference(originals.map((name) => MonsterRegistry.definition(name).profile)), original)
+            bossReference(originals.filter(name=>name!=="archdemon" && name!=="lich").map((name) => MonsterRegistry.definition(name).profile)), original)
         this.group = new AdventureBossGroup(game, this.king, party.people[0].encounter, nav, bossPattern(plan), bind, !original)
         this.boss = this.group.boss as AdventureBoss
         this.group.center = this.center
@@ -197,6 +197,20 @@ export class ExpeditionRuntime {
     private room(open: boolean) {
         const { x, y } = this.center,
             g = this.art.clear()
+        if(this.config.theme==='infernal-throne'||this.config.theme==='necropolis'){
+            const fire=this.config.theme==='infernal-throne', glow=fire?0xffb749:0x78ffda
+            g.fillStyle(fire?0x31141a:0x151a30,.96).fillRect(x-57,y-264,114,99)
+            for(let i=0;i<7;i++){
+                g.fillStyle(open?glow:0x635e65,.35+i*.085).fillRect(x-27-i*4,y-253+i*13,54+i*8,9)
+            }
+            for(const side of [-1,1]){
+                const a=x+side*92
+                g.fillStyle(fire?0x862c18:0x33445b).fillRect(a-12,y-240,24,64)
+                g.fillStyle(glow).fillTriangle(a-13,y-232,a,y-268,a+13,y-232)
+                if(!fire)g.lineStyle(3,glow).strokeCircle(a,y-232,17)
+            }
+            return
+        }
         if(this.config.theme!=='dark-dungeon'){
             const ice=this.config.theme==='frozen-cathedral',glow=ice?0x95edff:0xc7e861
             g.fillStyle(ice?0x122443:0x1e2b18,.95).fillRoundedRect(x-58,y-266,116,108,18)

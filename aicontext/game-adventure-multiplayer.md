@@ -50,3 +50,8 @@ Após a barreira inicial, cada convidado que retorna confirma a planta individua
 `surfaces-1` identifica os blocos confiáveis de `AdventureReplication`: índice da célula, palavras assinadas das linhas do piso e, em seguida, da face. O anfitrião envia células alteradas; na reconexão envia `reset-memory` e a exploração integral. O cliente valida índice, comprimento e conteúdo antes de substituir uma célula. A predição só afeta a visão atual. Cada cliente calcula sombras localmente.
 
 `lights-1` identifica a emissão opcional no estado de um sprite visível. `AdventureCombatEvents` consulta o registro de `DungeonLighting` no anfitrião e envia os parâmetros e o tempo transcorrido no relógio de combate. O convidado valida esses dados e sincroniza a fase no sprite de apresentação. Isso inclui Fireball, Explosion e FireHit; uma flecha comum continua sem emissão. A seleção de luzes e a oclusão respeitam os recursos de cada cliente.
+
+
+## Trono Infernal e Necrópole
+
+O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<membro>:<serial>`. O convidado associa o guarda ao Necromante desse encontro. Os guardas do Lich usam os extras do chefe. O convidado só reproduz o estado recebido e remove os extras ausentes na reconciliação.

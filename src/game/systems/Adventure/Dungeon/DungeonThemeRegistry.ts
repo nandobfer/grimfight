@@ -1,5 +1,13 @@
 import { themes } from "../../Arena/ArenaThemeRegistry"
 export const dungeons = {
+    "infernal-throne": {
+        ambient: 0xa26960, fallback: 0xffcd9e, boss: "archdemon", title: "Arquidemônio",
+        family: ["infernal_brute", "demonic", "skeleton_pyromancer"],
+    },
+    necropolis: {
+        ambient: 0x587b83, fallback: 0xbdeedf, boss: "lich", title: "Lich",
+        family: ["skeleton", "skeleton_necromancer", "zombie", "wraith"],
+    },
     "dark-dungeon": {
         ambient: 0x676880,
         fallback: 0xb9bace,

@@ -103,7 +103,7 @@ export class AdventureCompanion extends AdventureCombat {
         let count=0
         if (gap < leash)
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
-                if (t.team !== u.scene.enemyTeam || !this.local(t)) continue
+                if ((t.team !== u.scene.enemyTeam && t.team !== u.scene.enemyTeam.minions) || !this.local(t)) continue
                 count++
                 const score = u.name==='saulo'?-distance(u,t):distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0) - (u.name==='freud'&&adjacent(u,t)?training.detection:0)
                 if (score < best) {

@@ -20,6 +20,9 @@ import { createTowerAbilityArena } from "../support/towerAbilityArena"
 import { bodyExtentsOf } from "../../src/game/systems/Movement/ArenaBounds"
 import { bodiesOverlap } from "../../src/game/systems/MonsterAttacks/TowerStrikePlacement"
 
+import { Summon } from '../../src/game/systems/Summon'
+import { guardsRaised, reinforcementLimits } from '../../src/game/systems/MonsterAttacks/EnemyGuards'
+
 void Game
 afterEach(() => vi.restoreAllMocks())
 
@@ -270,4 +273,51 @@ describe("root and web in the Tower movement", () => {
         a.scene.resetFloor()
         expect(unit.recoverUntil).toBe(0)
     })
+})
+
+it.each(['infernal_brute', 'wraith'] as const)('%s: sinaliza, atinge o alvo, preserva aliados e aceita esquiva', name => {
+    const a = createTowerAbilityArena()
+    const owner = a.spawn(name, 'enemy', 200,200)
+    const ally = a.spawn('skeleton', 'enemy', 244,200)
+    const near = a.spawn('zombie', 'player', 246,200)
+    const escaping = a.spawn('zombie', 'player', 248,200)
+    const strike = a.untilCast(owner)!.strike!
+    expect(strike.shape).toBe(name === 'wraith' ? 'circles' : 'cone')
+    escaping.teleportTo(40,40)
+    owner.health = owner.maxHealth / 2
+    const healed = vi.spyOn(owner,'heal')
+    const before = a.health([near,escaping,ally])
+    a.advance(strike.duration - 32)
+    expect(a.health([near,escaping,ally])).toEqual(before)
+    a.advance(64)
+    expect(near.health).toBeLessThan(before[0])
+    expect(a.health([escaping,ally])).toEqual(before.slice(1))
+    expect(healed).toHaveBeenCalledTimes(name === 'wraith' ? 1 : 0)
+})
+
+it.each(['lich','skeleton_necromancer'] as const)('%s: recusa espécie e mestre inválidos, respeita lotação, total e morte',name=>{
+    const a = createTowerAbilityArena()
+    const master = a.spawn(name,'enemy',220,220)
+    const hero = a.spawn('zombie','player',310,220)
+    expect(Summon.guard(hero)).toBeUndefined()
+    expect(Summon.guard(master,'unknown')).toBeUndefined()
+    expect(Summon.guard(master,'skeleton_necromancer')).toBeUndefined()
+    expect(guardsRaised.has(master)).toBe(false)
+    const limits = reinforcementLimits[name]
+    const guards = Array.from({length:limits.active},()=>Summon.guard(master)!)
+    expect(guards.every(u=>u?.master===master && u.getEnemyTeam()===hero.team)).toBe(true)
+    expect(Summon.guard(guards[0])).toBeUndefined()
+    expect(Summon.guard(master)).toBeUndefined()
+    for (let i=limits.active;i<limits.total;i++) {
+        guards.shift()!.destroy(true)
+        guards.push(Summon.guard(master)!)
+    }
+    expect(guardsRaised.get(master)).toBe(limits.total)
+    expect(Summon.guard(master)).toBeUndefined()
+    master.health = 0
+    master.die()
+    // The test group retains destroyed sprites until the end of the round.
+    for (const guard of guards) expect(guard.active).toBe(false)
+    expect(master.team.minions.getChildren().filter(u=>u.master===master && u.active)).toHaveLength(0)
+    expect(Summon.guard(master)).toBeUndefined()
 })

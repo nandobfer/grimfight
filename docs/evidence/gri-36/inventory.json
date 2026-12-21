@@ -77,6 +77,66 @@
       }
     },
     {
+      "creature": "infernal_brute",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/infernal_brute-rig.png",
+        "page": "1095x229x4",
+        "rgbaBytes": 1003020,
+        "rgbaKiB": 979.5,
+        "fileBytes": 294265,
+        "pngBytes": 245613,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "wraith",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/wraith-rig.png",
+        "page": "640x377x4",
+        "rgbaBytes": 965120,
+        "rgbaKiB": 942.5,
+        "fileBytes": 301993,
+        "pngBytes": 253356,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "archdemon",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/archdemon-rig.png",
+        "page": "942x334x4",
+        "rgbaBytes": 1258512,
+        "rgbaKiB": 1229,
+        "fileBytes": 363153,
+        "pngBytes": 314601,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "lich",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/lich-rig.png",
+        "page": "831x334x4",
+        "rgbaBytes": 1110216,
+        "rgbaKiB": 1084.2,
+        "fileBytes": 362018,
+        "pngBytes": 313414,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      }
+    },
+    {
       "creature": "dranho",
       "kind": "character",
       "after": {

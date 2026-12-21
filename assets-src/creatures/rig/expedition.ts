@@ -6,18 +6,18 @@ export function expeditionRig(name:string) {
  const wolf=name==='forest_wolf', spider=name==='forest_spider',beast=wolf||spider
  const limbs=spider?8:4
  const legs=Array.from({length:limbs},(_,i)=>'limb'+i)
- const order=['shadow',...legs.slice(0,2),'torso','head',...legs.slice(2)]
+ const order=['shadow',...legs.slice(0,2),'torso','head',...legs.slice(2),...(name==='lich'?['souls']:[])]
  const parts:PartDef[]=[]
  const joints=(view:RigView)=>{
     const side=view==='side'
     const x=wolf&&side?17:32,y=beast?35:21
-    return {root:{x:32,y:56},shadow:{x:32,y:56},torso:{x:32,y:beast?38:33},head:{x,y},
+    return {...(name==='lich'?{souls:{x:32,y:31}}:{}),root:{x:32,y:56},shadow:{x:32,y:56},torso:{x:32,y:beast?38:33},head:{x,y},
         ...Object.fromEntries(legs.map((k,i)=>[k,{x:32+(i%2?1:-1)*(spider?9:wolf?11:i<2?6:12),y:beast?39:i<2?41:29}]))}
  }
  const rig:RigDef={name,frameSize:64,rootBone:'root',bones:[{name:'root'},...order.map(k=>({name:k,parent:k==='head'||(!beast&&legs.indexOf(k)>=2)?'torso':'root'}))],joints:{front:joints('front'),back:joints('back'),side:joints('side')}}
  function draw(view:RigView){return order.map(bone=>{
     const id=view+'-'+bone
-    parts.push({id,bone,view,layer:bone==='shadow'?'shadow':'body'})
+    parts.push({id,bone,view,layer:bone==='shadow'?'shadow':bone==='souls'?'fx':'body'})
     return id
  })}
  const poses:Record<string,Pose>={}
@@ -30,6 +30,9 @@ export function expeditionRig(name:string) {
         const sign=j%2?1:-1, step=walk?wave*(j%4===0||j%4===3?1:-1):0
         bones[k]=!beast&&j>=2?{rot:sign*(wave*3+step*7+pulse*22+load*(j===2?28:15)),x:-sign*3,y:load*2-(name==='glacial_guardian'?3:0)}:{rot:step*(spider?9:18),y:-Math.max(0,step)*3-(spider?0:Math.abs(step)*1.8)}
     })
+    if(name==='lich') bones.souls={rot:i*360/clip.frames.length}
+    if(name==='lich'||name==='archdemon') bones.head.y=(bones.head.y??0)+3
+    if(name==='wraith') bones.torso.y=wave*2-pulse*3
     poses[pose]={bones,views:{side:{torso:{x:-load*4},head:{x:-load*2}},back:{head:{y:-load*5}}}}
     return {...frame,pose}
  })}))

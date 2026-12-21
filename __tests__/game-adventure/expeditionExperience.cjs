@@ -27,7 +27,7 @@ async function pilot(explore) {
             const a = rooms.at(-1),
                 link = map.links.find((l) => (l.a === a && l.b === id) || (l.b === a && l.a === id))
             let path = link.a === a ? link.path : [...link.path].reverse()
-            if (s.settings.theme === 'forgotten-forest') {
+            if (['forgotten-forest','infernal-throne','necropolis'].includes(s.settings.theme)) {
                 // Follow the open side of bends, including the approach to each door.
                 const from = map.rooms[a], to = map.rooms[id]
                 // Navigate centres of 2x2 openings so small steering errors are safe.
@@ -45,7 +45,7 @@ async function pilot(explore) {
             }
             // The foot pivot is lower than the centre of the Arcade body.
             const body = bodyExtentsOf(h)
-            const offset = s.settings.theme === 'forgotten-forest' ? (body.top-body.bottom)/2 : 0
+            const offset = ['forgotten-forest','infernal-throne','necropolis'].includes(s.settings.theme) ? (body.top-body.bottom)/2 : 0
             for (const p of path)
                 points.push({ x: (p.x + 0.5) * 64, y: (p.y + 0.5) * 64 + offset })
             rooms.push(id)
@@ -135,7 +135,7 @@ async function pilot(explore) {
                     key("KeyE", false)
                 }
                 // WASD follows orthogonal segments: skipping ahead would cut a bend.
-                while (points[index] && dist(points[index]) < (s.settings.theme === 'forgotten-forest'?20:16)) index++
+                while (points[index] && dist(points[index]) < (['forgotten-forest','infernal-throne','necropolis'].includes(s.settings.theme)?20:16)) index++
                 target = sources.filter((u) => u.active && u.visible && s.sight.sees(h, u)).sort((a, b) => dist(a) - dist(b))[0]
                 if (!data.gate && (!target || dist(target) > h.calculateAttackRange() * 0.88)) goal = points[index]
                 if (target && h.attackRange > 1 && dist(target) < 165 && target.attackRange <= 1 && s.settings.theme !== 'forgotten-forest') {

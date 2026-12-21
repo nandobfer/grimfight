@@ -3,6 +3,8 @@ import type { FxRigDefinition } from '../../../scripts/fx-rig/compose.ts'
 const materials = {
     royal: ['#ffaf41','#9c1637','M-5 -9L-3 -27L0 -40L4 -25L5 -9L0 -4Z'],
     glacial: ['#87fdff','#3161d6','M-8 -12L-6 -28L3 -41L8 -18L1 -6Z'],
+    infernal: ['#ffe877','#db3018','M-8 -9Q-13 -21 0 -41L0 -24L7 -32Q12 -12 0 -5Z'],
+    funerary: ['#78ffdb','#292351','M-4 -6L-9 -27L-4 -38L4 -38L9 -27L2 -24L6 -8L0 -19Z'],
     ancient: ['#dcff61','#704027','M-6 -7Q6 -19 -5 -40Q6 -34 5 -22L12 -28Q9 -13 2 -6Z'],
 }
 

@@ -25,8 +25,8 @@ import type { EncounterReplay } from "../../src/game/systems/Arena/ArenaDebugSes
 void Game
 afterEach(() => vi.restoreAllMocks())
 
-const commons = ["ice_elemental", "forest_wolf", "forest_spider"]
-const bosses = ["skeleton_king", "glacial_guardian", "ancient_ent"]
+const commons = ["ice_elemental", "forest_wolf", "forest_spider", "infernal_brute", "wraith"]
+const bosses = ["skeleton_king", "glacial_guardian", "ancient_ent", "archdemon", "lich"]
 const names = (definitions: readonly { name: string }[]) => definitions.map((d) => d.name)
 
 describe("Tower encounter catalogs", () => {
@@ -43,6 +43,12 @@ describe("Tower encounter catalogs", () => {
         // Registration order is kept: the draw stays deterministic for a seed.
         const all = names(MonsterRegistry.definitions())
         expect(boss).toEqual(all.filter((name) => boss.includes(name)))
+    })
+
+    it("replays catalog 2 without the four new species", () => {
+        const previous = MonsterRegistry.encounterCatalog(2)
+        expect(names(previous.normal)).toEqual(names(MonsterRegistry.encounterDefinitions()).filter(n => n !== 'infernal_brute' && n !== 'wraith'))
+        expect(names(previous.boss)).toEqual(names(MonsterRegistry.bossDefinitions()).filter(n => !['infernal_brute','wraith','archdemon','lich'].includes(n)))
     })
 
     it("keeps the legacy catalog identical to the original Tower monsters", () => {

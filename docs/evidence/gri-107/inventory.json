@@ -993,7 +993,21 @@
       "json": 7927,
       "w": 378,
       "h": 458
+    },
+    "boss-infernal": {
+      "rgba": 692496,
+      "png": 210131,
+      "json": 7968,
+      "w": 378,
+      "h": 458
+    },
+    "boss-funerary": {
+      "rgba": 692496,
+      "png": 209652,
+      "json": 7968,
+      "w": 378,
+      "h": 458
     }
   },
-  "runtimeRgba": 77870984
+  "runtimeRgba": 79255976
 }

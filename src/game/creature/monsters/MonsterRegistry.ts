@@ -1,3 +1,7 @@
+import { Lich } from "./Lich"
+import { Archdemon } from "./Archdemon"
+import { Wraith } from "./Wraith"
+import { InfernalBrute } from "./InfernalBrute"
 import {IceElemental} from './IceElemental'
 import {GlacialGuardian} from './GlacialGuardian'
 import {ForestWolf} from './ForestWolf'
@@ -40,11 +44,11 @@ type Ctor = MonsterClass
 /**
  * Tower encounter catalogs. Version 1 is the catalog before the dungeon species joined the Tower
  * (kept only to rebuild a floor of an older save); version 2 adds the dungeon commons to every
- * draw and the dungeon bosses to boss floors only.
+ * draw and the dungeon bosses to boss floors only. Version 3 adds the infernal and funerary families.
  */
 export const LEGACY_ENCOUNTER_CATALOG = 1
-export const ENCOUNTER_CATALOG = 2
-export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, ENCOUNTER_CATALOG] as const
+export const ENCOUNTER_CATALOG = 3
+export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, ENCOUNTER_CATALOG] as const
 
 export interface EncounterCatalog {
     readonly normal: readonly MonsterDefinition[]
@@ -92,6 +96,10 @@ export class MonsterRegistry {
         if (version === LEGACY_ENCOUNTER_CATALOG) {
             const legacy = this.normalDefinitions()
             return { normal: legacy, boss: legacy }
+        }
+        if (version === 2) {
+            const previous = (d: MonsterDefinition) => !["infernal_brute", "wraith", "archdemon", "lich"].includes(d.name)
+            return { normal: this.encounterDefinitions().filter(previous), boss: this.bossDefinitions().filter(previous) }
         }
         return { normal: this.encounterDefinitions(), boss: this.bossDefinitions() }
     }
@@ -156,3 +164,7 @@ MonsterRegistry.register("skeleton_necromancer", SkeletonNecromancer)
 MonsterRegistry.register("skeleton_drainer", SkeletonDrainer)
 MonsterRegistry.register("skeleton_pyromancer", SkeletonPyromancer)
 MonsterRegistry.register("skeleton_cryomancer", SkeletonCryomancer)
+MonsterRegistry.register("infernal_brute", InfernalBrute, false, "common")
+MonsterRegistry.register("wraith", Wraith, false, "common")
+MonsterRegistry.register("archdemon", Archdemon, false, "boss")
+MonsterRegistry.register("lich", Lich, false, "boss")

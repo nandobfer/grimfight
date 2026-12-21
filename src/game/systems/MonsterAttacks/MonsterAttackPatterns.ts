@@ -21,7 +21,7 @@ export type BossAttack = {
 } & (
     | { shape: "circles"; centers: "origin" | "targets"; spikes?: boolean; control?: BindKind }
     | { shape: "cone" }
-    | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; layout?: "grid" | "fan"; wide?: boolean }
+    | { shape: "strip"; length: number; arenaLimit: number; charge: boolean; freeDestination?: boolean; layout?: "grid" | "fan"; wide?: boolean }
 )
 
 export type BossPattern = readonly [BossAttack, ...BossAttack[]]
@@ -98,7 +98,23 @@ export const glacialStrikes = sanctuaryPattern(true)
 export const ancientStrikes = sanctuaryPattern(false)
 
 /** Boss species whose pattern comes from the dungeons, with the theme that owns its effect atlas. */
+const ritual = { basic: false, attribute: "abilityPower", animation: "casting" } as const
+export const infernalStrikes: BossPattern = [
+    { ...royalStrikes[0], name: "Garra do Abismo", shape: "cone", approach: 112, radius: 154, duration: 830, factor: 4.2 },
+    { ...royalStrikes[3], name: "Investida Infernal", freeDestination:true, length: 368, radius: 42, duration: 920 },
+    { ...ritual, name: "Erupção Magmática", shape: "circles", centers: "targets", radius: 65, duration: 1230, factor: 3.7 },
+    { ...ritual, name: "Ira Vulcânica", shape: "strip", layout: "grid", charge: false, wide: true, length: 480, arenaLimit: 246, radius: 37, duration: 1340, factor: 4 },
+]
+export const funeraryStrikes: BossPattern = [
+    { ...royalStrikes[0], name: "Toque da Morte", radius: 96, duration: 730 },
+    { ...ritual, name: "Selo Funerário", shape: "circles", centers: "targets", radius: 60, duration: 1160, factor: 3.3 },
+    { ...ritual, name: "Cortejo dos Mortos", shape: "strip", layout: "fan", charge: false, length: 480, arenaLimit: 246, radius: 35, duration: 1200, factor: 3.5 },
+    { ...ritual, name: "Julgamento das Almas", shape: "cone", approach: 165, radius: 208, duration: 1090, factor: 4.1 },
+]
+
 export const BOSS_SPECIES = {
+    archdemon: { pattern: infernalStrikes, theme: "infernal-throne" },
+    lich: { pattern: funeraryStrikes, theme: "necropolis" },
     skeleton_king: { pattern: royalStrikes as BossPattern, theme: "dark-dungeon" },
     glacial_guardian: { pattern: glacialStrikes, theme: "frozen-cathedral" },
     ancient_ent: { pattern: ancientStrikes, theme: "forgotten-forest" },
