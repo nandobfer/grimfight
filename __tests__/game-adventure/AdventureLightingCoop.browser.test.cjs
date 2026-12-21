@@ -6,7 +6,7 @@ process.env.PRESET ??= "normal"
 if (process.env.WEBGL) process.env.COOP_WEBGL = "1"
 process.env.LOCAL_SIGNAL = "1"
 test("duas fontes, memória autoritativa após reconexão e espectador", async (t) => {
-    const [a, b] = await party(t, "lights", true, "Megumin")
+    const [a, b] = await party(t, "lights", true, "Megamin")
     const wait = (p, f, arg) => p.waitForFunction(f, arg, { timeout: 90000 })
     const sources = (p, n) =>
         wait(

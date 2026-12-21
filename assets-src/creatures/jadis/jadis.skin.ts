@@ -3,11 +3,11 @@
  * in the near (`L`) hand. Her look is the White Witch of Narnia (the 2005 film, with the snow-white
  * face and red mouth of the book): a crown of ice spikes, platinum hair pulled back into a long braid,
  * a white fur mantle with a high collar over a snow-white gown, silver slippers and a wand with a gold
- * grip and a crystal tip. Her legacy LPC sheet keeps the old brown witch look (reversal only). The
+ * grip and a crystal tip. The
  * magic is frost, like her Ice Shard and Blizzard.
  *
- * Timing follows the rows her class plays on the LPC sheet (`LPC_SPELLCASTER_ROWS`): both attacks
- * land on the last frame of the spellcast row (5/6 of the attack) and the channel loop lasts as long
+ * Timing follows the rows her class plays (`RIG_TIMING.spellcaster` in
+ * scripts/creature-rig/reference.ts): both attacks land on the last frame of the spellcast row (5/6 of the attack) and the channel loop lasts as long
  * as the shoot row. Art lives in ./parts/*.svg.
  */
 import { armedRig, HUMANOID_RIG } from "../rig/humanoid.ts"
@@ -219,7 +219,7 @@ export const JADIS_POSES: PoseLibrary = poses
  * Attacks: 18 ticks with the impact on tick 16, so they land at 5/6 of the attack like the last
  * frame of the spellcast row; at least two ticks of anticipation, then the impact and its
  * follow-through. Channel: 13 ticks at 14 fps, the length of the 13-frame shoot row loop.
- * Idle and walking keep the generic loops (the default LPC rows last as long).
+ * Idle and walking keep the generic loops.
  */
 export const JADIS_CLIPS: readonly ClipDef[] = [
     {

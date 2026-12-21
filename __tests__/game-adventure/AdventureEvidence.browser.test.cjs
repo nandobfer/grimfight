@@ -9,7 +9,7 @@ const viewport = { width: 1920, height: 1080 }
 const timeout = 60000
 const minPixels = 30
 
-for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
+for (const name of ["Entrada", "Maximus", "Laherce", "Megamin"])
     test(name, async (t) => {
         const browser = await chromium.launch({ args: ["--disable-webgl"] })
         const p = await browser.newPage({ viewport, recordVideo: dir ? { dir, size: viewport } : undefined })
@@ -42,7 +42,7 @@ for (const name of ["Entrada", "Maximus", "Laherce", "Megumin"])
         await click("Jogar")
         await click("Aventura")
         if (name === "Entrada") {
-            for (const hero of ["Laherce", "Megumin", "Maximus"]) {
+            for (const hero of ["Laherce", "Megamin", "Maximus"]) {
                 await click(new RegExp(hero, "i"))
                 await p.locator("[data-testid=hero-grid] button[aria-pressed=true] img").evaluate((img) => img.decode())
                 await p.mouse.move(960, 805, { steps: 22 })

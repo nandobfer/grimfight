@@ -11,7 +11,7 @@ const AP_RATIO = 2
 export class LudensTempest extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "ludenstempest",
-        name: "Ludens Tempest",
+        name: "Echo Tempest",
         descriptionLines: [
             "+30% AP",
             "+3 mana per second",

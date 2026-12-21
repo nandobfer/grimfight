@@ -1,13 +1,12 @@
 /**
- * Chichi skin, rig and clips (GRI-65): the first character migrated from a legacy LPC sheet. Keeps
- * the identity of chichi.png (long blonde hair fading to rose tips, blue eyes, white tunic with grey
- * shading, bare arms and legs, cream shoes) on a slim build that fights barehanded.
+ * Chichi skin, rig and clips (GRI-65). Identity: long blonde hair fading to rose tips, blue eyes, white tunic with grey
+ * shading, bare arms and legs, cream shoes, on a slim build that fights barehanded.
  *
  * Movement contrast with the zombie (heavy lurch) and the skeleton (dry steps): a light, nimble step
- * and a martial guard with the fists up. Both strikes are unarmed kung fu, as on the LPC rows they
- * replace: a straight punch from a horse stance (thrust row) and a side kick (slash row), each
- * released with a burst of jade ki on the fist or the sole.
- * Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`).
+ * and a martial guard with the fists up. Both strikes are unarmed kung fu: a straight punch from a
+ * horse stance (thrust) and a side kick (slash), each released with a burst of jade ki on the fist
+ * or the sole. Timing follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in
+ * scripts/creature-rig/reference.ts).
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, frontArms, layerPoses, loopPulse, plantFeet, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -125,7 +124,7 @@ const poses: Record<string, Pose> = {
     idle_0: idle(0),
     idle_1: idle(1),
 
-    // First strike (LPC thrust row): a straight kung fu punch from a horse stance. The punching fist
+    // First strike (thrust): a straight kung fu punch from a horse stance. The punching fist
     // is chambered at the waist, the hip turns and the fist drives out vertical; the guard hand goes
     // back to the waist as it lands.
     atk1_ready: guard,
@@ -265,7 +264,7 @@ const poses: Record<string, Pose> = {
         },
     }),
 
-    // Second strike (LPC slash row): a side kick. The near leg chambers with the knee up to the hip,
+    // Second strike (slash): a side kick. The near leg chambers with the knee up to the hip,
     // then drives out with the sole toward the target while the body leans back over the standing leg;
     // facing the camera or away from it, the same kick reads as a front kick with a foreshortened leg.
     atk2_ready: guard,
@@ -326,9 +325,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = medit
 export const CHICHI_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of chichi.png (LPC): the punch lands halfway through the thrust
- * row, the kick at two thirds of the slash row. LPC sheets have no casting row, so the meditation
- * keeps the standard loop.
+ * Loop lengths and impact fractions: the punch lands halfway through the thrust, the kick at two
+ * thirds of the slash. The meditation keeps the standard loop.
  */
 export const CHICHI_CLIPS: readonly ClipDef[] = [
     {

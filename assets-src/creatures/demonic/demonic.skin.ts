@@ -1,11 +1,10 @@
 /**
  * Demonic skin, rig and clips (GRI-46): the second monster from the rig and the first one with wings
- * and a class that attacks with other LPC rows than the default thrust and slash. Keeps the identity
- * of demonic.png (green hide, black horns, cyan eyes, dark bat wings, bare muscular body, no weapon)
- * on a broad-shouldered build with a pair of wings on the back (`wingedRig`).
+ * and a class that attacks with other rows than the default thrust and slash. Identity: green hide,
+ * black horns, cyan eyes, dark bat wings, bare muscular body, no weapon, on a broad-shouldered build with a pair of wings on the back (`wingedRig`).
  *
- * The legacy class throws both of its attacks from the LPC shooting row, so both attacks keep that
- * row's timing (`lpcTimingReference(LPC_SHOOT_ATTACK_ROWS)`): 13 ticks with the impact on tick 9.
+ * The class throws both of its attacks from the shooting row, so both attacks keep that row's
+ * timing (`RIG_TIMING.shot` in scripts/creature-rig/reference.ts): 13 ticks with the impact on tick 9.
  * The first attack is a one-handed throw of the ember; the second gathers a fireball overhead with
  * both hands and hurls it. Medium weight: the pelvis shifts back on the wind-up and forward on the
  * release, and the wings open before the throw and fold on it.
@@ -303,9 +302,9 @@ for (let index = 0; index < CAST_HOLDS.length; index++) poses[`cast_${index}`] =
 export const DEMONIC_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths of demonic.png (LPC) and the impact of its shooting row for both attacks: 13 ticks,
- * landing on the ninth (at least two ticks of wind-up before it, then a follow-through). LPC sheets
- * have no casting row, so the channel keeps the standard loop.
+ * Loop lengths and the impact of the shooting row for both attacks: 13 ticks, landing on the ninth
+ * (at least two ticks of wind-up before it, then a follow-through). The channel keeps the standard
+ * loop.
  */
 export const DEMONIC_CLIPS: readonly ClipDef[] = [
     {

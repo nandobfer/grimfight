@@ -1,19 +1,18 @@
 /**
- * Rukia skin, rig and clips (GRI-63): an agile duelist on the humanoid rig, replacing the LPC sheet
- * `characters/rukia.png`. Keeps her silver bob, pale skin and cyan eyes, dressed in a black kimono
+ * Rukia skin, rig and clips (GRI-63): an agile duelist on the humanoid rig.
+ * Identity: her silver bob, pale skin and cyan eyes, dressed in a black kimono
  * and hakama with ice-blue details (collar, obi, hems, sandal straps), an ice gem on the right cuff
  * and a short blade on a black grip with ice-blue diamonds in the left hand, with the rig's contour
  * and 3/4 perspective. Art lives in ./parts/*.svg.
  *
- * The blade is in her left hand, as on the LPC sheet. Her left hand is screen-right (`R`) in the
+ * The blade is in her left hand. Her left hand is screen-right (`R`) in the
  * front view and screen-left (`L`) in the back view and the side view (near hand), so the blade
  * parts bind to the hand bone of each view instead of an `armedRig` weapon bone. The hand bone turns
  * the blade at the wrist.
  *
- * Timing: the LPC reference (`LPC_TIMING_REFERENCE`), like the zombie. Her attacks follow the LPC
- * rows she played: a thrust (attacking1) and an overhead slash with a pale arc (attacking2), both
- * landing on the LPC default impact frame. LPC sheets have no casting row, so the new casting loop
- * (a low guard while the blade gathers the cold of Frozen Blades) keeps the standard SVG cycle.
+ * Timing: the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts),
+ * like the zombie. Her attacks: a thrust (attacking1) and an overhead slash with a pale arc
+ * (attacking2), both landing on the default impact frame. The casting loop (a low guard while the blade gathers the cold of Frozen Blades) keeps the standard SVG cycle.
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -137,7 +136,7 @@ const poses: Record<string, Pose> = {
     idle_0: idlePose(0, 0, guard.views),
     idle_1: idlePose(1, 0, guard.views),
 
-    // First strike (LPC thrust row): the blade drawn back by the hip, then a lunge that drives it forward.
+    // First strike (thrust): the blade drawn back by the hip, then a lunge that drives it forward.
     atk1_ready: guard,
     atk1_draw: {
         bones: { pelvis: { y: 0.5 } },
@@ -217,7 +216,7 @@ const poses: Record<string, Pose> = {
         },
     },
 
-    // Second strike (LPC slash row): the blade raised over the shoulder, then a cut that leaves a pale arc.
+    // Second strike (slash): the blade raised over the shoulder, then a cut that leaves a pale arc.
     atk2_ready: guard,
     atk2_raise: {
         bones: { pelvis: { y: 0.6 } },
@@ -310,7 +309,7 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = plant
 export const RUKIA_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of rukia.png (LPC): the thrust lands halfway, the slash at two
+ * Loop lengths and impact fractions: the thrust lands halfway, the slash at two
  * thirds, each after at least two ticks of anticipation. The casting loop keeps the standard cycle.
  */
 export const RUKIA_CLIPS: readonly ClipDef[] = [
@@ -366,7 +365,7 @@ export const RUKIA_SKIN: SkinDef = {
         // Facing away: what happens in front of her is behind her on screen.
         back: ["b-shadow", "b-slash", "b-thrust", "b-frost", ...legs("b"), "b-pelvis", "b-torso", ...bladeArm("b", armL), ...armR("b"), "b-hair"],
         // Far upper arm and far leg behind the body; the far forearm and hand over the torso, so the
-        // gem bracer stays visible in profile (as on the LPC walk rows); blade arm over everything.
+        // gem bracer stays visible in profile; blade arm over everything.
         side: [
             "s-shadow",
             "s-frost",

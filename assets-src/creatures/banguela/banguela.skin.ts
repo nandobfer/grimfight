@@ -1,6 +1,6 @@
 /**
- * Banguela skin, rig and clips (GRI-59): a small dragon that is always flying and spits fireballs. Keeps
- * the colors of banguela.png: blue-black scales with teal markings, black membrane wings and amber eyes.
+ * Banguela skin, rig and clips (GRI-59): a small dragon that is always flying and spits fireballs. Colors:
+ * blue-black scales with teal markings, black membrane wings and amber eyes.
  *
  * Rig: `DRAGON_RIG`. The shadow stays on the feet pivot every creature shares, and the whole body hovers
  * above it (`BANGUELA_HOVER`, checked on every frame by the exporter): idle is hovering, walking is flying
@@ -8,8 +8,7 @@
  * shrinks its shadow.
  *
  * Both attacks are a fireball spat from the mouth (a quick spit and a heavier one after a wing beat), and
- * both land at the moment his legacy attack lands (`RIG_TIMING.spellcaster`: the spellcast row
- * of the LPC sheet); the channel keeps the loop of its shooting row.
+ * both land at the moment his spellcast attack lands (`RIG_TIMING.spellcaster`); the channel keeps the loop of its shooting row.
  */
 import type { FlyingLocomotion } from "../../../scripts/creature-rig/airborne.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
@@ -123,7 +122,7 @@ const forward: Pose = {
     },
 }
 
-/** Walk frames: the LPC walk loop is flown instead. */
+/** Walk frames: the walk loop is flown instead. */
 const FLIGHT_FRAMES = 9
 
 function flight(index: number): Pose {
@@ -201,8 +200,8 @@ for (let index = 0; index < CHANNEL_POSES; index++) poses[`cast_${index}`] = cha
 export const BANGUELA_POSES: PoseLibrary = poses
 
 /**
- * Timing of banguela.png as the class plays it (`RIG_TIMING.spellcaster`): idle and walk on
- * the LPC rows; both attacks last as long as the spellcast attack and land when it lands (its last
+ * Timing as the class plays it (`RIG_TIMING.spellcaster`): idle and walk on the standard loops;
+ * both attacks last as long as the spellcast attack and land when it lands (its last
  * frame, so the impact comes after a long anticipation); the channel keeps the shooting row loop.
  */
 export const BANGUELA_CLIPS: readonly ClipDef[] = [

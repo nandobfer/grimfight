@@ -1,14 +1,14 @@
 /**
- * Laherce skin, rig and clips (GRI-49): the elven archer of laherce.png on the humanoid rig, with a
+ * Laherce skin, rig and clips (GRI-49): the elven archer on the humanoid rig, with a
  * longbow on a `weapon` bone in the near hand. Keeps her identity (tall bright green ponytail,
  * pointed ears, tan skin, green camo vest, green gloves, dark green trousers and boots, light wooden
  * longbow with red-fletched arrows) with the rig's contour and 3/4 perspective. Art lives in
  * ./parts/*.svg.
  *
- * Movement: a light, agile walk. Both attacks are bow shots that keep the timing of the LPC shoot
- * row they replace (`lpcTimingReference(LPC_SHOOT_ATTACK_ROWS)`): the arrow leaves on the same fraction of the
- * animation. The first is an aimed shot (nock, raise, draw, hold, release); the second a quick
- * crouched shot with a canted bow and a recoil hop. The legacy sheet has no casting row, so the
+ * Movement: a light, agile walk. Both attacks are bow shots that keep the timing of the shoot
+ * row (`RIG_TIMING.shot` in scripts/creature-rig/reference.ts): the arrow leaves on the same fraction
+ * of the animation. The first is an aimed shot (nock, raise, draw, hold, release); the second a quick
+ * crouched shot with a canted bow and a recoil hop. The
  * focus loop keeps the standard SVG cycle.
  *
  * Bow states are pose effects: `rest`, `half` and `draw` pick the string (and arrow) of the side
@@ -283,9 +283,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = focus
 export const LAHERCE_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths of laherce.png (LPC) and the impact moment of its shoot row for both attacks: 13
- * ticks, the arrow leaving on the ninth. LPC sheets have no casting row, so the focus keeps the
- * standard loop.
+ * Loop lengths and the impact moment of the shoot row for both attacks: 13 ticks, the arrow leaving
+ * on the ninth. The focus keeps the standard loop.
  */
 export const LAHERCE_CLIPS: readonly ClipDef[] = [
     {

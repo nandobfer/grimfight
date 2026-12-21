@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Dracula (identity of the LPC sheet: silver spiky hair, pale skin, blue eyes, black coat over a
-       red vest, red cape lining and large black bat wings). Palette sampled from dracula.png. Light from the upper left. -->
+  <!-- Shared paint of Dracula (identity: silver spiky hair, pale skin, blue eyes, black coat over a
+       red vest, red cape lining and large black bat wings). Palette kept from the earlier version. Light from the upper left. -->
   <radialGradient id="dr-skin" cx="35%" cy="30%" r="80%">
     <stop offset="0" stop-color="#fde6d3" />
     <stop offset="0.55" stop-color="#f9d5ba" />

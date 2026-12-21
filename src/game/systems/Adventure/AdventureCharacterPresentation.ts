@@ -2,6 +2,7 @@ import type { Character } from "../../creature/character/Character"
 import type { CharacterDefinition } from '../../creature/character/CharacterDefinition'
 import { buildCharacterSheet } from '../../creature/character/CharacterSheet'
 import { heroFactor } from './Expedition/AdventureBalance'
+import { formerCharacterText } from '../../creature/CharacterDisplayName'
 
 export function adventureSheet(def: CharacterDefinition, level: number) {
     const base = { ...def.profile }, factor = heroFactor(level)
@@ -25,12 +26,14 @@ export function resourceLabel(current: number, max: number) {
 
 // Resource values travel with the combat frames; only kit and effective attributes
 // that cannot be inferred by a spectator belong in the reliable snapshot.
+// Ability name and description keep the former character names: older guests render them
+// as received, and this version shows them through `localizeCharacterText`.
 export function characterDetails(u: Creature) {
     return {
         range: u.calculateAttackRange(),
         speed: u.speed * training.speedFactor,
-        ability: u.abilityName,
-        description: (u as Character).getAbilityDescription(),
+        ability: formerCharacterText(u.abilityName),
+        description: formerCharacterText((u as Character).getAbilityDescription()),
         passive: passiveAbility(u),
         stance: u.stance,
         active: u.casting || (u.name === "maximus" && u.manaLocked),

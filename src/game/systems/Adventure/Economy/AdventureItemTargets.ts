@@ -1,9 +1,10 @@
 import type { AdventureParty } from "../Party/AdventureParty"
 import type { Game } from "../../../scenes/Game"
 import { AdventureHealthPotion } from "./AdventureHealthPotion"
+import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 
 export function allyLabel(name: string, id: string) {
-    return name[0].toUpperCase() + name.slice(1) + (id.startsWith("npc:") ? ` #${id.slice(4)}` : "")
+    return characterDisplayName(name) + (id.startsWith("npc:") ? ` #${id.slice(4)}` : "")
 }
 
 export function potionTarget(game: Game, party: AdventureParty, x: number, y: number, portrait?: string) {

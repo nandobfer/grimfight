@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
-import { Badge, Box, Button, capitalize, Divider, IconButton, LinearProgress, Tooltip, Typography, useMediaQuery } from "@mui/material"
+import { Badge, Box, Button, Divider, IconButton, LinearProgress, Tooltip, Typography, useMediaQuery } from "@mui/material"
 import { CharacterAvatar } from "./CharacterAvatar"
 import type {Preview} from './useCharacterSelection'
 import { colorFromLevel, convertColorToString } from "../../game/tools/RarityColors"
@@ -11,6 +11,7 @@ import { TraitList } from "../Traits/TraitList"
 import { CharacterItems } from "./CharacterItems"
 import { AbilityTooltip } from "./AbilityTooltip"
 import { Item } from "../../game/systems/Items/Item"
+import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 
 interface CharacterSheetProps {
     character: Character | Preview
@@ -137,7 +138,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                 </Badge>
                 <Box sx={{ flexDirection: "column", flex: 1, alignItems: "start" }}>
                     <Box sx={{ justifyContent: "space-between", width: 1 }}>
-                        <Typography variant="subtitle2">{capitalize(character.name)}</Typography>
+                        <Typography variant="subtitle2">{characterDisplayName(character.name)}</Typography>
                     </Box>
                     <Box sx={{ width: 1, position: "relative", justifyContent: "center", alignItems: "center" }}>
                         <LinearProgress

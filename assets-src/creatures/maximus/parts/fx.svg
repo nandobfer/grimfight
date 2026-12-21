@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shadow and Maximus's pose effects. The slash arc (the white sweep of maximus.png) sits on the fxHand joint of each view; the thrust flash on the sword tip; the bulwark glow on the shield. -->
+  <!-- Shadow and Maximus's pose effects. The slash arc (a white sweep) sits on the fxHand joint of each view; the thrust flash on the sword tip; the bulwark glow on the shield. -->
   <g id="mx-shadow"><ellipse cx="32" cy="56" rx="13.5" ry="3.8" fill="#000000" opacity="0.34" /></g>
 
   <g id="mx-slash-arc">

@@ -12,7 +12,7 @@ export class Statikk extends AlternatingAttackCharacter {
         baseAttackSpeed: 1.2,
         baseAttackDamage: 20,
         baseMaxMana: 0,
-        abilityName: "Guinsoo's Rage",
+        abilityName: "Gnu's Rage",
     }
 
     manaLocked: boolean = true

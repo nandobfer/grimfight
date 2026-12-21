@@ -4,6 +4,7 @@ import type { Interactive } from "../AdventureInteraction"
 import type { DungeonVisibility } from "./DungeonVisibility"
 import { tile, world } from "./DungeonGenerator"
 import type { Point } from "../AdventureTypes"
+import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 
 export class DungeonRecruit implements Interactive {
     id = -181
@@ -46,7 +47,7 @@ export class DungeonRecruit implements Interactive {
         JsonAtlasCreatureVisualDefinition.fromRig(name).registerClips(this.scene, name, true)
         this.sprite = this.scene.add.sprite(this.x, this.y, name, "idle_down_0").setPipeline("Light2D").setDepth(this.y).setVisible(false)
         this.sprite.play({ key: creatureAnimationKey(name, "idle", "down"), repeat: -1 })
-        this.tag.setText("◆ " + name.toUpperCase())
+        this.tag.setText("◆ " + characterDisplayName(name).toUpperCase())
     }
     available() {
         return !!this.name
@@ -57,7 +58,7 @@ export class DungeonRecruit implements Interactive {
         this.sprite.setVisible(visible)
         this.tag.setVisible(visible)
         const interaction = this.sight.geo.interaction
-        const text = interaction.near === this ? (this.touch ? this.verb : "E · Conversar") : `◆ ${this.name!.toUpperCase()}`
+        const text = interaction.near === this ? (this.touch ? this.verb : "E · Conversar") : `◆ ${characterDisplayName(this.name!).toUpperCase()}`
         if (this.tag.text !== text) this.tag.setText(text)
         if (interaction.hovered === this) this.sprite.setTint(0xffd384)
         else this.sprite.clearTint()

@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { Badge, Box, Chip, Paper, Tooltip, Typography } from "@mui/material"
-import type { GameRecord } from "../../../game/systems/GameRecord"
+import { recordedCharacterName, recordedItemName, type GameRecord } from "../../../game/systems/GameRecord"
 import { GameRecordTraits } from "../../../game/systems/GameRecordTraits"
 import { CharacterAvatar } from "../../CharacterSheet/CharacterAvatar"
 import { AbilityTooltip } from "../../CharacterSheet/AbilityTooltip"
@@ -27,9 +27,9 @@ export const RecordItem = ({ record }: { record: GameRecord }) => {
                     <AbilityTooltip description={character.abilityDescription} placement="auto">
                         <Badge badgeContent={character.level} color="primary"><CharacterAvatar name={character.name} size={48} variant="circular" /></Badge>
                     </AbilityTooltip>
-                    <Typography variant="caption" noWrap sx={{ maxWidth: 1 }} title={character.name}>{character.name}</Typography>
+                    <Typography variant="caption" noWrap sx={{ maxWidth: 1 }} title={recordedCharacterName(character)}>{recordedCharacterName(character)}</Typography>
                     <Box sx={{ gap: 0.5, flexWrap: "wrap", justifyContent: "center" }}>
-                        {character.items.map((item, index) => <Tooltip key={index} title={typeof item === "string" ? item : `Sinergizer: ${item.trait}`}>
+                        {character.items.map((item, index) => <Tooltip key={index} title={typeof item === "string" ? recordedItemName(character, index) : `Sinergizer: ${item.trait}`}>
                             <Box><ItemIcon itemKey={typeof item === "string" ? item : item.key} /></Box>
                         </Tooltip>)}
                     </Box>

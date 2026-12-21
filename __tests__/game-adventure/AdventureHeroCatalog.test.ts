@@ -39,6 +39,11 @@ describe("catálogo de heróis do lobby", () => {
             expect(characterPortraitPath(e.id)).toBeTruthy()
         }
     })
+    it("mostra o nome exibido do herói, não a chave interna", () => {
+        expect(heroDisplayName("megumin")).toBe("Megamin")
+        expect(entries.find((e) => e.id === "chichi")?.name).toBe("Titi")
+        expect(heroDisplayName("maximus")).toBe("Maximus")
+    })
     it("o alcance segue o perfil registrado de cada classe", () => {
         for (const e of entries) expect(e.range === "melee").toBe(CharacterRegistry.definition(e.id).profile.baseAttackRange <= 1)
         expect(entries.some((e) => e.range === "melee")).toBe(true)
@@ -57,7 +62,8 @@ describe("catálogo de heróis do lobby", () => {
         expect(filterHeroes(entries, { ...noFilter, style: "specialist" }).map((e) => e.id)).toEqual(specialists)
         const trait = memberships[0].name
         expect(filterHeroes(entries, { ...noFilter, trait }).every((e) => e.traits.includes(trait))).toBe(true)
-        expect(filterHeroes(entries, { ...noFilter, query: "MEGUMIN" }).map((e) => e.id)).toEqual(["megumin"])
+        expect(filterHeroes(entries, { ...noFilter, query: "MEGAMIN" }).map((e) => e.id)).toEqual(["megumin"])
+        expect(filterHeroes(entries, { ...noFilter, query: "megumin" })).toEqual([])
         const accented = entries.find((e) => normalize(e.abilityName) !== e.abilityName.toLowerCase().trim())
         if (accented) {
             const plain = normalize(accented.abilityName)

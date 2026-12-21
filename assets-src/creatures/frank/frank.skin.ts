@@ -1,16 +1,15 @@
 /**
- * Frank skin, rig and clips (GRI-60): the first playable character to replace a legacy LPC sheet.
- * Keeps the identity of frank.png (pale yellow-green stitched skin, a tall flat-topped head with a
+ * Frank skin, rig and clips (GRI-60). Identity: pale yellow-green stitched skin, a tall flat-topped head with a
  * black crop of hair, iron bolts on both sides of the neck, ice-blue eyes and a
- * dark green contour) on a broad build: wide shoulders, heavy arms and a big head. He wears torn,
+ * dark green contour, on a broad build: wide shoulders, heavy arms and a big head. He wears torn,
  * bloody morgue clothes (a pale linen shirt ripped open at the chest, ragged short sleeves, dark
  * trousers torn off at mid-shin), drawn inside the body parts so every clip shows the same outfit.
  *
  * Movement contrast with the zombie: upright and stiff instead of hunched, a heavy stomping gait
  * with locked knees, and two short brawler strikes (a reaching grab and a hook from the other fist)
- * that jolt the target with the drained life. Timing follows the row the legacy class plays
- * (`FRANK_ATTACK_ROWS`, via `lpcTimingReference`): both attacks land at its impact moment.
- * LPC sheets have no casting row, so the new channel loop keeps the standard cycle.
+ * that jolt the target with the drained life. Timing follows the row the class plays
+ * (`RIG_TIMING.strike` in scripts/creature-rig/reference.ts): both attacks land at its impact
+ * moment. The channel loop keeps the standard cycle.
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, frontArms, idlePose, layerPoses, loopPulse, plantFeet, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -254,9 +253,9 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = charg
 export const FRANK_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths of frank.png (LPC) and the impact moment of the row his class plays: both strikes
+ * Loop lengths and the impact moment of the row his class plays: both strikes
  * keep two or more ticks of anticipation and land at that row's fraction. The channel loop keeps the
- * standard cycle (LPC sheets have no casting row).
+ * standard cycle.
  */
 export const FRANK_CLIPS: readonly ClipDef[] = [
     {

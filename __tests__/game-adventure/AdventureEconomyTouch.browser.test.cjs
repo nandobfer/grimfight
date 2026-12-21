@@ -58,8 +58,8 @@ test("arraste por toque, bordas, prévia, compra e descarte", async (t) => {
     await p.setViewportSize({ width: 390, height: 844 })
     await start(slot(1))
     await move(slot(2))
-    await message(p, "Rabadon")
-    assert.match(await p.evaluate(() => s.inventoryHud.hint), /Rabadon/i)
+    await message(p, "Archmage")
+    assert.match(await p.evaluate(() => s.inventoryHud.hint), /Archmage/i)
     const uncovered = () =>
         p.evaluate(() => {
             const title = s.inventoryHud.tip.texts[0],
@@ -73,7 +73,7 @@ test("arraste por toque, bordas, prévia, compra e descarte", async (t) => {
     assert.ok(await uncovered())
     await shot(p, "touch-preview")
     await move(slot(19))
-    await wait(p, () => !s.inventoryHud.hint.includes("Rabadon"))
+    await wait(p, () => !s.inventoryHud.hint.includes("Archmage"))
     await move(slot(2))
     await touch("touchCancel")
     await wait(p, () => !s.inventoryHud.hint)

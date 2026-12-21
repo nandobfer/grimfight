@@ -5,7 +5,7 @@ const { walk, aim } = require("./economyRoute.cjs")
 process.env.DUNGEON_SIZE = "Pequena"
 test("desvio opcional com combate normal por WASD e mira", async (t) => {
     process.env.DUNGEON_SEED = "12"
-    const hero = process.env.HERO || "Megumin",
+    const hero = process.env.HERO || "Megamin",
         name = `rota-${hero}`
     const [p] = await party(t, name, false, hero)
     await p.mouse.move(1050, 384)

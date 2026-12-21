@@ -5,9 +5,9 @@ const { party, click, wait } = require("./economyBrowser.cjs")
 process.env.EXPEDITION_PREVIEW = "1"
 const dir = process.env.COMBAT_DIR
 const record = !!process.env.ADVENTURE_SHOTS
-test("Megumin: combate do primeiro andar", async (t) => {
+test("Megamin: combate do primeiro andar", async (t) => {
     fs.mkdirSync(dir, { recursive: true })
-    const [p] = await party(t, "Megumin", false, "Megumin")
+    const [p] = await party(t, "Megamin", false, "Megamin")
     for (const n of [/Grupo completo/i, /Equipamentos/i, /Antessala/i]) await click(p, n)
     await wait(p, () => s.geometry.interaction.near?.bounds.gate)
     await p.keyboard.press("e")

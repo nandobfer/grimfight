@@ -52,7 +52,7 @@ poses.brace = plantFeet(skeleton({
     },
 }))
 
-// First gather the bolt in one palm; the second gesture sweeps both arms up, as in the LPC.
+// First gather the bolt in one palm; the second gesture sweeps both arms up.
 function attack(action: "attacking1" | "attacking2"): ClipDef {
     const twoHanded = action === "attacking2"
     const gesture = (lift: number, bend: number, lean: number, charge: number, both: boolean, release = false) => {

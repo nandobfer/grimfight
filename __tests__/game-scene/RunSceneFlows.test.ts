@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { CharacterDto } from "../../src/game/creature/character/Character"
 import type { StoreItem } from "../../src/game/creature/character/CharacterStore"
+import { characterDisplayName } from "../../src/game/creature/CharacterDisplayName"
 import { BoardGeometry, cellToCenter, playerCellOrder, worldToCell } from "../../src/game/creature/character/BoardPlacement"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
@@ -40,6 +41,7 @@ const items = vi.hoisted(() => ({
     created: 0,
     has: (key: string) => key !== "removed-item",
     create: (key: string) => items.make(key),
+    describe: (key: string) => ({ key, name: `name of ${key}` }),
     artifacts: () => ["radiantblade"],
     completed: () => ["deathblade"],
     randomComponent: (_scene: unknown, exclude: string[] = []) => items.make(KNOWN_ITEMS[exclude.length]),
@@ -914,7 +916,14 @@ describe("round transitions through the scene", () => {
 
         expect(gameOvers).toHaveBeenCalledTimes(1)
         expect(JSON.parse(localData.get('progress')!).configuration).toEqual(configuration)
-        expect(JSON.parse(localData.get("gamerecords")!)).toHaveLength(1)
+        const records = JSON.parse(localData.get("gamerecords")!)
+        expect(records).toHaveLength(1)
+        // the record keeps the names the player saw, item by item, next to the saved keys
+        expect(records[0].comp.flatMap((unit: { items: string[] }) => unit.items).length).toBeGreaterThan(0)
+        for (const unit of records[0].comp) {
+            expect(unit.displayName).toBe(characterDisplayName(unit.name))
+            expect(unit.itemNames).toEqual(unit.items.map((key: string) => `name of ${key}`))
+        }
         expect(runState(game).progress).toEqual({ floor: 1, gold: STARTING_PLAYER_GOLD, lives: STARTING_PLAYER_LIVES, claimed: [] })
         expect(game.inventory.serialize()).toEqual([])
         expect(game.playerTeam.bench.characters).toEqual([])

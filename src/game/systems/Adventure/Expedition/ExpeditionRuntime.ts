@@ -4,6 +4,7 @@ import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { MonsterRegistry } from "../../../creature/monsters/MonsterRegistry"
 import { EventBus } from "../../../tools/EventBus"
+import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 import { ItemRegistry } from "../../Items/ItemRegistry"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
 import type { Interactive } from "../AdventureInteraction"
@@ -176,7 +177,7 @@ export class ExpeditionRuntime {
             const shrine: Interactive = {
                 id: -510 - i,
                 verb: 'Reanimar',
-                label: `Reanimar ${p.pilot}`,
+                label: `Reanimar ${characterDisplayName(p.pilot)}`,
                 get bounds() {
                     return { x: u.x - 22, y: u.y - 22, width: 44, height: 44 }
                 },

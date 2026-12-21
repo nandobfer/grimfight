@@ -47,11 +47,11 @@ export class Lalatina extends AlternatingAttackCharacter {
     }
 
     static override describeAbility(sheet: CharacterSheet): string {
-        return `Lalatina hurls her shield at the target, dealing [info.main:${Math.round(
+        return `Lalatrina hurls her shield at the target, dealing [info.main:${Math.round(
             sheet.attackDamage * 0.5 + sheet.abilityPower * 0.5
         )} (50% AP)] [error.main:(50% AD)] holy damage. Bounces 2 times. Also trigger her aura's vow.
 
-Passive: Lalatina grants the team a different aura, based on her starting position.
+Passive: Lalatrina grants the team a different aura, based on her starting position.
 
 Front - Protection Aura: Grant 15% armor to all allies. Vow: Grants a shield to nearby allies, absorbing [info.main:${Math.round(
             sheet.abilityPower * 0.3

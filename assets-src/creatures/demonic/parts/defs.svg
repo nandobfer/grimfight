@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of the demonic (identity of the LPC sheet: green hide, black horns, cyan eyes, dark bat wings). Light from the upper left. -->
+  <!-- Shared paint of the demonic (identity: green hide, black horns, cyan eyes, dark bat wings). Light from the upper left. -->
   <radialGradient id="dm-skin" cx="35%" cy="30%" r="80%">
     <stop offset="0" stop-color="#6aae5e" />
     <stop offset="0.55" stop-color="#508a48" />

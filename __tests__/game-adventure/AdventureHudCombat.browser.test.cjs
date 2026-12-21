@@ -5,7 +5,7 @@ const { zone } = require("./inventoryCanvas.cjs")
 const controls = require("./touchControls.cjs")
 
 process.env.EXPEDITION_PREVIEW = "1"
-// Megumin with these companions activates at least eight traits; the assertion below checks the count.
+// Megamin with these companions activates at least eight traits; the assertion below checks the count.
 const companions = ["lizwan", "frank", "fandral", "lucio", "silvia"]
 const compose = (p) =>
     p.evaluate((names) => {
@@ -20,7 +20,7 @@ const protect = (p) =>
     })
 
 test("HUD de combate com grupo completo e muitos traits em todos os formatos", async (t) => {
-    const [p] = await party(t, "touch-hud-combat", false, "Megumin")
+    const [p] = await party(t, "touch-hud-combat", false, "Megamin")
     const names = await compose(p)
     await wait(p, () => s.formation.view.rows.length === 6)
     const active = await p.evaluate(() => s.formation.view.traits.filter((t) => t.stage).length)

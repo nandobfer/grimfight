@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Hextechgunblade extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "hextechgunblade",
-        name: "Hextech Gun Blade",
+        name: "Arcane Gunblade",
         descriptionLines: ["+20% AD", "+20% AP", "Passive: Heals the ally with the lowest health percentage for 20% of damage dealt"],
     }
 

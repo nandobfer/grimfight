@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Chichi (identity of the LPC sheet: long blonde hair fading to rose tips, blue eyes, white tunic with grey shading, cream shoes). Light from the upper left. -->
+  <!-- Shared paint of Chichi (identity: long blonde hair fading to rose tips, blue eyes, white tunic with grey shading, cream shoes). Light from the upper left. -->
   <radialGradient id="ch-skin" cx="35%" cy="30%" r="80%">
     <stop offset="0" stop-color="#fbe0c8" />
     <stop offset="0.6" stop-color="#f2c4a2" />
@@ -33,7 +33,7 @@
     <stop offset="0" stop-color="#7a7790" />
     <stop offset="1" stop-color="#4d4a5d" />
   </linearGradient>
-  <!-- Hair: pale gold at the crown, rose toward the tips (as on the LPC sheet). -->
+  <!-- Hair: pale gold at the crown, rose toward the tips. -->
   <linearGradient id="ch-hair" x1="0.2" y1="0" x2="0.5" y2="1">
     <stop offset="0" stop-color="#fff1c1" />
     <stop offset="0.35" stop-color="#eddf95" />

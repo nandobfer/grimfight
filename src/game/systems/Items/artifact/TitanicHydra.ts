@@ -8,7 +8,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class TitanicHydra extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "titanichydra",
-        name: "Titanic Hydra",
+        name: "Colossal Hydra",
         descriptionLines: [
             "+35% max health",
             "+35% AD",

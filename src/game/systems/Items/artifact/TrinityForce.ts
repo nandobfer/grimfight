@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class TrinityForce extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "trinityforce",
-        name: "Trinity's Force",
+        name: "Trinity's Might",
         descriptionLines: ["+50% AD", "+50% AP", "+50% AS"],
     }
 

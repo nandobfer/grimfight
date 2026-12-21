@@ -11,6 +11,7 @@ import { classic } from "../../game/systems/Arena/ArenaPresets"
 import { ModeSelection } from "./ModeSelection"
 import { ArenaSelection } from "./ArenaSelection"
 import { PwaMenu } from '../Pwa/PwaMenu'
+import { CreditsDialog } from './Credits/CreditsDialog'
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
 
@@ -177,6 +178,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                                 Continuar
                             </Button>
                             <RecordHistory buttonLabel="Histórico" buttonVariant="text" disabled={props.isLoading} />
+                            <CreditsDialog disabled={props.isLoading} />
                             <PwaMenu />
                         </Stack>
                         </>}

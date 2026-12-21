@@ -84,7 +84,7 @@ for (const [key, pose] of Object.entries(base)) {
     }
 }
 
-// One sweep from the chest, one overhead. Double the LPC clock to fit recovery after release.
+// One sweep from the chest, one overhead. Double the standard clock to fit recovery after release.
 function attack(action: "attacking1" | "attacking2"): ClipDef {
     const high = action === "attacking2"
     base.gather = gesture(16, -42, 4, 0.6)

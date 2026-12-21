@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of the skeleton family, sampled from skeleton.png: cream bone with white highlights,
+  <!-- Shared paint of the skeleton family: cream bone with white highlights,
        rosy-beige mid tones, violet-grey shading and dark hollows. Light from the upper left. -->
   <radialGradient id="sk-skull" cx="35%" cy="28%" r="80%">
     <stop offset="0" stop-color="#ffffff" />

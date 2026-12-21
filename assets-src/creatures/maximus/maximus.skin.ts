@@ -1,17 +1,16 @@
 /**
- * Maximus skin, rig and clips (GRI-48): the shield-bearer tank, the first character that replaces a
- * legacy LPC sheet. Keeps the identity of maximus.png (grey plate armour, closed round helm with a
- * visor slit, ivory kite shield, short steel sword, white slash arc) on a broad, planted build.
+ * Maximus skin, rig and clips (GRI-48): the shield-bearer tank. Identity: grey plate armour, closed
+ * round helm with a visor slit, ivory kite shield, short steel sword, white slash arc, on a broad,
+ * planted build.
  *
- * The screen-left arm (`L`, the near arm in profile) carries the shield, as in the legacy sheet's
- * down and left rows; the sword is a `weapon` bone in the other hand. The shield is bound to the
+ * The screen-left arm (`L`, the near arm in profile) carries the shield; the sword is a `weapon` bone in the other hand. The shield is bound to the
  * hand, so poses turn the hand back to keep it upright while the arm moves.
  *
  * Movement contrast with Iago: a heavy, steady walk with the shield held in front, short stride and
  * little arm swing, and attacks that keep the shield up while the weight shifts behind the sword.
- * Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`): its thrust lands halfway and its
- * slash later than the SVG creatures' second attack. The legacy idle row (no shield, bare arms) is a
- * defect of the sheet; the atlas idle keeps shield and sword like every other action (owner decision).
+ * Timing follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in
+ * scripts/creature-rig/reference.ts): its thrust lands halfway and its slash later than the SVG
+ * creatures' second attack. The idle keeps shield and sword like every other action (owner decision).
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -186,7 +185,7 @@ const poses: Record<string, Pose> = {
     }),
 
     // Second strike: the sword rises over the shoulder, then cuts down across the body in the
-    // white arc of the legacy sheet, the shield still held in front.
+    // white arc, the shield still held in front.
     atk2_ready: restingGuard,
     atk2_raise: knight({
         bones: { pelvis: { y: 0.4 } },
@@ -270,8 +269,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = bulwa
 export const MAXIMUS_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of maximus.png (LPC): the thrust lands halfway, the slash at two
- * thirds. LPC sheets have no casting row, so Raise Shield keeps the standard loop.
+ * Loop lengths and impact fractions: the thrust lands halfway, the slash at two thirds. Raise Shield
+ * keeps the standard loop.
  */
 export const MAXIMUS_CLIPS: readonly ClipDef[] = [
     {

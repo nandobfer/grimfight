@@ -30,7 +30,7 @@ import { HolyHit } from "../fx/HolyHit"
 import { GoldCoinFx } from "../fx/GoldExplosion"
 import { Shopkeeper } from "../systems/Shopkeeper"
 import { EnemyTeam } from "../creature/monsters/EnemyTeam"
-import { GameRecord } from "../systems/GameRecord"
+import { GameRecord, recordCharacter } from "../systems/GameRecord"
 import { GameRecordTraits } from "../systems/GameRecordTraits"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { itemKey, saveItem, type SavedItem } from "../systems/Items/SavedItem"
@@ -1211,6 +1211,10 @@ export class Game extends Scene {
 
         const progress = this.getProgress()
         this.currentRecord = this.getCurrentRecord(progress)
+        // the names the player saw are recorded with the run; older records keep the keys they were saved with
+        this.currentRecord.comp = this.currentRecord.comp.map((character) =>
+            recordCharacter(character, (key) => (ItemRegistry.has(key) ? ItemRegistry.describe(key).name : key)),
+        )
         this.currentRecord.finishedAt = Date.now()
         this.currentRecord.traits = GameRecordTraits.fromComposition(this.currentRecord.comp.map(character => character.name), this.currentRecord.comp)
         this.currentRecord.runId = this.runProgression.runId

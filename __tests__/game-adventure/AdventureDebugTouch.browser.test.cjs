@@ -4,7 +4,7 @@ const { party, wait, click } = require("./economyBrowser.cjs")
 process.env.EXPEDITION_PREVIEW = "1"
 
 test("toque em tela baixa, teclado, pausa real e expiração independente dos NPCs", async (t) => {
-    const [p] = await party(t, "toque", false, "Megumin")
+    const [p] = await party(t, "toque", false, "Megamin")
     const opener = require('./inventoryCanvas.cjs').zone(p,'debug')
     const checkpoint = () => p.evaluate(() => {
         const save=JSON.parse(localStorage.getItem('grimfight:adventure:expedition:preview:expedition'))

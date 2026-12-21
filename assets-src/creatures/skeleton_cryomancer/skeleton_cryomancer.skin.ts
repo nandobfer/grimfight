@@ -49,7 +49,7 @@ for (const [key, pose] of Object.entries(poses)) {
 }
 
 // Draw the cold into one palm, or open both arms like the original spellcast. On the last
-// tick the torso carries through the release: there is no extra recovery tick in the LPC row.
+// tick the torso carries through the release: there is no extra recovery tick in the row.
 function gesture(both: boolean, lift: number, elbow: number, lean: number, glow: number, release = false): Pose {
     const arms = frontArms(lift, elbow)
     const straight = {

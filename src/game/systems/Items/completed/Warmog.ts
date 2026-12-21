@@ -6,7 +6,7 @@ import type { ItemMetadata } from "../ItemMetadata"
 export class Warmog extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "warmog",
-        name: "Warmog's Armor",
+        name: "Warlord's Armor",
         descriptionLines: ["+45% max health"],
     }
 

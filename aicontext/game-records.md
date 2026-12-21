@@ -7,6 +7,8 @@ O histórico preserva a variante de Sinergizer na lista de itens e exibe seu tra
 ### GameRecord
 `GameRecord` é o DTO de recorde local da run. Ele guarda data de término, floor alcançado, composição salva por `CharacterDto` e augments escolhidos.
 
+Cada personagem da composição (`GameRecordCharacter`) guarda também `displayName`, o nome que o jogador via quando a run foi registrada (`Game.saveRecord`, só no registro final; o DTO do tabuleiro e o progresso não mudam). Lista e rankings mostram `recordedCharacterName` (`displayName` ou a chave gravada). Registros antigos, sem o campo, continuam mostrando a chave com que foram salvos: nomes nunca são reescritos retroativamente, então a mesma chave pode aparecer como duas entradas no ranking (antes e depois de uma troca de nome). O retrato continua vindo da chave. Do mesmo jeito, cada personagem guarda `itemNames`, os nomes dos itens na época, na ordem de `items` (`recordCharacter` monta as duas listas). O tooltip mostra `recordedItemName`: o nome gravado ou, em registros antigos sem o campo, a chave gravada. A normalização mantém ou descarta cada item junto com o nome da mesma posição; um item mantido sem nome em texto (lista mais curta ou entrada inválida) mostra só a própria chave, e os demais continuam com o nome gravado.
+
 Records são persistidos localmente pela cena e usados para exibir histórico de runs sem backend, autenticação ou storage remoto.
 
 ### Historical Traits

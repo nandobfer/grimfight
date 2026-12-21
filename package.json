@@ -1,19 +1,18 @@
 {
-    "name": "template-react-ts",
-    "description": "A Phaser 3 TypeScript project template that demonstrates React communication and uses Vite for bundling.",
+    "name": "grimfight",
+    "description": "Grim Fight: a roguelite auto battler with infinite floors, squad building, combinable items, augments and traits.",
     "version": "1.89.3",
     "packageManager": "pnpm@11.5.0",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/phaserjs/template-react-ts.git"
+        "url": "git+https://github.com/nandobfer/grimfight.git"
     },
-    "author": "Phaser Studio <support@phaser.io> (https://phaser.io/)",
-    "license": "MIT",
-    "licenseUrl": "http://www.opensource.org/licenses/mit-license.php",
+    "author": "Fernando Burgos (https://nandoburgos.dev)",
+    "license": "AGPL-3.0-only",
     "bugs": {
-        "url": "https://github.com/phaserjs/template-react-ts/issues"
+        "url": "https://github.com/nandobfer/grimfight/issues"
     },
-    "homepage": "https://github.com/phaserjs/template-react-ts#readme",
+    "homepage": "https://github.com/nandobfer/grimfight#readme",
     "keywords": [
         "phaser",
         "phaser3",

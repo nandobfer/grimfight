@@ -2,7 +2,7 @@ const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 process.env.EXPEDITION_PREVIEW = "1"
-for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
+for (const hero of ["Maximus", "Laherce", "Megamin", "Coop"])
     test(hero, async (t) => {
         const coop = hero === "Coop"
         const [p, q] = await party(t, hero, coop, coop ? "Maximus" : hero)
@@ -51,7 +51,7 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
                 s.events.on('preupdate',pilot)
                 s.events.once('shutdown',()=>s.events.off('preupdate',pilot))
             })
-            if (hero === "Megumin" && process.env.LIGHT_EVIDENCE) {
+            if (hero === "Megamin" && process.env.LIGHT_EVIDENCE) {
                 await p.evaluate(() => {
                     window.captures = {}
                     const previous = new WeakMap()
@@ -96,7 +96,7 @@ for (const hero of ["Maximus", "Laherce", "Megumin", "Coop"])
                 }
                 await p.waitForTimeout(250)
             }
-            if (hero === "Megumin" && process.env.LIGHT_EVIDENCE) {
+            if (hero === "Megamin" && process.env.LIGHT_EVIDENCE) {
                 const captures = await p.evaluate(() => captures)
                 const fs = require("node:fs"),
                     dir = process.env.LIGHT_EVIDENCE

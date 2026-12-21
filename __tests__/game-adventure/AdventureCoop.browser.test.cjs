@@ -59,7 +59,7 @@ test("independent party, authoritative movement, recovery, death and restart", {
     if (!reverse) {
         const c = await open(hash)
         await wait(c, () => document.body.innerText.includes("J3"))
-        await click(c, /Megumin/i)
+        await click(c, /Megamin/i)
         await click(c, /Estou pronto/i)
         players.push(c)
         const fourth = await open(hash)

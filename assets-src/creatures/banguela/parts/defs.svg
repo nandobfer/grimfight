@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Banguela (identity of the LPC sheet: blue-black scales with teal markings, black bat wings, amber eyes, grey fangs). Light from the upper left. -->
+  <!-- Shared paint of Banguela (identity: blue-black scales with teal markings, black bat wings, amber eyes, grey fangs). Light from the upper left. -->
   <radialGradient id="bg-scale" cx="35%" cy="28%" r="85%">
     <stop offset="0" stop-color="#2a4656" />
     <stop offset="0.5" stop-color="#1b2c36" />
@@ -43,7 +43,7 @@
     <stop offset="1" stop-color="#ea580c" stop-opacity="0" />
   </radialGradient>
 
-  <!-- Teal scale marking (the stripes of the LPC sheet), centered on its origin. -->
+  <!-- Teal scale marking (the stripes), centered on its origin. -->
   <g id="bg-mark"><path d="M-1.2 -1.4 Q0.4 -0.2 0 1.4" fill="none" stroke="#265c78" stroke-width="0.7" stroke-linecap="round" /></g>
   <g id="bg-ember">
     <path d="M0 -2.6 Q1.6 -0.6 1.1 0.8 Q0.6 2 0 2 Q-0.6 2 -1.1 0.8 Q-1.6 -0.6 0 -2.6 Z" fill="#f97316" />

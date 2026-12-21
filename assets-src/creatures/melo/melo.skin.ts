@@ -1,6 +1,6 @@
 /**
- * Melo skin, rig and clips (GRI-67): an unarmed monk healer on a stocky humanoid rig. Keeps the
- * identity of melo.png: a big bald head with a short blond fringe around the back, blue eyes, a
+ * Melo skin, rig and clips (GRI-67): an unarmed monk healer on a stocky humanoid rig.
+ * Identity: a big bald head with a short blond fringe around the back, blue eyes, a
  * charcoal-plum cassock with a shoulder mantle and two rows of gold buttons, bare shins and dark
  * sandals with cream straps. His magic is holy light (gold and white). Art lives in ./parts/*.svg.
  *
@@ -9,7 +9,7 @@
  *
  * Timing (RIG_TIMING.spellcaster, as Megumin): both attacks land where the class's one
  * spellcast attack lands (late in the animation), casting keeps the shoot-row loop, idle and walking
- * keep the LPC rows. Legs stay planted in every attack and in the prayer (no support-leg change).
+ * keep the standard loops. Legs stay planted in every attack and in the prayer (no support-leg change).
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { DEFAULT_WALK_STYLE, frontArms, idlePose, layerPoses, loopPulse, plantFeet, sideArms, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -127,7 +127,7 @@ const poses: Record<string, Pose> = {
     idle_0: IDLE_REST,
     idle_1: idlePose(0.8, 0, HOLD_ARMS),
 
-    // First strike (blessing, the legacy spellcast): he folds his hands at the chest, opens his arms
+    // First strike (blessing, the spellcast): he folds his hands at the chest, opens his arms
     // and lifts them as the light gathers above his head; it flashes at the top of the raise.
     atk1_ready: layerPoses(IDLE_REST, { effects: { glow: 0.3 } }),
     atk1_fold: {
@@ -168,7 +168,7 @@ const poses: Record<string, Pose> = {
         effects: { glow: 0.6, aura: 0.3, burst: 0.4 },
     },
 
-    // Second strike (the legacy shoot row): one palm draws back to the chest gathering light, then
+    // Second strike (the shoot row): one palm draws back to the chest gathering light, then
     // thrusts at the target and the light flashes from it; the other hand stays at prayer.
     atk2_ready: layerPoses(IDLE_REST, { effects: { glow: 0.3 } }),
     atk2_draw: {
@@ -228,7 +228,7 @@ const poses: Record<string, Pose> = {
     },
 }
 
-/** LPC walk row: 9 frames. */
+/** Walk loop: 9 frames. */
 const WALK_FRAMES = 9
 /** Number of unique poses in the prayer loop. */
 const PRAYER_FRAMES = 7

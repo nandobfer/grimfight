@@ -4,6 +4,7 @@ import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
+import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 import { AdventureCombatEvents, type Shot } from "./AdventureCombatEvents"
 import type { AdventureSession } from "./AdventureSession"
 import type { AdventureCommand, Point, Pilot, Rect } from "../AdventureTypes"
@@ -132,7 +133,7 @@ export class AdventureReplication {
                 this.labels.set(
                     p,
                     game.add
-                        .text(0, 0, `J${session.lobby.find(p.encounter.playerId)?.slot} · ${p.unit.name}`, {
+                        .text(0, 0, `J${session.lobby.find(p.encounter.playerId)?.slot} · ${characterDisplayName(p.unit.name)}`, {
                             font: "bold 10px sans-serif",
                             color: "#99f7ff",
                             stroke: "#120d18",

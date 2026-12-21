@@ -4,7 +4,7 @@ const { party, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
 test("barra renderizada, evolução na ficha e checkpoint após falha", async (t) => {
-    const [p] = await party(t, process.env.WEBGL ? "desktop-xp" : "touch-xp", false, "Megumin")
+    const [p] = await party(t, process.env.WEBGL ? "desktop-xp" : "touch-xp", false, "Megamin")
     const select = (name) => (process.env.WEBGL ? zone(p, name).click() : zone(p, name).tap())
     const read = () => p.evaluate(() => s.adventureHud.panel.texts.filter((t) => t.visible).map((t) => t.text))
     await p.evaluate(() => {

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shadow and Grok's pose effects. The slash arc (the pale sweep of grok.png) sits on the fxHand joint of each view; the chop spark on the head of the right hatchet; the rage glow of the casting loop around the body (fxAura). -->
+  <!-- Shadow and Grok's pose effects. The slash arc (a pale sweep) sits on the fxHand joint of each view; the chop spark on the head of the right hatchet; the rage glow of the casting loop around the body (fxAura). -->
   <g id="gk-shadow"><ellipse cx="32" cy="56" rx="12.5" ry="3.6" fill="#000000" opacity="0.34" /></g>
 
   <g id="gk-slash-arc">
@@ -21,7 +21,7 @@
   <g id="s-shadow"><use href="#gk-shadow" /></g>
 
   <g id="f-slash"><use href="#gk-slash-arc" transform="translate(32 45)" /></g>
-  <!-- Seen from behind: the sweep beside the head on the knife side, where the up row of grok.png draws it. -->
+  <!-- Seen from behind: the sweep beside the head on the knife side. -->
   <g id="b-slash"><use href="#gk-slash-arc" transform="translate(47 17) rotate(-62) scale(0.8)" /></g>
   <g id="s-slash"><use href="#gk-slash-arc" transform="translate(18 35) rotate(90) scale(0.85)" /></g>
 

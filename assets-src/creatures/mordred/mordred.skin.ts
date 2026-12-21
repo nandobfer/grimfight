@@ -1,14 +1,14 @@
 /**
  * Mordred skin, rig and clips (GRI-47): an agile hooded assassin on the humanoid rig with a `weapon`
- * bone (a short dagger) in the near hand. Keeps the identity of mordred.png (deep black hood framing
+ * bone (a short dagger) in the near hand. Identity: a deep black hood framing
  * a pale face with blue eyes, charcoal tunic and cloak, brown leather belt and cross strap with a
- * bronze clasp, dark gloves and boots, steel dagger, white slash arc) with the rig's contour and 3/4
+ * bronze clasp, dark gloves and boots, steel dagger, white slash arc, with the rig's contour and 3/4
  * perspective. Art lives in ./parts/*.svg.
  *
  * Movement contrast with Iago: a light, low walk with a quick stride and little bounce, and short
- * dagger strikes built on a crouched weight shift. Timing follows the LPC sheet it replaces
- * (`LPC_TIMING_REFERENCE`): the first attack is the stab row and lands halfway, the second is the
- * slash row and lands at two thirds. LPC sheets have no casting row, so the gathering shade keeps
+ * dagger strikes built on a crouched weight shift. Timing follows the shared rig timing
+ * (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts): the first attack is the stab
+ * and lands halfway, the second is the slash and lands at two thirds. The gathering shade keeps
  * the standard loop (Shadow Step is instant and never plays it in game).
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
@@ -120,7 +120,7 @@ const poses: Record<string, Pose> = {
     idle_0: idlePose(0, 0, guard.views),
     idle_1: idlePose(0.6, 0, guard.views),
 
-    // First strike (the LPC stab row): the dagger drawn back along the hip, the body coils, then a lunging stab.
+    // First strike (the stab): the dagger drawn back along the hip, the body coils, then a lunging stab.
     atk1_ready: guard,
     atk1_draw: {
         bones: { pelvis: { y: 0.4 } },
@@ -197,7 +197,7 @@ const poses: Record<string, Pose> = {
         },
     },
 
-    // Second strike (the LPC slash row): weight back and the dagger raised high, then a wide cut drives across.
+    // Second strike (the slash): weight back and the dagger raised high, then a wide cut drives across.
     atk2_ready: guard,
     atk2_raise: {
         bones: { pelvis: { y: 0.6 } },
@@ -301,9 +301,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = gathe
 export const MORDRED_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of mordred.png (LPC): the stab lands halfway, the slash at two
- * thirds, both after at least two ticks of anticipation. LPC sheets have no casting row, so the
- * gathering shade keeps the standard loop.
+ * Loop lengths and impact fractions: the stab lands halfway, the slash at two thirds, both after at
+ * least two ticks of anticipation. The gathering shade keeps the standard loop.
  */
 const MORDRED_CLIPS: readonly ClipDef[] = [
     {
