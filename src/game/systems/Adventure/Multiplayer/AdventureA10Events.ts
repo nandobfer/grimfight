@@ -5,6 +5,8 @@ import { SilviaChainsFx } from "../../../fx/SilviaChainsFx"
 import type { Dranho } from "../../../creature/classes/Dranho"
 import type { Silvia } from "../../../creature/classes/Silvia"
 import type { Point } from "../AdventureTypes"
+import type { Chichi } from "../../../creature/classes/Chichi"
+import { RenewingMistChannel } from "../../../fx/RenewingMistChannel"
 
 type Minion = {
     id: string
@@ -21,6 +23,7 @@ type Minion = {
     hp: number
     max: number
     mana: number
+    mist?: number | string
 }
 type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
@@ -31,6 +34,7 @@ type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[] }
 export class AdventureA10Events {
     readonly minions = new Map<string, { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle }>()
     private beams = new Map<number, { fx: DranhoArcaneChannelFx; sources: Creature[] }>()
+    private mists = new Map<string, RenewingMistChannel>()
     private chains = new Map<string, { fx: SilviaChainsFx; strands: Strand[] }>()
     constructor(
         private game: Game,
@@ -42,7 +46,9 @@ export class AdventureA10Events {
             chains: Chain[] = []
         for (const u of this.game.playerTeam.minions.getChildren(false, true)) {
             if (!u.master || !u.visible) continue
+            const mist = u.name === "chichi" ? (u as Chichi).soothingMist?.target as Creature | undefined : undefined
             minions.push({
+                mist: mist?.master ? mist.id : mist && this.actors.indexOf(mist),
                 id: u.id,
                 name: u.name,
                 owner: this.actors.indexOf(u.master),
@@ -106,6 +112,26 @@ export class AdventureA10Events {
                 m.bar.destroy()
                 this.minions.delete(id)
             }
+        // A clone may heal another summon later in the same snapshot.
+        for (const [id, beam] of this.mists) if (!live.has(id)) {
+            beam.destroy()
+            this.mists.delete(id)
+        }
+        for (const [id, { unit, sprite }] of this.minions) {
+            if (unit.name !== "chichi") continue
+            const ref = unit.mist
+            const target = typeof ref === "string" ? this.minions.get(ref)?.sprite :
+                typeof ref === "number" && Number.isInteger(ref) ? this.actors[ref] : undefined
+            const old = this.mists.get(id)
+            if (old?.active && target?.active && old.target === target) continue
+            old?.destroy()
+            this.mists.delete(id)
+            if (target?.active && target !== sprite) {
+                const beam = new RenewingMistChannel(target, sprite)
+                this.game.perRoundFx.add(beam)
+                this.mists.set(id, beam)
+            }
+        }
         for (const [owner, b] of this.beams)
             if (!state.beams.some((v) => v?.owner === owner && this.actors[v.target] === b.fx.target)) {
                 b.fx.destroy()

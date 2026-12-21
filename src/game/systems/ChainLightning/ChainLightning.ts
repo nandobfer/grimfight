@@ -44,7 +44,10 @@ export class ChainLightning {
             target.takeDamage(value, caster, "lightning", crit, true, config.source)
         }
         if (scene.state !== "fighting" || !contacts.length) return
-        if (follow) new ChainLightningFx(scene, start, contacts, { follow })
+        if (follow) {
+            new ChainLightningFx(scene, start, contacts, { follow })
+            if (caster.control) scene.events.emit("adventure-lightning", follow, [start, ...contacts])
+        }
         else new ChainLightningFx(scene, start, contacts)
     }
 }

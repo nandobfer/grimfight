@@ -67,6 +67,8 @@ const bearAbilitySource = "Regeneração Frenética"
 const HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER = 0.75
 const HELYNA_BEAR_ARMOR = 10
 
+type BearSweep = { bounds: FandralFlameSlashBounds; facing: Direction; remaining: number; impacted: boolean }
+
 export class Helyna extends Character {
     static override readonly profile: CreatureProfileOverrides = {
         baseAttackSpeed: 1,
@@ -388,12 +390,10 @@ ${human}`
         this.target = target
         this.updateFacingDirection()
         if(this.control){
-            const cells=getFandralFlameSlashCells({col:1,row:1},this.facing,3,3)
             const horizontal=this.facing==='up'||this.facing==='down'
             const w=tile*(horizontal?3:1)/2,h=tile*(horizontal?1:3)/2
             const bounds=expandFandralFlameSlashBounds({minX:target.x-w,maxX:target.x+w,minY:target.y-h,maxY:target.y+h})
-            const hit=expandFandralFlameSlashBoundsForVisualSweep(bounds,this.facing,tile,tile)
-            return this.drawBearCleave(cells,bounds,this.facing,()=>this.hitBearCleave(hit,target))
+            return this.resumeCleave({ bounds, facing: this.facing, remaining: FANDRAL_FLAME_SLASH_DURATION_MS, impacted: false }, target)
         }
         const targetCell = this.scene.grid.worldToCell(target.x, target.y)
         if (!targetCell) return
@@ -403,7 +403,7 @@ ${human}`
 
         const bounds = this.scaleCleaveBounds(this.getCleaveBounds(cells), HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER)
         const hitBounds = expandFandralFlameSlashBoundsForVisualSweep(bounds, this.facing, this.scene.grid.cellW, this.scene.grid.cellH)
-        this.drawBearCleave(cells, bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
+        this.drawBearCleave(bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
     }
 
     private scaleCleaveBounds(bounds: FandralFlameSlashBounds, multiplier: number): FandralFlameSlashBounds {
@@ -467,22 +467,41 @@ ${human}`
         })
     }
 
-    private drawBearCleave(cells: FandralGridCell[], bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void) {
-        if (cells.length === 0) {
-            onImpact()
-            return
-        }
+    private readonly cleaves = new Map<BearSweep, Creature | undefined>()
+
+    pendingCleaves(ids: Map<Creature, string>) {
+        return Array.from(this.cleaves, ([state, target]) => ({ ...state, target: target && ids.get(target) }))
+    }
+
+    resumeCleave(state: BearSweep, target?: Creature) {
+        const { bounds, facing } = state
+        const hit = expandFandralFlameSlashBoundsForVisualSweep(bounds, facing, tile, tile)
+        this.cleaves.set(state, target)
+        this.drawBearCleave(bounds, facing, () => this.hitBearCleave(hit, target), state)
+    }
+
+    private drawBearCleave(bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void, state?: BearSweep) {
 
         const fx = new BearCleaveFx(this.scene, bounds, facing, this.depth + 8)
         const graphic = fx.sprite
 
         let cleaned = false
-        let impacted = false
+        let impacted = state?.impacted ?? false
+        const remaining = state?.remaining ?? FANDRAL_FLAME_SLASH_DURATION_MS
+        const sample = (timeLeft: number) => Math.cos(Math.PI * timeLeft / (2 * FANDRAL_FLAME_SLASH_DURATION_MS)) ** 2
+        if (state) fx.sample(sample(remaining))
+        const impact = () => {
+            if (impacted) return
+            impacted = true
+            if (state) state.impacted = true
+            onImpact()
+        }
         let tween: Phaser.Tweens.Tween | undefined
 
         const cleanup = (destroyGraphic = true) => {
             if (cleaned) return
             cleaned = true
+            if (state) this.cleaves.delete(state)
 
             this.scene.events.off("gamestate", stopSlash)
             this.scene.events.off("shutdown", stopSlash)
@@ -510,21 +529,20 @@ ${human}`
         tween = this.scene.tweens.addCounter({
             from: 0,
             to: 1,
-            duration: FANDRAL_FLAME_SLASH_DURATION_MS,
-            ease: "Sine.easeInOut",
+            duration: Math.max(1, remaining),
+            ease: state ? "Linear" : "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
-                const progress = activeTween.getValue() as number
                 if (cleaned) return
+                const fraction = activeTween.getValue() as number
+                if (state) state.remaining = remaining * (1 - fraction)
+                const progress = state ? sample(state.remaining) : fraction
                 fx.sample(progress)
 
-                if (!impacted && progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) {
-                    impacted = true
-                    onImpact()
-                }
+                if (progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) impact()
             },
             onComplete: () => {
                 if (cleaned) return
-                if (!impacted) onImpact()
+                impact()
                 cleanup()
             },
             onStop: () => cleanup(),

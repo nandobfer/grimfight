@@ -1,6 +1,7 @@
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
 import type { Helyna } from "../../../creature/classes/Helyna"
+import { FANDRAL_FLAME_SLASH_DURATION_MS } from "../../../creature/classes/FandralFlameSlash"
 import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
 import type { AdventureEnemy } from "../AdventureEnemy"
 import type { AdventureCombatState } from "../AdventureCombatState"
@@ -259,6 +260,15 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
         const { gas, storm, heals } = a.actions
+        if (a.actions.cleaves !== undefined) {
+            requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
+            for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
+                requireValid((target === undefined || validIds.has(target)) && ["up", "down", "left", "right"].includes(facing) &&
+                    typeof impacted === "boolean" && Number.isFinite(remaining) && remaining >= 0 && remaining <= FANDRAL_FLAME_SLASH_DURATION_MS &&
+                    !!bounds && [bounds.minX, bounds.minY, bounds.maxX, bounds.maxY].every(Number.isFinite) &&
+                    bounds.minX < bounds.maxX && bounds.minY < bounds.maxY)
+            }
+        }
         const crossing = a.actions.companion?.crossing
         if (crossing) requireValid(a.name === "saulo" && inside(crossing.end) && typeof crossing.fleeing === "boolean")
         if (a.actions.orbs)

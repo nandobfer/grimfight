@@ -12,6 +12,11 @@ import {
 } from "../../src/game/creature/classes/AntonioAnts"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { CombatClock } from "../../src/game/systems/CombatClock"
+import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { tile, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import type { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 
 vi.mock("phaser", async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
@@ -93,6 +98,41 @@ it("restores eggs and an already hatched swarm without a second bite or heal", (
     expect(heal).not.toHaveBeenCalled()
     expect(bite).not.toHaveBeenCalled()
     expect(next.parts("hatch")).toHaveLength(0)
+})
+
+it("routes the swarm around a corner, skips distant pulses and expires on schedule", () => {
+    Object.assign(Phaser.Math.Angle, { RotateTo: (_: number, angle: number) => angle })
+    const { a, z, scene, parts } = setup()
+    const wall = { x: tile * 2, y: 0, width: tile, height: tile * 3 }
+    const geo = {
+        map: { width: 5, cells: Uint8Array.from("0000001010010100111000000", Number) },
+        floor: { width: 5 * tile, height: 5 * tile }, revision: 0, nearby: () => [wall],
+    } as unknown as DungeonGeometry
+    Object.assign(scene, { nav: new DungeonNavigation(geo) })
+    a.control = new AdventureController(a, new AdventureEncounter("a", "b"), geo)
+    const start = world({ x: 1, y: 1 })
+    z.setPosition(start.x, start.y)
+    a.resumeBroodState({ eggs: [], ants: [{ ...start, target: "z", angle: 0, elapsed: 0, tick: 0 }] }, new Map([["z", z]]))
+    const end = world({ x: 3, y: 1 })
+    z.setPosition(end.x, end.y)
+    expect(a.control.clearLine(start, z)).toBe(false)
+    const damage = vi.spyOn(z, "takeDamage")
+    let from = start, turned = false
+    const ids = new Map([[z, "z"]])
+    for (let ms = 0; ms < duration; ms += 10) {
+        a["updateAnts"](10)
+        if (ms + 10 >= duration) break
+        const [ant] = a.brood(ids).ants
+        expect(ant).toBeDefined()
+        expect(a.control.clearLine(from, ant)).toBe(true)
+        if (ant.y > wall.height) turned = true
+        if (ms + 10 <= period) expect(damage).not.toHaveBeenCalled()
+        from = ant
+    }
+    expect(turned).toBe(true)
+    expect(damage.mock.calls.some(call => call[1] === a && call[2] === "poison")).toBe(true)
+    expect(a.brood(ids).ants).toEqual([])
+    expect(parts("antling").some(sprite => sprite.active)).toBe(false)
 })
 
 it("casts twice on regeneration, spending mana before each independent rupture", () => {

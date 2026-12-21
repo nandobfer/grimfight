@@ -2,6 +2,12 @@
 
 Abra `/?preview=a10` no servidor de desenvolvimento, escolha **Jogar → Aventura** e entre na Dark Dungeon média. Em **Prévia · Grupo**, adicione os companheiros, aproxime o grupo do combate, aplique ferimentos e complete os recursos. Aponte para o inimigo. Use **C** fora do confronto para alternar as posturas. A [matriz de ataques, funções, traits e equipamentos](../../../aicontext/game-adventure-heroes-a10.md) complementa os registros abaixo.
 
+## Revisão 1
+
+- `AdventureA10Channels.browser.test.cjs`, seed 182, dois Chromium: a rolagem 95 de Rodolfo causou perda de 147,64 de vida no alvo principal e liberou a conjuração. Um traçado foi observado em cada tela. Ambas exibiram o canal de `summon:1` para o ator 20 e descartaram o feixe, a origem e o receptor ao final.
+- `KITS=saulo` em `AdventureA10Solo.browser.test.cjs`, seed 42: [travessia](a10-gas.webm) e [captura](saulo.png). Saulo atravessou o alvo com movimento pelo teclado. O teste observou a nuvem no percurso, o efeito periódico e 464,50 de dano de Poison Gas. O segundo alvo no raio, separado por uma divisória de teste na consulta de linha de visão, perdeu zero de vida. A divisória é lógica e não aparece no vídeo.
+- `AdventureA10Cleave.test.ts`: checkpoint imediatamente antes e depois do impacto, restauração do tempo e um único acerto por execução. `AntonioCombatFlow.test.ts`: percurso em U, pulso sem contato descartado, reencontro e remoção no fim da duração.
+
 ## Gravações do Chromium
 
 - [Solo, seed 42](a10-solo.webm): 12 heróis e quatro posturas adicionais. O roteiro troca o herói e arma uma luta por cenário. Mede conjurações, dano, cura, escudo e invocações. Para Dranho exige dano do canal. Saulo recebe a cura de Toxic Overdrive; o alvo parado não sofreu dano do gás na amostra solo.
@@ -18,7 +24,7 @@ Abra `/?preview=a10` no servidor de desenvolvimento, escolha **Jogar → Aventur
 | [Melisandre](melisandre.png) | Conjuração e ataque | [J1](grupo-zairon-0.png) / [J2](grupo-zairon-1.png) |
 | [Dranho](dranho.png) | Dano contínuo | [J1](grupo-helyna-0.png) / [J2](grupo-helyna-1.png) |
 | [Silvia](silvia.png) | Correntes e dano | [J1](grupo-helyna-0.png) / [J2](grupo-helyna-1.png) |
-| [Saulo](saulo.png) | Cura durante a aceleração | [J1](grupo-helyna-0.png) / [J2](grupo-helyna-1.png) |
+| [Saulo](saulo.png) | Cura durante a aceleração e [dano das nuvens](a10-gas.webm) | [J1](grupo-helyna-0.png) / [J2](grupo-helyna-1.png) |
 | [Antonio](antonio.png) | Mordida, cura e enxame | [J1](grupo-antonio-0.png) / [J2](grupo-antonio-1.png) |
 | [Rodolfo](rodolfo.png) | Magia e dano | [J1](grupo-antonio-0.png) / [J2](grupo-antonio-1.png) |
 | [Sorita](sorita.png) | Dado e dano | [J1](grupo-antonio-0.png) / [J2](grupo-antonio-1.png) |

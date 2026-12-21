@@ -2,6 +2,8 @@ import { Game } from "../../scenes/Game"
 import { AntonioInfestationFx } from "../../fx/AntonioInfestationFx"
 import { AntonioAntlingFx } from "../../fx/AntonioAntlingFx"
 import { Lifetime } from "../../tools/Lifetime"
+import { DungeonNavigation } from "../../systems/Adventure/Dungeon/DungeonNavigation"
+import type { Point } from "../../systems/Adventure/AdventureTypes"
 import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -26,6 +28,7 @@ interface EggState {
 
 const antSpeed = 260
 const antTurnLerp = 0.2
+const antBody = { left: 1, right: 1, top: 1, bottom: 1 }
 
 class AntonioAntling {
     readonly visual: AntonioAntlingFx
@@ -35,6 +38,9 @@ class AntonioAntling {
     private elapsed = 0
     private tickElapsed = 0
     private cleaned = false
+    private route?: ReturnType<DungeonNavigation["route"]>
+    private goal = -1
+    private readonly nav?: DungeonNavigation
 
     constructor(
         private readonly scene: Game,
@@ -44,6 +50,7 @@ class AntonioAntling {
         y: number,
         index: number
     ) {
+        if (owner.control && "nav" in scene && scene.nav instanceof DungeonNavigation) this.nav = scene.nav
         this.x = x
         this.y = y
         this.angle = Phaser.Math.Angle.Between(x, y, target.x, target.y)
@@ -76,14 +83,19 @@ class AntonioAntling {
             return
         }
 
-        const targetAngle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
+        const from = { x: this.x, y: this.y }
+        const goal = this.waypoint(from)
+        const targetAngle = Phaser.Math.Angle.Between(this.x, this.y, goal.x, goal.y)
         this.angle = Phaser.Math.Angle.RotateTo(this.angle, targetAngle, antTurnLerp)
 
-        const distance = Phaser.Math.Distance.Between(this.x, this.y, this.target.x, this.target.y)
+        const distance = Phaser.Math.Distance.Between(this.x, this.y, goal.x, goal.y)
         const step = Math.min((antSpeed * delta) / 1000, distance)
-        if(this.owner.control?.clearLine({x:this.x,y:this.y},this.target)===false)return this.cleanup()
-        this.x += Math.cos(this.angle) * step
-        this.y += Math.sin(this.angle) * step
+        const direction = this.owner.control ? targetAngle : this.angle
+        const next = { x: this.x + Math.cos(direction) * step, y: this.y + Math.sin(direction) * step }
+        if (this.owner.control?.clearLine(from, next) !== false) {
+            this.x = next.x
+            this.y = next.y
+        }
 
         const { ticks, remainderMs } = consumePeriodicTicks(this.tickElapsed, delta, ANTONIO_ANT_TICK_RATE_MS)
         this.tickElapsed = remainderMs
@@ -95,6 +107,22 @@ class AntonioAntling {
         this.visual.update(this.x, this.y, this.angle)
     }
 
+    private waypoint(from: Point): Point {
+        const nav = this.nav
+        if (!nav || nav.clear(from, this.target, antBody)) {
+            this.route = undefined
+            return this.target
+        }
+        const cell = nav.cell(this.target)
+        if (!this.route || this.goal !== cell || this.route.revision !== nav.geo.revision) {
+            this.goal = cell
+            this.route = nav.route(from, this.target, antBody)
+        }
+        const path = this.route.path
+        while (path.length && Math.hypot(path[0].x - from.x, path[0].y - from.y) < 0.001) path.shift()
+        return path[0] ?? from
+    }
+
     cleanup(): void {
         if (this.cleaned) return
         this.cleaned = true
@@ -104,6 +132,8 @@ class AntonioAntling {
 
     private tick(): void {
         if (!this.target.active || !this.owner.active || this.scene.state !== "fighting") return
+        if (this.owner.control && (Math.hypot(this.x - this.target.x, this.y - this.target.y) > 1 ||
+            !this.owner.control.clearLine({ x: this.x, y: this.y }, this.target))) return
 
         const { value, crit } = this.owner.calculateDamage(calculateAntonioAntTickDamage(this.owner.attackDamage, this.owner.abilityPower))
         this.target.takeDamage(value, this.owner, "poison", crit, true, this.owner.abilityName)
@@ -260,7 +290,8 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         for (let index = 0; index < count; index++) {
             const x = this.x + Phaser.Math.FloatBetween(-10, 10)
             const y = this.y + Phaser.Math.FloatBetween(-6, 6)
-            this.antlings.push(new AntonioAntling(this.scene, this, target, x, y, index))
+            const start = this.control?.clearLine(this, { x, y }) === false ? this : { x, y }
+            this.antlings.push(new AntonioAntling(this.scene, this, target, start.x, start.y, index))
         }
     }
 

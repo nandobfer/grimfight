@@ -1,4 +1,3 @@
-import type { Creature } from "../creature/Creature"
 import type { Game } from "../scenes/Game"
 import { combatNow } from "../systems/CombatClock"
 import { graphicsProfileOf } from "../systems/Graphics/SceneGraphics"
@@ -19,11 +18,11 @@ export class RenewingMistChannel extends Phaser.GameObjects.Graphics {
     private readonly pulses: Phaser.GameObjects.Sprite[]
 
     constructor(
-        readonly target: Creature,
-        private readonly caster: Creature,
+        readonly target: Phaser.GameObjects.Sprite,
+        private readonly caster: Phaser.GameObjects.Sprite,
     ) {
         super(caster.scene)
-        const scene = caster.scene
+        const scene = this.scene
         scene.add.existing(this)
         this.source = this.part(chichiVisuals.source)
         this.receiver = this.part(chichiVisuals.receiver)

@@ -40,6 +40,7 @@ import { Dranho } from "../../../creature/classes/Dranho"
 import { FireEmpowerment } from "../../../objects/StatusEffect/FireEmpowerment"
 import { RodolfoNukeFx } from "../../../fx/RodolfoNukeFx"
 import { Jacrost } from "../../../creature/classes/Jacrost"
+import { Helyna } from "../../../creature/classes/Helyna"
 
 export type Flight = {
     owner: string
@@ -248,6 +249,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         heals,
         gas: u instanceof Saulo ? u.gasState() : undefined,
         storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
+        cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs: u instanceof Chichi && !u.master ? u.orbState() : undefined,
@@ -295,6 +297,8 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
     if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
+    if (u instanceof Helyna && u.active && !u.frozen)
+        for (const { target, ...state } of s.cleaves ?? []) u.resumeCleave(state, target ? units.get(target) : undefined)
     for (const h of s.heals ?? []) {
         const user = units.get(h.user)
         if (!user || !u.active) continue
