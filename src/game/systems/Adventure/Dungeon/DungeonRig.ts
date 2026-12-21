@@ -52,7 +52,7 @@ export class DungeonRig {
         const layers = [0, 1].map((i) => scene.textures.createCanvas(key + ":" + i, block, block)!)
         const normals = normalSource(scene, theme.id) ? layers.map(() => normalLayer(block)) : []
         const effects = []
-        const sanctuary=theme.id==='frozen-cathedral'||theme.id==='forgotten-forest'?theme:undefined
+        const sanctuary=theme.id==='frozen-cathedral'||theme.id==='forgotten-forest'||theme.id==='infernal-throne'||theme.id==='necropolis'?theme:undefined
         const chamber=map.room('chefe')
         for (let j = 0; j < 8; j++)
             for (let i = 0; i < 8; i++) {
@@ -90,6 +90,12 @@ export class DungeonRig {
                 }
                 if (stone) {
                     draw(stone)
+                    if (map.bridges.has(y*map.width+x)) {
+                        ctx.fillStyle = '#3a17155c'
+                        ctx.fillRect(i*tile,j*tile,tile,tile)
+                        ctx.strokeStyle = '#b97946'
+                        ctx.strokeRect(i*tile+3,j*tile+3,tile-6,tile-6)
+                    }
                     if (wear) draw("wear")
                     if (crack) draw(crack)
                     ctx.save()
@@ -106,17 +112,45 @@ export class DungeonRig {
                         ctx.rotate(Math.PI / 2)
                     }
                     ctx.restore()
+                    if (map.bridges.has(y*map.width+x)) {
+                        for (const [side,index] of [x+y*map.width-map.width,x+y*map.width+1,x+y*map.width+map.width,x+y*map.width-1].entries()) {
+                            if (!map.channels.has(index)) continue
+                            ctx.save()
+                            ctx.translate((i+.5)*tile,(j+.5)*tile)
+                            ctx.rotate(side*Math.PI/2)
+                            const glow = ctx.createLinearGradient(0,-tile/2,0,0)
+                            glow.addColorStop(0,'#ff631877')
+                            glow.addColorStop(1,'#ff4f0000')
+                            ctx.fillStyle=glow
+                            ctx.fillRect(-tile/2,-tile/2,tile,tile/2)
+                            ctx.restore()
+                        }
+                    }
                     if (role && role !== "sala") draw(role, this.atlas)
                     if (dust) effects.push(dust)
-                    if(sanctuary?.crownLight && x===chamber.x && y===chamber.y-4){
+                    if(sanctuary && 'crownLight' in sanctuary && sanctuary.crownLight && x===chamber.x && y===chamber.y-4){
                         effects.push({frame:sanctuary.crownLight,phase:map.art&15,x:(x-1)*tile,y:y*tile,w:3*tile,h:tile})
                     }
                 } else {
                     ctx.fillStyle = "#08070b"
                     ctx.fillRect(i * tile, j * tile, tile, tile)
-                    if (mask) {
+                    if (mask && map.channels.has(y*map.width+x)) {
+                        const horizontal = map.horizontalChannels.has(y*map.width+x)
+                        ctx.save()
+                        if (horizontal) {
+                            ctx.translate((i+j+1)*tile,(j-i)*tile)
+                            ctx.rotate(Math.PI/2)
+                        }
+                        draw('lava0')
+                        ctx.restore()
+                        effects.push({frame:'lava',wall:true,horizontal, phase:(map.art+x+y)&15,x:x*tile,y:y*tile,w:tile,h:tile})
+                    } else if (mask) {
                         draw("wall" + mask, this.atlas)
                         if(sanctuary){
+                            if(sanctuary.id==='necropolis' && mask===4 && (x+y)%3===1){
+                                draw('soulNiche')
+                                effects.push({frame:'souls',wall:true,phase:(map.art+x+y)&15,x:x*tile,y:y*tile,w:tile,h:tile})
+                            }
                             if(mask===15 && sanctuary.column)draw(sanctuary.column)
                             else if(mask===4 && (x+y)%3===0 && sanctuary.garland)draw(sanctuary.garland)
                             if(y===chamber.y-5 && x===chamber.x && sanctuary.crown)draw(sanctuary.crown)

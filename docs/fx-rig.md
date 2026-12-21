@@ -264,3 +264,8 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 ## Veneno: aplicação e contato
 
 `assets-src/fx/parts/poison.ts` reúne os gradientes e as fábricas de gota, filete, bolha, respingo e vapor. `poison-attack` combina filetes verticais e gotas que se desprendem; `poison-hit` rompe uma bolha menor, sem luz própria. As partículas são amostradas pelo `emit` na exportação. Preserve a diferença de silhueta: o primeiro pulso pode coincidir com a aplicação. Ambos são clipes únicos no ponto do evento, sem área de dano. [Comparação na arena](evidence/gri-114/README.md).
+
+
+## Trono Infernal e Necrópole · GRI-187
+
+As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.

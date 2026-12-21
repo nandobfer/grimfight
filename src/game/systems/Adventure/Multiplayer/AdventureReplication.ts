@@ -145,12 +145,7 @@ export class AdventureReplication {
         const group = economy.expedition?.group
         if (group && session.host) {
             group.onJoin = (u) => {
-                if (u === group.king) return
-                const index = this.base + extraBase + this.extraSerial++
-                this.actors[index] = u
-                this.extras.set(index, [index, u.name, u.id, group.lineage.includes(u) ? "lineage" : "minion", u.baseScale])
-                this.combat.watch(index, u)
-                u.once("destroy", () => this.drop(index))
+                if (u !== group.king) this.watchExtra(u,group.lineage.includes(u) ? "lineage" : "minion")
             }
         }
         if (!session.host)
@@ -172,6 +167,14 @@ export class AdventureReplication {
     get local() {
         return this.party.find((p) => p.encounter.playerId === this.session.id)!
     }
+    watchExtra(u: Creature, kind: Extra[3] = "minion") {
+        if (!this.session.host) return
+        const index = this.base + extraBase + this.extraSerial++
+        this.actors[index] = u
+        this.extras.set(index, [index, u.name, u.id, kind, u.baseScale])
+        this.combat.watch(index, u)
+        u.once("destroy", () => this.drop(index))
+    }
     private drop(index: number) {
         const u = this.actors[index]
         if (u) this.targets.delete(u)
@@ -186,7 +189,10 @@ export class AdventureReplication {
         for (const row of rows) {
             if (!Array.isArray(row) || row.length !== 5) continue
             const [index, name, id, kind, scale] = row as Extra
-            if (!Number.isInteger(index) || index < this.base + extraBase || typeof id !== "string" || !/^king:(slime|summon):\d+$/.test(id) ||
+            const guard = typeof id === 'string' && /^guard:(\d+:\d+):[12]$/.exec(id)
+            const master = guard ? this.actors.find(a=>a?.name==='skeleton_necromancer' && a.id.endsWith(':enemy:'+guard[1])) : king
+            if (!Number.isInteger(index) || index < this.base + extraBase || typeof id !== "string" ||
+                (guard ? !master || kind !== 'minion' || name !== 'skeleton' : !/^king:(slime|summon):\d+$/.test(id)) ||
                 !MonsterRegistry.names().includes(name) || !Number.isFinite(scale) || scale <= 0 || !["lineage", "minion"].includes(kind)) continue
             listed.add(index)
             const known = this.actors[index]
@@ -198,7 +204,10 @@ export class AdventureReplication {
             const u = MonsterRegistry.create(name, this.game)
             u.id = id
             if (kind === "lineage") this.game.enemyTeam.add(u)
-            else this.game.enemyTeam.minions.add(u)
+            else {
+                u.master = master
+                this.game.enemyTeam.minions.add(u)
+            }
             u.baseScale = scale
             u.refreshStats()
             u.setScale(scale)

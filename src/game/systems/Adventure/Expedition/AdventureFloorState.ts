@@ -1,4 +1,5 @@
 import { capacity, humanLimit } from '../Party/PartyLimits'
+import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
@@ -26,6 +27,7 @@ import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 
 export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" | "rage" | "energy" | "shield" | "facing" | "active"> & {
     id: string
+    raised?: number
     target?: string
     protection: number
     actions: ReturnType<typeof pendingCombat>
@@ -179,7 +181,24 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         pattern = bossPattern(plan)
     // Boss encounter extras: Slime halves of the lineage and the boss' own summons.
     let extras = 0
+    const guarded = new Set<string>()
+    let lichGuards = 0
     for (const a of s.actors) {
+        if (a.raised !== undefined) {
+            const limits = guardLimits(a.name)
+            requireValid(!!limits && count(a.raised) && a.raised <= limits.total &&
+                (a.name === 'lich' ? a.id === 'king' : enemies.some(e=>e.id===a.id && e.name===a.name)))
+        }
+        const guard = /^guard:(\d+:\d+):([1-9]\d*)$/.exec(a.id)
+        if (guard) {
+            const master = s.actors.find(u=>u.id===guard[1])
+            requireValid(!!master?.active && master.health>0 && master.name==='skeleton_necromancer' &&
+                permittedGuard(master.name,a.name,Number(guard[2])-1,0) && master.raised===Number(guard[2]) &&
+                !guarded.has(master.id) && !!a.ai && !!a.bases && a.active && a.health>0 && !a.summon && !a.minion && !a.lineage)
+            guarded.add(guard[1])
+            validIds.add(a.id)
+            continue
+        }
         if (a.id === "king") {
             // The original Slime body also changes size and generation when it splits.
             const l = a.lineage
@@ -201,7 +220,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (m[1] === "slime"
                     ? plan.monster === "slime" && a.name === "slime" && !!l && !n && count(l.generation) && l.generation > 0 &&
                       [l.scale, l.maxHealth].every((v) => Number.isFinite(v) && v > 0)
-                    : plan.monster === "skeleton_necromancer" && skeletonSummons.includes(a.name) && !!n && !l &&
+                    : (plan.monster === "skeleton_necromancer" && skeletonSummons.includes(a.name) ||
+                       plan.monster === 'lich' && s.expedition.phase === 'battle' &&
+                       Number(m[2]) <= (s.actors.find(u=>u.id==='king')?.raised ?? 0) &&
+                       permittedGuard('lich',a.name,Number(m[2])-1,a.active ? lichGuards++ : 0)) && !!n && !l &&
                       Number.isFinite(n.baseScale) && n.baseScale > 0),
         )
         extras = Math.max(extras, Number(m[2]))
@@ -293,7 +315,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if(a.actions.binds)requireValid(a.actions.binds.every(b=>(save.config.theme==='forgotten-forest'||b.user==='king'||b.user.startsWith('king:'))&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
         for (const w of [a.ai?.warning, a.actions.blizzard]) {
             if (!w) continue
-            requireValid(['forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
+            requireValid(['infernal_brute','wraith','forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(a.name==='infernal_brute'?'cone':a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
         }
         const spawn = enemies.find((e) => e.id === a.id)
         if (spawn) requireValid(spawn.name === a.name && !!a.ai && !!a.bases && a.active !== rewarded.includes(a.id))
@@ -480,7 +502,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     ),
             )
         if (a.actions.frost !== undefined) {
-            const enemy = (id: string) => id === "king" || enemies.some((u) => u.id === id)
+            const enemy = (id: string) => id === "king" || enemies.some((u) => u.id === id) || (validIds.has(id) && /^(guard|king):/.test(id))
             requireValid(
                 a.name === "arthas" &&
                     Array.isArray(a.actions.frost) &&
@@ -614,8 +636,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     const speciesWarning = (name: string, w: NonNullable<typeof boss.species>["warning"]) =>
         !w ||
         (phase === "battle" &&
-            ["forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
-            w.shape === (name === "forest_wolf" ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
+            ["infernal_brute", "wraith", "forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
+            w.shape === (name === "infernal_brute" ? "cone" : name === "forest_wolf" ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
             inside(w.origin) && w.remaining > 0 && w.remaining <= w.duration && !w.lanes &&
             [w.angle, w.duration, w.radius, w.length].every(Number.isFinite) && w.radius > 0)
     if (boss.species?.warning)

@@ -20,11 +20,12 @@ export const monsterNames = [
     "skeleton_drainer",
     "skeleton_pyromancer",
     "skeleton_cryomancer",
+    "infernal_brute", "wraith", "archdemon", "lich",
 ] as const
 export type MonsterName = (typeof monsterNames)[number]
 
 /** Species that only exist inside the Adventure dungeons. */
-export const adventureOnly: ReadonlySet<string> = new Set(["ice_elemental", "glacial_guardian", "forest_wolf", "forest_spider", "ancient_ent", "skeleton_king"])
+export const adventureOnly: ReadonlySet<string> = new Set(["ice_elemental", "glacial_guardian", "forest_wolf", "forest_spider", "ancient_ent", "skeleton_king", "infernal_brute", "wraith", "archdemon", "lich"])
 
 /** Every monster of the Infinite Tower, in registration order. */
 export const towerMonsters: readonly string[] = monsterNames.filter((name) => !adventureOnly.has(name))

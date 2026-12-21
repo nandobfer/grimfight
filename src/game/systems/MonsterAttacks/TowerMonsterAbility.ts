@@ -1,3 +1,4 @@
+import { underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { Creature } from "../../creature/Creature"
 import { bind } from "../../objects/StatusEffect/WoodlandBind"
@@ -210,6 +211,13 @@ export function prepareCommonCast(owner: Creature, species: CommonAbilityName): 
     const enemies = enemiesOf(owner)
     const raw = owner.attackDamage * balance.attackDamageRatio
     const base = { kind: 0, name: owner.abilityName, duration: balance.warning, remaining: balance.warning, length: 0, radius: balance.radius }
+    if (species === "infernal_brute" || species === "wraith") {
+        const target = nearestTargets(owner, enemies)[0]
+        if (!target || Math.hypot(owner.x-target.x,owner.y-target.y) > (species === "wraith" ? owner.calculateAttackRange() : balance.radius)) return
+        const strike = underworldStrike(owner, target, false)
+        if (strike) return {strike, animation:"casting", impact:s=>resolveUnderworld(owner,s,enemiesOf(owner),()=>true)}
+        return
+    }
     if (species === "ice_elemental") {
         const origin = { x: owner.x, y: owner.y }
         const strike: Strike = { ...base, shape: "circles", origin, points: [origin], angle: 0 }
@@ -307,9 +315,10 @@ export class TowerBossPattern {
 
     private resolve(attack: BossAttack, strike: Strike) {
         const owner = this.owner
+        owner.onBossStrike?.()
         if (attack.shape === "strip" && attack.charge && !owner.rooted) {
             const end = strike.points[0]
-            if (isFreeLanding(end, bodyExtentsOf(owner), { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
+            if (isFreeLanding(end, bodyExtentsOf(owner), attack.freeDestination ? landingWorld(owner) : { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
         }
         const raw = owner[attack.attribute] * towerStrikeFactor(attack)
         const kind = attack.shape === "circles" ? attack.control : undefined

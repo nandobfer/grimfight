@@ -91,6 +91,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         local?(target:Creature):boolean
         decide(): void
         canCast(): boolean
+        guardClear?(guard: Creature, point: {x:number;y:number}): boolean
         /** Whether the unit may gain mana now (regeneration and contact); absent means always. */
         canGainMana?(): boolean
         beginAttack(target: Creature): () => void
@@ -113,6 +114,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     statusEffects = new Set<StatusEffect>()
     conditions = new ConditionLedger<keyof Creature>()
     items = new Set<Item>()
+    /** Species reaction after a telegraphed boss strike completes in either mode. */
+    onBossStrike?(): void
     master?: Creature
     /** Temporary clone spawned during combat (e.g. a slime split copy), not part of the encounter. */
     isClone = false

@@ -1,4 +1,5 @@
 import { lanes } from "./SanctuaryAttacks"
+import { unoccupied } from '../../MonsterAttacks/EnemyGuards'
 import { clipIce } from './IceVisibility'
 import { exits } from "./AdventureStrike"
 import type { DungeonNavigation } from "../Dungeon/DungeonNavigation"
@@ -152,6 +153,9 @@ export class AdventureBoss extends AdventureCombat {
     private targets() {
         return this.unit.getEnemyTeam().getChildren(true, true)
     }
+    guardClear(guard: Creature, point: Point) {
+        return !!this.nav?.clear(this.unit,point,bodyExtentsOf(guard))
+    }
     override decide() {
         const u = this.unit
         const preparing = this.carrier && !!this.rotation.strike
@@ -233,7 +237,9 @@ export class AdventureBoss extends AdventureCombat {
             rotation.strike = undefined
             rotation.cooldown = rotation.enraged ? bossBalance.furiousInterval : bossBalance.interval
             const attack = this.pattern[s.kind]
-            if (attack.shape === "strip" && attack.charge && !u.rooted && (!this.nav || this.nav.clear(u,s.points[0],bodyExtentsOf(u)))) u.teleportTo(s.points[0].x, s.points[0].y)
+            u.onBossStrike?.()
+            if (attack.shape === "strip" && attack.charge && !u.rooted && (!this.nav || this.nav.clear(u,s.points[0],bodyExtentsOf(u))) &&
+                (!attack.freeDestination || unoccupied(u,u,s.points[0]))) u.teleportTo(s.points[0].x, s.points[0].y)
             s.remaining = 0
             rotation.onImpact?.(s,rotation.index)
             // Original bosses have no ability to fill; a species keeps its mana for its own cast.

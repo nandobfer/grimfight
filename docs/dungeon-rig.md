@@ -37,3 +37,8 @@ Em WebGL Normal e Alto, `AdventureLight2D` estende o shader do Phaser. Cada luz 
 `DungeonRig` desenha blocos de 8 × 8 lajes em duas camadas de 512 px. O alcance fica entre piso e alvenaria. A decoração depende da coordenada global e da seed artística; poeira e portas são sprites separados. A câmera mantém uma margem de antecipação; regiões antigas saem do cache por ordem de uso. As texturas são descartadas no reinício e na saída. O índice físico independe do cache. Veja [contratos](../aicontext/game-dungeon.md) e [evidências](evidence/gri-177/README.md).
 
 As máscaras de paredes usam os cursos direcionais do basalto da [Masmorra](arena-rig.md), gerados junto com a arena por `pnpm atlas:arenas`.
+
+
+## Trono Infernal e Necrópole · GRI-187
+
+`DungeonLayout.bridges` identifica piso transitável, `channels` identifica células sólidas de lava e `horizontalChannels` orienta sua animação. A escavação das criptas recorta a sala antes da validação. Navegação, visão, minimapa e colisão consultam a mesma grade. Lava e almas são decoração sem dano.

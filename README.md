@@ -131,3 +131,8 @@ Interaja com o portão usando **E** e confirme a entrada. Após vencer o chefe, 
 Abra a **Mochila** pelo baú no canto superior direito ou com **I**. Selecione uma poção e clique em **Usar em você** ou arraste o frasco até um aliado no mapa ou no retrato do grupo. Monstros e baús podem deixar poções, e o Comerciante vende três por andar para o grupo. Selecione o retrato de um companheiro na mochila para equipá-lo ou retirar peças. O número ao lado do nome distingue companheiros iguais.
 
 O Comerciante abre a loja junto da mochila. Arraste uma oferta até a mochila para comprar ou leve uma peça própria até a loja para vender. A venda de equipamento e a combinação de componentes pedem confirmação. Soltar um item elegível no cenário deixa a peça no chão para o grupo. **Esc** fecha o painel. A simulação continua enquanto você inspeciona itens. [Testes e capturas](docs/evidence/gri-207/README.md).
+
+
+## Trono Infernal e Necrópole · GRI-187
+
+Na Aventura, escolha **Trono Infernal** ou **Necrópole** no lobby. Para ver os chefes originais, use o tamanho Pequena e as seeds 415 e 20, respectivamente. [Roteiros e evidências da GRI-187](docs/evidence/gri-187/README.md).

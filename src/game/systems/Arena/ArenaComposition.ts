@@ -10,6 +10,9 @@ export function compositionKey(a: ArenaGeometry, v: ArenaAppearance) {
     return ["room", v.theme, v.seed, a.width, a.height, g.left, g.top, g.cellW, g.cellH, g.rows, g.cols].join(":")
 }
 export interface Piece {
+    /** Wall atmosphere in dungeons goes over the masonry, below door leaves. */
+    wall?: boolean
+    horizontal?: boolean
     frame: string
     x: number
     y: number

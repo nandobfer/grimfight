@@ -53,3 +53,8 @@ Após o preload, antes de criar o primeiro andar retomado, `AdventureScene` conf
 As prévias usam chaves distintas da partida comum. As chaves da Torre não participam desse fluxo. A interface publica intenções de voto e de prévia pelo EventBus e recebe o estado em `adventure-view`.
 
 `Save.returns` guarda as devoluções ainda no chão e as que aguardam espaço na entrada. A autoridade reserva todos os IDs e coloca as peças que couberem. Quando falta espaço, a coleta da primeira peça libera a próxima na mesma posição. Se nenhum ponto estiver livre, a primeira peça aparece no ponto de chegada do anfitrião. A fila só avança após coleta efetiva. Saque comum e descartes voluntários continuam no andar de origem. Saves sem `returns` não têm pendências. Durante o andar, substituir um NPC ainda exige espaço para toda a devolução.
+
+
+## Trono Infernal e Necrópole
+
+Arquidemônio e Lich são espécies próprias dos novos temas. Os golpes entram no catálogo global e a promoção conserva a referência dos chefes anteriores. O checkpoint registra `raised` por mestre e restaura os guardas antes de associar alvos e projéteis. A validação confere o mestre e os limites de cada espécie.

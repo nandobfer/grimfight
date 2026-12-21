@@ -1,3 +1,5 @@
+import { clipIce } from "./Expedition/IceVisibility"
+import { underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
@@ -7,7 +9,7 @@ import type { Strike } from "./Expedition/AdventureStrike"
 import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
 import type { BindKind } from "../MonsterAttacks/MonsterAttackPatterns"
 
-const species = ["forest_wolf", "forest_spider", "ice_elemental"] as const
+const species = ["forest_wolf", "forest_spider", "ice_elemental", "infernal_brute", "wraith"] as const
 export type { BindKind }
 /** The control a dungeon species applies with its own ability. */
 export const speciesBind = (name: string): BindKind => (name === "forest_spider" ? "web" : name === "ancient_ent" ? "root" : "freeze")
@@ -68,6 +70,10 @@ export class AdventureSpeciesAbility {
             if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return true
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
+            if (u.name === "infernal_brute" || u.name === "wraith") {
+                resolveUnderworld(u,s,targets,t=>this.clearLine(u,t))
+                return true
+            }
             applyStrikeImpact(u, s, targets, {
                 type: ice ? "cold" : "normal",
                 accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
@@ -76,13 +82,13 @@ export class AdventureSpeciesAbility {
             })
             return true
         }
-        if (!seen || now < this.readyAt || u.attacking || u.moveLocked || d > (wolf ? 142 : ice ? 99 : 195) || blocked) return false
+        if (!seen || now < this.readyAt || u.attacking || u.moveLocked || d > (wolf ? 142 : ice || u.name === "infernal_brute" ? 99 : 195) || blocked) return false
         const origin = { x: u.x, y: u.y },
             angle = Math.atan2(hero.y - u.y, hero.x - u.x),
             duration = wolf ? 650 : 1100
         const p = ice ? origin : { x: hero.x, y: hero.y }
         if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return false
-        this.warning = {
+        this.warning = underworldStrike(u,hero,true) ?? {
             kind: 0,
             name: wolf ? "Bote" : ice ? "Ruptura" : "Teia",
             shape: wolf ? "strip" : "circles",
@@ -94,6 +100,7 @@ export class AdventureSpeciesAbility {
             duration,
             remaining: duration,
         }
+        if (u.name === 'infernal_brute' || u.name === 'wraith') clipIce(this.warning,nav.geo)
         this.announcedAt = now
         u.stopMoving()
         u.facing = facingFromAngle(angle)
