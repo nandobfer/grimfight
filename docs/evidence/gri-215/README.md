@@ -48,7 +48,9 @@ As gravações da tabela antecedem a correção do recorte composto em Canvas: c
 
 ## Grupos reduzidos e recorte após a correção
 
-`AdventureBossPressure.browser.test.cjs` repete a Catedral com a formação inicial e uma breve movimentação lateral. Os testes foram feitos depois da correção da máscara e antes de acrescentar a variação de faíscas na preparação. Em todas as páginas, a razão entre a largura física e a largura original do corpo foi 2,64. As três faixas de Galerias de Gelo exibiram 27 imagens já na abertura. O encerramento da luta descarta a apresentação do golpe letal no mesmo quadro; o dano dele aparece no medidor.
+As gravações abaixo correspondem à primeira versão de `AdventureBossPressure.browser.test.cjs`, com breve movimentação lateral, depois da correção da máscara e antes de acrescentar a variação de faíscas na preparação. Em todas as páginas, a razão entre a largura física e a largura original do corpo foi 2,64. As três faixas de Galerias de Gelo exibiram 27 imagens já na abertura. Naquela versão, o encerramento da luta descartava a apresentação do golpe letal no mesmo quadro.
+
+Na revisão, o teste passou a verificar a renderização da ruptura antes do descarte, em solo e em três páginas WebRTC. É um ensaio visual controlado: mantém os humanos próximos e com escudo até a última preparação, quando os deixa com um ponto de vida. O próprio golpe encerra a partida. As sequências exigidas são Martelo Glacial → Galerias de Gelo → Prisão Cristalina e Golpe real → Decreto do Rei → Sepultura profana → Execução real. As medições de balanceamento da tabela permanecem as originais.
 
 | Ensaio | Ataque direto | Martelo | Galerias | Prisão | Dano efetivo total |
 | --- | ---: | ---: | ---: | ---: | ---: |

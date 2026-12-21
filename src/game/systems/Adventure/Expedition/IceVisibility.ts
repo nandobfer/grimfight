@@ -1,6 +1,6 @@
 import type { Obstacles } from "../AdventureGeometry"
 import type { Point, Rect } from "../AdventureTypes"
-import type { Strike } from "./AdventureStrike"
+import { halfCone, shapeOf, type Strike } from "./AdventureStrike"
 
 type Plane = (p: Point) => number
 
@@ -58,9 +58,9 @@ function subtract(polyOriginal: Point[], planes: Plane[]) {
     return exposed
 }
 
-// Clip once at announcement. Keep the original lane for lateral exit candidates.
-export function clipIce(s: Strike, walls: Obstacles) {
-    for (const lane of s.lanes ?? []) {
+function outlines(lane: Strike): Point[][] {
+    const shape = shapeOf(lane)
+    if (shape === 'strip') {
         const a = lane.origin,
             b = lane.points[0],
             r = lane.radius
@@ -72,17 +72,35 @@ export function clipIce(s: Strike, walls: Obstacles) {
             { x: b.x - x, y: b.y - y },
             { x: a.x - x, y: a.y - y },
         ]
+        return [rect]
+    }
+    const arc = (center: Point, angle: number) => ({
+        x: center.x + lane.radius * Math.cos(angle), y: center.y + lane.radius * Math.sin(angle),
+    })
+    if (shape === 'cone') return [[lane.origin, ...Array.from({length: 17}, (_,i) =>
+        arc(lane.origin, lane.angle - halfCone + 2 * halfCone * i / 16))]]
+    return lane.points.map(center => Array.from({length: 48}, (_,i) => arc(center, Math.PI * i / 24)))
+}
+
+// Keep analytic curves unless a wall actually cuts the outline. Every shadow
+// originates at the caster, including remote circles and offset lanes.
+export function clipIce(s: Strike, walls: Obstacles) {
+    for (const lane of s.lanes ?? [s]) {
+        const shapes = outlines(lane)
+        const rect = shapes.flat()
         const xs = [s.origin.x, ...rect.map((p) => p.x)],
             ys = [s.origin.y, ...rect.map((p) => p.y)]
         const lo = { x: Math.min(...xs), y: Math.min(...ys) },
             hi = { x: Math.max(...xs), y: Math.max(...ys) }
         const near = "nearby" in walls ? walls.nearby(lo, hi) : walls
-        let parts = [rect]
+        let parts = shapes
         for (const wall of new Set(near)) {
             if (wall.x > hi.x || wall.y > hi.y || wall.x + wall.width < lo.x || wall.y + wall.height < lo.y) continue
-            const planes = shadow(s.origin, wall)
+            // A tangent is blocked too. Keep the closed edge outside hit tolerance.
+            const margin = 0.00001
+            const planes = shadow(s.origin, {x:wall.x-margin,y:wall.y-margin,width:wall.width+2*margin,height:wall.height+2*margin})
             parts = parts.flatMap((p) => subtract(p, planes))
         }
-        lane.regions = parts
+        lane.regions = parts.length === shapes.length && parts.every((p,i)=>p===shapes[i]) ? undefined : parts
     }
 }

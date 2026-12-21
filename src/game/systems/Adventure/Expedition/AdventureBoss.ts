@@ -43,10 +43,7 @@ export class AdventureBoss extends AdventureCombat {
         this.enraged = s.enraged
         this.cooldown = s.cooldown
         this.strike = structuredClone(s.strike)
-        if (this.strike?.lanes) {
-            const attack = this.pattern[this.strike.kind]
-            if (attack.shape === 'strip' && attack.layout === 'grid') clipIce(this.strike, this.walls)
-        }
+        if (this.strike) clipIce(this.strike, this.walls)
         if (this.enraged) this.unit.setTint(0x72faff)
     }
     center: Point
@@ -119,7 +116,7 @@ export class AdventureBoss extends AdventureCombat {
             u.idle()
             const limit = attack.limit?.(u.scene.floor) ?? Infinity
             for (const t of new Set(targets ?? u.getEnemyTeam().getChildren(true, true))) {
-                if (!u.active || u.health <= 0 || !this.valid(t) || !hit(s, t) || !this.clearLine(s.origin,t)) continue
+                if (!u.active || u.health <= 0 || !this.valid(t) || !hit(s, t)) continue
                 const damage = u.calculateDamage(u[attack.attribute] * attack.factor * (this.enraged ? bossBalance.fury : 1))
                 t.takeDamage(
                     Math.min(damage.value, limit),
@@ -155,10 +152,16 @@ export class AdventureBoss extends AdventureCombat {
             while (length < attack.length) {
                 const next = Math.min(length + 4, attack.length)
                 const p = at(next)
-                if (Math.max(Math.abs(p.x - this.center.x), Math.abs(p.y - this.center.y)) > attack.arenaLimit) break
+                // Pursuit can start outside the inner square. Permit travel back into it.
+                if (Math.abs(p.x - this.center.x) > Math.max(attack.arenaLimit, Math.abs(origin.x - this.center.x)) ||
+                    Math.abs(p.y - this.center.y) > Math.max(attack.arenaLimit, Math.abs(origin.y - this.center.y))) break
                 if (attack.charge && this.nav && !this.nav.clear(u,p,bodyExtentsOf(u))) break
                 length = next
             }
+        if (attack.shape === 'strip' && !attack.layout && !length) {
+            this.cooldown = 0
+            return // The sequence has advanced; try the next pattern on the next tick.
+        }
         const targeted = attack.shape === "circles" && attack.centers === "targets"
         const points = shape === "strip" ? [at(length)] : targeted ? valid.map(({ x, y }) => ({ x, y })) : [origin]
         const spikes = attack.shape === "circles" && attack.spikes
@@ -170,8 +173,8 @@ export class AdventureBoss extends AdventureCombat {
                 if (attack.shape === 'strip' && attack.layout) {
                     warning.lanes = undefined
                     warning.lanes = lanes(warning,this.center,attack.layout==='grid',this.enraged,Math.floor((this.index-1)/this.pattern.length)+variant,attack.wide)
-                    if (attack.layout==='grid') clipIce(warning,this.walls)
                 }
+                clipIce(warning,this.walls)
                 if (humans.every(
                     (v) =>
                         !hit(warning, v) ||
@@ -187,7 +190,7 @@ export class AdventureBoss extends AdventureCombat {
                 if (targeted) warning.points = points.map(p=>({x:p.x+radius*Math.cos(variant),y:p.y+radius*Math.sin(variant)}))
                 else if (shape==='cone'||(attack.shape==='strip'&&attack.layout)) warning.angle += Math.PI/4
             }
-        }
+        } else clipIce(this.strike, this.walls)
         const key = u.animator.keyFor(animation)
         if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
     }
@@ -243,6 +246,10 @@ export function drawStrike(g: Phaser.GameObjects.Graphics, s: Strike, stencil = 
             for (const i of [-1, 0, 1]) {
                 const base = x + i * 17,
                     top = y + 10 - rise * (64 - Math.abs(i) * 18)
+                if (s.regions && !s.regions.some(region => {
+                    const piece = {...s, regions:[region]}
+                    return hit(piece,{x:base-7,y:y+10}) && hit(piece,{x:base+7,y:y+10}) && hit(piece,{x:base+i*10,y:top})
+                })) continue
                 g.fillTriangle(base - 7, y + 10, base + 7, y + 10, base + i * 10, top).strokeTriangle(
                     base - 7,
                     y + 10,

@@ -11,6 +11,7 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
+import { ExpeditionRuntime } from '../../src/game/systems/Adventure/Expedition/ExpeditionRuntime'
 import { heroFactor, scaleEnemy, royalStrikes, bossBalance } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { installAnimationClock } from '../support/phaserAnimationClock'
@@ -55,6 +56,13 @@ for (const name of ['skeleton_king','glacial_guardian','ancient_ent'] as const) 
         expect(king.pendingAttackBonuses.has('test')).toBe(!landed)
         expect(boss.bossDamage.revision).toBe(Number(landed))
         if(landed){
+            const send = vi.fn()
+            const expedition = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+                boss, king, flow:{phase:'battle',bossesDefeated:()=>0}, config:{floor:1}, channels:new Map(),session:{send},
+            }) as ExpeditionRuntime
+            expedition.sync()
+            expect(expedition.view?.bossDamage).toBeCloseTo(hp-target.health)
+            expect(send.mock.calls[0][1].bossDamage).toBeCloseTo(hp-target.health)
             expect(king.mana).toBeGreaterThan(0)
             expect(target.mana).toBeGreaterThan(0)
             king.gainMana(king.maxMana)
@@ -64,6 +72,31 @@ for (const name of ['skeleton_king','glacial_guardian','ancient_ent'] as const) 
         }
     })
 }
+
+it('volta da borda após perseguição e não anuncia uma faixa sem trajetória',()=>{
+    const {scene}=createCreatureScene({state:'fighting'})
+    const king=MonsterRegistry.create('skeleton_king',scene), target=CharacterRegistry.create('arthas',scene,'target')
+    king.refreshStats(); target.refreshStats()
+    const charge=royalStrikes.find(a=>a.shape==='strip')!
+    const boss=new AdventureBoss(king,new AdventureEncounter('king','host'),[],[charge,royalStrikes[0]])
+    boss.center={x:0,y:0}
+    king.setPosition(charge.arenaLimit+12,0)
+    target.setPosition(king.x-20,0)
+    boss.tick(500,[target])
+    const announced=boss.strike!, hp=target.health
+    expect(announced.length).toBeGreaterThan(20)
+    boss.tick(announced.duration,[target])
+    expect(king.x).toBe(announced.points[0].x)
+    expect(target.health).toBeLessThan(hp)
+    boss.resume({index:0,enraged:false,cooldown:0,strike:undefined})
+    king.setPosition(charge.arenaLimit+12,0)
+    target.setPosition(king.x+20,0)
+    target.health=hp
+    boss.tick(1,[target])
+    expect(boss.strike).toBeUndefined()
+    boss.tick(1,[target])
+    expect(boss.strike?.shape).toBe('circles')
+})
 
 it.each([0,1])("anuncia e executa uma investida no slot %i com teto próprio", (index) => {
     const { scene } = createCreatureScene({ state: "fighting" })

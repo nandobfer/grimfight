@@ -11,24 +11,27 @@ import { AdventureCompanionEvasion } from '../../src/game/systems/Adventure/Part
 import { patterns } from '../../src/game/systems/Adventure/Expedition/SanctuaryAttacks'
 import { bossBalance } from '../../src/game/systems/Adventure/Expedition/AdventureBalance'
 
-it('recorta o aviso da Sentença, o trajeto e o impacto na sombra da coluna',()=>{
+it.each(['cone','circles','strip'] as const)('recorta aviso, trajeto e impacto de %s na sombra da coluna',shape=>{
+    const pattern=patterns['frozen-cathedral']
+    const index=pattern.findIndex(a=>a.shape===shape && (a.shape!=='strip'||a.wide))
     const map=new DungeonLayout(16,16,1)
     map.carve(1,1,14,14)
     map.cells[11*16+11]=0
     const geo=new DungeonGeometry(map), nav=new DungeonNavigation(geo)
-    const center={x:544,y:544}
+    const center=shape==='strip'?{x:544,y:544}:{x:640,y:736}
     const unit={...center,name:'glacial_guardian',scene:{floor:1},health:100,maxHealth:100,active:true,
         getAnimation:()=>undefined,animator:{keyFor:()=>''},calculateDamage:()=>({value:5}),stopMoving:vi.fn(),idle:vi.fn()}
     const boss=new AdventureBoss(unit as unknown as Creature,new AdventureEncounter('king','host'),geo,patterns['frozen-cathedral'],nav)
     boss.center=center
-    boss.resume({index:3,enraged:false,cooldown:0,strike:undefined})
-    const actor=(dy:number)=>({x:center.x+180,y:center.y+dy,active:true,health:100,speed:150,width:32,height:32,originX:.5,originY:.5,canBeTargeted:true,takeDamage:vi.fn()})
-    const front=actor(96), behind=actor(244), targets=[front,behind] as unknown as Creature[]
-    boss.tick(1,targets)
+    boss.resume({index,enraged:false,cooldown:0,strike:undefined})
+    const actor=(dy:number)=>({x:center.x+(shape==='strip'?180:140),y:center.y+dy,active:true,health:100,speed:150,width:32,height:32,originX:.5,originY:.5,canBeTargeted:true,takeDamage:vi.fn()})
+    const front=shape==='strip'?actor(96):{...actor(-62),x:750}, behind=actor(shape==='strip'?244:-30), targets=[front,behind] as unknown as Creature[]
+    boss.tick(1500,targets)
     const s=boss.strike!
     expect(hit(s,front)).toBe(true)
     expect(hit(s,behind)).toBe(false)
-    expect(crosses(s,behind,actor(240))).toBe(false)
+    expect(hit({...s,regions:undefined},behind) || !!s.lanes).toBe(true)
+    expect(crosses(s,behind,actor(shape==='strip'?240:-28))).toBe(false)
     const body={left:8,right:8,top:8,bottom:8}
     expect(new AdventureCompanionEvasion(s).next(behind,200,nav,body,1)).toBeUndefined()
     expect(new AdventureCompanionEvasion(s).next(front,200,nav,body,1)).toBeDefined()

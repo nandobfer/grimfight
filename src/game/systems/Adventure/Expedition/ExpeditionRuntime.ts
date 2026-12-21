@@ -33,6 +33,7 @@ export type ExpeditionView = {
     max: number
     rage: boolean
     attack?: string
+    bossDamage?: number
     progress?: number
     strike?: Strike
     sequence?: number
@@ -490,6 +491,7 @@ export class ExpeditionRuntime {
             s = this.economy.authority ? this.boss.strike : this.view?.strike
         if (s) drawStrike(g, s)
         if (f.phase === 'battle') this.effects.tick(delta,s,this.economy.authority ? this.boss.sequence : this.view?.sequence ?? 0)
+        else if (f.phase === 'lost') this.effects.finish()
         else this.effects.clear()
         {
             for(const enemy of this.game.enemyTeam.getChildren())if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
@@ -516,6 +518,7 @@ export class ExpeditionRuntime {
             max: Math.ceil(this.king.maxHealth),
             rage: this.boss.enraged,
             attack: s?.name,
+            bossDamage: this.boss.bossDamage?.snapshot().damage[0]?.total ?? 0,
             strike: s,
             sequence: this.boss.sequence,
             floor: this.config.floor,
@@ -548,6 +551,10 @@ export class ExpeditionRuntime {
         this.flow.phase = v.phase
         this.flow.revision = v.revision
         this.view = v
+        if (v.phase === 'lost') {
+            this.markers.clear()
+            this.effects.finish()
+        }
         this.king.maxHealth = v.max
         if (v.rage) this.king.setTint(0x72faff)
     }
@@ -557,7 +564,7 @@ export class ExpeditionRuntime {
         this.boss.strike = undefined
         this.party.warn(undefined)
         this.markers.clear()
-        this.effects.clear()
+        this.effects.finish()
         if (this.economy.authority) this.sync()
         if (this.economy.authority && this.roster.saved) {
             try {

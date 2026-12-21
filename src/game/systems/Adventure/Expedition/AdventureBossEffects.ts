@@ -16,6 +16,7 @@ export class AdventureBossEffects {
     private elapsed = 0
     private impact?: Strike
     private lastFrame = -1
+    private finishing = false
 
     constructor(private scene: Phaser.Scene, theme: DungeonTheme) {
         this.visual = bossVisuals[theme]
@@ -54,7 +55,21 @@ export class AdventureBossEffects {
         this.elapsed = 0
         this.compose(s)
         drawStrike(this.flash,s)
+        // The scene can pause inside takeDamage, before the next simulation tick.
+        this.tick(0, undefined, sequence)
     }
+
+    // Paused Phaser scenes still render. Release the terminal burst only after presentation.
+    finish() {
+        if (!this.impact) return this.clear()
+        if (this.finishing) return
+        this.finishing = true
+        this.scene.events.once('render', this.presented)
+    }
+    private presented = () => {
+        this.scene.events.once('render', this.release)
+    }
+    private release = () => this.clear()
 
     tick(delta:number, warning:Strike|undefined, sequence:number) {
         const {names,clip} = this.frames
@@ -79,6 +94,11 @@ export class AdventureBossEffects {
     }
 
     clear() {
+        if (this.finishing) {
+            this.scene.events.off('render', this.presented)
+            this.scene.events.off('render', this.release)
+            this.finishing = false
+        }
         if (!this.images.length && !this.impact) return
         this.impact = undefined
         this.lastFrame = -1

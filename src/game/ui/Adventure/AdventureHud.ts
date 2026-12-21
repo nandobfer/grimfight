@@ -425,7 +425,7 @@ export class AdventureHud {
             p.label(`${dungeons[v.config.theme].title} · Fase ${e.rage ? 2 : 1}`, cx, b.y + (short ? 10 : 16), short ? 12 : 15, gold, ww, true)
             meter(p, rect(b.x + 6, middle - 9, ww, 18), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
             p.label(`${e.hp} / ${e.max}`, cx, middle, 13, "#ffffff", ww, true)
-            p.label(e.attack || "", cx, b.y + (short ? 46 : 63), short ? 11 : 14, cream, ww, true)
+            p.label(e.attack || `Dano do chefe: ${Math.round(e.bossDamage ?? 0)}`, cx, b.y + (short ? 46 : 63), short ? 11 : 14, cream, ww, true)
         }
         // The equipment selector already offers NPCs, but never other players.
         const humansOnly = d.panel === "bag" && (this.inventory.layout?.stacked || r.width < 175)
