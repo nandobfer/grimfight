@@ -119,6 +119,41 @@ test("landscape phone: with Detalhes open the tab is the only scroll and a tap p
     assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "page scrolls")
 })
 
+test("landscape guest: a pick confirmed on Grupo keeps that tab's scroll and shows on Herói", async (t) => {
+    const relay = []
+    const host = await open(t, { relay })
+    await seedCheckpoint(host, 0, ["megumin"])
+    await enter(host)
+    await button(host, "Reunir grupo").click()
+    const code = await host.getByTestId("room").innerText()
+    const guest = await open(t, { relay, width: 640, height: 360, hasTouch: true, hash: "#aventura=" + code })
+    await guest.getByText("Convidado · J2").waitFor()
+    await openTab(guest, "Herói")
+    const megumin = guest.getByTestId("hero-grid").getByRole("button", { name: /^Megumin/ })
+    await megumin.scrollIntoViewIfNeeded()
+    await megumin.tap()
+    const authorize = host.getByRole("dialog", { name: "Autorizar recuperação?" })
+    await authorize.getByText(/^J2 quer recuperar Megumin/).waitFor()
+    await openTab(guest, "Grupo")
+    const panel = guest.locator("[role=tabpanel]")
+    const bottom = await panel.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+        return el.scrollTop
+    })
+    assert.ok(bottom > 0, `Grupo should scroll at 640x360 (${bottom})`)
+    await authorize.getByRole("button", { name: "Autorizar" }).click()
+    await button(guest, "Estou pronto").and(guest.locator(":enabled")).waitFor()
+    await guest.waitForTimeout(300)
+    assert.equal(await panel.evaluate((el) => el.scrollTop), bottom, "Grupo jumped when the pick was confirmed")
+    await openTab(guest, "Herói")
+    await guest.getByRole("region", { name: "Herói escolhido: Megumin" }).waitFor()
+    await guest.waitForFunction(() => {
+        const panel = document.querySelector("[role=tabpanel]").getBoundingClientRect()
+        const preview = document.querySelector("[data-testid=hero-preview]")?.getBoundingClientRect()
+        return !!preview && preview.height > 0 && preview.top >= panel.top - 1 && preview.bottom <= panel.bottom + 1
+    })
+})
+
 test("copy feedback stays with the room it was produced for", async (t) => {
     const p = await open(t)
     await enter(p)

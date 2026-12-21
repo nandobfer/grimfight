@@ -33,13 +33,17 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     )
     const chosen = entries.find((e) => e.id === view.you?.hero)
     // Compact: the detail sits above the grid in the same scroll, so a pick made further down scrolls back to it.
+    // A pick confirmed while another tab is open waits until Herói is shown again.
     const panel = useRef<HTMLDivElement>(null)
-    const reveal = useRef(false)
+    const reveal = useRef<string>(undefined)
     useEffect(() => {
-        if (!reveal.current) return
-        reveal.current = false
-        if (compact) panel.current?.scrollTo({ top: 0 })
-    }, [chosen, compact])
+        if (!reveal.current || chosen?.id !== reveal.current) return
+        if (!compact) reveal.current = undefined
+        else if (tab === "hero") {
+            reveal.current = undefined
+            panel.current?.scrollTo({ top: 0 })
+        }
+    }, [chosen, compact, tab])
     const configure = (size: Parameters<typeof s.configure>[0], seed: string, theme?: Parameters<typeof s.configure>[2]) => s.configure(size, seed, theme)
     const primary = () => (view.primary.kind === "ready" ? s.ready() : actions.begin())
 
@@ -63,7 +67,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
     )
     const picker = (
         <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => {
-                reveal.current = hero !== view.you?.hero
+                reveal.current = hero !== view.you?.hero ? hero : undefined
                 s.choose(hero)
             }}
             compact={compact}
