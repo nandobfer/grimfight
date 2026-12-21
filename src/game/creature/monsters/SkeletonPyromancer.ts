@@ -54,10 +54,17 @@ export class SkeletonPyromancer extends Skeleton {
     plant(x: number, y: number, elapsed = 0) {
         const pumpkin = new ExplosivePumpkinFx(this.scene, x, y, 1)
         if (this.control) {
+            // A pumpkin dies with its planter: a dismissed Adventure summon leaves no fuse behind.
+            const defuse = () => pumpkin.cleanup()
             this.pumpkins.add(pumpkin)
-            pumpkin.once("destroy", () => this.pumpkins.delete(pumpkin))
+            this.once("destroy", defuse)
+            pumpkin.once("destroy", () => {
+                this.pumpkins.delete(pumpkin)
+                this.off("destroy", defuse)
+            })
         }
         pumpkin.onExplode = () => {
+            if (!this.scene) return
             const enemyTeam = this.getEnemyTeam()
             const enemies = enemyTeam.getChildren(true, true)
 

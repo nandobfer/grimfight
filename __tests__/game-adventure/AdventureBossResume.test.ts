@@ -342,6 +342,83 @@ describe("habilidade nativa do chefe", () => {
         expect(boss.mana).toBe(boss.maxMana)
         expect(boss.pendingPumpkins()).toHaveLength(0)
     })
+    it("a abóbora pendente do Piromante invocado some com ele quando o Necromante morre", () => {
+        const { scene, hero } = arena()
+        const king = MonsterRegistry.create("skeleton_necromancer", scene) as Creature
+        scene.enemyTeam.add(king)
+        king.refreshStats()
+        king.teleportTo(center.x, center.y)
+        const group = new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(planFor("skeleton_necromancer")), vi.fn(), true)
+        group.begin()
+        const summon = MonsterRegistry.create("skeleton_pyromancer", scene) as SkeletonPyromancer
+        summon.master = king
+        scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 30, center.y)
+        group.adopt(summon)
+        summon.target = hero
+        let frames = 0
+        while (summon.pendingPumpkins().length === 0 && frames++ < 10_000) summon.regenMana(16)
+        const planted = (summon as unknown as { pumpkins: Set<{ onExplode(): void; once(e: string, f: () => void): void }> }).pumpkins
+        const pumpkins = [...planted]
+        expect(pumpkins).toHaveLength(1)
+        const defused = vi.fn()
+        for (const p of pumpkins) p.once("destroy", defused)
+        // The party kills the master before the fuse ends and stays in the room.
+        king.health = 1
+        king.takeDamage(king.maxHealth * 10, hero, "true")
+        expect(group.minions).toHaveLength(0)
+        expect(defused).toHaveBeenCalledTimes(pumpkins.length)
+        expect(planted.size).toBe(0)
+        // Phaser clears the scene of a destroyed creature: a late detonation must not reach it.
+        Object.assign(summon, { scene: undefined })
+        for (const p of pumpkins) expect(() => p.onExplode()).not.toThrow()
+    })
+    it("a Nevasca anunciada pelo Criomante invocado volta com a mesma área, o tempo restante e um único impacto", () => {
+        const store = storage()
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        a.group.begin()
+        const summon = MonsterRegistry.create("skeleton_cryomancer", a.scene)
+        summon.master = a.king
+        a.scene.enemyTeam.minions.add(summon)
+        summon.reset()
+        summon.teleportTo(center.x + 100, center.y)
+        a.group.adopt(summon)
+        summon.target = a.hero
+        const control = summon.control as AdventureBoss
+        control.decide()
+        const announced = structuredClone(control.warning!)
+        expect(announced.name).toBe("Nevasca")
+        a.scene.combatClock.advance(400)
+        control.decide()
+        const remaining = control.warning!.remaining
+        expect(remaining).toBeLessThan(announced.duration)
+        a.snapshot.save()
+        const saved = read(store)
+        expect(saved.floor!.actors.find((u) => u.id === "king:summon:1")!.minion!.species!.warning).toBeDefined()
+
+        const b = floor(saved.boss!, store)
+        b.snapshot.resume(saved.floor!, () => {})
+        const [back] = b.group.minions
+        const resumed = back.control as AdventureBoss
+        expect(resumed.warning).toBeDefined()
+        expect(resumed.warning!.points).toEqual(announced.points)
+        expect(resumed.warning!.origin).toEqual(announced.origin)
+        expect(resumed.warning!.radius).toBe(announced.radius)
+        expect(resumed.warning!.remaining).toBeCloseTo(remaining)
+        // The hero stands inside the announced area: the Nevasca lands once, then cools down.
+        b.hero.setPosition(announced.points[0].x, announced.points[0].y)
+        back.target = b.hero
+        const hits = vi.spyOn(b.hero, "takeDamage")
+        for (let i = 0; i < 20; i++) {
+            b.scene.combatClock.advance(100)
+            resumed.decide()
+        }
+        expect(hits.mock.calls.filter((c) => c[5] === "Nevasca")).toHaveLength(1)
+        expect(resumed.warning).toBeUndefined()
+        vi.unstubAllGlobals()
+    })
     it("a lista de invocações validada é a mesma que o Necromante usa", () => {
         expect(Skeleton.weightedList).toEqual([...skeletonSummons])
     })

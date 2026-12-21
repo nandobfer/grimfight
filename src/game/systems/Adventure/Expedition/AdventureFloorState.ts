@@ -612,15 +612,20 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 t.points.length > 0 &&
                 t.points.every(inside),
         )
-    const w = boss.species?.warning
-    if (w)
-        requireValid(
-            phase === "battle" && plan.monster === s.actors.find((a) => a.id === "king")?.name &&
-                ["forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(plan.monster) &&
-                w.shape === (plan.monster === "forest_wolf" ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
-                inside(w.origin) && w.remaining > 0 && w.remaining <= w.duration && !w.lanes &&
-                [w.angle, w.duration, w.radius, w.length].every(Number.isFinite) && w.radius > 0,
-        )
+    const speciesWarning = (name: string, w: NonNullable<typeof boss.species>["warning"]) =>
+        !w ||
+        (phase === "battle" &&
+            ["forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
+            w.shape === (name === "forest_wolf" ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
+            inside(w.origin) && w.remaining > 0 && w.remaining <= w.duration && !w.lanes &&
+            [w.angle, w.duration, w.radius, w.length].every(Number.isFinite) && w.radius > 0)
+    if (boss.species?.warning)
+        requireValid(plan.monster === s.actors.find((a) => a.id === "king")?.name && speciesWarning(plan.monster, boss.species.warning))
+    // A summon's species ability (the Cryomancer's Nevasca) resumes with its own warning and cooldown.
+    for (const a of s.actors) {
+        const sp = a.minion?.species
+        if (sp) requireValid(Number.isFinite(sp.cooldown) && sp.cooldown >= 0 && speciesWarning(a.name, sp.warning))
+    }
     if (boss.damage !== undefined) requireValid(Number.isFinite(boss.damage) && boss.damage >= 0)
 }
 import { validActions } from "./AdventureA09Validation"

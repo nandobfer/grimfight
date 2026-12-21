@@ -7,10 +7,11 @@ import type { AdventureEncounter } from "../AdventureEncounter"
 import type { Point } from "../AdventureTypes"
 import type { DungeonNavigation } from "../Dungeon/DungeonNavigation"
 import type { BindKind } from "./AdventureBalance"
+import type { Strike } from "./AdventureStrike"
 import { AdventureBoss, BossRotation, type BossPattern } from "./AdventureBoss"
 
 export type LineageState = { generation: number; scale: number; maxHealth: number }
-export type MinionState = { baseScale: number }
+export type MinionState = { baseScale: number; species?: { warning?: Strike; cooldown: number } }
 export type BossGroupState = { carrier: string; max: number; serial: number }
 
 /**
@@ -162,7 +163,9 @@ export class AdventureBossGroup {
         return { generation: u.splitGeneration, scale: u.baseScale, maxHealth: u.maxHealth }
     }
     minionState(u: Creature): MinionState | undefined {
-        return this.minions.includes(u) ? { baseScale: u.baseScale } : undefined
+        if (!this.minions.includes(u)) return
+        const species = (u.control as AdventureBoss | undefined)?.speciesState()
+        return { baseScale: u.baseScale, ...(species ? { species } : {}) }
     }
     /**
      * The original Slime body split too: its size and generation come back and it stays the
@@ -202,6 +205,7 @@ export class AdventureBossGroup {
                 }
                 u.teleportTo(a.x, a.y)
                 this.adopt(u, a.id)
+                if (a.minion.species) (u.control as AdventureBoss).resumeSpecies(a.minion.species)
             }
         }
         if (!s) return

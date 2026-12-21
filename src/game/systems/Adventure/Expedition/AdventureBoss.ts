@@ -118,6 +118,13 @@ export class AdventureBoss extends AdventureCombat {
         if (this.species && "species" in s && s.species) this.species.resume(s.species, this.unit.scene.combatClock.nowMs)
         if (this.rotation.enraged) this.unit.setTint(0x72faff)
     }
+    /** The species ability alone (warning and cooldown): a summon has no rotation of its own to save. */
+    speciesState() {
+        return this.species?.snapshot(this.unit.scene.combatClock.nowMs)
+    }
+    resumeSpecies(s: { warning?: Strike; cooldown?: number }) {
+        this.species?.resume(s, this.unit.scene.combatClock.nowMs)
+    }
     /** Ends what this creature prepared: the next carrier never lands a strike from a dead origin. */
     release() {
         if (this.carrier) this.rotation.strike = undefined
