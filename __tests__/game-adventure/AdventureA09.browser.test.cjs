@@ -2,6 +2,26 @@ const { test } = require("node:test")
 const { party, shot } = require("./economyBrowser.cjs")
 process.env.A09_PREVIEW = "1"
 const pairs = ["jadis reno", "statikk vania", "yue banguela", "freud nala", "rokmora robilton", "lucio maricuri"]
+async function verifyHits([p,q],names,npc=false) {
+    const hits = await p.evaluate(({names,npc})=>{
+        const group = npc ? [...s.formation.npc.values()] : s.party
+        return names.map(name=>{
+            const actor = group.find(({unit})=>unit.name===name)
+            return actor && impacts.find(i=>i.id===actor.unit.id && i.kit && i.rendered)
+        })
+    },{names,npc})
+    require('node:assert/strict').ok(hits.every(i=>i && i.index>=0 && i.caster>=0 && i.at>0), JSON.stringify({names,hits}))
+    await q.waitForFunction(hits => hits.every(h => impacts.some(i => i.seq===h.seq && i.index===h.index &&
+        i.kind===h.kind && i.value===h.value && Math.hypot(i.x-h.x,i.y-h.y)<64)), hits, {timeout:6000})
+    const ray = hits.find(i=>i.source==='Fire Ray')
+    if (names.includes('yue')) for (const page of [p,q]) {
+        await page.waitForFunction(hit=>{
+            const local = impacts.find(i=>i.seq===hit.seq && i.index===hit.index)
+            return local && rays.some(r=>r.caster===hit.caster && r.index===hit.index &&
+                Math.abs(r.frame-local.frame)<=8 && Math.hypot(r.x-local.x,r.y-local.y)<=20)
+        },ray,{timeout:3000})
+    }
+}
 for (const pair of pairs.filter((pair) => !process.env.PAIR || pair.startsWith(process.env.PAIR)))
     test(pair, async (t) => {
         const [a, b] = pair.split(" "),
@@ -54,27 +74,28 @@ for (const pair of pairs.filter((pair) => !process.env.PAIR || pair.startsWith(p
                 ),
             ),
         )
-        const hits = await p.evaluate(() => s.party.map(({unit}) => impacts.find(i=>i.id===unit.id && i.kit && i.rendered)))
-        require('node:assert/strict').ok(hits.every(i=>i && i.index>=0 && i.at>0), JSON.stringify(hits))
-        await q.waitForFunction(hits => hits.every(h => impacts.some(i => i.seq===h.seq && i.index===h.index &&
-            i.kind===h.kind && i.value===h.value && Math.hypot(i.x-h.x,i.y-h.y)<64)), hits, {timeout:6000})
+        await verifyHits(pages,[a,b])
         for (const page of pages) {
             if (a==='rokmora') {
                 await page.waitForFunction(()=>figures.has('fx-rokmora-dragon') && figures.has('fx-rokmora-archer'))
                 require('node:assert/strict').ok(await page.evaluate(()=>![...figures].some(f=>f.includes('+'))))
             }
-            if (a==='yue') await page.waitForFunction(hit=>rays.some(([x,y])=>Math.hypot(hit.x-x,hit.y-y)<64),hits[0],{timeout:3000})
         }
         const names = pairs[(pairs.indexOf(pair) + 1) % pairs.length].split(" ")
         await p.evaluate((names) => {
             for (const n of names) run("+" + n)
+            for (const {unit} of s.formation.npc.values()) {
+                if (unit.name==='freud') unit.critChance=100
+                if (unit.name==='reno') unit.attacksCount=4
+            }
             run("fight")
             run("resource")
         }, names)
         await q.waitForFunction((ns) => ns.every((n) => [...s.formation.npc.values()].some((m) => m.unit.name === n)), names, {
             timeout: 9000,
         })
-        await p.waitForFunction(() => [...s.formation.npc.values()].every(({ unit }) => impacts.some((i) => i.id === unit.id)), null, {
-            timeout: 12000,
+        await p.waitForFunction(() => [...s.formation.npc.values()].every(({ unit }) => impacts.some(i=>i.id===unit.id && i.kit && i.rendered)), null, {
+            timeout: 30000,
         })
+        await verifyHits(pages,names,true)
     })
