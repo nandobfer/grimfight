@@ -70,6 +70,16 @@ for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras l
         for (const bar of bars) assert.ok(bar.size >= 10, JSON.stringify(bar))
     }
     if (height <= 320) {
+        const header = await p.evaluate(() => {
+            const { boss } = s.adventureHud.layout
+            return s.adventureHud.panel.texts.filter(t => {
+                return t.visible && t.x - t.displayWidth/2 >= boss.x && t.x + t.displayWidth/2 <= boss.x + boss.width &&
+                    t.y - t.displayHeight/2 >= boss.y && t.y + t.displayHeight/2 <= boss.y + boss.height
+            }).map(t => t.text).join('\n')
+        })
+        assert.match(header, /Rei Esqueleto/)
+        assert.match(header, /Fase [12]/)
+        assert.match(header, /Dano: \d+/)
         await p.evaluate(() => {
             const king = s.expedition.king
             king.takeDamage(king.health + king.shield + 1, h, "true")
@@ -79,18 +89,21 @@ for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras l
         const result = await p.evaluate(() => {
             const { zones, texts } = s.adventureHud.panel
             const message = texts.find(t => t.visible && t.text.startsWith("Vitória!"))
-            const bounds = message.getBounds()
+            const bounds = { left: message.x-message.displayWidth/2, right: message.x+message.displayWidth/2,
+                top: message.y-message.displayHeight/2, bottom: message.y+message.displayHeight/2 }
             const occupied = zones.filter(z => ["hero", "member", "move", "aim", "interact", "map", "trait"].includes(z.name))
             const overlaps = occupied.filter(r => bounds.right > r.x && bounds.left < r.x+r.width && bounds.bottom > r.y && bounds.top < r.y+r.height)
             const feedback = s.adventureHud.inventory.feedback
             const button = occupied.find(r => r.name === "interact")
-            return { button, near: !!s.geometry.interaction.near, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
+            const size = parseFloat(message.style.fontSize) * message.scaleX
+            return { size, button, near: !!s.geometry.interaction.near, text: message.text, duplicate: feedback.visible && message.text.includes(feedback.text), names: occupied.map(r => r.name), overlaps: overlaps.map(r => r.name) }
         })
         const b = result.button
         assert.equal(!!b,result.near)
         if (b) assert.ok(b.x >= 0 && b.y >= 0 && b.width >= 44 && b.height >= 44 && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
         assert.match(result.text, /Escadaria ao norte/)
-        assert.match(result.text, /Dano do chefe: \d+/)
+        assert.match(result.text, /^Dano do chefe: \d+$/m)
+        assert.ok(result.size >= 10, JSON.stringify(result))
         assert.equal(result.duplicate, false)
         assert.equal(result.names.filter(n => n === "member").length, 5)
         for (const name of ["move", "aim"]) assert.ok(!result.names.includes(name))

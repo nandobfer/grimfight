@@ -335,9 +335,9 @@ export class AdventureHud {
             (d?.panel === "recruit" ? d.message : "")
         if (msg && v.phase === "playing") {
             if (victory) this.inventory.dismissVictoryReward(msg)
-            const result = victory ? msg.replace('Vitória!', `Vitória! ${bossDamageLabel(e?.bossDamage)}`) : msg
-            const text = victory?.lines === 3 ? result.replace(/ · /g, "\n") : victory?.lines === 2 ? result.replace(/ · ([^·]+)$/, "\n$1") : result
-            const label = p.label(text, w / 2, victory?.y ?? (modal ? 18 : h - 82), victory && victory.lines > 1 ? 11 : 15, gold, victory?.width ?? w - 24, true)
+            const result = victory?.lines === 4 ? msg.replace(/ · /g, "\n") : victory?.lines === 3 ? msg.replace(/ · ([^·]+)$/, "\n$1") : msg
+            const text = victory ? result + (victory.lines === 1 ? ' · ' : '\n') + bossDamageLabel(e?.bossDamage) : msg
+            const label = p.label(text, w / 2, victory?.y ?? (modal ? 18 : h - 82), victory && victory.lines > 1 ? 10 : 15, gold, victory?.width ?? w - 24, true)
                 .setBackgroundColor("#180e22")
             message = rect(label.x-label.displayWidth/2,label.y-label.displayHeight/2,label.displayWidth,label.displayHeight)
         }
@@ -423,19 +423,21 @@ export class AdventureHud {
             p.frame("boss", b)
             const cx = b.x + b.width / 2,
                 ww = b.width - 12
-            const short = b.height < 80, middle = b.y + (short ? 28 : 32)
+            const short = b.height < 80, middle = b.y + (short ? 34 : 32)
             const phase = `Fase ${e.rage ? 2 : 1}`
             if (short) {
                 const left = Math.min(46, ww * .4)
-                p.label(phase, cx - (ww-left)/2, b.y + 10, 11, gold, left-3, true)
-                p.label(ww < 170 ? `Dano: ${Math.round(e.bossDamage ?? 0)}` : bossDamageLabel(e.bossDamage), cx + left/2, b.y + 10, 11, cream, ww-left, true)
+                p.label(dungeons[v.config.theme].title, cx, b.y + 8, 11, gold, ww, true)
+                p.label(phase, cx - (ww-left)/2, b.y + 20, 10, gold, left-3, true)
+                p.label(ww < 170 ? `Dano: ${Math.round(e.bossDamage ?? 0)}` : bossDamageLabel(e.bossDamage), cx + left/2, b.y + 20, 10, cream, ww-left, true)
             } else {
                 p.label(`${dungeons[v.config.theme].title} · ${phase}`, cx, b.y + 12, 14, gold, ww, true)
                 p.label(bossDamageLabel(e.bossDamage), cx, b.y + 51, 12, cream, ww, true)
             }
-            meter(p, rect(b.x + 6, middle - 9, ww, 18), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
-            p.label(`${e.hp} / ${e.max}`, cx, middle, 13, "#ffffff", ww, true)
-            p.label(e.attack || "", cx, b.y + (short ? 46 : 68), short ? 11 : 14, cream, ww, true)
+            const barHeight = short ? 14 : 18
+            meter(p, rect(b.x + 6, middle - barHeight / 2, ww, barHeight), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
+            p.label(`${e.hp} / ${e.max}`, cx, middle, short ? 11 : 13, "#ffffff", ww, true)
+            p.label(e.attack || "", cx, b.y + (short ? 48 : 68), short ? 11 : 14, cream, ww, true)
         }
         // The equipment selector already offers NPCs, but never other players.
         const humansOnly = d.panel === "bag" && (this.inventory.layout?.stacked || r.width < 175)

@@ -40,8 +40,8 @@ export function hudLayout(w: number, h: number, battle: boolean, bag?: ReturnTyp
 export function victoryLayout({ h, move, aim }: ReturnType<typeof hudLayout>) {
     const width = aim.x - (move.x + move.width) - 12
     // Cards end at move.y. Share the gap between sticks with the interaction button.
-    const lines = width >= 390 ? 1 : width >= 150 || h - move.y < 90 ? 2 : 3
-    const buttonY = Math.max(h - 56, Math.ceil(move.y) + (lines === 3 ? 46 : 30))
+    const lines = width >= 570 ? 1 : width >= 250 ? 2 : width >= 140 ? 3 : 4
+    const buttonY = Math.max(h - 56, Math.ceil(move.y) + Math.max(30, lines * 12 + 2))
     // Keep the button and its outline inside the canvas even on short viewports.
     const buttonHeight = Math.min(40, h - buttonY - 2)
     return { width, lines, buttonY, buttonHeight, y: Math.max(h - 82, Math.round((move.y + buttonY) / 2)) }
