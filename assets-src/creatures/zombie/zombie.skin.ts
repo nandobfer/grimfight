@@ -1,11 +1,11 @@
 /**
- * Zombie skin, rig and clips (GRI-36): the first monster from the rig and the first replacement of
- * a legacy LPC sheet. Keeps the identity of zombie.png (pale dead skin, red wounds, torn rags) on a
- * hunched build: dropped shoulders, long arms and a head pushed forward of the body.
+ * Zombie skin, rig and clips (GRI-36): the first monster from the rig. Identity: pale
+ * dead skin, red wounds, torn rags, on a hunched build: dropped shoulders, long arms and a head pushed forward of the body.
  *
  * Movement contrast with Dranho and Iago: a heavy, lurching gait that drags one foot, arms held
  * out in front, and slow attacks with a long rear-back before the weight falls forward. Timing
- * follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`): its second attack lands later in
+ * follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts):
+ * its second attack lands later in
  * the animation than the SVG creatures' one.
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
@@ -231,8 +231,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = drain
 export const ZOMBIE_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of zombie.png (LPC): the first attack lands halfway, the
- * second at two thirds. LPC sheets have no casting row, so the drain keeps the standard loop.
+ * Loop lengths and impact fractions: the first attack lands halfway, the second at two thirds. The
+ * drain keeps the standard loop.
  */
 export const ZOMBIE_CLIPS: readonly ClipDef[] = [
     {

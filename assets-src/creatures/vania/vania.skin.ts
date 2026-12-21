@@ -1,13 +1,13 @@
 /**
  * Vania skin, rig and clips (GRI-58): a crossbow sharpshooter on the humanoid rig with a `weapon`
- * bone in the near hand. Keeps the identity of vania.png (dark skin, white-silver upswept hair with
+ * bone in the near hand. Identity: dark skin, white-silver upswept hair with
  * a high ponytail, blue eyes, black leather outfit with a red-brown belt and strap, red-brown
- * crossbow with a silver bolt) with the rig's contour and 3/4 perspective. Art lives in ./parts/*.svg.
+ * crossbow with a silver bolt, with the rig's contour and 3/4 perspective. Art lives in ./parts/*.svg.
  *
  * Movement: a light, quick walk with the crossbow carried low. Both attacks raise the crossbow,
  * aim and hold still (the anticipation), then the string snaps on the impact tick and the stock
- * kicks back (the follow-through). The class plays one LPC row (the thrust row) for both attacks,
- * so both clips land at that row's impact moment (`VANIA_ATTACK_ROW`).
+ * kicks back (the follow-through). The class plays one row (the thrust) for both attacks, so both
+ * clips land at that row's impact moment (`RIG_TIMING.strike` in scripts/creature-rig/reference.ts).
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -212,9 +212,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = reloa
 export const VANIA_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths of vania.png (LPC) and the impact moment of the thrust row both of her attacks play
- * (`VANIA_ATTACK_ROW`): five eighths into the attack. LPC sheets have no casting row, so the reload
- * keeps the standard loop.
+ * Loop lengths and the impact moment of the thrust both of her attacks play (`RIG_TIMING.strike`):
+ * five eighths into the attack. The reload keeps the standard loop.
  */
 export const VANIA_CLIPS: readonly ClipDef[] = [
     {
@@ -245,7 +244,7 @@ export const VANIA_CLIPS: readonly ClipDef[] = [
     },
     {
         action: "attacking2",
-        // Same 8 ticks as the legacy row (and the first shot): stepping frame by frame in the preview
+        // Same 8 ticks as the first shot: stepping frame by frame in the preview
         // keeps both sides in phase, and the impact lands on the same step.
         frameRate: 9,
         frames: [

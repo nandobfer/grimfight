@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Grok (identity of grok.png: pale bare skin, shaved head with a swept golden lock, blue eyes, baggy brown shorts with a dark rope belt, bare feet, short steel knife). Light from the upper left. -->
+  <!-- Shared paint of Grok (identity of the earlier version: pale bare skin, shaved head with a swept golden lock, blue eyes, baggy brown shorts with a dark rope belt, bare feet, short steel knife). Light from the upper left. -->
   <linearGradient id="gk-skin" x1="0.1" y1="0" x2="0.9" y2="1">
     <stop offset="0" stop-color="#fbe2cc" />
     <stop offset="0.4" stop-color="#f4c8a6" />

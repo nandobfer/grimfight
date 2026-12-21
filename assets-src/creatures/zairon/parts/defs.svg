@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Zairon's parts (zairon.png): tan skin, black mane and beard, blue eyes, purple
+  <!-- Shared paint of Zairon's parts: tan skin, black mane and beard, blue eyes, purple
        one-shoulder tunic and trousers, dark boots, a ritual dagger and violet necrotic magic.
        Light comes from the upper left. -->
   <radialGradient id="za-skin" cx="35%" cy="30%" r="80%">
@@ -74,7 +74,7 @@
     <circle r="1.6" fill="url(#za-necro)" />
     <circle r="0.5" fill="#f5edff" />
   </g>
-  <!-- Hair ornament: the small red clip on the mane of zairon.png. -->
+  <!-- Hair ornament: the small red clip on the mane. -->
   <g id="za-ornament">
     <path d="M0 0 L2.6 -1.8 L2.2 1.2 Z" fill="#b8342a" />
     <circle cx="0.6" cy="0.6" r="0.8" fill="#d9583f" />

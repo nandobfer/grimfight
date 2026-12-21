@@ -1,13 +1,13 @@
 /**
- * Helyna skin, rig and clips (GRI-56): the druid in her human form, replacing helyna.png (LPC).
- * Keeps the identity of the LPC sheet: long leafy green hair, pale skin and blue eyes, a short
+ * Helyna skin, rig and clips (GRI-56): the druid in her human form.
+ * Identity: long leafy green hair, pale skin and blue eyes, a short
  * sleeveless brown tunic with a belt, bare arms and legs, and a green leaf sash hanging from the hip.
  * No weapon: her ranged attack is nature magic gathered in the hand and thrown (the game fires the
  * green arrow on the impact frame). Art lives in ./parts/*.svg.
  *
  * Movement: light and graceful, the generic caster gestures of the humanoid library with nature
- * effects (seed of light, thorn burst, leaf halo). Timing follows the LPC sheet she replaces
- * (`LPC_TIMING_REFERENCE`), like the zombie.
+ * effects (seed of light, thorn burst, leaf halo). Timing follows the shared rig timing
+ * (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts), like the zombie.
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, HUMANOID_POSES, idlePose, layerPoses, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -97,10 +97,10 @@ for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(
 export const HELYNA_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of helyna.png (LPC): the first attack (a seed of light thrown
+ * Loop lengths and impact fractions: the first attack (a seed of light thrown
  * from both hands) lands halfway, the second (a thorn burst slashed down) at two thirds. Each has
- * at least two ticks of anticipation before the impact and a follow-through after it. LPC sheets
- * have no casting row, so the leaf-halo channel keeps the standard loop.
+ * at least two ticks of anticipation before the impact and a follow-through after it. The
+ * leaf-halo channel keeps the standard loop.
  */
 export const HELYNA_CLIPS: readonly ClipDef[] = [
     {

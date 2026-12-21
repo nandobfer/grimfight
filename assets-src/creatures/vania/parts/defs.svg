@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Vania's parts (palette of vania.png: dark skin, white-silver hair, blue eyes, black leather, red-brown crossbow, silver bolt). Light from the upper left. -->
+  <!-- Shared paint of Vania's parts (palette: dark skin, white-silver hair, blue eyes, black leather, red-brown crossbow, silver bolt). Light from the upper left. -->
   <radialGradient id="va-skin" cx="36%" cy="30%" r="78%">
     <stop offset="0" stop-color="#8a5638" />
     <stop offset="0.6" stop-color="#5e3522" />

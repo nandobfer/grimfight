@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of the zombie (identity of the LPC sheet: pale dead skin, red wounds, torn rags). Light from the upper left. -->
+  <!-- Shared paint of the zombie (identity: pale dead skin, red wounds, torn rags). Light from the upper left. -->
   <radialGradient id="zo-skin" cx="35%" cy="30%" r="80%">
     <stop offset="0" stop-color="#d9dcc0" />
     <stop offset="0.55" stop-color="#b3b893" />

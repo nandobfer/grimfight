@@ -1,11 +1,11 @@
 /**
- * Skeleton skin, poses and clips (GRI-38): the first creature of the skeleton family on the rig,
- * replacing the LPC sheet skeleton.png. Keeps its identity: a bare, unarmed skeleton with an ivory
+ * Skeleton skin, poses and clips (GRI-38): the first creature of the skeleton family on the rig.
+ * Identity: a bare, unarmed skeleton with an ivory
  * skull, dark eye sockets, a dark rib cage hollow and thin grey-violet shaded bones.
  *
  * Movement contrast with the zombie: light to medium weight, upright and rattling instead of a
- * heavy lurch. The two attacks follow the LPC rows it replaces: a straight bony jab (thrust row)
- * and an overhead claw swipe (slash row). Timing follows `LPC_TIMING_REFERENCE`.
+ * heavy lurch. The two attacks: a straight bony jab (thrust) and an overhead claw swipe (slash).
+ * Timing follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts).
  */
 import { plantFeet } from "../rig/poses.ts"
 import type { BonePoseMap, ClipDef, PartDef, Pose, PoseLibrary, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
@@ -148,7 +148,7 @@ export const SKELETON_POSES: PoseLibrary = poses
 const [idleClip, walkClip, castClip] = skeletonLoopClips()
 
 /**
- * Loop lengths and impact fractions of skeleton.png (LPC, the same layout as the zombie): both
+ * Loop lengths and impact fractions (the same layout as the zombie): both
  * attacks land on the fifth frame, after at least two ticks of anticipation.
  */
 export const SKELETON_CLIPS: readonly ClipDef[] = [

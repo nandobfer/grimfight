@@ -1,16 +1,15 @@
 /**
- * Reno skin, rig and clips (GRI-61): the first playable character migrated from an LPC sheet
- * (reno.png). Identity of its walk and thrust rows: spiky silver hair, tan skin, cyan eyes, an
+ * Reno skin, rig and clips (GRI-61). Identity: spiky silver hair, tan skin, cyan eyes, an
  * ice-white tank top over a slate band, a dark belt, ice gloves and white-blue trousers and boots.
  * Owner decision D2 (revised in plan v2): he carries a huge ice longbow, almost his own height, in
- * every action and direction and in the portrait. The idle rows of reno.png already showed him with a
- * bow facing down; the atlas gives him the same kit in every clip.
+ * every action and direction and in the portrait. The earlier version already showed him with a bow
+ * facing down in the idle; the atlas gives him the same kit in every clip.
  *
  * Movement: an athletic archer. A springy walk with the bow upright in the near hand, and two shots
  * that leave on the impact frame: a charged shot (nock, half draw, full draw, release) and a quick
- * canted shot that throws a volley of frost shards. Reno played a single attack on his legacy sheet;
- * with the atlas he alternates both (owner decision D1), and both release at the moment that attack
- * landed (`RENO_LEGACY_ATTACK_ROWS`, through `lpcTimingReference`). The ice shard leaves from the
+ * canted shot that throws a volley of frost shards. Reno used to play a single attack; with
+ * the atlas he alternates both (owner decision D1), and both release at the moment that attack
+ * landed (`RIG_PLAYBACK` in scripts/creature-rig/reference.ts). The ice shard leaves from the
  * release point of the shot (`renoReleasePoint`, copied for the game in `RenoBowShot.ts`).
  *
  * The bow sits on the `weapon` bone of the near hand (`armedRig(..., "handL")`). Every pose is built
@@ -260,7 +259,7 @@ const shift = (holds: Readonly<Record<RigView, BowHold>>, change: Partial<Record
 /**
  * Ticks of the walk cycle (WALK_FRAMES long) that get their own pose; each is held until the next.
  * Fewer distinct frames keep the atlas with the long bow within the download budget, and the loop
- * keeps the LPC walk length. Contact and passing poses on both sides are kept.
+ * keeps the standard walk length. Contact and passing poses on both sides are kept.
  */
 const RENO_WALK_TICKS: readonly number[] = [0, 2, 3, 5, 6, 8]
 
@@ -324,8 +323,8 @@ for (let index = 0; index < RENO_CAST_POSES; index++) poses[`cast_${index}`] = c
 export const RENO_POSES: PoseLibrary = poses
 
 /**
- * Timing of reno.png (`LPC_TIMING_REFERENCE` for the loops, the standard SVG cycle for the new
- * casting loop) with the impact moment of the class's own attack: 16 ticks per shot, released on
+ * Timing (the shared rig timing in scripts/creature-rig/reference.ts for the loops, the standard SVG
+ * cycle for the casting loop) with the impact moment of the class's own attack: 16 ticks per shot, released on
  * the eleventh (5/8 of the attack, like frame 6 of 8 on the thrust row), after a long draw.
  */
 export const RENO_CLIPS: readonly ClipDef[] = [
@@ -377,7 +376,7 @@ export const RENO_CLIPS: readonly ClipDef[] = [
     },
 ]
 
-/** Sampled from reno.png; the bow ice follows the gloves. */
+/** The bow ice follows the gloves. */
 export const RENO_PALETTE = {
     outline: "#1a0d18",
     hair: "#d8dcdc",

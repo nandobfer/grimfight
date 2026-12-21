@@ -1,15 +1,15 @@
 /**
- * Ymir skin, rig and clips (GRI-64): the first character migrated from a legacy LPC sheet. Ymir is
- * the primordial frost giant (diverging on purpose from the werewolf of ymir.png, at the user's
- * request): a hunched giant filling the frame, pale glacier-blue skin with deep-blue shading and ice
+ * Ymir skin, rig and clips (GRI-64). Ymir is the primordial frost giant (diverging on purpose from
+ * the werewolf of the earlier version, at the user's request): a hunched giant filling the frame, pale glacier-blue skin with deep-blue shading and ice
  * cracks, ice crystals growing from his shoulders and down his spine, a small head under a crown of
  * icicles, cyan glowing eyes, a long frost-white beard and hair, a dark fur loincloth with an ice
  * buckle, ice bracers, short thick legs and enormous fists. No weapon: he fights with his fists.
  *
  * Movement: a giant's heavy stride; a straight punch that shatters ice on the fist; a double-fist
  * hammer raised over the crown and slammed down, raising ice spikes from the ground; and a channel
- * that spreads his arms inside a ring of frost (Freezing Nova). Timing follows the LPC sheet it
- * replaces (`LPC_TIMING_REFERENCE`), like the zombie and the skeleton.
+ * that spreads his arms inside a ring of frost (Freezing Nova). Timing follows the shared rig
+ * timing (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts), like the zombie and the
+ * skeleton.
  */
 import { proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, frontArms, layerPoses, loopPulse, plantFeet, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -149,7 +149,7 @@ const poses: Record<string, Pose> = {
     idle_0: idle(0),
     idle_1: idle(1),
 
-    // First strike (LPC thrust row): the fist cocks back with the shoulder, the weight shifts to the
+    // First strike (thrust): the fist cocks back with the shoulder, the weight shifts to the
     // front leg, then a straight punch lands and ice shatters on the fist.
     atk1_ready: ymir(guardArms),
     atk1_cock: ymir({
@@ -189,7 +189,7 @@ const poses: Record<string, Pose> = {
         },
     }),
 
-    // Second strike (LPC slash row): both fists rise together over the crown, then hammer down in
+    // Second strike (slash): both fists rise together over the crown, then hammer down in
     // front of him and ice spikes burst from the ground.
     atk2_ready: ymir(guardArms),
     atk2_raise: ymir({
@@ -231,8 +231,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = nova(
 export const YMIR_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of ymir.png (LPC): the first attack lands on frame 5 of 8, the
- * second on frame 5 of 6. LPC sheets have no casting row, so the channel keeps the standard loop.
+ * Loop lengths and impact fractions: the first attack lands on frame 5 of 8, the second on frame 5
+ * of 6. The channel keeps the standard loop.
  */
 export const YMIR_CLIPS: readonly ClipDef[] = [
     {

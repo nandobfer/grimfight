@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Mordred's parts (palette of mordred.png: deep black hood and cloak, charcoal tunic, brown leather straps, bronze clasp, pale face with blue eyes, short steel dagger). Light from the upper left. -->
+  <!-- Shared paint of Mordred's parts (palette: deep black hood and cloak, charcoal tunic, brown leather straps, bronze clasp, pale face with blue eyes, short steel dagger). Light from the upper left. -->
   <linearGradient id="mo-hood" x1="0.15" y1="0" x2="0.85" y2="1">
     <stop offset="0" stop-color="#555a68" />
     <stop offset="0.45" stop-color="#2c2f38" />

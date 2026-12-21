@@ -1,13 +1,13 @@
 /**
- * Dracula skin, rig and clips (GRI-62): the first character migrated from a legacy LPC sheet. Keeps
- * the identity of dracula.png: silver spiky hair, pale skin, blue eyes and fangs, a long black coat
+ * Dracula skin, rig and clips (GRI-62). Identity: silver spiky hair, pale skin, blue eyes and fangs, a long black coat
  * open on a red vest, a high pointed collar, a red cape on the back and large black bat wings.
  *
  * Movement: an agile, upright melee fighter. Long light strides with a forward lean, wings that
  * breathe in the idle and beat with the walk, open wide on every wind-up and sweep back on the
- * strike. Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`, the zombie's): the
+ * strike. Timing follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in
+ * scripts/creature-rig/reference.ts, the zombie's): the
  * first attack (claw thrust, the one the class plays) lands halfway, the second (overhead claw
- * rake) at two thirds. LPC sheets have no casting row, so the blood channel keeps the standard loop.
+ * rake) at two thirds. The blood channel keeps the standard casting loop.
  */
 import { proportionedHumanoidRig, wingedRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, frontArms, idlePose, restArms, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -246,7 +246,7 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = chann
 export const DRACULA_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of dracula.png (LPC, the zombie's layout): the claw thrust lands
+ * Loop lengths and impact fractions (the zombie's layout): the claw thrust lands
  * halfway and the claw rake at two thirds. The blood channel keeps the standard casting loop.
  */
 export const DRACULA_CLIPS: readonly ClipDef[] = [

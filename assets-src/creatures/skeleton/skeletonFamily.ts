@@ -1,8 +1,8 @@
 /**
  * Base of the skeleton family (GRI-38): Skeleton, Armored Skeleton, Skeleton Archer, Assassin,
- * Necromancer, Drainer, Pyromancer and Cryomancer share the same LPC body with different gear. This
+ * Necromancer, Drainer, Pyromancer and Cryomancer share the same body with different gear. This
  * module holds what they share: the rig proportions, the bone parts (`parts/{defs,front,back,side,fx}.svg`),
- * the palette, the posture, the idle, walk and channel poses and the LPC-timed loop clips.
+ * the palette, the posture, the idle, walk and channel poses and the loop clips.
  *
  * A variant composes it: it lists `SKELETON_FAMILY_SOURCES` (relative to its own skin directory via
  * `skeletonFamilySources`), adds its gear parts to `skeletonDrawOrder(view, extras)`, layers its own
@@ -28,7 +28,6 @@ export function skeletonFamilySources(fromSkinDir: "skeleton" | "sibling"): stri
     return SKELETON_FAMILY_SOURCES.map((source) => (fromSkinDir === "skeleton" ? source : `../skeleton/${source}`))
 }
 
-/** Sampled from skeleton.png. */
 export const SKELETON_PALETTE = {
     outline: "#1d131e",
     highlight: "#ffffff",
@@ -195,9 +194,9 @@ export function skeletonLoopPoses(): Record<string, Pose> {
 }
 
 /**
- * Loop clips with the timing of the LPC sheets the family replaces (`LPC_TIMING_REFERENCE`): idle
- * and walk keep the LPC loop lengths; LPC sheets have no casting row, so the channel keeps the
- * standard SVG loop.
+ * Loop clips with the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in
+ * scripts/creature-rig/reference.ts): idle and walk keep the standard loop lengths and the channel
+ * keeps the standard SVG loop.
  */
 export function skeletonLoopClips(): ClipDef[] {
     return [

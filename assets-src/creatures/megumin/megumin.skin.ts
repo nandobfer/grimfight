@@ -1,12 +1,12 @@
 /**
  * Megumin skin, rig and clips (GRI-50): a slim fire spellcaster on the humanoid rig with a staff
- * (`weapon` bone) in the near hand. Keeps the identity of megumin.png: wide brown witch hat with gold
+ * (`weapon` bone) in the near hand. Identity: wide brown witch hat with gold
  * charms and a bent tip, long red hair, blue eyes, brown tunic and rust-red skirt, bare legs, brown
  * boots, a wooden staff with a cyan gem and fire magic. Art lives in ./parts/*.svg.
  *
  * Timing (RIG_TIMING.spellcaster): both attacks land where the class's one spellcast
  * attack lands (late in the animation), casting keeps the shoot-row loop, idle and walking keep the
- * LPC rows. The staff stays upright through idle, walk and casting (`staffAt`, shared in ../rig/staff.ts).
+ * standard loops. The staff stays upright through idle, walk and casting (`staffAt`, shared in ../rig/staff.ts).
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -252,7 +252,7 @@ const poses: Record<string, Pose> = {
     ),
 }
 
-/** LPC walk row: 9 frames. */
+/** Walk loop: 9 frames. */
 const WALK_FRAMES = 9
 /** Number of unique poses in the channel loop. */
 const CHANNEL_FRAMES = 7

@@ -55,7 +55,7 @@ DRAINER_POSES.recover = plantFeet(skeleton({
     },
 }))
 
-// A two-handed invocation like the LPC row and a sweeping, one-handed throw.
+// A two-handed invocation and a sweeping, one-handed throw.
 function attack(action: "attacking1" | "attacking2"): ClipDef {
     const sweep = action === "attacking2"
     function stage(label: string, lift: number, elbow: number, lean: number, light: number, hold = 1) {

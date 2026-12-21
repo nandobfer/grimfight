@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Maximus (identity of maximus.png: grey plate armour, closed round helm with a visor slit, ivory kite shield, short steel sword). Light from the upper left. -->
+  <!-- Shared paint of Maximus (identity: grey plate armour, closed round helm with a visor slit, ivory kite shield, short steel sword). Light from the upper left. -->
   <linearGradient id="mx-steel" x1="0.1" y1="0" x2="0.9" y2="1">
     <stop offset="0" stop-color="#e4e6ee" />
     <stop offset="0.35" stop-color="#a9acb8" />

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Helyna (identity of helyna.png: long leafy green hair, pale skin, blue eyes, short brown tunic with a belt, a green leaf sash at the hip). Light from the upper left. -->
+  <!-- Shared paint of Helyna (identity: long leafy green hair, pale skin, blue eyes, short brown tunic with a belt, a green leaf sash at the hip). Light from the upper left. -->
   <radialGradient id="he-skin" cx="38%" cy="32%" r="78%">
     <stop offset="0" stop-color="#fde3cf" />
     <stop offset="0.6" stop-color="#f1c3a3" />

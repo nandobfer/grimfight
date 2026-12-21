@@ -1,12 +1,11 @@
 /**
- * Zairon skin, rig and clips (GRI-53): the first character replacing a legacy LPC sheet. Keeps the
- * identity of zairon.png: tan skin, a heavy black mane and long beard, blue eyes, the red clip in
+ * Zairon skin, rig and clips (GRI-53). Identity: tan skin, a heavy black mane and long beard, blue eyes, the red clip in
  * the hair, a purple one-shoulder tunic over bare arms, purple trousers and dark boots, and the
- * ritual dagger that only shows when he strikes (the LPC thrust and slash rows).
+ * ritual dagger that only shows when he strikes (the thrust and the slash).
  *
  * A necromancer with a brawler's build: shoulders a little wider than Dranho's, a firm walk with
- * less glide, and attacks that drive the dagger with dark magic. Timing follows the LPC sheet it
- * replaces (`LPC_TIMING_REFERENCE`); the summoning loop keeps the standard casting cycle.
+ * less glide, and attacks that drive the dagger with dark magic. Timing follows the shared rig
+ * timing (`RIG_TIMING`/`RIG_PLAYBACK` in scripts/creature-rig/reference.ts); the summoning loop keeps the standard casting cycle.
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, castPose, DEFAULT_WALK_STYLE, frontArms, HUMANOID_POSES, idlePose, layerPoses, plantFeet, sideArms, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -35,7 +34,7 @@ function commonParts(view: RigView): PartDef[] {
         { id: `${p}-head`, bone: "head", view, layer: "body" },
         { id: `${p}-upperarm-l`, bone: "upperArmL", view, layer: "body" },
         { id: `${p}-forearm-l`, bone: "lowerArmL", view, layer: "body" },
-        // The dagger is drawn only while he strikes, like the weapon layer of the LPC sheet.
+        // The dagger is drawn only while he strikes.
         { id: `${p}-dagger`, bone: "weapon", view, layer: "body", effect: "dagger" },
         { id: `${p}-hand-l`, bone: "handL", view, layer: "body" },
         { id: `${p}-glow-l`, bone: "handL", view, layer: "fx", effect: "glow" },
@@ -113,7 +112,7 @@ const poses: Record<string, Pose> = {
     idle_0: idlePose(0, 0, fists),
     idle_1: idlePose(1, 0, fists),
 
-    // First strike (LPC thrust): the dagger gathers a dark bolt, then is driven forward.
+    // First strike (thrust): the dagger gathers a dark bolt, then is driven forward.
     atk1_ready: strike("atk1_ready"),
     atk1_windup: thrust("atk1_windup", { ...lowFist, upperArmL: { rot: 40 }, lowerArmL: { rot: 66 }, torso: { y: -1 } }),
     atk1_charge: thrust(
@@ -133,7 +132,7 @@ const poses: Record<string, Pose> = {
     ),
     atk1_recover: thrust("atk1_recover", { upperArmL: { rot: 6 }, lowerArmL: { rot: -12 }, upperArmR: { rot: -7 }, lowerArmR: { rot: 8 } }),
 
-    // Second strike (LPC slash): the dagger rises overhead and rips a dark arc downward.
+    // Second strike (slash): the dagger rises overhead and rips a dark arc downward.
     atk2_ready: strike("atk2_ready"),
     atk2_gather: strike("atk2_gather"),
     atk2_prep: strike("atk2_prep"),
@@ -148,9 +147,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = castP
 export const ZAIRON_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of zairon.png (LPC): the thrust lands halfway, the slash at two
- * thirds, both after at least two ticks of wind-up. LPC sheets have no casting row, so the summon
- * keeps the standard loop.
+ * Loop lengths and impact fractions: the thrust lands halfway, the slash at two thirds, both after
+ * at least two ticks of wind-up. The summon keeps the standard loop.
  */
 export const ZAIRON_CLIPS: readonly ClipDef[] = [
     {

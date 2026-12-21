@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Frank (identity of the LPC sheet: pale yellow-green stitched skin, a flat black-haired top, iron neck bolts, ice-blue eyes). Light from the upper left. -->
+  <!-- Shared paint of Frank (identity: pale yellow-green stitched skin, a flat black-haired top, iron neck bolts, ice-blue eyes). Light from the upper left. -->
   <radialGradient id="fr-skin" cx="35%" cy="28%" r="82%">
     <stop offset="0" stop-color="#f2f0c4" />
     <stop offset="0.5" stop-color="#d4d887" />

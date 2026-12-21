@@ -1,16 +1,15 @@
 /**
- * Lizwan skin, rig and clips (GRI-52): the first character migrated from an LPC sheet. Keeps the
- * body of lizwan.png (green capelet, pale face with green eyes, near-black tunic, gloves and boots,
- * silver buckle, short dagger) but, by request, drops the hood: the head is uncovered, with white
+ * Lizwan skin, rig and clips (GRI-52). Identity: a green capelet, pale face with green eyes,
+ * near-black tunic, gloves and boots, silver buckle, short dagger, and, by request, no hood: the head is uncovered, with white
  * hair parted on the side and a low ponytail tied at the nape with a green ribbon (unlike Iago's
  * high, dark one). A slim humanoid with a `weapon` bone in the near hand and a `ponytail` bone on
  * the head, so the tail sways on its own. Art lives in ./parts/*.svg.
  *
  * Movement contrast with the other rigged creatures: a light, quick assassin. A low forward lean,
  * a short fast stride with little bounce, and dagger strikes that coil tight before snapping out.
- * Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`, as the zombie): the stab is the
- * LPC thrust row (8 frames) and the cut the slash row (6 frames), both landing on frame 5. LPC has
- * no casting row, so the poison channel keeps the standard SVG loop.
+ * Timing follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in
+ * scripts/creature-rig/reference.ts, as the zombie): the stab is the thrust (8 frames) and the cut
+ * the slash (6 frames), both landing on frame 5. The poison channel keeps the standard SVG loop.
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import { CAST_FRAMES, DEFAULT_WALK_STYLE, idlePose, layerPoses, loopPulse, plantFeet, WALK_FRAMES, walkPose, type WalkStyle } from "../rig/poses.ts"
@@ -174,7 +173,7 @@ const poses: Record<string, Pose> = {
     idle_0: lizwan(idlePose(0, 0, guard.views), { effects: { gleam: 0 } }),
     idle_1: lizwan(idlePose(0.8, 0, guard.views), { effects: { gleam: 0.5 } }),
 
-    // First strike (the LPC thrust row): the dagger draws back along the hip, coils, then snaps out in a stab.
+    // First strike (the thrust): the dagger draws back along the hip, coils, then snaps out in a stab.
     atk1_ready: lizwan(guard),
     atk1_draw: lizwan({
         views: {
@@ -237,7 +236,7 @@ const poses: Record<string, Pose> = {
         },
     }),
 
-    // Second strike (the LPC slash row): the arm cocks high, then the dagger rips across with a pale trail.
+    // Second strike (the slash): the arm cocks high, then the dagger rips across with a pale trail.
     atk2_ready: lizwan(guard),
     atk2_raise: lizwan({
         views: {
@@ -322,7 +321,7 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = venom
 export const LIZWAN_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions of lizwan.png (LPC, the same reference as the zombie): the stab
+ * Loop lengths and impact fractions (the same reference as the zombie): the stab
  * spans 8 ticks and the cut 6, both landing on tick 5. The poison channel keeps the standard loop.
  */
 export const LIZWAN_CLIPS: readonly ClipDef[] = [

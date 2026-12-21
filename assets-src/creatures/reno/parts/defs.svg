@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Shared paint of Reno (identity of the LPC sheet reno.png: spiky silver hair, tan skin, ice-white
+  <!-- Shared paint of Reno (identity: spiky silver hair, tan skin, ice-white
        tank top over a slate band, dark belt, ice gloves, white-blue trousers and boots). Light from the upper left. -->
   <radialGradient id="re-skin" cx="35%" cy="30%" r="80%">
     <stop offset="0" stop-color="#e4a47c" />

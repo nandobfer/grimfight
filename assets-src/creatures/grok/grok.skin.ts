@@ -1,21 +1,21 @@
 /**
- * Grok skin, rig and clips (GRI-54): the berserker barbarian, replacing the LPC sheet grok.png.
+ * Grok skin, rig and clips (GRI-54): the berserker barbarian.
  *
  * Owner decision (17/12/2026, after the first preview): the rig has an identity of its own on two
- * points. Grok fights with two hatchets, one in each hand, instead of the legacy short knife, and
+ * points. Grok fights with two hatchets, one in each hand, instead of the earlier short knife, and
  * wears a barbarian mohawk (shaved sides, a tall spiked crest from brow to nape) instead of the
- * legacy swept lock. The rest keeps grok.png: pale bare skin and a stocky bare torso, blue eyes,
+ * earlier swept lock. The rest keeps the earlier version's look: pale bare skin and a stocky bare torso, blue eyes,
  * baggy brown shorts tied with a dark rope belt, bare feet, the golden hair colour and the pale sweep
- * of the slash. The legacy sheet stays untouched for the reversal.
+ * of the slash.
  *
  * Two weapons: `dualArmedRig` adds a `weaponL` bone on the `L` hand next to the shared `weapon`
  * bone on the `R` hand. It is local to Grok (like Lizwan's ponytail), so the shared humanoid rig and
  * every creature exported with it are unchanged.
  *
  * Movement: a heavy, swaggering walk with the hatchets swinging at his sides; a hooking cut with the
- * right hatchet while the left stays on guard (LPC thrust timing) and a double overhead chop with
- * both hatchets (LPC slash timing). Timing follows the LPC sheet it replaces (`LPC_TIMING_REFERENCE`).
- * The LPC layout has no casting row and Grok never casts (Berserker is passive), so the new casting
+ * right hatchet while the left stays on guard (thrust timing) and a double overhead chop with
+ * both hatchets (slash timing). Timing follows the shared rig timing (`RIG_TIMING`/`RIG_PLAYBACK` in
+ * scripts/creature-rig/reference.ts). Grok never casts (Berserker is passive), so the casting
  * loop is a fury flex with both hatchets raised and a red glow, for the preview only.
  */
 import { armedRig, proportionedHumanoidRig } from "../rig/humanoid.ts"
@@ -206,7 +206,7 @@ const poses: Record<string, Pose> = {
     }),
 
     // Second strike: both hatchets rise over his head, then chop down together in front of him in the
-    // pale sweep of the legacy slash.
+    // pale sweep of the slash.
     atk2_ready: guard,
     atk2_raise: grok({
         bones: { pelvis: { y: 0.4 } },
@@ -299,9 +299,8 @@ for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = fury(
 export const GROK_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact moments of grok.png (LPC): the thrust row (8 frames) and the slash row
- * (6 frames) both land on their fifth frame, and so do the rig strikes, tick for tick. LPC sheets
- * have no casting row, so the fury loop keeps the standard loop.
+ * Loop lengths and impact moments: the thrust (8 frames) and the slash (6 frames) both land on
+ * their fifth frame, tick for tick. The fury loop keeps the standard loop.
  */
 export const GROK_CLIPS: readonly ClipDef[] = [
     {

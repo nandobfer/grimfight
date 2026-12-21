@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Front view (facing down) over the rest pose of the skeleton rig: big skull, broad rib cage, bony limbs.
-       Bones are drawn thicker than real so they read at 1x; the hollow of the rib cage is dark, as on skeleton.png. -->
+       Bones are drawn thicker than real so they read at 1x; the hollow of the rib cage is dark. -->
   <g id="sk-f-foot">
     <path d="M24.8 54.8 Q25 53.2 26.8 53.2 L29.2 53.2 Q30.8 53.4 30.8 54.8 L30.8 56 L24.6 56 Z" fill="url(#sk-bone)" />
     <path d="M26.1 56 L26.2 54.9 M27.6 56 L27.6 54.8 M29.1 56 L29.1 54.9" stroke="#726b7e" stroke-width="0.5" />

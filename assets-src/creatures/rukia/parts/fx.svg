@@ -2,7 +2,7 @@
   <!-- Shadow and Rukia's effects. Slash and thrust art sits on the fxHand joint of each view; the frost on fxAura (32, 32); the chill on the blade hand. -->
   <g id="ru-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.32" /></g>
 
-  <!-- The pale crescent the blade leaves on the slash row of rukia.png. -->
+  <!-- The pale crescent the blade leaves on the slash. -->
   <g id="ru-slash-arc">
     <path d="M-13 -4 Q0 9 13 -4 Q0 3.4 -13 -4 Z" fill="url(#ru-slash)" opacity="0.95" />
     <path d="M-10.4 -1.6 Q0 6.2 10.4 -1.6" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.9" />
