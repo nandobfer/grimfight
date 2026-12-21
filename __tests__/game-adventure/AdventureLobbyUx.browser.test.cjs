@@ -41,19 +41,20 @@ async function enter(p) {
     await button(p, "Aventura").click()
     await p.getByText(title).waitFor()
 }
-/** A saved expedition with Maximus and Laherce plus `recruits` companions. */
-async function seedCheckpoint(p, recruits = 0) {
-    return p.evaluate(async (recruits) => {
+/** A saved expedition with Maximus and Laherce (plus `extra` heroes) and `recruits` companions. */
+async function seedCheckpoint(p, recruits = 0, extra = []) {
+    return p.evaluate(async ([recruits, extra]) => {
         const { AdventureRoster, AdventurePersistence } = await import("/src/game/systems/Adventure/Expedition/AdventurePersistence.ts")
         const { ItemRegistry } = await import("/src/game/systems/Items/ItemRegistry.ts")
         const roster = new AdventureRoster()
         roster.seat("maximus")
         roster.seat("laherce")
+        for (const hero of extra) roster.seat(hero)
         const names = ["arthas", "vania", "yue", "grok", "mordred"]
         const members = names.slice(0, recruits).map((name, i) => ({ name, owner: "maximus", serial: i + 1 }))
         new AdventurePersistence(ItemRegistry).write(undefined, roster.snapshot({ floor: 2, seed: 42, size: "small", theme: "dark-dungeon" }, members))
         return localStorage.getItem("grimfight:adventure:expedition")
-    }, recruits)
+    }, [recruits, extra])
 }
 
 const screens = [
@@ -109,6 +110,12 @@ test("landscape phone: with Detalhes open the tab is the only scroll and a tap p
     assert.ok(box && box.height >= 44 && box.y >= 0 && box.y + box.height <= 360, "card is cut off")
     await last.tap()
     await p.getByRole("region", { name: `Herói escolhido: ${name}` }).waitFor()
+    // The updated preview comes back into the tab's visible area after the pick.
+    await p.waitForFunction(() => {
+        const panel = document.querySelector("[role=tabpanel]").getBoundingClientRect()
+        const preview = document.querySelector("[data-testid=hero-preview]")?.getBoundingClientRect()
+        return !!preview && preview.height > 0 && preview.top >= panel.top - 1 && preview.bottom <= panel.bottom + 1
+    })
     assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "page scrolls")
 })
 
@@ -220,6 +227,36 @@ test("Nova aventura keeps the checkpoint when the room stops being ready with th
     await dialog.waitFor({ state: "hidden" })
     await host.getByText(title).waitFor()
     assert.equal(await host.evaluate((key) => localStorage.getItem(key), key), saved)
+})
+
+test("a press on Autorizar held while the request changes does not approve the next one", async (t) => {
+    const relay = []
+    const host = await open(t, { relay })
+    await seedCheckpoint(host, 0, ["megumin"])
+    await enter(host)
+    await button(host, "Reunir grupo").click()
+    const code = await host.getByTestId("room").innerText()
+    const first = await open(t, { relay, hash: "#aventura=" + code })
+    await first.getByText("Convidado · J2").waitFor()
+    const second = await open(t, { relay, hash: "#aventura=" + code })
+    await second.getByText("Convidado · J3").waitFor()
+    await button(first, /^Laherce/).click()
+    const authorize = host.getByRole("dialog", { name: "Autorizar recuperação?" })
+    await authorize.getByText(/^J2 quer recuperar Laherce/).waitFor()
+    await button(second, /^Megumin/).click()
+    const press = await authorize.getByRole("button", { name: "Autorizar" }).boundingBox()
+    await host.mouse.move(press.x + press.width / 2, press.y + press.height / 2)
+    await host.mouse.down()
+    // J2 leaves while the button is held; J3's request takes over the same dialog.
+    await button(first, "Voltar").click()
+    await authorize.getByText(/^J3 quer recuperar Megumin/).waitFor()
+    await host.mouse.up()
+    await host.waitForTimeout(500)
+    assert.equal(await second.locator("[data-testid=hero-grid] button[aria-pressed=true]").count(), 0)
+    await authorize.getByText(/^J3 quer recuperar Megumin/).waitFor()
+    await authorize.getByRole("button", { name: "Autorizar" }).click()
+    await second.waitForFunction(() => document.querySelector("[data-testid=hero-grid] button[aria-pressed=true]")?.getAttribute("aria-label")?.startsWith("Megumin"))
+    await authorize.waitFor({ state: "hidden" })
 })
 
 test("cooperative lobby: seats, reserved hero, copy feedback, authorization and dismissal", async (t) => {

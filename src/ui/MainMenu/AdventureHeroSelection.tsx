@@ -1,5 +1,5 @@
 import { Box, Chip, Stack, Tab, Tabs, Typography, useMediaQuery } from "@mui/material"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { CharacterRegistry } from "../../game/creature/CharacterRegistry"
 import { pilots, type Launch } from "../../game/systems/Adventure/AdventureTypes"
 import { memberships } from "../../game/systems/Adventure/Party/AdventureTraits"
@@ -32,6 +32,14 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         [],
     )
     const chosen = entries.find((e) => e.id === view.you?.hero)
+    // Compact: the detail sits above the grid in the same scroll, so a pick made further down scrolls back to it.
+    const panel = useRef<HTMLDivElement>(null)
+    const reveal = useRef(false)
+    useEffect(() => {
+        if (!reveal.current) return
+        reveal.current = false
+        if (compact) panel.current?.scrollTo({ top: 0 })
+    }, [chosen, compact])
     const configure = (size: Parameters<typeof s.configure>[0], seed: string, theme?: Parameters<typeof s.configure>[2]) => s.configure(size, seed, theme)
     const primary = () => (view.primary.kind === "ready" ? s.ready() : actions.begin())
 
@@ -54,7 +62,12 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         <InvitePanel invite={view.invite} code={code} onCode={setCode} onInvite={actions.invite} onJoin={actions.join} busy={s.busy} />
     )
     const picker = (
-        <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => s.choose(hero)} compact={compact} />
+        <HeroPicker entries={entries} view={view} filter={filter} onFilter={setFilter} onChoose={(hero) => {
+                reveal.current = hero !== view.you?.hero
+                s.choose(hero)
+            }}
+            compact={compact}
+        />
     )
     const detail = <HeroDetail entry={chosen} level={view.level} locked={!!view.heroLocked} compact={compact || !wide} />
 
@@ -78,7 +91,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                         <Tab value="expedition" label="Expedição" />
                         <Tab value="party" label={view.role === "joining" ? "Grupo" : `Grupo ${view.members}/${humanLimit}`} />
                     </Tabs>
-                    <Stack role="tabpanel" sx={{ ...scrollRegion, flex: 1, gap: 1.25, px: 0.25 }}>
+                    <Stack ref={panel} role="tabpanel" sx={{ ...scrollRegion, flex: 1, gap: 1.25, px: 0.25 }}>
                         {tab === "hero" && (
                             <>
                                 {detail}
