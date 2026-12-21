@@ -145,6 +145,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 validIds.has(f.owner) &&
                 inside(f) &&
                 Number.isFinite(f.angle) &&
+                (f.velocity === undefined || (Number.isFinite(f.velocity?.x) && Number.isFinite(f.velocity?.y))) &&
                 (f.consumed === undefined || typeof f.consumed === "boolean") &&
                 (!f.hit || f.hit.every((k) => validIds.has(k))) &&
                 (f.kind !== "shield" || (count(f.bounces!) && f.bounces! > 0 && f.bounces! <= 3)) &&

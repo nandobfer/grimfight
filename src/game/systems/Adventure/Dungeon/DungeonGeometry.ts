@@ -103,7 +103,7 @@ export class DungeonGeometry {
     applyDoors(elapsed: readonly number[], release: (r: Rect) => void) {
         this.doors.forEach((d, i) => {
             const n = elapsed[i]
-            if (n === -1 && d.open && new URLSearchParams(globalThis.location?.search).get('preview')==='a09') this.close(d)
+            if (n === -1 && d.open) this.close(d)
             if (!d.open && Number.isFinite(n) && n >= 0) this.advance(d, n, release)
         })
     }

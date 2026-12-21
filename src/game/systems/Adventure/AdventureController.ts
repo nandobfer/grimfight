@@ -5,9 +5,9 @@ import { AdventureDisplacement, landing } from "./Heroes/AdventureDisplacement"
 import { distance } from "./Dungeon/DungeonNavigation"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { AdventureEncounter } from "./AdventureEncounter"
-import { clearLine, type Obstacles } from "./AdventureGeometry"
+import { clearLine, inside, type Obstacles } from "./AdventureGeometry"
 import { wallContact, type FlightBody } from "./AdventureFlight"
-import { score, selectTarget, type Aim } from "./AdventureTargeting"
+import { reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
 import { training, type Point, type Pilot, type Rect } from "./AdventureTypes"
 
 export function velocity(x: number, y: number, speed: number, blocked: boolean) {
@@ -134,8 +134,8 @@ export class AdventureController extends AdventureCombat {
         }
     }
     protected override eligible(target: Creature) {
-        if(this.unit.name==='freud' && adjacent(this.unit,target) && this.aim)
-            return Number.isFinite(score(target,{...this.aim,halfAngle:Math.PI}))
+        if (this.unit.name === 'freud' && this.aim && adjacent(this.unit, target))
+            return inside(target, this.aim.view) && reachable(this.unit, target, this.unit.calculateAttackRange(), this.walls, this.aim.personalSight)
         return !!this.aim && Number.isFinite(score(target, this.aim))
     }
     override decide() {
@@ -157,7 +157,7 @@ export class AdventureController extends AdventureCombat {
         u.target = threat ?? selectTarget(enemies, this.aim, u.target)
         if (u.frozen || u.casting) return
         const aiming = aimX || aimY
-        if (aiming || u.moving) {
+        if (aiming || u.moving || threat) {
             const facing = facingFromAngle(threat && !u.attacking ? Math.atan2(threat.y-u.y,threat.x-u.x) : aiming ? Math.atan2(aimY, aimX) : Math.atan2(v.y, v.x))
             if (facing !== u.facing) {
                 u.facing = facing

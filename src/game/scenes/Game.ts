@@ -263,6 +263,7 @@ export class Game extends Scene {
     }
 
     get usesBoard() { return true }
+    get isAdventureReplica() { return false }
 
     get max_characters_in_board() {
         return this.playerTeam?.getMaxBoardCharacters() ?? 1

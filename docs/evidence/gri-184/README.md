@@ -19,4 +19,12 @@ Para reproduzir, execute `pnpm dev-nolog` e aponte `PREVIEW_URL` para o servidor
 
 Verificação técnica: build e inventários passaram. A execução global do Vitest teve seis arquivos com falhas; os seis passaram ao repetir após correções e com prazo ampliado para os exportadores. O TypeScript com as regras de declarações não usadas habilitadas acusa pendências também presentes na base.
 
-Pendente de conferência visual: comparação individual com Torre e A01, toque em aparelho, sobreposição de pés em cada quadro, fechamento durante o voo nos dois clientes e sincronismo de todos os efeitos breves. Não há medição de FPS ou tráfego neste ensaio.
+## Revisão 1
+
+Os doze heróis passaram na sequência solo. Cinco duplas passaram de primeira. Rokmora e Robilton passaram na repetição com reposicionamento de Rokmora quando a vítima sai do alcance corpo a corpo. O teste confirmou os impactos de Círculo das Estrelas e Estrela de Nêutrons e a passagem de Arqueiro a Dragão em ambas as telas.
+
+As gravações acima são da primeira implementação. Os testes da revisão usam `a09Impacts.cjs` para correlacionar dano efetivo, fonte da habilidade e número de dano visível na vítima. No cooperativo comparam a sequência do evento, índice do ator, tipo, valor e posição nas duas telas. Para Freud o cenário garante o crítico; no solo Reno começa com a lança carregada. A verificação de Yue também procura a ponta do feixe junto ao impacto. Rokmora deve exibir uma única figura fora da transição entre constelações.
+
+`AdventureA09Door.browser.test.cjs` passou com o link de **Copiar link**: o convidado sem query recebeu a barreira fechada e só a vítima do lado do lançamento perdeu vida. A regressão de Maricuri também verifica fechamento após a passagem. Os dois grupos de retomada passaram com novos ataques e conjurações bloqueados até o dano da Blizzard ou do Fire Ray. O teste de gravidade compara a flecha em voo com outra restaurada pela serialização de projéteis na mesma cena: ambas atingiram a mesma vítima.
+
+Pendente de conferência visual: comparação individual com Torre e A01, toque em aparelho, sobreposição de pés em cada quadro e sincronismo de todos os efeitos breves. Não há medição de FPS ou tráfego neste ensaio.

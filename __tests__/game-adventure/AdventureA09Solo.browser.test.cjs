@@ -23,7 +23,6 @@ test("A09: combate em movimento", async (t) => {
             bus.emit("a08-hero", n)
         }, n)
         await p.waitForFunction((n) => window.h?.name === n && s.view && s.combatClock.nowMs > 0, n)
-        await p.evaluate(require("./a08Impacts.cjs"))
         await p.evaluate((key) => {
             const command = (op, id = "") => s.economy.submit({ op, id })
             command("debug")
@@ -36,9 +35,14 @@ test("A09: combate em movimento", async (t) => {
             command("close")
             if (![...h.items].some((i) => i.key === key)) throw Error("Falha ao equipar " + key)
         }, equipment[n])
+        await p.evaluate(require("./a09Impacts.cjs"))
         await p.evaluate(() => {
             for (const u of s.enemyTeam.getChildren()) if (u.active) u.health = u.maxHealth = 10000
             bus.emit("party-preview", "fight")
+            if (h.name === 'reno') {
+                h.attacksCount = 4
+                h.showCharge()
+            }
             bus.emit("party-preview", "resource")
         })
         await p.waitForTimeout(550)
@@ -60,7 +64,7 @@ test("A09: combate em movimento", async (t) => {
                 if (!s.flushSave()) throw Error(s.expedition.saveError)
             })
         }
-        t.diagnostic(n + JSON.stringify(await p.evaluate(() => impacts.filter((i) => i.id === h.id).map((i) => i.source))))
-        await p.waitForFunction(() => impacts.some((i) => i.id === h.id))
+        t.diagnostic(n + JSON.stringify(await p.evaluate(() => impacts.filter((i) => i.id === h.id).map(i=>[i.source,i.kind,i.rendered]))))
+        await p.waitForFunction(() => impacts.some(i=>i.id===h.id && i.kit && i.rendered && i.at>0),null,{timeout:15000})
     }
 })

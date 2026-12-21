@@ -91,8 +91,18 @@ class MaricuriFlaskThrow {
         const delta = combatDelta(this.scene, rawDelta)
         if (this.phase === "flying" && this.owner.control) {
             const c = this.owner.control
-            const from = { x: this.startX, y: this.startY }
-            this.point = accessiblePoint(from, this.point, (a, b) => c.clearLine(a, b))
+            // The arc is visual. Sweep only this step on the dungeon floor.
+            const from = this.groundPosition(this.elapsed)
+            const next = this.groundPosition(this.elapsed + delta)
+            if (!c.clearLine(from, next)) {
+                const start = { x: this.startX, y: this.startY }
+                // A door can also close around the flask itself.
+                this.point = accessiblePoint(c.clearLine(from, from) ? from : start, next, (a, b) => c.clearLine(a, b))
+                this.elapsed = this.config.flightMs
+                this.phase = "priming"
+                this.draw()
+                return
+            }
         }
         this.elapsed += delta
         this.advance(delta)
@@ -180,14 +190,17 @@ class MaricuriFlaskThrow {
         }
     }
 
+    private groundPosition(elapsed: number) {
+        const eased = Phaser.Math.Easing.Quadratic.Out(Phaser.Math.Clamp(elapsed / this.config.flightMs, 0, 1))
+        return { x: Phaser.Math.Linear(this.startX, this.point.x, eased), y: Phaser.Math.Linear(this.startY, this.point.y, eased) }
+    }
+
     private currentPosition(): MaricuriPoint {
         if (this.phase === "flying") {
             const t = Phaser.Math.Clamp(this.elapsed / this.config.flightMs, 0, 1)
-            const eased = Phaser.Math.Easing.Quadratic.Out(t)
-            return {
-                x: Phaser.Math.Linear(this.startX, this.point.x, eased),
-                y: Phaser.Math.Linear(this.startY, this.point.y, eased) - Math.sin(t * Math.PI) * 26 * this.config.scale,
-            }
+            const p = this.groundPosition(this.elapsed)
+            p.y -= Math.sin(t * Math.PI) * 26 * this.config.scale
+            return p
         }
 
         return this.point

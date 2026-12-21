@@ -45,7 +45,7 @@ async function party(t, name, coop = false, hero, guest) {
         await p.route("https://fonts.googleapis.com/**", (r) => r.abort())
         if(process.env.LOCAL_SIGNAL && coop)await require('./partySignal.cjs')(p,relay)
         const query=process.env.A09_PREVIEW?'?preview=a09':process.env.A08_PREVIEW?'?preview=a08':process.env.EXPEDITION_PREVIEW?'?preview=expedition':process.env.PARTY_PREVIEW?'?preview=party'+(name==='shared'?'&shared':''):''
-        await p.goto((process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
+        await p.goto(hash.startsWith('http') ? hash : (process.env.PREVIEW_URL || "http://127.0.0.1:18180") + "/" + query + hash, { waitUntil: "domcontentloaded" })
         await p.evaluate(async (quality) => {
             const { EventBus } = await import("/src/game/tools/EventBus.ts")
             EventBus.on("game-ready", (scene) => {
@@ -67,7 +67,14 @@ async function party(t, name, coop = false, hero, guest) {
     const pages = [a]
     if (coop) {
         await click(a, /Convidar amigos/i)
-        const b = await open("#aventura=" + (await a.getByTestId("room").innerText()))
+        let invite = "#aventura=" + (await a.getByTestId("room").innerText())
+        if (process.env.A09_PREVIEW) {
+            await a.evaluate(() => Object.defineProperty(navigator,'clipboard',{value:{writeText:async link=>{window.invite=link}}}))
+            await click(a,'Copiar link')
+            invite = await a.evaluate(()=>window.invite)
+            assert.equal(new URL(invite).search,'')
+        }
+        const b = await open(invite)
         pages.push(b)
         await wait(b, () => document.body.innerText.includes("J2"))
         await click(b, guest ? new RegExp(guest,'i') : hero?.toLowerCase() === 'laherce' ? /Megumin/i : /Laherce/i)

@@ -94,6 +94,7 @@ export class Rokmora extends Character {
 
     constructor(scene: Game, id: string) {
         super(scene, "rokmora", id)
+        if (scene.isAdventureReplica) return
         this.createConstellationFx()
         this.on("died", this.onDeath)
         scene.events.on("gamestate", this.onState)
@@ -215,7 +216,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
 
     override update(time: number, delta: number): void {
         super.update(time, delta)
-        if (!this.active) return
+        if (!this.active || this.scene.isAdventureReplica) return
         if (!this.constellationGraphic) this.createConstellationFx()
         else this.drawConstellationFx()
 
@@ -293,6 +294,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
 
     private restartConstellationOrbitTween() {
         this.stopConstellationOrbitTween()
+        if (this.scene.isAdventureReplica) return
 
         this.constellationOrbitTween = this.scene.tweens.add({
             targets: this.constellationFx,

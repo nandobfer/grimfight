@@ -257,6 +257,21 @@ function setup(name: Pilot) {
     const hit = () => attack.mock.calls[0][2]()
     return { hero, enemy, walls, tick, hit, attack, e, effects, anims, scene }
 }
+it.each(['livre','parede','afastamento'])('Freud reage sem mira enquanto caminha e revalida na soltura: %s', state => {
+    const {hero,enemy,walls,tick,attack,hit}=setup('freud')
+    const release=vi.spyOn(hero,'landAttack').mockImplementation(()=>{})
+    enemy.x=230
+    tick(0,0)
+    expect(attack).not.toHaveBeenCalled()
+    enemy.x=140
+    tick(0,0)
+    expect(hero.target).toBe(enemy)
+    expect(hero.moving).toBe(true)
+    if(state==='parede')walls.push({x:120,y:0,width:10,height:200})
+    if(state==='afastamento')enemy.x=230
+    hit();hit()
+    expect(release).toHaveBeenCalledTimes(state==='livre'?1:0)
+})
 it.each(['mordred','dracula','fandral','rukia'] as const)('%s procura posição alternativa e recusa porta fechada antes de gastar mana',name=>{
     const {hero,scene,enemy,tick,walls}=setup(name)
     Object.assign(scene,{combatProximity:{queryCircle:()=>[],queryAvoidanceNeighbors:()=>[]}})

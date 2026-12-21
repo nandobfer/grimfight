@@ -37,6 +37,7 @@ export type Flight = {
     x: number
     y: number
     angle: number
+    velocity?: { x: number; y: number }
     kind: Arrow["shot"] | "fireball" | "cleave" | "shield" | "orb" | "bubble" | "nova" | "knife" | "ice" | "lance"
     consumed?: boolean
     remaining?: number
@@ -48,7 +49,8 @@ export type Flight = {
 export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
     const shots: Flight[] = []
     for (const shot of game.projectiles.getChildren()) {
-        if (!shot.active) continue
+        if (!shot.active || !shot.body) continue
+        const velocity = { x: shot.body.velocity.x, y: shot.body.velocity.y }
         if (shot instanceof DarkCleave || shot instanceof HolyShield) {
             const owner = ids.get(shot.owner),
                 hit = [...shot.alreadyOverlaped].flatMap((t) => ids.get(t) ?? [])
@@ -58,6 +60,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
                     x: shot.x,
                     y: shot.y,
                     angle: shot.rotation,
+                    velocity,
                     hit,
                     ...(shot instanceof DarkCleave
                         ? { kind: "cleave", multiplier: shot.multiplier }
@@ -73,7 +76,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
         ) {
             const owner = ids.get(shot.owner)
             if (!owner) continue
-            const base = { owner, x: shot.x, y: shot.y, angle: shot.rotation, remaining: shot.flightRemaining }
+            const base = { owner, x: shot.x, y: shot.y, angle: shot.rotation, velocity, remaining: shot.flightRemaining }
             if (shot instanceof IceShard)
                 shots.push({
                     ...base,
@@ -95,6 +98,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
                 x: shot.x,
                 y: shot.y,
                 angle: shot.rotation,
+                velocity,
                 remaining: shot.flightRemaining,
                 kind: shot instanceof Arrow ? shot.shot : "fireball",
             })
@@ -102,9 +106,10 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
     return shots
 }
 export function launch(shots: Flight[], units: Map<string, Creature>) {
-    for (const { owner, x, y, angle, kind, hit, multiplier, bounces, smite, consumed, remaining } of shots) {
+    for (const { owner, x, y, angle, velocity, kind, hit, multiplier, bounces, smite, consumed, remaining } of shots) {
         const u = units.get(owner)
         if (!u) continue
+        let projectile: import('../../../objects/Projectile/Projectile').Projectile
         if (kind === "ice" || kind === "lance") {
             const shard = new IceShard(u.scene, x, y, u, u instanceof Reno ? 500 : 300, kind === "lance" ? iceVisuals.renoLance : undefined)
             if (u instanceof Reno) {
@@ -115,19 +120,19 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
                 const t = units.get(k)
                 if (t) shard.alreadyOverlaped.add(t)
             }
-            shard.resumeFlight(angle, x, y, remaining)
-        } else if (kind === "knife" && u instanceof Freud) u.knife(x, y).resumeFlight(angle, x, y, remaining)
+            projectile = shard
+        } else if (kind === "knife" && u instanceof Freud) projectile = u.knife(x, y)
         else if (kind === "bubble" || kind === "nova")
-            new PoisonBubble(u.scene, x, y, u, kind === "bubble" ? "Poison Bubble" : u.abilityName, {
+            projectile = new PoisonBubble(u.scene, x, y, u, kind === "bubble" ? "Poison Bubble" : u.abilityName, {
                 triggerOnHit: kind === "bubble",
                 multiplier,
-            }).resumeFlight(angle, x, y, remaining)
+            })
         else if ((kind === "orb" || kind === "fireball") && u instanceof Banguela) {
             const shot = kind === "orb" ? u.orbShot() : u.createFireball()
             if (kind === "fireball") shot.damageType = "normal"
-            shot.resumeFlight(angle, x, y, remaining)
+            projectile = shot
         } else if (kind === "cleave")
-            new DarkCleave(
+            projectile = new DarkCleave(
                 u.scene,
                 u,
                 { x, y },
@@ -143,8 +148,8 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             }
             shield.bounces = bounces ?? shield.bounces
             shield.applyBurn = shield.critGuaranteed = !!smite
-            shield.fireAtAngle(angle, x, y)
-        } else if (kind === "fireball") new Fireball(u.scene, x, y, u).resumeFlight(angle, x, y, remaining)
+            projectile = shield
+        } else if (kind === "fireball") projectile = new Fireball(u.scene, x, y, u)
         else {
             const arrow = new Arrow(
                 u.scene,
@@ -157,8 +162,11 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             if (kind === "silver" && u instanceof Vania) u.makeSilverBolt(arrow)
             if (kind === "volley" && u instanceof Archer) u.configureVolley(arrow)
             if (kind === "piercing" && u instanceof SkeletonArcher) u.configurePiercing(arrow)
-            arrow.resumeFlight(angle, x, y, remaining)
+            projectile = arrow
         }
+        // Cleave launches in its constructor. Gravity can bend any flight independently of its sprite.
+        if (kind !== "cleave") projectile.resumeFlight(angle, x, y, remaining)
+        if (velocity && projectile.active) projectile.body.velocity.set(velocity.x, velocity.y)
     }
 }
 type Burn = Pick<

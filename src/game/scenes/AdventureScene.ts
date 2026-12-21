@@ -64,6 +64,7 @@ export class AdventureScene extends Game {
         for (const wallet of a.players.values()) wallet.gold += gold
         this.economy.changed()
     }
+    override get isAdventureReplica() { return this.session?.host === false }
     override get usesBoard() {
         return false
     }
