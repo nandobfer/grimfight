@@ -18,7 +18,6 @@ for (const label of ["Catedral Congelada", "Floresta Esquecida"])
         await wait(p, () => s.expedition.phase === "battle")
         const results = await p.evaluate(async () => {
             const { hit } = await import("/src/game/systems/Adventure/Expedition/AdventureStrike.ts")
-            const { drawStrike } = await import("/src/game/systems/Adventure/Expedition/AdventureBoss.ts")
             const { boss, center, markers, ruler } = s.expedition
             const results = []
             ruler.teleportTo(center.x, center.y)
@@ -30,10 +29,19 @@ for (const label of ["Catedral Congelada", "Floresta Esquecida"])
                 boss.tick(1, [h])
                 const warning = boss.strike
                 if (!warning || !hit(warning, h)) throw Error("Sem ameaça: " + index)
-                markers.clear()
-                const before = markers.commandBuffer.length
-                drawStrike(markers, warning)
-                if (!markers.visible || markers.commandBuffer.length <= before) throw Error("Sem aviso: " + warning.name)
+                // Observe the scene's own rendering while the attack is still winding up.
+                const remaining = warning.remaining
+                await new Promise((resolve) => s.events.once("postupdate", resolve))
+                if (boss.strike !== warning || warning.remaining >= remaining || warning.remaining <= 0)
+                    throw Error("Preparação não avançou: " + warning.name)
+                const traced = ({ x, y }) => markers.commandBuffer.some((v, i, buffer) => v === x && buffer[i + 1] === y)
+                const paths = warning.lanes?.flatMap((lane) => {
+                    if (lane.regions) return lane.regions
+                    const dx = lane.radius * Math.sin(lane.angle), dy = -lane.radius * Math.cos(lane.angle)
+                    return [[lane.origin, lane.points[0]].map(({ x, y }) => ({ x: x + dx, y: y + dy }))]
+                }) ?? [warning.points]
+                if (!markers.visible || markers.alpha <= 0 || !paths.length || !paths.every((path) => path.every(traced)))
+                    throw Error("Sem aviso: " + warning.name)
                 const saved = boss.snapshot(),
                     hp = h.health
                 const escape = [-112, 112, -80, 80]
