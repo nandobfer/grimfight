@@ -8,9 +8,9 @@ import { bodyExtentsOf, type ArenaBounds } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
 import type { Strike } from "./StrikeGeometry"
-import { nearestTargets, strikeVictims } from "./StrikeResolver"
-import { TOWER_RANGE_UNIT, towerCommonAbilities, towerStrikeFactor, type CommonAbilityName } from "./TowerMonsterBalance"
-import { buildTowerStrike, farthest, freeLanding, isFreeLanding, type PlacementWorld } from "./TowerStrikePlacement"
+import { applyStrikeImpact, isStrikeVictim, nearestTargets } from "./StrikeResolver"
+import { towerCommonAbilities, towerStrikeFactor, type CommonAbilityName } from "./TowerMonsterBalance"
+import { buildTowerStrike, farthest, freeLanding, isFreeLanding, type PlacedBody, type PlacementWorld } from "./TowerStrikePlacement"
 
 export type StrikeAnimation = BossAttack["animation"]
 
@@ -66,6 +66,8 @@ export class TowerMonsterAbility {
         life.add(() => {
             if (this.pending === pending) this.pending = undefined
         })
+        // Every cancellation path (freeze, death, round end) also drops the themed atlas of the warning.
+        life.add(() => this.effects?.clear())
         owner.casting = true
         life.add(() => {
             owner.casting = false
@@ -152,21 +154,29 @@ function enemiesOf(owner: Creature): Creature[] {
     return owner.getEnemyTeam().getChildren(true, true) as Creature[]
 }
 
+/** Gap kept between the leaping body and every other body (px). */
+const LANDING_GAP = 2
+
+const placedBody = (unit: Creature): PlacedBody => ({ x: unit.x, y: unit.y, extents: bodyExtentsOf(unit) })
+
+/** Walls and the current bodies (scale and offset included), read again at every check. */
 function landingWorld(owner: Creature): PlacementWorld {
-    const occupied: { x: number; y: number }[] = []
+    const occupied: PlacedBody[] = []
     for (const team of [owner.getEnemyTeam(), owner.team]) {
-        for (const unit of (team?.getChildren(true, true) ?? []) as Creature[]) if (unit !== owner && unit.active) occupied.push({ x: unit.x, y: unit.y })
+        for (const unit of (team?.getChildren(true, true) ?? []) as Creature[]) if (unit !== owner && unit.active) occupied.push(placedBody(unit))
     }
-    return { bounds: arenaOf(owner), occupied, spacing: TOWER_RANGE_UNIT / 2 }
+    return { bounds: arenaOf(owner), occupied, spacing: LANDING_GAP }
 }
 
 function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {
-    for (const target of strikeVictims(strike, enemiesOf(owner))) {
-        if (!owner.active || owner.health <= 0) return
-        const damage = owner.calculateDamage(raw)
-        target.takeDamage(damage.value, owner, type, damage.crit, true, strike.name, origin)
-        if (after && target.active && target.health > 0) after(target)
-    }
+    applyStrikeImpact(owner, strike, enemiesOf(owner), {
+        type,
+        origin,
+        requireCaster: true,
+        accepts: isStrikeVictim,
+        roll: () => owner.calculateDamage(raw),
+        afterHit: after && ((target) => target.active && target.health > 0 && after(target)),
+    })
 }
 
 // ---- common species -------------------------------------------------------------------------
@@ -195,7 +205,7 @@ export function prepareCommonCast(owner: Creature, species: CommonAbilityName): 
     const target = farthest(owner, nearestTargets(owner, enemies))
     if (!target) return undefined
     const extents = bodyExtentsOf(owner)
-    const landing = freeLanding(target, owner, extents, landingWorld(owner))
+    const landing = freeLanding(placedBody(target), owner, extents, landingWorld(owner))
     if (!landing) return undefined
     const origin = { x: owner.x, y: owner.y }
     const end = { x: target.x, y: target.y }

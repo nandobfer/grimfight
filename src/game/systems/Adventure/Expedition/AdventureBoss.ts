@@ -14,6 +14,7 @@ import { distance } from "../Dungeon/DungeonNavigation"
 
 import { bossBalance, royalStrikes, type BossAttack } from "./AdventureBalance"
 import { hit, type Strike } from "./AdventureStrike"
+import { applyStrikeImpact } from "../../MonsterAttacks/StrikeResolver"
 export { hit, type Strike } from "./AdventureStrike"
 export class AdventureBoss extends AdventureCombat {
     constructor(
@@ -114,21 +115,18 @@ export class AdventureBoss extends AdventureCombat {
             this.onImpact?.(s,this.index)
             if (u.maxMana > 0 && u.mana >= u.maxMana) u.gainMana(-u.maxMana)
             u.idle()
-            const limit = attack.limit?.(u.scene.floor) ?? Infinity
-            for (const t of new Set(targets ?? u.getEnemyTeam().getChildren(true, true))) {
-                if (!u.active || u.health <= 0 || !this.valid(t) || !hit(s, t)) continue
-                const damage = u.calculateDamage(u[attack.attribute] * attack.factor * (this.enraged ? bossBalance.fury : 1))
-                t.takeDamage(
-                    Math.min(damage.value, limit),
-                    u,
-                    "normal",
-                    damage.crit,
-                    true,
-                    attack.name,
-                    attack.basic ? "basic-attack" : undefined,
-                )
-                if (attack.shape === "circles" && attack.control && this.valid(t)) this.controlHit?.(u, t)
-            }
+            applyStrikeImpact(u, s, targets ?? u.getEnemyTeam().getChildren(true, true), {
+                type: "normal",
+                name: attack.name,
+                origin: attack.basic ? "basic-attack" : undefined,
+                requireCaster: true,
+                limit: attack.limit?.(u.scene.floor),
+                accepts: (t) => this.valid(t),
+                roll: () => u.calculateDamage(u[attack.attribute] * attack.factor * (this.enraged ? bossBalance.fury : 1)),
+                afterHit: (t) => {
+                    if (attack.shape === "circles" && attack.control && this.valid(t)) this.controlHit?.(u, t)
+                },
+            })
             return
         }
         if ((this.cooldown -= delta) > 0 || u.attacking || u.casting) return

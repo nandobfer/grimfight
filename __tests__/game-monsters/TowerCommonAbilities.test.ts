@@ -17,6 +17,8 @@ import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { WoodlandBind } from "../../src/game/objects/StatusEffect/WoodlandBind"
 import { towerCommonAbilities } from "../../src/game/systems/MonsterAttacks/TowerMonsterBalance"
 import { createTowerAbilityArena } from "../support/towerAbilityArena"
+import { bodyExtentsOf } from "../../src/game/systems/Movement/ArenaBounds"
+import { bodiesOverlap } from "../../src/game/systems/MonsterAttacks/TowerStrikePlacement"
 
 void Game
 afterEach(() => vi.restoreAllMocks())
@@ -145,6 +147,42 @@ describe("Bote (Lobo da Floresta) in the Tower", () => {
         new WoodlandBind(wolf, target, "root", 2000).start()
         a.advance(towerCommonAbilities.forest_wolf.warning + 32)
         expect(wolf.x).toBe(50)
+    })
+
+    it("lands clear of a large target's scaled body", () => {
+        const a = createTowerAbilityArena()
+        const wolf = a.spawn("forest_wolf", "enemy", 50, 200)
+        const giant = a.spawn("zombie", "player", 300, 200)
+        giant.setScale(giant.scale * 3)
+        const extents = bodyExtentsOf(giant)
+        expect(extents.left + extents.right).toBeGreaterThan(64)
+        a.untilCast(wolf)
+        a.advance(towerCommonAbilities.forest_wolf.warning + 32)
+        expect(wolf.x).not.toBe(50)
+        expect(bodiesOverlap(wolf, bodyExtentsOf(wolf), { x: giant.x, y: giant.y, extents: bodyExtentsOf(giant) })).toBe(false)
+    })
+
+    it("stays put when its landing is taken during the warning", () => {
+        const scenario = () => {
+            const a = createTowerAbilityArena()
+            const wolf = a.spawn("forest_wolf", "enemy", 50, 200)
+            const target = a.spawn("zombie", "player", 380, 200)
+            const blocker = a.spawn("zombie", "player", 380, 420)
+            return { a, wolf, target, blocker }
+        }
+        const free = scenario()
+        free.a.untilCast(free.wolf)
+        free.a.advance(towerCommonAbilities.forest_wolf.warning + 32)
+        const landing = { x: free.wolf.x, y: free.wolf.y }
+        expect(landing.x).not.toBe(50)
+
+        const taken = scenario()
+        taken.a.untilCast(taken.wolf)
+        taken.blocker.teleportTo(landing.x, landing.y)
+        const before = taken.target.health
+        taken.a.advance(towerCommonAbilities.forest_wolf.warning + 32)
+        expect({ x: taken.wolf.x, y: taken.wolf.y }).toEqual({ x: 50, y: 200 })
+        expect(taken.target.health).toBe(before)
     })
 
     it("lands inside the walls in a corner", () => {

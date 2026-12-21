@@ -84,13 +84,50 @@ describe.each(species)("%s pattern in the Tower", (name) => {
         }
     })
 
-    it("applies control only with the strikes that declare it", () => {
+    it("applies control on impact only inside the strikes that declare it", () => {
+        const { a, boss, foes } = bossArena(name)
+        const controlled = (foe: (typeof foes)[number]) => foe.frozen || foe.rooted || foe.webbed
+        let declared = 0
         for (const attack of pattern) {
-            const strike = buildTowerStrike(attack, 0, { x: 224, y: 224, extents: { left: 8, right: 8, top: 8, bottom: 8 } }, [{ x: 290, y: 224 }], board, 0)
-            expect(strike?.shape).toBe(attack.shape)
+            const result = a.untilCast(boss)!
+            const strike = result.strike!
+            expect(strike.name).toBe(attack.name)
+            expect(foes.some(controlled)).toBe(false)
+            const inside = foes.map((foe) => hit(strike, foe))
+            a.advance(strike.duration + 16)
+            if (attack.control) {
+                declared++
+                expect(inside.some(Boolean)).toBe(true)
+                foes.forEach((foe, index) => {
+                    expect(controlled(foe)).toBe(inside[index])
+                    if (inside[index]) expect(name === "glacial_guardian" ? foe.frozen : foe.rooted).toBe(true)
+                })
+            } else expect(foes.some(controlled)).toBe(false)
+            // Let every control run out (and its recovery window) before the next strike.
+            for (let i = 0; i < 400 && foes.some(controlled); i++) a.frame()
+            expect(a.abilityOf(boss).runner.active).toBe(false)
+            boss.mana = 0
+            for (const foe of foes) foe.recoverUntil = 0
+            boss.teleportTo(224, 224)
         }
-        const controlled = pattern.filter((attack) => attack.control)
-        expect(controlled.every((attack) => attack.shape === "circles")).toBe(true)
+        expect(declared).toBe(pattern.filter((attack) => attack.control).length)
+    })
+
+    it.each(["freeze", "death"] as const)("a %s before the impact also removes the themed warning art", (cause) => {
+        const { a, boss, foes } = bossArena(name)
+        const first = a.untilCast(boss)!
+        a.frame()
+        const runner = a.abilityOf(boss).runner as unknown as { effects?: { images: unknown[] } }
+        expect(runner.effects?.images.length).toBeGreaterThan(0)
+        if (cause === "freeze") new Freeze(boss, foes[0], 400).start()
+        else boss.emit("died", boss)
+        expect(runner.effects?.images).toHaveLength(0)
+        const before = a.health(foes)
+        for (let t = 0; t < first.strike!.duration + 64; t += 16) {
+            a.frame()
+            if (!a.abilityOf(boss).runner.active) expect(runner.effects?.images).toHaveLength(0)
+        }
+        expect(a.health(foes)).toEqual(before)
     })
 
     it("restarts the pattern after the round reset", () => {

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest"
 
 const phaser = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
@@ -19,6 +19,8 @@ import { ENCOUNTER_BOSS_FLOOR_INTERVAL, isBossFloor, planEncounter } from "../..
 import { RNG } from "../../src/game/tools/RNG"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { createCreatureScene } from "../support/creatureWorld"
+import type { Monster } from "../../src/game/creature/monsters/Monster"
+import type { EncounterReplay } from "../../src/game/systems/Arena/ArenaDebugSession"
 
 void Game
 afterEach(() => vi.restoreAllMocks())
@@ -117,6 +119,52 @@ describe("Tower encounter catalogs", () => {
         live.makeBoss(plan.monsters[0].bossTargetCR!)
         expect(live.baseScale).toBeCloseTo(plan.monsters[0].baseScale, 9)
         live.destroy()
+    })
+
+    it("load, open the arena preview and return: the restored encounter keeps its monsters and items", () => {
+        const floor = ENCOUNTER_BOSS_FLOOR_INTERVAL
+        const { scene: source } = createCreatureScene()
+        const saved = generateEncounter(source, floor, 1337, 9).record
+        expect(saved.monsters.some((m) => m.items.length > 0)).toBe(true)
+
+        const added: Monster[][] = []
+        let batch: Monster[] = []
+        const { scene } = createCreatureScene({
+            floor,
+            runArena: { definition: { capacity: { enemies: 9 } } },
+            enemyTeam: { add: (m: Monster) => batch.push(m), augments: [] },
+            resetFloor() {},
+            handleAugmentsFloor() {},
+            handleArtifactsFloor() {},
+            handleEnemiesAugments() {},
+            saveProgress() {},
+        })
+        const game = scene as unknown as Game & { pendingEncounter?: unknown; buildFloor(replay?: EncounterReplay): void; encounterReplay?: EncounterReplay }
+        const build = (replay?: EncounterReplay) => {
+            batch = []
+            game.buildFloor(replay)
+            added.push(batch)
+        }
+        // The stub RNG has no stream state; the scene captures and restores one around replays.
+        const rnd = Phaser.Math.RND as unknown as Record<string, unknown>
+        const hadState = "state" in rnd
+        if (!hadState) rnd.state = () => "stream"
+        onTestFinished(() => {
+            if (!hadState) delete rnd.state
+        })
+        const roll = vi.spyOn(ItemRegistry, "randomCompleted")
+        // Loading the save: the record of its own floor is pending.
+        game.pendingEncounter = { floor, catalog: saved.catalog, encounter: structuredClone(saved), changed: false }
+        build()
+        // The preview session keeps the replay of the original floor and rebuilds it on return.
+        const replay = game.encounterReplay!
+        expect(replay.saved).toEqual(saved)
+        build(replay)
+        expect(roll).not.toHaveBeenCalled()
+        const describe = (monsters: Monster[]) => monsters.map((m) => [m.name, [...m.items].map((i) => i.key)])
+        const expected = saved.monsters.map((m) => [m.name, m.items.map((i) => (typeof i === "string" ? i : i.key))])
+        expect(describe(added[0])).toEqual(expected)
+        expect(describe(added[1])).toEqual(expected)
     })
 
     it("records the encounter it built and rebuilds it without any draw", () => {

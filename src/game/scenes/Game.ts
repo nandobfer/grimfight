@@ -1017,10 +1017,13 @@ export class Game extends Scene {
         const catalog = replay ? replay.catalog ?? ENCOUNTER_CATALOG : pending?.catalog ?? ENCOUNTER_CATALOG
         if(replay) Phaser.Math.RND.state(replay.random)
         this.encounterReplay=replay ?? (this.arena ? {seed:1337,limit:this.arena.definition.capacity.enemies,random:Phaser.Math.RND.state(),catalog}:undefined)
-        // A replay restores the RNG and rolls the same items again, keeping every later draw.
-        const { monsters, record } = generateEncounter(this, this.floor,replay?.seed,this.encounterReplay?.limit,replay?.demo,{catalog,saved:replay?undefined:pending?.encounter})
+        // A replay of the run's own floor rebuilds the materialized encounter; generated replays
+        // (demo, previews) restore the RNG and roll the same items again, keeping every later draw.
+        const replayed = replay?.saved?.floor === this.floor ? replay.saved : undefined
+        const { monsters, record } = generateEncounter(this, this.floor,replay?.seed,this.encounterReplay?.limit,replay?.demo,{catalog,saved:replay?replayed:pending?.encounter})
         if (!replay) {
             this.currentEncounter = record
+            if (this.encounterReplay) this.encounterReplay.saved = record
             this.saveProgress()
         }
 

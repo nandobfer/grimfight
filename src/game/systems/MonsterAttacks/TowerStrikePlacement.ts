@@ -9,13 +9,26 @@ import { TOWER_RANGE_UNIT, towerBossBalance, towerStrikeWarning } from "./TowerM
  * at the announcement; the resolver later reads only the returned strike.
  */
 
+/** A creature's position with the reach of its scaled, offset Arcade body. */
+export interface PlacedBody extends Point {
+    extents: BodyExtents
+}
+
 export interface PlacementWorld {
     bounds?: ArenaBounds
-    /** Feet of every other creature that blocks a landing. */
-    occupied: readonly Point[]
-    /** Minimum distance between the landing feet and any occupied point. */
+    /** Bodies of every other creature that blocks a landing. */
+    occupied: readonly PlacedBody[]
+    /** Minimum gap left between the landing body and any occupied body. */
     spacing: number
 }
+
+/** Whether two bodies standing on their positions come closer than `gap` on both axes. */
+export function bodiesOverlap(a: Point, ea: BodyExtents, b: PlacedBody, gap = 0): boolean {
+    const eb = b.extents
+    return a.x - ea.left < b.x + eb.right + gap - 1e-6 && b.x - eb.left < a.x + ea.right + gap - 1e-6 && a.y - ea.top < b.y + eb.bottom + gap - 1e-6 && b.y - eb.top < a.y + ea.bottom + gap - 1e-6
+}
+
+const reachOf = (e: BodyExtents) => Math.max(e.left, e.right, e.top, e.bottom)
 
 const inside = (p: Point, extents: BodyExtents, bounds?: ArenaBounds) => {
     if (!bounds) return true
@@ -23,23 +36,25 @@ const inside = (p: Point, extents: BodyExtents, bounds?: ArenaBounds) => {
     return Math.abs(clamped.x - p.x) < 1e-6 && Math.abs(clamped.y - p.y) < 1e-6
 }
 
-/** Whether a body standing on `p` fits the walls and keeps its distance from the others. */
+/** Whether a body standing on `p` fits the walls and overlaps no other body. */
 export function isFreeLanding(p: Point, extents: BodyExtents, world: PlacementWorld): boolean {
-    return inside(p, extents, world.bounds) && world.occupied.every((o) => Math.hypot(o.x - p.x, o.y - p.y) >= world.spacing - 1e-6)
+    return inside(p, extents, world.bounds) && world.occupied.every((o) => !bodiesOverlap(p, extents, o, world.spacing))
 }
 
 /**
  * The free landing next to `goal` closest to the approach side (`from`), trying the contact point
  * first and then a ring around the goal in a fixed order. Undefined when nothing is free.
  */
-export function freeLanding(goal: Point, from: Point, extents: BodyExtents, world: PlacementWorld): Point | undefined {
+export function freeLanding(goal: PlacedBody, from: Point, extents: BodyExtents, world: PlacementWorld): Point | undefined {
     const approach = Math.atan2(from.y - goal.y, from.x - goal.x)
     const candidates: Point[] = []
+    // Contact distance grows with both bodies, so a large target is never landed on.
+    const contact = reachOf(goal.extents) + reachOf(extents) + world.spacing
     for (const ring of [1, 1.5]) {
         for (let k = 0; k < 8; k++) {
             const turn = k === 0 ? 0 : (Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI) / 4
             const angle = approach + turn
-            const d = world.spacing * ring
+            const d = contact * ring
             const raw = { x: goal.x + Math.cos(angle) * d, y: goal.y + Math.sin(angle) * d }
             candidates.push(world.bounds ? clampBodyInsideArena(raw.x, raw.y, extents, world.bounds) : raw)
         }

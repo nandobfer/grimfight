@@ -8,6 +8,7 @@ import { ArenaDefinition } from "./ArenaDefinition"
 import { classic } from "./ArenaPresets"
 import { transition } from "./ArenaTransition"
 import { arenaDemo } from "./ArenaDebugScenario"
+import type { SavedEncounter } from "../Run/RunEncounter"
 
 export interface EncounterReplay {
     seed: number
@@ -16,6 +17,8 @@ export interface EncounterReplay {
     demo?: boolean
     /** Monster catalog of the replayed floor (a legacy floor keeps its catalog on the round trip). */
     catalog?: number
+    /** The encounter built on the original floor: replaying it rebuilds the same monsters and items without any draw. */
+    saved?: SavedEncounter
 }
 
 function captureChoices(game: Game) {

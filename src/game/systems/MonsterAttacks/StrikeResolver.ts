@@ -1,3 +1,5 @@
+import type { Creature } from "../../creature/Creature"
+import type { DamageType } from "../../ui/DamageNumbers"
 import { hit, type Point, type Strike } from "./StrikeGeometry"
 
 /** What the resolver reads from a combatant. */
@@ -27,4 +29,37 @@ export function nearestTargets<T extends StrikeParticipant>(from: Point, candida
  */
 export function strikeVictims<T extends StrikeParticipant>(strike: Strike, candidates: Iterable<T>): T[] {
     return [...new Set(candidates)].filter((unit) => isStrikeVictim(unit) && hit(strike, unit))
+}
+
+/** What each mode decides about an impact; the per-victim application itself is shared. */
+export interface StrikeImpactPolicy {
+    type: DamageType
+    /** Damage event name (defaults to the strike's). */
+    name?: string
+    origin?: "basic-attack"
+    /** Mode filter checked with the geometry: victim rule, line of sight, cover. */
+    accepts(target: Creature): boolean
+    /** Damage of one victim, rolled once per victim in resolution order. */
+    roll(): { value: number; crit: boolean }
+    /** Highest damage a single victim takes. */
+    limit?: number
+    /** Stops the resolution once the caster has fallen. */
+    requireCaster?: boolean
+    /** Control applied after the damage (each mode checks its own validity). */
+    afterHit?(target: Creature): void
+}
+
+/**
+ * Applies an announced strike to every accepted unit inside it, each once, at its real position
+ * now: damage through `calculateDamage`/`takeDamage` (rolled by the policy) and the strike's control.
+ */
+export function applyStrikeImpact(caster: Creature, strike: Strike, candidates: Iterable<Creature>, policy: StrikeImpactPolicy) {
+    const limit = policy.limit ?? Infinity
+    for (const target of new Set(candidates)) {
+        if (policy.requireCaster && (!caster.active || caster.health <= 0)) return
+        if (!policy.accepts(target) || !hit(strike, target)) continue
+        const damage = policy.roll()
+        target.takeDamage(Math.min(damage.value, limit), caster, policy.type, damage.crit, true, policy.name ?? strike.name, policy.origin)
+        policy.afterHit?.(target)
+    }
 }
