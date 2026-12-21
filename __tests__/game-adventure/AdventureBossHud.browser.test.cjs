@@ -3,6 +3,47 @@ const assert = require("node:assert/strict")
 const { party, click, wait, shot } = require("./economyBrowser.cjs")
 const { zone } = require("./inventoryCanvas.cjs")
 
+test('Dano do chefe permanece durante o aviso e inclui o básico letal na derrota', async t => {
+    process.env.EXPEDITION_PREVIEW = '1'
+    const [p] = await party(t, 'boss-damage', false, 'Vania')
+    await click(p, /Antessala/i)
+    await wait(p, () => s.geometry.interaction.near?.bounds.gate)
+    await p.keyboard.press('e')
+    await click(p, /^Enfrentar$/i)
+    await wait(p, () => s.expedition.phase === 'battle')
+    await p.evaluate(() => {
+        h.shield = h.maxHealth * 100
+        h.teleportTo(s.expedition.king.x + 45, s.expedition.king.y)
+    })
+    await wait(p, () => {
+        const e = s.expedition.view
+        const visible = text => s.adventureHud.panel.texts.some(t => t.visible && t.text === text)
+        return e.attack && visible(e.attack) && visible(`Dano do chefe: ${Math.round(e.bossDamage)}`)
+    })
+    await shot(p, 'boss-damage-warning')
+    await p.evaluate(() => {
+        const king = s.expedition.king
+        const nextBasic = unit => {
+            if (unit !== king) return
+            s.events.off('adventure-attack', nextBasic)
+            window.beforeBasic = s.expedition.boss.bossDamage.snapshot().damage[0].total
+            h.shield = 0
+            h.health = 1
+        }
+        s.events.on('adventure-attack', nextBasic)
+    })
+    await wait(p, () => s.adventureHud.panel.texts.some(t => t.visible && t.text === 'Expedição encerrada'))
+    const result = await p.evaluate(() => ({
+        before: window.beforeBasic,
+        total: s.expedition.boss.bossDamage.snapshot().damage[0].total,
+        labels: s.adventureHud.panel.texts.filter(t => t.visible).map(t => t.text),
+    }))
+    assert.ok(Number.isFinite(result.before))
+    assert.ok(Math.abs(result.total - result.before - 1) < 1e-6)
+    assert.ok(result.labels.includes(`Dano do chefe: ${Math.round(result.total)}`), JSON.stringify(result))
+    await shot(p, 'boss-damage-defeat')
+})
+
 for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras legíveis dos cinco aliados contra o Rei Esqueleto`, async (t) => {
     process.env.EXPEDITION_PREVIEW = "1"
     const [p] = await party(t, "touch-boss-group")
@@ -49,6 +90,7 @@ for (const height of [310, 320, 375, 400, 447]) test(`320 × ${height}: barras l
         assert.equal(!!b,result.near)
         if (b) assert.ok(b.x >= 0 && b.y >= 0 && b.width >= 44 && b.height >= 44 && b.x + b.width <= 320 && b.y + b.height <= height, JSON.stringify(b))
         assert.match(result.text, /Escadaria ao norte/)
+        assert.match(result.text, /Dano do chefe: \d+/)
         assert.equal(result.duplicate, false)
         assert.equal(result.names.filter(n => n === "member").length, 5)
         for (const name of ["move", "aim"]) assert.ok(!result.names.includes(name))

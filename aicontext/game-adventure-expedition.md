@@ -1,6 +1,6 @@
 # Expedições
 
-O chefe fixa a cobertura das paredes em cada forma no anúncio. Aviso, esquiva, dano e ruptura compartilham as regiões expostas. A investida permite o retorno da borda e cede a vez ao próximo golpe se não houver percurso. Na derrota, a ruptura resolvida é liberada após a renderização da cena pausada; preparações canceladas são removidas imediatamente. A autoridade publica o total efetivo de `bossDamage` no retrato da expedição. O HUD o exibe entre os avisos, separado do dano do grupo.
+O chefe fixa a cobertura das paredes em cada forma no anúncio. Aviso, esquiva, dano e ruptura compartilham as regiões expostas. A investida permite o retorno da borda e cede a vez ao próximo golpe se não houver percurso. Na derrota, a ruptura resolvida é liberada após a renderização da cena pausada; preparações canceladas são removidas imediatamente. A autoridade publica o total efetivo de `bossDamage` no retrato da expedição. O HUD reserva um campo para esse total durante toda a batalha, inclusive nos avisos. A mensagem de vitória e a tela de derrota mostram o dano final do chefe, incluindo o golpe letal.
 
 `king` é a identidade lógica do chefe. A espécie vem de `DungeonThemeRegistry` e o padrão de `SanctuaryAttacks`. A autoridade fixa a união das faixas no anúncio, testa saídas e resolve o impacto por alvo. `AdventureFloorState` valida o tema e a família; os campos adicionais de preparação, controle e recuperação preservam o save v2. Um golpe já resolvido volta em recuperação.
 
