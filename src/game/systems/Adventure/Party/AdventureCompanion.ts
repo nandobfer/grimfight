@@ -27,6 +27,8 @@ export class AdventureCompanion extends AdventureCombat {
     private lastGoal?: Creature
     /** Target this unit settled on: it holds position while that target stays in attack range. */
     private settledOn?: Creature
+    /** The strike in progress ran while closing in: its facing is kept until it ends. */
+    private closingStrike = false
     leader?: Creature
     state = "Acompanhando"
     private nearby: Creature[] = []
@@ -136,10 +138,12 @@ export class AdventureCompanion extends AdventureCombat {
             this.settledOn = arrived ? enemy : undefined
             if (hold || u.casting) u.stopMoving()
             if(u.casting)return
-            // A strike in progress while closing keeps the facing it started with.
-            if (hold || !u.attacking) u.updateFacingDirection()
+            // A strike that runs while closing keeps the facing it started with until it ends, even after stopping.
+            if (!u.attacking) this.closingStrike = false
+            if (!(u.attacking && (this.closingStrike || !hold))) u.updateFacingDirection()
             if(u.name==='dranho'){if(hold)u.withTargetUpdate()}
             else if(u.name!=='saulo')u.startAttack()
+            if (!hold && u.attacking) this.closingStrike = true
             if (hold) return
             closing = true
         } else this.settledOn = undefined

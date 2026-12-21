@@ -33,6 +33,8 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
 import { generate, type Config, DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
 import { approachDistance } from "../../src/game/systems/Adventure/AdventureApproach"
+import type { Reno } from "../../src/game/creature/classes/Reno"
+import { renoShotOffset } from "../../src/game/creature/visual/RenoBowShot"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
@@ -926,8 +928,8 @@ function approachRoom(name: string) {
     const { scene, hero, e } = setup("laherce")
     const clock = { nowMs: 0 }
     Object.assign(scene, { combatClock: clock, combatProximity: { invalidate: vi.fn(), queryAvoidanceNeighbors: () => [] } })
-    const map = new DungeonLayout(13, 5, 1)
-    map.carve(1, 1, 11, 2)
+    const map = new DungeonLayout(13, 9, 1)
+    map.carve(1, 1, 11, 7)
     const nav = new DungeonNavigation(new DungeonGeometry(map)), group = new AdventureEnemySimulation()
     const unit = MonsterRegistry.create(name, scene)
     unit.refreshStats()
@@ -1052,4 +1054,42 @@ it("o aliado assentado segue parado e tira vida do próprio alvo quando ele recu
     hit()
     expect(enemy.health).toBeLessThan(before)
     expect(taken.mock.calls.some(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+})
+
+it("Reno para no meio do disparo sem virar o golpe e a flecha sai do encaixe da pose em curso", () => {
+    const { hero, ai, range, stop, place, hit, effects } = companionRoom("reno")
+    vi.spyOn(hero, "landAttack").mockImplementation(function (this: Reno) {
+        effects.push({ origin: this.shotOrigin() })
+    })
+    hero.setPosition(384, 384)
+    const edge = Math.PI / 4
+    place((stop + range) / 2, -edge + 0.1)
+    ai.decide()
+    expect(hero.attacking).toBe(true)
+    expect(hero.facing).toBe("right")
+    const expected = hero.shotOrigin()
+    place(stop / 2, -edge - 0.3)
+    ai.decide()
+    expect(ai.state).toBe("Combatendo")
+    expect(hero.moving).toBeFalsy()
+    expect(hero.attacking).toBe(true)
+    expect(hero.facing).toBe("right")
+    hit()
+    expect(effects.at(-1)).toEqual({ origin: expected })
+    expect(renoShotOffset("attacking1", "up", hero.scaleX, hero.scaleY)).not.toEqual(renoShotOffset("attacking1", "right", hero.scaleX, hero.scaleY))
+})
+
+it("o monstro que para no meio do golpe iniciado na aproximação mantém a direção até o golpe acabar", () => {
+    const { hero, unit, step, range, stop } = approachRoom("skeleton_archer")
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    step()
+    expect(unit.attacking).toBe(true)
+    expect(unit.facing).toBe("right")
+    hero.setPosition(unit.x + stop * 0.25, unit.y + stop * 0.75)
+    step()
+    expect(unit.moving).toBe(false)
+    expect(unit.facing).toBe("right")
+    unit.attacking = false
+    step()
+    expect(unit.facing).toBe("down")
 })

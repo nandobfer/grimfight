@@ -34,6 +34,8 @@ export class AdventureEnemy extends AdventureCombat {
     /** Hero this enemy settled on: it holds position while that hero stays in attack range. */
     private settledOn?: Creature
     private retreating = false
+    /** The strike in progress ran while closing in: its facing is kept until it ends. */
+    private closingStrike = false
     private readonly ability: AdventureSpeciesAbility
     /** Saved Nevasca waiting for the actions phase of the resume. */
     private deferred?: Strike
@@ -261,10 +263,12 @@ export class AdventureEnemy extends AdventureCombat {
             this.settledOn = arrived ? hero : undefined
             closing = !(arrived || u.moveLocked || u.rooted)
         }
+        if (!u.attacking) this.closingStrike = false
         if (u.moveLocked || (u.attacking && !closing)) {
             u.stopMoving()
             if (u.target) {
-                u.updateFacingDirection()
+                // A strike that ran while closing keeps the facing it started with until it ends.
+                if (!(u.attacking && this.closingStrike)) u.updateFacingDirection()
                 u.startAttack()
             }
             return
@@ -282,6 +286,7 @@ export class AdventureEnemy extends AdventureCombat {
             // A strike in progress while closing keeps the facing it started with.
             if (!u.attacking) u.updateFacingDirection()
             u.startAttack()
+            if (u.attacking) this.closingStrike = true
         } else if (b.state === "combat") {
             u.updateFacingDirection()
             const retreat = { x: u.x + (u.x - hero.x) * 0.5, y: u.y + (u.y - hero.y) * 0.5 }
