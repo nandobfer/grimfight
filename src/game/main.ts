@@ -103,7 +103,7 @@ const config: Phaser.Types.Core.GameConfig = {
 const StartGame = (parent: string, launch: Launch) => {
     const adventure = launch.kind === 'adventure'
     const scene = adventure ? new AdventureScene(launch.hero,launch.config,launch.session,launch.roster) : new MainGame(launch)
-    return new Game({ ...config, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game'), scene] })
+    return new Game({ ...config, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game', adventure?launch.config.theme:undefined), scene] })
 }
 
 export default StartGame

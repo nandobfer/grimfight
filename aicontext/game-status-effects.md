@@ -1,5 +1,7 @@
 # Game Status Effects
 
+`WoodlandBind` registra teia ou raiz no ledger de condições do alvo. Teia reduz a velocidade e raiz bloqueia o deslocamento. O congelamento usa `Freeze`. A autoridade impede reaplicação durante a janela de recuperação e restaura a duração restante em `AdventurePendingCombat`. O fim da condição limpa seu efeito visual.
+
 ## Features
 
 ### Lifecycle And Cleanup

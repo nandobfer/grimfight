@@ -1,5 +1,7 @@
 # Planta da Aventura
 
+O gerador aplica a geometria do tema antes de validar a conectividade, inclusive na contingência. Galerias da Catedral e trilhas da Floresta usam o mesmo mapa de células para colisão, inspeção, patrulhas e descoberta. A reserva de tesouro e os encontros consultam a família do registro de masmorras. A câmara mantém a formação coletiva livre nos dois eixos.
+
 Na [Aventura cooperativa](game-adventure-multiplayer.md), a posição de qualquer aliado vivo ativa a simulação do grupo próximo. As máscaras atuais são combinadas por união bit a bit; a memória sobrevive à perda da fonte. O anfitrião valida cada abertura e cada ataque a partir do seu autor.
 
 `DungeonMinimap` consome as alterações da memória uma vez após a replicação. A apresentação compacta recorta a vizinhança no solo e enquadra o andar no cooperativo. A expandida projeta a mesma memória com `mapFit`, mantém os marcadores em gráficos separados e respeita a descoberta parcial. Alternar preserva câmera, movimento e exploração.

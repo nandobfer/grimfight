@@ -1,3 +1,4 @@
+import {dungeons} from "../../systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { EventBus } from "../../tools/EventBus"
 import type { AdventureView, Point, Rect } from "../../systems/Adventure/AdventureTypes"
 import type { AdventureInput } from "../../systems/Adventure/AdventureInput"
@@ -302,7 +303,7 @@ export class AdventureHud {
                 title = v.group ? "Estou pronto" : e.phase === "won" ? "Descer" : "Enfrentar"
             p.frame("ready", rect(x, y, width, 144))
             p.label(
-                e.phase === "won" ? `Descer para o andar ${v.config.floor + 1}` : "Rei Esqueleto",
+                e.phase === "won" ? `Descer para o andar ${v.config.floor + 1}` : dungeons[v.config.theme].title,
                 w / 2,
                 y + 28,
                 20,
@@ -421,7 +422,7 @@ export class AdventureHud {
             const cx = b.x + b.width / 2,
                 ww = b.width - 12
             const short = b.height < 80, middle = b.y + (short ? 28 : 39)
-            p.label(`Rei Esqueleto · Fase ${e.rage ? 2 : 1}`, cx, b.y + (short ? 10 : 16), short ? 12 : 15, gold, ww, true)
+            p.label(`${dungeons[v.config.theme].title} · Fase ${e.rage ? 2 : 1}`, cx, b.y + (short ? 10 : 16), short ? 12 : 15, gold, ww, true)
             meter(p, rect(b.x + 6, middle - 9, ww, 18), e.hp, e.max, 0, e.rage ? 0x226dac : 0xae2840)
             p.label(`${e.hp} / ${e.max}`, cx, middle, 13, "#ffffff", ww, true)
             p.label(e.attack || "", cx, b.y + (short ? 46 : 63), short ? 11 : 14, cream, ww, true)

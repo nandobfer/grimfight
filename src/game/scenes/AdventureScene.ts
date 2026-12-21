@@ -216,7 +216,7 @@ export class AdventureScene extends Game {
             this.roster,
         )
         this.formation = new AdventureParty(this, this.party, this.nav, this.sight, this.settings, this.economy, session)
-        const definitions = MonsterRegistry.normalDefinitions()
+        const definitions = MonsterRegistry.definitions()
         const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
         const sources: SourceXP[] = []
         const plans = saved?.floor?.encounters ?? encounters(map, this.settings, definitions)

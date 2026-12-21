@@ -26,10 +26,13 @@ import { economyLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonE
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
 
-const config = { theme: "dark-dungeon", size: "small", seed: 4, floor: 1 } as const
+import {dungeons} from '../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry'
+import {validate} from '../../src/game/systems/Adventure/Expedition/AdventurePersistence'
+import {patterns} from '../../src/game/systems/Adventure/Expedition/SanctuaryAttacks'
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
 
-it("o autosave do andar grava o progresso vivo de XP, com o crédito pendente já aplicado", () => {
+it.each(['dark-dungeon','forgotten-forest','frozen-cathedral'] as const)("%s: o autosave grava o XP pendente e valida a família do chefe", (theme) => {
+    const config={theme,size:'small',seed:4,floor:1} as const
     const map = generate(config),
         layout = economyLayout(map, config),
         geo = new DungeonGeometry(map),
@@ -53,7 +56,7 @@ it("o autosave do andar grava o progresso vivo de XP, com o crédito pendente j�
     progress.prepare(1, [{ id: "0:0", strong: false }])
     const pending = vi.fn(() => void progress.claim("0:0"))
     const king = {
-        name: "skeleton_king",
+        name: dungeons[theme].boss,
         ...world(map.room("entrada")),
         active: false,
         health: 0,
@@ -102,4 +105,19 @@ it("o autosave do andar grava o progresso vivo de XP, com o crédito pendente j�
     expect(reloaded.experience).toEqual(progress.snapshot())
     expect(reloaded.experience!.total).toBeGreaterThan(0)
     expect(reloaded.floor).toBeDefined()
+    expect(reloaded.config).toEqual(config)
+    const state=reloaded.floor!
+    const actor=state.actors.find(a=>a.id==='king')!
+    const other=theme==='dark-dungeon'?'forgotten-forest':'dark-dungeon'
+    actor.name=dungeons[other].boss
+    expect(()=>validate(reloaded,catalog)).toThrow('Andar inválido')
+    actor.name=dungeons[theme].boss
+    const attack=patterns[theme][0]
+    state.expedition.phase='battle'
+    const origin=world(map.room('chefe'))
+    const strike=state.expedition.boss.strike={kind:0,name:attack.name,origin,angle:0,points:[origin],length:0,shape:attack.shape,radius:attack.radius,duration:attack.duration,remaining:attack.duration/2}
+    expect(()=>validate(reloaded,catalog)).not.toThrow()
+    strike.name=patterns[other][0].name
+    expect(()=>validate(reloaded,catalog)).toThrow('Andar inválido')
+    vi.unstubAllGlobals()
 })

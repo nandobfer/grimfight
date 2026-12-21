@@ -74,6 +74,7 @@ export class AdventureDisplacement {
         const u = this.u,
             s = this.step
         if (!s) return false
+        if(u.rooted){this.stop();return false}
         const { target, end, count, original } = s
         const dt = u.scene.combatClock.frameDeltaMs,
             k = Math.min(1, dt / s.remaining)

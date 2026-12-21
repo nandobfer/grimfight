@@ -1,7 +1,7 @@
 import { pilots, type Pilot, type AdventureCommand } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
-export const version = "adventure-3:dark-2:pilots-4:economy-6:party-4:expedition-5:surfaces-1:lights-1"
+export const version = "adventure-3:dark-2:pilots-4:economy-6:party-4:expedition-5:surfaces-1:lights-1:themes-1"
 export const reservedMs = 30000
 export const messages = {
     full: "A sala já possui três jogadores.",
@@ -61,9 +61,9 @@ export class AdventureLobby {
         const slot = this.members.some((m) => m.slot === 2) ? 3 : 2
         this.members.push({ id, slot, ready: false, online: true })
     }
-    configure(size: Config["size"], seed: string) {
+    configure(size: Config["size"], seed: string,theme=this.config.theme) {
         if (this.attempt || seed.length > 32) return
-        const config = { ...this.config, size, seed: Number(seed) }
+        const config = { ...this.config, theme,size, seed: Number(seed) }
         this.config = valid(config) ? config : { ...config, seed: 0 }
         this.seed = seed
         this.revision++

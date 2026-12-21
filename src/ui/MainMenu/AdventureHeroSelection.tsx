@@ -1,3 +1,4 @@
+import {dungeonChoices,dungeonLabel} from "../../game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { AdventurePersistence } from "../../game/systems/Adventure/Expedition/AdventurePersistence"
 import { ItemRegistry } from "../../game/systems/Items/ItemRegistry"
 import { useEffect, useReducer, useState } from "react"
@@ -117,7 +118,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                             {checkpoint.floor ? " em andamento" : ""} · Nv. {entryProgress(checkpoint).level}
                         </strong>
                         <small>
-                            Dark Dungeon · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
+                            <img width={58} alt="" src={`/assets/arenas/previews/${checkpoint.config.theme}/classic.webp`}/> {dungeonLabel(checkpoint.config.theme)} · {presets[checkpoint.config.size].label} · {new Date(checkpoint.date).toLocaleString()} ·{" "}
                             {[...checkpoint.seats.map((p) => p.hero), ...checkpoint.members.map((m) => m.name)].join(" · ")}
                         </small>
                         <Stack direction="row">
@@ -143,9 +144,12 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 </Button>
             )}
             {l.shared && <small>Prévia cooperativa: J1 Laherce, J2 Vania e J3 Megumin ao iniciar.</small>}
+            <Stack direction="row" spacing={1}>
+                {dungeonChoices.map(({id,label})=><Button key={id} disabled={!s.host||!!s.roster.saved} aria-pressed={l.config.theme===id} variant={l.config.theme===id?'contained':'outlined'} onClick={()=>s.configure(l.config.size,l.seed,id)}>
+                    <Stack alignItems="center"><img src={`/assets/arenas/previews/${id}/classic.webp`} width={88} alt=""/>{label}</Stack>
+                </Button>)}
+            </Stack>
             <Stack direction="row" alignItems="center" spacing={1}>
-                <img src="/assets/arenas/previews/dark-dungeon/classic.webp" width={76} alt="" />
-                <strong>Dark Dungeon</strong>
                 {(Object.keys(presets) as (keyof typeof presets)[]).map((size) => (
                     <Button
                         key={size}

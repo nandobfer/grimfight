@@ -1,3 +1,6 @@
+import {bind} from '../../../objects/StatusEffect/WoodlandBind'
+import {patterns} from './SanctuaryAttacks'
+import {dungeons} from '../Dungeon/DungeonThemeRegistry'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { MonsterRegistry } from "../../../creature/monsters/MonsterRegistry"
@@ -89,8 +92,8 @@ export class ExpeditionRuntime {
         economy.expedition = this
         this.gate = nav.geo.doors.find((d) => d.bounds.gate)!
         this.center = world(nav.geo.map.room("chefe"))
-        this.king = MonsterRegistry.create("skeleton_king", game)
-        this.boss = new AdventureBoss(this.king, party.people[0].encounter, nav.geo)
+        this.king = MonsterRegistry.create(dungeons[config.theme].boss, game)
+        this.boss = new AdventureBoss(this.king, party.people[0].encounter, nav.geo,patterns[config.theme],config.theme==="dark-dungeon"?undefined:nav,bind)
         this.art = game.add.graphics().setDepth(-0.5)
         this.markers = game.add.graphics().setDepth(9000)
         const k = this.king,
@@ -139,6 +142,21 @@ export class ExpeditionRuntime {
     private room(open: boolean) {
         const { x, y } = this.center,
             g = this.art.clear()
+        if(this.config.theme!=='dark-dungeon'){
+            const ice=this.config.theme==='frozen-cathedral',glow=ice?0x95edff:0xc7e861
+            g.fillStyle(ice?0x122443:0x1e2b18,.95).fillRoundedRect(x-58,y-266,116,108,18)
+            for(let i=0;i<7;i++)g.fillStyle(open?glow:0x536371,.35+i*.09).fillRect(x-26-i*3,y-246+i*12,52+i*6,8)
+            for(const side of [-1,1]){
+                const a=x+side*112
+                for(let j=0;j<8;j++){
+                    const theta=j*Math.PI/4,dx=Math.cos(theta),dy=Math.sin(theta)
+                    if(ice)g.fillStyle(glow,.72).fillTriangle(a-6*dy,y-216+6*dx,a+6*dy,y-216-6*dx,a+dx*42,y-216+dy*42)
+                    else g.fillStyle(j%2?0x66843e:0x436b34).fillEllipse(a+dx*24,y-216+dy*27,22,29)
+                }
+                g.lineStyle(3,glow).strokeCircle(a,y-216,20)
+            }
+            return
+        }
         g.fillStyle(0x120c19, 0.8).fillRect(x - 55, y - 265, 110, 105)
         for (let i = 0; i < 6; i++) g.fillStyle(open ? 0x369aab : 0x47404e).fillRect(x - 28 - i * 3, y - 219 + i * 10, 56 + i * 6, 7)
         for (const side of [-1, 1]) {
@@ -457,6 +475,10 @@ export class ExpeditionRuntime {
         const g = this.markers.clear(),
             s = this.economy.authority ? this.boss.strike : this.view?.strike
         if (s) drawStrike(g, s)
+        if(this.config.theme!=='dark-dungeon'){
+            for(const enemy of this.game.enemyTeam.getChildren())if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
+            for(const u of this.game.playerTeam.getChildren())if(u.active&&(u.rooted||u.webbed))g.lineStyle(3,u.rooted?0xc8ea63:0xeabfff).strokeEllipse(u.x,u.y+12,45,16)
+        }
         for (const p of this.party.people)
             if (!p.unit.active && this.present(p))
                 g.lineStyle(4, 0x5dffbc)

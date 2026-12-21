@@ -1,0 +1,90 @@
+import { expect, it, vi } from 'vitest'
+import type { Creature } from '../../src/game/creature/Creature'
+import { AdventureEncounter } from '../../src/game/systems/Adventure/AdventureEncounter'
+import { DungeonLayout } from '../../src/game/systems/Adventure/Dungeon/DungeonGenerator'
+import { DungeonNavigation } from '../../src/game/systems/Adventure/Dungeon/DungeonNavigation'
+import { DungeonGeometry } from '../../src/game/systems/Adventure/Dungeon/DungeonGeometry'
+import { dungeons } from '../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry'
+import { AdventureBoss, drawStrike, hit } from '../../src/game/systems/Adventure/Expedition/AdventureBoss'
+import { crosses } from '../../src/game/systems/Adventure/Expedition/AdventureStrike'
+import { AdventureCompanionEvasion } from '../../src/game/systems/Adventure/Party/AdventureCompanionEvasion'
+import { patterns } from '../../src/game/systems/Adventure/Expedition/SanctuaryAttacks'
+
+it('recorta o aviso da Sentença, o trajeto e o impacto na sombra da coluna',()=>{
+    const map=new DungeonLayout(16,16,1)
+    map.carve(1,1,14,14)
+    map.cells[11*16+11]=0
+    const geo=new DungeonGeometry(map), nav=new DungeonNavigation(geo)
+    const center={x:544,y:544}
+    const unit={...center,name:'glacial_guardian',scene:{floor:1},health:100,maxHealth:100,active:true,
+        getAnimation:()=>undefined,animator:{keyFor:()=>''},calculateDamage:()=>({value:5}),stopMoving:vi.fn(),idle:vi.fn()}
+    const boss=new AdventureBoss(unit as unknown as Creature,new AdventureEncounter('king','host'),geo,patterns['frozen-cathedral'],nav)
+    boss.center=center
+    boss.resume({index:3,enraged:false,cooldown:0,strike:undefined})
+    const actor=(dy:number)=>({x:center.x+180,y:center.y+dy,active:true,health:100,speed:150,width:32,height:32,originX:.5,originY:.5,canBeTargeted:true,takeDamage:vi.fn()})
+    const front=actor(96), behind=actor(244), targets=[front,behind] as unknown as Creature[]
+    boss.tick(1,targets)
+    const s=boss.strike!
+    expect(hit(s,front)).toBe(true)
+    expect(hit(s,behind)).toBe(false)
+    expect(crosses(s,behind,actor(240))).toBe(false)
+    const body={left:8,right:8,top:8,bottom:8}
+    expect(new AdventureCompanionEvasion(s).next(behind,200,nav,body,1)).toBeUndefined()
+    expect(new AdventureCompanionEvasion(s).next(front,200,nav,body,1)).toBeDefined()
+    const paths:number[][][]=[]
+    const graphics={lineStyle(){return this},fillStyle(){return this},beginPath(){paths.push([]);return this},
+        moveTo(x:number,y:number){paths.at(-1)!.push([x,y]);return this},lineTo(x:number,y:number){return this.moveTo(x,y)},
+        closePath(){return this},fillPath(){return this},strokePath(){return this}}
+    drawStrike(graphics as unknown as Parameters<typeof drawStrike>[0],s)
+    const marked=({x,y}:typeof center)=>paths.some(poly=>poly.every(([a,b],i)=>{
+        const [c,d]=poly[(i+1)%poly.length]
+        return (x-a)*(d-b)<=(y-b)*(c-a)
+    }))
+    expect([marked(front),marked(behind)]).toEqual([true,false])
+    boss.resume(JSON.parse(JSON.stringify(boss.snapshot())))
+    boss.tick(s.remaining,targets)
+    expect(front.takeDamage).toHaveBeenCalledOnce()
+    expect(behind.takeDamage).not.toHaveBeenCalled()
+})
+
+for (const theme of ['frozen-cathedral','forgotten-forest'] as const) {
+    const pattern = patterns[theme]
+    for(const [index,attack] of pattern.entries())it(`${attack.name}: aviso salvo, impacto único e interrupção`,()=>{
+        const map = new DungeonLayout(16,16,1)
+        map.carve(1,1,14,14)
+        const nav = new DungeonNavigation(new DungeonGeometry(map))
+        const unit = {name:dungeons[theme].boss,scene:{floor:1},x:512,y:512,health:25,maxHealth:100,active:true,
+            abilityPower:10,attackDamage:10,getAnimation:()=>undefined,animator:{keyFor:()=>''},calculateDamage:()=>({value:5}),
+            setTint:vi.fn(),stopMoving:vi.fn(),idle:vi.fn(),frozen:false}
+        const target = {x:536,y:512,active:true,health:100,speed:150,width:32,height:32,originX:.5,originY:.5,canBeTargeted:true,takeDamage:vi.fn()}
+        const control = vi.fn()
+        const create = ()=>{
+            const b=new AdventureBoss(unit as unknown as Creature,new AdventureEncounter('king','host'),[],pattern,nav,control)
+            b.center={x:512,y:512}
+            return b
+        }
+        const targets=[target as unknown as Creature]
+        const caster=create()
+        caster.resume({index,enraged:false,cooldown:0,strike:undefined})
+        caster.tick(1,targets)
+        expect(caster.enraged).toBe(true)
+        expect(caster.strike?.name).toBe(attack.name)
+        caster.tick(attack.duration/2,targets)
+        const saved=JSON.parse(JSON.stringify(caster.snapshot()))
+        const restored=create()
+        restored.resume(saved)
+        expect(restored.strike).toEqual(caster.strike)
+        const s=restored.strike!
+        expect(hit(s,target)).toBe(true)
+        restored.tick(s.remaining,targets)
+        expect(target.takeDamage).toHaveBeenCalledOnce()
+        expect(control).toHaveBeenCalledTimes(Number(attack.shape==='circles'))
+        const after=create()
+        after.resume(restored.snapshot())
+        after.tick(1,targets)
+        unit.frozen=true
+        caster.tick(attack.duration,targets)
+        expect(caster.strike).toBeUndefined()
+        expect(target.takeDamage).toHaveBeenCalledOnce()
+    })
+}

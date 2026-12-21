@@ -2,6 +2,8 @@ import type { Point } from "../AdventureTypes"
 import { royalStrikes } from "./AdventureBalance"
 
 export type Strike = {
+    lanes?: Strike[]
+    regions?: Point[][]
     kind: number
     name?: string
     spikes?: boolean
@@ -19,8 +21,25 @@ export const halfCone = Math.PI / 3
 export const shapeOf = (s: Strike) => s.shape ?? royalStrikes[s.kind].shape
 const epsilon = 1e-8
 
+// Positive on the inside of a counterclockwise convex piece.
+function inward(a: Point, b: Point, p: Point) {
+    const dx = b.x - a.x, dy = b.y - a.y
+    const length = Math.hypot(dx, dy)
+    return length ? (dx * (p.y - a.y) - dy * (p.x - a.x)) / length : 0
+}
+
 // Positive outside. The most restrictive circle determines clearance in a union.
-export function clearance(s: Strike, p: Point) {
+export function clearance(s: Strike, p: Point):number {
+    if(s.lanes)return Math.min(...s.lanes.map(l=>clearance(l,p)))
+    if (s.regions) {
+        let gap = Infinity
+        for (const poly of s.regions) {
+            let side = -Infinity
+            for (let i = 0; i < poly.length; i++) side = Math.max(side, -inward(poly[i], poly[(i+1)%poly.length], p))
+            gap = Math.min(gap, side)
+        }
+        return gap
+    }
     const shape = shapeOf(s)
     if (shape === "circles") {
         let gap = Infinity
@@ -37,7 +56,8 @@ export function clearance(s: Strike, p: Point) {
 export const hit = (s: Strike, p: Point) => clearance(s, p) <= epsilon
 
 // Clip a segment against each convex region. Closed intervals include tangencies.
-export function crosses(s: Strike, a: Point, b: Point) {
+export function crosses(s: Strike, a: Point, b: Point):boolean {
+    if(s.lanes)return s.lanes.some(l=>crosses(l,a,b))
     if (hit(s, a) || hit(s, b)) return true
     const dx = b.x - a.x, dy = b.y - a.y
     const d2 = dx * dx + dy * dy
@@ -54,6 +74,13 @@ export function crosses(s: Strike, a: Point, b: Point) {
         else if (start < -epsilon) return false
         return lo <= hi + epsilon
     }
+    if (s.regions) return s.regions.some(poly => {
+        lo = 0; hi = 1
+        return poly.every((v,i) => {
+            const w = poly[(i+1)%poly.length], start = inward(v,w,a)
+            return clip(start, inward(v,w,b)-start)
+        })
+    })
     const cos = Math.cos(s.angle), sin = Math.sin(s.angle)
     const x = (a.x - s.origin.x) * cos + (a.y - s.origin.y) * sin
     const y = (a.y - s.origin.y) * cos - (a.x - s.origin.x) * sin
@@ -63,7 +90,8 @@ export function crosses(s: Strike, a: Point, b: Point) {
     return clip(x * slope + y, u * slope + v) && clip(x * slope - y, u * slope - v) && touches(s.origin)
 }
 
-export function exits(s: Strike, p: Point, margin: number) {
+export function exits(s: Strike, p: Point, margin: number):Point[] {
+    if(s.lanes)return s.lanes.flatMap(l=>exits(l,p,margin)).filter(q=>clearance(s,q)>=margin-epsilon)
     const result: Point[] = []
     const r = s.radius + margin
     function add(x: number, y: number) {

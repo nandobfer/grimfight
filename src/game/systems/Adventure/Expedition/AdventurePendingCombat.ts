@@ -1,3 +1,4 @@
+import {WoodlandBind} from '../../../objects/StatusEffect/WoodlandBind'
 import { rangedActions, restoreRanged } from "./AdventureA09Snapshot"
 import { Reno } from "../../../creature/classes/Reno"
 import { Statikk } from "../../../creature/classes/Statikk"
@@ -292,6 +293,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         attack = u.animator.attackSnapshot()
     const ray = u instanceof Yue && u.rayState,
         follow = u instanceof Arthas && u.followUp
+    const binds:{user:string;kind:"web"|"root";remaining:number}[]=[]
     const burns: Burn[] = [],
         heals: (Pick<Hot, "value" | "tickRate" | "valueType" | "duration" | "abilityName" | "timeSinceLastTick" | "totalTimePassed"> & {
             user: string
@@ -300,6 +302,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     for (const effect of u.statusEffects) {
         const user = ids.get(effect.user)
         if (!user || !effect.isActive) continue
+        if(effect instanceof WoodlandBind) binds.push({user,kind:effect.kind,remaining:effect.duration-effect.totalTimePassed})
         if (effect instanceof Hot) {
             const { value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed } = effect
             heals.push({ user, value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed })
@@ -366,7 +369,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         attack,
         pending: attack && control instanceof AdventureCombat && control.pendingTarget ? ids.get(control.pendingTarget) : undefined,
         burns,
-        freezes,
+        freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
         shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
@@ -462,6 +465,8 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         })
     }
     if (s.hidden) u.removeFromEnemyTarget(s.hidden)
+    u.recoverUntil=s.recovery?u.scene.combatClock.nowMs+s.recovery:0
+    for(const f of s.binds??[]){const user=units.get(f.user);if(user)new WoodlandBind(u,user,f.kind,f.remaining).start()}
     for (const f of s.freezes) {
         const user = units.get(f.user)
         if (user) new Freeze(u, user, f.remaining, undefined, true).start()

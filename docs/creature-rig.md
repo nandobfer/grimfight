@@ -1,5 +1,7 @@
 # 2D creature rig and atlas export
 
+`assets-src/creatures/rig/expedition.ts` builds the ice elemental, glacial guardian, forest wolf, forest spider and ancient ent from their individual `parts.svg` files. The side view faces left; the exporter mirrors it for right. The shared clip clock and the ground pivot are checked by `PilotAtlases.test.ts`.
+
 The rig is the sole source of creature sprites and portraits. Author vector parts, skeletons, poses and clips offline. The browser plays exported frames; it does not solve the skeleton. See the generated [inventory](evidence/gri-36/inventory.json) for the current roster, files and sizes.
 
 ## Adding a creature

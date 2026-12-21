@@ -25,7 +25,7 @@ export const RIG_ACTION_ORDER = ["idle", "walking", "attacking1", "attacking2", 
 const profiles: [string[], RigTickContract[]][] = [
     [["dranho", "iago", "jacrost", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["jadis", "banguela"], [[4, 6, null], [9, 10, null], [18, 18, 16], [18, 18, 16], [13, 14, null]]],
-    [["skeleton_king"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
+    [['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'skeleton_king'], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
     [["zombie", "skeleton", "maximus", "mordred", "dracula", "lizwan", "chichi", "rukia", "ymir", "helyna", "druid_bear", "druid_cat", "grok", "skeleton_assassin", "armored_skeleton"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
     [["demonic", "laherce"], [[4, 6, null], [9, 10, null], [13, 13, 9], [13, 13, 9], [7, 8, null]]],
     [["arthas", "lalatina"], [[2, 3, null], [9, 10, null], [10, 12, 7], [10, 12, 7], [7, 8, null]]],

@@ -65,6 +65,7 @@ export abstract class AdventureCombat {
     }
     canCast(): boolean {
         const u = this.unit
+        if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
         if(u.name==='dranho')return false
         if(u.name==='helyna'&&u.stance!=='back')return u.resourceType==='mana'&&u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
@@ -168,7 +169,7 @@ export class AdventureController extends AdventureCombat {
         }
         const { aimX, aimY, moveX, moveY } = this.aim.command
         if(u.name==='dranho'&&(moveX||moveY))u.emit('interrupt-channel')
-        const v = velocity(moveX, moveY, u.speed, movementBlocked(u))
+        const v = velocity(moveX, moveY, u.speed*(u.webbed?.4:1), u.rooted || movementBlocked(u))
         u.setVelocity(v.x, v.y)
         u.moving = !!(v.x || v.y)
         if (u.moving) u.emit("move", u)

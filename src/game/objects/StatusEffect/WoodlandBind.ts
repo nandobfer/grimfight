@@ -1,0 +1,31 @@
+import type { Creature } from "../../creature/Creature"
+import { Condition } from "./Condition"
+import { Freeze } from "./Freeze"
+import { FxSprite } from "../../fx/FxSprite"
+import { woodlandVisuals, iceVisuals } from "../../fx/visual/EffectVisualRegistry"
+
+export class WoodlandBind extends Condition {
+    readonly kind: "web" | "root"
+    constructor(target: Creature, user: Creature, kind: "web" | "root", duration: number) {
+        super({
+            target,
+            user,
+            attributes: [kind === "root" ? "rooted" : "webbed"],
+            values: [true],
+            duration,
+            renderFx: () => new FxSprite(target.scene, target.x, target.y, woodlandVisuals[kind].textureKey, 1, target),
+        })
+        this.kind = kind
+    }
+}
+export function bind(user: Creature, target: Creature) {
+    const now = user.scene.combatClock.nowMs
+    if (!target.active || target.health <= 0 || target.frozen || target.rooted || target.webbed || target.recoverUntil > now) return
+    const kind = user.name === "forest_spider" ? "web" : user.name === "ancient_ent" ? "root" : "freeze"
+    const duration = kind === "freeze" ? 540 : kind === "root" ? 720 : 920
+    target.recoverUntil = now + duration + 1200
+    if (kind === "freeze") {
+        new FxSprite(target.scene, target.x, target.y, iceVisuals.icespike.textureKey, 0.7)
+        new Freeze(target, user, duration).start()
+    } else new WoodlandBind(target, user, kind, duration).start()
+}

@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "wild-roots-0": {
+      "frame": {
+        "x": 182,
+        "y": 166,
+        "w": 38,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 29,
+        "w": 38,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-1": {
+      "frame": {
+        "x": 132,
+        "y": 166,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-2": {
+      "frame": {
+        "x": 72,
+        "y": 166,
+        "w": 58,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 19,
+        "w": 58,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-3": {
+      "frame": {
+        "x": 2,
+        "y": 166,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-4": {
+      "frame": {
+        "x": 166,
+        "y": 84,
+        "w": 78,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 78,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-5": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-6": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-7": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-8": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-9": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-10": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-11": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-12": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-13": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-14": {
+      "frame": {
+        "x": 84,
+        "y": 84,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-roots-15": {
+      "frame": {
+        "x": 166,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "wild-roots-0",
+      "wild-roots-1",
+      "wild-roots-2",
+      "wild-roots-3",
+      "wild-roots-4",
+      "wild-roots-5",
+      "wild-roots-6",
+      "wild-roots-7",
+      "wild-roots-8",
+      "wild-roots-9",
+      "wild-roots-10",
+      "wild-roots-11",
+      "wild-roots-12",
+      "wild-roots-13",
+      "wild-roots-14",
+      "wild-roots-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 17,
+      "loop": false,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "fade",
+          0.7
+        ]
+      ],
+      "duration": 941.1764705882352
+    }
+  },
+  "meta": {
+    "id": "wild-roots",
+    "version": 1,
+    "seed": 186,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 248,
+      "h": 236
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

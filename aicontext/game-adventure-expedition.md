@@ -1,4 +1,6 @@
-# Expedição da Dark Dungeon
+# Expedições
+
+`king` é a identidade lógica do chefe. A espécie vem de `DungeonThemeRegistry` e o padrão de `SanctuaryAttacks`. A autoridade fixa a união das faixas no anúncio, testa saídas e resolve o impacto por alvo. `AdventureFloorState` valida o tema e a família; os campos adicionais de preparação, controle e recuperação preservam o save v2. Um golpe já resolvido volta em recuperação.
 
 [Ações A09](game-adventure-heroes-a09.md): `AdventurePendingCombat` registra também voos, contadores e conjurações. `AdventureA09Snapshot` discrimina estados compostos por herói; `AdventureA09Validation` valida referências e fases antes da remontagem.
 

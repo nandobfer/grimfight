@@ -52,6 +52,7 @@ type Actor = [
     number?,
 ]
 type Frame = {
+    risks?: [number,Creature['webbed'],boolean,import('../Expedition/AdventureStrike').Strike?][]
     special?:ReturnType<AdventureA10Events['capture']>
     forms?:[number,string,Creature['resourceType'],number,number,number,Creature['stance']][]
     companions?: [number, string, number][]
@@ -263,13 +264,19 @@ export class AdventureReplication {
                 u.rotation,
                 u.active,
                 u.target ? this.actors.indexOf(u.target) : -1,
-                movementBlocked(u),
+                u.rooted || movementBlocked(u),
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
         })
+        const risks:NonNullable<Frame['risks']>=[]
+        for(const [i] of actors){
+            const u=this.actors[i]
+            if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
+        }
         const frame: Frame = {
+            risks,
             special:this.special.capture(),
             forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
             companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
@@ -369,6 +376,10 @@ export class AdventureReplication {
                 if (u.scale !== scale) u.scale = scale
             }
             this.observed.add(u)
+            const risk=f.risks?.find(r=>r[0]===i)
+            if(u.control)u.control.warning=risk?.[3]
+            u.webbed=!!risk?.[1]
+            u.rooted=!!risk?.[2]
             u.health = hp
             u.shield = shield
             u.mana = mana
@@ -392,9 +403,10 @@ export class AdventureReplication {
             }
             u.active = alive
             if (u === this.local.unit) {
-                this.blocked = blocked
+                this.blocked = blocked || u.rooted
+                if (u.rooted) this.prediction.reset()
                 const p =
-                    f.full || blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                    f.full || this.blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
             } else if (f.full || blocked || u.name==='mordred' || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)
@@ -414,7 +426,7 @@ export class AdventureReplication {
             const c = local.encounter.command,
                 u = local.unit
             if (!c || !u.active || this.economy.blocked || this.economy.expedition?.view?.ready?.includes(s.id)) return u.stopMoving()
-            const v = velocity(c.moveX, c.moveY, u.speed, this.blocked)
+            const v = velocity(c.moveX, c.moveY, u.speed*(u.webbed ? 0.4 : 1), this.blocked||u.rooted)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })
             const input = [c, g.camera.width, g.camera.height, local.epoch]

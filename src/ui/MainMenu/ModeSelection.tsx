@@ -8,7 +8,7 @@ export function ModeSelection({ next, back, adventure }: { next: () => void; bac
             <Typography variant="body2">Monte sua equipe e suba o máximo de andares que conseguir.</Typography>
         </Button>
         <Button aria-label="Aventura" size="large" variant="outlined" onClick={adventure} sx={{flexDirection:'column',py:2}}>
-            Aventura <Typography variant="body2">Controle um herói na Dark Dungeon.</Typography>
+            Aventura <Typography variant="body2">Controle um herói em uma masmorra.</Typography>
         </Button>
         <Button onClick={back}>Voltar</Button>
     </Stack>

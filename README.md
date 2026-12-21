@@ -118,9 +118,11 @@ Issues, balance notes, and PRs welcome. Please include:
 * Logs and screenshots/GIFs when relevant
 
 [Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.
-### Expedições na Dark Dungeon
+### Expedições na Aventura
 
-Na Aventura, interaja com o portão usando **E** e confirme a entrada. Após vencer o Rei Esqueleto, recolha o prêmio e use a escadaria ao norte para salvar e descer. O anfitrião pode continuar sozinho ou reunir os convidados em uma nova sala. A queda de todos os humanos encerra a expedição. Veja o [roteiro de prévia](docs/evidence/gri-182/README.md).
+Escolha a Dark Dungeon, a Catedral Congelada ou a Floresta Esquecida no lobby. Na Catedral, afaste-se das marcas de congelamento e procure os intervalos entre as faixas do Guardião Glacial. Na Floresta, saia da trajetória dos lobos e desvie das raízes do Ent Ancestral. As teias reduzem sua velocidade. Mesmo enraizado, você pode atacar.
+
+Interaja com o portão usando **E** e confirme a entrada. Após vencer o chefe, recolha o prêmio e use a escadaria ao norte para salvar e descer. O anfitrião pode continuar sozinho ou reunir os convidados em uma nova sala. A queda de todos os humanos encerra a expedição. Veja os roteiros da [Dark Dungeon](docs/evidence/gri-182/README.md) e das [duas novas masmorras](docs/evidence/gri-186/README.md).
 
 Abra a **Mochila** pelo baú no canto superior direito ou com **I**. Selecione uma poção e clique em **Usar em você** ou arraste o frasco até um aliado no mapa ou no retrato do grupo. Monstros e baús podem deixar poções, e o Comerciante vende três por andar para o grupo. Selecione o retrato de um companheiro na mochila para equipá-lo ou retirar peças. O número ao lado do nome distingue companheiros iguais.
 

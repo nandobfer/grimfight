@@ -1,4 +1,6 @@
-# Aventura · Dark Dungeon
+# Aventura · Masmorras
+
+O lobby usa `DungeonThemeRegistry` para limitar a seleção e obter a identidade da arena. A expedição mantém o tema e a seed-base ao descer; a retomada usa a configuração persistida. A Dark Dungeon permanece como padrão.
 
 [A09](game-adventure-heroes-a09.md) acrescenta os heróis de alcance e a prévia `?preview=a09`. Só essa prévia permite fechar uma porta comum desocupada.
 

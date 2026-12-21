@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "silk-snare-0": {
+      "frame": {
+        "x": 194,
+        "y": 174,
+        "w": 42,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 27,
+        "w": 42,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-1": {
+      "frame": {
+        "x": 140,
+        "y": 174,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-2": {
+      "frame": {
+        "x": 76,
+        "y": 174,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-3": {
+      "frame": {
+        "x": 2,
+        "y": 174,
+        "w": 72,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 72,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-4": {
+      "frame": {
+        "x": 174,
+        "y": 2,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-5": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-6": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-7": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-8": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-9": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-10": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-11": {
+      "frame": {
+        "x": 88,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-12": {
+      "frame": {
+        "x": 88,
+        "y": 2,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-13": {
+      "frame": {
+        "x": 174,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-14": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "silk-snare-15": {
+      "frame": {
+        "x": 2,
+        "y": 88,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "silk-snare-0",
+      "silk-snare-1",
+      "silk-snare-2",
+      "silk-snare-3",
+      "silk-snare-4",
+      "silk-snare-5",
+      "silk-snare-6",
+      "silk-snare-7",
+      "silk-snare-8",
+      "silk-snare-9",
+      "silk-snare-10",
+      "silk-snare-11",
+      "silk-snare-12",
+      "silk-snare-13",
+      "silk-snare-14",
+      "silk-snare-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 17,
+      "loop": false,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "fade",
+          0.7
+        ]
+      ],
+      "duration": 941.1764705882352
+    }
+  },
+  "meta": {
+    "id": "silk-snare",
+    "version": 1,
+    "seed": 186,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 260,
+      "h": 248
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

@@ -13,7 +13,7 @@ import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
 
 export class Preloader extends Scene {
-    constructor(private readonly destination = 'Game') {
+    constructor(private readonly destination = 'Game', private readonly dungeon='dark-dungeon') {
         super("Preloader")
     }
 
@@ -37,8 +37,8 @@ export class Preloader extends Scene {
             this.load.image('hud-health',versionRuntimeAsset(heartPath))
             for(const name of new Set([...pilots,...companions])) this.load.image('hud-'+name,characterPortraitPath(name)!)
             this.load.image('item-healthpotion', itemPath('healthpotion'))
-            const id='dark-dungeon-adventure'
-            for(const name of ['dark-dungeon',id])this.load.image(name+'-normal',versionRuntimeAsset(`arenas/${name}-normal.png`))
+            const id=this.dungeon+'-adventure'
+            for(const name of [this.dungeon,id])this.load.image(name+'-normal',versionRuntimeAsset(`arenas/${name}-normal.png`))
             this.load.atlas(id,versionRuntimeAsset(`arenas/${id}.png`),versionRuntimeAsset(`arenas/${id}.json`))
         }
         this.load.spritesheet('courtyard',versionRuntimeAsset('ui/courtyard.png'),{frameWidth:180,frameHeight:200})
