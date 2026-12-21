@@ -199,22 +199,37 @@ it("a ficha do convidado continua na última formação aceita quando o pacote d
     }) as AdventureEconomyReplication
     const member = { serial: 3, name: "grok", owner: "host", level: 3, xp: 4, total: 120, x: 1, y: 2, state: "Seguindo" }
     const accepted = { revision: 1, level: 4, xp: 0, total: 500, members: [member] }
-    const packet = (seq: number, formation: unknown) => ({
-        wallet: { playerId: "guest", gold: 0 }, revision: seq, seq, epoch: 0, panel: "", stats: {}, market: {}, companions: {}, details: {}, formation,
+    const packet = (seq: number, formation: unknown, panel = "") => ({
+        wallet: { playerId: "guest", gold: 0 }, revision: seq, seq, epoch: 0, panel, stats: {}, market: {}, companions: {}, details: {}, formation,
     })
-    const published: { formation?: unknown }[] = []
-    const listen = (s: { formation?: unknown }) => published.push(structuredClone({ formation: s.formation }))
+    const published: { formation?: unknown; panel?: string }[] = []
+    const listen = (s: { formation?: unknown; panel?: string }) => published.push(structuredClone({ formation: s.formation, panel: s.panel }))
+    const regressive = { ...accepted, level: 5, total: 900, members: [{ ...member, level: 2, xp: 7, total: 200 }] }
     EventBus.on("adventure-economy", listen)
     try {
         receiver.receive("host", "economy-state", packet(1, accepted))
         expect(experience.member(3)).toEqual({ level: 3, xp: 4, total: 120 })
         // The party total moved on, but the known companion came back one level lower with a valid bar.
-        const regressive = { ...accepted, revision: 2, level: 5, total: 900, members: [{ ...member, level: 2, xp: 7, total: 200 }] }
-        receiver.receive("host", "economy-state", packet(2, regressive))
+        receiver.receive("host", "economy-state", packet(2, { ...regressive, revision: 2 }))
+        // The same refusal on a recruitment packet: the last accepted formation has no offer, so the panel stays closed.
+        receiver.receive("host", "economy-state", packet(3, { ...regressive, revision: 3, offer: "vania" }, "recruit"))
+        expect(local.controller.browsing).toBe(false)
+        // An accepted recruitment opens the panel; a later refusal keeps it on the accepted offer.
+        const offered = { ...accepted, revision: 4, offer: "vania" }
+        receiver.receive("host", "economy-state", packet(4, offered, "recruit"))
+        expect(local.controller.browsing).toBe(true)
+        receiver.receive("host", "economy-state", packet(5, { ...regressive, revision: 5, offer: "arthas" }, "recruit"))
+        expect(local.controller.browsing).toBe(true)
+        expect(published.map((s) => [s.formation, s.panel])).toEqual([
+            [accepted, ""],
+            [accepted, ""],
+            [accepted, ""],
+            [offered, "recruit"],
+            [offered, "recruit"],
+        ])
     } finally {
         EventBus.off("adventure-economy", listen)
     }
-    expect(published.map((s) => s.formation)).toEqual([accepted, accepted])
     expect(experience.member(3)).toEqual({ level: 3, xp: 4, total: 120 })
     expect(npc.get(3)!.unit.level).toBe(3)
     expect(experience.progress).toEqual({ level: 4, xp: 0, total: 500 })

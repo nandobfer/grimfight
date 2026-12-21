@@ -178,6 +178,12 @@ export class AdventureEconomyReplication {
     }
     private apply(s: Snapshot) {
         if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
+        // A refused formation is never published: the sheet keeps reading the last one the party accepted,
+        // and the recruitment panel, which only exists with that formation's offer, closes without one.
+        if (!this.authority && s.formation && this.formation && !this.formation.apply(s.formation)) {
+            s.formation = this.current?.formation
+            if (s.panel === "recruit" && !s.formation?.offer) s.panel = ""
+        }
         if (s.full || this.current?.panel !== s.panel || (this.pending && s.seq >= this.counter)) {
             this.halt(this.local, !!s.panel)
             this.pending = false
@@ -186,8 +192,6 @@ export class AdventureEconomyReplication {
         this.counter = Math.max(this.counter, s.seq)
         if (!this.authority) {
             this.world.sync(s.market, s.full)
-            // A refused formation is never published: the sheet keeps reading the last one the party accepted.
-            if (s.formation && this.formation && !this.formation.apply(s.formation)) s.formation = this.current?.formation
             const u = this.local.unit
             for (const k of statKeys) {
                 if (k === "attackDamage") u.attributes.damage.reset(s.stats[k])
