@@ -36,6 +36,69 @@ import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/Dungeo
 import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
 import { AdventureEnemySimulation } from "../../src/game/systems/Adventure/AdventureEnemySimulation"
 import {pendingCombat,resumeCombat} from '../../src/game/systems/Adventure/Expedition/AdventurePendingCombat'
+import {WoodlandBind,bind} from '../../src/game/objects/StatusEffect/WoodlandBind'
+import {dungeons} from '../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry'
+
+it.each(['frozen-cathedral','forgotten-forest'] as const)('isola monstros da Torre e distribui a família real de %s',theme=>{
+    const {family,boss}=dungeons[theme]
+    const tower=MonsterRegistry.towerDefinitions().map(d=>d.name)
+    for(const name of [...family,boss]){
+        expect(MonsterRegistry.definition(name).challengeRating).toBeGreaterThan(0)
+        expect(tower.includes(name)).toBe(name==='skeleton_cryomancer')
+    }
+    for(const floor of [1,3,15]){
+        const config={theme,size:'large',floor,seed:186} as const
+        const groups=encounters(generate(config),config,MonsterRegistry.definitions())
+        expect(new Set(groups.flatMap(g=>g.members.map(m=>m.name)))).toEqual(new Set(family))
+        for(const group of groups)expect(group.members.filter(m=>m.name===family[1]).length).toBeLessThanOrEqual(1)
+    }
+})
+
+it.each(['root','web'] as const)('restaura %s pelo tempo restante e libera somente a última fonte',kind=>{
+    const key=kind==='web'?'webbed':'rooted'
+    const a=setup('maximus')
+    Object.assign(a.scene,{combatClock:{nowMs:0}})
+    const first=new WoodlandBind(a.hero,a.enemy,kind,600)
+    first.start()
+    first.update(240)
+    const saved=structuredClone(pendingCombat(a.hero,new Map([[a.enemy,'caster']]),240))
+    expect(saved.binds).toEqual([{user:'caster',kind,remaining:360}])
+    const b=setup('maximus')
+    Object.assign(b.scene,{combatClock:{nowMs:0}})
+    resumeCombat(b.hero,saved,new Map([['caster',b.enemy]]))
+    expect(b.hero[key]).toBe(true)
+    expect(b.hero.frozen).toBe(false)
+    const restored=[...b.hero.statusEffects].find(s=>s instanceof WoodlandBind)!
+    const overlap=new WoodlandBind(b.hero,b.enemy,kind,700)
+    overlap.start()
+    restored.update(360)
+    expect(restored.isActive).toBe(false)
+    expect(b.hero[key]).toBe(true)
+    overlap.expire()
+    expect(b.hero[key]).toBe(false)
+    first.expire()
+})
+
+it('protege contra nova teia no intervalo de recuperação, inclusive após retomar',()=>{
+    const {hero,scene}=setup('maximus')
+    const clock={nowMs:25}
+    Object.assign(scene,{combatClock:clock})
+    const spider=MonsterRegistry.create('forest_spider',scene)
+    bind(spider,hero)
+    expect(hero.webbed).toBe(true)
+    const effect=[...hero.statusEffects].find(s=>s instanceof WoodlandBind)!
+    clock.nowMs+=effect.duration
+    effect.update(effect.duration)
+    const saved=pendingCombat(hero,new Map([[spider,'caster']]),clock.nowMs)
+    expect(saved.recovery).toBeGreaterThan(0)
+    clock.nowMs=0
+    resumeCombat(hero,saved,new Map([['caster',spider]]))
+    bind(spider,hero)
+    expect(hero.webbed).toBe(false)
+    clock.nowMs+=saved.recovery
+    bind(spider,hero)
+    expect(hero.webbed).toBe(true)
+})
 
 it.each([false,true])('retoma o ataque pelo relógio real, impacto já disparado: %s',released=>{
     const world=()=>{

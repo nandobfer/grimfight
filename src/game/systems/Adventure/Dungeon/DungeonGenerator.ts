@@ -1,18 +1,20 @@
+import { dungeons } from "./DungeonThemeRegistry"
 import { RNG } from "../../../tools/RNG"
 import { hasDetour } from "./DungeonValidation"
 import type { Point, Rect } from "../AdventureTypes"
 
-import {reserveTreasure,type Treasure} from './DungeonTreasure'
+import { reserveTreasure, type Treasure } from "./DungeonTreasure"
 export const tile = 64
 export const presets = {
     small: { label: "Pequena", width: 48, height: 36, cols: 4, rows: 3, min: 60, max: 84 },
     medium: { label: "Média", width: 72, height: 48, cols: 5, rows: 4, min: 96, max: 132 },
     large: { label: "Grande", width: 96, height: 72, cols: 6, rows: 5, min: 144, max: 192 },
 }
-export type Config = { size: keyof typeof presets; seed: number; floor: number; theme: "dark-dungeon" }
+export type Config = { size: keyof typeof presets; seed: number; floor: number; theme: keyof typeof dungeons }
 export function valid(c: Config) {
     return (
-        c.theme === "dark-dungeon" &&
+        typeof c.theme === "string" &&
+        Object.prototype.hasOwnProperty.call(dungeons, c.theme) &&
         Object.prototype.hasOwnProperty.call(presets, c.size) &&
         Number.isInteger(c.seed) &&
         c.seed >= 0 &&
@@ -29,7 +31,7 @@ export const world = ({ x, y }: Point) => ({ x: (x + 0.5) * tile, y: (y + 0.5) *
 
 // Room coordinates are cells. Door bounds and combat positions are in world pixels.
 export class DungeonLayout {
-    treasure?:Treasure
+    treasure?: Treasure
     readonly cells: Uint8Array
     readonly doors: Door[] = []
     readonly links: Link[] = []
@@ -154,12 +156,26 @@ function candidate(c: Config, seed: number, fallback: boolean) {
         const x = Math.floor(((col + 0.5) * width) / cols),
             y = Math.floor(((row + 0.5) * height) / rows)
         const side = () => (id === boss ? 4 : 2 + shape.int(3))
-        const l = side(),
-            r = side(),
-            t = side(),
-            b = side()
+        const nave = c.theme === "frozen-cathedral" && id !== boss
+        const l = nave ? 4 : side(),
+            r = nave ? 4 : side(),
+            t = nave ? 3 : side(),
+            b = nave ? 3 : side()
         const area = { x: x - l, y: y - t, width: l + r + 1, height: t + b + 1 }
         map.carve(area.x, area.y, area.width, area.height)
+        if (c.theme !== "dark-dungeon" && id !== entrance && id !== recruit) {
+            for (let j = -t; j <= b; j++)
+                for (let i = -l; i <= r; i++) {
+                    const dx = Math.abs(i),
+                        dy = Math.abs(j)
+                    if (dx < 2 || dy < 2) continue
+                    const blocked =
+                        c.theme === "frozen-cathedral"
+                            ? dx === 3 && dy === (id === boss ? 3 : 2)
+                            : dx + dy >= (id === boss ? 7 : 5 + shape.int(2)) || (dx === 3 && dy === 2 && id !== boss && shape.int(4) === 0)
+                    if (blocked) map.cells[(y + j) * width + x + i] = 0
+                }
+        }
         map.rooms.push({
             id,
             x,
@@ -174,16 +190,24 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             horizontal = u.y === v.y
         const mid = Math.floor(((horizontal ? u.x : u.y) + (horizontal ? v.x : v.y)) / 2)
         const gate = a === boss || b === boss,
-            offset = gate ? 0 : passages.int(3) - 1
+            offset = gate || c.theme === "frozen-cathedral" ? 0 : passages.int(3) - 1
         const line = (horizontal ? u.y : u.x) + offset
         const p = (along: number, across: number) => (horizontal ? { x: along, y: across } : { x: across, y: along })
         const start = horizontal ? u.x : u.y,
             end = horizontal ? v.x : v.y
         const link: Link = { a, b, path: [{ x: u.x, y: u.y }, p(start, line), p(end, line), { x: v.x, y: v.y }] }
         map.links.push(link)
+        if (c.theme === "forgotten-forest") link.path = []
         for (let i = start; i <= end; i++) {
-            const { x, y } = p(i, line - 1)
-            map.carve(x, y, horizontal ? 1 : 3, horizontal ? 3 : 1)
+            const trail = c.theme === "forgotten-forest" && !gate && Math.abs(i - mid) > 1
+            const bend = trail ? Math.round(Math.sin(((i - start) * Math.PI * 2) / (end - start))) : 0
+            // Keep two tiles of overlap through a turn. A one-tile throat requires
+            // pixel-perfect alignment of a 64px Arcade body, even with an open door.
+            const span = trail && bend === 0 ? 2 : 3
+            const shift = Math.min(0, bend)
+            if (c.theme === "forgotten-forest") link.path.push(p(i, line + shift))
+            const { x, y } = p(i, line - 1 + shift)
+            map.carve(x, y, horizontal ? 1 : span, horizontal ? span : 1)
         }
         if (gate || a === entrance || b === entrance || passages.next() < 0.45) {
             const { x, y } = p(mid, line - 1),
@@ -215,11 +239,11 @@ function candidate(c: Config, seed: number, fallback: boolean) {
         ),
     )
     const options = map.rooms.filter((r) => r.role === "sala" && !neighbors[entrance].includes(r.id))
-    options[special.int(options.length)].role='loja'
+    options[special.int(options.length)].role = "loja"
     return map
 }
 
-export function generate(c: Config, attempts = 24, saved?:{treasure?:Treasure}) {
+export function generate(c: Config, attempts = 24, saved?: { treasure?: Treasure }) {
     if (!valid(c)) throw Error("Configuração de masmorra inválida")
     if (!Number.isInteger(attempts) || attempts < 0 || attempts > 24) throw Error("Limite inválido")
     let seed = 1
@@ -227,11 +251,11 @@ export function generate(c: Config, attempts = 24, saved?:{treasure?:Treasure}) 
     const stream = new RNG(seed),
         { min, max } = presets[c.size]
     let best: DungeonLayout | undefined
-    const finish=(map:DungeonLayout)=>{
-        if(!saved)return reserveTreasure(map,c)
-        if(saved.treasure){
-            map.treasure=structuredClone(saved.treasure)
-            map.rooms[map.treasure.room].role='tesouro'
+    const finish = (map: DungeonLayout) => {
+        if (!saved) return reserveTreasure(map, c)
+        if (saved.treasure) {
+            map.treasure = structuredClone(saved.treasure)
+            map.rooms[map.treasure.room].role = "tesouro"
         }
         return map
     }

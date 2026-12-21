@@ -8,11 +8,11 @@ import { tile, type DungeonLayout } from "./DungeonGenerator"
 import type { DungeonGeometry } from "./DungeonGeometry"
 
 const block = 8 * tile,
-    capacity = 16,
-    atlas = "dark-dungeon-adventure"
+    capacity = 16
 type Chunk = { images: Phaser.GameObjects.Image[]; fx: ArenaAtmosphere; dispose(): void }
 
 export class DungeonRig {
+    private readonly atlas:string
     private readonly touch = globalThis.matchMedia?.("(any-pointer: coarse)").matches
     private chunks = new Map<string, Chunk>()
     private last = ""
@@ -25,12 +25,13 @@ export class DungeonRig {
         private map: DungeonLayout,
         private geo: DungeonGeometry,
     ) {
-        const doors = scene.textures.get(atlas),
-            normal = normalSource(scene, atlas)
+        this.atlas=scene.appearance.theme+"-adventure"
+        const doors = scene.textures.get(this.atlas),
+            normal = normalSource(scene, this.atlas)
         if (normal && !doors.dataSource.length) doors.setDataSource(normal)
         this.sprites = geo.doors.map((d) =>
             scene.add
-                .image(d.bounds.x, d.bounds.y, atlas, d.frame)
+                .image(d.bounds.x, d.bounds.y, this.atlas, d.frame)
                 .setDisplaySize(d.bounds.width, d.bounds.height)
                 .setOrigin(0)
                 .setPipeline("Light2D")
@@ -51,6 +52,8 @@ export class DungeonRig {
         const layers = [0, 1].map((i) => scene.textures.createCanvas(key + ":" + i, block, block)!)
         const normals = normalSource(scene, theme.id) ? layers.map(() => normalLayer(block)) : []
         const effects = []
+        const sanctuary=theme.id==='frozen-cathedral'||theme.id==='forgotten-forest'?theme:undefined
+        const chamber=map.room('chefe')
         for (let j = 0; j < 8; j++)
             for (let i = 0; i < 8; i++) {
                 const x = bx * 8 + i,
@@ -103,12 +106,22 @@ export class DungeonRig {
                         ctx.rotate(Math.PI / 2)
                     }
                     ctx.restore()
-                    if (role && role !== "sala") draw(role, atlas)
+                    if (role && role !== "sala") draw(role, this.atlas)
                     if (dust) effects.push(dust)
+                    if(sanctuary?.crownLight && x===chamber.x && y===chamber.y-4){
+                        effects.push({frame:sanctuary.crownLight,phase:map.art&15,x:(x-1)*tile,y:y*tile,w:3*tile,h:tile})
+                    }
                 } else {
                     ctx.fillStyle = "#08070b"
                     ctx.fillRect(i * tile, j * tile, tile, tile)
-                    if (mask) draw("wall" + mask, atlas)
+                    if (mask) {
+                        draw("wall" + mask, this.atlas)
+                        if(sanctuary){
+                            if(mask===15 && sanctuary.column)draw(sanctuary.column)
+                            else if(mask===4 && (x+y)%3===0 && sanctuary.garland)draw(sanctuary.garland)
+                            if(y===chamber.y-5 && x===chamber.x && sanctuary.crown)draw(sanctuary.crown)
+                        }
+                    }
                     else
                         for (const [dx, dy, frame] of [
                             [1, 1, "nw"],
@@ -149,7 +162,7 @@ export class DungeonRig {
             const r = door.bounds,
                 px = x * tile - r.x,
                 py = y * tile - r.y
-            const frame = this.scene.textures.getFrame(atlas, door.frame.replace(/\d/, "0"))
+            const frame = this.scene.textures.getFrame(this.atlas, door.frame.replace(/\d/, "0"))
             const sx = frame.cutWidth / r.width,
                 sy = frame.cutHeight / r.height
             ctx.drawImage(

@@ -61,7 +61,7 @@ export class DungeonLighting {
     }
     sync() {
         const { scene, sight, pipeline, candidates, eligible } = this
-        const { count, step, ambient } = lightingProfile(graphicsProfileOf(scene), this.max)
+        const { count, step, ambient } = lightingProfile(graphicsProfileOf(scene), this.max,scene.appearance?.theme)
         scene.lights.setAmbientColor(ambient)
         candidates.clear()
         eligible.length = 0

@@ -1,3 +1,9 @@
+import {IceElemental} from './IceElemental'
+import {GlacialGuardian} from './GlacialGuardian'
+import {ForestWolf} from './ForestWolf'
+import {ForestSpider} from './ForestSpider'
+import {AncientEnt} from './AncientEnt'
+const adventureOnly=new Set(['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'skeleton_king'])
 // src/game/characters/monsters/MonsterRegistry.ts
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
@@ -49,7 +55,7 @@ export class MonsterRegistry {
         return [...this.definitionRegistry.values()]
     }
 
-    static towerDefinitions(){return this.definitions().filter(d=>d.name!=='skeleton_king')}
+    static towerDefinitions(){return this.definitions().filter(d=>!adventureOnly.has(d.name))}
     static normalDefinitions(): MonsterDefinition[] {
         return this.definitions().filter((definition) => definition.normal)
     }
@@ -96,6 +102,11 @@ MonsterRegistry.register("skeleton", Skeleton)
 MonsterRegistry.register("slime", Slime)
 MonsterRegistry.register("zombie", Zombie)
 MonsterRegistry.register("demonic", Demonic)
+MonsterRegistry.register('ice_elemental',IceElemental,false)
+MonsterRegistry.register('glacial_guardian',GlacialGuardian,false)
+MonsterRegistry.register('forest_wolf',ForestWolf,false)
+MonsterRegistry.register('forest_spider',ForestSpider,false)
+MonsterRegistry.register('ancient_ent',AncientEnt,false)
 MonsterRegistry.register('skeleton_king',SkeletonKing,false)
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)
 MonsterRegistry.register("skeleton_archer", SkeletonArcher)

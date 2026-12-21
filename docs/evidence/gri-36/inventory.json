@@ -2,6 +2,81 @@
   "method": "Atlas page RGBA bytes = width × height × 4. Download = PNG + JSON bytes.",
   "creatures": [
     {
+      "creature": "ice_elemental",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/ice_elemental-rig.png",
+        "page": "749x330x4",
+        "rgbaBytes": 988680,
+        "rgbaKiB": 965.5,
+        "fileBytes": 313537,
+        "pngBytes": 264882,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "glacial_guardian",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/glacial_guardian-rig.png",
+        "page": "1028x279x4",
+        "rgbaBytes": 1147248,
+        "rgbaKiB": 1120.4,
+        "fileBytes": 360432,
+        "pngBytes": 311837,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "forest_wolf",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/forest_wolf-rig.png",
+        "page": "952x209x4",
+        "rgbaBytes": 795872,
+        "rgbaKiB": 777.2,
+        "fileBytes": 238215,
+        "pngBytes": 189512,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "forest_spider",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/forest_spider-rig.png",
+        "page": "758x336x4",
+        "rgbaBytes": 1018752,
+        "rgbaKiB": 994.9,
+        "fileBytes": 264698,
+        "pngBytes": 216039,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "ancient_ent",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/ancient_ent-rig.png",
+        "page": "1294x227x4",
+        "rgbaBytes": 1174952,
+        "rgbaKiB": 1147.4,
+        "fileBytes": 360461,
+        "pngBytes": 311884,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
       "creature": "dranho",
       "kind": "character",
       "after": {

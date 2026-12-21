@@ -1,5 +1,7 @@
 # FX Rig 2D
 
+`assets-src/fx/parts/woodland.ts` define `silk-snare` e `wild-roots`. `WoodlandBind` acompanha o alvo com o atlas de contato; `AdventureStrike` define o alcance dos avisos e golpes. A dispersão visual usa a seed do exportador.
+
 Na Aventura, `adventureLootVisuals` agrupa a pilha de moedas e os feixes prateado (componente) e dourado (completo). `DungeonObject` usa o pivô e a resolução do atlas no chão. O ciclo de desenho compartilhado seleciona os quadros em loop e controla a névoa e o destaque; o retângulo de interação permanece na base. Cada coleta destrói as duas camadas. Reflexos, partículas e pulso são gerados no exportador.
 
 ## Artefatos (GRI-152 e GRI-198)

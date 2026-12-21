@@ -1,3 +1,5 @@
+import {WoodlandBind} from '../../../objects/StatusEffect/WoodlandBind'
+import {IceShard} from '../../../objects/Projectile/IceShard'
 import type { Creature } from "../../../creature/Creature"
 import { Archer } from "../../../creature/classes/Archer"
 import { Vania } from "../../../creature/classes/Vania"
@@ -27,7 +29,7 @@ export type Flight = {
     x: number
     y: number
     angle: number
-    kind: Arrow["shot"] | "fireball" | "cleave" | "shield"
+    kind: Arrow["shot"] | "ice" | "fireball" | "cleave" | "shield"
     hit?: string[]
     multiplier?: number
     bounces?: number
@@ -53,9 +55,9 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
                 })
             continue
         }
-        if (!(shot instanceof Arrow || shot instanceof Fireball)) continue
+        if (!(shot instanceof Arrow || shot instanceof IceShard || shot instanceof Fireball)) continue
         const owner = ids.get(shot.owner)
-        if (owner) shots.push({ owner, x: shot.x, y: shot.y, angle: shot.rotation, kind: shot instanceof Arrow ? shot.shot : "fireball" })
+        if (owner) shots.push({ owner, x: shot.x, y: shot.y, angle: shot.rotation, kind: shot instanceof Arrow ? shot.shot : shot instanceof IceShard?"ice":"fireball" })
     }
     return shots
 }
@@ -81,7 +83,8 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             shield.bounces = bounces ?? shield.bounces
             shield.applyBurn = shield.critGuaranteed = !!smite
             shield.fireAtAngle(angle, x, y)
-        } else if (kind === "fireball") new Fireball(u.scene, x, y, u).fireAtAngle(angle, x, y)
+        } else if(kind==="ice") new IceShard(u.scene,x,y,u).fireAtAngle(angle,x,y)
+        else if (kind === "fireball") new Fireball(u.scene, x, y, u).fireAtAngle(angle, x, y)
         else {
             const arrow = new Arrow(
                 u.scene,
@@ -107,11 +110,13 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         attack = u.animator.attackSnapshot()
     const ray = u instanceof Yue && u.rayState,
         follow = u instanceof Arthas && u.followUp
+    const binds:{user:string;kind:"web"|"root";remaining:number}[]=[]
     const burns: Burn[] = [],
         freezes: { user: string; remaining: number }[] = []
     for (const effect of u.statusEffects) {
         const user = ids.get(effect.user)
         if (!user || !effect.isActive) continue
+        if(effect instanceof WoodlandBind) binds.push({user,kind:effect.kind,remaining:effect.duration-effect.totalTimePassed})
         if (effect instanceof Freeze) freezes.push({ user, remaining: effect.duration - effect.totalTimePassed })
         if (effect instanceof Dot) {
             const { duration, tickDamage, tickRate, abilityName, damageType, emitDamageEvents, timeSinceLastTick, totalTimePassed } = effect
@@ -143,7 +148,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         attack,
         pending: attack && control instanceof AdventureCombat && control.pendingTarget ? ids.get(control.pendingTarget) : undefined,
         burns,
-        freezes,
+        freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
         shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
@@ -181,6 +186,8 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         })
     }
     if (s.hidden) u.removeFromEnemyTarget(s.hidden)
+    u.recoverUntil=s.recovery?u.scene.combatClock.nowMs+s.recovery:0
+    for(const f of s.binds??[]){const user=units.get(f.user);if(user)new WoodlandBind(u,user,f.kind,f.remaining).start()}
     for (const f of s.freezes) {
         const user = units.get(f.user)
         if (user) new Freeze(u, user, f.remaining, undefined, true).start()

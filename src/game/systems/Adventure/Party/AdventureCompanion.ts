@@ -69,7 +69,7 @@ export class AdventureCompanion extends AdventureCombat {
             const speed = training.speedFactor * u.speed
             const inside = hit(danger, u)
             const body = bodyExtentsOf(u)
-            const q = !u.moveLocked && this.evasion.next(u, speed, nav, body, now)
+            const q = !u.rooted && !u.moveLocked && this.evasion.next(u, speed, nav, body, now)
             if (inside || (q && !crosses(danger, u, q))) {
                 this.state = "Esquivando"
                 u.target = undefined
@@ -111,7 +111,7 @@ export class AdventureCompanion extends AdventureCombat {
             u.startAttack()
             return
         }
-        if (u.moveLocked || u.attacking) return u.stopMoving()
+        if (u.rooted || u.moveLocked || u.attacking) return u.stopMoving()
         const e = bodyExtentsOf(u),
             goal = enemy ?? l
         const stop = () => {
@@ -170,6 +170,7 @@ export class AdventureCompanion extends AdventureCombat {
     private walk(aim: Point, speed: number) {
         const u = this.unit
         const angle = Math.atan2(aim.y - u.y, aim.x - u.x)
+        if(u.webbed)speed*=.4
         u.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed)
         u.moving = true
         u.emit("move", u)

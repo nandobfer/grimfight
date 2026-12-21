@@ -22,7 +22,8 @@
     "height": 1634,
     "rgba": 11058912,
     "png": 833232,
-    "json": 43667
+    "json": 43667,
+    "normal": 382536
   },
   {
     "name": "forgotten-forest",
@@ -30,7 +31,8 @@
     "height": 1834,
     "rgba": 11898992,
     "png": 1217629,
-    "json": 43806
+    "json": 43806,
+    "normal": 770393
   },
   {
     "name": "necropolis",
@@ -72,5 +74,23 @@
     "png": 259905,
     "json": 14937,
     "normal": 120056
+  },
+  {
+    "name": "frozen-cathedral-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 362101,
+    "json": 14941,
+    "normal": 80777
+  },
+  {
+    "name": "forgotten-forest-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 482778,
+    "json": 14941,
+    "normal": 381547
   }
 ]

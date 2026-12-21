@@ -1,8 +1,10 @@
+import { dungeons } from "./DungeonThemeRegistry"
 import type { LightParams } from "../../../fx/FxSprite"
 import type { GraphicsProfile } from "../../Graphics/GraphicsQuality"
-export function lightingProfile(profile: GraphicsProfile, max: number) {
+export function lightingProfile(profile: GraphicsProfile, max: number, theme = "dark-dungeon") {
     const cap = profile.lights.maxDynamicLights
-    return { count: Math.min(cap, max), step: Number.isFinite(cap) ? 4 : 2, ambient: cap && max ? 0x676880 : 0xb9bace }
+    const colors = dungeons[theme as keyof typeof dungeons] ?? dungeons["dark-dungeon"]
+    return { count: Math.min(cap, max), step: Number.isFinite(cap) ? 4 : 2, ambient: cap && max ? colors.ambient : colors.fallback }
 }
 export function emission(p: LightParams, elapsed: number) {
     const t = elapsed / Math.max(1, p.duration ?? 300),

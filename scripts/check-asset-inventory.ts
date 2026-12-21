@@ -41,8 +41,8 @@ for (const { texturePath, portraitPath } of CREATURE_RIG_CATALOG) {
 }
 for (const { name } of json("docs/evidence/gri-109/inventory.json")) {
     pair(`arenas/${name}`)
-    if(name==='dark-dungeon'||name==='dark-dungeon-adventure')expected.add(`arenas/${name}-normal.png`)
-    if (name !== "dark-dungeon-adventure")
+    if(/^(dark-dungeon|frozen-cathedral|forgotten-forest)(-adventure)?$/.test(name))expected.add(`arenas/${name}-normal.png`)
+    if (!name.endsWith("-adventure"))
         for (const size of ["classic", "expanded", "rectangular"]) expected.add(`arenas/previews/${name}/${size}.webp`)
 }
 const { inventory } = json("docs/evidence/gri-107/inventory.json")

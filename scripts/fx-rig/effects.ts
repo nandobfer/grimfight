@@ -126,6 +126,7 @@ import { release as frostRelease } from '../../assets-src/fx/reno-frost-release/
 import { lance as frostLance } from '../../assets-src/fx/reno-frost-lance/reno-frost-lance.fx.ts'
 import { impact as frostImpact } from '../../assets-src/fx/reno-frost-impact/reno-frost-impact.fx.ts'
 
+import {woodland} from '../../assets-src/fx/parts/woodland.ts'
 import { pile } from '../../assets-src/fx/adventure-gold-pile/adventure-gold-pile.fx.ts'
 import { silverBeam } from '../../assets-src/fx/adventure-loot-beam-silver/adventure-loot-beam-silver.fx.ts'
 import { goldBeam } from '../../assets-src/fx/adventure-loot-beam-gold/adventure-loot-beam-gold.fx.ts'
@@ -201,6 +202,7 @@ export const effects = [
     ludensTempest, titanicHydra,
     frostCharge, frostRelease, frostLance, frostImpact, thresholdSmoke,
     pile, silverBeam, goldBeam,
+    woodland(true), woodland(false),
 ]
 import { thresholdSmoke } from '../../assets-src/fx/threshold-smoke/threshold-smoke.fx.ts'
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

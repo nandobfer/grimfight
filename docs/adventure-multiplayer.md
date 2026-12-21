@@ -1,5 +1,7 @@
 # Aventura cooperativa · GRI-179
 
+O anfitrião escolhe a masmorra. Trocar tema, tamanho ou seed invalida a confirmação anterior. O grupo retoma o tema salvo. A assinatura inicial inclui configuração, mapa de células, portas, tesouro, economia e nomes e posições dos atores. Veja as [gravações simultâneas](evidence/gri-186/README.md).
+
 O anfitrião concede a experiência integral de cada abate ao grupo, inclusive a caídos e vagas reservadas. Ao reconectar, o participante recebe o saldo atual. Na ficha **C**, a XP individual do companheiro conta só os abates posteriores ao recrutamento. O nível dele acompanha o grupo a partir do segundo andar. A escada confirma o progresso no navegador do anfitrião. Use a mesma versão do jogo em todos os clientes.
 
 Na retomada, o anfitrião escolhe **Reunir grupo** e compartilha o novo convite. Selecione o mesmo herói no navegador original para apresentar a credencial local. Em outro navegador, peça ao anfitrião que aprove a recuperação. Todos confirmam a entrada do chefe e a descida. Para reanimar, aproxime-se do aliado, pressione E e fique parado até a conclusão.

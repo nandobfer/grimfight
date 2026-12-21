@@ -1,4 +1,6 @@
-# Aventura · Dark Dungeon
+# Aventura · Masmorras
+
+O lobby usa `DungeonThemeRegistry` para limitar a seleção e obter a identidade da arena. A expedição mantém o tema e a seed-base ao descer; a retomada usa a configuração persistida. A Dark Dungeon permanece como padrão.
 
 O diamante marca um encontro opcional depois da descoberta. O baú aceita a mesma interação dos comuns, mesmo com defensores em combate. A [expedição](game-adventure-expedition.md) grava o andar em andamento no navegador da autoridade desde o início da exploração. A seleção permite continuar sozinho ou reunir o grupo.
 

@@ -51,6 +51,7 @@ type Actor = [
     number?,
 ]
 type Frame = {
+    risks?: [number,Creature['webbed'],boolean,import('../Expedition/AdventureStrike').Strike?][]
     companions?: [number, string, number][]
     seq: number
     actors: Actor[]
@@ -263,7 +264,13 @@ export class AdventureReplication {
             ])
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
         })
+        const risks:NonNullable<Frame['risks']>=[]
+        for(const [i] of actors){
+            const u=this.actors[i]
+            if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
+        }
         const frame: Frame = {
+            risks,
             companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
                 k,
                 n.ai.state,
@@ -348,6 +355,10 @@ export class AdventureReplication {
                 if (u.scale !== scale) u.scale = scale
             }
             this.observed.add(u)
+            const risk=f.risks?.find(r=>r[0]===i)
+            if(u.control)u.control.warning=risk?.[3]
+            u.webbed=!!risk?.[1]
+            u.rooted=!!risk?.[2]
             u.health = hp
             u.shield = shield
             u.mana = mana
@@ -392,7 +403,7 @@ export class AdventureReplication {
             const c = local.encounter.command,
                 u = local.unit
             if (!c || !u.active || this.economy.blocked || this.economy.expedition?.view?.ready?.includes(s.id)) return u.stopMoving()
-            const v = velocity(c.moveX, c.moveY, u.speed, this.blocked)
+            const v = velocity(c.moveX, c.moveY, u.speed*(u.webbed ? 0.4 : 1), this.blocked||u.rooted)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })
             const input = [c, g.camera.width, g.camera.height, local.epoch]

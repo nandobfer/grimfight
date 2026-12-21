@@ -1,3 +1,4 @@
+import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
 import type { AdventureEnemy } from "../AdventureEnemy"
@@ -15,7 +16,7 @@ import { restore } from "../Economy/AdventureInventory"
 import type { Catalog } from "../Economy/AdventureLoot"
 import type { Save } from "./AdventurePersistence"
 import { companions } from "../Party/AdventureRecruitment"
-import { royalStrikes } from "./AdventureBalance"
+import {patterns} from "./SanctuaryAttacks"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 
 export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" | "rage" | "energy" | "shield" | "facing" | "active"> & {
@@ -95,6 +96,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 links.length === 1 &&
                 links[0].door?.id === treasure.door &&
                 treasure.guards.length === 3 &&
+                treasure.guards.every((g,i)=>g.name===dungeons[save.config.theme].family[i===0?1:0]) &&
                 defenders?.members.length === 3 &&
                 defenders.members.every((u, i) => u.id === `${room.id}:${i}` && u.name === treasure.guards[i].name) &&
                 s.layout.chests.some(
@@ -117,10 +119,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             /^\d+:\d+$/.test(u.id) &&
                 !validIds.has(u.id) &&
-                ["skeleton", "skeleton_archer", "zombie", "armored_skeleton"].includes(u.name) &&
-                inside(u.origin) &&
+                dungeons[save.config.theme].family.includes(u.name) &&
+                walkable(u.origin) &&
                 u.patrol.length > 0 &&
-                u.patrol.every(inside),
+                u.patrol.every(walkable),
         )
         validIds.add(u.id)
     }
@@ -146,11 +148,18 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (!f.hit||f.hit.every(k=>validIds.has(k)))&&
                 (f.kind!=='shield'||(count(f.bounces!)&&f.bounces!>0&&f.bounces!<=3))&&
                 (f.kind!=='cleave'||Number.isFinite(f.multiplier))&&
-                ["basic", "piercing", "volley", "silver", "fireball","shield","cleave"].includes(f.kind),
+                ["basic", "piercing", "volley", "silver", "ice", "fireball","shield","cleave"].includes(f.kind),
         ),
     )
     for (const a of s.actors) {
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
+        if(a.id==='king')requireValid(a.name===dungeons[save.config.theme].boss)
+        if(a.actions.recovery!==undefined)requireValid(Number.isFinite(a.actions.recovery)&&a.actions.recovery>=0)
+        if(a.actions.binds)requireValid(a.actions.binds.every(b=>save.config.theme==='forgotten-forest'&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
+        if(a.ai?.warning){
+            const w=a.ai.warning
+            requireValid(save.config.theme!=='dark-dungeon' && w.shape===(a.name==='forest_wolf'?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
+        }
         const spawn = enemies.find((e) => e.id === a.id)
         if (spawn) requireValid(spawn.name === a.name && !!a.ai && !!a.bases && a.active !== rewarded.includes(a.id))
         if (a.ai)
@@ -269,7 +278,11 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             phase === "battle" &&
                 count(t.kind) &&
-                t.kind < royalStrikes.length &&
+                t.kind < patterns[save.config.theme].length &&
+                (!t.name||t.name===patterns[save.config.theme][t.kind].name)&&
+                (!t.shape||t.shape===patterns[save.config.theme][t.kind].shape)&&
+                (save.config.theme==='dark-dungeon'||!!t.lanes===(t.shape==='strip'))&&
+                (!t.lanes||(save.config.theme!=='dark-dungeon'&&t.lanes.length>0&&t.lanes.length<=6&&t.lanes.every(l=>!l.lanes&&inside(l.origin)&&l.points.length===1&&l.points.every(inside)&&l.shape==='strip'&&Number.isFinite(l.angle)&&l.radius>0&&l.length>0)))&&
                 t.remaining > 0 &&
                 t.remaining <= t.duration &&
                 inside(t.origin) &&

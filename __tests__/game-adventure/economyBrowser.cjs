@@ -60,6 +60,7 @@ async function party(t, name, coop = false, hero) {
     const a = await open()
     await click(a, "Jogar")
     await click(a, "Aventura")
+    if(process.env.DUNGEON_THEME)await click(a,process.env.DUNGEON_THEME)
     if(process.env.DUNGEON_SIZE)await click(a,process.env.DUNGEON_SIZE)
     if(hero)await click(a,new RegExp(hero,'i'))
     if (process.env.DUNGEON_SIZE) await click(a, process.env.DUNGEON_SIZE)

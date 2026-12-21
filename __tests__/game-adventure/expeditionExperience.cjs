@@ -1,6 +1,7 @@
 // The pilot only sends movement, pointer and interact events to the game.
 async function pilot(explore) {
     const { hit, exits } = await import("/src/game/systems/Adventure/Expedition/AdventureStrike.ts")
+    const { bodyExtentsOf } = await import('/src/game/systems/Movement/ArenaBounds.ts')
     const map = s.layout,
         start = map.room("entrada").id,
         end = map.room("chefe").id
@@ -25,8 +26,28 @@ async function pilot(explore) {
         for (const id of route(rooms.at(-1), to).slice(1)) {
             const a = rooms.at(-1),
                 link = map.links.find((l) => (l.a === a && l.b === id) || (l.b === a && l.a === id))
-            for (const p of link.a === a ? link.path : [...link.path].reverse())
-                points.push({ x: (p.x + 0.5) * 64, y: (p.y + 0.5) * 64 })
+            let path = link.a === a ? link.path : [...link.path].reverse()
+            if (s.settings.theme === 'forgotten-forest') {
+                // Follow the open side of bends, including the approach to each door.
+                const from = map.rooms[a], to = map.rooms[id]
+                // Navigate centres of 2x2 openings so small steering errors are safe.
+                const queue = [[{x:from.x,y:from.y}]], visited = new Set()
+                for (const steps of queue) {
+                    const {x,y} = steps.at(-1)
+                    if (x===to.x && y===to.y) { path = steps.map(p=>({x:p.x-.5,y:p.y-.5})); break }
+                    for (const p of [{x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1}]) {
+                        const key = p.y * map.width + p.x
+                        if (visited.has(key) || !map.free(p.x,p.y) || !map.free(p.x-1,p.y) || !map.free(p.x,p.y-1) || !map.free(p.x-1,p.y-1)) continue
+                        visited.add(key)
+                        queue.push([...steps,p])
+                    }
+                }
+            }
+            // The foot pivot is lower than the centre of the Arcade body.
+            const body = bodyExtentsOf(h)
+            const offset = s.settings.theme === 'forgotten-forest' ? (body.top-body.bottom)/2 : 0
+            for (const p of path)
+                points.push({ x: (p.x + 0.5) * 64, y: (p.y + 0.5) * 64 + offset })
             rooms.push(id)
         }
     }
@@ -113,10 +134,11 @@ async function pilot(explore) {
                     key("KeyE", true)
                     key("KeyE", false)
                 }
-                while (points[index] && dist(points[index]) < 16) index++
+                // WASD follows orthogonal segments: skipping ahead would cut a bend.
+                while (points[index] && dist(points[index]) < (s.settings.theme === 'forgotten-forest'?20:16)) index++
                 target = sources.filter((u) => u.active && u.visible && s.sight.sees(h, u)).sort((a, b) => dist(a) - dist(b))[0]
                 if (!data.gate && (!target || dist(target) > h.calculateAttackRange() * 0.88)) goal = points[index]
-                if (target && h.attackRange > 1 && dist(target) < 165 && target.attackRange <= 1) {
+                if (target && h.attackRange > 1 && dist(target) < 165 && target.attackRange <= 1 && s.settings.theme !== 'forgotten-forest') {
                     const back = points
                         .slice(0, index)
                         .reverse()

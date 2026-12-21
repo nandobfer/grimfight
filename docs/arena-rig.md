@@ -1,5 +1,7 @@
 # Arena Rig — autoria e integração
 
+As páginas complementares das masmorras são geradas por `scripts/build-arena-atlases.ts` a partir das fontes difusas de cada tema. Somente a Aventura carrega o complemento e as duas normais correspondentes. Consulte [Dungeon Rig](dungeon-rig.md).
+
 ## Relevo para masmorras
 
 O contrato `Relief` de `scripts/arena-rig/normals.ts` recebe o identificador, as coordenadas locais normalizadas e a cobertura alfa da peça. Descreva a altura pelos contornos do material. Preserve juntas e ferragens ao girar ou animar uma peça. Na Dark Dungeon, `normals.ts` compartilha as travessas da porta com `adventure.ts`. A altura de desgaste e fissuras segue a cobertura dos decalques. Cor e sombra pintada não entram no cálculo.

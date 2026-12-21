@@ -1,4 +1,6 @@
-# Dungeon Rig · Dark Dungeon
+# Dungeon Rig · Masmorras da Aventura
+
+`DungeonThemeRegistry` limita a seleção às arenas jogáveis. A Catedral possui galerias alinhadas, pilares e uma nave central livre. A Floresta alterna trechos estreitos e clareiras com contornos recortados. O inspetor desenha as células escavadas. Ao alterar uma câmara, preserve o espaço da formação nas duas orientações de entrada e a passagem até a escada.
 
 O piso com diamante acompanha a reserva opcional de `DungeonTreasure`. O baú especial usa os quadros do baú comum com gema turquesa e borda dourada em `DungeonEconomyVisuals`. A gema acompanha a visibilidade do objeto e perde intensidade quando saqueado. O minimapa só desenha o losango após descobrir a célula. A retomada salta para o último quadro do baú já aberto.
 
@@ -19,6 +21,8 @@ O ponto verde na antessala descoberta indica um aliado disponível. Aproxime-se 
 Durante a exploração, a luz acompanha o herói e a névoa cobre o que ele ainda não viu. O minimapa mantém o norte para cima. A seta dourada indica sua direção, pontos vermelhos indicam inimigos à vista e o cobre marca portas fechadas. Uma passagem aberta fica marcada em verde. A descoberta dura até reiniciar. Para despistar uma patrulha, passe por uma esquina e continue andando enquanto os monstros investigam a última posição conhecida.
 
 ## Produção de arte
+
+Para a Catedral e a Floresta, `assets-src/arenas/shared/sanctuary.ts` compõe as paredes sobre os recortes direcionais da arena selecionada, com portas e ornamentos de gelo ou madeira. O exportador gera `<tema>-adventure` e as normais das duas páginas. `DungeonRig` resolve coluna, guirlanda, fachada e luz animada pela arena. Veja [validação](evidence/gri-186/README.md).
 
 Edite `assets-src/arenas/dark-dungeon/adventure.ts`. `pnpm atlas:arenas` gera a página `dark-dungeon-adventure` e o inventário de GRI-109. Confira com `pnpm previews:arenas --check` e `pnpm atlas:arenas --check`. O complemento é carregado apenas na Aventura. Os quadros das portas mostram as duas folhas deslizando até os batentes; o sufixo `v` indica passagem no sentido leste-oeste. As máscaras de parede usam os bits norte, leste, sul e oeste em ordem crescente, indicando os lados voltados ao piso.
 

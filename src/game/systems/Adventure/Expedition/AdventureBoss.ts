@@ -1,3 +1,7 @@
+import { lanes } from "./SanctuaryAttacks"
+import { exits } from "./AdventureStrike"
+import type { DungeonNavigation } from "../Dungeon/DungeonNavigation"
+import { bodyExtentsOf } from "../../Movement/ArenaBounds"
 import type { Creature } from "../../../creature/Creature"
 import { facingFromAngle } from "../../../creature/components/CreatureFacing"
 import { AdventureCombat } from "../AdventureController"
@@ -10,23 +14,29 @@ import { royalStrikes, type BossAttack } from "./AdventureBalance"
 import { halfCone, hit, shapeOf, type Strike } from "./AdventureStrike"
 export { hit, type Strike } from "./AdventureStrike"
 export class AdventureBoss extends AdventureCombat {
-    constructor(unit: Creature, encounter: AdventureEncounter, walls: Obstacles,
-        private readonly pattern: readonly [BossAttack, ...BossAttack[]] = royalStrikes) {
+    constructor(
+        unit: Creature,
+        encounter: AdventureEncounter,
+        walls: Obstacles,
+        private readonly pattern: readonly [BossAttack, ...BossAttack[]] = royalStrikes,
+        private nav?: DungeonNavigation,
+        private controlHit?: (user: Creature, target: Creature) => void,
+    ) {
         super(unit, encounter, walls)
     }
     strike?: Strike
     enraged = false
     private cooldown = 500
     private index = 0
-    snapshot(){
-        return {index:this.index,enraged:this.enraged,cooldown:this.cooldown,strike:structuredClone(this.strike)}
+    snapshot() {
+        return { index: this.index, enraged: this.enraged, cooldown: this.cooldown, strike: structuredClone(this.strike) }
     }
-    resume(s:ReturnType<AdventureBoss['snapshot']>){
-        this.index=s.index
-        this.enraged=s.enraged
-        this.cooldown=s.cooldown
-        this.strike=structuredClone(s.strike)
-        if(this.enraged)this.unit.setTint(0x72faff)
+    resume(s: ReturnType<AdventureBoss["snapshot"]>) {
+        this.index = s.index
+        this.enraged = s.enraged
+        this.cooldown = s.cooldown
+        this.strike = structuredClone(s.strike)
+        if (this.enraged) this.unit.setTint(0x72faff)
     }
     center: Point
     // The host advances the clock once per preupdate, before player commands.
@@ -59,12 +69,23 @@ export class AdventureBoss extends AdventureCombat {
             for (const t of new Set(targets ?? u.getEnemyTeam().getChildren(true, true))) {
                 if (!u.active || !t.active || t.health <= 0 || t.isInvulnerable || !hit(s, t) || !this.clearLine(u, t)) continue
                 const damage = u.calculateDamage(u[attack.attribute] * attack.factor)
-                t.takeDamage(Math.min(damage.value, limit), u, "normal", damage.crit, true, attack.name, attack.basic ? "basic-attack" : undefined)
+                t.takeDamage(
+                    Math.min(damage.value, limit),
+                    u,
+                    "normal",
+                    damage.crit,
+                    true,
+                    attack.name,
+                    attack.basic ? "basic-attack" : undefined,
+                )
+                if (this.nav && attack.shape === "circles") this.controlHit?.(u, t)
             }
             return
         }
         if ((this.cooldown -= delta) > 0) return
-        const valid = (targets ?? u.getEnemyTeam().getChildren(true, true)).filter((t) => this.eligible(t)).sort((a, b) => distance(a, u) - distance(b, u))
+        const valid = (targets ?? u.getEnemyTeam().getChildren(true, true))
+            .filter((t) => this.eligible(t))
+            .sort((a, b) => distance(a, u) - distance(b, u))
         const t = valid[0]
         if (!t) return
         const angle = Math.atan2(t.y - u.y, t.x - u.x)
@@ -93,12 +114,40 @@ export class AdventureBoss extends AdventureCombat {
         const points = shape === "strip" ? [at(length)] : targeted ? valid.map(({ x, y }) => ({ x, y })) : [origin]
         const spikes = attack.shape === "circles" && attack.spikes
         this.strike = { kind, name, shape, spikes, origin, angle, points, length, radius, duration, remaining: duration }
+        if (this.nav) {
+            const warning = this.strike
+            if (attack.shape === "strip")
+                warning.lanes = lanes(warning, this.center, u.name === "glacial_guardian", this.enraged, Math.floor((this.index - 1) / 4))
+            const safe = () =>
+                valid.every(
+                    (v) =>
+                        !hit(warning, v) ||
+                        exits(warning, v, 8).some(
+                            (q) => distance(v, q) < (v.speed * 1.8 * duration) / 1000 && this.nav!.clear(v, q, bodyExtentsOf(v)),
+                        ),
+                )
+            while (!safe()) {
+                if (warning.lanes && warning.lanes.length > 1) warning.lanes.pop()
+                else if (warning.radius > 20) {
+                    warning.radius *= 0.75
+                    for (const l of warning.lanes ?? []) l.radius = warning.radius
+                } else {
+                    this.strike = undefined
+                    this.cooldown = 220
+                    return
+                }
+            }
+        }
         const key = u.animator.keyFor(animation)
         if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
     }
 }
 
 export function drawStrike(g: Phaser.GameObjects.Graphics, s: Strike) {
+    if (s.lanes) {
+        for (const line of s.lanes) drawStrike(g, { ...line, remaining: s.remaining })
+        return
+    }
     const { origin: o, radius: r, angle: a } = s
     g.lineStyle(3, 0xffc076).fillStyle(0xff3827, 0.16 + 0.35 * (1 - s.remaining / s.duration))
     if (shapeOf(s) === "cone")
@@ -131,9 +180,16 @@ export function drawStrike(g: Phaser.GameObjects.Graphics, s: Strike) {
         g.fillStyle(0xffe5bc, rise).lineStyle(2, 0x431833, rise)
         for (const { x, y } of s.points) {
             for (const i of [-1, 0, 1]) {
-                const base = x + i * 17, top = y + 10 - rise * (64 - Math.abs(i) * 18)
-                g.fillTriangle(base - 7, y + 10, base + 7, y + 10, base + i * 10, top)
-                    .strokeTriangle(base - 7, y + 10, base + 7, y + 10, base + i * 10, top)
+                const base = x + i * 17,
+                    top = y + 10 - rise * (64 - Math.abs(i) * 18)
+                g.fillTriangle(base - 7, y + 10, base + 7, y + 10, base + i * 10, top).strokeTriangle(
+                    base - 7,
+                    y + 10,
+                    base + 7,
+                    y + 10,
+                    base + i * 10,
+                    top,
+                )
             }
         }
     }

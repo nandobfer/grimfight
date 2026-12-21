@@ -1,3 +1,4 @@
+import {dungeonLabel} from "../../game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { Button, Stack, TextField } from "@mui/material"
 import { useState } from "react"
 import { presets, valid, type Config, tile } from "../../game/systems/Adventure/Dungeon/DungeonGenerator"
@@ -9,11 +10,11 @@ export function DungeonSettings({ initial, apply }: { initial?: Config; apply: (
     const [size, setSize] = useState<Config["size"]>(initial?.size ?? "medium")
     const [seed, setSeed] = useState(initial?.seed.toString() ?? "")
     const [floor, setFloor] = useState(String(initial?.floor ?? 1))
-    const config: Config = { size, seed: Number(seed), floor: Number(floor), theme: "dark-dungeon" }
+    const config: Config = { size, seed: Number(seed), floor: Number(floor), theme: initial?.theme??"dark-dungeon" }
     const ok = /^\d*$/.test(seed) && /^\d+$/.test(floor) && valid(config)
     return (
         <Stack spacing={1} alignItems="center">
-            <strong>Dark Dungeon</strong>
+            <strong>{dungeonLabel(config.theme)}</strong>
             <Stack direction="row" spacing={1}>
                 {(Object.keys(presets) as Config["size"][]).map((k) => (
                     <Button key={k} variant={size === k ? "contained" : "outlined"} onClick={() => setSize(k)}>
@@ -72,9 +73,7 @@ export function DungeonInspector({ view }: { view: AdventureView }) {
                         viewBox={`0 0 ${map.width} ${map.height}`}
                         style={{ width: "min(68vw,560px)", maxHeight: "40dvh", background: "#08070b" }}
                     >
-                        {map.rooms.map((r) => (
-                            <rect key={r.id} {...r.area} fill="#47414a" />
-                        ))}
+                        <path fill="#47414a" d={Array.from(map.cells,(cell,i)=>cell?`M${i%map.width} ${Math.floor(i/map.width)}h1v1h-1Z`:"").join("")} />
                         {map.links.map((l) => (
                             <polyline
                                 key={l.a + ":" + l.b}

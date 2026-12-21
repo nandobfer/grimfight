@@ -262,6 +262,11 @@ export const artifactVisuals = {
 }
 for (const visual of Object.values(artifactVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const woodlandVisuals = {
+    root:new JsonAtlasEffectVisualDefinition('wild-roots','fx-wild-roots','impact'),
+    web:new JsonAtlasEffectVisualDefinition('silk-snare','fx-silk-snare','impact'),
+}
+for (const visual of Object.values(woodlandVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 export const adventureLootVisuals = {
     pile: new JsonAtlasEffectVisualDefinition('adventure-gold-pile', 'fx-adventure-gold-pile', 'loot'),
     silver: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-silver', 'fx-adventure-loot-beam-silver', 'loot'),

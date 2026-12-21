@@ -57,6 +57,7 @@ export abstract class AdventureCombat {
     }
     canCast(): boolean {
         const u = this.unit
+        if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
         if (["mordred", "dracula", "rukia", "fandral", "edno"].includes(u.name)) {
             const candidates = u
@@ -143,7 +144,7 @@ export class AdventureController extends AdventureCombat {
             return
         }
         const { aimX, aimY, moveX, moveY } = this.aim.command
-        const v = velocity(moveX, moveY, u.speed, u.frozen || u.moveLocked || u.casting)
+        const v = velocity(moveX, moveY, u.speed*(u.webbed?.4:1), u.rooted || u.frozen || u.moveLocked || u.casting)
         u.setVelocity(v.x, v.y)
         u.moving = !!(v.x || v.y)
         if (u.moving) u.emit("move", u)

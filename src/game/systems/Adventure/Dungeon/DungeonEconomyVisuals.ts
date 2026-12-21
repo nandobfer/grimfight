@@ -1,5 +1,5 @@
 import type { Game } from "../../../scenes/Game"
-import { dungeon } from "../../Arena/themes/DarkDungeon"
+import {resolveTheme} from "../../Arena/ArenaThemeRegistry"
 import { ItemRegistry } from "../../Items/ItemRegistry"
 import { AdventureHealthPotion as Potion } from '../Economy/AdventureHealthPotion'
 import { freeSpawn } from "../AdventureGeometry"
@@ -25,7 +25,7 @@ export class DungeonObject implements Interactive {
     private elapsed = -1
     readonly treasure:boolean
     private gem?:Phaser.GameObjects.Graphics
-    private piece?: typeof dungeon.interactives.shop | typeof dungeon.interactives.chest
+    private piece?: ReturnType<typeof resolveTheme>['interactives']['shop'|'chest']
     get open() {
         return this.elapsed >= 0
     }
@@ -74,6 +74,7 @@ export class DungeonObject implements Interactive {
                     .lineStyle(6,0x481d20).strokePoints(diamond,true).fillStyle(0x13d9c7).fillPoints(diamond,true)
                     .lineStyle(3,0xffcc49).strokePoints(diamond,true).fillStyle(0xffffdc).fillTriangle(0,-8,-5,0,0,-2)
             }
+            const dungeon=resolveTheme(scene.appearance)
             const piece = (this.piece = shop ? dungeon.interactives.shop : dungeon.interactives.chest)
             const { pivot } = piece
             const layer = (frame: string) =>

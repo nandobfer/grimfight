@@ -2,6 +2,7 @@ import type { Point } from "../AdventureTypes"
 import { royalStrikes } from "./AdventureBalance"
 
 export type Strike = {
+    lanes?: Strike[]
     kind: number
     name?: string
     spikes?: boolean
@@ -20,7 +21,8 @@ export const shapeOf = (s: Strike) => s.shape ?? royalStrikes[s.kind].shape
 const epsilon = 1e-8
 
 // Positive outside. The most restrictive circle determines clearance in a union.
-export function clearance(s: Strike, p: Point) {
+export function clearance(s: Strike, p: Point):number {
+    if(s.lanes)return Math.min(...s.lanes.map(l=>clearance(l,p)))
     const shape = shapeOf(s)
     if (shape === "circles") {
         let gap = Infinity
@@ -37,7 +39,8 @@ export function clearance(s: Strike, p: Point) {
 export const hit = (s: Strike, p: Point) => clearance(s, p) <= epsilon
 
 // Clip a segment against each convex region. Closed intervals include tangencies.
-export function crosses(s: Strike, a: Point, b: Point) {
+export function crosses(s: Strike, a: Point, b: Point):boolean {
+    if(s.lanes)return s.lanes.some(l=>crosses(l,a,b))
     if (hit(s, a) || hit(s, b)) return true
     const dx = b.x - a.x, dy = b.y - a.y
     const d2 = dx * dx + dy * dy
@@ -63,7 +66,8 @@ export function crosses(s: Strike, a: Point, b: Point) {
     return clip(x * slope + y, u * slope + v) && clip(x * slope - y, u * slope - v) && touches(s.origin)
 }
 
-export function exits(s: Strike, p: Point, margin: number) {
+export function exits(s: Strike, p: Point, margin: number):Point[] {
+    if(s.lanes)return s.lanes.flatMap(l=>exits(l,p,margin)).filter(q=>clearance(s,q)>=margin-epsilon)
     const result: Point[] = []
     const r = s.radius + margin
     function add(x: number, y: number) {

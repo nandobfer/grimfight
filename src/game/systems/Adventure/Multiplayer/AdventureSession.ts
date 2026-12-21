@@ -244,9 +244,9 @@ export class AdventureSession {
         }
         if (attempt) this.onPacket(id, msg, fast)
     }
-    configure(size: AdventureLobby["config"]["size"], seed: string) {
+    configure(size: AdventureLobby["config"]["size"], seed: string,theme=this.lobby.config.theme) {
         if (this.host && !this.roster.saved) {
-            this.lobby.configure(size, seed)
+            this.lobby.configure(size, seed,theme)
             this.update()
         }
     }

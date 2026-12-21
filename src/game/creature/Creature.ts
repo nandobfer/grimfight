@@ -78,6 +78,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
     stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
+        warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
         destination?: {x:number;y:number}
         motion?: import('../systems/Adventure/Heroes/AdventureDisplacement').AdventureDisplacement
         local?(target:Creature):boolean
@@ -195,6 +196,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     manaLocked = false
     attackLocked = false
+    rooted=false
+    webbed=false
+    recoverUntil=0
     moveLocked = false
     private frozenState = false
     private previousMotion?: { moves: boolean; immovable: boolean }
