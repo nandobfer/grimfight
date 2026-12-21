@@ -21,6 +21,7 @@ import type { Catalog } from "../Economy/AdventureLoot"
 import type { Save } from "./AdventurePersistence"
 import { companions } from "../Party/AdventureRecruitment"
 import { bossPattern, legacyBossPlan } from "./AdventureBossPlan"
+import { skeletonSummons } from "../../../creature/monsters/MonsterRoster"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 
 export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" | "rage" | "energy" | "shield" | "facing" | "active"> & {
@@ -179,6 +180,16 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     // Boss encounter extras: Slime halves of the lineage and the boss' own summons.
     let extras = 0
     for (const a of s.actors) {
+        if (a.id === "king") {
+            // The original Slime body also changes size and generation when it splits.
+            const l = a.lineage
+            requireValid(
+                !a.minion &&
+                    (!l || (plan.monster === "slime" && a.name === "slime" && count(l.generation) &&
+                        [l.scale, l.maxHealth].every((v) => Number.isFinite(v) && v > 0))),
+            )
+            continue
+        }
         const m = /^king:(slime|summon):([1-9]\d{0,8})$/.exec(a.id)
         if (!m) {
             requireValid(!a.lineage && !a.minion)
@@ -190,7 +201,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (m[1] === "slime"
                     ? plan.monster === "slime" && a.name === "slime" && !!l && !n && count(l.generation) && l.generation > 0 &&
                       [l.scale, l.maxHealth].every((v) => Number.isFinite(v) && v > 0)
-                    : plan.monster === "skeleton_necromancer" && /^skeleton(_[a-z]+)?$/.test(a.name) && !!n && !l &&
+                    : plan.monster === "skeleton_necromancer" && skeletonSummons.includes(a.name) && !!n && !l &&
                       Number.isFinite(n.baseScale) && n.baseScale > 0),
         )
         extras = Math.max(extras, Number(m[2]))

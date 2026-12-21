@@ -226,9 +226,9 @@ export class Slime extends Monster {
         this.emit("split", clone, this)
     }
 
-    /** Rebuilds a saved split half: generation, size and health pool, without a new split. */
-    restoreSplit(generation: number, scale: number, maxHealth: number): void {
-        this.isClone = true
+    /** Rebuilds a saved split body: generation, size and health pool, without a new split. */
+    restoreSplit(generation: number, scale: number, maxHealth: number, clone = true): void {
+        this.isClone = clone
         this.splitGeneration = generation
         this.applySplitStats(maxHealth, scale)
     }

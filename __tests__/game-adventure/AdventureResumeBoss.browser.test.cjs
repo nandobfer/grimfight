@@ -14,6 +14,21 @@ test("sem tesouro: continuar durante aviso, vitória e próximo andar", async (t
             EventBus.on("game-ready", (scene) => {
                 window.s = scene
                 window.h = scene.hero
+                // The first frame after the restore, before the resumed strike can land.
+                window.resumed = undefined
+                const first = () => {
+                    const e = scene.expedition
+                    if (!e) return
+                    scene.events.off("postupdate", first)
+                    const strike = e.boss.strike
+                    window.resumed = {
+                        monster: e.ruler.name,
+                        plan: structuredClone(e.plan),
+                        names: e.boss.pattern.map((a) => a.name),
+                        strike: strike && { kind: strike.kind, name: strike.name, shape: strike.shape, points: strike.points.length },
+                    }
+                }
+                scene.events.on("postupdate", first)
             })
             EventBus.on("adventure-economy", (data) => (window.ec = data))
         })
@@ -65,7 +80,22 @@ test("sem tesouro: continuar durante aviso, vitória e próximo andar", async (t
     const before = await saved()
     assert.equal(before.floor.expedition.phase, "battle")
     assert.ok(before.floor.expedition.boss.strike.remaining > 0)
+    const prepared = await p.evaluate(() => ({ names: s.expedition.boss.pattern.map((a) => a.name), title: s.expedition.plan.title }))
     await resume()
+    await wait(p, () => window.resumed)
+    const back = await p.evaluate(() => window.resumed)
+    // Species, title and the ordered rotation survive the reload, and so does the strike in preparation.
+    assert.deepEqual(back.plan, before.boss)
+    assert.equal(back.monster, before.boss.monster)
+    assert.equal(back.plan.title, prepared.title)
+    assert.deepEqual(back.names, prepared.names)
+    const held = before.floor.expedition.boss.strike
+    assert.ok(back.strike, "o golpe em preparação precisa voltar com a luta")
+    assert.equal(back.strike.kind, held.kind)
+    assert.equal(back.strike.name, held.name)
+    assert.equal(back.strike.shape, held.shape)
+    assert.equal(back.strike.name, prepared.names[held.kind])
+    assert.equal(back.strike.points, held.points.length)
     const after = await saved()
     assert.equal(after.floor.expedition.phase, "battle")
     assert.equal(after.members.length, before.members.length)

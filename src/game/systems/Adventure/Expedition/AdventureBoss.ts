@@ -123,7 +123,7 @@ export class AdventureBoss extends AdventureCombat {
     center: Point
     // The host advances the clock once per preupdate, before player commands.
     override canCast() {
-        if (!this.native || AdventureSpeciesAbility.replacesCast(this.unit.name)) return false
+        if (!this.native || !AdventureSpeciesAbility.bossCast(this.unit.name)) return false
         if ((this.carrier && this.rotation.strike) || this.species?.warning) return false
         return super.canCast()
     }

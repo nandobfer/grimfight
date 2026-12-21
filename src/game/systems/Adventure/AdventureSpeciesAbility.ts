@@ -24,6 +24,14 @@ export class AdventureSpeciesAbility {
     static replacesCast(name: string) {
         return name === "skeleton_cryomancer"
     }
+    /**
+     * Native casts a floor boss keeps: none of them hurts a hero directly (split and heal,
+     * summons, shield). Every boss damage comes from an announced strike, so casts that
+     * strike at once (Slam, poison bite, piercing shot, dash, drain, fireballs) stay off.
+     */
+    static bossCast(name: string) {
+        return name === "slime" || name === "skeleton_necromancer" || name === "armored_skeleton"
+    }
     warning?: Strike
     private readyAt = 0
     private announcedAt = 0

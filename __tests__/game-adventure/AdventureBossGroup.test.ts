@@ -215,7 +215,7 @@ describe("habilidade nativa", () => {
     it("espécies comuns conjuram a própria habilidade; chefes originais só seguem a rotação", () => {
         const { scene, hero } = arena()
         hero.setPosition(10, 0)
-        const common = encounter(scene, "skeleton").king.control as AdventureBoss
+        const common = encounter(scene, "armored_skeleton").king.control as AdventureBoss
         const king = MonsterRegistry.create("skeleton_king", scene)
         scene.enemyTeam.add(king)
         const original = new AdventureBoss(king, new AdventureEncounter("king", "host"), [])

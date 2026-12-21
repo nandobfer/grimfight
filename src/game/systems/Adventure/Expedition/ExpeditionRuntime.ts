@@ -22,6 +22,7 @@ import { AdventureBossEffects } from './AdventureBossEffects'
 import { bossPattern, bossPlan, type AdventureBossPlan } from './AdventureBossPlan'
 import { bossReference, promoteBoss } from './AdventureBossPromotion'
 import { AdventureBossGroup, type BossGroupState } from './AdventureBossGroup'
+import { AdventureWarningRelay } from './AdventureWarningRelay'
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
 export type ExpeditionView = {
@@ -76,7 +77,7 @@ export class ExpeditionRuntime {
         this.room(s.phase==='won')
         this.boss.resume(s.boss)
         if (this.king.active && !this.nav.clear(this.king,this.king,bodyExtentsOf(this.king))) this.king.teleportTo(this.center.x,this.center.y)
-        this.party.warn(this.boss.strike)
+        this.deliver(true)
         const humans=this.party.humans,now=this.game.combatClock.nowMs
         const vote=s.vote
         if(vote?.remaining&&vote.all.length===humans.length&&humans.every(p=>vote.all.includes(p.seat)&&p.unit.active)){
@@ -500,17 +501,16 @@ export class ExpeditionRuntime {
                 }
             }
             if (f.phase === "battle") {
-                const previous = this.boss.strike, danger = this.danger
+                const previous = this.boss.strike
                 ;(this.group.rotation.carrier.control as AdventureBoss | undefined)?.tick(delta)
-                if (previous !== this.boss.strike || danger !== this.danger) {
-                    this.party.warn(this.danger)
-                    this.sync()
-                }
+                // Species warnings appear and vanish in the creatures' own update: compare with
+                // the warning the formation last received, not with a read taken this tick.
+                if (this.deliver() || previous !== this.boss.strike) this.sync()
                 if(!this.party.people.some(p=>p.unit.active)&&this.party.people.some(p=>p.unit.adventureCombat?.revival))return
                 const result = f.resolve(this.party.people.some((p) => p.unit.active), this.group.alive())
                 if (result) {
                     this.boss.strike = undefined
-                    this.party.warn(undefined)
+                    this.silence()
                     if (result === "lost") this.sync()
                 }
                 if (result === "won") {
@@ -623,13 +623,22 @@ export class ExpeditionRuntime {
     }
     /** The rotation strike or, between strikes, a species warning of the lineage. */
     private get danger() {
-        return this.boss.strike ?? this.group.lineage.find((u) => u.active && u.control?.warning)?.control?.warning
+        const warned = (u: Creature) => u.active && u.control?.warning
+        return this.boss.strike ?? (this.group.lineage.find(warned) ?? this.group.minions.find(warned))?.control?.warning
+    }
+    private readonly relay = new AdventureWarningRelay((strike) => this.party.warn(strike))
+    private silence() {
+        this.relay.silence()
+    }
+    /** Hands the current danger to the formation's evasion when it changed; true if it did. */
+    private deliver(force = false) {
+        return this.relay.deliver(this.danger, force)
     }
     defeat() {
         this.flow.resolve(false, this.group.alive())
         for (const ch of this.channels.values()) ch.cancel()
         this.boss.strike = undefined
-        this.party.warn(undefined)
+        this.silence()
         this.markers.clear()
         this.effects.finish()
         if (this.economy.authority) this.sync()
@@ -644,7 +653,7 @@ export class ExpeditionRuntime {
     }
     dispose() {
         this.disposed = true
-        this.party.warn(undefined)
+        this.silence()
         EventBus.off("expedition-action", this.action)
         for (const c of this.channels.values()) c.cancel()
         this.art.destroy()

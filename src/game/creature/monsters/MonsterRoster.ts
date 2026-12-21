@@ -28,3 +28,15 @@ export const adventureOnly: ReadonlySet<string> = new Set(["ice_elemental", "gla
 
 /** Every monster of the Infinite Tower, in registration order. */
 export const towerMonsters: readonly string[] = monsterNames.filter((name) => !adventureOnly.has(name))
+
+/** The weighted skeletons a Skeleton Necromancer raises (repeats are weights). */
+export const skeletonSummons: readonly string[] = [
+    "skeleton",
+    "skeleton",
+    "skeleton_archer",
+    "armored_skeleton",
+    "skeleton_assassin",
+    "skeleton_drainer",
+    "skeleton_pyromancer",
+    "skeleton_cryomancer",
+]

@@ -154,15 +154,25 @@ export class AdventureBossGroup {
         return { carrier: this.ids.get(this.rotation.carrier) ?? "king", max: this.pool, serial: this.serial }
     }
     lineageState(u: Creature): LineageState | undefined {
-        if (u === this.king || !(u instanceof Slime)) return
+        if (!(u instanceof Slime) || !this.lineage.includes(u)) return
         return { generation: u.splitGeneration, scale: u.baseScale, maxHealth: u.maxHealth }
     }
     minionState(u: Creature): MinionState | undefined {
         return this.minions.includes(u) ? { baseScale: u.baseScale } : undefined
     }
+    /**
+     * The original Slime body split too: its size and generation come back and it stays the
+     * original. Runs after its saved bases, since a stat refresh resets an original Slime.
+     */
+    restoreOriginal(lineage?: LineageState) {
+        if (!lineage || !(this.king instanceof Slime)) return
+        this.king.restoreSplit(lineage.generation, lineage.scale, lineage.maxHealth, false)
+        this.king.hud?.placeAbove(30 * this.king.baseScale, 40 * this.king.baseScale)
+    }
     /** Recreates saved halves and summons before their actor states are applied. */
     restore(actors: readonly { id: string; name: string; x: number; y: number; lineage?: LineageState; minion?: MinionState }[], s?: BossGroupState) {
         for (const a of actors) {
+            if (a.id === "king") continue
             if (a.lineage && this.king instanceof Slime) {
                 const clone = MonsterRegistry.create("slime", this.game) as Slime
                 for (const stat of ["baseAttackSpeed", "baseAttackRange", "baseMaxMana", "baseManaPerSecond", "baseManaPerAttack", "baseArmor", "baseSpeed"] as const)
