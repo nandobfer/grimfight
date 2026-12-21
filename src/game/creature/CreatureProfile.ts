@@ -161,6 +161,6 @@ export function scaleMonsterStats(stats: MonsterScaledStats, mult: number): void
     stats.baseAbilityPower *= mult
 }
 
-export function scaledMonsterBaseScale(baseScale: number, mult: number): number {
-    return baseScale * (MONSTER_SIZE_BASE_GROWTH + Math.log2(mult + 1) * MONSTER_SIZE_LOG_GROWTH)
+export function scaledMonsterBaseScale(baseScale: number, mult: number, maxScale = Infinity): number {
+    return Math.min(maxScale, baseScale * (MONSTER_SIZE_BASE_GROWTH + Math.log2(mult + 1) * MONSTER_SIZE_LOG_GROWTH))
 }

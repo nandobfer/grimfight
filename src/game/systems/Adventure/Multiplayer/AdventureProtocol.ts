@@ -4,6 +4,7 @@ import { pilots, type Point } from "../AdventureTypes"
 import { capacity, humanLimit } from "../Party/PartyLimits"
 import { companions } from "../Party/AdventureRecruitment"
 import { AdventureLobby, invite, version } from "./AdventureLobby"
+import { validBossPlan } from "../Expedition/AdventureBossPlan"
 
 export type Packet = { kind: string; data?: unknown; attempt: string; v: string; room: string }
 
@@ -120,6 +121,8 @@ export function readLobby(input: unknown, attempt: string, id: string) {
         }
         if (lobby.members.some((m) => !actors.some((a) => a.id === m.id && a.slot === m.slot && a.hero === m.hero))) return
         lobby.actors = actors
+        if (!validBossPlan(l.config, l.boss)) return
+        lobby.boss = l.boss
         if (l.materialized !== undefined) {
             if (!l.materialized || !validMaterialized(l.config, l.materialized)) return
             lobby.materialized = l.materialized

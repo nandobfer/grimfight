@@ -3,11 +3,10 @@ import {GlacialGuardian} from './GlacialGuardian'
 import {ForestWolf} from './ForestWolf'
 import {ForestSpider} from './ForestSpider'
 import {AncientEnt} from './AncientEnt'
-const adventureOnly=new Set(['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'skeleton_king'])
 // src/game/characters/monsters/MonsterRegistry.ts
 import { Game } from "../../scenes/Game"
 import { Monster } from "./Monster"
-import { MonsterDefinition, type MonsterClass } from "./MonsterDefinition"
+import { MonsterDefinition, type MonsterClass, type TowerRole } from "./MonsterDefinition"
 import { Skeleton } from "./Skeleton"
 import { Zombie } from "./Zombie"
 import { Demonic } from "./Demonic"
@@ -38,16 +37,34 @@ const CR_1_MONSTER: Record<string, StatsLike> = {
 
 type Ctor = MonsterClass
 
+/**
+ * Tower encounter catalogs. Version 1 is the catalog before the dungeon species joined the Tower
+ * (kept only to rebuild a floor of an older save); version 2 adds the dungeon commons to every
+ * draw and the dungeon bosses to boss floors only.
+ */
+export const LEGACY_ENCOUNTER_CATALOG = 1
+export const ENCOUNTER_CATALOG = 2
+export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, ENCOUNTER_CATALOG] as const
+
+export interface EncounterCatalog {
+    readonly normal: readonly MonsterDefinition[]
+    readonly boss: readonly MonsterDefinition[]
+}
+
 export class MonsterRegistry {
     private static registry: Map<string, Ctor> = new Map()
     private static normalRegistry: Map<string, Ctor> = new Map()
     private static definitionRegistry: Map<string, MonsterDefinition> = new Map()
 
-    static register(name: string, cls: Ctor, normal = true) {
+    /**
+     * `normal` monsters belong to the original Tower catalog; `tower` adds a dungeon species to the
+     * Tower: `common` joins every draw (and may be promoted on boss floors), `boss` only boss floors.
+     */
+    static register(name: string, cls: Ctor, normal = true, tower?: TowerRole) {
         CreatureVisualRegistry.registerRig(name, "monster")
         this.registry.set(name, cls)
         if (normal) this.normalRegistry.set(name, cls)
-        this.definitionRegistry.set(name, new MonsterDefinition(name, cls, normal))
+        this.definitionRegistry.set(name, new MonsterDefinition(name, cls, normal, tower ?? (normal ? "common" : undefined)))
     }
 
     /** Lightweight data (base stats, CR) for every registered monster, in registration order. */
@@ -55,7 +72,31 @@ export class MonsterRegistry {
         return [...this.definitionRegistry.values()]
     }
 
-    static towerDefinitions(){return this.definitions().filter(d=>!adventureOnly.has(d.name))}
+    /** Candidates of ordinary Tower floors, in registration order. */
+    static encounterDefinitions(): MonsterDefinition[] {
+        return this.definitions().filter((definition) => definition.towerRole === "common")
+    }
+
+    /** Candidates of Tower boss floors: every common plus the boss-only species. */
+    static bossDefinitions(): MonsterDefinition[] {
+        return this.definitions().filter((definition) => definition.towerRole !== undefined)
+    }
+
+    /** Every species that can appear in the Tower (preload). */
+    static towerDefinitions(): MonsterDefinition[] {
+        return this.bossDefinitions()
+    }
+
+    /** Candidates of a catalog version; an unknown version falls back to the current one. */
+    static encounterCatalog(version: number = ENCOUNTER_CATALOG): EncounterCatalog {
+        if (version === LEGACY_ENCOUNTER_CATALOG) {
+            const legacy = this.normalDefinitions()
+            return { normal: legacy, boss: legacy }
+        }
+        return { normal: this.encounterDefinitions(), boss: this.bossDefinitions() }
+    }
+
+    /** The original Tower monsters (catalog 1 and the scripted arena demo). */
     static normalDefinitions(): MonsterDefinition[] {
         return this.definitions().filter((definition) => definition.normal)
     }
@@ -102,12 +143,12 @@ MonsterRegistry.register("skeleton", Skeleton)
 MonsterRegistry.register("slime", Slime)
 MonsterRegistry.register("zombie", Zombie)
 MonsterRegistry.register("demonic", Demonic)
-MonsterRegistry.register('ice_elemental',IceElemental,false)
-MonsterRegistry.register('glacial_guardian',GlacialGuardian,false)
-MonsterRegistry.register('forest_wolf',ForestWolf,false)
-MonsterRegistry.register('forest_spider',ForestSpider,false)
-MonsterRegistry.register('ancient_ent',AncientEnt,false)
-MonsterRegistry.register('skeleton_king',SkeletonKing,false)
+MonsterRegistry.register("ice_elemental", IceElemental, false, "common")
+MonsterRegistry.register("glacial_guardian", GlacialGuardian, false, "boss")
+MonsterRegistry.register("forest_wolf", ForestWolf, false, "common")
+MonsterRegistry.register("forest_spider", ForestSpider, false, "common")
+MonsterRegistry.register("ancient_ent", AncientEnt, false, "boss")
+MonsterRegistry.register("skeleton_king", SkeletonKing, false, "boss")
 MonsterRegistry.register("armored_skeleton", ArmoredSkeleton)
 MonsterRegistry.register("skeleton_archer", SkeletonArcher)
 MonsterRegistry.register("skeleton_assassin", SkeletonAssassin)

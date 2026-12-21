@@ -3,6 +3,7 @@ import { Condition } from "./Condition"
 import { Freeze } from "./Freeze"
 import { FxSprite } from "../../fx/FxSprite"
 import { woodlandVisuals, iceVisuals } from "../../fx/visual/EffectVisualRegistry"
+import { speciesBind, type BindKind } from "../../systems/Adventure/AdventureSpeciesAbility"
 
 export class WoodlandBind extends Condition {
     readonly kind: "web" | "root"
@@ -18,10 +19,10 @@ export class WoodlandBind extends Condition {
         this.kind = kind
     }
 }
-export function bind(user: Creature, target: Creature) {
+/** Applies `kind` explicitly: a boss strike carries its own control, whatever the caster's species. */
+export function bind(user: Creature, target: Creature, kind: BindKind = speciesBind(user.name)) {
     const now = user.scene.combatClock.nowMs
     if (!target.active || target.health <= 0 || target.frozen || target.rooted || target.webbed || target.recoverUntil > now) return
-    const kind = user.name === "forest_spider" ? "web" : user.name === "ancient_ent" ? "root" : "freeze"
     const duration = kind === "freeze" ? 540 : kind === "root" ? 720 : 920
     target.recoverUntil = now + duration + 1200
     if (kind === "freeze") {

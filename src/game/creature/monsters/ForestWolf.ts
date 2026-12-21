@@ -1,6 +1,6 @@
 import type { Game } from "../../scenes/Game"
-import { Monster } from "./Monster"
-export class ForestWolf extends Monster {
+import { DungeonMonster } from "./DungeonMonster"
+export class ForestWolf extends DungeonMonster {
     static override readonly profile = {
         baseMaxHealth: 170,
         baseAttackDamage: 17,
@@ -11,7 +11,7 @@ export class ForestWolf extends Monster {
         abilityName: "Bote",
     }
     constructor(game: Game) {
-        super(game, "forest_wolf")
+        super(game, "forest_wolf", { common: "forest_wolf" })
         this.manaLocked = true
     }
 }

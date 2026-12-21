@@ -6,6 +6,7 @@ import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { AdventureCombatState } from '../systems/Adventure/AdventureCombatState'
 import {AdventureCompanion} from '../systems/Adventure/Party/AdventureCompanion'
 import { ExpeditionRuntime } from "../systems/Adventure/Expedition/ExpeditionRuntime"
+import { floorBossPlan } from "../systems/Adventure/Expedition/AdventureBossPlan"
 import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
 import { entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
@@ -242,6 +243,9 @@ export class AdventureScene extends Game {
             }
         }
         if (this.economy.authority) this.formation.experience.prepare(this.floor, sources)
+        // Guests never roll the boss: they materialize the host's plan from the attempt.
+        const boss = session && !session.host ? session.lobby.boss : floorBossPlan(saved, this.settings)
+        if (!boss) throw Error("Chefe do andar ausente")
         this.expedition = new ExpeditionRuntime(this, this.settings, this.nav, this.formation, this.economy, session, this.roster, (config) => {
             this.settings = config
             if (session) {
@@ -249,7 +253,7 @@ export class AdventureScene extends Game {
                 session.restart()
             }
             this.reload()
-        })
+        }, boss)
         this.lighting = new DungeonLighting(this,this.sight)
         this.fog = new DungeonFog(this, this.sight, this.rig)
         this.minimap = new DungeonMinimap(this, this.sight)
@@ -350,6 +354,8 @@ export class AdventureScene extends Game {
     private summonSerial=0
     private bindSummon(u:Creature){
         const master=u.master!
+        // The Necromancer boss raises enemies: they join its encounter, never the party's AI.
+        if(master.team===this.enemyTeam)return this.expedition.group.adopt(u)
         do u.id=`summon:${++this.summonSerial}`
         while(this.playerTeam.minions.getChildren().some(v=>v!==u&&v.id===u.id))
         const ai=new AdventureCompanion(u,this.encounter,this.nav,this.summonSerial%6,this.sight)

@@ -1,6 +1,6 @@
 import type { Game } from "../../scenes/Game"
-import { Monster } from "./Monster"
-export class GlacialGuardian extends Monster {
+import { DungeonBoss } from "./DungeonMonster"
+export class GlacialGuardian extends DungeonBoss {
     static override readonly profile = {
         baseMaxHealth: 1840,
         baseAttackDamage: 34,
@@ -11,6 +11,6 @@ export class GlacialGuardian extends Monster {
         abilityName: "Sentença Invernal",
     }
     constructor(game: Game) {
-        super(game, "glacial_guardian")
+        super(game, "glacial_guardian", { boss: "glacial_guardian" })
     }
 }

@@ -37,6 +37,8 @@ export type { Direction } from "./components/CreatureFacing"
 export type CreatureResourceType = "mana" | "rage" | "energy"
 export type DamageEvents = boolean | "received-only"
 export type CastPositions = Map<Creature, { x: number; y: number }>
+/** Share of the walking speed a webbed unit keeps (same slow as the Adventure). */
+export const WEB_SPEED_FACTOR = 0.4
 
 export type AttributeStatus =
     | "health"
@@ -571,6 +573,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     startCastingAbility() {
         if (this.frozen || !this.active || this.health <= 0) return
         if (this.control && !this.control.canCast()) return
+        // An ability that cannot start yet keeps its full bar and tries again on the next frame.
+        if (!this.canStartAbility()) return
         const positions = this.captureCastPositions()
         this.mana = 0
         this.hud?.showResource(this.mana, this.maxMana)
@@ -592,6 +596,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     protected publishCast(positions = this.captureCastPositions()): void {
         this.emit("cast")
         this.scene.events.emit("creature-cast", this, positions)
+    }
+
+    /** Checked before any mana is spent; abilities that need a valid board state override it. */
+    canStartAbility(): boolean {
+        return true
     }
 
     castAbility(rawMultiplier = 1): boolean | void {
@@ -795,6 +804,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.moving = true
     }
 
+    /** Walking speed under the current conditions: a web slows the unit, a root holds it in place. */
+    get movementSpeed(): number {
+        if (this.rooted) return 0
+        return this.webbed ? this.speed * WEB_SPEED_FACTOR : this.speed
+    }
+
     moveToTarget() {
         if (!this.target || !this.target.active) {
             this.target = undefined
@@ -803,11 +818,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         }
 
         if (this.moveLocked || this.frozen) return
+        if (this.rooted) return this.stopMoving()
 
         const angle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
 
         // Set velocity based on direction
-        this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angle), this.speed, this.body?.velocity)
+        this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angle), this.movementSpeed, this.body?.velocity)
         this.updateFacingDirection()
         this.animator.walk()
     }
@@ -823,7 +839,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
      * velocity still follows the target's current direction every frame.
      */
     avoidOtherCharacters() {
-        if (!this.target || this.moveLocked || this.frozen) return
+        if (!this.target || this.moveLocked || this.frozen || this.rooted) return
 
         const velocity = this.body?.velocity
         const heading = velocity ? headingOf(velocity.x, velocity.y) : undefined
@@ -841,7 +857,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.x,
             this.y,
             this.target,
-            this.speed,
+            this.movementSpeed,
             heading,
             neighbors,
             combatNow(this.scene),
@@ -1319,7 +1335,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
             this.stopMoving()
             this.startAttack()
         } else {
-            if (!this.attacking && !this.moveLocked && !this.frozen) {
+            if (this.rooted) this.stopMoving()
+            else if (!this.attacking && !this.moveLocked && !this.frozen) {
                 this.moveToTarget()
                 this.avoidOtherCharacters()
                 this.emit("move", this)

@@ -16,6 +16,12 @@ import { validSurface } from "../Dungeon/DungeonSurfaceMask"
 import { commandValid } from "./AdventureLobby"
 import { AdventurePrediction, Sequence } from "./AdventurePrediction"
 import type { Packet } from "./WebRtcTransport"
+import { MonsterRegistry } from "../../../creature/monsters/MonsterRegistry"
+
+// Boss halves and summons join after the spawn barrier. Their transport indices start past
+// every companion serial, so they never shift a fixed actor or collide with a recruit.
+const extraBase = 100001
+type Extra = [number, string, string, "lineage" | "minion", number]
 
 export class Participant {
     epoch = 0
@@ -58,6 +64,7 @@ type Frame = {
     bases?: [number,number,number][]
     groups?: ReturnType<ExpeditionRuntime['groups']>
     special?:ReturnType<AdventureA10Events['capture']>
+    extras?: Extra[]
     forms?:[number,string,Creature['resourceType'],number,number,number,Creature['stance']][]
     companions?: [number, string, number][]
     seq: number
@@ -91,6 +98,8 @@ export class AdventureReplication {
     private ended = false
     private elapsed = 0
     private labels = new Map<Participant, Phaser.GameObjects.Text>()
+    private extras = new Map<number, Extra>()
+    private extraSerial = 0
     constructor(
         private session: AdventureSession,
         private game: Game,
@@ -133,6 +142,17 @@ export class AdventureReplication {
                         .setDepth(11000),
                 )
         this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate())
+        const group = economy.expedition?.group
+        if (group && session.host) {
+            group.onJoin = (u) => {
+                if (u === group.king) return
+                const index = this.base + extraBase + this.extraSerial++
+                this.actors[index] = u
+                this.extras.set(index, [index, u.name, u.id, group.lineage.includes(u) ? "lineage" : "minion", u.baseScale])
+                this.combat.watch(index, u)
+                u.once("destroy", () => this.drop(index))
+            }
+        }
         if (!session.host)
             for (const u of this.actors) {
                 u.anims.stop()
@@ -152,12 +172,55 @@ export class AdventureReplication {
     get local() {
         return this.party.find((p) => p.encounter.playerId === this.session.id)!
     }
+    private drop(index: number) {
+        const u = this.actors[index]
+        if (u) this.targets.delete(u)
+        delete this.actors[index]
+        this.extras.delete(index)
+    }
+    /** Guests mirror the host's boss halves and summons: only presentation, never simulation. */
+    private reconcile(rows: unknown) {
+        if (!Array.isArray(rows)) return
+        const king = this.economy.expedition?.ruler
+        const listed = new Set<number>()
+        for (const row of rows) {
+            if (!Array.isArray(row) || row.length !== 5) continue
+            const [index, name, id, kind, scale] = row as Extra
+            if (!Number.isInteger(index) || index < this.base + extraBase || typeof id !== "string" || !/^king:(slime|summon):\d+$/.test(id) ||
+                !MonsterRegistry.names().includes(name) || !Number.isFinite(scale) || scale <= 0 || !["lineage", "minion"].includes(kind)) continue
+            listed.add(index)
+            const known = this.actors[index]
+            if (known?.id === id && known.name === name) continue
+            if (known) {
+                known.destroy(true)
+                this.drop(index)
+            }
+            const u = MonsterRegistry.create(name, this.game)
+            u.id = id
+            if (kind === "lineage") this.game.enemyTeam.add(u)
+            else this.game.enemyTeam.minions.add(u)
+            u.baseScale = scale
+            u.refreshStats()
+            u.setScale(scale)
+            u.disableInteractive()
+            u.anims.stop()
+            u.body.enable = false
+            if (kind === "lineage") u.hud?.placeAbove(30 * scale, 40 * scale)
+            if (king?.tintTopLeft !== 0xffffff && king?.isTinted) u.setTint(king.tintTopLeft)
+            this.actors[index] = u
+            this.extras.set(index, row as Extra)
+            u.once("destroy", () => this.drop(index))
+        }
+        for (const index of [...this.extras.keys()]) if (!listed.has(index)) this.actors[index]?.destroy(true)
+    }
     start() {
         const { map } = this.sight.geo
         let hash = 0
         for (const x of map.cells) hash = Math.imul(hash ^ x, 16777619)
         // Companions arrive with the first reliable economy snapshot, after this barrier.
-        for (const c of JSON.stringify([this.session.lobby.config,map.doors,map.treasure,this.economy.layout,this.spawnSignature]))
+        // The boss composition joins the barrier: species, rotation order and title must agree.
+        const boss = this.economy.expedition?.plan
+        for (const c of JSON.stringify([this.session.lobby.config,map.doors,map.treasure,this.economy.layout,this.spawnSignature,boss && [boss.monster,boss.attacks,boss.title]]))
             hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
         this.prune()
         this.session.spawned(String(hash))
@@ -303,6 +366,7 @@ export class AdventureReplication {
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
             special:this.special.capture(),
+            extras: [...this.extras.values()],
             forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
             companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
                 k,
@@ -357,6 +421,7 @@ export class AdventureReplication {
             this.prediction.reset()
             this.targets.clear()
         }
+        if (!this.session.host) this.reconcile(f.extras)
         if (Array.isArray(f.companions))
             for (const row of f.companions) {
                 if (!Array.isArray(row)) continue

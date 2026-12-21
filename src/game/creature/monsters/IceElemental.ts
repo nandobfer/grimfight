@@ -1,6 +1,6 @@
 import type { Game } from "../../scenes/Game"
-import { Monster } from "./Monster"
-export class IceElemental extends Monster {
+import { DungeonMonster } from "./DungeonMonster"
+export class IceElemental extends DungeonMonster {
     static override readonly profile = {
         baseMaxHealth: 255,
         baseAttackDamage: 16,
@@ -11,7 +11,7 @@ export class IceElemental extends Monster {
         abilityName: "Ruptura",
     }
     constructor(game: Game) {
-        super(game, "ice_elemental")
+        super(game, "ice_elemental", { common: "ice_elemental" })
         this.manaLocked = true
     }
 }

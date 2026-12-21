@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 import { AdventurePersistence, AdventureRoster, validate } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
-import { heroFactor, scaleEnemy } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
+import { heroFactor, royalStrikes, scaleEnemy } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { AdventureBoss, hit } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
 import { advanceParty } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
 import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
@@ -279,7 +279,7 @@ describe("Dark Dungeon", () => {
         expect(Object.values(party).every((v) => v > 0 && Number.isFinite(v))).toBe(true)
     })
     it.each([0, 1, 2, 3])("área travada do ataque %i permite esquiva", (kind) => {
-        const s = { kind, angle: 0, origin: { x: 0, y: 0 }, points: [{ x: 0, y: 0 }], radius: 8, length: 18, duration: 1, remaining: 0 }
+        const s = { kind, shape: royalStrikes[kind].shape, angle: 0, origin: { x: 0, y: 0 }, points: [{ x: 0, y: 0 }], radius: 8, length: 18, duration: 1, remaining: 0 }
         expect(hit(s, { x: 8, y: 0 })).toBe(true)
         expect(hit(s, { x: 0, y: 10 })).toBe(false)
         if (kind === 1 || kind === 3) expect(hit(s, { x: -2, y: 0 })).toBe(false)

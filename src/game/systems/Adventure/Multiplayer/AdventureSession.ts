@@ -4,6 +4,7 @@ import type { Pilot, Launch } from "../AdventureTypes"
 import { readLobby } from "./AdventureProtocol"
 import { AdventureRoster, heroFallen, type Save } from "../Expedition/AdventurePersistence"
 import { pilots } from "../AdventureTypes"
+import { floorBossPlan } from "../Expedition/AdventureBossPlan"
 import { capacity } from '../Party/PartyLimits'
 
 // Host decisions shown as game dialogs. Each answer names the request it answers (ticket) and revalidates the lobby, since it may change while the dialog is open.
@@ -436,6 +437,7 @@ export class AdventureSession {
                 encounters: floor.encounters.map(g => ({ ...g, members: g.members.map(m => ({ ...m, patrol: [] })) })),
             }
             this.lobby.actors = this.lobby.members.map(({ id, slot, hero }) => ({ id, slot, hero }))
+            this.lobby.boss = floorBossPlan(this.roster.saved, this.lobby.config)
             this.send("start", this.lobby)
         }
     }

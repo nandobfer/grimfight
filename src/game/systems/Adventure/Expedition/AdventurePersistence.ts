@@ -6,6 +6,7 @@ import type { Catalog } from "../Economy/AdventureLoot"
 import { companions, type Companion } from "../Party/AdventureRecruitment"
 import { nonce } from "../Multiplayer/AdventureLobby"
 import {validateFloor,type FloorState} from './AdventureFloorState'
+import { validBossPlan, type AdventureBossPlan } from './AdventureBossPlan'
 
 import { entryProgress, validExperience, type Experience } from './AdventureExperience'
 import {stances,type Stance} from '../Heroes/AdventureA08'
@@ -14,8 +15,10 @@ export type Seat = { stance?:Stance; hero: Pilot; token: string; wallet: Wallet 
 export type Save = {
     goldRemainder?: number
     experience?: Experience
-    version: 1 | 2
+    /** 3 adds the procedural boss of `config.floor` (GRI-226); 1 and 2 keep the theme's fixed boss. */
+    version: 1 | 2 | 3
     generator: 1 | 2
+    boss?: AdventureBossPlan
     floor?: FloorState
     id: string
     revision: number
@@ -52,8 +55,9 @@ export function heroFallen(save: Save, hero = save.seats[0].hero) {
 export const previewMode = () => new URLSearchParams(globalThis.location?.search).get("preview")
 export function validate(s: Save, catalog: Catalog) {
     if (
-        !((s.version===1&&s.generator===1)||(s.version===2&&s.generator===2)) ||
+        !((s.version===1&&s.generator===1)||(s.version===2&&s.generator===2)||(s.version===3&&s.generator===2)) ||
         !valid(s.config) ||
+        (s.version===3 ? !validBossPlan(s.config, s.boss) : s.boss !== undefined) ||
         (s.experience !== undefined && !validExperience(s.experience)) ||
         !Number.isSafeInteger(s.config.floor + 1) ||
         !Number.isSafeInteger(s.revision) ||

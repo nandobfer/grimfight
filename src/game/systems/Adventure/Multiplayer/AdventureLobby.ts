@@ -2,7 +2,7 @@ import { aimSources, pilots, type Pilot, type AdventureCommand } from "../Advent
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
 import { humanLimit } from '../Party/PartyLimits'
-export const version = "adventure-4:dark-2:pilots-4:economy-7:party-6:expedition-6:surfaces-1:lights-1:themes-1:aim-1"
+export const version = "adventure-4:dark-2:pilots-4:economy-7:party-6:expedition-7:surfaces-1:lights-1:themes-1:aim-1"
 export const reservedMs = 30000
 export const messages = {
     full: `Grupo cheio: os ${humanLimit} lugares estão ocupados.`,
@@ -59,8 +59,11 @@ export function commandValid(c: AdventureCommand, id: string, attempt: string) {
     )
 }
 import type { FloorState } from '../Expedition/AdventureFloorState'
+import type { AdventureBossPlan } from '../Expedition/AdventureBossPlan'
 export class AdventureLobby {
     materialized?: Pick<FloorState,'treasure'|'layout'|'encounters'>
+    /** The floor boss the host resolved for this attempt; guests never roll their own. */
+    boss?: AdventureBossPlan
     // Actor indices remain fixed until the next attempt, even after a permanent departure.
     actors?: Pick<Member, "id" | "slot" | "hero">[]
     expedition?: string

@@ -421,9 +421,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     }
 
     private moveToPoint(point: SauloPoint): void {
+        if (this.rooted) return this.stopMoving()
         point = clampSauloMovementPoint(this.getMovementBounds(), point)
         const angle = Phaser.Math.Angle.Between(this.x, this.y, point.x, point.y)
-        this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angle), this.speed, this.body.velocity)
+        this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angle), this.movementSpeed, this.body.velocity)
         this.updateFacingToward(point.x, point.y)
         this.play(`${this.getAnimationTextureName()}-walking-${this.facing}`, true)
     }
