@@ -117,6 +117,9 @@ it("routes the swarm around a corner, skips distant pulses and expires on schedu
     z.setPosition(end.x, end.y)
     expect(a.control.clearLine(start, z)).toBe(false)
     const damage = vi.spyOn(z, "takeDamage")
+    const text = vi.mocked(showDamageText).mockClear()
+    const hp = z.health
+    let firstPulse = false
     let from = start, turned = false
     const ids = new Map([[z, "z"]])
     for (let ms = 0; ms < duration; ms += 10) {
@@ -126,11 +129,27 @@ it("routes the swarm around a corner, skips distant pulses and expires on schedu
         expect(ant).toBeDefined()
         expect(a.control.clearLine(from, ant)).toBe(true)
         if (ant.y > wall.height) turned = true
-        if (ms + 10 <= period) expect(damage).not.toHaveBeenCalled()
+        if (!firstPulse) {
+            const contact = Math.hypot(ant.x - z.x, ant.y - z.y) <= 1 && a.control.clearLine(ant, z)
+            if (contact && Math.floor((ms + 10) / period) > Math.floor(ms / period)) {
+                expect(z.health).toBeLessThan(hp)
+                expect(damage).toHaveBeenCalledOnce()
+                expect(damage.mock.calls[0][1]).toBe(a)
+                expect(damage.mock.calls[0][2]).toBe("poison")
+                expect(hp - z.health).toBeCloseTo(damage.mock.results[0].value)
+                expect(text).toHaveBeenCalledOnce()
+                expect(text).toHaveBeenCalledWith(scene, z.x, z.y, Math.round(hp - z.health), expect.objectContaining({ type: "poison" }))
+                firstPulse = true
+            } else {
+                expect(z.health).toBe(hp)
+                expect(damage).not.toHaveBeenCalled()
+                expect(text).not.toHaveBeenCalled()
+            }
+        }
         from = ant
     }
     expect(turned).toBe(true)
-    expect(damage.mock.calls.some(call => call[1] === a && call[2] === "poison")).toBe(true)
+    expect(firstPulse).toBe(true)
     expect(a.brood(ids).ants).toEqual([])
     expect(parts("antling").some(sprite => sprite.active)).toBe(false)
 })

@@ -43,12 +43,10 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
     hero.facing = direction
     vi.spyOn(hero, "updateFacingDirection").mockImplementation(() => {})
     const onHit = vi.spyOn(hero, "onHit").mockImplementation(() => {})
-    const draw = vi.spyOn(
-        hero as unknown as {
-            drawBearCleave: (cells: unknown[], bounds: Parameters<typeof expandFandralFlameSlashBoundsForVisualSweep>[0]) => void
-        },
-        "drawBearCleave",
-    )
+    type Bounds = Parameters<typeof expandFandralFlameSlashBoundsForVisualSweep>[0]
+    const sweep = hero as unknown as { getCleaveBounds(cells: unknown[]): Bounds; drawBearCleave(bounds: Bounds): void }
+    const geometry = vi.spyOn(sweep, "getCleaveBounds")
+    const draw = vi.spyOn(sweep, "drawBearCleave")
     const sprites: Phaser.GameObjects.Sprite[] = []
     Object.assign(scene, { perRoundFx: { add: (sprite: Phaser.GameObjects.Sprite) => sprites.push(sprite) } })
     hero.landAttack()
@@ -61,7 +59,8 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
         expect(destroyed).toHaveBeenCalledOnce()
         expect(sprite.active).toBe(false)
     }
-    const [cells, bounds] = draw.mock.calls[0]
+    const [cells] = geometry.mock.calls[0]
+    const [bounds] = draw.mock.calls[0]
     expect(cells.length).toBe(edge ? 2 : 3)
     const area = expandFandralFlameSlashBoundsForVisualSweep(bounds, direction, 60, 40)
     const move = (unit: typeof victim, delta: number) =>
