@@ -1,6 +1,6 @@
 # Aventura cooperativa · GRI-179
 
-O lobby aceita quatro pessoas, contando o anfitrião. A vaga livre de menor número recebe o próximo convidado. O grupo pode ter até seis integrantes contando os NPCs. A [GRI-214](evidence/gri-214/README.md) requer clientes atualizados juntos. Ao retomar, os convidados recebem as salas, os pontos de entrada dos inimigos e o layout salvo antes de conferir a assinatura. O anfitrião envia as bases dos inimigos e a composição usada no cálculo pelo canal confiável na sincronização integral. A confirmação da batalha atualiza as bases do chefe.
+O lobby aceita quatro pessoas, contando o anfitrião. A vaga livre de menor número recebe o próximo convidado. O grupo pode ter até seis integrantes contando os NPCs. A [GRI-214](evidence/gri-214/README.md) requer clientes atualizados juntos. A revisão `aim-1` ([GRI-225](evidence/gri-225/README.md)) acrescenta ao comando a origem da mira (mouse ou toque); clientes anteriores não entram na sala. Ao retomar, os convidados recebem as salas, os pontos de entrada dos inimigos e o layout salvo antes de conferir a assinatura. O anfitrião envia as bases dos inimigos e a composição usada no cálculo pelo canal confiável na sincronização integral. A confirmação da batalha atualiza as bases do chefe.
 
 O anfitrião escolhe a masmorra. Trocar tema, tamanho ou seed invalida a confirmação anterior. O grupo retoma o tema salvo. A assinatura inicial inclui configuração, mapa de células, portas, tesouro, economia e nomes e posições dos atores. Veja as [gravações simultâneas](evidence/gri-186/README.md).
 

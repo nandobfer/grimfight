@@ -28,7 +28,7 @@ Play solo offline or choose **Convidar amigos** in the lobby to share a temporar
 
 In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.
 
-Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
+Choose **Jogar → Aventura**, select Maximus, Laherce or Megumin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Melee heroes also strike the closest enemy in reach on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-225](docs/evidence/gri-225/README.md)). Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
 On touch screens, drag anywhere clear on the left to move and on the right to aim. Each stick starts under your thumb and disappears when you lift it. Tap an object in reach or use the action button near your last aim position. [Mobile test route and recordings](docs/evidence/gri-213/README.md).
 

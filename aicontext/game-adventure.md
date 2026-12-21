@@ -28,7 +28,7 @@ O [lobby e a sessão cooperativa](game-adventure-multiplayer.md) precedem a cena
 
 `AdventureScene` reaproveita os serviços de combate de `Game`. `PlayerTeam.addCombatant` registra a unidade no grupo sem operações de preparação. A [experiência coletiva](game-adventure-experience.md) determina o nível da expedição. A [masmorra](game-dungeon.md) distribui os monstros do registro com CR de base. A cena não lê o progresso da Torre.
 
-`AdventureInput` combina teclado e ponteiro bruto. No início de cada passo, `cameraView` calcula o retângulo visível e `project` reconverte o ponteiro usando esse retângulo e o tamanho CSS do canvas. A mira nula é o vetor zero. `AdventureEncounter` aceita comandos em ordem crescente para o participante e a tentativa atuais. Perder foco pausa a cena e limpa a entrada; somente uma ação explícita retoma.
+`AdventureInput` combina teclado e ponteiro bruto. No início de cada passo, `cameraView` calcula o retângulo visível e `project` reconverte o ponteiro usando esse retângulo e o tamanho CSS do canvas. A mira nula é o vetor zero. Cada comando informa em `aimSource` se a direção veio do mouse ou do direcional de mira do toque; o direcional ativo prevalece sobre o mouse, o que permite alternar os dois no mesmo aparelho. `AdventureEncounter` aceita comandos em ordem crescente para o participante e a tentativa atuais. Perder foco pausa a cena e limpa a entrada; somente uma ação explícita retoma.
 
 No toque, `AdventureHudPointer` prioriza interfaces e mochila, depois a ação contextual e por fim o espaço livre. Cada direcional pertence ao ponteiro que o iniciou; a metade inicial define movimento ou mira até a soltura. `AdventureTouchInput` guarda base e vetor. `AdventureHudLayout` reserva espaço para os painéis; `AdventureTouchLayout` posiciona a ação em relação à última base da mira no canvas útil, sem descontar novamente as áreas seguras. Interrupções e painéis cancelam gestos; o mapa permite manter o movimento.
 
@@ -42,6 +42,19 @@ Os direcionais ficam abaixo dos controles interativos. O HUD reserva a base ativ
 
 `AdventureScene` mantém um anel de ataque básico no chão, abaixo das coberturas. Ele acompanha a posição do herói após a física e só redesenha a circunferência quando `calculateAttackRange()` muda. O anel indica distância mesmo sem mira; o marcador de alvo confirma a elegibilidade. Pausa e resultado ocultam o anel. A limpeza da tentativa destrói o desenho e remove a assinatura de `POST_UPDATE`.
 
-`AdventureCombat` captura o alvo ao iniciar o golpe. A soltura consome a ação uma vez e revalida o alvo original. O projétil já lançado segue sua trajetória. Mana cheia é reavaliada durante a regeneração; Maximus pode se proteger sem alvo, e os outros heróis esperam uma mira válida. A trava do escudo pertence ao próprio kit.
+`AdventureCombat` captura o alvo ao iniciar o golpe. A soltura consome a ação uma vez e revalida o alvo original. O projétil já lançado segue sua trajetória. Mana cheia é reavaliada durante a regeneração; Maximus pode se proteger sem alvo, e os outros heróis esperam uma mira válida ou o alvo automático descrito abaixo. A trava do escudo pertence ao próprio kit.
+
+### Ataque automático corpo a corpo
+
+O controlador humano classifica o herói pelo `baseAttackRange` do perfil registrado, com o mesmo `heroRange` do catálogo; o alcance efetivo continua vindo de `calculateAttackRange()`. Heróis à distância, inclusive nas posturas de Helyna, só atacam pela mira.
+
+Para um herói corpo a corpo, a escolha automática fica liberada quando a mira é nula ou veio do mouse. Um direcional de mira do toque apontado para outro lugar a bloqueia. A prioridade é:
+
+1. a reação adjacente própria do kit (Freud);
+2. o alvo da mira manual (`selectTarget`);
+3. o alvo atual, enquanto continuar alcançável;
+4. o inimigo alcançável mais próximo, com desempate por ID (`nearestTarget`).
+
+`autoReachable` aplica enquadramento, vida, visibilidade (ou a percepção individual do cooperativo), alcance do ataque básico e cobertura. O herói vira para o alvo automático mesmo caminhando no sentido oposto; o movimento continua com o jogador. `eligible` e `aimed` aceitam a mesma regra, de modo que a soltura revalida a vítima capturada: um toque que passa a mirar fora descarta o golpe, o mouse no vazio não. As habilidades usam o alvo automático somente dentro do alcance básico; investidas e saltos contra inimigos mais distantes exigem a mira. Comando ausente, expirado, pausa ou painel aberto impedem a escolha automática.
 
 A derrota fecha a janela de dano pelo estado `idle` e pausa a cena. Eliminar os inimigos mantém a exploração, os tiros em voo e os efeitos ativos. Reiniciar descarta os controles, texturas e vínculos, recria os grupos e abre outra tentativa na mesma planta. Para reproduzir, veja [GRI-177](../docs/evidence/gri-177/README.md).
