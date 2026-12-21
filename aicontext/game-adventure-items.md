@@ -1,6 +1,6 @@
 # Equipamentos da Aventura · matriz de compatibilidade
 
-Sinergizer é exclusivo da Torre. `AdventureArtifacts` filtra o registro de artefatos para `AdventureInventory.supportedItems` e para o prêmio máximo de Sorita. Os demais podem circular pelo chão, mochila, equipamento e save. Loja, baús, chefe e luvas continuam consultando os conjuntos originais. A projeção da ficha usa `expedition.preview` e não instala efeitos. Cada cópia real carrega o próprio progresso de combate.
+Sinergizer é exclusivo da Torre. `AdventureArtifacts` filtra o registro de artefatos para `AdventureInventory.supportedItems`, para o prêmio máximo de Sorita e para a [recompensa do chefe](game-adventure-economy.md). Os artefatos compatíveis podem circular pelo chão, mochila, equipamento e save. A projeção da ficha usa `expedition.preview` e não instala efeitos. Cada cópia real carrega o próprio progresso de combate.
 
 Character compartilha o seletor da mochila. A consulta preserva a época do painel econômico e usa o ID da cópia do NPC. A saída da formação devolve o foco ao herói. O destino de uma poção considera as áreas de aliados do HUD e do seletor antes de procurar alvos no cenário.
 
@@ -35,9 +35,9 @@ O [confronto individual](game-adventure-combat.md) delimita os acúmulos de Guin
 | Ionicspark | Posições da conjuração, alcance em lajes e linha desobstruída. |
 | Thiefsgloves | Ocupa os espaços de equipamento com itens distintos vinculados à luva. O sorteio do andar é estável e os temporários ficam fora da carteira e do transporte. |
 
-## Artefatos reservados
+## Artefatos compatíveis
 
-Excluídos do mercado, recompensas, luvas e transporte desta etapa. Classificação para uma integração futura:
+Loja, baús e luvas continuam sem sortear artefatos. Antes de incluir uma classe nova, revise o comportamento durante a expedição:
 
 | Dependência a revisar | Classes |
 |---|---|

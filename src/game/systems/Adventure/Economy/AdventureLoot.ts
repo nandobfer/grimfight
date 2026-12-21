@@ -1,5 +1,6 @@
 import { RNG } from "../../../tools/RNG"
 import type { Config } from "../Dungeon/DungeonGenerator"
+import { artifacts } from "./AdventureArtifacts"
 import { economy } from "./AdventureEconomyBalance"
 import { AdventureHealthPotion } from "./AdventureHealthPotion"
 
@@ -16,7 +17,9 @@ export class AdventureLoot {
         readonly catalog: Catalog,
     ) {}
     king() {
-        return stream(this.config, "king").pick(this.catalog.completed())
+        const rare = stream(this.config, "king:tier").next() < economy.king.artifactChance
+        const pool = rare ? artifacts(this.catalog) : []
+        return stream(this.config, "king").pick(pool.length ? pool : this.catalog.completed())
     }
     roll(source: Source, id: string) {
         const rule = economy[source],

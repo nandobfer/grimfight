@@ -8,6 +8,7 @@ export const economy = {
     strong: { goldChance:.8, min: 3, max: 6, component: 0.15, complete: 0.02 },
     chest: { min: 9, max: 16, component: 0.6, complete: 0 },
     treasure: { min: 40, max: 56, count: 2, complete: 1 },
+    king: { artifactChance: 0.1 },
     component: { count: 3, price: 12, sell: 5 },
     complete: { count: 1, price: 30, sell: 10 },
 }

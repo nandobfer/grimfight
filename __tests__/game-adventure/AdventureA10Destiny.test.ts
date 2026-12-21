@@ -15,6 +15,22 @@ const access = { near: () => true, position: { x: 100, y: 100 }, place: () => ({
 const loot = new AdventureLoot(config, catalog)
 const create = () => new AdventureEconomy(loot, new Map(), ["a", "b"])
 
+it("o chefe deixa uma única peça para o grupo, independente do artefato de Sorita", () => {
+    const floor = { ...config, seed: 4 }
+    const bossLoot = new AdventureLoot(floor, catalog)
+    const a = new AdventureEconomy(bossLoot, new Map(), ["a", "b"])
+    const bonus = a.destiny("npc:1:king", () => 100, access)?.item
+    a.prize(access.position)
+    a.prize(access.position)
+    expect(a.market.ground).toMatchObject([
+        { kind: "item", item: bonus },
+        { kind: "item", item: { key: "dawncore" } },
+    ])
+    expect(a.market.ground[1].id).not.toBe(a.market.ground[0].id)
+    expect(new AdventureLoot(floor, catalog).king()).toBe("dawncore")
+    const unsupported = { ...catalog, artifacts: () => ["sinergizer"] }
+    expect(catalog.completed()).toContain(new AdventureLoot(floor, unsupported).king())
+})
 it("Sorita: um prêmio por instância e morte, com coleta compartilhada e retomada", () => {
     const a = create(),
         roll = vi.fn(() => 100)
