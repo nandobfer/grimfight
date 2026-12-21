@@ -187,7 +187,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                             bgcolor: hero === chosen ? "#65341466" : "#130d18",
                         }}
                     >
-                        {hero === chosen ? <AdventureHeroPreview hero={hero} /> : <img loading="lazy" width={84} height={84} alt="" src={characterPortraitPath(hero)} />}
+                        {hero === chosen ? <AdventureHeroPreview hero={hero} /> : <img loading="lazy" width={84} height={84} alt="" src={`/assets/${characterPortraitPath(hero)}`} />}
                         {hero[0].toUpperCase() + hero.slice(1)} · Nv. {level}
                         <Typography variant="caption">
                             {l.members.some((m) => m.hero === hero && m.id !== s.id)
