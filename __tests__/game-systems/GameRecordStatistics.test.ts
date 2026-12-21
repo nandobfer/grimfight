@@ -43,9 +43,19 @@ describe("GameRecordStatistics", () => {
         ])
         expect(kept.comp[0].items).toEqual(["redbuff", "bluebuff"])
         expect([0, 1].map((index) => recordedItemName(kept.comp[0], index))).toEqual(["Crimson Brand", "Azure Brand"])
-        // names that cannot be matched to every kept item are dropped and the saved keys are shown
-        expect(mismatched.comp[0].itemNames).toBeUndefined()
-        expect([0, 1].map((index) => recordedItemName(mismatched.comp[0], index))).toEqual(["redbuff", "bluebuff"])
+        // only the item without a text name falls back to its saved key
+        expect([0, 1].map((index) => recordedItemName(mismatched.comp[0], index))).toEqual(["Crimson Brand", "bluebuff"])
+    })
+
+    it("keeps each recorded name when the name list is shorter than the item list", () => {
+        const unit = { name: "statikk", id: "0", level: 1, boardX: 0, boardY: 0, abilityDescription: "", baseCritDamageMultiplier: 1 }
+        const [shorter, none] = normalizeGameRecords([
+            { ...record(10), comp: [{ ...unit, items: ["redbuff", "bluebuff"], itemNames: ["Crimson Brand"] }] },
+            { ...record(20), comp: [{ ...unit, items: ["redbuff", "bluebuff"], itemNames: [7] }] },
+        ])
+        expect([0, 1].map((index) => recordedItemName(shorter.comp[0], index))).toEqual(["Crimson Brand", "bluebuff"])
+        expect(none.comp[0].itemNames).toBeUndefined()
+        expect([0, 1].map((index) => recordedItemName(none.comp[0], index))).toEqual(["redbuff", "bluebuff"])
     })
 
     it("ignores an empty or non-text recorded name", () => {

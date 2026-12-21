@@ -29,7 +29,8 @@ export function normalizeGameRecords(input: unknown): GameRecord[] {
             // items and their recorded names are kept or dropped together, by their original position
             const recordedNames = Array.isArray(character.itemNames) ? character.itemNames : undefined
             const kept = (Array.isArray(character.items) ? character.items : []).flatMap((item: unknown, position: number) => isSavedItem(item) ? [{ item, name: recordedNames?.[position] }] : [])
-            const itemNames = recordedNames && kept.every(({ name }) => typeof name === "string") ? kept.map(({ name }) => name as string) : undefined
+            // a missing or non-text name stays empty: only that item falls back to its saved key
+            const itemNames = recordedNames && kept.some(({ name }) => typeof name === "string") ? kept.map(({ name }) => (typeof name === "string" ? name : "")) : undefined
             return [{
                 ...(typeof character.displayName === "string" && character.displayName.trim() ? { displayName: character.displayName } : {}),
                 ...(itemNames ? { itemNames } : {}),
