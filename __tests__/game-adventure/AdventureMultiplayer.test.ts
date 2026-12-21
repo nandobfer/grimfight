@@ -23,6 +23,13 @@ it("fragments ordered full state, accepts concurrent movement and rejects unknow
     expect(codec.decode(JSON.stringify({ ...state, v: "legacy" }), false)).toBeUndefined()
     expect(codec.decode("{", false)).toBeUndefined()
 })
+it("recusa clientes da formação anterior ao progresso próprio dos NPCs (party-7)", () => {
+    const codec = new AdventureProtocol()
+    expect(version.split(":")).toContain("party-7")
+    const packet = { v: version, room: nonce(), attempt: nonce(), kind: "formation", data: 1 }
+    expect(codec.decode(JSON.stringify(packet), true)).toEqual(packet)
+    expect(codec.decode(JSON.stringify({ ...packet, v: version.replace("party-7", "party-6") }), true)).toBeUndefined()
+})
 it("rejects malformed or duplicate roster members before scene construction", () => {
     const lobby = new AdventureLobby(),
         id = "1".repeat(24)

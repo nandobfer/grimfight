@@ -1,6 +1,7 @@
 import { expect, it } from "vitest"
 import {
     AdventureExperience,
+    capturedFloor,
     companionLevel,
     entryProgress,
     gain,
@@ -88,12 +89,17 @@ it.each([0, 1])("atravessa requisitos completos e conserva resto %i", (rest) => 
     expect(npc.level).toBe(x.member(1)!.level)
     expect(validExperience({ ...x.progress, xp: requirement(3) })).toBe(false)
 })
-it.each([1, 2, 7])("save antigo do andar %i não ganha nível pelo número do andar", (floor) => {
+it.each([
+    [1, 1],
+    [2, 3],
+    [7, 3],
+])("save antigo do andar %i não ganha nível pelo número do andar", (floor, shown) => {
     const save = { config: { floor } }
     expect(entryProgress(save)).toEqual({ level: 1, xp: 0, total: 0 })
     const party: Experience = { level: 4, xp: 3, total: 300 }
-    expect(memberProgress({ earned: 120 }, party, floor)).toEqual({ level: legacyCompanionLevel(4, floor), xp: 0, total: 120 })
-    expect(memberProgress({}, party, floor)).toEqual({ level: legacyCompanionLevel(4, floor), xp: 0, total: 0 })
+    expect(memberProgress({ earned: 120 }, party, floor)).toEqual({ level: shown, xp: 0, total: 120 })
+    expect(memberProgress({}, party, floor)).toEqual({ level: shown, xp: 0, total: 0 })
+    expect(legacyCompanionLevel(4, floor)).toBe(shown)
     const own = { level: 2, xp: 5, total: 40 }
     expect(memberProgress({ experience: own, earned: 99 }, party, floor)).toEqual(own)
 })
@@ -209,18 +215,33 @@ it("valida o progresso salvo de cada NPC", () => {
     expect(() => validate(save({ level: 2, xp: 10, total: party.total + 1 }), catalog)).toThrow()
     expect(() => validate(save({ level: 0, xp: 0, total: 0 }), catalog)).toThrow()
 })
-it("save antigo sem progresso do NPC mantém o nível exibido, com XP zerado", () => {
+it.each([
+    // [destination floor of the stair checkpoint, party level, level the companion showed when it was written]
+    [2, 3, 1],
+    [3, 5, 4],
+])("checkpoint antigo da escada para o andar %i mantém o NPC no nível exibido na gravação, com XP zerado", (floor, level, shown) => {
     const { storage } = memoryStorage()
     const roster = new AdventureRoster(),
-        config = { floor: 3, seed: 42, size: "medium", theme: "dark-dungeon" } as const
+        config = { floor, seed: 42, size: "medium", theme: "dark-dungeon" } as const
     roster.seat("megumin")
-    const party = { level: 5, xp: 2, total: 600 }
+    const party = { level, xp: 2, total: 600 }
     const old = roster.snapshot(config, [{ serial: 4, name: "yue", owner: "megumin", earned: 250 }], party)
     storage.write(undefined, old)
     const loaded = storage.read()!
+    expect(loaded.floor).toBeUndefined()
     const x = new AdventureExperience(entryProgress(loaded))
     const m = loaded.members[0]
-    x.join(m.serial, memberProgress(m, x.progress, loaded.config.floor))
+    x.join(m.serial, memberProgress(m, x.progress, capturedFloor(loaded)))
     expect(x.progress).toEqual(party)
-    expect(x.member(4)).toEqual({ level: legacyCompanionLevel(party.level, config.floor), xp: 0, total: 250 })
+    expect(x.member(4)).toEqual({ level: shown, xp: 0, total: 250 })
+})
+it("autosave antigo, com o andar já materializado, mantém o nível que o NPC exibia nesse andar", () => {
+    const party = { level: 3, xp: 2, total: 600 }
+    const first = { config: { floor: 1 }, floor: {} }, second = { config: { floor: 2 }, floor: {} }
+    expect(capturedFloor(first)).toBe(1)
+    expect(capturedFloor(second)).toBe(2)
+    expect(memberProgress({ earned: 90 }, party, capturedFloor(first))).toEqual({ level: 1, xp: 0, total: 90 })
+    expect(memberProgress({ earned: 90 }, party, capturedFloor(second))).toEqual({ level: 2, xp: 0, total: 90 })
+    // The first floor's entry checkpoint has no floor state and still shows the minimum level.
+    expect(memberProgress({}, party, capturedFloor({ config: { floor: 1 } }))).toEqual({ level: 1, xp: 0, total: 0 })
 })

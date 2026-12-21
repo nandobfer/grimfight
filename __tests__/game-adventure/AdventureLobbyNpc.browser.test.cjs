@@ -225,29 +225,42 @@ test("NPCs do lobby entram um nível abaixo do herói e descer não altera nenhu
         return companionLevel(s.hero.level)
     })
     assert.ok(start.npcs.every(([, , level, progress]) => level === entry && progress.level === entry && progress.xp === 0))
+    const ready = (floor) => p.waitForFunction((floor) => window.s && s.floor === floor && !s.loading && s.combatClock.nowMs > 0, floor, { timeout: 90000 })
+    // A real descent without pending credits keeps level, bar and total of everyone, with the same serials.
+    await p.evaluate(() => s.expedition.descend(2))
+    await ready(2)
+    assert.deepEqual(await state(), start)
     // A kill credit still pending when the stairs are taken enters the checkpoint before the scene rebuilds.
-    await p.evaluate(() => {
+    // Its value comes from the floor's own budget, measured before the descent.
+    const pending = await p.evaluate(async () => {
+        const { AdventureExperience } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
+        const sources = [{ id: "probe", strong: true }]
+        const probe = new AdventureExperience()
+        probe.prepare(s.floor, sources)
+        const amount = probe.claim("probe")
         const f = s.formation
-        f.experience.prepare(s.floor, [{ id: "probe", strong: true }])
+        f.experience.prepare(s.floor, sources)
         s.state = "fighting"
         f.defeated("probe")
-        s.expedition.descend(2)
+        s.expedition.descend(3)
+        return amount
     })
-    await p.waitForFunction(() => window.s && s.floor === 2 && !s.loading && s.combatClock.nowMs > 0, null, { timeout: 90000 })
+    assert.ok(pending > 0)
+    await ready(3)
     const after = await state()
-    const amount = after.party.total - start.party.total
-    assert.ok(amount > 0)
     // Every member gains the same credit through its own bar; the floor changes nothing.
     const expected = await p.evaluate(
-        async ({ start, amount }) => {
+        async ({ start, pending }) => {
             const { gain } = await import("/src/game/systems/Adventure/Expedition/AdventureExperience.ts")
-            return { party: gain(start.party, amount), npcs: start.npcs.map(([serial, name, , progress]) => [serial, name, gain(progress, amount).level, gain(progress, amount)]) }
+            return {
+                hero: gain(start.party, pending).level,
+                party: gain(start.party, pending),
+                npcs: start.npcs.map(([serial, name, , progress]) => [serial, name, gain(progress, pending).level, gain(progress, pending)]),
+            }
         },
-        { start, amount },
+        { start, pending },
     )
-    assert.deepEqual(after.party, expected.party)
-    assert.equal(after.hero, expected.party.level)
-    assert.deepEqual(after.npcs, expected.npcs)
+    assert.deepEqual(after, expected)
 })
 
 test("cooperativo: o convidado vê os companheiros salvos no lobby de retomada", async (t) => {

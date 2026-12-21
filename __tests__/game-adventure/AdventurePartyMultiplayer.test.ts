@@ -155,6 +155,51 @@ it("publica e aplica o progresso de cada NPC na formação cooperativa", () => {
     expect(ok.experience.progress).toEqual(host.progress)
     expect(ok.experience.member(3)).toEqual(host.member(3))
     expect(ok.npc.get(3)!.unit.level).toBe(2)
+    // A companion already known never goes back: a regressive record refuses the whole snapshot.
+    const known = guest()
+    known.party.apply({ ...formation, members: [{ ...formation.members[0], level: 3, xp: 0, total: 95 }] })
+    const state = () => ({
+        progress: known.experience.snapshot(),
+        member: known.experience.member(3),
+        hero: known.party.people[0].unit.level,
+        npc: known.npc.get(3)!.unit.level,
+    })
+    const before = state()
+    expect(before).toEqual({ progress: host.progress, member: { level: 3, xp: 0, total: 95 }, hero: 4, npc: 3 })
+    const ahead = { ...formation, revision: 3, level: 5, xp: 0, total: 900 }
+    for (const member of [
+        { level: 2, xp: 7, total: 200 },
+        { level: 3, xp: 0, total: 94 },
+    ]) {
+        known.party.apply({ ...ahead, members: [{ ...formation.members[0], ...member }] })
+        expect(state()).toEqual(before)
+    }
+    known.party.apply({ ...ahead, members: [{ ...formation.members[0], level: 3, xp: 4, total: 120 }] })
+    expect(state()).toEqual({ progress: { level: 5, xp: 0, total: 900 }, member: { level: 3, xp: 4, total: 120 }, hero: 5, npc: 3 })
+})
+it("retoma o NPC de checkpoint antigo no nível do andar em que ele foi gravado", () => {
+    const experience = new AdventureExperience({ level: 3, xp: 0, total: 400 })
+    const joined: unknown[] = []
+    const npc = new Map<number, { unit: object; gear: { equipped?: unknown } }>()
+    const party = Object.assign(Object.create(AdventureParty.prototype), {
+        experience, npc, config: { floor: 2 },
+        join: vi.fn((_n: string, _o: string, _r: undefined, _m: undefined, serial: number, progress: unknown) => {
+            joined.push(progress)
+            npc.set(serial, { unit: {}, gear: {} })
+            return true
+        }),
+        economy: { authority: { reserve: vi.fn() }, gear: { sync: vi.fn() } }, rollOffer: vi.fn(), recompose: vi.fn(),
+    }) as AdventureParty
+    // Stair checkpoint to floor 2: the companion was last shown on floor 1.
+    party.restore([{ serial: 1, name: "grok", owner: "local", earned: 50 }], 1)
+    // Autosave already materialized on floor 2.
+    party.restore([{ serial: 2, name: "yue", owner: "local", earned: 20 }])
+    party.restore([{ serial: 3, name: "yue", owner: "local", experience: { level: 1, xp: 9, total: 30 } }], 1)
+    expect(joined).toEqual([
+        { level: 1, xp: 0, total: 50 },
+        { level: 2, xp: 0, total: 20 },
+        { level: 1, xp: 9, total: 30 },
+    ])
 })
 it.each([
     ["accept", "decline"],

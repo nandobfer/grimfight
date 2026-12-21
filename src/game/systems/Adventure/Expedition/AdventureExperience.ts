@@ -23,7 +23,14 @@ export function entryProgress(save?: { experience?: Experience }): Experience {
     return { ...(save?.experience ?? { level: 1, xp: 0, total: 0 }) }
 }
 
-/** A saved companion keeps its own progress; older checkpoints keep the level they showed, with an empty bar. */
+/**
+ * Floor on which an older checkpoint's companions were last seen: an autosave carries the materialized
+ * floor; a stair checkpoint names the next floor before the scene is rebuilt.
+ */
+export const capturedFloor = (save: { config: { floor: number }; floor?: unknown }) =>
+    save.floor ? save.config.floor : Math.max(1, save.config.floor - 1)
+
+/** A saved companion keeps its own progress; older checkpoints keep the level they showed on `floor`, with an empty bar. */
 export function memberProgress(m: { experience?: Experience; earned?: number }, party: Experience, floor: number): Experience {
     return m.experience ? { ...m.experience } : { level: legacyCompanionLevel(party.level, floor), xp: 0, total: m.earned ?? 0 }
 }

@@ -148,9 +148,10 @@ export class AdventureParty {
         }
         return ok
     }
-    restore(members: (Pick<Member, "name" | "owner" | "serial"> & { equipped?: Copy[]; experience?: Experience; earned?: number })[]) {
+    /** `floor` is where older checkpoints without companion progress last showed them (`capturedFloor`). */
+    restore(members: (Pick<Member, "name" | "owner" | "serial"> & { equipped?: Copy[]; experience?: Experience; earned?: number })[], floor?: number) {
         for (const m of members) {
-            const progress = memberProgress(m, this.experience.progress, this.config.floor)
+            const progress = memberProgress(m, this.experience.progress, floor ?? this.config.floor)
             if (!this.join(m.name, m.owner, undefined, undefined, m.serial, progress)) throw Error("Entrada ocupada")
             const n = this.npc.get(m.serial)!
             n.gear.equipped = structuredClone(m.equipped ?? [])
@@ -342,6 +343,7 @@ export class AdventureParty {
                     m.serial > 100000 ||
                     !validExperience({ level: m.level, xp: m.xp, total: m.total }) ||
                     m.total > f.total ||
+                    this.regresses(m) ||
                     ![m.x, m.y].every(Number.isFinite) ||
                     typeof m.state !== "string",
             )
@@ -364,6 +366,11 @@ export class AdventureParty {
             f.members.map((m) => ({ unit: this.npc.get(m.serial)!.unit, level: m.level })),
         )
         this.recompose()
+    }
+    /** A companion already in the formation never loses level or experience through a snapshot. */
+    private regresses(m: Member) {
+        const known = this.experience.member(m.serial), unit = this.npc.get(m.serial)?.unit
+        return (!!known && (m.level < known.level || m.total < known.total)) || (!!unit && m.level < unit.level)
     }
     warn(strike?: Strike) {
         if (!this.economy.authority) return
