@@ -10,7 +10,8 @@ import { validBossPlan, type AdventureBossPlan } from './AdventureBossPlan'
 
 import { entryProgress, validExperience, type Experience } from './AdventureExperience'
 import {stances,type Stance} from '../Heroes/AdventureA08'
-export type Recruit = { stance?:Stance; name: Companion; serial: number; owner: Pilot; earned?: number; equipped?: Wallet["equipped"] }
+/** `experience` is the companion's own progress; `earned` only survives in checkpoints written before GRI-232. */
+export type Recruit = { stance?:Stance; name: Companion; serial: number; owner: Pilot; experience?: Experience; earned?: number; equipped?: Wallet["equipped"] }
 export type Seat = { stance?:Stance; hero: Pilot; token: string; wallet: Wallet }
 export type Save = {
     goldRemainder?: number
@@ -89,6 +90,7 @@ export function validate(s: Save, catalog: Catalog) {
                 m.serial < 1 ||
                 m.serial > 100000 ||
                 (m.earned !== undefined && (!Number.isSafeInteger(m.earned) || m.earned < 0 || m.earned > (s.experience?.total ?? 0))) ||
+                (m.experience !== undefined && (!validExperience(m.experience) || m.experience.total > (s.experience?.total ?? 0))) ||
                 !s.seats.some((p) => p.hero === m.owner),
         )
     )

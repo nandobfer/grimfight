@@ -62,7 +62,7 @@ test("barra renderizada, evolução na ficha e checkpoint após falha", async (t
     })
     await select(await p.evaluate(() => npcZone))
     await shot(p, "companheiro")
-    assert.ok((await read()).some((x) => x.includes("Grupo:")))
+    assert.ok((await read()).some((x) => x.includes("Desde ingresso")))
     await p.setViewportSize({ width: 844, height: 390 })
     await shot(p, "paisagem")
     await zone(p, "close-character").click()
@@ -88,9 +88,9 @@ test("barra renderizada, evolução na ficha e checkpoint após falha", async (t
         s.formation.prepareGroup()
         s.expedition.descend(2)
         const saved = JSON.parse(localStorage.getItem("grimfight:adventure:expedition"))
-        return [saved.experience, saved.members[0].earned, saved.members[0].serial]
+        return [saved.experience, saved.members[0].experience, saved.members[0].serial, saved.members[0].earned]
     })
-    assert.deepEqual(next, [progress, 0, 2])
+    assert.deepEqual(next, [progress, { level: Math.max(1, progress.level - 1), xp: 0, total: 0 }, 2, undefined])
     await wait(p, () => s.floor === 2 && !s.loading && s.combatClock.nowMs > 0)
     assert.deepEqual(await p.evaluate(() => s.formation.experience.snapshot()), progress)
     assert.equal(await p.evaluate(() => s.events.listenerCount("experience-gained")), 1)

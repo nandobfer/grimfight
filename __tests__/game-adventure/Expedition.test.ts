@@ -164,7 +164,7 @@ describe("Dark Dungeon", () => {
         s["receive"]("a", { ...loaded, attempt: "floor" }, false)
         expect(sync).toHaveBeenLastCalledWith("host", expect.objectContaining({ kind: "sync", data: "a" }), false)
     })
-    it("aplica níveis altos diretamente, preservando a distância do companheiro", () => {
+    it("aplica níveis altos diretamente, com o nível próprio do companheiro", () => {
         const member = () => ({
             level: 1,
             advanceProfile: vi.fn(),
@@ -176,7 +176,7 @@ describe("Dark Dungeon", () => {
         const hero = member(),
             npc = member()
         for (const n of [2, 3, 10001, 10001]) {
-            expect(advanceParty(n, [hero], [npc])).toBe(true)
+            expect(advanceParty(n, [hero], [{ unit: npc, level: n - 1 }])).toBe(true)
             expect(hero.level).toBe(n)
             expect(npc.level).toBe(n - 1)
         }

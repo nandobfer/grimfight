@@ -21,7 +21,7 @@ test("grupo: crédito integral, caído e reconexão durante evolução", async (
         guest.takeDamage(guest.maxHealth * 100, enemies[1], "true")
         enemies[1].takeDamage(enemies[1].maxHealth * 100, p.npc.get(1).unit, "true")
         p.flushExperience()
-        return [guest.active, ec.formation.total, ec.formation.members[0].earned]
+        return [guest.active, ec.formation.total, ec.formation.members[0].total]
     })
     assert.equal(state[0], false)
     assert.ok(state[2] > 0)
@@ -32,11 +32,15 @@ test("grupo: crédito integral, caído e reconexão durante evolução", async (
     const expected = await a.evaluate(() => {
         for (const u of s.economy.sources.keys()) if (u.active) u.takeDamage(u.maxHealth * 100, h, "true")
         s.formation.flushExperience()
-        return [h.level, ec.formation.total, ec.formation.xp, ec.formation.members[0].earned]
+        const m = ec.formation.members[0]
+        return [h.level, ec.formation.total, ec.formation.xp, m.level, m.xp, m.total, s.formation.npc.get(1).unit.level]
     })
     assert.ok(expected[0] > 1)
     await wait(b, (n) => !s.session.deadline && ec.formation.total === n, expected[1])
-    const actual = await b.evaluate(() => [h.level, ec.formation.total, ec.formation.xp, ec.formation.members[0].earned])
+    const actual = await b.evaluate(() => {
+        const m = ec.formation.members[0]
+        return [h.level, ec.formation.total, ec.formation.xp, m.level, m.xp, m.total, s.formation.npc.get(1).unit.level]
+    })
     t.diagnostic(JSON.stringify({ first, state, expected, actual }))
     assert.deepEqual(actual, expected)
     assert.equal(await b.evaluate(() => h.active), false)

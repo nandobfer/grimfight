@@ -25,11 +25,21 @@ import {
     characterChanged,
     characterDetails,
     abilityState,
+    experienceInfo,
     resourceLabel,
 } from "../../src/game/systems/Adventure/AdventureCharacterPresentation"
+import { requirement } from "../../src/game/systems/Adventure/Expedition/AdventureExperience"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Rect } from "../../src/game/systems/Items/InventoryBagLayout"
 
+it("a ficha mostra a barra do grupo para o herói e a barra própria para o NPC", () => {
+    const party = { level: 4, xp: 30, total: 700 }, npc = { level: 2, xp: 12, total: 150 }
+    expect(experienceInfo(party)).toEqual({ info: `XP: 30/${requirement(4)} · Faltam ${requirement(4) - 30}` })
+    const own = experienceInfo(party, npc)
+    expect(own.info).toBe(`XP: 12/${requirement(2)} · Desde ingresso: 150`)
+    expect(own.rule).toBeTruthy()
+    expect(own.rule).not.toMatch(/grupo|andar/i)
+})
 it("formats current and maximum independently of shield, including changed caps", () => {
     expect(resourceLabel(75, 100)).toBe("75/100 (75%)")
     expect(resourceLabel(30, 50)).toBe("30/50 (60%)")

@@ -1,6 +1,6 @@
 import { it, expect, vi } from "vitest"
 import { advanceParty, AdventureRecruitment, capacity } from "../../src/game/systems/Adventure/Party/AdventureRecruitment"
-it("mantém o desnível e não repete níveis", () => {
+it("aplica o nível do grupo aos heróis e o próprio nível a cada NPC, sem rebaixar ninguém", () => {
     const unit = (level: number) => ({
         level,
         advanceProfile() {
@@ -8,13 +8,23 @@ it("mantém o desnível e não repete níveis", () => {
         },
     })
     const h = unit(2),
-        n = unit(1)
-    for (const target of [2, 3, 3, 5]) {
-        expect(advanceParty(target, [h], [n])).toBe(true)
+        n = unit(1),
+        m = unit(1)
+    for (const [target, own, other] of [
+        [2, 1, 1],
+        [3, 1, 2],
+        [3, 3, 2],
+        [5, 3, 4],
+    ]) {
+        expect(advanceParty(target, [h], [{ unit: n, level: own }, { unit: m, level: other }])).toBe(true)
         expect(h.level).toBe(target)
-        expect(n.level).toBe(h.level - 1)
+        expect(n.level).toBe(own)
+        expect(m.level).toBe(other)
     }
-    expect(advanceParty(2, [h], [n])).toBe(false)
+    expect(advanceParty(2, [h], [])).toBe(false)
+    expect(advanceParty(5, [h], [{ unit: n, level: 2 }])).toBe(false)
+    expect(advanceParty(5, [h], [{ unit: n, level: 0 }])).toBe(false)
+    expect([h.level, n.level, m.level]).toEqual([5, 3, 4])
 })
 it.each([1, 2, 3, 4])("exige troca explícita se há %d humanos e grupo cheio", (count) => {
     const r = new AdventureRecruitment(),

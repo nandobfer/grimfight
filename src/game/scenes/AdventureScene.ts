@@ -8,7 +8,7 @@ import {AdventureCompanion} from '../systems/Adventure/Party/AdventureCompanion'
 import { ExpeditionRuntime } from "../systems/Adventure/Expedition/ExpeditionRuntime"
 import { floorBossPlan } from "../systems/Adventure/Expedition/AdventureBossPlan"
 import { scaleEnemy, heroFactor } from "../systems/Adventure/Expedition/AdventureBalance"
-import { entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
+import { capturedFloor, entryProgress, type SourceXP } from '../systems/Adventure/Expedition/AdventureExperience'
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { SkeletonCryomancer } from "../creature/monsters/SkeletonCryomancer"
 import { PlayerTeam } from "../creature/character/PlayerTeam"
@@ -303,6 +303,7 @@ export class AdventureScene extends Game {
                     ...m,
                     owner: this.party.find((p) => p.seat === m.owner)?.encounter.playerId ?? m.owner,
                 })),
+                capturedFloor(this.roster.saved),
             )
         } else if (this.economy.authority) this.formation.enlist(this.roster.lineup)
         let restoreActions:(()=>void)|undefined

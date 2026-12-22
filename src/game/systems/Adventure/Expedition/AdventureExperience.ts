@@ -3,7 +3,10 @@ import { progression } from "./AdventureBalance"
 export type Experience = { level: number; xp: number; total: number }
 export type SourceXP = { id: string; strong: boolean }
 export const requirement = (level: number, curve = progression) => curve.first + (level - 1) * curve.step
-export const companionLevel = (level: number, floor: number) => (floor === 1 ? 1 : Math.max(1, level - 1))
+/** A companion joins one level below the heroes, never below the first level. */
+export const companionLevel = (level: number) => Math.max(1, level - 1)
+/** Only for checkpoints written before GRI-232, which kept no companion progress. */
+export const legacyCompanionLevel = (level: number, floor: number) => (floor === 1 ? 1 : companionLevel(level))
 
 export function validExperience(p: Experience) {
     return (
@@ -16,14 +19,37 @@ export function validExperience(p: Experience) {
     )
 }
 
-export function entryProgress(save?: { config: { floor: number }; experience?: Experience }): Experience {
-    return save?.experience ?? { level: save ? save.config.floor + 1 : 1, xp: 0, total: 0 }
+export function entryProgress(save?: { experience?: Experience }): Experience {
+    return { ...(save?.experience ?? { level: 1, xp: 0, total: 0 }) }
+}
+
+/**
+ * Floor on which an older checkpoint's companions were last seen: an autosave carries the materialized
+ * floor; a stair checkpoint names the next floor before the scene is rebuilt.
+ */
+export const capturedFloor = (save: { config: { floor: number }; floor?: unknown }) =>
+    save.floor ? save.config.floor : Math.max(1, save.config.floor - 1)
+
+/** A saved companion keeps its own progress; older checkpoints keep the level they showed on `floor`, with an empty bar. */
+export function memberProgress(m: { experience?: Experience; earned?: number }, party: Experience, floor: number): Experience {
+    return m.experience ? { ...m.experience } : { level: legacyCompanionLevel(party.level, floor), xp: 0, total: m.earned ?? 0 }
+}
+
+export function gain(p: Experience, amount: number, curve = progression): Experience {
+    let { level, xp } = p
+    xp += amount
+    while (xp >= requirement(level, curve)) {
+        xp -= requirement(level, curve)
+        level++
+    }
+    return { level, xp, total: p.total + amount }
 }
 
 // A floor owns the unclaimed sources. Only the accumulated progress crosses the stairs.
+// Heroes share the party progress; each companion levels through its own bar from the moment it joins.
 export class AdventureExperience {
     private readonly rewards = new Map<string, number>()
-    private readonly joined = new Map<number, number>()
+    private readonly members = new Map<number, Experience>()
     private state: Experience
     constructor(
         initial = entryProgress(),
@@ -37,14 +63,15 @@ export class AdventureExperience {
     snapshot() {
         return { ...this.state }
     }
-    join(serial: number, earned = 0) {
-        this.joined.set(serial, this.state.total - earned)
+    join(serial: number, progress?: Experience) {
+        this.members.set(serial, { ...(progress ?? { level: companionLevel(this.state.level), xp: 0, total: 0 }) })
     }
     leave(serial: number) {
-        this.joined.delete(serial)
+        this.members.delete(serial)
     }
-    earned(serial: number) {
-        return this.state.total - (this.joined.get(serial) ?? this.state.total)
+    member(serial: number): Experience | undefined {
+        const m = this.members.get(serial)
+        return m && { ...m }
     }
     sync(progress: Experience) {
         this.state = { ...progress }
@@ -71,13 +98,8 @@ export class AdventureExperience {
         const amount = this.rewards.get(id)
         if (!amount) return 0
         this.rewards.delete(id)
-        let { level, xp, total } = this.state
-        xp += amount
-        while (xp >= requirement(level, this.curve)) {
-            xp -= requirement(level, this.curve)
-            level++
-        }
-        this.state = { level, xp, total: total + amount }
+        this.state = gain(this.state, amount, this.curve)
+        for (const [serial, m] of this.members) this.members.set(serial, gain(m, amount, this.curve))
         return amount
     }
 }
