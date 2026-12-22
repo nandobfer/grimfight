@@ -14,10 +14,11 @@ const frameMs = 1000 / 60
 
 type Fake = Point & { target?: unknown; active: boolean; health: number }
 
-/** Saulo recruited as an NPC in an open room, driven only by `AdventureCompanion.decide`. */
-function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point } = {}) {
+/** Saulo recruited as an NPC in an open room (or the given floor), driven only by `AdventureCompanion.decide`. */
+function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point; floor?: (map: DungeonLayout) => void } = {}) {
     const map = new DungeonLayout(20, 12, 0)
-    map.carve(1, 1, 18, 10)
+    if (options.floor) options.floor(map)
+    else map.carve(1, 1, 18, 10)
     const geo = new DungeonGeometry(map),
         nav = new DungeonNavigation(geo)
     const team = { minions: {} }
@@ -65,7 +66,7 @@ function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point } = 
         actor.scene.combatClock.nowMs += frameMs
         path.push({ x: actor.x, y: actor.y })
     }
-    const run = (frames: number) => { for (let i = 0; i < frames; i++) step() }
+    const run = (frames: number, each?: () => void) => { for (let i = 0; i < frames; i++) { each?.(); step() } }
     /** Frames for Saulo to run a given number of tiles at his own pace. */
     const framesFor = (tiles: number) => Math.ceil((tiles * tile) / (actor.speed * training.speedFactor) / (frameMs / 1000))
     return { actor, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals }
@@ -127,6 +128,45 @@ it("mantém os pontos finais dentro da guia do líder e longe das paredes, sem t
         const tail = path.slice(-30)
         expect(distance(tail[0], tail.at(-1)!)).toBeGreaterThan(tile / 4)
     }
+})
+
+it("no fim de um corredor estreito, passa pela vítima encostada na parede e volta, sem oscilar antes dela", () => {
+    // One tile wide, dead end right behind the enemy: only a sliver of room past it, nothing beside it.
+    const corridor = (map: DungeonLayout) => map.carve(2, 5, 8, 1)
+    const { enemies, nav, body, crossings, path, run, framesFor, reversals } = room([{ x: 9, y: 5 }], { actor: { x: 3, y: 5 }, leader: { x: 5, y: 5 }, floor: corridor })
+    const [enemy] = enemies
+    run(framesFor(8) * 4)
+    expect(crossings.length).toBeGreaterThanOrEqual(4)
+    // Every crossing ends on the far side of the enemy from where it started: never a retreat on Saulo's side.
+    for (const c of crossings) expect(Math.sign(c.end.x - enemy.x)).toBe(-Math.sign(c.from.x - enemy.x))
+    for (let i = 1; i < path.length; i++) expect(nav.clear(path[i - 1], path[i], body)).toBe(true)
+    // He reaches the enemy against the wall and runs back down the corridor, more than once.
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemy.x)
+    expect(nearest(path, enemy)).toBeLessThan(SAULO_GAS_RADIUS)
+    expect(path.filter((p, i) => i && path[i - 1].x <= enemy.x && p.x > enemy.x).length).toBeGreaterThanOrEqual(2)
+    expect(reversals()).toBeLessThanOrEqual(crossings.length)
+})
+
+it("segue o alvo que sai da faixa durante a corrida e só o dá por atravessado depois de passar por ele", () => {
+    const { actor, enemies, crossings, run, framesFor } = room([{ x: 8, y: 4 }, { x: 5, y: 7 }], { actor: { x: 4, y: 4 }, leader: { x: 6, y: 5 } })
+    const [far, near] = enemies
+    const pace = (actor.speed * training.speedFactor) / 60
+    const shift = tile * 1.5, origin = far.y
+    let touched = false
+    const targets: unknown[] = []
+    // The far enemy walks sideways off Saulo's lane at half his pace, then stands.
+    run(framesFor(12), () => {
+        if (far.y < origin + shift) far.y = Math.min(origin + shift, far.y + pace / 2)
+        if (distance(actor, far) <= SAULO_GAS_RADIUS) touched = true
+        if (!touched) targets.push(actor.target)
+    })
+    expect(crossings[0].target).toBe(far)
+    // Re-aimed through where it moved, with the same target, until Saulo goes by it.
+    expect(targets.slice(1).every((t) => t === far)).toBe(true)
+    expect(crossings.filter((c) => c.target === far).length).toBeGreaterThanOrEqual(2)
+    expect(touched).toBe(true)
+    // Only then does he run at the other enemy.
+    expect(crossings.some((c) => c.target === near)).toBe(true)
 })
 
 it("não atravessa o aviso de chefe e deixa a esquiva com prioridade", () => {

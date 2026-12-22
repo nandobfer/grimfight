@@ -12,8 +12,8 @@ import { tile } from "../Dungeon/DungeonGenerator"
 import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
 import { clearance, crosses, hit, type Strike } from "../Expedition/AdventureStrike"
 import { AdventureCompanionEvasion } from "./AdventureCompanionEvasion"
-import { crossing, crossingOngoing, type Crossing } from '../Heroes/AdventureSpecialActions'
-import { hasSauloReachedMovementPoint } from "../../../creature/classes/SauloPoisonGas"
+import { crossing, crossingOngoing, passedBy, segmentGap, type Crossing } from '../Heroes/AdventureSpecialActions'
+import { hasSauloReachedMovementPoint, SAULO_GAS_RADIUS } from "../../../creature/classes/SauloPoisonGas"
 import { ranged } from '../Heroes/AdventureA09'
 import { approachDistance, settled } from "../AdventureApproach"
 import { heroRange } from "../Lobby/AdventureHeroCatalog"
@@ -38,6 +38,8 @@ export class AdventureCompanion extends AdventureCombat {
     private crossed?: Creature
     /** Saulo's position on the previous decision, so passing the endpoint within one frame counts as arrival. */
     private trail?: Point
+    /** Saulo's crossing in progress: where it started, where the victim stood then, and whether he has gone by it. */
+    private run?: { crossing: Crossing; start: Point; anchor: Point; touched: boolean }
     constructor(
         unit: Creature,
         encounter: AdventureEncounter,
@@ -52,7 +54,7 @@ export class AdventureCompanion extends AdventureCombat {
         this.evasion = strike && new AdventureCompanionEvasion(strike)
         this.occupancy = new DungeonOccupancy()
         this.waypoint = this.lastGoal = this.settledOn = undefined
-        this.crossed = this.trail = undefined
+        this.crossed = this.trail = this.run = undefined
         this.next = 0
         if (this.state === "Esquivando") this.state = "Acompanhando"
     }
@@ -117,12 +119,16 @@ export class AdventureCompanion extends AdventureCombat {
         // Saulo's endpoints stay inside the leash, behind open lines and outside the boss warning.
         const pass = (p: Point) => distance(p, l) < leash && nav.clear(u, p, body) && !(danger && crosses(danger, u, p))
         const foe = (t: Creature) => (t.team === u.scene.enemyTeam || t.team === u.scene.enemyTeam.minions) && this.local(t)
+        if (saulo) this.contact(u.target)
         const held = saulo && gap < leash && u.target && u.target.active && u.target.health > 0 && u.target.canBeTargeted &&
             foe(u.target) && crossingOngoing(u, this.crossing, tile, pass, this.trail) ? u.target : undefined
-        if (held) enemy = held
-        else if (gap < leash) {
+        if (held) {
+            enemy = held
+            // The victim left the poisoned lane before Saulo reached it: keep it, aim through where it stands now.
+            if (this.strayed(held)) this.crossing = undefined
+        } else if (gap < leash) {
             // Like in the Tower: after passing through a victim, run at the farthest other enemy, or back through the same one.
-            if (saulo && u.target && this.crossing && hasSauloReachedMovementPoint(u, this.crossing.end, tile / 8, this.trail)) this.crossed = u.target
+            if (saulo && u.target && this.crossing && this.run?.touched && hasSauloReachedMovementPoint(u, this.crossing.end, tile / 8, this.trail)) this.crossed = u.target
             let again: Creature | undefined
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
                 if (!foe(t)) continue
@@ -146,7 +152,11 @@ export class AdventureCompanion extends AdventureCombat {
             this.state='Combatendo'
             this.crossing=crossing(u,enemy,tile,pass,this.crossing,this.trail)
         }
-        if (saulo) this.trail = enemy ? { x: u.x, y: u.y } : undefined
+        if (saulo) {
+            if (!enemy || !this.crossing) this.run = undefined
+            else if (this.run?.crossing !== this.crossing) this.run = { crossing: this.crossing, start: { x: u.x, y: u.y }, anchor: { x: enemy.x, y: enemy.y }, touched: false }
+            this.trail = enemy ? { x: u.x, y: u.y } : undefined
+        }
         if(saulo&&enemy&&!u.moveLocked&&this.crossing)return this.walk(this.crossing.end,u.speed*training.speedFactor)
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         // In range but short of the stop point: strike while closing the remaining gap.
@@ -224,6 +234,19 @@ export class AdventureCompanion extends AdventureCombat {
         if (danger && (crosses(danger, u, point) || crosses(danger, u, aim))) return stop()
         const speed = training.speedFactor * (danger ? u.speed : Math.max(u.speed, l.speed * (gap > tile * 2 ? 1.35 : 1)))
         this.walk(aim, speed, closing && u.attacking)
+    }
+    /** Records whether Saulo's last step went by the victim of the crossing in progress. */
+    private contact(victim?: Creature) {
+        const u = this.unit
+        if (!this.crossing || !victim) return
+        // A crossing restored from a save starts its record here.
+        if (this.run?.crossing !== this.crossing) this.run = { crossing: this.crossing, start: { x: u.x, y: u.y }, anchor: { x: victim.x, y: victim.y }, touched: false }
+        if (this.trail && passedBy(this.trail, u, victim, SAULO_GAS_RADIUS)) this.run.touched = true
+    }
+    /** The victim stood on the planned lane but is no longer on what remains of it, and Saulo hasn't gone by it yet. */
+    private strayed(victim: Creature) {
+        const run = this.run, end = this.crossing?.end
+        return !!run && !!end && !run.touched && segmentGap(run.start, end, run.anchor) <= SAULO_GAS_RADIUS && segmentGap(this.unit, end, victim) > SAULO_GAS_RADIUS
     }
     /** `keepPose` moves the unit without touching facing or animation, so a strike in progress keeps its frames. */
     private walk(aim: Point, speed: number, keepPose = false) {

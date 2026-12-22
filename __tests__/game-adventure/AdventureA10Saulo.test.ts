@@ -36,6 +36,25 @@ it("prefere um passo mais curto além da vítima antes de contorná-la", () => {
     expect(Math.abs(around.end.y)).toBeGreaterThan(0)
 })
 
+it("com a parede logo atrás da vítima, passa alguns pixels além dela e nunca recua para o próprio lado", () => {
+    const u = { x: 0, y: 0 },
+        t = { x: 10, y: 0 }
+    // Corridor: only a sliver past the victim, nothing beside it.
+    const corridor = (wall: number) => (p: { x: number; y: number }) => Math.abs(p.y) < 1e-6 && p.x <= wall
+    const sliver = crossing(u, t, stride, corridor(t.x + stride / 4))!
+    expect(sliver.end.x).toBeGreaterThan(t.x)
+    expect(sliver.end.x).toBeLessThanOrEqual(t.x + stride / 4)
+    // No room at all past the victim: no crossing, rather than a retreat on Saulo's side.
+    expect(crossing(u, t, stride, corridor(t.x))).toBeUndefined()
+    expect(crossing({ x: t.x - stride, y: 0 }, t, stride, corridor(t.x))).toBeUndefined()
+})
+
+it("sobre a vítima, volta pelo caminho de onde veio", () => {
+    const t = { x: 10, y: 0 }
+    const back = crossing(t, t, stride, open, undefined, { x: t.x - 1, y: 0 })!
+    expect(back.end.x).toBeLessThan(t.x)
+})
+
 it("recalcula travessias antigas de fuga e desiste sem ponto livre", () => {
     const u = { x: 0, y: 0 },
         t = { x: 10, y: 0 }
