@@ -2,77 +2,39 @@
 
 O workflow `.github/workflows/ci-cd.yml` testa todos os PRs e os pushes na `main`.
 Somente na `main`, constrói a imagem no runner em paralelo com os testes, publica um
-artefato com checksum e, só depois de testes e build verdes, transfere a release via
-SSH/SCP. Também aceita disparo manual na main.
+artefato com checksum e, só depois de testes e build verdes, publica a release pelo
+runner self-hosted do servidor, sem SSH. Também aceita disparo manual na main.
 Não utiliza registry, build no servidor ou pull de imagem em produção.
 
 ## Destino confirmado
 
 - Repositório: `nandobfer/grimfight`.
-- SSH: `burgos@217.77.3.47`, porta `22`.
+- Runner: self-hosted no servidor, label `deploy-srv`.
 - Diretório: `/home/burgos/code/grimfight`.
 - Projeto/serviço Compose: `grimfight`.
 - Imagem: `nandoburgos/grimfight:<sha-do-commit>`, plataforma `linux/amd64`.
-- `.env` existente: `PORT=4008`; healthcheck: `http://127.0.0.1:4008/` (a porta é
+- `.env` existente: `PORT=4010`; healthcheck: `http://127.0.0.1:4010/` (a porta é
   publicada em todas as interfaces; o healthcheck continua usando o loopback do servidor).
 
 Imagem e plataforma estão fixadas no `env` do workflow. Não há build args públicos.
 O nginx do host e o `.env` não são alterados. O servidor precisa de Docker Compose,
-curl, sha256sum e acesso SSH público. O script detecta o socket do Docker rootless
-em `/run/user/<uid>/docker.sock`, sem sudo.
+curl e sha256sum, que a imagem do runner já traz.
 
-## 1. Criar Environment e credenciais
+## 1. Runner self-hosted e Environment
 
-Em **Settings → Environments**, crie `production`. Restrinja o deploy à branch `main`.
-Se adicionar aprovação obrigatória, o deploy aguardará aprovação, deixando de ser
-totalmente automático. PRs não recebem os secrets deste Environment.
+O job roda no **runner self-hosted** do servidor (labels `self-hosted` e `deploy-srv`), um serviço por
+repositório no ambiente gerenciado "GitHub Runner" do Opex. O runner conecta no GitHub por HTTPS de saída e usa o
+Docker rootless do host; o diretório de produção é montado nele no mesmo caminho. Não há SSH de entrada nem
+credencial de deploy. Com o runner fora do ar, o job espera na fila.
 
-Crie os quatro **Environment secrets**:
+O runner tem acesso ao Docker do servidor, então só o job `deploy` o usa, só na `main`. Isso não basta contra PR
+de fork, cujo autor pode editar o workflow: o repositório também exige aprovação para rodar workflows de **todo
+colaborador externo** (Settings → Actions → General). Não afrouxe essa regra nem aprove um PR de fork que mexa em
+`.github/workflows` sem revisar.
 
-| Secret | Valor |
-| --- | --- |
-| `DEPLOY_HOST` | `217.77.3.47` |
-| `DEPLOY_SSH_USER` | `burgos` |
-| `DEPLOY_SSH_KEY` | Conteúdo da chave privada dedicada, incluindo BEGIN/END |
-| `DEPLOY_KNOWN_HOSTS` | Host keys verificadas para `217.77.3.47` |
-
-Gere uma chave dedicada (não sobrescreva uma chave existente):
-
-```bash
-ssh-keygen -t ed25519 -C "grimfight-github-actions" -f ~/.ssh/grimfight_actions -N ""
-```
-
-Nesta máquina, como `burgos`, autorize **somente a chave pública**:
-
-```bash
-install -d -m 700 ~/.ssh
-printf 'restrict %s\n' "$(< ~/.ssh/grimfight_actions.pub)" >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-```
-
-A opção `restrict` desabilita forwarding e PTY, mas permite os comandos SSH/SCP
-necessários. Esta chave ainda executa comandos como `burgos`: guarde-a apenas no
-Environment, não em PRs, logs, no repositório ou no chat.
-
-Capture e **confira a fingerprint** contra a chave local do servidor:
-
-```bash
-ssh-keyscan -p 22 -t ed25519 217.77.3.47 > ~/.ssh/grimfight_known_hosts
-ssh-keygen -lf ~/.ssh/grimfight_known_hosts
-ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-```
-
-As fingerprints devem ser iguais antes de cadastrar `DEPLOY_KNOWN_HOSTS`.
-Não desabilite `StrictHostKeyChecking`. Use o IP SSH, não um domínio atrás de CDN.
-
-Opcionalmente, com GitHub CLI autenticado, envie sem imprimir a chave privada:
-
-```bash
-gh secret set DEPLOY_HOST --env production --repo nandobfer/grimfight --body '217.77.3.47'
-gh secret set DEPLOY_SSH_USER --env production --repo nandobfer/grimfight --body 'burgos'
-gh secret set DEPLOY_SSH_KEY --env production --repo nandobfer/grimfight < ~/.ssh/grimfight_actions
-gh secret set DEPLOY_KNOWN_HOSTS --env production --repo nandobfer/grimfight < ~/.ssh/grimfight_known_hosts
-```
+Em **Settings → Environments**, o Environment `production` guarda as variáveis abaixo e deve
+restringir o deploy à branch `main`. Se adicionar aprovação obrigatória, o deploy aguardará
+aprovação. Não há secrets de deploy.
 
 ## 2. Environment variables
 
@@ -82,14 +44,13 @@ Cadastre em `production`:
 | --- | --- |
 | `DEPLOY_REMOTE_DIR` | `/home/burgos/code/grimfight` |
 | `DEPLOY_PROJECT_NAME` | `grimfight` |
-| `DEPLOY_HEALTHCHECK_URL` | `http://127.0.0.1:4008/` |
-| `DEPLOY_SSH_PORT` | `22` (opcional; padrão) |
+| `DEPLOY_HEALTHCHECK_URL` | `http://127.0.0.1:4010/` |
 | `DEPLOY_SERVICE` | `grimfight` (opcional; padrão) |
 
 ```bash
 gh variable set DEPLOY_REMOTE_DIR --env production --repo nandobfer/grimfight --body '/home/burgos/code/grimfight'
 gh variable set DEPLOY_PROJECT_NAME --env production --repo nandobfer/grimfight --body 'grimfight'
-gh variable set DEPLOY_HEALTHCHECK_URL --env production --repo nandobfer/grimfight --body 'http://127.0.0.1:4008/'
+gh variable set DEPLOY_HEALTHCHECK_URL --env production --repo nandobfer/grimfight --body 'http://127.0.0.1:4010/'
 ```
 
 ## 3. Proteger main
@@ -107,14 +68,7 @@ A disponibilidade de proteção de branch depende do plano/visibilidade do repos
 
 ## 4. Validação, quando solicitada
 
-Teste o acesso SSH com as host keys já conferidas; o resultado esperado é sucesso:
-
-```bash
-ssh -i ~/.ssh/grimfight_actions -o UserKnownHostsFile="$HOME/.ssh/grimfight_known_hosts" \
-  -o StrictHostKeyChecking=yes -o BatchMode=yes -p 22 burgos@217.77.3.47 true
-```
-
-Depois de publicar o workflow e configurar o Environment:
+Confira o runner em **Settings → Actions → Runners** (`srv-grimfight`, online). Depois:
 **Actions → CI/CD → Run workflow → main**. Deve passar por Test e Build image (em
 paralelo) → Deploy production. Um PR executa somente Test. Um disparo manual em outra branch
 não faz deploy. Nenhum deploy foi executado como parte da criação destes arquivos.
@@ -176,11 +130,10 @@ PORT=7091 docker compose -p grimfight-gri-14 up -d --build
 
 - Cache do pnpm: instalar pnpm **antes** de setup-node no job Test; no deploy,
   `package-manager-cache: false`, pois Node 24 executa o script sem instalar pacotes.
-- `Permission denied`: confira a chave pública e permissões `700`/`600` do SSH.
-- Host key: o secret precisa corresponder exatamente ao IP configurado; confira fingerprint.
-- Docker rootless: o daemon de `burgos` precisa estar ativo em sessões SSH não interativas.
-- Healthcheck: confira `PORT=4008`, logs do container e a publicação da porta em
-  todas as interfaces (`0.0.0.0`). O proxy do host continua apontando para `127.0.0.1:4008`.
-- Falta de secret/variable: falha antes de qualquer alteração remota.
+- Job de deploy parado na fila: o runner está fora do ar; confira o ambiente "GitHub Runner" no Opex.
+- Docker inacessível: o socket rootless de `burgos` precisa estar montado no container do runner.
+- Healthcheck: confira `PORT=4010`, logs do container e a publicação da porta em
+  todas as interfaces (`0.0.0.0`). O proxy do host continua apontando para `127.0.0.1:4010`.
+- Falta de variable: falha antes de qualquer alteração remota.
 - Espaço em disco: mantenha releases/imagens de rollback necessárias; não use prune global
   neste host, que pode executar outros projetos.

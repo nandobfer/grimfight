@@ -3,10 +3,6 @@ import { readConfig, runDeploy, shellQuote } from "../../scripts/deploy-producti
 import type { DeployDependencies } from "../../scripts/deploy-production"
 
 const environment = () => ({
-    DEPLOY_HOST: "217.77.3.47",
-    DEPLOY_SSH_USER: "burgos",
-    DEPLOY_SSH_KEY: "/credentials/key",
-    DEPLOY_KNOWN_HOSTS: "/credentials/known_hosts",
     DEPLOY_REMOTE_DIR: "/home/burgos/code/grimfight",
     DEPLOY_PROJECT_NAME: "grimfight",
     DEPLOY_SERVICE: "grimfight",
@@ -43,7 +39,6 @@ function fakeDependencies(fail?: (command: string) => boolean) {
 describe("configuração do deploy", () => {
     it("deriva a imagem e arquitetura e mantém o healthcheck local", () => {
         expect(readConfig(environment())).toMatchObject({
-            port: 22,
             image: `nandoburgos/grimfight:${"a".repeat(40)}`,
             architecture: "x86_64",
             healthcheck: "http://127.0.0.1:4008/",
@@ -52,47 +47,42 @@ describe("configuração do deploy", () => {
     })
 
     it.each([
-        ["DEPLOY_HOST", "-oProxyCommand=evil"],
-        ["DEPLOY_SSH_USER", "user;evil"],
         ["DEPLOY_REMOTE_DIR", "/home/../etc"],
         ["DEPLOY_IMAGE_TAG", "tag;evil"],
         ["DEPLOY_IMAGE_SHA256", "invalid"],
-        ["DEPLOY_SSH_PORT", "65536"],
         ["DEPLOY_PLATFORM", "windows/amd64"],
         ["DEPLOY_HEALTHCHECK_URL", "file:///etc/passwd"],
         ["DEPLOY_PROJECT_NAME", ""],
-    ])("rejeita %s inválido antes do SSH", (name, value) => {
+    ])("rejeita %s inválido antes de qualquer comando", (name, value) => {
         expect(() => readConfig({ ...environment(), [name]: value })).toThrow()
     })
 
-    it("escapa aspas em argumentos remotos", () => {
+    it("escapa aspas em argumentos do shell", () => {
         expect(shellQuote("a'b")).toBe("'a'\\''b'")
     })
 })
 
 describe("deploy sem infraestrutura real", () => {
-    it("transfere a release isolada, valida checksum, recria sem build/pull e confere imagem", () => {
+    it("valida checksum, isola a release, recria sem build/pull e confere imagem", () => {
         const { deps, commands } = fakeDependencies()
         const config = readConfig(environment())
         runDeploy(config, deps)
-        const remote = commands.filter(({ file }) => file === "ssh").map(({ args }) => args.at(-1) ?? "")
-        const checksum = remote.findIndex((command) => command.includes("sha256sum -c"))
-        const load = remote.findIndex((command) => command.includes("docker load"))
-        const recreate = remote.findIndex((command) => command.includes("up -d --no-build --pull never"))
+        const shell = commands.filter(({ file }) => file === "bash").map(({ args }) => args.at(-1) ?? "")
+        const checksum = shell.findIndex((command) => command.includes("sha256sum -c"))
+        const load = shell.findIndex((command) => command.includes("docker load"))
+        const recreate = shell.findIndex((command) => command.includes("up -d --no-build --pull never"))
         expect(checksum).toBeGreaterThan(-1)
         expect(load).toBeGreaterThan(checksum)
         expect(recreate).toBeGreaterThan(load)
-        expect(remote[recreate]).toContain(`/.deploy/releases/${config.tag}/docker-compose.yml`)
-        expect(remote[recreate]).toContain(`--env-file '${config.remoteDir}/.env'`)
-        expect(remote.some((command) => command.includes("{{.Image}}"))).toBe(true)
-        expect(remote.some((command) => command.includes(config.healthcheck))).toBe(true)
-        expect(remote.every((command) => command.includes('export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"'))).toBe(true)
-        expect(commands.every(({ args }) => args.includes("StrictHostKeyChecking=yes"))).toBe(true)
-        const transfer = commands.find(({ file }) => file === "scp")
-        expect(transfer?.args).toContain(`burgos@217.77.3.47:${config.remoteDir}/.deploy/releases/${config.tag}/`)
-        expect(transfer?.args).not.toContain(".env")
-        expect(remote.some((command) => command.includes("docker restart"))).toBe(false)
-        expect(remote.some((command) => command.includes("docker build"))).toBe(false)
+        expect(shell[recreate]).toContain(`/.deploy/releases/${config.tag}/docker-compose.yml`)
+        expect(shell[recreate]).toContain(`--env-file '${config.remoteDir}/.env'`)
+        expect(shell.some((command) => command.includes("{{.Image}}"))).toBe(true)
+        expect(shell.some((command) => command.includes(config.healthcheck))).toBe(true)
+        const copy = commands.find(({ file }) => file === "cp")
+        expect(copy?.args).toEqual(["--", "docker-compose.yml", "docker-compose.deploy.yml", `${config.remoteDir}/.deploy/releases/${config.tag}/`])
+        expect(commands.every(({ file }) => ["bash", "cp"].includes(file))).toBe(true)
+        expect(shell.some((command) => command.includes("docker restart"))).toBe(false)
+        expect(shell.some((command) => command.includes("docker build"))).toBe(false)
     })
 
     it("não toca no servidor se faltar um arquivo local", () => {
@@ -102,10 +92,10 @@ describe("deploy sem infraestrutura real", () => {
         expect(commands).toHaveLength(0)
     })
 
-    it("aborta antes do SCP quando a arquitetura diverge", () => {
+    it("aborta antes de copiar quando a arquitetura diverge", () => {
         const { deps, commands } = fakeDependencies()
         expect(() => runDeploy(readConfig({ ...environment(), DEPLOY_PLATFORM: "linux/arm64" }), deps)).toThrow("Arquitetura")
-        expect(commands.some(({ file }) => file === "scp")).toBe(false)
+        expect(commands.some(({ file }) => file === "cp")).toBe(false)
     })
 
     it("não importa nem recria quando o checksum falha", () => {
