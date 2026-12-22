@@ -178,11 +178,14 @@ export class AdventureEconomyReplication {
     }
     private apply(s: Snapshot) {
         if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
-        // A refused formation is never published: the sheet keeps reading the last one the party accepted,
-        // and the recruitment panel, which only exists with that formation's offer, closes without one.
+        // A refused formation is never published: the sheet keeps reading the last one the party accepted.
+        // The recruitment panel only exists with that formation's offer; without one the host is asked to close it,
+        // and the controls stay held until the host confirms.
+        let dismiss = false
         if (!this.authority && s.formation && this.formation && !this.formation.apply(s.formation)) {
             s.formation = this.current?.formation
-            if (s.panel === "recruit" && !s.formation?.offer) s.panel = ""
+            dismiss = s.panel === "recruit" && !s.formation?.offer
+            if (dismiss) s.panel = ""
         }
         if (s.full || this.current?.panel !== s.panel || (this.pending && s.seq >= this.counter)) {
             this.halt(this.local, !!s.panel)
@@ -213,6 +216,7 @@ export class AdventureEconomyReplication {
         delete s.share
         delete s.pooled
         delete s.message
+        if (dismiss) this.request({ op: "close", id: "" })
     }
     private send(p: Participant, message?: string, full = false, receipt?: Receipt) {
         const a = this.authority!,
@@ -351,7 +355,8 @@ export class AdventureEconomyReplication {
               ? target.activate()
               : this.submit({ op: "use", id: "door:" + target.id })
     toggle = () => this.submit({ op: this.blocked ? "close" : "bag", id: "" })
-    submit = (action: Action) => {
+    submit = (action: Action) => this.request(action)
+    private request(action: Action) {
         const p = this.local
         if (
             !this.current ||
