@@ -1,5 +1,9 @@
 # 2D creature rig and atlas export
 
+### Dragon’s Lair
+
+The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.
+
 The A13 expedition rig combines directional parts for `celestial_sentinel`, `solar_construct`, `abyssal_crawler`, `void_watcher`, `seraph` and `devourer`. The crawler shares the articulated leg cycle. The two bosses use paired animated appendages. Both modes play the same atlases.
 
 `assets-src/creatures/rig/expedition.ts` builds the ice elemental, glacial guardian, forest wolf, forest spider and ancient ent from their individual `parts.svg` files. The side view faces left; the exporter mirrors it for right. The shared clip clock and the ground pivot are checked by `PilotAtlases.test.ts`.

@@ -95,7 +95,14 @@ module.exports = (label,seed,first,treasure=false) => test(label,async t=>{
     }
     await go(room)
     await loot()
-    await interact(chest,chest.id)
+    await go(chest,chest.id)
+    // A kill on approach can put a drop under the cursor. Re-aim at the chest before E.
+    for(let attempt=0;attempt<3;attempt++){
+        if(await p.evaluate(()=>ec.market.opened.length))break
+        await p.evaluate(walk,{point:chest,key:chest.id})
+        await p.keyboard.press('e')
+        await p.waitForFunction(()=>ec.market.opened.length,null,{timeout:1800}).catch(e=>{if(e.name!=='TimeoutError')throw e})
+    }
     await wait(p,()=>ec.market.opened.length)
     await loot()
     await interact(shop,'shop')

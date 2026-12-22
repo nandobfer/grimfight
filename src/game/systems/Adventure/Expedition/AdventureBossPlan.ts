@@ -75,7 +75,8 @@ function weighted(candidates: readonly BossCatalogEntry[], theme: DungeonTheme, 
     return candidates[candidates.length - 1]
 }
 
-const previousCatalog = bossCatalog.filter(e => e.theme !== 'celestial-temple' && e.theme !== 'abyssal-void')
+const a13Catalog = bossCatalog.filter(e => e.theme !== 'dragons-lair')
+const previousCatalog = a13Catalog.filter(e => e.theme !== 'celestial-temple' && e.theme !== 'abyssal-void')
 
 function specials(c: Floor) {
     const { opening, full } = bossComposition
@@ -89,7 +90,7 @@ export function bossPlan(c: Floor, previous?: string): AdventureBossPlan {
     const monster = species(c, previous)
     const picks = stream(c, "boss:attacks")
     // Preserve the existing pool (and seeded previews) of expeditions predating A13.
-    const catalog = c.theme === 'celestial-temple' || c.theme === 'abyssal-void' ? bossCatalog : previousCatalog
+    const catalog = c.theme === 'dragons-lair' ? bossCatalog : c.theme === 'celestial-temple' || c.theme === 'abyssal-void' ? a13Catalog : previousCatalog
     const basic = weighted(catalog.filter((e) => e.role === "basic"), c.theme, picks)
     const chosen: BossCatalogEntry[] = []
     for (let n = specials(c); chosen.length < n; ) {
@@ -126,6 +127,7 @@ export function validBossPlan(c: Floor, plan: unknown): plan is AdventureBossPla
     const chance = fullChance(c.floor)
     return (
         bossPool(c.theme).includes(p.monster) &&
+        (c.theme === 'dragons-lair' || entries.every(e => e.theme !== 'dragons-lair')) &&
         entries.filter((e) => e.role === "basic").length === 1 &&
         special.length >= bossComposition.opening &&
         special.length <= bossComposition.full &&

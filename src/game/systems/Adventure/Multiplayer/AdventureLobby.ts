@@ -2,7 +2,7 @@ import { aimSources, pilots, type Pilot, type AdventureCommand } from "../Advent
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
 import { humanLimit } from '../Party/PartyLimits'
-export const version = "adventure-4:dark-2:pilots-4:economy-7:party-7:expedition-7:surfaces-1:lights-1:themes-3:aim-1"
+export const version = "adventure-4:dark-2:pilots-4:economy-7:party-7:expedition-7:surfaces-1:lights-1:themes-4:aim-1"
 export const reservedMs = 30000
 export const messages = {
     full: `Grupo cheio: os ${humanLimit} lugares estão ocupados.`,

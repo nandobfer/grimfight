@@ -54,6 +54,7 @@ export class ExpeditionRuntime {
     floorGroup?: ReturnType<AdventureParty['difficultyGroup']>
     bossGroup?: ReturnType<AdventureParty['difficultyGroup']>
     private readonly effects: AdventureBossEffects
+    private readonly commonEffects=new Map<Creature, {fx:AdventureBossEffects; sequence:number; warning?:Strike}>()
     private resolved = -1
     private flow = new AdventureExpedition()
     get bossesDefeated() {
@@ -197,6 +198,18 @@ export class ExpeditionRuntime {
     private room(open: boolean) {
         const { x, y } = this.center,
             g = this.art.clear()
+        if (this.config.theme === 'dragons-lair') {
+            g.fillStyle(0x2a1618).fillEllipse(x,y-211,204,115)
+            for(let i=0;i<7;i++) {
+                const w=53+5*i
+                g.fillStyle(open?0xffbd49:0x755046).fillRect(x-w,y-254+i*13,w*2,9)
+            }
+            for(const side of [-1,1]) for(let i=0;i<4;i++) {
+                const cx=x+side*(72+i*7), cy=y-245+i*21
+                g.fillStyle(0xf4d29b).fillTriangle(cx,cy,cx+side*17,cy+9,cx-side*14,cy+16)
+            }
+            return
+        }
         if (this.config.theme === 'celestial-temple' || this.config.theme === 'abyssal-void') {
             const sky = this.config.theme === 'celestial-temple', light = sky ? 0xffdf79 : 0x6bfffa
             g.fillStyle(sky ? 0x354572 : 0x170e38).fillEllipse(x,y-214,196,110)
@@ -570,7 +583,31 @@ export class ExpeditionRuntime {
         else if (f.phase === 'lost') this.effects.finish()
         else this.effects.clear()
         {
-            for(const enemy of this.game.enemyTeam.getChildren(true))if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
+            for(const enemy of this.game.enemyTeam.getChildren(true)){
+                const warning=enemy.control?.warning
+                if(!enemy.active||!enemy.visible||!warning)continue
+                drawStrike(g,warning)
+                if(!warning.dragonArt)continue
+                let entry=this.commonEffects.get(enemy)
+                if(!entry){
+                    entry={fx:new AdventureBossEffects(this.game,'dragons-lair'),sequence:0}
+                    this.commonEffects.set(enemy,entry)
+                }
+                if(!entry.warning)entry.sequence++
+                entry.warning=warning
+            }
+            for(const [unit,entry] of this.commonEffects){
+                const visible=unit.active && unit.visible && !unit.frozen && (f.phase==='battle'||f.phase==='explore')
+                const warning=visible?unit.control?.warning:undefined
+                // Only the authority knows the impact occurred. Guests render the replicated warning.
+                if(visible && entry.warning && !warning && entry.warning.remaining<=0 && this.economy.authority)
+                    entry.fx.resolve(entry.warning,entry.sequence)
+                entry.warning=warning
+                if(!visible || (!warning && !entry.fx.presenting)){
+                    entry.fx.destroy()
+                    this.commonEffects.delete(unit)
+                } else entry.fx.tick(delta,warning,entry.sequence)
+            }
             for(const u of this.game.playerTeam.getChildren())if(u.active&&(u.rooted||u.webbed))g.lineStyle(3,u.rooted?0xc8ea63:0xeabfff).strokeEllipse(u.x,u.y+12,45,16)
         }
         for (const p of this.party.people)
@@ -689,6 +726,8 @@ export class ExpeditionRuntime {
         EventBus.off("expedition-action", this.action)
         for (const c of this.channels.values()) c.cancel()
         this.art.destroy()
+        for(const entry of this.commonEffects.values())entry.fx.destroy()
+        this.commonEffects.clear()
         this.effects.destroy()
         this.markers.destroy()
     }

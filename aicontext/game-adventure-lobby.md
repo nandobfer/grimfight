@@ -1,5 +1,7 @@
 # Aventura · Lobby e seleção de herói
 
+As oito opções de expedição vêm de `dungeonChoices`, incluindo `dragons-lair`. Os 41 heróis do lobby também participam do recrutamento por afinidade. O estilo de ataque continua vindo do perfil da classe.
+
 A tela `AdventureHeroSelection` (React/MUI) organiza o lobby na ordem de leitura: continuar expedição, configurar a expedição, escolher o herói, grupo e convite, ação principal. Ela só desenha; as regras ficam em módulos puros testáveis em Node.
 
 ## Módulos

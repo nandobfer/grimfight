@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+`AdventureLobby.version` inclui a revisão de temas do Covil. O convidado lê a área anunciada pelo anfitrião, inclusive a direção e os centros das marcas. O anfitrião resolve os acertos e materializa o ouro do baú uma vez, inclusive quando os clientes interagem simultaneamente.
+
 Na A13, a versão do lobby separa clientes que conhecem as novas espécies e preparações. O anfitrião resolve o deslocamento e envia as posições, o escudo e o aviso do golpe. O convidado reproduz a área e o impacto sem aplicar força local. Metades `half:<sala>:<membro>:<serial>` referenciam um Slime do grupo original e usam o canal de atores extras.
 
 O protocolo de temas leva a escolha pela configuração da sala. A autoridade replica os avisos dos inimigos e teias e raízes por ator; o convidado aplica as restrições à predição local. A Nevasca do Criomante viaja pelo mesmo aviso por ator (com a mana e o quadro já replicados); cancelada no anfitrião, some no convidado no quadro seguinte. Cópias invocadas levam o aviso no estado do minion de `AdventureA10Events`, desenhado pelo convidado com o mesmo `drawStrike`. O aviso composto do chefe viaja na visão da expedição, inclusive na reposição integral.

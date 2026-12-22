@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "dragon-breath-0": {
+      "frame": {
+        "x": 83,
+        "y": 2,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-1": {
+      "frame": {
+        "x": 83,
+        "y": 218,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-2": {
+      "frame": {
+        "x": 83,
+        "y": 74,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-3": {
+      "frame": {
+        "x": 245,
+        "y": 2,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-4": {
+      "frame": {
+        "x": 164,
+        "y": 218,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-5": {
+      "frame": {
+        "x": 2,
+        "y": 146,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-6": {
+      "frame": {
+        "x": 83,
+        "y": 146,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-7": {
+      "frame": {
+        "x": 245,
+        "y": 74,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-8": {
+      "frame": {
+        "x": 164,
+        "y": 2,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-9": {
+      "frame": {
+        "x": 2,
+        "y": 218,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-10": {
+      "frame": {
+        "x": 245,
+        "y": 218,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-11": {
+      "frame": {
+        "x": 245,
+        "y": 146,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-12": {
+      "frame": {
+        "x": 164,
+        "y": 146,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-13": {
+      "frame": {
+        "x": 164,
+        "y": 74,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-14": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-15": {
+      "frame": {
+        "x": 2,
+        "y": 74,
+        "w": 79,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 79,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-16": {
+      "frame": {
+        "x": 160,
+        "y": 290,
+        "w": 77,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 13,
+        "w": 77,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-17": {
+      "frame": {
+        "x": 2,
+        "y": 290,
+        "w": 77,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 13,
+        "w": 77,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-18": {
+      "frame": {
+        "x": 81,
+        "y": 290,
+        "w": 77,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 13,
+        "w": 77,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-breath-19": {
+      "frame": {
+        "x": 239,
+        "y": 290,
+        "w": 76,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 13,
+        "w": 76,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dragon-breath-0",
+      "dragon-breath-1",
+      "dragon-breath-2",
+      "dragon-breath-3",
+      "dragon-breath-4",
+      "dragon-breath-5",
+      "dragon-breath-6",
+      "dragon-breath-7",
+      "dragon-breath-8",
+      "dragon-breath-9",
+      "dragon-breath-10",
+      "dragon-breath-11",
+      "dragon-breath-12",
+      "dragon-breath-13",
+      "dragon-breath-14",
+      "dragon-breath-15",
+      "dragon-breath-16",
+      "dragon-breath-17",
+      "dragon-breath-18",
+      "dragon-breath-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "dragon-breath",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 326,
+      "h": 362
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}

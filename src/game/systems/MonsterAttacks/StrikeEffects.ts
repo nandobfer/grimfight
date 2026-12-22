@@ -1,5 +1,5 @@
 import Phaser from "phaser"
-import { bossVisuals } from "../../fx/visual/EffectVisualRegistry"
+import { bossVisuals, dragonVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { shapeOf, type Strike } from "./StrikeGeometry"
 import { drawStrike } from "./StrikeWarning"
 
@@ -18,7 +18,7 @@ export class BossStrikeEffects {
     private readonly stencil: Phaser.GameObjects.Graphics
     private readonly mask: Phaser.Display.Masks.GeometryMask
     private readonly visual
-    private readonly frames
+    private frames
     private readonly flash
     private sequence = -1
     private elapsed = 0
@@ -28,7 +28,7 @@ export class BossStrikeEffects {
     private readonly floorSeal: boolean
 
     constructor(private scene: Phaser.Scene, theme: BossVisualTheme) {
-        this.floorSeal = theme === 'celestial-temple' || theme === 'abyssal-void'
+        this.floorSeal = theme === 'dragons-lair' || theme === 'celestial-temple' || theme === 'abyssal-void'
         this.visual = bossVisuals[theme]
         this.frames = this.visual.atlas(scene.textures)
         this.stencil = scene.add.graphics().setVisible(false)
@@ -37,12 +37,19 @@ export class BossStrikeEffects {
     }
 
     private compose(s: Strike) {
+        // All dragon tiles follow the seal's clip, including its rupture frame.
+        const dragon=this.visual===bossVisuals['dragons-lair']
+        const overlay=dragon && !s.lanes ? (s.dragonArt && Object.prototype.hasOwnProperty.call(dragonVisuals,s.dragonArt) ? dragonVisuals[s.dragonArt] :
+            this.impact ? (s.shape==='strip' ? dragonVisuals.breath : s.shape==='circles' ? dragonVisuals.blast : dragonVisuals.sweep) : undefined) : undefined
+        const art=overlay ?? this.visual
+        this.frames=art.atlas(this.scene.textures)
         const tile = (x:number,y:number,size:number) => {
-            const image = this.scene.add.image(x,y,this.visual.textureKey,this.visual.firstFrame)
+            const image = this.scene.add.image(x,y,art.textureKey,art.firstFrame)
             this.images.push(image)
             // The seal sits above the floor and below actors and health bars.
             image.setDepth(this.floorSeal ? -0.1 : 11602).setDisplaySize(size,size).setMask(this.mask)
             if (this.floorSeal) image.alpha = .7
+            if(overlay) image.setRotation(s.angle)
         }
         // Canvas clips only the current path. Keep every subpath until the final clip().
         drawStrike(this.stencil.clear().beginPath(), {...s, spikes:false, remaining:s.duration},this.scene.game.renderer.type === Phaser.CANVAS)
@@ -107,7 +114,7 @@ export class BossStrikeEffects {
         } else return this.clear()
         if (this.lastFrame === frame) return
         this.lastFrame = frame
-        for (const image of this.images) image.setFrame(names[frame])
+        for (const image of this.images) image.setFrame(this.frames.names[frame])
     }
 
     clear() {

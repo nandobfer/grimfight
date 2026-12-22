@@ -1,5 +1,9 @@
 # Arena Rig — autoria e integração
 
+### Covil do Dragão na Aventura
+
+`dragons-lair/adventure.ts` compõe a página adicional a partir da arte da Torre. `normals.ts` fornece o relevo. O exportador gera `dragons-lair-adventure.{png,json}`, `dragons-lair-normal.png` e `dragons-lair-adventure-normal.png`. Compare o SHA-256 da página da Torre e do JSON antes e depois. Só a Aventura solicita o complemento e as normais.
+
 Templo Celestial e Vazio Abissal mantêm as páginas originais da Torre. O exportador combina os materiais de cada página com o `adventure.ts` local e produz as normais das duas páginas para a Aventura. Preserve o alfa dos recortes e verifique também `pnpm previews:arenas --check`.
 
 As páginas complementares das masmorras são geradas por `scripts/build-arena-atlases.ts` a partir das fontes difusas de cada tema. Somente a Aventura carrega o complemento e as duas normais correspondentes. Consulte [Dungeon Rig](dungeon-rig.md).

@@ -1,3 +1,4 @@
+import { lairCommon } from '../../systems/MonsterAttacks/DragonStrike'
 import { BOSS_SPECIES, type BossSpecies } from "../../systems/MonsterAttacks/MonsterAttackPatterns"
 import { prepareCommonCast, TowerBossPattern, TowerMonsterAbility, type TowerCast } from "../../systems/MonsterAttacks/TowerMonsterAbility"
 import type { CommonAbilityName } from "../../systems/MonsterAttacks/TowerMonsterBalance"
@@ -24,7 +25,7 @@ export class DungeonAbility {
             const { pattern, theme } = BOSS_SPECIES[species.boss]
             this.pattern = new TowerBossPattern(owner, pattern)
             this.runner = new TowerMonsterAbility(owner, theme)
-        } else this.runner = new TowerMonsterAbility(owner)
+        } else this.runner = new TowerMonsterAbility(owner,lairCommon(species.common)?'dragons-lair':undefined)
     }
 
     canStart(): boolean {

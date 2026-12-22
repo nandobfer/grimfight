@@ -1,6 +1,7 @@
 export type Point = { x: number; y: number }
 
 export type Strike = {
+    dragonArt?: 'sweep' | 'blast' | 'thrust' | 'breath'
     landing?: Point
     preparation?: 'aegis' | 'gravity'
     aegis?: number

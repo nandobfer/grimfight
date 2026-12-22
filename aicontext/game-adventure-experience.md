@@ -1,5 +1,7 @@
 # Experiência na Aventura
 
+`AdventureA14Progression` compara rotas até o chefe, com desvio pela loja e exploração completa. Cada trajetória conserva o progresso individual do companheiro entre andares e verifica o consumo único da recompensa do chefe. A medição presume vitória nos encontros visitados.
+
 Com a [densidade da GRI-214](../docs/evidence/gri-214/README.md), `AdventureExperience.prepare` reparte o mesmo orçamento entre mais fontes. A formação afeta os atributos dos inimigos, preservando o crédito coletivo, o peso por CR, os guardas e a recompensa separada do chefe. Na retomada valem os encontros materializados.
 
 `AdventureExperience` mantém o progresso coletivo dos heróis (nível, saldo parcial e total) e um progresso próprio por serial de cada companheiro. Cada crédito consumido sobe o grupo e cada companheiro pela mesma curva, cada um pela própria barra (`gain`). `AdventureScene` registra os encontros gerados e `prepare` reparte o orçamento do andar com pesos por CR e arredondamento cumulativo. O rei tem uma fonte própria. Só a autoridade prepara as fontes. Consumir uma delas é definitivo naquela tentativa. A população e a ordem de geração determinam os créditos sem sorteios adicionais.

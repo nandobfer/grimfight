@@ -229,6 +229,7 @@ export class AdventureFloorSnapshot {
             } else if (u) resumeCombat(u, actor.actions, units)
         }
         for (const g of this.groups) for (const agent of g.agents) agent.resumeActions()
+        if(s.expedition.phase==='battle') this.flow.group.boss.replaySpecies()
         launch(s.shots, units)
     }
 }

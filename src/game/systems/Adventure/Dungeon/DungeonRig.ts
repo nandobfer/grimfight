@@ -20,12 +20,20 @@ export class DungeonRig {
     private hint: Phaser.GameObjects.Text
     private highlight: Phaser.GameObjects.Rectangle
     private profile?: object
+    private skull?: Phaser.GameObjects.Image
     constructor(
         private scene: Game,
         private map: DungeonLayout,
         private geo: DungeonGeometry,
     ) {
         this.atlas=scene.appearance.theme+"-adventure"
+        if(scene.appearance.theme==='dragons-lair') {
+            const {x,y}=map.room('chefe')
+            // Keep the entrance and stair clear, even with a north-facing gate.
+            const side=map.free(x,y-5)?1:-1
+            this.skull=scene.add.image((x+.5)*tile,(y+.5+side*4.38)*tile,'dragons-lair','dragonSkull')
+                .setDisplaySize(174,75).setDepth(-.85).setPipeline('Light2D')
+        }
         const doors = scene.textures.get(this.atlas),
             normal = normalSource(scene, this.atlas)
         if (normal && !doors.dataSource.length) doors.setDataSource(normal)
@@ -52,7 +60,7 @@ export class DungeonRig {
         const layers = [0, 1].map((i) => scene.textures.createCanvas(key + ":" + i, block, block)!)
         const normals = normalSource(scene, theme.id) ? layers.map(() => normalLayer(block)) : []
         const effects = []
-        const sanctuary=theme.id==='frozen-cathedral'||theme.id==='forgotten-forest'||theme.id==='infernal-throne'||theme.id==='necropolis'||theme.id==='celestial-temple'||theme.id==='abyssal-void'?theme:undefined
+        const sanctuary=theme.id!=='dark-dungeon'?theme:undefined
         const chamber=map.room('chefe')
         for (let j = 0; j < 8; j++)
             for (let i = 0; i < 8; i++) {
@@ -90,6 +98,12 @@ export class DungeonRig {
                 }
                 if (stone) {
                     draw(stone)
+                    if (theme.id==='dragons-lair' && crack) draw('claws',this.atlas)
+                    if (theme.id==='dragons-lair' && sides.includes(false) && (x+y)%3!==0 &&
+                        (Math.hypot(chamber.x-x,chamber.y-y)<6 || (map.treasure && Math.hypot(map.rooms[map.treasure.room].x-x,map.rooms[map.treasure.room].y-y)<6))) {
+                        draw('hoard',this.atlas)
+                        if((x+y)%2===0)effects.push({frame:'treasureGleam', phase:(map.art+x+y)&15,x:x*tile+20,y:y*tile,w:24,h:72})
+                    }
                     if (map.bridges.has(y*map.width+x)) {
                         ctx.fillStyle = theme.id==='abyssal-void'?'#36166b66':'#3a17155c'
                         ctx.fillRect(i*tile,j*tile,tile,tile)
@@ -158,7 +172,7 @@ export class DungeonRig {
                             }
                             if(mask===15 && sanctuary.column)draw(sanctuary.column)
                             else if(mask===4 && (x+y)%3===0 && sanctuary.garland)draw(sanctuary.garland)
-                            if(y===chamber.y-5 && x===chamber.x && sanctuary.crown)draw(sanctuary.crown)
+                            if(!this.skull && y===chamber.y-5 && x===chamber.x && sanctuary.crown)draw(sanctuary.crown)
                         }
                     }
                     else
@@ -302,6 +316,7 @@ export class DungeonRig {
         this.scene.game.canvas.style.cursor = ""
     }
     dispose() {
+        this.skull?.destroy()
         this.hint.destroy()
         this.highlight.destroy()
         this.sprites.forEach((s) => s.destroy())

@@ -272,11 +272,20 @@ export const bossVisuals = {
     'frozen-cathedral': new JsonAtlasEffectVisualDefinition('boss-glacial','fx-boss-glacial','seal'),
     'infernal-throne': new JsonAtlasEffectVisualDefinition('boss-infernal','fx-boss-infernal','seal'),
     'celestial-temple': new JsonAtlasEffectVisualDefinition('boss-solar','fx-boss-solar','seal'),
+    'dragons-lair': new JsonAtlasEffectVisualDefinition('boss-dragon','fx-boss-dragon','seal'),
     'abyssal-void': new JsonAtlasEffectVisualDefinition('boss-abyss','fx-boss-abyss','seal'),
     necropolis: new JsonAtlasEffectVisualDefinition('boss-funerary','fx-boss-funerary','seal'),
     'forgotten-forest': new JsonAtlasEffectVisualDefinition('boss-ancient','fx-boss-ancient','seal'),
 }
 for (const visual of Object.values(bossVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
+
+export const dragonVisuals = {
+    breath: new JsonAtlasEffectVisualDefinition('dragon-breath','fx-dragon-breath','flow'),
+    thrust: new JsonAtlasEffectVisualDefinition('dragon-thrust','fx-dragon-thrust','cut'),
+    sweep: new JsonAtlasEffectVisualDefinition('dragon-sweep','fx-dragon-sweep','arc'),
+    blast: new JsonAtlasEffectVisualDefinition('dragon-blast','fx-dragon-blast','burst'),
+}
+for(const visual of Object.values(dragonVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
 export const adventureLootVisuals = {
     pile: new JsonAtlasEffectVisualDefinition('adventure-gold-pile', 'fx-adventure-gold-pile', 'loot'),
     silver: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-silver', 'fx-adventure-loot-beam-silver', 'loot'),

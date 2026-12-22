@@ -1,7 +1,7 @@
 import type { Point } from "../AdventureTypes"
 import { AdventureHealthPotion as Potion, type Patient } from "./AdventureHealthPotion"
 import { AdventureLoot, type Source } from "./AdventureLoot"
-import { economy } from "./AdventureEconomyBalance"
+import { chestBonus, economy } from "./AdventureEconomyBalance"
 import { restore, transfer, supportedItems, type Carry, type Copy } from "./AdventureInventory"
 
 export type Action = {
@@ -161,7 +161,8 @@ export class AdventureEconomy {
         this.rewarded.add(id)
         const { gold, keys, potion } = this.loot.roll(source, id)
         const place = () => access.place(access.position, this.market.ground) ?? access.position
-        if(gold) this.put({ kind: "gold", amount: gold, source }, place())
+        const bonus = source === 'chest' ? chestBonus(this.loot.config.size, this.players.size) : 0
+        if(gold) this.put({ kind: "gold", amount: gold + bonus, source }, place())
         else this.serial++ // Preserve the old coin slot in the equipment/gloves sequence.
         if(!gold && !keys.length && !potion) return false
         for (const key of keys) this.put({ kind: "item", item: { id: this.next(), key } }, place())

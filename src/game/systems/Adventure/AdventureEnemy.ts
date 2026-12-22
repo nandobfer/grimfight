@@ -122,6 +122,7 @@ export class AdventureEnemy extends AdventureCombat {
         const warning = this.deferred
         this.deferred = undefined
         if (warning) this.blizzard?.resume(warning)
+        else if(this.ability.warning) this.ability.replay()
     }
     constructor(
         readonly actor: Creature,

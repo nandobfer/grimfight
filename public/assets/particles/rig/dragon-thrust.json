@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "dragon-thrust-0": {
+      "frame": {
+        "x": 2,
+        "y": 578,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-1": {
+      "frame": {
+        "x": 2,
+        "y": 806,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-2": {
+      "frame": {
+        "x": 2,
+        "y": 730,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-3": {
+      "frame": {
+        "x": 2,
+        "y": 920,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-4": {
+      "frame": {
+        "x": 2,
+        "y": 616,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-5": {
+      "frame": {
+        "x": 2,
+        "y": 654,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-6": {
+      "frame": {
+        "x": 2,
+        "y": 882,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-7": {
+      "frame": {
+        "x": 2,
+        "y": 692,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-8": {
+      "frame": {
+        "x": 2,
+        "y": 844,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-9": {
+      "frame": {
+        "x": 2,
+        "y": 768,
+        "w": 87,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 30,
+        "w": 87,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-10": {
+      "frame": {
+        "x": 2,
+        "y": 536,
+        "w": 87,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 28,
+        "w": 87,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-11": {
+      "frame": {
+        "x": 2,
+        "y": 490,
+        "w": 87,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 26,
+        "w": 87,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-12": {
+      "frame": {
+        "x": 2,
+        "y": 440,
+        "w": 87,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 24,
+        "w": 87,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-13": {
+      "frame": {
+        "x": 2,
+        "y": 386,
+        "w": 87,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 22,
+        "w": 87,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-14": {
+      "frame": {
+        "x": 2,
+        "y": 270,
+        "w": 87,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 20,
+        "w": 87,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-15": {
+      "frame": {
+        "x": 2,
+        "y": 208,
+        "w": 87,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 18,
+        "w": 87,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-16": {
+      "frame": {
+        "x": 2,
+        "y": 142,
+        "w": 86,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 16,
+        "w": 86,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-17": {
+      "frame": {
+        "x": 2,
+        "y": 74,
+        "w": 86,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 15,
+        "w": 86,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-18": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 86,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 13,
+        "w": 86,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-thrust-19": {
+      "frame": {
+        "x": 2,
+        "y": 328,
+        "w": 84,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 20,
+        "w": 84,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dragon-thrust-0",
+      "dragon-thrust-1",
+      "dragon-thrust-2",
+      "dragon-thrust-3",
+      "dragon-thrust-4",
+      "dragon-thrust-5",
+      "dragon-thrust-6",
+      "dragon-thrust-7",
+      "dragon-thrust-8",
+      "dragon-thrust-9",
+      "dragon-thrust-10",
+      "dragon-thrust-11",
+      "dragon-thrust-12",
+      "dragon-thrust-13",
+      "dragon-thrust-14",
+      "dragon-thrust-15",
+      "dragon-thrust-16",
+      "dragon-thrust-17",
+      "dragon-thrust-18",
+      "dragon-thrust-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "dragon-thrust",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 91,
+      "h": 958
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}

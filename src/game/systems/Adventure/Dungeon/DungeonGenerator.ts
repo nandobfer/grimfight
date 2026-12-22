@@ -1,3 +1,4 @@
+import { galleryOffset, rock } from './DragonsLairLayout'
 import { dungeons } from "./DungeonThemeRegistry"
 import { RNG } from "../../../tools/RNG"
 import { hasDetour } from "./DungeonValidation"
@@ -152,6 +153,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
     }
     if (boss < 0) return
     const recruit = neighbors[boss][0]
+    const lair = c.theme === 'dragons-lair'
     if (!hasDetour(neighbors, entrance, recruit)) return
     for (let id = 0; id < neighbors.length; id++) {
         const col = id % cols,
@@ -160,7 +162,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             y = Math.floor(((row + 0.5) * height) / rows)
         const sky = c.theme === 'celestial-temple', abyss = c.theme === 'abyssal-void'
         const palace = c.theme === "infernal-throne", crypt = c.theme === "necropolis"
-        const side = () => id === boss || palace || (sky && id%3 !== 0) ? 4 : sky ? 3 : crypt || abyss ? 3 + shape.int(2) : 2 + shape.int(3)
+        const side = () => id === boss || palace || (sky && id%3 !== 0) || (lair && neighbors[id].length===1) ? 4 : sky ? 3 : crypt || abyss || lair ? 3 + shape.int(2) : 2 + shape.int(3)
         const nave = c.theme === "frozen-cathedral" && id !== boss
         const l = nave ? 4 : side(),
             r = nave ? 4 : side(),
@@ -176,7 +178,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
                     const dx = Math.abs(i),
                         dy = Math.abs(j)
                     if (dx < 2 || dy < 2) continue
-                    const blocked = sky ? (id === boss ? dx === 3 && dy === 3 :
+                    const blocked = lair ? rock(i,j,id,id===boss) : sky ? (id === boss ? dx === 3 && dy === 3 :
                         id % 2 ? dx === 3 && dy === 2 : dy === 3 && dx === 2) :
                         abyss ? dx + dy >= (id === boss ? 7 : cuts[Number(i>0)+2*Number(j>0)]) : palace ? dx === 3 && dy === 3 :
                         crypt ? (id === boss ? dx + dy >= 7 :
@@ -209,7 +211,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             end = horizontal ? v.x : v.y
         const link: Link = { a, b, path: [{ x: u.x, y: u.y }, p(start, line), p(end, line), { x: v.x, y: v.y }] }
         map.links.push(link)
-        if (c.theme === "forgotten-forest") link.path = []
+        if (lair || c.theme === "forgotten-forest") link.path = []
         for (let i = start; i <= end; i++) {
             const trail = c.theme === "forgotten-forest" && !gate && Math.abs(i - mid) > 1
             const bend = trail ? Math.round(Math.sin(((i - start) * Math.PI * 2) / (end - start))) : 0
@@ -217,7 +219,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             // pixel-perfect alignment of a 64px Arcade body, even with an open door.
             const bridge = !gate && ((c.theme === "infernal-throne" && Math.abs(i-mid)<=2) ||
                 (c.theme === 'abyssal-void' && Math.abs(i-mid)<=1+(a+b)%2))
-            const narrow = c.theme === "necropolis" && !gate && Math.abs(i-mid)<=1
+            const narrow = (lair || c.theme === "necropolis") && !gate && Math.abs(i-mid)<=1
             const span = bridge || narrow || (trail && bend === 0) ? 2 : 3
             if (bridge) {
                 for (const offset of [-2,-1,0,1]) {
@@ -231,8 +233,8 @@ function candidate(c: Config, seed: number, fallback: boolean) {
                     else map.bridges.add(index)
                 }
             }
-            const shift = Math.min(0, bend)
-            if (c.theme === "forgotten-forest") link.path.push(p(i, line + shift))
+            const shift = lair && !gate ? galleryOffset(i,mid,a) : Math.min(0, bend)
+            if (lair || c.theme === "forgotten-forest") link.path.push(p(i, line + shift))
             const { x, y } = p(i, line - 1 + shift)
             map.carve(x, y, horizontal ? 1 : span, horizontal ? span : 1)
         }

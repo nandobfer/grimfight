@@ -27,6 +27,7 @@ void Game
 afterEach(() => vi.restoreAllMocks())
 
 it.each([
+    ['kobold_raider','strip'], ['drake','strip'], ['kobold_bomber','circles'],
     ['celestial_sentinel','cone'], ['solar_construct','strip'],
     ['void_watcher','circles'], ['abyssal_crawler','strip'],
 ] as const)('%s usa mana e acerta somente no impacto anunciado', (name,shape) => {

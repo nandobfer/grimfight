@@ -25,8 +25,8 @@ import type { EncounterReplay } from "../../src/game/systems/Arena/ArenaDebugSes
 void Game
 afterEach(() => vi.restoreAllMocks())
 
-const added = ["celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher"]
-const addedBosses = ["seraph", "devourer"]
+const added = ['kobold_raider','drake','kobold_bomber', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher"]
+const addedBosses = ['elder_dragon', "seraph", "devourer"]
 const commons = ["ice_elemental", "forest_wolf", "forest_spider", "infernal_brute", "wraith", ...added]
 const bosses = ["skeleton_king", "glacial_guardian", "ancient_ent", "archdemon", "lich", ...addedBosses]
 const names = (definitions: readonly { name: string }[]) => definitions.map((d) => d.name)
@@ -49,6 +49,8 @@ describe("Tower encounter catalogs", () => {
 
     it("replays catalog 2 without the four new species", () => {
         const previous = MonsterRegistry.encounterCatalog(2)
+        const fourth = MonsterRegistry.encounterCatalog(4)
+        expect(names(fourth.boss)).toEqual(names(MonsterRegistry.bossDefinitions()).filter(n=>!['kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].includes(n)))
         const third = MonsterRegistry.encounterCatalog(3)
         expect(names(third.normal)).toEqual(names(MonsterRegistry.encounterDefinitions()).filter(n => !added.includes(n)))
         expect(names(third.boss)).toEqual(names(MonsterRegistry.bossDefinitions()).filter(n => ![...added,...addedBosses].includes(n)))

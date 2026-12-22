@@ -20,14 +20,14 @@ export const monsterNames = [
     "skeleton_drainer",
     "skeleton_pyromancer",
     "skeleton_cryomancer",
-    "infernal_brute", "wraith", "archdemon", "lich", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer",
+    "infernal_brute", "wraith", "archdemon", "lich", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon',
 ] as const
 export type MonsterName = (typeof monsterNames)[number]
 
-/** Species that only exist inside the Adventure dungeons. */
-export const adventureOnly: ReadonlySet<string> = new Set(["ice_elemental", "glacial_guardian", "forest_wolf", "forest_spider", "ancient_ent", "skeleton_king", "infernal_brute", "wraith", "archdemon", "lich", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer"])
+/** Themed additions excluded from the legacy draw. Tower catalog versions add them separately. */
+export const adventureOnly: ReadonlySet<string> = new Set(["ice_elemental", "glacial_guardian", "forest_wolf", "forest_spider", "ancient_ent", "skeleton_king", "infernal_brute", "wraith", "archdemon", "lich", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'])
 
-/** Every monster of the Infinite Tower, in registration order. */
+/** Original Tower species shared by all procedural boss pools. */
 export const towerMonsters: readonly string[] = monsterNames.filter((name) => !adventureOnly.has(name))
 
 /** The weighted skeletons a Skeleton Necromancer raises (repeats are weights). */

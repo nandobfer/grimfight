@@ -1,5 +1,9 @@
 # Dungeon Rig · Masmorras da Aventura
 
+### Covil do Dragão
+
+`DragonsLairLayout` recorta os cantos e desloca a passagem antes da porta. Preserve a sobreposição de duas células na curva. O teste `widePaths` percorre interseções de quatro ladrilhos livres até o centro de cada sala. O desenho usa a malha final para posicionar garras, ouro e reflexos. O crânio ocupa uma única imagem no perímetro da câmara. Confira a reserva na seed `186`, tamanho Pequena.
+
 No Templo Celestial, as colunas usam a máscara de pilar isolado. As galerias abrem vistas para as nuvens. No Vazio Abissal, `channels` marca as bordas recortadas e os vãos das pontes. O material dessas células depende do tema: estrelas e corrente violeta no Vazio, lava no Trono. A animação nunca abre uma passagem na grade.
 
 `DungeonThemeRegistry` limita a seleção às arenas jogáveis. A Catedral possui galerias alinhadas, pilares e uma nave central livre. A Floresta alterna trechos estreitos e clareiras com contornos recortados. O inspetor desenha as células escavadas. Ao alterar uma câmara, preserve o espaço da formação nas duas orientações de entrada e a passagem até a escada.

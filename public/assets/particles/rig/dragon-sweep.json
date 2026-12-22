@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "dragon-sweep-0": {
+      "frame": {
+        "x": 158,
+        "y": 136,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-1": {
+      "frame": {
+        "x": 54,
+        "y": 136,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-2": {
+      "frame": {
+        "x": 2,
+        "y": 136,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-3": {
+      "frame": {
+        "x": 331,
+        "y": 74,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-4": {
+      "frame": {
+        "x": 227,
+        "y": 74,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-5": {
+      "frame": {
+        "x": 106,
+        "y": 136,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-6": {
+      "frame": {
+        "x": 262,
+        "y": 136,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-7": {
+      "frame": {
+        "x": 210,
+        "y": 136,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-8": {
+      "frame": {
+        "x": 279,
+        "y": 74,
+        "w": 50,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 18,
+        "w": 50,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-9": {
+      "frame": {
+        "x": 173,
+        "y": 74,
+        "w": 52,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 18,
+        "w": 52,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-10": {
+      "frame": {
+        "x": 118,
+        "y": 74,
+        "w": 53,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 18,
+        "w": 53,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-11": {
+      "frame": {
+        "x": 61,
+        "y": 74,
+        "w": 55,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 18,
+        "w": 55,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-12": {
+      "frame": {
+        "x": 2,
+        "y": 74,
+        "w": 57,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 18,
+        "w": 57,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-13": {
+      "frame": {
+        "x": 333,
+        "y": 2,
+        "w": 58,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 18,
+        "w": 58,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-14": {
+      "frame": {
+        "x": 271,
+        "y": 2,
+        "w": 60,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 18,
+        "w": 60,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-15": {
+      "frame": {
+        "x": 208,
+        "y": 2,
+        "w": 61,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 18,
+        "w": 61,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-16": {
+      "frame": {
+        "x": 142,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-17": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 66,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 15,
+        "w": 66,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-18": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "dragon-sweep-19": {
+      "frame": {
+        "x": 314,
+        "y": 136,
+        "w": 57,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 19,
+        "w": 57,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "dragon-sweep-0",
+      "dragon-sweep-1",
+      "dragon-sweep-2",
+      "dragon-sweep-3",
+      "dragon-sweep-4",
+      "dragon-sweep-5",
+      "dragon-sweep-6",
+      "dragon-sweep-7",
+      "dragon-sweep-8",
+      "dragon-sweep-9",
+      "dragon-sweep-10",
+      "dragon-sweep-11",
+      "dragon-sweep-12",
+      "dragon-sweep-13",
+      "dragon-sweep-14",
+      "dragon-sweep-15",
+      "dragon-sweep-16",
+      "dragon-sweep-17",
+      "dragon-sweep-18",
+      "dragon-sweep-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "dragon-sweep",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 393,
+      "h": 198
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}
