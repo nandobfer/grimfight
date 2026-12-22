@@ -23,6 +23,7 @@ async function setup({names, floor, size, seed, before, humans}) {
     const {AdventureRoster} = await import('/src/game/systems/Adventure/Expedition/AdventurePersistence.ts')
     const {gain, entryProgress} = await import('/src/game/systems/Adventure/Expedition/AdventureExperience.ts')
     const {progression} = await import('/src/game/systems/Adventure/Expedition/AdventureBalance.ts')
+    const {heroRange}=await import('/src/game/systems/Adventure/Lobby/AdventureHeroCatalog.ts')
     if(before && s.settings.theme==='dragons-lair'){
         const {economy}=await import('/src/game/systems/Adventure/Economy/AdventureEconomyBalance.ts')
         economy.smallChestExtra.fill(0)
@@ -69,9 +70,13 @@ async function setup({names, floor, size, seed, before, humans}) {
                 const enemy=s.enemyTeam.getChildren(true).filter(t=>t.active && t.visible && u.control.local(t)).sort((a,b)=>gap(a)-gap(b))[0]
                 const target=enemy || trail[0]
                 const move=target && gap(target)>(enemy?u.calculateAttackRange()*.8:24)
-                const cmd={encounterId:'matrix',playerId:p.encounter.playerId,sequence:++sequence,aimX:0,aimY:0,
+                const distance=enemy && gap(enemy)
+                const cmd={encounterId:'matrix',playerId:p.encounter.playerId,sequence:++sequence,aimSource:'mouse',
+                    aimX:distance?(enemy.x-u.x)/distance:0,aimY:distance?(enemy.y-u.y)/distance:0,
                     moveX:move?(target.x-u.x)/gap(target):0,moveY:move?(target.y-u.y)/gap(target):0}
                 session.onPacket(cmd.playerId,{kind:'input',data:[cmd,960,540,p.epoch]},true)
+                if(distance && p.encounter.command===cmd && Math.abs(Math.hypot(cmd.aimX,cmd.aimY)-1)>1e-6)
+                    throw Error(`Invalid aim: ${u.name}`)
             }
             s.events.on('preupdate',steer)
             s.events.once('shutdown',()=>s.events.off('preupdate',steer))
@@ -97,6 +102,20 @@ async function setup({names, floor, size, seed, before, humans}) {
         }
     }
     const start=s.combatClock.nowMs
+    const ranged=new Map(s.party.slice(1).filter(p=>heroRange(p.unit.baseAttackRange)!=='melee').map(p=>[p.unit,0]))
+    // Observe actual HP loss, including lethal hits (which skip dealt-damage).
+    if(ranged.size)for(const enemy of s.enemyTeam.getChildren()){
+        const original=enemy.takeDamage
+        enemy.takeDamage=function(damage,attacker,...args){
+            const eligible=ranged.has(attacker) && attacker.active && s.encounter.phase==='playing' &&
+                s.state==='fighting' && attacker.control.local(this)
+            const hp=this.health
+            const result=original.call(this,damage,attacker,...args)
+            if(eligible && this.health<hp)ranged.set(attacker,ranged.get(attacker)+hp-Math.max(0,this.health))
+            return result
+        }
+        s.events.once('shutdown',()=>{enemy.takeDamage=original})
+    }
     window.row={theme:s.settings.theme,seed,size,floor,humans,npcs:names.length-humans,party:names.join('+'),level:xp.level,boss:s.expedition.ruler.name,
         travelDamage:0,bossDamage:0,falls:0,travelMs:0,bossMs:0}
     s.events.on('adventure-impact',(unit,type,damage)=>{
@@ -105,7 +124,8 @@ async function setup({names, floor, size, seed, before, humans}) {
     for(const u of units)u.on('died',()=>row.falls++)
     window.finish=outcome=>{
         if(s.party.slice(1).some(p=>!p.ack))throw Error('Remote input not processed')
-        return {...row,outcome,survivors:units.filter(u=>u.active).length,xp:s.formation.experience.progress.total-xp.total}
+        const rangedGuestHP=Array.from(ranged,([u,damage])=>`${u.name}:${damage.toFixed(2)}`).join('|')
+        return {...row,outcome,survivors:units.filter(u=>u.active).length,xp:s.formation.experience.progress.total-xp.total,rangedGuestHP}
     }
     window.pump=async(done,limit)=>{
         for(let i=0;i<limit && !done();i++){
@@ -160,6 +180,12 @@ for(const [label,seed,size,floor,count] of cases){
                 return finish(s.expedition.phase==='lost'?'lost':journey.result.phase)
             },{arrived,available})
             console.log('MEASURE',JSON.stringify({before,style,...result}))
+            // Jadis is the first guest in every ranged group. Keep zero damage in the
+            // measurements for other guests (a support can shield or freeze without a hit).
+            if(style==='ranged' && humans>1){
+                const damage=Object.fromEntries(result.rangedGuestHP.split('|').map(hit=>hit.split(':')))
+                assert.ok(Number(damage.jadis)>0,`No confirmed ranged guest damage: ${result.rangedGuestHP}`)
+            }
             assert.ok(result.travelMs>0 && Number.isFinite(result.travelDamage+result.bossDamage))
             assert.ok(['won','lost','fallen','ally-fallen'].includes(result.outcome))
             assert.equal(result.bossMs>0,available)
