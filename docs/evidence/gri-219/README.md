@@ -20,7 +20,8 @@ As capturas de menu e Torre são da tela do sistema, reduzidas para 1600 pixels 
 - `Window.package`: 1280×800, 1920×1080, 2560×1440 e 3840×2160, com teclas reais do sistema.
 - `Coop.package`: sala criada no aplicativo e no Chromium, com Soketi e WebRTC reais na mesma máquina.
 - Gravação da Aventura (22 KB, 200 repetições): mediana de 0,3 ms, máximo de 3,1 ms.
-- Dois empacotamentos do mesmo `dist/` produziram os mesmos SHA-256.
+- Dois ciclos completos do mesmo commit, em clones separados e com `SOURCE_DATE_EPOCH` na data dele, produziram pacotes de Windows e Linux com os mesmos SHA-256. O segundo incluiu instalação e reconstrução do `dist/`.
+- Migração interrompida depois de um arquivo e retomada na abertura seguinte; save ilegível com o `.bak` no lugar e o original preservado.
 
 ## Não verificado
 
