@@ -371,7 +371,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
             control instanceof AdventureCompanion
-                ? { state: control.state, leader: control.leader && ids.get(control.leader), crossing: control.crossing }
+                ? { state: control.state, leader: control.leader && ids.get(control.leader), crossing: control.crossing && { ...control.crossing, end: { ...control.crossing.end } } }
                 : undefined,
         storms: [...(Blizzard.storms.get(u) ?? [])].map((b) => ({
             x: b.x,

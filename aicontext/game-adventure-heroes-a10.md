@@ -12,7 +12,7 @@
 | Melisandre | Fireball e Fire Empowerment | Fortalecer aliados locais em combate | Incendiary, Cleric | Nashor |
 | Dranho | Arcane Communion contínua | Canalizar parado, usando AP dos aliados permanentes locais | Arcanist, Cleric | Archangelstaff |
 | Silvia | Corpo a corpo e Correntes da Matriarca | Interceptar quem ameaça um aliado ou puxar o inimigo distante | Arcanist, Colossi, Sorcerer | Warmog |
-| Saulo | Nuvens e Toxic Overdrive | Cruzar o alvo ou fugir do perseguidor | Colossi, Poisoner, Cleric | Morello |
+| Saulo | Nuvens e Toxic Overdrive | Cruzar o alvo e voltar | Colossi, Poisoner, Cleric | Morello |
 | Antonio | Golpes implantam ovos; a eclosão cura e libera formigas | Perseguir o hospedeiro | Poisoner, Feral | Infinityedge |
 | Rodolfo | Water Orb e Fate Sorcery | Atacar à distância com o resultado sorteado | Sorcerer, Destiny | Jeweledgauntlet |
 | Sorita | Adaga e Loaded Dice | Atacar de perto e premiar mortes locais | Assassin, Destiny | Deathblade |
