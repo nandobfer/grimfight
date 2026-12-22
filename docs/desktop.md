@@ -74,6 +74,8 @@ No Linux, algumas distribuições bloqueiam o isolamento do Chromium para progra
 sudo chown root:root chrome-sandbox && sudo chmod 4755 chrome-sandbox
 ```
 
+Nesse caso, extraia o jogo num caminho sem espaços: o Chromium não encontra o `chrome-sandbox` se houver algum.
+
 Não use `--no-sandbox`: a atualização baixa conteúdo da internet e conta com esse isolamento.
 
 ## Testes

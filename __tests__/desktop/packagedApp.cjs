@@ -7,7 +7,7 @@ const { chromium } = require("playwright-core")
 
 const platform = process.platform === "win32" ? "win32" : "linux"
 /** Unpacked package folder. */
-const packaged = process.env.DESKTOP_APP ?? join(__dirname, `../../desktop/build/Grim Fight-${platform}-x64`)
+const packaged = process.env.DESKTOP_APP ?? join(__dirname, `../../desktop/build/grimfight-${platform}-x64`)
 const newProfile = () => mkdtempSync(join(tmpdir(), "grimfight-"))
 
 async function open(data, { folder = packaged, offline = true, args = [] } = {}) {

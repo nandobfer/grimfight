@@ -2,7 +2,7 @@ import { flipFuses, FuseV1Options, FuseVersion } from "@electron/fuses"
 import { packager } from "@electron/packager"
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { cpSync, createReadStream, createWriteStream, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { cpSync, createReadStream, createWriteStream, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { pipeline } from "node:stream/promises"
 import { parseArgs } from "node:util"
@@ -78,7 +78,7 @@ const sums: string[] = []
 for (const platform of values.platform) {
     if (platform !== "win32" && platform !== "linux") throw Error(`Unsupported platform ${platform}`)
     const windows = platform === "win32"
-    const [folder] = await packager({
+    const [packaged] = await packager({
         dir: app,
         out: build,
         overwrite: true,
@@ -95,6 +95,10 @@ for (const platform of values.platform) {
         extraResource: ["game", "channel.json", "icon.png"].map((name) => join(resources, name)),
         ...(windows && { icon: join(build, "icon.ico"), win32metadata: { CompanyName: "Fernando Burgos", FileDescription: "Grim Fight" } }),
     })
+    // Chromium splits the Linux sandbox helper's path on spaces: the folder can't have the product name.
+    const folder = join(build, `grimfight-${platform}-x64`)
+    rmSync(folder, { recursive: true, force: true })
+    renameSync(packaged, folder)
     const executable = join(folder, windows ? "grimfight.exe" : "grimfight")
     await flipFuses(executable, {
         version: FuseVersion.V1,

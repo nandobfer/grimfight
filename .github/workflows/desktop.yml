@@ -113,9 +113,8 @@ jobs:
           (cd desktop/out && sha256sum -c SHA256SUMS)
           mkdir -p desktop/build
           tar -xzf desktop/out/*linux-x64.tar.gz -C desktop/build
-          # O Ubuntu restringe o isolamento sem privilégios do Chromium. O teste mantém o isolamento ligado.
-          sudo chown root:root "desktop/build/Grim Fight-linux-x64/chrome-sandbox"
-          sudo chmod 4755 "desktop/build/Grim Fight-linux-x64/chrome-sandbox"
+          sudo chown root:root desktop/build/grimfight-linux-x64/chrome-sandbox
+          sudo chmod 4755 desktop/build/grimfight-linux-x64/chrome-sandbox
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb openbox xdotool
       - name: Extrair no Windows
@@ -125,6 +124,10 @@ jobs:
       - name: Testar no Linux
         if: runner.os == 'Linux'
         run: |
+          # O Ubuntu restringe o isolamento sem privilégios do Chromium: aqui o jogo abre pelo chrome-sandbox.
+          xvfb-run -a node --test --test-name-pattern="second launch" __tests__/desktop/App.package.test.cjs
+          # Os demais testes copiam o pacote, e a cópia perde o setuid. O isolamento continua ligado.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           xvfb-run -a -s "-screen 0 1280x800x24" bash -c 'openbox & sleep 1
             node --test --test-concurrency=1 __tests__/desktop/App.package.test.cjs __tests__/desktop/Window.package.test.cjs'
       - name: Testar no Windows

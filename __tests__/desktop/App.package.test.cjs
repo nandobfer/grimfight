@@ -44,6 +44,27 @@ async function quit(game) {
     assert.equal(await game.exit, 0)
 }
 
+/** Waits for the Tower and, if it never gets there, says where it stopped. */
+async function towerReaches(page, condition) {
+    try {
+        await page.waitForFunction(condition, null, LONG)
+    } catch (error) {
+        const seen = await page.evaluate(() => ({
+            state: scene.state,
+            canPrepare: scene.canPrepare(),
+            motion: Boolean(scene.preparation.motion),
+            floor: scene.floor,
+            lives: scene.playerLives,
+            fps: scene.game.loop.actualFps,
+            visibility: document.visibilityState,
+            battle: scene.battleTimer?.snapshot(),
+            alive: [scene.playerTeam, scene.enemyTeam].map((team) => team?.getChildren().filter((unit) => unit.active && unit.health > 0).map((unit) => [unit.name, Math.round(unit.health), Math.round(unit.x), Math.round(unit.y)])),
+        }))
+        error.message += " " + JSON.stringify(seen)
+        throw error
+    }
+}
+
 test("Tower without network: a cleared floor and the settings survive closing the app", async (t) => {
     const { data, start } = session(t)
     let game = await start()
@@ -79,9 +100,9 @@ test("Tower without network: a cleared floor and the settings survive closing th
         await press("buy")
         await page.waitForFunction((n) => scene.playerTeam.store.items.filter((i) => i.sold).length > n && !scene.preparation.motion, before, { timeout: 5000 }).catch(() => {})
         await press("fight")
-        await page.waitForFunction(() => scene.state === "fighting", null, LONG)
+        await towerReaches(page, () => scene.state === "fighting")
         if (!attempt) await shot(page, "torre")
-        await page.waitForFunction(() => scene.canPrepare() && !scene.preparation.motion, null, LONG)
+        await towerReaches(page, () => scene.canPrepare() && !scene.preparation.motion)
     }
     const cleared = await tower()
     assert.ok(cleared.floor > first.floor, JSON.stringify({ first, cleared }))
