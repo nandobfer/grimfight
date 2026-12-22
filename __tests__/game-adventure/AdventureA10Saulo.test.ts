@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { crossing, crossingOngoing } from "../../src/game/systems/Adventure/Heroes/AdventureSpecialActions"
+import { arrival, crossing, crossingOngoing } from "../../src/game/systems/Adventure/Heroes/AdventureSpecialActions"
 
 const stride = 10
 const open = () => true
@@ -44,6 +44,12 @@ it("com a parede logo atrás da vítima, passa alguns pixels além dela e nunca 
     const sliver = crossing(u, t, stride, corridor(t.x + stride / 4))!
     expect(sliver.end.x).toBeGreaterThan(t.x)
     expect(sliver.end.x).toBeLessThanOrEqual(t.x + stride / 4)
+    // Less room than the shortest step: still the farthest free point past the victim, and arriving there means going past it.
+    const tight = crossing(u, t, stride, corridor(t.x + stride / 16))!
+    expect(tight.end.x).toBeGreaterThan(t.x)
+    expect(tight.end.x).toBeLessThanOrEqual(t.x + stride / 16)
+    expect(tight.end.x - arrival(tight, stride)).toBeGreaterThan(t.x)
+    expect(crossingOngoing({ x: t.x, y: 0 }, tight, stride, corridor(t.x + stride / 16), { x: t.x - 1, y: 0 })).toBe(true)
     // No room at all past the victim: no crossing, rather than a retreat on Saulo's side.
     expect(crossing(u, t, stride, corridor(t.x))).toBeUndefined()
     expect(crossing({ x: t.x - stride, y: 0 }, t, stride, corridor(t.x))).toBeUndefined()

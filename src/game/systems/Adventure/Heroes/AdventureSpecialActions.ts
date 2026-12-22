@@ -1,12 +1,21 @@
 import { hasSauloReachedMovementPoint } from '../../../creature/classes/SauloPoisonGas'
 import type { Point } from '../AdventureTypes'
 
-/** `fleeing` stays in the saved shape for older saves; new crossings are always `false`. */
-export type Crossing = { end: Point; fleeing: boolean }
+/**
+ * `fleeing` stays in the saved shape for older saves; new crossings are always `false`.
+ * `past` is how far beyond the victim the endpoint lies, `passed` whether Saulo has already gone by it;
+ * both are absent in older saves.
+ */
+export type Crossing = { end: Point; fleeing: boolean; past?: number; passed?: boolean }
+
+/** Arrival tolerance: never so loose that Saulo stops short of a victim with little room behind it. */
+export function arrival(current: Crossing, stride: number): number {
+    return Math.min(stride / 8, (current.past ?? stride) / 2)
+}
 
 /** A crossing is still under way until Saulo reaches or passes its endpoint, and while the endpoint stays allowed. */
 export function crossingOngoing(from: Point, current: Crossing | undefined, stride: number, clear: (p: Point) => boolean, previous?: Point): current is Crossing {
-    return !!current && !current.fleeing && !hasSauloReachedMovementPoint(from, current.end, stride / 8, previous) && clear(current.end)
+    return !!current && !current.fleeing && !hasSauloReachedMovementPoint(from, current.end, arrival(current, stride), previous) && clear(current.end)
 }
 
 /** Closest distance from `p` to the segment `a`→`b`. */
@@ -36,9 +45,27 @@ export function crossing(from: Point, target: Point, stride: number, clear: (p: 
     const back = previous && Math.hypot(previous.x - from.x, previous.y - from.y) > 1e-6 ? previous : undefined
     const angle = Math.hypot(target.x - from.x, target.y - from.y) > 1e-6 ? Math.atan2(target.y - from.y, target.x - from.x)
         : back ? Math.atan2(back.y - from.y, back.x - from.x) : 0
-    const candidates = [...throughReaches.map((k) => [0, stride * k]), [Math.PI / 2, stride], [-Math.PI / 2, stride]]
-    for (const [offset, reach] of candidates) {
-        const end = { x: target.x + Math.cos(angle + offset) * reach, y: target.y + Math.sin(angle + offset) * reach }
-        if (Math.hypot(end.x - from.x, end.y - from.y) > stride / 8 && clear(end)) return { end, fleeing: false }
+    const at = (offset: number, reach: number) => ({ x: target.x + Math.cos(angle + offset) * reach, y: target.y + Math.sin(angle + offset) * reach })
+    const accept = (offset: number, reach: number): Crossing | undefined => {
+        const end = at(offset, reach)
+        const plan: Crossing = { end, fleeing: false, past: reach }
+        if (Math.hypot(end.x - from.x, end.y - from.y) > arrival(plan, stride) && clear(end)) return plan
+    }
+    for (const k of throughReaches) {
+        const plan = accept(0, stride * k)
+        if (plan) return plan
+    }
+    // The wall is closer than the shortest step: the farthest free point straight past the victim, however short.
+    let free = 0, blocked = stride * throughReaches[throughReaches.length - 1]
+    while (blocked - free > stride / 256) {
+        const mid = (free + blocked) / 2
+        if (clear(at(0, mid))) free = mid
+        else blocked = mid
+    }
+    const sliver = free > 0 ? accept(0, free) : undefined
+    if (sliver) return sliver
+    for (const offset of [Math.PI / 2, -Math.PI / 2]) {
+        const plan = accept(offset, stride)
+        if (plan) return plan
     }
 }
