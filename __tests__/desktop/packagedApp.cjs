@@ -41,10 +41,11 @@ async function open(data, { folder = packaged, offline = true, args = [] } = {})
         app.stderr.on("data", read)
         void exit.then((code) => reject(Error(closed(code))))
     })
-    // An app that closes right away may drop the debugging port during the connection.
+    // An app that closes right away may drop the debugging port shortly before the exit is reported.
     const browser = await Promise.race([
         chromium.connectOverCDP(endpoint).catch(async (error) => {
-            throw Error(app.exitCode === null ? error.message : closed(app.exitCode))
+            const code = await Promise.race([exit, new Promise((resolve) => setTimeout(resolve, 5000))])
+            throw Error(code === undefined ? error.message : closed(code))
         }),
         exit.then((code) => Promise.reject(Error(closed(code)))),
     ])

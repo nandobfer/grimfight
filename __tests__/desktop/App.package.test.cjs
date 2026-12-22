@@ -19,9 +19,11 @@ const shot = async (page, name) => shots && (await page.screenshot({ path: join(
 function session(t) {
     const data = newProfile()
     const running = new Set()
+    const missing = new Set()
     t.after(async () => {
         for (const game of running) await game.kill()
         rmSync(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+        assert.deepEqual([...missing], [], "the game asked for files that are not in the package")
     })
     return {
         data,
@@ -29,6 +31,7 @@ function session(t) {
             const game = await open(data, options)
             running.add(game)
             void game.exit.then(() => running.delete(game))
+            game.page.on("response", (response) => response.status() === 404 && missing.add(response.url()))
             game.page.on("pageerror", (error) => t.diagnostic(error.stack ?? error.message))
             return game
         },
@@ -111,6 +114,9 @@ test("solo Adventure without network: closing halfway resumes, and the floor can
     await enter()
     await button(page, /Laherce/i).click()
     await fillSeed(page, "42")
+    await page.waitForFunction(() => [...document.images].every((image) => image.complete))
+    assert.deepEqual(await page.evaluate(() => [...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)), [])
+    await shot(page, "lobby")
     await button(page, "Iniciar aventura").click()
     await playing(1)
     const x = await page.evaluate(() => scene.hero.x)

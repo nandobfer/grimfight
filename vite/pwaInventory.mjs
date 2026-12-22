@@ -44,7 +44,6 @@ export function runtimePaths(version) {
     for (const key of catalog().keys()) paths.add("assets/" + itemPath(key))
     paths.add("assets/" + itemPath(AdventureHealthPotion.key))
     for (const path of [coin.path, skullPath, heartPath]) add(path)
-    paths.add("assets/arenas/previews/dark-dungeon/classic.webp")
     return paths
 }
 
