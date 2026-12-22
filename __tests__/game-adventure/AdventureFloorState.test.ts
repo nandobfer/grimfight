@@ -165,6 +165,61 @@ it("retoma estado vivo, máscara, porta, compra, estoque e saque após migrar ch
     expect(launch).not.toHaveBeenCalled()
     expect(db.read()).toEqual(fallen)
 })
+it("grava a travessia do Saulo companheiro com e sem o contato salvo e recusa cada campo inválido", () => {
+    const map = generate(config),
+        layout = economyLayout(map, config),
+        geo = new DungeonGeometry(map),
+        sight = new DungeonVisibility(geo)
+    const position = world(map.room("entrada"))
+    const loot = new AdventureLoot(config, catalog)
+    const a = new AdventureEconomy(loot, new Map(layout.chests.map((c) => [c.id, c.source])), ["maximus"])
+    let raw: string | null = null
+    const store = { getItem: () => raw, setItem: (_: string, value: string) => void (raw = value), removeItem: () => void (raw = null) }
+    const db = new AdventurePersistence(catalog, store),
+        roster = new AdventureRoster()
+    roster.seat("maximus").wallet = a.players.get("maximus")!
+    const checkpoint = (crossing: Record<string, unknown>) => {
+        const next = roster.snapshot(config, [{ name: "saulo", owner: "maximus", serial: 1 }])
+        next.version = next.generator = 2
+        const actor = { ...position, active: true, health: 70, mana: 1, energy: 2, rage: 3, shield: 0, facing: "down" as const, items: [], protection: 0 }
+        next.floor = {
+            doors: geo.doors.map((d) => d.elapsed),
+            memory: sight.snapshot(),
+            encounters: [],
+            layout,
+            shots: [],
+            actors: [
+                { ...actor, id: "king", name: "skeleton_king", active: false, actions: { burns: [], freezes: [], hidden: 0, shieldLock: false } },
+                { ...actor, id: "maximus", name: "maximus", actions: { burns: [], freezes: [], hidden: 0, shieldLock: false } },
+                {
+                    ...actor, id: "npc:1", name: "saulo",
+                    actions: { burns: [], freezes: [], hidden: 0, shieldLock: false, companion: { state: "Combatendo", leader: "maximus", crossing } },
+                } as never,
+            ],
+            economy: a.snapshot(),
+            selection: { revision: 1, serial: 0, roll: 0 },
+            expedition: { phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } },
+        }
+        return next
+    }
+    const end = { x: position.x + 8, y: position.y }
+    // Older checkpoints without the contact record, and the new ones with it, are both accepted.
+    db.write(undefined, checkpoint({ end, fleeing: false }))
+    const legacy = db.read()!
+    expect(legacy.floor!.actors[2].actions.companion?.crossing).toEqual({ end, fleeing: false })
+    const valid = checkpoint({ end, fleeing: false, past: 4, passed: true })
+    valid.revision = legacy.revision + 1
+    db.write(legacy, valid)
+    const saved = db.read()!
+    expect(saved.floor!.actors[2].actions.companion?.crossing).toEqual({ end, fleeing: false, past: 4, passed: true })
+    // Each invalid field is refused on its own, and the stored checkpoint stays as it was.
+    for (const bad of [{ past: 0 }, { past: -1 }, { past: Infinity }, { past: "4" }, { passed: "false" }, { passed: 1 }]) {
+        const broken = checkpoint({ end, fleeing: false, past: 4, passed: true, ...bad })
+        broken.revision = saved.revision + 1
+        expect(() => db.write(saved, broken), JSON.stringify(bad)).toThrow()
+        expect(db.read()).toEqual(saved)
+    }
+})
 it("restaura vitória sem resolver novamente o prêmio", () => {
     const flow = new AdventureExpedition()
     flow.resume("won", 5)

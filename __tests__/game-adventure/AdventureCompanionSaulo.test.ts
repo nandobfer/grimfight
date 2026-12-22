@@ -132,17 +132,19 @@ it("mantém os pontos finais dentro da guia do líder e longe das paredes, sem t
 
 it.each([
     ["meio tile", 0],
-    // The enemy pressed further against the dead end: less room for Saulo's center past it than the shortest step.
-    ["poucos pixels", 1],
-])("no fim de um corredor estreito, passa pela vítima encostada na parede (%s de folga) e volta, sem oscilar antes dela", (_, tight) => {
+    // The enemy pressed further against the dead end: less room for Saulo's center past it than the shortest step (tile / 8).
+    ["poucos pixels", tile / 16],
+    // Less than the old search resolution (tile / 256): a fraction of a pixel.
+    ["fração de pixel", tile / 320],
+])("no fim de um corredor estreito, passa pela vítima encostada na parede (%s de folga) e volta, sem oscilar antes dela", (_, gap) => {
     // One tile wide, dead end right behind the enemy: only a sliver of room past it, nothing beside it.
     const corridor = (map: DungeonLayout) => map.carve(2, 5, 8, 1)
     const { actor, enemies, nav, body, crossings, path, run, framesFor, reversals } = room([{ x: 9, y: 5 }], { actor: { x: 3, y: 5 }, leader: { x: 5, y: 5 }, floor: corridor })
     const [enemy] = enemies
-    // Only tile / 16 of room for Saulo's center past the enemy, less than his shortest step (tile / 8).
+    // Only `gap` of room for Saulo's center past the enemy.
     const wall = world({ x: 9, y: 5 }).x + tile / 2
-    if (tight) enemy.x = wall - body.right - tile / 16
-    expect(nav.clear(actor, { x: enemy.x + tile / 8, y: enemy.y }, body)).toBe(!tight)
+    if (gap) enemy.x = wall - body.right - gap
+    expect(nav.clear(actor, { x: enemy.x + tile / 8, y: enemy.y }, body)).toBe(!gap)
     run(framesFor(8) * 4)
     expect(crossings.length).toBeGreaterThanOrEqual(4)
     // Every crossing ends on the far side of the enemy from where it started: never a retreat on Saulo's side.

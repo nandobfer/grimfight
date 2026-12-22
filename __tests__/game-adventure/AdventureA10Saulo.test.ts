@@ -50,6 +50,13 @@ it("com a parede logo atrás da vítima, passa alguns pixels além dela e nunca 
     expect(tight.end.x).toBeLessThanOrEqual(t.x + stride / 16)
     expect(tight.end.x - arrival(tight, stride)).toBeGreaterThan(t.x)
     expect(crossingOngoing({ x: t.x, y: 0 }, tight, stride, corridor(t.x + stride / 16), { x: t.x - 1, y: 0 })).toBe(true)
+    // Even a gap far below a pixel is used.
+    for (const gap of [stride / 1000, stride / 1e6]) {
+        const hair = crossing(u, t, stride, corridor(t.x + gap))!
+        expect(hair.end.x).toBeGreaterThan(t.x)
+        expect(hair.end.x).toBeLessThanOrEqual(t.x + gap)
+        expect(hair.end.x - arrival(hair, stride)).toBeGreaterThan(t.x)
+    }
     // No room at all past the victim: no crossing, rather than a retreat on Saulo's side.
     expect(crossing(u, t, stride, corridor(t.x))).toBeUndefined()
     expect(crossing({ x: t.x - stride, y: 0 }, t, stride, corridor(t.x))).toBeUndefined()

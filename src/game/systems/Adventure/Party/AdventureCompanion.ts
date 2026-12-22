@@ -167,7 +167,11 @@ export class AdventureCompanion extends AdventureCombat {
             else if (this.run?.crossing !== this.crossing) this.run = { crossing: this.crossing, start: { x: u.x, y: u.y }, anchor: { x: enemy.x, y: enemy.y } }
             this.trail = enemy ? { x: u.x, y: u.y } : undefined
         }
-        if(saulo&&enemy&&!u.moveLocked&&this.crossing)return this.walk(this.crossing.end,u.speed*training.speedFactor)
+        if (saulo && enemy && !u.moveLocked && this.crossing) {
+            // Walls don't stop Saulo: the last step lands on the endpoint instead of overshooting into a gap past the victim.
+            const dt = u.scene.combatClock.frameDeltaMs, pace = u.speed * training.speedFactor
+            return this.walk(this.crossing.end, dt > 0 ? Math.min(pace, (distance(u, this.crossing.end) * 1000) / dt) : pace)
+        }
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         // In range but short of the stop point: strike while closing the remaining gap.
         let closing = false

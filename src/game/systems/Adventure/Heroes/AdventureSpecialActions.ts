@@ -34,6 +34,8 @@ export function passedBy(a: Point, b: Point, victim: Point, radius: number): boo
 
 /** Reaches tried straight past the victim, longest first, down to a few pixels when a wall is right behind it. */
 const throughReaches = [1, 3 / 4, 1 / 2, 1 / 4, 1 / 8]
+/** Shortest gap past the victim still searched, as a fraction of the stride: far below a pixel. */
+const minimumReach = 1e-9
 
 /**
  * Keep the endpoint past contact so walking through a victim doesn't reverse on the first overlap.
@@ -55,9 +57,17 @@ export function crossing(from: Point, target: Point, stride: number, clear: (p: 
         const plan = accept(0, stride * k)
         if (plan) return plan
     }
-    // The wall is closer than the shortest step: the farthest free point straight past the victim, however short.
+    // The wall is closer than the shortest step: halve until a free point appears, however short the gap,
+    // then push it toward the wall so the endpoint uses the room that is there.
     let free = 0, blocked = stride * throughReaches[throughReaches.length - 1]
-    while (blocked - free > stride / 256) {
+    for (let reach = blocked / 2; reach > stride * minimumReach; reach /= 2) {
+        if (clear(at(0, reach))) {
+            free = reach
+            break
+        }
+        blocked = reach
+    }
+    for (let i = 0; free > 0 && i < 8; i++) {
         const mid = (free + blocked) / 2
         if (clear(at(0, mid))) free = mid
         else blocked = mid
