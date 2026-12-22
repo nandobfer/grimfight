@@ -3,10 +3,10 @@ import { isSavedItem, itemKey, type SavedItem } from "../Items/SavedItem"
 /**
  * The encounter of the floor in progress, as saved with the run progress (Phaser-free).
  *
- * The draw itself is reproducible from the floor, the seed, the enemy limit and the catalog
- * version; the composition is still stored so a reload never depends on the registration order
- * of a later catalog, and the enemy items are stored because they are rolled with the global
- * gameplay RNG, whose state is not part of the save.
+ * The draw itself is reproducible from the floor, the seed, the enemy limit, the catalog version
+ * and, since version 6, the theme of the arena on screen; the composition is still stored so a
+ * reload never depends on the registration order of a later catalog, and the enemy items are
+ * stored because they are rolled with the global gameplay RNG, whose state is not part of the save.
  */
 export interface SavedEncounterMonster {
     name: string

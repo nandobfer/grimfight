@@ -24,6 +24,8 @@ A Catedral Congelada (`frozen-cathedral`) usa o catálogo compartilhado, neve em
 
 `ArenaTransition` valida os dois times, reserva destinos em lote e só depois resolve conflitos. `Game.applyArena` coordena o reinício em preparação com `ArenaDebugSession`. A captura serializa DTOs em memória; ao reiniciar a cena, os sistemas normais leem esses dados pelo `RunPersistence`. As escritas da partida ficam suspensas. A próxima troca recaptura o estado vivo, inclusive compras e recompensas. O replay do encontro conserva a semente, o limite de origem e o estado aleatório anterior à geração. A saída lê o armazenamento vigente; se o progresso mudou, não reutiliza o encontro anterior. A restauração do gerador ocorre depois da montagem da cena.
 
+O tema também decide quais espécies das masmorras a Torre sorteia (ver [monstros](game-monsters.md)). Trocar o tema ou o tamanho nunca refaz o encontro já gerado: o andar atual mantém seus monstros e só os próximos seguem a arena visível. Sair do teste de tamanho devolve o encontro original. Trocar apenas o tema não isola a partida, então um andar gerado e salvo nesse estado conserva os monstros do tema testado até ser vencido.
+
 O teste jogável é distinto de soak e crowd. O segundo pode usar a geometria ativa com um checkpoint da preparação e formação própria. Para incluir um preset, registre a definição validada em `ArenaPresets`, confira encaixe de corpos e decoração e estenda os testes de geometria, ocupação e transição. Veja [roteiro e evidências](../docs/arenas.md).
 
 A Masmorra, o Trono Infernal e as paredes de Aventura compartilham o material modular de `assets-src/arenas/dark-dungeon`. Após alterar as peças, regenere também as miniaturas.

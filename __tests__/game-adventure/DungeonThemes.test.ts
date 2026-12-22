@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 import { generate, presets, tile, valid, type Config } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
-import { dungeons } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
+import { dungeons, exclusiveTheme } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
 import { economyLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonEconomyLayout"
 import { hasDetour } from "../../src/game/systems/Adventure/Dungeon/DungeonValidation"
@@ -30,6 +30,9 @@ function widePaths(map: ReturnType<typeof generate>) {
 
 for (const theme of Object.keys(dungeons) as Config['theme'][]) {
     const family = dungeons[theme].family
+    it(`${theme}: a família não traz espécie exclusiva de outra masmorra`, () => {
+        for (const name of family) expect([undefined, theme], name).toContain(exclusiveTheme(name))
+    })
     const definitions = family.map((name, i) => ({ name, challengeRating: 1 + i * 0.5 }))
     for (const size of Object.keys(presets) as Config["size"][])
         it(`${theme} ${size}: mil plantas e contingência`, () => {
@@ -63,7 +66,10 @@ for (const theme of Object.keys(dungeons) as Config['theme'][]) {
                 ).toBe(true)
                 const loot = economyLayout(map, c)
                 expect([loot.shop, ...loot.chests].every(accessible)).toBe(true)
-                if (map.treasure) treasures++
+                if (map.treasure) {
+                    treasures++
+                    expect(map.treasure.guards.every((g) => family.includes(g.name))).toBe(true)
+                }
                 const groups = encounters(map, c, definitions)
                 expect(
                     groups.every(

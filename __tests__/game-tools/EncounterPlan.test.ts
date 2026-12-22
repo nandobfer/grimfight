@@ -30,6 +30,8 @@ import { computeCR } from "../../src/game/tools/ChallengeRating"
 
 void Game
 
+const theme = "forgotten-forest"
+
 const floors = Array.from({ length: ENCOUNTER_BOSS_FLOOR_INTERVAL * 4 }, (_, index) => index + 1)
 
 afterEach(() => vi.restoreAllMocks())
@@ -52,10 +54,10 @@ describe("encounter planning from monster definitions", () => {
         let reached = false
         const seed = 1337
         for (let floor = 1; floor <= 300 && !reached; floor++) {
-            const plan = planFloorEncounter(floor, seed, limit)
+            const plan = planFloorEncounter(floor, theme, seed, limit)
             expect(plan.monsters.length).toBeLessThanOrEqual(limit)
             if (plan.monsters.length === limit) {
-                const { scene } = createCreatureScene()
+                const { scene } = createCreatureScene({ arenaDebug: { appearance: { theme, seed: 1 } } })
                 Object.defineProperty(scene, 'arena', {value: {definition:{capacity:{enemies:limit}}}})
                 expect(generateEncounter(scene, floor, seed).monsters.map(m => m.name)).toEqual(plan.monsters.map(m => m.name))
                 reached = true
@@ -66,10 +68,10 @@ describe("encounter planning from monster definitions", () => {
     it('keeps the classic sequence, preserves bosses and supports larger common groups',()=>{
         let largest=0
         for(const floor of floors){
-            const classic=planFloorEncounter(floor,7)
-            expect(planFloorEncounter(floor,7,ENCOUNTER_MAX_MONSTERS)).toEqual(classic)
+            const classic=planFloorEncounter(floor,theme,7)
+            expect(planFloorEncounter(floor,theme,7,ENCOUNTER_MAX_MONSTERS)).toEqual(classic)
             for(const limit of [1,9,12]){
-                const plan=planFloorEncounter(floor,7,limit)
+                const plan=planFloorEncounter(floor,theme,7,limit)
                 if(plan.isBoss) expect(plan).toEqual(classic)
                 expect(plan.monsters.length).toBeLessThanOrEqual(limit)
                 largest=Math.max(largest,plan.monsters.length)
@@ -81,22 +83,22 @@ describe("encounter planning from monster definitions", () => {
     it("plans the same encounter for the same floor and seed, without building monsters", () => {
         const build = vi.spyOn(Creature.prototype, "createAnimations")
 
-        const first = floors.map((floor) => planFloorEncounter(floor))
-        const second = floors.map((floor) => planFloorEncounter(floor))
+        const first = floors.map((floor) => planFloorEncounter(floor, theme))
+        const second = floors.map((floor) => planFloorEncounter(floor, theme))
 
         expect(second).toEqual(first)
         expect(build).not.toHaveBeenCalled()
     })
 
     it("a different seed can change the plan", () => {
-        const plans = floors.map((floor) => JSON.stringify(planFloorEncounter(floor, 1337)))
-        const reseeded = floors.map((floor) => JSON.stringify(planFloorEncounter(floor, 7)))
+        const plans = floors.map((floor) => JSON.stringify(planFloorEncounter(floor, theme, 1337)))
+        const reseeded = floors.map((floor) => JSON.stringify(planFloorEncounter(floor, theme, 7)))
 
         expect(reseeded).not.toEqual(plans)
     })
 
     it.each(floors)("floor %i: plan size and boss rule", (floor) => {
-        const plan = planFloorEncounter(floor)
+        const plan = planFloorEncounter(floor, theme)
         const names = new Set(MonsterRegistry.names())
 
         expect(plan.isBoss).toBe(isBossFloor(floor))
@@ -117,8 +119,8 @@ describe("encounter planning from monster definitions", () => {
     })
 
     it.each(floors)("floor %i: builds exactly the planned monsters, with the planned CR and size", (floor) => {
-        const plan = planFloorEncounter(floor)
-        const { scene } = createCreatureScene()
+        const plan = planFloorEncounter(floor, theme)
+        const { scene } = createCreatureScene({ arenaDebug: { appearance: { theme, seed: 1 } } })
         const build = vi.spyOn(Creature.prototype, "createAnimations")
         const create = vi.spyOn(MonsterRegistry, "create")
 

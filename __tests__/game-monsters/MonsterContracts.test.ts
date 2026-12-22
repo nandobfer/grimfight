@@ -129,7 +129,7 @@ describe("monster system contracts", () => {
     it("Encounter generation plans from definitions, invalidates CR caches, keeps the boss flow and CR itemization", () => {
         const source = readSource(encounterPath)
 
-        expect(source).toContain("MonsterRegistry.encounterCatalog(catalog)")
+        expect(source).toContain("MonsterRegistry.encounterCatalog(scene.appearance.theme, catalog)")
         expect(source).not.toContain("MonsterRegistry.definitions()")
         expect(source).toContain("planEncounter(floor, rng,")
         expect(source).toContain("invalidateEncounterCRCache")

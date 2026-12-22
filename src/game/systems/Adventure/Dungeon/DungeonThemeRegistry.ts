@@ -1,4 +1,5 @@
 import { themes } from "../../Arena/ArenaThemeRegistry"
+import { adventureOnly } from "../../../creature/monsters/MonsterRoster"
 export const dungeons = {
     'dragons-lair': {
         ambient: 0x976e5a, fallback: 0xffba59, boss: 'elder_dragon', title: 'Dragão Ancião',
@@ -43,6 +44,15 @@ export const dungeons = {
     },
 }
 export type DungeonTheme = keyof typeof dungeons
+
+/**
+ * The only theme a species created for the Adventure belongs to, in both modes. Original Tower
+ * monsters also join dungeon families, but stay free of any theme.
+ */
+export function exclusiveTheme(name: string): DungeonTheme | undefined {
+    if (!adventureOnly.has(name)) return undefined
+    return (Object.keys(dungeons) as DungeonTheme[]).find((theme) => dungeons[theme].boss === name || dungeons[theme].family.includes(name))
+}
 export const dungeonChoices = themes.filter((t): t is Extract<typeof t, { id: DungeonTheme }> =>
     Object.prototype.hasOwnProperty.call(dungeons, t.id),
 )

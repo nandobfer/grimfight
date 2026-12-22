@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { monsterNames, towerMonsters } from "../../src/game/creature/monsters/MonsterRoster"
-import { dungeons, type DungeonTheme } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
+import { dungeons, exclusiveTheme, type DungeonTheme } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { bossComposition } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { bossCatalog, bossEntry, legacyAttacks } from "../../src/game/systems/Adventure/Expedition/AdventureBossCatalog"
 import { bossSpeciesNames } from "../../src/game/systems/Adventure/Expedition/AdventureBossNames"
@@ -56,6 +56,7 @@ describe("pool", () => {
         for (const other of themes.filter((t) => t !== theme))
             for (const name of [...dungeons[other].family, dungeons[other].boss])
                 if (!towerMonsters.includes(name) && !(dungeons[theme].family as readonly string[]).includes(name)) expect(pool).not.toContain(name)
+        for (const name of pool) expect([undefined, theme], name).toContain(exclusiveTheme(name))
     })
     it.each(themes)("%s: toda espécie elegível é sorteável", (theme) => {
         const seen = new Set<string>()
