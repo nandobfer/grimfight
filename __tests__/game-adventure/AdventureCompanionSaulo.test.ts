@@ -15,7 +15,13 @@ const frameMs = 1000 / 60
 type Fake = Point & { target?: unknown; active: boolean; health: number }
 
 /** Saulo recruited as an NPC in an open room (or the given floor), driven only by `AdventureCompanion.decide`. */
-function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point; floor?: (map: DungeonLayout) => void } = {}) {
+function room(
+    enemyTiles: Point[],
+    options: { actor?: Point; leader?: Point; floor?: (map: DungeonLayout) => void; frame?: number; physicsHz?: number } = {},
+) {
+    // Frame delta, and Arcade's fixed step: velocity is integrated in whole steps, carrying the remainder to later frames.
+    const frame = options.frame ?? frameMs, stepMs = 1000 / (options.physicsHz ?? 1000 / frame)
+    let accumulated = options.frame ? stepMs - 0.01 : 0
     const map = new DungeonLayout(20, 12, 0)
     if (options.floor) options.floor(map)
     else map.carve(1, 1, 18, 10)
@@ -37,12 +43,14 @@ function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point; flo
         getEnemyTeam: () => ({ getChildren: () => enemies }),
         scene: {
             enemyTeam: team,
-            combatClock: { nowMs: 1, frameDeltaMs: frameMs },
+            combatClock: { nowMs: 1, frameDeltaMs: frame },
+            physics: { world: { fps: 1000 / stepMs } },
             combatProximity: { queryCircle: () => enemies.filter((e) => e.active), queryAvoidanceNeighbors: () => [] },
         },
         animator: { walk() {}, stop() {} },
         emit() {}, idle() {}, updateFacingDirection() {}, startAttack() {},
         setVelocity(x: number, y: number) { this.vx = x; this.vy = y },
+        teleportTo(x: number, y: number) { this.x = x; this.y = y },
         stopMoving() { this.vx = this.vy = 0 },
     }
     const ai = new AdventureCompanion(actor as unknown as Creature, new AdventureEncounter("test", "host"), nav, 0)
@@ -61,14 +69,16 @@ function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point; flo
         if (c && c === before) expect(actor.target).toBe(crossings.at(-1)?.target ?? actor.target)
         if (actor.vx && lastVx && Math.sign(actor.vx) !== Math.sign(lastVx)) reversals++
         if (actor.vx) lastVx = actor.vx
-        actor.x += (actor.vx * frameMs) / 1000
-        actor.y += (actor.vy * frameMs) / 1000
-        actor.scene.combatClock.nowMs += frameMs
+        for (accumulated += frame; accumulated >= stepMs - 1e-9; accumulated -= stepMs) {
+            actor.x += (actor.vx * stepMs) / 1000
+            actor.y += (actor.vy * stepMs) / 1000
+        }
+        actor.scene.combatClock.nowMs += frame
         path.push({ x: actor.x, y: actor.y })
     }
     const run = (frames: number, each?: () => void) => { for (let i = 0; i < frames; i++) { each?.(); step() } }
     /** Frames for Saulo to run a given number of tiles at his own pace. */
-    const framesFor = (tiles: number) => Math.ceil((tiles * tile) / (actor.speed * training.speedFactor) / (frameMs / 1000))
+    const framesFor = (tiles: number) => Math.ceil((tiles * tile) / (actor.speed * training.speedFactor) / (frame / 1000))
     return { actor, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals }
 }
 
@@ -131,15 +141,20 @@ it("mantém os pontos finais dentro da guia do líder e longe das paredes, sem t
 })
 
 it.each([
-    ["meio tile", 0],
+    ["meio tile", 0, undefined],
     // The enemy pressed further against the dead end: less room for Saulo's center past it than the shortest step (tile / 8).
-    ["poucos pixels", tile / 16],
+    ["poucos pixels", tile / 16, undefined],
     // Less than the old search resolution (tile / 256): a fraction of a pixel.
-    ["fração de pixel", tile / 320],
-])("no fim de um corredor estreito, passa pela vítima encostada na parede (%s de folga) e volta, sem oscilar antes dela", (_, gap) => {
+    ["fração de pixel", tile / 320, undefined],
+    // Short frames against Arcade's longer fixed step, which can spend time carried over from earlier frames.
+    ["fração de pixel, quadro de 12 ms e física a 60 Hz", tile / 320, { frame: 12, physicsHz: 60 }],
+    ["poucos pixels, quadro de 12 ms e física a 60 Hz", tile / 16, { frame: 12, physicsHz: 60 }],
+    // Long frames against a faster physics step.
+    ["fração de pixel, quadro de 33 ms e física a 120 Hz", tile / 320, { frame: 33, physicsHz: 120 }],
+])("no fim de um corredor estreito, passa pela vítima encostada na parede (%s de folga) e volta, sem oscilar antes dela", (_, gap, pacing) => {
     // One tile wide, dead end right behind the enemy: only a sliver of room past it, nothing beside it.
     const corridor = (map: DungeonLayout) => map.carve(2, 5, 8, 1)
-    const { actor, enemies, nav, body, crossings, path, run, framesFor, reversals } = room([{ x: 9, y: 5 }], { actor: { x: 3, y: 5 }, leader: { x: 5, y: 5 }, floor: corridor })
+    const { actor, enemies, nav, body, crossings, path, run, framesFor, reversals } = room([{ x: 9, y: 5 }], { actor: { x: 3, y: 5 }, leader: { x: 5, y: 5 }, floor: corridor, ...pacing })
     const [enemy] = enemies
     // Only `gap` of room for Saulo's center past the enemy.
     const wall = world({ x: 9, y: 5 }).x + tile / 2
@@ -150,6 +165,8 @@ it.each([
     // Every crossing ends on the far side of the enemy from where it started: never a retreat on Saulo's side.
     for (const c of crossings) expect(Math.sign(c.end.x - enemy.x)).toBe(-Math.sign(c.from.x - enemy.x))
     for (let i = 1; i < path.length; i++) expect(nav.clear(path[i - 1], path[i], body)).toBe(true)
+    // His body never ends a frame overlapping the wall.
+    for (const p of path) expect(nav.clear(p, p, body)).toBe(true)
     // He reaches the enemy against the wall and runs back down the corridor, more than once.
     expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemy.x)
     expect(nearest(path, enemy)).toBeLessThan(SAULO_GAS_RADIUS)

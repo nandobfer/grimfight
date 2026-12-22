@@ -17,6 +17,7 @@ import { hasSauloReachedMovementPoint, SAULO_GAS_RADIUS } from "../../../creatur
 import { ranged } from '../Heroes/AdventureA09'
 import { approachDistance, settled } from "../AdventureApproach"
 import { heroRange } from "../Lobby/AdventureHeroCatalog"
+import { DEFAULT_PHYSICS_HZ } from "../../Performance/FramePacing"
 
 export const leash = tile * 5
 
@@ -168,9 +169,13 @@ export class AdventureCompanion extends AdventureCombat {
             this.trail = enemy ? { x: u.x, y: u.y } : undefined
         }
         if (saulo && enemy && !u.moveLocked && this.crossing) {
-            // Walls don't stop Saulo: the last step lands on the endpoint instead of overshooting into a gap past the victim.
-            const dt = u.scene.combatClock.frameDeltaMs, pace = u.speed * training.speedFactor
-            return this.walk(this.crossing.end, dt > 0 ? Math.min(pace, (distance(u, this.crossing.end) * 1000) / dt) : pace)
+            // Walls don't stop Saulo: once the endpoint is within what this frame's physics steps could carry him
+            // (the frame plus at most one fixed step left over from earlier frames), land on it instead of overshooting.
+            const end = this.crossing.end, pace = u.speed * training.speedFactor, hz = u.scene.physics?.world?.fps
+            const reach = (pace * (u.scene.combatClock.frameDeltaMs + 1000 / (Number.isFinite(hz) && hz > 0 ? hz : DEFAULT_PHYSICS_HZ))) / 1000
+            if (distance(u, end) > reach) return this.walk(end, pace)
+            this.walk(end, 0)
+            return u.teleportTo(end.x, end.y)
         }
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         // In range but short of the stop point: strike while closing the remaining gap.

@@ -54,7 +54,7 @@ function field(enemyTiles: Point[], options: { saulo?: Point; leader?: Point; sh
         return enemy
     })
     Object.assign(scene, {
-        combatProximity: { queryCircle: () => enemies.filter((e) => e.active), queryAvoidanceNeighbors: () => [] },
+        combatProximity: { queryCircle: () => enemies.filter((e) => e.active), queryAvoidanceNeighbors: () => [], invalidate() {} },
     })
     const map = new DungeonLayout(20, 12, 0)
     map.carve(1, 1, 18, 10)
