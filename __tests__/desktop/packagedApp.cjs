@@ -26,6 +26,7 @@ async function open(data, { folder = packaged, offline = true, args = [] } = {})
     )
     let output = ""
     const exit = new Promise((resolve) => app.once("exit", resolve))
+    const closed = (code) => `The app closed (${code}):\n${output}`
     const endpoint = await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(Error("The app did not start:\n" + output)), 60000)
         const read = (chunk) => {
@@ -38,9 +39,15 @@ async function open(data, { folder = packaged, offline = true, args = [] } = {})
         }
         app.stdout.on("data", read)
         app.stderr.on("data", read)
-        void exit.then((code) => reject(Error(`The app closed (${code}):\n${output}`)))
+        void exit.then((code) => reject(Error(closed(code))))
     })
-    const browser = await chromium.connectOverCDP(endpoint)
+    // An app that closes right away may drop the debugging port during the connection.
+    const browser = await Promise.race([
+        chromium.connectOverCDP(endpoint).catch(async (error) => {
+            throw Error(app.exitCode === null ? error.message : closed(app.exitCode))
+        }),
+        exit.then((code) => Promise.reject(Error(closed(code)))),
+    ])
     const context = browser.contexts()[0]
     const page = context.pages()[0] ?? (await context.waitForEvent("page"))
     page.setDefaultTimeout(60000)

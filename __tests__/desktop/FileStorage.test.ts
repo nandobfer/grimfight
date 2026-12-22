@@ -1,0 +1,124 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, truncateSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { FileStorage, fileName } from "../../desktop/src/fileStorage"
+import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
+import { GRAPHICS_PRESET_STORAGE_KEY } from "../../src/game/systems/Graphics/GraphicsQuality"
+
+const expedition = "grimfight:adventure:expedition"
+const ticket = `grimfight:return:${"A1".repeat(16)}:laherce`
+const keys = [...RUN_STORAGE_KEYS, GAME_RECORDS_KEY, GRAPHICS_PRESET_STORAGE_KEY, expedition, ticket]
+
+let root: string
+const report = vi.fn()
+const open = () => new FileStorage(root, report)
+const value = (storage: FileStorage, key: string) => new Map(storage.entries()).get(key)
+const path = (key: string) => join(root, "saves", fileName(key))
+
+beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "grim-saves-"))
+    report.mockClear()
+})
+afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+describe("desktop saves", () => {
+    it("keeps every game key across launches", () => {
+        const storage = open()
+        for (const key of keys) storage.set(key, `{"${key}":"ação\\n 🗡 \u2028"}\n`)
+        expect(open().entries().sort()).toEqual(storage.entries().sort())
+        expect(report).not.toHaveBeenCalled()
+    })
+
+    it("keeps machine preferences out of the folder a cloud may sync", () => {
+        const storage = open()
+        for (const key of keys) storage.set(key, "x")
+        expect(readdirSync(join(root, "settings"))).toEqual([fileName(GRAPHICS_PRESET_STORAGE_KEY)])
+        expect(readdirSync(join(root, "saves"))).toHaveLength(keys.length - 1)
+    })
+
+    it.each([...keys, "con", "NUL", "com1", "../../fora", "a/b\\c", "fim.", "a*b?", "~x"])("names %s with a file valid on Windows", (key) => {
+        const name = fileName(key)
+        expect(name).toMatch(/^[A-Za-z0-9%_-]+\.save$/)
+        expect(name).not.toMatch(/^(con|prn|aux|nul|com\d|lpt\d)\./i)
+        expect(decodeURIComponent(name.slice(0, -5))).toBe(key)
+    })
+
+    it.each(["", "k".repeat(181)])("refuses an unusable key", (key) => expect(() => fileName(key)).toThrow())
+
+    it.each([
+        ["empty", (file: string) => truncateSync(file, 0)],
+        ["cut short", (file: string) => writeFileSync(file, readFileSync(file).subarray(0, -1))],
+        ["altered", (file: string) => writeFileSync(file, readFileSync(file, "utf8") + " ")],
+        ["missing", (file: string) => rmSync(file)],
+    ])("uses the previous save when the file is %s", (_name, damage) => {
+        const storage = open()
+        storage.set("progress", "first")
+        storage.set("progress", "second")
+        damage(path("progress"))
+        const recovered = open()
+        expect(value(recovered, "progress")).toBe("first")
+        expect(report).toHaveBeenCalledWith(expect.stringContaining("using the previous copy"))
+        // The damaged file never takes the place of the good copy.
+        recovered.set("progress", "third")
+        truncateSync(path("progress"), 0)
+        expect(value(open(), "progress")).toBe("first")
+    })
+
+    it("reports a save without any readable copy and lets the game start over", () => {
+        open().set("progress", "only")
+        truncateSync(path("progress"), 0)
+        const storage = open()
+        expect(value(storage, "progress")).toBeUndefined()
+        expect(report).toHaveBeenCalledWith(expect.stringContaining("no readable copy left"))
+        storage.set("progress", "new")
+        expect(value(open(), "progress")).toBe("new")
+    })
+
+    it("does not bring a removed save back", () => {
+        const storage = open()
+        storage.set("progress", "first")
+        storage.set("progress", "second")
+        storage.remove("progress")
+        expect(readdirSync(join(root, "saves"))).toEqual([])
+        expect(open().entries()).toEqual([])
+    })
+
+    it("fails loudly and keeps the last save when the disk refuses the write", () => {
+        const storage = open()
+        storage.set("progress", "first")
+        // A directory in the way of the temporary file fails on every system, even as root.
+        mkdirSync(path("progress") + ".tmp")
+        expect(() => storage.set("progress", "second")).toThrow()
+        expect(value(storage, "progress")).toBe("first")
+        rmSync(path("progress") + ".tmp", { recursive: true })
+        expect(value(open(), "progress")).toBe("first")
+    })
+
+    it("ignores and removes a write interrupted halfway", () => {
+        open().set("progress", "first")
+        writeFileSync(path("progress") + ".tmp", "half")
+        expect(value(open(), "progress")).toBe("first")
+        expect(existsSync(path("progress") + ".tmp")).toBe(false)
+    })
+
+    it("keeps only the latest backups and leaves the saves alone", () => {
+        vi.useFakeTimers()
+        try {
+            const storage = open()
+            storage.backup("empty")
+            expect(existsSync(join(root, "backups"))).toBe(false)
+            for (let i = 0; i < 5; i++) {
+                vi.setSystemTime(new Date(2026, 0, 1 + i))
+                storage.set("progress", String(i))
+                storage.backup("v" + i)
+            }
+            const copies = readdirSync(join(root, "backups")).sort()
+            expect(copies.map((name) => name.split("_")[1])).toEqual(["v2", "v3", "v4"])
+            expect(readFileSync(join(root, "backups", copies[0], fileName("progress")), "utf8")).toMatch(/\n2$/)
+            expect(value(open(), "progress")).toBe("4")
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})
