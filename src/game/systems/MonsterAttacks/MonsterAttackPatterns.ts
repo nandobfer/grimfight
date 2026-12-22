@@ -128,7 +128,15 @@ export const voidStrikes: BossPattern = [
     { ...ritual, name: "Ruptura Devoradora", shape: "cone", approach: 153, radius: 205, duration: 1150, factor: 3.8 },
 ]
 
+export const dragonStrikes: BossPattern = [
+    { ...royalStrikes[0], name: 'Mordida Ancestral', shape: 'cone', approach: 126, radius: 145, duration: 760 },
+    { ...ritual, name: 'Sopro do Ancião', shape: 'strip', charge: false, length: 462, arenaLimit: 245, radius: 54, duration: 1450, factor: 4.1 },
+    { ...ritual, name: 'Varredura Caudal', animation: 'attacking2', shape: 'cone', approach: 151, radius: 212, duration: 1250, factor: 3.7 },
+    { ...ritual, name: 'Chuva de Brasas', shape: 'circles', centers: 'targets', radius: 61, duration: 1480, factor: 3.6 },
+]
+
 export const BOSS_SPECIES = {
+    elder_dragon: { pattern: dragonStrikes, theme: 'dragons-lair' },
     seraph: { pattern: solarStrikes, theme: 'celestial-temple' },
     devourer: { pattern: voidStrikes, theme: 'abyssal-void' },
     archdemon: { pattern: infernalStrikes, theme: "infernal-throne" },

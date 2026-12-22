@@ -1,5 +1,7 @@
 # Aventura · Grupo e recrutamento
 
+`recruitable` e `companions` compartilham o elenco completo. Os pioneiros entram no fim do sorteio para preservar a ordem anterior. `draw` elimina humanos e favorece ausentes antes de comparar a afinidade. A oferta materializada e a decisão de um save continuam válidas.
+
 `PartyLimits` separa vagas humanas da capacidade total. `entryPosition` preserva as posições anteriores e coloca J4 abaixo do anfitrião. `AdventureParty.difficultyGroup()` usa as pessoas presentes no lobby, inclusive caídas e com vaga reservada, e os seriais de NPCs ativos. Assentos históricos ausentes, dispensados, clones e invocações ficam fora da contagem. [Medições](../docs/evidence/gri-214/README.md).
 
 Na sala do chefe, a busca de uma saída para cada companheiro usa a geometria publicada. Um NPC sem rota, lento ou imobilizado mantém o mesmo risco dos demais integrantes. A validação prévia das saídas considera os humanos livres para se mover.

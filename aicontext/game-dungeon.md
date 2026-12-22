@@ -1,5 +1,7 @@
 # Planta da Aventura
 
+O Covil usa `DragonsLairLayout.rock` e `galleryOffset` na escavação. O centro e os eixos das câmaras ficam livres para guarda, reunião e fuga. `DungeonRig` lê o piso final para desenhar os depósitos de ouro. A decoração não altera navegação, colisão ou visão.
+
 Na A13, `celestial-temple` alinha as galerias e alterna a orientação das colunatas. `abyssal-void` sorteia um corte por quadrante para manter a conexão ao centro da ilha e estreita as travessias. As fendas bloqueiam visão e movimento pela mesma grade das paredes. Não há dano de queda.
 
 `DungeonEncounterBalance` define as faixas, pesos cumulativos de quantidade e orçamentos por zona. `DungeonEncounters` consome um sorteio de quantidade por andar, independente da formação, antes de distribuir os grupos por profundidade navegável. A guarda do tesouro é adicional. Encontros já salvos têm prioridade. [Amostras dos três temas](../docs/evidence/gri-214/README.md).

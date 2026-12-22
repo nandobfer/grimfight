@@ -1,3 +1,7 @@
+import { KoboldRaider } from './KoboldRaider'
+import { Drake } from './Drake'
+import { KoboldBomber } from './KoboldBomber'
+import { ElderDragon } from './ElderDragon'
 import { CelestialSentinel } from "./CelestialSentinel"
 import { SolarConstruct } from "./SolarConstruct"
 import { AbyssalCrawler } from "./AbyssalCrawler"
@@ -53,8 +57,8 @@ type Ctor = MonsterClass
  * draw and the dungeon bosses to boss floors only. Version 3 adds the infernal and funerary families.
  */
 export const LEGACY_ENCOUNTER_CATALOG = 1
-export const ENCOUNTER_CATALOG = 4
-export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, 3, ENCOUNTER_CATALOG] as const
+export const ENCOUNTER_CATALOG = 5
+export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, 3, 4, ENCOUNTER_CATALOG] as const
 
 export interface EncounterCatalog {
     readonly normal: readonly MonsterDefinition[]
@@ -103,10 +107,11 @@ export class MonsterRegistry {
             const legacy = this.normalDefinitions()
             return { normal: legacy, boss: legacy }
         }
-        if (version === 2 || version === 3) {
+        if (version === 2 || version === 3 || version === 4) {
             const previous = (d: MonsterDefinition) =>
-                !["celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer"].includes(d.name) &&
-                (version === 3 || !["infernal_brute", "wraith", "archdemon", "lich"].includes(d.name))
+                !['kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].includes(d.name) &&
+                (version === 4 || !["celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer"].includes(d.name)) &&
+                (version >= 3 || !["infernal_brute", "wraith", "archdemon", "lich"].includes(d.name))
             return { normal: this.encounterDefinitions().filter(previous), boss: this.bossDefinitions().filter(previous) }
         }
         return { normal: this.encounterDefinitions(), boss: this.bossDefinitions() }
@@ -183,3 +188,8 @@ MonsterRegistry.register("abyssal_crawler", AbyssalCrawler, false, "common")
 MonsterRegistry.register("void_watcher", VoidWatcher, false, "common")
 MonsterRegistry.register("seraph", Seraph, false, "boss")
 MonsterRegistry.register("devourer", Devourer, false, "boss")
+
+MonsterRegistry.register('kobold_raider', KoboldRaider, false, 'common')
+MonsterRegistry.register('drake', Drake, false, 'common')
+MonsterRegistry.register('kobold_bomber', KoboldBomber, false, 'common')
+MonsterRegistry.register('elder_dragon', ElderDragon, false, 'boss')

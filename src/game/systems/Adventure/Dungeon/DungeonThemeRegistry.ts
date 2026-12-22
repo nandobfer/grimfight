@@ -1,5 +1,9 @@
 import { themes } from "../../Arena/ArenaThemeRegistry"
 export const dungeons = {
+    'dragons-lair': {
+        ambient: 0x976e5a, fallback: 0xffba59, boss: 'elder_dragon', title: 'Dragão Ancião',
+        family: ['kobold_raider', 'drake', 'kobold_bomber'],
+    },
     "celestial-temple": {
         ambient: 0xaba4a0, fallback: 0xffedc1, boss: "seraph", title: "Serafim",
         family: ["celestial_sentinel", "solar_construct"],

@@ -227,6 +227,66 @@
       }
     },
     {
+      "creature": "kobold_raider",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/kobold_raider-rig.png",
+        "page": "597x428x4",
+        "rgbaBytes": 1022064,
+        "rgbaKiB": 998.1,
+        "fileBytes": 350938,
+        "pngBytes": 302320,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "drake",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/drake-rig.png",
+        "page": "958x243x4",
+        "rgbaBytes": 931176,
+        "rgbaKiB": 909.4,
+        "fileBytes": 372017,
+        "pngBytes": 323376,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "kobold_bomber",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/kobold_bomber-rig.png",
+        "page": "792x324x4",
+        "rgbaBytes": 1026432,
+        "rgbaKiB": 1002.4,
+        "fileBytes": 342596,
+        "pngBytes": 294043,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "elder_dragon",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/elder_dragon-rig.png",
+        "page": "1066x268x4",
+        "rgbaBytes": 1142752,
+        "rgbaKiB": 1116,
+        "fileBytes": 425134,
+        "pngBytes": 376568,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
       "creature": "dranho",
       "kind": "character",
       "after": {

@@ -1021,7 +1021,42 @@
       "json": 7836,
       "w": 190,
       "h": 914
+    },
+    "boss-dragon": {
+      "rgba": 692496,
+      "png": 214536,
+      "json": 7886,
+      "w": 378,
+      "h": 458
+    },
+    "dragon-breath": {
+      "rgba": 472048,
+      "png": 86341,
+      "json": 7987,
+      "w": 326,
+      "h": 362
+    },
+    "dragon-thrust": {
+      "rgba": 348712,
+      "png": 34673,
+      "json": 7970,
+      "w": 91,
+      "h": 958
+    },
+    "dragon-sweep": {
+      "rgba": 311256,
+      "png": 56703,
+      "json": 7965,
+      "w": 393,
+      "h": 198
+    },
+    "dragon-blast": {
+      "rgba": 543168,
+      "png": 166218,
+      "json": 7936,
+      "w": 828,
+      "h": 164
     }
   },
-  "runtimeRgba": 80643112
+  "runtimeRgba": 83010792
 }

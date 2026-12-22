@@ -68,7 +68,8 @@
     "height": 1928,
     "rgba": 11984448,
     "png": 1489917,
-    "json": 38760
+    "json": 38760,
+    "normal": 716855
   },
   {
     "name": "dark-dungeon-adventure",
@@ -132,5 +133,14 @@
     "png": 405372,
     "json": 14937,
     "normal": 418352
+  },
+  {
+    "name": "dragons-lair-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 465953,
+    "json": 15611,
+    "normal": 256405
   }
 ]

@@ -28,7 +28,7 @@ function widePaths(map: ReturnType<typeof generate>) {
     return rooms.every(r => seen[r.y * width + r.x])
 }
 
-for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", "necropolis", "celestial-temple", "abyssal-void"] as const) {
+for (const theme of Object.keys(dungeons) as Config['theme'][]) {
     const family = dungeons[theme].family
     const definitions = family.map((name, i) => ({ name, challengeRating: 1 + i * 0.5 }))
     for (const size of Object.keys(presets) as Config["size"][])
@@ -75,7 +75,7 @@ for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", 
                             ),
                     ),
                 ).toBe(true)
-                expect(map.free(boss.x + 3, boss.y + 3)).toBe(theme === "forgotten-forest" || theme === "necropolis" || theme === 'abyssal-void')
+                expect(map.free(boss.x + 3, boss.y + 3)).toBe(['dark-dungeon','forgotten-forest','necropolis','abyssal-void'].includes(theme))
                 for (const side of [-1, 1])
                     for (const d of [2, 3])
                         for (const offset of [-2, -1, 0, 1, 2]) {
@@ -96,6 +96,7 @@ for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", 
     })
     it(`${theme}: a mudança de tema invalida a confirmação do convidado`, () => {
         const l = new AdventureLobby()
+        if (theme === 'dark-dungeon') l.configure('small','42','dragons-lair')
         const id = "a".repeat(24)
         l.add(id)
         l.choose(id, "laherce")
@@ -106,6 +107,7 @@ for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", 
         expect(readLobby(l, "", id)?.config.theme).toBe(theme)
         expect(valid({ ...l.config, theme: "constructor" as Config["theme"] })).toBe(false)
     })
+    if (theme === 'dragons-lair' || theme === 'dark-dungeon') continue // No compound lanes.
     it(`${theme}: aviso composto, interseção, esquiva e recuperação por JSON`, () => {
         const origin = { x: 400, y: 400 }
         for (const kind of ['necropolis','celestial-temple','abyssal-void'].includes(theme) ? [2] : theme === "infernal-throne" ? [3] : [1, 3])

@@ -227,7 +227,7 @@ describe("NPCs no lobby: visão", () => {
 describe("NPCs no lobby: catálogo e persistência", () => {
     it("todo herói jogável pode ser NPC, inclusive os pioneiros", () => {
         for (const hero of pilots) expect(companions).toContain(hero)
-        for (const hero of pioneers) expect(recruitable as readonly string[]).not.toContain(hero)
+        for (const hero of pioneers) expect(recruitable).toContain(hero)
     })
     it("o recrutamento sorteia exatamente como antes", () => {
         expect(companions.slice(0, recruitable.length)).toEqual(recruitable)

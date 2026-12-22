@@ -8,7 +8,7 @@ process.env.DUNGEON_SIZE = 'Pequena'
 process.env.DUNGEON_SEED = '42'
 
 // Isolate economy and resynchronisation. The uninterrupted journeys use no setup.
-for (const label of ['Templo Celestial','Vazio Abissal']) test(label, async t => {
+for (const label of process.env.A14 ? ['Covil do Dragão'] : ['Templo Celestial','Vazio Abissal']) test(label, async t => {
     process.env.DUNGEON_THEME = label
     const [host,guest] = await party(t,label,true,'Dracula','Frank')
     const layout = () => ({cells:Array.from(s.layout.cells),doors:s.layout.doors,theme:s.settings.theme,

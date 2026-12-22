@@ -128,6 +128,7 @@ import { impact as frostImpact } from '../../assets-src/fx/reno-frost-impact/ren
 
 import {woodland} from '../../assets-src/fx/parts/woodland.ts'
 import {bossRune} from '../../assets-src/fx/parts/adventure-boss.ts'
+import {dragonTile} from '../../assets-src/fx/parts/dragon.ts'
 import { pile } from '../../assets-src/fx/adventure-gold-pile/adventure-gold-pile.fx.ts'
 import { silverBeam } from '../../assets-src/fx/adventure-loot-beam-silver/adventure-loot-beam-silver.fx.ts'
 import { goldBeam } from '../../assets-src/fx/adventure-loot-beam-gold/adventure-loot-beam-gold.fx.ts'
@@ -204,7 +205,8 @@ export const effects = [
     frostCharge, frostRelease, frostLance, frostImpact, thresholdSmoke,
     pile, silverBeam, goldBeam,
     woodland(true), woodland(false),
-    bossRune('royal'), bossRune('glacial'), bossRune('ancient'), bossRune('infernal'), bossRune('funerary'), bossRune('solar'), bossRune('abyss'),
+    bossRune('royal'), bossRune('glacial'), bossRune('ancient'), bossRune('infernal'), bossRune('funerary'), bossRune('solar'), bossRune('abyss'), bossRune('dragon'),
+    dragonTile('breath'), dragonTile('thrust'), dragonTile('sweep'), dragonTile('blast'),
 ]
 import { thresholdSmoke } from '../../assets-src/fx/threshold-smoke/threshold-smoke.fx.ts'
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

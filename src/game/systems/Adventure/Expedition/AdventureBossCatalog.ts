@@ -3,6 +3,7 @@ import { royalStrikes, type BossAttack } from "./AdventureBalance"
 import { patterns } from "./SanctuaryAttacks"
 
 export const bossAttackIds = [
+    'dragon-bite', 'elder-breath', 'tail-sweep', 'ember-rain',
     "royal-strike",
     "royal-decree",
     "unholy-grave",
@@ -57,6 +58,8 @@ const sources: readonly { theme: DungeonTheme; ids: readonly BossAttackId[]; epi
       epithets: ["do Toque da Morte", "do Selo Funerário", "do Cortejo dos Mortos", "do Julgamento das Almas"] },
     { theme: "celestial-temple", ids: ["solar-blade", "sky-aegis", "light-judgment", "wings"],
       epithets: ["da Lâmina Solar", "da Égide Celestial", "do Juízo da Luz", "das Asas do Julgamento"] },
+    { theme: 'dragons-lair', ids: ['dragon-bite', 'elder-breath', 'tail-sweep', 'ember-rain'],
+      epithets: ['da Mordida Ancestral', 'do Sopro do Ancião', 'da Varredura Caudal', 'da Chuva de Brasas'] },
     { theme: "abyssal-void", ids: ["void-jaws", "gravity", "void-waves", "devouring-rift"],
       epithets: ["da Mandíbula do Vazio", "do Colapso Gravitacional", "das Ondas do Abismo", "da Ruptura Devoradora"] },
 ]

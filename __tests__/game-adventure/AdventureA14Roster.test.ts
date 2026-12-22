@@ -1,0 +1,17 @@
+import {it,expect} from 'vitest'
+import './partyTraitsSupport'
+import { recruitable, draw, candidates } from '../../src/game/systems/Adventure/Party/AdventureRecruitment'
+import { memberships } from '../../src/game/systems/Adventure/Party/AdventureTraits'
+
+it('cada herói sai numa oferta real por afinidade com um humano',()=>{
+    const seen = new Set<string>()
+    for(const hero of recruitable){
+        const eligible = candidates([hero],memberships)
+        for(let seed=0;seed<200;seed++){
+            const offer=draw({theme:'dragons-lair',floor:1,seed,size:'small'},[hero],[],memberships)
+            if(offer && offer!==hero && eligible.some(e=>e.name===offer)) seen.add(offer)
+        }
+    }
+    expect(recruitable).toHaveLength(41)
+    expect(seen).toEqual(new Set(recruitable))
+})

@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+### Covil do Dragão
+
+`parts/dragon.ts` usa a linha do tempo do selo `boss-dragon` para sopro, estocada, varredura e explosão. Os atlas levam as cores para Canvas e WebGL. `BossStrikeEffects` orienta e recorta a arte pela geometria já anunciada. O disparo do dano cabe ao controlador do combate. Para conferir no jogo, use as seeds `108` e `133` do Covil pequeno.
+
 `boss-solar` e `boss-abyss` fornecem os selos e pulsos usados por `BossStrikeEffects`. `StrikeWarning` compõe todas as faixas no mesmo quadro e recorta as regiões conforme a cobertura. A máscara e o clarão usam a geometria do golpe; a duração do atlas só controla a apresentação.
 
 `parts/adventure-boss.ts` compõe os selos do Rei, do Guardião e do Ent. `bossVisuals` declara os atlas. `AdventureBossEffects` amostra a preparação pelo tempo restante no aviso e a ruptura pelo relógio de combate. O recorte e a distribuição das imagens seguem `AdventureStrike`. Cada cliente compõe suas imagens localmente; elas ficam fora da replicação genérica de sprites e são descartadas ao terminar, cancelar ou sair da expedição.

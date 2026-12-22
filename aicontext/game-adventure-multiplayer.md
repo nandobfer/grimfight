@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+`AdventureLobby.version` inclui a revisão de temas do Covil. O convidado lê a área anunciada pelo anfitrião, inclusive a direção e os centros das marcas. O anfitrião resolve os acertos e materializa o ouro do baú uma vez, inclusive quando os clientes interagem simultaneamente.
+
 Na A13, a versão do lobby separa clientes que conhecem as novas espécies e preparações. O anfitrião resolve o deslocamento e envia as posições, o escudo e o aviso do golpe. O convidado reproduz a área e o impacto sem aplicar força local. Metades `half:<sala>:<membro>:<serial>` referenciam um Slime do grupo original e usam o canal de atores extras.
 
 O protocolo de temas leva a escolha pela configuração da sala. A autoridade replica os avisos dos inimigos e teias e raízes por ator; o convidado aplica as restrições à predição local. A Nevasca do Criomante viaja pelo mesmo aviso por ator (com a mana e o quadro já replicados); cancelada no anfitrião, some no convidado no quadro seguinte. Cópias invocadas levam o aviso no estado do minion de `AdventureA10Events`, desenhado pelo convidado com o mesmo `drawStrike`. O aviso composto do chefe viaja na visão da expedição, inclusive na reposição integral.
@@ -21,6 +23,8 @@ O anfitrião decide esquiva e impacto das áreas do chefe. `ExpeditionRuntime` e
 A assinatura de entrada usa a formação inicial dos inimigos, a reserva e o layout econômico antes de aplicar posições persistidas. O anfitrião restaura o andar antes de liberar a sessão e transmite memória em blocos, economia por participante e estado dos atores. O documento de persistência e as credenciais permanecem locais.
 
 O protocolo da [expedição](game-adventure-expedition.md) acrescenta credencial individual, votos por revisão e apresentação confiável do chefe. Cada descida troca a tentativa e reaproveita a sala.
+
+Nos golpes comuns do Covil, `risks` anuncia a geometria e a sequência por ator. Só a resolução da habilidade pelo anfitrião emite `common-impact` pelo canal confiável. O convidado deduplica a confirmação e apresenta a ruptura após recalcular a visão local. Se o quadro rápido ainda não revelou o ator, a confirmação aguarda por um intervalo curto do relógio de combate. Expiração, troca de fase, inativação, novo golpe ou descarte da cena encerram a espera. Um cancelamento apenas remove o aviso. A apresentação não reaplica dano.
 
 A revisão `party-6` do protocolo acrescenta `npcs` ao lobby publicado. `readLobby` exige a lista, recusa lugar fora de 2..4, lugar já ocupado por humano ou NPC, herói repetido entre humanos e NPCs, herói desconhecido e total acima dos quatro lugares. Só o anfitrião altera NPCs (não há mensagem de convidado para isso); a admissão e a efetivação da entrada usam a mesma vaga livre de `AdventureLobby`, preservando o lugar de quem reconecta. Na partida os NPCs do lobby chegam ao convidado como qualquer companheiro, pela formação replicada. [Lobby](game-adventure-lobby.md#npcs-no-lobby).
 

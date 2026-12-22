@@ -10,7 +10,7 @@ import type { Strike } from "./Expedition/AdventureStrike"
 import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
 import type { BindKind } from "../MonsterAttacks/MonsterAttackPatterns"
 
-const species = ["forest_wolf", "forest_spider", "ice_elemental", "infernal_brute", "wraith", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher"] as const
+const species = ['kobold_raider','drake','kobold_bomber',"forest_wolf", "forest_spider", "ice_elemental", "infernal_brute", "wraith", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher"] as const
 export type { BindKind }
 /** The control a dungeon species applies with its own ability. */
 export const speciesBind = (name: string): BindKind => (name === "forest_spider" ? "web" : name === "ancient_ent" ? "root" : "freeze")
@@ -38,6 +38,7 @@ export class AdventureSpeciesAbility {
     warning?: Strike
     private readyAt = 0
     private announcedAt = 0
+    private sequence = 0
     constructor(
         private readonly actor: Creature,
         private readonly nav: DungeonNavigation,
@@ -73,6 +74,7 @@ export class AdventureSpeciesAbility {
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
             if (usesAreaStrike(u.name)) {
+                if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
                 resolveUnderworld(u,s,targets,t=>this.clearLine(u,t))
                 return true
             }
@@ -84,7 +86,7 @@ export class AdventureSpeciesAbility {
             })
             return true
         }
-        const reach = u.name === 'abyssal_crawler' ? crawlerReach : wolf ? 142 : ice || u.name === 'infernal_brute' || u.name === 'celestial_sentinel' ? 99 : 195
+        const reach = u.name === 'kobold_raider' ? 90 : u.name === 'abyssal_crawler' ? crawlerReach : wolf ? 142 : ice || u.name === 'infernal_brute' || u.name === 'celestial_sentinel' ? 99 : 195
         if (!seen || now < this.readyAt || u.attacking || u.moveLocked || d > reach || blocked) return false
         const origin = { x: u.x, y: u.y },
             angle = Math.atan2(hero.y - u.y, hero.x - u.x),
@@ -109,20 +111,25 @@ export class AdventureSpeciesAbility {
             duration,
             remaining: duration,
         }
+        if (this.warning.dragonArt) this.warning.commonSequence = ++this.sequence
         if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
         u.stopMoving()
         u.facing = facingFromAngle(angle)
-        this.animate(duration)
+        this.animate(this.warning.duration)
         return true
     }
     private animate(duration: number) {
         const u = this.actor
         const key = u.animator.keyFor(u.name === "forest_wolf" ? "attacking1" : "casting")
-        if (u.getAnimation(key)) u.play({ key, duration, repeat: 0 })
+        const clip=u.getAnimation(key)
+        if (!clip) return
+        const total=this.warning?.duration ?? duration
+        const startFrame=Math.floor((clip.frames?.length ?? 0)*(1-duration/total))
+        u.play({ key, duration:total, repeat:0, ...(startFrame>0?{startFrame}:{}) })
     }
-    /** A resumed warning plays its clip again over the time left, ending on the impact like the original. */
+    /** Resume the pose at the saved phase, keeping the original impact time. */
     replay() {
         const w = this.warning
         if (!w || !this.actor.active) return
@@ -136,6 +143,7 @@ export class AdventureSpeciesAbility {
     resume(s: { warning?: Strike; cooldown?: number }, now: number) {
         this.readyAt = now + (s.cooldown ?? 0)
         this.warning = structuredClone(s.warning)
+        if (this.warning?.dragonArt) this.warning.commonSequence = ++this.sequence
         if (this.warning) this.announcedAt = now + this.warning.remaining - this.warning.duration
     }
 }

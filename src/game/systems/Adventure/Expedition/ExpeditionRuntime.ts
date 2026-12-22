@@ -54,6 +54,62 @@ export class ExpeditionRuntime {
     floorGroup?: ReturnType<AdventureParty['difficultyGroup']>
     bossGroup?: ReturnType<AdventureParty['difficultyGroup']>
     private readonly effects: AdventureBossEffects
+    private readonly commonEffects=new Map<Creature, {fx:AdventureBossEffects; sequence:number; warning?:Strike}>()
+    private readonly commonResolved = new Map<Creature, number>()
+    private readonly pendingImpacts = new Map<Creature, { strike: Strike; sequence: number; until: number; phase: string }>()
+    private static readonly visibilityGraceMs = 250
+
+    private commonEffect(unit: Creature, sequence: number) {
+        let entry = this.commonEffects.get(unit)
+        if (!entry) {
+            entry = { fx: new AdventureBossEffects(this.game, 'dragons-lair'), sequence }
+            this.commonEffects.set(unit, entry)
+        }
+        return entry
+    }
+
+    private readonly commonImpact = (unit: Creature, strike: Strike) => {
+        const sequence = strike.commonSequence
+        if (!sequence || !Number.isSafeInteger(sequence) || !strike.dragonArt || sequence <= (this.commonResolved.get(unit) ?? 0)) return
+        this.commonResolved.set(unit, sequence)
+        if (!this.economy.authority) {
+            // Reliable confirmation can precede the fast frame. Only draw after local sight is updated.
+            this.pendingImpacts.set(unit, { strike, sequence, phase: this.flow.phase,
+                until: this.game.combatClock.nowMs + ExpeditionRuntime.visibilityGraceMs })
+            return
+        }
+        this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike })
+        if (!unit.active || !unit.visible || !['explore','battle'].includes(this.flow.phase)) return
+        this.presentCommonImpact(unit, strike, sequence)
+    }
+
+    afterReveal() {
+        if (!this.pendingImpacts.size) return
+        const now = this.game.combatClock.nowMs
+        for (const [unit, pending] of this.pendingImpacts) {
+            const valid = now < pending.until && unit.active && pending.phase === this.flow.phase &&
+                (pending.phase === 'explore' || pending.phase === 'battle') &&
+                (unit.control?.warning?.commonSequence ?? 0) <= pending.sequence
+            if (valid && !unit.visible) continue
+            this.pendingImpacts.delete(unit)
+            if (valid) this.presentCommonImpact(unit, pending.strike, pending.sequence)
+        }
+    }
+
+    private presentCommonImpact(unit: Creature, strike: Strike, sequence: number) {
+        const entry = this.commonEffect(unit, sequence)
+        if (sequence < entry.sequence) return
+        entry.sequence = sequence
+        entry.warning = undefined
+        entry.fx.resolve(strike, sequence)
+    }
+
+    applyCommonImpact(data: unknown) {
+        const packet = data as { floor: number; actor: string; strike: Strike }
+        if (this.economy.authority || packet?.floor !== this.config.floor || !packet.strike?.dragonArt) return
+        const actor = this.game.enemyTeam.getChildren().find(u => u.id === packet.actor)
+        if (actor) this.commonImpact(actor, packet.strike)
+    }
     private resolved = -1
     private flow = new AdventureExpedition()
     get bossesDefeated() {
@@ -137,6 +193,7 @@ export class ExpeditionRuntime {
         this.boss = this.group.boss as AdventureBoss
         this.group.center = this.center
         this.effects = new AdventureBossEffects(game,config.theme)
+        if (economy.authority) game.events.on('common-impact', this.commonImpact)
         this.boss.onImpact = (strike,sequence) => {
             this.effects.resolve(strike,sequence)
             this.sync(undefined,strike)
@@ -197,6 +254,18 @@ export class ExpeditionRuntime {
     private room(open: boolean) {
         const { x, y } = this.center,
             g = this.art.clear()
+        if (this.config.theme === 'dragons-lair') {
+            g.fillStyle(0x2a1618).fillEllipse(x,y-211,204,115)
+            for(let i=0;i<7;i++) {
+                const w=53+5*i
+                g.fillStyle(open?0xffbd49:0x755046).fillRect(x-w,y-254+i*13,w*2,9)
+            }
+            for(const side of [-1,1]) for(let i=0;i<4;i++) {
+                const cx=x+side*(72+i*7), cy=y-245+i*21
+                g.fillStyle(0xf4d29b).fillTriangle(cx,cy,cx+side*17,cy+9,cx-side*14,cy+16)
+            }
+            return
+        }
         if (this.config.theme === 'celestial-temple' || this.config.theme === 'abyssal-void') {
             const sky = this.config.theme === 'celestial-temple', light = sky ? 0xffdf79 : 0x6bfffa
             g.fillStyle(sky ? 0x354572 : 0x170e38).fillEllipse(x,y-214,196,110)
@@ -570,7 +639,27 @@ export class ExpeditionRuntime {
         else if (f.phase === 'lost') this.effects.finish()
         else this.effects.clear()
         {
-            for(const enemy of this.game.enemyTeam.getChildren(true))if(enemy.active&&enemy.visible&&enemy.control?.warning)drawStrike(g,enemy.control.warning)
+            for(const enemy of this.game.enemyTeam.getChildren(true)){
+                const warning=enemy.control?.warning
+                if(!enemy.active||!enemy.visible||!warning)continue
+                if (warning.dragonArt) {
+                    const sequence = warning.commonSequence ?? 0
+                    // An older fast frame can arrive after the reliable impact.
+                    if (sequence <= (this.commonResolved.get(enemy) ?? 0)) continue
+                    const entry = this.commonEffect(enemy, sequence)
+                    entry.sequence = sequence
+                    entry.warning = warning
+                }
+                drawStrike(g,warning)
+            }
+            for(const [unit,entry] of this.commonEffects){
+                const visible=unit.active && unit.visible && !unit.frozen && (f.phase==='battle'||f.phase==='explore')
+                const warning=visible && unit.control?.warning === entry.warning ? entry.warning : undefined
+                if(!visible || (!warning && !entry.fx.presenting)){
+                    entry.fx.destroy()
+                    this.commonEffects.delete(unit)
+                } else entry.fx.tick(delta,warning,entry.sequence)
+            }
             for(const u of this.game.playerTeam.getChildren())if(u.active&&(u.rooted||u.webbed))g.lineStyle(3,u.rooted?0xc8ea63:0xeabfff).strokeEllipse(u.x,u.y+12,45,16)
         }
         for (const p of this.party.people)
@@ -689,6 +778,11 @@ export class ExpeditionRuntime {
         EventBus.off("expedition-action", this.action)
         for (const c of this.channels.values()) c.cancel()
         this.art.destroy()
+        for(const entry of this.commonEffects.values())entry.fx.destroy()
+        this.commonEffects.clear()
+        this.commonResolved.clear()
+        this.pendingImpacts.clear()
+        this.game.events.off('common-impact', this.commonImpact)
         this.effects.destroy()
         this.markers.destroy()
     }

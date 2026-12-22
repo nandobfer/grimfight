@@ -332,7 +332,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         for (const w of [a.ai?.warning, a.actions.blizzard]) {
             if (!w) continue
             if (w.landing !== undefined) requireValid(a.name === 'abyssal_crawler' && walkable(w.landing))
-            requireValid(['solar_construct','celestial_sentinel','abyssal_crawler','void_watcher','infernal_brute','wraith','forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(['infernal_brute','celestial_sentinel'].includes(a.name) ? 'cone' : ['solar_construct','forest_wolf','abyssal_crawler'].includes(a.name)?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
+            requireValid(['kobold_raider','drake','kobold_bomber','solar_construct','celestial_sentinel','abyssal_crawler','void_watcher','infernal_brute','wraith','forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(['infernal_brute','celestial_sentinel'].includes(a.name) ? 'cone' : ['drake','kobold_raider','solar_construct','forest_wolf','abyssal_crawler'].includes(a.name)?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
         }
         const spawn = enemies.find((e) => e.id === a.id)
         if (spawn) requireValid(spawn.name === a.name && !!a.ai && !!a.bases && a.active !== rewarded.includes(a.id))
@@ -661,8 +661,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         !w ||
         (phase === "battle" &&
             (w.landing === undefined || (name === 'abyssal_crawler' && walkable(w.landing))) &&
-            ['solar_construct','celestial_sentinel','abyssal_crawler','void_watcher',"infernal_brute", "wraith", "forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
-            w.shape === (['infernal_brute','celestial_sentinel'].includes(name) ? 'cone' : ['solar_construct','forest_wolf','abyssal_crawler'].includes(name) ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
+            ['kobold_raider','drake','kobold_bomber','solar_construct','celestial_sentinel','abyssal_crawler','void_watcher',"infernal_brute", "wraith", "forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
+            w.shape === (['infernal_brute','celestial_sentinel'].includes(name) ? 'cone' : ['drake','kobold_raider','solar_construct','forest_wolf','abyssal_crawler'].includes(name) ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
             inside(w.origin) && w.remaining > 0 && w.remaining <= w.duration && !w.lanes &&
             [w.angle, w.duration, w.radius, w.length].every(Number.isFinite) && w.radius > 0)
     if (boss.species?.warning)

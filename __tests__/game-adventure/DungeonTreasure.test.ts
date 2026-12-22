@@ -17,7 +17,7 @@ import { generate } from "../../src/game/systems/Adventure/Dungeon/DungeonGenera
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
 import { economyLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonEconomyLayout"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
-import { economy } from "../../src/game/systems/Adventure/Economy/AdventureEconomyBalance"
+import { chestBonus, economy } from "../../src/game/systems/Adventure/Economy/AdventureEconomyBalance"
 
 import { dungeons } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { writeFileSync } from "node:fs"
@@ -97,7 +97,7 @@ for (const theme of themes)
                             return rolls.reduce((v, r, i) => {
                                 if (first && !route.includes(r.room)) return v
                                 const monster = i >= layout.chests.length
-                                const amount = r.gold + (monster ? remainder : 0)
+                                const amount = r.gold + (monster ? remainder : layout.chests[i].source === 'chest' ? chestBonus(size,n) : 0)
                                 if (monster) remainder = amount % n
                                 return v + Math.floor(amount / n)
                             }, 0)

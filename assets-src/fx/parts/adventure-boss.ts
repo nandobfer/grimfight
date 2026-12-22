@@ -1,6 +1,7 @@
 import type { FxRigDefinition } from '../../../scripts/fx-rig/compose.ts'
 
 const materials = {
+    dragon: ['#ffd764','#df4018','M-7 -8L-10 -26L-4 -21L2 -43L3 -23L10 -30L6 -10L0 -4Z'],
     solar: ['#ffdc69','#2e396d','M-2 -7L-6 -24L0 -44L6 -24L2 -7Z'],
     abyss: ['#62fff6','#7722cc','M0 -8Q-18 -16 6 -42Q-3 -21 7 -14L0 -8Z'],
     royal: ['#ffaf41','#9c1637','M-5 -9L-3 -27L0 -40L4 -25L5 -9L0 -4Z'],

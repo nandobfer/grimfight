@@ -30,11 +30,11 @@ Play solo offline or choose **Convidar amigos** in the lobby to share a temporar
 
 In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.
 
-Choose **Jogar → Aventura**, select Maximus, Laherce or Megamin, choose a dungeon size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Melee heroes also strike the closest enemy in reach on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-225](docs/evidence/gri-225/README.md)). Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
+Choose **Jogar → Aventura**, select one of 41 heroes, choose a theme and size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy. Attacks and abilities trigger automatically. Melee heroes also strike the closest enemy in reach on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-225](docs/evidence/gri-225/README.md)). Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
 On touch screens, drag anywhere clear on the left to move and on the right to aim. Each stick starts under your thumb and disappears when you lift it. Tap an object in reach or use the action button near your last aim position. [Mobile test route and recordings](docs/evidence/gri-213/README.md).
 
-New expeditions start at level 1. Explore side rooms to earn shared XP before the boss. Check the gold bar or press **C** for exact progress. Companions stay at level 1 on the first floor, then follow one level behind the heroes (minimum 1). The king awards XP; stairs save your progress. [Route comparison](docs/evidence/gri-211/README.md).
+New expeditions start at level 1. Explore side rooms to earn shared XP before the boss. Check the gold bar or press **C** for exact progress. Each companion earns individual XP after joining. Defeating the boss awards XP and opens the stairs. [Route comparison](docs/evidence/gri-211/README.md).
 
 Look for a gold and turquoise diamond on explored side paths. A guarded treasure chest can be opened while its defenders are alive. Monsters may leave items without coins. Progress saves locally from the first floor, including the merchant, wounded enemies and uncollected loot. In co-op the host owns the save. [Seeds, balance measurements and resume checks](docs/evidence/gri-209/README.md).
 
@@ -44,7 +44,7 @@ Patrols chase you through open doors. Turn a corner and keep moving to lose them
 
 Before the boss gate, press **E** to talk to the waiting ally. Compare traits, recruit, replace a companion or decline. **Esc** keeps the offer open for later. The party holds six members including humans. Companions follow their recruiter, fight automatically and stay one level below the heroes. [Recruitment and co-op walkthrough](docs/evidence/gri-181/README.md).
 
-**Esc** pauses or resumes. Leaving the window pauses play until you resume. Use **Inspecionar planta** while paused to inspect the map, change seeds or visit a room. Press **R** after defeat to retry the same dungeon. Exploration continues after the last kill. The boss chamber is empty for now. Adventure leaves your Infinite Tower save intact. [Dungeon guide](docs/dungeon-rig.md).
+**Esc** pauses or resumes. Leaving the window pauses play until you resume. Use **Inspecionar planta** while paused to inspect the map, change seeds or visit a room. Press **R** after defeat to retry the same dungeon. Gather at the gate and confirm the fight to enter the boss chamber. Adventure leaves your Infinite Tower save intact. [Dungeon guide](docs/dungeon-rig.md).
 
 ## TL;DR
 
@@ -121,6 +121,8 @@ Issues, balance notes, and PRs welcome. Please include:
 
 [Counter art](docs/ui-rig.md) · [FX Rig](docs/fx-rig.md) · [Arena Rig](docs/arena-rig.md). Run `pnpm check:assets` to validate the asset inventory, then `pnpm check:assets --dist` after a production build.
 ### Expedições na Aventura
+
+Para ver o **Dragão Ancião**, abra `/?preview=expedition`, escolha **Covil do Dragão → Pequena** e use a seed `108`. Use **Grupo completo → Antessala → E → Enfrentar**. Para explorar desde a entrada e encontrar o tesouro, use `186`. [Medições e gravações](docs/evidence/gri-189/README.md).
 
 Em **Jogar → Aventura**, convide até três amigos ou preencha os lugares livres com **Adicionar NPC**: o companheiro escolhido entra na expedição controlado pela IA e pode ser trocado ou removido antes do início ([GRI-228](docs/evidence/gri-228/README.md)). O grupo comporta quatro jogadores e até seis integrantes contando os companheiros. Há mais encontros por andar e menos saque por inimigo. O grupo que entra no andar determina a vida e o dano dos monstros. O chefe considera o grupo que confirma a batalha. Moedas de monstros que sobram na divisão ficam guardadas para a próxima coleta, mesmo na descida. [Comparação por tamanho e formação](docs/evidence/gri-214/README.md).
 

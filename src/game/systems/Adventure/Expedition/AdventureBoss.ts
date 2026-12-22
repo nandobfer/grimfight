@@ -142,6 +142,8 @@ export class AdventureBoss extends AdventureCombat {
     /** Shows the resumed species warning again once the actor's visual state is applied. */
     replaySpecies() {
         this.species?.replay()
+        const s=this.carrier && this.strike
+        if(s && this.unit.active) this.animate(this.pattern[s.kind].animation,s.duration,s.remaining)
     }
     /** Ends what this creature prepared: the next carrier never lands a strike from a dead origin. */
     release() {
@@ -214,12 +216,14 @@ export class AdventureBoss extends AdventureCombat {
         return this.valid(t) && distance(this.unit,t) <= this.unit.calculateAttackRange() * bossBalance.size && this.clearLine(this.unit, t)
     }
     /** Plays the strike's clip, or the first attack clip the species has, without moving the impact. */
-    private animate(animation: BossAttack["animation"], duration: number) {
+    private animate(animation: BossAttack["animation"], duration: number, remaining=duration) {
         const u = this.unit
         for (const action of [animation, ...attackAnimations]) {
             const key = u.animator.keyFor(action)
-            if (!u.getAnimation(key)) continue
-            u.play({ key, duration, repeat: 0 })
+            const clip=u.getAnimation(key)
+            if (!clip) continue
+            const startFrame=Math.floor((clip.frames?.length ?? 0)*(1-remaining/duration))
+            u.play({ key, duration, repeat: 0, ...(startFrame>0?{startFrame}:{}) })
             return
         }
     }
@@ -334,6 +338,7 @@ export class AdventureBoss extends AdventureCombat {
             }
         } else clipIce(rotation.strike, this.walls)
         if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
+        u.facing=facingFromAngle(rotation.strike.angle)
         this.animate(animation, duration)
     }
 }
