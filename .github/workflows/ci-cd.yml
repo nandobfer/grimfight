@@ -122,7 +122,9 @@ jobs:
     name: Deploy production
     needs: [test, build]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Runner self-hosted no próprio servidor (ambiente "GitHub Runner" do Opex): sem SSH de entrada.
+    # Só este job, só na main: ele tem acesso ao Docker do servidor.
+    runs-on: [self-hosted, deploy-srv]
     timeout-minutes: 30
     environment: production
     steps:
@@ -139,27 +141,12 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Preparar SSH
-        env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS"
-          install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$SSH_KEY" > "$HOME/.ssh/deploy_key"
-          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
-          echo "DEPLOY_SSH_KEY=$HOME/.ssh/deploy_key" >> "$GITHUB_ENV"
-          echo "DEPLOY_KNOWN_HOSTS=$HOME/.ssh/known_hosts" >> "$GITHUB_ENV"
       - name: Validar artefato
         run: |
           sha256sum -c grimfight-image.tar.gz.sha256
           echo "DEPLOY_IMAGE_SHA256=$(cut -d ' ' -f1 grimfight-image.tar.gz.sha256)" >> "$GITHUB_ENV"
       - name: Publicar em produção
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
-          DEPLOY_SSH_PORT: ${{ vars.DEPLOY_SSH_PORT || '22' }}
           DEPLOY_REMOTE_DIR: ${{ vars.DEPLOY_REMOTE_DIR }}
           DEPLOY_PROJECT_NAME: ${{ vars.DEPLOY_PROJECT_NAME }}
           DEPLOY_SERVICE: ${{ vars.DEPLOY_SERVICE || 'grimfight' }}
@@ -168,6 +155,3 @@ jobs:
           DEPLOY_IMAGE_TAG: ${{ github.sha }}
           DEPLOY_IMAGE_ARCHIVE: ${{ github.workspace }}/grimfight-image.tar.gz
         run: node scripts/deploy-production.ts
-      - name: Remover chave temporária
-        if: always()
-        run: rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"

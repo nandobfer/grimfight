@@ -10,8 +10,9 @@ A imagem inclui o módulo HTTP njs do próprio nginx sem privilégios. A exceç�
 - `.github/workflows/desktop.yml`: gera e testa os pacotes do [aplicativo desktop](desktop-app.md)
   como artefatos, sem publicar e sem bloquear o deploy. Publicar o site na main também
   entrega o conteúdo novo aos aplicativos instalados, pelo `offline.json`.
-- Actions fixadas por SHA, permissões mínimas, credenciais apenas no Environment
-  `production`, SSH com host keys fixadas. A proteção de main é configurada no GitHub,
+- O deploy roda no runner self-hosted do servidor, sem SSH nem credenciais; veja
+  `docs/ci-cd.md`, "Runner self-hosted".
+- Actions fixadas por SHA, permissões mínimas, variáveis no Environment `production`. A proteção de main é configurada no GitHub,
   não pelo YAML; o check obrigatório é o job `Test` do workflow `CI/CD`.
 - Concurrency serializa o pipeline por ref sem cancelar deploys em andamento.
 - `Test` reúne quatro shards do Vitest e o teste de toque no Chromium em paralelo.
@@ -20,9 +21,8 @@ A imagem inclui o módulo HTTP njs do próprio nginx sem privilégios. A exceç�
   exportador usa `RIG_PORTRAIT_SAMPLE=dranho`, incluindo os casos de arquivo
   ausente e pixel alterado. A exportação completa é o padrão local, manual,
   em mudanças relacionadas e quando a comparação não está disponível.
-- `scripts/deploy-production.ts`: valida configuração e pré-requisitos, adapta o
-  socket rootless em SSH, transfere imagem/manifests via SCP para releases isoladas,
-  confere checksum, importa imagem e recria o serviço sem build/pull. Confere o ID
+- `scripts/deploy-production.ts`: valida configuração e pré-requisitos, confere
+  checksum, copia os manifests para releases isoladas, importa imagem e recria o serviço sem build/pull. Confere o ID
   efetivo da imagem e disponibilidade HTTP no servidor.
 - `docker-compose.deploy.yml` recebe `GRIMFIGHT_IMAGE`, impede pull e fixa o
   `container_name` de produção. O Compose usa explicitamente o diretório de
@@ -52,7 +52,7 @@ A imagem inclui o módulo HTTP njs do próprio nginx sem privilégios. A exceç�
 - O deploy executa TypeScript com Node nativo, sem instalar dependências. Cache de
   package manager é desabilitado nesse job; no job de testes, pnpm precede setup-node.
 - `__tests__/deployment/deploy-production.test.ts`: dependências injetadas, sem
-  rede/Docker; cobre configuração, SSH estrito, isolamento de release, checksum,
+  rede/Docker; cobre configuração, ausência de SSH/SCP, isolamento de release, checksum,
   arquitetura, ordem dos comandos, falhas e disponibilidade.
 - Operação, Secrets/Variables, proteção de branch, rollback e armadilhas:
   `docs/ci-cd.md`. Não executar testes, builds ou deploys locais sem pedido explícito.
