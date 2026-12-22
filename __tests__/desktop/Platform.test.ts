@@ -161,12 +161,13 @@ describe("moving saves to files", () => {
         expect(Object.fromEntries(browser.values)).toEqual(saved)
         // The session goes on with the whole progress, not with the part that was copied.
         expect(gameStorage()).toBe(browser)
-        gameStorage().setItem("progress", "p2")
-        gameStorage().removeItem("graphics-preset")
+        gameStorage().setItem("graphics-preset", "high")
+        // Already copied when the disk refused the next one.
+        gameStorage().removeItem("progress")
         write.mockRestore()
         migrateLocalStorage()
         expect(gameStorage()).toBe(files)
-        expect(Object.fromEntries(files.values)).toEqual({ progress: "p2", gamerecords: "[]", "grimfight:adventure:expedition": "e", [MIGRATED_KEY]: "1" })
+        expect(Object.fromEntries(files.values)).toEqual({ "graphics-preset": "high", gamerecords: "[]", "grimfight:adventure:expedition": "e", [MIGRATED_KEY]: "1" })
     })
 })
 
