@@ -392,7 +392,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             }
         }
         const crossing = a.actions.companion?.crossing
-        if (crossing) requireValid(a.name === "saulo" && inside(crossing.end) && typeof crossing.fleeing === "boolean")
+        if (crossing)
+            requireValid(
+                a.name === "saulo" && inside(crossing.end) && typeof crossing.fleeing === "boolean" &&
+                    (crossing.past === undefined || (Number.isFinite(crossing.past) && crossing.past > 0)) &&
+                    (crossing.passed === undefined || typeof crossing.passed === "boolean"),
+            )
         if (a.actions.orbs)
             requireValid(
                 ["chichi", "banguela"].includes(a.name) &&
