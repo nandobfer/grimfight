@@ -18,6 +18,7 @@ import { ranged } from '../Heroes/AdventureA09'
 import { approachDistance, settled } from "../AdventureApproach"
 import { heroRange } from "../Lobby/AdventureHeroCatalog"
 import { DEFAULT_PHYSICS_HZ } from "../../Performance/FramePacing"
+import { pendingPhysicsMs, type ArcadeWorldTimingLike } from "../../PhysicsSpeedTransition"
 
 export const leash = tile * 5
 
@@ -169,12 +170,13 @@ export class AdventureCompanion extends AdventureCombat {
             this.trail = enemy ? { x: u.x, y: u.y } : undefined
         }
         if (saulo && enemy && !u.moveLocked && this.crossing) {
-            // Walls don't stop Saulo: near the endpoint he slows down so that the most this frame's physics steps could carry him
-            // (the frame plus at most one fixed step left over from earlier frames) never overshoots it. Always by walking, never
+            // Walls don't stop Saulo: near the endpoint he slows down so that the time Arcade can spend this frame (including the
+            // balance left from earlier frames, even at another physics rate) never carries him past it. Always by walking, never
             // by teleport, so webs and boss warnings keep ruling the last step too; `walk` applies the web's slow.
-            const end = this.crossing.end, pace = u.speed * training.speedFactor, hz = u.scene.physics?.world?.fps
-            const span = u.scene.combatClock.frameDeltaMs + 1000 / (Number.isFinite(hz) && hz > 0 ? hz : DEFAULT_PHYSICS_HZ)
-            return this.walk(end, Math.min(pace, (distance(u, end) * 1000) / span / (u.webbed ? .4 : 1)))
+            const end = this.crossing.end, pace = u.speed * training.speedFactor
+            const world = u.scene.physics?.world as unknown as ArcadeWorldTimingLike | undefined
+            const span = pendingPhysicsMs(world, u.scene.combatClock.frameDeltaMs, 1000 / DEFAULT_PHYSICS_HZ)
+            return this.walk(end, span > 0 ? Math.min(pace, (distance(u, end) * 1000) / span / (u.webbed ? .4 : 1)) : pace)
         }
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         // In range but short of the stop point: strike while closing the remaining gap.

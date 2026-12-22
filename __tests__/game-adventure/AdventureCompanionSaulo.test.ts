@@ -20,8 +20,8 @@ function room(
     options: { actor?: Point; leader?: Point; floor?: (map: DungeonLayout) => void; frame?: number; physicsHz?: number } = {},
 ) {
     // Frame delta, and Arcade's fixed step: velocity is integrated in whole steps, carrying the remainder to later frames.
-    const frame = options.frame ?? frameMs, stepMs = 1000 / (options.physicsHz ?? 1000 / frame)
-    let accumulated = options.frame ? stepMs - 0.01 : 0
+    const frame = options.frame ?? frameMs, hz = options.physicsHz ?? 1000 / frame
+    const physics = { fps: hz, timeScale: 1, _elapsed: options.frame ? 1000 / hz - 0.01 : 0 }
     const map = new DungeonLayout(20, 12, 0)
     if (options.floor) options.floor(map)
     else map.carve(1, 1, 18, 10)
@@ -44,7 +44,7 @@ function room(
         scene: {
             enemyTeam: team,
             combatClock: { nowMs: 1, frameDeltaMs: frame },
-            physics: { world: { fps: 1000 / stepMs } },
+            physics: { world: physics },
             combatProximity: { queryCircle: () => enemies.filter((e) => e.active), queryAvoidanceNeighbors: () => [] },
         },
         animator: { walk() {}, stop() {} },
@@ -72,7 +72,8 @@ function room(
         if (actor.vx && lastVx && Math.sign(actor.vx) !== Math.sign(lastVx)) reversals++
         if (actor.vx) lastVx = actor.vx
         let moved = 0
-        for (accumulated += frame; accumulated >= stepMs - 1e-9; accumulated -= stepMs) {
+        const stepMs = 1000 / physics.fps
+        for (physics._elapsed += frame; physics._elapsed >= stepMs - 1e-9; physics._elapsed -= stepMs) {
             moved += stepMs
             actor.x += (actor.vx * stepMs) / 1000
             actor.y += (actor.vy * stepMs) / 1000
@@ -85,7 +86,7 @@ function room(
     const run = (frames: number, each?: () => void) => { for (let i = 0; i < frames; i++) { each?.(); step() } }
     /** Frames for Saulo to run a given number of tiles at his own pace. */
     const framesFor = (tiles: number) => Math.ceil((tiles * tile) / (actor.speed * training.speedFactor) / (frame / 1000))
-    return { actor, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals, stride: () => stride }
+    return { actor, physics, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals, stride: () => stride }
 }
 
 const nearest = (path: Point[], p: Point) => Math.min(...path.map((q) => distance(q, p)))
@@ -186,6 +187,27 @@ function deadEnd(pacing?: { frame: number; physicsHz: number }) {
     setup.enemies[0].x += tile / 2 - setup.body.right - tile / 320
     return setup
 }
+
+it("não entra na parede quando a física muda de frequência no último passo, com saldo da frequência anterior", () => {
+    const { actor, physics, enemies, ai, nav, body, crossings, path, run, framesFor } = deadEnd({ frame: 9, physicsHz: 60 })
+    for (let i = 0; i < framesFor(8) && !ai.crossing; i++) run(1)
+    const end = ai.crossing!.end
+    // One pixel short of an endpoint pressed against the wall, almost a whole 60 Hz step pending: Arcade's `setFPS` keeps that
+    // balance, so the next frame runs three 120 Hz steps, more than the frame plus one new step.
+    actor.x = end.x - 1
+    physics._elapsed = 16.4
+    physics.fps = 120
+    const spent = physics._elapsed + 9
+    run(1)
+    expect(spent - physics._elapsed).toBeGreaterThan(9 + 1000 / physics.fps)
+    expect(actor.x).toBeLessThanOrEqual(end.x + 1e-9)
+    run(framesFor(8) * 4)
+    for (const p of path) expect(nav.clear(p, p, body)).toBe(true)
+    // And he still finishes the crossing and comes back.
+    expect(crossings.length).toBeGreaterThanOrEqual(3)
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemies[0].x)
+    expect(actor.teleports).toBe(0)
+})
 
 it.each([
     ["60 Hz", undefined],

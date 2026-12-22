@@ -32,3 +32,16 @@ export function applyPhysicsTimeScale(world: ArcadeWorldTimingLike, nextTimeScal
     }
     world.timeScale = nextTimeScale
 }
+
+/**
+ * Most simulated milliseconds Arcade can turn into motion in the current frame, read before
+ * its update: the frame plus the balance really pending in `_elapsed`. That balance may exceed
+ * one current step, since `setFPS` shortens the step without touching it.
+ * Without a readable balance, `fallbackMs` stands in for it.
+ */
+export function pendingPhysicsMs(world: ArcadeWorldTimingLike | undefined, frameDeltaMs: number, fallbackMs: number): number {
+    const elapsed = world?._elapsed
+    if (typeof elapsed !== "number" || !Number.isFinite(elapsed)) return frameDeltaMs + fallbackMs
+    const scale = world!.timeScale
+    return frameDeltaMs + Math.max(0, elapsed) / (Number.isFinite(scale) && scale > 0 ? scale : 1)
+}

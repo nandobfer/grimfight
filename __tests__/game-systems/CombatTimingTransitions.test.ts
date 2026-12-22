@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { CombatClock } from "../../src/game/systems/CombatClock"
-import { applyPhysicsTimeScale, rescaleFixedStepRemainder } from "../../src/game/systems/PhysicsSpeedTransition"
+import { applyPhysicsTimeScale, pendingPhysicsMs, rescaleFixedStepRemainder } from "../../src/game/systems/PhysicsSpeedTransition"
 import { TweenClockResync } from "../../src/game/systems/Performance/TweenClockResync"
 import { ArcadeWorldMirror, TweenManagerMirror, type MirrorBody } from "../support/phaserTimingMirrors"
 
@@ -22,6 +22,16 @@ class ArcadeStepMirror extends ArcadeWorldMirror {
         return this.body.position
     }
 }
+
+it("pendingPhysicsMs bounds the motion of the frame with the balance really pending, in simulated time", () => {
+    // The balance counts whole, even when longer than a step at the current rate, and is converted by the game speed.
+    expect(pendingPhysicsMs({ timeScale: 1, _elapsed: 16.4 }, 9, 8)).toBeCloseTo(25.4)
+    expect(pendingPhysicsMs({ timeScale: 0.5, _elapsed: 4 }, 18, 8)).toBeCloseTo(26)
+    expect(pendingPhysicsMs({ timeScale: 1, _elapsed: 0 }, 9, 8)).toBe(9)
+    // No readable balance: the fallback stands in.
+    expect(pendingPhysicsMs(undefined, 9, 8)).toBe(17)
+    expect(pendingPhysicsMs({ timeScale: 1 }, 9, 8)).toBe(17)
+})
 
 describe("Phaser timing contracts mirrored by these tests", () => {
     it("Group.preUpdate updates active children with the time and delta the group receives", () => {
