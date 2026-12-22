@@ -1,3 +1,5 @@
+import { gameStorage } from "../../platform/gameStorage"
+
 /**
  * Local-storage keys that make up the current run, and the single writer for them.
  * Debug tooling that plays throwaway rounds suspends writes instead of backing up and
@@ -38,14 +40,14 @@ export function areRunStorageWritesSuspended(): boolean {
 }
 
 /** Write one run key unless run writes are suspended. Returns whether it was written. */
-export function writeRunStorage(key: RunWriteKey, value: string, storage: StorageLike = localStorage): boolean {
+export function writeRunStorage(key: RunWriteKey, value: string, storage: StorageLike = gameStorage()): boolean {
     if (runWritesSuspended) return false
     storage.setItem(key, value)
     return true
 }
 
 /** Remove one run key unless run writes are suspended. Returns whether it was removed. */
-export function removeRunStorage(key: RunStorageKey, storage: StorageLike = localStorage): boolean {
+export function removeRunStorage(key: RunStorageKey, storage: StorageLike = gameStorage()): boolean {
     if (runWritesSuspended) return false
     storage.removeItem(key)
     return true

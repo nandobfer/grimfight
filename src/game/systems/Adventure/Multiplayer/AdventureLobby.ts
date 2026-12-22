@@ -2,6 +2,7 @@ import { aimSources, pilots, type Pilot, type AdventureCommand } from "../Advent
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
 import { humanLimit } from '../Party/PartyLimits'
+import { desktop } from '../../../../platform/desktop'
 export const version = "adventure-4:dark-2:pilots-4:economy-7:party-7:expedition-8:surfaces-1:lights-1:themes-4:aim-1"
 export const reservedMs = 30000
 export const messages = {
@@ -15,6 +16,10 @@ export const messages = {
     version: "As versões do jogo são incompatíveis. Atualize a página.",
     offline: "Não foi possível conectar ao multiplayer. Você ainda pode jogar sozinho.",
     ice: "Não foi possível estabelecer conexão com o anfitrião.",
+}
+/** Text shown to the player. `messages` travels between peers, so it never changes with the platform. */
+export function playerMessage(message: string) {
+    return message === messages.version && desktop() ? "As versões do jogo são incompatíveis. Reabra o jogo para atualizar." : message
 }
 export function nonce(bytes = 8) {
     return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (x) => x.toString(16).padStart(2, "0"))

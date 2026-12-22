@@ -1,6 +1,7 @@
 import { Box, Button, Stack, TextField, Typography } from "@mui/material"
 import { useEffect, useRef, useState } from "react"
 import type { InviteView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
+import { publicAddress } from "../../../platform/desktop"
 import { SectionTitle } from "./PartySeats"
 
 // Feedback belongs to the room it was produced for; another room never shows it.
@@ -45,7 +46,7 @@ export function InvitePanel({
     }
     if (invite.kind === "room") {
         const copy = feedback?.room === invite.code ? feedback : undefined
-        const link = location.origin + location.pathname + "#aventura=" + invite.code
+        const link = publicAddress() + "#aventura=" + invite.code
         return (
             <Stack component="section" aria-label="Convite" sx={{ gap: 0.75 }}>
                 <SectionTitle>Convite</SectionTitle>

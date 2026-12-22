@@ -4,6 +4,7 @@ import { Ui } from "./ui/Ui"
 import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
+import { playerMessage } from './game/systems/Adventure/Multiplayer/AdventureLobby'
 import { AdventureUi } from './ui/Adventure/AdventureUi'
 import { lazy, Suspense } from 'react'
 const PreviewPage = lazy(() => import('./preview/PreviewPage').then(m => ({default:m.PreviewPage})))
@@ -75,7 +76,7 @@ function GameApp() {
                     saveFailed={appState === "save-failed"}
                     isLoading={appState === "loading"}
                     onLaunch={request => {
-                        if(request.kind==='adventure'&&request.session)request.session.exit=msg=>{notify(msg);setLaunch({kind:'continue'});setAppState('heroes')}
+                        if(request.kind==='adventure'&&request.session)request.session.exit=msg=>{notify(playerMessage(msg));setLaunch({kind:'continue'});setAppState('heroes')}
                         setLaunch(request); setAppState("loading") }}
                 />
             )}

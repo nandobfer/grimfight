@@ -11,9 +11,12 @@ import { classic } from "../../game/systems/Arena/ArenaPresets"
 import { ModeSelection } from "./ModeSelection"
 import { ArenaSelection } from "./ArenaSelection"
 import { PwaMenu } from '../Pwa/PwaMenu'
+import { DesktopMenu } from '../Desktop/DesktopMenu'
+import { desktop } from '../../platform/desktop'
+import { gameStorage } from '../../platform/gameStorage'
 import { CreditsDialog } from './Credits/CreditsDialog'
 
-const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => localStorage.getItem(key) !== null)
+const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => gameStorage().getItem(key) !== null)
 
 interface MainMenuProps {
     saveFailed?: boolean
@@ -165,7 +168,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             <ModeSelection adventure={() => setStep('heroes')} back={() => setStep("menu")} next={() => setStep("arena")} />
                         ) : <>
                         {props.saveFailed && <Typography role="alert" color="error.light" align="center">
-                            Não foi possível salvar a nova partida. Verifique o espaço disponível no navegador e tente novamente.
+                            Não foi possível salvar a nova partida. Verifique o espaço disponível {desktop() ? "no disco" : "no navegador"} e tente novamente.
                         </Typography>}
                         <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.7)", letterSpacing: { xs: 1.5, sm: 3 }, fontSize: { xs: "0.7rem", sm: "0.875rem" }, textTransform: "uppercase", textAlign: "center" }}>
                             Conquiste a Torre Infinita
@@ -179,7 +182,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             </Button>
                             <RecordHistory buttonLabel="Histórico" buttonVariant="text" disabled={props.isLoading} />
                             <CreditsDialog disabled={props.isLoading} />
-                            <PwaMenu />
+                            {desktop() ? <DesktopMenu /> : <PwaMenu />}
                         </Stack>
                         </>}
                     </Paper>

@@ -1,4 +1,4 @@
-import { messages, seatHero, sharedPreview, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
+import { messages, playerMessage, seatHero, sharedPreview, type LobbyNpc, type Member } from "../Multiplayer/AdventureLobby"
 import type { SessionDecision } from "../Multiplayer/AdventureSession"
 import { heroFallen, type Save } from "../Expedition/AdventurePersistence"
 import { entryProgress } from "../Expedition/AdventureExperience"
@@ -262,7 +262,7 @@ export function lobbyView(s: LobbySnapshot): LobbyView {
     }
     const notices: LobbyNotice[] = []
     if (!s.online) notices.push({ key: "offline", severity: "warning", text: offlineNotice })
-    if (s.status) notices.push({ key: "status", severity: statusSeverity(s.status), text: s.status })
+    if (s.status) notices.push({ key: "status", severity: statusSeverity(s.status), text: playerMessage(s.status) })
     if (s.deadline && !s.host)
         notices.push({
             key: "reconnect",

@@ -3,6 +3,7 @@ import type { Game } from "../../scenes/Game"
 import type { Augment } from "../Augment/Augment"
 import { RunPersistence } from "../Run/RunPersistence"
 import { setRunStorageWritesSuspended } from "../../tools/RunStorage"
+import { gameStorage } from "../../../platform/gameStorage"
 import { ArenaGeometry } from "./ArenaGeometry"
 import { ArenaDefinition } from "./ArenaDefinition"
 import { classic } from "./ArenaPresets"
@@ -93,7 +94,7 @@ export class ArenaDebugSession {
         if (!definition) {
             if (!this.original) return
             this.appearance = this.original.appearance
-            const sameRun = this.original.progress === localStorage.getItem("progress")
+            const sameRun = this.original.progress === gameStorage().getItem("progress")
             this.snapshot = undefined
             this.geometry = this.original.geometry
             this.zones = false
@@ -114,7 +115,7 @@ export class ArenaDebugSession {
                     random: Phaser.Math.RND.state(),
                     speed,
                     replay: game.encounterReplay,
-                    progress: localStorage.getItem("progress"),
+                    progress: gameStorage().getItem("progress"),
                     choices: captureChoices(game),
                 }
             }
