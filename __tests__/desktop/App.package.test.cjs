@@ -291,20 +291,35 @@ test("finishes an interrupted move of old saves and opens when a save can't be r
         }, Object.keys(old))
     let game = await launch()
     // The process ended with one save copied: the originals are whole and the move is not recorded.
-    await game.page.evaluate((old) => {
+    const refused = await game.page.evaluate((old) => {
         for (const [key, value] of Object.entries(old)) localStorage.setItem(key, value)
         grimfightDesktop.storage.setItem("progress", old.progress)
         // Copied by that move and erased by the player afterwards, while the files were refused.
         grimfightDesktop.storage.setItem("characters", "[]")
-        localStorage.setItem("storage-moving", JSON.stringify([...Object.keys(old), "characters"]))
+        grimfightDesktop.storage.setItem("storage-moving", JSON.stringify([...Object.keys(old), "characters"]))
+        // No room left for any new key, as in a profile that reached the browser's quota.
+        for (let size = 1 << 22, i = 0; size >= 1; ) {
+            try {
+                localStorage.setItem("filler" + i++, "x".repeat(size))
+            } catch {
+                size = size === 1 ? 0 : size >> 1
+            }
+        }
+        try {
+            localStorage.setItem("storage-moving", "[]")
+            return "accepted"
+        } catch (error) {
+            return error.name
+        }
     }, old)
+    assert.equal(refused, "QuotaExceededError")
     await quit(game)
     rmSync(join(data, "settings/storage-migrated.save"))
 
     game = await launch()
     const moved = { files: old, browser: { progress: null, gamerecords: null, "graphics-preset": null } }
     assert.deepEqual(await state(game.page), moved)
-    assert.deepEqual(await game.page.evaluate(() => [grimfightDesktop.storage.getItem("characters"), localStorage.getItem("storage-moving")]), [null, null])
+    assert.deepEqual(await game.page.evaluate(() => [grimfightDesktop.storage.getItem("characters"), grimfightDesktop.storage.getItem("storage-moving")]), [null, null])
     await game.page.evaluate(() => grimfightDesktop.storage.setItem("progress", '{"floor":4}'))
     await quit(game)
     assert.deepEqual(savedNames(data, "settings").sort(), ["graphics-preset.save", "storage-migrated.save"])

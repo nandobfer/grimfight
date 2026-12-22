@@ -17,6 +17,9 @@ export const REQUIRED_SHELL = 1
 /** Set once every save left in the app's own `localStorage` is in files. Belongs to this machine. */
 export const MIGRATED_KEY = "storage-migrated"
 
+/** Every key a move not yet finished may have copied to files. Also belongs to this machine. */
+export const MOVING_KEY = "storage-moving"
+
 /** Progress of the content update, in bytes. `shell`: the new content needs a newer executable. */
 export type ContentUpdate = { state: "idle" | "loading" | "ready" | "failed" | "shell"; done?: number; total?: number }
 

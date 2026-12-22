@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FileStorage, fileName } from "../../desktop/src/fileStorage"
-import { MIGRATED_KEY } from "../../src/platform/desktop"
+import { MIGRATED_KEY, MOVING_KEY } from "../../src/platform/desktop"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
 import { GRAPHICS_PRESET_STORAGE_KEY } from "../../src/game/systems/Graphics/GraphicsQuality"
 
@@ -51,7 +51,8 @@ describe("desktop saves", () => {
         const storage = open()
         for (const key of keys) storage.set(key, "x")
         storage.set(MIGRATED_KEY, "1")
-        expect(readdirSync(join(root, "settings")).sort()).toEqual([GRAPHICS_PRESET_STORAGE_KEY, MIGRATED_KEY].map(fileName).sort())
+        storage.set(MOVING_KEY, "[]")
+        expect(readdirSync(join(root, "settings")).sort()).toEqual([GRAPHICS_PRESET_STORAGE_KEY, MIGRATED_KEY, MOVING_KEY].map(fileName).sort())
         expect(readdirSync(join(root, "saves"))).toHaveLength(keys.length - 1)
     })
 

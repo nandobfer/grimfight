@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto"
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs"
 import { join } from "node:path"
-import { MIGRATED_KEY } from "../../src/platform/desktop.ts"
+import { MIGRATED_KEY, MOVING_KEY } from "../../src/platform/desktop.ts"
 import { replaceFile, whenFree, writeTemporary } from "./atomicFile.ts"
 
 const EXTENSION = ".save"
 const HEADER = "grimfight-save 1 "
 const KEPT_BACKUPS = 3
 /** Preferences of this machine: outside `saves/`, the folder a cloud may sync. */
-const SETTINGS = new Set(["graphics-preset", MIGRATED_KEY])
+const SETTINGS = new Set(["graphics-preset", MIGRATED_KEY, MOVING_KEY])
 /** Device names Windows refuses with any extension. */
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i
 
