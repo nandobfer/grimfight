@@ -1,5 +1,7 @@
 # Game Monsters
 
+O quarto catálogo da Torre acrescenta Sentinela Celestial, Construto Solar, Rastejante Abissal e Observador do Vazio. Serafim e Devorador entram apenas no conjunto de chefes. Os catálogos anteriores continuam disponíveis para runs antigas. As classes usam os padrões comuns de `MonsterAttacks` nos dois modos.
+
 `ExpeditionRuntime` configura a escala base, as barras e o controlador dos chefes da Aventura. O tamanho sobrevive à reconstrução dos atributos e à retomada. O chefe de cada andar é procedural (ver `game-adventure-expedition.md`): qualquer espécie da pool do tema, promovida por `AdventureBossPromotion`, alterna o ataque básico com a rotação sorteada. Todo dano do chefe ao herói passa por golpe anunciado: só as conjurações nativas que não ferem heróis (divisão e cura do Slime, invocação do Necromante, escudo do Esqueleto Blindado) continuam, e as versões telegrafadas da Aventura (Bote, Teia, Ruptura, Nevasca) usam o mesmo aviso e janela de esquiva. O Slime chefe divide-se pelo evento `split` (inócuo na Torre) e o Necromante chefe invoca aliados do time inimigo.
 
 O Criomante permanece compartilhado: a Nevasca (`CryomancerBlizzard`) é a mesma habilidade por mana na Torre e na Aventura, e os disparos básicos de `IceShard` não mudam. Na Aventura, `AdventureEnemy` só autoriza a conjuração e aplica a mana própria do modo (ver [combate da Aventura](game-adventure-combat.md)). O cooldown e a geometria pendente dos especiais temporizados (Lobo, Aranha e Elemental) são reconstruídos pelo relógio do andar.

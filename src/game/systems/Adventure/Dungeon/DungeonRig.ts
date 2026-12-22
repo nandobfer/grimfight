@@ -52,7 +52,7 @@ export class DungeonRig {
         const layers = [0, 1].map((i) => scene.textures.createCanvas(key + ":" + i, block, block)!)
         const normals = normalSource(scene, theme.id) ? layers.map(() => normalLayer(block)) : []
         const effects = []
-        const sanctuary=theme.id==='frozen-cathedral'||theme.id==='forgotten-forest'||theme.id==='infernal-throne'||theme.id==='necropolis'?theme:undefined
+        const sanctuary=theme.id==='frozen-cathedral'||theme.id==='forgotten-forest'||theme.id==='infernal-throne'||theme.id==='necropolis'||theme.id==='celestial-temple'||theme.id==='abyssal-void'?theme:undefined
         const chamber=map.room('chefe')
         for (let j = 0; j < 8; j++)
             for (let i = 0; i < 8; i++) {
@@ -91,9 +91,9 @@ export class DungeonRig {
                 if (stone) {
                     draw(stone)
                     if (map.bridges.has(y*map.width+x)) {
-                        ctx.fillStyle = '#3a17155c'
+                        ctx.fillStyle = theme.id==='abyssal-void'?'#36166b66':'#3a17155c'
                         ctx.fillRect(i*tile,j*tile,tile,tile)
-                        ctx.strokeStyle = '#b97946'
+                        ctx.strokeStyle = theme.id==='abyssal-void'?'#9585ed':'#b97946'
                         ctx.strokeRect(i*tile+3,j*tile+3,tile-6,tile-6)
                     }
                     if (wear) draw("wear")
@@ -119,8 +119,8 @@ export class DungeonRig {
                             ctx.translate((i+.5)*tile,(j+.5)*tile)
                             ctx.rotate(side*Math.PI/2)
                             const glow = ctx.createLinearGradient(0,-tile/2,0,0)
-                            glow.addColorStop(0,'#ff631877')
-                            glow.addColorStop(1,'#ff4f0000')
+                            glow.addColorStop(0,theme.id==='abyssal-void'?'#5efbff99':'#ff631877')
+                            glow.addColorStop(1,theme.id==='abyssal-void'?'#9100ff00':'#ff4f0000')
                             ctx.fillStyle=glow
                             ctx.fillRect(-tile/2,-tile/2,tile,tile/2)
                             ctx.restore()
@@ -141,12 +141,17 @@ export class DungeonRig {
                             ctx.translate((i+j+1)*tile,(j-i)*tile)
                             ctx.rotate(Math.PI/2)
                         }
-                        draw('lava0')
+                        if (theme.id==='abyssal-void') draw('starfield')
+                        draw(theme.id==='abyssal-void'?'voidCurrent0':'lava0')
                         ctx.restore()
-                        effects.push({frame:'lava',wall:true,horizontal, phase:(map.art+x+y)&15,x:x*tile,y:y*tile,w:tile,h:tile})
+                        effects.push({frame:theme.id==='abyssal-void'?'voidCurrent':'lava',wall:true,horizontal, phase:(map.art+x+y)&15,x:x*tile,y:y*tile,w:tile,h:tile})
                     } else if (mask) {
                         draw("wall" + mask, this.atlas)
                         if(sanctuary){
+                            if (sanctuary.id==='celestial-temple' && mask===4 && (x+y)%4===2) {
+                                draw('skyGallery')
+                                effects.push({frame:'clouds',wall:true,phase:(map.art+x)&15,x:x*tile,y:y*tile,w:tile,h:tile})
+                            }
                             if(sanctuary.id==='necropolis' && mask===4 && (x+y)%3===1){
                                 draw('soulNiche')
                                 effects.push({frame:'souls',wall:true,phase:(map.art+x+y)&15,x:x*tile,y:y*tile,w:tile,h:tile})

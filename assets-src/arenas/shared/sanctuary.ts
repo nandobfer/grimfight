@@ -1,7 +1,7 @@
 import sharp from "sharp"
 import { svg, repeat } from "../shared/art.ts"
 
-export async function sanctuary(base: Record<string, Buffer>, ice: boolean, style?: {light:string; shadow:string; mid:string; motif:string; grille?:boolean}) {
+export async function sanctuary(base: Record<string, Buffer>, ice: boolean, style?: {light:string; shadow:string; mid:string; motif:string; grille?:boolean; doorLeaf?:(width:number, phase:number)=>string}) {
     const light = style?.light ?? (ice ? "#bffaff" : "#ccdf72"),
         shadow = style?.shadow ?? (ice ? "#102039" : "#15221b"),
         mid = style?.mid ?? (ice ? "#437fc0" : "#736139")
@@ -18,7 +18,7 @@ export async function sanctuary(base: Record<string, Buffer>, ice: boolean, styl
             [false, true]
                 .map(
                     (m) =>
-                        `<g transform="${m ? `translate(${h * 2} 0) scale(-1 1)` : ""}"><g transform="translate(${(-phase * h) / 5} 0)">${leaf}</g><rect x="1" y="1" width="7" height="62" fill="${mid}" stroke="${light}"/></g>`,
+                        `<g transform="${m ? `translate(${h * 2} 0) scale(-1 1)` : ""}"><g transform="translate(${(-phase * h) / 5} 0)">${style?.doorLeaf?.(h, phase) ?? leaf}</g><rect x="1" y="1" width="7" height="62" fill="${mid}" stroke="${light}"/></g>`,
                 )
                 .join(""),
         )

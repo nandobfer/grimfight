@@ -191,9 +191,11 @@ export class AdventureReplication {
             if (!Array.isArray(row) || row.length !== 5) continue
             const [index, name, id, kind, scale] = row as Extra
             const guard = typeof id === 'string' && /^guard:(\d+:\d+):[12]$/.exec(id)
+            const half = typeof id === 'string' && /^half:(\d+:\d+):[1-9]\d*$/.exec(id)
             const master = guard ? this.actors.find(a=>a?.name==='skeleton_necromancer' && a.id.endsWith(':enemy:'+guard[1])) : king
             if (!Number.isInteger(index) || index < this.base + extraBase || typeof id !== "string" ||
-                (guard ? !master || kind !== 'minion' || name !== 'skeleton' : !/^king:(slime|summon):\d+$/.test(id)) ||
+                (half ? name !== 'slime' || kind !== 'lineage' || !this.actors.some(a=>a?.name==='slime' && a.id.endsWith(':enemy:'+half[1])) :
+                 guard ? !master || kind !== 'minion' || name !== 'skeleton' : !/^king:(slime|summon):\d+$/.test(id)) ||
                 !MonsterRegistry.names().includes(name) || !Number.isFinite(scale) || scale <= 0 || !["lineage", "minion"].includes(kind)) continue
             listed.add(index)
             const known = this.actors[index]
@@ -216,7 +218,7 @@ export class AdventureReplication {
             u.anims.stop()
             u.body.enable = false
             if (kind === "lineage") u.hud?.placeAbove(30 * scale, 40 * scale)
-            if (king?.tintTopLeft !== 0xffffff && king?.isTinted) u.setTint(king.tintTopLeft)
+            if (!half && king?.tintTopLeft !== 0xffffff && king?.isTinted) u.setTint(king.tintTopLeft)
             this.actors[index] = u
             this.extras.set(index, row as Extra)
             u.once("destroy", () => this.drop(index))

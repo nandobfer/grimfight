@@ -1,5 +1,7 @@
 # Expedições
 
+Serafim e Devorador são os originais do Templo e do Vazio. A seleção procedural preserva o conjunto anterior nos temas anteriores. O aviso serializado carrega a preparação e a fração da proteção ainda disponível; a retomada usa o escudo do ator como limite e não conjura novamente. A geração e o tamanho das metades de Slimes comuns ficam em `brood`, separados da linhagem do chefe.
+
 `AdventureBalance.enemyFactors` escala vida e poder ofensivo com o andar e a formação, com peso menor para NPCs. A autoridade fixa `floorGroup` ao materializar o andar após a restauração da equipe e `bossGroup` ao confirmar o portão. O save do andar conserva as bases de cada inimigo; retornar com outra formação mantém as bases salvas. Gravações anteriores podem omitir os grupos históricos. O saldo `goldRemainder` acompanha tanto o autosave como a descida. [Curvas e validação](../docs/evidence/gri-214/README.md).
 
 O chefe fixa a cobertura das paredes em cada forma no anúncio. Aviso, esquiva, dano e ruptura compartilham as regiões expostas. A investida permite o retorno da borda e cede a vez ao próximo golpe se não houver percurso. Na derrota, a ruptura resolvida é liberada após a renderização da cena pausada; preparações canceladas são removidas imediatamente. A autoridade publica o total efetivo de `bossDamage` no retrato da expedição. Durante a batalha o HUD mostra só o nome e a barra do chefe (GRI-217); o total aparece apenas na mensagem de vitória, enquanto ela estiver visível, e na tela de derrota, incluindo o golpe letal.

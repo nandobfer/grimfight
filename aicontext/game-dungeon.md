@@ -1,5 +1,7 @@
 # Planta da Aventura
 
+Na A13, `celestial-temple` alinha as galerias e alterna a orientação das colunatas. `abyssal-void` sorteia um corte por quadrante para manter a conexão ao centro da ilha e estreita as travessias. As fendas bloqueiam visão e movimento pela mesma grade das paredes. Não há dano de queda.
+
 `DungeonEncounterBalance` define as faixas, pesos cumulativos de quantidade e orçamentos por zona. `DungeonEncounters` consome um sorteio de quantidade por andar, independente da formação, antes de distribuir os grupos por profundidade navegável. A guarda do tesouro é adicional. Encontros já salvos têm prioridade. [Amostras dos três temas](../docs/evidence/gri-214/README.md).
 
 O gerador aplica a geometria do tema antes de validar a conectividade, inclusive na contingência. Galerias da Catedral e trilhas da Floresta usam o mesmo mapa de células para colisão, inspeção, patrulhas e descoberta. A reserva de tesouro e os encontros consultam a família do registro de masmorras. A câmara mantém a formação coletiva livre nos dois eixos.

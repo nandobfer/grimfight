@@ -158,14 +158,17 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             row = Math.floor(id / cols)
         const x = Math.floor(((col + 0.5) * width) / cols),
             y = Math.floor(((row + 0.5) * height) / rows)
+        const sky = c.theme === 'celestial-temple', abyss = c.theme === 'abyssal-void'
         const palace = c.theme === "infernal-throne", crypt = c.theme === "necropolis"
-        const side = () => id === boss || palace ? 4 : crypt ? 3 + shape.int(2) : 2 + shape.int(3)
+        const side = () => id === boss || palace || (sky && id%3 !== 0) ? 4 : sky ? 3 : crypt || abyss ? 3 + shape.int(2) : 2 + shape.int(3)
         const nave = c.theme === "frozen-cathedral" && id !== boss
         const l = nave ? 4 : side(),
             r = nave ? 4 : side(),
             t = nave ? 3 : side(),
             b = nave ? 3 : side()
         const area = { x: x - l, y: y - t, width: l + r + 1, height: t + b + 1 }
+        // A single cut per quadrant keeps the island monotone towards its centre.
+        const cuts = abyss ? Array.from({length:4}, () => 5 + shape.int(3)) : []
         map.carve(area.x, area.y, area.width, area.height)
         if (c.theme !== "dark-dungeon" && id !== entrance && id !== recruit) {
             for (let j = -t; j <= b; j++)
@@ -173,12 +176,15 @@ function candidate(c: Config, seed: number, fallback: boolean) {
                     const dx = Math.abs(i),
                         dy = Math.abs(j)
                     if (dx < 2 || dy < 2) continue
-                    const blocked = palace ? dx === 3 && dy === 3 :
+                    const blocked = sky ? (id === boss ? dx === 3 && dy === 3 :
+                        id % 2 ? dx === 3 && dy === 2 : dy === 3 && dx === 2) :
+                        abyss ? dx + dy >= (id === boss ? 7 : cuts[Number(i>0)+2*Number(j>0)]) : palace ? dx === 3 && dy === 3 :
                         crypt ? (id === boss ? dx + dy >= 7 :
                             (dx >= 3 && dy >= 3) || (dx === 2 && dy === 3 && id % 2 === 0) || (dy === 2 && dx === 3 && id % 2 !== 0)) :
                         c.theme === "frozen-cathedral"
                             ? dx === 3 && dy === (id === boss ? 3 : 2)
                             : dx + dy >= (id === boss ? 7 : 5 + shape.int(2)) || (dx === 3 && dy === 2 && id !== boss && shape.int(4) === 0)
+                    if (blocked && abyss && id !== boss) map.channels.add((y+j)*width+x+i)
                     if (blocked) map.cells[(y + j) * width + x + i] = 0
                 }
         }
@@ -196,7 +202,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             horizontal = u.y === v.y
         const mid = Math.floor(((horizontal ? u.x : u.y) + (horizontal ? v.x : v.y)) / 2)
         const gate = a === boss || b === boss,
-            offset = gate || c.theme === "frozen-cathedral" ? 0 : passages.int(3) - 1
+            offset = gate || c.theme === 'celestial-temple' || c.theme === "frozen-cathedral" ? 0 : passages.int(3) - 1
         const line = (horizontal ? u.y : u.x) + offset
         const p = (along: number, across: number) => (horizontal ? { x: along, y: across } : { x: across, y: along })
         const start = horizontal ? u.x : u.y,
@@ -209,7 +215,8 @@ function candidate(c: Config, seed: number, fallback: boolean) {
             const bend = trail ? Math.round(Math.sin(((i - start) * Math.PI * 2) / (end - start))) : 0
             // Keep two tiles of overlap through a turn. A one-tile throat requires
             // pixel-perfect alignment of a 64px Arcade body, even with an open door.
-            const bridge = c.theme === "infernal-throne" && !gate && Math.abs(i-mid)<=2
+            const bridge = !gate && ((c.theme === "infernal-throne" && Math.abs(i-mid)<=2) ||
+                (c.theme === 'abyssal-void' && Math.abs(i-mid)<=1+(a+b)%2))
             const narrow = c.theme === "necropolis" && !gate && Math.abs(i-mid)<=1
             const span = bridge || narrow || (trail && bend === 0) ? 2 : 3
             if (bridge) {
@@ -259,6 +266,7 @@ function candidate(c: Config, seed: number, fallback: boolean) {
         ),
     )
     const options = map.rooms.filter((r) => r.role === "sala" && !neighbors[entrance].includes(r.id))
+    if (c.theme === 'abyssal-void') for (const index of map.channels) if (map.cells[index]) map.channels.delete(index)
     options[special.int(options.length)].role = "loja"
     return map
 }

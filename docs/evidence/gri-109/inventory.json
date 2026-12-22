@@ -50,7 +50,8 @@
     "height": 1510,
     "rgba": 11790080,
     "png": 1159622,
-    "json": 44060
+    "json": 44060,
+    "normal": 1015390
   },
   {
     "name": "abyssal-void",
@@ -58,7 +59,8 @@
     "height": 1786,
     "rgba": 13087808,
     "png": 1013735,
-    "json": 44188
+    "json": 44188,
+    "normal": 887742
   },
   {
     "name": "dragons-lair",
@@ -112,5 +114,23 @@
     "png": 399471,
     "json": 14940,
     "normal": 211794
+  },
+  {
+    "name": "celestial-temple-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 376137,
+    "json": 14941,
+    "normal": 384385
+  },
+  {
+    "name": "abyssal-void-adventure",
+    "width": 782,
+    "height": 1816,
+    "rgba": 5680448,
+    "png": 405372,
+    "json": 14937,
+    "normal": 418352
   }
 ]

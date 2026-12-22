@@ -231,6 +231,7 @@ export class AdventureScene extends Game {
         const plans = materialized?.encounters ?? encounters(map, this.settings, definitions)
         for (const plan of plans) {
             const group = new AdventureEnemySimulation()
+            group.onSplit = clone => this.replication?.watchExtra(clone, 'lineage')
             this.groups.push(group)
             for (const member of plan.members) {
                 const enemy = MonsterRegistry.create(member.name, this)

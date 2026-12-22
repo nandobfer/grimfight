@@ -13,6 +13,7 @@ import type { Obstacles } from "../AdventureGeometry"
 import { training, type Point } from "../AdventureTypes"
 import { distance } from "../Dungeon/DungeonNavigation"
 import { AdventureSpeciesAbility } from "../AdventureSpeciesAbility"
+import { StrikePreparation } from '../../MonsterAttacks/StrikePreparation'
 import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
 
 import { bossBalance, royalStrikes, type BindKind, type BossAttack } from "./AdventureBalance"
@@ -28,7 +29,14 @@ const attackAnimations = ["attacking1", "attacking2", "casting"] as const
  * carrier) prepares and lands its strikes; a Slime half inherits it when the carrier dies.
  */
 export class BossRotation {
-    strike?: Strike
+    preparation?: StrikePreparation
+    private pending?: Strike
+    get strike() { return this.pending }
+    set strike(value: Strike | undefined) {
+        this.preparation?.finish()
+        this.preparation = undefined
+        this.pending = value
+    }
     index = 0
     cooldown = 500
     enraged = false
@@ -60,6 +68,7 @@ export class BossRotation {
             const attack = this.pattern[this.strike.kind]
             this.strike.shape ??= attack.shape
             this.strike.name ??= attack.name
+            if (attack.preparation) this.preparation = new StrikePreparation(this.carrier, this.strike)
             clipIce(this.strike, walls)
         }
     }
@@ -233,10 +242,13 @@ export class AdventureBoss extends AdventureCombat {
         }
         const s = rotation.strike
         if (s) {
+            if (s.preparation === 'gravity') rotation.preparation?.tick(delta, targets ?? this.targets(),
+                (v,p) => this.valid(v) && (!this.nav || this.nav.clear(v,p,bodyExtentsOf(v))))
             if ((s.remaining -= delta) > 0) return
             rotation.strike = undefined
             rotation.cooldown = rotation.enraged ? bossBalance.furiousInterval : bossBalance.interval
             const attack = this.pattern[s.kind]
+            rotation.cooldown += attack.recovery ?? 0
             u.onBossStrike?.()
             if (attack.shape === "strip" && attack.charge && !u.rooted && (!this.nav || this.nav.clear(u,s.points[0],bodyExtentsOf(u))) &&
                 (!attack.freeDestination || unoccupied(u,u,s.points[0]))) u.teleportTo(s.points[0].x, s.points[0].y)
@@ -293,10 +305,11 @@ export class AdventureBoss extends AdventureCombat {
         const targeted = attack.shape === "circles" && attack.centers === "targets"
         const points = shape === "strip" ? [at(length)] : targeted ? valid.map(({ x, y }) => ({ x, y })) : [origin]
         const spikes = attack.shape === "circles" && attack.spikes
-        rotation.strike = { kind, name, shape, spikes, origin, angle, points, length, radius, duration, remaining: duration }
+        rotation.strike = { kind, name, shape, spikes, origin, angle, points, length, radius, duration, remaining: duration,
+            preparation: attack.preparation, solar: attack.solar }
         if (this.nav) {
             const warning = rotation.strike
-            const humans = valid.filter(v=>v.control instanceof AdventureController && !v.frozen && !v.rooted && !v.moveLocked)
+            const humans = valid.filter(v=>(v.control instanceof AdventureController || attack.preparation === 'gravity') && !v.frozen && !v.rooted && !v.moveLocked)
             for (let variant=0; variant<8; variant++) {
                 if (attack.shape === 'strip' && attack.layout) {
                     warning.lanes = undefined
@@ -307,7 +320,8 @@ export class AdventureBoss extends AdventureCombat {
                     (v) =>
                         !hit(warning, v) ||
                         exits(warning, v, 8).some(
-                             (q) => distance(v, q) < (v.speed * training.speedFactor * (v.webbed ? .4 : 1) * duration) / 1000 && this.nav!.clear(v, q, bodyExtentsOf(v)),
+                             (q) => distance(v, q) < (v.speed * (v.control instanceof AdventureController ? training.speedFactor : 1) *
+                                 (v.webbed ? .4 : 1) * (attack.preparation === 'gravity' ? .75 : 1) * duration) / 1000 && this.nav!.clear(v, q, bodyExtentsOf(v)),
                         ),
                 )) break
                 if (variant === 7) {
@@ -319,6 +333,7 @@ export class AdventureBoss extends AdventureCombat {
                 else if (shape==='cone'||(attack.shape==='strip'&&attack.layout)) warning.angle += Math.PI/4
             }
         } else clipIce(rotation.strike, this.walls)
+        if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
         this.animate(animation, duration)
     }
 }

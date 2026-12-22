@@ -8,7 +8,7 @@ import type { BossAttack } from "./MonsterAttackPatterns"
 /** Attack range unit of the Tower combat, in px (independent of the drawn cell size). */
 export const TOWER_RANGE_UNIT = 64
 
-export type CommonAbilityName = "ice_elemental" | "forest_wolf" | "forest_spider" | "infernal_brute" | "wraith"
+export type CommonAbilityName = "ice_elemental" | "forest_wolf" | "forest_spider" | "infernal_brute" | "wraith" | "solar_construct" | "celestial_sentinel" | "void_watcher" | "abyssal_crawler"
 
 export interface CommonAbilityBalance {
     /** Warning before the impact (ms of combat time). */
@@ -20,6 +20,10 @@ export interface CommonAbilityBalance {
 }
 
 export const towerCommonAbilities: Record<CommonAbilityName, CommonAbilityBalance> = {
+    solar_construct: { warning: 940, radius: 23, attackDamageRatio: 1.45 },
+    celestial_sentinel: { warning: 790, radius: 108, attackDamageRatio: 1.55 },
+    void_watcher: { warning: 900, radius: 63, attackDamageRatio: 1.35 },
+    abyssal_crawler: { warning: 720, radius: 25, attackDamageRatio: 1.3 },
     ice_elemental: { warning: 800, radius: 86, attackDamageRatio: 1.3 },
     forest_wolf: { warning: 500, radius: 27, attackDamageRatio: 1.3 },
     infernal_brute: { warning: 810, radius: 113, attackDamageRatio: 1.6 },

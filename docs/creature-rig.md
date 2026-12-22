@@ -1,5 +1,7 @@
 # 2D creature rig and atlas export
 
+The A13 expedition rig combines directional parts for `celestial_sentinel`, `solar_construct`, `abyssal_crawler`, `void_watcher`, `seraph` and `devourer`. The crawler shares the articulated leg cycle. The two bosses use paired animated appendages. Both modes play the same atlases.
+
 `assets-src/creatures/rig/expedition.ts` builds the ice elemental, glacial guardian, forest wolf, forest spider and ancient ent from their individual `parts.svg` files. The side view faces left; the exporter mirrors it for right. The shared clip clock and the ground pivot are checked by `PilotAtlases.test.ts`.
 
 The rig is the sole source of creature sprites and portraits. Author vector parts, skeletons, poses and clips offline. The browser plays exported frames; it does not solve the skeleton. See the generated [inventory](evidence/gri-36/inventory.json) for the current roster, files and sizes.

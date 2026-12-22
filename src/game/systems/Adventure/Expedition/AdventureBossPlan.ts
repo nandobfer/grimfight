@@ -75,6 +75,8 @@ function weighted(candidates: readonly BossCatalogEntry[], theme: DungeonTheme, 
     return candidates[candidates.length - 1]
 }
 
+const previousCatalog = bossCatalog.filter(e => e.theme !== 'celestial-temple' && e.theme !== 'abyssal-void')
+
 function specials(c: Floor) {
     const { opening, full } = bossComposition
     const chance = fullChance(c.floor)
@@ -86,10 +88,12 @@ function specials(c: Floor) {
 export function bossPlan(c: Floor, previous?: string): AdventureBossPlan {
     const monster = species(c, previous)
     const picks = stream(c, "boss:attacks")
-    const basic = weighted(bossCatalog.filter((e) => e.role === "basic"), c.theme, picks)
+    // Preserve the existing pool (and seeded previews) of expeditions predating A13.
+    const catalog = c.theme === 'celestial-temple' || c.theme === 'abyssal-void' ? bossCatalog : previousCatalog
+    const basic = weighted(catalog.filter((e) => e.role === "basic"), c.theme, picks)
     const chosen: BossCatalogEntry[] = []
     for (let n = specials(c); chosen.length < n; ) {
-        const left = bossCatalog.filter((e) => e.role === "special" && chosen.every((p) => p.shape !== e.shape))
+        const left = catalog.filter((e) => e.role === "special" && chosen.every((p) => p.shape !== e.shape))
         chosen.push(weighted(left, c.theme, picks))
     }
     const attacks = shuffled([basic, ...chosen], stream(c, "boss:order")).map((e) => e.id)

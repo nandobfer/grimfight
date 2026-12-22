@@ -27,10 +27,10 @@ const types = {
 export function runtimePaths(version) {
     const paths = new Set()
     const add = (path) => paths.add(versionRuntimeAsset("assets/" + path, version))
-    for (const { id } of [...themes, ...['dark-dungeon','frozen-cathedral','forgotten-forest','infernal-throne','necropolis'].map(theme=>({id:theme+'-adventure'}))]) {
+    for (const { id } of [...themes, ...['dark-dungeon','frozen-cathedral','forgotten-forest','infernal-throne','necropolis','celestial-temple','abyssal-void'].map(theme=>({id:theme+'-adventure'}))]) {
         add(`arenas/${id}.png`)
         add(`arenas/${id}.json`)
-        if(/^(dark-dungeon|frozen-cathedral|forgotten-forest|infernal-throne|necropolis)(-adventure)?$/.test(id))add(`arenas/${id}-normal.png`)
+        if(/^(dark-dungeon|frozen-cathedral|forgotten-forest|infernal-throne|necropolis|celestial-temple|abyssal-void)(-adventure)?$/.test(id))add(`arenas/${id}-normal.png`)
     }
     for (const { id } of themes) for (const size of arenas) add(previewPath(id, size.id))
     add("ui/courtyard.png")

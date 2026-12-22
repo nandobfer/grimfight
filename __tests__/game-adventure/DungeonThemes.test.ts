@@ -28,7 +28,7 @@ function widePaths(map: ReturnType<typeof generate>) {
     return rooms.every(r => seen[r.y * width + r.x])
 }
 
-for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", "necropolis"] as const) {
+for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", "necropolis", "celestial-temple", "abyssal-void"] as const) {
     const family = dungeons[theme].family
     const definitions = family.map((name, i) => ({ name, challengeRating: 1 + i * 0.5 }))
     for (const size of Object.keys(presets) as Config["size"][])
@@ -50,7 +50,7 @@ for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", 
                     graph[b].push(a)
                 }
                 expect(hasDetour(graph, start.id, map.room("recrutamento").id)).toBe(true)
-                if (theme === "infernal-throne") {
+                if (theme === "infernal-throne" || theme === "abyssal-void") {
                     expect(map.bridges.size).toBeGreaterThan(0)
                     expect([...map.channels].every(k=>!map.cells[k])).toBe(true)
                     expect([...map.bridges].every(k=>map.cells[k])).toBe(true)
@@ -75,7 +75,7 @@ for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", 
                             ),
                     ),
                 ).toBe(true)
-                expect(map.free(boss.x + 3, boss.y + 3)).toBe(theme === "forgotten-forest" || theme === "necropolis")
+                expect(map.free(boss.x + 3, boss.y + 3)).toBe(theme === "forgotten-forest" || theme === "necropolis" || theme === 'abyssal-void')
                 for (const side of [-1, 1])
                     for (const d of [2, 3])
                         for (const offset of [-2, -1, 0, 1, 2]) {
@@ -108,11 +108,12 @@ for (const theme of ["frozen-cathedral", "forgotten-forest", "infernal-throne", 
     })
     it(`${theme}: aviso composto, interseção, esquiva e recuperação por JSON`, () => {
         const origin = { x: 400, y: 400 }
-        for (const kind of theme === "necropolis" ? [2] : theme === "infernal-throne" ? [3] : [1, 3])
+        for (const kind of ['necropolis','celestial-temple','abyssal-void'].includes(theme) ? [2] : theme === "infernal-throne" ? [3] : [1, 3])
             for (const rage of [false, true]) {
                 const attack = patterns[theme][kind]
                 const s: Strike = {
                     kind,
+                    solar: attack.solar,
                     shape: attack.shape,
                     origin,
                     angle: 0,

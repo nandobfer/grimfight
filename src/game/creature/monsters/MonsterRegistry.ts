@@ -1,3 +1,9 @@
+import { CelestialSentinel } from "./CelestialSentinel"
+import { SolarConstruct } from "./SolarConstruct"
+import { AbyssalCrawler } from "./AbyssalCrawler"
+import { VoidWatcher } from "./VoidWatcher"
+import { Seraph } from "./Seraph"
+import { Devourer } from "./Devourer"
 import { Lich } from "./Lich"
 import { Archdemon } from "./Archdemon"
 import { Wraith } from "./Wraith"
@@ -47,8 +53,8 @@ type Ctor = MonsterClass
  * draw and the dungeon bosses to boss floors only. Version 3 adds the infernal and funerary families.
  */
 export const LEGACY_ENCOUNTER_CATALOG = 1
-export const ENCOUNTER_CATALOG = 3
-export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, ENCOUNTER_CATALOG] as const
+export const ENCOUNTER_CATALOG = 4
+export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, 3, ENCOUNTER_CATALOG] as const
 
 export interface EncounterCatalog {
     readonly normal: readonly MonsterDefinition[]
@@ -97,8 +103,10 @@ export class MonsterRegistry {
             const legacy = this.normalDefinitions()
             return { normal: legacy, boss: legacy }
         }
-        if (version === 2) {
-            const previous = (d: MonsterDefinition) => !["infernal_brute", "wraith", "archdemon", "lich"].includes(d.name)
+        if (version === 2 || version === 3) {
+            const previous = (d: MonsterDefinition) =>
+                !["celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer"].includes(d.name) &&
+                (version === 3 || !["infernal_brute", "wraith", "archdemon", "lich"].includes(d.name))
             return { normal: this.encounterDefinitions().filter(previous), boss: this.bossDefinitions().filter(previous) }
         }
         return { normal: this.encounterDefinitions(), boss: this.bossDefinitions() }
@@ -168,3 +176,10 @@ MonsterRegistry.register("infernal_brute", InfernalBrute, false, "common")
 MonsterRegistry.register("wraith", Wraith, false, "common")
 MonsterRegistry.register("archdemon", Archdemon, false, "boss")
 MonsterRegistry.register("lich", Lich, false, "boss")
+
+MonsterRegistry.register("celestial_sentinel", CelestialSentinel, false, "common")
+MonsterRegistry.register("solar_construct", SolarConstruct, false, "common")
+MonsterRegistry.register("abyssal_crawler", AbyssalCrawler, false, "common")
+MonsterRegistry.register("void_watcher", VoidWatcher, false, "common")
+MonsterRegistry.register("seraph", Seraph, false, "boss")
+MonsterRegistry.register("devourer", Devourer, false, "boss")

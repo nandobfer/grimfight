@@ -26,6 +26,25 @@ import { guardsRaised, reinforcementLimits } from '../../src/game/systems/Monste
 void Game
 afterEach(() => vi.restoreAllMocks())
 
+it.each([
+    ['celestial_sentinel','cone'], ['solar_construct','strip'],
+    ['void_watcher','circles'], ['abyssal_crawler','strip'],
+] as const)('%s usa mana e acerta somente no impacto anunciado', (name,shape) => {
+    const a = createTowerAbilityArena()
+    const caster = a.spawn(name,'enemy',200,200)
+    const victim = a.spawn('zombie','player',264,200)
+    a.spawn('zombie','player',550,200)
+    const cast = a.untilCast(caster)!
+    expect(cast.strike?.shape).toBe(shape)
+    expect(cast.manaAtCast).toBe(0)
+    const before = victim.health
+    const warning = cast.strike!.duration
+    a.advance(warning/2)
+    expect(victim.health).toBe(before)
+    a.advance(warning/2+32)
+    expect(victim.health).toBeLessThan(before)
+})
+
 describe("Ruptura (Elemental de Gelo) in the Tower", () => {
     it("casts by natural mana, explodes on the announced circle with cold damage and freezes", () => {
         const a = createTowerAbilityArena()

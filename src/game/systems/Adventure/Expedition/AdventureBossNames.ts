@@ -3,6 +3,12 @@ import { bossEntry, type BossAttackId } from "./AdventureBossCatalog"
 
 /** Portuguese presentation of every species that may become a floor boss. */
 export const bossSpeciesNames: Readonly<Record<(typeof monsterNames)[number], string>> = {
+    celestial_sentinel: "Sentinela Celestial",
+    solar_construct: "Construto Solar",
+    abyssal_crawler: "Rastejante Abissal",
+    void_watcher: "Observador do Vazio",
+    seraph: "Serafim",
+    devourer: "Devorador",
     skeleton: "Esqueleto",
     slime: "Slime",
     zombie: "Zumbi",

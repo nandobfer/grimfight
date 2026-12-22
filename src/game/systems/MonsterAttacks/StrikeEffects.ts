@@ -25,8 +25,10 @@ export class BossStrikeEffects {
     private impact?: Strike
     private lastFrame = -1
     private finishing = false
+    private readonly floorSeal: boolean
 
     constructor(private scene: Phaser.Scene, theme: BossVisualTheme) {
+        this.floorSeal = theme === 'celestial-temple' || theme === 'abyssal-void'
         this.visual = bossVisuals[theme]
         this.frames = this.visual.atlas(scene.textures)
         this.stencil = scene.add.graphics().setVisible(false)
@@ -38,7 +40,9 @@ export class BossStrikeEffects {
         const tile = (x:number,y:number,size:number) => {
             const image = this.scene.add.image(x,y,this.visual.textureKey,this.visual.firstFrame)
             this.images.push(image)
-            image.setDepth(11602).setDisplaySize(size,size).setMask(this.mask)
+            // The seal sits above the floor and below actors and health bars.
+            image.setDepth(this.floorSeal ? -0.1 : 11602).setDisplaySize(size,size).setMask(this.mask)
+            if (this.floorSeal) image.alpha = .7
         }
         // Canvas clips only the current path. Keep every subpath until the final clip().
         drawStrike(this.stencil.clear().beginPath(), {...s, spikes:false, remaining:s.duration},this.scene.game.renderer.type === Phaser.CANVAS)

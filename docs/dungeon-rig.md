@@ -1,5 +1,7 @@
 # Dungeon Rig · Masmorras da Aventura
 
+No Templo Celestial, as colunas usam a máscara de pilar isolado. As galerias abrem vistas para as nuvens. No Vazio Abissal, `channels` marca as bordas recortadas e os vãos das pontes. O material dessas células depende do tema: estrelas e corrente violeta no Vazio, lava no Trono. A animação nunca abre uma passagem na grade.
+
 `DungeonThemeRegistry` limita a seleção às arenas jogáveis. A Catedral possui galerias alinhadas, pilares e uma nave central livre. A Floresta alterna trechos estreitos e clareiras com contornos recortados. O inspetor desenha as células escavadas. Ao alterar uma câmara, preserve o espaço da formação nas duas orientações de entrada e a passagem até a escada.
 
 O piso com diamante acompanha a reserva opcional de `DungeonTreasure`. O baú especial usa os quadros do baú comum com gema turquesa e borda dourada em `DungeonEconomyVisuals`. A gema acompanha a visibilidade do objeto e perde intensidade quando saqueado. O minimapa só desenha o losango após descobrir a célula. A retomada salta para o último quadro do baú já aberto.

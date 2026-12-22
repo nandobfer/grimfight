@@ -1,5 +1,7 @@
 # Grim Fight
 
+Adventure A13: open `/?preview=expedition`, choose **Jogar → Aventura → Expedição → Pequena** and select **Templo Celestial** (seed `1483`) or **Vazio Abissal** (`1327`). Use **Antessala → E → Enfrentar** to preview the original boss. [Routes and recordings](docs/evidence/gri-188/README.md).
+
 Adventure A09: open `/?preview=a09`, choose **Jogar → Aventura** and use seed `42`. In **Prévia · Grupo**, switch heroes in solo, add companions, refill resources and toggle the nearest ordinary door in the corridor. [Ranged heroes](aicontext/game-adventure-heroes-a09.md) · [Browser recordings](docs/evidence/gri-184/README.md).
 
 Adventure A10: open `/?preview=a10` and select **Jogar → Aventura**. Use **Prévia · Grupo** to stage fights, wound allies or choose a Destiny roll. Open **C** outside combat to change Helyna’s form preference or Titi’s clone role. [Roster and rules](aicontext/game-adventure-heroes-a10.md) · [Recordings](docs/evidence/gri-185/README.md).

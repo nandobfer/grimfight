@@ -5,7 +5,7 @@ const { party, shot, wait, click } = require('./economyBrowser.cjs')
 process.env.DUNGEON_SIZE = 'Pequena'
 process.env.EXPEDITION_PREVIEW = '1'
 process.env.DUNGEON_SEED = '42'
-for (const label of ['Trono Infernal', 'Necrópole', 'Masmorra']) {
+for (const label of ['Trono Infernal', 'Necrópole', 'Masmorra','Templo Celestial','Vazio Abissal']) {
     test(label, async t => {
         process.env.DUNGEON_THEME = label
         const [p] = await party(t, label, false, 'Maximus')

@@ -4,6 +4,7 @@ import { distance } from "./Dungeon/DungeonNavigation"
 import type { AdventureEnemy } from "./AdventureEnemy"
 
 export class AdventureEnemySimulation {
+    onSplit?: (clone: AdventureEnemy['actor']) => void
     readonly agents: AdventureEnemy[] = []
     band: "near" | "middle" | "far" = "far"
     update(hero: Point, party?: readonly Point[]) {

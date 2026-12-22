@@ -123,7 +123,7 @@ export function buildTowerStrike(
     const origin = { x: caster.x, y: caster.y }
     const angle = Math.atan2(first.y - origin.y, first.x - origin.x)
     const duration = towerStrikeWarning(attack)
-    const base = { kind, name: attack.name, shape: attack.shape, origin, angle, duration, remaining: duration }
+    const base = { kind, name: attack.name, shape: attack.shape, origin, angle, duration, remaining: duration, preparation: attack.preparation, solar: attack.solar }
     if (attack.shape === "cone") return { ...base, points: [origin], length: 0, radius: Math.min(attack.radius, unit(towerBossBalance.coneReach)) }
     if (attack.shape === "circles") {
         const spikes = !!attack.spikes
