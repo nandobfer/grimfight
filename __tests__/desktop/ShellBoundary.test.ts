@@ -6,7 +6,7 @@ import { parseChannel } from "../../desktop/src/channel"
 import { ContentStore } from "../../desktop/src/contentStore"
 import { contentHandler } from "../../desktop/src/protocol"
 import { forwardSignal } from "../../desktop/src/signalProxy"
-import { DEFAULT_SIZE, parseWindowState } from "../../desktop/src/windowState"
+import { DEFAULT_SIZE, pageZoom, parseWindowState } from "../../desktop/src/windowState"
 import { pack } from "./release"
 
 const site = "https://site.test"
@@ -121,5 +121,15 @@ describe("window placement", () => {
         expect(parseWindowState({ fullscreen: false, bounds }, screens.slice(0, 1)).bounds).toBeUndefined()
         for (const lost of [{ ...bounds, y: -500 }, { ...bounds, x: 1.5 }, { ...bounds, width: null }])
             expect(parseWindowState({ bounds: lost }, screens).bounds).toBeUndefined()
+    })
+
+    it("enlarges the page only when the window is bigger than the full layout in both directions", () => {
+        for (const [width, height] of [[1280, 800], [800, 600], [1920, 1080], [3440, 1080]]) expect(pageZoom(width, height)).toBe(1)
+        expect(pageZoom(3840, 2160)).toBe(2)
+        for (const [width, height] of [[2560, 1440], [3440, 1440], [2560, 1600]]) {
+            const zoom = pageZoom(width, height)
+            expect(zoom).toBeGreaterThan(1)
+            expect(Math.min(width / zoom / 1920, height / zoom / 1080)).toBeCloseTo(1)
+        }
     })
 })

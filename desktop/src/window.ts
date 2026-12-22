@@ -1,7 +1,7 @@
 import { app, BrowserWindow, screen, shell } from "electron"
 import { join } from "node:path"
 import { APP_ORIGIN } from "./channel.ts"
-import { DEFAULT_SIZE, MINIMUM_SIZE, readWindowState, writeWindowState } from "./windowState.ts"
+import { DEFAULT_SIZE, MINIMUM_SIZE, pageZoom, readWindowState, writeWindowState } from "./windowState.ts"
 
 /** The only window: no native menu, page kept inside `app://grimfight`, placement remembered in `statePath`. */
 export function openWindow(statePath: string, icon: string, report: (message: string) => void): BrowserWindow {
@@ -44,6 +44,12 @@ export function openWindow(statePath: string, icon: string, report: (message: st
     })
 
     const contents = window.webContents
+    const scale = () => {
+        const [width, height] = window.getContentSize()
+        contents.setZoomFactor(pageZoom(width, height))
+    }
+    window.on("resize", scale)
+    contents.on("dom-ready", scale)
     contents.on("before-input-event", (event, input) => {
         if (input.type !== "keyDown" || input.isAutoRepeat) return
         if (input.key === "F11" || (input.key === "Enter" && input.alt)) toggleFullscreen(window)

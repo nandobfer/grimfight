@@ -6,8 +6,13 @@ export type WindowState = { fullscreen: boolean; maximized: boolean; bounds?: Bo
 
 export const DEFAULT_SIZE = { width: 1280, height: 800 }
 export const MINIMUM_SIZE = { width: 800, height: 600 }
+/** Largest layout the game is drawn for: bigger windows enlarge it instead of leaving it tiny in the middle. */
+const FULL_LAYOUT = { width: 1920, height: 1080 }
 /** Part of the title bar that must stay on a screen for the window to be reachable. */
 const REACHABLE = 100
+
+/** Page zoom for a window of this size, in system units (a scaled 4K screen already counts as smaller). */
+export const pageZoom = (width: number, height: number) => Math.max(1, Math.min(width / FULL_LAYOUT.width, height / FULL_LAYOUT.height))
 
 /** Saved placement, if it still makes sense on the connected screens. First launch: full screen. */
 export function parseWindowState(data: unknown, screens: readonly Bounds[]): WindowState {
