@@ -1,0 +1,73 @@
+# GRI-189 · Covil do Dragão
+
+Base de comparação: `8c36d04a`. Linux, Chromium headless da imagem Playwright v1.65.1-noble, 1366 × 768, preset baixo. Os MP4 são capturas a 4×, com a resolução original. Use os tempos medidos pelo navegador para avaliar desempenho. As gravações de desenvolvimento antecedem o último ajuste de faíscas e dissipação dos FX.
+
+## Reproduzir
+
+`pnpm dev-nolog`, abrir `/?preview=expedition` → Jogar → Aventura → Expedição → Covil do Dragão, pequena, andar inicial. Escolher Maximus, usar Grupo completo → Antessala → E → Enfrentar. Os atalhos servem para observar os ataques. A espécie e a ordem são sorteadas por andar:
+
+* [108](bosses/108.mp4): Dragão Ancião com `dragon-bite`, `tail-sweep`, `elder-breath`. Flanquear o setor e atravessar a lateral da faixa. [Retomada durante o sopro](resume/108-2.mp4).
+* [133](bosses/133.mp4): Dragão Ancião com `ember-rain`, `void-waves`, `death-touch`. Procurar intervalos entre círculos. [Retomada durante a chuva](resume/133-0.mp4).
+* [42 na Masmorra](bosses/42.mp4): controle com o mesmo tamanho e grupo.
+
+O teste de retomada pausa no instante da gravação e compara espécie, plano, golpe, preparação, guardas, pontos, ângulo e tempo restante com a cena restaurada. Os índices identificam a posição na rotação sorteada.
+
+## Percursos
+
+Dracula solo e Dracula com Frank em dois Chromium independentes, sinalização local. O piloto usa teclado, mira e interface de inventário. O teste exige tesouro, venda, compra, equipamento, recrutamento, vitória, recompensa, escada e recuperação do NPC e do tema no andar seguinte. Sem atalhos de preparação ou alteração de atributos.
+
+| Covil | Solo | Dupla: estado na vitória | Retomada em dupla |
+|---|---|---|---|
+| 186 | [vídeo](solo/186.mp4) | nível 2, XP total 217, vida 550,55/550,55 | andar 2 confirmado |
+| 191 | [vídeo](solo/191.mp4) | nível 2, XP total 218, vida 500,5/500,5 | andar 2 confirmado |
+
+As primeiras repetições com gravação excederam o prazo, inclusive uma recarga quando o servidor local encerrou. As duas jornadas completas em dupla passaram sem gravador, com servidor contínuo. O teste separado de disputa e reconexão foi gravado nas duas pontas: [anfitrião](coop/Covil%20do%20Dragão.mp4) e [convidado](coop/Covil%20do%20Dragão-j2.mp4).
+
+Para executar, defina `PREVIEW_URL` com a origem do Vite e `CHROME_PATH` com o Chromium. Use `pnpm exec node --test --test-timeout=720000 __tests__/game-adventure/AdventureA14Journey.browser.test.cjs` com `ROUTE=186,191` e `CHROMIUM_GUEST=1`. Adicione `LOCAL_SIGNAL=1` para dupla. `ADVENTURE_SHOTS` habilita gravação. Os arquivos `AdventureA14{Boss,Coop,Metrics,Soak,Tower}.browser.test.cjs` usam a mesma infraestrutura. Para Boss, `STRIKE=2` seleciona o sopro. Para Metrics, `WEBGL=1` ativa SwiftShader.
+
+### Percursos nos temas anteriores
+
+Seeds com vitória, descida e retomada em execuções individuais. XP total do anfitrião na vitória quando registrado abaixo. O tempo é o relógio de combate desde a entrada até a vitória, em segundos. A lista reúne tentativas bem-sucedidas em diferentes rodadas de teste; não representa a taxa de sucesso de uma bateria única.
+
+| Tema | Solo | Dupla | XP em dupla | Tempo em dupla |
+|---|---|---|---:|---:|
+| Masmorra | 334 | 1332 | 176 | 99,6 |
+| Catedral Congelada | 64 | 622 | 257 | 206,2 |
+| Floresta Esquecida | 80 | 1097 | 181 | 113,8 |
+| Trono Infernal | 39 | 342 | 194 | 116,0 |
+| Necrópole | 423, 902 | 423 | 165 | 122,2 |
+| Templo Celestial | 6910, 617 | 6910, 617 | 216 (6910) | 158,2 (6910) |
+| Vazio Abissal | 4788, 1373 | 4788, 772 | 259 (772) | 109,7 (772) |
+
+Em Masmorra, Catedral, Trono e Vazio, Frank acompanha o anfitrião durante a exploração por comandos de teclado. Nos demais temas, o convidado responde às convocações e luta na câmara. As seeds 1332 da Masmorra e 772 do Vazio tiveram derrota com o segundo cliente parado e vitória com acompanhamento. Houve derrotas também nas aproximações ao tesouro (Masmorra 334, 1212 e 1514; Catedral 64 e 349; Trono 521), à loja (Vazio 246) e ao recrutamento (Trono 39 e 302, Necrópole 902 em dupla, Vazio 772 e 1326 solo). Na loja, o piloto passou a vender componentes primeiro, priorizar equipamentos completos, respeitar as Luvas do Ladrão e confirmar fusão quando a interface pede. O tempo de resposta dos clientes e a ordem de coleta interferem no resultado.
+
+Os vídeos de jornada são do Covil. Nos demais temas registramos os percursos por tabela. Não há gravação isolada de cada espécie nem telemetria por golpe de todas as formações. As jornadas de navegador cobrem o tamanho pequeno e o primeiro avanço; os outros tamanhos e andares entram nas simulações.
+
+## Economia e progressão simuladas
+
+`GRI214_OUT=/tmp/opencode pnpm test DungeonTreasure.test --testTimeout=180000` exporta por tema e tamanho. [Antes](balance/before.csv) e [depois](balance/after.csv) usam as mesmas amostras, 3.000 por combinação. `g4` e `buy4` são o ouro por carteira e a fração com poder de compra de componente em quatro humanos. O bônus do baú comum pequeno entra uma vez, antes da divisão: 12 para três humanos, 28 para quatro. Os demais tamanhos, duplas e solo permanecem iguais. A compra ainda depende de explorar; a Masmorra tem o menor índice final.
+
+| Pequena, quatro humanos | Antes | Depois |
+|---|---:|---:|
+| Masmorra | 18,13% | 35,00% |
+| Catedral | 18,30% | 74,97% |
+| Floresta | 18,87% | 78,53% |
+| Trono | 19,33% | 71,40% |
+| Necrópole | 17,90% | 52,00% |
+| Templo | 18,03% | 78,00% |
+| Vazio | 18,53% | 82,40% |
+| Covil | 18,27% | 82,07% |
+
+`A14=1 pnpm test AdventureA14Progression` gera [progressão](balance/progression.csv) e [formações](balance/formations.csv). Seeds 42, 108, 133 e 182, oito temas, três tamanhos, vinte andares consecutivos; amostras nos andares 1, 2, 5, 10, 15 e 20. Caminho mínimo pelo grafo, união com o caminho da loja ou todas as salas. Cada rota credita mortes projetadas e o chefe uma vez. A matriz cruza 18 composições de humanos/NPCs e quatro estilos em 124.416 observações. Vida base escalada e soma do CR dos grupos multiplicada pelo fator de poder são indicadores teóricos. A matriz presume conclusão e não estima taxa de vitória, cura ou sobrevivência. Mantivemos as curvas de combate e XP.
+
+## Recursos e verificações
+
+[Torre: Masmorra e Covil](tower/torre.webm), seed visual 42, em velocidade normal. [Canvas](balance/performance.csv): 120 intervalos de `requestAnimationFrame` após dez de aquecimento por fase. Combate com seis integrantes: 20,88 e 16,62 FPS no Covil e 15,52 na Masmorra. O host compartilhado executava outras jornadas. A meta de 60 FPS não foi alcançada. As amostras não isolam o custo das mudanças e não permitem estimar o desempenho em GPU física.
+
+WebGL por software (SwiftShader) ficou abaixo de um quadro por segundo nos três casos. A primeira coleta excedeu os prazos. Na repetição com limite de 600 s por caso, a janela de amostragem encerrou após 20 s e um mínimo de 12 intervalos válidos. Nesse tamanho de amostra p95 e p99 coincidem com o máximo. A cena chegou ao combate nos três casos, mas o ambiente não permite jogar com fluidez nesse renderizador.
+
+`pnpm test --maxWorkers=4 --testTimeout=180000 --reporter=dot`: 8.626 testes aprovados, 79 ignorados. As jornadas Playwright são executadas separadamente.
+
+`AdventureA14Soak` alternou a prévia na seed 108 entre andares 1, 5, 10, 25 e 50. Na antessala com grupo cheio: 387/422/413/380/391 objetos, 403/405/405/397/405 texturas, cinco ouvintes de update e zero timers ativos em todas as amostras. Isso verifica a troca de cena; uma partida contínua até o andar 50 fica fora dessa medição.
+
+`sha256sum --check docs/evidence/gri-189/arenas.sha256`: 44 arquivos anteriores idênticos. Novos `dragons-lair-adventure.png` e `.json`, `dragons-lair-normal.png` e `dragons-lair-adventure-normal.png`. Passaram `pnpm atlas:arenas --check`, `pnpm atlas:creatures --check`, `pnpm atlas:fx --check`, verificação de miniaturas em Chromium, `pnpm exec tsc --noEmit`, `pnpm build-nolog` e `pnpm check:assets` tanto em public quanto com `--dist` (151 FX, 61 itens, 74 criaturas).

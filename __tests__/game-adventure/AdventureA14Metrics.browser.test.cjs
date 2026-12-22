@@ -5,7 +5,8 @@ process.env.DUNGEON_SIZE='Pequena'
 process.env.EXPEDITION_PREVIEW='1'
 async function sample(){
     const timings=[]
-    let previous=performance.now()
+    const start=performance.now()
+    let previous=start
     const phase=s.expedition.flow.phase
     for(let i=0;i<130;i++){
         await new Promise(resolve=>requestAnimationFrame(resolve))
@@ -13,6 +14,7 @@ async function sample(){
         const now=performance.now()
         if(i>=10) timings.push(now-previous)
         previous=now
+        if(timings.length>=12 && now-start>20000)break
     }
     timings.sort((a,b)=>a-b)
     const ms=timings.reduce((a,b)=>a+b)/timings.length
@@ -29,11 +31,11 @@ for(const [theme,seed] of [['Covil do Dragão','108'],['Covil do Dragão','133']
     await wait(p,()=>s.geometry.interaction.near?.bounds.gate)
     await p.keyboard.press('e')
     await click(p,'Enfrentar')
-    await wait(p,()=>s.expedition.boss.strike)
+    await p.waitForFunction(()=>s.expedition.boss.strike,null,{timeout:180000})
     if(seed!=='42') assert.equal(await p.evaluate(()=>s.expedition.ruler.name),'elder_dragon')
     const battle=await p.evaluate(sample)
     t.diagnostic(JSON.stringify({theme,seed,entrance,battle}))
     assert.equal(battle.phase,'battle')
-    assert.ok(battle.count>0)
+    assert.ok(entrance.count>0 && battle.count>0)
     await shot(p,seed+'-combate')
 })

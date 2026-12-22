@@ -1,0 +1,13 @@
+renderer,theme,seed,phase,frames,fps,meanMs,p95Ms,p99Ms,objects
+canvas,dragons-lair,108,explore,120,28.32,35.30,70.2,86.6,318
+canvas,dragons-lair,108,battle,120,20.88,47.89,86.5,104.9,410
+canvas,dragons-lair,133,explore,120,27.98,35.74,75.4,108.1,310
+canvas,dragons-lair,133,battle,120,16.62,60.17,114.9,151.0,418
+canvas,dark-dungeon,42,explore,120,19.26,51.92,92.1,104.3,274
+canvas,dark-dungeon,42,battle,120,15.52,64.44,120.3,218.6,374
+swiftshader,dragons-lair,108,explore,12,0.51,1953.04,2900.2,2900.2,318
+swiftshader,dragons-lair,108,battle,12,0.58,1733.96,2153.3,2153.3,402
+swiftshader,dragons-lair,133,explore,12,0.95,1048.47,1536.9,1536.9,310
+swiftshader,dragons-lair,133,battle,12,0.86,1160.07,1600.0,1600.0,415
+swiftshader,dark-dungeon,42,explore,12,0.61,1636.73,2295.7,2295.7,274
+swiftshader,dark-dungeon,42,battle,12,0.73,1364.84,1803.8,1803.8,372

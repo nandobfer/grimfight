@@ -71,6 +71,29 @@ module.exports = (label,seed,first,treasure=false) => test(label,async t=>{
     process.env.DUNGEON_SEED=seed
     const pages=await party(t,seed,coop,'Dracula','Frank')
     const [p,q]=pages
+    // Keep the guest in range of the treasure guards on the tougher approaches.
+    if(q && ['Masmorra','Catedral Congelada','Trono Infernal','Vazio Abissal'].includes(label)) await q.evaluate(()=>{
+        const trail=[]
+        let held=''
+        function move(keys){
+            for(const k of held) if(!keys.includes(k))window.dispatchEvent(new KeyboardEvent('keyup',{code:'Key'+k}))
+            for(const k of keys) if(!held.includes(k))window.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+k}))
+            held=keys
+        }
+        function follow(){
+            const leader=s.party[0].unit
+            if(!leader.active || !h.active)return move('')
+            const last=trail.at(-1)
+            if(!last || Math.hypot(last.x-leader.x,last.y-leader.y)>35)trail.push({x:leader.x,y:leader.y})
+            while(trail.length && Math.hypot(trail[0].x-h.x,trail[0].y-h.y)<32)trail.shift()
+            if(!trail.length)return move('')
+            const dx=trail[0].x-h.x,dy=trail[0].y-h.y
+            move((Math.abs(dx)<15?'':dx<0?'A':'D')+(Math.abs(dy)<15?'':dy<0?'W':'S'))
+        }
+        window.stopFollowing=()=>{s.events.off('postupdate',follow);move('')}
+        s.events.on('postupdate',follow)
+        s.events.once('shutdown',window.stopFollowing)
+    })
     const go = async (point,key) => {
         console.log(seed,key,await p.evaluate(()=>[h.health,ec.wallet.gold,h.x,h.y]))
         await p.evaluate(walk,{point,key})
@@ -108,8 +131,13 @@ module.exports = (label,seed,first,treasure=false) => test(label,async t=>{
     await interact(shop,'shop')
     await wait(p,()=>ec.panel==='shop')
     const initial=await p.evaluate(()=>ec.wallet.gold)
-    const equipment = async () => {
-        const index = await p.evaluate(()=>ec.wallet.inventory.findIndex(item=>item.key!=='healthpotion'))
+    const equipment = async (wear=false) => {
+        const index = await p.evaluate(async wear=>{
+            const {ItemRegistry}=await import('/src/game/systems/Items/ItemRegistry.ts')
+            const bag=ec.wallet.inventory
+            const preferred=bag.findIndex(item=>item.key!=='healthpotion' && ItemRegistry.isComponent(item)!==wear)
+            return preferred>=0?preferred:bag.findIndex(item=>item.key!=='healthpotion')
+        },wear)
         assert.ok(index>=0)
         return zone(p,'bag:'+index)
     }
@@ -124,8 +152,12 @@ module.exports = (label,seed,first,treasure=false) => test(label,async t=>{
     if (treasure) {
         await p.keyboard.press('i')
         for (let slot=0;slot<2;slot++) {
-            await (await equipment()).dragTo(zone(p,'gear:'+slot))
-            await wait(p,n=>ec.wallet.equipped.length>n,slot)
+            if(await p.evaluate(()=>ec.wallet.equipped.some(item=>item.key==='thiefsgloves')))break
+            const before=await p.evaluate(()=>ec.wallet.inventory.length)
+            await (await equipment(true)).dragTo(zone(p,'gear:'+slot))
+            await wait(p,n=>ec.wallet.inventory.length<n||s.inventoryHud.zones.some(z=>z.name==='Combinar'),before)
+            if(await p.evaluate(n=>ec.wallet.inventory.length===n,before)) await click(p,'Combinar')
+            await wait(p,n=>ec.wallet.equipped.length>0&&ec.wallet.inventory.length<n,before)
         }
         await p.keyboard.press('Escape')
     }
@@ -135,6 +167,7 @@ module.exports = (label,seed,first,treasure=false) => test(label,async t=>{
     await click(p,'Recrutar')
     await wait(p,()=>s.formation.npc.size===1)
     await interact(gate,'gate')
+    if(q)await q.evaluate(()=>window.stopFollowing?.())
     for(const page of pages) await click(page,coop?'Estou pronto':'Enfrentar')
     await Promise.all(pages.map(async page=>{
         await wait(page,()=>s.expedition.flow.phase==='battle')
