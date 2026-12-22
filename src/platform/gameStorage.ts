@@ -5,6 +5,9 @@ import { desktop, MIGRATED_KEY } from "./desktop"
 /** The move to files failed: this session keeps playing on the originals, still whole. */
 let unmoved = false
 
+/** In `localStorage`: every key a move not yet finished may have copied to files. */
+const MOVING_KEY = "storage-moving"
+
 /** The only door to saved data: files on desktop, `localStorage` in the browser. */
 export function gameStorage(): StorageLike {
     return (unmoved ? undefined : desktop()?.storage) ?? localStorage
@@ -17,28 +20,32 @@ const isGameKey = (key: string) =>
  * Moves saves left in the app's own `localStorage` to files. Until `MIGRATED_KEY` is written the
  * originals are the truth, so a copy cut short by the process ending is simply done again. They
  * are removed only afterwards: a run ended later never comes back from there.
+ *
+ * A failed move may leave copies behind, and the session then goes on in the originals. The keys
+ * are recorded before the first copy, so what the player erased meanwhile is erased from files too.
  */
 export function migrateLocalStorage(): void {
     const files = desktop()?.storage
     unmoved = false
     if (!files) return
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "").filter(isGameKey)
+    const moving = new Set<string>([...JSON.parse(localStorage.getItem(MOVING_KEY) ?? "[]"), ...keys])
     try {
         if (files.getItem(MIGRATED_KEY) === null) {
-            for (const key of keys) files.setItem(key, localStorage.getItem(key) ?? "")
+            localStorage.setItem(MOVING_KEY, JSON.stringify([...moving]))
+            for (const key of moving) {
+                const value = localStorage.getItem(key)
+                if (value === null) files.removeItem(key)
+                else files.setItem(key, value)
+            }
             files.setItem(MIGRATED_KEY, "1")
         }
     } catch (error) {
         console.error("Error moving the saves to files; the originals are kept:", error)
-        // Without originals there is nothing to protect, and the game reports its own failed writes.
-        unmoved = keys.length > 0
-        try {
-            // A run ended in this session must not come back from the part already copied.
-            for (const key of keys) files.removeItem(key)
-        } catch (undo) {
-            console.error("The partial copy could not be removed:", undo)
-        }
+        // Without anything to move there is nothing to protect, and the game reports its own failed writes.
+        unmoved = moving.size > 0
         return
     }
+    localStorage.removeItem(MOVING_KEY)
     for (const key of keys) localStorage.removeItem(key)
 }

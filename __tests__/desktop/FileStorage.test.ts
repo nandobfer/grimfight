@@ -7,6 +7,20 @@ import { MIGRATED_KEY } from "../../src/platform/desktop"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
 import { GRAPHICS_PRESET_STORAGE_KEY } from "../../src/game/systems/Graphics/GraphicsQuality"
 
+/** Regular files the system refuses to read or to move. */
+const denied = vi.hoisted(() => ({ read: new Set<string>(), move: new Set<string>() }))
+vi.mock("node:fs", async (original) => {
+    const fs = await original<typeof import("node:fs")>()
+    const check = (paths: Set<string>, path: unknown) => {
+        if (paths.has(String(path))) throw Object.assign(Error("EACCES"), { code: "EACCES" })
+    }
+    return {
+        ...fs,
+        readFileSync: (...args: Parameters<typeof fs.readFileSync>) => (check(denied.read, args[0]), fs.readFileSync(...args)),
+        renameSync: (...args: Parameters<typeof fs.renameSync>) => (check(denied.move, args[0]), fs.renameSync(...args)),
+    }
+})
+
 const expedition = "grimfight:adventure:expedition"
 const ticket = `grimfight:return:${"A1".repeat(16)}:laherce`
 const keys = [...RUN_STORAGE_KEYS, GAME_RECORDS_KEY, GRAPHICS_PRESET_STORAGE_KEY, expedition, ticket]
@@ -20,6 +34,8 @@ const path = (key: string) => join(root, "saves", fileName(key))
 beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "grim-saves-"))
     report.mockClear()
+    denied.read.clear()
+    denied.move.clear()
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
@@ -132,11 +148,28 @@ describe("desktop saves", () => {
         it("fails the write and touches nothing while the original can't be moved", () => {
             lock(path("progress"))
             const storage = open()
-            writeFileSync(path("progress") + ".unread", "in the way")
+            denied.move.add(path("progress"))
             expect(() => storage.set("progress", "third")).toThrow()
             expect(() => storage.remove("progress")).toThrow()
             expect(existsSync(join(path("progress"), "original"))).toBe(true)
             expect(value(open(), "progress")).toBe("first")
+        })
+
+        it.each([
+            ["writes", (storage: FileStorage) => storage.set("progress", "third")],
+            ["removes", (storage: FileStorage) => storage.remove("progress")],
+        ])("keeps every original when the game %s after more than one recovery", (_name, change) => {
+            const originals = ["", "-2", "-3"].map((suffix) => {
+                open().set("progress", "newest" + suffix)
+                const saved = readFileSync(path("progress"), "utf8")
+                denied.read.add(path("progress"))
+                const storage = open()
+                denied.read.clear()
+                change(storage)
+                return [path("progress") + ".unread" + suffix, saved]
+            })
+            expect(new Set(originals.map(([, saved]) => saved)).size).toBe(3)
+            for (const [file, saved] of originals) expect(readFileSync(file, "utf8")).toBe(saved)
         })
 
         it("reads the original again once it is free", () => {

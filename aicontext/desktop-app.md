@@ -20,8 +20,8 @@ A casca Electron fica em `desktop/`, com lockfile próprio, e distribui o mesmo 
 ## Saves
 
 - `FileStorage` grava uma chave por arquivo, com troca atômica, soma de verificação e `.bak`. Remover uma chave apaga também o `.bak`, para que uma partida encerrada não volte.
-- Um arquivo principal ilegível nunca é sobrescrito nem apagado: vira `.unread` quando a chave muda. O `.bak` assume e o jogo abre.
-- `migrateLocalStorage` só considera concluída a cópia do `localStorage` do próprio aplicativo depois de gravar `MIGRATED_KEY`. Até lá os originais valem e a cópia recomeça. Se ela falhar, a sessão joga nos originais. Os saves do site não são migrados (decisão D2 da GRI-219).
+- Um arquivo principal ilegível nunca é sobrescrito nem apagado: vira `.unread` (ou `.unread-2`, `-3`…, sem substituir os anteriores) quando a chave muda. O `.bak` assume e o jogo abre.
+- `migrateLocalStorage` só considera concluída a cópia do `localStorage` do próprio aplicativo depois de gravar `MIGRATED_KEY`. Até lá os originais valem e a cópia recomeça. Se ela falhar, a sessão joga nos originais. As chaves em migração ficam registradas no `localStorage` antes da primeira cópia, para que a próxima tentativa apague dos arquivos o que o jogador apagou nesse meio-tempo. Os saves do site não são migrados (decisão D2 da GRI-219).
 - O formato dos valores é o mesmo do navegador. Mudanças de DTO continuam obrigadas a ler saves antigos: a atualização faz backup, mas não converte dados.
 - Chaves próprias da máquina entram em `SETTINGS`; as demais vão para `saves/`, a pasta destinada ao Steam Cloud.
 - Não mude o nome da pasta de dados nem a origem `app://grimfight`.

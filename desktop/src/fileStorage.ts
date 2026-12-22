@@ -43,6 +43,13 @@ function tryRead(path: string): { value?: string; error?: unknown } {
     }
 }
 
+/** Free name beside `path` for an original that could not be read: earlier ones are never replaced. */
+function unreadPath(path: string): string {
+    let free = path + ".unread"
+    for (let i = 2; existsSync(free); i++) free = `${path}.unread-${i}`
+    return free
+}
+
 /**
  * Saves in files, one per storage key, with the synchronous contract of `localStorage`: `set` only
  * returns after the value reached the disk and throws when it can't.
@@ -51,7 +58,7 @@ function tryRead(path: string): { value?: string; error?: unknown } {
  * file is damaged. Removing a key removes the `.bak` first, so a finished run never comes back.
  *
  * A main file that could not be read may be newer than what the game got instead: it is never
- * overwritten or removed, only set aside as `.unread` when the key changes.
+ * overwritten or removed, only set aside as `.unread` (then `.unread-2`...) when the key changes.
  */
 export class FileStorage {
     private readonly values = new Map<string, string>()
@@ -75,7 +82,7 @@ export class FileStorage {
         if (this.values.get(key) === value && this.intact.has(key)) return
         const path = this.path(key)
         const temporary = writeTemporary(path, encode(value))
-        const previous = this.intact.has(key) ? path + ".bak" : this.isUnread(key) ? path + ".unread" : undefined
+        const previous = this.intact.has(key) ? path + ".bak" : this.isUnread(key) ? unreadPath(path) : undefined
         try {
             if (previous) replaceFile(path, previous)
             replaceFile(temporary, path)
@@ -91,7 +98,7 @@ export class FileStorage {
 
     remove(key: string): void {
         const path = this.path(key)
-        if (this.isUnread(key)) replaceFile(path, path + ".unread")
+        if (this.isUnread(key)) replaceFile(path, unreadPath(path))
         rmSync(path + ".bak", { force: true })
         rmSync(path, { force: true })
         this.values.delete(key)

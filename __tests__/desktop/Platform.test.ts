@@ -137,7 +137,8 @@ describe("moving saves to files", () => {
         })
         migrateLocalStorage()
         expect(files.keys().at(-1)).toBe(MIGRATED_KEY)
-        expect(remove).toHaveBeenCalledTimes(4)
+        // The four saves and the record of what was being moved.
+        expect(remove).toHaveBeenCalledTimes(5)
     })
 
     it("keeps saves already in files when there is nothing to move", () => {
@@ -158,7 +159,7 @@ describe("moving saves to files", () => {
             files.values.set(key, value)
         })
         migrateLocalStorage()
-        expect(Object.fromEntries(browser.values)).toEqual(saved)
+        expect(Object.fromEntries(browser.values)).toMatchObject(saved)
         // The session goes on with the whole progress, not with the part that was copied.
         expect(gameStorage()).toBe(browser)
         gameStorage().setItem("graphics-preset", "high")
@@ -168,6 +169,66 @@ describe("moving saves to files", () => {
         migrateLocalStorage()
         expect(gameStorage()).toBe(files)
         expect(Object.fromEntries(files.values)).toEqual({ "graphics-preset": "high", gamerecords: "[]", "grimfight:adventure:expedition": "e", [MIGRATED_KEY]: "1" })
+    })
+})
+
+describe("a move that failed and left copies behind", () => {
+    const refuse = (key: string) => (name: string) => {
+        if (name === key) throw Error("disk")
+    }
+    /** Copies `progress`, stops at `gamerecords`, and `progress` can't be erased from files. */
+    const failedMove = () => {
+        browser = memory({ progress: "p", gamerecords: "[]" })
+        vi.stubGlobal("localStorage", browser)
+        onDesktop()
+        vi.spyOn(console, "error").mockImplementation(() => {})
+        const { setItem, removeItem } = files
+        const set = vi.spyOn(files, "setItem").mockImplementation((key, value) => (refuse("gamerecords")(key), setItem(key, value)))
+        const remove = vi.spyOn(files, "removeItem").mockImplementation((key) => (refuse("progress")(key), removeItem(key)))
+        migrateLocalStorage()
+        expect(files.getItem("progress")).toBe("p")
+        expect(gameStorage()).toBe(browser)
+        return { set, remove }
+    }
+
+    it("does not bring back a run erased in that session", () => {
+        const { set, remove } = failedMove()
+        gameStorage().removeItem("progress")
+        set.mockRestore()
+        remove.mockRestore()
+        migrateLocalStorage()
+        expect(gameStorage()).toBe(files)
+        expect(Object.fromEntries(files.values)).toEqual({ gamerecords: "[]", [MIGRATED_KEY]: "1" })
+        expect(browser.keys()).toEqual([])
+    })
+
+    it("stays on the originals while the old copy can't be erased, even with no original left", () => {
+        const { set, remove } = failedMove()
+        gameStorage().removeItem("progress")
+        gameStorage().removeItem("gamerecords")
+        set.mockRestore()
+        for (let launch = 0; launch < 2; launch++) {
+            migrateLocalStorage()
+            expect(files.getItem(MIGRATED_KEY)).toBeNull()
+            expect(gameStorage().getItem("progress")).toBeNull()
+        }
+        remove.mockRestore()
+        migrateLocalStorage()
+        expect(Object.fromEntries(files.values)).toEqual({ [MIGRATED_KEY]: "1" })
+        expect(browser.keys()).toEqual([])
+    })
+
+    it("copies nothing before recording what is being moved", () => {
+        browser = memory({ progress: "p" })
+        vi.stubGlobal("localStorage", browser)
+        onDesktop()
+        vi.spyOn(console, "error").mockImplementation(() => {})
+        vi.spyOn(browser, "setItem").mockImplementation(() => {
+            throw Error("quota")
+        })
+        migrateLocalStorage()
+        expect(files.keys()).toEqual([])
+        expect(gameStorage()).toBe(browser)
     })
 })
 

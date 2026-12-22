@@ -294,6 +294,9 @@ test("finishes an interrupted move of old saves and opens when a save can't be r
     await game.page.evaluate((old) => {
         for (const [key, value] of Object.entries(old)) localStorage.setItem(key, value)
         grimfightDesktop.storage.setItem("progress", old.progress)
+        // Copied by that move and erased by the player afterwards, while the files were refused.
+        grimfightDesktop.storage.setItem("characters", "[]")
+        localStorage.setItem("storage-moving", JSON.stringify([...Object.keys(old), "characters"]))
     }, old)
     await quit(game)
     rmSync(join(data, "settings/storage-migrated.save"))
@@ -301,6 +304,7 @@ test("finishes an interrupted move of old saves and opens when a save can't be r
     game = await launch()
     const moved = { files: old, browser: { progress: null, gamerecords: null, "graphics-preset": null } }
     assert.deepEqual(await state(game.page), moved)
+    assert.deepEqual(await game.page.evaluate(() => [grimfightDesktop.storage.getItem("characters"), localStorage.getItem("storage-moving")]), [null, null])
     await game.page.evaluate(() => grimfightDesktop.storage.setItem("progress", '{"floor":4}'))
     await quit(game)
     assert.deepEqual(savedNames(data, "settings").sort(), ["graphics-preset.save", "storage-migrated.save"])

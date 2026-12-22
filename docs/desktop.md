@@ -24,7 +24,7 @@ Grim Fight para Windows e Linux (x64), feito com Electron. O aplicativo abre o m
 | `content/` | Atualizações baixadas. Pode ser apagada: o jogo volta à versão do pacote. |
 | `grimfight.log` | Falhas de gravação, atualização e abertura. |
 
-Cada `.save` tem um `.bak` com a gravação anterior, usado se o arquivo principal estiver danificado. Se o arquivo existir mas não puder ser lido (bloqueado por outro programa ou sem permissão), o jogo também abre pelo `.bak` e registra a falha em `grimfight.log`. Na gravação seguinte, o original é guardado ao lado como `.unread`, sem ser sobrescrito. Para voltar a ele, feche o jogo e troque o final do nome para `.save`.
+Cada `.save` tem um `.bak` com a gravação anterior, usado se o arquivo principal estiver danificado. Se o arquivo existir mas não puder ser lido (bloqueado por outro programa ou sem permissão), o jogo também abre pelo `.bak` e registra a falha em `grimfight.log`. Na gravação seguinte, o original é guardado ao lado como `.unread`, sem ser sobrescrito. Se acontecer de novo, os próximos viram `.unread-2`, `.unread-3` e assim por diante. Para voltar a um deles, feche o jogo e troque o final do nome para `.save`.
 
 Para restaurar um backup, feche o jogo e copie os arquivos da pasta escolhida para `saves/`.
 
