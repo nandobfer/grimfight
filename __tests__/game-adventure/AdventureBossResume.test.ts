@@ -151,7 +151,7 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
-    it.each(['livre', 'ocupado', 'parede'])('Salto da Fenda preserva o destino anunciado na retomada: %s', obstruction => {
+    it.each(['livre', 'ocupado', 'parede', 'alternativa', 'sem passagem'])('Salto da Fenda preserva o destino anunciado na retomada: %s', obstruction => {
         const {scene,hero} = arena()
         const crawler = MonsterRegistry.create('abyssal_crawler', scene)
         scene.enemyTeam.add(crawler)
@@ -167,12 +167,29 @@ describe("retomada do chefe procedural", () => {
             Object.assign(u,{originX:.5,originY:.75,width:64,height:64})
             Object.assign(u.body,{sourceWidth:32,sourceHeight:32,offset:{x:16,y:16}})
         }
-        const clear = vi.fn(()=>true)
+        const clear = vi.fn((_from: Creature, _to: {x:number,y:number}) => true)
+        if (obstruction === 'alternativa') {
+            ally.teleportTo(hero.x - 34, hero.y)
+            clear.mockReturnValueOnce(false)
+        }
+        if (obstruction === 'sem passagem') clear.mockReturnValue(false)
         const ability = new AdventureSpeciesAbility(crawler, {...nav, clear} as unknown as DungeonNavigation, ()=>true)
         const step = (now:number) => ability.step(now,true,120,hero,[hero,ally],false)
+        if (obstruction === 'sem passagem') {
+            expect(step(0)).toBe(false)
+            expect(ability.warning).toBeUndefined()
+            return
+        }
         expect(step(0)).toBe(true)
         const {landing,duration} = ability.warning!
         expect(landing).toBeDefined()
+        if (obstruction === 'alternativa') {
+            expect(clear).toHaveBeenCalledTimes(2)
+            expect(clear.mock.calls[0][1].y).toBeLessThan(hero.y)
+            expect(landing).toEqual(clear.mock.calls[1][1])
+            expect(landing!.y).toBeGreaterThan(hero.y)
+            expect(bodiesOverlap(landing!,placedBody(crawler).extents,placedBody(ally))).toBe(false)
+        }
         expect(bodiesOverlap(landing!,placedBody(crawler).extents,placedBody(hero))).toBe(false)
         expect(clear).toHaveBeenCalledWith(crawler,landing,placedBody(crawler).extents)
         ability.resume(ability.snapshot(0),0)
@@ -180,8 +197,9 @@ describe("retomada do chefe procedural", () => {
         if (obstruction === 'parede') clear.mockReturnValue(false)
         const hp = hero.health
         step(duration)
-        expect(crawler).toMatchObject(obstruction === 'livre' ? landing! : center)
-        if (obstruction === 'livre') expect(hero.health).toBeLessThan(hp)
+        const landed = obstruction === 'livre' || obstruction === 'alternativa'
+        expect(crawler).toMatchObject(landed ? landing! : center)
+        if (landed) expect(hero.health).toBeLessThan(hp)
         else expect(hero.health).toBe(hp)
     })
     it('o colapso respeita o percurso, a velocidade voluntária e o fim da atração', () => {

@@ -1,6 +1,6 @@
 # Expedições
 
-Serafim e Devorador são os originais do Templo e do Vazio. A seleção procedural preserva o conjunto anterior nos temas anteriores. O aviso serializado carrega a preparação e a fração da proteção ainda disponível; a retomada usa o escudo do ator como limite e não conjura novamente. O Salto da Fenda guarda a aterrissagem separada da faixa de dano e revalida percurso e ocupação no impacto.
+Serafim e Devorador são os originais do Templo e do Vazio. A seleção procedural preserva o conjunto anterior nos temas anteriores. O aviso serializado carrega a preparação e a fração da proteção ainda disponível; a retomada usa o escudo do ator como limite e não conjura novamente. O Salto da Fenda escolhe o primeiro ponto livre e alcançável na ordem de preferência da Torre, guarda a aterrissagem separada da faixa de dano e revalida percurso e ocupação no impacto.
 
 `brood` guarda geração, tamanho, vida máxima e, durante a divisão do Slime comum, o tempo restante de invulnerabilidade e bloqueios. A retomada reconstrói as metades sem repetir a divisão. O convidado ajusta as barras à escala de cada metade, inclusive após nova divisão.
 

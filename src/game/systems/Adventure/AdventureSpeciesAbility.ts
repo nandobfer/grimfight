@@ -90,10 +90,13 @@ export class AdventureSpeciesAbility {
             angle = Math.atan2(hero.y - u.y, hero.x - u.x),
             duration = wolf ? 650 : 1100
         // Keep the damage strip aimed at the hero, independently of the body's landing.
-        const p = u.name === 'abyssal_crawler' ? freeLanding(placedBody(hero), u, bodyExtentsOf(u), landingWorld(u)) :
-            ice ? origin : { x: hero.x, y: hero.y }
-        if (!p) return false
-        if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return false
+        let p = ice ? origin : { x: hero.x, y: hero.y }
+        if (u.name === 'abyssal_crawler') {
+            const extents = bodyExtentsOf(u)
+            const landing = freeLanding(placedBody(hero), u, extents, landingWorld(u), point => nav.clear(u, point, extents))
+            if (!landing) return false
+            p = landing
+        } else if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return false
         this.warning = underworldStrike(u,hero,true) ?? {
             kind: 0,
             name: wolf ? u.abilityName : ice ? "Ruptura" : "Teia",

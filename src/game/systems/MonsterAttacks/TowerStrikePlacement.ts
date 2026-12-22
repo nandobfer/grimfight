@@ -74,7 +74,7 @@ export function isFreeLanding(p: Point, extents: BodyExtents, world: PlacementWo
  * The free landing next to `goal` closest to the approach side (`from`), trying the contact point
  * first and then a ring around the goal in a fixed order. Undefined when nothing is free.
  */
-export function freeLanding(goal: PlacedBody, from: Point, extents: BodyExtents, world: PlacementWorld): Point | undefined {
+export function freeLanding(goal: PlacedBody, from: Point, extents: BodyExtents, world: PlacementWorld, reachable?: (p: Point) => boolean): Point | undefined {
     const approach = Math.atan2(from.y - goal.y, from.x - goal.x)
     const candidates: Point[] = []
     for (const ring of [1, 1.5]) {
@@ -87,7 +87,7 @@ export function freeLanding(goal: PlacedBody, from: Point, extents: BodyExtents,
             candidates.push(world.bounds ? clampBodyInsideArena(raw.x, raw.y, extents, world.bounds) : raw)
         }
     }
-    return candidates.find((p) => isFreeLanding(p, extents, world))
+    return candidates.find((p) => isFreeLanding(p, extents, world) && (!reachable || reachable(p)))
 }
 
 /** Farthest candidate, ties broken by id so the choice never depends on group order. */
