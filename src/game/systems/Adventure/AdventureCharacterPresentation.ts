@@ -3,6 +3,7 @@ import type { CharacterDefinition } from '../../creature/character/CharacterDefi
 import { buildCharacterSheet } from '../../creature/character/CharacterSheet'
 import { heroFactor } from './Expedition/AdventureBalance'
 import { formerCharacterText } from '../../creature/CharacterDisplayName'
+import { requirement, type Experience } from './Expedition/AdventureExperience'
 
 export function adventureSheet(def: CharacterDefinition, level: number) {
     const base = { ...def.profile }, factor = heroFactor(level)
@@ -53,6 +54,14 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
         last.hits.arcanist !== (u.adventureCombat?.arcane.bonus ?? 0) ||
         [...u.items].some((i) => last.hits[i.id] !== (i.expedition?.hits ?? 0))
     )
+}
+/** Experience lines of the Character sheet: heroes read the party bar, a companion reads its own. */
+export function experienceInfo(party: Experience, npc?: Experience) {
+    if (!npc) {
+        const needed = requirement(party.level)
+        return { info: `XP: ${party.xp}/${needed} · Faltam ${needed - party.xp}` }
+    }
+    return { info: `XP: ${npc.xp}/${requirement(npc.level)} · Desde ingresso: ${npc.total}`, rule: "Nível próprio · sobe pela própria barra" }
 }
 export function abilityState(d: Details, mana: number, max: number) {
     return d.passive ? "Passiva" : d.active ? "Ativa" : mana >= max ? "Pronta" : "Carregando"

@@ -12,6 +12,7 @@ vi.mock(
         ),
 )
 import { createCreatureScene } from "../support/creatureWorld"
+import { permissive } from "../support/phaserRuntimeStub"
 import { EventEmitter } from 'node:events'
 import { createCombatArena } from '../support/combatArena'
 import { Rukia } from '../../src/game/creature/classes/Rukia'
@@ -31,7 +32,9 @@ import { Explosion } from "../../src/game/fx/Explosion"
 import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
-import { generate, type Config, DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { generate, type Config, DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { approachDistance } from "../../src/game/systems/Adventure/AdventureApproach"
+import { IceShard } from "../../src/game/objects/Projectile/IceShard"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
@@ -334,7 +337,7 @@ it.each(['manual', 'automático', 'companheiro'])('atinge o guarda isolado com a
         const map = new DungeonLayout(12, 12, 1)
         map.carve(1, 1, 10, 10)
         const ai = new AdventureCompanion(hero, e, new DungeonNavigation(new DungeonGeometry(map)), 0)
-        Object.assign(scene, {combatProximity: {queryCircle: () => [hero, enemy]}})
+        Object.assign(scene, {combatProximity: {queryCircle: () => [hero, enemy], queryAvoidanceNeighbors: () => []}})
         hero.control = ai
         ai.leader = hero
         ai.decide()
@@ -919,4 +922,189 @@ it("painel aberto ou comando ausente bloqueiam o automático", () => {
     hero.update(0, 0)
     expect(hero.target).toBeUndefined()
     expect(attack).not.toHaveBeenCalled()
+})
+
+function approachRoom(name: string) {
+    const { scene, hero, e } = setup("laherce")
+    const clock = { nowMs: 0 }
+    Object.assign(scene, { combatClock: clock, combatProximity: { invalidate: vi.fn(), queryAvoidanceNeighbors: () => [] } })
+    const map = new DungeonLayout(13, 9, 1)
+    map.carve(1, 1, 11, 7)
+    const nav = new DungeonNavigation(new DungeonGeometry(map)), group = new AdventureEnemySimulation()
+    const unit = MonsterRegistry.create(name, scene)
+    unit.refreshStats()
+    Object.assign(unit, { visible: true, active: true, team: scene.enemyTeam })
+    const origin = { x: 200, y: 96 }
+    unit.setPosition(origin.x, origin.y)
+    const ctrl = new AdventureEnemy(unit, e, hero, nav, { id: name, name, origin, patrol: [origin], seed: 1 }, group)
+    unit.control = ctrl
+    Object.assign(hero, { visible: true, active: true })
+    const swing = vi.spyOn(unit, "onAnimationFrame").mockImplementation(() => {})
+    const walk = vi.spyOn(unit.animator, "walk")
+    const step = () => {
+        clock.nowMs += 1000 / 60
+        group.update(hero)
+        ctrl.decide()
+        const { x, y } = unit.moving ? unit.body!.velocity : { x: 0, y: 0 }
+        unit.setPosition(unit.x + x / 60, unit.y + y / 60)
+    }
+    const range = unit.calculateAttackRange()
+    const stop = approachDistance(range, range <= tile, training.approach)
+    const gap = () => Math.hypot(hero.x - unit.x, hero.y - unit.y)
+    return { hero, unit, ctrl, step, swing, walk, range, stop, gap, clock }
+}
+
+it("o monstro corpo a corpo golpeia ao entrar no alcance, fecha até a parada e não para ao herói recuar dentro do alcance", () => {
+    const { hero, unit, ctrl, step, swing, walk, range, stop, gap } = approachRoom("skeleton")
+    expect(range).toBeLessThanOrEqual(tile)
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.attacking).toBe(true)
+    expect(swing).toHaveBeenCalledOnce()
+    expect(unit.moving).toBe(true)
+    expect(unit.body!.velocity.x).toBeGreaterThan(0)
+    walk.mockClear()
+    for (let i = 0; unit.moving && i < 120; i++) step()
+    expect(unit.moving).toBe(false)
+    expect(walk).not.toHaveBeenCalled()
+    expect(gap()).toBeLessThanOrEqual(stop)
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    const taken = vi.fn()
+    hero.on("damage-taken", taken)
+    const before = hero.health
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.moving).toBe(false)
+    swing.mock.calls[0][2]()
+    expect(hero.health).toBeLessThan(before)
+    expect(taken.mock.calls.some(([amount, from]) => amount > 0 && from === unit)).toBe(true)
+    hero.setPosition(unit.x + range + 8, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("pursuit")
+})
+
+it("o monstro à distância fecha até a parada sem recuar e só recua abaixo da distância de recuo", () => {
+    const { hero, unit, ctrl, step, range, stop, gap, clock } = approachRoom("skeleton_archer")
+    expect(range).toBeGreaterThan(tile)
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.body!.velocity.x).toBeGreaterThan(0)
+    for (let i = 0; unit.moving && i < 120; i++) step()
+    expect(gap()).toBeLessThanOrEqual(stop)
+    expect(gap()).toBeGreaterThan(range * training.kite)
+    unit.attacking = false
+    hero.setPosition(unit.x + (range * training.kite) / 2, unit.y)
+    // The approach route is still due later: the first frame of the retreat must not reuse it.
+    Object.assign(ctrl, { next: clock.nowMs + 10_000 })
+    step()
+    expect(ctrl.behavior.state).toBe("combat")
+    expect(unit.body!.velocity.x).toBeLessThan(0)
+})
+
+function companionRoom(name: Pilot) {
+    const ctx = setup(name)
+    const { hero, enemy, scene, e } = ctx
+    const map = new DungeonLayout(12, 12, 1)
+    map.carve(1, 1, 10, 10)
+    const ai = new AdventureCompanion(hero, e, new DungeonNavigation(new DungeonGeometry(map)), 0)
+    Object.assign(scene, { combatProximity: { invalidate: vi.fn(), queryCircle: () => [hero, enemy], queryAvoidanceNeighbors: () => [] } })
+    hero.control = ai
+    ai.leader = hero
+    const range = hero.calculateAttackRange()
+    const stop = approachDistance(range, meleeOf(name), training.approach)
+    const place = (gap: number, angle: number) => enemy.setPosition(hero.x + Math.cos(angle) * gap, hero.y + Math.sin(angle) * gap)
+    return { ...ctx, ai, range, stop, place }
+}
+
+it.each(["reno", "laherce"] as const)("%s fecha a distância sem virar o golpe em curso ao cruzar a fronteira de direção", (name) => {
+    const { hero, ai, range, stop, place } = companionRoom(name)
+    const velocity = vi.spyOn(hero, "setVelocity")
+    const edge = Math.PI / 4
+    hero.setPosition(384, 384)
+    place((stop + range) / 2, -edge + 0.1)
+    ai.decide()
+    expect(hero.attacking).toBe(true)
+    const facing = hero.facing
+    expect(facing).toBe("right")
+    place((stop + range) / 2, -edge - 0.1)
+    ai.decide()
+    expect(hero.attacking).toBe(true)
+    expect(hero.facing).toBe(facing)
+    const [vx, vy] = velocity.mock.calls.at(-1)!
+    expect(Math.hypot(vx, vy)).toBeGreaterThan(0)
+})
+
+it("o aliado assentado segue parado e tira vida do próprio alvo quando ele recua dentro do alcance", () => {
+    const { hero, enemy, ai, range, stop, place, hit } = companionRoom("maximus")
+    const velocity = vi.spyOn(hero, "setVelocity")
+    place(stop - 2, 0)
+    ai.decide()
+    expect(hero.attacking).toBe(true)
+    place((stop + range) / 2, 0)
+    ai.decide()
+    expect(ai.state).toBe("Combatendo")
+    const [vx, vy] = velocity.mock.calls.at(-1)!
+    expect(Math.hypot(vx, vy)).toBe(0)
+    expect(hero.moving).toBeFalsy()
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
+    hit()
+    expect(enemy.health).toBeLessThan(before)
+    expect(taken.mock.calls.some(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+})
+
+it("Reno para no meio do disparo sem virar o golpe e a flecha sai do encaixe da pose em curso", () => {
+    const { hero, enemy, scene, ai, range, stop, place, hit, effects } = companionRoom("reno")
+    const overlap = vi.fn((..._: unknown[]) => ({ destroy: vi.fn() }))
+    Object.assign(scene, { physics: permissive({ add: permissive({ overlap }) }) })
+    hero.setPosition(384, 384)
+    const edge = Math.PI / 4
+    place((stop + range) / 2, -edge + 0.1)
+    ai.decide()
+    expect(hero.attacking).toBe(true)
+    expect(hero.facing).toBe("right")
+    const right = hero.shotOrigin()
+    place(stop / 2, -edge - 0.3)
+    ai.decide()
+    expect(ai.state).toBe("Combatendo")
+    expect(hero.moving).toBeFalsy()
+    expect(hero.attacking).toBe(true)
+    expect(hero.facing).toBe("right")
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
+    hit()
+    const shards = effects.filter((f): f is IceShard => f instanceof IceShard)
+    expect(shards).toHaveLength(1)
+    const [shard] = shards
+    expect([shard.startX, shard.startY]).toEqual([right.x, right.y])
+    expect([shard.startX, shard.startY]).not.toEqual([hero.x, hero.y])
+    hero.facing = "up"
+    const up = hero.shotOrigin()
+    hero.facing = "right"
+    expect([shard.startX, shard.startY]).not.toEqual([up.x, up.y])
+    const contact = overlap.mock.calls.find(([a, b]) => a === shard && b === hero.getEnemyTeam())
+    expect(contact).toBeDefined()
+    Object.assign(shard.body, { prevFrame: { x: shard.x, y: shard.y }, prev: { x: shard.x, y: shard.y }, position: { x: enemy.x, y: enemy.y } })
+    ;(contact![2] as (a: unknown, b: unknown) => void)(shard, enemy)
+    expect(enemy.health).toBeLessThan(before)
+    expect(taken.mock.calls.some(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+})
+
+it("o monstro que para no meio do golpe iniciado na aproximação mantém a direção até o golpe acabar", () => {
+    const { hero, unit, step, range, stop } = approachRoom("skeleton_archer")
+    hero.setPosition(unit.x + (stop + range) / 2, unit.y)
+    step()
+    expect(unit.attacking).toBe(true)
+    expect(unit.facing).toBe("right")
+    hero.setPosition(unit.x + stop * 0.25, unit.y + stop * 0.75)
+    step()
+    expect(unit.moving).toBe(false)
+    expect(unit.facing).toBe("right")
+    unit.attacking = false
+    step()
+    expect(unit.facing).toBe("down")
 })

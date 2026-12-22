@@ -57,8 +57,8 @@ export class AdventureFloorSnapshot {
         for (const p of party.humans) roster.seat(p.seat).stance = p.unit.stance
         const saved = roster.snapshot(
             this.config,
-            party.snapshot().members.map(({ serial, name, owner, earned }) => ({
-                earned,
+            party.snapshot().members.map(({ serial, name, owner, level, xp, total }) => ({
+                experience: { level, xp, total },
                 serial,
                 name,
                 owner: party.people.find((p) => p.encounter.playerId === owner)?.seat ?? (owner as Pilot),

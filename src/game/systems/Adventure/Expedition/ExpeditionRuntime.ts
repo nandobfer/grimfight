@@ -453,8 +453,8 @@ export class ExpeditionRuntime {
             }
             const saved = this.roster.snapshot(
                 config,
-                this.party.snapshot().members.map(({ name, serial, owner, earned }) => ({
-                    earned,
+                this.party.snapshot().members.map(({ name, serial, owner, level, xp, total }) => ({
+                    experience: { level, xp, total },
                     equipped: structuredClone(this.party.npc.get(serial)!.gear.equipped),
                     stance:this.party.npc.get(serial)!.unit.stance,
                     name,
