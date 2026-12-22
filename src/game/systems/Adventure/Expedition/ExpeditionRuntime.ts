@@ -55,6 +55,36 @@ export class ExpeditionRuntime {
     bossGroup?: ReturnType<AdventureParty['difficultyGroup']>
     private readonly effects: AdventureBossEffects
     private readonly commonEffects=new Map<Creature, {fx:AdventureBossEffects; sequence:number; warning?:Strike}>()
+    private readonly commonResolved = new Map<Creature, number>()
+
+    private commonEffect(unit: Creature, sequence: number) {
+        let entry = this.commonEffects.get(unit)
+        if (!entry) {
+            entry = { fx: new AdventureBossEffects(this.game, 'dragons-lair'), sequence }
+            this.commonEffects.set(unit, entry)
+        }
+        return entry
+    }
+
+    private readonly commonImpact = (unit: Creature, strike: Strike) => {
+        const sequence = strike.commonSequence
+        if (!sequence || !Number.isSafeInteger(sequence) || !strike.dragonArt || sequence <= (this.commonResolved.get(unit) ?? 0)) return
+        this.commonResolved.set(unit, sequence)
+        if (this.economy.authority) this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike })
+        if (!unit.active || !unit.visible || !['explore','battle'].includes(this.flow.phase)) return
+        const entry = this.commonEffect(unit, sequence)
+        if (sequence < entry.sequence) return
+        entry.sequence = sequence
+        entry.warning = undefined
+        entry.fx.resolve(strike, sequence)
+    }
+
+    applyCommonImpact(data: unknown) {
+        const packet = data as { floor: number; actor: string; strike: Strike }
+        if (this.economy.authority || packet?.floor !== this.config.floor || !packet.strike?.dragonArt) return
+        const actor = this.game.enemyTeam.getChildren().find(u => u.id === packet.actor)
+        if (actor) this.commonImpact(actor, packet.strike)
+    }
     private resolved = -1
     private flow = new AdventureExpedition()
     get bossesDefeated() {
@@ -138,6 +168,7 @@ export class ExpeditionRuntime {
         this.boss = this.group.boss as AdventureBoss
         this.group.center = this.center
         this.effects = new AdventureBossEffects(game,config.theme)
+        if (economy.authority) game.events.on('common-impact', this.commonImpact)
         this.boss.onImpact = (strike,sequence) => {
             this.effects.resolve(strike,sequence)
             this.sync(undefined,strike)
@@ -586,23 +617,19 @@ export class ExpeditionRuntime {
             for(const enemy of this.game.enemyTeam.getChildren(true)){
                 const warning=enemy.control?.warning
                 if(!enemy.active||!enemy.visible||!warning)continue
-                drawStrike(g,warning)
-                if(!warning.dragonArt)continue
-                let entry=this.commonEffects.get(enemy)
-                if(!entry){
-                    entry={fx:new AdventureBossEffects(this.game,'dragons-lair'),sequence:0}
-                    this.commonEffects.set(enemy,entry)
+                if (warning.dragonArt) {
+                    const sequence = warning.commonSequence ?? 0
+                    // An older fast frame can arrive after the reliable impact.
+                    if (sequence <= (this.commonResolved.get(enemy) ?? 0)) continue
+                    const entry = this.commonEffect(enemy, sequence)
+                    entry.sequence = sequence
+                    entry.warning = warning
                 }
-                if(!entry.warning)entry.sequence++
-                entry.warning=warning
+                drawStrike(g,warning)
             }
             for(const [unit,entry] of this.commonEffects){
                 const visible=unit.active && unit.visible && !unit.frozen && (f.phase==='battle'||f.phase==='explore')
-                const warning=visible?unit.control?.warning:undefined
-                // Only the authority knows the impact occurred. Guests render the replicated warning.
-                if(visible && entry.warning && !warning && entry.warning.remaining<=0 && this.economy.authority)
-                    entry.fx.resolve(entry.warning,entry.sequence)
-                entry.warning=warning
+                const warning=visible && unit.control?.warning === entry.warning ? entry.warning : undefined
                 if(!visible || (!warning && !entry.fx.presenting)){
                     entry.fx.destroy()
                     this.commonEffects.delete(unit)
@@ -728,6 +755,8 @@ export class ExpeditionRuntime {
         this.art.destroy()
         for(const entry of this.commonEffects.values())entry.fx.destroy()
         this.commonEffects.clear()
+        this.commonResolved.clear()
+        this.game.events.off('common-impact', this.commonImpact)
         this.effects.destroy()
         this.markers.destroy()
     }

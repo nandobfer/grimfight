@@ -43,19 +43,55 @@ for (const [label, seed, name, preparation,kind=1] of process.env.A14 ? [['Covil
         assert.deepEqual(await p.evaluate(state), before)
         await shot(p, name+'-'+seed+'-'+kind+'-retomado')
         if(process.env.A14) {
-            // Enter the restored arena already steering out of the advertised area.
-            await p.evaluate(async()=>{
-                const {exits,hit}=await import('/src/game/systems/Adventure/Expedition/AdventureStrike.ts')
-                const u=s.hero, w=s.expedition.boss.strike
-                if(!hit(w,u))return
-                const distance=p=>Math.hypot(p.x-u.x,p.y-u.y)
-                const goal=exits(w,u,16).filter(p=>!hit(w,p)).sort((a,b)=>distance(a)-distance(b))[0]
-                if(!goal) throw Error('Nenhuma saída')
-                for(const [d,neg,pos] of [[goal.x-u.x,'A','D'],[goal.y-u.y,'W','S']])
-                    if(Math.abs(d)>5)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+(d<0?neg:pos)}))
+            const key=await p.evaluate(async()=>{
+                const {hit,clearance}=await import('/src/game/systems/Adventure/Expedition/AdventureStrike.ts')
+                const {bodyExtentsOf}=await import('/src/game/systems/Movement/ArenaBounds.ts')
+                const e=s.expedition, boss=e.boss, w=boss.strike, hero=s.hero
+                const victim=[...s.formation.npc.values()].map(n=>n.unit).find(u=>u.active&&!u.shield&&!u.isInvulnerable)
+                const cells=[]
+                for(let x=e.center.x-200;x<=e.center.x+200;x+=8)for(let y=e.center.y-200;y<=e.center.y+200;y+=8){
+                    const p={x,y}
+                    if(hit(w,p)&&s.nav.clear(p,p,bodyExtentsOf(hero))&&Math.hypot(x-e.ruler.x,y-e.ruler.y)>55)cells.push(p)
+                }
+                const inside=cells.sort((a,b)=>clearance(w,a)-clearance(w,b))[0]
+                // Diagnostic placement only. Movement out of the area must happen via input.
+                victim.teleportTo(inside.x,inside.y)
+                victim.control.decide=()=>victim.stopMoving()
+                victim.stopMoving()
+                let key
+                for(const [k,dx,dy] of [['a',-1,0],['d',1,0],['w',0,-1],['s',0,1]]){
+                    const p=cells.find(p=>Math.hypot(p.x-inside.x,p.y-inside.y)>55 &&
+                        !hit(w,{x:p.x+dx*12,y:p.y+dy*12})&&s.nav.clear(p,{x:p.x+dx*80,y:p.y+dy*80},bodyExtentsOf(hero)))
+                    if(p){hero.teleportTo(p.x,p.y);key=k;break}
+                }
+                if(!key||!hit(w,hero))throw Error('Sem ponto de saída')
+                const tick=boss.tick.bind(boss)
+                boss.tick=(...args)=>{
+                    const hp=victim.health, safe=hero.health, old=new Set(s.children.list.filter(o=>o.front&&o.visible))
+                    tick(...args)
+                    if(boss.strike===w)return
+                    boss.tick=tick
+                    const loss=hp-victim.health
+                    const text=s.children.list.some(o=>o.front&&o.visible&&!old.has(o)&&Math.abs(o.x-victim.x)<=3&&o.front.text===String(Math.round(loss)))
+                    const result={loss,text,inside:hit(w,victim),escaped:!hit(w,hero),escapedLoss:safe-hero.health}
+                    s.events.once('render',()=>{
+                        const fx=e.effects
+                        window.proof={...result,rupture:fx.impact===w&&fx.images.some(i=>i.visible&&i.alpha>0&&i.displayList&&i.mask&&hit(w,i))}
+                    })
+                }
+                return key
             })
+            await p.keyboard.down(key)
+            await p.evaluate(()=>s.scene.resume())
+            await wait(p,()=>window.proof)
+            await p.keyboard.up(key)
+            const {loss,...proof}=await p.evaluate(()=>window.proof)
+            t.diagnostic(JSON.stringify({seed,kind,loss,...proof}))
+            assert.ok(loss>0)
+            assert.deepEqual(proof,{text:true,inside:true,escaped:true,escapedLoss:0,rupture:true})
+        } else {
+            await p.evaluate(() => s.scene.resume())
         }
-        await p.evaluate(() => s.scene.resume())
         await wait(p, kind => s.expedition.boss.strike?.kind !== kind,before.kind)
         assert.notEqual(await p.evaluate(() => s.expedition.phase), 'lost')
     })

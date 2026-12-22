@@ -298,6 +298,7 @@ export class AdventureReplication {
             return
         }
         if (kind === "expedition" && !fast) return this.economy.expedition?.apply(data)
+        if (kind === 'common-impact' && !fast) return this.economy.expedition?.applyCommonImpact(data)
         if (kind === "economy-state" && !fast) {
             const epoch = this.local.epoch
             this.economy.receive(id, kind, data)

@@ -8,7 +8,7 @@ process.env.DUNGEON_SIZE = 'Pequena'
 process.env.EXPEDITION_PREVIEW = '1'
 
 // Read the floor to steer with WASD. Recompute after a dash, a fight or a door opening.
-async function walk({point, key, radius = 36}) {
+async function walk({point, key, radius = 36, fixedStep = false}) {
     const {bodyExtentsOf} = await import('/src/game/systems/Movement/ArenaBounds.ts')
     const body = bodyExtentsOf(h)
     const offset=(body.top-body.bottom)/2
@@ -42,7 +42,9 @@ async function walk({point, key, radius = 36}) {
     }
     const start = s.combatClock.nowMs
     await new Promise((resolve,reject)=>{
+        let finished=false
         function finish(error) {
+            finished=true
             move()
             s.events.off('postupdate',step)
             if(error) reject(error)
@@ -51,7 +53,7 @@ async function walk({point, key, radius = 36}) {
         function step() {
             const near = s.geometry.interaction.near
             const enemy = s.enemyTeam.getChildren(true,true).filter(u=>u.visible && h.control.local(u)).sort((a,b)=>distance(a)-distance(b))[0]
-            if(!h.active || s.combatClock.nowMs-start>90000) return finish(Error(JSON.stringify({key,point,x:h.x,y:h.y,hp:h.health,near:near?.label,enemy:enemy?.name})))
+            if(!h.active || s.combatClock.nowMs-start>(fixedStep?180000:90000)) return finish(Error(JSON.stringify({key,point,x:h.x,y:h.y,hp:h.health,near:near?.label,enemy:enemy?.name})))
             if(!enemy && (key ? near && (near.key===key || near.id===key || (key==='npc' && near===s.formation.recruit) || (key==='gate' && near.bounds.gate)) : distance(point)<radius)) return finish()
             const door = s.geometry.doors.find(d=>!d.bounds.gate && d.available() && s.geometry.interaction.eligible(h,d))
             if(door && near===door) {emit('KeyE',true);emit('KeyE',false)}
@@ -63,6 +65,7 @@ async function walk({point, key, radius = 36}) {
             move(distance(point)<110 ? point : distance(nodes.get(i))>48 ? nodes.get(i) : goal)
         }
         s.events.on('postupdate',step)
+        if(fixedStep)window.pump(()=>finished,6000).catch(reject)
     })
 }
 
@@ -203,3 +206,4 @@ module.exports = (label,seed,first,treasure=false) => test(label,async t=>{
         await shot(page,seed+'-retomada-'+i)
     }
 })
+module.exports.walk = walk

@@ -60,6 +60,29 @@ Os vídeos de jornada são do Covil. Nos demais temas registramos os percursos p
 
 `A14=1 pnpm test AdventureA14Progression` gera [progressão](balance/progression.csv) e [formações](balance/formations.csv). Seeds 42, 108, 133 e 182, oito temas, três tamanhos, vinte andares consecutivos; amostras nos andares 1, 2, 5, 10, 15 e 20. Caminho mínimo pelo grafo, união com o caminho da loja ou todas as salas. Cada rota credita mortes projetadas e o chefe uma vez. A matriz cruza 18 composições de humanos/NPCs e quatro estilos em 124.416 observações. Vida base escalada e soma do CR dos grupos multiplicada pelo fator de poder são indicadores teóricos. A matriz presume conclusão e não estima taxa de vitória, cura ou sobrevivência. Mantivemos as curvas de combate e XP.
 
+### Revisão 1 — combate por formação
+
+[Resultados individuais](balance/combat.csv): 36 pares, quatro formações por cenário, oito temas e dois extremos do Covil. Um herói conduzido pelo piloto e dois ou cinco NPCs, rota direta sem compras. O primeiro nome de `party` é o líder. Cada execução recria a cena; o nível inicial estima apenas os andares anteriores (chefe e metade do orçamento comum por andar). No andar medido, IA, física, dano e XP rodam na cena em passos de 1/30 s, sem desenho. `xp` é o ganho efetivo. `fallen` encerra a travessia quando o líder cai, mesmo com NPCs vivos. `lost` é derrota na câmara. `falls` conta quedas individuais, inclusive de quem voltou.
+
+Com as prévias de `8c36d04a` e da revisão nas portas 18192 e 18189, respectivamente, executar em Chromium:
+
+```sh
+export BASELINE_URL=http://127.0.0.1:18192 CURRENT_URL=http://127.0.0.1:18189 WIDTH=960 HEIGHT=540
+BEFORE=1 pnpm exec node --test __tests__/game-adventure/AdventureA14CombatMatrix.browser.test.cjs
+pnpm exec node --test __tests__/game-adventure/AdventureA14CombatMatrix.browser.test.cjs
+```
+
+Cada linha `MEASURE` registra a combinação efetiva depois da preparação da prévia. O Covil não existia na base: seu controle usa a revisão com o adicional do baú desligado. Como a rota dispensa compras e tem um único humano, esse par mede a variação entre execuções. Seeds, chefes e equipes coincidem nos 36 pares; o combate pode variar. Médias antes → depois em segundos e dano recebido pelo grupo. Travessia inclui quedas; médias do chefe incluem apenas quem entrou na câmara.
+
+| Formação | Vitórias / 9 | Quedas do líder na rota | Derrotas no chefe | Tempo rota | Tempo chefe | Dano rota | Dano chefe |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Corpo a corpo | 9 → 9 | 0 → 0 | 0 → 0 | 52,3 → 53,6 | 35,2 → 32,6 | 1943 → 1936 | 903 → 799 |
+| Distância | 3 → 5 | 4 → 4 | 2 → 0 | 49,3 → 47,2 | 15,4 → 17,4 | 816 → 676 | 520 → 334 |
+| Suporte | 5 → 6 | 3 → 3 | 1 → 0 | 65,1 → 63,3 | 53,7 → 55,8 | 2237 → 2021 | 2318 → 2222 |
+| Mista | 7 → 5 | 1 → 2 | 1 → 2 | 54,6 → 52,3 | 38,1 → 36,3 | 1967 → 2178 | 1098 → 1304 |
+
+Mantivemos as curvas globais. Corpo a corpo venceu todos os cenários. Distância e suporte perderam o líder na travessia da Catedral, do Trono e do Vazio nas duas séries, inclusive em andares iniciais. No Covil 20, distância caiu antes do portão e os outros três grupos venceram em ambas as séries. Reduzir a escala de todos os chefes não resolveria essas quedas. A rota sem loja e o piloto que avança à frente dos NPCs limitam a interpretação: uma execução por lado não permite atribuir a mudança de vitórias da formação mista ao ajuste econômico nem generalizar as taxas para jogadores humanos.
+
 ## Recursos e verificações
 
 [Torre: Masmorra e Covil](tower/torre.webm), seed visual 42, em velocidade normal. [Canvas](balance/performance.csv): 120 intervalos de `requestAnimationFrame` após dez de aquecimento por fase. Combate com seis integrantes: 20,88 e 16,62 FPS no Covil e 15,52 na Masmorra. O host compartilhado executava outras jornadas. A meta de 60 FPS não foi alcançada. As amostras não isolam o custo das mudanças e não permitem estimar o desempenho em GPU física.
@@ -68,6 +91,23 @@ WebGL por software (SwiftShader) ficou abaixo de um quadro por segundo nos três
 
 `pnpm test --maxWorkers=4 --testTimeout=180000 --reporter=dot`: 8.626 testes aprovados, 79 ignorados. As jornadas Playwright são executadas separadamente.
 
-`AdventureA14Soak` alternou a prévia na seed 108 entre andares 1, 5, 10, 25 e 50. Na antessala com grupo cheio: 387/422/413/380/391 objetos, 403/405/405/397/405 texturas, cinco ouvintes de update e zero timers ativos em todas as amostras. Isso verifica a troca de cena; uma partida contínua até o andar 50 fica fora dessa medição.
+### Revisão 1 — descidas consecutivas
+
+`WIDTH=960 HEIGHT=540 PRESET=low pnpm exec node --test __tests__/game-adventure/AdventureA14Soak.browser.test.cjs`, Chromium headless, Canvas por software, sem gravador, seed 108. A prévia prepara o grupo e os equipamentos uma vez e aproxima o herói do portão a cada andar. Após cada uma das três vitórias o piloto caminha até a escada, interage e confirma Descer na mesma partida. Cada janela começa na câmara em combate com seis integrantes; dez quadros de aquecimento e 90 intervalos de `requestAnimationFrame` por amostra. Os recursos são contados no fim da janela.
+
+| Andar | Chefe | FPS | Média ms | p95 ms | p99 ms | Objetos | Texturas | Listeners update | Timers |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | elder_dragon | 60,00 | 16,67 | 16,8 | 16,8 | 407 | 423 | 5 | 0 |
+| 2 | demonic | 56,84 | 17,59 | 33,3 | 33,4 | 417 | 421 | 5 | 0 |
+| 3 | drake | 57,45 | 17,41 | 16,8 | 49,9 | 409 | 421 | 5 | 0 |
+| 4 | zombie | 60,00 | 16,67 | 16,8 | 16,8 | 395 | 430 | 5 | 0 |
+
+O pico de 49,9 ms no terceiro andar não persistiu no quarto. Não apareceu crescimento contínuo de recursos nessas três descidas. A resolução reduzida e a carga do servidor impedem comparar diretamente com a série anterior ou afirmar 60 FPS sustentados.
+
+### Revisão 1 — rupturas no navegador
+
+`AdventureA14CommonImpact.browser.test.cjs`, Chromium em dois processos, sinalização local, seed 186: Dragonete `enemy:10:1`, origem (546,416), destino (416,416), raio 32. Nos dois clientes, dois avisos, cancelamento por congelamento na sequência 1 e uma única ruptura na sequência 2. O ensaio isola o lançador na entrada e observa as imagens no render de cada cliente.
+
+`STRIKE=2 pnpm exec node --test __tests__/game-adventure/AdventureA14Boss.browser.test.cjs`: após recarregar o save e comparar o aviso, o teste posiciona um NPC parado dentro da área e o herói junto à borda interna. O herói sai pelo teclado. No quadro do impacto, o NPC perdeu 233,14 de vida no sopro (108) e 182,03 na chuva (133); o herói já estava fora e perdeu zero nos dois casos. Ambos os testes exigem o número de dano do NPC e uma imagem de ruptura visível com máscara na área anunciada. Esses posicionamentos são exclusivos do diagnóstico.
 
 `sha256sum --check docs/evidence/gri-189/arenas.sha256`: 44 arquivos anteriores idênticos. Novos `dragons-lair-adventure.png` e `.json`, `dragons-lair-normal.png` e `dragons-lair-adventure-normal.png`. Passaram `pnpm atlas:arenas --check`, `pnpm atlas:creatures --check`, `pnpm atlas:fx --check`, verificação de miniaturas em Chromium, `pnpm exec tsc --noEmit`, `pnpm build-nolog` e `pnpm check:assets` tanto em public quanto com `--dist` (151 FX, 61 itens, 74 criaturas).

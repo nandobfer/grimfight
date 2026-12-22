@@ -38,6 +38,7 @@ export class AdventureSpeciesAbility {
     warning?: Strike
     private readyAt = 0
     private announcedAt = 0
+    private sequence = 0
     constructor(
         private readonly actor: Creature,
         private readonly nav: DungeonNavigation,
@@ -73,6 +74,7 @@ export class AdventureSpeciesAbility {
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
             if (usesAreaStrike(u.name)) {
+                if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
                 resolveUnderworld(u,s,targets,t=>this.clearLine(u,t))
                 return true
             }
@@ -109,6 +111,7 @@ export class AdventureSpeciesAbility {
             duration,
             remaining: duration,
         }
+        if (this.warning.dragonArt) this.warning.commonSequence = ++this.sequence
         if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
@@ -140,6 +143,7 @@ export class AdventureSpeciesAbility {
     resume(s: { warning?: Strike; cooldown?: number }, now: number) {
         this.readyAt = now + (s.cooldown ?? 0)
         this.warning = structuredClone(s.warning)
+        if (this.warning?.dragonArt) this.warning.commonSequence = ++this.sequence
         if (this.warning) this.announcedAt = now + this.warning.remaining - this.warning.duration
     }
 }
