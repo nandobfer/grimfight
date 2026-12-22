@@ -6,13 +6,13 @@ import type { DamageType } from "../../ui/DamageNumbers"
 import { Lifetime } from "../../tools/Lifetime"
 import { StrikePreparation } from './StrikePreparation'
 import { combatDelta } from "../CombatClock"
-import { bodyExtentsOf, type ArenaBounds } from "../Movement/ArenaBounds"
+import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
 import type { Strike } from "./StrikeGeometry"
 import { applyStrikeImpact, isStrikeVictim, nearestTargets } from "./StrikeResolver"
 import { towerCommonAbilities, towerStrikeFactor, type CommonAbilityName } from "./TowerMonsterBalance"
-import { buildTowerStrike, farthest, freeLanding, isFreeLanding, type PlacedBody, type PlacementWorld } from "./TowerStrikePlacement"
+import { arenaOf, buildTowerStrike, farthest, freeLanding, isFreeLanding, landingWorld, placedBody } from "./TowerStrikePlacement"
 
 export type StrikeAnimation = BossAttack["animation"]
 
@@ -179,27 +179,8 @@ export class TowerMonsterAbility {
 
 // ---- shared helpers -------------------------------------------------------------------------
 
-function arenaOf(owner: Creature): ArenaBounds | undefined {
-    const bounds = owner.scene.arenaBounds
-    return bounds && Number.isFinite(bounds.left) ? bounds : undefined
-}
-
 function enemiesOf(owner: Creature): Creature[] {
     return owner.getEnemyTeam().getChildren(true, true) as Creature[]
-}
-
-/** Gap kept between the leaping body and every other body (px). */
-const LANDING_GAP = 2
-
-const placedBody = (unit: Creature): PlacedBody => ({ x: unit.x, y: unit.y, extents: bodyExtentsOf(unit) })
-
-/** Walls and the current bodies (scale and offset included), read again at every check. */
-function landingWorld(owner: Creature): PlacementWorld {
-    const occupied: PlacedBody[] = []
-    for (const team of [owner.getEnemyTeam(), owner.team]) {
-        for (const unit of (team?.getChildren(true, true) ?? []) as Creature[]) if (unit !== owner && unit.active) occupied.push(placedBody(unit))
-    }
-    return { bounds: arenaOf(owner), occupied, spacing: LANDING_GAP }
 }
 
 function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {

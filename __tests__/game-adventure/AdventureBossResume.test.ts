@@ -20,6 +20,9 @@ import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monste
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { AdventureSpeciesAbility } from '../../src/game/systems/Adventure/AdventureSpeciesAbility'
+import { hit } from '../../src/game/systems/MonsterAttacks/StrikeGeometry'
+import { bodiesOverlap, placedBody } from '../../src/game/systems/MonsterAttacks/TowerStrikePlacement'
 import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { generate, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
@@ -148,6 +151,39 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
+    it.each(['livre', 'ocupado', 'parede'])('Salto da Fenda preserva o destino anunciado na retomada: %s', obstruction => {
+        const {scene,hero} = arena()
+        const crawler = MonsterRegistry.create('abyssal_crawler', scene)
+        scene.enemyTeam.add(crawler)
+        crawler.refreshStats()
+        crawler.teleportTo(center.x,center.y)
+        hero.teleportTo(center.x+120,center.y)
+        const ally = CharacterRegistry.create('arthas',scene,'ally')
+        scene.playerTeam.add(ally)
+        ally.refreshStats()
+        ally.teleportTo(center.x-100,center.y)
+        for (const u of [hero,ally,crawler]) {
+            u.setScale(1)
+            Object.assign(u,{originX:.5,originY:.75,width:64,height:64})
+            Object.assign(u.body,{sourceWidth:32,sourceHeight:32,offset:{x:16,y:16}})
+        }
+        const clear = vi.fn(()=>true)
+        const ability = new AdventureSpeciesAbility(crawler, {...nav, clear} as unknown as DungeonNavigation, ()=>true)
+        const step = (now:number) => ability.step(now,true,120,hero,[hero,ally],false)
+        expect(step(0)).toBe(true)
+        const {landing,duration} = ability.warning!
+        expect(landing).toBeDefined()
+        expect(bodiesOverlap(landing!,placedBody(crawler).extents,placedBody(hero))).toBe(false)
+        expect(clear).toHaveBeenCalledWith(crawler,landing,placedBody(crawler).extents)
+        ability.resume(ability.snapshot(0),0)
+        if (obstruction === 'ocupado') ally.teleportTo(landing!.x,landing!.y)
+        if (obstruction === 'parede') clear.mockReturnValue(false)
+        const hp = hero.health
+        step(duration)
+        expect(crawler).toMatchObject(obstruction === 'livre' ? landing! : center)
+        if (obstruction === 'livre') expect(hero.health).toBeLessThan(hp)
+        else expect(hero.health).toBe(hp)
+    })
     it('o colapso respeita o percurso, a velocidade voluntária e o fim da atração', () => {
         const store = storage()
         const settings = { theme:'abyssal-void', seed:1327, floor:1, size:'small' } as const
@@ -218,7 +254,28 @@ describe("retomada do chefe procedural", () => {
             expect(back.strike?.lanes).toEqual(held.lanes)
             expect(back.strike?.aegis).toEqual(held.aegis)
             expect(b.king.shield).toBeCloseTo(a.king.shield)
-            b.group.rotation.strike = undefined
+            const lane = held.lanes?.[0]
+            const inside = lane ? {x:(lane.origin.x+lane.points[0].x)/2,y:(lane.origin.y+lane.points[0].y)/2} : held.origin
+            const escaped = CharacterRegistry.create('arthas',b.scene,'escaped')
+            b.scene.playerTeam.add(escaped)
+            escaped.refreshStats()
+            b.hero.teleportTo(inside.x,inside.y)
+            escaped.teleportTo(inside.x,inside.y)
+            expect(hit(back.strike!,b.hero)).toBe(true)
+            const fx = vi.spyOn(b.scene,'onHitFx')
+            const hp = b.hero.health, safeHp = escaped.health
+            const targets = [b.hero,escaped]
+            back.tick(back.strike!.remaining/2,targets)
+            expect(b.hero.health).toBe(hp)
+            expect(fx).not.toHaveBeenCalled()
+            escaped.teleportTo(held.origin.x+512,held.origin.y+512)
+            expect(hit(back.strike!,escaped)).toBe(false)
+            back.tick(back.strike!.remaining,targets)
+            expect(back.strike).toBeUndefined()
+            expect(b.hero.health).toBeLessThan(hp)
+            expect(escaped.health).toBe(safeHp)
+            expect(fx).toHaveBeenCalledTimes(1)
+            expect(fx.mock.calls[0][3]).toBe(b.hero)
             expect(b.king.shield).toBeCloseTo(other)
             vi.unstubAllGlobals()
         }

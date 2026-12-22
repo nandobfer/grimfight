@@ -1,6 +1,8 @@
 # Expedições
 
-Serafim e Devorador são os originais do Templo e do Vazio. A seleção procedural preserva o conjunto anterior nos temas anteriores. O aviso serializado carrega a preparação e a fração da proteção ainda disponível; a retomada usa o escudo do ator como limite e não conjura novamente. A geração e o tamanho das metades de Slimes comuns ficam em `brood`, separados da linhagem do chefe.
+Serafim e Devorador são os originais do Templo e do Vazio. A seleção procedural preserva o conjunto anterior nos temas anteriores. O aviso serializado carrega a preparação e a fração da proteção ainda disponível; a retomada usa o escudo do ator como limite e não conjura novamente. O Salto da Fenda guarda a aterrissagem separada da faixa de dano e revalida percurso e ocupação no impacto.
+
+`brood` guarda geração, tamanho, vida máxima e, durante a divisão do Slime comum, o tempo restante de invulnerabilidade e bloqueios. A retomada reconstrói as metades sem repetir a divisão. O convidado ajusta as barras à escala de cada metade, inclusive após nova divisão.
 
 `AdventureBalance.enemyFactors` escala vida e poder ofensivo com o andar e a formação, com peso menor para NPCs. A autoridade fixa `floorGroup` ao materializar o andar após a restauração da equipe e `bossGroup` ao confirmar o portão. O save do andar conserva as bases de cada inimigo; retornar com outra formação mantém as bases salvas. Gravações anteriores podem omitir os grupos históricos. O saldo `goldRemainder` acompanha tanto o autosave como a descida. [Curvas e validação](../docs/evidence/gri-214/README.md).
 

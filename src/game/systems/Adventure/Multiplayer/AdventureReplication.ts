@@ -199,7 +199,14 @@ export class AdventureReplication {
                 !MonsterRegistry.names().includes(name) || !Number.isFinite(scale) || scale <= 0 || !["lineage", "minion"].includes(kind)) continue
             listed.add(index)
             const known = this.actors[index]
-            if (known?.id === id && known.name === name) continue
+            if (known?.id === id && known.name === name) {
+                if (kind === 'lineage' && known.baseScale !== scale) {
+                    known.baseScale = scale
+                    known.setScale(scale)
+                    known.hud?.placeAbove(30 * scale, 40 * scale)
+                }
+                continue
+            }
             if (known) {
                 known.destroy(true)
                 this.drop(index)
@@ -350,6 +357,8 @@ export class AdventureReplication {
         const actors: Actor[] = [],
             shots = this.combat.capture(full)
         this.actors.forEach((u, i) => {
+            const extra = this.extras.get(i)
+            if (extra?.[3] === 'lineage') extra[4] = u.baseScale
             if (i >= this.party.length && !u.visible && u.active) return
             actors.push([
                 i,
@@ -483,6 +492,10 @@ export class AdventureReplication {
                 u.maxHealth = maxHealth
                 u.maxMana = maxMana
                 if (u.scale !== scale) u.scale = scale
+                if (u.name === 'slime' && u.baseScale !== scale) {
+                    u.baseScale = scale
+                    u.hud?.placeAbove(30 * scale, 40 * scale)
+                }
             }
             this.observed.add(u)
             const risk=f.risks?.find(r=>r[0]===i)

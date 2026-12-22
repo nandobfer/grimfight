@@ -3,6 +3,7 @@ import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } fro
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
+import { freeLanding, isFreeLanding, landingWorld, placedBody } from '../MonsterAttacks/TowerStrikePlacement'
 import type { Point } from "./AdventureTypes"
 import type { DungeonNavigation } from "./Dungeon/DungeonNavigation"
 import type { Strike } from "./Expedition/AdventureStrike"
@@ -66,7 +67,8 @@ export class AdventureSpeciesAbility {
             if (s.remaining > 0) return true
             this.warning = undefined
             this.readyAt = now + 3900
-            const p = s.points[0]
+            const p = s.landing ?? s.points[0]
+            if (u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) return true
             if (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u)))) return true
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
@@ -87,7 +89,10 @@ export class AdventureSpeciesAbility {
         const origin = { x: u.x, y: u.y },
             angle = Math.atan2(hero.y - u.y, hero.x - u.x),
             duration = wolf ? 650 : 1100
-        const p = ice ? origin : { x: hero.x, y: hero.y }
+        // Keep the damage strip aimed at the hero, independently of the body's landing.
+        const p = u.name === 'abyssal_crawler' ? freeLanding(placedBody(hero), u, bodyExtentsOf(u), landingWorld(u)) :
+            ice ? origin : { x: hero.x, y: hero.y }
+        if (!p) return false
         if (wolf && !nav.clear(u, p, bodyExtentsOf(u))) return false
         this.warning = underworldStrike(u,hero,true) ?? {
             kind: 0,
@@ -101,6 +106,7 @@ export class AdventureSpeciesAbility {
             duration,
             remaining: duration,
         }
+        if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
         u.stopMoving()

@@ -1,4 +1,5 @@
-import { clampBodyInsideArena, type ArenaBounds, type BodyExtents } from "../Movement/ArenaBounds"
+import type { Creature } from '../../creature/Creature'
+import { bodyExtentsOf, clampBodyInsideArena, type ArenaBounds, type BodyExtents } from "../Movement/ArenaBounds"
 import { lanes, type BossAttack } from "./MonsterAttackPatterns"
 import type { Point, Strike } from "./StrikeGeometry"
 import { TOWER_RANGE_UNIT, towerBossBalance, towerStrikeWarning } from "./TowerMonsterBalance"
@@ -20,6 +21,23 @@ export interface PlacementWorld {
     occupied: readonly PlacedBody[]
     /** Minimum gap left between the landing body and any occupied body. */
     spacing: number
+}
+
+export function arenaOf(owner: Creature): ArenaBounds | undefined {
+    const bounds = owner.scene.arenaBounds
+    return bounds && Number.isFinite(bounds.left) ? bounds : undefined
+}
+
+const LANDING_GAP = 2
+export const placedBody = (unit: Creature): PlacedBody => ({ x: unit.x, y: unit.y, extents: bodyExtentsOf(unit) })
+
+/** Read both teams again on impact: the announced landing may now be occupied. */
+export function landingWorld(owner: Creature): PlacementWorld {
+    const occupied: PlacedBody[] = []
+    for (const team of [owner.getEnemyTeam(), owner.team]) {
+        for (const unit of (team?.getChildren(true, true) ?? []) as Creature[]) if (unit !== owner && unit.active) occupied.push(placedBody(unit))
+    }
+    return { bounds: arenaOf(owner), occupied, spacing: LANDING_GAP }
 }
 
 /** Whether two bodies standing on their positions come closer than `gap` on both axes. */

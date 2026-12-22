@@ -29,7 +29,7 @@ import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" | "rage" | "energy" | "shield" | "facing" | "active"> & {
     id: string
     raised?: number
-    brood?: import('./AdventureBossGroup').LineageState
+    brood?: import('./AdventureBossGroup').LineageState & { remaining?: number }
     target?: string
     protection: number
     actions: ReturnType<typeof pendingCombat>
@@ -190,6 +190,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (half || a.brood) {
             const state = a.brood
             requireValid(!!state && count(state.generation) && state.generation <= SLIME_MAX_SPLIT_GENERATIONS &&
+                (state.remaining === undefined || (state.generation > 0 && Number.isFinite(state.remaining) && state.remaining > 0)) &&
                 [state.scale,state.maxHealth].every(v => Number.isFinite(v) && v > 0) &&
                 enemies.some(e=>e.name==='slime' && e.id===(half?.[1] ?? a.id)) && a.name==='slime' &&
                 !a.lineage && !a.minion && !a.summon && !!a.ai && !!a.bases)
@@ -330,6 +331,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if(a.actions.binds)requireValid(a.actions.binds.every(b=>(save.config.theme==='forgotten-forest'||b.user==='king'||b.user.startsWith('king:'))&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
         for (const w of [a.ai?.warning, a.actions.blizzard]) {
             if (!w) continue
+            if (w.landing !== undefined) requireValid(a.name === 'abyssal_crawler' && walkable(w.landing))
             requireValid(['solar_construct','celestial_sentinel','abyssal_crawler','void_watcher','infernal_brute','wraith','forest_wolf','forest_spider','ice_elemental','skeleton_cryomancer'].includes(a.name) && (w !== a.actions.blizzard || a.name === 'skeleton_cryomancer') && w.shape===(['infernal_brute','celestial_sentinel'].includes(a.name) ? 'cone' : ['solar_construct','forest_wolf','abyssal_crawler'].includes(a.name)?'strip':'circles') && w.points.length===1 && w.points.every(inside)&&inside(w.origin)&&w.remaining>0&&w.remaining<=w.duration&&!w.lanes&&[w.angle,w.duration,w.radius,w.length].every(Number.isFinite)&&w.radius>0)
         }
         const spawn = enemies.find((e) => e.id === a.id)
@@ -653,6 +655,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     const speciesWarning = (name: string, w: NonNullable<typeof boss.species>["warning"]) =>
         !w ||
         (phase === "battle" &&
+            (w.landing === undefined || (name === 'abyssal_crawler' && walkable(w.landing))) &&
             ['solar_construct','celestial_sentinel','abyssal_crawler','void_watcher',"infernal_brute", "wraith", "forest_wolf", "forest_spider", "ice_elemental", "skeleton_cryomancer"].includes(name) &&
             w.shape === (['infernal_brute','celestial_sentinel'].includes(name) ? 'cone' : ['solar_construct','forest_wolf','abyssal_crawler'].includes(name) ? "strip" : "circles") && w.points.length === 1 && w.points.every(inside) &&
             inside(w.origin) && w.remaining > 0 && w.remaining <= w.duration && !w.lanes &&
