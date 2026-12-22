@@ -132,7 +132,7 @@ export class ExpeditionRuntime {
         const originals = Object.values(dungeons).map((d) => d.boss as string)
         const original = originals.includes(plan.monster)
         this.promoted = promoteBoss(plan.monster, MonsterRegistry.definition(plan.monster).profile,
-            bossReference(originals.filter(name=>name!=="archdemon" && name!=="lich").map((name) => MonsterRegistry.definition(name).profile)), original)
+            bossReference(["skeleton_king", "glacial_guardian", "ancient_ent"].map((name) => MonsterRegistry.definition(name).profile)), original)
         this.group = new AdventureBossGroup(game, this.king, party.people[0].encounter, nav, bossPattern(plan), bind, !original)
         this.boss = this.group.boss as AdventureBoss
         this.group.center = this.center
@@ -197,6 +197,22 @@ export class ExpeditionRuntime {
     private room(open: boolean) {
         const { x, y } = this.center,
             g = this.art.clear()
+        if (this.config.theme === 'celestial-temple' || this.config.theme === 'abyssal-void') {
+            const sky = this.config.theme === 'celestial-temple', light = sky ? 0xffdf79 : 0x6bfffa
+            g.fillStyle(sky ? 0x354572 : 0x170e38).fillEllipse(x,y-214,196,110)
+            for (let i=0; i<7; i++) {
+                const half = 30+i*4
+                g.fillStyle(open ? light : sky ? 0x999db5 : 0x65488f, .45+i*.08).fillRect(x-half,y-253+i*13,half*2,9)
+            }
+            for (const side of [-1,1]) {
+                const cx=x+side*90
+                g.lineStyle(3,light).strokeCircle(cx,y-222,21)
+                g.fillStyle(light)
+                if (sky) g.fillCircle(cx,y-222,14)
+                else g.fillTriangle(cx-10,y-224,cx,y-251,cx+8,y-208)
+            }
+            return
+        }
         if(this.config.theme==='infernal-throne'||this.config.theme==='necropolis'){
             const fire=this.config.theme==='infernal-throne', glow=fire?0xffb749:0x78ffda
             g.fillStyle(fire?0x31141a:0x151a30,.96).fillRect(x-57,y-264,114,99)
@@ -668,6 +684,7 @@ export class ExpeditionRuntime {
     }
     dispose() {
         this.disposed = true
+        this.boss.strike = undefined
         this.silence()
         EventBus.off("expedition-action", this.action)
         for (const c of this.channels.values()) c.cancel()

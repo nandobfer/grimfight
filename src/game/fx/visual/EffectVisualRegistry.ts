@@ -271,6 +271,8 @@ export const bossVisuals = {
     'dark-dungeon': new JsonAtlasEffectVisualDefinition('boss-royal','fx-boss-royal','seal'),
     'frozen-cathedral': new JsonAtlasEffectVisualDefinition('boss-glacial','fx-boss-glacial','seal'),
     'infernal-throne': new JsonAtlasEffectVisualDefinition('boss-infernal','fx-boss-infernal','seal'),
+    'celestial-temple': new JsonAtlasEffectVisualDefinition('boss-solar','fx-boss-solar','seal'),
+    'abyssal-void': new JsonAtlasEffectVisualDefinition('boss-abyss','fx-boss-abyss','seal'),
     necropolis: new JsonAtlasEffectVisualDefinition('boss-funerary','fx-boss-funerary','seal'),
     'forgotten-forest': new JsonAtlasEffectVisualDefinition('boss-ancient','fx-boss-ancient','seal'),
 }

@@ -154,7 +154,7 @@ export class CreatureCombat {
 
         if (resolved.absorbed > 0) {
             owner.shield = resolved.shieldLeft
-            if (owner.control) owner.emit("shield-absorbed", resolved.absorbed)
+            owner.emit("shield-absorbed", resolved.absorbed)
             if (resolved.shieldBroken) owner.emit("shield-broken")
         }
 

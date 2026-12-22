@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "boss-abyss-0": {
+      "frame": {
+        "x": 2,
+        "y": 740,
+        "w": 82,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 82,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-1": {
+      "frame": {
+        "x": 2,
+        "y": 564,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-2": {
+      "frame": {
+        "x": 2,
+        "y": 828,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-3": {
+      "frame": {
+        "x": 90,
+        "y": 828,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-4": {
+      "frame": {
+        "x": 88,
+        "y": 652,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-5": {
+      "frame": {
+        "x": 2,
+        "y": 652,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-6": {
+      "frame": {
+        "x": 90,
+        "y": 564,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-7": {
+      "frame": {
+        "x": 86,
+        "y": 740,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-8": {
+      "frame": {
+        "x": 2,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-9": {
+      "frame": {
+        "x": 2,
+        "y": 284,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-10": {
+      "frame": {
+        "x": 2,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-12": {
+      "frame": {
+        "x": 96,
+        "y": 284,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-13": {
+      "frame": {
+        "x": 96,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-14": {
+      "frame": {
+        "x": 96,
+        "y": 378,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-15": {
+      "frame": {
+        "x": 96,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-16": {
+      "frame": {
+        "x": 96,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-17": {
+      "frame": {
+        "x": 2,
+        "y": 378,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-18": {
+      "frame": {
+        "x": 2,
+        "y": 472,
+        "w": 90,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 90,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-abyss-19": {
+      "frame": {
+        "x": 94,
+        "y": 472,
+        "w": 88,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 5,
+        "w": 88,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "boss-abyss-0",
+      "boss-abyss-1",
+      "boss-abyss-2",
+      "boss-abyss-3",
+      "boss-abyss-4",
+      "boss-abyss-5",
+      "boss-abyss-6",
+      "boss-abyss-7",
+      "boss-abyss-8",
+      "boss-abyss-9",
+      "boss-abyss-10",
+      "boss-abyss-11",
+      "boss-abyss-12",
+      "boss-abyss-13",
+      "boss-abyss-14",
+      "boss-abyss-15",
+      "boss-abyss-16",
+      "boss-abyss-17",
+      "boss-abyss-18",
+      "boss-abyss-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "boss-abyss",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 190,
+      "h": 914
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}

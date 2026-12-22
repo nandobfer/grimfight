@@ -1,5 +1,7 @@
 # Confronto individual na Aventura
 
+`StrikePreparation` acompanha o aviso na Torre e na Aventura. A Égide registra o escudo efetivamente concedido, desconta a absorção e retira o restante no cancelamento ou impacto. O Colapso atrai em passos limitados pelo corpo e pelo caminho livre, preserva a velocidade voluntária e cessa antes do impacto. O controlador de combate fornece o delta de simulação.
+
 `AdventureBoss.decide` persegue a vítima e usa `startAttack` entre preparações. `beginAttack` captura o alvo; o quadro de contato revalida alcance, cobertura e elegibilidade. `AdventurePendingCombat` preserva a animação e só restaura o acerto quando há vítima pendente. O chefe recebe mana, veta conjurações herdadas e consome a barra cheia ao resolver o especial. `CreatureCombat` registra dano efetivo por fonte no `RecountLedger` do chefe, separado do grupo.
 
 [Heróis A09](game-adventure-heroes-a09.md): os disparos com Zone usam `sweepZone` no passo da física. O alcance de Sniper e a vizinhança de Freud usam as lajes da masmorra.

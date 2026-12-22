@@ -1,5 +1,13 @@
 import { themes } from "../../Arena/ArenaThemeRegistry"
 export const dungeons = {
+    "celestial-temple": {
+        ambient: 0xaba4a0, fallback: 0xffedc1, boss: "seraph", title: "Serafim",
+        family: ["celestial_sentinel", "solar_construct"],
+    },
+    "abyssal-void": {
+        ambient: 0x766397, fallback: 0xb7eaff, boss: "devourer", title: "Devorador",
+        family: ["abyssal_crawler", "void_watcher", "slime"],
+    },
     "infernal-throne": {
         ambient: 0xa26960, fallback: 0xffcd9e, boss: "archdemon", title: "Arquidemônio",
         family: ["infernal_brute", "demonic", "skeleton_pyromancer"],

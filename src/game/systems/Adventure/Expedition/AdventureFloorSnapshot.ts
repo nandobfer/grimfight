@@ -1,4 +1,6 @@
 import { LichBane } from '../../Items/artifact/LichBane'
+import { Slime } from '../../../creature/monsters/Slime'
+import { AdventureEnemy } from '../AdventureEnemy'
 import { guardsRaised } from '../../MonsterAttacks/EnemyGuards'
 import { Summon } from '../../Summon'
 import type { Creature } from "../../../creature/Creature"
@@ -92,6 +94,10 @@ export class AdventureFloorSnapshot {
                 combat: u.adventureCombat?.snapshot(now),
                 bases: agents.has(u) || id === "king" || id.startsWith("king:") ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
                 lineage: this.flow.group.lineageState(u),
+                brood: agents.has(u) && u instanceof Slime ? {
+                    generation: u.splitGeneration, scale: u.baseScale, maxHealth: u.maxHealth,
+                    remaining: u.splitRemaining || undefined,
+                } : undefined,
                 minion,
                 items: [...u.items].flatMap((i) =>
                     i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined }] : [],
@@ -132,6 +138,15 @@ export class AdventureFloorSnapshot {
         this.sight.geo.applyDoors(s.doors, release)
         const masters = this.actors()
         for (const a of s.actors) {
+            const half = /^half:(\d+:\d+):\d+$/.exec(a.id)
+            if (half && a.brood) {
+                const master = masters.get(half[1])!
+                const clone = new Slime(master.scene)
+                master.team.add(clone)
+                clone.baseScale = a.brood.scale
+                ;(master.control as AdventureEnemy).adoptHalf(clone,a.id)
+                continue
+            }
             const guard = /^guard:(\d+:\d+):(\d+)$/.exec(a.id)
             if (!guard) continue
             const master = masters.get(guard[1])!
@@ -156,6 +171,7 @@ export class AdventureFloorSnapshot {
                 u.refreshStats()
             }
             if (battle && a.id === "king") this.flow.group.restoreOriginal(a.lineage)
+            if (a.brood && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
                 for (const i of u.items) {
@@ -206,7 +222,11 @@ export class AdventureFloorSnapshot {
                 u.health = actor.health
                 u.hud?.showHealth()
             }
-            if (u) resumeCombat(u, actor.actions, units)
+            if (u instanceof Slime && u.active && actor.brood?.remaining) {
+                // The division owns its targeting lock; don't schedule a second release.
+                u.resumeDivision(actor.brood.remaining)
+                resumeCombat(u, { ...actor.actions, hidden: 0 }, units)
+            } else if (u) resumeCombat(u, actor.actions, units)
         }
         for (const g of this.groups) for (const agent of g.agents) agent.resumeActions()
         launch(s.shots, units)

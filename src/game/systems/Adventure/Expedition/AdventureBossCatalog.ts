@@ -17,6 +17,8 @@ export const bossAttackIds = [
     "forest-wrath",
     "abyss-claw", "hell-charge", "magma", "volcano",
     "death-touch", "seal", "procession", "judgment",
+    "solar-blade", "sky-aegis", "light-judgment", "wings",
+    "void-jaws", "gravity", "void-waves", "devouring-rift",
 ] as const
 export type BossAttackId = (typeof bossAttackIds)[number]
 export type BossRole = "basic" | "special"
@@ -53,6 +55,10 @@ const sources: readonly { theme: DungeonTheme; ids: readonly BossAttackId[]; epi
       epithets: ["da Garra do Abismo", "da Investida Infernal", "da Erupção Magmática", "da Ira Vulcânica"] },
     { theme: "necropolis", ids: ["death-touch", "seal", "procession", "judgment"],
       epithets: ["do Toque da Morte", "do Selo Funerário", "do Cortejo dos Mortos", "do Julgamento das Almas"] },
+    { theme: "celestial-temple", ids: ["solar-blade", "sky-aegis", "light-judgment", "wings"],
+      epithets: ["da Lâmina Solar", "da Égide Celestial", "do Juízo da Luz", "das Asas do Julgamento"] },
+    { theme: "abyssal-void", ids: ["void-jaws", "gravity", "void-waves", "devouring-rift"],
+      epithets: ["da Mandíbula do Vazio", "do Colapso Gravitacional", "das Ondas do Abismo", "da Ruptura Devoradora"] },
 ]
 
 export const bossCatalog: readonly BossCatalogEntry[] = sources.flatMap(({ theme, ids, epithets }) => {

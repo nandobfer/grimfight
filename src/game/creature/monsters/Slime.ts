@@ -255,7 +255,15 @@ export class Slime extends Monster {
         this.items.forEach((item) => item.syncPosition(this))
     }
 
-    private enterSplitSplashState(): void {
+    get splitRemaining() {
+        return this.splitSplashTimer?.getRemaining() ?? 0
+    }
+
+    resumeDivision(remaining: number) {
+        this.enterSplitSplashState(Math.min(remaining, slimeSplitSplashDurationMs), false)
+    }
+
+    private enterSplitSplashState(duration = slimeSplitSplashDurationMs, playSplash = true): void {
         this.splitSplashTimer?.remove(false)
         this.isSplitting = true
         this.attackLocked = true
@@ -265,10 +273,10 @@ export class Slime extends Monster {
         this.casting = false
         this.stopMoving()
         this.body.stop()
-        this.removeFromEnemyTarget(slimeSplitSplashDurationMs)
-        this.playSplitSplashFx()
+        this.removeFromEnemyTarget(duration)
+        if (playSplash) this.playSplitSplashFx()
 
-        this.splitSplashTimer = this.scene.time.delayedCall(slimeSplitSplashDurationMs, () => {
+        this.splitSplashTimer = this.scene.time.delayedCall(duration, () => {
             this.splitSplashTimer = undefined
             if (!this.active) return
 

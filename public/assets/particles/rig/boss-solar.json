@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "boss-solar-0": {
+      "frame": {
+        "x": 262,
+        "y": 284,
+        "w": 82,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 5,
+        "w": 82,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-1": {
+      "frame": {
+        "x": 90,
+        "y": 284,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-2": {
+      "frame": {
+        "x": 176,
+        "y": 284,
+        "w": 84,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 5,
+        "w": 84,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-3": {
+      "frame": {
+        "x": 2,
+        "y": 284,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-4": {
+      "frame": {
+        "x": 2,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-5": {
+      "frame": {
+        "x": 90,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-6": {
+      "frame": {
+        "x": 266,
+        "y": 372,
+        "w": 86,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 86,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-7": {
+      "frame": {
+        "x": 178,
+        "y": 372,
+        "w": 86,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 6,
+        "w": 86,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-8": {
+      "frame": {
+        "x": 2,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-9": {
+      "frame": {
+        "x": 190,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-10": {
+      "frame": {
+        "x": 190,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-11": {
+      "frame": {
+        "x": 2,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-12": {
+      "frame": {
+        "x": 96,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-13": {
+      "frame": {
+        "x": 284,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-14": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-15": {
+      "frame": {
+        "x": 96,
+        "y": 96,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-16": {
+      "frame": {
+        "x": 284,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-17": {
+      "frame": {
+        "x": 96,
+        "y": 190,
+        "w": 92,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 92,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-18": {
+      "frame": {
+        "x": 190,
+        "y": 190,
+        "w": 90,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 90,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "boss-solar-19": {
+      "frame": {
+        "x": 282,
+        "y": 190,
+        "w": 88,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 3,
+        "w": 88,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "boss-solar-0",
+      "boss-solar-1",
+      "boss-solar-2",
+      "boss-solar-3",
+      "boss-solar-4",
+      "boss-solar-5",
+      "boss-solar-6",
+      "boss-solar-7",
+      "boss-solar-8",
+      "boss-solar-9",
+      "boss-solar-10",
+      "boss-solar-11",
+      "boss-solar-12",
+      "boss-solar-13",
+      "boss-solar-14",
+      "boss-solar-15",
+      "boss-solar-16",
+      "boss-solar-17",
+      "boss-solar-18",
+      "boss-solar-19"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 20,
+      "fps": 30,
+      "loop": false,
+      "phases": [
+        [
+          "warning",
+          0
+        ],
+        [
+          "rupture",
+          0.4
+        ],
+        [
+          "fade",
+          0.72
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "boss-solar",
+    "version": 1,
+    "seed": 215,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 378,
+      "h": 458
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 20
+  }
+}

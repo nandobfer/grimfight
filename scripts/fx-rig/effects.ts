@@ -204,7 +204,7 @@ export const effects = [
     frostCharge, frostRelease, frostLance, frostImpact, thresholdSmoke,
     pile, silverBeam, goldBeam,
     woodland(true), woodland(false),
-    bossRune('royal'), bossRune('glacial'), bossRune('ancient'), bossRune('infernal'), bossRune('funerary'),
+    bossRune('royal'), bossRune('glacial'), bossRune('ancient'), bossRune('infernal'), bossRune('funerary'), bossRune('solar'), bossRune('abyss'),
 ]
 import { thresholdSmoke } from '../../assets-src/fx/threshold-smoke/threshold-smoke.fx.ts'
 import {waterOrb} from '../../assets-src/fx/rodolfo-water-orb/rodolfo-water-orb.fx.ts'

@@ -1,6 +1,10 @@
 export type Point = { x: number; y: number }
 
 export type Strike = {
+    landing?: Point
+    preparation?: 'aegis' | 'gravity'
+    aegis?: number
+    solar?: boolean
     lanes?: Strike[]
     regions?: Point[][]
     kind: number

@@ -3,7 +3,7 @@ import {SKELETON_CLIPS} from '../skeleton/skeleton.skin.ts'
 
 /** A planted root with independently articulated limbs, mantle and muzzle. */
 export function expeditionRig(name:string) {
- const wolf=name==='forest_wolf', spider=name==='forest_spider',beast=wolf||spider
+ const wolf=name==='forest_wolf', spider=name==='forest_spider'||name==='abyssal_crawler',beast=wolf||spider
  const limbs=spider?8:4
  const legs=Array.from({length:limbs},(_,i)=>'limb'+i)
  const order=['shadow',...legs.slice(0,2),'torso','head',...legs.slice(2),...(name==='lich'?['souls']:[])]
@@ -32,6 +32,15 @@ export function expeditionRig(name:string) {
     })
     if(name==='lich') bones.souls={rot:i*360/clip.frames.length}
     if(name==='lich'||name==='archdemon') bones.head.y=(bones.head.y??0)+3
+    if(name==='seraph'||name==='devourer') for(const j of [2,3]) {
+        const sign=j===2?-1:1
+        bones[legs[j]]={rot:sign*(wave*7-pulse*34+load*15),y:wave*2-pulse*3}
+    }
+    if(name==='solar_construct'||name==='void_watcher') bones.torso.y=wave*2-pulse*3
+    // Keep the articulated feet below the hem as the torso breathes.
+    if(name==='solar_construct'||name==='seraph'||name==='devourer') {
+        for(const foot of legs.slice(0,2)) bones[foot].y=(bones[foot].y??0)+2
+    }
     if(name==='wraith') bones.torso.y=wave*2-pulse*3
     poses[pose]={bones,views:{side:{torso:{x:-load*4},head:{x:-load*2}},back:{head:{y:-load*5}}}}
     return {...frame,pose}

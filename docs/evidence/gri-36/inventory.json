@@ -137,6 +137,96 @@
       }
     },
     {
+      "creature": "celestial_sentinel",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/celestial_sentinel-rig.png",
+        "page": "1349x170x4",
+        "rgbaBytes": 917320,
+        "rgbaKiB": 895.8,
+        "fileBytes": 313555,
+        "pngBytes": 264907,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "solar_construct",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/solar_construct-rig.png",
+        "page": "620x361x4",
+        "rgbaBytes": 895280,
+        "rgbaKiB": 874.3,
+        "fileBytes": 361649,
+        "pngBytes": 313014,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "abyssal_crawler",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/abyssal_crawler-rig.png",
+        "page": "1358x148x4",
+        "rgbaBytes": 803936,
+        "rgbaKiB": 785.1,
+        "fileBytes": 227506,
+        "pngBytes": 178849,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "void_watcher",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/void_watcher-rig.png",
+        "page": "967x264x4",
+        "rgbaBytes": 1021152,
+        "rgbaKiB": 997.2,
+        "fileBytes": 334781,
+        "pngBytes": 286157,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "seraph",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/seraph-rig.png",
+        "page": "1186x224x4",
+        "rgbaBytes": 1062656,
+        "rgbaKiB": 1037.8,
+        "fileBytes": 440598,
+        "pngBytes": 392022,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "devourer",
+      "kind": "monster",
+      "after": {
+        "visual": "spritesheets/monsters/devourer-rig.png",
+        "page": "1501x163x4",
+        "rgbaBytes": 978652,
+        "rgbaKiB": 955.7,
+        "fileBytes": 424578,
+        "pngBytes": 375992,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
       "creature": "dranho",
       "kind": "character",
       "after": {

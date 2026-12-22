@@ -60,7 +60,7 @@ export class AdventureEnemy extends AdventureCombat {
             return !u.master && this.group.band !== 'far' && super.canCast() &&
                 permittedGuard(u.name,'skeleton',guardsRaised.get(u) ?? 0,this.group.agents.filter(a=>a.actor.master===u && a.actor.active).length)
         }
-        if (this.actor.name === 'wraith' || this.actor.name === 'infernal_brute') return false
+        if (AdventureSpeciesAbility.supports(this.actor.name)) return false
         if (!this.blizzard) return super.canCast()
         const { actor: u, hero, group, behavior } = this
         // A pull (Silvia) moves the Cryomancer by tween while it is move-locked: the cast waits for the landing.
@@ -145,6 +145,23 @@ export class AdventureEnemy extends AdventureCombat {
         }
         actor.on("frozen", interrupt).on("died", interrupt)
         actor.once("destroy", () => actor.off("frozen", interrupt).off("died", interrupt))
+        if (actor.name === 'slime') {
+            const split = (clone: Creature) => this.adoptHalf(clone)
+            actor.on('split',split)
+            actor.once('destroy', () => actor.off('split',split))
+        }
+    }
+    /** Every half patrols with the original group. Only the original spawn owns a reward. */
+    adoptHalf(clone: Creature, savedId?: string) {
+        const root = this.spawn.id.replace(/^half:(\d+:\d+):\d+$/, '$1')
+        const prefix = `half:${root}:`
+        const serial = 1 + this.group.agents.filter(a => a.spawn.id.startsWith(prefix)).length
+        const id = savedId ?? prefix + serial
+        clone.id = id
+        clone.disableInteractive()
+        if (!savedId && !this.nav.clear(this.actor,clone,bodyExtentsOf(clone))) clone.teleportTo(this.actor.x,this.actor.y)
+        clone.control = new AdventureEnemy(clone,this.encounter,this.hero,this.nav,{...this.spawn,id},this.group,this.party)
+        this.group.onSplit?.(clone)
     }
     invalidate() {
         this.next = 0

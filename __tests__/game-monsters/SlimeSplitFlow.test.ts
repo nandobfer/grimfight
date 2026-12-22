@@ -82,7 +82,7 @@ function createArena() {
             delayedCall: (delay: number, callback: () => void) => {
                 const timer: Timer = { at: now + delay, callback, removed: false }
                 timers.push(timer)
-                return { remove: () => (timer.removed = true) }
+                return { getRemaining: () => timer.at - now, remove: () => (timer.removed = true) }
             },
         }),
         onHitFx() {},
@@ -170,6 +170,30 @@ function trackSplitFx(scene: Game) {
 }
 
 describe("Slime split limit", () => {
+
+    it('retoma somente o tempo restante de proteção, sem uma nova divisão', () => {
+        const source = createArena()
+        source.crossThreshold(source.addSlime())
+        const [clone] = source.clones()
+        const duration = clone.splitRemaining
+        source.advance(duration / 2)
+        const resumed = createArena()
+        const half = resumed.addSlime()
+        half.restoreSplit(clone.splitGeneration, clone.baseScale, clone.maxHealth)
+        half.resumeDivision(clone.splitRemaining)
+        expect(half.splitRemaining).toBe(duration / 2)
+        const hp = half.health
+        resumed.advance(half.splitRemaining - 1)
+        half.takeDamage(1, resumed.striker, 'true')
+        expect(half.health).toBe(hp)
+        expect(half.isInvulnerable && half.moveLocked && half.attackLocked && half.manaLocked && !half.canBeTargeted).toBe(true)
+        resumed.advance(1)
+        expect(half.splitRemaining).toBe(0)
+        expect(half.isInvulnerable || half.moveLocked || half.attackLocked || half.manaLocked || !half.canBeTargeted).toBe(false)
+        half.takeDamage(1, resumed.striker, 'true')
+        expect(half.health).toBeLessThan(hp)
+        expect(resumed.slimes()).toHaveLength(1)
+    })
 
     it("heals with a following ring and keeps the pending attack at the generation limit", () => {
         const arena = createArena()

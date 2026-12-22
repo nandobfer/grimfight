@@ -191,13 +191,22 @@ export class AdventureReplication {
             if (!Array.isArray(row) || row.length !== 5) continue
             const [index, name, id, kind, scale] = row as Extra
             const guard = typeof id === 'string' && /^guard:(\d+:\d+):[12]$/.exec(id)
+            const half = typeof id === 'string' && /^half:(\d+:\d+):[1-9]\d*$/.exec(id)
             const master = guard ? this.actors.find(a=>a?.name==='skeleton_necromancer' && a.id.endsWith(':enemy:'+guard[1])) : king
             if (!Number.isInteger(index) || index < this.base + extraBase || typeof id !== "string" ||
-                (guard ? !master || kind !== 'minion' || name !== 'skeleton' : !/^king:(slime|summon):\d+$/.test(id)) ||
+                (half ? name !== 'slime' || kind !== 'lineage' || !this.actors.some(a=>a?.name==='slime' && a.id.endsWith(':enemy:'+half[1])) :
+                 guard ? !master || kind !== 'minion' || name !== 'skeleton' : !/^king:(slime|summon):\d+$/.test(id)) ||
                 !MonsterRegistry.names().includes(name) || !Number.isFinite(scale) || scale <= 0 || !["lineage", "minion"].includes(kind)) continue
             listed.add(index)
             const known = this.actors[index]
-            if (known?.id === id && known.name === name) continue
+            if (known?.id === id && known.name === name) {
+                if (kind === 'lineage' && known.baseScale !== scale) {
+                    known.baseScale = scale
+                    known.setScale(scale)
+                    known.hud?.placeAbove(30 * scale, 40 * scale)
+                }
+                continue
+            }
             if (known) {
                 known.destroy(true)
                 this.drop(index)
@@ -216,7 +225,7 @@ export class AdventureReplication {
             u.anims.stop()
             u.body.enable = false
             if (kind === "lineage") u.hud?.placeAbove(30 * scale, 40 * scale)
-            if (king?.tintTopLeft !== 0xffffff && king?.isTinted) u.setTint(king.tintTopLeft)
+            if (!half && king?.tintTopLeft !== 0xffffff && king?.isTinted) u.setTint(king.tintTopLeft)
             this.actors[index] = u
             this.extras.set(index, row as Extra)
             u.once("destroy", () => this.drop(index))
@@ -348,6 +357,8 @@ export class AdventureReplication {
         const actors: Actor[] = [],
             shots = this.combat.capture(full)
         this.actors.forEach((u, i) => {
+            const extra = this.extras.get(i)
+            if (extra?.[3] === 'lineage') extra[4] = u.baseScale
             if (i >= this.party.length && !u.visible && u.active) return
             actors.push([
                 i,
@@ -481,6 +492,10 @@ export class AdventureReplication {
                 u.maxHealth = maxHealth
                 u.maxMana = maxMana
                 if (u.scale !== scale) u.scale = scale
+                if (u.name === 'slime' && u.baseScale !== scale) {
+                    u.baseScale = scale
+                    u.hud?.placeAbove(30 * scale, 40 * scale)
+                }
             }
             this.observed.add(u)
             const risk=f.risks?.find(r=>r[0]===i)

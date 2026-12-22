@@ -1,17 +1,18 @@
-import { underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
+import { usesAreaStrike, underworldStrike, resolveUnderworld } from "./UnderworldStrike"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { Creature } from "../../creature/Creature"
 import { bind } from "../../objects/StatusEffect/WoodlandBind"
 import type { DamageType } from "../../ui/DamageNumbers"
 import { Lifetime } from "../../tools/Lifetime"
+import { StrikePreparation } from './StrikePreparation'
 import { combatDelta } from "../CombatClock"
-import { bodyExtentsOf, type ArenaBounds } from "../Movement/ArenaBounds"
+import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
 import type { Strike } from "./StrikeGeometry"
 import { applyStrikeImpact, isStrikeVictim, nearestTargets } from "./StrikeResolver"
 import { towerCommonAbilities, towerStrikeFactor, type CommonAbilityName } from "./TowerMonsterBalance"
-import { buildTowerStrike, farthest, freeLanding, isFreeLanding, type PlacedBody, type PlacementWorld } from "./TowerStrikePlacement"
+import { arenaOf, buildTowerStrike, farthest, freeLanding, isFreeLanding, landingWorld, placedBody } from "./TowerStrikePlacement"
 
 export type StrikeAnimation = BossAttack["animation"]
 
@@ -39,6 +40,7 @@ export interface TowerMonsterAbilityOptions {
 export class TowerMonsterAbility {
     private pending?: { cast: TowerCast; remaining: number; life: Lifetime; view: Strike; graphics?: Phaser.GameObjects.Graphics }
     private effects?: BossStrikeEffects
+    private preparation?: StrikePreparation
     private sequence = 0
 
     constructor(
@@ -98,6 +100,13 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
+        if (strike.preparation) {
+            const preparation = this.preparation = new StrikePreparation(owner, pending.view)
+            life.add(() => {
+                if (this.preparation === preparation) this.preparation = undefined
+                preparation.finish()
+            })
+        }
         owner.stopMoving()
         owner.facing = facingFromAngle(strike.angle)
         const key = owner.animator.keyFor(cast.animation)
@@ -122,6 +131,7 @@ export class TowerMonsterAbility {
         }
         const pending = this.pending
         if (pending) {
+            if (pending.view.preparation === 'gravity') this.preparation?.tick(delta, enemiesOf(owner), () => true)
             pending.remaining -= delta
             if (pending.remaining > 0) return this.draw(delta)
             this.pending = undefined
@@ -169,27 +179,8 @@ export class TowerMonsterAbility {
 
 // ---- shared helpers -------------------------------------------------------------------------
 
-function arenaOf(owner: Creature): ArenaBounds | undefined {
-    const bounds = owner.scene.arenaBounds
-    return bounds && Number.isFinite(bounds.left) ? bounds : undefined
-}
-
 function enemiesOf(owner: Creature): Creature[] {
     return owner.getEnemyTeam().getChildren(true, true) as Creature[]
-}
-
-/** Gap kept between the leaping body and every other body (px). */
-const LANDING_GAP = 2
-
-const placedBody = (unit: Creature): PlacedBody => ({ x: unit.x, y: unit.y, extents: bodyExtentsOf(unit) })
-
-/** Walls and the current bodies (scale and offset included), read again at every check. */
-function landingWorld(owner: Creature): PlacementWorld {
-    const occupied: PlacedBody[] = []
-    for (const team of [owner.getEnemyTeam(), owner.team]) {
-        for (const unit of (team?.getChildren(true, true) ?? []) as Creature[]) if (unit !== owner && unit.active) occupied.push(placedBody(unit))
-    }
-    return { bounds: arenaOf(owner), occupied, spacing: LANDING_GAP }
 }
 
 function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {
@@ -211,9 +202,22 @@ export function prepareCommonCast(owner: Creature, species: CommonAbilityName): 
     const enemies = enemiesOf(owner)
     const raw = owner.attackDamage * balance.attackDamageRatio
     const base = { kind: 0, name: owner.abilityName, duration: balance.warning, remaining: balance.warning, length: 0, radius: balance.radius }
-    if (species === "infernal_brute" || species === "wraith") {
+    if (species === 'abyssal_crawler') {
+        const target = nearestTargets(owner,enemies)[0]
+        if (!target) return
+        const strike = underworldStrike(owner,target,false)
+        if (!strike) return
+        const landing = freeLanding(placedBody(target), owner, bodyExtentsOf(owner), landingWorld(owner))
+        if (!landing) return
+        return { strike, animation:'attacking1', impact: s => {
+            if (owner.rooted || !isFreeLanding(landing,bodyExtentsOf(owner),landingWorld(owner))) return
+            owner.teleportTo(landing.x,landing.y)
+            resolveUnderworld(owner,s,enemiesOf(owner),()=>true)
+        } }
+    }
+    if (usesAreaStrike(species)) {
         const target = nearestTargets(owner, enemies)[0]
-        if (!target || Math.hypot(owner.x-target.x,owner.y-target.y) > (species === "wraith" ? owner.calculateAttackRange() : balance.radius)) return
+        if (!target || Math.hypot(owner.x-target.x,owner.y-target.y) > (species !== 'celestial_sentinel' && species !== 'infernal_brute' ? owner.calculateAttackRange() : balance.radius)) return
         const strike = underworldStrike(owner, target, false)
         if (strike) return {strike, animation:"casting", impact:s=>resolveUnderworld(owner,s,enemiesOf(owner),()=>true)}
         return

@@ -9,6 +9,9 @@ import type { Point, Strike } from "./StrikeGeometry"
 export type BindKind = "freeze" | "root" | "web"
 
 export type BossAttack = {
+    preparation?: "aegis" | "gravity"
+    solar?: boolean
+    recovery?: number
     name: string
     radius: number
     duration: number
@@ -112,7 +115,22 @@ export const funeraryStrikes: BossPattern = [
     { ...ritual, name: "Julgamento das Almas", shape: "cone", approach: 165, radius: 208, duration: 1090, factor: 4.1 },
 ]
 
+export const solarStrikes: BossPattern = [
+    { ...royalStrikes[0], name: "Lâmina Solar", radius: 92, duration: 760 },
+    { ...ritual, name: "Égide Celestial", preparation: "aegis", shape: "circles", centers: "origin", approach: 118, radius: 135, duration: 1550, factor: 3 },
+    { ...ritual, name: "Juízo da Luz", solar: true, shape: "strip", layout: "grid", charge: false, length: 512, arenaLimit: 246, radius: 30, duration: 1350, factor: 3.6 },
+    { ...ritual, name: "Asas do Julgamento", recovery: 650, shape: "cone", approach: 145, radius: 196, duration: 1120, factor: 3.9 },
+]
+export const voidStrikes: BossPattern = [
+    { ...royalStrikes[0], name: "Mandíbula do Vazio", radius: 99, duration: 780 },
+    { ...ritual, name: "Colapso Gravitacional", preparation: "gravity", shape: "circles", centers: "origin", approach: 135, radius: 160, duration: 1850, factor: 3.2 },
+    { ...ritual, name: "Ondas do Abismo", shape: "strip", layout: "fan", wide: true, charge: false, length: 480, arenaLimit: 246, radius: 29, duration: 1380, factor: 3.6 },
+    { ...ritual, name: "Ruptura Devoradora", shape: "cone", approach: 153, radius: 205, duration: 1150, factor: 3.8 },
+]
+
 export const BOSS_SPECIES = {
+    seraph: { pattern: solarStrikes, theme: 'celestial-temple' },
+    devourer: { pattern: voidStrikes, theme: 'abyssal-void' },
     archdemon: { pattern: infernalStrikes, theme: "infernal-throne" },
     lich: { pattern: funeraryStrikes, theme: "necropolis" },
     skeleton_king: { pattern: royalStrikes as BossPattern, theme: "dark-dungeon" },
@@ -158,7 +176,7 @@ export function lanes(s: Strike, center: Point, ice: boolean, rage: boolean, cyc
                 vertical ? Math.PI / 2 : 0,
                 size.span * 2,
             )
-        if (rage)
+        if (rage && !s.solar)
             add(
                 {
                     x: center.x + (vertical ? -size.span : size.rageOffset),

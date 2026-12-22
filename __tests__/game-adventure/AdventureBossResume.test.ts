@@ -20,6 +20,9 @@ import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monste
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { AdventureSpeciesAbility } from '../../src/game/systems/Adventure/AdventureSpeciesAbility'
+import { hit } from '../../src/game/systems/MonsterAttacks/StrikeGeometry'
+import { bodiesOverlap, placedBody } from '../../src/game/systems/MonsterAttacks/TowerStrikePlacement'
 import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { generate, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
@@ -73,7 +76,10 @@ function arena() {
 }
 
 /** One floor of the boss encounter, saved and resumed through the real snapshot and persistence. */
-function floor(plan: AdventureBossPlan, store: Storage) {
+function floor(plan: AdventureBossPlan, store: Storage, settings: Parameters<typeof generate>[0] = config) {
+    const config = settings
+    const map = generate(config)
+    const center = world(map.room('chefe'))
     const { scene, hero } = arena()
     const king = MonsterRegistry.create(plan.monster, scene)
     king.id = "king"
@@ -82,6 +88,7 @@ function floor(plan: AdventureBossPlan, store: Storage) {
     king.teleportTo(center.x, center.y)
     const group = new AdventureBossGroup(scene as Game, king, new AdventureEncounter("king", "host"), nav, bossPattern(plan), vi.fn(), true)
     group.center = center
+    ;(king.control as AdventureBoss).center = center
     const layout = economyLayout(map, config),
         geo = new DungeonGeometry(map),
         sight = new DungeonVisibility(geo)
@@ -144,6 +151,153 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
+    it.each(['livre', 'ocupado', 'parede', 'alternativa', 'sem passagem'])('Salto da Fenda preserva o destino anunciado na retomada: %s', obstruction => {
+        const {scene,hero} = arena()
+        const crawler = MonsterRegistry.create('abyssal_crawler', scene)
+        scene.enemyTeam.add(crawler)
+        crawler.refreshStats()
+        crawler.teleportTo(center.x,center.y)
+        hero.teleportTo(center.x+120,center.y)
+        const ally = CharacterRegistry.create('arthas',scene,'ally')
+        scene.playerTeam.add(ally)
+        ally.refreshStats()
+        ally.teleportTo(center.x-100,center.y)
+        for (const u of [hero,ally,crawler]) {
+            u.setScale(1)
+            Object.assign(u,{originX:.5,originY:.75,width:64,height:64})
+            Object.assign(u.body,{sourceWidth:32,sourceHeight:32,offset:{x:16,y:16}})
+        }
+        const clear = vi.fn((_from: Creature, _to: {x:number,y:number}) => true)
+        if (obstruction === 'alternativa') {
+            ally.teleportTo(hero.x - 34, hero.y)
+            clear.mockReturnValueOnce(false)
+        }
+        if (obstruction === 'sem passagem') clear.mockReturnValue(false)
+        const ability = new AdventureSpeciesAbility(crawler, {...nav, clear} as unknown as DungeonNavigation, ()=>true)
+        const step = (now:number) => ability.step(now,true,120,hero,[hero,ally],false)
+        if (obstruction === 'sem passagem') {
+            expect(step(0)).toBe(false)
+            expect(ability.warning).toBeUndefined()
+            return
+        }
+        expect(step(0)).toBe(true)
+        const {landing,duration} = ability.warning!
+        expect(landing).toBeDefined()
+        if (obstruction === 'alternativa') {
+            expect(clear).toHaveBeenCalledTimes(2)
+            expect(clear.mock.calls[0][1].y).toBeLessThan(hero.y)
+            expect(landing).toEqual(clear.mock.calls[1][1])
+            expect(landing!.y).toBeGreaterThan(hero.y)
+            expect(bodiesOverlap(landing!,placedBody(crawler).extents,placedBody(ally))).toBe(false)
+        }
+        expect(bodiesOverlap(landing!,placedBody(crawler).extents,placedBody(hero))).toBe(false)
+        expect(clear).toHaveBeenCalledWith(crawler,landing,placedBody(crawler).extents)
+        ability.resume(ability.snapshot(0),0)
+        if (obstruction === 'ocupado') ally.teleportTo(landing!.x,landing!.y)
+        if (obstruction === 'parede') clear.mockReturnValue(false)
+        const hp = hero.health
+        step(duration)
+        const landed = obstruction === 'livre' || obstruction === 'alternativa'
+        expect(crawler).toMatchObject(landed ? landing! : center)
+        if (landed) expect(hero.health).toBeLessThan(hp)
+        else expect(hero.health).toBe(hp)
+    })
+    it('o colapso respeita o percurso, a velocidade voluntária e o fim da atração', () => {
+        const store = storage()
+        const settings = { theme:'abyssal-void', seed:1327, floor:1, size:'small' } as const
+        const plan = bossPlan(settings)
+        const {king,group,hero} = floor(plan,store,settings)
+        king.scene.arenaBounds = {left:0,top:0,right:4096,bottom:4096}
+        for (const actor of [king,hero]) {
+            actor.setScale(1)
+            Object.assign(actor,{originX:.5,originY:.75,width:64,height:64})
+            Object.assign(actor.body,{sourceWidth:32,sourceHeight:32,offset:{x:16,y:16},velocity:{x:0,y:0}})
+        }
+        group.begin()
+        const boss = king.control as AdventureBoss
+        king.target = hero
+        hero.teleportTo(king.x+110,king.y)
+        boss.resume({index:plan.attacks.indexOf('gravity'),enraged:false,cooldown:0,strike:undefined})
+        boss.tick(1,[hero])
+        const effect = group.rotation.preparation!
+        const step = boss.strike!.duration/10
+        const start = hero.x
+        const wall = vi.fn(()=>false)
+        effect.tick(step,[hero],wall)
+        expect(wall).toHaveBeenCalled()
+        expect(hero.x).toBe(start)
+        hero.rooted = true
+        effect.tick(step,[hero],()=>true)
+        expect(hero.x).toBe(start)
+        hero.rooted = false
+        effect.tick(step,[hero],()=>true)
+        expect(hero.x).toBeLessThan(start)
+        expect(hero.x+hero.speed*step/1000).toBeGreaterThan(start)
+        const end = hero.x
+        boss.strike!.remaining = step
+        effect.tick(step,[hero],()=>true)
+        expect(hero.x).toBe(end)
+        vi.unstubAllGlobals()
+    })
+    it.each([
+        ['celestial-temple',1483,'seraph','sky-aegis','light-judgment'],
+        ['abyssal-void',1327,'devourer','gravity','void-waves'],
+    ] as const)('preserva preparação e faixas na prévia %s', (theme,seed,monster,prep,area) => {
+        const settings = { theme, seed, size:'small', floor:1 } as const
+        const plan = bossPlan(settings)
+        expect(plan.monster).toBe(monster)
+        expect(plan.attacks).toEqual(expect.arrayContaining([prep,area]))
+        for (const id of [prep,area]) {
+            const store = storage()
+            const a = floor(plan,store,settings)
+            a.group.begin()
+            const boss = a.king.control as AdventureBoss
+            a.king.target = a.hero
+            a.hero.setPosition(a.king.x+80,a.king.y)
+            boss.resume({index:plan.attacks.indexOf(id),enraged:false,cooldown:0,strike:undefined})
+            const other = a.king.shield = 23
+            boss.tick(1,[a.hero])
+            const held = boss.strike!
+            expect(held).toBeDefined()
+            if (id===area) expect(held.lanes!.length).toBeGreaterThan(1)
+            if (id==='sky-aegis') expect(a.king.shield).toBeGreaterThan(other)
+            boss.tick(held.duration/3,[a.hero])
+            a.snapshot.save()
+            const saved = read(store)
+            const b = floor(saved.boss!,store,settings)
+            b.snapshot.resume(saved.floor!,()=>{})
+            const back = b.king.control as AdventureBoss
+            back.resume(saved.floor!.expedition.boss)
+            expect(back.strike?.remaining).toBeCloseTo(held.remaining)
+            expect(back.strike?.lanes).toEqual(held.lanes)
+            expect(back.strike?.aegis).toEqual(held.aegis)
+            expect(b.king.shield).toBeCloseTo(a.king.shield)
+            const lane = held.lanes?.[0]
+            const inside = lane ? {x:(lane.origin.x+lane.points[0].x)/2,y:(lane.origin.y+lane.points[0].y)/2} : held.origin
+            const escaped = CharacterRegistry.create('arthas',b.scene,'escaped')
+            b.scene.playerTeam.add(escaped)
+            escaped.refreshStats()
+            b.hero.teleportTo(inside.x,inside.y)
+            escaped.teleportTo(inside.x,inside.y)
+            expect(hit(back.strike!,b.hero)).toBe(true)
+            const fx = vi.spyOn(b.scene,'onHitFx')
+            const hp = b.hero.health, safeHp = escaped.health
+            const targets = [b.hero,escaped]
+            back.tick(back.strike!.remaining/2,targets)
+            expect(b.hero.health).toBe(hp)
+            expect(fx).not.toHaveBeenCalled()
+            escaped.teleportTo(held.origin.x+512,held.origin.y+512)
+            expect(hit(back.strike!,escaped)).toBe(false)
+            back.tick(back.strike!.remaining,targets)
+            expect(back.strike).toBeUndefined()
+            expect(b.hero.health).toBeLessThan(hp)
+            expect(escaped.health).toBe(safeHp)
+            expect(fx).toHaveBeenCalledTimes(1)
+            expect(fx.mock.calls[0][3]).toBe(b.hero)
+            expect(b.king.shield).toBeCloseTo(other)
+            vi.unstubAllGlobals()
+        }
+    })
     it.each(skeletonSummons.filter((n, i) => skeletonSummons.indexOf(n) === i))("grava e restaura a invocação %s do Necromante uma única vez", (name) => {
         const store = storage()
         const plan = planFor("skeleton_necromancer")

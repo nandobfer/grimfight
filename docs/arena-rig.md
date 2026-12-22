@@ -1,5 +1,7 @@
 # Arena Rig — autoria e integração
 
+Templo Celestial e Vazio Abissal mantêm as páginas originais da Torre. O exportador combina os materiais de cada página com o `adventure.ts` local e produz as normais das duas páginas para a Aventura. Preserve o alfa dos recortes e verifique também `pnpm previews:arenas --check`.
+
 As páginas complementares das masmorras são geradas por `scripts/build-arena-atlases.ts` a partir das fontes difusas de cada tema. Somente a Aventura carrega o complemento e as duas normais correspondentes. Consulte [Dungeon Rig](dungeon-rig.md).
 
 ## Relevo para masmorras
