@@ -56,6 +56,8 @@ export class ExpeditionRuntime {
     private readonly effects: AdventureBossEffects
     private readonly commonEffects=new Map<Creature, {fx:AdventureBossEffects; sequence:number; warning?:Strike}>()
     private readonly commonResolved = new Map<Creature, number>()
+    private readonly pendingImpacts = new Map<Creature, { strike: Strike; sequence: number; until: number; phase: string }>()
+    private static readonly visibilityGraceMs = 250
 
     private commonEffect(unit: Creature, sequence: number) {
         let entry = this.commonEffects.get(unit)
@@ -70,8 +72,31 @@ export class ExpeditionRuntime {
         const sequence = strike.commonSequence
         if (!sequence || !Number.isSafeInteger(sequence) || !strike.dragonArt || sequence <= (this.commonResolved.get(unit) ?? 0)) return
         this.commonResolved.set(unit, sequence)
-        if (this.economy.authority) this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike })
+        if (!this.economy.authority) {
+            // Reliable confirmation can precede the fast frame. Only draw after local sight is updated.
+            this.pendingImpacts.set(unit, { strike, sequence, phase: this.flow.phase,
+                until: this.game.combatClock.nowMs + ExpeditionRuntime.visibilityGraceMs })
+            return
+        }
+        this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike })
         if (!unit.active || !unit.visible || !['explore','battle'].includes(this.flow.phase)) return
+        this.presentCommonImpact(unit, strike, sequence)
+    }
+
+    afterReveal() {
+        if (!this.pendingImpacts.size) return
+        const now = this.game.combatClock.nowMs
+        for (const [unit, pending] of this.pendingImpacts) {
+            const valid = now < pending.until && unit.active && pending.phase === this.flow.phase &&
+                (pending.phase === 'explore' || pending.phase === 'battle') &&
+                (unit.control?.warning?.commonSequence ?? 0) <= pending.sequence
+            if (valid && !unit.visible) continue
+            this.pendingImpacts.delete(unit)
+            if (valid) this.presentCommonImpact(unit, pending.strike, pending.sequence)
+        }
+    }
+
+    private presentCommonImpact(unit: Creature, strike: Strike, sequence: number) {
         const entry = this.commonEffect(unit, sequence)
         if (sequence < entry.sequence) return
         entry.sequence = sequence
@@ -756,6 +781,7 @@ export class ExpeditionRuntime {
         for(const entry of this.commonEffects.values())entry.fx.destroy()
         this.commonEffects.clear()
         this.commonResolved.clear()
+        this.pendingImpacts.clear()
         this.game.events.off('common-impact', this.commonImpact)
         this.effects.destroy()
         this.markers.destroy()

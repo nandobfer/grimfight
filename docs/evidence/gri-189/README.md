@@ -83,6 +83,14 @@ Cada linha `MEASURE` registra a combinação efetiva depois da preparação da p
 
 Mantivemos as curvas globais. Corpo a corpo venceu todos os cenários. Distância e suporte perderam o líder na travessia da Catedral, do Trono e do Vazio nas duas séries, inclusive em andares iniciais. No Covil 20, distância caiu antes do portão e os outros três grupos venceram em ambas as séries. Reduzir a escala de todos os chefes não resolveria essas quedas. A rota sem loja e o piloto que avança à frente dos NPCs limitam a interpretação: uma execução por lado não permite atribuir a mudança de vitórias da formação mista ao ajuste econômico nem generalizar as taxas para jogadores humanos.
 
+### Revisão 2 — composição do grupo
+
+[54 execuções de combate](balance/groups.csv), uma por combinação. `AdventureA14CombatMatrix.browser.test.cjs` com `GROUPS_MATRIX=1`, `CURRENT_URL` apontando para a prévia e `CASE='Covil do Dragão1,Covil do Dragão20'` para os quatro estilos; controle com `CASE='Catedral Congelada2' STYLES=melee`. Em cada cenário repetimos seed, andar, tamanho, nível de entrada, rota ao portão e ordem dos heróis. Os primeiros `humans` assentos usam controle humano e os demais usam IA de companheiro. Comparamos 1+2, 2+1, 1+5, 2+4, 3+3 e 4+2. Assim é possível comparar a troca de controle com elenco fixo e o acréscimo de três NPCs aos mesmos humanos.
+
+A cena do anfitrião roda localmente em Chromium. Os jogadores adicionais são automatizados: enviam comandos pela entrada da replicação, seguem o líder e atacam o inimigo próximo. O teste exige confirmação dos comandos e confere a composição usada pela dificuldade. Não mede latência ou habilidade de jogadores reais. `fallen` encerra a rota na queda do líder; `ally-fallen` indica chegada sem todos os humanos vivos. O piloto não reanima aliados na travessia. Os tempos estão em ms; zero na câmara significa que o grupo não entrou. Os resultados podem variar entre execuções mesmo com a planta fixa.
+
+No Covil foram 20/24 vitórias na abertura e 17/24 no andar 20. Neste último, a distância ficou fora da câmara nas seis tentativas. Com 1+5 o líder caiu em 53,6 s; com 2+4 chegou em 78,8 s com um aliado caído. Corpo a corpo e mista venceram todas; suporte perdeu com 1+2. Na Catedral os dois trios perderam e os quatro sextetos venceram. A luta com 3+3 excedeu a janela inicial em uma tentativa; ampliamos o limite cooperativo e repetimos o controle completo. São observações do piloto, insuficientes para atribuir a queda a um multiplicador específico.
+
 ## Recursos e verificações
 
 [Torre: Masmorra e Covil](tower/torre.webm), seed visual 42, em velocidade normal. [Canvas](balance/performance.csv): 120 intervalos de `requestAnimationFrame` após dez de aquecimento por fase. Combate com seis integrantes: 20,88 e 16,62 FPS no Covil e 15,52 na Masmorra. O host compartilhado executava outras jornadas. A meta de 60 FPS não foi alcançada. As amostras não isolam o custo das mudanças e não permitem estimar o desempenho em GPU física.
@@ -103,6 +111,23 @@ WebGL por software (SwiftShader) ficou abaixo de um quadro por segundo nos três
 | 4 | zombie | 60,00 | 16,67 | 16,8 | 16,8 | 395 | 430 | 5 | 0 |
 
 O pico de 49,9 ms no terceiro andar não persistiu no quarto. Não apareceu crescimento contínuo de recursos nessas três descidas. A resolução reduzida e a carga do servidor impedem comparar diretamente com a série anterior ou afirmar 60 FPS sustentados.
+
+### Revisão 2 — patrulhas e câmara na mesma partida
+
+`AdventureA14Soak.browser.test.cjs`, Canvas 960×540, seed 108, seis integrantes. Em cada andar o piloto caminha até a maior patrulha e segue ao portão. Na travessia selecionamos a janela de 90 quadros consecutivos com maior soma de inimigos vivos, visíveis e em perseguição ou combate. A coluna densos conta quadros com pelo menos dois deles. Na câmara mantivemos a amostra de 90 quadros. As três descidas foram pela escada. Houve outras simulações no servidor durante parte da coleta.
+
+|Andar|Sala|Pico|Densos|Travessia FPS|Média/p95/p99 ms|Chefe FPS|Média/p95/p99 ms|Objetos travessia/chefe|Texturas travessia/chefe|
+|---|---|---|---|---|---|---|---|---|---|
+|1|10|3|90|59,97|16,67/19,6/27|60,00|16,67/16,7/16,8|382/412|426/432|
+|2|0|3|90|59,97|16,67/19,3/20,2|60,00|16,67/16,8/16,8|396/439|439/439|
+|3|11|3|90|59,43|16,83/20,1/38,1|60,00|16,67/16,7/16,8|423/434|441/441|
+|4|11|3|90|60,07|16,65/20,8/23|60,00|16,67/16,7/16,8|387/415|443/443|
+
+Cinco ouvintes de update em todas as amostras; zero ou um timer ativo. A rota direta inicial só encontrou um inimigo simultâneo no quarto andar e foi rejeitada. As médias em resolução reduzida não comprovam 60 FPS sustentados em resolução maior.
+
+### Revisão 2 — ordem de entrega do sopro
+
+`AdventureA14CommonImpact.browser.test.cjs`, dois Chromium, seed 186. O primeiro aviso foi cancelado. Após o segundo aviso, retivemos a visibilidade replicada do Dragonete até dois quadros após a confirmação confiável, entregue em duplicata. O convidado recebeu o impacto oculto, apresentou zero rupturas na névoa e exibiu a sequência 2 ao revelar o ator, com a geometria do anfitrião. Uma confirmação sintética posterior expirou sob névoa e a retransmissão não a reativou.
 
 ### Revisão 1 — rupturas no navegador
 

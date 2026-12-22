@@ -506,6 +506,7 @@ export class AdventureScene extends Game {
     private syncIndicators = () => {
         this.formation.flushExperience()
         this.reveal()
+        this.expedition.afterReveal()
         if(this.autosave&&!this.loading&&this.encounter.phase==='playing'){
             const a=this.economy.authority!
             const change=`${a.revision}:${a.consumed}:${this.expedition.phase}:${this.economy.gear.consumptionCount}:${this.geometry.revision}`
