@@ -24,7 +24,9 @@ Grim Fight para Windows e Linux (x64), feito com Electron. O aplicativo abre o m
 | `content/` | Atualizações baixadas. Pode ser apagada: o jogo volta à versão do pacote. |
 | `grimfight.log` | Falhas de gravação, atualização e abertura. |
 
-Cada `.save` tem um `.bak` com a gravação anterior, usado se o arquivo principal estiver danificado. Para restaurar um backup, feche o jogo e copie os arquivos da pasta escolhida para `saves/`.
+Cada `.save` tem um `.bak` com a gravação anterior, usado se o arquivo principal estiver danificado. Se o arquivo existir mas não puder ser lido (bloqueado por outro programa ou sem permissão), o jogo também abre pelo `.bak` e registra a falha em `grimfight.log`. Na gravação seguinte, o original é guardado ao lado como `.unread`, sem ser sobrescrito. Para voltar a ele, feche o jogo e troque o final do nome para `.save`.
+
+Para restaurar um backup, feche o jogo e copie os arquivos da pasta escolhida para `saves/`.
 
 O progresso do navegador não é transferido: o aplicativo não tem acesso aos dados de outro programa.
 
@@ -51,7 +53,16 @@ pnpm desktop:package                   # Windows e Linux em desktop/out/
 pnpm desktop:package --platform linux --channel steam
 ```
 
-`desktop/` tem lockfile próprio, então instalar o site não baixa o Electron. O mesmo `dist/` e o mesmo commit geram arquivos idênticos. Cada build do site recebe uma versão nova baseada no horário.
+`desktop/` tem lockfile próprio, então instalar o site não baixa o Electron. O mesmo `dist/` e o mesmo commit geram arquivos idênticos.
+
+A versão do conteúdo vem do horário do build. Para repetir também o `dist/`, fixe esse horário na data do commit, como o CI faz:
+
+```bash
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+pnpm build-nolog && pnpm desktop:package
+```
+
+O workflow constrói e empacota duas vezes e falha se os SHA-256 forem diferentes. O site não define essa variável e continua com uma versão nova a cada build. Por isso um pacote do CI vê o site publicado depois do commit como mais novo e se atualiza, inclusive quando o pacote é de outra branch: para testar o conteúdo dela, abra o jogo sem rede.
 
 No GitHub, **Actions → Desktop** gera os pacotes a cada push na `main`, em PRs que tocam a casca e por disparo manual. O artefato `grimfight-desktop` fica disponível por 7 dias. Nada é publicado em loja.
 

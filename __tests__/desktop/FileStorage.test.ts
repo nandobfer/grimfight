@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { FileStorage, fileName } from "../../desktop/src/fileStorage"
+import { MIGRATED_KEY } from "../../src/platform/desktop"
 import { GAME_RECORDS_KEY, RUN_STORAGE_KEYS } from "../../src/game/tools/RunStorage"
 import { GRAPHICS_PRESET_STORAGE_KEY } from "../../src/game/systems/Graphics/GraphicsQuality"
 
@@ -33,7 +34,8 @@ describe("desktop saves", () => {
     it("keeps machine preferences out of the folder a cloud may sync", () => {
         const storage = open()
         for (const key of keys) storage.set(key, "x")
-        expect(readdirSync(join(root, "settings"))).toEqual([fileName(GRAPHICS_PRESET_STORAGE_KEY)])
+        storage.set(MIGRATED_KEY, "1")
+        expect(readdirSync(join(root, "settings")).sort()).toEqual([GRAPHICS_PRESET_STORAGE_KEY, MIGRATED_KEY].map(fileName).sort())
         expect(readdirSync(join(root, "saves"))).toHaveLength(keys.length - 1)
     })
 
@@ -73,6 +75,78 @@ describe("desktop saves", () => {
         expect(report).toHaveBeenCalledWith(expect.stringContaining("no readable copy left"))
         storage.set("progress", "new")
         expect(value(open(), "progress")).toBe("new")
+    })
+
+    describe("with a save that exists but can't be read", () => {
+        // A directory refuses to be read as a file on every system, even as root.
+        const lock = (file: string) => {
+            rmSync(file, { force: true })
+            mkdirSync(file)
+            writeFileSync(join(file, "original"), "newer")
+        }
+        const original = (key: string) => readFileSync(join(path(key) + ".unread", "original"), "utf8")
+        beforeEach(() => {
+            const storage = open()
+            storage.set("progress", "first")
+            storage.set("progress", "second")
+            storage.set("bench", "bench")
+        })
+
+        it("opens with the previous copy, leaving the original and the other saves alone", () => {
+            lock(path("progress"))
+            const storage = open()
+            expect([value(storage, "progress"), value(storage, "bench")]).toEqual(["first", "bench"])
+            expect(report).toHaveBeenCalledWith(expect.stringMatching(/could not be read .*using the previous copy/))
+            expect(existsSync(join(path("progress"), "original"))).toBe(true)
+        })
+
+        it("sets the original aside instead of overwriting it, and keeps saving", () => {
+            lock(path("progress"))
+            const storage = open()
+            storage.set("progress", "third")
+            expect(original("progress")).toBe("newer")
+            storage.set("progress", "fourth")
+            expect(original("progress")).toBe("newer")
+            report.mockClear()
+            expect(value(open(), "progress")).toBe("fourth")
+            expect(report).not.toHaveBeenCalled()
+        })
+
+        it("sets the original aside when the game removes the save", () => {
+            lock(path("progress"))
+            open().remove("progress")
+            expect(original("progress")).toBe("newer")
+            expect(value(open(), "progress")).toBeUndefined()
+        })
+
+        it("opens without that save when the copy can't be read either", () => {
+            lock(path("progress"))
+            lock(path("progress") + ".bak")
+            const storage = open()
+            expect(storage.entries()).toEqual([["bench", "bench"]])
+            storage.set("progress", "new")
+            expect(original("progress")).toBe("newer")
+            expect(value(open(), "progress")).toBe("new")
+        })
+
+        it("fails the write and touches nothing while the original can't be moved", () => {
+            lock(path("progress"))
+            const storage = open()
+            writeFileSync(path("progress") + ".unread", "in the way")
+            expect(() => storage.set("progress", "third")).toThrow()
+            expect(() => storage.remove("progress")).toThrow()
+            expect(existsSync(join(path("progress"), "original"))).toBe(true)
+            expect(value(open(), "progress")).toBe("first")
+        })
+
+        it("reads the original again once it is free", () => {
+            const saved = readFileSync(path("progress"))
+            lock(path("progress"))
+            expect(value(open(), "progress")).toBe("first")
+            rmSync(path("progress"), { recursive: true })
+            writeFileSync(path("progress"), saved)
+            expect(value(open(), "progress")).toBe("second")
+        })
     })
 
     it("does not bring a removed save back", () => {

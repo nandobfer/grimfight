@@ -13,12 +13,15 @@ A casca Electron fica em `desktop/`, com lockfile próprio, e distribui o mesmo 
 
 - `offline.json` (`vite/pwaInventory.mjs`) é a lista do pacote, da atualização e da PWA. A casca responde 404 a todo endereço fora dela, mesmo com internet. Use `versionRuntimeAsset` e os catálogos para novos recursos.
 - `ContentStore` escolhe a versão mais nova entre a do pacote e as baixadas. O pacote nunca é alterado. `ContentUpdater` só libera uma versão com todos os arquivos conferidos.
+- `vite/buildVersion.mjs` define a versão, crescente no tempo. O CI do desktop a fixa na data do commit por `SOURCE_DATE_EPOCH`; o site usa o relógio.
 - Uma versão baixada fica em prova até `DesktopMenu` chamar `ready()`. Se não chegar lá, é descartada. Mover ou atrasar essa chamada quebra a reversão.
 - O conteúdo baixado roda sem Node, com isolamento de contexto, sandbox e CSP. Um novo destino de rede precisa entrar na política de `desktop/src/protocol.ts`.
 
 ## Saves
 
 - `FileStorage` grava uma chave por arquivo, com troca atômica, soma de verificação e `.bak`. Remover uma chave apaga também o `.bak`, para que uma partida encerrada não volte.
+- Um arquivo principal ilegível nunca é sobrescrito nem apagado: vira `.unread` quando a chave muda. O `.bak` assume e o jogo abre.
+- `migrateLocalStorage` só considera concluída a cópia do `localStorage` do próprio aplicativo depois de gravar `MIGRATED_KEY`. Até lá os originais valem e a cópia recomeça. Se ela falhar, a sessão joga nos originais. Os saves do site não são migrados (decisão D2 da GRI-219).
 - O formato dos valores é o mesmo do navegador. Mudanças de DTO continuam obrigadas a ler saves antigos: a atualização faz backup, mas não converte dados.
 - Chaves próprias da máquina entram em `SETTINGS`; as demais vão para `saves/`, a pasta destinada ao Steam Cloud.
 - Não mude o nome da pasta de dados nem a origem `app://grimfight`.

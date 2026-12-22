@@ -3,16 +3,18 @@ import { closeSync, fsyncSync, openSync, renameSync, rmSync, writeFileSync } fro
 /** Antivirus and cloud sync may hold a file for a moment on Windows. */
 const busy = new Set(["EPERM", "EACCES", "EBUSY"])
 
-export function replaceFile(from: string, to: string): void {
+export function whenFree<T>(action: () => T): T {
     for (let attempt = 1; ; attempt++) {
         try {
-            return renameSync(from, to)
+            return action()
         } catch (error) {
             if (attempt === 5 || !busy.has((error as NodeJS.ErrnoException).code ?? "")) throw error
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 * attempt)
         }
     }
 }
+
+export const replaceFile = (from: string, to: string): void => whenFree(() => renameSync(from, to))
 
 /** Writes and flushes `path + ".tmp"`. A failure (full disk) leaves nothing behind. */
 export function writeTemporary(path: string, data: string | Uint8Array): string {

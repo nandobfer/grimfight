@@ -14,6 +14,9 @@ export const DESKTOP_GLOBAL = "grimfightDesktop"
  */
 export const REQUIRED_SHELL = 1
 
+/** Set once every save left in the app's own `localStorage` is in files. Belongs to this machine. */
+export const MIGRATED_KEY = "storage-migrated"
+
 /** Progress of the content update, in bytes. `shell`: the new content needs a newer executable. */
 export type ContentUpdate = { state: "idle" | "loading" | "ready" | "failed" | "shell"; done?: number; total?: number }
 
@@ -21,7 +24,7 @@ export interface DesktopShell {
     /** Public address of the game, for links that leave this machine. */
     readonly site: string
     /** Saves kept in files. Same contract as `localStorage`: synchronous, throws when it can't write. */
-    readonly storage: StorageLike & { keys(): string[] }
+    readonly storage: StorageLike
     /** The main menu is on screen: confirms the running content works. */
     ready(): void
     quit(): void

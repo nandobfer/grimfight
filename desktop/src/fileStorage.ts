@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto"
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs"
 import { join } from "node:path"
-import { replaceFile, writeTemporary } from "./atomicFile.ts"
+import { MIGRATED_KEY } from "../../src/platform/desktop.ts"
+import { replaceFile, whenFree, writeTemporary } from "./atomicFile.ts"
 
 const EXTENSION = ".save"
 const HEADER = "grimfight-save 1 "
 const KEPT_BACKUPS = 3
 /** Preferences of this machine: outside `saves/`, the folder a cloud may sync. */
-const SETTINGS = new Set(["graphics-preset"])
+const SETTINGS = new Set(["graphics-preset", MIGRATED_KEY])
 /** Device names Windows refuses with any extension. */
 const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i
 
@@ -33,17 +34,31 @@ function read(path: string): string | undefined {
     if (line > 0 && data.slice(0, line) === HEADER + digest(value)) return value
 }
 
+/** Same, but a file that exists and can't be opened (locked, no permission) comes as `error`. */
+function tryRead(path: string): { value?: string; error?: unknown } {
+    try {
+        return { value: whenFree(() => read(path)) }
+    } catch (error) {
+        return { error }
+    }
+}
+
 /**
  * Saves in files, one per storage key, with the synchronous contract of `localStorage`: `set` only
  * returns after the value reached the disk and throws when it can't.
  *
  * Each write replaces the file in one step and keeps the previous one as `.bak`, used when the main
  * file is damaged. Removing a key removes the `.bak` first, so a finished run never comes back.
+ *
+ * A main file that could not be read may be newer than what the game got instead: it is never
+ * overwritten or removed, only set aside as `.unread` when the key changes.
  */
 export class FileStorage {
     private readonly values = new Map<string, string>()
     /** Keys whose main file is readable: only those may replace the `.bak`. */
     private readonly intact = new Set<string>()
+    /** Keys whose main file exists but could not be read. */
+    private readonly unread = new Set<string>()
 
     constructor(
         private readonly root: string,
@@ -60,25 +75,28 @@ export class FileStorage {
         if (this.values.get(key) === value && this.intact.has(key)) return
         const path = this.path(key)
         const temporary = writeTemporary(path, encode(value))
-        const rotate = this.intact.has(key)
+        const previous = this.intact.has(key) ? path + ".bak" : this.isUnread(key) ? path + ".unread" : undefined
         try {
-            if (rotate) replaceFile(path, path + ".bak")
+            if (previous) replaceFile(path, previous)
             replaceFile(temporary, path)
         } catch (error) {
-            if (rotate && !existsSync(path)) renameSync(path + ".bak", path)
+            if (previous && !existsSync(path)) renameSync(previous, path)
             rmSync(temporary, { force: true })
             throw error
         }
         this.values.set(key, value)
         this.intact.add(key)
+        this.unread.delete(key)
     }
 
     remove(key: string): void {
         const path = this.path(key)
+        if (this.isUnread(key)) replaceFile(path, path + ".unread")
         rmSync(path + ".bak", { force: true })
         rmSync(path, { force: true })
         this.values.delete(key)
         this.intact.delete(key)
+        this.unread.delete(key)
     }
 
     /** Copies `saves/` before other content touches it; only the latest copies are kept. */
@@ -89,6 +107,10 @@ export class FileStorage {
         const stamp = new Date().toISOString().replace(/[:.]/g, "-")
         cpSync(saves, join(backups, `${stamp}_${label}`), { recursive: true })
         for (const old of readdirSync(backups).sort().slice(0, -KEPT_BACKUPS)) rmSync(join(backups, old), { recursive: true, force: true })
+    }
+
+    private isUnread(key: string): boolean {
+        return this.unread.has(key) && existsSync(this.path(key))
     }
 
     private path(key: string): string {
@@ -108,10 +130,14 @@ export class FileStorage {
             } catch {
                 continue
             }
-            const main = read(path)
-            const value = main ?? read(path + ".bak")
-            if (main !== undefined) this.intact.add(key)
-            else this.report(`Save ${name} is damaged or missing: ${value === undefined ? "no readable copy left" : "using the previous copy"}.`)
+            const main = tryRead(path)
+            const value = main.value ?? tryRead(path + ".bak").value
+            if (main.value !== undefined) this.intact.add(key)
+            else {
+                if (main.error) this.unread.add(key)
+                const problem = main.error ? `could not be read (${main.error})` : "is damaged or missing"
+                this.report(`Save ${name} ${problem}: ${value === undefined ? "no readable copy left" : "using the previous copy"}.`)
+            }
             if (value !== undefined) this.values.set(key, value)
         }
     }

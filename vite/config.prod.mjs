@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { assetPreviewManifest } from './assetPreviewManifest.mjs';
+import { buildVersion } from './buildVersion.mjs'
 import { pwaInventory } from './pwaInventory.mjs'
-const version = Date.now().toString(36)
+const version = buildVersion()
 
 const phasermsg = () => {
     return {

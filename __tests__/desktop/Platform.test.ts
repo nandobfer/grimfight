@@ -5,7 +5,7 @@ import { AdventurePersistence } from "../../src/game/systems/Adventure/Expeditio
 import { messages, playerMessage } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { loadGraphicsPreset, saveGraphicsPreset } from "../../src/game/systems/Graphics/GraphicsQuality"
 import { RunPersistence } from "../../src/game/systems/Run/RunPersistence"
-import { DESKTOP_GLOBAL, publicAddress } from "../../src/platform/desktop"
+import { DESKTOP_GLOBAL, MIGRATED_KEY, publicAddress } from "../../src/platform/desktop"
 import { gameStorage, migrateLocalStorage } from "../../src/platform/gameStorage"
 
 function memory(initial: Record<string, string> = {}) {
@@ -107,14 +107,48 @@ describe("moving saves to files", () => {
         onDesktop()
         migrateLocalStorage()
         const { other, ...game } = saved
-        expect(Object.fromEntries(files.values)).toEqual(game)
+        expect(Object.fromEntries(files.values)).toEqual({ ...game, [MIGRATED_KEY]: "1" })
         expect(Object.fromEntries(browser.values)).toEqual({ other })
         browser.setItem("progress", "stale")
         migrateLocalStorage()
         expect(files.getItem("progress")).toBe("p")
+        expect(Object.fromEntries(browser.values)).toEqual({ other })
     })
 
-    it("keeps the originals and retries later when the disk refuses a file", () => {
+    it.each([0, 1, 2, 3, 4])("finishes a move whose process ended after %i files", (copied) => {
+        const { other, ...game } = saved
+        browser = memory(saved)
+        files = memory(Object.fromEntries(Object.entries(game).slice(0, copied)))
+        vi.stubGlobal("localStorage", browser)
+        onDesktop()
+        migrateLocalStorage()
+        expect(Object.fromEntries(files.values)).toEqual({ ...game, [MIGRATED_KEY]: "1" })
+        expect(Object.fromEntries(browser.values)).toEqual({ other })
+    })
+
+    it("removes the originals only after every copy and the record of the move", () => {
+        browser = memory(saved)
+        vi.stubGlobal("localStorage", browser)
+        onDesktop()
+        const remove = vi.spyOn(browser, "removeItem")
+        vi.spyOn(files, "setItem").mockImplementation((key, value) => {
+            expect(remove).not.toHaveBeenCalled()
+            files.values.set(key, value)
+        })
+        migrateLocalStorage()
+        expect(files.keys().at(-1)).toBe(MIGRATED_KEY)
+        expect(remove).toHaveBeenCalledTimes(4)
+    })
+
+    it("keeps saves already in files when there is nothing to move", () => {
+        files = memory({ progress: "p" })
+        onDesktop()
+        migrateLocalStorage()
+        expect(files.getItem("progress")).toBe("p")
+        expect(gameStorage()).toBe(files)
+    })
+
+    it("plays on the originals and retries later when the disk refuses a file", () => {
         browser = memory(saved)
         vi.stubGlobal("localStorage", browser)
         onDesktop()
@@ -124,11 +158,15 @@ describe("moving saves to files", () => {
             files.values.set(key, value)
         })
         migrateLocalStorage()
-        expect(files.keys()).toEqual([])
         expect(Object.fromEntries(browser.values)).toEqual(saved)
+        // The session goes on with the whole progress, not with the part that was copied.
+        expect(gameStorage()).toBe(browser)
+        gameStorage().setItem("progress", "p2")
+        gameStorage().removeItem("graphics-preset")
         write.mockRestore()
         migrateLocalStorage()
-        expect(files.getItem("gamerecords")).toBe("[]")
+        expect(gameStorage()).toBe(files)
+        expect(Object.fromEntries(files.values)).toEqual({ progress: "p2", gamerecords: "[]", "grimfight:adventure:expedition": "e", [MIGRATED_KEY]: "1" })
     })
 })
 

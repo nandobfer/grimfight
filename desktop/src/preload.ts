@@ -34,7 +34,6 @@ function observable<T>(channel: string, value: T) {
 const shell: DesktopShell = {
     site: boot.site,
     storage: {
-        keys: () => [...values.keys()],
         getItem: (key) => values.get(key) ?? null,
         setItem: (key, value) => {
             write(channels.set, key, value)

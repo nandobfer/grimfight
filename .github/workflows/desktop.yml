@@ -31,6 +31,8 @@ jobs:
     name: Empacotar
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      CHANNEL: ${{ inputs.channel || 'direct' }}
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -52,12 +54,19 @@ jobs:
           pnpm desktop:install
       - name: Conferir tipos da casca
         run: pnpm --dir desktop typecheck
+      - name: Fixar a data do build na do commit
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
       - name: Construir o jogo
         run: pnpm build-nolog
       - name: Empacotar
-        env:
-          CHANNEL: ${{ inputs.channel || 'direct' }}
         run: pnpm desktop:package --channel "$CHANNEL"
+      - name: Conferir que o mesmo commit gera os mesmos pacotes
+        run: |
+          mv desktop/out/SHA256SUMS "$RUNNER_TEMP/SHA256SUMS"
+          rm -rf dist desktop/out desktop/build
+          pnpm build-nolog
+          pnpm desktop:package --channel "$CHANNEL"
+          diff "$RUNNER_TEMP/SHA256SUMS" desktop/out/SHA256SUMS
       - name: Guardar pacotes
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:

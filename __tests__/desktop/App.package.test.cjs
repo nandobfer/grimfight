@@ -1,6 +1,6 @@
 // Opens the real package: pnpm build-nolog, pnpm desktop:package, then pnpm exec node --test __tests__/desktop/App.package.test.cjs
 const assert = require("node:assert/strict")
-const { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } = require("node:fs")
+const { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } = require("node:fs")
 const { createHash } = require("node:crypto")
 const { createServer } = require("node:http")
 const { join } = require("node:path")
@@ -274,6 +274,48 @@ test("updates itself from the site, keeps the saves and undoes a broken release"
     assert.deepEqual(requests, ["/offline.json"])
     assert.equal(await version(game.page), b)
     await quit(game)
+})
+
+test("finishes an interrupted move of old saves and opens when a save can't be read", async (t) => {
+    const { data, start } = session(t)
+    const old = { progress: '{"floor":3}', gamerecords: "[]", "graphics-preset": "low" }
+    const launch = async () => {
+        const game = await start()
+        await button(game.page, "Jogar").waitFor()
+        return game
+    }
+    const state = (page) =>
+        page.evaluate((keys) => {
+            const read = (storage) => Object.fromEntries(keys.map((key) => [key, storage.getItem(key)]))
+            return { files: read(grimfightDesktop.storage), browser: read(localStorage) }
+        }, Object.keys(old))
+    let game = await launch()
+    // The process ended with one save copied: the originals are whole and the move is not recorded.
+    await game.page.evaluate((old) => {
+        for (const [key, value] of Object.entries(old)) localStorage.setItem(key, value)
+        grimfightDesktop.storage.setItem("progress", old.progress)
+    }, old)
+    await quit(game)
+    rmSync(join(data, "settings/storage-migrated.save"))
+
+    game = await launch()
+    const moved = { files: old, browser: { progress: null, gamerecords: null, "graphics-preset": null } }
+    assert.deepEqual(await state(game.page), moved)
+    await game.page.evaluate(() => grimfightDesktop.storage.setItem("progress", '{"floor":4}'))
+    await quit(game)
+    assert.deepEqual(savedNames(data, "settings").sort(), ["graphics-preset.save", "storage-migrated.save"])
+
+    // A directory in place of the file can't be read on any system.
+    const progress = join(data, "saves/progress.save")
+    rmSync(progress)
+    mkdirSync(progress)
+    game = await launch()
+    assert.deepEqual(await state(game.page), moved, "the previous copy")
+    await game.page.evaluate(() => grimfightDesktop.storage.setItem("progress", '{"floor":5}'))
+    await quit(game)
+    assert.equal(savedFile(data, "saves", "progress"), '{"floor":5}')
+    assert.equal(existsSync(progress + ".unread"), true)
+    assert.match(readFileSync(join(data, "grimfight.log"), "utf8"), /progress\.save could not be read .*using the previous copy/)
 })
 
 test("a second launch focuses the running game instead of sharing its saves", async (t) => {
