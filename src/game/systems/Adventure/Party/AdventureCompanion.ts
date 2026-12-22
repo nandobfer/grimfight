@@ -12,12 +12,13 @@ import { tile } from "../Dungeon/DungeonGenerator"
 import type { DungeonVisibility } from "../Dungeon/DungeonVisibility"
 import { clearance, crosses, hit, type Strike } from "../Expedition/AdventureStrike"
 import { AdventureCompanionEvasion } from "./AdventureCompanionEvasion"
-import { crossing, type Crossing } from '../Heroes/AdventureSpecialActions'
+import { crossing, crossingOngoing, type Crossing } from '../Heroes/AdventureSpecialActions'
+import { hasSauloReachedMovementPoint } from "../../../creature/classes/SauloPoisonGas"
 import { ranged } from '../Heroes/AdventureA09'
 import { approachDistance, settled } from "../AdventureApproach"
 import { heroRange } from "../Lobby/AdventureHeroCatalog"
 
-const leash = tile * 5
+export const leash = tile * 5
 export class AdventureCompanion extends AdventureCombat {
     private occupancy = new DungeonOccupancy()
     private evasion?: AdventureCompanionEvasion
@@ -33,6 +34,10 @@ export class AdventureCompanion extends AdventureCombat {
     state = "Acompanhando"
     private nearby: Creature[] = []
     crossing?: Crossing
+    /** Saulo's last crossed victim: the next crossing prefers another enemy, like in the Tower. */
+    private crossed?: Creature
+    /** Saulo's position on the previous decision, so passing the endpoint within one frame counts as arrival. */
+    private trail?: Point
     constructor(
         unit: Creature,
         encounter: AdventureEncounter,
@@ -47,6 +52,7 @@ export class AdventureCompanion extends AdventureCombat {
         this.evasion = strike && new AdventureCompanionEvasion(strike)
         this.occupancy = new DungeonOccupancy()
         this.waypoint = this.lastGoal = this.settledOn = undefined
+        this.crossed = this.trail = undefined
         this.next = 0
         if (this.state === "Esquivando") this.state = "Acompanhando"
     }
@@ -106,26 +112,42 @@ export class AdventureCompanion extends AdventureCombat {
             range = u.calculateAttackRange()
         let enemy: Creature | undefined,
             best = Infinity
-        let count=0
-        if (gap < leash)
+        const saulo = u.name === 'saulo'
+        const body = bodyExtentsOf(u)
+        // Saulo's endpoints stay inside the leash, behind open lines and outside the boss warning.
+        const pass = (p: Point) => distance(p, l) < leash && nav.clear(u, p, body) && !(danger && crosses(danger, u, p))
+        const foe = (t: Creature) => (t.team === u.scene.enemyTeam || t.team === u.scene.enemyTeam.minions) && this.local(t)
+        const held = saulo && gap < leash && u.target && u.target.active && u.target.health > 0 && u.target.canBeTargeted &&
+            foe(u.target) && crossingOngoing(u, this.crossing, tile, pass, this.trail) ? u.target : undefined
+        if (held) enemy = held
+        else if (gap < leash) {
+            // Like in the Tower: after passing through a victim, run at the farthest other enemy, or back through the same one.
+            if (saulo && u.target && this.crossing && hasSauloReachedMovementPoint(u, this.crossing.end, tile / 8, this.trail)) this.crossed = u.target
+            let again: Creature | undefined
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
-                if ((t.team !== u.scene.enemyTeam && t.team !== u.scene.enemyTeam.minions) || !this.local(t)) continue
-                count++
-                const score = u.name==='saulo'?-distance(u,t):distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0) - (u.name==='freud'&&adjacent(u,t)?training.detection:0)
+                if (!foe(t)) continue
+                if (saulo && t === this.crossed) {
+                    again = t
+                    continue
+                }
+                const score = saulo?-distance(u,t):distance(u, t) + (t.target === l || t.target === u ? 0 : tile) - (u.target === t ? tile / 2 : 0) - (u.name==='freud'&&adjacent(u,t)?training.detection:0)
                 if (score < best) {
                     best = score
                     enemy = t
                 }
             }
+            enemy ??= again
+        }
         if(u.target!==enemy)this.crossing=undefined
         if(!u.casting||!(ranged as string[]).includes(u.name))u.target = enemy
         if(u.name==='dranho'&&(!enemy||!this.eligible(enemy)))u.emit('interrupt-channel')
-        if(u.name==='saulo'&&enemy&&!u.moveLocked){
-            const body=bodyExtentsOf(u)
+        if (saulo && !enemy) this.crossed = undefined
+        if(saulo&&enemy&&!u.moveLocked){
             this.state='Combatendo'
-            this.crossing=crossing(u,enemy,count===1&&enemy.target===u,tile,p=>distance(p,l)<leash&&nav.clear(u,p,body),this.crossing)
-            if(this.crossing)return this.walk(this.crossing.end,u.speed*training.speedFactor)
+            this.crossing=crossing(u,enemy,tile,pass,this.crossing,this.trail)
         }
+        if (saulo) this.trail = enemy ? { x: u.x, y: u.y } : undefined
+        if(saulo&&enemy&&!u.moveLocked&&this.crossing)return this.walk(this.crossing.end,u.speed*training.speedFactor)
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         // In range but short of the stop point: strike while closing the remaining gap.
         let closing = false

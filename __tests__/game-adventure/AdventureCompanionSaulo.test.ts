@@ -1,0 +1,168 @@
+import { expect, it } from "vitest"
+import { AdventureCompanion, leash } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { DungeonLayout, tile, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { DungeonNavigation, distance } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { hit, type Strike } from "../../src/game/systems/Adventure/Expedition/AdventureStrike"
+import { training, type Point } from "../../src/game/systems/Adventure/AdventureTypes"
+import { bodyExtentsOf } from "../../src/game/systems/Movement/ArenaBounds"
+import { SAULO_GAS_RADIUS } from "../../src/game/creature/classes/SauloPoisonGas"
+import type { Creature } from "../../src/game/creature/Creature"
+
+const frameMs = 1000 / 60
+
+type Fake = Point & { target?: unknown; active: boolean; health: number }
+
+/** Saulo recruited as an NPC in an open room, driven only by `AdventureCompanion.decide`. */
+function room(enemyTiles: Point[], options: { actor?: Point; leader?: Point } = {}) {
+    const map = new DungeonLayout(20, 12, 0)
+    map.carve(1, 1, 18, 10)
+    const geo = new DungeonGeometry(map),
+        nav = new DungeonNavigation(geo)
+    const team = { minions: {} }
+    const enemies = enemyTiles.map((p, i) => ({
+        ...world(p), id: `e${i}`, team, active: true, visible: true, canBeTargeted: true, health: 10, target: undefined as unknown,
+    }))
+    const leader = { ...world(options.leader ?? { x: 6, y: 5 }), active: true, facing: "right", speed: 70 }
+    const actor = {
+        ...world(options.actor ?? { x: 5, y: 5 }),
+        name: "saulo",
+        width: 32, height: 32, scaleX: 1, scaleY: 1, originX: 0.5, originY: 0.75,
+        health: 100, speed: 110, baseAttackRange: 1, active: true,
+        target: undefined as Fake | undefined,
+        vx: 0, vy: 0, moving: false, facing: "right",
+        calculateAttackRange: () => tile,
+        getEnemyTeam: () => ({ getChildren: () => enemies }),
+        scene: {
+            enemyTeam: team,
+            combatClock: { nowMs: 1, frameDeltaMs: frameMs },
+            combatProximity: { queryCircle: () => enemies.filter((e) => e.active), queryAvoidanceNeighbors: () => [] },
+        },
+        animator: { walk() {}, stop() {} },
+        emit() {}, idle() {}, updateFacingDirection() {}, startAttack() {},
+        setVelocity(x: number, y: number) { this.vx = x; this.vy = y },
+        stopMoving() { this.vx = this.vy = 0 },
+    }
+    const ai = new AdventureCompanion(actor as unknown as Creature, new AdventureEncounter("test", "host"), nav, 0)
+    ai.leader = leader as unknown as Creature
+    const body = bodyExtentsOf(actor)
+    /** One combat frame: decide, then move by the chosen velocity. Records every new crossing. */
+    const crossings: { end: Point; from: Point; target: unknown; fleeing: boolean }[] = []
+    const path: Point[] = []
+    let reversals = 0, lastVx = 0
+    const step = () => {
+        const from = { x: actor.x, y: actor.y }
+        const before = ai.crossing
+        ai.decide()
+        const c = ai.crossing
+        if (c && c !== before) crossings.push({ end: c.end, from, target: actor.target, fleeing: c.fleeing })
+        if (c && c === before) expect(actor.target).toBe(crossings.at(-1)?.target ?? actor.target)
+        if (actor.vx && lastVx && Math.sign(actor.vx) !== Math.sign(lastVx)) reversals++
+        if (actor.vx) lastVx = actor.vx
+        actor.x += (actor.vx * frameMs) / 1000
+        actor.y += (actor.vy * frameMs) / 1000
+        actor.scene.combatClock.nowMs += frameMs
+        path.push({ x: actor.x, y: actor.y })
+    }
+    const run = (frames: number) => { for (let i = 0; i < frames; i++) step() }
+    /** Frames for Saulo to run a given number of tiles at his own pace. */
+    const framesFor = (tiles: number) => Math.ceil((tiles * tile) / (actor.speed * training.speedFactor) / (frameMs / 1000))
+    return { actor, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals }
+}
+
+const nearest = (path: Point[], p: Point) => Math.min(...path.map((q) => distance(q, p)))
+
+it("atravessa o grupo inteiro, sai do outro lado e volta cruzando de novo, sem oscilar", () => {
+    const { enemies, crossings, path, run, framesFor, reversals } = room([{ x: 7, y: 5 }, { x: 8, y: 5 }, { x: 9, y: 5 }])
+    const [first, , last] = enemies
+    run(framesFor(4) * 6)
+    expect(crossings.length).toBeGreaterThanOrEqual(4)
+    expect(crossings.every((c) => !c.fleeing)).toBe(true)
+    // The first run goes for the farthest enemy and ends past it; the next one comes back past the nearest.
+    expect(crossings[0].target).toBe(last)
+    expect(crossings[0].end.x).toBeGreaterThan(last.x)
+    expect(crossings[1].target).toBe(first)
+    expect(crossings[1].end.x).toBeLessThan(first.x)
+    // Never the same victim twice in a row while other enemies remain.
+    for (let i = 1; i < crossings.length; i++) expect(crossings[i].target).not.toBe(crossings[i - 1].target)
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(last.x)
+    expect(Math.min(...path.map((p) => p.x))).toBeLessThan(first.x)
+    // Every enemy of the group stands on the poisoned trail.
+    for (const e of enemies) expect(nearest(path, e)).toBeLessThan(SAULO_GAS_RADIUS)
+    // One turn per end of the run, never a back-and-forth in place.
+    expect(reversals()).toBeLessThanOrEqual(crossings.length - 1)
+})
+
+it("contra um único inimigo que o persegue, atravessa e volta em vez de fugir", () => {
+    const { actor, enemies, crossings, path, run, framesFor, reversals } = room([{ x: 7, y: 5 }])
+    const [enemy] = enemies
+    enemy.target = actor
+    run(framesFor(2) * 6)
+    expect(crossings.length).toBeGreaterThanOrEqual(4)
+    expect(crossings.every((c) => !c.fleeing && c.target === enemy)).toBe(true)
+    for (const c of crossings) expect(Math.sign(c.end.x - enemy.x)).toBe(-Math.sign(c.from.x - enemy.x))
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemy.x)
+    expect(Math.min(...path.map((p) => p.x))).toBeLessThan(enemy.x)
+    expect(nearest(path, enemy)).toBeLessThan(SAULO_GAS_RADIUS)
+    expect(reversals()).toBeLessThanOrEqual(crossings.length - 1)
+})
+
+it("mantém os pontos finais dentro da guia do líder e longe das paredes, sem travar", () => {
+    for (const setup of [
+        // Enemy against the east wall: the point past it is inside the wall.
+        { enemies: [{ x: 18, y: 5 }], actor: { x: 16, y: 5 }, leader: { x: 16, y: 6 } },
+        // Enemy at the edge of the leash: a full stride past it leaves the leader's reach.
+        { enemies: [{ x: 8, y: 5 }], actor: { x: 6, y: 5 }, leader: { x: 4, y: 5 } },
+    ]) {
+        const { leader, nav, body, crossings, path, run, framesFor } = room(setup.enemies, setup)
+        run(framesFor(2) * 6)
+        expect(crossings.length).toBeGreaterThanOrEqual(3)
+        for (const c of crossings) {
+            expect(distance(c.end, leader)).toBeLessThan(leash)
+            expect(nav.clear(c.from, c.end, body)).toBe(true)
+        }
+        for (let i = 1; i < path.length; i++) expect(nav.clear(path[i - 1], path[i], body)).toBe(true)
+        // Still moving at the end: no stall in front of the obstacle.
+        const tail = path.slice(-30)
+        expect(distance(tail[0], tail.at(-1)!)).toBeGreaterThan(tile / 4)
+    }
+})
+
+it("não atravessa o aviso de chefe e deixa a esquiva com prioridade", () => {
+    const { actor, enemies, ai, crossings, path, run, framesFor } = room([{ x: 7, y: 5 }])
+    const [enemy] = enemies
+    const origin = world({ x: 8, y: 5 })
+    const strike: Strike = { kind: 0, points: [origin], origin, radius: tile / 3, angle: 0, length: 0, remaining: 60_000, duration: 60_000 }
+    ai.warn(strike)
+    run(framesFor(2) * 6)
+    expect(crossings.length).toBeGreaterThanOrEqual(3)
+    expect(path.some((p) => hit(strike, p))).toBe(false)
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemy.x)
+    // Standing inside the warning, evasion wins over the crossing.
+    Object.assign(actor, origin)
+    ai.decide()
+    expect(ai.state).toBe("Esquivando")
+    expect(actor.target).toBeUndefined()
+})
+
+it("retoma a travessia salva com o mesmo alvo e recalcula travessias antigas de fuga", () => {
+    const resumed = room([{ x: 7, y: 5 }, { x: 9, y: 5 }])
+    const [near] = resumed.enemies
+    const saved = { end: { x: near.x + tile, y: near.y }, fleeing: false }
+    // As restored by the pending-combat snapshot: crossing and target mid-run, toward the nearer enemy.
+    resumed.ai.crossing = saved
+    resumed.actor.target = near
+    resumed.ai.decide()
+    expect(resumed.actor.target).toBe(near)
+    expect(resumed.ai.crossing).toBe(saved)
+
+    const legacy = room([{ x: 7, y: 5 }])
+    const old = { end: { x: legacy.actor.x - tile, y: legacy.actor.y }, fleeing: true }
+    legacy.ai.crossing = old
+    legacy.actor.target = legacy.enemies[0]
+    legacy.ai.decide()
+    expect(legacy.ai.crossing).not.toBe(old)
+    expect(legacy.ai.crossing?.fleeing).toBe(false)
+    expect(legacy.ai.crossing!.end.x).toBeGreaterThan(legacy.enemies[0].x)
+})
