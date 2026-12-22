@@ -38,7 +38,7 @@ function room(
         width: 32, height: 32, scaleX: 1, scaleY: 1, originX: 0.5, originY: 0.75,
         health: 100, speed: 110, baseAttackRange: 1, active: true,
         target: undefined as Fake | undefined,
-        vx: 0, vy: 0, moving: false, facing: "right",
+        vx: 0, vy: 0, moving: false, facing: "right", webbed: false, teleports: 0,
         calculateAttackRange: () => tile,
         getEnemyTeam: () => ({ getChildren: () => enemies }),
         scene: {
@@ -50,7 +50,7 @@ function room(
         animator: { walk() {}, stop() {} },
         emit() {}, idle() {}, updateFacingDirection() {}, startAttack() {},
         setVelocity(x: number, y: number) { this.vx = x; this.vy = y },
-        teleportTo(x: number, y: number) { this.x = x; this.y = y },
+        teleportTo(x: number, y: number) { this.x = x; this.y = y; this.teleports++ },
         stopMoving() { this.vx = this.vy = 0 },
     }
     const ai = new AdventureCompanion(actor as unknown as Creature, new AdventureEncounter("test", "host"), nav, 0)
@@ -60,6 +60,8 @@ function room(
     const crossings: { end: Point; from: Point; target: unknown; fleeing: boolean }[] = []
     const path: Point[] = []
     let reversals = 0, lastVx = 0
+    /** Longest distance covered in a frame, over what the walking pace allows in that frame's physics steps. */
+    let stride = 0
     const step = () => {
         const from = { x: actor.x, y: actor.y }
         const before = ai.crossing
@@ -69,17 +71,21 @@ function room(
         if (c && c === before) expect(actor.target).toBe(crossings.at(-1)?.target ?? actor.target)
         if (actor.vx && lastVx && Math.sign(actor.vx) !== Math.sign(lastVx)) reversals++
         if (actor.vx) lastVx = actor.vx
+        let moved = 0
         for (accumulated += frame; accumulated >= stepMs - 1e-9; accumulated -= stepMs) {
+            moved += stepMs
             actor.x += (actor.vx * stepMs) / 1000
             actor.y += (actor.vy * stepMs) / 1000
         }
+        const travelled = distance(from, actor), pace = actor.speed * training.speedFactor * (actor.webbed ? 0.4 : 1)
+        if (travelled > 1e-9) stride = Math.max(stride, travelled / ((pace * moved) / 1000))
         actor.scene.combatClock.nowMs += frame
         path.push({ x: actor.x, y: actor.y })
     }
     const run = (frames: number, each?: () => void) => { for (let i = 0; i < frames; i++) { each?.(); step() } }
     /** Frames for Saulo to run a given number of tiles at his own pace. */
     const framesFor = (tiles: number) => Math.ceil((tiles * tile) / (actor.speed * training.speedFactor) / (frame / 1000))
-    return { actor, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals }
+    return { actor, enemies, leader, ai, nav, body, crossings, path, run, framesFor, reversals: () => reversals, stride: () => stride }
 }
 
 const nearest = (path: Point[], p: Point) => Math.min(...path.map((q) => distance(q, p)))
@@ -172,6 +178,37 @@ it.each([
     expect(nearest(path, enemy)).toBeLessThan(SAULO_GAS_RADIUS)
     expect(path.filter((p, i) => i && path[i - 1].x <= enemy.x && p.x > enemy.x).length).toBeGreaterThanOrEqual(2)
     expect(reversals()).toBeLessThanOrEqual(crossings.length)
+})
+
+/** Narrow corridor whose dead end leaves a fraction of a pixel past the enemy: the last step really has to land on the endpoint. */
+function deadEnd(pacing?: { frame: number; physicsHz: number }) {
+    const setup = room([{ x: 9, y: 5 }], { actor: { x: 3, y: 5 }, leader: { x: 5, y: 5 }, floor: (map) => map.carve(2, 5, 8, 1), ...pacing })
+    setup.enemies[0].x += tile / 2 - setup.body.right - tile / 320
+    return setup
+}
+
+it.each([
+    ["60 Hz", undefined],
+    ["quadro de 12 ms e física a 60 Hz", { frame: 12, physicsHz: 60 }],
+])("sob teia, atravessa e volta sem passar da velocidade reduzida nem no último passo (%s)", (_, pacing) => {
+    const { actor, enemies, crossings, path, run, framesFor, stride } = deadEnd(pacing)
+    actor.webbed = true
+    run(framesFor(8) * 8)
+    expect(crossings.length).toBeGreaterThanOrEqual(3)
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemies[0].x)
+    expect(stride()).toBeLessThanOrEqual(1 + 1e-6)
+    expect(actor.teleports).toBe(0)
+})
+
+it("com um aviso de chefe longe da rota, termina cada travessia andando, sem teleporte", () => {
+    const { actor, enemies, ai, crossings, path, run, framesFor, stride } = deadEnd()
+    const origin = world({ x: 15, y: 9 })
+    ai.warn({ kind: 0, points: [origin], origin, radius: tile / 3, angle: 0, length: 0, remaining: 60_000, duration: 60_000 })
+    run(framesFor(8) * 4)
+    expect(crossings.length).toBeGreaterThanOrEqual(3)
+    expect(Math.max(...path.map((p) => p.x))).toBeGreaterThan(enemies[0].x)
+    expect(actor.teleports).toBe(0)
+    expect(stride()).toBeLessThanOrEqual(1 + 1e-6)
 })
 
 it("segue o alvo que sai da faixa durante a corrida e só o dá por atravessado depois de passar por ele", () => {

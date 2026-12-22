@@ -169,13 +169,12 @@ export class AdventureCompanion extends AdventureCombat {
             this.trail = enemy ? { x: u.x, y: u.y } : undefined
         }
         if (saulo && enemy && !u.moveLocked && this.crossing) {
-            // Walls don't stop Saulo: once the endpoint is within what this frame's physics steps could carry him
-            // (the frame plus at most one fixed step left over from earlier frames), land on it instead of overshooting.
+            // Walls don't stop Saulo: near the endpoint he slows down so that the most this frame's physics steps could carry him
+            // (the frame plus at most one fixed step left over from earlier frames) never overshoots it. Always by walking, never
+            // by teleport, so webs and boss warnings keep ruling the last step too; `walk` applies the web's slow.
             const end = this.crossing.end, pace = u.speed * training.speedFactor, hz = u.scene.physics?.world?.fps
-            const reach = (pace * (u.scene.combatClock.frameDeltaMs + 1000 / (Number.isFinite(hz) && hz > 0 ? hz : DEFAULT_PHYSICS_HZ))) / 1000
-            if (distance(u, end) > reach) return this.walk(end, pace)
-            this.walk(end, 0)
-            return u.teleportTo(end.x, end.y)
+            const span = u.scene.combatClock.frameDeltaMs + 1000 / (Number.isFinite(hz) && hz > 0 ? hz : DEFAULT_PHYSICS_HZ)
+            return this.walk(end, Math.min(pace, (distance(u, end) * 1000) / span / (u.webbed ? .4 : 1)))
         }
         this.state = enemy ? "Protegendo" : gap > leash ? "Retornando" : "Acompanhando"
         // In range but short of the stop point: strike while closing the remaining gap.
