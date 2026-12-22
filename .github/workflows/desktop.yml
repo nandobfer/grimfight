@@ -1,0 +1,123 @@
+name: Desktop
+
+# Gera e testa os pacotes de Windows e Linux. Não publica nada e não bloqueia o deploy do site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "desktop/**"
+      - "src/platform/**"
+      - "vite/**"
+      - "__tests__/desktop/**"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Canal de distribuição (desktop/channels.json)
+        type: choice
+        options: [direct, steam]
+        default: direct
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Empacotar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+      - name: Configurar Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            desktop/pnpm-lock.yaml
+      - name: Instalar dependências
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm desktop:install
+      - name: Conferir tipos da casca
+        run: pnpm --dir desktop typecheck
+      - name: Construir o jogo
+        run: pnpm build-nolog
+      - name: Empacotar
+        env:
+          CHANNEL: ${{ inputs.channel || 'direct' }}
+        run: pnpm desktop:package --channel "$CHANNEL"
+      - name: Guardar pacotes
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: grimfight-desktop
+          path: desktop/out/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  test:
+    name: Abrir no ${{ matrix.os == 'windows-latest' && 'Windows' || 'Linux' }}
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+      - name: Configurar Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Baixar pacotes
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: grimfight-desktop
+          path: desktop/out
+      - name: Extrair no Linux
+        if: runner.os == 'Linux'
+        run: |
+          (cd desktop/out && sha256sum -c SHA256SUMS)
+          mkdir -p desktop/build
+          tar -xzf desktop/out/*linux-x64.tar.gz -C desktop/build
+          # O Ubuntu restringe o isolamento sem privilégios do Chromium. O teste mantém o isolamento ligado.
+          sudo chown root:root "desktop/build/Grim Fight-linux-x64/chrome-sandbox"
+          sudo chmod 4755 "desktop/build/Grim Fight-linux-x64/chrome-sandbox"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb openbox xdotool
+      - name: Extrair no Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Expand-Archive (Get-Item desktop/out/*windows-x64.zip) desktop/build
+      - name: Testar no Linux
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -c 'openbox & sleep 1
+            node --test --test-concurrency=1 __tests__/desktop/App.package.test.cjs __tests__/desktop/Window.package.test.cjs'
+      - name: Testar no Windows
+        if: runner.os == 'Windows'
+        run: node --test __tests__/desktop/App.package.test.cjs
