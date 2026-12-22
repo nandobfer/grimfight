@@ -277,6 +277,64 @@ test("scene survives visual edits, twenty swaps, refusal and another tab", async
     await other.close()
 })
 
+for (const index of [0, 1])
+    test(`the Debug swap keeps the floor's enemies and the next floor follows the new theme (${index ? "size and theme" : "theme only"})`, async (t) => {
+        const own = "dark-dungeon", from = "forgotten-forest", to = "infernal-throne"
+        const page = await start(t)
+        const apply = async (theme, index) => {
+            await page.getByLabel("Open debug menu").click()
+            await page.locator("#arena-theme").selectOption(theme)
+            await page.locator("#arena-size").selectOption(String(index))
+            await page.getByRole("button", { name: "Aplicar arena" }).click()
+            await page.waitForFunction(
+                ([theme, i]) => scene.arena.definition === presets[i] && scene.appearance.theme === theme && !scene.arenaDebug.changing && scene.canPrepare(),
+                [theme, index],
+            )
+        }
+        await apply(from, 0)
+        // An equipped floor whose next draw differs by theme; boss, augment and artifact floors are left out.
+        const { floor, plans } = await page.evaluate(async ([own, from, to, index]) => {
+            const { planFloorEncounter } = await import("/src/game/tools/Encounter.ts")
+            const { exclusiveTheme } = await import("/src/game/systems/Adventure/Dungeon/DungeonThemeRegistry.ts")
+            const plan = (floor, theme, i = 0) => planFloorEncounter(floor, theme, undefined, presets[i].capacity.enemies).monsters.map((m) => m.name)
+            const themed = (names, theme) => names.some((name) => exclusiveTheme(name) === theme)
+            for (let floor = 11; floor < 200; floor++) {
+                const plans = { [own]: plan(floor + 1, own), [from]: plan(floor + 1, from), [to]: plan(floor + 1, to, index) }
+                if (floor % 5 && (floor + 1) % 5 && themed(plan(floor, from), from) && themed(plans[from], from) && themed(plans[to], to)) {
+                    scene.rebuildFloorForSoak(floor)
+                    if (scene.enemyTeam.getChildren().some((m) => m.items.size)) return { floor, plans }
+                }
+            }
+            throw Error("No floor tells the themes apart")
+        }, [own, from, to, index])
+        const enemies = () => page.evaluate(() => scene.enemyTeam.getChildren().map((m) => ({
+            name: m.name, items: [...m.items].map((item) => item.key), scale: m.baseScale, health: m.maxHealth,
+        })))
+        const win = async () => {
+            await page.evaluate(() => {
+                scene.requestStartRound()
+                scene.forceSoakOutcome("victory")
+            })
+            await page.waitForFunction((next) => scene.floor === next && scene.canPrepare(), floor + 1)
+            return (await enemies()).map((m) => m.name)
+        }
+
+        const original = await enemies()
+        assert.ok(original.some((m) => m.items.length))
+        await apply(to, index)
+        assert.deepEqual(await enemies(), original)
+        assert.deepEqual(await win(), plans[to])
+        if (!index) return
+
+        // Leaving the size test returns to the run: same floor, same enemies, and the theme it was created with.
+        await page.getByLabel("Open debug menu").click()
+        await page.getByRole("button", { name: "Sair do teste e restaurar partida" }).click()
+        await page.waitForFunction((floor) => !scene.hasArenaOverride && scene.floor === floor && scene.canPrepare(), floor)
+        assert.deepEqual(await enemies(), original)
+        assert.equal(await page.evaluate(() => scene.appearance.theme), own)
+        assert.deepEqual(await win(), plans[own])
+    })
+
 for (const webgl of [false, true]) for (const index of [0, 1, 2])
     test(`controlled combat is identical across themes: ${index} (webgl=${webgl})`, async (t) => {
         const run = async (theme) => {

@@ -2,7 +2,7 @@
 
 Em **Jogar → Torre Infinita**, escolha o tamanho e toque na imagem da arena para começar. Você pode voltar e explorar as opções sem perder a partida anterior. **Continuar** recupera tamanho, tema e seed da partida salva. Saves anteriores à seleção abrem na Masmorra clássica. [Capturas e testes](evidence/gri-110/README.md).
 
-Nos três tamanhos, a mesa vazia aceita um aliado. Depois, o limite é o maior nível na mesa mais três, até dez. Banco e invocações ficam fora do cálculo. O tema muda apenas a aparência.
+Nos três tamanhos, a mesa vazia aceita um aliado. Depois, o limite é o maior nível na mesa mais três, até dez. Banco e invocações ficam fora do cálculo. O tema muda a aparência e os inimigos: os monstros originais aparecem em todas as arenas, e as criaturas e os chefes das masmorras da Aventura, só na arena do seu tema.
 
 Em preparação, arraste uma unidade até a taverna à esquerda para guardá-la ou até o mercador à direita para vendê-la. Toque nas fachadas para chamar ou recolher os grupos do [pátio](evidence/gri-174/revisao-visual-v3/README.md). Com os recrutas em posição, solte a unidade do campo ou da reserva sobre qualquer oferta, lugar vendido ou espaço entre recrutas para vendê-la. As portas continuam recebendo unidades quando os grupos se recolhem. Toque no sino para renovar as ofertas e no estandarte para lutar. O baú no alto à direita recebe os itens e abre o inventário. [Comparação dos quatro conjuntos](evidence/gri-173/README.md).
 
@@ -10,7 +10,7 @@ Toque no recruta para comprá-lo. Ele caminha até a primeira casa livre, começ
 
 ## Experimentos em Debug → Arena
 
-**Tema** escolhe entre Masmorra, Trono Infernal, [Catedral Congelada](evidence/gri-153/README.md), [Floresta Esquecida](evidence/gri-154/README.md), [Necrópole](evidence/gri-155/README.md), [Templo Celestial](evidence/gri-156/README.md), [Vazio Abissal](evidence/gri-157/README.md) e [Covil do Dragão](evidence/gri-158/README.md). **Seed visual** controla detalhes das pedras e dos efeitos. Alterar apenas esses campos troca o cenário no lugar. Sair do teste restaura as escolhas salvas. Veja o [guia de autoria](arena-rig.md).
+**Tema** escolhe entre Masmorra, Trono Infernal, [Catedral Congelada](evidence/gri-153/README.md), [Floresta Esquecida](evidence/gri-154/README.md), [Necrópole](evidence/gri-155/README.md), [Templo Celestial](evidence/gri-156/README.md), [Vazio Abissal](evidence/gri-157/README.md) e [Covil do Dragão](evidence/gri-158/README.md). **Seed visual** controla detalhes das pedras e dos efeitos. Alterar apenas esses campos troca o cenário no lugar, sem mexer nos inimigos do andar atual; os próximos andares seguem o tema visível. Sair do teste restaura as escolhas salvas. Veja o [guia de autoria](arena-rig.md).
 
 No **Covil do Dragão**, procure a balança do comerciante no canto inferior direito e a placa de caneca à esquerda. Arraste um herói equipado até a entrada iluminada para guardá-lo. O baú com fecho de garra no alto à direita recebe os itens. O ouro e as gemas nas paredes fazem parte do cenário.
 

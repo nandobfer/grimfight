@@ -35,6 +35,8 @@ import { SkeletonPyromancer } from "./SkeletonPyromancer"
 import { SkeletonCryomancer } from "./SkeletonCryomancer"
 import { Slime } from "./Slime"
 import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
+import { exclusiveTheme } from "../../systems/Adventure/Dungeon/DungeonThemeRegistry"
+import type { ArenaThemeId } from "../../systems/Arena/ArenaThemeRegistry"
 
 const CR_1_MONSTER: Record<string, StatsLike> = {
     skeleton: {
@@ -54,11 +56,13 @@ type Ctor = MonsterClass
 /**
  * Tower encounter catalogs. Version 1 is the catalog before the dungeon species joined the Tower
  * (kept only to rebuild a floor of an older save); version 2 adds the dungeon commons to every
- * draw and the dungeon bosses to boss floors only. Version 3 adds the infernal and funerary families.
+ * draw and the dungeon bosses to boss floors only. Version 3 adds the infernal and funerary families,
+ * version 4 the celestial and abyssal ones and version 5 the draconic one. Version 6 draws the
+ * dungeon species only in the arena of their own theme (`exclusiveTheme`).
  */
 export const LEGACY_ENCOUNTER_CATALOG = 1
-export const ENCOUNTER_CATALOG = 5
-export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, 3, 4, ENCOUNTER_CATALOG] as const
+export const ENCOUNTER_CATALOG = 6
+export const ENCOUNTER_CATALOGS = [LEGACY_ENCOUNTER_CATALOG, 2, 3, 4, 5, ENCOUNTER_CATALOG] as const
 
 export interface EncounterCatalog {
     readonly normal: readonly MonsterDefinition[]
@@ -72,7 +76,8 @@ export class MonsterRegistry {
 
     /**
      * `normal` monsters belong to the original Tower catalog; `tower` adds a dungeon species to the
-     * Tower: `common` joins every draw (and may be promoted on boss floors), `boss` only boss floors.
+     * Tower, in the arena of its theme: `common` joins every draw (and may be promoted on boss
+     * floors), `boss` only boss floors.
      */
     static register(name: string, cls: Ctor, normal = true, tower?: TowerRole) {
         CreatureVisualRegistry.registerRig(name, "monster")
@@ -86,12 +91,12 @@ export class MonsterRegistry {
         return [...this.definitionRegistry.values()]
     }
 
-    /** Candidates of ordinary Tower floors, in registration order. */
+    /** Candidates of ordinary Tower floors across every arena, in registration order. */
     static encounterDefinitions(): MonsterDefinition[] {
         return this.definitions().filter((definition) => definition.towerRole === "common")
     }
 
-    /** Candidates of Tower boss floors: every common plus the boss-only species. */
+    /** Candidates of Tower boss floors across every arena: every common plus the boss-only species. */
     static bossDefinitions(): MonsterDefinition[] {
         return this.definitions().filter((definition) => definition.towerRole !== undefined)
     }
@@ -101,20 +106,24 @@ export class MonsterRegistry {
         return this.bossDefinitions()
     }
 
-    /** Candidates of a catalog version; an unknown version falls back to the current one. */
-    static encounterCatalog(version: number = ENCOUNTER_CATALOG): EncounterCatalog {
+    /**
+     * Candidates of an arena in a catalog version; an unknown version falls back to the current one.
+     * Versions before 6 ignore the theme. A dungeon species without a theme is never drawn.
+     */
+    static encounterCatalog(theme: ArenaThemeId, version: number = ENCOUNTER_CATALOG): EncounterCatalog {
         if (version === LEGACY_ENCOUNTER_CATALOG) {
             const legacy = this.normalDefinitions()
             return { normal: legacy, boss: legacy }
         }
-        if (version === 2 || version === 3 || version === 4) {
+        if (version === 2 || version === 3 || version === 4 || version === 5) {
             const previous = (d: MonsterDefinition) =>
-                !['kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].includes(d.name) &&
-                (version === 4 || !["celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer"].includes(d.name)) &&
+                (version === 5 || !['kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].includes(d.name)) &&
+                (version >= 4 || !["celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer"].includes(d.name)) &&
                 (version >= 3 || !["infernal_brute", "wraith", "archdemon", "lich"].includes(d.name))
             return { normal: this.encounterDefinitions().filter(previous), boss: this.bossDefinitions().filter(previous) }
         }
-        return { normal: this.encounterDefinitions(), boss: this.bossDefinitions() }
+        const local = (d: MonsterDefinition) => d.normal || exclusiveTheme(d.name) === theme
+        return { normal: this.encounterDefinitions().filter(local), boss: this.bossDefinitions().filter(local) }
     }
 
     /** The original Tower monsters (catalog 1 and the scripted arena demo). */

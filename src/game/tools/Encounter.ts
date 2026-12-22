@@ -6,6 +6,7 @@ import { ENCOUNTER_CATALOG, MonsterRegistry } from "../creature/monsters/Monster
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { saveItem } from "../systems/Items/SavedItem"
 import type { SavedEncounter } from "../systems/Run/RunEncounter"
+import type { ArenaThemeId } from "../systems/Arena/ArenaThemeRegistry"
 import { invalidateCR } from "./ChallengeRating"
 import { isBossFloor, planEncounter, type EncounterPlan, type PlannedMonster } from "./EncounterPlan"
 
@@ -28,9 +29,9 @@ export function encounterRng(floor: number, seedBase = 1337): RNG {
     return new RNG((floor * 1103515245 + seedBase) >>> 0)
 }
 
-/** Plans the floor's encounter from monster definitions only (nothing is built). */
-export function planFloorEncounter(floor: number, seedBase = 1337, limit?: number, catalog = ENCOUNTER_CATALOG): EncounterPlan {
-    return planEncounter(floor, encounterRng(floor, seedBase), MonsterRegistry.encounterCatalog(catalog), limit)
+/** Plans the floor's encounter in an arena theme from monster definitions only (nothing is built). */
+export function planFloorEncounter(floor: number, theme: ArenaThemeId, seedBase = 1337, limit?: number, catalog = ENCOUNTER_CATALOG): EncounterPlan {
+    return planEncounter(floor, encounterRng(floor, seedBase), MonsterRegistry.encounterCatalog(theme, catalog), limit)
 }
 
 /** Builds one planned monster, replaying the same scaling steps the plan decided. */
@@ -51,7 +52,8 @@ function instantiatePlannedMonster(scene: Game, planned: PlannedMonster): Monste
 
 /**
  * The encounter is decided first from lightweight definitions; only the monsters that will
- * actually fight are built, and the same RNG then rolls their items.
+ * actually fight are built, and the same RNG then rolls their items. The candidates follow the
+ * theme of the arena on screen; a saved record and the demo never read it.
  */
 export function generateEncounter(scene: Game, floor: number, seedBase = 1337, limit?: number, demo = false, options: EncounterOptions = {}): Encounter {
     const { saved } = options
@@ -60,7 +62,7 @@ export function generateEncounter(scene: Game, floor: number, seedBase = 1337, l
     const rng = encounterRng(floor, seedBase)
     const selected = scene.arena?.definition.capacity.enemies
     const capacity = limit ?? (Number.isSafeInteger(selected) ? selected : undefined)
-    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.encounterCatalog(catalog), demo ? 10 : capacity, !demo)
+    const plan = planEncounter(floor, rng, demo ? MonsterRegistry.normalDefinitions() : MonsterRegistry.encounterCatalog(scene.appearance.theme, catalog), demo ? 10 : capacity, !demo)
     const monsters = plan.monsters.map((planned) => instantiatePlannedMonster(scene, planned))
 
     for (const monster of monsters) {

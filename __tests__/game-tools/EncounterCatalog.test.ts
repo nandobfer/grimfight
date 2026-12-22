@@ -20,6 +20,7 @@ import { RNG } from "../../src/game/tools/RNG"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { createCreatureScene } from "../support/creatureWorld"
 import type { Monster } from "../../src/game/creature/monsters/Monster"
+import { dungeons, exclusiveTheme, type DungeonTheme } from "../../src/game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import type { EncounterReplay } from "../../src/game/systems/Arena/ArenaDebugSession"
 
 void Game
@@ -29,6 +30,9 @@ const added = ['kobold_raider','drake','kobold_bomber', "celestial_sentinel", "s
 const addedBosses = ['elder_dragon', "seraph", "devourer"]
 const commons = ["ice_elemental", "forest_wolf", "forest_spider", "infernal_brute", "wraith", ...added]
 const bosses = ["skeleton_king", "glacial_guardian", "ancient_ent", "archdemon", "lich", ...addedBosses]
+const themes = Object.keys(dungeons) as DungeonTheme[]
+const theme = "forgotten-forest"
+const arenaDebug = (theme: DungeonTheme) => ({ appearance: { theme, seed: 1 } })
 const names = (definitions: readonly { name: string }[]) => definitions.map((d) => d.name)
 
 describe("Tower encounter catalogs", () => {
@@ -48,10 +52,10 @@ describe("Tower encounter catalogs", () => {
     })
 
     it("replays catalog 2 without the four new species", () => {
-        const previous = MonsterRegistry.encounterCatalog(2)
-        const fourth = MonsterRegistry.encounterCatalog(4)
+        const previous = MonsterRegistry.encounterCatalog(theme, 2)
+        const fourth = MonsterRegistry.encounterCatalog(theme, 4)
         expect(names(fourth.boss)).toEqual(names(MonsterRegistry.bossDefinitions()).filter(n=>!['kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].includes(n)))
-        const third = MonsterRegistry.encounterCatalog(3)
+        const third = MonsterRegistry.encounterCatalog(theme, 3)
         expect(names(third.normal)).toEqual(names(MonsterRegistry.encounterDefinitions()).filter(n => !added.includes(n)))
         expect(names(third.boss)).toEqual(names(MonsterRegistry.bossDefinitions()).filter(n => ![...added,...addedBosses].includes(n)))
         expect(names(previous.normal)).toEqual(names(third.normal).filter(n => n !== 'infernal_brute' && n !== 'wraith'))
@@ -59,17 +63,14 @@ describe("Tower encounter catalogs", () => {
     })
 
     it("keeps the legacy catalog identical to the original Tower monsters", () => {
-        const legacy = MonsterRegistry.encounterCatalog(LEGACY_ENCOUNTER_CATALOG)
+        const legacy = MonsterRegistry.encounterCatalog(theme, LEGACY_ENCOUNTER_CATALOG)
         expect(legacy.normal).toEqual(MonsterRegistry.normalDefinitions())
         expect(legacy.boss).toEqual(MonsterRegistry.normalDefinitions())
-        const current = MonsterRegistry.encounterCatalog()
-        expect(current.normal).toEqual(MonsterRegistry.encounterDefinitions())
-        expect(current.boss).toEqual(MonsterRegistry.bossDefinitions())
     })
 
     it("draws the legacy plan exactly as the old single list did", () => {
         for (let floor = 1; floor <= ENCOUNTER_BOSS_FLOOR_INTERVAL * 3; floor++) {
-            const viaCatalog = planFloorEncounter(floor, 1337, 9, LEGACY_ENCOUNTER_CATALOG)
+            const viaCatalog = planFloorEncounter(floor, theme, 1337, 9, LEGACY_ENCOUNTER_CATALOG)
             const viaList = planEncounter(floor, new RNG((floor * 1103515245 + 1337) >>> 0), MonsterRegistry.normalDefinitions(), 9)
             expect(viaCatalog).toEqual(viaList)
         }
@@ -77,10 +78,10 @@ describe("Tower encounter catalogs", () => {
 
     it("draws each new species in deterministic runs, never a dungeon boss on ordinary floors", () => {
         const seen = new Set<string>()
-        for (let floor = 1; floor <= 400; floor++) {
+        for (const theme of themes) for (let floor = 1; floor <= 400; floor++) {
             for (const seed of [1337, 7]) {
-                const plan = planFloorEncounter(floor, seed, 9)
-                expect(planFloorEncounter(floor, seed, 9)).toEqual(plan)
+                const plan = planFloorEncounter(floor, theme, seed, 9)
+                expect(planFloorEncounter(floor, theme, seed, 9)).toEqual(plan)
                 for (const monster of plan.monsters) {
                     seen.add(monster.name)
                     if (!isBossFloor(floor)) expect(bosses).not.toContain(monster.name)
@@ -91,34 +92,36 @@ describe("Tower encounter catalogs", () => {
         for (const name of [...commons, ...bosses]) expect(seen).toContain(name)
     })
 
-    it.each([7, 9, 12])("respects the arena cap of %i with the expanded catalog", (limit) => {
-        for (let floor = 1; floor <= 120; floor++) expect(planFloorEncounter(floor, 1337, limit).monsters.length).toBeLessThanOrEqual(limit)
+    it.each([7, 9, 12])("respects the arena cap of %i in every theme", (limit) => {
+        for (const theme of themes) for (let floor = 1; floor <= 120; floor++) expect(planFloorEncounter(floor, theme, 1337, limit).monsters.length).toBeLessThanOrEqual(limit)
     })
 
     it("plans without building any combatant", () => {
         const create = vi.spyOn(MonsterRegistry, "create")
-        for (let floor = 1; floor <= 40; floor++) planFloorEncounter(floor, 1337, 9)
+        for (let floor = 1; floor <= 40; floor++) planFloorEncounter(floor, theme, 1337, 9)
         expect(create).not.toHaveBeenCalled()
     })
 
-    it("builds every new species with the planned CR and scale", () => {
-        const { scene } = createCreatureScene()
+    it("builds the species of every theme with the planned CR and scale", () => {
         const found = new Set<string>()
-        for (let floor = 1; floor <= 200 && found.size < 6; floor++) {
-            const plan = planFloorEncounter(floor, 1337, 9)
-            if (!plan.monsters.some((m) => [...commons, ...bosses].includes(m.name))) continue
-            const { monsters } = generateEncounter(scene, floor, 1337, 9)
-            monsters.forEach((monster, index) => {
-                const planned = plan.monsters[index]
-                expect(monster.name).toBe(planned.name)
-                if (![...commons, ...bosses].includes(monster.name)) return
-                found.add(monster.name)
-                expect(monster.baseScale).toBeCloseTo(planned.baseScale, 9)
-                expect(monster.boss).toBe(plan.isBoss)
-            })
-            for (const monster of monsters) monster.destroy()
+        for (const theme of themes) {
+            const { scene } = createCreatureScene({ arenaDebug: arenaDebug(theme) })
+            const pending = new Set([...commons, ...bosses].filter((name) => exclusiveTheme(name) === theme))
+            for (let floor = 1; floor <= 400 && pending.size; floor++) {
+                const plan = planFloorEncounter(floor, theme, 1337, 9)
+                if (!plan.monsters.some((m) => pending.has(m.name))) continue
+                const { monsters } = generateEncounter(scene, floor, 1337, 9)
+                expect(names(monsters)).toEqual(names(plan.monsters))
+                monsters.forEach((monster, index) => {
+                    if (!pending.delete(monster.name)) return
+                    found.add(monster.name)
+                    expect(monster.baseScale).toBeCloseTo(plan.monsters[index].baseScale, 9)
+                    expect(monster.boss).toBe(plan.isBoss)
+                })
+                for (const monster of monsters) monster.destroy()
+            }
         }
-        expect(found.size).toBe(6)
+        expect([...found].sort()).toEqual([...commons, ...bosses].sort())
     })
 
     it("caps the growth of the dungeon bosses the same way in plan and instance", () => {
@@ -136,7 +139,7 @@ describe("Tower encounter catalogs", () => {
 
     it("load, open the arena preview and return: the restored encounter keeps its monsters and items", () => {
         const floor = ENCOUNTER_BOSS_FLOOR_INTERVAL
-        const { scene: source } = createCreatureScene()
+        const { scene: source } = createCreatureScene({ arenaDebug: arenaDebug(theme) })
         const saved = generateEncounter(source, floor, 1337, 9).record
         expect(saved.monsters.some((m) => m.items.length > 0)).toBe(true)
 
@@ -144,6 +147,7 @@ describe("Tower encounter catalogs", () => {
         let batch: Monster[] = []
         const { scene } = createCreatureScene({
             floor,
+            arenaDebug: arenaDebug(theme),
             runArena: { definition: { capacity: { enemies: 9 } } },
             enemyTeam: { add: (m: Monster) => batch.push(m), augments: [] },
             resetFloor() {},
@@ -182,11 +186,12 @@ describe("Tower encounter catalogs", () => {
 
     it("advance a floor in the preview, return, save and reload: the run keeps the original encounter", () => {
         const floor = ENCOUNTER_BOSS_FLOOR_INTERVAL
-        const { scene: source } = createCreatureScene()
+        const { scene: source } = createCreatureScene({ arenaDebug: arenaDebug(theme) })
         const saved = generateEncounter(source, floor, 1337, 9).record
         let batch: Monster[] = []
         const { scene } = createCreatureScene({
             floor,
+            arenaDebug: arenaDebug(theme),
             runArena: { definition: { capacity: { enemies: 9 } } },
             enemyTeam: { add: (m: Monster) => batch.push(m), augments: [] },
             resetFloor() {},
@@ -235,9 +240,9 @@ describe("Tower encounter catalogs", () => {
     })
 
     it("records the encounter it built and rebuilds it without any draw", () => {
-        const { scene } = createCreatureScene()
+        const { scene } = createCreatureScene({ arenaDebug: arenaDebug(theme) })
         let floor = 1
-        while (!planFloorEncounter(floor, 1337, 9).monsters.some((m) => commons.includes(m.name))) floor++
+        while (!planFloorEncounter(floor, theme, 1337, 9).monsters.some((m) => commons.includes(m.name))) floor++
         const built = generateEncounter(scene, floor, 1337, 9)
         expect(built.record).toMatchObject({ catalog: ENCOUNTER_CATALOG, floor, seed: 1337, limit: 9 })
         expect(built.record.monsters.map((m) => m.name)).toEqual(built.monsters.map((m) => m.name))

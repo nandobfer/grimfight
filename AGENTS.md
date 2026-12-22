@@ -35,7 +35,7 @@ Antes de implementar, leia nesta ordem:
 - Não mova regra complexa de combate, progressão, itemização ou balanceamento para componentes React.
 - Preserve a separação entre engine/regra de jogo em `src/game` e overlay/interface em `src/ui`.
 - Ao criar personagem, monstro, item, augment, trait, aura, projétil, status effect ou FX reutilizável, registre ou conecte a entidade no registry/sistema correspondente.
-- Regra do dono (21/12/2026): todo monstro ou chefe novo criado para a Aventura entra também na Torre Infinita, na mesma entrega. Ele usa a mesma habilidade nos dois modos e uma única implementação. Siga a lista de conferência de `aicontext/game-monsters.md`, "Monstro ou chefe novo da Aventura".
+- Regra do dono (21/12/2026): todo monstro ou chefe novo criado para a Aventura entra também na Torre Infinita, na mesma entrega e somente na arena do seu tema, declarado em `dungeons` (`src/game/systems/Adventure/Dungeon/DungeonThemeRegistry.ts`). Ele usa a mesma habilidade nos dois modos e uma única implementação. Siga a lista de conferência de `aicontext/game-monsters.md`, "Monstro ou chefe novo da Aventura".
 - Preserve o ciclo `idle`/`fighting`: drag-and-drop, compra, venda, bench, tavern e preparação não devem acontecer durante combate salvo quando a regra explicitamente permitir.
 - Mantenha a persistência local consistente. Ao alterar dados salvos em `localStorage`, considere compatibilidade com saves existentes ou explique por que a migração não é necessária.
 - Use exclusivamente `pnpm` para dependências, scripts e execução. Não use `npm` ou `yarn`.

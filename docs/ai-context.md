@@ -229,7 +229,7 @@ O jogo usa mistura de comportamentos deterministas e nao deterministas.
 
 - `seed = (floor * 1103515245 + seedBase) >>> 0`
 
-Isso torna a geracao do encontro daquele floor reprodutivel para o mesmo `floor` e `seedBase`, desde que o catalogo/base CR de monstros nao mude.
+Isso torna a geracao do encontro daquele floor reprodutivel para o mesmo `floor`, `seedBase` e tema de arena, desde que o catalogo/base CR de monstros nao mude.
 
 Arquivo:
 
@@ -265,7 +265,7 @@ Cada `Monster` possui `challengeRating`. O encontro tenta atingir um CR alvo pro
 - calcula `targetCR = max(1, floor)`;
 - define quantidade de inimigos entre `1` e `6`, respeitando CR minimo do catalogo;
 - divide o CR alvo em shares;
-- escolhe monstros do `MonsterRegistry` com pesos baseados na proximidade do share;
+- escolhe entre os monstros originais e os exclusivos do tema da arena (`MonsterRegistry.encounterCatalog`), com pesos baseados na proximidade do share;
 - escala monstros para cima quando necessario usando `scaleToCR()`;
 - equipa itens em monstros conforme CR.
 
@@ -273,7 +273,7 @@ Cada `Monster` possui `challengeRating`. O encontro tenta atingir um CR alvo pro
 
 Se `floor % 10 === 0`:
 
-- escolhe um unico monstro;
+- escolhe um unico monstro, incluindo o chefe exclusivo do tema da arena;
 - chama `makeBoss(targetCR)`;
 - aumenta stats, tamanho e mana;
 - adiciona aura visual;
@@ -1144,7 +1144,7 @@ Passos:
 1. Criar classe em `src/game/creature/monsters`.
 2. Herdar de `Monster`.
 3. Definir stats base, `preferredPosition` e comportamento de habilidade.
-4. Registrar no `MonsterRegistry`.
+4. Registrar no `MonsterRegistry`. Se for da Aventura, declarar o tema em `dungeons` e seguir a lista "Monstro ou chefe novo da Aventura" de `aicontext/game-monsters.md`.
 5. Validar CR calculado e scaling.
 6. Garantir spritesheet e assets.
 
