@@ -6,7 +6,7 @@ Guia normativo para qualquer IA que trabalhe neste repositório.
 
 Grim Fight é um jogo client-side estilo Teamfight Tactics: um auto battler roguelite com floors infinitos player versus enemy, montagem de esquadrão por drag-and-drop, itens combináveis, augments, traits, combates automáticos e persistência local.
 
-Não há API, backend, banco remoto ou autenticação neste projeto. Toda regra de jogo roda no cliente. A persistência atual usa `localStorage`.
+Não há API, backend, banco remoto ou autenticação neste projeto. Toda regra de jogo roda no cliente. A persistência atual usa `localStorage` no navegador e arquivos no aplicativo desktop, sempre por `gameStorage()`.
 
 ## 2. Ordem obrigatória de leitura
 
@@ -58,6 +58,8 @@ Antes de implementar, leia nesta ordem:
 - `src/game/ui/`: UI Phaser acoplada a objetos de jogo, como barras, badges e damage numbers.
 - `src/ui/`: overlay React/MUI, drawers, modais, HUD, menus e tooltips.
 - `src/game/tools/EventBus.ts`: ponte entre Phaser e React. Toda subscription deve ter cleanup.
+- `src/platform/`: contrato com o aplicativo desktop e `gameStorage()`, única porta para dados salvos.
+- `desktop/`: casca Electron, com lockfile próprio (ver `aicontext/desktop-app.md`).
 - `public/assets/`: sprites, spritesheets, imagens e demais assets.
 
 ## 5. Orientação a objetos obrigatória
@@ -119,7 +121,7 @@ Antes de implementar, leia nesta ordem:
 
 ## 9. Persistência local
 
-- Persistência atual usa `localStorage` para progresso, personagens, bench, store e recordes.
+- Persistência atual usa `gameStorage()` (`src/platform/gameStorage.ts`; `localStorage` no navegador, arquivos no desktop) para progresso, personagens, bench, store e recordes.
 - Centralize alterações de progresso nos métodos existentes da cena e dos sistemas relacionados.
 - Não introduza storage remoto, backend ou autenticação.
 - Se alterar formato de DTO salvo, considere saves antigos. Quando compatibilidade não for necessária, explique a decisão.

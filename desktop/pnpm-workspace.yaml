@@ -1,0 +1,5 @@
+# Own workspace: installing the website never downloads Electron.
+# `pnpm dev` and the packager fetch the Electron binary on first use, checked against its checksums.
+allowBuilds:
+  electron: false
+  esbuild: true

@@ -1,4 +1,5 @@
 import type { GameRecord } from "../GameRecord"
+import { gameStorage } from "../../../platform/gameStorage"
 import {
     areRunStorageWritesSuspended,
     GAME_RECORDS_KEY,
@@ -60,7 +61,7 @@ export class RunPersistence {
     /** Whether the last commit reached storage (written or journaled for recovery). */
     private lastCommitWritten = true
 
-    constructor(private readonly storage: () => StorageLike = () => localStorage) {}
+    constructor(private readonly storage: () => StorageLike = gameStorage) {}
 
     get isHydrating(): boolean {
         return this.hydrating

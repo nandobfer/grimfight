@@ -1,5 +1,7 @@
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Stack, TextField, Typography } from "@mui/material"
 import { ExpandMore } from "@mui/icons-material"
+import { versionRuntimeAsset } from "../../../game/creature/visual/runtimeAssetUrl"
+import { previewPath } from "../../../game/systems/Arena/ArenaCanvas"
 import { dungeonChoices } from "../../../game/systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { presets, type Config } from "../../../game/systems/Adventure/Dungeon/DungeonGenerator"
 import type { ConfigView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
@@ -26,7 +28,7 @@ export function ExpeditionPanel({
             <Stack component="section" aria-label="Expedição" sx={{ gap: 0.75 }}>
                 <SectionTitle>Expedição</SectionTitle>
                 <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
-                    <img width={88} height={56} alt="" style={{ objectFit: "cover", borderRadius: 6 }} src={`/assets/arenas/previews/${config.theme}/classic.webp`} />
+                    <img width={88} height={56} alt="" style={{ objectFit: "cover", borderRadius: 6 }} src={versionRuntimeAsset(`/assets/${previewPath(config.theme, "classic")}`)} />
                     <Stack>
                         <Typography sx={{ fontWeight: 700 }}>{config.dungeon}</Typography>
                         <Typography variant="body2" sx={{ color: "#d8c3b4" }}>
@@ -52,7 +54,7 @@ export function ExpeditionPanel({
                     id,
                     label: (
                         <Stack sx={{ alignItems: "center", gap: 0.25, py: 0.5, pointerEvents: "none" }}>
-                            <img src={`/assets/arenas/previews/${id}/classic.webp`} width={76} height={48} style={{ objectFit: "cover", borderRadius: 4 }} alt="" />
+                            <img src={versionRuntimeAsset(`/assets/${previewPath(id, "classic")}`)} width={76} height={48} style={{ objectFit: "cover", borderRadius: 4 }} alt="" />
                             {label}
                         </Stack>
                     ),

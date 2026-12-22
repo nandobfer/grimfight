@@ -20,7 +20,7 @@ Este documento existe para servir como contexto operacional para IA e para desen
 - Build web: `Vite`.
 - Graficos/estado visual de combate: no lado Phaser.
 - Menus, drawers, modais, counters e tooltip: no lado React.
-- Persistencia: `localStorage`.
+- Persistencia: `gameStorage()` (`localStorage` no navegador, arquivos no aplicativo desktop).
 
 Arquivo de referencia:
 

@@ -10,6 +10,7 @@ import { EffectVisualRegistry } from "../src/game/fx/visual/EffectVisualRegistry
 import { CREATURE_RIG_CATALOG } from "../src/game/creature/visual/CreatureRigCatalog.ts"
 import { arenas } from "../src/game/systems/Arena/ArenaPresets.ts"
 import { themes } from "../src/game/systems/Arena/ArenaThemeRegistry.ts"
+import { REQUIRED_SHELL } from "../src/platform/desktop.ts"
 import { previewPath } from "../src/game/systems/Arena/ArenaCanvas.ts"
 
 const types = {
@@ -43,7 +44,6 @@ export function runtimePaths(version) {
     for (const key of catalog().keys()) paths.add("assets/" + itemPath(key))
     paths.add("assets/" + itemPath(AdventureHealthPotion.key))
     for (const path of [coin.path, skullPath, heartPath]) add(path)
-    paths.add("assets/arenas/previews/dark-dungeon/classic.webp")
     return paths
 }
 
@@ -69,7 +69,7 @@ export function pwaInventory(version) {
                 groups[group] = (groups[group] ?? 0) + bytes.length
                 return { url: "/" + path, file, group, type, size: bytes.length, hash: createHash("sha256").update(bytes).digest("hex") }
             })
-            const data = JSON.stringify({ version, groups, files })
+            const data = JSON.stringify({ version, shell: REQUIRED_SHELL, groups, files })
             writeFileSync(join(dir, "offline.json"), data)
             // Bind the exact inventory to this worker even across a concurrent deploy.
             const source = readFileSync("src/pwa/worker.js", "utf8")

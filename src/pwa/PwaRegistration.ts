@@ -1,3 +1,5 @@
+import { desktop } from "../platform/desktop"
+
 type Prompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
 type Status = "checking" | "loading" | "complete" | "ready" | "failed" | "quota" | "waiting"
 type Message = { kind: "grim-offline"; state: Status; done: number; total: number; version: string }
@@ -34,7 +36,7 @@ export function pauseDownload() {
     worker?.postMessage("pause")
 }
 export function startPwa() {
-    if (!import.meta.env.PROD || !window.isSecureContext || location.pathname.startsWith("/preview")) return
+    if (desktop() || !import.meta.env.PROD || !window.isSecureContext || location.pathname.startsWith("/preview")) return
     const abort = new AbortController(),
         { signal } = abort
     const mode = matchMedia("(display-mode: standalone), (display-mode: fullscreen)")

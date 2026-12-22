@@ -1,3 +1,4 @@
+import { gameStorage } from '../../../../platform/gameStorage'
 import { capacity, humanLimit } from '../Party/PartyLimits'
 import { pilots, type Pilot } from "../AdventureTypes"
 import { valid, type Config } from "../Dungeon/DungeonGenerator"
@@ -119,7 +120,7 @@ export class AdventurePersistence {
     readonly key = "grimfight:adventure:expedition" + (previewMode() ? ":preview:" + previewMode() : "")
     constructor(
         private catalog: Catalog,
-        private store: Pick<Storage, "getItem" | "setItem" | "removeItem"> = localStorage,
+        private store: Pick<Storage, "getItem" | "setItem" | "removeItem"> = gameStorage(),
     ) {}
     read(): Save | undefined {
         const raw = this.store.getItem(this.key)

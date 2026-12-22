@@ -5,6 +5,7 @@
  */
 
 import type { StorageLike } from "../../tools/RunStorage"
+import { gameStorage } from "../../../platform/gameStorage"
 
 export const GRAPHICS_PRESETS = ["low", "normal", "high"] as const
 
@@ -115,7 +116,7 @@ export function scaleParticleQuantity(base: number, profile: GraphicsProfile): n
     return Math.max(1, Math.round(base * profile.particles.quantityScale))
 }
 
-export function loadGraphicsPreset(storage: Pick<StorageLike, "getItem"> | undefined = safeLocalStorage()): GraphicsPreset {
+export function loadGraphicsPreset(storage: Pick<StorageLike, "getItem"> | undefined = safeStorage()): GraphicsPreset {
     try {
         const value = storage?.getItem(GRAPHICS_PRESET_STORAGE_KEY)
         return isGraphicsPreset(value) ? value : DEFAULT_GRAPHICS_PRESET
@@ -124,7 +125,7 @@ export function loadGraphicsPreset(storage: Pick<StorageLike, "getItem"> | undef
     }
 }
 
-export function saveGraphicsPreset(preset: GraphicsPreset, storage: Pick<StorageLike, "setItem"> | undefined = safeLocalStorage()): boolean {
+export function saveGraphicsPreset(preset: GraphicsPreset, storage: Pick<StorageLike, "setItem"> | undefined = safeStorage()): boolean {
     if (!isGraphicsPreset(preset)) return false
     try {
         storage?.setItem(GRAPHICS_PRESET_STORAGE_KEY, preset)
@@ -134,9 +135,9 @@ export function saveGraphicsPreset(preset: GraphicsPreset, storage: Pick<Storage
     }
 }
 
-function safeLocalStorage(): StorageLike | undefined {
+function safeStorage(): StorageLike | undefined {
     try {
-        return typeof localStorage === "undefined" ? undefined : localStorage
+        return gameStorage()
     } catch {
         return undefined
     }

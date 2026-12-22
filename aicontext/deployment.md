@@ -7,6 +7,9 @@ A imagem inclui o módulo HTTP njs do próprio nginx sem privilégios. A exceç�
 - `.github/workflows/ci-cd.yml`: testes Vitest em PRs e main; build da imagem Docker
   somente no runner do GitHub, em paralelo com os testes; deploy automático somente em
   main e só depois de `Test` e `Build image` verdes.
+- `.github/workflows/desktop.yml`: gera e testa os pacotes do [aplicativo desktop](desktop-app.md)
+  como artefatos, sem publicar e sem bloquear o deploy. Publicar o site na main também
+  entrega o conteúdo novo aos aplicativos instalados, pelo `offline.json`.
 - Actions fixadas por SHA, permissões mínimas, credenciais apenas no Environment
   `production`, SSH com host keys fixadas. A proteção de main é configurada no GitHub,
   não pelo YAML; o check obrigatório é o job `Test` do workflow `CI/CD`.

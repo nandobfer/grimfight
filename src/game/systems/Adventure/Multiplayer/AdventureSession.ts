@@ -6,6 +6,7 @@ import { AdventureRoster, heroFallen, type Save } from "../Expedition/AdventureP
 import { pilots } from "../AdventureTypes"
 import { floorBossPlan } from "../Expedition/AdventureBossPlan"
 import { capacity } from '../Party/PartyLimits'
+import { gameStorage } from '../../../../platform/gameStorage'
 
 // Host decisions shown as game dialogs. Each answer names the request it answers (ticket) and revalidates the lobby, since it may change while the dialog is open.
 export type SessionDecision =
@@ -254,7 +255,7 @@ export class AdventureSession {
                 /^[A-F0-9]{32}$/.test(data[2])
             ) {
                 try {
-                    localStorage.setItem(`grimfight:return:${data[2]}:${data[0]}`, data[1])
+                    gameStorage().setItem(`grimfight:return:${data[2]}:${data[0]}`, data[1])
                 } catch {
                     this.status = "Retorno exigirá autorização do anfitrião."
                 }
@@ -339,7 +340,7 @@ export class AdventureSession {
         } else {
             let token: string | null = null
             try {
-                if (this.lobby.expedition) token = localStorage.getItem(`grimfight:return:${this.lobby.expedition}:${hero}`)
+                if (this.lobby.expedition) token = gameStorage().getItem(`grimfight:return:${this.lobby.expedition}:${hero}`)
             } catch {
                 /* manual recovery */
             }

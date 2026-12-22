@@ -22,6 +22,10 @@ Each [arena](docs/arenas.md) has its own merchant, tavern and inventory chest. T
 
 Choose **Instalar jogo** on HTTPS, or use Safari’s Share → Add to Home Screen. Open the installed app online and wait for **Disponível offline** before disconnecting. Tower and solo Adventure work offline. On touch screens, move with the left stick, aim with the right and tap the contextual door action. [Installation, storage and updates](docs/pwa.md).
 
+## Desktop app
+
+A Windows and Linux build plays offline from the first launch, keeps saves in files and updates its content by itself. **F11** toggles full screen and **Ctrl+Q** quits. [Packaging, save folders and updates](docs/desktop.md).
+
 ## Adventure (desktop)
 
 Press **E** or click a nearby chest, item or merchant. **I** opens your backpack: inspect stats, drag components together, equip gear or drop an item for a friend. Everyone receives the same gold, while drops and shop stock are shared. **Esc** closes the panel first. You can still take damage while browsing. [Expedition recordings](docs/evidence/gri-180/README.md).
@@ -105,7 +109,7 @@ In-game tooltips show possible recipes and highlight what’s craftable with you
 
 * Engine: Phaser (Arcade Physics, Lights, Graphics)
 * UI: React + MUI, event-bridged with a lightweight EventBus
-* Persistence: localStorage (progress, characters, run records)
+* Persistence: localStorage in the browser, files in the desktop app (progress, characters, run records)
 
 ## CI/CD
 

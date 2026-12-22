@@ -4,6 +4,7 @@ import { AdventureScene } from './scenes/AdventureScene'
 import { Game as MainGame } from "./scenes/Game"
 import { AUTO, CANVAS, Game } from "phaser"
 import { Preloader } from "./scenes/Preloader"
+import { desktop } from "../platform/desktop"
 import { DEFAULT_PHYSICS_HZ, gameFpsConfig } from "./systems/Performance/FramePacing"
 
 type ArcadeDebugBody = {
@@ -61,6 +62,8 @@ function installSafeArcadeDebugAccessors() {
 installSafeArcadeDebugAccessors()
 
 function isMobileDevice() {
+    // A touchscreen as main pointer (Steam Deck) does not make the desktop app a phone.
+    if (desktop()) return false
     // Multiple signals: UA + pointer type + touch points
     const ua = navigator.userAgent || ""
     const uaMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile/i.test(ua)

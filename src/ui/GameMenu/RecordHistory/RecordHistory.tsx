@@ -3,6 +3,7 @@ import { Box, Button, Dialog, DialogContent, DialogTitle, IconButton, Paper, Tab
 import type { ButtonProps } from "@mui/material/Button"
 import { Close } from "@mui/icons-material"
 import type { Game } from "../../../game/scenes/Game"
+import { gameStorage } from "../../../platform/gameStorage"
 import { GameRecordStatistics } from "../../../game/systems/GameRecordStatistics"
 import { GameRecordTraits } from "../../../game/systems/GameRecordTraits"
 import { RecordItem } from "./RecordItem"
@@ -17,7 +18,7 @@ interface RecordHistoryProps {
 
 const getSavedGameRecords = (): unknown => {
     try {
-        return JSON.parse(localStorage.getItem("gamerecords") ?? "[]") as unknown
+        return JSON.parse(gameStorage().getItem("gamerecords") ?? "[]") as unknown
     } catch {
         return []
     }

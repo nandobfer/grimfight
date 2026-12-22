@@ -1,5 +1,7 @@
 import { Box, Button, Stack, Typography } from "@mui/material"
 import { characterPortraitPath } from "../../../game/creature/visual/CreatureRigCatalog"
+import { versionRuntimeAsset } from "../../../game/creature/visual/runtimeAssetUrl"
+import { previewPath } from "../../../game/systems/Arena/ArenaCanvas"
 import type { CheckpointView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
 
 export function CheckpointCard({ checkpoint, onSolo, onGather }: { checkpoint: CheckpointView; onSolo: () => void; onGather: () => void }) {
@@ -18,7 +20,7 @@ export function CheckpointCard({ checkpoint, onSolo, onGather }: { checkpoint: C
             sx={{ gap: 0.75, p: 1, borderRadius: 1.5, border: "1px solid #f8be5566", bgcolor: "#2a1a1299" }}
         >
             <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
-                <img width={72} height={48} alt="" style={{ objectFit: "cover", borderRadius: 6 }} src={`/assets/arenas/previews/${c.theme}/classic.webp`} />
+                <img width={72} height={48} alt="" style={{ objectFit: "cover", borderRadius: 6 }} src={versionRuntimeAsset(`/assets/${previewPath(c.theme, "classic")}`)} />
                 <Stack sx={{ minWidth: 0 }}>
                     <Typography component="h3" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
                         Continuar expedição
