@@ -74,20 +74,20 @@ describe("publicação de rede do container", () => {
         expect(composeBase()).toMatch(/^\s+network_mode:\s*bridge\s*$/m)
         expect(composeBase()).not.toMatch(/^networks:/m)
         expect(composeBase()).not.toMatch(/network_mode:\s*host/)
-        expect(composeDeploy()).not.toMatch(/network_mode|networks:/)
     })
 
     it("não fixa o nome do container no compose base, permitindo prévia em projeto isolado", () => {
         expect(composeBase()).not.toMatch(/^\s*container_name:/m)
     })
 
-    it("usa a rede bridge padrão em vez de criar uma rede por projeto de prévia", () => {
-        const compose = composeBase()
-
-        expect(compose).toMatch(/^\s+network_mode:\s*bridge\s*$/m)
-        expect(compose).not.toMatch(/^networks:/m)
-        expect(compose).not.toMatch(/^\s+networks:/m)
-        expect(composeDeploy()).not.toMatch(/network/)
+    it("só produção substitui a bridge pela rede externa do Prometheus", () => {
+        expect(composeBase()).not.toMatch(/^\s+networks:/m)
+        const deploy = composeDeploy()
+        expect(deploy).toMatch(/network_mode: !reset null/)
+        expect(deploy).toMatch(/networks:\s+- prometheus-network/)
+        expect(deploy).toMatch(/^networks:\s+prometheus-network:\s+external: true/m)
+        expect(deploy).toContain("/etc/nginx/production/nginx.conf")
+        expect(composeBase()).not.toContain("/etc/nginx/production/nginx.conf")
     })
 
     it("mantém produção herdando a publicação pública do compose base", () => {
@@ -104,6 +104,17 @@ describe("publicação de rede do container", () => {
 })
 
 describe("servidor web embarcado", () => {
+    it("isola o status e as métricas na porta interna e confere o IP do socket", () => {
+        const metrics = read("nginx/metrics.conf")
+        expect(nginxListenPort(metrics)).toBe(9464)
+        expect(metrics).toMatch(/allow 192\.168\.176\.10;\s+deny all;/)
+        expect(metrics).toMatch(/location = \/_status\s*\{\s*internal;\s*stub_status;/)
+        expect(metrics).toContain("js_content metrics.serve;")
+        expect(metrics + read("nginx/main.conf")).not.toMatch(/^\s*(?:real_ip_header|set_real_ip_from)\b/m)
+        expect(nginx()).toContain("location = /metrics { return 404; }")
+        expect(nginx()).not.toMatch(/9464|stub_status|metrics\.serve/)
+    })
+
     it("embarca o nginx no estágio runner sem exigir serviço extra", () => {
         const dockerfile = read("Dockerfile")
 

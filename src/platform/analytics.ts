@@ -1,0 +1,139 @@
+import type { Game } from "../game/scenes/Game"
+import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureTypes"
+import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
+import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
+import { desktop } from "./desktop"
+
+const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
+const hostname = "grimfight.com.br"
+const origin = `https://${hostname}`
+const paths = { menu: "/", mode: "/modes", arena: "/tower/setup", heroes: "/adventure/setup", tower: "/tower", adventure: "/adventure" }
+type Screen = keyof typeof paths
+type Event = { name: "play_start" | "play_summary"; data: Record<string, string | number> }
+type Payload = { website: string; hostname: string; url: string; title: string } & Partial<Event>
+type Tracker = { track(payload: Payload): Promise<unknown> }
+
+// Use Umami's explicit object form. Its default payload would include the current URL and referrer.
+function loadTracker() {
+    const script = document.createElement("script")
+    script.src = "https://analytics.nandoburgos.dev/script.js"
+    script.async = true
+    script.referrerPolicy = "no-referrer"
+    script.dataset.websiteId = website
+    script.dataset.autoTrack = "false"
+    script.dataset.excludeSearch = "true"
+    script.dataset.excludeHash = "true"
+    script.dataset.doNotTrack = "true"
+    let pending: Payload[] | undefined = []
+    let tracker: Tracker | undefined
+    const send = (payload: Payload) => {
+        if (!navigator.onLine) return
+        if (pending && pending.length < 10) pending.push(payload)
+        if (tracker) {
+            try {
+                void tracker.track(payload).catch(() => {})
+            } catch { /* A blocked tracker must never interrupt gameplay. */ }
+        }
+    }
+    const finish = () => {
+        script.onload = script.onerror = null
+        const queue = pending
+        pending = undefined
+        tracker = (window as Window & { umami?: Tracker }).umami
+        queue?.forEach(send)
+    }
+    script.onload = script.onerror = finish
+    document.head.appendChild(script)
+    return send
+}
+
+class GameAnalytics {
+    private readonly send = loadTracker()
+    private screen?: Screen
+
+    view(screen: Screen) {
+        if (this.screen === screen) return
+        this.screen = screen
+        this.report(screen)
+    }
+
+    private report(screen: Screen, event?: Event) {
+        this.send({ website, hostname, url: origin + paths[screen], title: `Grim Fight · ${screen}`, ...event })
+    }
+
+    /** One play session per mounted game, including scene restarts and dungeon descents. */
+    observe(launch: Launch, bus: LifetimeEmitter) {
+        const lifetime = new Lifetime()
+        const mode = launch.kind === "adventure" ? "adventure" : "tower"
+        const party = launch.kind === "adventure" && launch.session ? "coop" : "solo"
+        const resumed = launch.kind === "continue" || (launch.kind === "adventure" && !!launch.roster?.saved)
+        let scene: Game | undefined
+        let sceneLifetime: Lifetime | undefined
+        lifetime.add(() => sceneLifetime?.dispose())
+        let wins = 0, losses = 0, samples = 0, fps = 0
+        let paused = false, bossWon = false, defeated = false
+
+        const flush = () => {
+            if (samples || wins || losses) {
+                const mean = fps / samples
+                const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
+                this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples } })
+                wins = losses = samples = fps = 0
+            }
+        }
+        const sample = () => {
+            if (!scene || !navigator.onLine || document.hidden || paused || scene.game.isPaused || !scene.sys.isActive() || scene.isDebugSessionActive()) return
+            const value = scene.game.loop.actualFps
+            if (!Number.isFinite(value) || value <= 0) return
+            fps += value
+            if (++samples === 12) flush()
+        }
+        const ready = (current: Game) => {
+            if (!scene) {
+                this.view(mode)
+                this.report(mode, { name: "play_start", data: { mode, party, entry: resumed ? "continue" : "new" } })
+                const timer = window.setInterval(sample, 5000)
+                lifetime.add(() => window.clearInterval(timer))
+                window.addEventListener("pagehide", flush)
+                lifetime.add(() => window.removeEventListener("pagehide", flush))
+            }
+            scene = current
+            // Phaser clears scene listeners at shutdown; rebind only for the new scene lifetime.
+            if (mode === "tower") {
+                sceneLifetime?.dispose()
+                sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
+                sceneLifetime.on(current.events, ROUND_RESOLVED_EVENT, (result: SoakOutcome) => {
+                    if (!navigator.onLine || current.isDebugSessionActive() || current.arenaDebug.active) return
+                    if (result === "victory") wins++
+                    if (result === "defeat") losses++
+                })
+            }
+        }
+        lifetime.on(bus, "game-ready", ready)
+        if (mode === "adventure") {
+            lifetime.on(bus, "adventure-view", (view: AdventureView) => {
+                paused = view.phase === "paused"
+                // The scene publishes its initial snapshot before game-ready, including restored wins.
+                const won = view.expedition?.phase === "won"
+                if (scene && won && !bossWon && navigator.onLine) wins++
+                if (scene && view.phase === "defeat" && !defeated && navigator.onLine) losses++
+                bossWon = won
+                defeated = view.phase === "defeat"
+            })
+        }
+        return () => {
+            lifetime.dispose()
+            flush()
+        }
+    }
+}
+
+export function startAnalytics(production: boolean) {
+    if (!production || typeof window === "undefined" || desktop() || location.origin !== origin || location.pathname !== "/" || !navigator.onLine) return
+    if (navigator.doNotTrack === "1" || new URLSearchParams(location.search).has("preview")) return
+    try {
+        return new GameAnalytics()
+    } catch { /* Optional even when script injection is blocked. */ }
+}
+
+export const analytics = startAnalytics(import.meta.env.PROD)

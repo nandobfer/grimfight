@@ -20,6 +20,32 @@ Imagem e plataforma estão fixadas no `env` do workflow. Não há build args pú
 O nginx do host e o `.env` não são alterados. O servidor precisa de Docker Compose,
 curl e sha256sum, que a imagem do runner já traz.
 
+### Observabilidade em produção
+
+O override `docker-compose.deploy.yml` requer Compose com suporte a `!reset` e a rede externa
+`prometheus-network` existente. Ele substitui `network_mode: bridge` e seleciona a cópia de
+`nginx/main.conf` em `/etc/nginx/production/`. O include relativo `metrics/*.conf` só encontra
+o servidor de métricas nesse diretório. Prévias mantêm a bridge padrão e somente o listener 8080.
+
+- Alvo do Prometheus: `http://grimfight:9464/metrics` na rede Docker. A porta 9464 não é publicada.
+  A ACL verifica o IP do par TCP (`192.168.176.10`), sem aceitar cabeçalhos de proxy. Mudanças de IP
+  exigem ajustar `nginx/metrics.conf`. `/metrics` e `/_status` retornam 404 na porta do jogo.
+- `grimfight_nginx_http_requests_total` inclui coletas. O `stub_status` interno também informa
+  conexões aceitas, atendidas, ativas e por estado (`reading`, `writing`, `waiting`).
+  `grimfight_signaling_rooms` conta entradas registradas até fechamento ou expiração, sem identificar
+  salas nem indicar jogadores simultâneos. O njs só lê o tamanho do dicionário durante a coleta.
+- Umami: `src/platform/analytics.ts` carrega `https://analytics.nandoburgos.dev/script.js` de forma
+  assíncrona no build de produção aberto em `https://grimfight.com.br/`. Ficam de fora o desktop,
+  prévias, início offline e Do Not Track. A falha do tracker não impede jogar. Até dez mensagens podem
+  aguardar o carregamento em memória; nada é gravado no save ou no inventário offline.
+- Sem rastreamento automático: as páginas virtuais representam menu, modos, seleção e partida.
+  `play_start` registra modo, solo/cooperativo e início/continuação quando a cena fica pronta. Cada
+  cliente conta uma sessão até sair do jogo para o menu, incluindo reinícios e descidas de andar.
+  `play_summary` agrupa vitórias e derrotas (rodadas na Torre; chefes vencidos e derrotas do grupo
+  na Aventura) e a faixa média de FPS do Phaser em até 12 amostras, uma a cada 5 s de jogo visível
+  e ativo. Sair da partida ou `pagehide` envia o saldo. Nenhum evento contém URL real, query, hash,
+  referrer, seed, nome, código de convite, ID de jogador, sala ou partida.
+
 ## 1. Runner self-hosted e Environment
 
 O job roda no **runner self-hosted** do servidor (labels `self-hosted` e `deploy-srv`), um serviço por

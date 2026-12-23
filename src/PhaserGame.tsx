@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import StartGame from './game/main';
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
 import { EventBus } from "./game/tools/EventBus"
+import { analytics } from "./platform/analytics"
 
 export interface IRefPhaserGame
 {
@@ -23,8 +24,10 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
     {
         // StrictMode immediately cleans up the trial mount before the microtask runs.
         let cancelled = false
+        let stopAnalytics: (() => void) | undefined
         queueMicrotask(() => {
             if (cancelled || game.current) return
+            stopAnalytics = analytics?.observe(launch, EventBus)
             game.current = StartGame("game-container", launch);
 
             if (typeof ref === 'function')
@@ -39,6 +42,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
         return () =>
         {
             cancelled = true
+            stopAnalytics?.()
             if (game.current)
             {
                 game.current.destroy(true);
