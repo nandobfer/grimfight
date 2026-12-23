@@ -14,6 +14,7 @@ vi.mock(
 vi.mock("../../src/game/ui/DamageNumbers", { spy: true })
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
+import { installArcadeFlight } from "../support/arcadeFlight"
 import { EventEmitter } from 'node:events'
 import { createCombatArena } from '../support/combatArena'
 import { Rukia } from '../../src/game/creature/classes/Rukia'
@@ -1143,16 +1144,6 @@ it("Dranho causa dano sozinho parado, para ao andar, com o toque para fora ou se
     pulse(period / 2, enemy, still)
     expect(attack).not.toHaveBeenCalled()
 })
-/** Flies a released arrow along its own heading to the enemy's distance and fires the collider it registered. */
-function landArrow(arrow: Arrow, enemy: Creature, scene: Game, overlap: ReturnType<typeof vi.fn>) {
-    const { x, y } = arrow
-    const gap = Math.hypot(enemy.x - x, enemy.y - y)
-    const position = { x: x + Math.cos(arrow.rotation) * gap, y: y + Math.sin(arrow.rotation) * gap }
-    expect(position.x).toBeCloseTo(enemy.x)
-    expect(position.y).toBeCloseTo(enemy.y)
-    Object.assign(arrow.body, { prevFrame: { x, y }, prev: { x, y }, position, width: 2, height: 2, isCircle: false })
-    ;(overlap.mock.calls.find(([a, b]) => a === arrow && b === scene.enemyTeam)![2] as (a: unknown, b: unknown) => void)(arrow, enemy)
-}
 it.each([
     ["back", "human"],
     ["front", "bear"],
@@ -1162,10 +1153,9 @@ it.each([
     type Counter = { onUpdate(t: { getValue(): number }): void; onComplete(): void; onStop(): void }
     const counters: Counter[] = []
     const timers: { ms: number; done(): void }[] = []
-    const overlap = vi.fn((..._: unknown[]) => ({ destroy: vi.fn() }))
+    const fly = installArcadeFlight(scene, enemy)
     Object.assign(scene, {
         events: new runtime.Events.EventEmitter(),
-        physics: permissive({ add: permissive({ overlap }) }),
         children: { list: [] },
         time: permissive({
             delayedCall: (ms: number, done: () => void) => {
@@ -1201,7 +1191,7 @@ it.each([
         expect(attack).toHaveBeenCalledOnce()
         hit()
     }
-    /** One automatic arrow, from the release to the damage on the selected enemy. */
+    /** One automatic arrow, flown by the Arcade world from the release to the contact with the selected enemy. */
     const shoot = () => {
         const fired = arrows()
         strike()
@@ -1209,7 +1199,9 @@ it.each([
         const taken = vi.fn()
         enemy.on("damage-taken", taken)
         const before = enemy.health
-        landArrow(shots()[fired], enemy, scene, overlap)
+        const arrow = shots()[fired]
+        expect(fly(arrow)).toBeGreaterThan(1)
+        expect(arrow.active).toBe(false)
         enemy.off("damage-taken", taken)
         expect(enemy.health).toBeLessThan(before)
         expect(taken).toHaveBeenCalledOnce()
@@ -1288,8 +1280,8 @@ it.each([
 })
 it("o anfitrião aplica o automático ao convidado à distância pelos comandos recebidos", () => {
     const { hero, enemy, scene, hit, attack, effects } = setup("laherce")
-    const overlap = vi.fn((..._: unknown[]) => ({ destroy: vi.fn() }))
-    Object.assign(scene, { events: new runtime.Events.EventEmitter(), physics: permissive({ add: permissive({ overlap }) }), children: { list: [] } })
+    const fly = installArcadeFlight(scene, enemy)
+    Object.assign(scene, { events: new runtime.Events.EventEmitter(), children: { list: [] } })
     const map = new DungeonLayout(24, 12, 1)
     map.carve(1, 1, 22, 10)
     const sight = { geo: new DungeonGeometry(map), changes: [] } as unknown as DungeonVisibility
@@ -1326,7 +1318,8 @@ it("o anfitrião aplica o automático ao convidado à distância pelos comandos 
     enemy.on("damage-taken", taken)
     hit()
     const arrow = effects.find((x): x is Arrow => x instanceof Arrow)!
-    landArrow(arrow, enemy, scene, overlap)
+    fly(arrow)
+    expect(arrow.active).toBe(false)
     expect(enemy.health).toBeLessThan(before)
     expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
     const other = addFoe(scene, 210, 300)
