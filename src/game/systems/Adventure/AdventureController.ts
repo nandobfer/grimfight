@@ -8,7 +8,6 @@ import type { AdventureEncounter } from "./AdventureEncounter"
 import { clearLine, inside, type Obstacles } from "./AdventureGeometry"
 import { wallContact, type FlightBody } from "./AdventureFlight"
 import { autoReachable, nearestTarget, reachable, score, selectTarget, type Aim } from "./AdventureTargeting"
-import { heroRange } from "./Lobby/AdventureHeroCatalog"
 import { training, type Point, type Pilot, type Rect } from "./AdventureTypes"
 
 export function velocity(x: number, y: number, speed: number, blocked: boolean) {
@@ -136,10 +135,10 @@ export class AdventureController extends AdventureCombat {
     protected override aimed(t: Creature) {
         return (!!this.aim && Number.isFinite(score(t, { ...this.aim, range: training.detection }))) || this.automatic(t)
     }
-    /** Melee heroes, by their registered profile, strike on their own unless a touch aim points elsewhere; Saulo has no basic attack. */
+    /** Every hero attacks on their own unless a touch aim points elsewhere; Saulo, who fights with his trail, only takes aimed targets. */
     private get autonomous() {
         const c = this.aim?.command
-        return !!c && this.unit.name !== "saulo" && heroRange(this.unit.baseAttackRange) === "melee" && ((!c.aimX && !c.aimY) || c.aimSource === "mouse")
+        return !!c && this.unit.name !== "saulo" && ((!c.aimX && !c.aimY) || c.aimSource === "mouse")
     }
     /** Automatic choices never reach past the basic attack range, even for longer abilities, and yield to an enemy the aim already picked. */
     private automatic(t: Creature) {

@@ -11,8 +11,10 @@ vi.mock(
             { get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)), has: () => true },
         ),
 )
+vi.mock("../../src/game/ui/DamageNumbers", { spy: true })
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
+import { installArcadeFlight } from "../support/arcadeFlight"
 import { EventEmitter } from 'node:events'
 import { createCombatArena } from '../support/combatArena'
 import { Rukia } from '../../src/game/creature/classes/Rukia'
@@ -33,7 +35,18 @@ import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVo
 import { EventBus } from "../../src/game/tools/EventBus"
 import { encounters } from "../../src/game/systems/Adventure/Dungeon/DungeonEncounters"
 import { generate, type Config, DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { AdventureReplication, Participant } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import type { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+import type { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import type { Dranho } from "../../src/game/creature/classes/Dranho"
+import type { Helyna } from "../../src/game/creature/classes/Helyna"
+import { DRANHO_CHANNEL_TICK_MS } from "../../src/game/creature/classes/DranhoChannel"
+import { HELYNA_TRANSFORMATION_DURATION_MS } from "../../src/game/creature/classes/HelynaForms"
+import { FANDRAL_FLAME_SLASH_IMPACT_PROGRESS } from "../../src/game/creature/classes/FandralFlameSlash"
+import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { approachDistance } from "../../src/game/systems/Adventure/AdventureApproach"
+import { Projectile } from "../../src/game/objects/Projectile/Projectile"
 import { IceShard } from "../../src/game/objects/Projectile/IceShard"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
@@ -292,8 +305,15 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-function setup(name: Pilot) {
+function addFoe(scene: ReturnType<typeof createCreatureScene>["scene"], x: number, y: number) {
+    const foe = MonsterRegistry.create("skeleton", scene)
+    foe.refreshStats()
+    foe.setPosition(x, y)
+    return Object.assign(foe, { visible: true, active: true, team: scene.enemyTeam })
+}
+function setup(name: Pilot, usesBoard = true) {
     const { scene, anims } = createCreatureScene({ state: "fighting" })
+    if (!usesBoard) Object.defineProperty(scene, "usesBoard", { value: false })
     const hero = CharacterRegistry.create(name, scene, "hero"),
         enemy = MonsterRegistry.create("skeleton", scene)
     hero.levelUpTo(training.level)
@@ -360,14 +380,31 @@ it.each([false, true])('consulta a mira sem solicitar cópia do grupo na decisã
     hit()
     expect(read.mock.calls.some(([includeMinions]) => includeMinions)).toBe(false)
 })
-it.each(['livre','parede','afastamento'])('Freud reage sem mira enquanto caminha e revalida na soltura: %s', state => {
+it('Freud ataca sozinho em todo o alcance básico e troca para o inimigo que encosta', () => {
+    const {hero,enemy,scene,tick,attack}=setup('freud')
+    const near=addFoe(scene,140,100)
+    Object.assign(scene.enemyTeam,{getChildren:()=>[enemy]})
+    enemy.x=230
+    tick(-1,0,'touch')
+    expect(hero.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
+    tick(0,0)
+    expect(hero.target).toBe(enemy)
+    expect(attack).toHaveBeenCalledOnce()
+    Object.assign(scene.enemyTeam,{getChildren:()=>[enemy,near]})
+    for(const [aimX,source] of [[0,undefined],[1,'mouse'],[-1,'touch']] as const){
+        tick(aimX,0,source)
+        expect(hero.target).toBe(near)
+    }
+})
+it.each(['livre','parede','afastamento'])('Freud reage ao adjacente com o toque para fora e revalida na soltura: %s', state => {
     const {hero,enemy,walls,tick,attack,hit}=setup('freud')
     const release=vi.spyOn(hero,'landAttack').mockImplementation(()=>{})
     enemy.x=230
-    tick(0,0)
+    tick(-1,0,'touch')
     expect(attack).not.toHaveBeenCalled()
     enemy.x=140
-    tick(0,0)
+    tick(-1,0,'touch')
     expect(hero.target).toBe(enemy)
     expect(hero.moving).toBe(true)
     if(state==='parede')walls.push({x:120,y:0,width:10,height:200})
@@ -674,7 +711,7 @@ it.each(["laherce", "megumin"] as const)("%s holds full mana and casts the regis
     const { hero, enemy, tick, effects } = setup(name)
     if (name === "megumin") expect(hero.mana).toBeGreaterThan(0)
     vi.spyOn(enemy, "takeDamage").mockReturnValue(0)
-    tick(0)
+    tick(-1, 0, "touch")
     hero.gainMana(hero.maxMana)
     expect(hero.mana).toBe(hero.maxMana)
     hero.frozen = true
@@ -733,42 +770,73 @@ it("does not transfer a wind-up to the replacement target and rejects obsolete c
 })
 
 const meleeOf = (name: Pilot) => heroRange(CharacterRegistry.definition(name).profile.baseAttackRange) === "melee"
-it.each([
-    ["sem mira", 0, 0, undefined, true],
-    ["mira no inimigo", 1, 0, undefined, true],
-    ["mouse para fora", -1, 0, "mouse", true],
-    ["toque para fora", -1, 0, "touch", false],
-] as const)("Maximus com %s no alcance, caminhando para o lado oposto", (_, aimX, aimY, source, strikes) => {
-    const { hero, enemy, tick, attack } = setup("maximus")
+const autoHeroes = ["maximus", "laherce", "megumin"] as const
+it.each(
+    autoHeroes.flatMap((name) =>
+        (
+            [
+                ["sem mira", 0, 0, undefined, true],
+                ["mira no inimigo", 1, 0, undefined, true],
+                ["mira do toque no inimigo", 1, 0, "touch", true],
+                ["mouse para fora", -1, 0, "mouse", true],
+                ["toque para fora", -1, 0, "touch", false],
+            ] as const
+        ).map((row) => [name, ...row] as const),
+    ),
+)("%s com %s no alcance, caminhando para o lado oposto", (name, _, aimX, aimY, source, strikes) => {
+    const { hero, enemy, tick, attack } = setup(name)
+    const velocity = vi.spyOn(hero, "setVelocity")
     tick(aimX, aimY, source)
     expect(hero.target).toBe(strikes ? enemy : undefined)
     expect(attack).toHaveBeenCalledTimes(Number(strikes))
     expect(hero.attacking).toBe(strikes)
-    if (strikes && !aimX) expect(hero.facing).toBe("right")
-    if (source === "mouse") expect(hero.facing).toBe("right")
+    expect(velocity.mock.calls.at(-1)?.[0]).toBeLessThan(0)
+    if (strikes) expect(hero.facing).toBe("right")
+    if (!strikes) {
+        tick(0, 0, "touch")
+        expect(hero.target).toBe(enemy)
+        expect(attack).toHaveBeenCalledOnce()
+    }
 })
-it.each([[0, 0, undefined], [-1, 0, "mouse"]] as const)("Maximus sem inimigo no alcance não ataca: %s", (aimX, aimY, source) => {
-    const { hero, enemy, tick, attack } = setup("maximus")
-    enemy.x = 100 + hero.calculateAttackRange() + 1
-    tick(aimX, aimY, source)
-    expect(hero.target).toBeUndefined()
-    expect(attack).not.toHaveBeenCalled()
-    enemy.x = 100 + hero.calculateAttackRange()
-    tick(aimX, aimY, source)
-    expect(hero.target).toBe(enemy)
-})
-// Freud keeps his own adjacent reaction; Saulo and Dranho never start basic attacks.
-it.each(pilots.filter((name) => name !== "saulo" && name !== "dranho" && name !== "freud"))("%s segue a classificação original sem mira", (name) => {
-    const { hero, enemy, tick, attack, effects } = setup(name)
+it.each(autoHeroes.flatMap((name) => ([[0, 0, undefined], [-1, 0, "mouse"]] as const).map((row) => [name, ...row] as const)))(
+    "%s sem inimigo no alcance não ataca nem persegue: %s",
+    (name, aimX, aimY, source) => {
+        const { hero, enemy, tick, attack } = setup(name)
+        const velocity = vi.spyOn(hero, "setVelocity")
+        enemy.x = 100 + hero.calculateAttackRange() + 1
+        tick(aimX, aimY, source, 0)
+        expect(hero.target).toBeUndefined()
+        expect(attack).not.toHaveBeenCalled()
+        expect(velocity.mock.calls.every(([x, y]) => !x && !y)).toBe(true)
+        enemy.x = 100 + hero.calculateAttackRange()
+        tick(aimX, aimY, source, 0)
+        expect(hero.target).toBe(enemy)
+        expect(velocity.mock.calls.every(([x, y]) => !x && !y)).toBe(true)
+    },
+)
+// Saulo and Dranho have no basic attack.
+it.each(basicAttackers)("%s ataca sozinho e mantém o golpe da classificação original", (name) => {
+    const { hero, enemy, tick, attack, hit, effects } = setup(name)
     tick(0, 0)
-    const melee = meleeOf(name)
-    expect(hero.target).toBe(melee ? enemy : undefined)
-    expect(attack).toHaveBeenCalledTimes(Number(melee))
-    if (melee) expect(hero.facing).toBe("right")
-    expect(effects.filter((x) => x instanceof Arrow || x instanceof Fireball)).toHaveLength(0)
+    expect(hero.target).toBe(enemy)
+    expect(attack).toHaveBeenCalledOnce()
+    expect(hero.facing).toBe("right")
+    // Three classes shoot without a Projectile: Zairon strikes the target directly, Robilton moves a zone and Maricuri lobs a flask.
+    const thrown = { robilton: "launchGravityArrow", maricuri: "throwFlask" }[name as string]
+    const special = thrown ? vi.spyOn(hero as unknown as Record<string, () => void>, thrown).mockImplementation(() => {}) : undefined
+    if (name === "vania") vi.spyOn(hero as unknown as { flashCrossbow(): void }, "flashCrossbow").mockImplementation(() => {})
+    const before = enemy.health
+    hit()
+    const shots = effects.filter((x) => x instanceof Projectile)
+    if (meleeOf(name)) {
+        expect(hero.calculateAttackRange()).toBeLessThanOrEqual(tile * Math.max(1, hero.scale))
+        expect(shots).toHaveLength(0)
+    } else if (name === "zairon") expect(enemy.health).toBeLessThan(before)
+    else if (special) expect(special).toHaveBeenCalledOnce()
+    else expect(shots.length).toBeGreaterThan(0)
 })
-it("o alvo automático persiste enquanto válido e cede ao alvo da mira", () => {
-    const { hero, enemy, scene, tick, walls } = setup("maximus")
+it.each(["maximus", "laherce"] as const)("%s: o alvo automático persiste enquanto válido e cede ao alvo da mira", (name) => {
+    const { hero, enemy, scene, tick, walls } = setup(name)
     const other = MonsterRegistry.create("skeleton", scene)
     other.refreshStats()
     other.setPosition(100, 140)
@@ -799,13 +867,15 @@ it.each([
     ["toque para fora", -1, 0, "touch", 0],
     ["sem mira", 0, 0, undefined, 1],
 ] as const)("a soltura automática revalida a vítima: %s", (_, aimX, aimY, source, landed) => {
-    const { hero, tick, hit } = setup("maximus")
-    const release = vi.spyOn(hero, "landAttack").mockImplementation(() => {})
-    tick(0, 0)
-    tick(aimX, aimY, source)
-    hit()
-    hit()
-    expect(release).toHaveBeenCalledTimes(landed)
+    for (const name of ["maximus", "laherce"] as const) {
+        const { hero, tick, hit } = setup(name)
+        const release = vi.spyOn(hero, "landAttack").mockImplementation(() => {})
+        tick(0, 0)
+        tick(aimX, aimY, source)
+        hit()
+        hit()
+        expect(release).toHaveBeenCalledTimes(landed)
+    }
 })
 it("a soltura descarta o golpe automático quando a vítima sai do alcance", () => {
     const { hero, enemy, tick, hit } = setup("maximus")
@@ -831,8 +901,8 @@ it.each([
     if (damaged) expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
     else expect(taken).not.toHaveBeenCalled()
 })
-it("o golpe pendente não acerta o alvo antigo nem passa ao novo quando o mouse escolhe outro inimigo", () => {
-    const { hero, enemy, scene, tick, hit } = setup("maximus")
+it.each(["maximus", "laherce"] as const)("%s: o golpe pendente não acerta o alvo antigo nem passa ao novo quando o mouse escolhe outro inimigo", (name) => {
+    const { hero, enemy, scene, tick, hit } = setup(name)
     const other = MonsterRegistry.create("skeleton", scene)
     other.refreshStats()
     other.setPosition(60, 100)
@@ -900,17 +970,8 @@ it("Chichi libera a habilidade pelo alvo automático; Maximus segue sem alvo", (
     maximus.tick(0, 0)
     expect(maximus.hero.control!.canCast()).toBe(true)
 })
-it("Laherce continua exigindo mira", () => {
-    const { hero, enemy, tick, attack } = setup("laherce")
-    tick(0, 0)
-    tick(-1, 0, "mouse")
-    expect(hero.target).toBeUndefined()
-    expect(attack).not.toHaveBeenCalled()
-    tick(1, 0, "mouse")
-    expect(hero.target).toBe(enemy)
-})
-it("painel aberto ou comando ausente bloqueiam o automático", () => {
-    const { hero, tick, attack, e } = setup("maximus")
+it.each(["maximus", "laherce"] as const)("%s: painel aberto ou comando ausente bloqueiam o automático e o golpe pendente", (name) => {
+    const { hero, tick, attack, hit, e } = setup(name)
     const ctrl = hero.control as AdventureController
     ctrl.browsing = true
     tick(0, 0)
@@ -918,10 +979,364 @@ it("painel aberto ou comando ausente bloqueiam o automático", () => {
     expect(hero.target).toBeUndefined()
     ctrl.browsing = false
     e.toggle()
-    ctrl.prepare({ x: 0, y: 0, width: 600, height: 600 }, "maximus")
+    ctrl.prepare({ x: 0, y: 0, width: 600, height: 600 }, name)
     hero.update(0, 0)
     expect(hero.target).toBeUndefined()
     expect(attack).not.toHaveBeenCalled()
+    e.toggle()
+    const release = vi.spyOn(hero, "landAttack")
+    tick(0, 0)
+    expect(attack).toHaveBeenCalledOnce()
+    ctrl.browsing = true
+    tick(0, 0)
+    hit()
+    expect(release).not.toHaveBeenCalled()
+})
+it.each(["dead", "wall", "hidden", "range", "untargetable"])("a soltura automática de Laherce descarta a vítima: %s", (reason) => {
+    const { hero, enemy, tick, hit, walls, effects } = setup("laherce")
+    tick(0, 0)
+    expect(hero.attacking).toBe(true)
+    if (reason === "dead") enemy.health = 0
+    if (reason === "wall") walls.push({ x: 110, y: 90, width: 10, height: 20 })
+    if (reason === "hidden") enemy.visible = false
+    if (reason === "range") enemy.x = hero.x + hero.calculateAttackRange() + 1
+    if (reason === "untargetable") enemy.canBeTargeted = false
+    hit()
+    expect(effects.some((x) => x instanceof Arrow)).toBe(false)
+    tick(0, 0)
+    expect(hero.target).toBeUndefined()
+})
+it("Laherce não ataca sozinho fora da tela nem por porta fechada, e ataca quando ela abre", () => {
+    const { hero, enemy, attack, e } = setup("laherce")
+    const map = new DungeonLayout(8, 4, 1)
+    map.carve(1, 1, 6, 1)
+    map.doors.push({ id: 0, gate: false, x: 128, y: 64, width: 64, height: 128 })
+    const geo = new DungeonGeometry(map)
+    const ctrl = new AdventureController(hero, e, geo)
+    hero.control = ctrl
+    enemy.x = 220
+    let sequence = 0
+    const step = (width: number) => {
+        e.submit({ encounterId: "a", playerId: "p", sequence: ++sequence, aimX: 0, aimY: 0, moveX: 0, moveY: 0 })
+        ctrl.prepare({ x: 0, y: 0, width, height: 600 }, "laherce")
+        hero.update(sequence, 0)
+    }
+    step(600)
+    expect(hero.target).toBeUndefined()
+    geo.doors[0].activate()
+    geo.tick(Infinity, () => {})
+    step(200)
+    expect(hero.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
+    step(600)
+    expect(hero.target).toBe(enemy)
+    expect(attack).toHaveBeenCalledOnce()
+})
+it("Laherce atinge sozinho o guarda isolado, uma única vez, e a flecha em voo ignora a mira nova", () => {
+    const { hero, enemy, scene, tick, hit, effects } = setup("laherce")
+    const overlap = vi.fn((..._: unknown[]) => ({ destroy: vi.fn() }))
+    Object.assign(scene, { physics: permissive({ add: permissive({ overlap }) }) })
+    enemy.team = scene.enemyTeam.minions
+    Object.assign(scene.enemyTeam, { getChildren: () => [] })
+    Object.assign(scene.enemyTeam.minions, { getChildren: () => [enemy] })
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
+    tick(0, 0, undefined, 0)
+    expect(hero.target).toBe(enemy)
+    hit()
+    hit()
+    const arrows = effects.filter((x): x is Arrow => x instanceof Arrow)
+    expect(arrows).toHaveLength(1)
+    const [arrow] = arrows
+    const course = [arrow.rotation, arrow.x, arrow.y]
+    tick(-1, 0, "touch", 0)
+    expect(hero.target).toBeUndefined()
+    expect(arrow.active).toBe(true)
+    expect([arrow.rotation, arrow.x, arrow.y]).toEqual(course)
+    const contact = overlap.mock.calls.find(([a, b]) => a === arrow && b === scene.enemyTeam.minions)
+    Object.assign(arrow.body, { prevFrame: { x: 100, y: 100 }, prev: { x: 100, y: 100 }, position: { x: enemy.x, y: enemy.y } })
+    const land = contact![2] as (a: unknown, b: unknown) => void
+    land(arrow, enemy)
+    const after = enemy.health
+    land(arrow, enemy)
+    expect(after).toBeLessThan(before)
+    expect(enemy.health).toBe(after)
+    expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+})
+it.each(["laherce", "megumin"] as const)("%s guarda a mana cheia sem vítima e conjura pelo alvo automático", (name) => {
+    const { hero, enemy, tick, effects } = setup(name)
+    vi.spyOn(enemy, "takeDamage").mockReturnValue(0)
+    enemy.x = 100 + hero.calculateAttackRange() + 1
+    tick(0, 0)
+    hero.gainMana(hero.maxMana)
+    expect(hero.mana).toBe(hero.maxMana)
+    enemy.x = 140
+    tick(0, 0)
+    expect(hero.mana).toBe(0)
+    if (name === "laherce") expect(effects.filter((f) => f instanceof Arrow)).toHaveLength(LAHERCE_VOLLEY_ARROWS)
+    else expect(effects.filter((f) => f instanceof Explosion)).toHaveLength(1)
+})
+it("Dranho causa dano sozinho parado, para ao andar, com o toque para fora ou sem visão e recomeça o pulso ao trocar de alvo", () => {
+    const { hero, enemy, scene, tick, attack, walls } = setup("dranho", false)
+    const other = addFoe(scene, 100, 160)
+    Object.assign(scene.enemyTeam, { getChildren: () => [enemy, other] })
+    Object.assign(hero, { team: { getChildren: () => [hero] } })
+    for (const foe of [enemy, other]) Object.assign(foe, { maxHealth: 1e6, health: 1e6 })
+    const channel = (hero as Dranho).channel
+    const text = vi.mocked(showDamageText)
+    const period = DRANHO_CHANNEL_TICK_MS
+    /** Advances the real channel and checks which enemy, if any, took one pulse from Dranho with its damage number. */
+    const pulse = (delta: number, victim: typeof enemy | undefined, aim: Parameters<typeof tick>) => {
+        const before = [enemy.health, other.health]
+        const taken = vi.fn()
+        for (const foe of [enemy, other]) foe.on("damage-taken", taken)
+        text.mockClear()
+        const update = hero.update.bind(hero)
+        vi.spyOn(hero, "update").mockImplementationOnce((time) => update(time, delta))
+        tick(...aim)
+        for (const foe of [enemy, other]) foe.off("damage-taken", taken)
+        const lost = [before[0] - enemy.health, before[1] - other.health]
+        for (const [i, foe] of [enemy, other].entries())
+            if (foe === victim) expect(lost[i]).toBeGreaterThan(0)
+            else expect(lost[i]).toBe(0)
+        expect(taken).toHaveBeenCalledTimes(Number(!!victim))
+        expect(text).toHaveBeenCalledTimes(Number(!!victim))
+        if (!victim) return
+        const dealt = Math.max(...lost)
+        expect(taken).toHaveBeenCalledWith(expect.closeTo(dealt), hero)
+        expect(text).toHaveBeenCalledWith(scene, victim.x, victim.y, Math.round(dealt), expect.objectContaining({ type: "dark" }))
+    }
+    const still: Parameters<typeof tick> = [0, 0, undefined, 0]
+    const mouseAway: Parameters<typeof tick> = [-1, 0, "mouse", 0]
+    const atOther: Parameters<typeof tick> = [0, 1, "mouse", 0]
+    const touchAway: Parameters<typeof tick> = [-1, 0, "touch", 0]
+
+    pulse(period, enemy, still)
+    expect(hero.target).toBe(enemy)
+    expect(hero.moveLocked).toBe(true)
+    pulse(period / 2, undefined, mouseAway)
+    pulse(period / 2, enemy, mouseAway)
+
+    pulse(period / 2, undefined, still)
+    const velocity = vi.spyOn(hero, "setVelocity")
+    pulse(period, undefined, [0, 0])
+    expect(channel.target).toBeUndefined()
+    expect(hero.moveLocked).toBe(false)
+    expect(velocity.mock.calls.at(-1)?.[0]).toBeLessThan(0)
+
+    pulse(period / 2, undefined, still)
+    pulse(period / 2, undefined, atOther)
+    expect(channel.target).toBe(other)
+    pulse(period / 2, other, atOther)
+
+    pulse(period / 2, undefined, atOther)
+    pulse(period, undefined, touchAway)
+    expect(hero.target).toBeUndefined()
+    expect(channel.target).toBeUndefined()
+
+    pulse(period / 2, undefined, still)
+    walls.push({ x: 110, y: 90, width: 10, height: 20 }, { x: 90, y: 120, width: 20, height: 10 })
+    pulse(period, undefined, still)
+    expect(channel.target).toBeUndefined()
+    walls.length = 0
+    pulse(period / 2, undefined, still)
+    pulse(period / 2, enemy, still)
+    expect(attack).not.toHaveBeenCalled()
+})
+it.each([
+    ["back", "human"],
+    ["front", "bear"],
+    ["middle", "cat"],
+] as const)("Helyna na postura %s dispara sozinha como humana e, ao conjurar, ataca no alcance da forma %s", (stance, form) => {
+    const { hero, enemy, scene, tick, hit, attack, effects } = setup("helyna")
+    type Counter = { onUpdate(t: { getValue(): number }): void; onComplete(): void; onStop(): void }
+    const counters: Counter[] = []
+    const timers: { ms: number; done(): void }[] = []
+    const fly = installArcadeFlight(scene, enemy)
+    Object.assign(scene, {
+        events: new runtime.Events.EventEmitter(),
+        children: { list: [] },
+        time: permissive({
+            delayedCall: (ms: number, done: () => void) => {
+                timers.push({ ms, done })
+                return { getRemaining: () => ms, remove() {} }
+            },
+        }),
+        combatProximity: { queryCircle: () => [], invalidate() {} },
+        combatClock: { frameDeltaMs: 1000 },
+        tweens: permissive({
+            addCounter: (counter: Counter) => {
+                counters.push(counter)
+                return { stop: counter.onStop }
+            },
+        }),
+    })
+    const u = hero as Helyna
+    Object.assign(u, { team: { getChildren: () => [u] } })
+    Object.assign(enemy, { maxHealth: 1e6, health: 1e6 })
+    u.stance = stance
+    const shots = () => effects.filter((x): x is Arrow => x instanceof Arrow)
+    const arrows = () => shots().length
+    const place = (gap: number) => {
+        enemy.setPosition(u.x + gap, u.y)
+        Object.assign(enemy.body, { x: enemy.x - 16, y: enemy.y - 16, width: 32, height: 32 })
+    }
+    /** One automatic basic attack, up to its release. */
+    const strike = () => {
+        u.attacking = false
+        attack.mockClear()
+        tick(0, 0, undefined, 0)
+        expect(u.target).toBe(enemy)
+        expect(attack).toHaveBeenCalledOnce()
+        hit()
+    }
+    /** One automatic arrow, flown by the Arcade world from the release to the contact with the selected enemy. */
+    const shoot = () => {
+        const fired = arrows()
+        strike()
+        expect(arrows()).toBe(fired + 1)
+        const taken = vi.fn()
+        enemy.on("damage-taken", taken)
+        const before = enemy.health
+        const arrow = shots()[fired]
+        expect(fly(arrow)).toBeGreaterThan(1)
+        expect(arrow.active).toBe(false)
+        enemy.off("damage-taken", taken)
+        expect(enemy.health).toBeLessThan(before)
+        expect(taken).toHaveBeenCalledOnce()
+        expect(taken).toHaveBeenCalledWith(expect.closeTo(before - enemy.health), u)
+    }
+    const human = u.calculateAttackRange()
+
+    // The chosen stance alone changes nothing: she is human, and shoots, until she casts.
+    place(human)
+    u.mana = 0
+    shoot()
+    expect(u.druidForm).toBe("human")
+    expect(arrows()).toBe(1)
+
+    // The cast comes from her own full mana bar, allowed by the controller.
+    u.attacking = false
+    u.health = u.maxHealth / 2
+    const wounded = u.health
+    const cast = vi.fn()
+    u.on("cast", cast)
+    u.gainMana(u.maxMana)
+    expect(cast).toHaveBeenCalledOnce()
+    expect(u.druidForm).toBe(form)
+
+    if (form === "human") {
+        expect(u.health).toBeGreaterThan(wounded)
+        expect(u.calculateAttackRange()).toBe(human)
+        shoot()
+        expect(arrows()).toBe(2)
+        return
+    }
+    if (form === "cat") {
+        // Her pounce is the controller's own displacement and ends beside the enemy.
+        expect(u.control?.motion?.step?.target).toBe(enemy)
+        const from = u.x
+        tick(0, 0, undefined, 0)
+        expect(u.control?.motion?.step).toBeUndefined()
+        expect(u.x).toBeGreaterThan(from)
+    }
+    const reach = u.calculateAttackRange()
+    expect(reach).toBeLessThan(human)
+    u.attacking = false
+    attack.mockClear()
+    place(reach + 1)
+    tick(0, 0, undefined, 0)
+    expect(u.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
+
+    place(reach)
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    const before = enemy.health
+    counters.length = 0
+    strike()
+    if (form === "bear") {
+        expect(counters).toHaveLength(1)
+        const [sweep] = counters
+        const impact = Math.acos(1 - 2 * FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) / Math.PI
+        sweep.onUpdate({ getValue: () => impact - 0.01 })
+        expect(enemy.health).toBe(before)
+        sweep.onUpdate({ getValue: () => impact + 0.01 })
+        expect(enemy.health).toBeLessThan(before)
+        sweep.onComplete()
+    }
+    expect(taken).toHaveBeenCalledOnce()
+    expect(taken).toHaveBeenCalledWith(expect.closeTo(before - enemy.health), u)
+    expect(enemy.health).toBeLessThan(before)
+    expect(arrows()).toBe(1)
+
+    timers.find(({ ms }) => ms === HELYNA_TRANSFORMATION_DURATION_MS)!.done()
+    expect(u.druidForm).toBe("human")
+    expect(u.calculateAttackRange()).toBe(human)
+    place(human)
+    shoot()
+    expect(arrows()).toBe(2)
+})
+it("o anfitrião aplica o automático ao convidado à distância pelos comandos recebidos", () => {
+    const { hero, enemy, scene, hit, attack, effects } = setup("laherce")
+    const fly = installArcadeFlight(scene, enemy)
+    Object.assign(scene, { events: new runtime.Events.EventEmitter(), children: { list: [] } })
+    const map = new DungeonLayout(24, 12, 1)
+    map.carve(1, 1, 22, 10)
+    const sight = { geo: new DungeonGeometry(map), changes: [] } as unknown as DungeonVisibility
+    const host = CharacterRegistry.create("maximus", scene, "host-unit")
+    const party = [
+        new Participant(host, "maximus", new AdventureEncounter("run", "host"), sight, "maximus"),
+        new Participant(hero, "laherce", new AdventureEncounter("run", "guest"), sight, "laherce"),
+    ]
+    const send = vi.fn()
+    const session = { id: "host", host: true, suspended: false, send, lobby: { attempt: "run", find: () => ({ slot: 2, online: true }) } }
+    const replication = new AdventureReplication(
+        session as unknown as AdventureSession, scene, party, sight, vi.fn(), vi.fn(), vi.fn(), vi.fn(), vi.fn(),
+        { sync: vi.fn() } as unknown as AdventureEconomyReplication,
+    )
+    const receive = (session as unknown as AdventureSession).onPacket!
+    Object.assign(replication, { ready: true })
+    let sequence = 0
+    const step = (aimX: number, aimY: number, aimSource: AimSource, moveX = 0) => {
+        const command = { encounterId: "run", playerId: "guest", sequence: ++sequence, aimX, aimY, aimSource, moveX, moveY: 0 }
+        receive("guest", { kind: "input", data: [command, 960, 540, party[1].epoch] } as never, true)
+        replication.before(16)
+        hero.update(sequence, 16)
+    }
+    hero.setPosition(200, 200)
+    enemy.setPosition(200 + hero.calculateAttackRange() + 1, 200)
+    step(0, 0, "touch")
+    expect(hero.target).toBeUndefined()
+    hero.x += 10
+    step(0, 0, "touch", 1)
+    expect(hero.target).toBe(enemy)
+    expect(hero.facing).toBe("right")
+    const before = enemy.health
+    const taken = vi.fn()
+    enemy.on("damage-taken", taken)
+    hit()
+    const arrow = effects.find((x): x is Arrow => x instanceof Arrow)!
+    fly(arrow)
+    expect(arrow.active).toBe(false)
+    expect(enemy.health).toBeLessThan(before)
+    expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
+    const other = addFoe(scene, 210, 300)
+    Object.assign(scene.enemyTeam, { getChildren: () => [enemy, other] })
+    step(0, 1, "mouse")
+    expect(hero.target).toBe(other)
+    hero.attacking = false
+    attack.mockClear()
+    step(-1, 0, "touch")
+    expect(hero.target).toBeUndefined()
+    expect(attack).not.toHaveBeenCalled()
+    step(0, 0, "touch")
+    expect(attack).toHaveBeenCalledOnce()
+    party[1].last = -Infinity
+    replication.before(16)
+    hero.update(++sequence, 16)
+    expect(hero.target).toBeUndefined()
 })
 
 function approachRoom(name: string) {

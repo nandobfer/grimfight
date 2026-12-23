@@ -65,7 +65,7 @@ export function selectTarget<T extends Candidate>(opponents: readonly T[], aim: 
     return best && retained <= min + aim.margin ? current : best
 }
 
-/** Candidate a melee hero may strike without a manual aim: framed, alive, within the basic attack range and in sight. */
+/** Candidate a hero may attack without a manual aim: framed, alive, within the basic attack range and in sight. */
 export function autoReachable(b: Candidate, aim: Aim) {
     return inside(b, aim.view) && reachable(aim.origin, b, Math.min(aim.range, training.sight), aim.walls, aim.personalSight)
 }

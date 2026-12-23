@@ -46,17 +46,17 @@ Em combate, `AdventureEnemy` usa a mesma regra de aproximação dos NPCs (`Adven
 
 `AdventureCombat` captura o alvo ao iniciar o golpe. A soltura consome a ação uma vez e revalida o alvo original. O projétil já lançado segue sua trajetória. Mana cheia é reavaliada durante a regeneração; Maximus pode se proteger sem alvo, e os outros heróis esperam uma mira válida ou o alvo automático descrito abaixo. A trava do escudo pertence ao próprio kit.
 
-### Ataque automático corpo a corpo
+### Ataque automático
 
-O controlador humano classifica o herói pelo `baseAttackRange` do perfil registrado, com o mesmo `heroRange` do catálogo; o alcance efetivo continua vindo de `calculateAttackRange()`. Heróis à distância, inclusive nas posturas de Helyna, só atacam pela mira.
+Todos os heróis controlados por jogadores atacam sozinhos o inimigo no alcance do ataque básico, corpo a corpo ou à distância. Não há configuração para desligar. O alcance vem de `calculateAttackRange()`, portanto acompanha atributos, equipamentos e a forma ativa de Helyna.
 
-Para um herói corpo a corpo, a escolha automática fica liberada quando a mira é nula ou veio do mouse. Um direcional de mira do toque apontado para outro lugar a bloqueia. A prioridade é:
+A escolha automática fica liberada quando a mira é nula ou veio do mouse. Um direcional de mira do toque apontado para outro lugar a bloqueia. A prioridade é:
 
 1. a reação adjacente própria do kit (Freud);
 2. o alvo da mira manual (`selectTarget`);
 3. o alvo atual, enquanto continuar alcançável;
 4. o inimigo alcançável mais próximo, com desempate por ID (`nearestTarget`).
 
-`autoReachable` aplica enquadramento, vida, visibilidade (ou a percepção individual do cooperativo), alcance do ataque básico e cobertura. O herói vira para o alvo automático mesmo caminhando no sentido oposto; o movimento continua com o jogador. `eligible` e `aimed` aceitam a mesma regra, de modo que a soltura revalida a vítima capturada: um toque que passa a mirar fora descarta o golpe, o mouse no vazio não, e o mouse sobre outro inimigo válido também descarta, sem transferir o golpe. Saulo, que não tem ataque básico, fica fora do automático, e Toxic Overdrive só provoca o alvo da mira. As habilidades usam o alvo automático somente dentro do alcance básico; investidas e saltos contra inimigos mais distantes exigem a mira. Comando ausente, expirado, pausa ou painel aberto impedem a escolha automática.
+`autoReachable` aplica enquadramento, vida, visibilidade (ou a percepção individual do cooperativo), alcance do ataque básico e cobertura. O herói vira para o alvo automático mesmo caminhando no sentido oposto; o movimento continua com o jogador. `eligible` e `aimed` aceitam a mesma regra, de modo que a soltura revalida a vítima capturada: um toque que passa a mirar fora descarta o golpe, o mouse no vazio não, e o mouse sobre outro inimigo válido também descarta, sem transferir o golpe. Saulo, que não tem ataque básico, fica fora do automático, e Toxic Overdrive só provoca o alvo da mira. Dranho também não tem ataque básico, mas recebe o alvo automático para canalizar Arcane Communion enquanto está parado; andar interrompe o canal. Um projétil já lançado não muda com a mira. As habilidades usam o alvo automático somente dentro do alcance básico; investidas e saltos contra inimigos mais distantes exigem a mira. Comando ausente, expirado, pausa ou painel aberto impedem a escolha automática.
 
 A derrota fecha a janela de dano pelo estado `idle` e pausa a cena. Eliminar os inimigos mantém a exploração, os tiros em voo e os efeitos ativos. Reiniciar descarta os controles, texturas e vínculos, recria os grupos e abre outra tentativa na mesma planta. Para reproduzir, veja [GRI-177](../docs/evidence/gri-177/README.md).

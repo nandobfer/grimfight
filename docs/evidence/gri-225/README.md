@@ -1,6 +1,6 @@
 # GRI-225 · Ataque automático dos heróis corpo a corpo
 
-Heróis corpo a corpo (classificados pelo `baseAttackRange` do perfil registrado) atacam sozinhos o inimigo no alcance básico. A mira manual escolhe entre os alvos válidos. No desktop, o mouse apontado para o vazio não segura o ataque; no toque, o direcional de mira apontado para fora segura, e soltá-lo devolve o automático. Regras em [game-adventure.md](../../../aicontext/game-adventure.md#ataque-automático-corpo-a-corpo).
+Heróis corpo a corpo (classificados pelo `baseAttackRange` do perfil registrado) atacam sozinhos o inimigo no alcance básico. A mira manual escolhe entre os alvos válidos. No desktop, o mouse apontado para o vazio não segura o ataque; no toque, o direcional de mira apontado para fora segura, e soltá-lo devolve o automático. Regras em [game-adventure.md](../../../aicontext/game-adventure.md#ataque-automático).
 
 ## Navegador
 

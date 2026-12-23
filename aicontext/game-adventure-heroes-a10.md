@@ -19,6 +19,8 @@
 
 `AdventureCombat.canCast` verifica a oportunidade antes do gasto. O controlador humano usa a mira e mantém o percurso escolhido pelo jogador. `AdventureCompanion` também limita a atuação à região do líder. As habilidades consultam a percepção de quem atua; compartilhar exploração não amplia o alcance. Dranho e Saulo não disparam ataques básicos.
 
+No [ataque automático](game-adventure.md#ataque-automático) do jogador, Dranho recebe alvo sem mira e canaliza enquanto está parado; andar, perder o alvo ou apontar o toque para fora interrompe o canal. Saulo não recebe alvo automático: as nuvens seguem o movimento e a provocação de Toxic Overdrive exige a mira. Helyna usa o alcance da forma ativa, que só muda quando ela se transforma, não ao escolher a postura.
+
 `AdventureScene.bindSummon` atribui identidade e navegação às criaturas de `playerTeam.minions`. A morte temporária do mestre mantém o vínculo; a destruição definitiva o encerra. Só humanos e NPCs permanentes integram a composição. As formigas pertencem à habilidade de Antonio. O alvo e o dono distinguem ninhadas simultâneas.
 
 O anfitrião resolve Destiny e os desempates. `AdventureEconomy.destiny` registra cada par de origem e vítima, inclusive resultados sem prêmio. O prêmio usa o espaço de identificadores reservado fora da sequência de loot comum. A cópia segue a coleta normal ou aguarda na fila quando o chão está cheio.

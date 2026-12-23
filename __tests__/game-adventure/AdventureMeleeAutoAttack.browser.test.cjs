@@ -2,6 +2,7 @@
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
 const { party, shot, wait } = require("./economyBrowser.cjs")
+const { mouseAt, touchSticks } = require("./autoAttackBrowser.cjs")
 
 /** Parks one sturdy, still enemy beside the unit, keeps every other enemy away and makes the unit unkillable. */
 async function stage(p, index = 0, dx = 40) {
@@ -38,39 +39,6 @@ async function hitsAfter(p, ms = 2500) {
 }
 const struck = ({ hits, damage, lost }) => hits.length > 0 && damage > 0 && lost > 0
 const spared = ({ hits, damage }) => hits.length === 0 && damage === 0
-async function mouseAt(p, dx, dy) {
-    const point = await p.evaluate(
-        ([dx, dy]) => {
-            const r = s.game.canvas.getBoundingClientRect()
-            return [r.x + (r.width * (h.x + dx - s.view.x)) / s.view.width, r.y + (r.height * (h.y + dy - s.view.y)) / s.view.height]
-        },
-        [dx, dy],
-    )
-    await p.mouse.move(...point)
-}
-/** Right-stick gestures through real touch events on the canvas (the Touch.browser.test.cjs pattern). */
-async function rightStick(p) {
-    const cdp = await p.context().newCDPSession(p)
-    const base = await p.evaluate(() => {
-        const r = s.game.canvas.getBoundingClientRect()
-        return { x: Math.round(r.x + r.width * 0.72), y: Math.round(r.y + r.height * 0.62) }
-    })
-    let down = false
-    const send = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints })
-    return {
-        async aim(x, y) {
-            if (!down) await send("touchStart", [{ id: 7, ...base }])
-            down = true
-            await send("touchMove", [{ id: 7, x: base.x + x * 60, y: base.y + y * 60 }])
-            await p.waitForFunction(([x]) => s.encounter.command.aimSource === "touch" && Math.sign(s.encounter.command.aimX) === x, [x])
-        },
-        async release() {
-            await send("touchEnd", [])
-            down = false
-            await p.waitForFunction(() => !s.controls.touch.vector("aim"))
-        },
-    }
-}
 
 test("desktop: Maximus ataca sozinho sem mira e com o mouse no vazio", async (t) => {
     const [p] = await party(t, "melee-desktop", false, "Maximus")
@@ -115,7 +83,7 @@ test("desktop: Maximus ataca sozinho sem mira e com o mouse no vazio", async (t)
 test("toque: direcional solto ataca, mira para fora segura e mira no alvo ataca", async (t) => {
     const [p] = await party(t, "touch-melee", false, "Maximus")
     await stage(p)
-    const stick = await rightStick(p)
+    const stick = await touchSticks(p)
     const loose = await hitsAfter(p)
     t.diagnostic(JSON.stringify({ step: "direcional solto", ...loose }))
     assert.ok(struck(loose) && loose.hits.every((e) => e.target && e.facing === "right"))
@@ -156,7 +124,7 @@ test("cooperativo: o anfitrião aplica a regra ao convidado corpo a corpo", { sk
     t.diagnostic(JSON.stringify({ step: "convidado sem mira: golpes", ...loose }))
     assert.ok(struck(loose))
     await shot(b, "coop-convidado")
-    const stick = await rightStick(b)
+    const stick = await touchSticks(b)
     await stick.aim(-1, 0)
     await a.waitForTimeout(800)
     const held = await hitsAfter(a, 2000)
