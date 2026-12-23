@@ -29,7 +29,7 @@ O ataque automático da [GRI-225](../gri-225/README.md) vale agora para todos os
 | Coop, convidado solta | nula | 3 | 136,5 | — |
 | Coop, mochila do convidado aberta | — | 0 | 0 | — |
 
-No cooperativo, as medidas são do anfitrião, filtradas pelo atacante. O Maximus do anfitrião fica a 66 px do alvo, fora do próprio alcance de 64 px, e por isso a vida perdida coincide com o dano do convidado. Na tela do convidado, a mesma vida caiu, a flecha apareceu e o herói ficou virado para o alvo.
+No cooperativo, as medidas são do anfitrião, filtradas pelo atacante. O Maximus do anfitrião fica a 66 px do alvo, fora do próprio alcance de 64 px, e por isso a vida perdida coincide com o dano do convidado. O roteiro também compara as duas telas quadro a quadro, pela sequência do snapshot: mesmo esqueleto (pelo ID), mesma vida logo após o convidado aplicar o quadro, alvo replicado de Laherce e cada flecha básica dele (pelo ID do projétil), desenhada sem corpo físico no caminho até o alvo. Na repetição feita na revisão, foram 66 quadros em comum, com 79,85 de vida perdida nas duas telas e 3 flechas; as capturas são da primeira execução.
 
 `toque-andando.png` é tirada pelo menos meio segundo depois da medição; nela o herói já caminhou para fora do alcance.
 
@@ -45,6 +45,9 @@ Provas por mutação:
 
 - Devolver a restrição corpo a corpo derruba 46 testes.
 - Zerar o vetor da mira manual do convidado derruba o teste do convidado.
+- Anular o dano do pulso de Dranho ou manter o progresso ao trocar de alvo derruba o teste dele.
+- Impedir a flecha humana de Helyna nas posturas frontal e intermediária, ou anular o dano da clivagem do urso, derruba os testes dela.
+- No navegador, mostrar ao convidado metade do dano ou omitir a flecha derruba o cenário cooperativo.
 
 ## Classificação conferida
 

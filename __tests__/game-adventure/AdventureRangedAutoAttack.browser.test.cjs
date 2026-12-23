@@ -56,6 +56,68 @@ async function volley(p, ms = 3000, paused = false) {
 }
 const struck = (r, name = "foe") => r.shots.length > 0 && r.shots.some((x) => x.victim === name) && r[name].dealt > 0 && r[name].lost > 0
 const spared = (r) => r.shots.length === 0 && r.foe.dealt === 0 && r.other.dealt === 0
+/** Records every snapshot the host sends and what the guest shows right after applying that same snapshot. */
+async function mirror(a, b, ids) {
+    await b.evaluate(([foe, shooter]) => {
+        window.applied = []
+        const r = s.replication
+        const apply = r.applyWorld
+        r.applyWorld = function (f) {
+            apply.call(this, f)
+            const e = r.actors[foe], u = r.actors[shooter], view = s.camera.worldView
+            applied.push({
+                seq: f.seq, id: e.id, health: e.health, target: r.actors.indexOf(u.target), facing: u.facing, local: u === h,
+                shots: [...r.combat.displayed].map(([id, o]) => ({
+                    id, key: o.texture.key, x: o.x, y: o.y, simulated: !!o.body,
+                    shown: o.active && o.visible && o.alpha > 0 && view.contains(o.x, o.y),
+                })),
+            })
+        }
+    }, ids)
+    await a.evaluate(([foeIndex]) => {
+        window.sent = []
+        const { session, combat } = s.replication
+        const send = session.send
+        session.send = function (kind, data, ...rest) {
+            if (kind === "frame") {
+                const row = data.actors.find((x) => x[0] === foeIndex)
+                const arrows = [...combat.tracked].filter(([o]) => o.owner === shooter && o.shot === "basic").map(([, id]) => id)
+                if (row) sent.push({
+                    seq: data.seq, id: foe.id, health: row[3], foeIndex, from: [shooter.x, shooter.y], to: [foe.x, foe.y],
+                    arrows: data.shots.filter((x) => arrows.includes(x[0])).map(([id, key, , x, y]) => ({ id, key, x, y })),
+                })
+            }
+            return send.call(this, kind, data, ...rest)
+        }
+    }, ids)
+}
+/** The same skeleton, target, health and arrow of Laherce on both screens, snapshot by snapshot. */
+function compareScreens(sent, applied, lost, log) {
+    const host = new Map(sent.map((f) => [f.seq, f]))
+    const pairs = applied.filter((f) => host.has(f.seq)).map((guest) => ({ guest, host: host.get(guest.seq) }))
+    assert.ok(pairs.length > 1)
+    const flights = new Map()
+    for (const { guest, host } of pairs) {
+        assert.equal(guest.id, host.id)
+        assert.equal(guest.health, host.health, `vida no quadro ${guest.seq}`)
+        for (const arrow of host.arrows) {
+            const drawn = guest.shots.find((x) => x.id === arrow.id)
+            assert.ok(drawn && drawn.key === arrow.key && !drawn.simulated, `flecha ${arrow.id} no quadro ${guest.seq}`)
+            if (!drawn.shown) continue
+            const [low, high] = [host.from[0], host.to[0]]
+            // Drawn on the straight path between Laherce and the skeleton.
+            assert.ok(drawn.x > low - 40 && drawn.x < high + 40 && Math.abs(drawn.y - host.from[1]) < 40, JSON.stringify({ drawn, host }))
+            flights.set(arrow.id, [...(flights.get(arrow.id) ?? []), Math.round(drawn.x)])
+        }
+    }
+    const last = pairs.at(-1)
+    const shown = pairs[0].guest.health - last.guest.health
+    const paths = [...flights.values()]
+    log("mesmos quadros nas duas telas", { frames: pairs.length, skeleton: last.guest.id, guestLost: shown, hostLost: lost, target: last.guest.target, arrows: Object.fromEntries(flights) })
+    assert.ok(shown >= lost - 0.01 && lost > 0)
+    assert.ok(last.guest.local && last.guest.target === last.host.foeIndex && last.guest.facing === "right")
+    assert.ok(paths.some((xs) => xs.length > 1 && xs.at(-1) > xs[0]) && paths.every((xs) => xs.every((x, i) => !i || x >= xs[i - 1])))
+}
 const leave = (p) => p.evaluate(() => s.game.canvas.dispatchEvent(new PointerEvent("pointerleave")))
 const reporter = (t) => (step, data) => t.diagnostic(JSON.stringify({ step, ...data }))
 
@@ -199,25 +261,19 @@ test("cooperativo: o anfitrião atira pelo convidado à distância", { skip: !pr
     log("fora do alcance", far)
     assert.ok(spared(far))
     await a.evaluate(() => foe.teleportTo(shooter.x + 130, shooter.y))
-    const seen = () => b.evaluate(() => s.enemyTeam.getChildren().find((e) => e.maxHealth === 1e9 && e.visible)?.health)
-    await wait(b, () => s.enemyTeam.getChildren().some((e) => e.maxHealth === 1e9 && e.visible))
-    const before = await seen()
-    // Any arrow the host adds must reach the guest as a drawn shot, never as a simulated one.
-    await b.evaluate(() => {
-        window.drawn = 0
-        const keep = setInterval(() => (drawn = Math.max(drawn, s.replication.combat.displayed.size)), 16)
-        setTimeout(() => clearInterval(keep), 6000)
-    })
+    const ids = await a.evaluate(() => [foe, shooter].map((u) => s.replication.actors.indexOf(u)))
+    await wait(b, (i) => s.replication.actors[i]?.visible && s.replication.actors[i].maxHealth === 1e9, ids[0])
+    await mirror(a, b, ids)
     const loose = await volley(a)
     const apart = await a.evaluate(() => ({ host: Math.hypot(foe.x - h.x, foe.y - h.y), reach: h.calculateAttackRange() }))
     log("convidado sem mira", { ...loose, ...apart })
     assert.ok(apart.host > apart.reach)
     assert.ok(struck(loose) && loose.shots.every((x) => x.facing === "right"))
     assert.ok(Math.abs(loose.foe.dealt - loose.foe.lost) < 0.01)
-    await wait(b, (before) => s.enemyTeam.getChildren().some((e) => e.maxHealth === 1e9 && e.visible && e.health < before), before)
-    const mirror = await b.evaluate(() => ({ drawn, facing: h.facing, target: h.target?.maxHealth === 1e9 }))
-    log("tela do convidado", { before, after: await seen(), ...mirror })
-    assert.ok(mirror.drawn > 0 && mirror.facing === "right")
+    // The guest must have applied a snapshot taken after the measured damage.
+    const settled = await a.evaluate(() => ({ seq: s.replication.tick, health: foe.health }))
+    await wait(b, ({ seq, health }) => applied.some((f) => f.seq > seq && f.health <= health), settled)
+    compareScreens(await a.evaluate(() => sent), await b.evaluate(() => applied), loose.foe.lost, log)
     await shot(b, "coop-convidado")
     await shot(a, "coop-anfitriao")
     await a.evaluate(() => other.teleportTo(shooter.x, shooter.y - 100))
