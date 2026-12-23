@@ -1143,6 +1143,16 @@ it("Dranho causa dano sozinho parado, para ao andar, com o toque para fora ou se
     pulse(period / 2, enemy, still)
     expect(attack).not.toHaveBeenCalled()
 })
+/** Flies a released arrow along its own heading to the enemy's distance and fires the collider it registered. */
+function landArrow(arrow: Arrow, enemy: Creature, scene: Game, overlap: ReturnType<typeof vi.fn>) {
+    const { x, y } = arrow
+    const gap = Math.hypot(enemy.x - x, enemy.y - y)
+    const position = { x: x + Math.cos(arrow.rotation) * gap, y: y + Math.sin(arrow.rotation) * gap }
+    expect(position.x).toBeCloseTo(enemy.x)
+    expect(position.y).toBeCloseTo(enemy.y)
+    Object.assign(arrow.body, { prevFrame: { x, y }, prev: { x, y }, position, width: 2, height: 2, isCircle: false })
+    ;(overlap.mock.calls.find(([a, b]) => a === arrow && b === scene.enemyTeam)![2] as (a: unknown, b: unknown) => void)(arrow, enemy)
+}
 it.each([
     ["back", "human"],
     ["front", "bear"],
@@ -1152,8 +1162,11 @@ it.each([
     type Counter = { onUpdate(t: { getValue(): number }): void; onComplete(): void; onStop(): void }
     const counters: Counter[] = []
     const timers: { ms: number; done(): void }[] = []
+    const overlap = vi.fn((..._: unknown[]) => ({ destroy: vi.fn() }))
     Object.assign(scene, {
         events: new runtime.Events.EventEmitter(),
+        physics: permissive({ add: permissive({ overlap }) }),
+        children: { list: [] },
         time: permissive({
             delayedCall: (ms: number, done: () => void) => {
                 timers.push({ ms, done })
@@ -1173,7 +1186,8 @@ it.each([
     Object.assign(u, { team: { getChildren: () => [u] } })
     Object.assign(enemy, { maxHealth: 1e6, health: 1e6 })
     u.stance = stance
-    const arrows = () => effects.filter((x) => x instanceof Arrow).length
+    const shots = () => effects.filter((x): x is Arrow => x instanceof Arrow)
+    const arrows = () => shots().length
     const place = (gap: number) => {
         enemy.setPosition(u.x + gap, u.y)
         Object.assign(enemy.body, { x: enemy.x - 16, y: enemy.y - 16, width: 32, height: 32 })
@@ -1187,12 +1201,26 @@ it.each([
         expect(attack).toHaveBeenCalledOnce()
         hit()
     }
+    /** One automatic arrow, from the release to the damage on the selected enemy. */
+    const shoot = () => {
+        const fired = arrows()
+        strike()
+        expect(arrows()).toBe(fired + 1)
+        const taken = vi.fn()
+        enemy.on("damage-taken", taken)
+        const before = enemy.health
+        landArrow(shots()[fired], enemy, scene, overlap)
+        enemy.off("damage-taken", taken)
+        expect(enemy.health).toBeLessThan(before)
+        expect(taken).toHaveBeenCalledOnce()
+        expect(taken).toHaveBeenCalledWith(expect.closeTo(before - enemy.health), u)
+    }
     const human = u.calculateAttackRange()
 
     // The chosen stance alone changes nothing: she is human, and shoots, until she casts.
     place(human)
     u.mana = 0
-    strike()
+    shoot()
     expect(u.druidForm).toBe("human")
     expect(arrows()).toBe(1)
 
@@ -1209,7 +1237,7 @@ it.each([
     if (form === "human") {
         expect(u.health).toBeGreaterThan(wounded)
         expect(u.calculateAttackRange()).toBe(human)
-        strike()
+        shoot()
         expect(arrows()).toBe(2)
         return
     }
@@ -1255,7 +1283,7 @@ it.each([
     expect(u.druidForm).toBe("human")
     expect(u.calculateAttackRange()).toBe(human)
     place(human)
-    strike()
+    shoot()
     expect(arrows()).toBe(2)
 })
 it("o anfitrião aplica o automático ao convidado à distância pelos comandos recebidos", () => {
@@ -1298,8 +1326,7 @@ it("o anfitrião aplica o automático ao convidado à distância pelos comandos 
     enemy.on("damage-taken", taken)
     hit()
     const arrow = effects.find((x): x is Arrow => x instanceof Arrow)!
-    Object.assign(arrow.body, { prevFrame: { x: hero.x, y: 200 }, prev: { x: hero.x, y: 200 }, position: { x: enemy.x, y: 200 }, width: 2, height: 2, isCircle: false })
-    ;(overlap.mock.calls.find(([a, b]) => a === arrow && b === scene.enemyTeam)![2] as (a: unknown, b: unknown) => void)(arrow, enemy)
+    landArrow(arrow, enemy, scene, overlap)
     expect(enemy.health).toBeLessThan(before)
     expect(taken.mock.calls.every(([amount, from]) => amount > 0 && from === hero)).toBe(true)
     const other = addFoe(scene, 210, 300)

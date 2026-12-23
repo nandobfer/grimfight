@@ -46,7 +46,7 @@ Provas por mutação:
 - Devolver a restrição corpo a corpo derruba 46 testes.
 - Zerar o vetor da mira manual do convidado derruba o teste do convidado.
 - Anular o dano do pulso de Dranho ou manter o progresso ao trocar de alvo derruba o teste dele.
-- Impedir a flecha humana de Helyna nas posturas frontal e intermediária, ou anular o dano da clivagem do urso, derruba os testes dela.
+- Impedir a flecha humana de Helyna nas posturas frontal e intermediária, tirar a colisão ou o dano dela, ou anular o dano da clivagem do urso, derruba os testes dela.
 - No navegador, mostrar ao convidado metade do dano ou omitir a flecha derruba o cenário cooperativo.
 
 ## Classificação conferida
