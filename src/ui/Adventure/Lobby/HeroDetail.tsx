@@ -18,8 +18,8 @@ function effectsOf(hero: string) {
 export function ControlsHelp() {
     return (
         <Box sx={{ fontSize: 12, color: "#bfa99c" }}>
-            <small className="touch-help">Mova com o direcional esquerdo, mire com o direito e toque na ação para abrir portas.</small>
-            <small className="mouse-help">WASD ou setas para mover · Mire com o mouse para atacar · E ou clique para abrir portas</small>
+            <small className="touch-help">Mova com o direcional esquerdo. O ataque é automático; mire com o direito para escolher o alvo. Toque na ação para abrir portas.</small>
+            <small className="mouse-help">WASD ou setas para mover · Ataque automático; mire com o mouse para escolher o alvo · E ou clique para abrir portas</small>
         </Box>
     )
 }

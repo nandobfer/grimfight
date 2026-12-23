@@ -40,7 +40,7 @@ export type AdventureCommand = {
     moveY: number
     aimX: number
     aimY: number
-    /** Device that produced a non-zero aim: a mouse aim never stops a melee hero from striking on its own. */
+    /** Device that produced a non-zero aim: a mouse aim never stops a hero from attacking on their own. */
     aimSource?: AimSource
     interaction?: "key" | Point
 }
