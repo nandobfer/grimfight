@@ -7,3 +7,11 @@ services:
     image: ${GRIMFIGHT_IMAGE:?defina GRIMFIGHT_IMAGE (repositorio:tag)}
     pull_policy: never
     container_name: grimfight
+    network_mode: !reset null
+    networks:
+      - prometheus-network
+    command: ["nginx", "-c", "/etc/nginx/production/nginx.conf", "-g", "daemon off;"]
+
+networks:
+  prometheus-network:
+    external: true

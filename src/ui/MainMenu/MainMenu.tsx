@@ -13,6 +13,7 @@ import { ArenaSelection } from "./ArenaSelection"
 import { PwaMenu } from '../Pwa/PwaMenu'
 import { DesktopMenu } from '../Desktop/DesktopMenu'
 import { desktop } from '../../platform/desktop'
+import { analytics } from '../../platform/analytics'
 import { gameStorage } from '../../platform/gameStorage'
 import { CreditsDialog } from './Credits/CreditsDialog'
 
@@ -61,6 +62,9 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
     }, [props.isLoading])
 
     const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes || location.hash.startsWith('#aventura=') ? 'heroes' : 'menu')
+    useEffect(() => {
+        if (!props.isLoading) analytics?.view(step)
+    }, [step, props.isLoading])
     const [size, setSize] = useState(classic.id)
     const launch = (request: Launch) => {
         if (starting.current || props.isLoading) return

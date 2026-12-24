@@ -33,6 +33,9 @@ RUN pnpm run build-nolog
 FROM nginxinc/nginx-unprivileged:alpine AS runner
 
 COPY nginx/main.conf /etc/nginx/nginx.conf
+COPY nginx/main.conf /etc/nginx/production/nginx.conf
+COPY nginx/metrics.conf /etc/nginx/production/metrics/server.conf
+COPY nginx/metrics.js /etc/nginx/production/metrics.js
 COPY nginx/adventure-signaling.js /etc/nginx/adventure-signaling.js
 COPY nginx/pwa.js /etc/nginx/pwa.js
 COPY nginx.conf /etc/nginx/conf.d/default.conf
