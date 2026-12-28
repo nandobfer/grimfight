@@ -89,6 +89,7 @@ export class AdventureReplication {
     private activated = new Set<number>()
     private observed = new Set<Creature>()
     private tick = 0
+    private audioFrame = 0
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
@@ -142,7 +143,7 @@ export class AdventureReplication {
                         .setOrigin(0.5)
                         .setDepth(11000),
                 )
-        this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate())
+        this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1)
         const group = economy.expedition?.group
         if (group && session.host) {
             group.onJoin = (u) => {
@@ -159,6 +160,7 @@ export class AdventureReplication {
             if (session.deadline) {
                 this.economy.disconnect(this.local)
                 this.ready = false
+                this.combat.resetAudio()
                 this.local.unit.stopMoving()
                 this.prediction.reset()
             }
@@ -426,8 +428,12 @@ export class AdventureReplication {
             }
         }
         // A state packet can overtake control. Never rewind movement to apply a transition.
-        if (this.frames.accept(f.seq)) this.applyWorld(f)
+        if (this.frames.accept(f.seq)) {
+            this.applyWorld(f)
+            this.audioFrame = f.seq
+        }
         if (f.full) {
+            this.combat.resetAudio(f.seq)
             this.ready = true
             this.session.suspended = f.halt
             if (f.end) this.defeat()
@@ -569,6 +575,7 @@ export class AdventureReplication {
                 }
     }
     after(delta: number) {
+        if (!this.session.host && this.ready && !this.ended) this.combat.revealAudio(this.audioFrame, this.observed)
         for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return
         this.sight.geo.doors.forEach((d, i) => {

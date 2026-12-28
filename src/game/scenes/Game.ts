@@ -1445,9 +1445,12 @@ export class Game extends Scene {
         EventBus.emit("load-progress", progress)
     }
 
-    addPlayerGold(gold: number) {
+    addPlayerGold(gold: number, result?: "victory" | "defeat") {
         this.changePlayerGold(this.playerGold + gold)
-        if (gold > 0 && !this.isHydratingSavedRun) this.audioDirector?.play("gold")
+        if (gold > 0 && !this.isHydratingSavedRun) {
+            if (result) this.audioDirector?.result(result, "gold")
+            else this.audioDirector?.play("gold")
+        }
         this.goldCoinFx.explodeCameraCenterToCounter(gold)
     }
 

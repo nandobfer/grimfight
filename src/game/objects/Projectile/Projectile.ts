@@ -158,7 +158,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
 
         this.alreadyOverlaped.add(enemy)
-        if(this.contactCue) this.scene.audioDirector?.emit(this.contactCue,enemy,this.owner)
+        if(this.contactCue) this.scene.audioDirector?.emit(this.contactCue,enemy,this.owner,false,enemy)
 
         this.onHit(enemy)
     }

@@ -154,7 +154,7 @@ export class CreatureCombat {
         } catch (error) {}
 
         if (resolved.absorbed > 0) {
-            owner.scene.audioDirector?.emit("block",owner,owner)
+            owner.scene.audioDirector?.emit("block",owner,owner,false,owner)
             owner.shield = resolved.shieldLeft
             owner.emit("shield-absorbed", resolved.absorbed)
             if (resolved.shieldBroken) owner.emit("shield-broken")
@@ -167,9 +167,9 @@ export class CreatureCombat {
         const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
         scene.onHitFx(hitFxType, owner.x, owner.y, owner)
         if (finalDamage > 0 && origin === "basic-attack" && attacker.name === "maximus" && !resolved.absorbed)
-            scene.audioDirector?.emit("steel",owner,attacker)
+            scene.audioDirector?.emit("steel",owner,attacker,false,owner)
         if (hitFxType === "fire" && !(attacker.name === "megumin" && source === attacker.abilityName))
-            scene.audioDirector?.emit("fireHit",owner,attacker)
+            scene.audioDirector?.emit("fireHit",owner,attacker,false,owner)
         // Adventure observes lethal hits here too, before the early return on death.
         if(owner.control)scene.events?.emit('adventure-impact',owner,hitFxType,finalDamage)
 

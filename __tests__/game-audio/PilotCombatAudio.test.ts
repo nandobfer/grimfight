@@ -23,6 +23,7 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
 import { ChainLightning } from "../../src/game/systems/ChainLightning/ChainLightning"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import { collectedGold } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
@@ -112,17 +113,41 @@ it("protege a camada compartilhada de gelo e emite uma descarga por corrente", (
 it("a réplica rejeita duplicatas, eventos ocultos e coordenadas inválidas", () => {
     const { scene, enemy, play } = arena()
     const replica = new AdventureCombatEvents(scene, { host: false } as AdventureSession, [enemy], new Map(), vi.fn())
-    const event = { action: "action", event: "arrow", volley: true, index: 0, seq: 1, point: { x: 50, y: 20 } }
-    enemy.visible = true
-    replica.receive(event)
-    replica.receive(event)
+    const event = { action: "action", event: "arrow", volley: true, index: 0, seq: 1, world: 2, point: { x: 50, y: 20 } }
     enemy.visible = false
-    replica.receive({ ...event, seq: 2 })
+    replica.receive(event)
+    replica.receive(event)
+    replica.revealAudio(1, new Set())
+    expect(play).not.toHaveBeenCalled()
+    enemy.visible = true
+    replica.revealAudio(2, new Set([enemy]))
+    enemy.visible = false
+    replica.receive({ ...event, seq: 2, world: 3 })
+    replica.revealAudio(3, new Set())
     enemy.visible = true
     replica.receive({ ...event, seq: 3, point: { x: NaN, y: 0 } })
     replica.receive({ ...event, seq: 4, event: "gold" })
-    expect(play).toHaveBeenCalledExactlyOnceWith("arrow", event.point, enemy, true)
+    replica.receive({...event, seq:5, world:4})
+    replica.resetAudio(4)
+    replica.revealAudio(4, new Set([enemy]))
+    const clock = vi.spyOn(performance, "now").mockReturnValue(0)
+    replica.receive({...event, seq:6, world:5})
+    clock.mockReturnValue(1000)
+    replica.revealAudio(5, new Set([enemy]))
+    clock.mockRestore()
+    expect(play).toHaveBeenCalledExactlyOnceWith("arrow", event.point, enemy, true, {victim:undefined})
+    replica.receive({...event,seq:7,world:6,event:"arrowHit",victim:0})
+    replica.revealAudio(6,new Set([enemy]))
+    expect(play).toHaveBeenLastCalledWith("arrowHit",event.point,enemy,false,{victim:enemy})
     replica.dispose()
+})
+
+it("ouro acumulado e dividido só toca em recibo incremental novo",()=>{
+    expect(collectedGold({revision:2,share:1},1)).toBe(true)
+    expect(collectedGold({revision:2,share:0,pooled:true},1)).toBe(true)
+    expect(collectedGold({revision:2,share:0,pooled:true},2)).toBe(false)
+    expect(collectedGold({revision:2},1)).toBe(false)
+    expect(collectedGold({revision:2,share:1,full:true},1)).toBe(false)
 })
 
 it("a disputa de baú concede somente um recibo", () => {

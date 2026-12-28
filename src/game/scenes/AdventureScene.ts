@@ -662,6 +662,7 @@ export class AdventureScene extends Game {
         this.menu = false
         this.autosave?.cancel()
         this.expedition.defeat()
+        this.audioDirector?.result("defeat", "death")
         this.loading = false
         this.replication?.finish()
         this.rig.hide()

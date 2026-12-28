@@ -31,15 +31,20 @@ export class SorcererTrait extends Trait {
             const scene = character.scene
             if (!scene) return
             const delay = 500
-            if(character.name==="megumin") scene.audioDirector?.prepare(character,delay,scope)
+            const prepared = character.name === "megumin" ? scene.audioDirector?.prepare(character, delay, scope) : undefined
             if (character.adventureCombat) {
-                character.adventureCombat.recasts.push({ due: scene.combatClock.nowMs + delay, multiplier: values.apMultiplier })
+                character.adventureCombat.recasts.push({ due: scene.combatClock.nowMs + delay, multiplier: values.apMultiplier, prepared })
                 return
             }
             scope.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, delay, () => {
                 if (character.frozen) return
                 // A normal cast event would schedule this trait again.
-                if (character.castAbility(values.apMultiplier) !== false) character.emit("sorcerer-recast")
+                const release = prepared?.()
+                try {
+                    if (character.castAbility(values.apMultiplier) !== false) character.emit("sorcerer-recast")
+                } finally {
+                    release?.()
+                }
             })
         }
 

@@ -42,7 +42,7 @@ export class Mage extends AlternatingAttackCharacter {
         try {
             const target = this.target
             const { x, y } = target
-            this.scene.audioDirector?.emit("explosion",{x,y},this)
+            this.scene.audioDirector?.emit("explosion",{x,y},this,false,target)
             target.takeDamage(damage, this, "fire", crit, true, this.abilityName)
             new Explosion(this, target, this.abilityPower, x, y)
         } catch (error) {

@@ -45,6 +45,11 @@ export type EconomyView = Snapshot & {
 }
 type Request = { floor: number; seq: number; action: Action }
 
+export function collectedGold(s: Receipt & {full?: boolean; revision: number}, previous?: number) {
+    return !s.full && previous !== undefined && s.revision > previous &&
+        ((typeof s.share === "number" && s.share > 0) || s.pooled === true)
+}
+
 export class AdventureEconomyReplication {
     expedition?: import("../Expedition/ExpeditionRuntime").ExpeditionRuntime
     formation?: AdventureParty
@@ -211,7 +216,7 @@ export class AdventureEconomyReplication {
         if (s.pooled) s.message = 'Ouro acumulado para a próxima divisão.'
         if (!s.full && this.current && s.revision > this.current.revision) {
             if (s.openedChest === true) this.game.audioDirector?.play("chest")
-            if (typeof s.share === "number" && s.share > 0) this.game.audioDirector?.play("gold")
+            if (collectedGold(s, this.current.revision)) this.game.audioDirector?.play("gold")
         }
         delete s.openedChest
         this.current = s

@@ -71,6 +71,8 @@ export class BufferCache {
 }
 
 export interface Voice {
+    result?: boolean
+    onRelease?: () => void
     key: Cue
     file: string
     priority: number
@@ -88,7 +90,7 @@ export class AudioMixer {
     constructor(
         readonly ctx: AudioContext,
         destination: AudioNode,
-        metric: (key: Metric) => void,
+        private metric: (key: Metric) => void,
     ) {
         this.cache = new BufferCache(ctx, metric)
         this.master = ctx.createGain()
@@ -143,6 +145,7 @@ export class AudioMixer {
         if (full.length) {
             const victim = full.reduce((a, b) => (a.priority >= b.priority ? a : b))
             if (victim.priority < voice.priority) return false
+            if (!victim.preview) this.metric("dropped")
             victim.stop()
         }
         const source = this.ctx.createBufferSource()
@@ -157,6 +160,7 @@ export class AudioMixer {
         gain.connect(this.channels[voice.channel])
         const release = () => {
             if (!this.voices.delete(voice)) return
+            voice.onRelease?.()
             source.onended = null
             source.disconnect()
             panner.disconnect()
@@ -185,8 +189,8 @@ export class AudioMixer {
             return false
         }
     }
-    stop(preview?: boolean) {
-        for (const v of this.voices) if (preview === undefined || preview === v.preview) v.stop()
+    stop(preview?: boolean, keepResult = false) {
+        for (const v of this.voices) if ((!keepResult || !v.result) && (preview === undefined || preview === v.preview)) v.stop()
     }
     dispose() {
         this.stop()

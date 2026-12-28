@@ -3,6 +3,8 @@ import { it, expect, vi, afterEach } from "vitest"
 import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audio/AudioDirector"
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
+import { budget } from "../../src/game/systems/Audio/AudioMixer"
+import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
@@ -108,7 +110,7 @@ it("mantém eventos confirmados do anfitrião mesmo silenciado e exclui previsã
     director.emit("arrow", actor, actor)
     await settle()
     expect(sources).toHaveLength(0)
-    expect(send).toHaveBeenCalledExactlyOnceWith(actor, "arrow", { x: 5, y: 3 }, true)
+    expect(send).toHaveBeenCalledExactlyOnceWith(actor, "arrow", { x: 5, y: 3 }, true, undefined)
     expect(spatial({ x: 905, y: 3 }, actor, 400, true)).toMatchObject({ pan: 1 })
     expect(spatial({ x: 905, y: 3 }, actor, 400, true).volume).toBeLessThan(spatial(actor, actor, 400, true).volume)
 })
@@ -157,6 +159,111 @@ it("compara variantes, respeita parada e protege vozes de alta prioridade", asyn
     await settle()
     expect(director.mixer!.voices.size).toBe(sounds.death.limit)
     expect([...director.mixer!.voices].every((v) => v.priority === 1)).toBe(true)
+})
+
+it("reserva a mesma variante para a preparação e o impacto da reconjuração",async()=>{
+    const {director, actor, events, scene, sources}=fixture()
+    director.emit("explosion",actor,actor)
+    await settle()
+    sources[0].onended!()
+    const scope=new Lifetime()
+    const commit=director.prepare(actor,500,scope)!
+    scene.combatClock.nowMs=168
+    events.emit("preupdate")
+    await settle()
+    const file=[...director.mixer!.voices][0].file
+    expect(file).toBe(sounds.explosion.files[1])
+    expect(sources[1].start).toHaveBeenCalledWith(0,0,sounds.explosion.impact)
+    scene.combatClock.nowMs=500
+    events.emit("preupdate")
+    const castAbility=vi.fn(()=>director.emit("explosion",actor,actor))
+    Object.assign(actor,{scene,health:1,castAbility})
+    const combat=new AdventureCombatState(actor,vi.fn())
+    combat.recasts.push({due:500,multiplier:1,prepared:commit})
+    combat.resolveRecasts(scene.combatClock.nowMs)
+    expect([...director.mixer!.voices].map(v=>v.file)).toEqual([file])
+    expect(sources[2].start).toHaveBeenCalledWith(0,sounds.explosion.impact,undefined)
+    combat.recasts.push({due:600,multiplier:1})
+    combat.resolveRecasts(600)
+    expect(castAbility).toHaveBeenCalledTimes(2)
+    scope.dispose()
+})
+
+it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto: %s", async (warm)=>{
+    const {director, actor, events, sources}=fixture()
+    if(warm) await settle()
+    director.emit("heal",actor,actor)
+    director.emit("death",actor,actor)
+    director.result("defeat","death")
+    director.result("defeat","gold")
+    events.emit("gamestate","idle")
+    events.emit("pause")
+    await settle()
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["death"])
+    const death=sources.at(-1)!
+    expect(death.stop).not.toHaveBeenCalled()
+    events.emit("shutdown")
+    expect(death.stop).toHaveBeenCalledOnce()
+})
+
+it("expulsa golpe comum por perigo local e contabiliza expulsão e recusa",async()=>{
+    const {director,actor,events}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    const enemy={x:300,y:0} as Creature
+    for(let i=0;i<sounds.arrowHit.limit;i++) director.emit("arrowHit",{x:i*200,y:0},actor)
+    await settle()
+    director.emit("arrowHit",{x:1400,y:0},enemy)
+    await settle()
+    expect(director.dropped).toBe(1)
+    director.emit("arrowHit",actor,enemy,false,actor)
+    await settle()
+    expect([...director.mixer!.voices].map(v=>v.priority)).toContain(1)
+    events.emit("pause")
+    expect(director.dropped).toBe(2)
+    expect(metrics.mock.calls.filter(([m])=>m==="dropped")).toHaveLength(2)
+})
+
+it("prioriza o contato no herói quando outras famílias ocupam todo o canal",async()=>{
+    const {director,actor}=fixture()
+    const voices=director.mixer!.voices
+    let n=0
+    for(const key of ["slash","steel","block","arrow","fireball","fireHit"] as const) {
+        for(let i=0;i<sounds[key].limit && n<budget.combat;i++) {
+            director.emit(key,{x:200*n++,y:0},actor)
+        }
+    }
+    await settle()
+    expect(voices.size).toBe(budget.combat)
+    expect(director.dropped).toBe(0)
+    director.emit("arrowHit",actor,{x:500,y:0} as Creature,false,actor)
+    await settle()
+    expect(voices.size).toBe(budget.combat)
+    expect([...voices].some(v=>v.key==="arrowHit" && v.priority===1)).toBe(true)
+    expect(director.dropped).toBe(1)
+})
+
+it("isola efeitos persistentes por identidade inclusive durante a decodificação",async()=>{
+    const {director,actor,events}=fixture()
+    const original=sounds.freeze.mode
+    try {
+        sounds.freeze.mode="persistent"
+        for(const id of ["a","a","b","c"]) director.startPersistent(id,"freeze",actor,actor)
+        director.stopPersistent("c")
+        await settle()
+        expect(director.mixer!.voices.size).toBe(2)
+        director.mixer!.ctx.dispatchEvent(new Event("statechange"))
+        expect(director.mixer!.voices.size).toBe(2)
+        events.emit("pause")
+        expect(director.mixer!.voices.size).toBe(0)
+        director.stopPersistent("a")
+        director.stopPersistent("a")
+        events.emit("resume")
+        await settle()
+        expect(director.mixer!.voices.size).toBe(1)
+        director.stopPersistent("b")
+        expect(director.mixer!.voices.size).toBe(0)
+    } finally { sounds.freeze.mode=original }
 })
 
 it("compartilha downloads e permite nova tentativa após falha de rede ou de decodificação", async () => {

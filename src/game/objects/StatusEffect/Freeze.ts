@@ -44,7 +44,7 @@ export class Freeze extends Condition {
     override onApply(): void {
         super.onApply()
         if (!this.inherited && Freeze.shells.get(this.target)?.owners===1)
-            this.target.scene.audioDirector?.emit("freeze",this.target,this.target)
+            this.target.scene.audioDirector?.emit("freeze",this.target,this.target,false,this.target)
         this.contacts?.add(this.target)
         if (!this.inherited) this.user.emit("freeze-applied", this.target)
     }
