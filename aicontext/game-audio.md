@@ -45,6 +45,24 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 
 `Variations` alterna os arquivos por família sem sorteios de jogo. `BufferCache` compartilha carregamentos, mantém os buffers recentes e cancela a rede no descarte. O diretor descarta ações vencidas e agrupa contatos próximos. O mixer prioriza morte local e habilidades, limita vozes por família, canal e total, reduz canais secundários e comprime picos. A velocidade modifica a janela de preparação; o timbre permanece estável. Pausa, silêncio e mudança de rodada invalidam pedidos pendentes. A aba Sons isola a audição e interrompe a sequência ao desmontar.
 
+## Masmorra e golpes anunciados
+
+`DungeonAudio` acompanha a aparência da Torre e a expedição da Aventura. O vento continua na preparação da Torre. A pressão de confronto acompanha a rodada ou a atividade do grupo e a fase da expedição. Ela ocupa a vaga do fogo durante o combate. `DungeonAudioSources` localiza fontes na planta já gerada, com preferência pela fonte atual. A visão limita detalhes e presença inimiga. O diretor atualiza ganho e panorama do loop por identidade e tenta novamente se a voz faltar. A saída invalida pedidos e libera as vozes ambientais.
+
+`walk` recebe posições do grupo ou coordenadas aceitas de `applyWorld` antes da previsão. Pausa, sincronização, descontinuidades e reposicionamentos reiniciam a referência. Os passos concorrem por uma emissão com preferência local.
+
+`BossStrikeAudio` pertence à rotação da expedição ou à habilidade da Torre. A espécie determina a rotação fixa da Torre; na expedição o plano do andar identifica cada golpe, inclusive de outra espécie. `announce` continua registrando ameaçados para a esquiva. A preparação usa a janela restante no relógio de combate. Só a resolução do controlador libera ruptura e cauda. O cliente reconstrói pelo portador e pela sequência de `ExpeditionView`; sincronização integral marca a retomada e suprime anúncios passados. Nenhuma voz é salva.
+
+O protocolo `expedition-10` exige pares compatíveis. Antes de `loaded`, inclusive na reconexão, o convidado estima a diferença entre relógios monotônicos pelo ponto médio da ida e volta no canal confiável. `sentAt` permite descontar o trânsito do prazo sonoro sem alterar a geometria ou o tempo visual. Para decidir se o aviso ainda pode iniciar, inclusive após a decodificação, o cliente desconta também metade da duração da sondagem. Essa margem cobre a assimetria nos dois sentidos e pode suprimir avisos em janelas curtas. Sem referência válida, o cliente descarta o som.
+
+O diretor aquece todas as variantes de aviso do encontro e repete o aquecimento ao reativar o áudio. Um anúncio visível com som habilitado entra em `dungeon_announced` mesmo com contexto bloqueado; só o início da voz dentro da janela conta em `dungeon_timely`. Camadas pendentes usam a posição e o nível mais recentes. Cada passo exige que a referência de movimento do ator continue válida após a decodificação.
+
+### Telemetria · audio / masmorra
+
+Em `play_summary`, some `audio_dungeon_active` / `audio_dungeon_entries` (vento iniciado por entrada), `audio_dungeon_timely` / `audio_dungeon_announced` (avisos iniciados com tempo útil por anúncio elegível) e `audio_dungeon_residual` / `audio_dungeon_exits` (loops remanescentes por descarte). Entradas incluem o tema em silêncio. O denominador dos avisos inclui anúncios visíveis e elegíveis com som e canal de combate habilitados, mesmo quando o contexto de áudio está bloqueado. O numerador exige que o mixer inicie a voz dentro da janela útil. Eventos podem atravessar janelas; agregue antes de dividir e ignore denominadores vazios.
+
+Separe por implantação, `mode`, `party` e `audio_dungeon_fps`, exibindo `audio_dungeon_samples`. A amostragem cobre o tema ou intervalos com anúncio. A coleta segue os filtros da sessão web e registra saturação em `audioOverflow`. Desktop, offline, bloqueadores, DNT e debug ficam fora. Sem coordenadas, seeds, identificadores ou eventos individuais.
+
 ## Telemetria · audio / iniciar
 
 A preparação e o impacto de uma reconjuração ocupam vozes distintas. Cada um entra como pedido próprio ao disputar uma vaga e pode gerar um descarte por recusa ou expulsão.

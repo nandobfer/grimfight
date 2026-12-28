@@ -288,12 +288,25 @@ export class AdventureSession {
                 if (kind === "start") {
                     if (!this.active) this.enter()
                     else if (previous !== attempt) this.onPacket(id, msg, false)
-                    else this.send("loaded", this.loaded.get(this.id))
+                    else this.reportLoaded()
                 }
                 return
             }
         }
         if (attempt !== this.lobby.attempt) return
+        if(attempt && !fast && kind==="clock-probe" && this.host && this.lobby.find(id)?.online && Number.isFinite(data)){
+            this.send("clock-reply",[data,performance.now()],false,id)
+            return
+        }
+        if(attempt && !fast && kind==="clock-reply" && !this.host && Array.isArray(data) &&
+            this.probe!==undefined && data[0]===this.probe && Number.isFinite(data[1])){
+            // The host timestamp lies between probe send and reply receipt.
+            // Adding half the round trip to the midpoint covers either direction of asymmetry.
+            this.offsetUncertainty=(performance.now()-this.probe)/2
+            this.hostOffset=data[1]-this.probe-this.offsetUncertainty
+            this.probe=undefined
+            return
+        }
         if (this.host) {
             if (!this.lobby.find(id)?.online) return
             if (kind === "choose" && !attempt) {
@@ -460,7 +473,23 @@ export class AdventureSession {
     spawned(hash: string) {
         this.loaded.set(this.id, hash)
         if (this.host) this.checkLoaded()
-        else this.send("loaded", hash)
+        else this.reportLoaded()
+    }
+    private probe?:number
+    private hostOffset?:number
+    private offsetUncertainty=0
+    get clockUncertaintyMs(){return this.offsetUncertainty}
+    private reportLoaded(){
+        // Ordered channel: calibrate the two monotonic clocks before the first sync, including reconnects.
+        this.hostOffset=undefined
+        this.offsetUncertainty=0
+        this.probe=performance.now()
+        this.send("clock-probe",this.probe)
+        this.send("loaded",this.loaded.get(this.id))
+    }
+    hostAge(sentAt?:number){
+        if(this.hostOffset===undefined || sentAt===undefined || !Number.isFinite(sentAt)) return Infinity
+        return Math.max(0,performance.now()+this.hostOffset-sentAt)
     }
     private checkLoaded(returning?: string) {
         const hash = this.loaded.get("host")

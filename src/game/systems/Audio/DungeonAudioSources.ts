@@ -1,0 +1,38 @@
+import type { DungeonLayout } from "../Adventure/Dungeon/DungeonGenerator"
+import type { Point } from "./AudioCatalog"
+
+// One bounded neighbourhood per listener; independent of the lighting renderer.
+export class DungeonAudioSources {
+    private buckets=new Map<number, Point[]>()
+    constructor(map:DungeonLayout,tile:number){
+        for(const r of map.rooms){
+            const sign=((map.art^r.id)&1)?1:-1
+            let x=r.x
+            while(Math.abs(x-r.x)<3 && map.free(x+sign,r.y)) x+=sign
+            const p={x:(x+.5)*tile,y:(r.y+.5)*tile}
+            const key=Math.floor(p.x/400)+Math.floor(p.y/400)*1024
+            const bucket=this.buckets.get(key)??[]
+            bucket.push(p)
+            this.buckets.set(key,bucket)
+        }
+        for(const link of map.links){
+            const cell=link.path[Math.floor(link.path.length/2)]
+            if(cell) this.drops.push({x:(cell.x+.5)*tile,y:(cell.y+.5)*tile})
+        }
+        for(const door of map.doors) this.links.push({x:door.x+door.width/2,y:door.y+door.height/2})
+    }
+    readonly drops:Point[]=[]
+    readonly links:Point[]=[]
+    nearest(center:Point,current:Point|undefined,sees:(p:Point)=>boolean){
+        const bx=Math.floor(center.x/400),by=Math.floor(center.y/400)
+        let best:Point|undefined, score=385
+        for(let y=by-1;y<=by+1;y++) for(let x=bx-1;x<=bx+1;x++){
+            const bucket=this.buckets.get(x+y*1024)
+            if(bucket) for(const p of bucket){
+                const d=Math.hypot(p.x-center.x,p.y-center.y)-(p===current?33:0)
+                if(d<score && sees(p)){best=p;score=d}
+            }
+        }
+        return best
+    }
+}
