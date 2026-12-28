@@ -1,6 +1,7 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { armHealthThresholdTrigger } from "../HealthThresholdTrigger"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -37,7 +38,7 @@ export class Sterak extends Item {
             creature,
             STERAK_THRESHOLD,
             () => {
-                creature.gainShield(creature.maxHealth * STERAK_SHIELD_RATIO, { healer: creature, source: this.name })
+                creature.gainShield(creature.maxHealth * STERAK_SHIELD_RATIO, gearRecovery("sterak",{ healer: creature, source: this.name }))
             },
             this.battleCharge(creature),
         )

@@ -2,6 +2,7 @@ import { Creature } from "../../../creature/Creature"
 import type { DamageHit } from "../../../creature/components/CreatureDamage"
 import { Game } from "../../../scenes/Game"
 import { isAtOrBelowHealthRatio } from "../HealthThresholdTrigger"
+import { gearHit } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -35,7 +36,7 @@ export class GoldCollector extends Item {
 
         scope.on(creature, "dealt-damage", (victim: Creature, _damage: number, _type: string, _source: string, hit?: DamageHit) => {
             if (isAtOrBelowHealthRatio(victim.health, victim.maxHealth, EXECUTE_RATIO, hit)) {
-                victim.takeDamage(victim.health, creature, "true", false, false, this.name)
+                gearHit(creature,"goldcollector",victim,()=>victim.takeDamage(victim.health, creature, "true", false, false, this.name))
             }
         })
     }

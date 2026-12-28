@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { artifactExamples } from "../../game/systems/Audio/ArtifactAudioExamples"
 import { phases14, species14, underworldNames, underworldStrikeIds, infernal, underworldPack } from "../../game/systems/Audio/InfernoNecropolisCatalog"
 import { manifestations, transitions } from "../../game/systems/Audio/TraitAudioMap"
 import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
@@ -23,6 +24,7 @@ const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack
 const examples:Record<string,readonly Cue[]>={
     ...iceExamples,
     ...arcaneExamples,
+    ...artifactExamples,
     "Sinergia · estágios":transitions.slice(0,4),
     "Sinergia · troca":["synergySwap"],
     "Feral · ameaça e recuperação":manifestations.Feral,

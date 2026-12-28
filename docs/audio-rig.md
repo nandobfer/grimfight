@@ -2,6 +2,12 @@
 
 **S15 · Templo Celestial e Vazio Abissal.** Pesquise `templo-abismo-15`, uma espécie ou um golpe em **Debug → Sons**. Use A/B/C para as variantes, **Repetir** para as camadas e **Ouvir fases** para comparar os quatro arquivos de um golpe. Na partida, o relógio de combate determina o trecho de preparação e a execução confirma o impacto. [Mapa de sons, produção offline e escuta](evidence/gri-256/README.md).
 
+## Itens, artefatos e aprimoramentos · S12
+
+`ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-10`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.
+
+Com as fontes do piloto V1 e cache offline, use `pnpm audio:generate artefatos-12` para comparar as matrizes e os MP3 com os hashes versionados. `pnpm audio:import artefatos-12` produz o pacote para distribuição. Consulte o [mapa, medições e roteiro de escuta](evidence/gri-251/README.md).
+
 Na Aventura, `AudioDirector` entrega ataques e contatos visíveis com vítima ao [Music Rig](music-rig.md) antes do filtro do canal Combate. A música respeita a atenuação do mixer para os avisos do chefe. Em derrota a última morte continua sendo a única voz de resultado.
 
 **S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).

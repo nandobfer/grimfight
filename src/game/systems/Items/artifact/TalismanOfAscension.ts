@@ -1,6 +1,7 @@
 import { Creature } from "../../../creature/Creature"
 import { MagicCircleFx } from "../../../fx/MagicCircleFx"
 import { Game } from "../../../scenes/Game"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 import { combatNow } from "../../CombatClock"
@@ -69,6 +70,7 @@ export class TalismanOfAscension extends Item {
                 if(progress.elapsed<ASCENSION_DELAY_MS)return
                 charge.consume()
                 grow()
+                activate(creature,"talismanofascension")
                 new MagicCircleFx(this.scene,creature.x,creature.y)
             })
             return
@@ -85,6 +87,7 @@ export class TalismanOfAscension extends Item {
                 if (!creature.active || creature.health <= 0 || !charge.available()) return
                 charge.consume()
                 grow()
+                activate(creature,"talismanofascension")
                 new MagicCircleFx(this.scene, creature.x, creature.y)
             })
         }

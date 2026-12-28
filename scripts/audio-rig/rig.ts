@@ -1,4 +1,5 @@
 import { templePack } from "../../src/game/systems/Audio/TempleAbyssAudioCatalog.ts"
+import { artifactPack, artifactSounds } from "../../src/game/systems/Audio/ArtifactAudioCatalog.ts"
 import { underworldPack } from "../../src/game/systems/Audio/InfernoNecropolisCatalog.ts"
 import { traitPack, traitSounds } from "../../src/game/systems/Audio/TraitSounds.ts"
 import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
@@ -96,6 +97,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
     if (pack === templePack || pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack || pack === underworldPack) renderCombat(pack, source, dest, run)
+    else if (pack === artifactPack) renderCatalog(pack, artifactSounds, source, names, dest, run)
     else if (pack === traitPack) renderCatalog(pack, traitSounds, source, names, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
     else if (pack === arcanePack) renderCatalog(pack, arcaneSounds, source, names, dest, run)

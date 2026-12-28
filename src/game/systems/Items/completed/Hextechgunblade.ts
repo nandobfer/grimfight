@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -23,7 +24,7 @@ export class Hextechgunblade extends Item {
 
         const healFriend = (_victim: Creature, damage: number) => {
             const friend = creature.team.getLowestHealth()
-            friend?.heal(damage * 0.2, { healer: creature, source: this.name })
+            friend?.heal(damage * 0.2, gearRecovery("hextechgunblade",{ healer: creature, source: this.name }))
         }
 
         scope.on(creature, "dealt-damage", healFriend)

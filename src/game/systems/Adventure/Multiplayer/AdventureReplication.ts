@@ -85,6 +85,7 @@ type Frame = {
     halt: boolean
     end: boolean
     liveEnd?: boolean
+    finalImpact?: AdventureCombatEvents["finalImpact"]
     full: boolean
 }
 const frequency = { command: 30, state: 20 }
@@ -387,12 +388,19 @@ export class AdventureReplication {
         return true
     }
     private snapshot(full: boolean, to?: string, liveEnd?: boolean) {
+        const hit = this.combat.finalImpact
+        const finalImpact = liveEnd && hit?.world===this.tick+1 ? hit : undefined
         const actors: Actor[] = [],
             shots = this.combat.capture(full)
         this.actors.forEach((u, i) => {
             const extra = this.extras.get(i)
             if (extra?.[3] === 'lineage') extra[4] = u.baseScale
-            if (i >= this.party.length && !u.visible && u.active) return
+            if (i >= this.party.length && !u.visible && u.active) {
+                // Post-update hides all enemies once the last hero dies. Recheck
+                // only the already announced attacker against the final geometry.
+                const victim = this.combat.finalVictim
+                if (i!==finalImpact?.index || !victim || !this.sight.sees(victim,u)) return
+            }
             actors.push([
                 i,
                 u.x,
@@ -439,6 +447,7 @@ export class AdventureReplication {
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
             liveEnd,
+            finalImpact,
             halt: this.session.suspended,
             full,
         }
@@ -472,7 +481,10 @@ export class AdventureReplication {
             this.combat.noteAudioFrame(f.seq)
         }
         if (f.full) {
-            this.combat.resetAudio(f.seq, f.end, false)
+            if (f.end && f.liveEnd===true && !f.halt && this.ready && !this.ended &&
+                this.audioFrame===f.seq && f.finalImpact && this.party.every(p=>this.observed.has(p.unit) && !p.unit.active))
+                this.combat.finishAudio(f.seq,this.observed,f.finalImpact)
+            else this.combat.resetAudio(f.seq, f.end, false)
             // A connected pause/resume pair freezes the same encounter. A lost
             // connection clears ready before any restoration frame arrives.
             const pauseTransition=this.ready && !f.end && this.session.suspended!==f.halt
@@ -646,6 +658,10 @@ export class AdventureReplication {
         if (!this.session.host && this.ready && !this.ended && !this.session.suspended)this.fire.reveal(this.observed)
         for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return
+        // Defeat is committed on the next pre-update. Reserve the hit's world
+        // number for that reliable frame instead of an empty sight update.
+        if (this.combat.finalImpact?.world===this.tick+1 &&
+            this.party.every(p=>!p.unit.active && !p.unit.adventureCombat?.revival)) return
         this.sight.geo.doors.forEach((d, i) => {
             if (!d.available() && !this.activated.has(i)) {
                 this.activated.add(i)

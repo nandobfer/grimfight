@@ -1,3 +1,5 @@
+import { confirmRecovery } from "./ArtifactAudio"
+import { isGear } from "./ArtifactAudioCatalog"
 import { preparation14 } from "./InfernoNecropolisAudio"
 import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
@@ -9,7 +11,7 @@ import { contact, release, impact } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; defensesOnly?:boolean; consumed?:boolean; occurrence?:object; point?:{x:number;y:number}}
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; defensesOnly?:boolean; point?:{x:number;y:number}}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -44,6 +46,7 @@ export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creat
         unit.scene.audioDirector?.traits?.signal("holyMend",plot.healer,unit)
         return
     }
+    if(plot && confirmRecovery(unit,plot)) return
     if(heroHeal(unit,plot))return
     if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
     if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
@@ -120,7 +123,10 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
-    victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
+    const id=ctx?.occurrence?occurrenceId(ctx.occurrence):undefined
+    victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,id)
+    if(cue==="breach" && direct && specific && isGear(specific))
+        victim.scene.audioDirector?.emit(specific,victim,actor,false,victim,id)
     // Cues the adventure score ignores still need the attacker on the impact event.
     return impact(cue)
 }

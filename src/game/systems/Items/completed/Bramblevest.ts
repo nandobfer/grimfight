@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearHit } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -31,7 +32,7 @@ export class Bramblevest extends Item {
         scope.on(creature, "basic-attack-taken", (_damage: number, attacker: Creature) => {
             if (this.expedition && !creature.control?.clearLine(creature, attacker)) return
             const thornsDamage = attacker.maxHealth * BRAMBLE_VEST_HEALTH_RATIO
-            attacker.takeDamage(thornsDamage, creature, "normal", false, false, this.name)
+            gearHit(creature,"bramblevest",attacker,()=>attacker.takeDamage(thornsDamage, creature, "normal", false, false, this.name))
         })
     }
 }
