@@ -6,6 +6,8 @@ import { Projectile } from "./Projectile"
 const snowballTextureKey = "snowball-projectile-hitbox"
 
 export class Snowball extends Projectile {
+    protected override launchSound(){ return "snowThrow" as const }
+    protected override contactSound(){ return "snowHit" as const }
     override speed = 260
     override destroyOnWallHit = true
 

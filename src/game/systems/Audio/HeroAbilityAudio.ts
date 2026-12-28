@@ -19,5 +19,5 @@ export function collective(caster:Creature,key:HeroCue,targets:Creature[]) {
     if(!audio)return
     const visible=targets.filter(t=>audio.canHear(caster,t))
     const recipient=visible.find(t=>t===audio.hero)??visible[0]
-    if(recipient)audio.emit(key,recipient,caster,false,recipient,undefined,visible)
+    if(recipient)audio.emit(key,recipient,caster,false,recipient,undefined,undefined,visible)
 }

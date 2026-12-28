@@ -1,6 +1,10 @@
 # Grim Fight
 
+Em **Debug → Sons**, busque `gelo-eletricidade-05` ou o nome de Jadis, Statikk, Reno, Arthas, Ymir ou Jacrost. **Ouvir fases** percorre a sequência; **Comparar** alterna as variantes de um efeito. [Roteiro de escuta em combate](docs/evidence/gri-244/README.md).
+
 **Música** controla a trilha do menu, seleção e lobby. Use **Baixar músicas** para ouvir offline na PWA. [Music Rig](docs/music-rig.md) · [Licença musical](LICENSE-MUSIC).
+
+A música adaptativa da Torre está em [avaliação privada](docs/evidence/gri-252/README.md). As seis gravações aguardam aprovação artística e de distribuição.
 
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
 

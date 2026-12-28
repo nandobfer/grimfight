@@ -51,7 +51,7 @@ it("anfitrião sem Web Audio envia uma oração coletiva e convidado escolhe o b
     const director=new AudioDirector(scene,{hero:actors[0],focus:()=>actors[0],sees:()=>true})
     const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())
     try{
-        director.emit("prayer",actors[1],actors[0],false,actors[1],undefined,actors.slice(1))
+        director.emit("prayer",actors[1],actors[0],false,actors[1],undefined,undefined,actors.slice(1))
         const event=send.mock.calls.find(([,e])=>e.event==="prayer")?.[1]
         expect(event).toMatchObject({index:0,victim:1,recipients:[1,2]})
         const play=vi.fn()
@@ -66,6 +66,10 @@ it("anfitrião sem Web Audio envia uma oração coletiva e convidado escolhe o b
         replica.revealAudio(2,new Set([actors[0]]))
         replica.receive({...event,world:2,seq:event.seq+2})
         expect(play).toHaveBeenCalledOnce()
+        // A barreira é a única camada persistente aceita como acontecimento.
+        replica.revealAudio(3,new Set(actors))
+        replica.receive({action:"action",index:1,event:"aegisHum",occurrence:9,seq:event.seq+3,world:3,point:{x:310,y:actors[2].y}})
+        expect(play.mock.calls.at(-1)?.[0]).toBe("aegisHum")
     }finally{director.dispose();replica.dispose();host.dispose()}
 })
 it("confirma vítima visível, bloqueia contato sem vítima e descarta repetição e eventos antigos",()=>{

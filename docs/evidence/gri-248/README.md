@@ -32,7 +32,7 @@ Na sustentação de Edno, o trecho periódico vai de 0,1 a 1,7 s. Maior diferen�
 | Frank · A08 | Sucção na vítima e retorno quando recupera vida | Drenagem instantânea após o ataque da passiva, sem repetição da cura genérica. |
 | Zairon · A10 | Corte na vítima e selo no esqueleto criado | Ressonância grave e ossos no nascimento. O esqueleto segue S04. Comparar com `raiseBones` do inimigo. |
 
-Os oito heróis também estão na Torre. Os contatos respeitam bloqueio, absorção e ruptura. O anfitrião envia eventos mesmo em silêncio local. O convidado valida identidade, sequência, quadro, visibilidade e vínculo de invocação. O protocolo `actions-4` acrescenta beneficiários coletivos e barreiras vigentes no quadro integral. O cancelamento usa `stopCue`. A vítima local de uma interceptação recebe prioridade 1; no teste com orçamento de combate preenchido a voz permaneceu ativa.
+Os oito heróis também estão na Torre. Os contatos respeitam bloqueio, absorção e ruptura. O anfitrião envia eventos mesmo em silêncio local. O convidado valida identidade, sequência, quadro, visibilidade e vínculo de invocação. O protocolo `actions-6` acrescenta beneficiários coletivos e barreiras vigentes no quadro integral. O cancelamento usa `stopCue`. A vítima local de uma interceptação recebe prioridade 1; no teste com orçamento de combate preenchido a voz permaneceu ativa.
 
 ## Escuta de aceite pendente
 
@@ -62,3 +62,7 @@ Validação local restrita aos arquivos individuais da tarefa, com Phaser, Web A
 Na primeira revisão, foram reexecutados apenas os três primeiros arquivos. Os testes reproduzem a ativação da aura antes da instalação da replicação e do áudio, o silêncio na retomada e a escolha do beneficiário local com o aliado original fora de vista. O salto só toca após movimento, é interrompido por raiz e pode terminar em um quadro. A sustentação de Edno se recupera de falha de decodificação sem repetir a formação. Ao renovar pela habilidade real, o mixer manteve uma única camada; simulando falha ao parar a voz anterior, o teste observou duas camadas e uma ocorrência de `ability_overlap`.
 
 Na segunda revisão, apenas `HeroAbilityLifecycle.test.ts` foi executado. Com três zonas simultâneas, os dois casos novos reproduziram a troca indevida de vozes antes da correção. Com cache pronto e com decodificação concorrente, as mesmas duas vozes agora permanecem durante cinco intervalos do relógio simulado. A terceira zona começa a tocar quando uma vaga é liberada.
+
+## Integração com a `main`
+
+Antes de abrir o Pull Request, a `main` com GRI-244 (gelo e eletricidade) e GRI-252 (música da Torre) foi integrada por merge. O protocolo passou a `actions-6`, porque soma os campos da S09 aos de `actions-5`. A barreira de Edno é a única camada persistente aceita como acontecimento cooperativo. Após o merge foram reexecutados, um por vez, os sete arquivos de teste da tabela. Os testes específicos da GRI-244 e da GRI-252 não foram executados no servidor.

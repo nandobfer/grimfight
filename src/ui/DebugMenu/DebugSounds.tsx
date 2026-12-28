@@ -2,6 +2,7 @@ import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
+import { examples } from "../../game/systems/Audio/IceLightningExamples"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -25,6 +26,8 @@ for(const [name,{weapon,death}] of profiles){
     }
     for(const k of keys) searchText.set(k,`${searchText.get(k)} ${name} ${fold(weapons[weapon])}`)
 }
+for(const [label,keys] of Object.entries(examples))
+    for(const k of keys) searchText.set(k,`${searchText.get(k)} ${fold(label)}`)
 for (const [name, s] of bestiary) {
     for (const key of [s.step,s.death,s.attack,...s.effects]) {
         if (key) searchText.set(key, `${searchText.get(key)} ${name} ${name.replace(/_/g," ")} ${fold(s.label)}`)
@@ -78,6 +81,9 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} gelo-eletricidade-05`).includes(fold(query)) ||
+                keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
+                <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {
                 const s = sounds[k]

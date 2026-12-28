@@ -6,6 +6,7 @@ import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
 import { DungeonAudio } from "../../src/game/systems/Audio/DungeonAudio"
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
+import { sustain } from "../../src/game/systems/Audio/IceLightningAudio"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
 import { navigateSound, navigation } from "../../src/game/systems/Audio/NavigationAudio"
 import { PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
@@ -128,6 +129,59 @@ afterEach(() => {
     AudioDirector.current?.dispose()
     audioSettings.update(defaults, false)
     vi.unstubAllGlobals()
+})
+
+it("reconstrói somente a tempestade vigente após pausa e escuta isolada",async()=>{
+    const {director,actor,events,scene,sources}=fixture()
+    Object.assign(actor,{scene})
+    const end=sustain(actor,"blizzardWind")
+    Object.assign(scene,{audioDirector:director})
+    director.ice.sync()
+    const cancel=sustain(actor,"blizzardWind")
+    await settle()
+    const voices=()=>[...director.mixer!.voices].map(v=>v.key)
+    expect(voices()).toEqual(["blizzardWind","blizzardWind"])
+    events.emit("pause")
+    cancel()
+    scene.combatClock.speed=5
+    events.emit("resume")
+    await settle()
+    expect(voices()).toEqual(["blizzardWind"])
+    director.debug=true
+    await director.example(["lightning","sparkJump"],true)
+    expect(voices()).toEqual(["lightning"])
+    const stale=sources.at(-1)?.onended
+    director.stopPreview()
+    stale?.()
+    director.debug=false
+    await settle()
+    expect(voices()).toEqual(["blizzardWind"])
+    end()
+    expect(voices()).toEqual([])
+})
+
+it("publica a corrente com vítima mesmo com o anfitrião silenciado",()=>{
+    const {director,actor,events}=fixture()
+    const send=vi.fn()
+    events.on("adventure-action",send)
+    audioSettings.update({muted:true},false)
+    director.emit("lightning",actor,actor,false,actor,18,0)
+    expect(send).toHaveBeenCalledWith(actor,"lightning",{x:actor.x,y:actor.y},false,actor,18,0)
+    expect(director.mixer?.voices.size).toBe(0)
+})
+
+it("conta uma assinatura por corrente e distingue repetição bloqueada",async()=>{
+    const {director,actor,events}=fixture()
+    const metrics:string[]=[]
+    events.on("audio-metric",k=>metrics.push(k))
+    for(let i=0;i<2;i++){
+        director.emit("lightning",actor,actor,false,actor,15,0)
+        director.emit("sparkJump",actor,actor,false,actor,15,1)
+        director.emit("shatter",actor,actor,false,actor,16,0)
+    }
+    await settle()
+    expect(metrics.filter(k=>k.startsWith("skill_")).sort()).toEqual(["skill_break_blocked","skill_jump_blocked","skill_played"])
+    expect(director.mixer?.voices.size).toBe(3)
 })
 
 it.each([true,false])("preserva uma morte na derrota da réplica, buffer pronto=%s",async ready=>{
@@ -627,6 +681,57 @@ it("reserva a mesma variante para a preparação e o impacto da reconjuração",
     expect(castAbility).toHaveBeenCalledTimes(2)
     scope.dispose()
 })
+
+it("um resultado musical bloqueia o sinal de interface até a rodada seguinte",async()=>{
+    const {director,events}=fixture()
+    await settle()
+    expect(director.claimResult("victory",()=>false)).toBe(false)
+    expect(director.claimResult("victory",()=>true)).toBe(true)
+    expect(director.result("victory","gold")).toBe(true)
+    expect(director.result("victory","gold")).toBe(false)
+    expect(director.mixer!.voices.size).toBe(0)
+    events.emit("gamestate","fighting")
+    director.result("victory","gold")
+    expect(director.claimResult("victory",()=>true)).toBe(false)
+    await settle()
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["gold"])
+    events.emit("shutdown")
+})
+
+it.each([
+    ["victory",["gold","floorClear","reward"]],
+    ["defeat",["gold"]],
+] as const)("com a música dona do resultado (%s), mantém só os complementos de progressão",async(outcome,details)=>{
+    const {director,events}=fixture()
+    await settle()
+    const play=vi.spyOn(director,"play")
+    director.progression.credit()
+    director.progression.grantLoot()
+    director.claimResult(outcome,()=>true)
+    vi.useFakeTimers()
+    if(outcome==="victory") director.progression.victory()
+    else director.progression.loss(false)
+    vi.advanceTimersByTime(600)
+    expect(play.mock.calls.map(([key])=>key)).toEqual(details)
+    vi.useRealTimers()
+    events.emit("shutdown")
+})
+
+it.each([[true,true],[false,true],[true,false],[false,false]])(
+    "arbitra morte promovida pela Torre: iniciada=%s, música iniciou=%s",async(warm,started)=>{
+        const {director,actor,events,sources}=fixture()
+        if (warm) await settle()
+        director.emit("death",actor,actor)
+        if (warm) await settle()
+        events.emit("gamestate","idle")
+        expect(sources).toHaveLength(warm?1:0)
+        expect(director.claimResult("defeat",()=>started)).toBe(started)
+        await settle()
+        expect(sources).toHaveLength(warm || !started ? 1 : 0)
+        expect(director.mixer!.voices.size).toBe(started?0:1)
+        if (warm) expect(sources[0].stop).toHaveBeenCalledTimes(started?1:0)
+        events.emit("shutdown")
+    })
 
 it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto: %s", async (warm)=>{
     const {director, actor, events, sources}=fixture()

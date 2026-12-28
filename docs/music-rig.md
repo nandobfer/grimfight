@@ -1,10 +1,26 @@
-# Music Rig · S21
+# Music Rig · S21 e S22
 
 O primeiro gesto habilita o áudio. **Grimfight** apresenta o menu. **The Gathering**
 acompanha modo, arena, personagens e lobby. Ao iniciar a partida a trilha sai
 em fade. Em **Áudio**, Música controla somente a trilha. Em **Debug → Sons**,
 selecione o título para ouvir desde o início, marque Loop para testar a emenda,
 pause, continue ou pare. Tocar um efeito encerra a prévia musical e vice-versa.
+
+## S22 · Torre Infinita
+
+O [roteiro de escuta privada](evidence/gri-252/README.md) inclui a produção e as medições. O catálogo mantém `TowerBlocks.json` separado das duas faixas do menu. `tracks` inclui as seis candidatas somente na escuta privada ou após aprovação. `musicPaths` inclui exclusivamente blocos liberados. O Vite de desenvolvimento lê `MUSIC_PRIVATE_S22` na inicialização e confere a revisão. O servidor aceita as gravações apenas de origem local e não permite cache HTTP.
+
+Após autorização documentada, conferir os créditos e os termos em `LICENSE-MUSIC` e na auditoria da Steam, atualizar o catálogo e importar com `MUSIC_SOURCE=<diretório aprovado> pnpm music:import s22`. Conferir os hashes, a instalação opcional da PWA e o conteúdo do desktop antes de publicar.
+
+### Telemetria · audio / musica-torre
+
+Em produção web, `play_summary` agrega até 12 amostras de cinco segundos ativos e envia o saldo no encerramento. Acompanhar por deploy, `averageFps` e `samples`, mantendo a retenção da fonte. Descartar janelas com `music_tower_overflow` para o cálculo das razões. Somar os campos antes de dividir e ignorar denominadores nulos:
+
+- `music_tower_played / music_tower_eligible`: cobertura de rodadas com áudio musical habilitado. A rodada aceita fica pendente localmente entre janelas. A primeira reprodução válida soma os dois contadores juntos. Se a rodada ou sessão terminar sem reprodução, soma-se apenas a elegibilidade.
+- `music_tower_transition_ms / music_tower_transitions`: tempo médio até o agendamento da primeira fonte, em ms.
+- `music_tower_intro_restart` compara a última posição ouvida, inclusive na falha de um bloco, ao início do bloco e deslocamento agendados. `music_tower_overlap` observa intervalos simultâneos da mesma faixa no contexto Web Audio. Blocos contíguos e fades entre faixas diferentes são permitidos.
+
+O início técnico não comprova percepção humana. As contagens excluem debug, desktop, prévias, DNT e períodos offline; nenhum identificador de partida, faixa ou amostra sonora é enviado.
 
 ## Produção
 
