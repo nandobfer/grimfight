@@ -1,4 +1,5 @@
 import { physicalPack } from "../../src/game/systems/Audio/PhysicalHeroAudioCatalog.ts"
+import { traitPack, traitSounds } from "../../src/game/systems/Audio/TraitSounds.ts"
 import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
 import { poisonPack } from "../../src/game/systems/Audio/PoisonAudioCatalog.ts"
 import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
@@ -94,6 +95,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
     if (pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack || pack === physicalPack) renderCombat(pack, source, dest, run)
+    else if (pack === traitPack) renderCatalog(pack, traitSounds, source, names, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
     else if (pack === arcanePack) renderCatalog(pack, arcaneSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)

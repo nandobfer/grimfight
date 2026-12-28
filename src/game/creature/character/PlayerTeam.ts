@@ -520,5 +520,7 @@ export class PlayerTeam extends CreatureGroup {
 
         this.refreshAllStats()
         EventBus.emit("active-traits", this.activeTraits)
+        if(this.scene?.playerTeam===this && isPreparing(this.scene) && !this.scene.isHydratingSavedRun)
+            this.scene.audioDirector?.traits?.prepare(this.activeTraits)
     }
 }

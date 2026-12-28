@@ -46,8 +46,9 @@ export class DeathEaterTrait extends Trait {
                 new SoulParticles(creature.scene, creature.x, creature.y, 0.75)
                 creature.body.enable = true
                 creature.casting = creature.attacking = false
-                creature.revive()
+                creature.revive(true)
                 creature.setVisible(true)
+                creature.scene.audioDirector?.traits?.signal("deathRebirth",creature)
                 creature.hud?.setVisible(true)
                 creature.idle()
                 creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
@@ -61,6 +62,7 @@ export class DeathEaterTrait extends Trait {
                 if (state.used) return
                 state.used = true
                 state.revival = creature.scene.combatClock.nowMs + 1000
+                creature.scene.audioDirector?.traits?.signal("deathMark",creature)
                 new DeathSkullFx(creature.scene, creature.x, creature.y, 0.75)
                 return
             }
@@ -79,13 +81,15 @@ export class DeathEaterTrait extends Trait {
                 if (creature?.scene?.state === "fighting") {
                     new SoulParticles(creature.scene, deadX, deadY, 0.75)
                     creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
-                    creature.revive()
+                    creature.revive(true)
                     creature.removeFromEnemyTarget(1000)
                     creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
                     creature.addStatValue("abilityPower", creature.baseAbilityPower * values.statsMultiplier)
                     creature.teleportTo(deadX, deadY)
+                    scene.audioDirector?.traits?.signal("deathRebirth",creature)
                 }
             })
+            scene.audioDirector?.traits?.signal("deathMark",creature)
         }
 
         scope.on(creature, "died", diedHandler)

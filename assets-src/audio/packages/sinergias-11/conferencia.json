@@ -1,0 +1,453 @@
+{
+  "mp3": {
+    "clericSouls-a": {
+      "bytes": 17807,
+      "dBTP": -6.64,
+      "duration": 0.83,
+      "edge": 0.00032913312315940857,
+      "lead": 17,
+      "tail": 144
+    },
+    "clericSouls-b": {
+      "bytes": 17807,
+      "dBTP": -7.29,
+      "duration": 0.83,
+      "edge": 0.00029188371263444424,
+      "lead": 14,
+      "tail": 207
+    },
+    "clericSouls-c": {
+      "bytes": 17807,
+      "dBTP": -7.15,
+      "duration": 0.83,
+      "edge": 0.0006460156291723251,
+      "lead": 6,
+      "tail": 222
+    },
+    "deathMark-a": {
+      "bytes": 11015,
+      "dBTP": -6.54,
+      "duration": 0.48,
+      "edge": 0.0006274315528571606,
+      "lead": 18,
+      "tail": 105
+    },
+    "deathMark-b": {
+      "bytes": 11015,
+      "dBTP": -4.65,
+      "duration": 0.48,
+      "edge": 0.0005619935691356659,
+      "lead": 18,
+      "tail": 107
+    },
+    "deathMark-c": {
+      "bytes": 11015,
+      "dBTP": -4.94,
+      "duration": 0.48,
+      "edge": 0.0014968558680266142,
+      "lead": 0,
+      "tail": 158
+    },
+    "deathRebirth-a": {
+      "bytes": 19374,
+      "dBTP": -5.37,
+      "duration": 0.91,
+      "edge": 0.00019386468920856714,
+      "lead": 20,
+      "tail": 269
+    },
+    "deathRebirth-b": {
+      "bytes": 19374,
+      "dBTP": -4.54,
+      "duration": 0.91,
+      "edge": 0.00022952340077608824,
+      "lead": 16,
+      "tail": 295
+    },
+    "deathRebirth-c": {
+      "bytes": 19374,
+      "dBTP": -4.58,
+      "duration": 0.91,
+      "edge": 0.0004976820200681686,
+      "lead": 16,
+      "tail": 282
+    },
+    "deathSummon-a": {
+      "bytes": 12582,
+      "dBTP": -4.17,
+      "duration": 0.56,
+      "edge": 0.0015767371514812112,
+      "lead": 0,
+      "tail": 160
+    },
+    "deathSummon-b": {
+      "bytes": 12582,
+      "dBTP": -5.57,
+      "duration": 0.56,
+      "edge": 0.00026955176144838333,
+      "lead": 15,
+      "tail": 219
+    },
+    "deathSummon-c": {
+      "bytes": 12582,
+      "dBTP": -4.88,
+      "duration": 0.56,
+      "edge": 0.000920840073376894,
+      "lead": 4,
+      "tail": 127
+    },
+    "feralEnter-a": {
+      "bytes": 10493,
+      "dBTP": -6.22,
+      "duration": 0.47,
+      "edge": 0.0019220588728785515,
+      "lead": 0,
+      "tail": 335
+    },
+    "feralEnter-b": {
+      "bytes": 10493,
+      "dBTP": -4.48,
+      "duration": 0.47,
+      "edge": 0.0007202373817563057,
+      "lead": 24,
+      "tail": 471
+    },
+    "feralEnter-c": {
+      "bytes": 10493,
+      "dBTP": -6.52,
+      "duration": 0.47,
+      "edge": 0.0026119104586541653,
+      "lead": 0,
+      "tail": 241
+    },
+    "feralExit-a": {
+      "bytes": 9448,
+      "dBTP": -5.58,
+      "duration": 0.41,
+      "edge": 0.0021546240895986557,
+      "lead": 0,
+      "tail": 439
+    },
+    "feralExit-b": {
+      "bytes": 9448,
+      "dBTP": -6.35,
+      "duration": 0.41,
+      "edge": 0.0011515622027218342,
+      "lead": 0,
+      "tail": 437
+    },
+    "feralExit-c": {
+      "bytes": 9448,
+      "dBTP": -6.29,
+      "duration": 0.41,
+      "edge": 0.0031181671656668186,
+      "lead": 0,
+      "tail": 415
+    },
+    "feralThreat-a": {
+      "bytes": 53333,
+      "dBTP": -8.11,
+      "duration": 2.6,
+      "edge": 0.0001768474467098713,
+      "lead": 9,
+      "loopEnd": 2.5,
+      "loopStart": 0.1,
+      "seam": 0.0008535385131835938,
+      "tail": 10
+    },
+    "feralThreat-b": {
+      "bytes": 53333,
+      "dBTP": -8.86,
+      "duration": 2.6,
+      "edge": 0.0007151864701882005,
+      "lead": 3,
+      "loopEnd": 2.5,
+      "loopStart": 0.1,
+      "seam": 0.004104863852262497,
+      "tail": 14
+    },
+    "feralThreat-c": {
+      "bytes": 53333,
+      "dBTP": -7.85,
+      "duration": 2.6,
+      "edge": 0.0004650296759791672,
+      "lead": 1,
+      "loopEnd": 2.5,
+      "loopStart": 0.1,
+      "seam": 0.0024087131023406982,
+      "tail": 27
+    },
+    "holyMend-a": {
+      "bytes": 17284,
+      "dBTP": -6.29,
+      "duration": 0.79,
+      "edge": 0.0034274135250598192,
+      "lead": 0,
+      "tail": 289
+    },
+    "holyMend-b": {
+      "bytes": 17284,
+      "dBTP": -6.75,
+      "duration": 0.79,
+      "edge": 0.0021068956702947617,
+      "lead": 0,
+      "tail": 275
+    },
+    "holyMend-c": {
+      "bytes": 17284,
+      "dBTP": -7.32,
+      "duration": 0.79,
+      "edge": 0.0064624156802892685,
+      "lead": 0,
+      "tail": 360
+    },
+    "incendiaryIgnite-a": {
+      "bytes": 8925,
+      "dBTP": -4.42,
+      "duration": 0.37,
+      "edge": 0.003350421553477645,
+      "lead": 0,
+      "tail": 766
+    },
+    "incendiaryIgnite-b": {
+      "bytes": 8925,
+      "dBTP": -4.75,
+      "duration": 0.37,
+      "edge": 0.013406485319137573,
+      "lead": 0,
+      "tail": 731
+    },
+    "incendiaryIgnite-c": {
+      "bytes": 8925,
+      "dBTP": -4.61,
+      "duration": 0.37,
+      "edge": 0.02128533460199833,
+      "lead": 0,
+      "tail": 621
+    },
+    "sniperEscape-a": {
+      "bytes": 11537,
+      "dBTP": -4.71,
+      "duration": 0.52,
+      "edge": 0.0014591177459806204,
+      "lead": 0,
+      "tail": 590
+    },
+    "sniperEscape-b": {
+      "bytes": 11537,
+      "dBTP": -4.4,
+      "duration": 0.52,
+      "edge": 0.022633900865912437,
+      "lead": 0,
+      "tail": 544
+    },
+    "sniperEscape-c": {
+      "bytes": 11537,
+      "dBTP": -4.54,
+      "duration": 0.52,
+      "edge": 0.006574841681867838,
+      "lead": 0,
+      "tail": 547
+    },
+    "sorcererEcho-a": {
+      "bytes": 10493,
+      "dBTP": -9.02,
+      "duration": 0.46,
+      "edge": 0.0006909013027325273,
+      "lead": 13,
+      "tail": 240
+    },
+    "sorcererEcho-b": {
+      "bytes": 10493,
+      "dBTP": -9.55,
+      "duration": 0.46,
+      "edge": 0.0007838469464331865,
+      "lead": 5,
+      "tail": 123
+    },
+    "sorcererEcho-c": {
+      "bytes": 10493,
+      "dBTP": -10.18,
+      "duration": 0.46,
+      "edge": 0.0005246780347079039,
+      "lead": 15,
+      "tail": 163
+    },
+    "synergyDown-a": {
+      "bytes": 12582,
+      "dBTP": -8.27,
+      "duration": 0.55,
+      "edge": 0.005827572196722031,
+      "lead": 0,
+      "tail": 313
+    },
+    "synergyDown-b": {
+      "bytes": 12582,
+      "dBTP": -8.23,
+      "duration": 0.55,
+      "edge": 0.004286766983568668,
+      "lead": 0,
+      "tail": 218
+    },
+    "synergyDown-c": {
+      "bytes": 12582,
+      "dBTP": -6.1,
+      "duration": 0.55,
+      "edge": 0.0008460008539259434,
+      "lead": 1,
+      "tail": 254
+    },
+    "synergyOff-a": {
+      "bytes": 12060,
+      "dBTP": -5.9,
+      "duration": 0.53,
+      "edge": 0.0015800446271896362,
+      "lead": 0,
+      "tail": 242
+    },
+    "synergyOff-b": {
+      "bytes": 12060,
+      "dBTP": -8.51,
+      "duration": 0.53,
+      "edge": 0.003971928730607033,
+      "lead": 0,
+      "tail": 235
+    },
+    "synergyOff-c": {
+      "bytes": 12060,
+      "dBTP": -6.23,
+      "duration": 0.53,
+      "edge": 0.0012011469807475805,
+      "lead": 0,
+      "tail": 220
+    },
+    "synergyOn-a": {
+      "bytes": 13105,
+      "dBTP": -6.56,
+      "duration": 0.59,
+      "edge": 0.0017536943778395653,
+      "lead": 0,
+      "tail": 254
+    },
+    "synergyOn-b": {
+      "bytes": 13105,
+      "dBTP": -5.23,
+      "duration": 0.59,
+      "edge": 0.002048731315881014,
+      "lead": 0,
+      "tail": 321
+    },
+    "synergyOn-c": {
+      "bytes": 13105,
+      "dBTP": -7.46,
+      "duration": 0.59,
+      "edge": 0.0007682717405259609,
+      "lead": 11,
+      "tail": 277
+    },
+    "synergySwap-a": {
+      "bytes": 16240,
+      "dBTP": -6.31,
+      "duration": 0.74,
+      "edge": 0.0019881059415638447,
+      "lead": 0,
+      "tail": 324
+    },
+    "synergySwap-b": {
+      "bytes": 16240,
+      "dBTP": -6.92,
+      "duration": 0.74,
+      "edge": 0.0013574869371950626,
+      "lead": 0,
+      "tail": 231
+    },
+    "synergySwap-c": {
+      "bytes": 16240,
+      "dBTP": -4.37,
+      "duration": 0.74,
+      "edge": 0.0007902998477220535,
+      "lead": 1,
+      "tail": 318
+    },
+    "synergyUp-a": {
+      "bytes": 15717,
+      "dBTP": -7.07,
+      "duration": 0.72,
+      "edge": 0.002330268267542124,
+      "lead": 0,
+      "tail": 307
+    },
+    "synergyUp-b": {
+      "bytes": 15717,
+      "dBTP": -5.4,
+      "duration": 0.72,
+      "edge": 0.0038516141939908266,
+      "lead": 0,
+      "tail": 317
+    },
+    "synergyUp-c": {
+      "bytes": 15717,
+      "dBTP": -5.22,
+      "duration": 0.72,
+      "edge": 0.004504210315644741,
+      "lead": 0,
+      "tail": 256
+    }
+  },
+  "samples": {
+    "BDrumNewhit_v6_rr1_Sum": {
+      "author": "Versilian Studios / Sam Gossner",
+      "file": "VSCO-2-CE-master/Percussion/BDrumNewhit_v6_rr1_Sum.wav",
+      "license": "CC0-1.0",
+      "sha256": "bb8966b0478cf77e3ed7e484fcfb212c1b9df356cc9a56017e1d3b4c5f6341bc"
+    },
+    "footstep03": {
+      "author": "Kenney",
+      "file": "OGG/footstep03.ogg",
+      "license": "CC0-1.0",
+      "sha256": "a86756b9af9f370455ab47844239bb07fd1bee7a113068c91f0fcd9b72703fae"
+    },
+    "glock_medium_G5": {
+      "author": "Versilian Studios / Sam Gossner",
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_G5.wav",
+      "license": "CC0-1.0",
+      "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+    },
+    "gongscrape_pp": {
+      "author": "Versilian Studios / Sam Gossner",
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "license": "CC0-1.0",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    },
+    "knifeSlice": {
+      "author": "Kenney",
+      "file": "OGG/knifeSlice.ogg",
+      "license": "CC0-1.0",
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    "metalClick": {
+      "author": "Kenney",
+      "file": "OGG/metalClick.ogg",
+      "license": "CC0-1.0",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "swish_2": {
+      "author": "artisticdude",
+      "file": "battle_sound_effects/swish_2.wav",
+      "license": "CC0-1.0",
+      "sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1"
+    },
+    "swish_3": {
+      "author": "artisticdude",
+      "file": "battle_sound_effects/swish_3.wav",
+      "license": "CC0-1.0",
+      "sha256": "7767c7b6ba063d8d5de6e05ba29c037af5c4a19d02b00b6b5ff398f72732e1c9"
+    },
+    "swish_4": {
+      "author": "artisticdude",
+      "file": "battle_sound_effects/swish_4.wav",
+      "license": "CC0-1.0",
+      "sha256": "a53382f21d9c7e4d7a1d6e8cddc9ce9779740f9ad2ba4d9012ee20318c04f24c"
+    }
+  }
+}

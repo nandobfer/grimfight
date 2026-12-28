@@ -23,6 +23,18 @@ Na Aventura, `AudioDirector` entrega ataques e contatos visíveis com vítima ao
 
 **S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
 
+## S11 · Sinergias
+
+`TraitSounds.ts` registra `sinergias-11` no catálogo compartilhado. O diretor prepara as frases de composição e as manifestações dos estágios presentes. A rotação só confirma o arquivo iniciado pelo mixer e reavalia a escolha depois da decodificação concorrente. A respiração usa a margem declarada no clipe; o fim da ameaça libera a voz mesmo com carga pendente.
+
+Para reproduzir o pacote, siga o [guia da receita](../assets-src/audio/packages/sinergias-11/guia.txt). A [evidência da GRI-250](evidence/gri-250/README.md) inclui medições e roteiro de escuta.
+
+### Leitura de `play_summary` · áudio / sinergia
+
+Compare janelas de deploy no mesmo modo e com a mesma retenção da fonte. Informe a quantidade de resumos e `audio_synergy_samples` (amostras com atividade). Some `audio_synergy_played` e `audio_synergy_dropped` para conferir `audio_synergy_eligible`. Divida o total iniciado pelo total elegível apenas quando houver denominador. Descartes incluem silêncio e contexto indisponível. `grouped` conta transições adicionais agrupadas, `recompute` conta recomposições sem mudança e `duplicate` conta reinícios da mesma confirmação. Esses sufixos usam o prefixo `audio_synergy_`.
+
+Compare `combat` (inícios), `peak` (máximo simultâneo, inclusive Interface) e a distribuição de `fps` por faixa. Separe `unknown` e janelas com `overflow`. O resumo reúne até doze amostras de cinco segundos ativos e fecha a fração restante ao sair. Aplicam-se os filtros de produção web, privacidade e disponibilidade do rastreador. Não há identificadores de criaturas nem envio por efeito. Solicitações de assets no nginx não demonstram reprodução.
+
 ## Audição do piloto
 
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.

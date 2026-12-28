@@ -1,0 +1,26 @@
+Sinergias 11 · ferro, fôlego e almas
+
+Composição, síntese e montagem: Astra para Grim Fight. Sem vozes gravadas.
+O sino e o encaixe de metal indicam a direção da formação. Ar filtrado, passos,
+tambor e ruídos de movimento articulam ameaça e fuga. O gongo raspado,
+parciais próximos e movimentos invertidos separam as almas da cura cristalina.
+O ataque de lâmina e a nuvem de transientes dão a ignição. A semente depende
+da família e da variante; a receita opera fora do jogo.
+
+Gravações CC0-1.0 do acervo piloto V1:
+Versilian Studios / Sam Gossner, VSCO 2 CE: glockenspiel, bumbo e gongo.
+Kenney: footstep03, metalClick e knifeSlice. artisticdude: swish_2, _3 e _4.
+conferencia.json relaciona autoria, licença, arquivo e SHA-256 ao registro V1.
+sources.json conserva os SHA-256 de cada matriz e MP3. Sem insumos V2/V3.
+
+Na raiz do projeto, com as dependências já disponíveis no cache offline do uv:
+export PATH="$HOME/.local/bin:$PATH"
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate sinergias-11
+
+Para uma nova edição deliberada, pnpm audio:import sinergias-11 publica os MP3
+e manifestos locais. O rig fixa as versões e usa o conversor do imageio-ffmpeg.
+Mantenha matrizes PCM 24 bits estéreo 44,1 kHz e acervos fora do repositório.
+Distribua os MP3 de 160 kbit/s sem recodificar. Confira as bordas indicadas
+em docs/evidence/gri-250/README.md durante a escuta individual.
