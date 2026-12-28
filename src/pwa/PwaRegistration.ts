@@ -26,9 +26,11 @@ export async function installGame() {
     publish({ prompt: undefined })
     try {
         await prompt.prompt()
-        if ((await prompt.userChoice).outcome === "accepted") publish({ installed: true })
+        const outcome = (await prompt.userChoice).outcome
+        if (outcome === "accepted") publish({ installed: true })
+        return outcome
     } catch {
-        /* A new native prompt is required after dismissal. */
+        return "failed"
     }
 }
 export function pauseDownload() {

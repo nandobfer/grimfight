@@ -165,6 +165,8 @@ Todos esses assets são cobertos pela licença do repositório (seção 3.5).
 
 Os efeitos sonoros combinam síntese própria e amostras CC0 1.0. As fontes e licenças estão no [guia do piloto](../../assets-src/audio/packages/piloto-01/guia.txt) e nos [créditos do combate universal](../../assets-src/audio/packages/combate-universal-01/guia.txt). As receitas de áudio são executadas offline. Distribuem-se os MP3 finais, sem bancos e sem trilha musical.
 
+`navegacao-01`: 48 efeitos compostos offline com assistência de Astra, síntese e nove amostras CC0 de Kenney, artisticdude e Versilian Studios. [Origens e licença](../../assets-src/audio/packages/navegacao-01/guia.txt) · [Materiais por variante](../../assets-src/audio/packages/navegacao-01/conferencia.json). O jogo reproduz apenas os MP3 finais.
+
 ### 3.4 Fontes
 
 | Fonte | Uso | Licença | Exigência |

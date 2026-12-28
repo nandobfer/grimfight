@@ -4,6 +4,7 @@ import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audi
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
+import { navigateSound, navigation } from "../../src/game/systems/Audio/NavigationAudio"
 import { PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
 vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({PreparationCharacterSprite: class {}}))
 vi.mock("../../src/game/tools/EventBus", () => ({EventBus: new EventEmitter()}))
@@ -63,9 +64,32 @@ function fixture() {
     return { director, context, sources, events, scene, actor, fetch }
 }
 afterEach(() => {
+    navigation.metric = undefined
     AudioDirector.current?.dispose()
     audioSettings.update(defaults, false)
     vi.unstubAllGlobals()
+})
+
+it("na pausa somente a navegação responde e a escuta individual a silencia", async () => {
+    const {director, sources, events,scene} = fixture()
+    const metric = navigation.metric = vi.fn()
+    scene.combatClock.speed = 5
+    events.emit("pause")
+    director.play("gold")
+    director.play("chest")
+    navigateSound("uiOpen")
+    navigateSound("uiOpen")
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect(sources[0].start).toHaveBeenCalledOnce()
+    expect(metric).toHaveBeenCalledWith("duplicates")
+    expect(metric).toHaveBeenCalledWith("responded")
+    scene.game.events.emit("pause")
+    expect(sources[0].stop).not.toHaveBeenCalled()
+    director.debug = true
+    navigateSound("uiConfirm")
+    await settle()
+    expect(sources).toHaveLength(1)
 })
 
 it("mede vozes independentes do mesmo gesto no mixer e separa a repetição bloqueada", async () => {
