@@ -1,5 +1,7 @@
 # Aventura cooperativa · GRI-179
 
+Em `expedition-11`, o retrato confiável do anfitrião marca a entrada em batalha, a vitória e a reposição integral (`transition`: `battle`, `won`, `restore`). O quadro integral de encerramento ao vivo traz `liveEnd: true`; a reposição de uma partida encerrada omite a marca. O cliente reproduz localmente apenas a transição nova. A evolução usa a formação já aceita pela economia, cujo retrato inclui `floor` para descartar entregas de outro andar. Mantenha todos os participantes na mesma versão.
+
 O `economy-state` incremental pode trazer `trade` privado para o autor da operação, ligado à sequência do pedido. Recusas também consomem sequência. A soltura pública informa `placed`, a referência ao objeto criado no chão. Cada cliente verifica a visão local para reproduzir o contato. Os campos são opcionais: um anfitrião antigo deixa essas confirmações silenciosas. Sincronização integral descarta pendências.
 
 O Covil requer `themes-4` no identificador do lobby. Anfitrião e convidado precisam da mesma revisão. O anfitrião determina a oferta de recrutamento, o saque do baú e o plano do chefe. Para reproduzir a disputa de recursos e a reconexão com sinalização local, execute `AdventureA14Coop.browser.test.cjs` com `LOCAL_SIGNAL=1`.

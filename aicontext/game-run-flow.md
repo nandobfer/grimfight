@@ -11,6 +11,8 @@ Três controladores sem Phaser em `src/game/systems/Run/` guardam as regras da r
 ## Features
 
 ### RoundFlow
+O áudio da Torre acompanha a largada aceita e o retorno dos callbacks de resolução. `Game` registra as concessões de ouro e loot durante o lote para apresentá-las depois da reconstrução do andar. O retorno de `loseRound` distingue consolação e fim da run mesmo após o reset das vidas. A fusão sinaliza a subida após `keep.levelUp()` e a bigorna sinaliza o resgate aceito. Ver [mapa de áudio](game-audio.md).
+
 `RoundFlow` (porta `RoundFlowHost`) é o ciclo preparação → batalha → resolução.
 
 - `start` só inicia a partir de `idle`: prepara os times e o medidor, entra em `fighting`, liga o cronômetro e reaplica a velocidade.

@@ -1,0 +1,159 @@
+{
+  "mp3": {
+    "andar-a": {
+      "bytes": 40332,
+      "dBTP": -7.05,
+      "duration": 1.36
+    },
+    "andar-b": {
+      "bytes": 40332,
+      "dBTP": -6.89,
+      "duration": 1.36
+    },
+    "andar-c": {
+      "bytes": 40332,
+      "dBTP": -7.36,
+      "duration": 1.36
+    },
+    "derrota-a": {
+      "bytes": 24243,
+      "dBTP": -7.23,
+      "duration": 0.79
+    },
+    "derrota-b": {
+      "bytes": 24243,
+      "dBTP": -7.1,
+      "duration": 0.79
+    },
+    "derrota-c": {
+      "bytes": 24243,
+      "dBTP": -7.4,
+      "duration": 0.79
+    },
+    "fim-a": {
+      "bytes": 54227,
+      "dBTP": -5.45,
+      "duration": 1.86
+    },
+    "fim-b": {
+      "bytes": 54227,
+      "dBTP": -6.19,
+      "duration": 1.86
+    },
+    "fim-c": {
+      "bytes": 54227,
+      "dBTP": -6.93,
+      "duration": 1.86
+    },
+    "inicio-a": {
+      "bytes": 22047,
+      "dBTP": -5.47,
+      "duration": 0.73
+    },
+    "inicio-b": {
+      "bytes": 22047,
+      "dBTP": -3.44,
+      "duration": 0.73
+    },
+    "inicio-c": {
+      "bytes": 22047,
+      "dBTP": -4.22,
+      "duration": 0.73
+    },
+    "nivel-a": {
+      "bytes": 31555,
+      "dBTP": -6.24,
+      "duration": 1.05
+    },
+    "nivel-b": {
+      "bytes": 31555,
+      "dBTP": -6.74,
+      "duration": 1.05
+    },
+    "nivel-c": {
+      "bytes": 31555,
+      "dBTP": -6.24,
+      "duration": 1.05
+    },
+    "premio-a": {
+      "bytes": 19853,
+      "dBTP": -1.78,
+      "duration": 0.64
+    },
+    "premio-b": {
+      "bytes": 19853,
+      "dBTP": -1.37,
+      "duration": 0.64
+    },
+    "premio-c": {
+      "bytes": 19853,
+      "dBTP": -1.15,
+      "duration": 0.64
+    },
+    "vitoria-a": {
+      "bytes": 32288,
+      "dBTP": -6.41,
+      "duration": 1.09
+    },
+    "vitoria-b": {
+      "bytes": 32288,
+      "dBTP": -6.6,
+      "duration": 1.09
+    },
+    "vitoria-c": {
+      "bytes": 32288,
+      "dBTP": -6.94,
+      "duration": 1.09
+    }
+  },
+  "samples": {
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+    },
+    "BDrumNewhit_v6_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BDrumNewhit_v6_rr1_Sum.wav",
+      "sha256": "bb8966b0478cf77e3ed7e484fcfb212c1b9df356cc9a56017e1d3b4c5f6341bc"
+    },
+    "BellTree_Stroke2_v1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BellTree_Stroke2_v1_Sum.wav",
+      "sha256": "a9a25b98a0e055b8fe72275e9ee944d5a16df4bc3f86a4ba542387b3025807d6"
+    },
+    "LogDrumLo_MedM_v3_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/LogDrumLo_MedM_v3_rr1_Sum.wav",
+      "sha256": "1428c9b05398c3b08aac4c36c5c5f57c52bca3c89627d693f3ecc00759c43fea"
+    },
+    "beltHandle1": {
+      "file": "OGG/beltHandle1.ogg",
+      "sha256": "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+    },
+    "glock_medium_G5": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_G5.wav",
+      "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+    },
+    "gongscrape_pp": {
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+    },
+    "metalPot3": {
+      "file": "OGG/metalPot3.ogg",
+      "sha256": "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc"
+    },
+    "metal_hit2": {
+      "file": "VSCO-2-CE-master/Miscellania Raw/Misc 1/metal_hit2.wav",
+      "sha256": "4445c950ea82e35f924cda2d696df3a11822b02ed5c6ca14f8fab66cad3e0bcd"
+    }
+  }
+}

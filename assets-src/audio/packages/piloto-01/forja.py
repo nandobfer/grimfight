@@ -271,7 +271,8 @@ def wav(key,x):
     assert peak(y)<.92 and peak(y[[0,-1]])<.0001
     return f
 stats={}
-for i in range(1,16):
-    for v in range(3):
-        x=render(i,v);key=name(i,v)
-        wav(key,x); save(key,x,M,titles[i-1]+' · '+'ABC'[v])
+if __name__ == "__main__":
+    for i in range(1,16):
+        for v in range(3):
+            x=render(i,v);key=name(i,v)
+            wav(key,x); save(key,x,M,titles[i-1]+' · '+'ABC'[v])
