@@ -83,6 +83,7 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
     scene.isAdventureReplica = true
     await settle()
     vi.useFakeTimers()
+    let replication: InstanceType<typeof AdventureReplication> | undefined
     try {
         const metrics = vi.fn()
         events.on("audio-metric",metrics)
@@ -95,9 +96,11 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
             formation:{apply:()=>true}, halt:vi.fn(), publish:vi.fn(),
         })
         const session = {
+            host:true,
+            onPacket:vi.fn(),
             lobby:{find:()=>({online:true})},
-            send(kind:string, data:unknown, fast:boolean) {
-                if (fast) return
+            send(kind:string, data:unknown, fast:boolean, to?:string) {
+                if (fast || (to !== undefined && to !== "guest")) return
                 if (kind === "expedition") runtime.apply(structuredClone(data))
                 if (kind === "economy-state") guest.receive("host",kind,structuredClone(data))
             },
@@ -127,12 +130,21 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
             place:()=>true, composition:()=>"group", deliver:()=>false, silence:vi.fn(), room:vi.fn(),
             raise:vi.fn(), markers:{clear:vi.fn()}, effects:{clear:vi.fn()},
         })
+        economy.expedition = host
+        type Args = ConstructorParameters<typeof AdventureReplication>
+        replication = new AdventureReplication(
+            session as unknown as Args[0], {events:{on:vi.fn(),off:vi.fn()},enemyTeam:team} as unknown as Args[1],
+            [], {} as Args[3], vi.fn(), vi.fn(), vi.fn(), vi.fn(), vi.fn(), economy,
+        )
+        // Only the map and world frame are unrelated to expedition and economy delivery.
+        Object.assign(replication, {memory:vi.fn(),snapshot:vi.fn()})
+        const reconnect = () => session.onPacket("host",{kind:"sync",data:"guest"},false)
         economy.sync("guest")
         flow.call(["guest"],0,"group")
         host.vote("guest",[flow.revision,"ready"])
         const voices = () => [...director.mixer!.voices].map(v=>v.key)
         expect(voices()).toEqual(["roundStart"])
-        host.sync("guest",undefined,"restore")
+        reconnect()
         expect(sources).toHaveLength(1)
         sources[0].onended?.()
         host.tick(16)
@@ -140,13 +152,13 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
         expect(voices()).toEqual(["roundVictory","levelUp","floorClear","reward"])
         expect(metrics).toHaveBeenCalledWith("level_grouped")
         expect(metrics).not.toHaveBeenCalledWith("result_restored")
-        host.sync("guest",undefined,"restore")
-        economy.sync("guest")
+        reconnect()
         await vi.runAllTimersAsync()
-        expect(metrics).toHaveBeenCalledWith("result_restored")
+        expect(metrics.mock.calls.filter(([key]) => key === "result_restored")).toHaveLength(1)
         expect(sources).toHaveLength(5)
         for (const source of sources) expect(source.start).toHaveBeenCalledOnce()
     } finally {
+        replication?.dispose()
         director.dispose()
         vi.useRealTimers()
         vi.unstubAllGlobals()
