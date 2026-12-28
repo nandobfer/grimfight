@@ -1,3 +1,6 @@
+import { TraitAudio } from "./TraitAudio"
+import { traitCue, traitPack, type TraitCue } from "./TraitSounds"
+import type { SynergyMetric } from "./TraitAudioMetrics"
 import { heroCue, heroSounds, heroScopes, type HeroCue } from "./HeroAbilityAudioCatalog"
 import type { AbilityMetric } from "./HeroAbilityMetrics"
 import { fireKeys, firePack, fireSounds, signature as fireSignature } from "./FireAudioCatalog"
@@ -46,6 +49,8 @@ type Playback = {
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     summon?: Phaser.GameObjects.Sprite; summonId?: string
     valid?:()=>boolean; started?:()=>void; priority?:number
+    rejected?:()=>void
+    confirmation?:object
     timing?:()=>{offset:number;duration?:number}
     gesture?:object
     merchantOpen?:()=>boolean
@@ -213,6 +218,8 @@ export class AudioDirector {
         const life = this.life
         this.fire = new FireAbilityAudio(scene,this)
         this.ice = new IceLightningAudio(scene)
+        life.on(scene.events,"postupdate",()=>this.traits.sync())
+        life.add(()=>this.traits.clear())
         life.on(scene.events,"postupdate",()=>this.ice.sync())
         life.add(()=>this.ice.clear())
         AudioDirector.current = this
@@ -252,6 +259,7 @@ export class AudioDirector {
             } else {
                 this.poison.clear()
                 this.ice.clear()
+                this.traits.clear()
                 this.seenSkills.clear()
                 this.bestiary.finish()
                 this.forgetBarriers()
@@ -406,11 +414,18 @@ export class AudioDirector {
             voice.move(pos.pan,pos.volume*level*sounds[key].gain)
         }
     }
-    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | typeof arcaneMetrics[number] | BestMetric | AbilityMetric, count=1) => {
+    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | typeof arcaneMetrics[number] | BestMetric | AbilityMetric | SynergyMetric, count=1, confirmation?:object) => {
         if (key === "dropped") this.dropped++
-        if (!this.debug && !this.life.disposed) this.scene.events.emit("audio-metric", key,count)
+        if (this.debug || this.life.disposed) return
+        if (confirmation) this.scene.events.emit("audio-metric",key,count,confirmation)
+        else this.scene.events.emit("audio-metric",key,count)
     }
     readonly commerce = new CommerceAudio(this, this.metric)
+    readonly traits = new TraitAudio(this,this.metric)
+    warmTraits(keys:readonly TraitCue[]){
+        if(!this.mixer || !this.audible("combat"))return
+        for(const key of keys)for(const file of sounds[key].files)void this.mixer.cache.get(file)
+    }
     readonly bestiary = new BestiaryMetrics(this.metric)
     warmPanel(keys: Cue[]) {
         if (this.life.disposed || this.silent() || !audioSettings.read().interface || !this.mixer) return
@@ -450,6 +465,7 @@ export class AudioDirector {
             if(owners.has(poisonSounds[key].owner)) void mixer.cache.get(this.variants.peek(key))
     }
     private warm() {
+        this.traits.warm()
         const mixer = this.mixer
         if (!mixer) return
         if(!this.listener){
@@ -658,6 +674,8 @@ export class AudioDirector {
         if(this.premature(key,occurrence,result)) return
         if(iceSignature.has(key) || arcane(key)) occurrence??=occurrenceId(p)
         if (!this.canHear(actor, p) || (victim && this.listener && !this.listener.sees(victim))) return
+        if(victim && (key==="fireHit" || key==="orbIgnite" || (sounds[key].pack===firePack && impact(key))))
+            this.traits.fireContact(actor,victim)
         if (this.listener) {
             if(result) {
                 // Dice and loot travel with the visual result and economy receipt respectively.
@@ -681,7 +699,7 @@ export class AudioDirector {
         const def = sounds[key]
         const regional=def.pack===underworldPack
         const regionalEpoch=this.regionalEpoch
-        const rotate=regional || def.pack===firePack
+        const rotate=regional || def.pack===firePack || def.pack===traitPack
         const { loop, victim } = options
         if(key==="aegisHum" && !loop && actor && point && options.occurrence && !this.life.disposed){
             const token=options.occurrence
@@ -707,10 +725,16 @@ export class AudioDirector {
                 if(voice.key===key && ++occupied>=def.limit)return
         }
         if (def.mode === "persistent" && loop === undefined) return
-        if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
+        if (this.life.disposed || this.debug || this.paused) {
+            options.rejected?.()
+            return options.trade?.("dropped", key)
+        }
         if(actor && victim && this.adventureMusic && !options.stale && !options.resumed)
             this.adventureMusic.action(combatNow(this.scene),key,actor,victim,options.occurrence)
-        if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
+        if (this.silent() || !audioSettings.read()[def.channel]) {
+            options.rejected?.()
+            return options.trade?.("muted", key)
+        }
         if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")
         const measureSkill=fireSignature(key) && !options.resumed
@@ -724,7 +748,7 @@ export class AudioDirector {
         const spell=arcane(key)
         if(this.premature(key,options.occurrence,options.resolution)) return
         const skill=spell?executionKey(key,spell.role):iceSignature.has(key) && !step
-        const tracked=options.occurrence && (spell || iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0))
+        const tracked=options.occurrence && (traitCue(key) || spell || iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0))
         const identity=tracked?`${key}:${options.occurrence}:${step??0}`:undefined
         if(identity && !this.rememberSkill(identity)){
             if(spell) this.metric("skill_suppressed")
@@ -739,6 +763,7 @@ export class AudioDirector {
         if(best) this.bestiary.request(encounter)
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
+            options.rejected?.()
             if(ability)this.metric("ability_dropped")
             settleSkill()
             if(best) this.metric("best_dropped")
@@ -934,6 +959,7 @@ export class AudioDirector {
             }
         }
         const failed = (capacity=false) => {
+            options.rejected?.()
             options.unavailable?.()
             if(capacity && poison) this.metric("poison_dropped")
             if(batch.abilities && !canceled && epoch===this.epoch && !this.silent() && audioSettings.read().combat)
@@ -975,6 +1001,8 @@ export class AudioDirector {
                 (poison && !this.scene.isAdventureReplica && this.scene.state!=="fighting") ||
                 (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
+                (key==="feralEnter" && options.occurrence && !this.sustained.has(`feral:${options.occurrence}`) && !this.scene.isAdventureReplica) ||
+                (key==="deathMark" && !options.summonId && !options.summon && actor?.active) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
                 (this.paused && voice !== this.terminalVoice) ||
@@ -1022,6 +1050,7 @@ export class AudioDirector {
                 if(key==="novaWave" || spell || rotate) this.variants.played(key,voice.file)
                 if(regional && !loop)void mixer.cache.get(this.variants.peek(key))
                 if(batch.skillFollowers) this.metric("skill_grouped",batch.skillFollowers)
+                if(traitCue(key))this.traits.started(key,options.confirmation)
                 settleSkill(true)
                 if(skill) this.metric("skill_played")
                 if(identity && !this.rememberSkill(`started:${identity}`)){

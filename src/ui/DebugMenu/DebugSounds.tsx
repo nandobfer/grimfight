@@ -5,7 +5,9 @@ import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
-import { phases14, species14, underworldNames, underworldStrikeIds, infernal } from "../../game/systems/Audio/InfernoNecropolisCatalog"
+import { phases14, species14, underworldNames, underworldStrikeIds, infernal, underworldPack } from "../../game/systems/Audio/InfernoNecropolisCatalog"
+import { manifestations, transitions } from "../../game/systems/Audio/TraitAudioMap"
+import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
 import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
 import { sounds, cues, type Cue } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
@@ -17,7 +19,20 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,sounds[k].channel,sounds[k].mode,...sounds[k].files].join(" "))]))
-const examples:Record<string,readonly Cue[]>={...iceExamples,...arcaneExamples}
+const examples:Record<string,readonly Cue[]>={
+    ...iceExamples,
+    ...arcaneExamples,
+    "Sinergia · estágios":transitions.slice(0,4),
+    "Sinergia · troca":["synergySwap"],
+    "Feral · ameaça e recuperação":manifestations.Feral,
+    "Deatheater · segunda vida":["deathMark","deathRebirth"],
+    "Zairon · esqueleto":["deathSummon","deathMark","deathRebirth"],
+    "Cleric · absorção":manifestations.Cleric,
+    "Holy · cura":manifestations.Holy,
+    "Sniper · fuga":manifestations.Sniper,
+    "Sorcerer · eco":manifestations.Sorcerer,
+    "Incendiary · queimadura":manifestations.Incendiary,
+}
 for(const id of underworldStrikeIds){
     examples[underworldNames[id]]=phases14.map(phase=>`${id}-${phase}` as const)
     for(const key of examples[underworldNames[id]])searchText.set(key,`${searchText.get(key)} ${infernal.has(id)?"archdemon":"lich"}`)
@@ -25,6 +40,10 @@ for(const id of underworldStrikeIds){
 for(const [name,s] of Object.entries(species14)){
     for(const key of [s.step,s.attack,s.reaction,s.death,...s.effects])
         searchText.set(key,`${searchText.get(key)} ${name} ${fold(s.label)} ${sounds[key].channel}`)
+}
+for(const {name,entry} of TraitsRegistry.entries()){
+    const aliases=fold([name,...entry.comp,...entry.comp.map(n=>characterDisplayName(n))].join(" "))
+    for(const key of [...transitions,...manifestations[name]??[]])searchText.set(key,`${searchText.get(key)} ${aliases}`)
 }
 for(const key of Object.keys(poisonSounds) as PoisonCue[]){
     const {owner,role}=poisonSounds[key]
@@ -105,7 +124,7 @@ export function DebugSounds() {
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
             {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
-                keys.some(key=>searchText.get(key)?.includes(fold(query)))).map(([label,keys])=>
+                keys.some(key=>(sounds[key].pack===underworldPack?searchText.get(key):fold(sounds[key].title))?.includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {

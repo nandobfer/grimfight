@@ -76,6 +76,7 @@ type Frame = {
     shots: Shot[]
     barriers?:ReturnType<AdventureCombatEvents["captureBarriers"]>
     ice?: import("../../Audio/IceLightningAudio").IceFrame[]
+    feral?: import("../../Audio/TraitAudio").FeralFrame[]
     lines?:Line[]
     halt: boolean
     end: boolean
@@ -97,6 +98,7 @@ export class AdventureReplication {
     private tick = 0
     private audioFrame = 0
     private iceFrame: Frame["ice"]
+    private feralFrame: Frame["feral"]
     private beamFrame?:NonNullable<Frame["special"]>["beams"]
     private frames = new Sequence()
     private transitions = new Sequence()
@@ -153,11 +155,11 @@ export class AdventureReplication {
                         .setDepth(11000),
                 )
         this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1,
-            (id,owner,terminal,recent)=>{
+            (id,owner,terminal,recent,removedOnly)=>{
                 const master=this.actors[owner]
                 const registered=this.party.some(p=>p.unit===master) ||
                     this.economy.formation?.npc.get(owner-this.base)?.unit===master
-                return !!master && registered && this.special.summonAudible(id,owner,terminal,recent)
+                return !!master && registered && this.special.summonAudible(id,owner,terminal,recent,removedOnly)
             }, id => this.special.minions.get(id)?.sprite)
         const group = economy.expedition?.group
         if (group && session.host) {
@@ -178,6 +180,8 @@ export class AdventureReplication {
                 this.combat.resetAudio()
                 this.fire.reset()
                 this.iceFrame=undefined
+                this.feralFrame=undefined
+                if(!this.session.host)this.game.audioDirector?.traits?.clear()
                 if(!this.session.host) this.game.audioDirector?.ice?.clear()
                 this.game.audioDirector?.adventureMusic?.reset()
                 this.game.dungeonAudio?.resetSteps()
@@ -425,6 +429,7 @@ export class AdventureReplication {
             actors,
             shots,
             ice: this.game.audioDirector?.ice?.capture(this.actors),
+            feral: this.game.audioDirector?.traits?.capture(this.actors),
             lines:linesOf(this.game),
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
@@ -582,6 +587,7 @@ export class AdventureReplication {
         }
         this.combat.apply(f.shots,f.lines)
         this.iceFrame=f.ice??[]
+        this.feralFrame=f.feral??[]
         this.beamFrame=f.special?.beams
         if(f.special)this.special.apply(f.special)
     }
@@ -617,6 +623,11 @@ export class AdventureReplication {
     after(delta: number) {
         if (!this.session.host && this.ready && !this.ended) {
             this.combat.revealAudio(this.audioFrame, this.observed)
+            if(this.feralFrame!==undefined){
+                this.game.audioDirector?.traits?.apply(this.feralFrame,this.actors,this.observed,
+                    actor=>this.game.playerTeam.activeTraits.some(t=>t.activeStage>0 && t.name==="Feral" && t.comp.includes(actor.name)))
+                this.feralFrame=undefined
+            }
             if(this.iceFrame!==undefined){
                 this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed,this.beamFrame)
                 this.beamFrame=undefined
