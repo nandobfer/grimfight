@@ -728,8 +728,13 @@ export class ExpeditionRuntime {
             this.resolved = sequence
         }
         const audio = this.game.audioDirector?.progression
-        if (v.transition === "restore") this.game.audioDirector?.resetProgression()
-        else if (v.floor === this.config.floor && v.revision > this.flow.revision && v.phase === v.transition) {
+        if (v.transition === "restore") {
+            this.game.audioDirector?.resetProgression()
+            if (v.phase === "won") this.game.audioDirector?.suppressedResult("restore")
+        } else if (v.floor === this.config.floor && v.transition === "won" && v.phase === "won" &&
+            this.flow.phase === "won" && v.revision === this.flow.revision) {
+            this.game.audioDirector?.suppressedResult("repeat")
+        } else if (v.floor === this.config.floor && v.revision > this.flow.revision && v.phase === v.transition) {
             if (v.phase === "battle" && this.flow.phase === "explore") audio?.start(v.revision)
             if (v.phase === "won" && this.flow.phase === "battle") audio?.victory(true)
         }

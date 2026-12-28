@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest"
+import { fixture, settle } from "../support/audioFixture"
 import { raised } from "../../src/game/systems/Audio/ProgressionAudio"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 import type { Formation } from "../../src/game/systems/Adventure/Party/AdventureParty"
@@ -33,14 +34,15 @@ it.each(["cancel","ready"])("voto %s sem entrada efetiva não convoca combate", 
     expect(start).not.toHaveBeenCalled()
 })
 
-function replica() {
+function replica(director?: ReturnType<typeof fixture>["director"]) {
     const progression = { cancel: vi.fn(), start: vi.fn(), victory: vi.fn() }
+    const suppressedResult = vi.fn()
     const flow = new AdventureExpedition()
     const runtime = Object.assign(Object.create(ExpeditionRuntime.prototype), {
-        game: {audioDirector:{progression,resetProgression:progression.cancel}}, config:{floor:2}, flow, resolved:-1,
+        game: {audioDirector:director ?? {progression,resetProgression:progression.cancel,suppressedResult}}, config:{floor:2}, flow, resolved:-1,
         room:vi.fn(), plan:{monster:"slime"}, economy:{local:{seat:1}},
     }) as InstanceType<typeof ExpeditionRuntime>
-    return {progression, runtime}
+    return {progression, runtime, suppressedResult}
 }
 
 it("confirma entrada e vitória uma vez, descartando histórico e outro andar", () => {
@@ -58,20 +60,97 @@ it("confirma entrada e vitória uma vez, descartando histórico e outro andar", 
 })
 
 it("salvamento vencido e reconexão apenas recompõem o estado", () => {
-    const {progression,runtime} = replica()
+    const {progression,runtime,suppressedResult} = replica()
     runtime.apply({floor:2,revision:2,phase:"battle",transition:"restore"})
     runtime.apply({floor:2,revision:3,phase:"won",transition:"restore"})
     runtime.apply({floor:2,revision:3,phase:"won",transition:"won"})
     expect(progression.cancel).toHaveBeenCalledTimes(2)
+    expect(suppressedResult.mock.calls).toEqual([["restore"],["repeat"]])
     expect(progression.start).not.toHaveBeenCalled()
     expect(progression.victory).not.toHaveBeenCalled()
 })
 
 it("aceita a vitória nova depois de restaurar uma batalha", () => {
-    const {progression,runtime} = replica()
+    const {progression,runtime,suppressedResult} = replica()
     runtime.apply({floor:2,revision:2,phase:"battle",transition:"restore"})
     runtime.apply({floor:2,revision:3,phase:"won",transition:"won"})
     expect(progression.victory).toHaveBeenCalledOnce()
+    expect(suppressedResult).not.toHaveBeenCalled()
+})
+
+it("reproduz no convidado as transições e o crédito publicados pelo anfitrião sem áudio", async () => {
+    const {director,scene,sources,events} = fixture()
+    scene.isAdventureReplica = true
+    await settle()
+    vi.useFakeTimers()
+    try {
+        const metrics = vi.fn()
+        events.on("audio-metric",metrics)
+        const {runtime} = replica(director)
+        const config = {floor:2}, encounter = {playerId:"guest"}
+        const world = {sync:vi.fn()}
+        const guest = Object.assign(Object.create(AdventureEconomyReplication.prototype),{
+            config, world, game:{audioDirector:director,events}, counter:0,
+            local:{encounter,unit:{attributes:{damage:{reset:vi.fn()},power:{reset:vi.fn()}}}},
+            formation:{apply:()=>true}, halt:vi.fn(), publish:vi.fn(),
+        })
+        const session = {
+            lobby:{find:()=>({online:true})},
+            send(kind:string, data:unknown, fast:boolean) {
+                if (fast) return
+                if (kind === "expedition") runtime.apply(structuredClone(data))
+                if (kind === "economy-state") guest.receive("host",kind,structuredClone(data))
+            },
+        }
+        const participant = {encounter,controller:{browsing:false},unit:{
+            active:true, items:[], name:"maximus", speed:1, abilityName:"Shield",
+            calculateAttackRange:()=>1, getAbilityDescription:()=>"",
+        }}
+        const progress = {level:1}
+        const economy = Object.assign(Object.create(AdventureEconomyReplication.prototype),{
+            config, world, session, party:[participant], sent:new Map(), gear:{temporary:()=>[]},
+            formation:{npc:new Map(),snapshot:()=>({...progress,total:progress.level*100,members:[]})},
+            authority:{revision:1,panels:new Map(),sequences:new Map(),prize:vi.fn(),
+                players:new Map([["guest",{playerId:"guest",gold:0,equipped:[]}]])},
+        })
+        const flow = new AdventureExpedition()
+        const team = {getChildren:()=>[]}
+        const host = Object.assign(Object.create(ExpeditionRuntime.prototype),{
+            config, session, economy, flow, channels:new Map(), commonEffects:new Map(),
+            game:{combatClock:{nowMs:0},enemyTeam:team,playerTeam:team},
+            party:{people:[participant],humans:[participant],npc:new Map(),experience:{progress},flushExperience:()=>{progress.level+=3},
+                difficultyGroup:()=>({humans:[participant],npcs:[]})},
+            king:{baseMaxHealth:1,baseAttackDamage:1,baseAbilityPower:1,body:{},refreshStats:vi.fn(),
+                setActive:vi.fn().mockReturnThis(),setVisible:vi.fn(),teleportTo:vi.fn()},
+            group:{begin:vi.fn(),finish:vi.fn(),alive:()=>false,rotation:{carrier:{}},vitality:()=>({health:0,max:1})},
+            boss:{sequence:0}, plan:{title:"Slime"}, gate:{activate:vi.fn()}, center:{x:1,y:1},
+            place:()=>true, composition:()=>"group", deliver:()=>false, silence:vi.fn(), room:vi.fn(),
+            raise:vi.fn(), markers:{clear:vi.fn()}, effects:{clear:vi.fn()},
+        })
+        economy.sync("guest")
+        flow.call(["guest"],0,"group")
+        host.vote("guest",[flow.revision,"ready"])
+        const voices = () => [...director.mixer!.voices].map(v=>v.key)
+        expect(voices()).toEqual(["roundStart"])
+        host.sync("guest",undefined,"restore")
+        expect(sources).toHaveLength(1)
+        sources[0].onended?.()
+        host.tick(16)
+        await vi.runAllTimersAsync()
+        expect(voices()).toEqual(["roundVictory","levelUp","floorClear","reward"])
+        expect(metrics).toHaveBeenCalledWith("level_grouped")
+        expect(metrics).not.toHaveBeenCalledWith("result_restored")
+        host.sync("guest",undefined,"restore")
+        economy.sync("guest")
+        await vi.runAllTimersAsync()
+        expect(metrics).toHaveBeenCalledWith("result_restored")
+        expect(sources).toHaveLength(5)
+        for (const source of sources) expect(source.start).toHaveBeenCalledOnce()
+    } finally {
+        director.dispose()
+        vi.useRealTimers()
+        vi.unstubAllGlobals()
+    }
 })
 
 it.each([true,false])("quadro integral distingue encerramento ao vivo: %s",liveEnd=>{

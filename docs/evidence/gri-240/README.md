@@ -27,6 +27,14 @@ Execuções individuais com `pnpm --config.verify-deps-before-run=false test <ar
 
 O teste de catálogo verifica hashes públicos, variantes e inventário offline. Os testes de cena usam simulações de Phaser, rede e Web Audio. Suíte completa, TypeScript, `pnpm audio:check`, `pnpm check:assets` e distribuição ficaram para o GitHub Actions. Não houve validação multijogador real nem escuta no servidor.
 
+## Revisão 1
+
+Executados individualmente `__tests__/game-audio/AudioLifecycle.test.ts` (23), `__tests__/game-audio/AdventureProgressionAudio.test.ts` (11) e `__tests__/deployment/analytics.test.ts` (5). Os 39 testes passaram.
+
+- Pausa comum: a fonte de vitória iniciada recebe `stop`; com decodificação pendente, nenhuma fonte começa. Na derrota, `terminal` seleciona a morte humana ou `gameOver`, e o diretor preserva só essa voz em `idle` e na pausa da cena.
+- Reativação por volume ou contexto com decodificação acima do limite: o primeiro pedido expira e a variante seguinte toca em uma nova ocorrência.
+- Cooperativo simulado: voto e resolução do anfitrião publicam os retratos de expedição e economia. O convidado inicia as fontes de convocação, vitória, nível agrupado, conclusão e prêmio. Restaurar a batalha permite a vitória seguinte. Restaurar a vitória registra a supressão sem novas fontes.
+
 ## Aceite artístico pendente antes do merge
 
 1. **Debug → Sons:** localizar `progressao-20`, ouvir A/B/C das sete famílias. Comparar início, nível, prêmio e conclusão; depois vitória, perda recuperável e fim. Comparar volumes com ouro, baú, morte e relâmpago V1. Ouvir em especial as extremidades de `premio-a`, `premio-b` e `11-relampago-c` e registrar qualquer clique perceptível.

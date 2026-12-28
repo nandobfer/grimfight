@@ -26,6 +26,7 @@ export class AudioDirector {
     private results = new Map<string, Cue>()
     private lastDeath?: { voice: Voice; at: number; actor?: Creature }
     private resultVoice?: Voice
+    private terminalVoice?: Voice
     private loops = new Map<string, Voice>()
     private sustained = new Map<string, () => void>()
     private prepared?: { actor: Creature; file: string }
@@ -63,6 +64,7 @@ export class AudioDirector {
                 this.resetProgression()
                 this.resultVoice?.stop()
                 this.resultVoice = undefined
+                this.terminalVoice = undefined
                 this.lastDeath = undefined
                 this.results.clear()
                 this.warm()
@@ -76,7 +78,7 @@ export class AudioDirector {
             life.on(events, "pause", () => {
                 suspended.add(events)
                 this.paused = true
-                this.clear(events === scene.events)
+                this.clear(events === scene.events && !!this.terminalVoice && this.resultVoice === this.terminalVoice)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
@@ -95,9 +97,16 @@ export class AudioDirector {
             life.add(() => {
                 manager.pauseOnBlur = old
             })
+            let available = false
+            const prepare = () => {
+                const audible = !this.silent() && audioSettings.read().interface > 0 && ctx.state === "running"
+                if (audible && !available) this.warm()
+                available = audible
+            }
             const sync = () => {
                 const prefs = audioSettings.read()
                 mixer.apply(prefs)
+                prepare()
                 if (this.silent()) this.clear()
                 else {
                     if (!prefs.interface) this.resetProgression()
@@ -105,6 +114,7 @@ export class AudioDirector {
                 }
             }
             const state = () => {
+                prepare()
                 if (ctx.state !== "running") this.clear()
                 else {
                     this.metric("activated")
@@ -128,7 +138,7 @@ export class AudioDirector {
                 if (audioSettings.onCommit === this.volume) audioSettings.onCommit = undefined
             })
             focus()
-            this.warm()
+            if (!available) this.warm()
         } catch {
             life.dispose()
             this.mixer = undefined
@@ -170,9 +180,9 @@ export class AudioDirector {
         this.epoch++
         this.loops.clear()
         this.lastDeath = undefined
-        if (!keepResult) this.resultVoice = undefined
+        if (!keepResult) this.resultVoice = this.terminalVoice = undefined
         this.stopPreview()
-        this.mixer?.stop(undefined, keepResult)
+        this.mixer?.stop(undefined, this.resultVoice)
         this.recent.clear()
     }
     dispose() {
@@ -194,7 +204,12 @@ export class AudioDirector {
         const death = this.lastDeath
         const eligible = death && performance.now() - death.at <= budget.late &&
             humans.some(p => p.unit === death.actor)
-        this.result("defeat", eligible ? "death" : "gameOver")
+        const key = eligible ? "death" : "gameOver"
+        if (this.result("defeat", key) && this.resultVoice?.key === key)
+            this.terminalVoice = this.resultVoice
+    }
+    suppressedResult(reason: "restore" | "repeat") {
+        this.metric(reason === "restore" ? "result_restored" : "result_repeat_suppressed")
     }
     /** First confirmed signal owns the result across combat, interface and music. */
     result(id: string, key: Cue) {
@@ -303,6 +318,7 @@ export class AudioDirector {
             if (
                 !buffer ||
                 this.life.disposed ||
+                (this.paused && voice !== this.terminalVoice) ||
                 (progressionEpoch !== this.progressionEpoch && (key in progressionSounds || key === "gold")) ||
                 (voice.result ? this.resultVoice !== voice : epoch !== this.epoch) ||
                 this.debug ||
@@ -328,7 +344,6 @@ export class AudioDirector {
                     return failed()
                 this.metric("played")
                 if (voice.result) this.metric("result_played")
-                if (key in progressionSounds) void mixer.cache.get(this.variants.peek(key))
             } catch {
                 failed()
             }
@@ -340,6 +355,8 @@ export class AudioDirector {
                 .get(file)
                 .then(start)
                 .catch(failed)
+        // The cursor advanced even if this buffer misses the playback deadline.
+        if (key in progressionSounds) void mixer.cache.get(this.variants.peek(key))
     }
     private drop() {
         this.metric("dropped")

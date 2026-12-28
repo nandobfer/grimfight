@@ -23,7 +23,9 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 
 ## Progressão · S20
 
-`ProgressionAudio` pertence ao diretor da cena. Os sinais são locais, instantâneos e usam Interface. O cache antecipa a próxima variante sem consumir a sequência. A arbitragem usa `victory` ou `defeat`, inclusive para futuros consumidores musicais.
+`ProgressionAudio` pertence ao diretor da cena. Os sinais são locais, instantâneos e usam Interface. O cache prepara a próxima variante quando o áudio volta a ficar disponível e sempre que o cursor avança, inclusive se a voz anterior falhar ou chegar tarde. A arbitragem usa `victory` ou `defeat`, inclusive para futuros consumidores musicais.
+
+A pausa comum interrompe a vitória e invalida a decodificação pendente. Só a voz selecionada por `terminal` na derrota da Aventura pode atravessar a pausa da cena após `idle`. Pausar o jogo inteiro também interrompe essa voz.
 
 | Sinal | Torre | Aventura |
 |---|---|---|
@@ -38,6 +40,8 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 Na derrota da Aventura, `terminal` promove a voz de morte elegível antes de `idle` e pausa. O ouro da Torre continua com a V1, em complemento ao resultado. Níveis simultâneos compartilham uma indicação. Os ataques de nível, ouro, conclusão e prêmio são espaçados em tempo de áudio. Pausa, silêncio, prévia, restauração, nova rodada e descarte cancelam os complementos pendentes. A restauração da expedição usa `restore`; o fim ao vivo usa `liveEnd`. Nenhum marcador entra no save.
 
 ### Telemetria · audio / resultado
+
+Na réplica cooperativa, `audio_result_restored` conta reposições silenciosas com vitória histórica ou encerramento histórico confirmado. `audio_result_repeat_suppressed` conta reentregas explícitas de vitória na mesma revisão já vencida. Restauração em batalha e retratos periódicos sem transição ficam fora dessas contagens. Os dois indicadores medem supressões anteriores à arbitragem e ficam separados das confirmações ao vivo.
 
 Em `play_summary`, comparar `audio_result_played` (início ou promoção de voz já iniciada) com `audio_result_confirmed` (transição aceita inclusive em silêncio). `audio_result_duplicate` conta pedidos repetidos na arbitragem, `audio_result_conflict` conta outra chave para o mesmo resultado, `audio_result_dropped` conta pedidos de resultado perdidos na reprodução e `audio_level_grouped` conta lotes com agrupamento. Retratos históricos filtrados antes da arbitragem não geram pedidos. Manter `audioOverflow`, os filtros, janelas, retenção e dimensões descritos abaixo. Silêncio voluntário pode reduzir a proporção de reprodução. Sem cobertura de desktop ou offline; contadores e requisições nginx não medem percepção.
 

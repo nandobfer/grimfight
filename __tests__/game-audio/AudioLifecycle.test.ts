@@ -1,4 +1,4 @@
-import { EventEmitter } from "node:events"
+import { fixture, settle } from "../support/audioFixture"
 import { it, expect, vi, afterEach } from "vitest"
 import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audio/AudioDirector"
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
@@ -6,59 +6,7 @@ import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { Lifetime } from "../../src/game/tools/Lifetime"
-import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
-
-const settle = () => new Promise<void>((done) => setImmediate(done))
-function fixture() {
-    vi.stubGlobal("window", new EventTarget())
-    vi.stubGlobal("document", Object.assign(new EventTarget(), { hasFocus: () => true }))
-    const fetch = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))
-    vi.stubGlobal("fetch", fetch)
-    const node = () => ({ connect: vi.fn(), disconnect: vi.fn() })
-    const param = () => ({ value: 0, setTargetAtTime: vi.fn(), cancelScheduledValues: vi.fn() })
-    const sources: { onended?: () => void; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }[] = []
-    const context = Object.assign(new EventTarget(), {
-        state: "running",
-        currentTime: 0,
-        decodeAudioData: vi.fn(async () => ({ length: 100, numberOfChannels: 2 })),
-        createDynamicsCompressor: () => ({
-            ...node(),
-            threshold: param(),
-            knee: param(),
-            ratio: param(),
-            attack: param(),
-            release: param(),
-        }),
-        createGain: () => ({ ...node(), gain: param() }),
-        createStereoPanner: () => ({ ...node(), pan: param() }),
-        createBufferSource: () => {
-            const source = { ...node(), start: vi.fn(), stop: vi.fn() }
-            sources.push(source)
-            return source
-        },
-    })
-    const events = new EventEmitter(),
-        game = { events: new EventEmitter() }
-    const actor = Object.assign(new EventEmitter(), {
-        name: "megumin",
-        x: 5,
-        y: 3,
-        active: true,
-        target: { active: true },
-    }) as unknown as Creature
-    const scene = {
-        events,
-        game,
-        state: "fighting",
-        combatClock: { nowMs: 0, speed: 1 },
-        isAdventureReplica: false,
-        cameras: { main: { midPoint: actor, worldView: { width: 800 } } },
-        sound: { context, destination: node() },
-    }
-    const director = new AudioDirector(scene as unknown as Game, { hero: actor, focus: () => actor, sees: (p) => p.x >= 0 })
-    return { director, context, sources, events, scene, actor, fetch }
-}
 afterEach(() => {
     AudioDirector.current?.dispose()
     audioSettings.update(defaults, false)
@@ -262,18 +210,64 @@ it("sinaliza o fim ao vivo sem promover a morte de um inimigo e arbitra uma úni
     ])
 })
 
-it("cancela os complementos ao pausar e não repete a vitória ao retomar", async () => {
-    const {director, events} = fixture()
+it.each([true,false])("pausa comum interrompe vitória e cancela a decodificação; cache pronto: %s", async warm => {
+    const {director, events, sources} = fixture()
+    if (warm) await settle()
+    director.progression.victory(true)
+    expect(sources).toHaveLength(warm ? 1 : 0)
+    events.emit("pause")
+    expect(director.mixer!.voices.size).toBe(0)
+    await settle()
+    if (warm) expect(sources[0].stop).toHaveBeenCalledOnce()
+    expect(director.mixer!.voices.size).toBe(0)
+    events.emit("resume")
+    director.progression.victory(true)
+    await settle()
+    expect(sources).toHaveLength(warm ? 1 : 0)
+})
+
+it("cancelamento da vitória também remove os complementos agendados", async () => {
+    const {director, events, sources} = fixture()
     await settle()
     vi.useFakeTimers()
     try {
-        const play = vi.spyOn(director,"play")
         director.progression.victory(true)
         events.emit("pause")
         events.emit("resume")
-        director.progression.victory(true)
-        vi.runAllTimers()
-        expect(play.mock.calls.map(([k])=>k)).toEqual(["roundVictory"])
+        await vi.runAllTimersAsync()
+        expect(sources).toHaveLength(1)
+        expect(director.mixer!.voices.size).toBe(0)
+    } finally { vi.useRealTimers() }
+})
+
+it.each(["mute","context"])("prepara o cache ao recuperar áudio via %s e antecipa mesmo após atraso", async recovery => {
+    audioSettings.update({muted:true},false)
+    const {director, context, sources} = fixture()
+    const cache = director.mixer!.cache
+    const [first, second] = sounds.roundStart.files
+    expect(cache.status(first)).toBe("sob demanda")
+    vi.useFakeTimers()
+    try {
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}), budget.late + 1)))
+        if (recovery === "context") context.state = "suspended"
+        audioSettings.update(defaults,false)
+        if (recovery === "context") {
+            context.state = "running"
+            context.dispatchEvent(new Event("statechange"))
+        }
+        expect(cache.status(first)).toBe("carregando")
+        director.progression.start(1)
+        await vi.runAllTimersAsync()
+        expect(sources).toHaveLength(0)
+        for (const file of [second,sounds.levelUp.files[0],sounds.roundVictory.files[0]])
+            expect(cache.status(file)).toBe("pronto")
+        vi.advanceTimersByTime(sounds.roundStart.groupMs)
+        director.progression.start(2)
+        expect(sources).toHaveLength(1)
+        expect([...director.mixer!.voices].map(v=>v.file)).toEqual([second])
+        await vi.runAllTimersAsync()
+        expect(sources).toHaveLength(1)
     } finally { vi.useRealTimers() }
 })
 
