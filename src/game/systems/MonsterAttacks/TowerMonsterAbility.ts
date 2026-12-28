@@ -9,7 +9,8 @@ import { combatDelta } from "../CombatClock"
 import { announce, occurrenceId, resolveWarning } from "../Audio/CombatAudio"
 import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
-import { BOSS_SPECIES } from "./MonsterAttackPatterns"
+import { BOSS_SPECIES, isBossSpecies } from "./MonsterAttackPatterns"
+import { announcedAttack, preparation14 } from "../Audio/InfernoNecropolisAudio"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
@@ -106,14 +107,15 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
-        this.soundId=owner.name==="skeleton_king"?legacyAttacks(BOSS_SPECIES.skeleton_king.theme)[strike.kind]:undefined
+        const id=isBossSpecies(owner.name)?legacyAttacks(BOSS_SPECIES[owner.name].theme)[strike.kind]:undefined
+        this.soundId=announcedAttack(id)?id:undefined
         if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner),!!this.soundId)
         if(scene.audioDirector && this.soundId){
             this.sound??=new BossStrikeAudio()
-            this.sound.update(owner,this.soundId,pending.view,this.sequence,left!==strike.duration)
+            this.sound.update(owner,this.soundId,pending.view,this.sequence,restoring || left!==strike.duration)
             life.add(()=>{if(pending.remaining>0) this.sound?.cancel()})
         }
-        if(owner.name==="skeleton_cryomancer") life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
+        if(owner.name==="skeleton_cryomancer" || preparation14(owner.name)) life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
         if (strike.preparation) {
             const preparation = this.preparation = new StrikePreparation(owner, pending.view)
             life.add(() => {

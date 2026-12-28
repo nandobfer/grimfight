@@ -1,4 +1,6 @@
 import { lanes } from "./SanctuaryAttacks"
+import { announcedAttack } from "../../Audio/InfernoNecropolisAudio"
+import { bossCatalog } from "./AdventureBossCatalog"
 import { announce } from "../../Audio/CombatAudio"
 import { unoccupied } from '../../MonsterAttacks/EnemyGuards'
 import { clipIce } from './IceVisibility'
@@ -338,7 +340,7 @@ export class AdventureBoss extends AdventureCombat {
                 else if (shape==='cone'||(attack.shape==='strip'&&attack.layout)) warning.angle += Math.PI/4
             }
         } else clipIce(rotation.strike, this.walls)
-        announce(u,rotation.strike,valid,royalStrikes.some(a=>a===attack))
+        announce(u,rotation.strike,valid,bossCatalog.some(entry=>entry.attack===attack && announcedAttack(entry.id)),true)
         if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
         u.facing=facingFromAngle(rotation.strike.angle)
         this.animate(animation, duration)

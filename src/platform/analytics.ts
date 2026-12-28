@@ -56,8 +56,10 @@ function loadTracker() {
     return send
 }
 
+import { regionalMetrics, regions, regionFor } from "../game/systems/Audio/InfernoNecropolisMetrics"
 const audioFields = [...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "skill_physical_played","skill_physical_grouped","skill_physical_dropped","skill_physical_motion","skill_physical_orphan",
+    ...regionalMetrics,
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
@@ -134,6 +136,7 @@ class GameAnalytics {
         let skillSamples=0, skillFps=0, recentSkill=false
         let physicalSamples=0, physicalFps=0, recentPhysical=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
+        const performanceByRegion={inferno:{n:0,sum:0},necropole:{n:0,sum:0}}
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
@@ -161,6 +164,18 @@ class GameAnalytics {
                 if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 audio[name]=(audio[name]??0)+accepted
                 if(total!==name)audio[total]=(audio[total]??0)+accepted
+                return
+            }
+            if(key.startsWith("inferno_") || key.startsWith("necropole_")){
+                const closing=key.endsWith("_exits") || key.endsWith("_residual") || key.endsWith("_missed")
+                if(!closing && (paused || scene.game.isPaused || !scene.sys.isActive()))return
+                if(!Number.isSafeInteger(count) || count<0)return
+                const outcome=key.endsWith("_timely") || key.endsWith("_missed")
+                const total=outcome?name.replace(/_(timely|missed)$/,"_eligible"):name
+                const accepted=Math.min(count,(key.endsWith("_ms")?2147483647:65535)-(audio[total]??0))
+                if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
+                if(outcome)audio[total]=(audio[total]??0)+accepted
+                audio[name]=(audio[name]??0)+accepted
                 return
             }
             if(key.startsWith("synergy_")){
@@ -245,6 +260,15 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={...synergyFields}
+                for(const region of regions){
+                    const stats=performanceByRegion[region]
+                    const prefix=`audio_${region}_`
+                    if(!stats.n && !Object.keys(audio).some(key=>key.startsWith(prefix)))continue
+                    const avg=stats.sum/stats.n
+                    impacts[prefix+"samples"]=stats.n
+                    impacts[prefix+"fps"]=!stats.n?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"
+                    stats.n=stats.sum=0
+                }
                 if(poisonSamples || recentPoison){
                     const avg=poisonFps/poisonSamples
                     Object.assign(impacts,{audio_poison_eligible:0,audio_poison_played:0,audio_poison_grouped:0,audio_poison_dropped:0,
@@ -323,6 +347,11 @@ class GameAnalytics {
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
             if(recentPhysical){physicalFps+=value;physicalSamples++;recentPhysical=false}
+            const region=regionFor(scene.appearance?.theme)
+            if(region && navigator.doNotTrack!=="1"){
+                performanceByRegion[region].n++
+                performanceByRegion[region].sum+=value
+            }
             synergy.sample(value)
             if(recentPoison){
                 poisonSamples++
@@ -433,6 +462,7 @@ class GameAnalytics {
             }
         }
         const hide = (event:PageTransitionEvent) => {
+            if(!event.persisted)scene?.audioDirector?.finishWarnings?.()
             scene?.audioDirector?.bestiary?.finish()
             if (!event.persisted) settleRound()
             // The browser may evict a cached page without another lifecycle event.
@@ -453,6 +483,7 @@ class GameAnalytics {
             })
         }
         return () => {
+            scene?.audioDirector?.finishWarnings?.()
             scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
             flush(true)

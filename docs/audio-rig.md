@@ -84,6 +84,22 @@ Com as mesmas variáveis e o `uv` no PATH, execute `pnpm audio:generate combate-
 
 `CombatAudioCatalog` define os movimentos, contatos e respostas; as durações alimentam também a receita. Em **Debug → Sons**, procure a chave, o material, a arma ou o nome interno do combatente. A busca inclui famílias compatíveis. A manifestação concreta pode substituir uma família, como nos projéteis de fogo. Veja o [roteiro de escuta S02](evidence/gri-237/README.md).
 
+## Trono Infernal e Necrópole · S14
+
+`inferno-necropole-14` contém 70 famílias com versões A/B/C. O [roteiro de escuta](evidence/gri-255/README.md) reúne os resultados da produção e os cenários para aprovação. Créditos, licença das amostras, receita, hashes e medições ficam em [assets-src](../assets-src/audio/packages/inferno-necropole-14/).
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate inferno-necropole-14
+pnpm audio:generate inferno-necropole-14
+```
+
+Use um `UV_CACHE_DIR` local completo. Compare os dois diretórios indicados com `diff -qr`. Se forem idênticos, defina `SFX_UNDERWORLD` com o caminho absoluto do primeiro e execute `pnpm audio:import inferno-necropole-14`. O rig copia os MP3 sem recodificar. Mantenha as matrizes fora do repositório. Na validação global, execute `pnpm audio:check` e `pnpm check:assets`.
+
+O fundo, a fonte espacial e a pressão de cada tema repetem o trecho entre as margens indicadas no catálogo. Use **Debug → Sons** para comparar as emendas e percorrer as fases pelo nome do golpe. Essa sequência serve para identificar timbres; a duração da preparação em partida acompanha o relógio do combate.
+
 ## Dark Dungeon 01
 
 Com os mesmos insumos e o ambiente offline acima, rode `pnpm audio:generate dark-dungeon-01`. Aponte `SFX_DUNGEON` para a pasta impressa e rode `pnpm audio:import dark-dungeon-01`. As receitas usam a duração de `DungeonAudioCatalog`, uma seed por variante e amostras verificadas do piloto. A importação confere as matrizes e copia somente os MP3 e os manifestos.
