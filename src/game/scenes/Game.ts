@@ -489,6 +489,7 @@ export class Game extends Scene {
         this.arenaDebug?.ready()
 
         if (this.game?.events) this.audioDirector = new AudioDirector(this)
+        this.audioDirector?.traits.baseline(this.playerTeam.activeTraits)
         if(this.audioDirector) this.dungeonAudio=new DungeonAudio(this,this.audioDirector)
         this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>{
             this.audioDirector?.tower?.close()
@@ -1283,6 +1284,7 @@ export class Game extends Scene {
             this.saveProgress()
             this.savePlayerCharacters([])
             this.loadPlayerCharacters([])
+            this.audioDirector?.traits?.baseline(this.playerTeam.activeTraits)
             this.emitProgress()
         })
     }
@@ -1320,6 +1322,7 @@ export class Game extends Scene {
             })
             this.loadPlayerCharacters()
             this.playerTeam.store.finishLoad()
+            this.audioDirector?.traits?.baseline(this.playerTeam.activeTraits)
         })
     }
 

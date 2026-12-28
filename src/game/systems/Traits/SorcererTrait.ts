@@ -49,5 +49,9 @@ export class SorcererTrait extends Trait {
         }
 
         scope.on(character, "cast", castHandler)
+        scope.on(character,"sorcerer-recast",()=>{
+            if(character.active && !character.frozen && character.name!=="megumin")
+                character.scene?.audioDirector?.traits?.signal("sorcererEcho",character)
+        })
     }
 }

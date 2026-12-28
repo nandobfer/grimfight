@@ -41,6 +41,7 @@ export class IncendiaryTrait extends Trait {
             })
 
             burn.start()
+            if(burn.isActive)character.scene.audioDirector?.traits?.signal("incendiaryIgnite",character,target)
         }
 
 

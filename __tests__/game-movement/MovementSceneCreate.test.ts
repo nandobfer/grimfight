@@ -42,7 +42,13 @@ await vi.hoisted(async () => {
 // subsystems Game.create builds that have nothing to do with movement
 vi.mock("../../src/game/tools/Grid", () => ({ Grid: inert.Inert }))
 vi.mock("../../src/game/fx/GoldExplosion", () => ({ GoldCoinFx: inert.Inert }))
-vi.mock("../../src/game/creature/character/PlayerTeam", () => ({ PlayerTeam: inert.Inert }))
+vi.mock("../../src/game/creature/character/PlayerTeam", () => ({
+    PlayerTeam: class {
+        constructor() {
+            return Object.assign(inert.chain() as object, { activeTraits: [] })
+        }
+    },
+}))
 vi.mock("../../src/game/creature/monsters/EnemyTeam", () => ({ EnemyTeam: inert.Inert }))
 vi.mock("../../src/game/systems/Shopkeeper", () => ({ Shopkeeper: inert.Inert }))
 vi.mock("../../src/game/systems/Tavern", () => ({ Tavern: inert.Inert }))
