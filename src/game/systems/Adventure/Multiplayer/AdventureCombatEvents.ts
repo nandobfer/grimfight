@@ -259,7 +259,9 @@ export class AdventureCombatEvents {
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
-        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence,summon})
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
+            victim, occurrence:e.occurrence, summon, summonId:fatal(e.event!) ? e.summon : undefined,
+        })
     }
     private actionReady(e:CombatEvent, actor:Creature){
         const point=e.point!

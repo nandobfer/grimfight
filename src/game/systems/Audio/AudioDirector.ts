@@ -13,7 +13,7 @@ import { profile } from "./CombatAudioProfiles"
 import { DEFAULT_PROJECTILE_SPEED, flightDistance, projectileFlightLimitMs } from "../../objects/Projectile/ProjectileLifecycle"
 import { combatNow } from "../CombatClock"
 
-type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
+type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature; isPartyHero?:(actor:Creature)=>boolean; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
 type Batch = {
     at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
     rank: number; pending: boolean; flightEnd?:number; playing?:boolean
@@ -276,6 +276,7 @@ export class AudioDirector {
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: {
         victim?: Creature; loop?: string; result?: boolean; occurrence?: number
         summon?: Phaser.GameObjects.Sprite
+        summonId?: string
         gesture?: object
         merchantOpen?: () => boolean
         trade?: (status: "muted" | "dropped", key: Cue) => void
@@ -363,8 +364,12 @@ export class AudioDirector {
         const voice: Voice = { key, file: "", priority, channel: def.channel, preview: false, stop: () => {} }
         if(id!==undefined) voice.onRelease=()=>{batch.playing=false}
         const observeStart = this.commerce.observer(key, options.gesture)
-        if (fatal(key) && (!this.scene.isAdventureReplica || actor===this.listener?.hero || actor?.team===this.scene.playerTeam))
-            this.lastDeath = { voice, at }
+        if (fatal(key)) {
+            // A summon still uses its master's transport index after its sprite disappears.
+            const partyDeath = actor && !options.summonId && !options.summon &&
+                (this.listener?.isPartyHero?.(actor) ?? actor === this.listener?.hero)
+            if (!this.scene.isAdventureReplica || partyDeath) this.lastDeath = { voice, at }
+        }
         if (options.result) {
             this.resultVoice = voice
             voice.result = true

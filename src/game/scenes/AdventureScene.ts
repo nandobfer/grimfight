@@ -358,6 +358,7 @@ export class AdventureScene extends Game {
         this.publish()
         if (this.game?.events) this.audioDirector = new AudioDirector(this, {
             hero:this.hero, focus:()=>this.focus,
+            isPartyHero:actor=>this.party.some(p=>p.unit===actor),
             group:(actor,victim,step)=>soundGroups.resolve(actor,victim,step),
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })

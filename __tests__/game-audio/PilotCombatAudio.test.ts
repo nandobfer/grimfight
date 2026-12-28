@@ -350,16 +350,17 @@ it("morte sem sprite que chega após o quadro seguinte respeita prazo, sequênci
     }finally{clock.mockRestore();replica.dispose()}
 })
 
-it("quadro final confirma uma única derrota local quando a morte aguarda visibilidade",()=>{
+it.each([false,true])("quadro final confirma derrota com morte pendente e fragmentação ativa=%s",fragment=>{
     const {hero,scene}=arena()
-    const local=hero("frank")
-    local.visible=false
+    const local=hero("zairon")
+    local.visible=fragment
     Object.defineProperty(scene,"isAdventureReplica",{value:true})
     Object.assign(scene,{game:{events:new EventEmitter()},events:new EventEmitter(),sound:{},
         cameras:{main:{midPoint:local,worldView:{width:800}}}})
-    const director=new AudioDirector(scene,{hero:local,focus:()=>local,sees:()=>false})
-    const start=vi.fn((_voice:Voice)=>true)
-    Object.assign(director,{mixer:{ctx:{state:"running"},cache:{ready:()=>({})},stop:vi.fn(),start}})
+    const director=new AudioDirector(scene,{hero:local,focus:()=>local,sees:()=>local.visible,isPartyHero:u=>u===local})
+    const voices=new Set<Voice>()
+    const start=vi.fn((voice:Voice)=>{voices.add(voice);return true})
+    Object.assign(director,{mixer:{voices,ctx:{state:"running"},cache:{ready:()=>({})},stop:vi.fn(),start}})
     scene.audioDirector=director
     const session={host:false,id:"guest"} as AdventureSession
     const participant={unit:local,encounter:{playerId:"guest"}} as unknown as Participant
@@ -367,18 +368,30 @@ it("quadro final confirma uma única derrota local quando a morte aguarda visibi
     const defeat=vi.fn(()=>director.result("defeat","death"))
     const replication=new AdventureReplication(session,scene,[participant],sight,vi.fn(),vi.fn(),vi.fn(),vi.fn(),defeat,
         {} as AdventureEconomyReplication)
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
     try {
         Object.assign(replication,{ready:true})
-        const death={action:"action",index:0,victim:0,event:"death",world:2,seq:1,point:{x:50,y:20}}
+        const death={action:"action",index:0,victim:0,event:"death",world:2,seq:2,point:{x:50,y:20}}
+        if(fragment){
+            Object.assign(local.texture,{has:()=>true})
+            const actors=[[0,10,10,10,0,0,"idle",0,true,-1,true,0,"right",10,10,1]]
+            session.onPacket!("host",{kind:"frame",data:{seq:1,full:false,actors,shots:[],doors:[]}} as never,true)
+            replication.after(16)
+            const crumble={...death,seq:1,event:"crumble",summon:"summon:1",victimSummon:"summon:1"}
+            session.onPacket!("host",{kind:"combat",data:crumble} as never,false)
+            expect(start.mock.calls[0][0].key).toBe("crumble")
+            local.visible=false
+            clock.mockReturnValue(1150)
+        }
         session.onPacket!("host",{kind:"combat",data:death} as never,false)
-        expect(start).not.toHaveBeenCalled()
+        expect(start).toHaveBeenCalledTimes(Number(fragment))
         const data={seq:2,full:true,end:true,halt:false,actors:[],shots:[],doors:[]}
         session.onPacket!("host",{kind:"frame",data} as never,false)
-        session.onPacket!("host",{kind:"combat",data:{...death,seq:2}} as never,false)
+        session.onPacket!("host",{kind:"combat",data:{...death,seq:3}} as never,false)
         expect(defeat).toHaveBeenCalledOnce()
-        expect(start).toHaveBeenCalledOnce()
-        expect(start.mock.calls[0][0]).toMatchObject({key:"death",result:true})
-    } finally { replication.dispose(); director.dispose() }
+        expect(start).toHaveBeenCalledTimes(Number(fragment)+1)
+        expect([...voices].filter(v=>v.result).map(v=>v.key)).toEqual(["death"])
+    } finally { clock.mockRestore(); replication.dispose(); director.dispose() }
 })
 
 it("AdventureReplication entrega contato do esqueleto de Zairon recrutado só com o mestre registrado",()=>{

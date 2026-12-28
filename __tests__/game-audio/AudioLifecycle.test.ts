@@ -84,6 +84,21 @@ it.each([true,false])("preserva uma morte na derrota da réplica, buffer pronto=
     expect(director.mixer!.voices.size).toBe(0)
 })
 
+it.each(["death","crumble"] as const)("morte de invocação (%s) não substitui a voz do herói do grupo",async key=>{
+    const {director,scene,actor}=fixture()
+    scene.isAdventureReplica=true
+    await settle()
+    director.play("death",actor,actor,false,{victim:actor})
+    const heroVoice=[...director.mixer!.voices][0]
+    director.play(key,actor,actor,false,{victim:actor,summonId:"summon:1"})
+    await settle()
+    expect(director.mixer!.voices.size).toBe(2)
+    director.resetRemoteAudio(true)
+    expect([...director.mixer!.voices]).toHaveLength(1)
+    expect(director.mixer!.voices.has(heroVoice)).toBe(true)
+    expect(heroVoice.result).toBe(true)
+})
+
 it.each([true,false])("remoção da invocação interrompe seu passo, iniciado=%s",async started=>{
     const {director,scene,actor,sources}=fixture()
     scene.isAdventureReplica=true
