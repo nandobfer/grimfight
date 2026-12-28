@@ -56,12 +56,14 @@ async function towerReaches(page, condition) {
             floor: scene.floor,
             lives: scene.playerLives,
             fps: scene.game.loop.actualFps,
+            frame: scene.game.loop.frame,
+            combatMs: scene.combatClock.nowMs,
             visibility: document.visibilityState,
             battle: scene.battleTimer?.snapshot(),
             alive: [scene.playerTeam, scene.enemyTeam].map((team) => team?.getChildren().filter((unit) => unit.active && unit.health > 0).map((unit) => [unit.name, Math.round(unit.health), Math.round(unit.x), Math.round(unit.y)])),
         }))
-        error.message += " " + JSON.stringify(seen)
-        throw error
+        // A new error: the original stack is already written, so a longer message would not be reported.
+        throw Error(`${error.message} ${JSON.stringify(seen)}`, { cause: error })
     }
 }
 
