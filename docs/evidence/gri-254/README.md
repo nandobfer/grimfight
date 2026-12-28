@@ -35,7 +35,7 @@ Executados com `pnpm --config.verify-deps-before-run=false exec vitest run <arqu
 | `__tests__/game-audio/BossStrikeAudio.test.ts` | 12 |
 | `__tests__/game-audio/FrostForestBindings.test.ts` | 2 |
 | `__tests__/game-audio/FrostForestReplication.test.ts` | 3 |
-| `__tests__/game-audio/FrostForestLifecycle.test.ts` | 7 |
+| `__tests__/game-audio/FrostForestLifecycle.test.ts` | 9 |
 | `__tests__/deployment/FrostForestAudioAnalytics.test.ts` | 1 |
 
 A réplica recebeu a vítima do ataque do lobo e rejeitou duplicata, atraso, espécie incorreta e ataque sem alvo. Com as vagas de combate ocupadas, o ataque contra o herói local entrou com prioridade 1. Os testes usam Web Audio e rede simulados.
@@ -49,6 +49,10 @@ Os testes de Ruptura confirmam que apenas o aliado exposto recebe dano e aparece
 ## Revisão 2
 
 Com relógio controlado, a decodificação do fundo termina durante uma pausa de dois minutos da cena ou do jogo. A retomada imediata pelo cache mede 0 ms nos dois casos. Na rotação de `wood-detail`, B volta a tocar após o prazo de nova tentativa do cache. A sequência de reproduções confirmadas é A, C, A, B.
+
+## Revisão 3
+
+Com ocorrências de `wood-detail` espaçadas em dez segundos, B falhou três vezes na decodificação. Antes da correção, a primeira falha deixou a ocorrência em silêncio. Depois, a sequência ouvida na simulação foi A, C, A, C, A, C, A, B. Cada alternativa usou a mesma voz e o prazo original. Em teste separado, a alternativa que terminou de decodificar após o prazo ficou em cache e não tocou.
 
 ## Escuta do dono antes da integração
 

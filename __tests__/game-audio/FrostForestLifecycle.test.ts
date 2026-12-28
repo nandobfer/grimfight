@@ -36,6 +36,42 @@ it.each(["cena","jogo"])("reinicia a medição se a pausa de %s interrompe a pri
     expect(metric).toHaveBeenCalledWith("wood_ms",0)
     events.emit("shutdown")
 })
+it("alterna A e C mesmo quando B volta a falhar a cada tentativa espaçada",async()=>{
+    const {actor,director,events,context}=fixture()
+    await settle()
+    const mixer=director.mixer!
+    const clock=vi.spyOn(performance,"now")
+    const [a,b,c]=sounds["wood-detail"].files
+    for(const [index,expected] of [a,c,a,c,a,c,a,b].entries()){
+        clock.mockReturnValue(index*10000)
+        mixer.stop()
+        if(expected===c)context.decodeAudioData.mockRejectedValueOnce(new Error("B corrompida"))
+        director.play("wood-detail",actor)
+        await settle()
+        expect([...mixer.voices].map(v=>v.file)).toEqual([expected])
+        if(expected===c)expect(mixer.cache.failures.has(b)).toBe(true)
+    }
+    expect(mixer.cache.failures.has(b)).toBe(false)
+    events.emit("shutdown")
+})
+it("descarta a alternativa decodificada após o prazo original do detalhe",async()=>{
+    const {actor,director,events,context}=fixture()
+    await settle()
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    context.decodeAudioData.mockImplementationOnce(async()=>{
+        clock.mockReturnValue(budget.late-1)
+        throw new Error("decode")
+    }).mockImplementationOnce(async()=>{
+        clock.mockReturnValue(budget.late+1)
+        return {length:100,numberOfChannels:2}
+    })
+    director.play("wood-detail",actor)
+    await settle()
+    const mixer=director.mixer!
+    expect(mixer.cache.ready(sounds["wood-detail"].files[1])).toBeDefined()
+    expect(mixer.voices.size).toBe(0)
+    events.emit("shutdown")
+})
 it("mantém A fora da rotação após falha de B e recusa de C e recupera B após o prazo",async()=>{
     const {actor,director,events,context}=fixture()
     await settle()
@@ -49,11 +85,11 @@ it("mantém A fora da rotação após falha de B e recusa de C e recupera B apó
     await play()
     expect([...mixer.voices].map(v=>v.file)).toEqual([a])
     context.decodeAudioData.mockRejectedValueOnce(new Error("decode"))
-    await play()
-    expect(mixer.cache.failures.has(b)).toBe(true)
     const start=vi.spyOn(mixer,"start").mockReturnValueOnce(false)
     await play()
+    expect(mixer.cache.failures.has(b)).toBe(true)
     expect(start.mock.calls[0][0].file).toBe(c)
+    expect([...mixer.voices].map(v=>v.file)).toEqual([a])
     await play()
     expect([...mixer.voices].map(v=>v.file)).toEqual([a,c])
     clock.mockReturnValue(10100)
@@ -81,10 +117,12 @@ it("recupera a sustentação depois de falha de decodificação",async()=>{
     const {actor,director,events,context}=fixture()
     Object.assign(actor,{visible:true,health:5})
     await settle() // finish the director's initial warm-up first
-    context.decodeAudioData.mockRejectedValueOnce(new Error("decode"))
+    for(const file of sounds["root-hold"].files)context.decodeAudioData.mockRejectedValueOnce(new Error(file))
+    const clock=vi.spyOn(performance,"now").mockReturnValue(100)
     sustain(director,actor,"root",9,()=>true)
     await settle()
     expect(director.mixer!.voices.size).toBe(0)
+    clock.mockReturnValue(10100)
     sustain(director,actor,"root",9,()=>true)
     await settle()
     expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["root-hold"])

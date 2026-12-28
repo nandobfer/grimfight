@@ -982,6 +982,22 @@ export class AudioDirector {
             voice.file=file
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
+            else if(def.pack===forestPack && candidates){
+                // Keep the same voice and deadline across decode failures.
+                const load=async()=>{
+                    let buffer=await mixer.cache.get(file)
+                    for(const alternative of candidates){
+                        if(buffer || canceled || this.life.disposed || epoch!==this.epoch || forestEpoch!==this.forestEpoch ||
+                            (loop===undefined ? performance.now()-at>budget.late : this.loops.get(loop)!==voice))break
+                        if(alternative===file || !mixer.cache.canRequest(alternative) ||
+                            !this.variants.candidates(key).includes(alternative))continue
+                        voice.file=alternative
+                        buffer=await mixer.cache.get(alternative)
+                    }
+                    start(buffer)
+                }
+                void load().catch(()=>failed())
+            }
             else void mixer.cache.get(file).then(start).catch(()=>failed())
             // The cursor advanced even if this buffer misses the playback deadline.
             if (key in progressionSounds || poison) void mixer.cache.get(this.variants.peek(key))
