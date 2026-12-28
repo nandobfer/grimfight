@@ -9,6 +9,7 @@ import type { Projectile } from "../objects/Projectile/Projectile"
 import { EventBus } from "../tools/EventBus"
 import { projectileContactPosition } from "./HolyCombatGeometry"
 import { combatDelta } from "../systems/CombatClock"
+import { occurrenceId } from "../systems/Audio/CombatAudio"
 import {
     EDNO_AEGIS_DURATION_MS,
     EDNO_SHIELD_BULGE,
@@ -76,6 +77,8 @@ export class EdnoSpectralShield {
             try {
                 this.scene.onHitFx(projectile.damageType, contact.x, contact.y)
             } finally {
+                this.scene.audioDirector?.emit("block",point,projectile.owner,false,this.owner,
+                    projectile.audioOccurrence && occurrenceId(projectile.audioOccurrence))
                 if (this.visual) new EdnoSpectralImpactFx(this.scene, point, this.depth + 1)
             }
         } catch {
@@ -99,7 +102,7 @@ export class EdnoSpectralShield {
 
     readonly origin:{x:number;y:number;facing:Direction;roll:number}
     snapshot(){return {...this.origin,age:this.age}}
-    constructor(owner: Creature, roll: number, onCleanup: () => void, saved?:ReturnType<EdnoSpectralShield['snapshot']>) {
+    constructor(private readonly owner: Creature, roll: number, onCleanup: () => void, saved?:ReturnType<EdnoSpectralShield['snapshot']>) {
         this.origin=saved??{x:owner.x,y:owner.y,facing:owner.facing,roll}
         this.age=saved?.age??0
         this.scene = owner.scene

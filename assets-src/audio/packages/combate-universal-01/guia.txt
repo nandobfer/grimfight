@@ -1,0 +1,15 @@
+Grim Fight • Combate universal 01 • GRI-237
+Autoria da receita e composição de efeitos: Astra. Revisão 01.
+Síntese modal, ruído e amostras individuais do acervo V1, sob CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Versilian Studios • VSCO 2 Community Edition
+https://github.com/sgossner/VSCO-2-CE
+Kenney • RPG Sounds
+https://opengameart.org/content/50-rpg-sound-effects
+artisticdude • Battle Sound Effects, opção CC0
+https://opengameart.org/content/battle-sound-effects
+
+conferencia.json identifica cada gravação pelo caminho e SHA-256, além das
+medições dos MP3. sources.json identifica cada matriz WAV e saída MP3.
+As licenças das gravações não se estendem ao jogo.

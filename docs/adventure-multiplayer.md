@@ -1,5 +1,7 @@
 # Aventura cooperativa · GRI-179
 
+O `economy-state` incremental pode trazer `trade` privado para o autor da operação, ligado à sequência do pedido. Recusas também consomem sequência. A soltura pública informa `placed`, a referência ao objeto criado no chão. Cada cliente verifica a visão local para reproduzir o contato. Os campos são opcionais: um anfitrião antigo deixa essas confirmações silenciosas. Sincronização integral descarta pendências.
+
 O Covil requer `themes-4` no identificador do lobby. Anfitrião e convidado precisam da mesma revisão. O anfitrião determina a oferta de recrutamento, o saque do baú e o plano do chefe. Para reproduzir a disputa de recursos e a reconexão com sinalização local, execute `AdventureA14Coop.browser.test.cjs` com `LOCAL_SIGNAL=1`.
 
 Em `expedition-8`, a ruptura dos ataques comuns do Covil usa `common-impact` (andar, ID do ator e golpe com geometria e sequência). O pacote viaja pelo canal confiável da tentativa. O convidado descarta duplicatas e avisos rápidos que já tiveram impacto. `AdventureA14CommonImpact.browser.test.cjs` compara dois clientes durante um cancelamento e uma resolução.

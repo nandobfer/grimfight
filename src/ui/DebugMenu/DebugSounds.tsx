@@ -4,8 +4,21 @@ import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
+import { profiles } from "../../game/systems/Audio/CombatAudioProfiles"
+import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
+import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+for(const [name,{weapon,death}] of profiles){
+    searchText.set(death,`${searchText.get(death)} ${name}`)
+    if(!weapon) continue
+    const keys=new Set<keyof typeof sounds>([`ready-${weapon}`,release(weapon)])
+    for(const material of Object.keys(surfaces) as Surface[]){
+        for(const crit of [true,false]) keys.add(contact(weapon,material,crit,{type:"normal",absorbed:0,healthDamage:1}))
+    }
+    for(const k of keys) searchText.set(k,`${searchText.get(k)} ${name} ${fold(weapons[weapon])}`)
+}
 export function DebugSounds() {
     const [query, set] = useState("")
     const [repeat, toggle] = useState(false)
@@ -24,7 +37,7 @@ export function DebugSounds() {
             audio.setAudition(false)
         }
     }, [audio])
-    const matches = cues.filter((k) => fold([k, sounds[k].title, sounds[k].pack, ...sounds[k].files].join(" ")).includes(fold(query)))
+    const matches = cues.filter((k) => searchText.get(k)?.includes(fold(query)))
     return (
         <Stack gap={1} onKeyDown={(e) => e.stopPropagation()}>
             <DebugMusicPlayer />

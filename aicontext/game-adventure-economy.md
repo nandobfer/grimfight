@@ -1,5 +1,7 @@
 # Economia da expedição
 
+`AdventureEconomy.run` resolve `Receipt.trade` junto com a operação, preservando `purchase` para a proposta de receita. `AdventureEconomyReplication` confere sequência local e revisão antes de publicar a carteira, consome o recibo e descarta pendências ao sincronizar, sair ou desconectar. A combinação em NPC exige a confirmação explícita; no herói o plano de transferência também pode resolver equipamento como combinação.
+
 `AdventureEconomy.reward` aplica `chestBonus` ao materializar o ouro de baús comuns em plantas pequenas com mais humanos. O tesouro e os inimigos mantêm as rolagens próprias. Coletar, dividir e restaurar uma pilha existente preservam o valor materializado.
 
 O anfitrião marca a origem de cada pilha. Somente moedas de monstros comuns e fortes usam `goldRemainder`: soma-se o saldo, divide-se entre as carteiras humanas atuais e reserva-se o resto. Se a parcela for zero, o recibo `pooled` confirma a coleta ao grupo. A expedição persiste o saldo entre andares e inicializa saves antigos com zero. Pilhas sem origem e baús conservam a divisão isolada; prêmios, vendas e passivas são independentes. [Amostras econômicas](../docs/evidence/gri-214/README.md).

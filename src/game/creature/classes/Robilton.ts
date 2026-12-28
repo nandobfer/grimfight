@@ -234,6 +234,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         this.activeFxCleanups.add(cleanup)
 
         this.scene.physics.velocityFromRotation(angle, ROBILTON_ATTACK_PROJECTILE_SPEED, body.velocity)
+        if(!saved) this.scene.audioDirector?.emit("arrow",this,this,false,target)
     }
 
     private addGravityOrb(target: Creature): void {

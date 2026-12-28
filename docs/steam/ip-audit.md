@@ -163,7 +163,7 @@ Todos esses assets são cobertos pela licença do repositório (seção 3.5).
 
 ### 3.3 Sons e músicas
 
-O piloto de efeitos sonoros combina síntese própria e amostras CC0 1.0. As fontes e as licenças estão no [guia do acervo](../../assets-src/audio/packages/piloto-01/guia.txt). As saídas distribuídas são os MP3 originais.
+Os efeitos sonoros combinam síntese própria e amostras CC0 1.0. As fontes e licenças estão no [guia do piloto](../../assets-src/audio/packages/piloto-01/guia.txt) e nos [créditos do combate universal](../../assets-src/audio/packages/combate-universal-01/guia.txt). As receitas de áudio são executadas offline. Distribuem-se os MP3 finais, sem bancos.
 
 **S21:** Grimfight e The Gathering, geradas com Astra (IA). Partituras e dados em `assets-src/audio/music/`, gravações em `public/assets/music/`, [CC BY 4.0](../../LICENSE-MUSIC), inclusive para distribuição comercial na Steam, com atribuição e indicação de alterações. Exceção à licença geral da seção seguinte. Síntese e VSCO 2 CE (Versilian Studios, CC0 1.0); sem distribuição do banco. [Inventário por trecho e hashes das matrizes](../../assets-src/audio/music/blocks.json).
 

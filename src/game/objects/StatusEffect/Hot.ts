@@ -1,4 +1,5 @@
 import type { Creature } from "../../creature/Creature"
+import { pulse } from "../../systems/Audio/CombatAudio"
 import type { FxSprite } from "../../fx/FxSprite"
 import { StatusEffect, StatusEffectParams } from "./StatusEffect"
 
@@ -31,7 +32,7 @@ export class Hot extends StatusEffect {
 
     tick() {
         const { value } = this.user.calculateDamage(this.valueType === "perTick" ? this.value : this.value / (this.duration / this.tickRate))
-        this.target.heal(value, { healer: this.user, source: this.abilityName })
+        this.target.heal(value, pulse({ healer: this.user, source: this.abilityName }))
 
         if (this.fx) {
             new this.fx(this.target)

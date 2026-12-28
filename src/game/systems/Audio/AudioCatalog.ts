@@ -1,3 +1,6 @@
+import { commerceSounds } from "./CommerceSounds.ts"
+import { combatSounds } from "./CombatAudioCatalog.ts"
+
 export type Channel = "combat" | "interface" | "music" | "ambient"
 export type Point = { x: number; y: number }
 export interface SoundDefinition {
@@ -50,6 +53,8 @@ export const sounds = {
     chest: pilot("13-bau", "Abertura de baú", 1.78, ui),
     heal: pilot("14-cura", "Cura", 1.97, { groupMs: 300, limit: 2 }),
     death: pilot("15-morte", "Morte", 2.12, { priority: 2 }),
+    ...combatSounds,
+    ...commerceSounds,
 }
 export type Cue = keyof typeof sounds
 export const cues = Object.keys(sounds) as Cue[]

@@ -29,7 +29,8 @@ export const CreditsBody = () => (
             </Typography>
         </Box>
         <Box sx={{ flexDirection: "column", gap: 0.5 }}>
-            <Typography variant="overline" color="text.secondary">Efeitos sonoros · Piloto 01</Typography>
+            <Typography variant="overline" color="text.secondary">Efeitos sonoros · Piloto 01 e Combate universal 01</Typography>
+            <Typography variant="body2">Comércio 18 · Astra — síntese e montagem com RPG Sounds (Kenney) e VSCO 2 CE (Versilian Studios), CC0.</Typography>
             <Typography variant="body2">Síntese própria e amostras de Versilian Studios (VSCO 2 CE), Kenney (RPG Sounds),
                 artisticdude (Battle Sound Effects), PagDev (Fireplace Sound Loop), AntumDeluge (Fire Crackling) e
                 Till Behrend (Glass Break). <Link href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</Link></Typography>

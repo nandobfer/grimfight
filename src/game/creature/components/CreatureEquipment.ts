@@ -74,7 +74,17 @@ export class CreatureEquipment {
     requestEquip(item: Item): Item | undefined {
         if (!this.owner.scene.canRearrangeItems()) return undefined
 
-        return this.owner.equipItem(item)
+        const unchanged = item.user === this.owner || this.items.has(item)
+        const owned = this.owner.equipItem(item)
+        const audio = this.owner.scene.audioDirector?.commerce
+        if (unchanged) audio?.report("cancelled")
+        else if (!owned) audio?.report("refused")
+        else {
+            const point = { x: this.owner.x, y: this.owner.y }
+            audio?.touch("land", item.key, point)
+            audio?.report(owned === item ? "equip" : "combine", point)
+        }
+        return owned
     }
 
     /** Player intent: send an equipped item back. Ignored during combat. */
@@ -82,6 +92,9 @@ export class CreatureEquipment {
         if (!this.owner.scene.canRearrangeItems() || !this.items.has(item)) return false
 
         this.owner.unequipItem(item, false, deposit)
+        const audio = this.owner.scene.audioDirector?.commerce
+        audio?.touch("land", item.key)
+        audio?.report("remove", { x: this.owner.x, y: this.owner.y })
         return true
     }
 

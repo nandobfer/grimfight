@@ -4,6 +4,9 @@ import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audi
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
+import { PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
+vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({PreparationCharacterSprite: class {}}))
+vi.mock("../../src/game/tools/EventBus", () => ({EventBus: new EventEmitter()}))
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import type { Game } from "../../src/game/scenes/Game"
@@ -72,6 +75,140 @@ it("silenciar só música mantém combate e o canal de avisos ativos", async () 
     director.play("heal",actor,actor)
     expect(sources.length).toBe(1)
     expect(director.mixer?.musicInput.gain.value).toBe(0)
+})
+
+it("mede vozes independentes do mesmo gesto no mixer e separa a repetição bloqueada", async () => {
+    const {director, events, sources, scene} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+    const trade = director.commerce
+    const canvas = Object.assign(new EventTarget(), {
+        setPointerCapture: vi.fn(), hasPointerCapture: () => false,
+        getBoundingClientRect: () => ({left:0,top:0,width:100,height:100}),
+    })
+    Object.assign(scene.game, {canvas})
+    Object.assign(scene, {audioDirector:director, canPrepare:()=>true, scale:{width:100,height:100}})
+    Object.assign(document, {elementFromPoint:()=>canvas})
+    const tap = vi.fn().mockImplementationOnce(() => {
+        trade.report("buy")
+        trade.settle("buy") // repeated handler, blocked before playback
+        director.play("buy") // independent emission bypassing the handler
+    }).mockImplementationOnce(() => {
+        trade.record("cancelled")
+        trade.settle("move", undefined, "sword")
+    })
+    const hud = {purchase:{active:false},hit:()=>({source:"store",tap})}
+    const input = new PreparationDragController(scene as never, hud as never)
+    try {
+        for (const pointerId of [1,2]) {
+            const coords = {pointerId,button:0,clientX:1,clientY:1}
+            canvas.dispatchEvent(Object.assign(new Event("pointerdown"),coords))
+            window.dispatchEvent(Object.assign(new Event("pointerup"),coords))
+        }
+    } finally { input.dispose() }
+    expect(tap).toHaveBeenCalledTimes(2)
+    expect(metrics).not.toContain("trade_confirmed")
+    await settle()
+    expect(sources.filter(s => s.start.mock.calls.length)).toHaveLength(3)
+    expect(metrics.sort()).toEqual(["trade_gestures","trade_accepted","trade_confirmed","trade_duplicates",
+        "trade_blocked","trade_gestures","trade_cancelled","trade_false_success"].sort())
+})
+
+it("conta a mudança na decisão e só confirma o contato na chegada", async () => {
+    const {director,events,sources} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+    const contact = director.commerce.report("move", undefined, "bow", {}, true)
+    expect(metrics).toEqual(["trade_gestures","trade_accepted"])
+    expect(sources).toHaveLength(0)
+    if (typeof contact !== "function") throw Error("missing contact")
+    contact(true)
+    contact(true)
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_confirmed")
+    const interrupted = director.commerce.report("move", undefined, "bow", {}, true)
+    if (typeof interrupted !== "function") throw Error("missing contact")
+    interrupted(false)
+    interrupted(true)
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    expect(sources).toHaveLength(1)
+})
+
+it.each([true,false])("reativa o atendimento durante decodificação de 120 ms, visita aberta: %s", async open => {
+    vi.useFakeTimers({toFake:["setTimeout","performance"]})
+    try {
+        audioSettings.update({muted:true}, false)
+        const {director, context, sources,fetch} = fixture()
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}),120)))
+        expect(fetch).not.toHaveBeenCalled()
+        audioSettings.update({muted:false}, false)
+        expect(fetch).toHaveBeenCalledTimes(sounds.merchant.files.length)
+        let visiting = true
+        director.play("merchant", undefined, undefined, false, {merchantOpen:()=>visiting})
+        await settle()
+        await vi.advanceTimersByTimeAsync(119)
+        expect(sources).toHaveLength(0)
+        visiting = open
+        expect(sounds.merchant.files.map(file => director.mixer!.cache.ready(file))).toEqual([undefined,undefined,undefined])
+        await vi.advanceTimersByTimeAsync(1)
+        expect(sounds.merchant.files.every(file => director.mixer!.cache.ready(file))).toBe(true)
+        expect(sources).toHaveLength(open ? 1 : 0)
+        if (open) expect(sources[0].start).toHaveBeenCalledOnce()
+    } finally { vi.useRealTimers() }
+})
+
+it("descarta o atendimento após três segundos com a loja aberta e usa o cache na visita seguinte", async () => {
+    vi.useFakeTimers({toFake:["setTimeout","performance"]})
+    try {
+        audioSettings.update({muted:true}, false)
+        const {director, context, sources, fetch} = fixture()
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}),3000)))
+        audioSettings.update({muted:false}, false)
+        const visit = {merchantOpen: () => true}
+        director.play("merchant", undefined, undefined, false, visit)
+        await settle()
+        await vi.advanceTimersByTimeAsync(3000)
+        expect(sounds.merchant.files.every(file => director.mixer!.cache.ready(file))).toBe(true)
+        expect(sources).toHaveLength(0)
+        fetch.mockClear()
+        director.play("merchant", undefined, undefined, false, {merchantOpen: () => true})
+        expect(sources).toHaveLength(1)
+        expect(sources[0].start).toHaveBeenCalledOnce()
+        expect(fetch).not.toHaveBeenCalled()
+    } finally { vi.useRealTimers() }
+})
+
+it("confirma compras próximas só no início real; separa silêncio, falha, recuperação e visibilidade", async () => {
+    const {director, events, sources, context} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", k => { if (k.startsWith("trade_")) metrics.push(k) })
+    const trade = director.commerce
+    trade.report("buy")
+    trade.report("buy")
+    expect(metrics).not.toContain("trade_confirmed")
+    await settle()
+    expect(sources).toHaveLength(2)
+    expect(metrics.filter(k=>k==="trade_confirmed")).toHaveLength(2)
+    audioSettings.update({interface:0}, false)
+    trade.report("sell")
+    expect(metrics.at(-1)).toBe("trade_muted")
+    audioSettings.update(defaults, false)
+    trade.report("drop",{x:-1,y:0},"bow")
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    context.decodeAudioData.mockRejectedValueOnce(Error())
+    trade.report("equip")
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    trade.report("equip")
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_confirmed")
+    trade.report("remove")
+    director.dispose()
+    await settle()
+    expect(sources).toHaveLength(3)
 })
 
 it("valida preferências por campo e mantém as mudanças sem acesso ao disco", () => {
@@ -288,6 +425,71 @@ it("prioriza o contato no herói quando outras famílias ocupam todo o canal",as
     expect(voices.size).toBe(budget.combat)
     expect([...voices].some(v=>v.key==="arrowHit" && v.priority===1)).toBe(true)
     expect(director.dropped).toBe(1)
+})
+
+it("agrupa uma área só depois de iniciar a voz representativa",async()=>{
+    const {director,events,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    director.emit("hit-cut-bone",actor,actor,false,actor)
+    director.emit("hit-cut-stone",actor,actor,false,actor)
+    expect(metrics.mock.calls.flat()).not.toContain("impact_grouped")
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("impact_played",1)
+    expect(metrics).toHaveBeenCalledWith("impact_grouped",1)
+    expect(director.mixer!.voices.size).toBe(1)
+})
+
+it("uma salva mantém a prioridade do herói mesmo com um crítico anterior em outro alvo",async()=>{
+    const {director,actor,sources}=fixture()
+    const enemy={x:10,y:3} as Creature
+    director.emit("critical-pierce-flesh",enemy,enemy,false,enemy,12)
+    director.emit("arrowHit",actor,enemy,false,actor,12)
+    director.emit("absorb",enemy,enemy,false,enemy,12)
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect([...director.mixer!.voices][0]).toMatchObject({key:"arrowHit",priority:1})
+    expect(director.grouped).toBe(2)
+})
+
+it("a salva ainda agrupa após o fim do primeiro som e deixa passar uma ameaça local posterior",async()=>{
+    const {director,scene,actor,sources}=fixture()
+    const enemy={x:10,y:3} as Creature
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try{
+        director.emit("arrowHit",enemy,enemy,false,enemy,14)
+        await settle()
+        expect(sources[0].start).toHaveBeenCalledOnce()
+        clock.mockReturnValue(1160)
+        scene.combatClock.nowMs=160
+        director.emit("hit-pierce-bone",enemy,enemy,false,enemy,14)
+        await settle()
+        expect(sources).toHaveLength(1)
+        sources[0].onended!()
+        expect(director.mixer!.voices.size).toBe(0)
+        clock.mockReturnValue(1800)
+        scene.combatClock.nowMs=800
+        director.emit("absorb",enemy,enemy,false,enemy,14)
+        await settle()
+        expect(sources).toHaveLength(1)
+        director.emit("arrowHit",actor,enemy,false,actor,14)
+        await settle()
+        expect(sources).toHaveLength(2)
+        expect([...director.mixer!.voices][0].priority).toBe(1)
+        expect(director.grouped).toBe(2)
+    }finally{clock.mockRestore()}
+})
+
+it("não atribui cobertura a uma área sem decodificação nem mistura ocorrências",async()=>{
+    const {director,events,actor,context}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    context.decodeAudioData.mockRejectedValue(new Error("invalid"))
+    for(const id of [1,1,2]) director.emit("hit-crush-stone",actor,actor,false,actor,id)
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("impact_dropped",2)
+    expect(metrics).toHaveBeenCalledWith("impact_dropped",1)
+    expect(metrics.mock.calls.flat()).not.toContain("impact_grouped")
 })
 
 it("isola efeitos persistentes por identidade inclusive durante a decodificação",async()=>{

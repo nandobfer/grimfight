@@ -1,0 +1,525 @@
+{
+  "mp3": {
+    "bell-a": {
+      "bytes": 18329,
+      "dBTP": -5.04,
+      "duration": 0.85
+    },
+    "bell-b": {
+      "bytes": 18329,
+      "dBTP": -4.8,
+      "duration": 0.85
+    },
+    "bell-c": {
+      "bytes": 18329,
+      "dBTP": -3.32,
+      "duration": 0.85
+    },
+    "bench-a": {
+      "bytes": 12060,
+      "dBTP": -4.14,
+      "duration": 0.54
+    },
+    "bench-b": {
+      "bytes": 12060,
+      "dBTP": -4.29,
+      "duration": 0.54
+    },
+    "bench-c": {
+      "bytes": 12060,
+      "dBTP": -5.9,
+      "duration": 0.54
+    },
+    "board-a": {
+      "bytes": 13105,
+      "dBTP": -4.03,
+      "duration": 0.58
+    },
+    "board-b": {
+      "bytes": 13105,
+      "dBTP": -3.93,
+      "duration": 0.58
+    },
+    "board-c": {
+      "bytes": 13105,
+      "dBTP": -4.09,
+      "duration": 0.58
+    },
+    "buy-a": {
+      "bytes": 11015,
+      "dBTP": -4.1,
+      "duration": 0.49
+    },
+    "buy-b": {
+      "bytes": 11015,
+      "dBTP": -3.79,
+      "duration": 0.49
+    },
+    "buy-c": {
+      "bytes": 11015,
+      "dBTP": -3.63,
+      "duration": 0.49
+    },
+    "deny-a": {
+      "bytes": 6313,
+      "dBTP": -11.6,
+      "duration": 0.26
+    },
+    "deny-b": {
+      "bytes": 6313,
+      "dBTP": -11.67,
+      "duration": 0.26
+    },
+    "deny-c": {
+      "bytes": 6313,
+      "dBTP": -11.24,
+      "duration": 0.26
+    },
+    "deploy-a": {
+      "bytes": 11537,
+      "dBTP": -5.76,
+      "duration": 0.52
+    },
+    "deploy-b": {
+      "bytes": 11537,
+      "dBTP": -7.0,
+      "duration": 0.52
+    },
+    "deploy-c": {
+      "bytes": 11537,
+      "dBTP": -5.58,
+      "duration": 0.52
+    },
+    "down-glass-a": {
+      "bytes": 6835,
+      "dBTP": -8.04,
+      "duration": 0.28
+    },
+    "down-glass-b": {
+      "bytes": 6835,
+      "dBTP": -8.43,
+      "duration": 0.28
+    },
+    "down-glass-c": {
+      "bytes": 6835,
+      "dBTP": -7.46,
+      "duration": 0.28
+    },
+    "down-hero-a": {
+      "bytes": 6835,
+      "dBTP": -4.11,
+      "duration": 0.28
+    },
+    "down-hero-b": {
+      "bytes": 6835,
+      "dBTP": -4.61,
+      "duration": 0.28
+    },
+    "down-hero-c": {
+      "bytes": 6835,
+      "dBTP": -3.98,
+      "duration": 0.28
+    },
+    "down-leather-a": {
+      "bytes": 6835,
+      "dBTP": -8.77,
+      "duration": 0.28
+    },
+    "down-leather-b": {
+      "bytes": 6835,
+      "dBTP": -7.46,
+      "duration": 0.28
+    },
+    "down-leather-c": {
+      "bytes": 6835,
+      "dBTP": -6.98,
+      "duration": 0.28
+    },
+    "down-magic-a": {
+      "bytes": 6835,
+      "dBTP": -7.42,
+      "duration": 0.28
+    },
+    "down-magic-b": {
+      "bytes": 6835,
+      "dBTP": -7.37,
+      "duration": 0.28
+    },
+    "down-magic-c": {
+      "bytes": 6835,
+      "dBTP": -7.31,
+      "duration": 0.28
+    },
+    "down-metal-a": {
+      "bytes": 6835,
+      "dBTP": -3.87,
+      "duration": 0.28
+    },
+    "down-metal-b": {
+      "bytes": 6835,
+      "dBTP": -4.05,
+      "duration": 0.28
+    },
+    "down-metal-c": {
+      "bytes": 6835,
+      "dBTP": -3.14,
+      "duration": 0.28
+    },
+    "down-wood-a": {
+      "bytes": 6835,
+      "dBTP": -7.7,
+      "duration": 0.28
+    },
+    "down-wood-b": {
+      "bytes": 6835,
+      "dBTP": -7.9,
+      "duration": 0.28
+    },
+    "down-wood-c": {
+      "bytes": 6835,
+      "dBTP": -8.15,
+      "duration": 0.28
+    },
+    "equip-a": {
+      "bytes": 8403,
+      "dBTP": -3.18,
+      "duration": 0.35
+    },
+    "equip-b": {
+      "bytes": 8403,
+      "dBTP": -4.13,
+      "duration": 0.35
+    },
+    "equip-c": {
+      "bytes": 8403,
+      "dBTP": -4.43,
+      "duration": 0.35
+    },
+    "forge-a": {
+      "bytes": 19897,
+      "dBTP": -3.94,
+      "duration": 0.92
+    },
+    "forge-b": {
+      "bytes": 19897,
+      "dBTP": -4.39,
+      "duration": 0.92
+    },
+    "forge-c": {
+      "bytes": 19897,
+      "dBTP": -3.75,
+      "duration": 0.92
+    },
+    "fusion-a": {
+      "bytes": 24076,
+      "dBTP": -4.24,
+      "duration": 1.14
+    },
+    "fusion-b": {
+      "bytes": 24076,
+      "dBTP": -4.05,
+      "duration": 1.14
+    },
+    "fusion-c": {
+      "bytes": 24076,
+      "dBTP": -5.48,
+      "duration": 1.14
+    },
+    "inn-in-a": {
+      "bytes": 11537,
+      "dBTP": -8.85,
+      "duration": 0.51
+    },
+    "inn-in-b": {
+      "bytes": 11537,
+      "dBTP": -9.71,
+      "duration": 0.51
+    },
+    "inn-in-c": {
+      "bytes": 11537,
+      "dBTP": -8.7,
+      "duration": 0.51
+    },
+    "inn-out-a": {
+      "bytes": 9970,
+      "dBTP": -8.05,
+      "duration": 0.43
+    },
+    "inn-out-b": {
+      "bytes": 9970,
+      "dBTP": -8.97,
+      "duration": 0.43
+    },
+    "inn-out-c": {
+      "bytes": 9970,
+      "dBTP": -8.55,
+      "duration": 0.43
+    },
+    "merchant-a": {
+      "bytes": 14150,
+      "dBTP": -4.57,
+      "duration": 0.65
+    },
+    "merchant-b": {
+      "bytes": 14150,
+      "dBTP": -5.0,
+      "duration": 0.65
+    },
+    "merchant-c": {
+      "bytes": 14150,
+      "dBTP": -3.85,
+      "duration": 0.65
+    },
+    "remove-a": {
+      "bytes": 8403,
+      "dBTP": -4.11,
+      "duration": 0.35
+    },
+    "remove-b": {
+      "bytes": 8403,
+      "dBTP": -4.09,
+      "duration": 0.35
+    },
+    "remove-c": {
+      "bytes": 8403,
+      "dBTP": -4.21,
+      "duration": 0.35
+    },
+    "reserve-a": {
+      "bytes": 8925,
+      "dBTP": -8.76,
+      "duration": 0.39
+    },
+    "reserve-b": {
+      "bytes": 8925,
+      "dBTP": -7.95,
+      "duration": 0.39
+    },
+    "reserve-c": {
+      "bytes": 8925,
+      "dBTP": -8.83,
+      "duration": 0.39
+    },
+    "sell-a": {
+      "bytes": 12582,
+      "dBTP": -3.99,
+      "duration": 0.56
+    },
+    "sell-b": {
+      "bytes": 12582,
+      "dBTP": -4.42,
+      "duration": 0.56
+    },
+    "sell-c": {
+      "bytes": 12582,
+      "dBTP": -4.57,
+      "duration": 0.56
+    },
+    "shop-in-a": {
+      "bytes": 10493,
+      "dBTP": -4.22,
+      "duration": 0.45
+    },
+    "shop-in-b": {
+      "bytes": 10493,
+      "dBTP": -4.8,
+      "duration": 0.45
+    },
+    "shop-in-c": {
+      "bytes": 10493,
+      "dBTP": -3.99,
+      "duration": 0.45
+    },
+    "shop-out-a": {
+      "bytes": 8925,
+      "dBTP": -4.67,
+      "duration": 0.38
+    },
+    "shop-out-b": {
+      "bytes": 8925,
+      "dBTP": -4.93,
+      "duration": 0.38
+    },
+    "shop-out-c": {
+      "bytes": 8925,
+      "dBTP": -4.81,
+      "duration": 0.38
+    },
+    "up-glass-a": {
+      "bytes": 5791,
+      "dBTP": -11.84,
+      "duration": 0.22
+    },
+    "up-glass-b": {
+      "bytes": 5791,
+      "dBTP": -11.89,
+      "duration": 0.22
+    },
+    "up-glass-c": {
+      "bytes": 5791,
+      "dBTP": -11.85,
+      "duration": 0.22
+    },
+    "up-hero-a": {
+      "bytes": 5791,
+      "dBTP": -6.97,
+      "duration": 0.22
+    },
+    "up-hero-b": {
+      "bytes": 5791,
+      "dBTP": -6.26,
+      "duration": 0.22
+    },
+    "up-hero-c": {
+      "bytes": 5791,
+      "dBTP": -6.2,
+      "duration": 0.22
+    },
+    "up-leather-a": {
+      "bytes": 5791,
+      "dBTP": -8.71,
+      "duration": 0.22
+    },
+    "up-leather-b": {
+      "bytes": 5791,
+      "dBTP": -8.67,
+      "duration": 0.22
+    },
+    "up-leather-c": {
+      "bytes": 5791,
+      "dBTP": -8.44,
+      "duration": 0.22
+    },
+    "up-magic-a": {
+      "bytes": 5791,
+      "dBTP": -6.62,
+      "duration": 0.22
+    },
+    "up-magic-b": {
+      "bytes": 5791,
+      "dBTP": -5.76,
+      "duration": 0.22
+    },
+    "up-magic-c": {
+      "bytes": 5791,
+      "dBTP": -6.44,
+      "duration": 0.22
+    },
+    "up-metal-a": {
+      "bytes": 5791,
+      "dBTP": -4.58,
+      "duration": 0.22
+    },
+    "up-metal-b": {
+      "bytes": 5791,
+      "dBTP": -4.23,
+      "duration": 0.22
+    },
+    "up-metal-c": {
+      "bytes": 5791,
+      "dBTP": -3.97,
+      "duration": 0.22
+    },
+    "up-wood-a": {
+      "bytes": 5791,
+      "dBTP": -7.63,
+      "duration": 0.22
+    },
+    "up-wood-b": {
+      "bytes": 5791,
+      "dBTP": -8.05,
+      "duration": 0.22
+    },
+    "up-wood-c": {
+      "bytes": 5791,
+      "dBTP": -7.42,
+      "duration": 0.22
+    }
+  },
+  "samples": {
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+    },
+    "BDrumNewhit_v6_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BDrumNewhit_v6_rr1_Sum.wav",
+      "sha256": "bb8966b0478cf77e3ed7e484fcfb212c1b9df356cc9a56017e1d3b4c5f6341bc"
+    },
+    "BellTree_Stroke2_v1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BellTree_Stroke2_v1_Sum.wav",
+      "sha256": "a9a25b98a0e055b8fe72275e9ee944d5a16df4bc3f86a4ba542387b3025807d6"
+    },
+    "LogDrumLo_MedM_v3_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/LogDrumLo_MedM_v3_rr1_Sum.wav",
+      "sha256": "1428c9b05398c3b08aac4c36c5c5f57c52bca3c89627d693f3ecc00759c43fea"
+    },
+    "Triangle3-HitM_v1_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Triangle3-HitM_v1_rr1_Sum.wav",
+      "sha256": "95070247743dac4064497f7c2e04a97a4c7b0a2cc98894156c8eaebd076133cf"
+    },
+    "beltHandle1": {
+      "file": "OGG/beltHandle1.ogg",
+      "sha256": "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0"
+    },
+    "beltHandle2": {
+      "file": "OGG/beltHandle2.ogg",
+      "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366"
+    },
+    "bookClose": {
+      "file": "OGG/bookClose.ogg",
+      "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32"
+    },
+    "creak2": {
+      "file": "OGG/creak2.ogg",
+      "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+    },
+    "doorOpen_1": {
+      "file": "OGG/doorOpen_1.ogg",
+      "sha256": "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+    },
+    "footstep00": {
+      "file": "OGG/footstep00.ogg",
+      "sha256": "6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601"
+    },
+    "footstep01": {
+      "file": "OGG/footstep01.ogg",
+      "sha256": "313472dba31fd0c855376069fa368bb5a198c27251cc8398ef464578b7047a4c"
+    },
+    "footstep02": {
+      "file": "OGG/footstep02.ogg",
+      "sha256": "2d9575b7dead6e1217ca113991fc5229e9b6d998ea0726ebbb277e7398ab888f"
+    },
+    "footstep04": {
+      "file": "OGG/footstep04.ogg",
+      "sha256": "fd264d72a7cd622b82abde202f4ed09fa7de95d34c36473ee938ce66cdf39830"
+    },
+    "glock_medium_C6": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_C6.wav",
+      "sha256": "e942cbf502cf6731df2925945fe3234c876cb63f047d91007b6929887f9e4904"
+    },
+    "glock_medium_G5": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_G5.wav",
+      "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+    },
+    "handleCoins": {
+      "file": "OGG/handleCoins.ogg",
+      "sha256": "8a91f969e932df709df80ee124d86a51389eed9b67f22e5e716bc2bbf60d8dab"
+    },
+    "handleCoins2": {
+      "file": "OGG/handleCoins2.ogg",
+      "sha256": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+    }
+  }
+}

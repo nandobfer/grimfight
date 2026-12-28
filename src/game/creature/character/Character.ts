@@ -20,6 +20,7 @@ import { DragSession } from "./DragSession"
 import { confirmedCell, sameCell } from "./BoardPlacement"
 import { PlayerTeam } from "./PlayerTeam"
 import { isPreparing } from "../../systems/Run/Preparation"
+import { duringTrade } from "../../systems/Audio/CommerceAudio"
 
 export interface CharacterDto {
     level: number
@@ -43,6 +44,7 @@ export class Character extends Creature {
     private preDrag?: { x: number; y: number }
     private destroyCleanupRegistered = false
     /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
+    private tradeGesture = {}
     private readonly dragSession = new DragSession({
         isIdle: () => isPreparing(this.scene),
         suspendPhysics: () => {
@@ -189,6 +191,8 @@ export class Character extends Creature {
         this.inputListeners.on(this, "dragstart", (pointer: Phaser.Input.Pointer) => {
             if (this.merging) return
             if (!this.dragSession.start()) return
+            this.tradeGesture = {}
+            this.scene.audioDirector?.play("liftHero", { x: this.x, y: this.y })
 
             this.items.forEach((item) => item.sprite.setVisible(false))
 
@@ -239,6 +243,7 @@ export class Character extends Creature {
             const finish = (ev?: Event) => {
                 const cancelled = isCancelledDragEvent(ev)
                 ctrl.abort()
+                if (cancelled && this.dragSession.isActive) this.scene.audioDirector?.commerce?.report("cancelled")
                 if (cancelled) this.dragSession.cancel({ notify: false })
             }
             window.addEventListener("pointerup", finish, { signal: ctrl.signal })
@@ -264,41 +269,49 @@ export class Character extends Creature {
             else this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
         })
 
-        this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => {
+        this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => duringTrade(this.scene?.audioDirector?.commerce, this.tradeGesture, () => {
             // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
             if (!this.scene) return
             const outcome = this.dragSession.end({ cancelled: pointer.wasCanceled || isCancelledDragEvent(pointer.event) })
             // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
             // round owns the position; "revert": cancelled gesture, already back on its cell.
+            if (outcome !== "drop" && outcome !== "ignore") this.scene.audioDirector?.commerce?.report("cancelled")
             if (outcome !== "drop") return
 
             const panel = this.scene.preparation?.targetAt(pointer.x, pointer.y)
             if (panel) {
+                const audio = this.scene.audioDirector
                 if (panel === "bench") EventBus.emit("bench-character-tavern", this)
                 if (panel === "store") EventBus.emit("sell-character-shopkeeper", this)
                 // Still alive means the sale was refused: go back to the confirmed cell.
-                if (this.scene) this.returnToBoardPosition()
+                if (this.scene) {
+                    audio?.commerce?.report(panel === "block" ? "cancelled" : "refused")
+                    this.returnToBoardPosition()
+                } else audio?.play("landHero")
                 return
             }
 
             const grid = this.scene.grid
             if (sameCell(confirmedCell(grid.geometry(), this.boardX, this.boardY), grid.worldToCell(pointer.worldX, pointer.worldY))) {
+                this.scene.audioDirector?.commerce?.report("cancelled")
                 this.returnToBoardPosition()
                 return
             }
             const snapped = this.scene.grid.snapCharacter(this, pointer.worldX, pointer.worldY)
             if (snapped) {
+                this.scene.audioDirector?.play("landHero", { x: this.boardX, y: this.boardY })
                 this.onPlacementChange()
                 this.refreshStats()
                 this.team.saveCurrentCharacters()
             } else {
+                this.scene.audioDirector?.commerce?.report("refused")
                 this.returnToBoardPosition()
             }
 
             this.updateDepth()
             this.updateCharUi()
             this.emit("move", this)
-        })
+        }))
 
         // A release over the character can also be the end of an item drag.
         let selectionPress: Phaser.Input.Pointer | undefined
@@ -341,6 +354,7 @@ export class Character extends Creature {
      * cancelled, feedback is cleared and nothing is committed by later pointer events.
      */
     cancelPendingDrag() {
+        if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.report("cancelled")
         this.dragSession.cancel({ notify: true })
     }
 

@@ -32,6 +32,7 @@ export function selector(
     return members.find((r) => (m.focus ? r.id === m.focus : r.human))
 }
 export class AdventureInventoryPanel extends AdventurePanel {
+    onCancelConfirmation?: () => void
     character?: () => void
     draw(l: Layout, m: AdventureInventoryPresentation, v: AdventureView, send: (a: Action) => void) {
         this.clear()
@@ -176,7 +177,10 @@ export class AdventureInventoryPanel extends AdventurePanel {
                                       target: worn || m.gear.includes(other!) ? target : undefined,
                                   }),
                           },
-                    { title: "Cancelar", run: () => m.pick(id) },
+                    { title: "Cancelar", run: () => {
+                        this.onCancelConfirmation?.()
+                        m.pick(id)
+                    } },
                 )
             } else {
                 const component = forecast?.result && m.gear.find((i) => ItemRegistry.combinationResultFor(item.key, i.key))

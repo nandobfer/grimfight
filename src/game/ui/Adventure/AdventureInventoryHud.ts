@@ -49,7 +49,7 @@ export class AdventureInventoryHud {
     }
     private press?: Press
     private pending?: Pending
-    private flight?: { from: Point; to: Point; elapsed: number }
+    private flight?: { from: Point; to: Point; elapsed: number; arrival?: EconomyView["arrival"]; moved: boolean }
     private suppress = false
     private width = 0
     private height = 0
@@ -238,24 +238,31 @@ export class AdventureInventoryHud {
             }
             const to = destination && accepted ? rectCenter(destination) : accepted ? (action.op === "buy" ? this.icon : pending.end) : from
             const start = accepted ? from : pending.end
-            if (start && to) this.fly(key, start, to)
+            if (start && to) {
+                this.fly(key, start, to, accepted ? data.arrival : undefined, accepted && action.op === "move")
+                return
+            }
         } else if (!reset && !data.panel && old && m.bag.length > old.wallet.inventory.length) {
             const item = m.bag.find((i) => !old.wallet.inventory.some((j) => j.id === i.id))
             if (item) this.fly(item.key, { x: this.width / 2, y: this.height / 2 }, this.icon)
         }
+        data.arrival?.(!!ack)
     }
-    private fly(key: string, from: Point, to: Point) {
-        if (this.press) return
-        this.flight = { from, to, elapsed: 0 }
+    private fly(key: string, from: Point, to: Point, arrival?: EconomyView["arrival"], moved = false) {
+        if (this.press) return arrival?.(moved)
+        if (this.flight) this.stopFlight(this.flight.moved)
+        this.flight = { from, to, elapsed: 0, arrival, moved }
         this.ghost
             .setTexture("item-" + key)
             .setPosition(from.x, from.y)
             .setDisplaySize(38, 38)
             .setVisible(true)
     }
-    private stopFlight() {
+    private stopFlight(arrived = false) {
+        const contact = this.flight?.arrival
         this.flight = undefined
         this.ghost.setVisible(false)
+        contact?.(arrived)
     }
     private draw() {
         const m = this.model,
@@ -291,6 +298,7 @@ export class AdventureInventoryHud {
         }
         if (!this.panel) {
             this.panel = new AdventureInventoryPanel(this.scene, this.root)
+            this.panel.onCancelConfirmation = () => this.economy.commerce?.report("cancelled")
             this.root.sendToBack(this.panel.root)
         }
         const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll, v.expedition?.phase === "battle"))
@@ -305,14 +313,7 @@ export class AdventureInventoryHud {
         this.root.setPosition((c.width / 2) * (1 - 1 / c.zoom), (c.height / 2) * (1 - 1 / c.zoom)).setScale(1 / c.zoom)
         chestFrame(this.icon, chest.active, this.lid, ms, this.opened, !!this.flight)
         if (this.feedback.visible && (this.feedbackTime -= ms) <= 0) this.feedback.setVisible(false)
-        const f = this.flight
-        if (f) {
-            itemFlight(this.ghost, f.from, f.to, (f.elapsed += ms))
-            if (f.elapsed >= flightDuration) {
-                this.stopFlight()
-                this.lid.land()
-            }
-        }
+        this.advanceFlight(ms)
         const p = this.press,
             l = this.layout
         if (p?.drag && p.source.item && l) {
@@ -329,12 +330,22 @@ export class AdventureInventoryHud {
             if (p.source.item.key === Potion.key) this.preview(p)
         }
     }
+    private advanceFlight(ms: number) {
+        const f = this.flight
+        if (!f) return
+        itemFlight(this.ghost, f.from, f.to, (f.elapsed += ms))
+        if (f.elapsed >= flightDuration) {
+            this.stopFlight(true)
+            this.lid.land()
+        }
+    }
     private hit(e: MouseEvent) {
         if (!this.root.visible || (!this.opened && !this.icon.visible)) return
         const { x, y } = canvasPoint(this.scene, e)
         for (let i = this.zones.length - 1; i >= 0; i--) if (rectContains(this.zones[i], x, y)) return this.zones[i]
     }
-    private down = (e: PointerEvent) => {
+    private down = (e: PointerEvent) => this.beginPress(e)
+    private beginPress(e: PointerEvent) {
         if (this.press) {
             e.stopImmediatePropagation()
             e.preventDefault()
@@ -346,7 +357,8 @@ export class AdventureInventoryHud {
         if (!source) return
         e.preventDefault()
         e.stopImmediatePropagation()
-        this.stopFlight()
+        // A new press reveals the already applied swap. Its contact is its only confirmation.
+        this.stopFlight(this.flight?.moved)
         this.clearTip()
         this.scene.game.canvas.setPointerCapture(e.pointerId)
         this.press = {
@@ -376,6 +388,7 @@ export class AdventureInventoryHud {
         e.stopImmediatePropagation()
         p.event = e
         if (!p.drag && !moved(e, p)) return
+        if (!p.drag && p.source.item) this.economy.commerce?.touch("lift", p.source.item.key)
         p.drag = true
         if (p.source.item) this.preview(p)
         else if (this.layout) {
@@ -468,7 +481,7 @@ export class AdventureInventoryHud {
         const item = p.source.item,
             intent = p.drag && item ? this.preview(p) : undefined
         const hit = this.hit(e)
-        this.cancel()
+        this.cancel(true)
         if (!p.drag && !moved(e, p) && hit?.name === p.source.name && hit.item?.id === item?.id) hit.tap?.()
         else if (item && intent) {
             const { op, other, target } = intent,
@@ -478,7 +491,10 @@ export class AdventureInventoryHud {
             else if (op === "sell" && m.gear.some((i) => i.id === id)) {
                 m.pick(id)
                 m.selling = true
-            } else if (op === "cancel" || op === "preview") this.fly(item.key, canvasPoint(this.scene, e), rectCenter(p.source))
+            } else if (op === "cancel" || op === "preview") {
+                this.economy.commerce?.report(intent.hint ? "refused" : "cancelled")
+                this.fly(item.key, canvasPoint(this.scene, e), rectCenter(p.source))
+            }
             else
                 this.send(
                     { op, id, other, target: op === "drink" ? target : op === "equip" || op === "remove" ? m.focus : undefined },
@@ -502,8 +518,9 @@ export class AdventureInventoryHud {
         this.hint = ""
         if (this.focus) EventBus.emit("potion-focus", (this.focus = undefined))
     }
-    private cancel() {
+    private cancel(released = false) {
         const p = this.press
+        if (!released && p?.drag && p.source.item) this.economy.commerce?.report("cancelled")
         this.press = undefined
         this.edgeTime = 0
         if (p) {

@@ -424,6 +424,7 @@ export class InventoryBag {
 
         this.opened = true
         this.scene.audioDirector?.play("chest")
+        this.scene.audioDirector?.warmPanel?.(["equip", "remove", "combine", "refused"])
         this.scroll = 0
         this.panel.setVisible(true)
         this.blocker.setInteractive()
@@ -532,7 +533,9 @@ export class InventoryBag {
         if (target.category !== this.inventory.categoryOf(item)) return
 
         // The new order is persisted right away so a reload keeps it.
-        if (this.inventory.reorder(item.id, target.index)) this.scene.saveProgress()
+        const moved = this.inventory.reorder(item.id, target.index)
+        if (moved) this.scene.saveProgress()
+        return moved
     }
 
     /**
