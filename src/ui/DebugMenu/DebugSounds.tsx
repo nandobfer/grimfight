@@ -4,7 +4,8 @@ import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
-import { examples } from "../../game/systems/Audio/IceLightningExamples"
+import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { artifactExamples } from "../../game/systems/Audio/ArtifactAudioExamples"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -12,6 +13,7 @@ import { profiles } from "../../game/systems/Audio/CombatAudioProfiles"
 import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
 import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
 
+const examples = {...iceExamples,...artifactExamples}
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
 for(const [owner,[title,...basic]] of Object.entries(fireHeroes)){
@@ -78,7 +80,7 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} gelo-eletricidade-05`).includes(fold(query)) ||
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${name in artifactExamples?"artefatos-12":"gelo-eletricidade-05"}`).includes(fold(query)) ||
                 keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}

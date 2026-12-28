@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -28,7 +29,7 @@ export class Protectorsvow extends Item {
 
         const onStart = (state: GameState) => {
             if (state === "fighting") {
-                creature.gainShield(creature.maxHealth * 0.15, { healer: creature, source: this.name })
+                creature.gainShield(creature.maxHealth * 0.15, gearRecovery("protectorsvow",{ healer: creature, source: this.name }))
                 creature.gainMana(20)
             }
         }

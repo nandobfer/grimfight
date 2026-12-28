@@ -1,6 +1,7 @@
 import { Character } from "../../../creature/character/Character"
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -30,7 +31,7 @@ export class Spiritvisage extends Item {
             if (this.scene.state !== "fighting") return
             const missingHealthPercent = creature.getMissingHealthFraction()
             const multiplier = 1 - missingHealthPercent
-            creature.heal(creature.maxHealth * factor * multiplier, { healer: creature, source: this.name })
+            creature.heal(creature.maxHealth * factor * multiplier, gearRecovery("spiritvisage",{ healer: creature, source: this.name }))
         }
 
         if (this.expedition) this.periodicRegen(creature, scope, 1000, regenLife)

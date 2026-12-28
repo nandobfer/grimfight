@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { TitanicHydraFx } from "../../../fx/TitanicHydraFx"
+import { gearArea } from "../../Audio/ArtifactAudio"
 import { TitanicHydraCone } from "../TitanicHydraCone"
 import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
@@ -42,11 +43,14 @@ export class TitanicHydra extends Item {
             }
 
             const damage = creature.maxHealth * 0.03
-            for (const target of targets) {
-                if (!target.active || target.health <= 0 || target.isInvulnerable) continue
-                const { value, crit } = creature.calculateDamage(damage)
-                target.takeDamage(value, creature, "normal", crit, false, this.name)
-            }
+            const eligible = (t: Creature) => t.active && t.health > 0 && !t.isInvulnerable
+            gearArea(creature,"titanichydra",Array.from(targets).find(eligible),cone,()=>{
+                for (const target of targets) {
+                    if (!eligible(target)) continue
+                    const { value, crit } = creature.calculateDamage(damage)
+                    target.takeDamage(value, creature, "normal", crit, false, this.name)
+                }
+            })
             // A killing bonus emits idle synchronously. Draw after it so the final hit can render.
             new TitanicHydraFx(creature.scene, cone)
         }

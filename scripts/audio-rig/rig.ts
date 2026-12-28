@@ -1,3 +1,4 @@
+import { artifactPack, artifactSounds } from "../../src/game/systems/Audio/ArtifactAudioCatalog.ts"
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
@@ -90,6 +91,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
     if (pack === combat || pack === dungeonPack || pack === firePack) renderCombat(pack, source, dest, run)
+    else if (pack === artifactPack) renderCatalog(pack, artifactSounds, source, names, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)

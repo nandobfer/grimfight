@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearHit } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -21,7 +22,7 @@ export class LichBane extends Item {
         creature.pendingAttackBonuses.set(key,(victim)=>{
             if(this.expedition)this.expedition.hits=0
             const {value,crit}=creature.calculateDamage(creature.abilityPower*2)
-            return victim.takeDamage(value,creature,'dark',crit,false,this.name)
+            return gearHit(creature,"lichbane",victim,()=>victim.takeDamage(value,creature,'dark',crit,false,this.name))
         })
     }
     override applyModifier(creature: Creature): void {

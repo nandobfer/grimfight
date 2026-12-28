@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -23,7 +24,7 @@ export class InnervatingLocket extends Item {
         const scope = this.modifierScope(creature)
 
         const onCast = () => {
-            creature.heal(creature.maxHealth * 0.2, { healer: creature, source: this.name })
+            creature.heal(creature.maxHealth * 0.2, gearRecovery("innervatinglocket",{ healer: creature, source: this.name }))
         }
 
 

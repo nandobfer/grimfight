@@ -1,5 +1,7 @@
 # Game Augments
 
+`Game.chooseAugment` toca a assinatura de Interface após consumir a oferta e aplicar a escolha. Bonus Health exige aumento de vidas e Colossus exige linha de frente. Item e Anvil sinalizam o conjunto concedido ou ofertado. O resgate segue pela progressão. Reconstrução, reroll, ofertas recusadas e alterações puramente estatísticas ficam silenciosas.
+
 ## Features
 
 ### Augment

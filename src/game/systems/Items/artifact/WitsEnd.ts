@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearHit, gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -23,8 +24,8 @@ export class WitsEnd extends Item {
 
         const afterAttack = (victim: Creature) => {
             const { value, crit } = creature.calculateDamage(creature.abilityPower * 0.2)
-            victim.takeDamage(value, creature, "dark", crit, false, this.name)
-            creature.heal(value, { healer: creature, source: this.name })
+            gearHit(creature,"witsend",victim,()=>victim.takeDamage(value, creature, "dark", crit, false, this.name))
+            creature.heal(value, gearRecovery("witsend",{ healer: creature, source: this.name }))
         }
 
 

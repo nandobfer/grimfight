@@ -1,5 +1,7 @@
 # Game Artifact Items
 
+No [mapa de áudio S12](../docs/evidence/gri-251/README.md), o cone da Hydra e a explosão de Luden usam as posições da própria regra. A investida de Prowler pertence ao `Lifetime` do salto; o contato depende da validação de chegada. Talisman soa na ascensão original e Dawncore ao alcançar o piso por conjuração. Restaurar uma carga consumida não emite som.
+
 `ProwlersClaw` descarta abates ocorridos com o portador congelado. A entrada no gelo cancela o salto ativo e as investidas enfileiradas de todas as cópias sem produzir o golpe de chegada. Novos abates podem iniciar outra sequência depois da liberação.
 
 Este documento detalha o comportamento dos Artefatos do jogo, equipamentos extremamente poderosos ou únicos. Todos estes itens precisam ser adequadamente desvinculados via método `cleanup`.

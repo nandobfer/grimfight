@@ -1,4 +1,5 @@
 import { validLine, type Line } from "./AdventureLines"
+import { gear, isGear, targeted, type Gear } from "../../Audio/ArtifactAudioCatalog"
 import { fireSounds, type FireCue } from "../../Audio/FireAudioCatalog"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
@@ -56,6 +57,7 @@ type CombatEvent = {
     index: number
     action: "attack" | "launch" | "cast" | "death" | "impact" | "door" | "result" | "lightning" | "action"
     event?: Cue
+    sound?: number
     point?: Point
     volley?: boolean
     victim?: number
@@ -106,7 +108,9 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="shatter" && step===0)
+// actions-7: only the sound index crosses the wire. Changing this order requires a protocol bump.
+const manifestations = Object.keys(gear) as Gear[]
+const timedSkill = (event:Cue, step?:number) => isGear(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -215,9 +219,10 @@ export class AdventureCombatEvents {
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
-        if(occurrence && scopedCues.has(event))
+        if(occurrence && (scopedCues.has(event) || event==="prowlersclaw"))
             this.announced.add(occurrence)
-        this.send({action:"action",index,event,point,volley,
+        const cue = isGear(event) ? {sound:manifestations.indexOf(event)} : {event}
+        this.send({action:"action",index,...cue,point,volley,
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined})
     }
@@ -269,7 +274,7 @@ export class AdventureCombatEvents {
         // Private snapshots also advance world. Check the host clock after
         // visibility resolves and again when the decoded voice can start.
         const valid = timedSkill(e.event!,e.step)
-            ? () => this.session.hostAge(e.sentAt,"upper") < 200
+            ? () => this.session.hostAge(e.sentAt,"upper") < 200 && (!isGear(e.event!) || this.actionReady(e,actor))
             : undefined
         if(valid && !valid()) return
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
@@ -303,18 +308,25 @@ export class AdventureCombatEvents {
         this.send({ action: "door", index })
     }
     receive(data: unknown) {
-        const e = data as CombatEvent
+        let e = data as CombatEvent
         if (!e || !Number.isSafeInteger(e.index) || !this.seen.accept(e.seq)) return
         if (e.action === "door") return this.openDoor(e.index)
         const u = this.actors[e.index]
         if (e.action==="action") {
             if(e.stopCue===true) {
                 if(!Number.isSafeInteger(e.occurrence) || e.occurrence!<=0 || !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
-                for(const [id,p] of this.pending) if(p.event.occurrence===e.occurrence) this.pending.delete(id)
+                for(const [id,p] of this.pending) if(p.event.occurrence===e.occurrence && p.event.event!=="clawArrival") this.pending.delete(id)
                 this.game.audioDirector?.cancelCue?.(e.occurrence!)
                 return
             }
+            if(typeof e.event==="string" && isGear(e.event)) return
+            if(e.sound!==undefined){
+                if(e.event!==undefined || !Number.isSafeInteger(e.sound) || !manifestations[e.sound]) return
+                e={...e,event:manifestations[e.sound]}
+            }
             const {event,point}=e
+            if(typeof event==="string" && isGear(event) &&
+                (!e.occurrence || targeted.has(event)!==(e.victim!==undefined) || e.volley || e.step!==undefined)) return
             if(event && Object.prototype.hasOwnProperty.call(fireSounds,event)){
                 const sound=fireSounds[event as FireCue]
                 if(!u || sound.mode==="persistent" || event==="flameSlashDraw" ||
@@ -341,7 +353,7 @@ export class AdventureCombatEvents {
                     "snowThrow","renoLance","renoShot","jadisShard","frostDrain"].includes(event)
                     && e.victim===undefined) ||
                 (event==="shatter" && e.step===0 && (e.index!==e.victim || !e.occurrence))) return
-            if (u && this.actionReady(e,u)) this.playAction(e, u)
+            if (u && (!isGear(event) || e.world!<=this.world) && this.actionReady(e,u)) this.playAction(e, u)
             else if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
             return

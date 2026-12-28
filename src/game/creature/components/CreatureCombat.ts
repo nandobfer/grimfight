@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { confirmRecovery } from "../../systems/Audio/ArtifactAudio"
 import { attackFrame, confirm, confirmHealing } from "../../systems/Audio/CombatAudio"
 import { damageMeterType } from '../../tools/RecountLedger'
 import { DamageType, showDamageText } from "../../ui/DamageNumbers"
@@ -217,7 +218,9 @@ export class CreatureCombat {
         if (this.isOutOfBattle()) return
 
         const owner = this.owner
+        const before = owner.shield
         owner.shield = grantedShield(owner.shield, value, owner.maxHealth)
+        if (plot && owner.shield > before) confirmRecovery(owner,plot)
         owner.hud?.showShield()
 
         if (plot) this.plotHealing(plot, value, "shielded")

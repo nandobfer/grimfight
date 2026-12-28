@@ -54,6 +54,7 @@ function loadTracker() {
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
+    "artifact_played","artifact_grouped","artifact_dropped","artifact_duplicate","artifact_suppressed","artifact_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
     "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...bestMetrics] as const
@@ -128,6 +129,7 @@ class GameAnalytics {
         let skillSamples=0, skillFps=0, recentSkill=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
         let fireSamples=0,fireFps=0,recentFire=false
+        let artifactSamples=0,artifactFps=0,recentArtifact=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         let bestFps=0,bestSamples=0,bestActivity=false
@@ -143,11 +145,13 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
-            if(key.startsWith("skill_fire_")){
+            if(key.startsWith("skill_fire_") || key.startsWith("artifact_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
-                recentFire=true
-                const signature=key==="skill_fire_played" || key==="skill_fire_dropped"
-                const total=signature?"audio_skill_fire_eligible":name
+                const artifact=key.startsWith("artifact_")
+                if(artifact) recentArtifact=true
+                else recentFire=true
+                const signature=key.endsWith("_played") || key.endsWith("_dropped") || key==="artifact_grouped"
+                const total=signature?(artifact?"audio_artifact_eligible":"audio_skill_fire_eligible"):name
                 const accepted=Math.min(count,65535-(audio[total]??0))
                 if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 if(signature)audio[total]=(audio[total]??0)+accepted
@@ -202,6 +206,13 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
+                if(artifactSamples || Object.keys(audio).some(k=>k.startsWith("audio_artifact_"))){
+                    const avg=artifactFps/artifactSamples
+                    Object.assign(impacts,{audio_artifact_samples:artifactSamples,
+                        audio_artifact_fps:!artifactSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+",
+                        audio_artifact_eligible:0,audio_artifact_played:0,audio_artifact_grouped:0,audio_artifact_dropped:0,
+                        audio_artifact_duplicate:0,audio_artifact_suppressed:0,audio_artifact_residual:0})
+                }
                 if(fireSamples || Object.keys(audio).some(k=>k.startsWith("audio_skill_fire_"))){
                     const avg=fireFps/fireSamples
                     Object.assign(impacts,{audio_skill_fire_samples:fireSamples,
@@ -241,6 +252,8 @@ class GameAnalytics {
                 recentSkill=false
                 dungeonFps=dungeonSamples=0
                 fireFps=fireSamples=0
+                artifactFps=artifactSamples=0
+                recentArtifact=false
                 recentFire=false
                 recentWarning=false
                 recentContact=false
@@ -252,6 +265,7 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            if(recentArtifact){ artifactSamples++; artifactFps+=value; recentArtifact=false }
             if(recentFire){
                 fireSamples++
                 fireFps+=value

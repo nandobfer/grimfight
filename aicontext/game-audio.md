@@ -1,5 +1,11 @@
 # Áudio
 
+## Manifestações de equipamento e aprimoramento
+
+`ArtifactAudio` associa cada ativação à resolução síncrona de combate. `gearHit` especializa o contato pelo resolvedor universal; `gearArea` preserva uma voz espacial para a forma toda e deixa as defesas com o resolvedor. `gearRecovery` identifica a origem sem alterar o registro de cura. O diretor só preserva a voz de impacto que estava em resolução quando `RoundFlow` iniciou o encerramento. A reprodução continua sujeita ao prazo do mixer e termina ao abandonar, pausar, silenciar ou reiniciar.
+
+`audio_artifact_*` em `play_summary` mede resultados técnicos por janela ativa. Calcule `(played + grouped) / eligible` apenas com denominador positivo. `duplicate`, `suppressed` e `residual` são diagnósticos separados. Compare por deploy, modo, grupo, faixa de FPS e amostra; consulte o [roteiro da S12](../docs/evidence/gri-251/README.md) para a avaliação perceptiva.
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.
