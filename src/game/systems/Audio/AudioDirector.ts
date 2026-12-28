@@ -980,12 +980,27 @@ export class AudioDirector {
                     : this.variants.next(key))
             if(poison && file===this.lastPoison.get(key)) file=this.variants.next(key)
             if(def.pack===forestPack && candidates && mixer.cache.needsRecovery(file) && mixer.cache.canRequest(file)){
-                const alternative=candidates.find(f=>mixer.cache.ready(f)) ??
-                    candidates.find(f=>!mixer.cache.needsRecovery(f))
+                const alternative=candidates.find(f=>mixer.cache.ready(f))
                 if(alternative){
-                    // Recovery warms the cache only; the current event keeps its own deadline.
                     void mixer.cache.get(file)
                     file=alternative
+                }else{
+                    // Race eligible decodes on recovery. Only the winner owns this voice.
+                    const eligible=candidates.filter(f=>mixer.cache.canRequest(f))
+                    let pending=eligible.length
+                    for(const candidate of eligible){
+                        void mixer.cache.get(candidate).then(buffer=>{
+                            if(!pending)return
+                            if(!buffer || !this.variants.candidates(key).includes(candidate)){
+                                if(--pending===0)start()
+                                return
+                            }
+                            pending=0
+                            voice.file=candidate
+                            start(buffer)
+                        })
+                    }
+                    return
                 }
             }
             voice.file=file

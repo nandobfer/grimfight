@@ -36,6 +36,40 @@ it.each(["cena","jogo"])("reinicia a medição se a pausa de %s interrompe a pri
     expect(metric).toHaveBeenCalledWith("wood_ms",0)
     events.emit("shutdown")
 })
+it.each(["B","C"] as const)("sem cache, toca só %s quando ela termina primeiro durante a recuperação",async first=>{
+    const {actor,director,events,context}=fixture()
+    await settle()
+    const mixer=director.mixer!
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    const [a,b,c]=sounds["wood-detail"].files
+    director.play("wood-detail",actor)
+    await settle()
+    expect([...mixer.voices].map(v=>v.file)).toEqual([a])
+    mixer.stop()
+    context.decodeAudioData.mockRejectedValueOnce(new Error("B indisponível"))
+    await mixer.cache.get(b)
+    const finish={} as Record<"B"|"C",()=>void>
+    for(const id of ["B","C"] as const){
+        context.decodeAudioData.mockImplementationOnce(()=>new Promise(resolve=>{
+            finish[id]=()=>resolve({length:100,numberOfChannels:2})
+        }))
+    }
+    const start=vi.spyOn(mixer,"start")
+    clock.mockReturnValue(10000)
+    director.play("wood-detail",actor)
+    await settle()
+    clock.mockReturnValue(10020)
+    finish[first]()
+    await settle()
+    expect([...mixer.voices].map(v=>v.file)).toEqual([first==="B"?b:c])
+    clock.mockReturnValue(first==="B"?10120:10040)
+    finish[first==="B"?"C":"B"]()
+    await settle()
+    expect(start).toHaveBeenCalledOnce()
+    expect(mixer.cache.ready(b)).toBeDefined()
+    expect(mixer.cache.ready(c)).toBeDefined()
+    events.emit("shutdown")
+})
 it("toca C em cache sem esperar pela recuperação lenta de B",async()=>{
     const {actor,director,events,context}=fixture()
     await settle()

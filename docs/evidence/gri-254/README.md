@@ -35,7 +35,7 @@ Executados com `pnpm --config.verify-deps-before-run=false exec vitest run <arqu
 | `__tests__/game-audio/BossStrikeAudio.test.ts` | 12 |
 | `__tests__/game-audio/FrostForestBindings.test.ts` | 2 |
 | `__tests__/game-audio/FrostForestReplication.test.ts` | 3 |
-| `__tests__/game-audio/FrostForestLifecycle.test.ts` | 10 |
+| `__tests__/game-audio/FrostForestLifecycle.test.ts` | 12 |
 | `__tests__/deployment/FrostForestAudioAnalytics.test.ts` | 1 |
 
 A réplica recebeu a vítima do ataque do lobo e rejeitou duplicata, atraso, espécie incorreta e ataque sem alvo. Com as vagas de combate ocupadas, o ataque contra o herói local entrou com prioridade 1. Os testes usam Web Audio e rede simulados.
@@ -57,6 +57,10 @@ Com ocorrências de `wood-detail` espaçadas em dez segundos, B falhou três vez
 ## Revisão 4
 
 Com C em cache e uma falha registrada de B, o teste espaçou os eventos de `wood-detail` em dez segundos. Cada uma das três novas tentativas de B falhou após 120 ms. C começou imediatamente nas três ocasiões, alternando com A. Quando a recuperação de B tem sucesso, o arquivo fica disponível para a próxima vez na rotação, sem iniciar uma segunda voz no evento atual.
+
+## Revisão 5
+
+Com A como última reprodução, B em recuperação e C fora do cache, o teste reproduziu o silêncio aos 20 ms antes da correção. Após a correção, B tocou aos 20 ms e C entrou apenas no cache aos 120 ms. Na ordem inversa, C tocou aos 20 ms e B ficou disponível aos 40 ms. O mixer iniciou uma única voz em cada cenário.
 
 ## Escuta do dono antes da integração
 
