@@ -25,6 +25,10 @@ export class NavigationAudio {
     mount() {
         const abort = new AbortController()
         const opts = { signal: abort.signal, capture: true }
+        // Phaser resumes on body.touchstart. Measure first; menu unlock stays on touchend.
+        window.addEventListener("touchstart", event => {
+            if (event.isTrusted && this.transferred) this.finishUnlock?.(this.context?.state === "running")
+        }, opts)
         const gesture = (event: Event) => {
             if (!event.isTrusted) return
             // A pointer/key activation also generates a click. Do not count it as a retry.

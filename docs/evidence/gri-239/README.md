@@ -17,7 +17,7 @@ Execuções individuais com `pnpm test <arquivo>`:
 | `__tests__/game-audio/AudioRig.test.ts` | 2 |
 | `__tests__/game-audio/NavigationRig.test.ts` | 1 |
 | `__tests__/game-audio/AudioLifecycle.test.ts` | 16 |
-| `__tests__/game-audio/NavigationAudio.test.ts` | 12 |
+| `__tests__/game-audio/NavigationAudio.test.ts` | 13 |
 | `__tests__/game-adventure/LobbyAudio.test.ts` | 5 |
 | `__tests__/deployment/analytics.test.ts` | 7 |
 
@@ -32,6 +32,10 @@ Teste individual adicional: `node --test __tests__/game-audio/NavigationControls
 ### Revisão 2
 
 `NavigationAudio.test.ts` reproduziu os dois defeitos antes da correção. Após tocar A, o retorno com cache frio solicita B e C em paralelo e toca C uma vez se B falhar. A captura de um novo gesto após `launch()` registra a falha da primeira tentativa ainda suspensa antes da retomada pelo Phaser.
+
+### Revisão 3
+
+Com relógio controlado, o segundo `touchstart` após `launch()` registra uma única falha antes do `resume()` simulado do Phaser. A medição permanece correta quando o prazo vence antes de `touchend`. O primeiro `touchstart` no menu não tenta desbloquear o áudio.
 
 ## Escuta do dono · pendente antes do merge
 

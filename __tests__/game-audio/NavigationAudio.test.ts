@@ -178,6 +178,39 @@ it("encerra a primeira tentativa na captura do segundo gesto antes de o Phaser r
     stop()
 })
 
+it("mede a falha no início do segundo toque antes do resume do Phaser e do touchend", async () => {
+    vi.useFakeTimers()
+    const {nav,ctx,metric} = setup()
+    const listeners = vi.spyOn(window, "addEventListener")
+    const stop = nav.mount()
+    const capture = (type: string, isTrusted = true) => {
+        const registration = listeners.mock.calls.find(([name,,opts]) =>
+            name === type && typeof opts === "object" && opts?.capture)
+        const handler = registration?.[1] as EventListener | undefined
+        handler?.({type, isTrusted} as Event)
+    }
+    ctx.state = "suspended"
+    let finish!: () => void
+    ctx.resume.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve }))
+    capture("touchstart")
+    expect(ctx.resume).not.toHaveBeenCalled()
+    capture("touchend")
+    const context = nav.launch()!
+    await vi.advanceTimersByTimeAsync(budget.late / 2)
+    capture("touchstart", false)
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt"])
+    capture("touchstart")
+    expect(ctx.resume).toHaveBeenCalledOnce()
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt", "unlock_failed"])
+    await context.resume() // Phaser: body.touchstart
+    finish()
+    await vi.advanceTimersByTimeAsync(budget.late)
+    capture("touchend")
+    expect(ctx.resume).toHaveBeenCalledTimes(2)
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt", "unlock_failed"])
+    stop()
+})
+
 it("toca C fora do cache quando B falha após A, sem repetir A nem duplicar a resposta", async () => {
     const {nav,metric} = setup()
     let time = 0
