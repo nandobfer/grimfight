@@ -30,7 +30,7 @@ it("conta transições da Torre uma vez, sem debug, DNT, excedentes ou campos li
     const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
     script.onload!()
     bus.emit("game-ready",scene)
-    const signal=(key:string,value=1)=>scene.events.emit("tower-music",key,value)
+    const signal=(key:string,value=1)=>scene.events.emit("tower-music",key,value,1)
     signal("eligible")
     signal("played")
     signal("transition",23)
@@ -51,6 +51,34 @@ it("conta transições da Torre uma vez, sem debug, DNT, excedentes ou campos li
         music_tower_eligible:1,music_tower_played:1,music_tower_transition_ms:23,
         music_tower_transitions:1,music_tower_overflow:1
     })
+})
+
+it("vincula cobertura ao início aceito da mesma rodada e janela",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const signal=(key:string,round:number)=>scene.events.emit("tower-music",key,1,round)
+    vi.stubGlobal("navigator",{onLine:false})
+    signal("eligible",107)
+    vi.stubGlobal("navigator",{onLine:true})
+    signal("played",107)
+    signal("eligible",108)
+    signal("played",107)
+    signal("played",108)
+    signal("played",108)
+    signal("eligible",109)
+    vi.advanceTimersByTime(60000)
+    const summary=()=> (track.mock.calls.at(-1)?.[0] as {data:Record<string,number>}).data
+    expect(summary()).toMatchObject({music_tower_eligible:2,music_tower_played:1})
+    expect(Object.keys(summary()).filter(key=>key.startsWith("music_tower_")).sort())
+        .toEqual(["music_tower_eligible","music_tower_played"])
+    signal("played",109)
+    signal("eligible",110)
+    signal("played",109)
+    stop()
+    expect(summary().music_tower_eligible).toBe(1)
+    expect(summary().music_tower_played).toBeUndefined()
 })
 
 it("inclui música do menu uma vez e ignora debug e DNT", () => {

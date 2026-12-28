@@ -16,9 +16,9 @@ Após autorização documentada, conferir os créditos e os termos em `LICENSE-M
 
 Em produção web, `play_summary` agrega até 12 amostras de cinco segundos ativos e envia o saldo no encerramento. Acompanhar por deploy, `averageFps` e `samples`, mantendo a retenção da fonte. Descartar janelas com `music_tower_overflow` para o cálculo das razões. Somar os campos antes de dividir e ignorar denominadores nulos:
 
-- `music_tower_played / music_tower_eligible`: cobertura de rodadas com áudio musical habilitado.
+- `music_tower_played / music_tower_eligible`: cobertura de rodadas com áudio musical habilitado. O início da luta e a primeira reprodução precisam ser aceitos na mesma janela. A identidade da rodada fica local.
 - `music_tower_transition_ms / music_tower_transitions`: tempo médio até o agendamento da primeira fonte, em ms.
-- `music_tower_intro_restart` e `music_tower_overlap`: retorno inesperado ao zero e concorrência da mesma faixa durante a entrada. O fade planejado entre faixas diferentes é permitido.
+- `music_tower_intro_restart` compara o cursor salvo ao início do bloco e deslocamento agendados. `music_tower_overlap` observa intervalos simultâneos da mesma faixa no contexto Web Audio. Blocos contíguos e fades entre faixas diferentes são permitidos.
 
 O início técnico não comprova percepção humana. As contagens excluem debug, desktop, prévias, DNT e períodos offline; nenhum identificador de partida, faixa ou amostra sonora é enviado.
 

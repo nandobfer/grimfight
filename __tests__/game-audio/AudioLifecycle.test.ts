@@ -523,6 +523,22 @@ it("um resultado musical bloqueia o sinal de interface até a rodada seguinte",a
     events.emit("shutdown")
 })
 
+it.each([[true,true],[false,true],[true,false],[false,false]])(
+    "arbitra morte promovida pela Torre: iniciada=%s, música iniciou=%s",async(warm,started)=>{
+        const {director,actor,events,sources}=fixture()
+        if (warm) await settle()
+        director.emit("death",actor,actor)
+        if (warm) await settle()
+        events.emit("gamestate","idle")
+        expect(sources).toHaveLength(warm?1:0)
+        expect(director.claimResult("defeat",()=>started)).toBe(started)
+        await settle()
+        expect(sources).toHaveLength(warm || !started ? 1 : 0)
+        expect(director.mixer!.voices.size).toBe(started?0:1)
+        if (warm) expect(sources[0].stop).toHaveBeenCalledTimes(started?1:0)
+        events.emit("shutdown")
+    })
+
 it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto: %s", async (warm)=>{
     const {director, actor, events, sources}=fixture()
     if(warm) await settle()

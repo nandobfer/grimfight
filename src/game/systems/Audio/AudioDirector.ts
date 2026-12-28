@@ -278,6 +278,11 @@ export class AudioDirector {
             this.results.delete(id)
             return false
         }
+        if (start && this.resultVoice && fatal(this.resultVoice.key)) {
+            const death=this.resultVoice
+            this.resultVoice=undefined // A pending decode checks this identity before playback.
+            death.stop()
+        }
         return true
     }
     result(id: string, key: Cue) {

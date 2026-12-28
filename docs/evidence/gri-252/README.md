@@ -52,3 +52,7 @@ Web Audio e rede simulados, sem tráfego de telemetria real. 73 testes passaram 
 - `TowerMusic.test.ts`, `TowerMusicState.test.ts`
 
 Para comparar as gravações, definir `MUSIC_PRIVATE_S22` e `MUSIC_REPLAY_S22` com os dois destinos acima. Suíte completa, TypeScript, build e inventários ficam para GitHub Actions. Escuta no navegador e aprovação do dono continuam pendentes.
+
+### Revisão 1
+
+68 testes passaram em `__tests__/game-audio/AudioLifecycle.test.ts`, `__tests__/game-audio/TowerMusic.test.ts` e `__tests__/deployment/analytics.test.ts`. Em `idle`, a confirmação musical interrompe a morte promovida ou invalida sua decodificação; se o início falha, o sinal permanece. A preparação e o combate recuperaram falhas transitórias sem evento de rede, com cancelamento na saída ou mudança de fase. A recuperação usa intervalos crescentes de 1 a 30 segundos e exclui resultados. Os testes provocaram retorno ao zero e duplicação de fonte no agendador, além de reconexão entre elegibilidade e reprodução.

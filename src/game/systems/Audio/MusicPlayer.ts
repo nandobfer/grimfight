@@ -1,8 +1,12 @@
 import { music, type Track } from "./MusicCatalog"
 import { MusicLoader } from "./MusicLoader"
 
+type Span = {key:Track; from:number; to:number; overlap?:()=>void}
+const schedules=new WeakMap<AudioContext,Map<AudioBufferSourceNode,Span>>()
+
 /** Only the current block and its successor are scheduled. */
 export class MusicPlayer {
+    private schedule:Map<AudioBufferSourceNode,Span>
     private controller = new AbortController()
     private nodes = new Set<AudioBufferSourceNode>()
     private gain: GainNode
@@ -14,9 +18,11 @@ export class MusicPlayer {
     private retiring = false
     private started = false
     constructor(readonly key: Track, private ctx: AudioContext, output: AudioNode,
-        private ready: () => void, private fail: (error: unknown) => void, private end: () => void,
+        private ready: (position:number) => void, private fail: (error: unknown) => void, private end: () => void,
         private looping = true, private interrupted: () => void = () => {},
-        private loader = new MusicLoader(ctx), private short = false) {
+        private loader = new MusicLoader(ctx), private short = false, private overlap?:()=>void) {
+        this.schedule=schedules.get(ctx) ?? new Map()
+        schedules.set(ctx,this.schedule)
         this.gain = ctx.createGain()
         this.gain.connect(output)
     }
@@ -42,6 +48,7 @@ export class MusicPlayer {
             final.next.stop()
             final.next.disconnect()
             this.nodes.delete(final.next)
+            this.schedule.delete(final.next)
             final.next = undefined
             this.tail = final.node
             this.until = final.until
@@ -100,6 +107,7 @@ export class MusicPlayer {
             node.onended = () => {
                 node.disconnect()
                 this.nodes.delete(node)
+                this.schedule.delete(node)
                 if (this.final?.node === node && (this.final.next || !this.repeat)) this.final = undefined
                 if (signal.aborted || this.controller.signal.aborted) return
                 if (this.short || (this.tail === node && index === track.chunks.length - 1 && !this.repeat)) this.end()
@@ -109,10 +117,20 @@ export class MusicPlayer {
                 this.gain.gain.setValueAtTime(track.gain,this.until-.45)
                 this.gain.gain.linearRampToValueAtTime(0,this.until)
             }
-            node.start(at, offset + skip, duration)
+            const sourceOffset=offset+skip
+            node.start(at, sourceOffset, duration)
+            // Half-open intervals: adjacent blocks and crossfades between scores are normal.
+            for (const span of this.schedule.values()) {
+                if (span.key===this.key && Math.max(at,span.from)<Math.min(this.until,span.to)) {
+                    const report=this.overlap ?? span.overlap
+                    report?.()
+                    break
+                }
+            }
+            this.schedule.set(node,{key:this.key,from:at,to:this.until,overlap:this.overlap})
             if (!this.started) {
                 this.started = true
-                this.ready()
+                this.ready(block.start/track.rate + (sourceOffset-offset))
             }
             if (this.short) return
             this.advance = () => {
@@ -133,6 +151,10 @@ export class MusicPlayer {
         this.final?.cancel?.abort()
         this.controller.abort()
         const param = this.gain.gain, now = this.ctx.currentTime, level = param.value
+        for (const node of this.nodes) {
+            const span=this.schedule.get(node)
+            if (span) span.to=Math.min(span.to,now+seconds)
+        }
         param.cancelScheduledValues(now)
         param.setValueAtTime(level, now)
         param.linearRampToValueAtTime(0, now + seconds)
@@ -141,6 +163,7 @@ export class MusicPlayer {
         this.final?.cancel?.abort()
         this.controller.abort()
         for (const node of this.nodes) {
+            this.schedule.delete(node)
             node.onended = null
             try { node.stop() } catch { /* failed start */ }
             node.disconnect()

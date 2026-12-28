@@ -61,7 +61,7 @@ export class TowerMusic {
         }
     }
     private metric(key:string,value=1) {
-        this.game.events.emit("tower-music",key,value)
+        this.game.events.emit("tower-music",key,value,this.round)
     }
     private checkpoint() {
         if (this.closed || this.audio.debug || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
@@ -89,11 +89,11 @@ export class TowerMusic {
         const result=this.phase==="result"
         this.player.select(key,!result,{
             position,short,
-            started:(actual,ms,overlap)=>{
+            overlap:()=>{ if (generation===this.generation) this.metric("overlap") },
+            started:(actual,ms)=>{
                 if (generation!==this.generation) return
                 this.metric("transition",ms)
-                if (overlap) this.metric("overlap")
-                if (position>0 && actual===0) this.metric("intro_restart")
+                if (this.state.cursor(key)>0 && actual===0) this.metric("intro_restart")
                 if (this.phase==="fight" && !this.counted) {
                     this.counted=true
                     if (!this.boss) this.state.played(key)

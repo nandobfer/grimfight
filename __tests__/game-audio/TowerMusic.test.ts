@@ -2,6 +2,7 @@ import {EventEmitter} from "node:events"
 import {afterEach,expect,it,vi} from "vitest"
 import {TowerMusic} from "../../src/game/systems/Audio/TowerMusic"
 import {MusicDirector} from "../../src/game/systems/Audio/MusicDirector"
+import {MusicPlayer} from "../../src/game/systems/Audio/MusicPlayer"
 import {AudioMixer} from "../../src/game/systems/Audio/AudioMixer"
 import {music,towerTitles,type TowerTrack} from "../../src/game/systems/Audio/MusicCatalog"
 import {Lifetime} from "../../src/game/tools/Lifetime"
@@ -9,7 +10,7 @@ import type {Game} from "../../src/game/scenes/Game"
 import type {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {fixture,settle} from "./musicFixture"
 
-afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals()})
+afterEach(()=>{vi.restoreAllMocks();vi.useRealTimers();vi.unstubAllGlobals()})
 function setup(){
     vi.useFakeTimers()
     vi.stubGlobal("window",new EventTarget())
@@ -43,8 +44,96 @@ function setup(){
         events.emit("round-resolved",outcome)
         events.emit("gamestate","idle")
     }
-    return {game,audio,player,tower,context,sources,fetch,counts,fight,end}
+    return {game,audio,player,tower,ctx,context,sources,fetch,counts,fight,end}
 }
+
+it("detecta perda do cursor pelo bloco e offset agendados",async()=>{
+    const {tower,player,context,counts,sources}=setup()
+    await settle()
+    context.currentTime=7
+    player.pause(true,true)
+    const start=MusicPlayer.prototype.start
+    vi.spyOn(MusicPlayer.prototype,"start").mockImplementationOnce(function(this:MusicPlayer){
+        start.call(this,0)
+    })
+    player.pause(false,true)
+    await settle()
+    expect(sources[2].start.mock.calls[0][1]).toBe(music.before.chunks[0].pad/music.before.rate)
+    expect(counts.mock.calls.filter(([key])=>key==="intro_restart")).toHaveLength(1)
+    tower.close()
+})
+
+it("mede fontes simultâneas da mesma música e exclui blocos contíguos e fade entre músicas",async()=>{
+    const {tower,ctx,counts,fight}=setup()
+    await settle()
+    const overlaps=()=>counts.mock.calls.filter(([key])=>key==="overlap")
+    fight()
+    await settle()
+    expect(overlaps()).toHaveLength(0)
+    expect(counts).toHaveBeenCalledWith("eligible",1,1)
+    expect(counts).toHaveBeenCalledWith("played",1,1)
+    const duplicate=new MusicPlayer("tower",ctx,ctx.destination,vi.fn(),vi.fn(),vi.fn(),false,undefined,undefined,true)
+    duplicate.start()
+    await settle()
+    expect(overlaps()).toHaveLength(1)
+    duplicate.dispose()
+    tower.close()
+})
+
+it("recupera preparação após 503 sem evento online e cancela a tentativa ao sair",async()=>{
+    const {player,tower,context,fetch}=setup()
+    await settle()
+    context.currentTime=7
+    tower.audition(true)
+    fetch.mockResolvedValueOnce({ok:false,arrayBuffer:async()=>new ArrayBuffer(0)})
+    tower.audition(false)
+    await settle()
+    expect(player.snapshot.state).toContain("Falha")
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(player.snapshot).toMatchObject({key:"before",position:7,state:"Tocando"})
+    tower.audition(true)
+    fetch.mockRejectedValueOnce(Error("503"))
+    tower.audition(false)
+    await settle()
+    tower.close()
+    expect(vi.getTimerCount()).toBe(0)
+})
+
+it("a luta cancela a recuperação de preparação",async()=>{
+    const {player,tower,fetch,fight}=setup()
+    await settle()
+    tower.audition(true)
+    fetch.mockRejectedValueOnce(Error("503"))
+    tower.audition(false)
+    await settle()
+    expect(player.snapshot.state).toContain("Falha")
+    fight()
+    await settle()
+    expect(vi.getTimerCount()).toBe(0)
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(player.snapshot).toMatchObject({key:"tower",state:"Tocando"})
+    tower.close()
+})
+
+it("recupera o bloco da luta a partir do cursor ouvido sem duplicar a cobertura",async()=>{
+    const {player,tower,fetch,fight,sources,context,counts}=setup()
+    await settle()
+    fight()
+    await settle()
+    const opening=sources.at(-2)!
+    const [at,offset]=sources.at(-1)!.start.mock.calls[0]
+    context.currentTime=at+1
+    fetch.mockRejectedValueOnce(Error("503"))
+    opening.onended?.()
+    await settle()
+    expect(player.snapshot.state).toContain("Falha")
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(player.snapshot).toMatchObject({key:"tower",position:at+1,state:"Tocando"})
+    expect(sources.at(-2)!.start.mock.calls[0][1]).toBeCloseTo(offset+1)
+    expect(counts.mock.calls.filter(([key])=>key==="played")).toHaveLength(1)
+    expect(counts.mock.calls.some(([key])=>key==="intro_restart")).toBe(false)
+    tower.close()
+})
 
 it("uma falha de saída devolve a confirmação ao efeito curto",async()=>{
     const {fight,end,audio,player,context,tower}=setup()

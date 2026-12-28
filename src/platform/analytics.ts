@@ -217,7 +217,15 @@ class GameAnalytics {
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")
             }
             if (mode === "tower") {
-                sceneLifetime.on(current.events,"tower-music",(key:string,value:number)=>{
+                let accepted:{round:number; window:typeof audio}|undefined
+                let lastRound=-1
+                sceneLifetime.on(current.events,"tower-music",(key:string,value:number,round:number)=>{
+                    if (key==="eligible") {
+                        if (!Number.isSafeInteger(round) || round<=lastRound) return
+                        lastRound=round
+                        accepted=undefined
+                    }
+                    if (key==="played" && (!accepted || accepted.round!==round || accepted.window!==audio)) return
                     if (!["eligible","played","intro_restart","overlap","transition"].includes(key) ||
                         !Number.isSafeInteger(value) || value<0 || paused || current.game.isPaused || !current.sys.isActive() ||
                         !this.active?.() || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden) return
@@ -228,6 +236,8 @@ class GameAnalytics {
                         return
                     }
                     audio[field]=(audio[field]??0)+1
+                    if (key==="eligible") accepted={round,window:audio}
+                    if (key==="played") accepted=undefined
                     if (key==="transition") audio.music_tower_transition_ms=ms
                 })
                 sceneLifetime.on(current.events, ROUND_RESOLVED_EVENT, (result: SoakOutcome) => {
