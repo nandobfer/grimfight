@@ -508,6 +508,21 @@ it("reserva a mesma variante para a preparação e o impacto da reconjuração",
     scope.dispose()
 })
 
+it("um resultado musical bloqueia o sinal de interface até a rodada seguinte",async()=>{
+    const {director,events}=fixture()
+    await settle()
+    expect(director.claimResult("victory",()=>false)).toBe(false)
+    expect(director.claimResult("victory")).toBe(true)
+    director.result("victory","gold")
+    expect(director.mixer!.voices.size).toBe(0)
+    events.emit("gamestate","fighting")
+    director.result("victory","gold")
+    expect(director.claimResult("victory")).toBe(false)
+    await settle()
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["gold"])
+    events.emit("shutdown")
+})
+
 it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto: %s", async (warm)=>{
     const {director, actor, events, sources}=fixture()
     if(warm) await settle()

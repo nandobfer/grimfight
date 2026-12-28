@@ -16,7 +16,7 @@ export class MusicPlayer {
     constructor(readonly key: Track, private ctx: AudioContext, output: AudioNode,
         private ready: () => void, private fail: (error: unknown) => void, private end: () => void,
         private looping = true, private interrupted: () => void = () => {},
-        private loader = new MusicLoader(ctx)) {
+        private loader = new MusicLoader(ctx), private short = false) {
         this.gain = ctx.createGain()
         this.gain.connect(output)
     }
@@ -73,7 +73,7 @@ export class MusicPlayer {
         const track = music[this.key]
         const block = track.chunks[index]
         try {
-            const { buffer, offset } = await this.loader.load(block, signal)
+            const { buffer, offset } = this.loader.ready(block) ?? await this.loader.load(block, signal)
             if (signal.aborted || this.controller.signal.aborted) return
             const node = this.ctx.createBufferSource()
             node.buffer = buffer
@@ -102,14 +102,19 @@ export class MusicPlayer {
                 this.nodes.delete(node)
                 if (this.final?.node === node && (this.final.next || !this.repeat)) this.final = undefined
                 if (signal.aborted || this.controller.signal.aborted) return
-                if (this.tail === node && index === track.chunks.length - 1 && !this.repeat) this.end()
+                if (this.short || (this.tail === node && index === track.chunks.length - 1 && !this.repeat)) this.end()
                 else if (this.tail !== node) this.advance?.()
+            }
+            if (this.short) {
+                this.gain.gain.setValueAtTime(track.gain,this.until-.45)
+                this.gain.gain.linearRampToValueAtTime(0,this.until)
             }
             node.start(at, offset + skip, duration)
             if (!this.started) {
                 this.started = true
                 this.ready()
             }
+            if (this.short) return
             this.advance = () => {
                 this.advance = undefined
                 if (signal.aborted || this.controller.signal.aborted) return

@@ -217,6 +217,19 @@ class GameAnalytics {
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")
             }
             if (mode === "tower") {
+                sceneLifetime.on(current.events,"tower-music",(key:string,value:number)=>{
+                    if (!["eligible","played","intro_restart","overlap","transition"].includes(key) ||
+                        !Number.isSafeInteger(value) || value<0 || paused || current.game.isPaused || !current.sys.isActive() ||
+                        !this.active?.() || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden) return
+                    const field="music_tower_"+(key==="transition"?"transitions":key)
+                    const ms=(audio.music_tower_transition_ms??0)+(key==="transition"?value:0)
+                    if (audio[field]>=65535 || ms>2147483647) {
+                        audio.music_tower_overflow=Math.min(65535,(audio.music_tower_overflow??0)+1)
+                        return
+                    }
+                    audio[field]=(audio[field]??0)+1
+                    if (key==="transition") audio.music_tower_transition_ms=ms
+                })
                 sceneLifetime.on(current.events, ROUND_RESOLVED_EVENT, (result: SoakOutcome) => {
                     if (!navigator.onLine || current.isDebugSessionActive() || current.arenaDebug.active) return
                     if (result === "victory") wins++

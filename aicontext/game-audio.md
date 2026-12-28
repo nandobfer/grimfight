@@ -4,6 +4,12 @@
 
 `MainMenu` informa a intenção a `MusicDirector`. `MusicPlayer` agenda os trechos do `MusicCatalog` no relógio do contexto e `MusicLoader` não usa o cache de efeitos. A seleção e o lobby compartilham uma intenção. A prévia musical é exclusiva com a de efeitos e termina ao fechar Sons. Ver [Music Rig](../docs/music-rig.md).
 
+### Torre · S22
+
+Após hidratar o andar, `Game` instala `TowerMusic` quando o catálogo está disponível. O controlador acompanha `gamestate`, a expiração do relógio de batalha e `ROUND_RESOLVED_EVENT`. `idle` com `isEnding` cancela a luta e aguarda o desfecho. `AudioDirector.claimResult` reserva a confirmação por rodada, devolvendo-a ao efeito se a entrada musical falhar. O bloco de resultado precisa estar decodificado na confirmação. Um download posterior só aquece a próxima ocorrência.
+
+`TowerMusicState` salva em `gameStorage()` (`grimfight:tower-music:v1`) o `runId`, a próxima escolha convencional e os cursores recorrentes com hash da matriz. Saves sem esse dado começam no início. A rotação avança no início efetivo e independe do RNG. `MusicDirector` mantém um único controlador, encerra o anterior ao anexar outro e ignora o descarte tardio. A audição de debug interrompe o fluxo e volta à fase vigente. O catálogo mantém a S22 fora da distribuição até aprovação D9.
+
 Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
 
 Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo de compra descarta o contato opcional. Na troca de slots, o contato é a única confirmação: um novo gesto conclui a troca já aplicada e antecipa esse contato uma única vez.

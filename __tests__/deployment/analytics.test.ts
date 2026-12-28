@@ -25,6 +25,34 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("conta transições da Torre uma vez, sem debug, DNT, excedentes ou campos livres",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const signal=(key:string,value=1)=>scene.events.emit("tower-music",key,value)
+    signal("eligible")
+    signal("played")
+    signal("transition",23)
+    signal("transition",2147483647)
+    signal("secret")
+    scene.arenaDebug.active=true
+    signal("overlap")
+    scene.arenaDebug.active=false
+    vi.stubGlobal("navigator",{onLine:true,doNotTrack:"1"})
+    signal("intro_restart")
+    vi.stubGlobal("navigator",{onLine:true})
+    vi.advanceTimersByTime(60000)
+    const count=track.mock.calls.length
+    stop()
+    expect(track.mock.calls.length).toBe(count)
+    const data=track.mock.calls.at(-1)?.[0] as {data:Record<string,number>}
+    expect(Object.fromEntries(Object.entries(data.data).filter(([k])=>k.startsWith("music_")))).toEqual({
+        music_tower_eligible:1,music_tower_played:1,music_tower_transition_ms:23,
+        music_tower_transitions:1,music_tower_overflow:1
+    })
+})
+
 it("inclui música do menu uma vez e ignora debug e DNT", () => {
     const { script, track, bus, scene } = browser()
     const a = startAnalytics(true)!
