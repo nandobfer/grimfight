@@ -11,6 +11,11 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+const comparisons:Record<string,(keyof typeof sounds)[]>={
+    "Curas":["bloom","prayer"],"Proteções":["wardGift","aegisRise"],"Formas":["bearForm","catForm"],
+    "Correntes":["chainsLock","chainsIn","chainsTaunt"],"Caçada e drenagem":["bloodHunt","lifeDraw"],
+    "Invocações":["graveRaise","raiseBones"],
+}
 for(const [name,{weapon,death}] of profiles){
     searchText.set(death,`${searchText.get(death)} ${name}`)
     if(!weapon) continue
@@ -42,11 +47,16 @@ export function DebugSounds() {
             audio.setAudition(false)
         }
     }, [audio])
-    const matches = cues.filter((k) => searchText.get(k)?.includes(fold(query)))
+    const label=query.startsWith("S09: ")?query.slice(5):""
+    const matches = Object.prototype.hasOwnProperty.call(comparisons,label) ? comparisons[label] : cues.filter((k) => searchText.get(k)?.includes(fold(query)))
     return (
         <Stack gap={1} onKeyDown={(e) => e.stopPropagation()}>
             <DebugMusicPlayer />
             <TextField size="small" label="Buscar som ou habilidade" value={query} onChange={(e) => set(e.target.value)} />
+            <Stack direction="row" flexWrap="wrap">
+                <Button size="small" onClick={()=>set("herois-09")}>Heróis S09</Button>
+                {Object.keys(comparisons).map(label=><Button key={label} size="small" onClick={()=>set(`S09: ${label}`)}>{label}</Button>)}
+            </Stack>
             <Typography variant="caption" role="status">
                 {mixer ? (mixer.ctx.state === "running" ? "Áudio ativo" : "Bloqueado · toque para ativar") : "Web Audio indisponível"}
                 {" · "}

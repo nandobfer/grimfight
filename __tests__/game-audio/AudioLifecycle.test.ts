@@ -15,6 +15,23 @@ import { AdventureCombatState } from "../../src/game/systems/Adventure/Adventure
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
+it("S09: contato no herói local sobrevive a uma voz comum com orçamento ocupado",async()=>{
+    const {director,actor}=fixture()
+    const enemy=Object.assign(new EventEmitter(),{active:true,x:15,y:0}) as unknown as Creature
+    director.play("aegisBlock",actor,enemy,false,{victim:actor})
+    await settle()
+    const mixer=director.mixer!
+    const protectedVoice=[...mixer.voices].find(v=>v.key==="aegisBlock")
+    expect(protectedVoice?.priority).toBe(1)
+    for(const key of ["sprout","guardianGuard","smiteFire","smiteSpark","lifeBack","bearPulse","catLeap"] as const){
+        director.play(key,actor,enemy)
+        director.play(key,{x:300,y:0},enemy)
+    }
+    await settle()
+    expect(mixer.voices.size).toBe(budget.combat)
+    expect(mixer.voices.has(protectedVoice!)).toBe(true)
+})
+
 it("inicia fogo e pressão com o último ganho solicitado durante a decodificação",async()=>{
     const {director,actor}=fixture()
     const start=vi.spyOn(director.mixer!,"start")

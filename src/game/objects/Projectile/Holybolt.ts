@@ -16,6 +16,7 @@ export class Holybolt extends Projectile {
             autoPlayVisual: true, flipX: false, animation: { yoyo: true },
         })
         configureHolybolt(this)
+        if(owner.name==="melo")this.heroShot={launch:"holyFlight",contact:"holyTouch"}
         this.addLightEffect({
             color: 0xfff176,
             radius: 90,

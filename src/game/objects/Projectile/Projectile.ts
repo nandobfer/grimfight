@@ -32,6 +32,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
     protected get individualShot() { return true }
+    protected heroShot?:{ launch:"holyFlight"|"shieldCast"|"shieldTurn"; contact:"holyTouch"|"shieldClang" }
+    private aimedAt?:Creature
     owner: Creature
     readonly sprite: string
     startX = 0
@@ -166,7 +168,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.alreadyOverlaped.add(enemy)
         const weapon=this.audioWeapon??profile(this.owner).weapon
-        const specific=this.specialLaunch==="piercingShot"?"piercingHit":this.contactCue==="shatter"?"shatter":undefined
+        const specific=this.heroShot?.contact??(this.specialLaunch==="piercingShot"?"piercingHit":this.contactCue==="shatter"?"shatter":undefined)
         during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific},()=>this.onHit(enemy))
     }
 
@@ -176,7 +178,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         const fromY = startY ?? this.owner.y
         const angle = Phaser.Math.Angle.Between(fromX, fromY, target.x, target.y)
 
-        return this.fireAtAngle(angle, fromX, fromY)
+        this.aimedAt=target
+        try{return this.fireAtAngle(angle, fromX, fromY)}finally{this.aimedAt=undefined}
     }
 
     /**
@@ -204,9 +207,9 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
         if(this.individualShot && !this.restoringFlight){
             const weapon=this.audioWeapon
-            const cue=this.specialLaunch ?? (this.launchCue && signature(this.owner.name)?.attack)
+            const cue=this.heroShot?.launch ?? this.specialLaunch ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
-            this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
+            this.scene.audioDirector?.emit(cue,this,this.owner,false,this.aimedAt??this.owner.target)
         }
 
         return this

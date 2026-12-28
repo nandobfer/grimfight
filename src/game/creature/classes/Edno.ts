@@ -54,7 +54,9 @@ export class Edno extends Character {
         this.casting = true
         this.playCastingAnimation()
 
+        const renewing=!!this.aegis
         this.dropAegis()
+        if(renewing)this.scene.audioDirector?.renewal?.(this)
 
         const roll = this.rollDestiny(EDNO_DIE_FACES)
         const before = this.shield

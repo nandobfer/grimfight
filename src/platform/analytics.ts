@@ -3,6 +3,7 @@ import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureT
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
+import { abilityMetrics } from "../game/systems/Audio/HeroAbilityMetrics"
 import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
@@ -54,7 +55,7 @@ function loadTracker() {
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
-    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...bestMetrics] as const
+    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...bestMetrics,...abilityMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -127,6 +128,7 @@ class GameAnalytics {
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         let bestFps=0,bestSamples=0,bestActivity=false
+        let abilityFps=0,abilitySamples=0,abilityActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
         const audioMetric=(key:AudioField,count=1)=>{
@@ -139,6 +141,17 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("ability_")){
+                if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
+                abilityActivity=true
+                const execution=key!=="ability_renewals" && key!=="ability_overlap"
+                const total=execution?"audio_ability_eligible":name
+                const accepted=Math.min(count,65535-(audio[total]??0))
+                if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
+                if(execution)audio[total]=(audio[total]??0)+accepted
+                audio[name]=(audio[name]??0)+accepted
+                return
+            }
             if(key.startsWith("best_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 if(key==="best_requests" || key==="best_played") bestActivity=true
@@ -175,6 +188,12 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
+                if(abilityMetrics.some(k=>audio[`audio_${k}`])){
+                    const rate=abilityFps/abilitySamples
+                    for(const k of abilityMetrics)impacts[`audio_${k}`]=0
+                    impacts.audio_ability_samples=abilitySamples
+                    impacts.audio_ability_fps=!abilitySamples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"
+                }
                 if(bestMetrics.some(k=>audio[`audio_${k}`])){
                     const rate=bestFps/bestSamples
                     for(const k of bestMetrics) impacts[`audio_${k}`]=0
@@ -196,6 +215,8 @@ class GameAnalytics {
                 audio={}
                 bestFps=bestSamples=0
                 bestActivity=false
+                abilityFps=abilitySamples=0
+                abilityActivity=false
                 wins = losses = samples = fps = 0
                 impactFps=impactSamples=0
                 dungeonFps=dungeonSamples=0
@@ -209,6 +230,7 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            if(abilityActivity){abilitySamples++;abilityFps+=value;abilityActivity=false}
             if(bestActivity){ bestSamples++; bestFps+=value; bestActivity=false }
             if(recentWarning || scene.appearance?.theme==="dark-dungeon"){
                 dungeonSamples++

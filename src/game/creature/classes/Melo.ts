@@ -1,3 +1,4 @@
+import { collective, healingPlot } from "../../systems/Audio/HeroAbilityAudio"
 import { HolyHeal } from "../../fx/HolyHeal"
 import { Holybolt } from "../../objects/Projectile/Holybolt"
 import { Game } from "../../scenes/Game"
@@ -37,11 +38,13 @@ export class Melo extends AlternatingAttackCharacter {
         try {
             const targets = this.team.getChildren(true,true).filter(a=>!this.control||(a.health<a.maxHealth&&(a===this||this.control.local?.(a)))).sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth).slice(0, 3)
 
+            const healed:typeof targets=[]
             targets.forEach((target) => {
                 const { value } = this.calculateDamage(this.abilityPower)
-                target.heal(value, { healer: this, source: this.abilityName })
+                target.heal(value, healingPlot(this,this.abilityName,u=>healed.push(u)))
                 new HolyHeal(this.scene, target.x, target.y, 0.7)
             })
+            collective(this,"prayer",healed)
         } catch (error) {
             console.log(error)
         }

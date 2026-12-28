@@ -168,18 +168,18 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const dungeonLoop=loop && sounds[voice.key].pack===dungeonPack
-        if(dungeonLoop){
+        const seamless=loop && (sounds[voice.key].pack===dungeonPack || voice.key==="aegisHum")
+        if(seamless){
             source.loopStart=.1
             source.loopEnd=sounds[voice.key].duration-.1
         }
         panner.pan.value = pan
-        gain.gain.value = dungeonLoop?0:volume
+        gain.gain.value = seamless?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
-        if(dungeonLoop) voice.move(pan,volume)
+        if(seamless) voice.move(pan,volume)
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])

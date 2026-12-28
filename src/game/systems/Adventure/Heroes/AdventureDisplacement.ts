@@ -1,3 +1,4 @@
+import { occurrenceId } from "../../Audio/CombatAudio"
 import type { Creature } from "../../../creature/Creature"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
 import { entryFraction, type Obstacles } from "../AdventureGeometry"
@@ -64,6 +65,7 @@ export class AdventureDisplacement {
     }
     stop = () => {
         if (!this.step) return
+        if(this.u.name==="dracula")this.u.scene?.audioDirector?.cancelCue?.(occurrenceId(this.step))
         this.step = undefined
         this.u.casting = false
         if (this.u.name === "rukia") this.u.manaLocked = false
