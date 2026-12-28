@@ -41,7 +41,7 @@ export class ArtifactAudio {
 export function gearHit<T>(actor: Creature, key: Gear, victim: Creature, run: () => T, event: object = {}) {
     const audio = actor.scene?.audioDirector?.artifacts
     const hit = () => during(actor,{specific:key,victim,occurrence:event},run)
-    return audio ? audio.resolve(event,hit) : hit()
+    return audio instanceof ArtifactAudio ? audio.resolve(event,hit) : hit()
 }
 
 /** One spatial signature for the entire shape. Individual defenses still belong to S02. */
@@ -53,7 +53,7 @@ export function gearArea(actor: Creature, key: Gear, victim: Creature | undefine
         activate(actor,key,victim,point,event)
         during(actor,{defensesOnly:true,occurrence:event},run)
     }
-    if (audio) audio.resolve(event,resolve)
+    if (audio instanceof ArtifactAudio) audio.resolve(event,resolve)
     else resolve()
 }
 

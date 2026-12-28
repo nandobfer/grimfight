@@ -1,6 +1,6 @@
 # Game Completed Items
 
-O [mapa de áudio S12](../docs/evidence/gri-251/README.md) distingue efeitos confirmados de modificadores estatísticos. Queimaduras soam na ignição; renovação e pulsos ficam silenciosos. Cura e escudo exigem ganho efetivo. Titanresolve sinaliza a passagem ao crescimento; restaurar a escala ou reaplicar atributos preserva o silêncio.
+O [mapa de áudio](../docs/audio-rig.md) distingue efeitos confirmados de modificadores estatísticos. Queimaduras soam na ignição; renovação e pulsos ficam silenciosos. Cura e escudo exigem ganho efetivo. Titanresolve sinaliza a passagem ao crescimento; restaurar a escala ou reaplicar atributos preserva o silêncio.
 
 Este documento detalha o comportamento dos itens completos no jogo, focando em suas mecânicas e gatilhos, sem definir valores numéricos de balanceamento.
 
