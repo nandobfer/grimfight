@@ -83,9 +83,9 @@ it("pede o atacante no impacto quando o som de contato não alimenta a música",
     const actor={name:"silvia"} as Creature,victim={name:"zombie",scene:{audioDirector:{emit}}} as unknown as Creature
     const hit={type:"dark",absorbed:0,healthDamage:5} as const
     const land=(specific:Cue)=>during(actor,{victim,specific},()=>confirm(actor,victim,hit as never,false,false,"skill","dark"))
-    expect(land("chainsLock")).toBe(false)
+    expect(land("chainsTaunt")).toBe(false)
     expect(land("snakeBite")).toBe(true)
-    expect(emit.mock.calls.map(([cue])=>cue)).toEqual(["chainsLock","snakeBite"])
+    expect(emit.mock.calls.map(([cue])=>cue)).toEqual(["chainsTaunt","snakeBite"])
 })
 
 it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa após perda de vínculo",async()=>{
