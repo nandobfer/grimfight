@@ -245,8 +245,8 @@ export class AdventureCombatEvents {
             if (now < expires && actor && this.actionReady(event,actor)) this.playAction(event, actor)
         }
     }
-    private audible(actor: Creature, point: Point) {
-        return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point)
+    private audible(actor: Creature, point: Point, key?:Cue) {
+        return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point, key)
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
@@ -255,8 +255,8 @@ export class AdventureCombatEvents {
     private actionReady(e:CombatEvent, actor:Creature){
         const point=e.point!
         const death=fatal(e.event!)
-        if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
-        if(e.victim!==undefined && !this.audible(this.actors[e.victim],point)) return false
+        if(!this.audible(actor,point,e.event) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
+        if(e.victim!==undefined && !this.audible(this.actors[e.victim],point,e.event)) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.
         const terminal=(death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim) ||

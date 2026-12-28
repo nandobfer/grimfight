@@ -35,6 +35,10 @@ Execuções individuais atualizadas em `__tests__/game-audio/`: `PhysicalHeroAud
 
 Os testes específicos simulam perda de quadros por mais de quatro intervalos de estado com a conexão aberta, três orbes para duas vozes, cancelamento durante a decodificação, tentativa de contato de uma investida anterior e pausa após dano confirmado. A posição de `silverWall` acompanha `WallContact.impact` no FX, na reprodução local e na ação publicada. O cenário de Rukia avança o relógio até depois da chegada, com e sem congelamento, e observa vida, FX e áudio.
 
+## Revisão 2 · Prata na porta fechada
+
+`__tests__/game-audio/PhysicalHeroAudioReplication.test.ts` reproduziu a falha antes da correção: nenhuma ação publicada para a face exposta. O cenário usa `wallContact`, `DungeonGeometry` e `DungeonVisibility` nos dois sentidos da mesma porta. Para `silverWall`, a primeira obstrução pode coincidir com o fim do raio. O anfitrião publica o ponto exato e ambos os lados iniciam a voz. A face oposta continua bloqueada, assim como o contato comum na borda. Os quatro testes do arquivo passaram após a correção.
+
 ## Escuta pendente do dono antes do merge
 
 1. Abra **Debug → Sons**, pesquise `tecnicas-fisicas-08` e compare A/B/C. Repita os loops sinalizados acima.

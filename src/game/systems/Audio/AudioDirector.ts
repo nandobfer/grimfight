@@ -17,7 +17,7 @@ import { DEFAULT_PROJECTILE_SPEED, flightDistance, projectileFlightLimitMs } fro
 import { combatNow } from "../CombatClock"
 import { royal, royalNames } from "./DungeonAudioCatalog"
 
-type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
+type Listener = { focus: () => Point; sees: (p: Point, surface?:boolean) => boolean; hero: Creature }
 type Playback = {
     layer?: Voice["layer"]
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
@@ -229,7 +229,7 @@ export class AudioDirector {
             !!audioSettings.read()[channel] && (!requireRunning || this.mixer?.ctx.state==="running")
     }
     get hero(){ return this.listener?.hero }
-    sees(point:Point){return !this.listener || this.listener.sees(point)}
+    sees(point:Point,key?:Cue){return !this.listener || this.listener.sees(point,key==="silverWall")}
     private layerPosition(point?:Point){
         const camera=this.scene.cameras.main
         return point ? spatial(point,this.listener?.focus()??camera.midPoint,camera.worldView.width/2,!!this.listener) : {pan:0,volume:1}
@@ -382,15 +382,15 @@ export class AudioDirector {
         this.loops.delete(id)
         voice?.stop()
     }
-    canHear(actor: Creature, point: Point) {
-        return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
+    canHear(actor: Creature, point: Point, key?:Cue) {
+        return this.sees(point,key) && this.sees(actor)
     }
     emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number) {
         if(this.restoring)return
         if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
-        if (!this.canHear(actor, p) || (victim && this.listener && !this.listener.sees(victim))) return
+        if (!this.canHear(actor, p, key) || (victim && this.listener && !this.listener.sees(victim))) return
         if (this.listener) {
             if(occurrence) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence)
             else this.scene.events.emit("adventure-action", actor, key, p, volley, victim)
@@ -405,7 +405,7 @@ export class AudioDirector {
         if (def.mode === "persistent" && loop === undefined) return
         if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
-        if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
+        if (point && !this.sees(point,key)) return options.trade?.("dropped", key)
         this.metric("requests")
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
@@ -530,7 +530,7 @@ export class AudioDirector {
                 (key === "merchant" && options.merchantOpen
                     ? !options.merchantOpen() || performance.now() - at > budget.merchantLate
                     : loop === undefined && performance.now() - at > budget.late) ||
-                (!voice.result && source && this.listener && (!this.listener.sees(source) ||
+                (!voice.result && source && this.listener && (!this.sees(source,key) ||
                     (actor && !this.listener.sees(actor)) || (victim && !this.listener.sees(victim))))
             )
                 return failed()

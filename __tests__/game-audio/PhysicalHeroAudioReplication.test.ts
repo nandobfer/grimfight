@@ -12,6 +12,10 @@ import type { AdventureA10Events } from "../../src/game/systems/Adventure/Multip
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
+import { DungeonLayout,tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import { wallContact } from "../../src/game/systems/Adventure/AdventureFlight"
 
 afterEach(()=>{AudioDirector.current?.dispose();vi.restoreAllMocks();vi.unstubAllGlobals()})
 it("expira a investida após perda de quadros mesmo com a conexão aberta",async()=>{
@@ -35,8 +39,8 @@ it("expira a investida após perda de quadros mesmo com a conexão aberta",async
     expect(director.mixer!.voices.size).toBe(0)
     replica.dispose()
 })
-function network(){
-    const {scene,actor,director}=fixture()
+function network(sees?:Parameters<typeof fixture>[0]){
+    const {scene,actor,director}=fixture(sees)
     actor.visible=true
     const other=Object.assign(new EventEmitter(),{name:"rukia",visible:true,active:true,x:20,y:30}) as unknown as Creature
     const actors=[other,actor]
@@ -44,6 +48,44 @@ function network(){
     const replica=new AdventureCombatEvents(game,{host:false} as AdventureSession,actors,new Map(),vi.fn(),()=>2,()=>false)
     return {actor,actors,other,game,director,replica}
 }
+it("toca e replica a prata apenas na face exposta da porta fechada",async()=>{
+    const map=new DungeonLayout(6,3,0)
+    map.cells.fill(1)
+    const door={id:1,gate:false,x:2*tile,y:tile,width:tile,height:tile}
+    map.doors.push(door)
+    const geo=new DungeonGeometry(map)
+    const sight=new DungeonVisibility(geo)
+    const origin={x:tile,y:1.5*tile}, beyond={x:4*tile,y:origin.y}
+    const impact=(prev:typeof origin,position:typeof origin)=>
+        wallContact({prev,position,width:0,height:0},geo.walls)!.impact
+    const near=impact(origin,beyond),far=impact(beyond,origin)
+    expect(sight.sees(origin,near)).toBe(false)
+    const {game,actor,other,actors,director,replica}=network((p,surface)=>sight.sees(origin,p,surface))
+    Object.assign(actor,origin)
+    Object.assign(other,origin,{name:"vania"})
+    const send=vi.fn()
+    const host=new AdventureCombatEvents(game,{host:true,send} as unknown as AdventureSession,actors,new Map(),vi.fn(),()=>2)
+    director.emit("silverWall",far,other)
+    director.emit("silverHit",near,other,false,actor)
+    director.emit("silverWall",near,other)
+    await settle()
+    expect(send).toHaveBeenCalledOnce()
+    const event=send.mock.calls[0][1]
+    expect(event).toMatchObject({event:"silverWall",point:near})
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["silverWall"])
+    host.dispose()
+    director.setAudition(true)
+    director.setAudition(false)
+    const play=vi.spyOn(director,"play")
+    replica.revealAudio(2,new Set(actors))
+    replica.receive({...event,point:far})
+    expect(play).not.toHaveBeenCalled()
+    replica.receive({...event,seq:event.seq+1})
+    await settle()
+    expect(play).toHaveBeenCalledExactlyOnceWith("silverWall",near,other,false,expect.anything())
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["silverWall"])
+    replica.dispose()
+})
 it("transporta a vítima do anfitrião mudo, espera visibilidade e rejeita repetição e dados inválidos",async()=>{
     const {game,director,other,actors,actor,replica}=network()
     const send=vi.fn()

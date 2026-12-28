@@ -346,7 +346,7 @@ export class AdventureScene extends Game {
         this.events.emit("gamestate", this.state)
         if (this.game?.events) this.audioDirector = new AudioDirector(this, {
             hero:this.hero, focus:()=>this.focus,
-            sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
+            sees:(p,surface)=>this.sight.sees(this.focus,p,surface) || this.living.some(a=>a.active && this.sight.sees(a,p,surface)),
         })
         if(restoreActions){
             if(this.audioDirector)this.audioDirector.restore(restoreActions)
