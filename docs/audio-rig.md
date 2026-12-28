@@ -6,6 +6,8 @@
 
 Com as fontes do piloto V1 e cache offline, use `pnpm audio:generate artefatos-12` para comparar as matrizes e os MP3 com os hashes versionados. `pnpm audio:import artefatos-12` produz o pacote para distribuição. Consulte o [mapa, medições e roteiro de escuta](evidence/gri-251/README.md).
 
+Na Aventura, `AudioDirector` entrega ataques e contatos visíveis com vítima ao [Music Rig](music-rig.md) antes do filtro do canal Combate. A música respeita a atenuação do mixer para os avisos do chefe. Em derrota a última morte continua sendo a única voz de resultado.
+
 **S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
 
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.

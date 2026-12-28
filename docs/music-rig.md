@@ -1,4 +1,4 @@
-# Music Rig · S21 e S22
+# Music Rig · S21, S22 e S23
 
 O primeiro gesto habilita o áudio. **Grimfight** apresenta o menu. **The Gathering**
 acompanha modo, arena, personagens e lobby. Ao iniciar a partida a trilha sai
@@ -22,7 +22,21 @@ Em produção web, `play_summary` agrega até 12 amostras de cinco segundos ativ
 
 O início técnico não comprova percepção humana. As contagens excluem debug, desktop, prévias, DNT e períodos offline; nenhum identificador de partida, faixa ou amostra sonora é enviado.
 
-## Produção
+## Aventura · S23
+
+Durante a exploração da Dark Dungeon, **Passos na Escuridão** está disponível para escuta privada. Em HTTPS ou localhost, abra **Debug → Sons → Escuta privada**, selecione juntos os `steps-*.mp3` da tomada autorizada para avaliação e feche a aba Sons. O jogo verifica tamanho e SHA-256 dos blocos ao ler e libera os arquivos ao voltar ao menu. Sem os arquivos, permanece a ambientação da masmorra.
+
+Um contato breve aumenta a tensão e antecipa um bloco comprimido. A atividade sustentada ou intensa põe **No Way Back** em primeiro plano em todos os temas. A música conserva a posição durante a recuperação e entre encontros. O Comerciante reduz a presença musical. A proximidade só conta após descobrir o portão. A votação mantém a exploração. Apenas a batalha confirmada consulta `bossThemes`: **King of the Dead** para `skeleton_king`, combate comum para uma espécie sem registro. A vitória dissolve o tema na exploração reduzida ou na ambientação. A descida e a derrota cancelam cargas e limpam posições.
+
+### Produção privada
+
+Use uma pasta nova por tomada e o mesmo ambiente offline da S21. A receita recusa uma pasta existente. Para reproduzir, aponte `SFX_VSCO` para o ZIP conferido e `MUSIC_V3` para o acervo V3 com `library.json`, `masters` e `entrega`. Execute `pnpm music:generate s23` com `MUSIC_SOURCE` absoluto. Compare `AdventureBlocks.json` com o manifesto em `src/game/systems/Audio/`; para uma nova revisão, copie o manifesto produzido pelo exportador após a conferência. `pnpm music:import s23` confere as matrizes das inéditas e copia somente os blocos distribuíveis. Manter o WAV, a decodificação de controle, o banco e as cópias de avaliação fora do repositório.
+
+### Telemetria · audio / musica-aventura
+
+No `play_summary`, use `music_adv_matched / music_adv_eligible` para cobertura, `60000 × music_adv_changes / music_adv_active_ms` para trocas por minuto e `music_adv_stable_ms / music_adv_stable_count` para estabilização média em ms. Some as janelas antes de dividir e descarte denominadores zero. `music_adv_interruptions` conta falhas e lacunas inesperadas; `music_adv_overflow` registra excesso. A confirmação indica reprodução técnica. Contatos breves, pausa e silêncio voluntário ficam fora da contagem de novos encontros elegíveis. A agregação local segue as janelas de até doze amostras de cinco segundos e o encerramento. Há perda possível em fechamento abrupto, bloqueadores, desktop, DNT e uso offline.
+
+## Produção · S21
 
 `scripts/music-rig/score.py` interpreta a escrita por compassos das duas
 partituras originais de Astra. `orchestra.py` adapta o motor instrumental

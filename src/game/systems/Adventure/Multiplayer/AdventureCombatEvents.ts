@@ -8,6 +8,7 @@ import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
+import { combatNow } from "../../CombatClock"
 import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import {
@@ -65,6 +66,7 @@ type CombatEvent = {
     point?: Point
     volley?: boolean
     victim?: number
+    attacker?: number
     recipients?:number[]
     summon?: string
     victimSummon?: string
@@ -367,6 +369,11 @@ export class AdventureCombatEvents {
                 e={...e,victim:preferred,point:{x:local.x,y:local.y},victimSummon:undefined}
         }
         if(!this.actionReady(e,actor))return false
+        if(e.action==="impact"){
+            const attacker=this.actors[e.attacker!]
+            this.game.audioDirector?.adventureMusic?.contact(combatNow(this.game),attacker,actor)
+            return true
+        }
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         // finishRound hides the attackers after the final visibility check.
         // Only this hit may reuse that decision, until resetAudio or expiry.
@@ -377,16 +384,24 @@ export class AdventureCombatEvents {
                     : this.actionReady(e,actor)))
             : undefined
         if(valid && !valid()) return false
+        // Late reliable effects can still play, but cannot restart a finished encounter.
+        const stale=e.world!<this.world && (this.recentFrames.get(e.world!)??0)<=performance.now()
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         const options = {
             victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
             ...(finalImpact && {finalImpact:true}),
+            ...(stale ? {stale:true} : {}),
         }
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true,
             isPoison(e.event!)?{...options,valid:()=>e.world!>this.resync && this.actionReady(e,actor)}:options)
         return true
     }
     private actionReady(e:CombatEvent, actor:Creature){
+        if(e.action==="impact"){
+            const attacker=this.actors[e.attacker!]
+            return e.world!<=this.world && this.recentAction(e.world!) &&
+                !!attacker && this.audible(actor,actor) && this.audible(attacker,actor)
+        }
         const owner=iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
         if(isPoison(e.event!)){
@@ -424,12 +439,14 @@ export class AdventureCombatEvents {
         this.send({ action: "lightning", index: route[0].actor, route })
     }
     private result = (u: Creature, outcome: Outcome) => this.send({ action: "result", index: this.actors.indexOf(u), outcome })
-    private impact = (u: Creature, kind: Hit, value: number) => {
+    private impact = (u: Creature, kind: Hit, value: number, source?:Creature) => {
         if (u.health<=0 && u.team===this.game.playerTeam) {
             const id = this.game.audioDirector?.artifacts?.currentOccurrence
             this.lethal = id && this.lastGear?.occurrence===id ? {hit:this.lastGear,victim:u} : undefined
         }
-        this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+        const attacker=source?.visible && u.visible ? this.actors.indexOf(source) : -1
+        this.send({action:"impact",index:this.actors.indexOf(u),kind,value,
+            ...(attacker>=0 ? {attacker,world:this.nextWorld()} : {})})
     }
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
@@ -522,8 +539,12 @@ export class AdventureCombatEvents {
             this.game.events.emit("adventure-result", u, o)
             return
         }
-        if (e.action === "impact" && typeof e.value === "number" && Number.isFinite(e.value) && u.visible) {
-            showDamageText(this.game, u.x, u.y, Math.round(e.value), { source: u, type: e.kind })
+        if (e.action === "impact" && typeof e.value === "number" && Number.isFinite(e.value)) {
+            if(u.visible) showDamageText(this.game, u.x, u.y, Math.round(e.value), { source: u, type: e.kind })
+            if(e.value<=0 || e.kind==="heal" || !Number.isSafeInteger(e.attacker) || !this.actors[e.attacker!] ||
+                !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
+            if(!this.tryAction(e,u) && e.world!>this.world && this.pending.size<128)
+                this.pending.set(e.seq,{event:e,expires:performance.now()+200})
         }
         if (e.action === "death" && u.active) {
             u.stopMoving()

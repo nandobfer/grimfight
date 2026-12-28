@@ -65,7 +65,7 @@ it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou
         director.mixer={voices,start,stop:AudioMixer.prototype.stop,ctx:{state:"running"},
             cache:{ready:()=>undefined,get:()=>pending}}
         const peer=Object.assign(Object.create(AdventureReplication.prototype),{
-            session,combat:replica,ready:true,party:[{unit:hero}],sight:{geo:{doors:[]}},
+            game:guest,session,combat:replica,ready:true,party:[{unit:hero}],sight:{geo:{doors:[]}},
             transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),
             observed:new Set(frame.actors.map(row=>actors[row[0]])),fire:{reset:vi.fn()},special:{resetSummonAudio:vi.fn()},
             labels:new Map(),defeat:live=>guest.finishRound(live),

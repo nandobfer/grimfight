@@ -166,10 +166,12 @@ export class CreatureCombat {
 
         const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
         scene.onHitFx(hitFxType, owner.x, owner.y, owner)
-        if(scene.audioDirector && damage>0 && hit.healthBefore>0 && owner.active && !owner.isInvulnerable)
+        const contact = damage>0 && hit.healthBefore>0 && owner.active && !owner.isInvulnerable
+        const sounded = scene.audioDirector && contact &&
             confirm(attacker,owner,resolved,crit,origin==="basic-attack",source,hitFxType)
         // Adventure observes lethal hits here too, before the early return on death.
-        if(owner.control)scene.events?.emit('adventure-impact',owner,hitFxType,finalDamage)
+        if(owner.control)scene.events?.emit('adventure-impact',owner,hitFxType,finalDamage,
+            contact && !sounded && finalDamage>0 ? attacker : undefined)
 
         if (attacker?.lifesteal > 0 && finalDamage > 0) {
             attacker.heal(finalDamage * (attacker.lifesteal / 100), { healer: attacker, source: "Lifesteal" })

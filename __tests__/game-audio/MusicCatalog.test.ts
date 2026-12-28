@@ -28,9 +28,9 @@ it("separa as gravações privadas e verifica os blocos das duas gerações disp
     }
 })
 
-it("covers both complete scores with contiguous, verified, versioned blocks", () => {
+it("covers complete public scores with contiguous, verified, versioned blocks", () => {
     expect(new Set(musicPaths).size).toBe(musicPaths.length)
-    expect(tracks).toEqual(expect.arrayContaining(["grimfight","gathering"]))
+    expect(tracks).toEqual(expect.arrayContaining(["grimfight","gathering","flight","king"]))
     expect(music.grimfight.chunks.length+music.gathering.chunks.length).toBe(39)
     expect([music.grimfight.title,music.gathering.title]).toEqual(["Grimfight","The Gathering"])
     expect(createHash("sha256").update(readFileSync("src/game/systems/Audio/MusicBlocks.json")).digest("hex"))
