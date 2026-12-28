@@ -35,6 +35,10 @@ export class BufferCache {
         const deadline = this.retryAt.get(file)
         return deadline === undefined || performance.now() >= deadline
     }
+    needsRecovery(file: string) {
+        // Keep recognizing retries while a shared request is still in flight.
+        return this.retryAt.has(file)
+    }
     get(file: string, retry = false) {
         const hit = this.ready(file)
         if (hit) return Promise.resolve(hit)

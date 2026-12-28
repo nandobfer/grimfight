@@ -979,6 +979,15 @@ export class AudioDirector {
                         candidates.find(f=>def.pack===forestPack ? mixer.cache.canRequest(f) : !mixer.cache.failures?.has(f)) ?? candidates[0]
                     : this.variants.next(key))
             if(poison && file===this.lastPoison.get(key)) file=this.variants.next(key)
+            if(def.pack===forestPack && candidates && mixer.cache.needsRecovery(file) && mixer.cache.canRequest(file)){
+                const alternative=candidates.find(f=>mixer.cache.ready(f)) ??
+                    candidates.find(f=>!mixer.cache.needsRecovery(f))
+                if(alternative){
+                    // Recovery warms the cache only; the current event keeps its own deadline.
+                    void mixer.cache.get(file)
+                    file=alternative
+                }
+            }
             voice.file=file
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)

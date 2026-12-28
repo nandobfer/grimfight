@@ -36,20 +36,52 @@ it.each(["cena","jogo"])("reinicia a medição se a pausa de %s interrompe a pri
     expect(metric).toHaveBeenCalledWith("wood_ms",0)
     events.emit("shutdown")
 })
+it("toca C em cache sem esperar pela recuperação lenta de B",async()=>{
+    const {actor,director,events,context}=fixture()
+    await settle()
+    const mixer=director.mixer!
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    const [a,b,c]=sounds["wood-detail"].files
+    await mixer.cache.get(c)
+    context.decodeAudioData.mockRejectedValueOnce(new Error("B indisponível"))
+    await mixer.cache.get(b)
+    const playing=()=>[...mixer.voices].map(v=>v.file)
+    for(const time of [10000,30000,50000]){
+        clock.mockReturnValue(time)
+        mixer.stop()
+        director.play("wood-detail",actor)
+        await settle()
+        expect(playing()).toEqual([a])
+        mixer.stop()
+        clock.mockReturnValue(time+10000)
+        context.decodeAudioData.mockImplementationOnce(async()=>{
+            clock.mockReturnValue(time+10000+budget.late+20)
+            throw new Error("B demorou")
+        })
+        director.play("wood-detail",actor)
+        expect(playing()).toEqual([c])
+        await settle()
+        expect(performance.now()).toBe(time+10000+budget.late+20)
+        expect(mixer.cache.failures.has(b)).toBe(true)
+        expect(playing()).toEqual([c])
+    }
+    events.emit("shutdown")
+})
 it("alterna A e C mesmo quando B volta a falhar a cada tentativa espaçada",async()=>{
     const {actor,director,events,context}=fixture()
     await settle()
     const mixer=director.mixer!
     const clock=vi.spyOn(performance,"now")
     const [a,b,c]=sounds["wood-detail"].files
-    for(const [index,expected] of [a,c,a,c,a,c,a,b].entries()){
+    for(const [index,expected] of [a,c,a,c,a,c,a,c,a,b].entries()){
         clock.mockReturnValue(index*10000)
         mixer.stop()
-        if(expected===c)context.decodeAudioData.mockRejectedValueOnce(new Error("B corrompida"))
+        if(expected===c && index<7)context.decodeAudioData.mockRejectedValueOnce(new Error("B corrompida"))
         director.play("wood-detail",actor)
         await settle()
         expect([...mixer.voices].map(v=>v.file)).toEqual([expected])
-        if(expected===c)expect(mixer.cache.failures.has(b)).toBe(true)
+        if(expected===c && index<7)expect(mixer.cache.failures.has(b)).toBe(true)
+        if(index===7)expect(mixer.cache.ready(b)).toBeDefined()
     }
     expect(mixer.cache.failures.has(b)).toBe(false)
     events.emit("shutdown")
@@ -93,7 +125,7 @@ it("mantém A fora da rotação após falha de B e recusa de C e recupera B apó
     await play()
     expect([...mixer.voices].map(v=>v.file)).toEqual([a,c])
     clock.mockReturnValue(10100)
-    for(const expected of [a,b]){
+    for(const expected of [a,c,a,b]){
         mixer.stop()
         await play()
         expect([...mixer.voices].map(v=>v.file)).toEqual([expected])
