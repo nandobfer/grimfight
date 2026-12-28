@@ -5,7 +5,7 @@ import type { Cue } from "../../systems/Audio/AudioCatalog"
 import { profile } from "../../systems/Audio/CombatAudioProfiles"
 import { release } from "../../systems/Audio/CombatAudioResolver"
 import Phaser from "phaser"
-import { flightPosition, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
+import { flightPosition, orbWallSound, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
 import { Game } from "../../scenes/Game"
 import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
@@ -28,9 +28,9 @@ export interface ProjectileVisualOptions {
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball" | "darkBolt" | "iceCast"
     protected get specialLaunch(): "hellVolley" | "piercingShot" | undefined { return undefined }
-    protected contactCue?: "arrowHit" | "shatter"
+    protected contactCue?: "arrowHit" | "shatter" | "orbHit"
     protected launchSound():Cue|undefined { return undefined }
-    protected contactSound():Cue|undefined { return this.contactCue==="shatter"?"shatter":undefined }
+    protected contactSound():Cue|undefined { return this.contactCue==="arrowHit"?undefined:this.contactCue }
     protected restoringFlight = false
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
@@ -179,7 +179,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         const fromY = startY ?? this.owner.y
         const angle = Phaser.Math.Angle.Between(fromX, fromY, target.x, target.y)
 
-        return this.fireAtAngle(angle, fromX, fromY)
+        return this.fireAtAngle(angle, fromX, fromY,target)
     }
 
     /**
@@ -187,7 +187,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
      * A projectile that was already disposed never takes off again, and one launched
      * outside combat is discarded instead of flying into the next round.
      */
-    fireAtAngle(angle: number, startX?: number, startY?: number): this {
+    fireAtAngle(angle: number, startX?: number, startY?: number, victim?:Creature): this {
         if (this.lifecycle.disposed || !this.scene || !this.body) return this
 
         if (this.scene.state !== "fighting") {
@@ -207,9 +207,10 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
         if(this.individualShot && !this.restoringFlight){
             const weapon=this.audioWeapon
-            const cue=this.specialLaunch ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
+            const cue=this.specialLaunch ?? (this.contactCue==="orbHit"?"orbLaunch":undefined)
+                ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
-            this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
+            this.scene.audioDirector?.emit(cue,this,this.owner,false,victim??this.owner.target)
         }
 
         return this
@@ -242,7 +243,10 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
         const sound=this.contactSound()??(this.launchCue==="fireball"?"fireHit":undefined)
-        if(sound) this.scene?.audioDirector?.emit(sound,contact,this.owner)
+        if(sound){
+            const source = wall && sound === "orbHit" ? orbWallSound(wall, this.body) : contact
+            this.scene?.audioDirector?.emit(sound,source,this.owner)
+        }
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {
             this.destroy(true)

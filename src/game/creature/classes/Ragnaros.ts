@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import { Game } from "../../scenes/Game"
 import { RagnarosLavaFx } from "../../fx/RagnarosLavaFx"
 import { RagnarosLavaConeFx } from "../../fx/RagnarosLavaConeFx"
@@ -105,10 +106,12 @@ Cada erupção conta como uma conjuração contra o atacante, ativando Incendiar
             )
 
         new RagnarosLavaConeFx(this.scene, origin, angle, this.depth + 9)
+        this.scene.audioDirector?.emit("lavaRetaliation",origin,this,false,attacker)
 
         for (const target of targets) {
             const { value, crit } = this.calculateDamage(calculateRagnarosLavaRetaliationDamage(this.abilityPower))
-            target.takeDamage(value, this, "fire", crit, true, this.abilityName)
+            during(this,{victim:target,specific:"lavaHit",occurrence:origin},() =>
+                target.takeDamage(value, this, "fire", crit, true, this.abilityName))
         }
     }
 

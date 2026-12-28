@@ -1,7 +1,6 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
-import { dungeonPack } from "./DungeonAudioCatalog"
 import { isPoison } from "./PoisonAudioCatalog"
 import { navigationSounds } from "./NavigationSounds"
 
@@ -78,6 +77,7 @@ export class BufferCache {
 }
 
 export interface Voice {
+    loopId?: string
     position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
     fade?:()=>void
@@ -175,19 +175,20 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const smoothLoop=loop && (sounds[voice.key].pack===dungeonPack || isPoison(voice.key))
-        if(smoothLoop){
-            source.loopStart=.1
-            source.loopEnd=sounds[voice.key].duration-.1
+        const margin=loop && (sounds[voice.key].loopMargin ?? (isPoison(voice.key) ? .1 : undefined))
+        if(margin){
+            source.loopStart=margin
+            source.loopEnd=sounds[voice.key].duration-margin
         }
         panner.pan.value = pan
-        gain.gain.value = smoothLoop?0:volume
+        const fadeIn=margin && (voice.channel==="ambient" || isPoison(voice.key))
+        gain.gain.value = fadeIn?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
-        if(smoothLoop) voice.move(pan,volume)
-        if(smoothLoop) voice.fade=()=>{
+        if(fadeIn) voice.move(pan,volume)
+        if(margin) voice.fade=()=>{
             gain.gain.setTargetAtTime(0,this.ctx.currentTime,.022)
             source.stop(this.ctx.currentTime+.12)
         }

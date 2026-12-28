@@ -54,6 +54,7 @@ function loadTracker() {
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
+    "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
     "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...bestMetrics] as const
@@ -128,6 +129,7 @@ class GameAnalytics {
         let skillSamples=0, skillFps=0, recentSkill=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
         let poisonSamples=0,poisonFps=0,recentPoison=false
+        let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         let bestFps=0,bestSamples=0,bestActivity=false
@@ -143,6 +145,17 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("skill_fire_")){
+                if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
+                recentFire=true
+                const signature=key==="skill_fire_played" || key==="skill_fire_dropped"
+                const total=signature?"audio_skill_fire_eligible":name
+                const accepted=Math.min(count,65535-(audio[total]??0))
+                if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
+                if(signature)audio[total]=(audio[total]??0)+accepted
+                audio[name]=(audio[name]??0)+accepted
+                return
+            }
             if(key.startsWith("skill_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1) return
                 const execution=key==="skill_played" || key==="skill_dropped"
@@ -200,6 +213,13 @@ class GameAnalytics {
                     Object.assign(impacts,{audio_poison_eligible:0,audio_poison_played:0,audio_poison_grouped:0,audio_poison_dropped:0,
                         audio_poison_samples:poisonSamples,audio_poison_fps:!poisonSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"})
                 }
+                if(fireSamples || Object.keys(audio).some(k=>k.startsWith("audio_skill_fire_"))){
+                    const avg=fireFps/fireSamples
+                    Object.assign(impacts,{audio_skill_fire_samples:fireSamples,
+                        audio_skill_fire_fps:!fireSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+",
+                        audio_skill_fire_eligible:0,audio_skill_fire_played:0,audio_skill_fire_dropped:0,
+                        audio_skill_fire_channels:0,audio_skill_fire_residual:0})
+                }
                 if(bestMetrics.some(k=>audio[`audio_${k}`])){
                     const rate=bestFps/bestSamples
                     for(const k of bestMetrics) impacts[`audio_${k}`]=0
@@ -233,6 +253,8 @@ class GameAnalytics {
                 dungeonFps=dungeonSamples=0
                 poisonFps=poisonSamples=0
                 recentPoison=false
+                fireFps=fireSamples=0
+                recentFire=false
                 recentWarning=false
                 recentContact=false
             }
@@ -247,6 +269,11 @@ class GameAnalytics {
                 poisonSamples++
                 poisonFps+=value
                 recentPoison=false
+            }
+            if(recentFire){
+                fireSamples++
+                fireFps+=value
+                recentFire=false
             }
             if(recentSkill){ skillFps+=value; skillSamples++; recentSkill=false }
             if(bestActivity){ bestSamples++; bestFps+=value; bestActivity=false }

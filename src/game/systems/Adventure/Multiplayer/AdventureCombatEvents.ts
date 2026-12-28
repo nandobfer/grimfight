@@ -2,6 +2,7 @@ import { AdventurePoisonAudio,type Attribution } from "./AdventurePoisonAudio"
 import { replicaAudioWindowMs } from "../../Audio/AudioDirector"
 import { isPoison,poisonSounds } from "../../Audio/PoisonAudioCatalog"
 import { validLine, type Line } from "./AdventureLines"
+import { fireSounds, type FireCue } from "../../Audio/FireAudioCatalog"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
@@ -363,6 +364,12 @@ export class AdventureCombatEvents {
                 return
             }
             const {event,point}=e
+            if(event && Object.prototype.hasOwnProperty.call(fireSounds,event)){
+                const sound=fireSounds[event as FireCue]
+                if(!u || sound.mode==="persistent" || event==="flameSlashDraw" ||
+                   (event!=="empowerHit" && u.name!==sound.owner) ||
+                   (event!=="orbIgnite" && event!=="empowerCast" && event!=="orbHit" && e.victim===undefined))return
+            }
             if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial || sounds[event].channel !== "combat" || sounds[event].pack===dungeonPack ||
                 !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||
                 !Number.isSafeInteger(e.world) || e.world! <= this.resync ||

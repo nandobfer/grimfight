@@ -1,3 +1,5 @@
+import { beginFire } from "../../systems/Audio/FireAbilityAudio"
+import { during } from "../../systems/Audio/CombatAudio"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import {tile} from '../../systems/Adventure/Dungeon/DungeonGenerator'
 import { Game } from "../../scenes/Game"
@@ -82,7 +84,10 @@ export class Fandral extends Character {
             return this.executeFlameSlash(target, multiplier)
         }
 
-        if(this.control?.motion&&this.control.destination)this.control.motion.start(target,this.control.destination)
+        if(this.control?.motion&&this.control.destination){
+            this.control.motion.start(target,this.control.destination)
+            this.scene.audioDirector?.emit("flameSlashLeap",this,this,false,target)
+        }
         else this.jumpToFlameSlashTarget(target, multiplier)
         return true
     }
@@ -106,7 +111,7 @@ export class Fandral extends Character {
             const horizontal=this.facing==='up'||this.facing==='down'
             const w=tile*(horizontal?3:1)/2,h=tile*(horizontal?1:3)/2
             const bounds=expandFandralFlameSlashBounds({minX:target.x-w,maxX:target.x+w,minY:target.y-h,maxY:target.y+h})
-            this.resumeSlash({bounds,facing:this.facing,multiplier,progress:0,impacted:false},cells)
+            this.resumeSlash({bounds,facing:this.facing,multiplier,progress:0,impacted:false},cells,false)
             return true
         }
 
@@ -136,6 +141,7 @@ export class Fandral extends Character {
     private jumpToFlameSlashTarget(target: Creature, multiplier: number) {
         const position = target.randomPointAround()
         const duration = this.getFlameSlashJumpDuration(position)
+        this.scene.audioDirector?.emit("flameSlashLeap",this,this,false,target)
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
 
@@ -205,7 +211,8 @@ export class Fandral extends Character {
         const targets = this.getTargetsInFlameSlashBounds(bounds)
         for (const target of targets) {
             const directDamage = this.calculateDamage(calculateFandralFlameSlashDirectDamage(this.abilityPower, multiplier))
-            target.takeDamage(directDamage.value, this, "fire", directDamage.crit, true, this.abilityName)
+            during(this,{victim:target,specific:"flameSlashHit",occurrence:targets},() =>
+                target.takeDamage(directDamage.value, this, "fire", directDamage.crit, true, this.abilityName))
 
             new Dot({
                 abilityName: FANDRAL_FLAME_SLASH_BURN_SOURCE,
@@ -248,13 +255,13 @@ export class Fandral extends Character {
     }
 
     slash?:{bounds:FandralFlameSlashBounds;facing:Direction;multiplier:number;progress:number;impacted:boolean}
-    resumeSlash(s:NonNullable<Fandral['slash']>,cells=getFandralFlameSlashCells({col:1,row:1},s.facing,3,3)){
+    resumeSlash(s:NonNullable<Fandral['slash']>,cells=getFandralFlameSlashCells({col:1,row:1},s.facing,3,3),restored=true){
         this.slash=s
         this.casting=true
         const hit=expandFandralFlameSlashBoundsForVisualSweep(s.bounds,s.facing,tile,tile)
-        this.drawFlameSlash(cells,s.bounds,s.facing,()=>this.hitFlameSlashBounds(hit,s.multiplier))
+        this.drawFlameSlash(cells,s.bounds,s.facing,()=>this.hitFlameSlashBounds(hit,s.multiplier),restored)
     }
-    private drawFlameSlash(cells: FandralGridCell[], bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void) {
+    private drawFlameSlash(cells: FandralGridCell[], bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void, restored=false) {
         if (cells.length === 0) {
             onImpact()
             this.casting = false
@@ -266,10 +273,12 @@ export class Fandral extends Character {
         let cleaned = false
         const start=this.slash?.progress??0
         let impacted = this.slash?.impacted??false
+        const stopDraw = !restored && !impacted ? beginFire(this,"flameSlashDraw",this.target,FANDRAL_FLAME_SLASH_DURATION_MS) : undefined
         let applyingImpact = false
         let tween: Phaser.Tweens.Tween | undefined
 
         const applyImpact = () => {
+            stopDraw?.(true)
             impacted = true
             if(this.slash)this.slash.impacted=true
             applyingImpact = true
@@ -281,6 +290,7 @@ export class Fandral extends Character {
         }
 
         const cleanup = (destroySprite = true) => {
+            stopDraw?.()
             if (cleaned) return
             cleaned = true
 

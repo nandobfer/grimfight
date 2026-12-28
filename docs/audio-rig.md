@@ -12,6 +12,8 @@ Com as fontes abaixo e o ambiente offline, rode `pnpm audio:generate veneno-alqu
 
 ## Reprodução offline
 
+Para [Fogo e lava](evidence/gri-245/README.md), configure `SFX_SOURCE` e `SFX_VSCO` como abaixo. Rode `pnpm audio:generate fogo-lava-01` duas vezes e compare as pastas temporárias. Aponte `SFX_FIRE` para a pasta verificada e rode `pnpm audio:import fogo-lava-01`. O importador confere os hashes de áudio, as medições e os insumos antes de copiar os MP3. Os pontos de emenda usam a margem `loopMargin` do catálogo em cada ponta.
+
 Para [Gelo e eletricidade · S05](evidence/gri-244/README.md), `pnpm audio:generate gelo-eletricidade-05` recompõe as variantes do catálogo em um diretório temporário. `pnpm audio:import gelo-eletricidade-05` grava os manifestos e copia os MP3 verificados. A [receita e os créditos](../assets-src/audio/packages/gelo-eletricidade-05/guia.txt) usam as fontes CC0 da V1. O campo `seam` mede a maior diferença absoluta entre primeira e última amostras decodificadas por canal. `lead` e `tail` contam amostras nas extremidades abaixo do limiar de atividade.
 
 Para o [Bestiário 04](evidence/gri-243/README.md), `pnpm audio:generate bestiario-04` recria as matrizes e confere os hashes. `pnpm audio:import bestiario-04` produz, mede e copia os MP3 e manifestos da edição local. Use as variáveis abaixo e o `uv` em cache. No debug, procure `bestiario-04`, a espécie (`skeleton_archer`), a habilidade (`Piercing Shot`) ou o material (`fluido`).
