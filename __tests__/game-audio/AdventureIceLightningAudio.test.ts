@@ -11,7 +11,9 @@ it("aceita o salto do quadro perdido só enquanto recente, visível e posterior 
     try {
         const event={action:"action",event:"sparkJump",index:0,victim:1,seq:1,world:42,point:{x:50,y:20},step:1,occurrence:8}
         replica.revealAudio(41,new Set(actors))
+        now.mockReturnValue(1100)
         replica.revealAudio(43,new Set(actors))
+        now.mockReturnValue(1110)
         replica.receive(event)
         replica.receive(event)
         expect(a.play).toHaveBeenCalledOnce()
@@ -21,12 +23,29 @@ it("aceita o salto do quadro perdido só enquanto recente, visível e posterior 
         replica.revealAudio(43,new Set(actors))
         a.canHear.mockReturnValueOnce(false)
         replica.receive({...event,seq:3,step:3})
-        now.mockReturnValue(1201)
+        now.mockReturnValue(1301)
         replica.revealAudio(44,new Set(actors))
         replica.receive({...event,seq:4,step:4})
         replica.resetAudio(44)
         replica.revealAudio(45,new Set(actors))
         replica.receive({...event,seq:5,world:44,step:5})
+        expect(a.play).toHaveBeenCalledOnce()
+    } finally {now.mockRestore()}
+})
+
+it("o sucessor atrasado não renova a confirmação do quadro perdido",()=>{
+    const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
+    const replica=new AdventureCombatEvents(a.scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())
+    const now=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try {
+        replica.revealAudio(41,new Set(actors))
+        now.mockReturnValue(1400)
+        replica.revealAudio(43,new Set(actors))
+        now.mockReturnValue(1410)
+        const event={action:"action",event:"sparkJump",index:0,victim:1,seq:1,world:42,point:{x:50,y:20},step:1,occurrence:8}
+        replica.receive(event)
+        expect(a.play).not.toHaveBeenCalled()
+        replica.receive({...event,world:43,seq:2,step:2})
         expect(a.play).toHaveBeenCalledOnce()
     } finally {now.mockRestore()}
 })

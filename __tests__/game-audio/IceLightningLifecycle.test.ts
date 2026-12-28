@@ -12,6 +12,8 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { ChainLightning } from "../../src/game/systems/ChainLightning/ChainLightning"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { EventBus } from "../../src/game/tools/EventBus"
+import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 
 const settle=()=>new Promise<void>(resolve=>setImmediate(resolve))
 afterEach(()=>{
@@ -96,6 +98,32 @@ it.each([1,2,3])("onda a 5× com decodificações pendentes: %i",async count=>{
     release()
     await settle()
     expect(start.mock.calls.filter(([v])=>v.key==="novaWave")).toHaveLength(count===3?0:2)
+})
+
+it("a réplica destaca uma única vez o escudo do convidado ao lado do companheiro",async()=>{
+    const a=iceArena(),host=a.hero("jacrost"),other=a.hero("reno"),local=a.hero("ymir")
+    host.x=30
+    other.x=180
+    local.x=200
+    Object.defineProperty(a.scene,"isAdventureReplica",{value:true})
+    const {start,mixer}=listen(a,local)
+    const actors=[host,other,local]
+    const replica=new AdventureCombatEvents(a.scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())
+    replica.revealAudio(42,new Set(actors))
+    const shield=(victim:number)=>({
+        action:"action",event:"frostShield",index:0,world:42,seq:victim,victim,
+        point:{x:actors[victim].x,y:actors[victim].y},
+    })
+    replica.receive(shield(1))
+    replica.receive(shield(2))
+    replica.receive(shield(2))
+    await settle()
+    const localStarts=start.mock.calls.filter(([voice])=>voice.key==="frostShield" && voice.priority===1)
+    expect(localStarts).toHaveLength(1)
+    const [voice,,pan]=localStarts[0]
+    expect(pan).toBe(local.x/400)
+    expect(mixer.voices.has(voice)).toBe(true)
+    replica.dispose()
 })
 
 it("Jacrost remoto protege o grupo e o mixer destaca a posição do jogador local",async()=>{

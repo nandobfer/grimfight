@@ -120,7 +120,6 @@ export class AdventureCombatEvents {
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
-    private expiredFrame = 0
     private observed?: ReadonlySet<Creature>
     private resync = 0
     private get emitter() {
@@ -217,18 +216,19 @@ export class AdventureCombatEvents {
         const now=performance.now()
         for(const [frame,expires] of this.recentFrames){
             if(expires>now) break
-            this.expiredFrame=frame
             this.recentFrames.delete(frame)
         }
         this.recentFrames.set(seq,now+200)
     }
     private recentSkillFrame(seq:number) {
-        if(seq<=this.expiredFrame) return false
-        // A reliable action can outlive its lossy snapshot. Use the first
-        // successor, charging the missing intervals against the same deadline.
+        // Infer a lost snapshot only between two still-recent observations.
+        // A delayed successor alone cannot reopen the audio window.
         const now=performance.now()
+        let previousExpires=0
         for(const [frame,expires] of this.recentFrames){
-            if(frame>=seq) return now+(frame-seq)*1000/stateFrequency < expires
+            if(frame===seq) return now<expires
+            if(frame>seq) return now<previousExpires && now+(frame-seq)*1000/stateFrequency < expires
+            previousExpires=expires
         }
         return false
     }
