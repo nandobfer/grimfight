@@ -1,0 +1,1956 @@
+{
+  "samples": {
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a",
+      "author": "Versilian Studios",
+      "license": "CC0-1.0"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    "gongscrape_pp": {
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e",
+      "author": "Versilian Studios",
+      "license": "CC0-1.0"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    "beltHandle2": {
+      "file": "OGG/beltHandle2.ogg",
+      "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    "chop": {
+      "file": "OGG/chop.ogg",
+      "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    "creak2": {
+      "file": "OGG/creak2.ogg",
+      "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    "bookClose": {
+      "file": "OGG/bookClose.ogg",
+      "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  },
+  "mp3": {
+    "ice-bed-a": {
+      "seed": 104321421596584,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.46,
+      "onset": 0.0056,
+      "tail": 0.00288,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.005874
+    },
+    "ice-bed-b": {
+      "seed": 62113112428336,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.51,
+      "onset": 0.0029,
+      "tail": 0.00172,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.00827
+    },
+    "ice-bed-c": {
+      "seed": 35373347853064,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.48,
+      "onset": 0.00279,
+      "tail": 0.00274,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.002919
+    },
+    "ice-near-a": {
+      "seed": 63615373179176,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.27,
+      "onset": 0.0027,
+      "tail": 0.00204,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.024883
+    },
+    "ice-near-b": {
+      "seed": 217760862116802,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.57,
+      "onset": 0.00095,
+      "tail": 0.00293,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.01073
+    },
+    "ice-near-c": {
+      "seed": 145166001746308,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.22,
+      "onset": 0.0034,
+      "tail": 0.00265,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.026406
+    },
+    "ice-fight-a": {
+      "seed": 88487209606945,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.42,
+      "onset": 0.00345,
+      "tail": 0.00286,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.006994
+    },
+    "ice-fight-b": {
+      "seed": 77778127821008,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.48,
+      "onset": 0.0034,
+      "tail": 0.0056,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.001191
+    },
+    "ice-fight-c": {
+      "seed": 185485401673690,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.46,
+      "onset": 0.00395,
+      "tail": 0.00562,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.007128
+    },
+    "ice-detail-a": {
+      "seed": 260674421396904,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.78,
+      "onset": 2e-05,
+      "tail": 0.02367
+    },
+    "ice-detail-b": {
+      "seed": 225837512655838,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.1,
+      "onset": 0.0,
+      "tail": 0.02789
+    },
+    "ice-detail-c": {
+      "seed": 2636440525503,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.05,
+      "onset": 2e-05,
+      "tail": 0.02213
+    },
+    "ice-far-a": {
+      "seed": 15289462782712,
+      "duration": 1.7,
+      "bytes": 35570,
+      "dBTP": -5.24,
+      "onset": 0.0,
+      "tail": 0.27188
+    },
+    "ice-far-b": {
+      "seed": 256500387596243,
+      "duration": 1.7,
+      "bytes": 35570,
+      "dBTP": -5.65,
+      "onset": 2e-05,
+      "tail": 0.18163
+    },
+    "ice-far-c": {
+      "seed": 266257763324385,
+      "duration": 1.7,
+      "bytes": 35570,
+      "dBTP": -5.14,
+      "onset": 0.0,
+      "tail": 0.18655
+    },
+    "ice-presence-a": {
+      "seed": 31435319784882,
+      "duration": 0.83,
+      "bytes": 17807,
+      "dBTP": -5.52,
+      "onset": 0.00422,
+      "tail": 0.0129
+    },
+    "ice-presence-b": {
+      "seed": 253321974918061,
+      "duration": 0.83,
+      "bytes": 17807,
+      "dBTP": -5.59,
+      "onset": 0.00406,
+      "tail": 0.01349
+    },
+    "ice-presence-c": {
+      "seed": 224542692549621,
+      "duration": 0.83,
+      "bytes": 17807,
+      "dBTP": -5.46,
+      "onset": 0.00406,
+      "tail": 0.01066
+    },
+    "ice-step-a": {
+      "seed": 21346672554152,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.72,
+      "onset": 0.00011,
+      "tail": 0.01068
+    },
+    "ice-step-b": {
+      "seed": 167339901800149,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.06,
+      "onset": 0.0,
+      "tail": 0.01023
+    },
+    "ice-step-c": {
+      "seed": 37446896230980,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.83,
+      "onset": 0.00018,
+      "tail": 0.00819
+    },
+    "ice-rage-a": {
+      "seed": 149461887531030,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.43,
+      "onset": 0.0,
+      "tail": 0.01372
+    },
+    "ice-rage-b": {
+      "seed": 58813940904774,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.51,
+      "onset": 0.00014,
+      "tail": 0.01689
+    },
+    "ice-rage-c": {
+      "seed": 251684468408811,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.38,
+      "onset": 0.0,
+      "tail": 0.01025
+    },
+    "wood-bed-a": {
+      "seed": 214638034607317,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.54,
+      "onset": 0.00279,
+      "tail": 0.00388,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.002258
+    },
+    "wood-bed-b": {
+      "seed": 184520025122618,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.47,
+      "onset": 0.00293,
+      "tail": 0.0032,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.007478
+    },
+    "wood-bed-c": {
+      "seed": 150420376953052,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.65,
+      "onset": 0.00395,
+      "tail": 0.00385,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.015568
+    },
+    "wood-near-a": {
+      "seed": 122704250043261,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.16,
+      "onset": 0.0024,
+      "tail": 0.00159,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.019879
+    },
+    "wood-near-b": {
+      "seed": 82228034392525,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.77,
+      "onset": 0.00358,
+      "tail": 0.00277,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.082739
+    },
+    "wood-near-c": {
+      "seed": 111363963273562,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.19,
+      "onset": 0.00361,
+      "tail": 0.00345,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.077861
+    },
+    "wood-fight-a": {
+      "seed": 199846797327121,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.49,
+      "onset": 0.00467,
+      "tail": 0.00234,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.001733
+    },
+    "wood-fight-b": {
+      "seed": 72764891708123,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.48,
+      "onset": 0.00347,
+      "tail": 0.00331,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.004296
+    },
+    "wood-fight-c": {
+      "seed": 9535445918596,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.48,
+      "onset": 0.00256,
+      "tail": 0.00404,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.001786
+    },
+    "wood-detail-a": {
+      "seed": 106412474783784,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.46,
+      "onset": 0.0,
+      "tail": 0.05075
+    },
+    "wood-detail-b": {
+      "seed": 200741992040292,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.54,
+      "onset": 0.0,
+      "tail": 0.04508
+    },
+    "wood-detail-c": {
+      "seed": 83464240448703,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.59,
+      "onset": 0.0,
+      "tail": 0.049
+    },
+    "wood-far-a": {
+      "seed": 49907853536431,
+      "duration": 1.7,
+      "bytes": 35570,
+      "dBTP": -5.45,
+      "onset": 0.00134,
+      "tail": 0.03658
+    },
+    "wood-far-b": {
+      "seed": 110351102853539,
+      "duration": 1.7,
+      "bytes": 35570,
+      "dBTP": -5.41,
+      "onset": 0.0,
+      "tail": 0.04048
+    },
+    "wood-far-c": {
+      "seed": 202371840579065,
+      "duration": 1.7,
+      "bytes": 35570,
+      "dBTP": -5.26,
+      "onset": 0.0,
+      "tail": 0.03349
+    },
+    "wood-presence-a": {
+      "seed": 196868132746657,
+      "duration": 0.83,
+      "bytes": 17807,
+      "dBTP": -5.58,
+      "onset": 0.00016,
+      "tail": 0.02383
+    },
+    "wood-presence-b": {
+      "seed": 147506581650319,
+      "duration": 0.83,
+      "bytes": 17807,
+      "dBTP": -5.48,
+      "onset": 0.00029,
+      "tail": 0.0207
+    },
+    "wood-presence-c": {
+      "seed": 102595955100888,
+      "duration": 0.83,
+      "bytes": 17807,
+      "dBTP": -5.56,
+      "onset": 2e-05,
+      "tail": 0.02447
+    },
+    "wood-step-a": {
+      "seed": 17158733585133,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.77,
+      "onset": 0.00059,
+      "tail": 0.00923
+    },
+    "wood-step-b": {
+      "seed": 110715042576648,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.32,
+      "onset": 0.0,
+      "tail": 0.00907
+    },
+    "wood-step-c": {
+      "seed": 265356640467589,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -4.99,
+      "onset": 0.00104,
+      "tail": 0.0105
+    },
+    "wood-rage-a": {
+      "seed": 73324744346763,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.47,
+      "onset": 0.00406,
+      "tail": 0.01608
+    },
+    "wood-rage-b": {
+      "seed": 223400054824774,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.47,
+      "onset": 0.0041,
+      "tail": 0.01524
+    },
+    "wood-rage-c": {
+      "seed": 244082790285829,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.38,
+      "onset": 0.00406,
+      "tail": 0.01297
+    },
+    "glacial-hammer-warning-a": {
+      "seed": 135688117174302,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.15,
+      "onset": 0.0,
+      "tail": 0.00789
+    },
+    "glacial-hammer-warning-b": {
+      "seed": 240129738219402,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.51,
+      "onset": 0.0,
+      "tail": 0.00991
+    },
+    "glacial-hammer-warning-c": {
+      "seed": 144317609533697,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.47,
+      "onset": 0.0,
+      "tail": 0.00868
+    },
+    "glacial-hammer-build-a": {
+      "seed": 205807331574232,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.6,
+      "onset": 9e-05,
+      "tail": 0.00018
+    },
+    "glacial-hammer-build-b": {
+      "seed": 210794512009233,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.67,
+      "onset": 0.0,
+      "tail": 0.00372
+    },
+    "glacial-hammer-build-c": {
+      "seed": 120841291630085,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -4.84,
+      "onset": 9e-05,
+      "tail": 0.00041
+    },
+    "glacial-hammer-burst-a": {
+      "seed": 65799579713993,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.9,
+      "onset": 0.0,
+      "tail": 0.01315
+    },
+    "glacial-hammer-burst-b": {
+      "seed": 111514516905886,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.66,
+      "onset": 0.00016,
+      "tail": 0.01113
+    },
+    "glacial-hammer-burst-c": {
+      "seed": 276689764811946,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.79,
+      "onset": 0.0,
+      "tail": 0.012
+    },
+    "glacial-hammer-tail-a": {
+      "seed": 68552271880494,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.41,
+      "onset": 5e-05,
+      "tail": 0.01642
+    },
+    "glacial-hammer-tail-b": {
+      "seed": 126705404403563,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.6,
+      "onset": 0.0,
+      "tail": 0.02297
+    },
+    "glacial-hammer-tail-c": {
+      "seed": 61832028528984,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -6.07,
+      "onset": 5e-05,
+      "tail": 0.03136
+    },
+    "ice-galleries-warning-a": {
+      "seed": 141753516212484,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.69,
+      "onset": 0.00152,
+      "tail": 0.00644
+    },
+    "ice-galleries-warning-b": {
+      "seed": 55702820014383,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.52,
+      "onset": 0.00075,
+      "tail": 0.00562
+    },
+    "ice-galleries-warning-c": {
+      "seed": 35215505361697,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.33,
+      "onset": 0.00102,
+      "tail": 0.00458
+    },
+    "ice-galleries-build-a": {
+      "seed": 77599766959789,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.7,
+      "onset": 0.00404,
+      "tail": 0.00102
+    },
+    "ice-galleries-build-b": {
+      "seed": 237525291321460,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.96,
+      "onset": 0.00406,
+      "tail": 0.00177
+    },
+    "ice-galleries-build-c": {
+      "seed": 259974086076864,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -4.87,
+      "onset": 0.00404,
+      "tail": 0.00193
+    },
+    "ice-galleries-burst-a": {
+      "seed": 253426271128809,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.49,
+      "onset": 0.00059,
+      "tail": 0.00946
+    },
+    "ice-galleries-burst-b": {
+      "seed": 241522642655819,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.75,
+      "onset": 0.00018,
+      "tail": 0.00837
+    },
+    "ice-galleries-burst-c": {
+      "seed": 279525646536574,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.64,
+      "onset": 0.0,
+      "tail": 0.00798
+    },
+    "ice-galleries-tail-a": {
+      "seed": 178314936070623,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.54,
+      "onset": 5e-05,
+      "tail": 0.01689
+    },
+    "ice-galleries-tail-b": {
+      "seed": 187153676989069,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.43,
+      "onset": 0.00163,
+      "tail": 0.01887
+    },
+    "ice-galleries-tail-c": {
+      "seed": 181424068116811,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.63,
+      "onset": 0.00032,
+      "tail": 0.02005
+    },
+    "crystal-prison-warning-a": {
+      "seed": 129033274120993,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.57,
+      "onset": 2e-05,
+      "tail": 0.00601
+    },
+    "crystal-prison-warning-b": {
+      "seed": 232771729332793,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.28,
+      "onset": 0.0,
+      "tail": 0.00739
+    },
+    "crystal-prison-warning-c": {
+      "seed": 124058671424856,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.66,
+      "onset": 5e-05,
+      "tail": 0.01005
+    },
+    "crystal-prison-build-a": {
+      "seed": 99239544752893,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.48,
+      "onset": 2e-05,
+      "tail": 0.00265
+    },
+    "crystal-prison-build-b": {
+      "seed": 259130364641882,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -6.09,
+      "onset": 0.0,
+      "tail": 0.00209
+    },
+    "crystal-prison-build-c": {
+      "seed": 97413190073762,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.97,
+      "onset": 2e-05,
+      "tail": 0.00082
+    },
+    "crystal-prison-burst-a": {
+      "seed": 6855180427977,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.59,
+      "onset": 0.0,
+      "tail": 0.0163
+    },
+    "crystal-prison-burst-b": {
+      "seed": 280261275103250,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.62,
+      "onset": 0.0,
+      "tail": 0.01193
+    },
+    "crystal-prison-burst-c": {
+      "seed": 46679433558423,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.64,
+      "onset": 2e-05,
+      "tail": 0.01045
+    },
+    "crystal-prison-tail-a": {
+      "seed": 248362164706932,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.39,
+      "onset": 0.0,
+      "tail": 0.01209
+    },
+    "crystal-prison-tail-b": {
+      "seed": 256247613439320,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -4.96,
+      "onset": 0.0,
+      "tail": 0.01803
+    },
+    "crystal-prison-tail-c": {
+      "seed": 220965110360156,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.3,
+      "onset": 0.0,
+      "tail": 0.02166
+    },
+    "winter-sentence-warning-a": {
+      "seed": 250728614494486,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.47,
+      "onset": 0.0,
+      "tail": 0.00435
+    },
+    "winter-sentence-warning-b": {
+      "seed": 158304066962434,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.43,
+      "onset": 0.00293,
+      "tail": 0.00535
+    },
+    "winter-sentence-warning-c": {
+      "seed": 36942093646894,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.28,
+      "onset": 0.0,
+      "tail": 0.00413
+    },
+    "winter-sentence-build-a": {
+      "seed": 153626196024729,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.19,
+      "onset": 0.0041,
+      "tail": 0.00376
+    },
+    "winter-sentence-build-b": {
+      "seed": 105983477968321,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.39,
+      "onset": 0.0041,
+      "tail": 0.00143
+    },
+    "winter-sentence-build-c": {
+      "seed": 139761365494566,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.77,
+      "onset": 0.00408,
+      "tail": 0.0022
+    },
+    "winter-sentence-burst-a": {
+      "seed": 33316164649096,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.21,
+      "onset": 0.00011,
+      "tail": 0.00664
+    },
+    "winter-sentence-burst-b": {
+      "seed": 56281290321833,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.45,
+      "onset": 0.0,
+      "tail": 0.00646
+    },
+    "winter-sentence-burst-c": {
+      "seed": 273027106717531,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.18,
+      "onset": 0.0,
+      "tail": 0.00655
+    },
+    "winter-sentence-tail-a": {
+      "seed": 124159056077177,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.62,
+      "onset": 0.00059,
+      "tail": 0.01519
+    },
+    "winter-sentence-tail-b": {
+      "seed": 175113355063530,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.38,
+      "onset": 0.00141,
+      "tail": 0.01855
+    },
+    "winter-sentence-tail-c": {
+      "seed": 32460312879329,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.47,
+      "onset": 0.00039,
+      "tail": 0.01429
+    },
+    "crush-warning-a": {
+      "seed": 19009921290484,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.38,
+      "onset": 0.0,
+      "tail": 0.0105
+    },
+    "crush-warning-b": {
+      "seed": 169483010225006,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.39,
+      "onset": 0.00016,
+      "tail": 0.01054
+    },
+    "crush-warning-c": {
+      "seed": 119931939923311,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.47,
+      "onset": 0.0,
+      "tail": 0.00993
+    },
+    "crush-build-a": {
+      "seed": 164236180781534,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.33,
+      "onset": 0.00406,
+      "tail": 0.0037
+    },
+    "crush-build-b": {
+      "seed": 100329828441709,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.44,
+      "onset": 0.00392,
+      "tail": 0.00601
+    },
+    "crush-build-c": {
+      "seed": 167996367318863,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.58,
+      "onset": 0.00404,
+      "tail": 0.00442
+    },
+    "crush-burst-a": {
+      "seed": 847903790069,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.46,
+      "onset": 0.0,
+      "tail": 0.01746
+    },
+    "crush-burst-b": {
+      "seed": 266935040522656,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.46,
+      "onset": 5e-05,
+      "tail": 0.01637
+    },
+    "crush-burst-c": {
+      "seed": 84335183717961,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.43,
+      "onset": 0.00029,
+      "tail": 0.01726
+    },
+    "crush-tail-a": {
+      "seed": 232342960048814,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.19,
+      "onset": 0.00014,
+      "tail": 0.03259
+    },
+    "crush-tail-b": {
+      "seed": 128547890653771,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.15,
+      "onset": 0.0,
+      "tail": 0.01921
+    },
+    "crush-tail-c": {
+      "seed": 132287370851525,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.46,
+      "onset": 0.0,
+      "tail": 0.03104
+    },
+    "creeping-roots-warning-a": {
+      "seed": 110068894045051,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.58,
+      "onset": 0.0,
+      "tail": 0.00658
+    },
+    "creeping-roots-warning-b": {
+      "seed": 107951445414913,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.46,
+      "onset": 0.00016,
+      "tail": 0.00687
+    },
+    "creeping-roots-warning-c": {
+      "seed": 229700183372182,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.35,
+      "onset": 0.0,
+      "tail": 0.00914
+    },
+    "creeping-roots-build-a": {
+      "seed": 110614817036843,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.45,
+      "onset": 7e-05,
+      "tail": 0.00404
+    },
+    "creeping-roots-build-b": {
+      "seed": 111869217295808,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.44,
+      "onset": 9e-05,
+      "tail": 0.0042
+    },
+    "creeping-roots-build-c": {
+      "seed": 71887121678771,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.65,
+      "onset": 0.00077,
+      "tail": 0.00422
+    },
+    "creeping-roots-burst-a": {
+      "seed": 113022091628342,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.41,
+      "onset": 0.00016,
+      "tail": 0.01027
+    },
+    "creeping-roots-burst-b": {
+      "seed": 41925221497135,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.48,
+      "onset": 0.00016,
+      "tail": 0.0117
+    },
+    "creeping-roots-burst-c": {
+      "seed": 279891094082925,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.56,
+      "onset": 0.00023,
+      "tail": 0.01057
+    },
+    "creeping-roots-tail-a": {
+      "seed": 60435701581502,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.58,
+      "onset": 0.0,
+      "tail": 0.02136
+    },
+    "creeping-roots-tail-b": {
+      "seed": 183539601730752,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.2,
+      "onset": 0.0007,
+      "tail": 0.02841
+    },
+    "creeping-roots-tail-c": {
+      "seed": 39922736338017,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.4,
+      "onset": 0.00057,
+      "tail": 0.02277
+    },
+    "entangle-warning-a": {
+      "seed": 141283579424984,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.55,
+      "onset": 2e-05,
+      "tail": 0.00637
+    },
+    "entangle-warning-b": {
+      "seed": 248355117789713,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.52,
+      "onset": 0.00011,
+      "tail": 0.00764
+    },
+    "entangle-warning-c": {
+      "seed": 129565863834527,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.44,
+      "onset": 0.00011,
+      "tail": 0.0049
+    },
+    "entangle-build-a": {
+      "seed": 235890947085648,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.48,
+      "onset": 0.00204,
+      "tail": 0.00311
+    },
+    "entangle-build-b": {
+      "seed": 23328123025848,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.62,
+      "onset": 0.00136,
+      "tail": 0.00376
+    },
+    "entangle-build-c": {
+      "seed": 80452405108492,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.62,
+      "onset": 0.00193,
+      "tail": 0.00429
+    },
+    "entangle-burst-a": {
+      "seed": 869710581753,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.51,
+      "onset": 0.0,
+      "tail": 0.01306
+    },
+    "entangle-burst-b": {
+      "seed": 224526989699131,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.41,
+      "onset": 0.00052,
+      "tail": 0.01218
+    },
+    "entangle-burst-c": {
+      "seed": 117034648476999,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.48,
+      "onset": 0.0,
+      "tail": 0.00943
+    },
+    "entangle-tail-a": {
+      "seed": 117341191118279,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.29,
+      "onset": 0.0007,
+      "tail": 0.02029
+    },
+    "entangle-tail-b": {
+      "seed": 131794978109810,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.44,
+      "onset": 0.00136,
+      "tail": 0.02014
+    },
+    "entangle-tail-c": {
+      "seed": 43238206325955,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.26,
+      "onset": 0.00138,
+      "tail": 0.02159
+    },
+    "forest-wrath-warning-a": {
+      "seed": 79546269230566,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.49,
+      "onset": 0.00113,
+      "tail": 0.00776
+    },
+    "forest-wrath-warning-b": {
+      "seed": 139128401658530,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.48,
+      "onset": 0.00404,
+      "tail": 0.00594
+    },
+    "forest-wrath-warning-c": {
+      "seed": 232975187474217,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.48,
+      "onset": 0.00401,
+      "tail": 0.00701
+    },
+    "forest-wrath-build-a": {
+      "seed": 76054426125740,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.46,
+      "onset": 0.00417,
+      "tail": 0.00363
+    },
+    "forest-wrath-build-b": {
+      "seed": 85970057652080,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.47,
+      "onset": 0.00426,
+      "tail": 0.00286
+    },
+    "forest-wrath-build-c": {
+      "seed": 184958157348816,
+      "duration": 0.86,
+      "bytes": 18329,
+      "dBTP": -5.05,
+      "onset": 0.00415,
+      "tail": 0.00465
+    },
+    "forest-wrath-burst-a": {
+      "seed": 263216644099610,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.59,
+      "onset": 0.0,
+      "tail": 0.01002
+    },
+    "forest-wrath-burst-b": {
+      "seed": 217063625478942,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.43,
+      "onset": 0.0,
+      "tail": 0.00971
+    },
+    "forest-wrath-burst-c": {
+      "seed": 227277885479115,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.53,
+      "onset": 0.0,
+      "tail": 0.01313
+    },
+    "forest-wrath-tail-a": {
+      "seed": 253013211805278,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.27,
+      "onset": 0.00404,
+      "tail": 0.02256
+    },
+    "forest-wrath-tail-b": {
+      "seed": 85393732672155,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.51,
+      "onset": 0.00413,
+      "tail": 0.01902
+    },
+    "forest-wrath-tail-c": {
+      "seed": 85372287737639,
+      "duration": 0.91,
+      "bytes": 19374,
+      "dBTP": -5.47,
+      "onset": 0.00454,
+      "tail": 0.01769
+    },
+    "step-ice_elemental-a": {
+      "seed": 115750768614613,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.46,
+      "onset": 0.0,
+      "tail": 0.01025
+    },
+    "step-ice_elemental-b": {
+      "seed": 183602041614052,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.58,
+      "onset": 0.0012,
+      "tail": 0.00569
+    },
+    "step-ice_elemental-c": {
+      "seed": 89154531898363,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.43,
+      "onset": 0.00032,
+      "tail": 0.00859
+    },
+    "bite-ice_elemental-a": {
+      "seed": 168635057477459,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.27,
+      "onset": 0.00041,
+      "tail": 0.00565
+    },
+    "bite-ice_elemental-b": {
+      "seed": 242596134703905,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -6.28,
+      "onset": 0.00066,
+      "tail": 0.00637
+    },
+    "bite-ice_elemental-c": {
+      "seed": 75490115670307,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -4.79,
+      "onset": 0.00177,
+      "tail": 0.00599
+    },
+    "hurt-ice_elemental-a": {
+      "seed": 59724176652895,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.13,
+      "onset": 2e-05,
+      "tail": 0.00662
+    },
+    "hurt-ice_elemental-b": {
+      "seed": 247271438920935,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.14,
+      "onset": 0.0,
+      "tail": 0.00392
+    },
+    "hurt-ice_elemental-c": {
+      "seed": 142409347426118,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -4.69,
+      "onset": 2e-05,
+      "tail": 0.00737
+    },
+    "fall-ice_elemental-a": {
+      "seed": 93579107989965,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.49,
+      "onset": 0.00272,
+      "tail": 0.01454
+    },
+    "fall-ice_elemental-b": {
+      "seed": 71249982822555,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.25,
+      "onset": 0.00401,
+      "tail": 0.01381
+    },
+    "fall-ice_elemental-c": {
+      "seed": 157989619628553,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.54,
+      "onset": 0.00404,
+      "tail": 0.01156
+    },
+    "warn-ice_elemental-a": {
+      "seed": 107774934242412,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.43,
+      "onset": 0.00381,
+      "tail": 0.00735
+    },
+    "warn-ice_elemental-b": {
+      "seed": 35518198155906,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.42,
+      "onset": 0.00029,
+      "tail": 0.00753
+    },
+    "warn-ice_elemental-c": {
+      "seed": 112555722483960,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.41,
+      "onset": 0.0022,
+      "tail": 0.0081
+    },
+    "land-ice_elemental-a": {
+      "seed": 135526124533713,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.6,
+      "onset": 0.00401,
+      "tail": 0.0102
+    },
+    "land-ice_elemental-b": {
+      "seed": 160834110977068,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.45,
+      "onset": 0.00365,
+      "tail": 0.01324
+    },
+    "land-ice_elemental-c": {
+      "seed": 203760761001937,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.44,
+      "onset": 0.00397,
+      "tail": 0.00912
+    },
+    "step-glacial_guardian-a": {
+      "seed": 189625178586855,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.69,
+      "onset": 0.0,
+      "tail": 0.00878
+    },
+    "step-glacial_guardian-b": {
+      "seed": 269174186868792,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -4.89,
+      "onset": 0.00011,
+      "tail": 0.00859
+    },
+    "step-glacial_guardian-c": {
+      "seed": 146071882977944,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.72,
+      "onset": 0.0,
+      "tail": 0.00925
+    },
+    "bite-glacial_guardian-a": {
+      "seed": 248299661309436,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.57,
+      "onset": 2e-05,
+      "tail": 0.00678
+    },
+    "bite-glacial_guardian-b": {
+      "seed": 159889560095088,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.62,
+      "onset": 2e-05,
+      "tail": 0.0066
+    },
+    "bite-glacial_guardian-c": {
+      "seed": 188610929485863,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.16,
+      "onset": 0.0,
+      "tail": 0.00714
+    },
+    "hurt-glacial_guardian-a": {
+      "seed": 239421498553188,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -4.44,
+      "onset": 0.0,
+      "tail": 0.00889
+    },
+    "hurt-glacial_guardian-b": {
+      "seed": 186541404952146,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.8,
+      "onset": 0.0,
+      "tail": 0.00644
+    },
+    "hurt-glacial_guardian-c": {
+      "seed": 156980933009989,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.32,
+      "onset": 0.0,
+      "tail": 0.00664
+    },
+    "fall-glacial_guardian-a": {
+      "seed": 219179383444484,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.04,
+      "onset": 0.0,
+      "tail": 0.01179
+    },
+    "fall-glacial_guardian-b": {
+      "seed": 169748687352883,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.64,
+      "onset": 0.0,
+      "tail": 0.01562
+    },
+    "fall-glacial_guardian-c": {
+      "seed": 281382605780264,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.69,
+      "onset": 0.0,
+      "tail": 0.01322
+    },
+    "step-forest_wolf-a": {
+      "seed": 67131580061874,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.65,
+      "onset": 0.00011,
+      "tail": 0.01161
+    },
+    "step-forest_wolf-b": {
+      "seed": 263004238360787,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.37,
+      "onset": 0.00025,
+      "tail": 0.01311
+    },
+    "step-forest_wolf-c": {
+      "seed": 245739629946971,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.51,
+      "onset": 0.00401,
+      "tail": 0.01356
+    },
+    "bite-forest_wolf-a": {
+      "seed": 152098836660551,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.39,
+      "onset": 0.00032,
+      "tail": 0.00796
+    },
+    "bite-forest_wolf-b": {
+      "seed": 31549689472653,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.41,
+      "onset": 0.00145,
+      "tail": 0.00735
+    },
+    "bite-forest_wolf-c": {
+      "seed": 267193592032125,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.46,
+      "onset": 0.0007,
+      "tail": 0.00791
+    },
+    "hurt-forest_wolf-a": {
+      "seed": 279988265835377,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.42,
+      "onset": 0.00032,
+      "tail": 0.0081
+    },
+    "hurt-forest_wolf-b": {
+      "seed": 2483142675010,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.42,
+      "onset": 2e-05,
+      "tail": 0.009
+    },
+    "hurt-forest_wolf-c": {
+      "seed": 118436333324803,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.53,
+      "onset": 7e-05,
+      "tail": 0.00889
+    },
+    "fall-forest_wolf-a": {
+      "seed": 35281761840165,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.55,
+      "onset": 0.0,
+      "tail": 0.01184
+    },
+    "fall-forest_wolf-b": {
+      "seed": 108316404818709,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.41,
+      "onset": 0.00163,
+      "tail": 0.01179
+    },
+    "fall-forest_wolf-c": {
+      "seed": 230540216788140,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.55,
+      "onset": 0.00401,
+      "tail": 0.01401
+    },
+    "warn-forest_wolf-a": {
+      "seed": 14819832967590,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.43,
+      "onset": 0.00075,
+      "tail": 0.00787
+    },
+    "warn-forest_wolf-b": {
+      "seed": 246785397823987,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.31,
+      "onset": 0.00195,
+      "tail": 0.00803
+    },
+    "warn-forest_wolf-c": {
+      "seed": 173077491732325,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.49,
+      "onset": 0.00193,
+      "tail": 0.0083
+    },
+    "land-forest_wolf-a": {
+      "seed": 172761993377272,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.47,
+      "onset": 0.00095,
+      "tail": 0.01154
+    },
+    "land-forest_wolf-b": {
+      "seed": 165749608696972,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.37,
+      "onset": 0.00254,
+      "tail": 0.0134
+    },
+    "land-forest_wolf-c": {
+      "seed": 160787904394056,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.44,
+      "onset": 0.002,
+      "tail": 0.00862
+    },
+    "step-forest_spider-a": {
+      "seed": 133228174094708,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.0,
+      "onset": 0.0,
+      "tail": 0.01073
+    },
+    "step-forest_spider-b": {
+      "seed": 25512029974744,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.11,
+      "onset": 0.0,
+      "tail": 0.01333
+    },
+    "step-forest_spider-c": {
+      "seed": 259320115159159,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -4.62,
+      "onset": 0.0,
+      "tail": 0.01161
+    },
+    "bite-forest_spider-a": {
+      "seed": 165163401476086,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.44,
+      "onset": 0.0,
+      "tail": 0.00746
+    },
+    "bite-forest_spider-b": {
+      "seed": 3077467934118,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.13,
+      "onset": 0.0,
+      "tail": 0.00639
+    },
+    "bite-forest_spider-c": {
+      "seed": 235715184466672,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -4.87,
+      "onset": 2e-05,
+      "tail": 0.00515
+    },
+    "hurt-forest_spider-a": {
+      "seed": 125273323160283,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -6.57,
+      "onset": 0.0,
+      "tail": 0.00982
+    },
+    "hurt-forest_spider-b": {
+      "seed": 169118376217913,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.41,
+      "onset": 0.0,
+      "tail": 0.01034
+    },
+    "hurt-forest_spider-c": {
+      "seed": 83073377462836,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -6.1,
+      "onset": 0.0,
+      "tail": 0.01039
+    },
+    "fall-forest_spider-a": {
+      "seed": 63941555934714,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.47,
+      "onset": 5e-05,
+      "tail": 0.01501
+    },
+    "fall-forest_spider-b": {
+      "seed": 147062668565444,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.07,
+      "onset": 0.0,
+      "tail": 0.01544
+    },
+    "fall-forest_spider-c": {
+      "seed": 4937116009927,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.75,
+      "onset": 9e-05,
+      "tail": 0.01381
+    },
+    "warn-forest_spider-a": {
+      "seed": 218664835191696,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.74,
+      "onset": 0.0,
+      "tail": 0.01011
+    },
+    "warn-forest_spider-b": {
+      "seed": 51019364099796,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.33,
+      "onset": 5e-05,
+      "tail": 0.01007
+    },
+    "warn-forest_spider-c": {
+      "seed": 54004508599235,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.25,
+      "onset": 0.0,
+      "tail": 0.00934
+    },
+    "land-forest_spider-a": {
+      "seed": 56329956551823,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -4.75,
+      "onset": 0.0,
+      "tail": 0.01268
+    },
+    "land-forest_spider-b": {
+      "seed": 202684248017537,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.21,
+      "onset": 2e-05,
+      "tail": 0.01458
+    },
+    "land-forest_spider-c": {
+      "seed": 109218967245514,
+      "duration": 0.53,
+      "bytes": 12060,
+      "dBTP": -5.5,
+      "onset": 0.0,
+      "tail": 0.01342
+    },
+    "step-ancient_ent-a": {
+      "seed": 248525509966307,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.63,
+      "onset": 0.00404,
+      "tail": 0.0141
+    },
+    "step-ancient_ent-b": {
+      "seed": 41187993542507,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.51,
+      "onset": 0.00404,
+      "tail": 0.01136
+    },
+    "step-ancient_ent-c": {
+      "seed": 141799676097265,
+      "duration": 0.35,
+      "bytes": 8403,
+      "dBTP": -5.39,
+      "onset": 0.00404,
+      "tail": 0.01163
+    },
+    "bite-ancient_ent-a": {
+      "seed": 97383177551543,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.4,
+      "onset": 0.00404,
+      "tail": 0.00587
+    },
+    "bite-ancient_ent-b": {
+      "seed": 151064958534737,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -5.32,
+      "onset": 0.00406,
+      "tail": 0.00583
+    },
+    "bite-ancient_ent-c": {
+      "seed": 66704066536464,
+      "duration": 0.4,
+      "bytes": 9448,
+      "dBTP": -4.97,
+      "onset": 0.00404,
+      "tail": 0.00562
+    },
+    "hurt-ancient_ent-a": {
+      "seed": 91948314263211,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.58,
+      "onset": 0.00404,
+      "tail": 0.00726
+    },
+    "hurt-ancient_ent-b": {
+      "seed": 13410922288573,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.37,
+      "onset": 0.00404,
+      "tail": 0.00828
+    },
+    "hurt-ancient_ent-c": {
+      "seed": 16812699325162,
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.51,
+      "onset": 0.0,
+      "tail": 0.00714
+    },
+    "fall-ancient_ent-a": {
+      "seed": 229963997906900,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.52,
+      "onset": 0.00404,
+      "tail": 0.00946
+    },
+    "fall-ancient_ent-b": {
+      "seed": 12491428509016,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.35,
+      "onset": 0.00404,
+      "tail": 0.00846
+    },
+    "fall-ancient_ent-c": {
+      "seed": 54805858981278,
+      "duration": 1,
+      "bytes": 21464,
+      "dBTP": -5.54,
+      "onset": 0.00404,
+      "tail": 0.00925
+    },
+    "web-hold-a": {
+      "seed": 113596291751888,
+      "duration": 1.1,
+      "bytes": 23554,
+      "dBTP": -5.22,
+      "onset": 0.00365,
+      "tail": 2e-05,
+      "loopStart": 0.1,
+      "loopEnd": 1.0,
+      "seam": 0.089878
+    },
+    "web-hold-b": {
+      "seed": 27336153022368,
+      "duration": 1.1,
+      "bytes": 23554,
+      "dBTP": -5.44,
+      "onset": 0.00281,
+      "tail": 2e-05,
+      "loopStart": 0.1,
+      "loopEnd": 1.0,
+      "seam": 0.016555
+    },
+    "web-hold-c": {
+      "seed": 273917272830087,
+      "duration": 1.1,
+      "bytes": 23554,
+      "dBTP": -5.59,
+      "onset": 0.00259,
+      "tail": 2e-05,
+      "loopStart": 0.1,
+      "loopEnd": 1.0,
+      "seam": 0.023036
+    },
+    "root-hold-a": {
+      "seed": 94186059238824,
+      "duration": 1.1,
+      "bytes": 23554,
+      "dBTP": -5.38,
+      "onset": 0.00245,
+      "tail": 0.00363,
+      "loopStart": 0.1,
+      "loopEnd": 1.0,
+      "seam": 0.013116
+    },
+    "root-hold-b": {
+      "seed": 174744447785842,
+      "duration": 1.1,
+      "bytes": 23554,
+      "dBTP": -5.5,
+      "onset": 0.00238,
+      "tail": 0.00299,
+      "loopStart": 0.1,
+      "loopEnd": 1.0,
+      "seam": 0.009561
+    },
+    "root-hold-c": {
+      "seed": 134317608072621,
+      "duration": 1.1,
+      "bytes": 23554,
+      "dBTP": -5.48,
+      "onset": 0.00363,
+      "tail": 0.00399,
+      "loopStart": 0.1,
+      "loopEnd": 1.0,
+      "seam": 0.022915
+    }
+  }
+}

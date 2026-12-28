@@ -19,6 +19,14 @@ SFX_PHYSICAL="$diretorio_gerado" pnpm audio:import tecnicas-fisicas-08
 
 `scripts/audio-rig/rig.ts` fixa as versões e executa a receita com `uv run --offline --no-project`. A medição confere a procedência CC0, as matrizes, o pico interpolado, a duração e as emendas dos MP3 decodificados. A importação copia os arquivos finais e os dois manifestos. Guarde os WAV e bancos fora do repositório.
 
+**S15 · Templo Celestial e Vazio Abissal.** Pesquise `templo-abismo-15`, uma espécie ou um golpe em **Debug → Sons**. Use A/B/C para as variantes, **Repetir** para as camadas e **Ouvir fases** para comparar os quatro arquivos de um golpe. Na partida, o relógio de combate determina o trecho de preparação e a execução confirma o impacto. [Mapa de sons, produção offline e escuta](evidence/gri-256/README.md).
+
+## Itens, artefatos e aprimoramentos · S12
+
+`ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-10`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.
+
+Com as fontes do piloto V1 e cache offline, use `pnpm audio:generate artefatos-12` para comparar as matrizes e os MP3 com os hashes versionados. `pnpm audio:import artefatos-12` produz o pacote para distribuição. Consulte o [mapa, medições e roteiro de escuta](evidence/gri-251/README.md).
+
 Na Aventura, `AudioDirector` entrega ataques e contatos visíveis com vítima ao [Music Rig](music-rig.md) antes do filtro do canal Combate. A música respeita a atenuação do mixer para os avisos do chefe. Em derrota a última morte continua sendo a única voz de resultado.
 
 **S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
@@ -105,6 +113,16 @@ O fundo, a fonte espacial e a pressão de cada tema repetem o trecho entre as ma
 Com os mesmos insumos e o ambiente offline acima, rode `pnpm audio:generate dark-dungeon-01`. Aponte `SFX_DUNGEON` para a pasta impressa e rode `pnpm audio:import dark-dungeon-01`. As receitas usam a duração de `DungeonAudioCatalog`, uma seed por variante e amostras verificadas do piloto. A importação confere as matrizes e copia somente os MP3 e os manifestos.
 
 Vento, pressão e fogo têm uma sobreposição de potência constante e margens para a codificação. O mixer repete o intervalo de 0,1 s até 0,1 s antes do fim. `measure.py` verifica a diferença entre as amostras da emenda após decodificar o MP3, comparando-a às diferenças internas do trecho. Em **Debug → Sons**, pesquise `dark-dungeon-01`, marque **Repetir** e escolha uma variante individual para ouvir a emenda. **Comparar** percorre os arquivos inteiros. Veja o [roteiro com as seeds do Rei](evidence/gri-242/README.md).
+
+## Catedral Congelada e Floresta Esquecida · S13
+
+`gelo-mata-13` (revisão 01) acrescenta 76 famílias com variantes A/B/C. `DungeonAudioProfiles` associa os temas ao fundo, fonte próxima, pressão de combate, passos, aproximação e dois detalhes esparsos. Na Catedral ouve-se vento ressonante, corrente fria, fissuras e ecos. Na Floresta, copas, folhagem, galhos e fauna. O confronto reduz o fundo e substitui a fonte próxima; ao terminar, a pressão recua gradualmente.
+
+`FrostForestAudioCatalog` registra movimento, ataque, reação e morte do Elemental de Gelo, Guardião Glacial, Lobo, Aranha e Ent. Ruptura, Bote e Teia têm preparação e resolução; a resolução do Bote exige pouso confirmado. Teia e raiz usam aplicação e dissipação universais e camada própria durante o controle. Fúria segue a espécie do portador. A Nevasca continua no bestiário compartilhado.
+
+Cada golpe tem aviso, preparação sincronizada, impacto e dissipação. O Guardião fornece Martelo Glacial, Galerias de Gelo, Prisão Cristalina e Sentença Invernal; o Ent fornece Esmagamento, Raízes Rastejantes, Emaranhado e Ira da Floresta. A rotação procedural pode misturar os dois grupos. Em Debug → Sons, selecione Catedral, Floresta, Chefes ou Bestiário, ou procure `gelo-mata-13`. Use **Ouvir fases** para a sequência e os controles de variante para comparar timbres.
+
+[Produção offline, medidas, créditos e roteiro de escuta](evidence/gri-254/README.md).
 
 ## Autoria
 

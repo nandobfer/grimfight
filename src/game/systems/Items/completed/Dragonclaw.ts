@@ -1,6 +1,7 @@
 import { Character } from "../../../creature/character/Character"
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -27,7 +28,7 @@ export class Dragonclaw extends Item {
 
         const regenLife = () => {
             if (this.scene.state !== "fighting") return
-            creature.heal(creature.maxHealth * factor, { healer: creature, source: this.name })
+            creature.heal(creature.maxHealth * factor, gearRecovery("dragonclaw",{ healer: creature, source: this.name }))
         }
 
         if (this.expedition) this.periodicRegen(creature, scope, 2000, regenLife)

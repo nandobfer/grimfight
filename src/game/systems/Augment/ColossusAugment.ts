@@ -2,6 +2,8 @@ import { Creature } from "../../creature/Creature"
 import { Augment } from "./Augment"
 
 export class ColossusAugment extends Augment {
+    readonly #grown = new WeakSet<Creature>()
+    #announced = false
     constructor() {
         const name = "colossus"
         super(name)
@@ -12,10 +14,22 @@ export class ColossusAugment extends Augment {
     }
 
     override applyModifier(creature: Creature): void {
-        if (creature.getPlacement() === "front") {
+        if (creature.getPlacement() !== "front") {
+            this.#grown.delete(creature)
+        } else {
             creature.maxHealth += creature.baseMaxHealth * this.values.boost
             creature.health += creature.baseMaxHealth * this.values.boost
             creature.scale += creature.baseScale * this.values.boost
+            const entered = !this.#grown.has(creature)
+            this.#grown.add(creature)
+            const scene = creature.scene
+            if (entered && !this.#announced && scene?.state === "idle" && creature.team === scene.playerTeam &&
+                !scene.isHydratingSavedRun && scene.canPrepare()) {
+                // A single choice or swap can rebuild the whole formation synchronously.
+                this.#announced = true
+                queueMicrotask(() => { this.#announced = false })
+                scene.audioDirector?.play("colossus")
+            }
         }
     }
 }

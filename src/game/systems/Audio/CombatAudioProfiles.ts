@@ -1,12 +1,15 @@
+import { speciesNames, type TempleSpecies } from "./TempleAbyssAudioCatalog"
 import { species14 } from "./InfernoNecropolisCatalog"
 import { bestiary } from "./BestiaryAudio"
+import { thematic } from "./FrostForestAudio"
+import type { beasts } from "./FrostForestAudioCatalog"
 import type { Surface, Weapon } from "./CombatAudioCatalog"
 
 export interface Profile {
     weapon?: Weapon
     surface: Surface
     flight: boolean
-    death: "death" | "crumble" | "vanish" | NonNullable<ReturnType<typeof bestiary.get>>["death"] | typeof species14[keyof typeof species14]["death"]
+    death: "death" | "crumble" | "vanish" | NonNullable<ReturnType<typeof bestiary.get>>["death"] | `fall-${keyof typeof beasts | TempleSpecies}` | typeof species14[keyof typeof species14]["death"]
 }
 export const profiles = new Map<string, Profile>()
 function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=false, death:Profile["death"]="death"){
@@ -45,6 +48,8 @@ assign("solar_construct","fist","metal",false,"crumble")
 assign("kobold_raider","axe")
 assign("kobold_bomber","throw")
 for (const [name, entry] of bestiary) profiles.get(name)!.death = entry.death
+for(const [name, entry] of thematic) profiles.get(name)!.death = entry.death
+for(const name of Object.keys(speciesNames) as TempleSpecies[]) profiles.get(name)!.death=`fall-${name}`
 for (const [name, entry] of Object.entries(species14)) profiles.get(name)!.death = entry.death
 
 export function profile(u:{name:string; druidForm?:string}, animation?:string):Profile {

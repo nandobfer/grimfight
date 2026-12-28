@@ -2,6 +2,7 @@ import { Creature } from "../../../creature/Creature"
 import { isWithinRange } from "../../../creature/TargetDistance"
 import { LudensTempestFx } from "../../../fx/LudensTempestFx"
 import { Game } from "../../../scenes/Game"
+import { gearArea } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -45,10 +46,12 @@ export class LudensTempest extends Item {
             }
             const baseDamage = (creature.abilityPower * AP_RATIO) / targets.length
             new LudensTempestFx(this.scene, primaryTarget.x, primaryTarget.y, EXPLOSION_RADIUS)
-            for (const target of targets) {
-                const { value, crit } = creature.calculateDamage(baseDamage)
-                target.takeDamage(value, creature, "dark", crit, false, this.name)
-            }
+            gearArea(creature,"ludenstempest",primaryTarget,primaryTarget,()=>{
+                for (const target of targets) {
+                    const { value, crit } = creature.calculateDamage(baseDamage)
+                    target.takeDamage(value, creature, "dark", crit, false, this.name)
+                }
+            })
         })
     }
 }

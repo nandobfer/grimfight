@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -23,8 +24,11 @@ export class Voidstaff extends Item {
 
         const drainMana = (victim: Creature) => {
             const manaToDrain = 2
+            const before = victim.mana
+            const own = creature.mana
             victim.gainMana(-manaToDrain)
             creature.gainMana(manaToDrain)
+            if (victim.mana < before || creature.mana > own) activate(creature,"voidstaff",victim)
         }
 
         scope.on(creature, "afterAttack", drainMana)

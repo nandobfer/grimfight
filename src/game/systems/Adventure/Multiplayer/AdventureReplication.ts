@@ -1,5 +1,8 @@
 import Phaser from "phaser"
+import { wireWarning } from "../../Audio/TempleAbyssAudio"
+import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { AdventureFireAudio } from "./AdventureFireAudio"
+import { AdventureFrostForestAudio } from "./AdventureFrostForestAudio"
 import type { Strike } from '../Expedition/AdventureStrike'
 import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
@@ -62,7 +65,10 @@ type Actor = [
     number?,
 ]
 type Frame = {
+    sentAt?:number
+    floor?:number
     fire?:unknown
+    binds?:ReturnType<AdventureFrostForestAudio["capture"]>
     risks?: [number,Creature['webbed'],boolean,Strike?][]
     bases?: [number,number,number][]
     groups?: ReturnType<ExpeditionRuntime['groups']>
@@ -82,12 +88,14 @@ type Frame = {
     halt: boolean
     end: boolean
     liveEnd?: boolean
+    finalImpact?: AdventureCombatEvents["finalImpact"]
     full: boolean
 }
 const frequency = { command: 30, state: stateFrequency }
 
 export class AdventureReplication {
     private fire:AdventureFireAudio
+    private forest:AdventureFrostForestAudio
     readonly special:AdventureA10Events
     private actors: Creature[]
     private base: number
@@ -128,6 +136,7 @@ export class AdventureReplication {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         this.special=new AdventureA10Events(game,this.actors)
         this.fire=new AdventureFireAudio(game,session,this.actors)
+        this.forest=new AdventureFrostForestAudio(game,session,this.actors)
         this.base = this.actors.length
         this.spawnSignature=JSON.stringify(this.actors.map(a=>[a.name,a.x,a.y]))
         if (economy.formation)
@@ -180,6 +189,7 @@ export class AdventureReplication {
                 this.ready = false
                 this.combat.resetAudio()
                 this.fire.reset()
+                this.forest.receive()
                 this.iceFrame=undefined
                 this.feralFrame=undefined
                 if(!this.session.host)this.game.audioDirector?.traits?.clear()
@@ -384,12 +394,19 @@ export class AdventureReplication {
         return true
     }
     private snapshot(full: boolean, to?: string, liveEnd?: boolean) {
+        const hit = this.combat.finalImpact
+        const finalImpact = liveEnd && hit?.world===this.tick+1 ? hit : undefined
         const actors: Actor[] = [],
             shots = this.combat.capture(full)
         this.actors.forEach((u, i) => {
             const extra = this.extras.get(i)
             if (extra?.[3] === 'lineage') extra[4] = u.baseScale
-            if (i >= this.party.length && !u.visible && u.active) return
+            if (i >= this.party.length && !u.visible && u.active) {
+                // Post-update hides all enemies once the last hero dies. Recheck
+                // only the already announced attacker against the final geometry.
+                const victim = this.combat.finalVictim
+                if (i!==finalImpact?.index || !victim || !this.sight.sees(victim,u)) return
+            }
             actors.push([
                 i,
                 u.x,
@@ -410,11 +427,13 @@ export class AdventureReplication {
         const risks:NonNullable<Frame['risks']>=[]
         for(const [i] of actors){
             const u=this.actors[i]
-            if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
+            if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,wireWarning(u.control?.warning)])
         }
         const frame: Frame = {
+            sentAt:performance.now(),floor:this.game.floor,
             barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
+            binds:this.forest.capture(),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
@@ -436,6 +455,7 @@ export class AdventureReplication {
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
             liveEnd,
+            finalImpact,
             halt: this.session.suspended,
             full,
         }
@@ -464,12 +484,16 @@ export class AdventureReplication {
         if(f.full && f.seq>this.audioFrame) this.combat.resetLayers()
         if (this.frames.accept(f.seq)) {
             this.applyWorld(f)
+            this.forest.receive(f.end||f.halt?undefined:f.binds)
             if(!f.end && !f.halt)this.fire.receive(f.fire)
             this.audioFrame = f.seq
             this.combat.noteAudioFrame(f.seq)
         }
         if (f.full) {
-            this.combat.resetAudio(f.seq, f.end, false)
+            if (f.end && f.liveEnd===true && !f.halt && this.ready && !this.ended &&
+                this.audioFrame===f.seq && f.finalImpact && this.party.every(p=>this.observed.has(p.unit) && !p.unit.active))
+                this.combat.finishAudio(f.seq,this.observed,f.finalImpact)
+            else this.combat.resetAudio(f.seq, f.end, false)
             // A connected pause/resume pair freezes the same encounter. A lost
             // connection clears ready before any restoration frame arrives.
             const pauseTransition=this.ready && !f.end && this.session.suspended!==f.halt
@@ -486,6 +510,8 @@ export class AdventureReplication {
     }
     private applyWorld(f: Frame) {
         if(f.full) this.game.dungeonAudio?.resetSteps()
+        const native=this.economy.expedition?.nativeAudio
+        if(f.full || f.end || f.halt) native?.clear()
         const geo = this.sight.geo
         geo.applyDoors(f.doors, this.release)
         this.observed.clear()
@@ -551,6 +577,8 @@ export class AdventureReplication {
             this.observed.add(u)
             const risk=f.risks?.find(r=>r[0]===i)
             if(u.control)u.control.warning=risk?.[3]
+            if(native && nativeStrike(u.name) && !f.end && !f.halt && f.floor===this.game.floor && Number.isFinite(f.sentAt))
+                native.observe(u,risk?.[3],f.full,this.session.hostAge(f.sentAt))
             u.webbed=!!risk?.[1]
             u.rooted=!!risk?.[2]
             u.health = hp
@@ -631,6 +659,7 @@ export class AdventureReplication {
                     actor=>this.game.playerTeam.activeTraits.some(t=>t.activeStage>0 && t.name==="Feral" && t.comp.includes(actor.name)))
                 this.feralFrame=undefined
             }
+            if(!this.session.suspended)this.forest.reveal(this.observed)
             if(this.iceFrame!==undefined){
                 this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed,this.beamFrame)
                 this.beamFrame=undefined
@@ -640,6 +669,10 @@ export class AdventureReplication {
         if (!this.session.host && this.ready && !this.ended && !this.session.suspended)this.fire.reveal(this.observed)
         for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return
+        // Defeat is committed on the next pre-update. Reserve the hit's world
+        // number for that reliable frame instead of an empty sight update.
+        if (this.combat.finalImpact?.world===this.tick+1 &&
+            this.party.every(p=>!p.unit.active && !p.unit.adventureCombat?.revival)) return
         this.sight.geo.doors.forEach((d, i) => {
             if (!d.available() && !this.activated.has(i)) {
                 this.activated.add(i)
@@ -675,6 +708,7 @@ export class AdventureReplication {
     dispose() {
         this.combat.dispose()
         this.fire.dispose()
+        this.forest.receive()
         this.special.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}

@@ -1,4 +1,5 @@
 import { physicalCoverage } from "../../game/systems/Audio/PhysicalHeroAudioCatalog"
+import { templeExamples } from "../../game/systems/Audio/TempleAbyssAudioCatalog"
 import { fireHeroes, fireKeys, fireSounds } from "../../game/systems/Audio/FireAudioCatalog"
 import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
@@ -6,10 +7,12 @@ import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { artifactExamples } from "../../game/systems/Audio/ArtifactAudioExamples"
 import { phases14, species14, underworldNames, underworldStrikeIds, infernal, underworldPack } from "../../game/systems/Audio/InfernoNecropolisCatalog"
 import { manifestations, transitions } from "../../game/systems/Audio/TraitAudioMap"
 import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
 import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
+import { forestPack,strikes13,type Strike13 } from "../../game/systems/Audio/FrostForestAudioCatalog"
 import { sounds, cues, type Cue } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -23,6 +26,7 @@ const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack
 const examples:Record<string,readonly Cue[]>={
     ...iceExamples,
     ...arcaneExamples,
+    ...artifactExamples,
     "Sinergia · estágios":transitions.slice(0,4),
     "Sinergia · troca":["synergySwap"],
     "Feral · ameaça e recuperação":manifestations.Feral,
@@ -45,6 +49,13 @@ for(const [name,s] of Object.entries(species14)){
 for(const {name,entry} of TraitsRegistry.entries()){
     const aliases=fold([name,...entry.comp,...entry.comp.map(n=>characterDisplayName(n))].join(" "))
     for(const key of [...transitions,...manifestations[name]??[]])searchText.set(key,`${searchText.get(key)} ${aliases}`)
+}
+for(const id of Object.keys(strikes13) as Strike13[])
+    examples[strikes13[id]]=[`${id}-warning`,`${id}-build`,`${id}-burst`,`${id}-tail`]
+for(const k of cues)if(sounds[k].pack===forestPack){
+    const theme=/ice|glacial|crystal|winter/.test(k)?"Catedral Congelada Frozen Cathedral":"Floresta Esquecida Forgotten Forest"
+    const group=/-(warning|build|burst|tail|rage)$/.test(k)?"Chefes":k.includes("_")||k.endsWith("-hold")?"Bestiário":"Ambiente"
+    searchText.set(k,`${searchText.get(k)} ${fold(theme+" "+group)}`)
 }
 for(const key of Object.keys(poisonSounds) as PoisonCue[]){
     const {owner,role}=poisonSounds[key]
@@ -138,8 +149,12 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
-                keys.some(key=>(sounds[key].pack===underworldPack?searchText.get(key):fold(sounds[key].title))?.includes(fold(query)))).map(([label,keys])=>
+            <Stack direction="row" flexWrap="wrap">
+                {["Catedral","Floresta","Bestiário","Chefes"].map(label=>
+                    <Button key={label} onClick={()=>set(label)}>{label}</Button>)}
+            </Stack>
+            {Object.entries({...examples,...templeExamples}).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
+                keys.some(key=>matches.includes(key) || (sounds[key].pack===underworldPack?searchText.get(key):fold(sounds[key].title))?.includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {

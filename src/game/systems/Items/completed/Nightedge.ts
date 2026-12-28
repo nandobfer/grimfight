@@ -1,6 +1,7 @@
 import type { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { applyThresholdUntargetable, cleanupThresholdUntargetable } from "../../Combat/ThresholdUntargetable"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -22,11 +23,10 @@ export class Nightedge extends Item {
         const floor = this.expedition
         if (floor?.spent || floor?.preview) return
         applyThresholdUntargetable(creature, {
-            onSpend: floor
-                ? () => {
-                      floor.spent = true
-                  }
-                : undefined,
+            onSpend: () => {
+                if (floor) floor.spent = true
+                activate(creature,"nightedge")
+            },
             key: this.thresholdKey,
             threshold: 0.6,
             duration: 3000,

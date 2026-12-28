@@ -1,6 +1,7 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Lifetime } from "../../../tools/Lifetime"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -99,7 +100,10 @@ export class Titanresolve extends Item {
             this.stacks++
             if (!creature.isRefreshing) restore()
             if (this.expedition && !creature.isRefreshing) creature.emit('adventure-armor-gain', STACK_ARMOR)
-            if (this.stacks === MAX_STACKS) hits.dispose()
+            if (this.stacks === MAX_STACKS) {
+                hits.dispose()
+                activate(creature,"titanresolve")
+            }
         })
     }
 }

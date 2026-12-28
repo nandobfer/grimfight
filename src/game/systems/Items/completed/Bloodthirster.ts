@@ -1,6 +1,7 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { armHealthThresholdTrigger } from "../HealthThresholdTrigger"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -38,7 +39,7 @@ export class Bloodthirster extends Item {
             creature,
             BLOODTHIRSTER_THRESHOLD,
             () => {
-                creature.gainShield(creature.maxHealth * BLOODTHIRSTER_SHIELD_RATIO, { healer: creature, source: this.name })
+                creature.gainShield(creature.maxHealth * BLOODTHIRSTER_SHIELD_RATIO, gearRecovery("bloodthirster",{ healer: creature, source: this.name }))
             },
             this.battleCharge(creature),
         )

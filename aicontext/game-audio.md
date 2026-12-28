@@ -1,5 +1,21 @@
 # Áudio
 
+## Templo Celestial e Vazio Abissal
+
+`TempleAbyssAudioCatalog` registra a S15 em `AudioCatalog`. `DungeonAudio` escolhe o ambiente pela arena, `BestiaryAudio` escolhe o corpo pela espécie e `BossStrikeAudio` acompanha o golpe do portador pela sequência. Na Torre o índice aponta para a rotação original e na Aventura para `plan.attacks`. A habilidade nativa tem apresentador independente. A aterrissagem depende da execução válida do salto.
+
+Na Aventura, `AdventureCombatEvents` aceita da S15 apenas ações corporais compatíveis com origem e vítima. `wireWarning` acrescenta a sequência nativa à cópia de rede do aviso. `TempleAbyssAudio` acompanha a janela local após revelação e `ExpeditionRuntime` confirma o impacto pelo evento confiável `common-impact`. A sincronização integral descarta vozes antigas e retoma apenas o trecho contínuo restante. Nenhuma chave sonora entra no save. [Evidência S15](../docs/evidence/gri-256/README.md).
+
+## Manifestações de equipamento e aprimoramento
+
+Na ruptura com dano à vida, o contato de equipamento conserva a defesa e a assinatura da mesma ocorrência. Absorção integral toca apenas a defesa. `audio_artifact_evicted` registra vozes já iniciadas que o mixer expulsou por saturação, sem alterar o total elegível.
+
+Na derrota cooperativa ao vivo, o quadro final leva a mesma ação de equipamento que causou o golpe letal. A réplica valida a sequência, a visão e o prazo antes de preservar só essa voz de equipamento pela transição automática para a pausa do resultado. A restauração e a troca de andar descartam a ocorrência.
+
+`ArtifactAudio` associa cada ativação à resolução síncrona de combate. `gearHit` especializa o contato pelo resolvedor universal; `gearArea` preserva uma voz espacial para a forma toda e deixa as defesas com o resolvedor. `gearRecovery` identifica a origem sem alterar o registro de cura. O diretor só preserva a voz de impacto que estava em resolução quando `RoundFlow` iniciou o encerramento. A reprodução continua sujeita ao prazo do mixer e termina ao abandonar, pausar, silenciar ou reiniciar.
+
+`audio_artifact_*` em `play_summary` mede resultados técnicos por janela ativa. Calcule `(played + grouped) / eligible` apenas com denominador positivo. `duplicate`, `suppressed` e `residual` são diagnósticos separados. Compare por deploy, modo, grupo, faixa de FPS e amostra; consulte o [roteiro da S12](../docs/evidence/gri-251/README.md) para a avaliação perceptiva.
+
 `AdventureScene` cria `AdventureMusic` por tentativa e andar. Após a revelação, combina o último contato novo da autoridade com as ações validadas por `AudioDirector` e `AdventureCombatEvents`. O relógio de combate alimenta `AdventureMusicState`; o contexto compartilhado agenda os blocos e modula um ganho por player. Sincronização integral e desconexão invalidam transientes, pausa guarda o cursor e a saída descarta o controlador. A vitória depende de uma mudança de fase com avanço de revisão. A derrota preserva `AudioDirector.result`.
 
 `AdventureMusicCatalog` separa exploração por tema e chefe por espécie. Só consultar a espécie em batalha. `tracks` e `musicPaths` filtram as gravações distribuíveis para créditos e empacotamento. A fonte privada é local, temporária e validada por bloco. [Evidência S23](../docs/evidence/gri-253/README.md).
@@ -14,9 +30,21 @@
 
 `IceLightningAudio` também mantém carga e buraco negro de Robilton e o fluxo de Dranho. No convidado, o fluxo depende do feixe A10 e da visibilidade dos dois atores no quadro. A restauração usa o tempo e a fase da ação; `resumeFlight` não anuncia lançamentos anteriores. Rodolfo usa o projétil escolhido, o primeiro contato da corrente e a transição de dano de `RodolfoNukeFx`. A explosão preserva as defesas com `defensesOnly`; `silent` silencia também defesas em pulsos periódicos.
 
-No protocolo `actions-11`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
+No protocolo `actions-12`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
 
 `ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
+
+## Catedral e Floresta · S13
+
+`DungeonAudio` escolhe o perfil pela aparência efetiva, acompanha deslocamentos e invalida fontes antigas na troca de tema. Na réplica os passos usam as posições aceitas antes da reconciliação. `BestiaryAudio.signature` consulta `thematic` e a coleção compartilhada em separado. `CombatAudio` mantém o registro de ameaças para a esquiva mesmo quando o aviso especializado substitui a preparação genérica. O contato passa pelo resolvedor comum, com precedência das defesas.
+
+`BossStrikeAudio` acompanha sequência, portador e golpe. O identificador vem da rotação da espécie na Torre e do plano da expedição na Aventura. `AdventureCombatEvents` transporta os eventos de espécie, vítimas, ocorrências e cancelamentos. O cliente valida visibilidade, origem e idade antes de tocar. `WoodlandBind` registra a camada pelo alvo e a encerra ao expirar. A restauração recria apenas a sustentação. `AdventureFrostForestAudio` reconcilia o identificador, alvo, tipo e tempo restante publicados pelo anfitrião com o controle visível e o relógio local. O áudio não acrescenta campos ao save.
+
+### Telemetria · audio / gelo-mata
+
+A carga começa na primeira tentativa com ambiente habilitado e contexto em execução. Se a cena ou o jogo pausar antes do início do fundo, a medição recomeça na próxima tentativa elegível. O encerramento pelo menu de pausa contabiliza a saída e as persistências que sobreviveram ao descarte do pacote, inclusive teias e raízes, sem gerar amostras de jogo ativo.
+
+Em `play_summary`, `audio_ice_` e `audio_wood_` separam os temas. Agrupe por deploy e modo, somando antes de dividir: `active / entries` mede fundos iniciados, `ms / active` mede a carga média até o início, `(announced - timely) / announced` mede avisos de chefe perdidos e `residual / exits` mede fontes persistentes residuais por saída. Os avisos pertencem ao tema de origem do golpe. Entradas e respostas podem cair em janelas diferentes. Avalie `fps` com `samples` e descarte estimativas sem denominador ou com amostragem insuficiente. `audioOverflow` indica saturação compartilhada. Até doze amostras de cinco segundos ativos, com descarga parcial no encerramento. Cobertura limitada à produção web elegível; desktop, offline, DNT, bloqueadores, debug e prévia deixam lacunas.
 
 ## Sinergias · S11
 
@@ -42,7 +70,7 @@ Os vínculos remotos expiram após quatro intervalos de estado sem renovação p
 
 `CombatAudio.during` associa a manifestação à vítima. `CreatureCombat` confirma o resultado e o resolvedor prioriza bloqueio, absorção e ruptura. O objeto de jogo determina a vida da voz. `PhysicalHeroAudio` atualiza panorama e ganho em `postupdate`, depois que o combate move a fonte. A preparação de orbe termina na soltura ou no cancelamento; em voo, o projétil controla seu próprio descarte. A névoa acompanha o ponto médio entre os participantes visíveis.
 
-O protocolo `actions-11` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
+O protocolo `actions-12` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
 
 Em `play_summary`, use os campos `audio_skill_physical_*`, separados dos de gelo/eletricidade e de fogo, e compare por implantação, modo e composição do grupo. Divida a soma de `audio_skill_physical_played` pela soma de `audio_skill_physical_eligible` quando houver denominador. Uma assinatura conta uma execução; `grouped` e `dropped` completam o denominador. `motion` conta deslocamentos iniciados, sem contar retomadas da mesma voz local. `orphan` sinaliza início residual ou tentativa de contato descartada depois que a execução foi invalidada. Confira `audioOverflow`, `audio_skill_physical_samples` e `audio_skill_physical_fps`. As amostras consideram janelas ativas com atividade da família. A coleta segue as restrições do resumo da partida e mede apenas o início técnico da voz.
 
@@ -107,7 +135,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-11` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-12` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 

@@ -1,5 +1,7 @@
 import type { Creature } from "../../creature/Creature"
 import { Condition } from "./Condition"
+import { bindingByTarget,sustain,type Binding } from "../../systems/Audio/FrostForestAudio"
+import { occurrenceId } from "../../systems/Audio/CombatAudio"
 import { Freeze } from "./Freeze"
 import { FxSprite } from "../../fx/FxSprite"
 import { woodlandVisuals, iceVisuals } from "../../fx/visual/EffectVisualRegistry"
@@ -7,7 +9,9 @@ import { speciesBind, type BindKind } from "../../systems/Adventure/AdventureSpe
 
 export class WoodlandBind extends Condition {
     readonly kind: "web" | "root"
-    constructor(target: Creature, user: Creature, kind: "web" | "root", duration: number) {
+    private binding?:Binding
+    private readonly valid=()=>this.isActive && bindingByTarget.get(this.target)===this.binding
+    constructor(target: Creature, user: Creature, kind: "web" | "root", duration: number, private restored=false) {
         super({
             target,
             user,
@@ -21,11 +25,25 @@ export class WoodlandBind extends Condition {
     override onApply(){
         const previous=this.target.rooted||this.target.webbed
         super.onApply()
-        if(!previous) this.target.scene.audioDirector?.emit(this.kind,this.target,this.user,false,this.target)
+        if(!previous && !this.restored) this.target.scene.audioDirector?.emit(this.kind,this.target,this.user,false,this.target)
+        this.restored=false
+        this.binding={kind:this.kind,id:occurrenceId({}),remaining:this.duration}
+        bindingByTarget.set(this.target,this.binding)
+        this.advance(0)
+    }
+    protected override advance(delta:number){
+        if(!this.binding)return
+        this.binding.remaining=this.duration-this.totalTimePassed-delta
+        if(this.binding.remaining>0)sustain(this.target.scene?.audioDirector,this.target,this.kind,this.binding.id,this.valid)
     }
     override onExpire(){
         super.onExpire()
         const t=this.target
+        if(this.binding){
+            if(bindingByTarget.get(t)===this.binding)bindingByTarget.delete(t)
+            t.scene?.audioDirector?.stopPersistent?.(`bind:${this.binding.id}`)
+            this.binding=undefined
+        }
         if(this.totalTimePassed>=this.duration && t.active && t.health>0 && !t.rooted && !t.webbed)
             t.scene.audioDirector?.emit("fade",t,t,false,t)
     }

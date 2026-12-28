@@ -386,7 +386,7 @@ export class AdventureScene extends Game {
             if(feral instanceof FeralTrait)for(const actor of this.playerTeam.getChildren())
                 if(feral.isThreatened(actor))this.audioDirector.traits.enter(actor,false)
         }
-        this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
+        this.audioDirector?.warmWarnings([...this.expedition.plan.attacks,...new Set(this.enemyTeam.getChildren().map(u=>u.name))])
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))

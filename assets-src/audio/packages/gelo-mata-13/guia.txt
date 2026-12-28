@@ -1,0 +1,14 @@
+Grim Fight · Gelo e mata · S13 · GRI-254 · revisão 01
+Autoria: Astra. Síntese, desenho e mixagem offline em forja.py. Cristais
+modais e metal na Catedral; estalos, fibras e ruído filtrado na Floresta.
+As fases dos golpes variam material, altura, espaçamento e número de ataques.
+
+Gravações CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+artisticdude · Battle Sound Effects (opção CC0) · https://opengameart.org/content/battle-sound-effects
+
+conferencia.json registra caminho, licença e SHA-256 dos insumos, sementes,
+picos e emendas. sources.json registra hashes WAV PCM24 e MP3 160 kbit/s,
+estéreo 44,1 kHz. As licenças dos insumos não se estendem ao jogo.
+Reprodução: docs/evidence/gri-254/README.md.

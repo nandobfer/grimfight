@@ -1,3 +1,4 @@
+import { realm, realmMetrics } from "../game/systems/Audio/TempleAbyssAudioCatalog"
 import type { Game } from "../game/scenes/Game"
 import { TraitAudioMetrics, synergyMetrics, type SynergyMetric } from "../game/systems/Audio/TraitAudioMetrics"
 import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureTypes"
@@ -60,8 +61,12 @@ import { regionalMetrics, regions, regionFor } from "../game/systems/Audio/Infer
 const audioFields = [...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "skill_physical_played","skill_physical_grouped","skill_physical_dropped","skill_physical_motion","skill_physical_orphan",
     ...regionalMetrics,
+    ...realmMetrics,
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
+    "ice_entries","ice_active","ice_ms","ice_announced","ice_timely","ice_exits","ice_residual",
+    "wood_entries","wood_active","wood_ms","wood_announced","wood_timely","wood_exits","wood_residual",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
+    "artifact_played","artifact_grouped","artifact_dropped","artifact_duplicate","artifact_suppressed","artifact_residual","artifact_evicted",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
     "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...arcaneMetrics,...bestMetrics,...abilityMetrics] as const
@@ -136,9 +141,14 @@ class GameAnalytics {
         let skillSamples=0, skillFps=0, recentSkill=false
         let physicalSamples=0, physicalFps=0, recentPhysical=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
+        const frostRegions=["ice","wood"] as const
+        const stats=()=>({samples:0,fps:0,recent:false})
+        const forest={ice:stats(),wood:stats()}
+        const realms={temple:{samples:0,fps:0},abyss:{samples:0,fps:0}}
         const performanceByRegion={inferno:{n:0,sum:0},necropole:{n:0,sum:0}}
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let fireSamples=0,fireFps=0,recentFire=false
+        let artifactSamples=0,artifactFps=0,recentArtifact=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         const synergy=new TraitAudioMetrics()
@@ -193,11 +203,13 @@ class GameAnalytics {
                 audio[name]=(audio[name]??0)+accepted
                 return
             }
-            if(key.startsWith("skill_fire_")){
+            if(key.startsWith("skill_fire_") || key.startsWith("artifact_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
-                recentFire=true
-                const signature=key==="skill_fire_played" || key==="skill_fire_dropped"
-                const total=signature?"audio_skill_fire_eligible":name
+                const artifact=key.startsWith("artifact_")
+                if(artifact) recentArtifact=true
+                else recentFire=true
+                const signature=key.endsWith("_played") || key.endsWith("_dropped") || key==="artifact_grouped"
+                const total=signature?(artifact?"audio_artifact_eligible":"audio_skill_fire_eligible"):name
                 const accepted=Math.min(count,65535-(audio[total]??0))
                 if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 if(signature)audio[total]=(audio[total]??0)+accepted
@@ -225,7 +237,22 @@ class GameAnalytics {
                 if(next>65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+next-65535)
                 return
             }
-            if(key.startsWith("dungeon_") || key.startsWith("poison_")){
+            if(key.startsWith("temple_") || key.startsWith("abyss_")){
+                if(!Number.isSafeInteger(count)||count<0 || paused || scene.game.isPaused || !scene.sys.isActive()) return
+                const accepted=Math.min(count,65535-(audio[name]??0))
+                const overflow=key.startsWith("temple_")?"audio_temple_overflow":"audio_abyss_overflow"
+                if(accepted<count) audio[overflow]=Math.min(65535,(audio[overflow]??0)+count-accepted)
+                audio[name]=(audio[name]??0)+accepted
+                return
+            }
+            const region=frostRegions.find(r=>key.startsWith(`${r}_`))
+            if(region){
+                const closing=key.endsWith("_exits") || key.endsWith("_residual")
+                if((!closing && (paused || scene.game.isPaused || !scene.sys.isActive())) || document.hasFocus?.()===false ||
+                    !Number.isSafeInteger(count) || count<0)return
+                if(!closing)forest[region].recent=true
+            }
+            if(region || key.startsWith("dungeon_") || key.startsWith("poison_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 if(key.startsWith("poison_")){
                     if(paused || scene.game.isPaused || !scene.sys.isActive()) return
@@ -260,6 +287,21 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={...synergyFields}
+                for(const r of frostRegions){
+                    const {samples:n,fps:sum,recent}=forest[r]
+                    if(n || recent){
+                        impacts[`audio_${r}_samples`]=n
+                        impacts[`audio_${r}_fps`]=!n?"unknown":sum/n<30?"<30":sum/n<50?"30-49":sum/n<60?"50-59":"60+"
+                    }
+                    forest[r]=stats()
+                }
+                if(artifactSamples || Object.keys(audio).some(k=>k.startsWith("audio_artifact_"))){
+                    const avg=artifactFps/artifactSamples
+                    Object.assign(impacts,{audio_artifact_samples:artifactSamples,
+                        audio_artifact_fps:!artifactSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+",
+                        audio_artifact_eligible:0,audio_artifact_played:0,audio_artifact_grouped:0,audio_artifact_dropped:0,
+                        audio_artifact_duplicate:0,audio_artifact_suppressed:0,audio_artifact_residual:0,audio_artifact_evicted:0})
+                }
                 for(const region of regions){
                     const stats=performanceByRegion[region]
                     const prefix=`audio_${region}_`
@@ -292,6 +334,13 @@ class GameAnalytics {
                     for(const k of bestMetrics) impacts[`audio_${k}`]=0
                     impacts.audio_best_samples=bestSamples
                     impacts.audio_best_fps=!bestSamples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"
+                }
+                for(const [id,stats] of Object.entries(realms)){
+                    if(!stats.samples && !Object.keys(audio).some(k=>k.startsWith(`audio_${id}_`))) continue
+                    const avg=stats.fps/stats.samples
+                    impacts[`audio_${id}_samples`]=stats.samples
+                    impacts[`audio_${id}_fps`]=!stats.samples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"
+                    stats.samples=stats.fps=0
                 }
                 if(dungeonSamples || Object.keys(audio).some(k=>k.startsWith("audio_dungeon_"))){
                     const avg=dungeonFps/dungeonSamples
@@ -335,30 +384,43 @@ class GameAnalytics {
                 poisonFps=poisonSamples=0
                 recentPoison=false
                 fireFps=fireSamples=0
+                artifactFps=artifactSamples=0
+                recentArtifact=false
                 recentFire=false
                 recentWarning=false
                 recentContact=false
             }
         }
         const sample = () => {
-            if (!scene || !navigator.onLine || document.hidden || paused || scene.game.isPaused || !scene.sys.isActive() || scene.isDebugSessionActive()) return
+            if (!scene || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden || paused || scene.game.isPaused || !scene.sys.isActive() || scene.isDebugSessionActive()) return
             if(scene.audioDirector?.debug || scene.arenaDebug?.active) return
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
             if(recentPhysical){physicalFps+=value;physicalSamples++;recentPhysical=false}
+            const current=realm(scene.appearance?.theme)
+            if(current){realms[current].samples++;realms[current].fps+=value}
             const region=regionFor(scene.appearance?.theme)
             if(region && navigator.doNotTrack!=="1"){
                 performanceByRegion[region].n++
                 performanceByRegion[region].sum+=value
             }
             synergy.sample(value)
+            if(document.hasFocus?.()!==false && navigator.doNotTrack!=="1")for(const r of frostRegions){
+                const s=forest[r]
+                if(s.recent || scene.appearance?.theme===(r==="ice"?"frozen-cathedral":"forgotten-forest")){
+                    s.fps+=value
+                    s.samples++
+                    s.recent=false
+                }
+            }
             if(recentPoison){
                 poisonSamples++
                 poisonFps+=value
                 recentPoison=false
             }
             if(abilityActivity){abilitySamples++;abilityFps+=value;abilityActivity=false}
+            if(recentArtifact){ artifactSamples++; artifactFps+=value; recentArtifact=false }
             if(recentFire){
                 fireSamples++
                 fireFps+=value

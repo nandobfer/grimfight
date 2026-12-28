@@ -12,6 +12,8 @@ A música adaptativa da Torre está em [avaliação privada](docs/evidence/gri-2
 
 [Roteiro de escuta do Trono Infernal e da Necrópole](docs/evidence/gri-255/README.md): seeds para encontrar o Arquidemônio, o Lich e o Necromante, comparar avisos e conferir a troca de andar.
 
+Para ouvir o Templo Celestial e o Vazio Abissal, pesquise `templo-abismo-15` em **Debug → Sons**. [Roteiro de exploração e chefes](docs/evidence/gri-256/README.md).
+
 Para comparar o fogo de Banguelo, Fendral, Magmaros, Yue e Melisande, busque `fogo-lava-01` ou o nome da habilidade. [Roteiro de escuta](docs/evidence/gri-245/README.md).
 
 O volume **Interface** controla os sons de navegação, seleção de heróis e convites. Para comparar esses efeitos, procure `navegacao-01` em **Debug → Sons**.

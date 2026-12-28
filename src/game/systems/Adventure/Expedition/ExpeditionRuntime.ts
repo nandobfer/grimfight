@@ -24,6 +24,8 @@ import { bossPattern, bossPlan, type AdventureBossPlan } from './AdventureBossPl
 import { bossReference, promoteBoss } from './AdventureBossPromotion'
 import { AdventureBossGroup, type BossGroupState } from './AdventureBossGroup'
 import { AdventureWarningRelay } from './AdventureWarningRelay'
+import { TempleAbyssAudio } from "../../Audio/TempleAbyssAudio"
+import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { rage as rageSound } from "../../Audio/InfernoNecropolisAudio"
 import { BossStrikeAudio } from "../../Audio/BossStrikeAudio"
 
@@ -57,6 +59,7 @@ export type ExpeditionView = {
     preview: boolean
 }
 export class ExpeditionRuntime {
+    readonly nativeAudio=new TempleAbyssAudio()
     private readonly sound=new BossStrikeAudio()
     private restored=-1
     private heardRage=false
@@ -84,8 +87,12 @@ export class ExpeditionRuntime {
         return entry
     }
 
-    private readonly commonImpact = (unit: Creature, strike: Strike) => {
+    private readonly commonImpact = (unit: Creature, strike: Strike, victims?:ReadonlySet<Creature>) => {
         const sequence = strike.commonSequence
+        if(nativeStrike(unit.name) && sequence && this.economy.authority){
+            if(this.session) this.nativeAudio.queueImpact(unit,sequence,this.config.floor,strike,victims)
+            return
+        }
         if (!sequence || !Number.isSafeInteger(sequence) || !strike.dragonArt || sequence <= (this.commonResolved.get(unit) ?? 0)) return
         this.commonResolved.set(unit, sequence)
         if (!this.economy.authority) {
@@ -100,6 +107,11 @@ export class ExpeditionRuntime {
     }
 
     afterReveal() {
+        if(this.flow.phase==="battle" || this.flow.phase==="explore"){
+            if(this.economy.authority && this.session) this.nativeAudio.publish(this.session,this.config.floor,this.party)
+            else this.nativeAudio.reveal(this.session?.clockUncertaintyMs)
+        }
+        else this.nativeAudio.clear()
         if(this.game.audioDirector){
             const host=!!this.economy.authority
             const actor=this.soundActor()
@@ -111,7 +123,8 @@ export class ExpeditionRuntime {
             else if(!this.view?.impact || host) this.sound.cancel()
             if(!this.heardRage && (host?this.boss.enraged:this.view?.rage)){
                 this.heardRage=true
-                const key=actor && rageSound(actor.name)
+                const key=actor && (actor.name==="seraph"?"seraphRage":actor.name==="devourer"?"devourerRage":
+                    actor.name==="glacial_guardian"?"ice-rage":actor.name==="ancient_ent"?"wood-rage":rageSound(actor.name))
                 if(this.flow.phase==="battle" && actor?.visible && actor.active && key)
                     this.game.audioDirector.play(key,actor,actor)
             }
@@ -137,7 +150,16 @@ export class ExpeditionRuntime {
     }
 
     applyCommonImpact(data: unknown) {
-        const packet = data as { floor: number; actor: string; strike: Strike }
+        const packet = data as { floor: number; actor: string; strike: Strike; species?:string; sequence:number; sentAt:number; position?:{x:number;y:number}; heroHit?:boolean }
+        if(packet?.species && nativeStrike(packet.species)){
+            if(this.economy.authority || packet.floor!==this.config.floor || !this.session ||
+                !Number.isFinite(packet.sentAt) || !["battle","explore"].includes(this.flow.phase))return
+            const u=this.game.enemyTeam.getChildren().find(u=>u.id===packet.actor && u.name===packet.species)
+            const local=this.economy.local
+            const victim=packet.heroHit===true && local?.encounter.playerId===this.session.id ? local.unit : undefined
+            if(u) this.nativeAudio.confirm(u,packet.sequence,this.session.hostAge(packet.sentAt,"upper"),packet.position,victim)
+            return
+        }
         if (this.economy.authority || packet?.floor !== this.config.floor || !packet.strike?.dragonArt) return
         const actor = this.game.enemyTeam.getChildren().find(u => u.id === packet.actor)
         if (actor) this.commonImpact(actor, packet.strike)
@@ -828,6 +850,8 @@ export class ExpeditionRuntime {
         return this.relay.deliver(this.danger, force)
     }
     defeat() {
+        this.nativeAudio.clear()
+        this.sound.suspend()
         this.sound.cancel()
         this.flow.resolve(false, this.group.alive())
         for (const ch of this.channels.values()) ch.cancel()
@@ -846,6 +870,8 @@ export class ExpeditionRuntime {
         }
     }
     dispose() {
+        this.nativeAudio.clear()
+        this.sound.suspend()
         this.sound.cancel()
         this.disposed = true
         this.boss.strike = undefined

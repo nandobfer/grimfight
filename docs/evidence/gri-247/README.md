@@ -56,3 +56,5 @@ A GRI-246 (S07), integrada depois, também usava `actions-8` com outro formato. 
 A GRI-249 (S10), integrada depois, também usava `actions-9` com outro formato. O protocolo combinado é `actions-10`.
 
 A GRI-255 (S14), integrada depois, mudou o formato das ações partindo de `actions-9`. O protocolo combinado é `actions-11`.
+
+As entregas GRI-251, GRI-254 e GRI-256, integradas depois, chegaram a `actions-11` com outro formato. O protocolo combinado é `actions-12`.

@@ -1,3 +1,5 @@
+import { confirmRecovery } from "./ArtifactAudio"
+import { isGear } from "./ArtifactAudioCatalog"
 import { preparation14 } from "./InfernoNecropolisAudio"
 import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
@@ -45,6 +47,7 @@ export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creat
         unit.scene.audioDirector?.traits?.signal("holyMend",plot.healer,unit)
         return
     }
+    if(plot && confirmRecovery(unit,plot)) return
     if(heroHeal(unit,plot))return
     if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
     if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
@@ -128,7 +131,10 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
-    victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
+    const id=ctx?.occurrence?occurrenceId(ctx.occurrence):undefined
+    victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,id)
+    if(cue==="breach" && direct && specific && isGear(specific))
+        victim.scene.audioDirector?.emit(specific,victim,actor,false,victim,id)
     // Cues the adventure score ignores still need the attacker on the impact event.
     return impact(cue)
 }
