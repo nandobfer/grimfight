@@ -1,4 +1,5 @@
 import type { Game } from "../../../scenes/Game"
+import { prizes } from "../../Audio/ArcaneAudioCatalog"
 import { raised } from "../../Audio/ProgressionAudio"
 import {training} from '../AdventureTypes'
 import type {Character} from '../../../creature/character/Character'
@@ -128,8 +129,11 @@ export class AdventureEconomyReplication {
                         if(caster.name!=='sorita'||!caster.control?.clearLine(caster,u)||Math.hypot(caster.x-u.x,caster.y-u.y)>training.detection)continue
                         const identity=party.find(p=>p.unit===caster)?.seat??caster.id
                         const result=this.authority!.destiny(`${identity}:${source?.id??'king'}`,()=>(caster as Character).rollDestiny(100),this.access(u))
-                        if(result)game.events.emit('adventure-result',caster,{kind:'reward',...result})
-                        if(result?.item)this.changed()
+                        if(result)game.events.emit('adventure-result',caster,{kind:'reward',face:result.face,item:result.item})
+                        if(result?.item){
+                            game.audioDirector?.emit(prizes[result.tier],u,caster,false,u)
+                            this.changed()
+                        }
                     }
                 }
                 if (source && !u.active && u.health <= 0 && !u.master && !u.isClone) this.formation?.defeated(source.id)

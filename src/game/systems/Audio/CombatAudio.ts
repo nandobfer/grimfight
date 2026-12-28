@@ -32,6 +32,7 @@ export function pulse<T extends object>(plot:T):T{
     return plot
 }
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
+    if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
     const link=returns.get(unit)
     if(!plot && link) {
         if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
@@ -84,7 +85,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const ctx=current.get(actor)
     if(ctx?.consumed && ctx.victim===victim && !basic) return
     const direct=ctx && (!ctx.victim || victim===ctx.victim) && !ctx.consumed
-    if(direct && ctx.silent) return
+    if(direct && ctx.silent && r.type!=="block" && !r.absorbed) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0
     if(!basic && !defense && !direct && hitFxType!=="fire") return

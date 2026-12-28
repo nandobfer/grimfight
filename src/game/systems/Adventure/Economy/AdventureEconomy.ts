@@ -131,7 +131,7 @@ export class AdventureEconomy {
         const point=access.place(access.position,this.market.ground)
         if(point)this.market.ground.push({id:'drop:'+id.slice(1),kind:'item',item,...point})
         else this.entryQueue.unshift(item)
-        return {face,item}
+        return {face,item,tier}
     }
     private next() {
         let id: string

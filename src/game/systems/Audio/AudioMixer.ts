@@ -30,12 +30,15 @@ export class BufferCache {
     status(file: string) {
         return this.failures.get(file) ?? (this.pending.has(file) ? "carregando" : this.buffers.has(file) ? "pronto" : "sob demanda")
     }
+    available(file:string) {
+        return (this.retryAt.get(file)??0)<=performance.now()
+    }
     get(file: string, retry = false) {
         const hit = this.ready(file)
         if (hit) return Promise.resolve(hit)
         const job = this.pending.get(file)
         if (job) return job
-        if (!retry && (this.retryAt.get(file) ?? 0) > performance.now()) return Promise.resolve(undefined)
+        if (!retry && !this.available(file)) return Promise.resolve(undefined)
         this.failures.delete(file)
         const next = this.load(file).finally(() => this.pending.delete(file))
         this.pending.set(file, next)
@@ -170,18 +173,20 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const dungeonLoop=loop && sounds[voice.key].pack===dungeonPack
-        if(dungeonLoop){
-            source.loopStart=.1
-            source.loopEnd=sounds[voice.key].duration-.1
+        const def=sounds[voice.key]
+        const margin=def.pack===dungeonPack?.1:"loopMargin" in def?def.loopMargin:undefined
+        const boundedLoop=loop && !!margin
+        if(boundedLoop && margin){
+            source.loopStart=margin
+            source.loopEnd=def.duration-margin
         }
         panner.pan.value = pan
-        gain.gain.value = dungeonLoop?0:volume
+        gain.gain.value = boundedLoop?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
-        if(dungeonLoop) voice.move(pan,volume)
+        if(boundedLoop) voice.move(pan,volume)
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])
@@ -217,8 +222,9 @@ export class AudioMixer {
             return false
         }
     }
-    stop(preview?: boolean, preserve?: Voice, keepNavigation = false) {
+    stop(preview?: boolean, preserve?: Voice, keepNavigation = false, tails?:ReadonlyMap<Voice,number>) {
         for (const v of this.voices) {
+            if(tails?.has(v)) continue
             if (keepNavigation && !v.preview && v.key in navigationSounds) continue
             if (v !== preserve && (preview === undefined || preview === v.preview)) v.stop()
         }

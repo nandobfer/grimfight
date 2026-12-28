@@ -1,5 +1,13 @@
 # Áudio
 
+## Magia arcana e destino · S10
+
+`ArcaneAudioCatalog` associa cada som ao herói, função e exigência de vítima. `ArcaneAudio` agrupa os exemplos do debug e vincula preparações e voos a ocorrências canceláveis. A classe encerra o som no descarte, mesmo durante a decodificação. Os impactos passam por `CombatAudio.during`, com precedência das defesas. O diretor permite que contatos e resultados recentes terminem na transição para preparação e os interrompe na próxima luta.
+
+`IceLightningAudio` também mantém carga e buraco negro de Robilton e o fluxo de Dranho. No convidado, o fluxo depende do feixe A10 e da visibilidade dos dois atores no quadro. A restauração usa o tempo e a fase da ação; `resumeFlight` não anuncia lançamentos anteriores. O D6 vem de `Sorita.castAbility`, o saque da concessão à bolsa ou de `AdventureEconomy.destiny`. `adventure-result` permanece visual. Rodolfo usa o projétil escolhido, o primeiro contato da corrente e a transição de dano de `RodolfoNukeFx`.
+
+`ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.

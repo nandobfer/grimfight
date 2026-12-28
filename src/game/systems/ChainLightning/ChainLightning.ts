@@ -41,6 +41,8 @@ export class ChainLightning {
             if (!target.active) continue
             const { value, crit } = caster.calculateDamage(chainDamage(config.damage, index, config.ratio))
             contacts.push(points[index])
+            if(config.visual==="rodolfo" && contacts.length===1)
+                scene.audioDirector?.emit("fateChain",points[index],caster,false,target)
             if (caster.name === "statikk") scene.audioDirector?.emit(contacts.length===1?"lightning":"sparkJump",
                 points[index],caster,false,target,occurrenceId(contacts),contacts.length-1)
             follow?.push(target)

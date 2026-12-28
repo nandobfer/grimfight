@@ -6,6 +6,8 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 ## Reprodução offline
 
+Para [Magia arcana e destino · S10](evidence/gri-249/README.md), use `pnpm audio:generate arcano-10` para reproduzir e conferir o pacote ou `pnpm audio:import arcano-10` para publicar uma nova composição no diretório local. A [receita](../assets-src/audio/packages/arcano-10/forja.py) verifica as amostras contra o piloto. Os limites de repetição em segundos excluem as margens do arquivo; `seam` mede a diferença entre amostras na junção interna após decodificação. Procure `arcano-10` em **Debug → Sons** para comparar fases e variantes.
+
 Para [Gelo e eletricidade · S05](evidence/gri-244/README.md), `pnpm audio:generate gelo-eletricidade-05` recompõe as variantes do catálogo em um diretório temporário. `pnpm audio:import gelo-eletricidade-05` grava os manifestos e copia os MP3 verificados. A [receita e os créditos](../assets-src/audio/packages/gelo-eletricidade-05/guia.txt) usam as fontes CC0 da V1. O campo `seam` mede a maior diferença absoluta entre primeira e última amostras decodificadas por canal. `lead` e `tail` contam amostras nas extremidades abaixo do limiar de atividade.
 
 Para o [Bestiário 04](evidence/gri-243/README.md), `pnpm audio:generate bestiario-04` recria as matrizes e confere os hashes. `pnpm audio:import bestiario-04` produz, mede e copia os MP3 e manifestos da edição local. Use as variáveis abaixo e o `uv` em cache. No debug, procure `bestiario-04`, a espécie (`skeleton_archer`), a habilidade (`Piercing Shot`) ou o material (`fluido`).

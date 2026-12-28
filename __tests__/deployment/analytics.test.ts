@@ -385,3 +385,17 @@ it("conta transições na Aventura cooperativa, sem serializar a sala ou o estad
     expect(JSON.stringify(track.mock.calls)).not.toMatch(/secret|private|\?|#/)
     expect(bus.listenerCount("adventure-view")).toBe(0)
 })
+it("mede assinaturas agrupadas uma vez e separa os bloqueios da cobertura",()=>{
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    for(const key of ["skill_played","skill_grouped","skill_dropped","skill_suppressed","skill_face"])
+        scene.events.emit("audio-metric",key)
+    vi.advanceTimersByTime(5000)
+    stop()
+    const summary=track.mock.calls.at(-1)![0].data
+    expect(summary).toMatchObject({audio_skill_eligible:3,audio_skill_grouped:1,audio_skill_suppressed:1,
+        audio_skill_samples:1,audio_skill_early:0,audio_skill_duplicate:0})
+    expect(summary).not.toHaveProperty("audio_skill_face")
+})

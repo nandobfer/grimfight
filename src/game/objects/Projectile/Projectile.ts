@@ -1,5 +1,6 @@
 // src/objects/Arrow.ts
 import { during } from "../../systems/Audio/CombatAudio"
+import { arcaneFlights, windup } from "../../systems/Audio/ArcaneAudio"
 import { signature } from "../../systems/Audio/BestiaryAudio"
 import type { Cue } from "../../systems/Audio/AudioCatalog"
 import { profile } from "../../systems/Audio/CombatAudioProfiles"
@@ -50,6 +51,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     alreadyOverlaped = new Set<Creature>()
     protected readonly lifecycle: ProjectileLifecycle
     private readonly onGameState = () => this.destroy()
+    private stopFlightSound?:()=>void
     protected lightTween?: Phaser.Tweens.Tween
     protected readonly lightUpdateEvent: "update" | "postupdate" = "update"
     private lightUpdateHandler?: () => void
@@ -179,7 +181,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         const fromY = startY ?? this.owner.y
         const angle = Phaser.Math.Angle.Between(fromX, fromY, target.x, target.y)
 
-        return this.fireAtAngle(angle, fromX, fromY)
+        return this.fireAtAngle(angle, fromX, fromY,target)
     }
 
     /**
@@ -187,7 +189,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
      * A projectile that was already disposed never takes off again, and one launched
      * outside combat is discarded instead of flying into the next round.
      */
-    fireAtAngle(angle: number, startX?: number, startY?: number): this {
+    fireAtAngle(angle: number, startX?: number, startY?: number, launchTarget?:Creature): this {
         if (this.lifecycle.disposed || !this.scene || !this.body) return this
 
         if (this.scene.state !== "fighting") {
@@ -209,7 +211,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             const weapon=this.audioWeapon
             const cue=this.specialLaunch ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
-            this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
+            const victim=launchTarget??this.owner.target
+            if(arcaneFlights.has(cue)){
+                this.stopFlightSound?.()
+                this.stopFlightSound=windup(this.owner,cue,victim,this)
+            } else this.scene.audioDirector?.emit(cue,this,this.owner,false,victim)
         }
 
         return this
@@ -234,6 +240,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall(wall?: WallContact) {
         if (!this.lifecycle.claimWallHit()) return
+        this.stopFlightSound?.()
+        this.stopFlightSound=undefined
 
         if (this.owner.control) {
             const pose = flightPosition(this, this.body.prevFrame, wall?.position ?? this.body.position)
@@ -341,6 +349,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         if (this.lifecycle.disposed) return
 
         this.lifecycle.dispose()
+        this.stopFlightSound?.()
+        this.stopFlightSound=undefined
         super.destroy(fromScene)
     }
 }

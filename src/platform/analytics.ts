@@ -8,6 +8,7 @@ import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 import { skillMetrics } from "../game/systems/Audio/IceLightningSounds"
+import { arcaneMetrics } from "../game/systems/Audio/ArcaneMetrics"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
 const hostname = "grimfight.com.br"
@@ -55,7 +56,7 @@ function loadTracker() {
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
-    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...bestMetrics] as const
+    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...arcaneMetrics,...bestMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -143,7 +144,7 @@ class GameAnalytics {
             const name=`audio_${key}`
             if(key.startsWith("skill_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1) return
-                const execution=key==="skill_played" || key==="skill_dropped"
+                const execution=key==="skill_played" || key==="skill_dropped" || key==="skill_grouped"
                 const accepted=Math.min(count,65535-(audio[execution?"audio_skill_eligible":name]??0))
                 if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 if(execution){
@@ -203,7 +204,8 @@ class GameAnalytics {
                 const fightingMean=impactFps/impactSamples
                 const skillMean=skillFps/skillSamples
                 if(audio.audio_skill_eligible) Object.assign(impacts,{
-                    audio_skill_played:0,audio_skill_dropped:0,audio_skill_samples:skillSamples,
+                    audio_skill_played:0,audio_skill_dropped:0,audio_skill_grouped:0,audio_skill_early:0,
+                    audio_skill_duplicate:0,audio_skill_suppressed:0,audio_skill_samples:skillSamples,
                     audio_skill_fps:!skillSamples?"unknown":skillMean<30?"<30":skillMean<50?"30-49":skillMean<60?"50-59":"60+"
                 })
                 if(audio.audio_impact_eligible) Object.assign(impacts,{

@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import { windup } from "../systems/Audio/ArcaneAudio"
+import { during } from "../systems/Audio/CombatAudio"
 import { rodolfoVisuals } from "./visual/EffectVisualRegistry"
 import { FxLifecycle } from "./FxLifecycle"
 import { Creature } from "../creature/Creature"
@@ -27,6 +29,7 @@ export class RodolfoNukeFx {
     private lightTween?: Phaser.Tweens.Tween
     private cleaned = false
     private damaged = false
+    private stopIgnition?:()=>void
 
     private readonly stop = () => this.cleanup()
 
@@ -72,6 +75,8 @@ export class RodolfoNukeFx {
         const visual = rodolfoVisuals.ignition
         this.sprite = this.scene.add.sprite(x, y, visual.textureKey, visual.firstFrame).setDepth(depth)
         this.damaged=resume?.damaged??false
+        this.elapsed=resume?.elapsed??0
+        if(!resume) this.stopIgnition=windup(caster,"fateIgnite",undefined,{x,y})
         this.phase(this.damaged?rodolfoVisuals.blast:visual,this.damaged?radius/80:1)
         if(caster.control)this.scene.perRoundFx.add(this.sprite)
 
@@ -126,6 +131,9 @@ export class RodolfoNukeFx {
 
     private damageEnemies(): void {
         this.damaged = true
+        this.stopIgnition?.()
+        this.stopIgnition=undefined
+        this.scene.audioDirector?.emit("fateBlast",{x:this.x,y:this.y},this.caster)
 
         for (const enemy of this.caster.getEnemyTeam().getChildren(true, true)) {
             if (!enemy.active || !enemy.canBeTargeted) continue
@@ -133,7 +141,7 @@ export class RodolfoNukeFx {
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.radius) continue
 
             const { value, crit } = this.caster.calculateDamage(this.baseDamage)
-            enemy.takeDamage(value, this.caster, "fire", crit, true, this.source)
+            during(this.caster,{victim:enemy,silent:true},()=>enemy.takeDamage(value, this.caster, "fire", crit, true, this.source))
         }
     }
 
@@ -141,6 +149,7 @@ export class RodolfoNukeFx {
         if (this.cleaned) return
 
         this.cleaned = true
+        this.stopIgnition?.()
         RodolfoNukeFx.active.get(this.caster)?.delete(this)
         this.lifecycle.release()
         this.scene.events.off("shutdown", this.stop)

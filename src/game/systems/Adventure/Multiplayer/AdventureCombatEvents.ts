@@ -4,6 +4,8 @@ import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { scopedCues } from "../../Audio/BestiaryAudio"
+import { arcaneScopes } from "../../Audio/ArcaneAudio"
+import { arcane } from "../../Audio/ArcaneAudioCatalog"
 import {
     rokmoraVisuals,
     robiltonVisuals,
@@ -105,7 +107,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="shatter" && step===0)
+const timedSkill = (event:Cue, step?:number) => !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -114,6 +116,7 @@ export class AdventureCombatEvents {
     private seen = new Sequence()
     private sequence = 0
     private announced = new Set<number>()
+    private stopped = new Set<number>()
     private next = 0
     private links: Phaser.GameObjects.Graphics[] = []
     private sampled = new Set<number>()
@@ -214,7 +217,7 @@ export class AdventureCombatEvents {
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
-        if(occurrence && scopedCues.has(event))
+        if(occurrence && (scopedCues.has(event)||arcaneScopes.has(event)))
             this.announced.add(occurrence)
         this.send({action:"action",index,event,point,volley,
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
@@ -223,6 +226,7 @@ export class AdventureCombatEvents {
     resetAudio(seq = this.world, defeat = false) {
         this.game.audioDirector?.resetRemoteAudio?.(defeat)
         this.pending.clear()
+        this.stopped.clear()
         this.recentFrames.clear()
         this.observed = undefined
         this.resync = Math.max(this.resync, seq)
@@ -274,10 +278,11 @@ export class AdventureCombatEvents {
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
             victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
+            confirmed:arcane(e.event!)?.role==="result"?true:undefined,
         })
     }
     private actionReady(e:CombatEvent, actor:Creature){
-        const owner=iceOwners[e.event!]
+        const owner=arcane(e.event!)?.owner??iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
         const point=e.point!
         const death=fatal(e.event!)
@@ -310,6 +315,8 @@ export class AdventureCombatEvents {
             if(e.stopCue===true) {
                 if(!Number.isSafeInteger(e.occurrence) || e.occurrence!<=0 || !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
                 for(const [id,p] of this.pending) if(p.event.occurrence===e.occurrence) this.pending.delete(id)
+                this.stopped.add(e.occurrence!)
+                if(this.stopped.size>256) this.stopped.delete(this.stopped.values().next().value!)
                 this.game.audioDirector?.cancelCue?.(e.occurrence!)
                 return
             }
@@ -323,6 +330,9 @@ export class AdventureCombatEvents {
             if(!(e.summon && fatal(event)) && e.world!<=this.world && !this.recentAction(e.world!)) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
+            const spell=arcane(event)
+            if(e.occurrence && this.stopped.has(e.occurrence)) return
+            if(spell && (!e.occurrence || e.summon || e.volley || (u && u.name!==spell.owner) || (spell.target && e.victim===undefined))) return
             if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
                 (timedSkill(event,e.step) && (!Number.isFinite(e.sentAt) || e.sentAt!<0)) ||
