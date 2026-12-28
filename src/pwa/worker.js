@@ -153,11 +153,25 @@ async function prepare(installing) {
                 client.postMessage({kind:"grim-music-evicted"})
             return true
         }
-        if (estimate && total - done > estimate.quota - estimate.usage) {
-            recovery = mutateCache(releaseMusic)
-            if (!await recovery) throw new DOMException("Storage", "QuotaExceededError")
-            const after = await self.navigator.storage.estimate().catch(() => null)
-            if (after && total - done > after.quota - after.usage) throw new DOMException("Storage", "QuotaExceededError")
+        if (missing.length && estimate && total - done > estimate.quota - estimate.usage) {
+            await mutateCache(async () => {
+                // Another release may have restored shared hashes during the scan.
+                let pending = 0
+                for (const file of missing) {
+                    signal.throwIfAborted()
+                    if (await valid(await cache.match(key(file)), file)) done += file.size
+                    else missing[pending++] = file
+                }
+                missing.length = pending
+                if (!pending) return
+                const current = await self.navigator.storage.estimate().catch(() => null)
+                if (!current || total - done <= current.quota - current.usage) return
+                signal.throwIfAborted()
+                recovery = releaseMusic()
+                if (!await recovery) throw new DOMException("Storage", "QuotaExceededError")
+                const after = await self.navigator.storage.estimate().catch(() => null)
+                if (after && total - done > after.quota - after.usage) throw new DOMException("Storage", "QuotaExceededError")
+            })
         }
         let last = 0
         async function consume() {
@@ -166,6 +180,7 @@ async function prepare(installing) {
                 const file = missing.pop()
                 const response = await download(file, signal)
                 await mutateCache(async () => {
+                    if (!installing && await valid(await cache.match(key(file)), file)) return
                     try {
                         await cache.put(key(file), response.clone())
                     } catch (error) {

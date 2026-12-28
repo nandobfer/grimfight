@@ -112,6 +112,54 @@ function gate() {
     const wait=new Promise<void>(resolve=>{open=resolve})
     return {open,wait}
 }
+it("keeps offline music when B restores A's missing file before A checks quota",async()=>{
+    const scanned=gate(),resume=gate()
+    const locks={request:(_name:string,work:()=>Promise<void>,available?:(lock:object)=>unknown)=>available?available({}):work()}
+    const a=worker("a",new Map(),27,true,new Map(),locks)
+    await a.fire("install")
+    await a.command("download")
+    expect(a.optional.size).toBe(2)
+    a.blobs.delete("/_grimfight/"+a.files[1].hash)
+    a.requested.length=0
+    const storage=a.environment.self.navigator.storage
+    const estimate=storage.estimate
+    storage.estimate=async()=>{
+        scanned.open()
+        await resume.wait
+        return estimate()
+    }
+    const verifying=a.command("verify")
+    await scanned.wait
+    const b=worker("b",a.blobs,27,true,a.optional,locks)
+    await b.fire("install")
+    expect(b.requested).toContain("/atlas?v=b")
+    expect(a.optional.size).toBe(2)
+    resume.open()
+    await verifying
+    expect(a.states.at(-1)).toBe("ready")
+    await a.command("status")
+    expect(a.states.at(-1)).toBe("ready")
+    expect(a.requested).toEqual([])
+})
+it("refreshes free space under the lock before evicting music for a missing file",async()=>{
+    let held=false
+    const locks={async request(_name:string,work:()=>Promise<void>,available?:(lock:object)=>unknown){
+        if(available) return available({})
+        held=true
+        try {await work()} finally {held=false}
+    }}
+    const a=worker("a",new Map(),26,true,new Map(),locks)
+    await a.fire("install")
+    await a.command("download")
+    expect(a.optional.size).toBe(2)
+    a.blobs.delete("/_grimfight/"+a.files[1].hash)
+    const storage=a.environment.self.navigator.storage
+    const estimate=storage.estimate
+    storage.estimate=async()=>held?estimate():{quota:26,usage:26}
+    await a.command("verify")
+    expect(a.states.at(-1)).toBe("ready")
+    expect(a.optional.size).toBe(2)
+})
 it("installs B while A is still fetching a missing file during verify",async()=>{
     const loading=gate(), resume=gate(), blocked=gate()
     let held=false
