@@ -61,7 +61,8 @@ export class AudioDirector {
     private scoped = new Map<number,Set<()=>void>>()
     private attachedVoices = new Set<()=>void>()
     private round = {}
-    private barriers=new Map<number,{point:Point;actor:Creature;id:string;hidden:boolean}>()
+    private barriers=new Map<number,{point:Point;actor:Creature;id:string;hidden:boolean;retryAt:number}>()
+    private barrierVoices=new WeakMap<Voice,{actor:Creature;token:number}>()
     private moveBarriers=()=>{
         for(const barrier of this.barriers.values()){
             const {id,point}=barrier
@@ -70,9 +71,9 @@ export class AudioDirector {
                 barrier.hidden=true
                 this.loops.delete(id)
                 voice?.stop()
-            }else if(barrier.hidden){
+            }else if(barrier.hidden || (!voice && performance.now()>=barrier.retryAt && this.audible("combat"))){
                 barrier.hidden=false
-                this.resumePersistent()
+                if(!voice && this.audible("combat"))this.sustained.get(id)?.()
             }else if(voice?.move){
                 const pos=this.layerPosition(point)
                 voice.move(pos.pan,pos.volume*sounds.aegisHum.gain)
@@ -83,12 +84,15 @@ export class AudioDirector {
         for(const {id} of this.barriers.values())this.stopPersistent(id)
         this.barriers.clear()
     }
-    renewal(actor:Creature){
+    renewal(actor:Creature,token:number){
         if(!this.audible("combat"))return
         this.metric("ability_renewals")
-        for(const b of this.barriers.values())if(b.actor===actor && this.loops.has(b.id)){
-            this.metric("ability_overlap")
-            break
+        for(const voice of this.mixer!.voices){
+            const old=this.barrierVoices.get(voice)
+            if(old?.actor===actor && old.token===token){
+                this.metric("ability_overlap")
+                break
+            }
         }
     }
     cancelCue(id:number) {
@@ -461,8 +465,17 @@ export class AudioDirector {
             const token=options.occurrence
             if(this.barriers.has(token))return
             const id=`aegis:${token}`
-            this.barriers.set(token,{point,actor,id,hidden:false})
-            this.startPersistent(id,key,point)
+            const barrier={point,actor,id,hidden:false,retryAt:0}
+            this.barriers.set(token,barrier)
+            // The zone can outlive its caster. Retry only the local layer, never the announcement.
+            this.sustained.set(id,()=>{
+                if(!this.sees(point))return
+                barrier.retryAt=performance.now()+500
+                this.play(key,point,undefined,false,{loop:id})
+                const voice=this.loops.get(id)
+                if(voice)this.barrierVoices.set(voice,{actor,token})
+            })
+            this.resumePersistent()
             return
         }
         if (def.mode === "persistent" && loop === undefined) return

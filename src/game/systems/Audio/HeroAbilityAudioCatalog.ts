@@ -60,7 +60,7 @@ export function heroCue(key:string) {
     return Object.prototype.hasOwnProperty.call(heroSounds,key) ? heroSounds[key as HeroCue] : undefined
 }
 export const heroContacts = new Set<string>(["bearStrike","holyTouch","shieldClang","aegisBlock","chainsLock","bloodClaw","graveCut"])
-export const heroScopes = new Set<string>(["chainsOut","chainsIn","bloodDash","aegisHum","wardAura","smiteAura","guardianAura"])
+export const heroScopes = new Set<string>(["chainsOut","chainsIn","bloodDash","catLeap","aegisHum","wardAura","smiteAura","guardianAura"])
 export const heroGroups = new Set<string>(["prayer","bloom","wardGift"])
 const untargeted = new Set<string>(["bearForm","catForm","humanForm","wardAura","smiteAura","guardianAura",
     "aegisRise","aegisHigh","aegisHum","aegisEnd","bloodPrize","lifeBack"])

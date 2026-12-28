@@ -1,3 +1,4 @@
+import { occurrenceId } from "../../systems/Audio/CombatAudio"
 import { EdnoSpectralShield } from "../../fx/EdnoSpectralShield"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
@@ -54,9 +55,9 @@ export class Edno extends Character {
         this.casting = true
         this.playCastingAnimation()
 
-        const renewing=!!this.aegis
+        const renewing=this.aegis && occurrenceId(this.aegis)
         this.dropAegis()
-        if(renewing)this.scene.audioDirector?.renewal?.(this)
+        if(renewing)this.scene.audioDirector?.renewal?.(this,renewing)
 
         const roll = this.rollDestiny(EDNO_DIE_FACES)
         const before = this.shield

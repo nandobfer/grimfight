@@ -222,9 +222,9 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
-    private stopCue = (occurrence:number) => {
+    private stopCue = (occurrence:number, completed=false) => {
         this.barriers.delete(occurrence)
-        if(!this.announced.delete(occurrence)) return
+        if(!this.announced.delete(occurrence) || completed) return
         this.send({action:"action",index:0,stopCue:true,occurrence,world:this.nextWorld()})
     }
     private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number, allies?:Creature[]) => {
@@ -286,21 +286,29 @@ export class AdventureCombatEvents {
             if (now < expires && event.world! > seq) continue
             this.pending.delete(id)
             const actor = this.actors[event.index]
-            if (now < expires && actor && this.actionReady(event,actor)) this.playAction(event, actor)
+            if (now < expires && actor) this.tryAction(event, actor)
         }
     }
     private audible(actor: Creature, point: Point) {
         return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point)
     }
-    private playAction(e: CombatEvent, actor: Creature) {
+    private tryAction(e: CombatEvent, actor: Creature) {
         const local=this.game.audioDirector?.hero
-        const preferred=local && local.team===actor.team && heroGroups.has(e.event!) && Array.isArray(e.recipients) &&
-            e.recipients.some(i=>Number.isSafeInteger(i) && i>=0 && this.actors[i]===local) && this.audible(local,local)
-        const victim = preferred ? local : e.victim === undefined ? undefined : this.actors[e.victim]
+        if(heroGroups.has(e.event!) && Array.isArray(e.recipients) && e.victim!==undefined){
+            const original=this.actors[e.victim]
+            if(!original || original.team!==actor.team)return false
+            const preferred=e.recipients.find(i=>Number.isSafeInteger(i) && i>=0 && local && this.actors[i]===local &&
+                local.team===actor.team && this.audible(local,local))
+            if(preferred!==undefined && local)
+                e={...e,victim:preferred,point:{x:local.x,y:local.y},victimSummon:undefined}
+        }
+        if(!this.actionReady(e,actor))return false
+        const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
-        this.game.audioDirector?.play(e.event!, preferred?local:e.point, actor, e.event === "arrow" && e.volley === true, {
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
             victim, occurrence:e.occurrence, summon, summonId:fatal(e.event!) ? e.summon : undefined,
         })
+        return true
     }
     private actionReady(e:CombatEvent, actor:Creature){
         const point=e.point!
@@ -356,8 +364,8 @@ export class AdventureCombatEvents {
             if(!(e.summon && fatal(event)) && e.world!<=this.world && !this.recentAction(e.world!)) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
-            if (u && this.actionReady(e,u)) this.playAction(e, u)
-            else if (e.world! > this.world && this.pending.size < 128)
+            if (u && this.tryAction(e,u)) return
+            if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
             return
         }

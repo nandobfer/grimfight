@@ -15,6 +15,8 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import { Summon } from "../../src/game/systems/Summon"
 import { Helyna } from "../../src/game/creature/classes/Helyna"
 import { AdventureDisplacement } from "../../src/game/systems/Adventure/Heroes/AdventureDisplacement"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
+import { fixture,settle } from "../support/audioFixture"
 import { Lalatina } from "../../src/game/creature/classes/Lalatina"
 import { Hot } from "../../src/game/objects/StatusEffect/Hot"
 import { EDNO_AEGIS_DURATION_MS } from "../../src/game/creature/classes/EdnoAegis"
@@ -71,6 +73,26 @@ it("Arise depende da criação e mantém contato de Dark Slash",()=>{
     expect(keys()).toEqual(["graveCut"])
     z.castAbility()
     expect(keys()).toEqual(["graveCut","graveRaise"])
+})
+it.each([false,true])("mede no mixer a renovação de Edno com voz residual: %s",async(leak)=>{
+    const {hero,scene}=arena()
+    const edno=hero("edno")
+    const {director,events}=fixture()
+    const metrics:string[]=[]
+    events.on("audio-metric",k=>metrics.push(k))
+    Object.assign(scene,{audioDirector:director,events:new EventEmitter(),combatClock:new CombatClock()})
+    try{
+        edno.castAbility()
+        await settle()
+        const layers=()=>[...director.mixer!.voices].filter(v=>v.key==="aegisHum")
+        expect(layers()).toHaveLength(1)
+        if(leak)vi.spyOn(layers()[0],"stop").mockImplementationOnce(()=>{})
+        edno.castAbility()
+        await settle()
+        expect(layers()).toHaveLength(leak?2:1)
+        expect(metrics.filter(k=>k==="ability_renewals")).toHaveLength(1)
+        expect(metrics.filter(k=>k==="ability_overlap")).toHaveLength(leak?1:0)
+    }finally{director.dispose();vi.unstubAllGlobals()}
 })
 it("substitui a barreira sem dissipação antecipada e expira uma única vez",()=>{
     const {hero,keys,audio,scene}=arena()
@@ -139,6 +161,30 @@ it("distingue pulsos naturais e não anuncia cura sem vida recuperada",()=>{
         effect.tick()
     }
     expect(keys()).toEqual(["sprout","bearPulse"])
+})
+it.each(["enraizada","interrompida","completa"])("salto só no primeiro deslocamento: %s",scenario=>{
+    const {hero,scene,keys,audio}=arena()
+    Object.assign(scene,{events:new EventEmitter(),combatClock:new CombatClock(),combatProximity:{invalidate:vi.fn(),queryCircle:()=>[]}})
+    const h=hero("helyna")
+    const control=new AdventureController(h,{} as ConstructorParameters<typeof AdventureController>[1],[])
+    Object.assign(h,{control,getPlacement:()=>"middle",rooted:scenario==="enraizada"})
+    h.castAbility()
+    expect(control.motion.step).toBeDefined()
+    expect(keys()).toEqual(["catForm"])
+    scene.combatClock.advance(scenario==="completa"?control.motion.step!.remaining:10)
+    control.motion.tick()
+    control.motion.tick()
+    if(scenario!=="enraizada"){
+        expect(keys()).toEqual(["catForm","catLeap"])
+        const id=audio.emit.mock.calls[1][5]
+        expect(id).toBeGreaterThan(0)
+        if(scenario==="interrompida"){
+            h.rooted=true
+            control.motion.tick()
+            expect(audio.cancelCue).toHaveBeenCalledWith(id)
+        }else expect(audio.cancelCue).not.toHaveBeenCalled()
+    }else expect(keys()).toEqual(["catForm"])
+    expect(control.motion.step).toBeUndefined()
 })
 it("interrompe avanço da caçada antes da chegada sem golpe automático",()=>{
     const {hero,scene,keys,enemy,audio}=arena()

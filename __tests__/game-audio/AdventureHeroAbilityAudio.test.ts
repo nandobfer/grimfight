@@ -12,6 +12,34 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { EventEmitter } from "node:events"
 import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
+import type { Lalatina } from "../../src/game/creature/classes/Lalatina"
+
+it.each([false,true])("anúncio inicial após instalação da replicação e do áudio (save: %s)",saved=>{
+    const {scene,addPlayer,frame}=createCombatArena()
+    Object.defineProperty(scene,"usesBoard",{value:false})
+    Object.assign(scene,{state:"idle",restoringAdventureParty:saved,events:new EventEmitter(),game:{events:new EventEmitter()},children:{list:[]}})
+    Object.assign(scene,{audioDirector:undefined,sound:undefined})
+    const l=CharacterRegistry.create("lalatina",scene,"lalatina") as Lalatina
+    l.stance="front"
+    addPlayer(l)
+    l.visible=true
+    l.onPlacementChange()
+    const send=vi.fn()
+    const host=new AdventureCombatEvents(scene,{host:true,send} as unknown as AdventureSession,[l],new Map(),vi.fn())
+    Object.assign(scene,{state:"fighting",restoringAdventureParty:false})
+    const director=new AudioDirector(scene,{hero:l,focus:()=>l,sees:()=>true})
+    scene.audioDirector=director
+    const play=vi.spyOn(director,"play")
+    const emit=vi.spyOn(director,"emit")
+    try{
+        frame()
+        l.onPlacementChange()
+        frame()
+        expect(emit.mock.calls.map(([key])=>key)).toEqual(saved?[]:["wardAura"])
+        expect(play.mock.calls.filter(([key])=>key==="wardAura")).toHaveLength(saved?0:1)
+        expect(send.mock.calls.filter(([,e])=>e.event==="wardAura")).toHaveLength(saved?0:1)
+    }finally{director.dispose();host.dispose()}
+})
 it("anfitrião sem Web Audio envia uma oração coletiva e convidado escolhe o beneficiário local",()=>{
     const {scene,addPlayer}=createCombatArena()
     const actors=["melo","edno","frank"].map(k=>addPlayer(CharacterRegistry.create(k,scene,k)))
@@ -27,10 +55,17 @@ it("anfitrião sem Web Audio envia uma oração coletiva e convidado escolhe o b
         const event=send.mock.calls.find(([,e])=>e.event==="prayer")?.[1]
         expect(event).toMatchObject({index:0,victim:1,recipients:[1,2]})
         const play=vi.fn()
-        Object.assign(scene,{audioDirector:{hero:actors[2],play,canHear:()=>true}})
-        replica.revealAudio(1,new Set(actors))
+        actors[2].x=310
+        Object.assign(scene,{audioDirector:{hero:actors[2],play,canHear:(_:unknown,p:{x:number})=>p.x===310}})
+        replica.revealAudio(1,new Set([actors[0],actors[2]]))
+        replica.receive(event)
         replica.receive(event)
         expect(play.mock.calls[0][4].victim).toBe(actors[2])
+        expect(play.mock.calls[0][1].x).toBe(310)
+        replica.receive({...event,seq:event.seq+1,recipients:[1]})
+        replica.revealAudio(2,new Set([actors[0]]))
+        replica.receive({...event,world:2,seq:event.seq+2})
+        expect(play).toHaveBeenCalledOnce()
     }finally{director.dispose();replica.dispose();host.dispose()}
 })
 it("confirma vítima visível, bloqueia contato sem vítima e descarta repetição e eventos antigos",()=>{

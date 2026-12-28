@@ -19,7 +19,9 @@ export class PaladinAura extends Aura {
     constructor(caster: Lalatina, name: string, fx: typeof HolyCrossFx, placement: PaladinPlacement) {
         super({ name })
         this.caster = caster
-        this.silentActivation=!!caster.scene?.isHydratingSavedRun || !caster.scene?.audioDirector
+        this.silentActivation=!!caster.scene?.isHydratingSavedRun || (caster.scene?.usesBoard===false
+            ? caster.scene.restoringAdventureParty===true
+            : !caster.scene?.audioDirector)
         this.fx = fx
         this.placement = placement
     }

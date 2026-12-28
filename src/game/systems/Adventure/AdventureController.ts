@@ -32,8 +32,7 @@ export abstract class AdventureCombat {
     readonly motion: AdventureDisplacement
     approach(unit:Creature,target:Creature){
         const p=landing(unit,target,this.walls)
-        if(p)unit.control?.motion?.start(target,p,0)
-        if(p && unit.name==="helyna" && unit.control?.motion)unit.scene.audioDirector?.emit("catLeap",unit,unit,false,target)
+        if(p)unit.control?.motion?.start(target,p,0,target,unit.name==="helyna")
     }
     canPull(unit:Creature,p:Point){return clearPath(unit,p,this.walls)}
     offensive(t:Creature){return this.aimed(t)}
