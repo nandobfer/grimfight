@@ -1,6 +1,8 @@
 import { validLine, type Line } from "./AdventureLines"
 import { fireSounds, type FireCue } from "../../Audio/FireAudioCatalog"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
+import { traitCue } from "../../Audio/TraitSounds"
+import { manifestations } from "../../Audio/TraitAudioMap"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
@@ -106,7 +108,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="shatter" && step===0)
+const timedSkill = (event:Cue, step?:number) => traitCue(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -269,7 +271,9 @@ export class AdventureCombatEvents {
         // Private snapshots also advance world. Check the host clock after
         // visibility resolves and again when the decoded voice can start.
         const valid = timedSkill(e.event!,e.step)
-            ? () => this.session.hostAge(e.sentAt,"upper") < 200
+            ? () => this.session.hostAge(e.sentAt,"upper") < 200 &&
+                (!traitCue(e.event!) || (e.world!>this.resync && this.actors[e.index]===actor &&
+                    this.actors[e.victim!]===victim && this.actionReady(e,actor)))
             : undefined
         if(valid && !valid()) return
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
@@ -278,6 +282,16 @@ export class AdventureCombatEvents {
         })
     }
     private actionReady(e:CombatEvent, actor:Creature){
+        const cue=e.event!
+        if(traitCue(cue)){
+            if(!this.game.playerTeam.activeTraits.some(t=>t.activeStage>0 && t.comp.includes(actor.name) &&
+                manifestations[t.name]?.includes(cue)))return false
+            if(e.summon && (actor.name!=="zairon" || !["deathSummon","deathMark","deathRebirth"].includes(cue)))return false
+            if(cue==="deathSummon" && !e.summon)return false
+            if(cue!=="holyMend" && cue!=="clericSouls" && cue!=="incendiaryIgnite" &&
+                (e.index!==e.victim || e.summon!==e.victimSummon))return false
+            if(cue==="clericSouls" && e.victimSummon)return false
+        }
         const owner=iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
         const point=e.point!
@@ -332,6 +346,7 @@ export class AdventureCombatEvents {
                 (e.victimSummon && e.victim===undefined)) return
             if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
+                (traitCue(event) && (this.session.host || !e.occurrence || e.victim===undefined || e.index<0)) ||
                 (timedSkill(event,e.step) && (!Number.isFinite(e.sentAt) || e.sentAt!<0)) ||
                 (e.step!==undefined && !["lightning","sparkJump","icePillar","frostCut","frostWide","shatter"].includes(event)) ||
                 (e.step!==undefined && (!Number.isSafeInteger(e.step)||e.step<0)) ||
@@ -341,7 +356,7 @@ export class AdventureCombatEvents {
                     "snowThrow","renoLance","renoShot","jadisShard","frostDrain"].includes(event)
                     && e.victim===undefined) ||
                 (event==="shatter" && e.step===0 && (e.index!==e.victim || !e.occurrence))) return
-            if (u && this.actionReady(e,u)) this.playAction(e, u)
+            if (u && (!traitCue(event) || e.world!<=this.world) && this.actionReady(e,u)) this.playAction(e, u)
             else if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
             return

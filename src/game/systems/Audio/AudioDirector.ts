@@ -1,3 +1,6 @@
+import { TraitAudio } from "./TraitAudio"
+import { traitCue, traitPack, type TraitCue } from "./TraitSounds"
+import type { SynergyMetric } from "./TraitAudioMetrics"
 import { fireKeys, firePack, fireSounds, signature as fireSignature } from "./FireAudioCatalog"
 import { FireAbilityAudio } from "./FireAbilityAudio"
 import { signature, scopedCues } from "./BestiaryAudio"
@@ -32,6 +35,7 @@ type Playback = {
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     summon?: Phaser.GameObjects.Sprite; summonId?: string
     valid?:()=>boolean; started?:()=>void; priority?:number
+    rejected?:()=>void
     timing?:()=>{offset:number;duration?:number}
     gesture?:object
     merchantOpen?:()=>boolean
@@ -121,6 +125,8 @@ export class AudioDirector {
         const life = this.life
         this.fire = new FireAbilityAudio(scene,this)
         this.ice = new IceLightningAudio(scene)
+        life.on(scene.events,"postupdate",()=>this.traits.sync())
+        life.add(()=>this.traits.clear())
         life.on(scene.events,"postupdate",()=>this.ice.sync())
         life.add(()=>this.ice.clear())
         AudioDirector.current = this
@@ -148,6 +154,7 @@ export class AudioDirector {
                 this.warm()
             } else {
                 this.ice.clear()
+                this.traits.clear()
                 this.seenSkills.clear()
                 this.bestiary.finish()
                 this.sustained.clear()
@@ -266,11 +273,16 @@ export class AudioDirector {
             voice.move(pos.pan,pos.volume*level*sounds[key].gain)
         }
     }
-    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | BestMetric, count=1) => {
+    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | BestMetric | SynergyMetric, count=1) => {
         if (key === "dropped") this.dropped++
         if (!this.debug && !this.life.disposed) this.scene.events.emit("audio-metric", key,count)
     }
     readonly commerce = new CommerceAudio(this, this.metric)
+    readonly traits = new TraitAudio(this,this.metric)
+    warmTraits(keys:readonly TraitCue[]){
+        if(!this.mixer || !this.audible("combat"))return
+        for(const key of keys)for(const file of sounds[key].files)void this.mixer.cache.get(file)
+    }
     readonly bestiary = new BestiaryMetrics(this.metric)
     warmPanel(keys: Cue[]) {
         if (this.life.disposed || this.silent() || !audioSettings.read().interface || !this.mixer) return
@@ -302,6 +314,7 @@ export class AudioDirector {
             for(const file of sounds[`${id}-warning`].files) void mixer.cache.get(file)
     }
     private warm() {
+        this.traits.warm()
         const mixer = this.mixer
         if (!mixer) return
         if(!this.listener) this.warmWarnings(this.scene.enemyTeam?.getChildren?.().some(u=>u.name==="skeleton_king") ? Object.keys(royalNames) : [])
@@ -479,6 +492,8 @@ export class AudioDirector {
         const p = { x: point.x, y: point.y }
         if(iceSignature.has(key)) occurrence??=occurrenceId(p)
         if (!this.canHear(actor, p) || (victim && this.listener && !this.listener.sees(victim))) return
+        if(victim && (key==="fireHit" || key==="orbIgnite" || (sounds[key].pack===firePack && impact(key))))
+            this.traits.fireContact(actor,victim)
         if (this.listener) {
             if(step!==undefined) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step)
             else if(occurrence) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence)
@@ -503,8 +518,14 @@ export class AudioDirector {
                 if(voice.key===key && ++occupied>=def.limit)return
         }
         if (def.mode === "persistent" && loop === undefined) return
-        if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
-        if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
+        if (this.life.disposed || this.debug || this.paused) {
+            options.rejected?.()
+            return options.trade?.("dropped", key)
+        }
+        if (this.silent() || !audioSettings.read()[def.channel]) {
+            options.rejected?.()
+            return options.trade?.("muted", key)
+        }
         if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")
         const measureSkill=fireSignature(key) && !options.resumed
@@ -516,7 +537,7 @@ export class AudioDirector {
         }
         const step=options.step
         const skill=iceSignature.has(key) && !step
-        const tracked=options.occurrence && (iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0))
+        const tracked=options.occurrence && (traitCue(key) || iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0))
         const identity=tracked?`${key}:${options.occurrence}:${step??0}`:undefined
         if(identity && !this.rememberSkill(identity)){
             if(key==="sparkJump") this.metric("skill_jump_blocked")
@@ -528,6 +549,7 @@ export class AudioDirector {
         if(best) this.bestiary.request(encounter)
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
+            options.rejected?.()
             settleSkill()
             if(best) this.metric("best_dropped")
             if(skill) this.metric("skill_dropped")
@@ -680,6 +702,7 @@ export class AudioDirector {
             }
         }
         const failed = () => {
+            options.rejected?.()
             settleSkill()
             if(skill) this.metric("skill_dropped")
             if (voice.result) this.metric("result_dropped")
@@ -695,7 +718,7 @@ export class AudioDirector {
         const start = (buffer?: AudioBuffer) => {
             if (loop !== undefined && this.loops.get(loop) !== voice) return settleSkill()
             // Concurrent requests can share a decode. Recheck rotation at the mixer boundary.
-            if(buffer && def.pack===firePack){
+            if(buffer && (def.pack===firePack || def.pack===traitPack)){
                 const available=this.variants.candidates(key)
                 if(!available.includes(voice.file)){
                     const alternative=available.find(file=>mixer.cache.ready(file))
@@ -709,6 +732,8 @@ export class AudioDirector {
             if (
                 !buffer || canceled || (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
+                (key==="feralEnter" && options.occurrence && !this.sustained.has(`feral:${options.occurrence}`) && !this.scene.isAdventureReplica) ||
+                (key==="deathMark" && !options.summon && actor?.active) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
                 this.life.disposed ||
@@ -744,7 +769,8 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
-                if(def.pack===firePack) this.variants.played(key,voice.file)
+                if(def.pack===firePack || def.pack===traitPack) this.variants.played(key,voice.file)
+                if(traitCue(key))this.traits.started(key)
                 settleSkill(true)
                 if(key==="novaWave") this.variants.played(key,voice.file)
                 if(skill) this.metric("skill_played")
@@ -776,7 +802,7 @@ export class AudioDirector {
             else if(attached && source) for(const e of ["frozen","destroy","died"]) source.once?.(e,cancel)
             // At high speed the entire wave can end before a cold variant decodes.
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
-            const candidates=def.pack===firePack?this.variants.candidates(key):undefined
+            const candidates=def.pack===firePack || def.pack===traitPack?this.variants.candidates(key):undefined
             const file = voice.file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
                 : prepared ?? (candidates

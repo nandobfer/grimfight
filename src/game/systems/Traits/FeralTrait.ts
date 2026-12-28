@@ -33,9 +33,10 @@ export class FeralTrait extends Trait {
 
         this.cleanup(character)
         const scope = this.modifierScope(character)
+        if(!character.scene?.isAdventureReplica)character.scene?.audioDirector?.traits?.bind(character)
         this.applyBonus(character, values, false)
 
-        const updateThreatenedBonus = () => this.updateThreatenedBonus(character, values)
+        const updateThreatenedBonus = () => this.updateThreatenedBonus(character, values,true)
 
         scope.on(character, "damage-taken", updateThreatenedBonus)
         scope.on(character, "healed", updateThreatenedBonus)
@@ -43,6 +44,7 @@ export class FeralTrait extends Trait {
         // The threatened visual belongs to this scope: a rebuilt trait instance (or the unit
         // going away) stops it even though only this instance knows about it.
         scope.add(() => {
+            character.scene?.audioDirector?.traits?.retire(character)
             this.stopThreatenedEffect(character)
             this.threatenedCharacters.delete(character)
         })
@@ -59,7 +61,7 @@ export class FeralTrait extends Trait {
         this.threatenedCharacters.delete(character)
     }
 
-    private updateThreatenedBonus(character: Character, values: FeralStage): void {
+    private updateThreatenedBonus(character: Character, values: FeralStage, announce=false): void {
         const threatened = character.active && isFeralThreatened(character.health, character.maxHealth)
         const applied = this.threatenedCharacters.has(character)
 
@@ -67,9 +69,12 @@ export class FeralTrait extends Trait {
             this.applyBonus(character, values, false)
             this.startThreatenedEffect(character)
             this.threatenedCharacters.add(character)
+            if(character.scene.state==="fighting" && !character.scene.isAdventureReplica)
+                character.scene.audioDirector?.traits?.enter(character,announce)
             return
         }
 
+        if(!threatened && announce)character.scene?.audioDirector?.traits?.leave(character,character.active && character.health>0)
         if (!threatened && applied) {
             this.removeThreatenedBonus(character, values)
             this.threatenedCharacters.delete(character)

@@ -262,6 +262,12 @@ export class AdventureEconomyReplication {
             }
         }
         const previous = this.current?.formation
+        const traits=this.game.audioDirector?.traits
+        if(traits && s.formation && s.formation!==previous && this.formation){
+            const active=this.game.playerTeam.activeTraits
+            if(s.full || !previous)traits.baseline(active)
+            else if(this.current && s.revision>this.current.revision)traits.commit(active)
+        }
         const levels = raised(this.current, s)
         if (levels) this.game.audioDirector?.level(levels)
         if (!s.full && previous && s.formation && s.formation.total > previous.total)

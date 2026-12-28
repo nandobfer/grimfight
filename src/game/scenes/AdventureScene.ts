@@ -366,6 +366,12 @@ export class AdventureScene extends Game {
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
         this.audioDirector?.ice.sync()
+        this.audioDirector?.traits.baseline(this.playerTeam.activeTraits)
+        if(this.audioDirector && !this.isAdventureReplica){
+            const feral=this.playerTeam.activeTraits.find(t=>t.name==="Feral" && t.activeStage)
+            if(feral)for(const actor of this.playerTeam.getChildren())
+                if(feral.comp.includes(actor.name))this.audioDirector.traits.bind(actor)
+        }
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector && this.settings.theme==="dark-dungeon")
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))

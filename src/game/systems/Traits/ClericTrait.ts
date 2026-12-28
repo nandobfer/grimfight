@@ -25,6 +25,7 @@ export class ClericTrait extends Trait {
 
         const diedHandler = (dead: Creature) => {
             if (dead.master) return
+            creature.scene?.audioDirector?.traits?.absorb(creature,dead)
 
             new SoulParticles(creature.scene, creature.x, creature.y, 0.75)
             creature.addStatPercent("maxHealth", values.hpMultiplier)

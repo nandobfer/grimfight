@@ -1,0 +1,36 @@
+export const synergyMetrics=["synergy_played","synergy_dropped","synergy_grouped","synergy_recompute",
+    "synergy_duplicate","synergy_combat","synergy_peak"] as const
+export type SynergyMetric=typeof synergyMetrics[number]
+
+export class TraitAudioMetrics {
+    private activity=false
+    private samples=0
+    private fps=0
+    private fields:Record<string,number>={}
+    add(key:SynergyMetric,count:number){
+        if(!Number.isSafeInteger(count) || count<1)return
+        this.activity=true
+        const name=`audio_${key}`, f=this.fields
+        const outcome=key==="synergy_played" || key==="synergy_dropped"
+        const total=outcome?"audio_synergy_eligible":name
+        const delta=key==="synergy_peak"?Math.max(0,count-(f[name]??0)):count
+        const accepted=Math.min(delta,65535-(f[total]??0))
+        if(delta>accepted) f.audio_synergy_overflow=Math.min(65535,(f.audio_synergy_overflow??0)+delta-accepted)
+        if(outcome) f[total]=(f[total]??0)+accepted
+        f[name]=(f[name]??0)+accepted
+    }
+    sample(value:number){
+        if(!this.activity)return
+        this.samples++
+        this.fps+=value
+        this.activity=false
+    }
+    summary(){
+        if(!Object.keys(this.fields).length)return {}
+        const rate=this.fps/this.samples
+        const result:Record<string,string|number>={audio_synergy_eligible:0,audio_synergy_samples:this.samples,
+            audio_synergy_fps:!this.samples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"}
+        for(const k of synergyMetrics)result[`audio_${k}`]=0
+        return {...result,...this.fields}
+    }
+}

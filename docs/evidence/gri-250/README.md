@@ -1,0 +1,28 @@
+# GRI-250 · Sinergias e manifestações
+
+Base com S02 integrada pelo merge `036e947c98eed00c30d84af0b5ef8c4f9e8bcf62`. Pacote `sinergias-11`: 16 famílias, três variantes por família, 755.985 bytes de MP3. O [guia](../../../assets-src/audio/packages/sinergias-11/guia.txt) identifica os materiais e a reprodução.
+
+## Produção e conferência
+
+O primeiro `audio:import` parou por falta de NumPy no cache padrão. A importação e a regeneração usaram o cache existente `UV_CACHE_DIR=/tmp/opencode/gri245-uv` em modo offline, `SFX_SOURCE=$HOME/grimfight-maddox/sfx-piloto` e `SFX_VSCO=$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip`. O rig fixa NumPy 2.5.5, SciPy 1.18.1, SoundFile 0.14.0 e imageio-ffmpeg 0.8.2.
+
+Regeneração: 48/48. O teste de integridade leu as matrizes externas em `SFX_S11_MASTERS=/tmp/opencode/grim-audio-NjIYrz/masters`, os MP3 distribuídos e os 45 MP3 V1. Os hashes individuais estão em `sources.json` de cada pacote. Nenhum arquivo do piloto foi editado.
+
+Pico interpolado máximo de −4,17 dBTP; silêncio inicial e final máximos de 24 e 766 amostras. A respiração Feral repete de 0,1 a 2,5 s; diferenças de amplitude na junção A/B/C: 0,00085 / 0,00410 / 0,00241. Preservamos os originais com bordas acima de 0,01: `incendiaryIgnite-b` (0,01341), `incendiaryIgnite-c` (0,02129) e `sniperEscape-b` (0,02263). Ouvir início e final dessas variantes isoladamente.
+
+## Eventos a conferir na prévia
+
+1. Em **Debug → Sons**, buscar `sinergias-11`, alternar A/B/C, comparar e ouvir as fases. Repetir Feral para conferir a emenda. Parar e fechar a prévia.
+2. Na Torre, completar uma sinergia, avançar, regredir e perder o último estágio. Trocar dois integrantes com ganho e perda simultâneos. Ouvir uma frase de Interface por operação. Reposicionar, duplicar, recalcular e carregar o save devem permanecer silenciosos.
+3. Em combate, comparar a entrada Feral, respiração e saída ao recuperar vida. Morrer interrompe sem saída. Conferir Sniper ao perder o foco. Pausar e retomar; separar volumes de Interface e Combate.
+4. Ouvir a morte universal, a caveira e o retorno de Deatheater junto de vários Clerics. Esperar uma absorção coletiva e retorno sem cura genérica. Comparar com a criação de esqueleto beneficiado por Zairon e com a cura efetiva de Holy.
+5. Comparar o eco de Sorcerer com a preparação própria de Megumin e a ignição de Incendiary com os pulsos silenciosos. Verificar clareza de alertas, música, impactos, congelamento de Winter e ouro de Noble.
+6. Na Aventura, recrutar e substituir companheiros, ouvir aliados próximos e distantes, acompanhar outro herói após queda e restaurar a expedição. Conferir ausência de anúncios históricos ao restaurar.
+
+Attacker, Arcanist, Colossi, Swift, Assassin, Poisoner, Druid e Destiny só acrescentam a indicação de estágio. Atributos, custos, pulsos, alvos, sorteios, temporizadores e recompensas continuam sob responsabilidade do combate.
+
+## Validação
+
+Vitest com caminhos explícitos: `__tests__/game-audio/TraitAudioMap.test.ts`, `TraitCompositionAudio.test.ts`, `TraitCombatAudio.test.ts`, `TraitAudioLifecycle.test.ts`, `AdventureTraitAudio.test.ts`, `TraitAudioRig.test.ts` no mesmo diretório e `__tests__/deployment/TraitAudioAnalytics.test.ts`. Cooperativo, mixer e rastreador simulados. Sem envio de telemetria real.
+
+Suíte completa, TypeScript e build reservados ao GitHub Actions. Não há etapas explícitas de `pnpm audio:check` e `pnpm check:assets` nos workflows consultados; essas verificações globais ficaram pendentes. Escuta em jogo e aprovação artística pelo dono pendentes antes do merge.
