@@ -1,3 +1,5 @@
+import { follow,signal } from "../../systems/Audio/PoisonAbilityAudio"
+import { during } from "../../systems/Audio/CombatAudio"
 import { NalaSerpentFx } from "../../fx/NalaSerpentFx"
 import { NalaSerpentSplashFx } from "../../fx/NalaSerpentSplashFx"
 import { Arrow } from "../../objects/Projectile/Arrow"
@@ -38,6 +40,7 @@ type RoundFxObject = Phaser.GameObjects.GameObject & { scene?: Phaser.Scene }
 class NalaHomingSerpent {
     private readonly hitbox: ZoneWithBody
     private readonly visual?: NalaSerpentFx
+    private readonly stopAudio?:()=>void
     private readonly colliders: { destroy(): void }[] = []
     private lifespanTimer?: Phaser.Time.TimerEvent
     private cleaned = false
@@ -83,6 +86,7 @@ class NalaHomingSerpent {
         private readonly index: number,
         private readonly multiplier: number,
         private readonly onCleanup: () => void,
+        private readonly salvo:object,
         elapsed = 0,
     ) {
         this.currentAngle = angle
@@ -132,6 +136,7 @@ class NalaHomingSerpent {
             // Missing flight art must not cancel an armed Zone or the rest of the volley.
         }
         if (this.visual) scene.events.on("postupdate", this.present)
+        this.stopAudio=follow(owner,"snakeFlow",salvo,this.hitbox,this.visual?.head)
         scene.events.once("shutdown", this.onRoundStateChange)
         scene.events.once("destroy", this.onRoundStateChange)
         this.hitbox.once("destroy", this.onZoneDestroy)
@@ -150,6 +155,7 @@ class NalaHomingSerpent {
     cleanup(zoneDestroying = false): void {
         if (this.cleaned) return
         this.cleaned = true
+        this.stopAudio?.()
 
         this.scene.events.off("update", this.update)
         this.scene.events.off("postupdate", this.present)
@@ -190,7 +196,8 @@ class NalaHomingSerpent {
         const impact = this.owner.calculateDamage(
             calculateNalaSerpentImpactDamage(this.owner.attackDamage, this.owner.abilityPower, this.multiplier),
         )
-        target.takeDamage(impact.value, this.owner, "poison", impact.crit, true, this.owner.abilityName)
+        during(this.owner,{victim:target,specific:"snakeBite",point:{x,y},occurrence:this.salvo},()=>
+            target.takeDamage(impact.value, this.owner, "poison", impact.crit, true, this.owner.abilityName))
 
         new Dot({
             damageType: "poison",
@@ -295,13 +302,15 @@ export class Nala extends Character {
 
         const baseAngle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
 
+        const salvo={}
+        signal(this,"snakeCast",this,this.target,salvo)
         for (let index = 0; index < NALA_SERPENT_COUNT; index++) {
             const angle = baseAngle + Phaser.Math.FloatBetween(-0.9, 0.9)
-            this.launchSerpent({ x: this.x, y: this.y - NALA_SERPENT_SPAWN_RISE, angle, index, multiplier, elapsed: 0 })
+            this.launchSerpent({ x: this.x, y: this.y - NALA_SERPENT_SPAWN_RISE, angle, index, multiplier, elapsed: 0 },salvo)
         }
         this.casting = false
     }
-    launchSerpent({ x, y, angle, index, multiplier, elapsed }: ReturnType<NalaHomingSerpent["snapshot"]>) {
+    launchSerpent({ x, y, angle, index, multiplier, elapsed }: ReturnType<NalaHomingSerpent["snapshot"]>,salvo:object=this) {
         let cleanup = () => {}
         const serpent = new NalaHomingSerpent(
             this.scene,
@@ -315,7 +324,7 @@ export class Nala extends Character {
                 this.flying.delete(serpent)
                 this.serpentCleanups.delete(cleanup)
             },
-            elapsed,
+            salvo,elapsed,
         )
         this.flying.add(serpent)
         cleanup = () => {

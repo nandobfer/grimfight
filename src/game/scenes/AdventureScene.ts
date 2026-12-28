@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
+import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
@@ -344,7 +345,7 @@ export class AdventureScene extends Game {
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
-        restoreActions?.()
+        const resumeFlows=restoreActions && restoringFlows(this,restoreActions)
         this.sample()
         this.syncIndicators()
         this.events.on("preupdate", this.sample)
@@ -360,6 +361,7 @@ export class AdventureScene extends Game {
             hero:this.hero, focus:()=>this.focus,
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
+        resumeFlows?.(this.audioDirector)
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector && this.settings.theme==="dark-dungeon")
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))

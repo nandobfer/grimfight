@@ -1,3 +1,5 @@
+import { during } from "../../systems/Audio/CombatAudio"
+import { signal } from "../../systems/Audio/PoisonAbilityAudio"
 import { PoisonAttack } from "../../fx/PoisonAttack"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
@@ -50,6 +52,7 @@ export class Lizwan extends Character {
             abilityName: this.abilityName,
         })
         poison.start()
+        if(this.target?.statusEffects.has(poison)) signal(this,"venom",this.target,this.target)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -62,6 +65,8 @@ export class Lizwan extends Character {
         if (remainingPoisonDamage <= 0) return false
 
         const damage = remainingPoisonDamage * LIZWAN_CATALYTIC_POISON_DAMAGE_RATIO * multiplier
-        this.target.takeDamage(damage, this, "poison", false, true, this.catalyticPoisonSource)
+        const victim=this.target
+        during(this,{victim,specific:"catalysis",occurrence:{}},()=>
+            victim.takeDamage(damage, this, "poison", false, true, this.catalyticPoisonSource))
     }
 }

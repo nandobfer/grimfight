@@ -51,6 +51,7 @@ function loadTracker() {
 }
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+    "poison_eligible","poison_played","poison_grouped","poison_dropped",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
     "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics] as const
@@ -123,6 +124,7 @@ class GameAnalytics {
         let wins = 0, losses = 0, samples = 0, fps = 0
         let impactSamples=0, impactFps=0, recentContact=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
+        let poisonSamples=0,poisonFps=0,recentPoison=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         const once=new Set<AudioField>()
@@ -137,8 +139,12 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
-            if(key.startsWith("dungeon_")){
+            if(key.startsWith("dungeon_") || key.startsWith("poison_")){
                 if(!Number.isSafeInteger(count)||count<1) return
+                if(key.startsWith("poison_")){
+                    if(paused || scene.game.isPaused || !scene.sys.isActive()) return
+                    recentPoison=true
+                }
                 if(key==="dungeon_announced") recentWarning=true
                 const accepted=Math.min(count,65535-(audio[name]??0))
                 if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
@@ -164,6 +170,11 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
+                if(poisonSamples || recentPoison){
+                    const avg=poisonFps/poisonSamples
+                    Object.assign(impacts,{audio_poison_eligible:0,audio_poison_played:0,audio_poison_grouped:0,audio_poison_dropped:0,
+                        audio_poison_samples:poisonSamples,audio_poison_fps:!poisonSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"})
+                }
                 if(dungeonSamples || Object.keys(audio).some(k=>k.startsWith("audio_dungeon_"))){
                     const avg=dungeonFps/dungeonSamples
                     impacts.audio_dungeon_samples=dungeonSamples
@@ -180,6 +191,8 @@ class GameAnalytics {
                 wins = losses = samples = fps = 0
                 impactFps=impactSamples=0
                 dungeonFps=dungeonSamples=0
+                poisonFps=poisonSamples=0
+                recentPoison=false
                 recentWarning=false
                 recentContact=false
             }
@@ -190,6 +203,11 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            if(recentPoison){
+                poisonSamples++
+                poisonFps+=value
+                recentPoison=false
+            }
             if(recentWarning || scene.appearance?.theme==="dark-dungeon"){
                 dungeonSamples++
                 dungeonFps+=value

@@ -7,6 +7,7 @@ import type { Point } from "../../systems/Adventure/AdventureTypes"
 import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import { follow,signal } from "../../systems/Audio/PoisonAbilityAudio"
 import {
     ANTONIO_ANT_DURATION_MS,
     ANTONIO_ANT_TICK_AD_RATIO,
@@ -32,8 +33,9 @@ const antBody = { left: 1, right: 1, top: 1, bottom: 1 }
 
 class AntonioAntling {
     readonly visual: AntonioAntlingFx
-    private x: number
-    private y: number
+    x: number
+    y: number
+    private readonly stopAudio:()=>void
     private angle: number
     private elapsed = 0
     private tickElapsed = 0
@@ -48,13 +50,15 @@ class AntonioAntling {
         private readonly target: Creature,
         x: number,
         y: number,
-        index: number
+        index: number,
+        brood:object
     ) {
         if (owner.control && "nav" in scene && scene.nav instanceof DungeonNavigation) this.nav = scene.nav
         this.x = x
         this.y = y
         this.angle = Phaser.Math.Angle.Between(x, y, target.x, target.y)
         this.visual = new AntonioAntlingFx(scene, x, y, this.angle, owner.depth + 10, index)
+        this.stopAudio=follow(owner,"swarm",brood,this,this.visual.sprite,target)
     }
 
     snapshot(ids:Map<Creature,string>){
@@ -128,6 +132,7 @@ class AntonioAntling {
         this.cleaned = true
 
         this.visual.destroy()
+        this.stopAudio()
     }
 
     private tick(): void {
@@ -224,7 +229,7 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
         this.onHit(target)
 
-        this.addEggs(target, calculateAntonioEggsPerHit(crit, this.critDamageMultiplier))
+        this.addEggs(target, calculateAntonioEggsPerHit(crit, this.critDamageMultiplier),true)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -277,21 +282,26 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
     resumeBroodState(s:ReturnType<Antonio['brood']>,units:Map<string,Creature>){
         this.bindRound()
         for(const e of s.eggs){const t=units.get(e.target!);if(t)this.addEggs(t,e.count)}
+        const broods=new Map<string,object>()
         for(const [index,a] of s.ants.entries()){
             const t=units.get(a.target!)
             if(!t?.active)continue
-            const ant=new AntonioAntling(this.scene,this,t,a.x,a.y,index)
+            const group=`${a.target}:${a.elapsed}`
+            if(!broods.has(group)) broods.set(group,{})
+            const ant=new AntonioAntling(this.scene,this,t,a.x,a.y,index,broods.get(group)!)
             ant.restore(a)
             this.antlings.push(ant)
         }
         if(!this.active)this.suspend()
     }
     private spawnAnts(target: Creature, count: number): void {
+        const brood={}
+        if(count) signal(this,"hatch",target,target,brood)
         for (let index = 0; index < count; index++) {
             const x = this.x + Phaser.Math.FloatBetween(-10, 10)
             const y = this.y + Phaser.Math.FloatBetween(-6, 6)
             const start = this.control?.clearLine(this, { x, y }) === false ? this : { x, y }
-            this.antlings.push(new AntonioAntling(this.scene, this, target, start.x, start.y, index))
+            this.antlings.push(new AntonioAntling(this.scene, this, target, start.x, start.y, index,brood))
         }
     }
 
@@ -316,8 +326,9 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
         this.antlings.length = 0
     }
 
-    private addEggs(target: Creature, count: number): void {
+    private addEggs(target: Creature, count: number,announce=false): void {
         if (count <= 0 || !target.active) return
+        if(announce) signal(this,"eggPlant",target,target)
         this.bindRound()
 
         const existing = this.eggs.get(target)

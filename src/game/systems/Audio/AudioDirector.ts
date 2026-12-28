@@ -14,9 +14,12 @@ import { profile } from "./CombatAudioProfiles"
 import { DEFAULT_PROJECTILE_SPEED, flightDistance, projectileFlightLimitMs } from "../../objects/Projectile/ProjectileLifecycle"
 import { combatNow } from "../CombatClock"
 import { royal, royalNames } from "./DungeonAudioCatalog"
+import { PoisonAbilityAudio } from "./PoisonAbilityAudio"
+import { isPoison, poisonSounds, type PoisonCue } from "./PoisonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
 type Playback = {
+    unavailable?:()=>void
     layer?: Voice["layer"]
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     valid?:()=>boolean; started?:()=>void; priority?:number
@@ -50,6 +53,11 @@ export class AudioDirector {
     private recent = new Map<string, Batch>()
     private collective = new Map<number, Batch>()
     readonly progression = new ProgressionAudio(this)
+    readonly poison = new PoisonAbilityAudio(this)
+    finishFlight(id:number){
+        // Keep the final physics step together, including a point-blank volley.
+        queueMicrotask(()=>{if(!this.poison.flying(id)) this.collective.delete(id)})
+    }
     private results = new Map<string, Cue>()
     private lastDeath?: { voice: Voice; at: number; actor?: Creature }
     private resultVoice?: Voice
@@ -82,7 +90,11 @@ export class AudioDirector {
     ) {
         const life = this.life
         AudioDirector.current = this
+        life.on(scene.events,"postupdate",()=>{
+            if(scene.state==="fighting" || scene.isAdventureReplica) this.poison.update()
+        })
         life.add(() => {
+            this.poison.clear()
             this.progression.cancel()
             this.collective.clear()
             this.sustained.clear()
@@ -102,6 +114,7 @@ export class AudioDirector {
                 this.results.clear()
                 this.warm()
             } else {
+                this.poison.clear()
                 this.sustained.clear()
                 if(!this.resultVoice && this.lastDeath && performance.now()-this.lastDeath.at<=budget.late){
                     this.resultVoice=this.lastDeath.voice
@@ -140,6 +153,7 @@ export class AudioDirector {
             })
             let available = false
             let interfaceEnabled = false
+            let combatEnabled = false
             const prepare = () => {
                 const audible = !this.silent() && audioSettings.read().interface > 0 && ctx.state === "running"
                 if (audible && !available) this.warm()
@@ -150,6 +164,11 @@ export class AudioDirector {
                 mixer.apply(prefs)
                 prepare()
                 const enabled = !this.silent() && prefs.interface > 0
+                if(!prefs.combat && combatEnabled) {
+                    for(const [id,voice] of this.loops) if(isPoison(voice.key)) this.stopPersistent(id)
+                }
+                if(prefs.combat && !combatEnabled && !this.silent()) this.warmPoison()
+                combatEnabled=!!prefs.combat
                 if (this.listener && enabled && !interfaceEnabled) this.warmPanel(["merchant"])
                 interfaceEnabled = enabled
                 if (this.silent()) this.clear()
@@ -205,11 +224,11 @@ export class AudioDirector {
         const camera=this.scene.cameras.main
         return point ? spatial(point,this.listener?.focus()??camera.midPoint,camera.worldView.width/2,!!this.listener) : {pan:0,volume:1}
     }
-    layer(id:string,key:Cue,point:Point|undefined,level:number,started?:()=>void){
-        if(!this.audible("ambient") || (point && !this.sees(point))) return this.stopPersistent(id)
+    layer(id:string,key:Cue,point:Point|undefined,level:number,started?:()=>void,valid?:()=>boolean,unavailable?:()=>void){
+        if(!this.audible(sounds[key].channel==="combat"?"combat":"ambient") || (point && !this.sees(point))) return this.stopPersistent(id)
         const voice=this.loops.get(id)
         if(!voice){
-            this.play(key,point,undefined,false,{loop:id,started,layer:{point,level}})
+            this.play(key,point,undefined,false,{loop:id,started,layer:{point,level},valid,unavailable})
             return
         }
         voice.layer={point,level}
@@ -249,11 +268,19 @@ export class AudioDirector {
         for(const id of attacks) if(royal(id))
             for(const file of sounds[`${id}-warning`].files) void mixer.cache.get(file)
     }
+    private warmPoison(){
+        const mixer=this.mixer
+        if(!mixer || !audioSettings.read().combat) return
+        const owners=new Set(this.scene.playerTeam?.getChildren?.().map(u=>u.name))
+        for(const key of Object.keys(poisonSounds) as PoisonCue[])
+            if(owners.has(poisonSounds[key].owner)) void mixer.cache.get(this.variants.peek(key))
+    }
     private warm() {
         const mixer = this.mixer
         if (!mixer) return
         if(!this.listener) this.warmWarnings(this.scene.enemyTeam?.getChildren?.().some(u=>u.name==="skeleton_king") ? Object.keys(royalNames) : [])
         if(this.silent()) return
+        this.warmPoison()
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
         for (const key of Object.keys(progressionSounds) as Cue[]) {
             if (this.listener && key === "roundDefeat") continue
@@ -346,16 +373,17 @@ export class AudioDirector {
         })
         this.resumePersistent()
     }
-    stopPersistent(id: string) {
+    stopPersistent(id: string,fade=false) {
         this.sustained.delete(id)
         const voice = this.loops.get(id)
         this.loops.delete(id)
-        voice?.stop()
+        if(fade && voice?.fade) voice.fade()
+        else voice?.stop()
     }
     canHear(actor: Creature, point: Point) {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
-    emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number) {
+    emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number,valid?:()=>boolean) {
         if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
@@ -364,7 +392,7 @@ export class AudioDirector {
             if(occurrence) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence)
             else this.scene.events.emit("adventure-action", actor, key, p, volley, victim)
         }
-        this.play(key, p, actor, volley, { victim,occurrence })
+        this.play(key, p, actor, volley, { victim,occurrence,valid })
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: Playback = {}) {
         if (key in navigationSounds) return
@@ -382,6 +410,9 @@ export class AudioDirector {
             return this.drop()
         }
         const measured=impact(key) && !!victim
+        const poison=isPoison(key)?poisonSounds[key]:undefined
+        const primary=poison?.role==="cast"
+        if(primary) this.metric("poison_eligible")
         const local = actor && (this.listener ? actor === this.listener.hero : actor.team === this.scene.playerTeam)
         const camera = this.scene.cameras.main
         const { pan, volume } =
@@ -390,20 +421,26 @@ export class AudioDirector {
                 : { pan: 0, volume: 1 }
         const danger = victim && (this.listener ? victim === this.listener.hero : victim.team === this.scene.playerTeam)
         const detail=key.startsWith("ready-")||key==="pulse"||key==="drain"
-        const priority = options.priority ?? (options.result || (danger && !detail) || (local && fatal(key)) ? 1 : detail?def.priority:volley || local ? 2 : volume < 0.35 ? 4 : def.priority)
+        const wall=key==="bubblePop" && !victim
+        const priority = options.priority ?? (
+            options.result || (danger && !detail) || (local && fatal(key)) ? 1 :
+            wall ? 4 :
+            detail || poison?.role==="loop" || poison?.role==="detail" ? def.priority :
+            volley || local ? 2 : volume < 0.35 ? 4 : def.priority
+        )
         const group=measured && key.startsWith("hit-") ? `contact-${key.split("-")[1]}-${priority}` : `${key}:${measured}`
         const at = performance.now()
-        const id=measured ? options.occurrence : undefined
+        const id=(measured && !primary) || poison?.role==="contact" ? options.occurrence : undefined
         const flightTime=this.scene.isAdventureReplica ? at : combatNow(this.scene,at)
         if(id!==undefined){
-            // Allow a full arrow flight from first contact, including a launch
-            // at point-blank range. A still audible voice also holds its group.
+            // Live Nova and serpent members hold the group across physics steps.
+            // Untracked projectiles keep S02's arrow-flight fallback.
             for(const [other,b] of this.collective){
-                if(!b.playing && flightTime>=b.flightEnd!) this.collective.delete(other)
+                if(!b.playing && flightTime>=b.flightEnd! && !this.poison.flying(other)) this.collective.delete(other)
             }
         }
-        const last=id===undefined ? this.recent.get(group) : this.collective.get(id)
-        const rank=emphasis(key)
+        const last=id===undefined ? (poison && options.occurrence ? undefined : this.recent.get(group)) : this.collective.get(id)
+        const rank=wall ? -1 : emphasis(key)
         let followers=0
         if (
             loop === undefined && !options.result && !options.trade && last &&
@@ -413,6 +450,7 @@ export class AudioDirector {
                 (!point || Math.hypot(point.x - last.point.x, point.y - last.point.y) < budget.radius)))
         ) {
             // Choose one representative across timbres in the same physics step.
+            if(poison || (id!==undefined && this.poison.flying(id))) this.metric("poison_grouped")
             // After dispatch only a newly threatened local player can break through.
             if(id!==undefined && last.pending && (priority<last.priority || (priority===last.priority && rank>last.rank))){
                 followers=last.followers+1
@@ -430,7 +468,8 @@ export class AudioDirector {
         const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined}
         if(id===undefined) this.recent.set(group,batch)
         else {
-            batch.flightEnd=flightTime+projectileFlightLimitMs(DEFAULT_PROJECTILE_SPEED,flightDistance(this.scene))
+            batch.flightEnd=this.poison.flying(id) ? flightTime :
+                flightTime+projectileFlightLimitMs(DEFAULT_PROJECTILE_SPEED,flightDistance(this.scene))
             this.collective.delete(id)
             this.collective.set(id,batch)
         }
@@ -451,7 +490,9 @@ export class AudioDirector {
             this.loops.set(loop, voice)
             voice.onRelease = () => { if (this.loops.get(loop) === voice) this.loops.delete(loop) }
         }
-        const failed = () => {
+        const failed = (capacity=false) => {
+            options.unavailable?.()
+            if(capacity && poison) this.metric("poison_dropped")
             if (voice.result) this.metric("result_dropped")
             options.trade?.(this.silent() || !audioSettings.read()[def.channel] ? "muted" : "dropped", key)
             if(this.recent.get(group)===batch) this.recent.delete(group)
@@ -464,10 +505,11 @@ export class AudioDirector {
             if (loop !== undefined && this.loops.get(loop) !== voice) return
             const source=voice.layer ? voice.layer.point : point
             if (
-                !buffer || (options.valid && !options.valid()) ||
+                !buffer || this.life.disposed ||
+                (poison && !this.scene.isAdventureReplica && this.scene.state!=="fighting") ||
+                (options.valid && !options.valid()) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
-                this.life.disposed ||
                 (this.paused && voice !== this.terminalVoice) ||
                 (progressionEpoch !== this.progressionEpoch && (key in progressionSounds || key === "gold")) ||
                 (voice.result ? this.resultVoice !== voice : epoch !== this.epoch) ||
@@ -490,14 +532,16 @@ export class AudioDirector {
                         voice,
                         buffer,
                         pos.pan,
-                        pos.volume * def.gain * (voice.layer?.level ?? 1) * (volley ? 1.35 : 1),
+                        pos.volume * def.gain * (voice.layer?.level ?? 1) * (volley ? 1.35 : wall ? .55 : 1),
                         timing?.offset??def.impact,
                         timing?.duration,
                         def.mode === "persistent",
                     )
                 )
-                    return failed()
+                    return failed(true)
                 this.metric("played")
+                if(poison) this.lastPoison.set(key,voice.file)
+                if(primary) this.metric("poison_played")
                 if (voice.result) this.metric("result_played")
                 options.started?.()
                 observeStart?.(voice.key)
@@ -515,17 +559,20 @@ export class AudioDirector {
             if(id!==undefined && !batch.pending) return
             batch.pending=false
             if(this.life.disposed || (!voice.result && epoch!==this.epoch)) return failed()
-            const file = voice.file = prepared ?? this.variants.next(key)
+            let file = prepared ?? this.variants.next(key)
+            if(poison && file===this.lastPoison.get(key)) file=this.variants.next(key)
+            voice.file=file
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
-            else void mixer.cache.get(file).then(start).catch(failed)
+            else void mixer.cache.get(file).then(start).catch(()=>failed())
             // The cursor advanced even if this buffer misses the playback deadline.
-            if (key in progressionSounds) void mixer.cache.get(this.variants.peek(key))
+            if (key in progressionSounds || poison) void mixer.cache.get(this.variants.peek(key))
         }
         if(id===undefined) dispatch()
         else queueMicrotask(dispatch)
         return voice
     }
+    private lastPoison=new Map<Cue,string>()
     private drop() {
         this.metric("dropped")
     }

@@ -1,3 +1,5 @@
+import { AdventurePoisonAudio,type Attribution } from "./AdventurePoisonAudio"
+import { isPoison,poisonSounds } from "../../Audio/PoisonAudioCatalog"
 import { validLine, type Line } from "./AdventureLines"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
@@ -83,6 +85,7 @@ export type Shot = [
     number,
     number,
     Emission?,
+    Attribution?,
 ]
 
 function validEmission(value: Emission): value is NonNullable<Emission> {
@@ -104,6 +107,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
  * render sprites, never colliders, spell callbacks or resource consumers. */
 export class AdventureCombatEvents {
+    private readonly poison:AdventurePoisonAudio
     private seen = new Sequence()
     private sequence = 0
     private next = 0
@@ -130,6 +134,7 @@ export class AdventureCombatEvents {
         private nextWorld: () => number = () => 1,
         private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean)=>boolean,
     ) {
+        this.poison=new AdventurePoisonAudio(game,actors)
         if (!session.host) return
         for (const o of game.children?.list ?? []) this.add(o)
         for (const [i, u] of actors.entries()) this.watch(i, u)
@@ -201,7 +206,8 @@ export class AdventureCombatEvents {
         if (index>=0 && actor.visible) this.send({action:"action",index,event,point,volley,
             world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined})
     }
-    resetAudio(seq = this.world) {
+    resetAudio(seq = this.world,clearLayers=true) {
+        if(clearLayers) this.poison.clear()
         this.pending.clear()
         this.recentFrames.clear()
         this.observed = undefined
@@ -221,6 +227,7 @@ export class AdventureCombatEvents {
         if(seq>this.world && !this.recentFrames.has(seq)) this.noteAudioFrame(seq)
         this.world = seq
         this.observed = observed
+        this.poison.reveal(observed)
         if (!this.pending.size) return
         const now = performance.now()
         for (const [id, {event, expires}] of this.pending) {
@@ -235,9 +242,12 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence})
+        const options={victim,occurrence:e.occurrence}
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true,
+            isPoison(e.event!)?{...options,valid:()=>e.world!>this.resync && this.actionReady(e,actor)}:options)
     }
     private actionReady(e:CombatEvent, actor:Creature){
+        if(isPoison(e.event!) && (e.world!>this.world || (this.recentFrames.get(e.world!)??0)<=performance.now())) return false
         const point=e.point!
         const death=fatal(e.event!)
         if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
@@ -274,6 +284,9 @@ export class AdventureCombatEvents {
                 (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0 || !this.actors[e.victim]))) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
+            if(isPoison(event) && (!u || u.name!==poisonSounds[event].owner || !e.occurrence || e.summon || e.volley ||
+                poisonSounds[event].mode==="persistent" ||
+                (["venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
             if (u && this.actionReady(e,u)) this.playAction(e, u)
             else if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
@@ -337,6 +350,8 @@ export class AdventureCombatEvents {
                 ]
                 const light = this.emitter?.emissionOf(o)
                 if (light) shot[14] = light
+                const attribution=this.poison.capture(o)
+                if(attribution) shot[15]=attribution
                 if (!full) this.sampled.add(id)
                 shots.push(shot)
             }
@@ -352,7 +367,7 @@ export class AdventureCombatEvents {
         })
         const seen = new Set<number>()
         for (const shot of shots) {
-            if (!Array.isArray(shot) || (shot.length !== 14 && shot.length !== 15)) continue
+            if (!Array.isArray(shot) || shot.length<14 || shot.length>16) continue
             const [id, key, frame, x, y, rotation, sx, sy, fx, fy, depth, ox, oy, alpha] = shot
             if (
                 typeof key !== "string" ||
@@ -362,6 +377,7 @@ export class AdventureCombatEvents {
             )
                 continue
             seen.add(id)
+            this.poison.stage(id,key,x,y,Number.isSafeInteger(id) && id>0 && alpha>0 ? shot[15] : undefined)
             const sprite = this.displayed.get(id) ?? this.game.add.sprite(x, y, key, frame)
             const light = shot[14]
             if (validEmission(light)) this.emitter?.emitLight(sprite, light.params, light.elapsed)
@@ -373,6 +389,7 @@ export class AdventureCombatEvents {
         }
         for (const [id, o] of this.displayed)
             if (!seen.has(id)) {
+                this.poison.remove(id)
                 this.targets.delete(o)
                 o.destroy()
                 this.displayed.delete(id)

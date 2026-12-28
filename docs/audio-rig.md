@@ -4,6 +4,12 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 **Áudio** está no menu inicial e nos menus das duas partidas. O [Music Rig](music-rig.md) usa o canal de música e o mesmo mixer dos efeitos. O navegador pode exigir outro toque após uma interrupção.
 
+## S07 · veneno, alquimia e criaturas
+
+Em **Debug → Sons**, busque `veneno-alquimia-07`, o herói ou a habilidade. Compare as três variantes e repita uma variante individual para ouvir as emendas de rastro, gás ácido, serpentes, Nova e enxame. Todas usam o canal de combate. [Roteiro de escuta e evidências](evidence/gri-246/README.md).
+
+Com as fontes abaixo e o ambiente offline, rode `pnpm audio:generate veneno-alquimia-07`. Aponte `SFX_POISON` para a pasta impressa antes de `pnpm audio:import veneno-alquimia-07`. O importador confere pares, licenças, sementes, hashes, nível e emendas antes de copiar os arquivos. [Receita e créditos](../assets-src/audio/packages/veneno-alquimia-07/).
+
 ## Reprodução offline
 
 `pnpm audio:check` compara cada pacote com `assets-src/audio/packages/<pacote>/sources.json` e `conferencia.json`. Para isolar a V1, use `pnpm audio:check piloto-01`. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.

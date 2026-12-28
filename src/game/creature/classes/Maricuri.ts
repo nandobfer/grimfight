@@ -10,6 +10,7 @@ import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import { follow,signal } from "../../systems/Audio/PoisonAbilityAudio"
 import {
     calculateMaricuriCloudDotTotalRawDamage,
     calculateMaricuriCloudTickDamage,
@@ -99,7 +100,7 @@ class MaricuriFlaskThrow {
                 // A door can also close around the flask itself.
                 this.point = accessiblePoint(c.clearLine(from, from) ? from : start, next, (a, b) => c.clearLine(a, b))
                 this.elapsed = this.config.flightMs
-                this.phase = "priming"
+                this.prime()
                 this.draw()
                 return
             }
@@ -165,9 +166,18 @@ class MaricuriFlaskThrow {
         this.fx.sample(x, y, this.phase, progress, this.elapsed)
     }
 
+    launch(victim:Creature){
+        signal(this.owner,this.config.size==="large"?"alchemyShot":"flaskShot",{x:this.startX,y:this.startY},victim,this,
+            ()=>!this.cleaned && this.phase==="flying")
+    }
+    private prime(){
+        this.phase="priming"
+        signal(this.owner,this.config.size==="large"?"alchemyPrime":"flaskPrime",this.point,undefined,this,
+            ()=>!this.cleaned && this.phase==="priming")
+    }
     private advance(delta: number): void {
         if (this.phase === "flying" && this.elapsed >= this.config.flightMs) {
-            this.phase = "priming"
+            this.prime()
         }
 
         if (this.phase === "priming" && this.elapsed >= this.config.flightMs + this.config.primeMs) {
@@ -178,6 +188,7 @@ class MaricuriFlaskThrow {
         if (this.phase === "bursting") {
             if (!this.detonated) {
                 this.detonated = true
+                signal(this.owner,this.config.size==="large"?"alchemyBurst":"flaskBurst",this.point,undefined,this)
                 this.onDetonate(this.point.x, this.point.y)
                 // This step ended priming. Render the break at age zero before advancing the spray.
                 return
@@ -253,18 +264,21 @@ class MaricuriGasCloud {
         private readonly onCleanup: () => void,
     ) {
         this.fx = new MaricuriGasCloudFx(scene, x, y, owner.depth - 1, config.radius)
+        this.stopAudio=follow(owner,"acidGas",owner,{x,y},this.fx.sprite,undefined,config.abilityName===owner.abilityName?1:.72)
         this.lifetime = trackAlchemy(scene, owner, this.update, () => this.cleanup())
 
         // First application happens on the first tick after the cloud appears.
         this.damageElapsed = this.config.cloudTickRateMs
         this.fx.sample(this.age, config.cloudDurationMs)
     }
+    private readonly stopAudio:()=>void
 
     cleanup(): void {
         if (this.cleaned) return
         this.cleaned = true
 
         this.lifetime.release()
+        this.stopAudio()
         this.fx.destroy()
         this.onCleanup()
     }
@@ -399,8 +413,7 @@ export class Maricuri extends Character {
         const point = this.destination(target)
         const cloud = this.buildAttackCloudConfig()
         cloud.armedByLaunch = armedByLaunch
-        this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin)
-        this.scene.audioDirector?.emit("release-throw",origin,this,false,target)
+        this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin).launch(target)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -416,7 +429,7 @@ export class Maricuri extends Character {
         const enemy = RNG.pick(enemies)
         const point = this.destination(enemy)
 
-        this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier), this.flaskOrigin())
+        this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier), this.flaskOrigin()).launch(enemy)
 
         this.casting = false
     }
@@ -479,7 +492,6 @@ export class Maricuri extends Character {
             point,
             flaskConfig,
             (detonationX, detonationY) => {
-                this.scene.audioDirector?.emit("cloud",{x:detonationX,y:detonationY},this)
                 this.spawnGasCloud(detonationX, detonationY, cloudConfig)
             },
             () => {

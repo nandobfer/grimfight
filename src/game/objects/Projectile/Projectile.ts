@@ -26,7 +26,7 @@ export interface ProjectileVisualOptions {
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball"
     protected contactCue?: "arrowHit" | "shatter"
-    private restoringFlight = false
+    protected restoringFlight = false
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
     protected get individualShot() { return true }
