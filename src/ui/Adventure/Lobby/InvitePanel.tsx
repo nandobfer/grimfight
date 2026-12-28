@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import type { InviteView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
 import { publicAddress } from "../../../platform/desktop"
 import { SectionTitle } from "./PartySeats"
+import { navigateSound } from "../../../game/systems/Audio/NavigationAudio"
 
 // Feedback belongs to the room it was produced for; another room never shows it.
 type Copy = { room: string } & ({ ok: true; text: string } | { ok: false; value: string })
@@ -26,10 +27,15 @@ export function InvitePanel({
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
     const room = useRef("")
     room.current = invite.kind === "room" ? invite.code : ""
-    useEffect(() => () => clearTimeout(timer.current), [])
+    const sequence = useRef(0)
+    useEffect(() => () => {
+        sequence.current++
+        clearTimeout(timer.current)
+    }, [invite.kind === "room" ? invite.code : ""])
     if (invite.kind === "none") return null
     async function clipboard(value: string, text: string) {
         const from = room.current
+        const request = ++sequence.current
         clearTimeout(timer.current)
         let ok = true
         try {
@@ -38,7 +44,8 @@ export function InvitePanel({
             ok = false
         }
         // The room may have closed or been replaced while the clipboard answered.
-        if (!from || room.current !== from) return
+        if (!from || room.current !== from || request !== sequence.current) return
+        navigateSound(ok ? "uiConfirm" : "uiReject")
         if (ok) {
             setCopy({ room: from, ok, text })
             timer.current = setTimeout(() => setCopy(undefined), 2500)

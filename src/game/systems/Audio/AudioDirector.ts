@@ -4,6 +4,8 @@ import { Lifetime } from "../../tools/Lifetime"
 import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
 import { AudioMixer, budget, type Metric, type Voice } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
+import { navigation } from "./NavigationAudio"
+import { navigationSounds } from "./NavigationSounds"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
 export function spatial(p: Point, center: Point, halfWidth: number, world: boolean) {
@@ -66,7 +68,7 @@ export class AudioDirector {
             life.on(events, "pause", () => {
                 suspended.add(events)
                 this.paused = true
-                this.clear(events === scene.events)
+                this.clear(events === scene.events, true)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
@@ -78,7 +80,8 @@ export class AudioDirector {
         if (!manager?.context || !manager.destination) return
         try {
             const ctx = manager.context
-            const mixer = (this.mixer = new AudioMixer(ctx, manager.destination, this.metric))
+            life.add(() => navigation.detach(this))
+            const mixer = (this.mixer = navigation.attach(this, ctx, manager.destination, this.metric))
             life.add(() => mixer.dispose())
             const old = manager.pauseOnBlur
             manager.pauseOnBlur = false
@@ -92,7 +95,10 @@ export class AudioDirector {
                 else this.resumePersistent()
             }
             const state = () => {
-                if (ctx.state !== "running") this.clear()
+                if (ctx.state !== "running") {
+                    navigation.invalidate()
+                    this.clear()
+                }
                 else {
                     this.metric("activated")
                     this.resumePersistent()
@@ -148,13 +154,13 @@ export class AudioDirector {
         for (const u of this.scene.playerTeam?.getChildren() ?? []) for (const k of roster[u.name] ?? []) needed.add(k)
         for (const k of needed) for (const file of sounds[k].files) void mixer.cache.get(file)
     }
-    private clear(keepResult = false) {
+    private clear(keepResult = false, keepNavigation = false) {
         this.epoch++
         this.loops.clear()
         this.lastDeath = undefined
         if (!keepResult) this.resultVoice = undefined
         this.stopPreview()
-        this.mixer?.stop(undefined, keepResult)
+        this.mixer?.stop(undefined, keepResult, keepNavigation)
         this.recent.clear()
     }
     dispose() {
@@ -196,6 +202,7 @@ export class AudioDirector {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
     emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature) {
+        if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
         if (!this.canHear(actor, p)) return
@@ -203,6 +210,7 @@ export class AudioDirector {
         this.play(key, p, actor, volley, { victim })
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: { victim?: Creature; loop?: string; result?: boolean } = {}) {
+        if (key in navigationSounds) return
         const def = sounds[key]
         const { loop, victim } = options
         if (def.mode === "persistent" && loop === undefined) return

@@ -3,28 +3,62 @@ import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from 
 import { basename, join } from "node:path"
 import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
-import { audioPaths } from "../../src/game/systems/Audio/AudioCatalog.ts"
+import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 
-const source = "assets-src/audio/packages/piloto-01"
-const dest = "public/assets/audio/piloto-01"
-const hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
-const names = audioPaths.filter((p) => p.startsWith("audio/piloto-01/")).map((p) => basename(p, ".mp3"))
-function verify(folder: string, raw: boolean) {
-    if (new Set(names).size !== 45 || names.length !== 45 || Object.keys(hashes).length !== 45) throw Error("Pilot coverage")
+const mode = process.argv[2]
+const packs = new Set(Object.values(sounds).map(s => s.pack))
+const selected = process.argv[3]
+if (new Set(audioPaths).size !== audioPaths.length) throw Error("Duplicate sound path")
+if (mode === "check" && !selected) {
+    for (const folder of readdirSync("public/assets/audio")) {
+        if (!packs.has(folder)) throw Error(`Unregistered audio: ${folder}`)
+    }
+}
+for (const pack of selected ? [selected] : mode === "check" ? packs : ["piloto-01"]) {
+    if (!packs.has(pack)) throw Error(`Unknown pack: ${pack}`)
+    produce(pack)
+}
+
+function verify(pack: string, source: string, names: string[], folder: string, raw: boolean) {
+    const hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
+    const refs = JSON.parse(readFileSync(`${source}/conferencia.json`, "utf8"))
+    if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
+    if (!names.length || Object.keys(hashes).length !== names.length || Object.keys(refs.mp3).length !== names.length) throw Error(pack)
+    for (const s of Object.values(sounds).filter(s => s.pack === pack)) {
+        if (s.files.length < 3) throw Error(s.title)
+        for (const file of s.files) {
+            const ref = refs.mp3[basename(file,".mp3")]
+            if (!file.startsWith(`audio/${pack}/`) || ref?.duration !== s.duration) throw Error(s.title)
+            if (pack === "navegacao-01") {
+                const sample = refs.samples[ref.material]
+                if (sample?.license !== "CC0-1.0" || !sample.author || !sample.file || !/^[a-f0-9]{64}$/.test(sample.sha256))
+                    throw Error(`Missing source: ${file}`)
+                if (!(ref.edge >= 0 && ref.edge <= .01 && Number.isFinite(ref.dBTP) && ref.dBTP <= -.95)) throw Error(file)
+            }
+        }
+    }
     for (const ext of raw ? ["wav", "mp3"] : ["mp3"]) {
+        if (new Set(names.map(n => hashes[n][ext])).size !== names.length) throw Error("Duplicate variants")
         if (readdirSync(folder).filter((f) => f.endsWith("." + ext)).length !== names.length) throw Error(`Unexpected ${ext} inventory`)
         for (const name of names) {
             const path = join(folder, `${name}.${ext}`)
-            if (createHash("sha256").update(readFileSync(path)).digest("hex") !== hashes[name][ext]) throw Error(`Divergent V1: ${path}`)
+            if (createHash("sha256").update(readFileSync(path)).digest("hex") !== hashes[name][ext]) throw Error(`Divergent ${pack}: ${path}`)
         }
     }
 }
-const mode = process.argv[2]
-if (mode === "check") verify(dest, false)
-else {
+function produce(pack: string) {
+    const source = `assets-src/audio/packages/${pack}`
+    const dest = `public/assets/audio/${pack}`
+    const names = audioPaths.filter((p) => p.startsWith(`audio/${pack}/`)).map((p) => basename(p, ".mp3"))
+    if (mode === "check") verify(pack, source, names, dest, false)
+    else render(pack, source, names, dest)
+    console.log(`${names.length}/${names.length} ${pack}`)
+}
+
+function render(pack: string, source: string, names: string[], dest: string) {
     const root = process.env.SFX_SOURCE
     if (!root || !process.env.SFX_VSCO) throw Error("Set SFX_SOURCE and SFX_VSCO")
-    const folder = join(root, "masters")
+    const folder = process.env.SFX_MASTERS ?? join(root, "masters")
     const run = (file: string, ...args: string[]) =>
         execFileSync(
             "uv",
@@ -51,13 +85,16 @@ else {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
         run(`${source}/forja.py`, output)
-        verify(output, true)
+        if (pack === "navegacao-01" && process.argv[4] === "--author") {
+            run("scripts/audio-rig/measure.py", output, output)
+            for (const name of ["sources.json","conferencia.json"]) copyFileSync(join(output,name),join(source,name))
+        }
+        verify(pack, source, names, output, true)
         run("scripts/audio-rig/measure.py", source, output)
     } else if (mode === "import") {
-        verify(folder, true)
+        verify(pack, source, names, folder, true)
         run("scripts/audio-rig/measure.py", source, folder)
         mkdirSync(dest, { recursive: true })
         for (const name of names) copyFileSync(`${folder}/${name}.mp3`, `${dest}/${name}.mp3`)
     } else throw Error("Invalid mode")
 }
-console.log("45/45 piloto-01")

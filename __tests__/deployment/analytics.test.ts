@@ -25,6 +25,52 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("resume o menu uma vez e leva apenas contadores fechados para a partida", () => {
+    const {track,script,bus} = browser()
+    const a = startAnalytics(true)!
+    const stopMenu = a.observeMenu()
+    script.onload!()
+    const events = track.mock.calls
+    a.navigation("unlock_attempt")
+    a.navigation("accepted")
+    a.navigation("codigo-secreto" as never)
+    expect(events).toHaveLength(0)
+    window.dispatchEvent(new Event("pagehide"))
+    window.dispatchEvent(new Event("pagehide"))
+    expect(events).toHaveLength(1)
+    expect(events[0][0]).toMatchObject({data:{mode:"menu", samples:0, averageFps:"unknown", audio_nav_accepted:1}})
+    expect(JSON.stringify(events)).not.toContain("codigo-secreto")
+    a.navigation("accepted")
+    const stop = a.observe({kind:"continue"},bus)
+    a.navigation("responded")
+    window.dispatchEvent(new Event("pagehide"))
+    stop()
+    expect(events).toHaveLength(2)
+    expect(events[1][0]).toMatchObject({data:{mode:"tower",audio_nav_accepted:1,audio_nav_responded:1}})
+    stopMenu()
+    expect(events).toHaveLength(2)
+})
+
+it("limita o resumo e exclui ações de debug, offline e DNT", () => {
+    const {track,script,bus,scene} = browser()
+    const a = startAnalytics(true)!
+    const stop = a.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    scene.arenaDebug.active = true
+    a.navigation("duplicates")
+    scene.arenaDebug.active = false
+    vi.stubGlobal("navigator",{onLine:false})
+    a.navigation("duplicates")
+    vi.stubGlobal("navigator",{onLine:true,doNotTrack:"1"})
+    a.navigation("duplicates")
+    vi.stubGlobal("navigator",{onLine:true})
+    for (let i=0;i<65537;i++) a.navigation("accepted")
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{audio_nav_accepted:65535,audio_nav_overflow:2}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("duplicates")
+})
+
 it("não injeta tracker no desenvolvimento, prévias, desktop, DNT ou início offline", () => {
     const { appendChild } = browser()
     expect(startAnalytics(false)).toBeUndefined()

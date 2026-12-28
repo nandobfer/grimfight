@@ -9,6 +9,8 @@ refs = json.loads((Path(sys.argv[1]) / "conferencia.json").read_text())
 samples = root / "amostras"
 banks = [zipfile.ZipFile(p) for p in [Path(os.environ["SFX_VSCO"]), *samples.glob("*.zip")]]
 for entry in refs["samples"].values():
+    if "piloto-01" not in Path(sys.argv[1]).parts and (entry.get("license") != "CC0-1.0" or not entry.get("author")):
+        raise ValueError("Missing CC0 provenance")
     name = entry["file"]
     data = next((b.read(name) for b in banks if name in b.namelist()), None)
     if hashlib.sha256(data or (samples / name).read_bytes()).hexdigest() != entry["sha256"]:
@@ -21,6 +23,8 @@ for file in sorted(Path(sys.argv[2]).glob("*.mp3")):
     if hz != rate or sf.info(master).subtype != "PCM_24" or y.shape != x.shape or abs(y[[0,-1]]).max() >= .0001:
         raise ValueError(master)
     if abs(x[[0,-1]]).max() > .01:
+        if "piloto-01" not in Path(sys.argv[1]).parts:
+            raise ValueError(file)
         print("MP3 edge (original preserved):", file.name, abs(x[[0,-1]]).max())
     peak = 20*np.log10(abs(resample_poly(x,4,1,axis=0)).max())
     if (rate != 44100 or x.shape != (round(rate*ref["duration"]), 2) or

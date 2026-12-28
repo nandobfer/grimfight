@@ -4,6 +4,8 @@ import { ItemRegistry } from "../../../game/systems/Items/ItemRegistry"
 import { AdventureSession } from "../../../game/systems/Adventure/Multiplayer/AdventureSession"
 import type { Launch } from "../../../game/systems/Adventure/AdventureTypes"
 import { lobbyView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
+import { lobbyAudioState, lobbyTransition } from "../../../game/systems/Adventure/Lobby/LobbyAudio"
+import { navigateSound } from "../../../game/systems/Audio/NavigationAudio"
 
 export const discardFailed = "O checkpoint mudou ou o armazenamento está indisponível. Reabra a Aventura."
 export const startBlocked = "A sala não pode iniciar agora: confira quem está pronto. Nada foi apagado."
@@ -39,7 +41,10 @@ export function useAdventureLobby(start: (request: Launch) => void) {
     const [online, setOnline] = useState(navigator.onLine)
     const [confirmNew, setConfirmNew] = useState<{ error?: string }>()
     useEffect(() => {
-        const update = () => setOnline(navigator.onLine)
+        const update = () => {
+            if (!navigator.onLine) navigateSound("uiNotice")
+            setOnline(navigator.onLine)
+        }
         window.addEventListener("online", update)
         window.addEventListener("offline", update)
         return () => {
@@ -49,7 +54,18 @@ export function useAdventureLobby(start: (request: Launch) => void) {
     }, [])
     useEffect(() => {
         let cancelled = false
-        s.changed = refresh
+        let previous = lobbyAudioState(s)
+        s.changed = (feedback) => {
+            const current = lobbyAudioState(s)
+            if (!feedback && !previous.reconnecting && current.guest && previous.guest && current.revision < previous.revision) {
+                refresh()
+                return
+            }
+            const cue = feedback ?? lobbyTransition(previous, current)
+            previous = current
+            if (cue && cue !== "silent" && !s.active) navigateSound(cue)
+            refresh()
+        }
         queueMicrotask(() => {
             if (!cancelled && location.hash.startsWith("#aventura=")) {
                 const invite = location.hash.slice(10)
@@ -94,10 +110,14 @@ export function useAdventureLobby(start: (request: Launch) => void) {
         },
         /** Starts, or asks first when a new adventure would discard the saved expedition. */
         begin() {
-            if (checkpoint && !s.roster.saved) setConfirmNew({})
+            if (checkpoint && !s.roster.saved) {
+                navigateSound("uiOpen")
+                setConfirmNew({})
+            }
             else s.start()
         },
         cancelNew() {
+            if (confirmNew) navigateSound("uiCancel")
             setConfirmNew(undefined)
         },
         confirmNew() {
@@ -108,7 +128,10 @@ export function useAdventureLobby(start: (request: Launch) => void) {
                 setCheckpoint(undefined)
                 setConfirmNew(undefined)
             })
-            if (refused) setConfirmNew({ error: refused === "blocked" ? startBlocked : discardFailed })
+            if (refused) {
+                navigateSound("uiReject")
+                setConfirmNew({ error: refused === "blocked" ? startBlocked : discardFailed })
+            }
         },
         resume(save: Save, solo: boolean) {
             setJoining(false)

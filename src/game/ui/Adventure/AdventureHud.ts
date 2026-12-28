@@ -1,5 +1,6 @@
 import {dungeons} from "../../systems/Adventure/Dungeon/DungeonThemeRegistry"
 import { EventBus } from "../../tools/EventBus"
+import { navigateSound, navigation } from "../../systems/Audio/NavigationAudio"
 import type { AdventureView, Point, Rect } from "../../systems/Adventure/AdventureTypes"
 import type { AdventureInput } from "../../systems/Adventure/AdventureInput"
 import type { DungeonMinimap } from "../../systems/Adventure/Dungeon/DungeonMinimap"
@@ -156,6 +157,7 @@ export class AdventureHud {
     private request(action: string) {
         if (action === "restart" ? this.saved() : this.view?.phase !== "defeat" && this.view?.host !== false) {
             this.confirm = action
+            navigateSound("uiOpen")
             this.draw()
         } else this.execute(action)
     }
@@ -165,6 +167,7 @@ export class AdventureHud {
                 const result = { ok: false }
                 EventBus.emit("adventure-save-exit", result)
                 if (!result.ok) {
+                    navigateSound("uiReject")
                     this.unsaved = action
                     this.error = "Não foi possível salvar. Cancele para tentar novamente ou confirme para sair perdendo as últimas alterações."
                     this.draw()
@@ -172,11 +175,13 @@ export class AdventureHud {
                 }
             }
             this.unsaved = ""
+            navigation.returnToMenu(this.confirm ? "uiConfirm" : "uiBack")
             return EventBus.emit("adventure-exit", action)
         }
         try {
             this.restart()
         } catch {
+            navigateSound("uiReject")
             this.error = "Falha ao apagar checkpoint. Confira as outras abas e tente novamente."
             this.draw()
         }
@@ -199,6 +204,7 @@ export class AdventureHud {
             case "ready":
                 return act("cancel")
             case "confirm":
+                if (this.confirm) navigateSound("uiCancel")
                 this.confirm = this.error = this.unsaved = this.panel.choice = ""
                 break
             case "character":
@@ -207,10 +213,12 @@ export class AdventureHud {
                     m.pick()
                 }
                 this.character = !this.character
+                navigateSound(this.character ? "uiOpen" : "uiClose")
                 this.panel.reset()
                 break
             case "map":
                 this.map.expanded = !this.map.expanded
+                navigateSound(this.map.expanded ? "uiOpen" : "uiClose")
                 break
             default:
                 return

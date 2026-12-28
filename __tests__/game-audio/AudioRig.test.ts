@@ -9,10 +9,11 @@ it("distribui os 45 MP3 V1 distintos com duração, hash e URL versionada", () =
     const dir = "assets-src/audio/packages/piloto-01/"
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
-    expect(cues).toHaveLength(15)
+    const pilot = cues.filter(k => sounds[k].pack === "piloto-01")
+    expect(pilot).toHaveLength(15)
     const inventory = runtimePaths("teste")
     const unique = new Set<string>()
-    for (const key of cues) {
+    for (const key of pilot) {
         const s = sounds[key]
         expect(s.files).toHaveLength(3)
         for (const file of s.files) {
