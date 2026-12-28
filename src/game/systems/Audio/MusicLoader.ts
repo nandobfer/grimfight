@@ -2,9 +2,20 @@ import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import type { Block } from "./MusicCatalog"
 
 export class MusicLoader {
+    private warm?: {file:string; job:Promise<ArrayBuffer | undefined>; cancel:AbortController}
     constructor(private ctx: AudioContext) {}
 
-    async load(block: Block, signal: AbortSignal) {
+    anticipate(block: Block) {
+        if (this.warm?.file === block.file) return
+        this.clear()
+        const cancel = new AbortController()
+        this.warm = {file:block.file,cancel,job:this.read(block,cancel.signal).catch(()=>undefined)}
+    }
+    clear() {
+        this.warm?.cancel.abort()
+        this.warm = undefined
+    }
+    private async read(block: Block, signal: AbortSignal) {
         const response = await fetch(versionRuntimeAsset(`assets/${block.file}`), { signal })
         if (!response.ok) throw Error("load")
         const bytes = await response.arrayBuffer()
@@ -13,6 +24,19 @@ export class MusicLoader {
             const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))
             if (Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("") !== block.hash) throw Error("cache")
         }
+        return bytes
+    }
+    async load(block: Block, signal: AbortSignal) {
+        const warm = this.warm?.file === block.file ? this.warm : undefined
+        let bytes: ArrayBuffer | undefined
+        if (warm) {
+            this.warm = undefined
+            const cancel = () => warm.cancel.abort()
+            signal.addEventListener("abort",cancel,{once:true})
+            try { bytes = await warm.job } finally { signal.removeEventListener("abort",cancel) }
+        }
+        signal.throwIfAborted()
+        bytes ??= await this.read(block,signal)
         signal.throwIfAborted()
         const buffer = await this.ctx.decodeAudioData(bytes).catch(() => { throw Error("decode") })
         signal.throwIfAborted()

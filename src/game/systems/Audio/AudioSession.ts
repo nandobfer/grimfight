@@ -43,7 +43,7 @@ export class AudioSession {
                         }
                     }
                     if (!this.inGame) this.report?.(key, ms)
-                })
+                }, true)
                 this.sync()
                 this.opening = this.screen === "grimfight"
                 if (this.screen) this.music.select(this.screen)
@@ -67,7 +67,7 @@ export class AudioSession {
             this.close()
         }
     }
-    retry = () => { this.unlock(); this.music?.retry() }
+    retry = () => { this.music?.retry() }
     menu(key: Track) {
         if (this.inGame) this.close()
         clearTimeout(this.transition)

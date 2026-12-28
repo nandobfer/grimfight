@@ -4,6 +4,18 @@ import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
+it("anticipates only the first compressed block and consumes it once",async()=>{
+    const {ctx,context,fetch}=fixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()),vi.fn(),true)
+    d.select("grimfight")
+    await settle()
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(context.decodeAudioData).toHaveBeenCalledTimes(2)
+    d.select("gathering")
+    await settle()
+    expect(fetch.mock.calls.filter(([url])=>url.includes("gathering-00"))).toHaveLength(1)
+    d.stop()
+})
 it("cancels obsolete work, retries and resumes only the intended score",async()=>{
     const {ctx,context,fetch,sources}=fixture()
     const mixer=new AudioMixer(ctx,ctx.destination,vi.fn())

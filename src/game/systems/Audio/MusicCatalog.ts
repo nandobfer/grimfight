@@ -1,4 +1,4 @@
-import blocks from "../../../../assets-src/audio/music/blocks.json" with { type: "json" }
+import blocks from "./MusicBlocks.json" with { type: "json" }
 
 export type Track = keyof typeof blocks
 export type Block = typeof blocks.grimfight.chunks[number]

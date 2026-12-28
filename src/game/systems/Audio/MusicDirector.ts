@@ -1,6 +1,7 @@
 import type { AudioMixer } from "./AudioMixer"
 import { music, type Track } from "./MusicCatalog"
 import { MusicPlayer } from "./MusicPlayer"
+import { MusicLoader } from "./MusicLoader"
 
 export type MusicMetric = "attempt" | "start" | "interrupt" | "cache" | "decode" | "load" | "bytes"
 export class MusicDirector {
@@ -15,7 +16,11 @@ export class MusicDirector {
     private target?: Track
     private loop = true
     private error = false
-    constructor(private mixer: AudioMixer, private notify: (key: MusicMetric, ms?: number) => void = () => {}) {}
+    private loader: MusicLoader
+    constructor(private mixer: AudioMixer, private notify: (key: MusicMetric, ms?: number) => void = () => {},
+        private anticipate = false) {
+        this.loader = new MusicLoader(mixer.ctx)
+    }
     get snapshot() {
         return { key: this.target, position: this.current?.position() ?? this.saved,
             state: this.error ? "Falha ao carregar" : this.paused ? "Pausada" : this.asleep ? "Suspensa" :
@@ -60,6 +65,7 @@ export class MusicDirector {
             this.current = player
             this.pending = undefined
             this.notify("start", Math.round(performance.now() - since))
+            if (this.anticipate) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
             player.dispose()
             if (this.current === player) this.current = undefined
@@ -67,7 +73,7 @@ export class MusicDirector {
             if (this.target !== key) return
             this.error = true
             this.notify(error instanceof Error && (error.message === "cache" || error.message === "decode") ? error.message : "load")
-        }, () => { if (this.current === player) this.stop() }, this.loop, () => this.notify("interrupt"))
+        }, () => { if (this.current === player) this.stop() }, this.loop, () => this.notify("interrupt"), this.loader)
         this.pending = player
         player.start(this.saved)
     }
@@ -93,12 +99,15 @@ export class MusicDirector {
         } else if (!this.error) this.begin()
     }
     private release() {
+        this.loader.clear()
         this.clearOutgoing()
         this.pending?.dispose()
         this.current?.dispose()
         this.current = this.pending = undefined
     }
     stop(fade = false) {
+        this.loader.clear()
+        if (fade) this.anticipate = false
         this.target = undefined
         this.paused = this.error = false
         this.saved = 0

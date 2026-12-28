@@ -63,3 +63,24 @@ com convite, ajustar o volume, interromper o foco e retornar da partida.
 Comparar os loops em Debug → Sons, confirmar equilíbrio, passagem entre
 faixas e ausência de estalo. Sem navegador local, escuta, decodificação Web
 Audio efetiva e teste da distribuição instalada ficam pendentes.
+
+## Validação local
+
+Após integrar S02 e S18 (`c96eb4d3`), `pnpm music:check` confirmou os
+39 MP3. O manifesto de execução fica sob `src/`, pois o contexto Docker
+exclui `assets-src/`. `pnpm test` passou em 76 casos nos arquivos abaixo
+(usado `--config.verify-deps-before-run=false` para reaproveitar dependências):
+
+- `__tests__/game-audio/MusicPlayer.test.ts`
+- `__tests__/game-audio/MusicCatalog.test.ts`
+- `__tests__/game-audio/MusicDirector.test.ts`
+- `__tests__/game-audio/AudioSession.test.ts`
+- `__tests__/game-audio/AudioLifecycle.test.ts`
+- `__tests__/game-audio/AudioRig.test.ts`
+- `__tests__/pwa/Worker.test.ts`
+- `__tests__/pwa/MusicPackage.test.ts`
+- `__tests__/deployment/analytics.test.ts`
+- `__tests__/desktop/ContentUpdate.test.ts`
+
+Suíte completa, TypeScript, build e inventários público e `dist` reservados
+ao GitHub Actions. D2 ainda é condição para integração definitiva.

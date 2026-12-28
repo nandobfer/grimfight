@@ -4,6 +4,17 @@ import { music } from "../../src/game/systems/Audio/MusicCatalog"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
+it("compensates a decoder that exposes complete MPEG frames",async()=>{
+    const {ctx,context,sources}=fixture()
+    const block=music.grimfight.chunks[0]
+    const raw=Math.ceil((block.frames+2*block.pad+1105)/1152)*1152
+    context.decodeAudioData.mockResolvedValueOnce({duration:raw/44100})
+    const p=new MusicPlayer("grimfight",ctx,ctx.destination,vi.fn(),vi.fn(),vi.fn())
+    p.start()
+    await settle()
+    expect(sources[0].start.mock.calls[0][1]).toBeCloseTo((block.pad+1105)/44100,6)
+    p.dispose()
+})
 it("schedules one block ahead, skips handles, loops past the introduction and releases", async()=>{
     const {ctx,context,sources,fetch}=fixture()
     const started=vi.fn(),failed=vi.fn()

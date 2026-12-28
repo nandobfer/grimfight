@@ -29,10 +29,11 @@ pnpm music:check
 
 `export.py` escreve o manifesto de produção ao lado das matrizes. Para uma
 nova revisão, confira os marcadores, compare a escuta e promova o `blocks.json`
-gerado para `assets-src/audio/music/` junto com os dados de `MusicCatalog`.
+gerado para `src/game/systems/Audio/MusicBlocks.json` junto com os dados de `MusicCatalog`.
 A geração compara com a revisão versionada e acusa divergências. A importação
 valida o conjunto e copia sem recodificar. O jogo busca somente o trecho
-atual e o próximo. A duração audível exclui as margens de codificação;
+atual e o próximo para decodificação e antecipa apenas o primeiro bloco
+comprimido da outra música no menu. A duração audível exclui as margens de codificação;
 o agendamento usa o relógio do contexto e os quadros a 44,1 kHz. O carregamento
 online confere tamanho e, onde Web Crypto está disponível, SHA-256. A PWA
 valida ambos obrigatoriamente antes de anunciar disponibilidade offline.

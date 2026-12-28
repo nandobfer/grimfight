@@ -11,14 +11,13 @@ export class MusicPlayer {
     private until = 0
     private tail?: AudioBufferSourceNode
     private retiring = false
-    private loader: MusicLoader
     private started = false
     constructor(readonly key: Track, private ctx: AudioContext, output: AudioNode,
         private ready: () => void, private fail: (error: unknown) => void, private end: () => void,
-        public repeat = true, private interrupted: () => void = () => {}) {
+        public repeat = true, private interrupted: () => void = () => {},
+        private loader = new MusicLoader(ctx)) {
         this.gain = ctx.createGain()
         this.gain.connect(output)
-        this.loader = new MusicLoader(ctx)
     }
     position() {
         const track = music[this.key]
