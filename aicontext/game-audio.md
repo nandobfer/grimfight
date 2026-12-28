@@ -1,5 +1,11 @@
 # Áudio
 
+## Gelo e eletricidade · S05
+
+`IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.
+
+O dono da permanência é a prisão de `Freeze`, a tempestade de `Blizzard`, a carga de Reno, o retorno preparado de Arthas, a onda liberada de Ymir ou a Geada de Jacrost. A interrupção da pose de Ymir preserva a onda. A saída da última camada viva por duração libera a ruptura; herança e restauração apenas retomam a textura. `CombatAudio.during` e `contact` preservam a precedência das defesas nos contatos específicos. `ChainLightning` usa a ordem dos contatos de Statikk e compartilha uma ocorrência entre a descarga e seus saltos. O quadro de rede transporta os efeitos ativos separadamente dos acontecimentos únicos.
+
 `BestiaryAudio` associa as espécies originais aos sons de movimento, execução, habilidade e morte. `BestiaryMovement` mede deslocamento em `Monster.update` com o relógio de combate; reposicionamentos invalidam a referência. `CombatAudio.confirm` resolve uma resposta por contato, com defesa antes da habilidade e do material. O projétil mantém a identidade do disparo. `resumeFlight` conserva a posição salva e suprime o som da partida.
 
 `AudioDirector` acompanha vozes vinculadas ao ator e ao identificador de ocorrência. O cancelamento invalida também a decodificação pendente. A Aventura encaminha `stopCue` somente para ocorrências anunciadas, sem nova exposição de posição ou conteúdo de áudio. O convidado resolve índices após a revelação do mundo e descarta pendências na ressincronização. `BestiaryMetrics` mede inícios de voz, simultaneidade e cobertura local, consolidada no `play_summary`. [Evidência, limitações e escuta](../docs/evidence/gri-243/README.md).
@@ -54,7 +60,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-3` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-5` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 

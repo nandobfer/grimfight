@@ -21,7 +21,7 @@ it("confere as emendas do pacote após a decodificação e a preservação dos p
     }
 })
 
-it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["bestiario-04",40]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["gelo-eletricidade-05",25], ["bestiario-04",40]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))

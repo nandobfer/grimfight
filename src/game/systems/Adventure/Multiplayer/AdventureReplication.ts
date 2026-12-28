@@ -74,6 +74,7 @@ type Frame = {
     actors: Actor[]
     doors: number[]
     shots: Shot[]
+    ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     lines?:Line[]
     halt: boolean
     end: boolean
@@ -94,6 +95,7 @@ export class AdventureReplication {
     private observed = new Set<Creature>()
     private tick = 0
     private audioFrame = 0
+    private iceFrame: Frame["ice"]
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
@@ -173,6 +175,8 @@ export class AdventureReplication {
                 this.ready = false
                 this.combat.resetAudio()
                 this.fire.reset()
+                this.iceFrame=undefined
+                if(!this.session.host) this.game.audioDirector?.ice?.clear()
                 this.game.dungeonAudio?.resetSteps()
                 this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
@@ -416,6 +420,7 @@ export class AdventureReplication {
             seq: ++this.tick,
             actors,
             shots,
+            ice: this.game.audioDirector?.ice?.capture(this.actors),
             lines:linesOf(this.game),
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
@@ -566,6 +571,7 @@ export class AdventureReplication {
             } else this.targets.set(u, { x, y })
         }
         this.combat.apply(f.shots,f.lines)
+        this.iceFrame=f.ice??[]
         if(f.special)this.special.apply(f.special)
     }
     before(delta: number) {
@@ -598,7 +604,13 @@ export class AdventureReplication {
                 }
     }
     after(delta: number) {
-        if (!this.session.host && this.ready && !this.ended) this.combat.revealAudio(this.audioFrame, this.observed)
+        if (!this.session.host && this.ready && !this.ended) {
+            this.combat.revealAudio(this.audioFrame, this.observed)
+            if(this.iceFrame!==undefined){
+                this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed)
+                this.iceFrame=undefined
+            }
+        }
         if (!this.session.host && this.ready && !this.ended && !this.session.suspended)this.fire.reveal(this.observed)
         for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return

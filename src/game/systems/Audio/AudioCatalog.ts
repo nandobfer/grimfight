@@ -1,6 +1,7 @@
 import { fireSounds } from "./FireAudioCatalog.ts"
 import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
+import { iceSounds } from "./IceLightningSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
 import { dungeonSounds } from "./DungeonAudioCatalog.ts"
 import { navigationSounds } from "./NavigationSounds.ts"
@@ -80,6 +81,7 @@ export const sounds = {
     ...dungeonSounds,
     ...commerceSounds,
     ...fireSounds,
+    ...iceSounds,
     ...bestiarySounds,
 }
 export type Cue = keyof typeof sounds

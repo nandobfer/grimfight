@@ -365,6 +365,7 @@ export class AdventureScene extends Game {
             group:(actor,victim,step)=>soundGroups.resolve(actor,victim,step),
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
+        this.audioDirector?.ice.sync()
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector && this.settings.theme==="dark-dungeon")
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))

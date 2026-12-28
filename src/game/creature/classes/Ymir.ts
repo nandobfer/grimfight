@@ -2,6 +2,7 @@ import { MagicShieldFx } from "../../fx/MagicShieldFx"
 import { FreezingNovaFx } from "../../fx/FreezingNovaFx"
 import { ColdHit } from "../../fx/ColdHit"
 import { Lifetime } from "../../tools/Lifetime"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { Game } from "../../scenes/Game"
 import { RNG } from "../../tools/RNG"
@@ -84,6 +85,8 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         const enemies = this.getEnemyTeam()
         const enemiesFrozen = new WeakSet<Creature>(state.hit)
         const lifetime = this.roundEffect()
+        if(!saved) scene.audioDirector?.emit("novaStart",state,this)
+        lifetime.add(sustain(this,"novaWave",state,()=>state.progress))
         if(this.control){this.waves.add(state);lifetime.bindTo(this,['destroy']).add(()=>this.waves.delete(state))}
         const wave = new FreezingNovaFx(scene, x, y, this.depth + 1)
         lifetime.add(() => wave.destroy())
@@ -134,7 +137,9 @@ Releases a freezing wave that expands around Ymir, freezing each enemy it reache
         if (!enemies.contains(target) && !enemies.minions?.contains(target)) return
 
         this.scene.perRoundFx.add(new MagicShieldFx(this.scene, this.x, this.y, 0.4))
+        const before=this.shield
         this.gainShield(this.abilityPower * shieldRatio, { healer: this, source: this.abilityName })
+        if(this.shield>before) this.scene.audioDirector?.emit("novaGuard",this,this,false,this)
     }
 
     /**

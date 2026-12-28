@@ -1,4 +1,5 @@
 import { IceShard } from "../../objects/Projectile/IceShard"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { iceVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { RenoFrostChargeFx } from "../../fx/RenoFrostChargeFx"
 import { RenoFrostReleaseFx } from "../../fx/RenoFrostReleaseFx"
@@ -63,6 +64,7 @@ Passive: Your attack speed is locked at [warning.main:${
     showCharge() {
         if (this.attacksCount !== 4 || this.charge || this.frozen || !this.active || this.health <= 0 || this.scene?.state !== "fighting") return
         this.charge = new RenoFrostChargeFx(this)
+        this.charge.once("destroy",sustain(this,"renoHold"))
         this.charge.once("destroy", () => { this.charge = undefined })
     }
 
@@ -100,7 +102,10 @@ Passive: Your attack speed is locked at [warning.main:${
         iceshard.fire(this.target, origin.x, origin.y)
         if (!iceshard.active) return
         if (strong) new RenoFrostReleaseFx(this.scene, origin.x, origin.y, iceshard.rotation, iceshard.depth + 1)
-        else if (this.attacksCount === 4) this.showCharge()
+        else if (this.attacksCount === 4) {
+            this.showCharge()
+            if(this.charge) this.scene.audioDirector?.emit("renoDraw",this,this)
+        }
     }
 
     makeBigShot(projectile: IceShard, firstContact=true) {

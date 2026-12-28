@@ -1,6 +1,7 @@
 // src/objects/Arrow.ts
 import { during } from "../../systems/Audio/CombatAudio"
 import { signature } from "../../systems/Audio/BestiaryAudio"
+import type { Cue } from "../../systems/Audio/AudioCatalog"
 import { profile } from "../../systems/Audio/CombatAudioProfiles"
 import { release } from "../../systems/Audio/CombatAudioResolver"
 import Phaser from "phaser"
@@ -28,6 +29,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball" | "darkBolt" | "iceCast"
     protected get specialLaunch(): "hellVolley" | "piercingShot" | undefined { return undefined }
     protected contactCue?: "arrowHit" | "shatter" | "orbHit"
+    protected launchSound():Cue|undefined { return undefined }
+    protected contactSound():Cue|undefined { return this.contactCue==="arrowHit"?undefined:this.contactCue }
     protected restoringFlight = false
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
@@ -166,7 +169,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.alreadyOverlaped.add(enemy)
         const weapon=this.audioWeapon??profile(this.owner).weapon
-        const specific=this.specialLaunch==="piercingShot"?"piercingHit":this.contactCue==="arrowHit"?undefined:this.contactCue
+        const specific=this.specialLaunch==="piercingShot"?"piercingHit":this.contactSound()
         during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific},()=>this.onHit(enemy))
     }
 
@@ -205,7 +208,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         if(this.individualShot && !this.restoringFlight){
             const weapon=this.audioWeapon
             const cue=this.specialLaunch ?? (this.contactCue==="orbHit"?"orbLaunch":undefined)
-                ?? (this.launchCue && signature(this.owner.name)?.attack)
+                ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
             this.scene.audioDirector?.emit(cue,this,this.owner,false,victim??this.owner.target)
         }
@@ -239,9 +242,10 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
-        if(this.contactCue==="shatter" || this.launchCue==="fireball"){
-            const source = wall && this.contactCue === "orbHit" ? orbWallSound(wall, this.body) : contact
-            this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",source,this.owner)
+        const sound=this.contactSound()??(this.launchCue==="fireball"?"fireHit":undefined)
+        if(sound){
+            const source = wall && sound === "orbHit" ? orbWallSound(wall, this.body) : contact
+            this.scene?.audioDirector?.emit(sound,source,this.owner)
         }
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {
