@@ -1,5 +1,6 @@
 import { commerceSounds } from "./CommerceSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
+import { navigationSounds } from "./NavigationSounds.ts"
 
 export type Channel = "combat" | "interface" | "music" | "ambient"
 export type Point = { x: number; y: number }
@@ -53,6 +54,7 @@ export const sounds = {
     chest: pilot("13-bau", "Abertura de baú", 1.78, ui),
     heal: pilot("14-cura", "Cura", 1.97, { groupMs: 300, limit: 2 }),
     death: pilot("15-morte", "Morte", 2.12, { priority: 2 }),
+    ...navigationSounds,
     ...combatSounds,
     ...commerceSounds,
 }
@@ -61,6 +63,17 @@ export const cues = Object.keys(sounds) as Cue[]
 export const audioPaths = cues.flatMap((k) => sounds[k].files)
 export class Variations {
     private cursor = new Map<Cue, number>()
+    /** Ordered alternatives excluding the last successful voice. */
+    candidates(key: Cue) {
+        const files = sounds[key].files
+        const next = this.cursor.get(key)
+        if (next === undefined) return files
+        return [...files.slice(next), ...files.slice(0, next)].slice(0, -1)
+    }
+    played(key: Cue, file: string) {
+        const files = sounds[key].files
+        this.cursor.set(key, (files.indexOf(file) + 1) % files.length)
+    }
     next(key: Cue) {
         const index = this.cursor.get(key) ?? 0
         this.cursor.set(key, (index + 1) % sounds[key].files.length)

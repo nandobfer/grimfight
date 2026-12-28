@@ -8,6 +8,7 @@ import { GameRecordStatistics } from "../../../game/systems/GameRecordStatistics
 import { GameRecordTraits } from "../../../game/systems/GameRecordTraits"
 import { RecordItem } from "./RecordItem"
 import { Statistics } from "./Statistics/Statistics"
+import { navigateSound } from "../../../game/systems/Audio/NavigationAudio"
 
 interface RecordHistoryProps {
     game?: Game
@@ -30,11 +31,13 @@ export const RecordHistory = ({ game, buttonLabel, buttonVariant, disabled }: Re
     const [tab, setTab] = useState<"statistics" | "runs">("statistics")
     const statistics = useMemo(() => new GameRecordStatistics(records, GameRecordTraits.fromComposition), [records])
     const openMenu = () => {
+        if (!open) navigateSound("uiOpen")
         setRecords(game?.getSavedGameRecords() ?? getSavedGameRecords())
         setTab("statistics")
         setOpen(true)
     }
     const closeMenu = () => {
+        if (open) navigateSound("uiClose")
         setOpen(false)
         // The parent menu owns the paused game; closing its history does not resume it.
     }
@@ -62,7 +65,10 @@ export const RecordHistory = ({ game, buttonLabel, buttonVariant, disabled }: Re
                             {card.detail && <Typography variant="caption" color="text.secondary">{card.detail}</Typography>}
                         </Paper>)}
                     </Box>
-                    <Tabs value={tab} onChange={(_event, value: "statistics" | "runs") => setTab(value)} aria-label="Visualização do histórico" sx={{ mb: 2, borderBottom: 1, borderColor: "divider" }}>
+                    <Tabs value={tab} onChange={(_event, value: "statistics" | "runs") => {
+                        if (tab !== value) navigateSound("uiSelect")
+                        setTab(value)
+                    }} aria-label="Visualização do histórico" sx={{ mb: 2, borderBottom: 1, borderColor: "divider" }}>
                         <Tab value="statistics" label="Estatísticas" id="history-statistics-tab" aria-controls="history-statistics-panel" />
                         <Tab value="runs" label={`Runs (${statistics.records.length})`} id="history-runs-tab" aria-controls="history-runs-panel" />
                     </Tabs>

@@ -1,0 +1,396 @@
+{
+  "samples": {
+    "LogDrumLo_MedM_v3_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/LogDrumLo_MedM_v3_rr1_Sum.wav",
+      "sha256": "1428c9b05398c3b08aac4c36c5c5f57c52bca3c89627d693f3ecc00759c43fea",
+      "license": "CC0-1.0",
+      "author": "Versilian Studios"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    "Anvil_Hit1_v2_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v2_Sum.wav",
+      "sha256": "dfef593c86cb8ce18ee38b249dffc07f7c5ebb176ec827530bb3f80ce5aaec7d",
+      "license": "CC0-1.0",
+      "author": "Versilian Studios"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    "beltHandle1": {
+      "file": "OGG/beltHandle1.ogg",
+      "sha256": "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    "swish_2": {
+      "file": "battle_sound_effects/swish_2.wav",
+      "sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1",
+      "license": "CC0-1.0",
+      "author": "artisticdude"
+    },
+    "bookClose": {
+      "file": "OGG/bookClose.ogg",
+      "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    "beltHandle2": {
+      "file": "OGG/beltHandle2.ogg",
+      "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  },
+  "mp3": {
+    "botao-a": {
+      "duration": 0.1,
+      "bytes": 3178,
+      "material": "LogDrumLo_MedM_v3_rr1_Sum",
+      "dBTP": -13.429,
+      "edge": 0.001352
+    },
+    "botao-b": {
+      "duration": 0.1,
+      "bytes": 3178,
+      "material": "LogDrumLo_MedM_v3_rr1_Sum",
+      "dBTP": -13.389,
+      "edge": 0.000901
+    },
+    "botao-c": {
+      "duration": 0.1,
+      "bytes": 3178,
+      "material": "LogDrumLo_MedM_v3_rr1_Sum",
+      "dBTP": -13.476,
+      "edge": 0.001163
+    },
+    "opcao-a": {
+      "duration": 0.13,
+      "bytes": 3701,
+      "material": "metalClick",
+      "dBTP": -13.073,
+      "edge": 0.000874
+    },
+    "opcao-b": {
+      "duration": 0.13,
+      "bytes": 3701,
+      "material": "metalClick",
+      "dBTP": -12.974,
+      "edge": 0.000495
+    },
+    "opcao-c": {
+      "duration": 0.13,
+      "bytes": 3701,
+      "material": "metalClick",
+      "dBTP": -13.351,
+      "edge": 0.001233
+    },
+    "modo-a": {
+      "duration": 0.24,
+      "bytes": 6313,
+      "material": "Anvil_Hit1_v2_Sum",
+      "dBTP": -10.257,
+      "edge": 0.002828
+    },
+    "modo-b": {
+      "duration": 0.24,
+      "bytes": 6313,
+      "material": "Anvil_Hit1_v2_Sum",
+      "dBTP": -10.429,
+      "edge": 0.001956
+    },
+    "modo-c": {
+      "duration": 0.24,
+      "bytes": 6313,
+      "material": "Anvil_Hit1_v2_Sum",
+      "dBTP": -10.352,
+      "edge": 0.001781
+    },
+    "arena-a": {
+      "duration": 0.29,
+      "bytes": 7358,
+      "material": "metalLatch",
+      "dBTP": -9.589,
+      "edge": 0.000908
+    },
+    "arena-b": {
+      "duration": 0.29,
+      "bytes": 7358,
+      "material": "metalLatch",
+      "dBTP": -9.354,
+      "edge": 0.002604
+    },
+    "arena-c": {
+      "duration": 0.29,
+      "bytes": 7358,
+      "material": "metalLatch",
+      "dBTP": -9.424,
+      "edge": 0.001762
+    },
+    "heroi-a": {
+      "duration": 0.22,
+      "bytes": 5791,
+      "material": "beltHandle1",
+      "dBTP": -10.365,
+      "edge": 0.000397
+    },
+    "heroi-b": {
+      "duration": 0.22,
+      "bytes": 5791,
+      "material": "beltHandle1",
+      "dBTP": -10.412,
+      "edge": 0.000748
+    },
+    "heroi-c": {
+      "duration": 0.22,
+      "bytes": 5791,
+      "material": "beltHandle1",
+      "dBTP": -10.434,
+      "edge": 0.001217
+    },
+    "abrir-a": {
+      "duration": 0.2,
+      "bytes": 5268,
+      "material": "swish_2",
+      "dBTP": -13.539,
+      "edge": 0.001204
+    },
+    "abrir-b": {
+      "duration": 0.2,
+      "bytes": 5268,
+      "material": "swish_2",
+      "dBTP": -13.673,
+      "edge": 0.000903
+    },
+    "abrir-c": {
+      "duration": 0.2,
+      "bytes": 5268,
+      "material": "swish_2",
+      "dBTP": -13.932,
+      "edge": 0.001869
+    },
+    "fechar-a": {
+      "duration": 0.16,
+      "bytes": 4746,
+      "material": "bookClose",
+      "dBTP": -12.35,
+      "edge": 0.00214
+    },
+    "fechar-b": {
+      "duration": 0.16,
+      "bytes": 4746,
+      "material": "bookClose",
+      "dBTP": -12.397,
+      "edge": 0.000232
+    },
+    "fechar-c": {
+      "duration": 0.16,
+      "bytes": 4746,
+      "material": "bookClose",
+      "dBTP": -12.539,
+      "edge": 0.001205
+    },
+    "voltar-a": {
+      "duration": 0.19,
+      "bytes": 5268,
+      "material": "beltHandle2",
+      "dBTP": -11.521,
+      "edge": 0.002094
+    },
+    "voltar-b": {
+      "duration": 0.19,
+      "bytes": 5268,
+      "material": "beltHandle2",
+      "dBTP": -11.225,
+      "edge": 0.001016
+    },
+    "voltar-c": {
+      "duration": 0.19,
+      "bytes": 5268,
+      "material": "beltHandle2",
+      "dBTP": -11.342,
+      "edge": 0.003878
+    },
+    "confirmar-a": {
+      "duration": 0.25,
+      "bytes": 6313,
+      "material": "metalClick",
+      "dBTP": -9.426,
+      "edge": 0.000266
+    },
+    "confirmar-b": {
+      "duration": 0.25,
+      "bytes": 6313,
+      "material": "metalClick",
+      "dBTP": -9.356,
+      "edge": 0.00061
+    },
+    "confirmar-c": {
+      "duration": 0.25,
+      "bytes": 6313,
+      "material": "metalClick",
+      "dBTP": -9.227,
+      "edge": 0.000626
+    },
+    "cancelar-a": {
+      "duration": 0.2,
+      "bytes": 5268,
+      "material": "metalLatch",
+      "dBTP": -10.487,
+      "edge": 0.000376
+    },
+    "cancelar-b": {
+      "duration": 0.2,
+      "bytes": 5268,
+      "material": "metalLatch",
+      "dBTP": -10.409,
+      "edge": 0.003832
+    },
+    "cancelar-c": {
+      "duration": 0.2,
+      "bytes": 5268,
+      "material": "metalLatch",
+      "dBTP": -10.501,
+      "edge": 0.006063
+    },
+    "convite-a": {
+      "duration": 0.3,
+      "bytes": 7358,
+      "material": "bookClose",
+      "dBTP": -8.356,
+      "edge": 0.002305
+    },
+    "convite-b": {
+      "duration": 0.3,
+      "bytes": 7358,
+      "material": "bookClose",
+      "dBTP": -8.408,
+      "edge": 0.003224
+    },
+    "convite-c": {
+      "duration": 0.3,
+      "bytes": 7358,
+      "material": "bookClose",
+      "dBTP": -8.414,
+      "edge": 0.00364
+    },
+    "entrar-a": {
+      "duration": 0.35,
+      "bytes": 8403,
+      "material": "LogDrumLo_MedM_v3_rr1_Sum",
+      "dBTP": -9.429,
+      "edge": 0.002688
+    },
+    "entrar-b": {
+      "duration": 0.35,
+      "bytes": 8403,
+      "material": "LogDrumLo_MedM_v3_rr1_Sum",
+      "dBTP": -9.438,
+      "edge": 0.001743
+    },
+    "entrar-c": {
+      "duration": 0.35,
+      "bytes": 8403,
+      "material": "LogDrumLo_MedM_v3_rr1_Sum",
+      "dBTP": -9.479,
+      "edge": 0.006865
+    },
+    "sair-a": {
+      "duration": 0.26,
+      "bytes": 6313,
+      "material": "dropLeather",
+      "dBTP": -11.242,
+      "edge": 0.000516
+    },
+    "sair-b": {
+      "duration": 0.26,
+      "bytes": 6313,
+      "material": "dropLeather",
+      "dBTP": -11.388,
+      "edge": 0.001758
+    },
+    "sair-c": {
+      "duration": 0.26,
+      "bytes": 6313,
+      "material": "dropLeather",
+      "dBTP": -11.459,
+      "edge": 0.003657
+    },
+    "pronto-a": {
+      "duration": 0.22,
+      "bytes": 5791,
+      "material": "Anvil_Hit1_v2_Sum",
+      "dBTP": -9.383,
+      "edge": 0.007981
+    },
+    "pronto-b": {
+      "duration": 0.22,
+      "bytes": 5791,
+      "material": "Anvil_Hit1_v2_Sum",
+      "dBTP": -9.263,
+      "edge": 0.003009
+    },
+    "pronto-c": {
+      "duration": 0.22,
+      "bytes": 5791,
+      "material": "Anvil_Hit1_v2_Sum",
+      "dBTP": -8.99,
+      "edge": 0.003906
+    },
+    "aviso-a": {
+      "duration": 0.28,
+      "bytes": 6835,
+      "material": "metalClick",
+      "dBTP": -8.405,
+      "edge": 0.001941
+    },
+    "aviso-b": {
+      "duration": 0.28,
+      "bytes": 6835,
+      "material": "metalClick",
+      "dBTP": -8.17,
+      "edge": 0.001549
+    },
+    "aviso-c": {
+      "duration": 0.28,
+      "bytes": 6835,
+      "material": "metalClick",
+      "dBTP": -8.322,
+      "edge": 0.002385
+    },
+    "recusa-a": {
+      "duration": 0.27,
+      "bytes": 6835,
+      "material": "bookClose",
+      "dBTP": -8.45,
+      "edge": 0.000582
+    },
+    "recusa-b": {
+      "duration": 0.27,
+      "bytes": 6835,
+      "material": "bookClose",
+      "dBTP": -8.434,
+      "edge": 0.000548
+    },
+    "recusa-c": {
+      "duration": 0.27,
+      "bytes": 6835,
+      "material": "bookClose",
+      "dBTP": -8.463,
+      "edge": 0.00173
+    }
+  }
+}

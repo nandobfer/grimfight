@@ -5,6 +5,8 @@ import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
 import { AudioMixer, budget, type Metric, type Voice } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
 import { audioSession } from "./AudioSession"
+import { navigation } from "./NavigationAudio"
+import { navigationSounds } from "./NavigationSounds"
 import { CommerceAudio, type tradeMetrics } from "./CommerceAudio"
 import { fatal, impact } from "./CombatAudioResolver"
 import { profile } from "./CombatAudioProfiles"
@@ -89,7 +91,7 @@ export class AudioDirector {
                 suspended.add(events)
                 this.paused = true
                 if (!this.debug) audioSession.music?.gamePause(true)
-                this.clear(events === scene.events)
+                this.clear(events === scene.events, true)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
@@ -102,8 +104,9 @@ export class AudioDirector {
         if (!manager?.context || !manager.destination) return
         try {
             const ctx = manager.context
-            const mixer = (this.mixer = audioSession.attach(ctx, manager.destination, this.metric) ?? new AudioMixer(ctx, manager.destination, this.metric))
-            life.add(() => audioSession.detach(mixer))
+            life.add(() => navigation.detach(this))
+            const mixer = (this.mixer = navigation.attach(this, ctx, manager.destination, this.metric))
+            life.add(() => mixer.dispose())
             const old = manager.pauseOnBlur
             manager.pauseOnBlur = false
             life.add(() => {
@@ -120,7 +123,10 @@ export class AudioDirector {
                 else this.resumePersistent()
             }
             const state = () => {
-                if (ctx.state !== "running") this.clear()
+                if (ctx.state !== "running") {
+                    navigation.invalidate()
+                    this.clear()
+                }
                 else {
                     this.metric("activated")
                     this.resumePersistent()
@@ -192,13 +198,13 @@ export class AudioDirector {
             }
         }
     }
-    private clear(keepResult = false) {
+    private clear(keepResult = false, keepNavigation = false) {
         this.epoch++
         this.loops.clear()
         this.lastDeath = undefined
         if (!keepResult) this.resultVoice = undefined
         this.stopPreview()
-        this.mixer?.stop(undefined, keepResult)
+        this.mixer?.stop(undefined, keepResult, keepNavigation)
         this.recent.clear()
         this.collective.clear()
     }
@@ -241,6 +247,7 @@ export class AudioDirector {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
     emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number) {
+        if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
         if (!this.canHear(actor, p) || (victim && this.listener && !this.listener.sees(victim))) return
@@ -256,6 +263,7 @@ export class AudioDirector {
         merchantOpen?: () => boolean
         trade?: (status: "muted" | "dropped", key: Cue) => void
     } = {}) {
+        if (key in navigationSounds) return
         const def = sounds[key]
         const { loop, victim } = options
         if (def.mode === "persistent" && loop === undefined) return

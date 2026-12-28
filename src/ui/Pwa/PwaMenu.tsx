@@ -1,5 +1,6 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress } from "@mui/material"
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 import { MusicPackage } from "./MusicPackage"
 import { appleMobile, installGame, pauseDownload, readPwa, retry, subscribePwa } from "../../pwa/PwaRegistration"
 
@@ -16,23 +17,36 @@ const mb = (bytes: number) => (bytes / 1048576).toFixed(1)
 export function PwaMenu() {
     const { installed, prompt, status, done = 0, total = 0, updating } = useSyncExternalStore(subscribePwa, readPwa)
     const [instructions, show] = useState(false)
+    const active = useRef(false)
+    useEffect(() => {
+        active.current = true
+        return () => { active.current = false }
+    }, [])
+    const install = async () => {
+        const result = await installGame()
+        if (active.current && result) navigateSound(result === "accepted" ? "uiConfirm" : result === "failed" ? "uiReject" : "uiCancel")
+    }
+    const close = () => { navigateSound("uiClose"); show(false) }
     const apple = appleMobile(navigator.userAgent, navigator.maxTouchPoints)
     const percent = total ? Math.floor((100 * done) / total) : 0
     return (
         <>
             {import.meta.env.PROD && window.isSecureContext && !installed && (prompt || apple) && (
-                <Button variant="outlined" onClick={() => (prompt ? void installGame() : show(true))}>
+                <Button variant="outlined" onClick={() => {
+                    if (prompt) void install()
+                    else { navigateSound("uiOpen"); show(true) }
+                }}>
                     Instalar jogo
                 </Button>
             )}
-            <Dialog open={instructions} onClose={() => show(false)}>
+            <Dialog open={instructions} onClose={close}>
                 <DialogTitle>Instalar jogo</DialogTitle>
                 <DialogContent>
                     No Safari, toque em Compartilhar, escolha Adicionar à Tela de Início e confirme em Adicionar. Abra pelo ícone com
                     internet e aguarde “Disponível offline”.
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => show(false)}>Entendi</Button>
+                    <Button onClick={close}>Entendi</Button>
                 </DialogActions>
             </Dialog>
             {status && (
@@ -43,13 +57,13 @@ export function PwaMenu() {
                             {" "}
                             · {percent}%<LinearProgress aria-label="Download offline" variant="determinate" value={percent} />
                             {mb(done)} / {mb(total)} MiB{" "}
-                            <Button size="small" onClick={pauseDownload}>
+                            <Button size="small" onClick={() => { pauseDownload(); navigateSound("uiCancel") }}>
                                 Interromper
                             </Button>
                         </>
                     )}
                     {(status === "quota" || status === "failed") && (
-                        <Button size="small" onClick={retry}>
+                        <Button size="small" onClick={() => { retry(); navigateSound("uiPress") }}>
                             Retomar
                         </Button>
                     )}

@@ -167,6 +167,8 @@ Os efeitos sonoros combinam síntese própria e amostras CC0 1.0. As fontes e li
 
 **S21:** Grimfight e The Gathering, geradas com Astra (IA). Partituras em `assets-src/audio/music/`, gravações em `public/assets/music/`, [CC BY 4.0](../../LICENSE-MUSIC), inclusive para distribuição comercial na Steam, com atribuição e indicação de alterações. Exceção à licença geral da seção seguinte. Síntese e VSCO 2 CE (Versilian Studios, CC0 1.0); sem distribuição do banco. [Inventário por trecho e hashes das matrizes](../../src/game/systems/Audio/MusicBlocks.json).
 
+`navegacao-01`: 48 efeitos compostos offline com assistência de Astra, síntese e nove amostras CC0 de Kenney, artisticdude e Versilian Studios. [Origens e licença](../../assets-src/audio/packages/navegacao-01/guia.txt) · [Materiais por variante](../../assets-src/audio/packages/navegacao-01/conferencia.json). O jogo reproduz apenas os MP3 finais.
+
 ### 3.4 Fontes
 
 | Fonte | Uso | Licença | Exigência |

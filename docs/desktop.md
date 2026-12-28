@@ -6,7 +6,7 @@ Grim Fight para Windows e Linux (x64), feito com Electron. O aplicativo abre o m
 
 ## Jogar
 
-O instalador inclui os efeitos do grupo `audio` de `offline.json`. O protocolo local serve os MP3 como `audio/mpeg`. As preferências de **Áudio** são salvas no dispositivo, separadas das partidas.
+O instalador inclui os efeitos do grupo `audio` de `offline.json`, inclusive `navegacao-01`. O protocolo local serve os MP3 como `audio/mpeg`. As preferências de **Áudio** são salvas no dispositivo, separadas das partidas. A troca de tela cheia pelo menu sinaliza a confirmação da janela.
 
 - A primeira abertura é em tela cheia. **F11**, **Alt+Enter** ou **Tela cheia** no menu alternam para janela. Tamanho e posição ficam guardados.
 - **Ctrl+Q** ou **Sair do jogo** fecham. **Esc** continua sendo do jogo.

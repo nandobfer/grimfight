@@ -3,6 +3,7 @@ import { IRefPhaserGame, PhaserGame } from "./PhaserGame"
 import { Ui } from "./ui/Ui"
 import { enableAudio } from "./game/main"
 import { audioSession } from "./game/systems/Audio/AudioSession"
+import { navigation, navigateSound } from "./game/systems/Audio/NavigationAudio"
 import { analytics } from "./platform/analytics"
 import { observeMusicPackage } from "./pwa/PwaRegistration"
 import { EventBus } from "./game/tools/EventBus"
@@ -25,20 +26,23 @@ function App() {
 }
 
 function GameApp() {
-    useEffect(() => audioSession.mount(), [])
     useEffect(() => {
-        if (!analytics) return
-        audioSession.report = analytics.recordMusic
-        window.addEventListener("pagehide", analytics.flushMenu)
-        const off = observeMusicPackage(({state,bytes}) => {
-            if (bytes) analytics.recordMusic("bytes", bytes)
-            if (state === "quota" || state === "failed") analytics.recordMusic("cache")
+        navigation.metric = analytics?.navigation
+        const stopMusic = audioSession.mount()
+        const stop = navigation.mount()
+        const stopMenu = analytics?.observeMenu()
+        audioSession.report = analytics?.recordMusic
+        const offPackage = analytics && observeMusicPackage(({state,bytes}) => {
+            if (bytes) analytics?.recordMusic("bytes", bytes)
+            if (state === "quota" || state === "failed") analytics?.recordMusic("cache")
         })
         return () => {
-            off()
-            window.removeEventListener("pagehide", analytics.flushMenu)
-            analytics.flushMenu()
+            offPackage?.()
+            stopMenu?.()
+            stop()
+            stopMusic()
             audioSession.report = undefined
+            navigation.metric = undefined
         }
     }, [])
     const [appState, setAppState] = useState<AppState>("menu")
@@ -59,15 +63,17 @@ function GameApp() {
         const finishLoading = () => {
             setAppState((current) => (current === "loading" ? "playing" : current))
         }
-        const saveFailed = () => setAppState("save-failed")
+        const saveFailed = () => { navigation.returnToMenu("uiReject"); setAppState("save-failed") }
         const resumeFailed = () => {
             if (launch.kind !== "adventure") return
+            navigation.returnToMenu("uiReject")
             leave()
             notify("O checkpoint mudou ou está indisponível. Confira a expedição antes de continuar.")
             setAppState("heroes")
         }
         EventBus.on("adventure-resume-failed", resumeFailed)
         const loadFailed = () => {
+            navigation.returnToMenu("uiReject")
             if (launch.kind === 'adventure') launch.session?.close()
             setAppState('menu')
             notify('Falha ao carregar arquivos. Confira a conexão e tente novamente.')
@@ -97,13 +103,13 @@ function GameApp() {
                     isLoading={appState === "loading"}
                     onLaunch={request => {
                         enableAudio()
-                        if(request.kind==='adventure'&&request.session)request.session.exit=msg=>{notify(playerMessage(msg));setLaunch({kind:'continue'});setAppState('heroes')}
+                        if(request.kind==='adventure'&&request.session)request.session.exit=msg=>{navigation.returnToMenu("uiReject");notify(playerMessage(msg));setLaunch({kind:'continue'});setAppState('heroes')}
                         setLaunch(request); setAppState("loading") }}
                 />
             )}
             {(appState === "loading" || appState === "playing") && (launch.kind === 'adventure'
                 ? <AdventureUi choose={() => {leave();setAppState('heroes')}} quit={() => {leave();setAppState('menu')}} /> : <Ui />)}
-            {message&&<button role="alert" style={{position:'fixed',top:12,left:'35%',zIndex:100}} onClick={()=>notify('')}>{message} ×</button>}
+            {message&&<button role="alert" style={{position:'fixed',top:12,left:'35%',zIndex:100}} onClick={()=>{navigateSound("uiClose");notify('')}}>{message} ×</button>}
         </div>
     )
 }

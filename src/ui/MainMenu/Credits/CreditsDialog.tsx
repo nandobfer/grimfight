@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { music, tracks } from "../../../game/systems/Audio/MusicCatalog"
+import { navigateSound } from "../../../game/systems/Audio/NavigationAudio"
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Dialog, DialogContent, DialogTitle, Divider, IconButton, Link, Typography } from "@mui/material"
 import { Close, ExpandMore } from "@mui/icons-material"
 import { CREDITS_AI_NOTICE, CREDITS_AUTHOR, CREDITS_AUTHOR_URL, GAME_LICENSE, THIRD_PARTY_CREDITS, licenseBlocks } from "./creditsContent"
@@ -34,6 +35,9 @@ export const CreditsBody = () => (
             <Typography variant="body2">Síntese própria e amostras de Versilian Studios (VSCO 2 CE), Kenney (RPG Sounds),
                 artisticdude (Battle Sound Effects), PagDev (Fireplace Sound Loop), AntumDeluge (Fire Crackling) e
                 Till Behrend (Glass Break). <Link href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</Link></Typography>
+            <Typography variant="overline" color="text.secondary">Efeitos sonoros · Navegação 01</Typography>
+            <Typography variant="body2">Síntese e montagem com Astra. Amostras CC0 1.0 de Kenney (RPG Sounds),
+                artisticdude (Battle Sound Effects) e Versilian Studios (VSCO 2 CE).</Typography>
         </Box>
         <Box sx={{ flexDirection: "column", gap: 1 }}>
             <Typography variant="overline" color="text.secondary">Bibliotecas e fonte de terceiros</Typography>
@@ -57,10 +61,10 @@ export const CreditsBody = () => (
 /** "Créditos" button of the main menu and its window. Interface only: it never touches game state. */
 export const CreditsDialog = ({ disabled }: { disabled?: boolean }) => {
     const [open, setOpen] = useState(false)
-    const close = () => setOpen(false)
+    const close = () => { if (open) navigateSound("uiClose"); setOpen(false) }
     return (
         <>
-            <Button variant="text" disabled={disabled} onClick={() => setOpen(true)}>Créditos</Button>
+            <Button variant="text" disabled={disabled} onClick={() => { navigateSound("uiOpen"); setOpen(true) }}>Créditos</Button>
             <Dialog open={open} onClose={close} fullWidth maxWidth="md" aria-labelledby="credits-title"
                 slotProps={{ paper: { elevation: 4, sx: { p: 0, gap: 0, width: { xs: "calc(100% - 16px)", sm: "100%" }, m: { xs: 1, sm: 4 }, maxHeight: "calc(var(--usable, 100dvh) - 16px)", overflow: "hidden" } } }}>
                 <DialogTitle id="credits-title" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>
