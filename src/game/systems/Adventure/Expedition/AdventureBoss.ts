@@ -1,4 +1,6 @@
 import { lanes } from "./SanctuaryAttacks"
+import { announcedAttack } from "../../Audio/InfernoNecropolisAudio"
+import { bossCatalog } from "./AdventureBossCatalog"
 import { announce } from "../../Audio/CombatAudio"
 import { unoccupied } from '../../MonsterAttacks/EnemyGuards'
 import { clipIce } from './IceVisibility'
@@ -18,7 +20,6 @@ import { StrikePreparation } from '../../MonsterAttacks/StrikePreparation'
 import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
 
 import { bossBalance, royalStrikes, type BindKind, type BossAttack } from "./AdventureBalance"
-import { bossCatalog } from "./AdventureBossCatalog"
 import { isStrike13 } from "../../Audio/FrostForestAudioCatalog"
 import { hit, type Strike } from "./AdventureStrike"
 import { applyStrikeImpact } from "../../MonsterAttacks/StrikeResolver"
@@ -341,7 +342,7 @@ export class AdventureBoss extends AdventureCombat {
             }
         } else clipIce(rotation.strike, this.walls)
         announce(u,rotation.strike,valid,royalStrikes.some(a=>a===attack) ||
-            bossCatalog.some(e=>e.attack===attack && isStrike13(e.id)))
+            bossCatalog.some(entry=>entry.attack===attack && (announcedAttack(entry.id) || isStrike13(entry.id))),true)
         if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
         u.facing=facingFromAngle(rotation.strike.angle)
         this.animate(animation, duration)

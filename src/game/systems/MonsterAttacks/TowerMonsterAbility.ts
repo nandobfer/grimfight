@@ -10,7 +10,7 @@ import { announce, occurrenceId, resolveWarning } from "../Audio/CombatAudio"
 import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
 import { BOSS_SPECIES, isBossSpecies } from "./MonsterAttackPatterns"
-import { royal } from "../Audio/DungeonAudioCatalog"
+import { announcedAttack, preparation14 } from "../Audio/InfernoNecropolisAudio"
 import { isStrike13 } from "../Audio/FrostForestAudioCatalog"
 import { speciesSound } from "../Audio/FrostForestAudio"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
@@ -110,7 +110,7 @@ export class TowerMonsterAbility {
         }
         const { strike } = cast
         const id=isBossSpecies(owner.name)?legacyAttacks(BOSS_SPECIES[owner.name].theme)[strike.kind]:undefined
-        this.soundId=royal(id)||isStrike13(id)?id:undefined
+        this.soundId=announcedAttack(id)||isStrike13(id)?id:undefined
         if(scene.audioDirector && !restoring && left===strike.duration){
             const targets=enemiesOf(owner)
             const native=speciesSound(owner,strike,targets,"warn",occurrenceId(strike))
@@ -122,7 +122,7 @@ export class TowerMonsterAbility {
             this.sound.update(owner,this.soundId,pending.view,this.sequence,restoring || left!==strike.duration)
             life.add(()=>{if(pending.remaining>0) this.sound?.cancel()})
         }
-        if(owner.name==="skeleton_cryomancer") life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
+        if(owner.name==="skeleton_cryomancer" || preparation14(owner.name)) life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
         if (strike.preparation) {
             const preparation = this.preparation = new StrikePreparation(owner, pending.view)
             life.add(() => {

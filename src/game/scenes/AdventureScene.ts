@@ -8,7 +8,7 @@ import { audioSession } from "../systems/Audio/AudioSession"
 import { AdventureMusic } from "../systems/Audio/AdventureMusic"
 import { discoveredGate } from "../systems/Audio/AdventureMusicState"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
-import { environments } from "../systems/Audio/DungeonAudioProfiles"
+import { dungeonProfile } from "../systems/Audio/DungeonAudioProfiles"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
@@ -386,8 +386,8 @@ export class AdventureScene extends Game {
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
         }
-        if(this.audioDirector && environments.has(this.settings.theme))
-            this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))
+        if(this.audioDirector && dungeonProfile(this.settings.theme))
+            this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile,this.settings.theme))
         if(this.dungeonAudio && !this.isAdventureReplica) for(const {unit:u} of this.party)
             this.audioDirector?.life.on(u,"move",(_actor:Creature,x?:number)=>{
                 if(x!==undefined) this.dungeonAudio?.walk(u,u.x,u.y,true)

@@ -1,5 +1,6 @@
 import { clipIce } from "./Expedition/IceVisibility"
 import { announce, occurrenceId } from "../Audio/CombatAudio"
+import { preparation14 } from "../Audio/InfernoNecropolisAudio"
 import { speciesSound } from "../Audio/FrostForestAudio"
 import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
@@ -49,15 +50,17 @@ export class AdventureSpeciesAbility {
         private readonly clearLine: (from: Point, to: Point) => boolean,
         private readonly bind?: Binder,
     ) {
-        const interrupt = () => {
-            this.cancel()
-        }
+        const interrupt = () => this.cancel()
         actor.on("frozen", interrupt).on("died", interrupt)
-        actor.once("destroy", () => {this.cancel();actor.off("frozen", interrupt).off("died", interrupt)})
+        actor.once("destroy", () => {
+            this.cancel()
+            actor.off("frozen", interrupt).off("died", interrupt)
+        })
     }
     cancel() {
         if(this.sound)this.actor.scene?.audioDirector?.cancelCue?.(this.sound)
         this.sound=undefined
+        if(this.warning && preparation14(this.actor.name))this.actor.scene?.audioDirector?.cancelCue?.(occurrenceId(this.warning))
         this.warning = undefined
     }
     /** Returns true while the ability owns the actor this frame. */
@@ -72,6 +75,7 @@ export class AdventureSpeciesAbility {
             u.stopMoving()
             s.remaining = s.duration - (now - this.announcedAt)
             if (s.remaining > 0) return true
+            this.sound=undefined
             this.cancel()
             this.readyAt = now + 3900
             const p = s.landing ?? s.points[0]

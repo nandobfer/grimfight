@@ -1,5 +1,11 @@
 # Aventura cooperativa · GRI-179
 
+### Efeitos do Trono Infernal e da Necrópole
+
+Cada participante calcula o ambiente com a planta, a visão local e as posições aceitas. A sequência de `ExpeditionView` orienta os avisos, a resolução e a fúria. O canal de combate recusa fases de chefe e ambientes enviados como ações avulsas.
+
+O anfitrião confirma as ações das espécies mesmo com volume local zerado. A réplica confere andar, sequência, idade por `hostAge`, quadro aceito, espécie, ocorrência quando aplicável, origem e visibilidade de ator e vítima. A vítima viaja por índice e permite priorizar o perigo de cada jogador. O guarda precisa pertencer ao Lich indicado. A preparação pode ser interrompida por `stopCue`. Ao iniciar após decodificação, a réplica revalida a ação. Use a mesma versão nas duas pontas: ações regionais sem andar ou instante de envio são descartadas. Preferências, amostras e buffers ficam locais.
+
 O lobby exige `actions-8` nos dois lados. As confirmações sonoras específicas da S05 e a ruptura natural exigem `sentAt` no relógio monotônico do anfitrião. O convidado usa `hostAge(sentAt, "upper")`, que soma a incerteza da sondagem à idade estimada antes de limitar o resultado a zero. Se esse limite superior atingir 200 ms, o som é descartado, inclusive após espera por visibilidade ou decodificação. Sem sincronização do relógio, a confirmação é descartada. `world` continua controlando a reconciliação. Quadros privados de reconexão também avançam essa sequência.
 
 O evento `action` leva `occurrence` para a assinatura da habilidade e `step` para distinguir fases como o primeiro contato e os saltos de Statikk. A ruptura natural usa `shatter`, passo zero e vítima igual ao alvo congelado. O pacote de mundo traz `ice`, a lista atual de persistências visíveis (tipo, ocorrência, ator, posição e progresso). Cada quadro aceito substitui a lista anterior após a revelação local; perder um quadro não duplica aberturas. Na desconexão a réplica encerra as vozes e na retomada usa o novo estado. Áudio local desativado não impede o envio pelo anfitrião. O caminho visual da corrente de Rodolfo permanece separado.

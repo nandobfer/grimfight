@@ -95,5 +95,6 @@ it("alterna confronto e exploração, encerra uma vez e mede a voz realmente ini
     expect(audio.layer.mock.calls.at(-1)?.[0]).toBe("embers")
     game.appearance.theme="necropolis"
     tick();tick()
-    expect(audio.dungeonMetric.mock.calls).toEqual([["dungeon_entries"],["dungeon_active"],["dungeon_exits"]])
+    expect(audio.dungeonMetric.mock.calls).toEqual([["dungeon_entries"],["dungeon_active"],["dungeon_exits"],["necropole_entries"]])
+    expect(audio.layer.mock.calls.at(-2)?.[0]).toBe("cryptAir")
 })

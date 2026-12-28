@@ -14,6 +14,8 @@ export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volum
     | "result_restored" | "result_repeat_suppressed" | "skill_early"
     | `poison_${"eligible"|"played"|"grouped"|"dropped"}`
 export class BufferCache {
+    /** One observer per physical load, including warm-ups, never cache hits or waiters. */
+    observeLoad?:(file:string)=>((ms:number)=>void)|undefined
     private pending = new Map<string, Promise<AudioBuffer | undefined>>()
     private buffers = new Map<string, AudioBuffer>()
     readonly failures = new Map<string, string>()
@@ -55,6 +57,8 @@ export class BufferCache {
     private retryAt = new Map<string, number>()
     private async load(file: string) {
         const signal = this.abort.signal
+        const complete=this.observeLoad?.(file)
+        const began=performance.now()
         let stage: Metric = "load"
         try {
             const response = await fetch(versionRuntimeAsset(`assets/${file}`), { signal })
@@ -66,6 +70,7 @@ export class BufferCache {
             this.retryAt.delete(file)
             this.bytes += b.length * b.numberOfChannels * 4
             this.buffers.set(file, b)
+            complete?.(Math.round(performance.now()-began))
             for (const [k, v] of this.buffers) {
                 if (this.bytes <= budget.bytes) break
                 this.bytes -= v.length * v.numberOfChannels * 4

@@ -1,5 +1,7 @@
 # Grim Fight no celular
 
+O pacote `inferno-necropole-14` acrescenta 210 MP3 (5.424.354 bytes) ao inventário offline derivado de `AudioCatalog.audioPaths`. O cache de áudio decodificado é separado: o jogo aquece avisos do encontro e carrega os demais efeitos conforme o uso. Os WAV e bancos de amostras ficam fora da distribuição.
+
 O pacote musical inclui as duas composições de combate da Aventura. A escuta privada de Passos na Escuridão usa arquivos locais em memória, sem passar pelo service worker.
 
 O grupo `music` de `offline.json` é opcional. **Baixar músicas** grava os trechos em `grimfight-music-v1`, com verificação por SHA-256. O progresso conta bytes verificados. Interrompa e retome para aproveitar trechos completos; ao reabrir, o worker reconstrói o estado pelo cache. Para liberar espaço, escolha **Remover músicas offline**. A substituição da trilha conserva a versão anterior até verificar a nova. Se faltar espaço para atualizar o jogo base, o worker pode remover o pacote musical e repetir a gravação. Os saves ficam intactos e a música continua disponível online. Depois, use **Baixar músicas** para restaurar a cópia offline.

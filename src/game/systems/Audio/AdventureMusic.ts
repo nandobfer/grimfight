@@ -5,6 +5,7 @@ import { adventureCatalog } from "./AdventureMusicCatalog"
 import type { MusicDirector } from "./MusicDirector"
 import { music, type Track } from "./MusicCatalog"
 import { impact } from "./CombatAudioResolver"
+import { nativeSpecies } from "./InfernoNecropolisAudio"
 import type { Cue } from "./AudioCatalog"
 
 export const adventureFields=["eligible","matched","changes","active_ms","interruptions","stable_ms","stable_count"] as const
@@ -34,7 +35,7 @@ export class AdventureMusic {
     constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void){}
 
     action(at:number,key:Cue,actor:Creature,victim:Creature,occurrence?:number) {
-        if(!(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-"))) return
+        if(!(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-")||nativeSpecies(actor.name)?.attack===key)) return
         this.contact(at,actor,victim,occurrence)
     }
     contact(at:number,actor:Creature,victim:Creature,occurrence?:number) {
