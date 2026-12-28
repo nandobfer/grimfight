@@ -65,8 +65,8 @@ export class Lizwan extends Character {
         if (remainingPoisonDamage <= 0) return false
 
         const damage = remainingPoisonDamage * LIZWAN_CATALYTIC_POISON_DAMAGE_RATIO * multiplier
-        const victim=this.target
-        during(this,{victim,specific:"catalysis",occurrence:{}},()=>
-            victim.takeDamage(damage, this, "poison", false, true, this.catalyticPoisonSource))
+        during(this,{victim:this.target,specific:"catalysis",occurrence:{}},()=>{
+            if(this.target) this.target.takeDamage(damage, this, "poison", false, true, this.catalyticPoisonSource)
+        })
     }
 }

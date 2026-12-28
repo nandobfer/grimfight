@@ -421,7 +421,7 @@ export class Maricuri extends Character {
         const point = this.destination(target)
         const cloud = this.buildAttackCloudConfig()
         cloud.armedByLaunch = armedByLaunch
-        this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin).launch(target)
+        this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin)?.launch(target)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -437,7 +437,7 @@ export class Maricuri extends Character {
         const enemy = RNG.pick(enemies)
         const point = this.destination(enemy)
 
-        this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier), this.flaskOrigin()).launch(enemy)
+        this.throwFlask(point, Maricuri.castFlaskConfig, this.buildCastCloudConfig(multiplier), this.flaskOrigin())?.launch(enemy)
 
         this.casting = false
     }
