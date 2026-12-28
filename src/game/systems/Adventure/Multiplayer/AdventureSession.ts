@@ -487,9 +487,11 @@ export class AdventureSession {
         this.send("clock-probe",this.probe)
         this.send("loaded",this.loaded.get(this.id))
     }
-    hostAge(sentAt?:number){
+    hostAge(sentAt?:number, bound:"estimate"|"upper"="estimate"){
         if(this.hostOffset===undefined || sentAt===undefined || !Number.isFinite(sentAt)) return Infinity
-        return Math.max(0,performance.now()+this.hostOffset-sentAt)
+        // The midpoint estimate can be negative after a slow probe reply.
+        const age=performance.now()+this.hostOffset-sentAt
+        return Math.max(0,age+(bound==="upper" ? this.offsetUncertainty : 0))
     }
     private checkLoaded(returning?: string) {
         const hash = this.loaded.get("host")

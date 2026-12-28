@@ -1,5 +1,7 @@
 import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import { prepareStrike } from "../components/PreparedStrike"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
+import { combatNow } from "../../systems/CombatClock"
 import { FrostStrike } from "../../fx/FrostStrike"
 import { FollowingLight } from "../../fx/FollowingLight"
 import type { GraphicsProfile } from "../../systems/Graphics/GraphicsQuality"
@@ -23,10 +25,13 @@ export class Arthas extends AlternatingAttackCharacter {
     followUp?:{until:number;damage:number}
     static prepareFollowUp(owner:Arthas,delay:number,damage:number){
         if(owner.control)owner.followUp={until:owner.scene.combatClock.nowMs+delay,damage}
+        const start=combatNow(owner.scene,0)
+        const stop=sustain(owner,"frostReady",owner,()=>Math.min(1,(combatNow(owner.scene,start)-start)/Math.max(1,delay)))
         prepareStrike(owner,delay,()=>{
+            stop()
             owner.followUp=undefined
-            if (owner.target && owner.control?.local?.(owner.target)!==false) new FrostStrike(owner,owner.target,damage,0.5)
-        },()=>{owner.followUp=undefined})
+            if (owner.target && owner.control?.local?.(owner.target)!==false) new FrostStrike(owner,owner.target,damage,0.5,undefined,true)
+        },()=>{stop();owner.followUp=undefined})
     }
 
     private readonly signatureLight: FollowingLight
@@ -89,6 +94,7 @@ export class Arthas extends AlternatingAttackCharacter {
                         if(!pool.length)break
                         const target = RNG.pick(pool)
                         new IceSpike(this.scene || target.scene, target)
+                        this.scene.audioDirector?.emit("icePillar",target,this,false,target,undefined,i-1)
                         target.takeDamage(iceSpikesDamage.value, this, "cold", iceSpikesDamage.crit, true, this.abilityName)
                     }
 

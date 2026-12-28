@@ -78,6 +78,7 @@ export class BufferCache {
 }
 
 export interface Voice {
+    position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
     fade?:()=>void
     move?: (pan:number,volume:number)=>void
@@ -163,6 +164,7 @@ export class AudioMixer {
                 (a.priority===b.priority && !a.key.endsWith("-warning")) ? a : b)
             if (victim.priority < voice.priority) return false
             if (loop && isPoison(voice.key) && victim.priority===voice.priority) return false
+            if (loop && voice.channel==="combat" && victim.priority === voice.priority && victim.key===voice.key) return false
             if(victim.key.endsWith("-warning") && victim.priority===voice.priority && !voice.result) return false
             if (!victim.preview) this.metric("dropped")
             if (!victim.preview && isPoison(victim.key)) this.metric("poison_dropped")

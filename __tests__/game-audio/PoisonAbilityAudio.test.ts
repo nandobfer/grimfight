@@ -79,7 +79,7 @@ it("cancelamento invalida o carregamento e impede a detonação",()=>{
     const {hero,scene,cues,emit}=arena()
     const m=hero("maricuri")
     m.landAttack()
-    const valid=emit.mock.calls[0][6]
+    const valid=emit.mock.calls[0][7]
     expect(valid()).toBe(true)
     m.refreshStats()
     scene.events.emit("update",flight+prime,flight+prime)
