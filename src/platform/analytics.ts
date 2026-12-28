@@ -222,6 +222,18 @@ class GameAnalytics {
             recentContact=false
             if (++samples === 12) flush()
         }
+        // Keep a pending fight across periodic summaries; settle both counters together.
+        let pendingRound:number|undefined
+        const settleRound = (played=false) => {
+            if (pendingRound===undefined) return
+            pendingRound=undefined
+            if (audio.music_tower_eligible>=65535) {
+                audio.music_tower_overflow=Math.min(65535,(audio.music_tower_overflow??0)+1)
+                return
+            }
+            audio.music_tower_eligible=(audio.music_tower_eligible??0)+1
+            if (played) audio.music_tower_played=(audio.music_tower_played??0)+1
+        }
         const ready = (current: Game) => {
             if (!scene) {
                 this.view(mode)
@@ -239,16 +251,47 @@ class GameAnalytics {
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")
             }
             if (mode === "tower") {
+                let lastRound=-1
+                sceneLifetime.add(()=>settleRound())
+                sceneLifetime.on(current.events,"tower-music",(key:string,value:number,round:number)=>{
+                    if (key==="eligible") {
+                        if (!Number.isSafeInteger(round) || round<=lastRound) return
+                        lastRound=round
+                        settleRound()
+                    }
+                    if (key==="played" && (pendingRound===undefined || pendingRound!==round)) return
+                    if (!["eligible","played","intro_restart","overlap","transition"].includes(key) ||
+                        !Number.isSafeInteger(value) || value<0 || paused || current.game.isPaused || !current.sys.isActive() ||
+                        !this.active?.() || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden) return
+                    if (key==="eligible") {
+                        pendingRound=round
+                        return
+                    }
+                    if (key==="played") return settleRound(true)
+                    const field="music_tower_"+(key==="transition"?"transitions":key)
+                    const ms=(audio.music_tower_transition_ms??0)+(key==="transition"?value:0)
+                    if (audio[field]>=65535 || ms>2147483647) {
+                        audio.music_tower_overflow=Math.min(65535,(audio.music_tower_overflow??0)+1)
+                        return
+                    }
+                    audio[field]=(audio[field]??0)+1
+                    if (key==="transition") audio.music_tower_transition_ms=ms
+                })
                 sceneLifetime.on(current.events, ROUND_RESOLVED_EVENT, (result: SoakOutcome) => {
+                    settleRound()
                     if (!navigator.onLine || current.isDebugSessionActive() || current.arenaDebug.active) return
                     if (result === "victory") wins++
                     if (result === "defeat") losses++
                 })
             }
         }
-        const close=()=>{scene?.audioDirector?.bestiary?.finish();flush()}
-        window.addEventListener("pagehide", close)
-        lifetime.add(() => window.removeEventListener("pagehide", close))
+        const hide = (event:PageTransitionEvent) => {
+            scene?.audioDirector?.bestiary?.finish()
+            if (!event.persisted) settleRound()
+            flush()
+        }
+        window.addEventListener("pagehide", hide)
+        lifetime.add(() => window.removeEventListener("pagehide", hide))
         lifetime.on(bus, "game-ready", ready)
         if (mode === "adventure") {
             lifetime.on(bus, "adventure-view", (view: AdventureView) => {
