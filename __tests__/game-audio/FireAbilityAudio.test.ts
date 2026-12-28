@@ -19,6 +19,11 @@ import {Fandral} from "../../src/game/creature/classes/Fandral"
 import {Dot} from "../../src/game/objects/StatusEffect/Dot"
 import {AdventureCombatEvents} from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import type {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+import {wallContact} from "../../src/game/systems/Adventure/AdventureFlight"
+import {DungeonLayout,tile} from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import {DungeonGeometry,openingMs} from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import {DungeonVisibility} from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 
 afterEach(()=>{EventBus.emit("gamestate","idle");vi.restoreAllMocks()})
 function arena(name:string){
@@ -63,24 +68,52 @@ it("mantém vários orbes em espera silenciosa com alvo válido até a soltura e
     resolveProjectiles()
     expect(cues().filter(k=>k==="orbHit")).toHaveLength(count)
 })
-it("orbe em voo confirma a parede uma vez e a réplica exige visibilidade do contato",()=>{
-    const {hero,enemy,scene,emit,cues}=arena("banguela")
-    const shot=(hero as Banguela).orbShot().fire(enemy)
-    const point={x:32,y:8}
-    shot.onHitWall({position:{x:20,y:0},impact:point})
-    shot.onHitWall()
-    expect(cues()).toEqual(["orbLaunch","orbHit"])
-    expect(emit.mock.calls[1]).toEqual(["orbHit",point,hero])
-    const play=vi.fn(),canHear=vi.fn(()=>false)
-    Object.assign(scene.audioDirector!,{play,canHear})
-    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[hero],new Map(),vi.fn())
-    replica.revealAudio(1,new Set([hero]))
-    const packet={action:"action",event:"orbHit",index:0,point,world:1}
-    replica.receive({...packet,seq:1})
-    expect(play).not.toHaveBeenCalled()
-    canHear.mockReturnValue(true)
-    replica.receive({...packet,seq:2})
-    expect(play).toHaveBeenCalledWith("orbHit",point,hero,false,{victim:undefined,occurrence:undefined})
+it("porta fechada em voo: FX na face, som e replicação apenas no lado exposto",()=>{
+    const {hero,enemy,scene}=arena("banguela")
+    const map=new DungeonLayout(6,3,0)
+    map.cells.fill(1)
+    map.doors.push({id:1,gate:false,x:2*tile,y:0,width:tile,height:3*tile})
+    const geo=new DungeonGeometry(map), sight=new DungeonVisibility(geo,false)
+    geo.applyDoors([openingMs],vi.fn())
+    hero.teleportTo(tile,tile)
+    enemy.teleportTo(4*tile,tile)
+    let listener: typeof hero | typeof enemy = hero
+    Object.assign(scene,{game:{events:new EventEmitter()},sound:{},state:"fighting"})
+    const director=scene.audioDirector=new AudioDirector(scene,{hero,focus:()=>listener,sees:p=>sight.sees(listener,p)})
+    const send=vi.fn(),start=vi.fn(()=>true)
+    const fx=vi.spyOn(scene,"onHitFx")
+    scene.events.on("adventure-action",send)
+    try{
+        const shot=(hero as Banguela).orbShot().fire(enemy)
+        expect(send).toHaveBeenCalledOnce()
+        send.mockClear()
+        geo.close(geo.doors[0])
+        const body={prev:{x:tile,y:tile},position:{x:3*tile,y:tile},width:8,height:6}
+        Object.assign(shot.body,body)
+        const wall=wallContact(body,geo.walls)!
+        expect(sight.door(hero,geo.doors[0].bounds)).toBe(true)
+        expect(sight.sees(hero,wall.impact)).toBe(false)
+        Object.assign(director,{mixer:{ctx:{state:"running"},start,cache:{ready:()=>({})},stop:vi.fn()}})
+        shot.onHitWall(wall)
+        shot.onHitWall()
+        expect(fx).toHaveBeenCalledWith("fire",wall.impact.x,wall.impact.y)
+        expect(send).toHaveBeenCalledOnce()
+        const [,event,point]=send.mock.calls[0]
+        expect(event).toBe("orbHit")
+        expect(start).toHaveBeenCalledOnce()
+        expect(sight.sees(hero,point)).toBe(true)
+        expect(sight.sees(enemy,point)).toBe(false)
+        const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[hero],new Map(),vi.fn())
+        replica.revealAudio(1,new Set([hero]))
+        const packet={action:"action",event,index:0,point,world:1}
+        const play=vi.spyOn(director,"play")
+        listener=enemy
+        replica.receive({...packet,seq:1})
+        expect(play).not.toHaveBeenCalled()
+        listener=hero
+        replica.receive({...packet,seq:2})
+        expect(play).toHaveBeenCalledWith("orbHit",point,hero,false,{victim:undefined,occurrence:undefined})
+    }finally{director.life.dispose()}
 })
 it("restaurar um disparo em voo não repete a partida e preserva o contato",()=>{
     const {hero,cues,resolveProjectiles}=arena("banguela")

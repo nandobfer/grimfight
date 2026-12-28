@@ -234,8 +234,17 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
-        if(this.contactCue==="shatter" || this.launchCue==="fireball")
-            this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",contact,this.owner)
+        if(this.contactCue==="shatter" || this.launchCue==="fireball"){
+            let source = contact
+            if (wall && this.contactCue === "orbHit") {
+                // Sight includes the endpoint. Move only the sound just off the face toward the orb.
+                const dx = wall.position.x + this.body.width / 2 - contact.x
+                const dy = wall.position.y + this.body.height / 2 - contact.y
+                const fraction = 0.01 / Math.max(0.01, Math.hypot(dx, dy))
+                source = { x: contact.x + dx * fraction, y: contact.y + dy * fraction }
+            }
+            this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",source,this.owner)
+        }
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {
             this.destroy(true)
