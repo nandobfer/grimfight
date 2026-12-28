@@ -21,7 +21,7 @@ it("confere as emendas do pacote após a decodificação e a preservação dos p
     }
 })
 
-it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["gelo-eletricidade-05",25], ["veneno-alquimia-07",22], ["bestiario-04",40],["arcano-10",42]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["tecnicas-fisicas-08",29], ["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["gelo-eletricidade-05",25], ["veneno-alquimia-07",22], ["bestiario-04",40],["arcano-10",42]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
@@ -55,6 +55,12 @@ it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate
             expect(hash).toBe(hashes[slug].mp3)
             expect(refs.mp3[slug]).toMatchObject({ duration: s.duration, bytes: bytes.length })
             expect(refs.mp3[slug].dBTP).toBeLessThan(-.95)
+            if(pack==="tecnicas-fisicas-08"){
+                expect(refs.mp3[slug]).toMatchObject({hz:44100,channels:2,clipped:0})
+                expect(refs.mp3[slug].onset).toBeLessThan(.03)
+                expect(refs.mp3[slug].tail).toBeLessThan(.3)
+                if(s.mode==="persistent")expect(refs.mp3[slug]).toMatchObject({loopStart:.1,loopEnd:s.duration-.1,seam:expect.any(Number)})
+            }
             if(pack==="arcano-10"){
                 expect(refs.mp3[slug].onsetMs).toBeLessThan(30)
                 expect(refs.mp3[slug].tailMs).toBeLessThan(300)

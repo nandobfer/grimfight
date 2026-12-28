@@ -9,7 +9,7 @@ import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
-import { AdventureCombatEvents, type Shot } from "./AdventureCombatEvents"
+import { AdventureCombatEvents, stateFrequency, type Shot } from "./AdventureCombatEvents"
 import type { AdventureSession } from "./AdventureSession"
 import type { AdventureCommand, Point, Pilot, Rect } from "../AdventureTypes"
 import { AdventureEncounter } from "../AdventureEncounter"
@@ -80,6 +80,7 @@ type Frame = {
     actors: Actor[]
     doors: number[]
     shots: Shot[]
+    techniques?:ReturnType<AdventureCombatEvents["bindings"]>
     barriers?:ReturnType<AdventureCombatEvents["captureBarriers"]>
     ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     feral?: import("../../Audio/TraitAudio").FeralFrame[]
@@ -90,7 +91,7 @@ type Frame = {
     finalImpact?: AdventureCombatEvents["finalImpact"]
     full: boolean
 }
-const frequency = { command: 30, state: 20 }
+const frequency = { command: 30, state: stateFrequency }
 
 export class AdventureReplication {
     private fire:AdventureFireAudio
@@ -447,6 +448,7 @@ export class AdventureReplication {
             seq: ++this.tick,
             actors,
             shots,
+            techniques:this.combat.bindings(),
             ice: this.game.audioDirector?.ice?.capture(this.actors),
             feral: this.game.audioDirector?.traits?.capture(this.actors),
             lines:linesOf(this.game),
@@ -618,6 +620,7 @@ export class AdventureReplication {
         this.feralFrame=f.feral??[]
         this.beamFrame=f.special?.beams
         if(f.special)this.special.apply(f.special)
+        if(!f.full)this.combat.reconcile(f.techniques,this.special,this.observed)
     }
     before(delta: number) {
         const { session: s, game: g } = this,

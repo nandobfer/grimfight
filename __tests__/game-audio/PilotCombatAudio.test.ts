@@ -511,9 +511,9 @@ it("Vania solta pela besta e confirma um contato por virote, inclusive o de prat
     Object.assign(u,{anims:{currentAnim:{key:"vania-attacking1-right"}}})
     for(let shot=0;shot<3;shot++){
         u.landAttack()
-        expect(cues().at(-1)).toBe("release-crossbow")
+        expect(cues().at(-1)).toBe(shot===2?"silverShot":"release-crossbow")
         resolveProjectiles()
-        expect(cues().at(-1)).toMatch(/^(critical|hit)-pierce-flesh$/)
+        expect(cues().at(-1)).toMatch(shot===2?/^silverHit$/:/^(critical|hit)-pierce-flesh$/)
     }
     expect(cues()).toHaveLength(6)
 })
@@ -612,7 +612,7 @@ it("toca o disparo já visível mesmo perdendo os próximos quadros de estado", 
 
         const sight = vi.spyOn(scene.audioDirector!, "canHear").mockReturnValue(false)
         replica.receive({ ...event, seq: 2, world: 9 })
-        expect(sight).toHaveBeenCalledWith(enemy, event.point)
+        expect(sight).toHaveBeenCalledWith(enemy, event.point, event.event)
         expect(play).toHaveBeenCalledOnce()
         sight.mockReturnValue(true)
         replica.revealAudio(9, observed)

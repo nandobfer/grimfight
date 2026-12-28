@@ -39,16 +39,23 @@ export function landing(u: Creature, t: Creature, walls: Obstacles) {
 
 export type Step = { target: Creature; end: Point; remaining: number; count: number; original: Creature }
 export class AdventureDisplacement {
+    private stopSound?:import("../../Audio/PhysicalHeroAudio").MotionSound
     step?: Step
     private leap?: "pending" | number
     constructor(
         private u: Creature,
         private walls: Obstacles,
     ) {}
-    start(target: Creature, end: Point, count = 1, original = target, catLeap = false) {
+    start(target: Creature, end: Point, count = 1, original = target, catLeap = false, restored = false) {
         const u = this.u
         if(typeof this.leap==="number")u.scene?.audioDirector?.cancelCue?.(this.leap)
         this.leap=catLeap?"pending":undefined
+        this.stopSound?.()
+        const audio=u.scene.audioDirector
+        if(u.name==="rukia"){
+            if(!restored && !this.step && count)audio?.emit("frostChain",u,u,false,target)
+            this.stopSound=audio?.physical?.follow(count?"frostRush":"frostReturn",u,u,count?target:undefined)
+        }else if(u.name==="chichi" && u.master)this.stopSound=audio?.physical?.follow("kiDash",u,u,target)
         if (!this.step) {
             u.once("frozen", this.stop).once("died", this.stop).once("destroy", this.stop)
             u.animator.stop()
@@ -68,6 +75,8 @@ export class AdventureDisplacement {
     }
     stop = () => {
         if (!this.step) return
+        this.stopSound?.()
+        this.stopSound=undefined
         if(typeof this.leap==="number")this.u.scene?.audioDirector?.cancelCue?.(this.leap)
         this.leap=undefined
         if(this.u.name==="dracula")this.u.scene?.audioDirector?.cancelCue?.(occurrenceId(this.step))
@@ -83,6 +92,7 @@ export class AdventureDisplacement {
         if (!s) return false
         if(u.rooted){this.stop();return false}
         const { target, end, count, original } = s
+        const motion=this.stopSound
         const dt = u.scene.combatClock.frameDeltaMs,
             k = Math.min(1, dt / s.remaining)
         const p = { x: u.x + (end.x - u.x) * k, y: u.y + (end.y - u.y) * k }
@@ -116,7 +126,7 @@ export class AdventureDisplacement {
         u.target = target
         u.updateFacingDirection()
         u.faceCurrentDirection()
-        if ("arrive" in u && typeof u.arrive === "function") u.arrive(target)
+        if ("arrive" in u && typeof u.arrive === "function") u.arrive(target,motion)
         if (this.step === s && u.active && !u.frozen && u.scene.state === "fighting") {
             const options =
                 count > 1

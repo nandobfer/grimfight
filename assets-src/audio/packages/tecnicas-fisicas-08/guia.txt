@@ -1,0 +1,7 @@
+Grim Fight · Técnicas físicas 08 · GRI-247 · revisão 01
+Composição e receita: Astra. Camadas sintéticas e gravações do acervo V1.
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+Arquivos e hashes em conferencia.json. A licença das gravações não se estende ao jogo.
+Regeneração: docs/audio-rig.md, seção S08.

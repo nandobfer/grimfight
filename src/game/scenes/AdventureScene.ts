@@ -354,7 +354,20 @@ export class AdventureScene extends Game {
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
-        const resumeFlows=restoreActions && restoringFlows(this,restoreActions)
+        if (this.game?.events) this.audioDirector = new AudioDirector(this, {
+            hero:this.hero, focus:()=>this.focus,
+            isPartyHero:actor=>this.party.some(p=>p.unit===actor),
+            group:(actor,victim,step)=>soundGroups.resolve(actor,victim,step),
+            sees:(p,surface)=>this.sight.sees(this.focus,p,surface) || this.living.some(a=>a.active && this.sight.sees(a,p,surface)),
+        })
+        let resumeFlows:ReturnType<typeof restoringFlows>|undefined
+        if(restoreActions){
+            const resume=()=>{resumeFlows=restoringFlows(this,restoreActions)}
+            if(this.audioDirector)this.audioDirector.restore(resume)
+            else resume()
+        }
+        resumeFlows?.(this.audioDirector)
+        this.audioDirector?.ice.sync()
         this.restoringAdventureParty = false
         this.sample()
         this.syncIndicators()
@@ -367,14 +380,6 @@ export class AdventureScene extends Game {
         EventBus.on("dungeon-jump", this.jump)
         if(!session&&heroPreview())EventBus.on('a08-hero',this.switchPreview)
         this.publish()
-        if (this.game?.events) this.audioDirector = new AudioDirector(this, {
-            hero:this.hero, focus:()=>this.focus,
-            isPartyHero:actor=>this.party.some(p=>p.unit===actor),
-            group:(actor,victim,step)=>soundGroups.resolve(actor,victim,step),
-            sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
-        })
-        resumeFlows?.(this.audioDirector)
-        this.audioDirector?.ice.sync()
         this.audioDirector?.traits.baseline(this.playerTeam.activeTraits)
         if(this.audioDirector && !this.isAdventureReplica){
             const feral=this.playerTeam.activeTraits.find(t=>t.name==="Feral" && t.activeStage)
