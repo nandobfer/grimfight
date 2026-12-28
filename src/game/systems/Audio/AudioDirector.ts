@@ -17,7 +17,8 @@ type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creatur
 type Batch = {
     at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
     rank: number; pending: boolean; flightEnd?:number; playing?:boolean
-    bestFollowers: number; best:boolean; scope?:number
+    bestFollowers: number; best:boolean
+    join?: (scope:number, actor?:Creature, summon?:Phaser.GameObjects.Sprite)=>void
 }
 function emphasis(key:Cue){
     if(key==="block" || key==="absorb" || key==="breach") return 2
@@ -47,8 +48,10 @@ export class AudioDirector {
         for(const stop of this.scoped.get(id)??[]) stop()
         this.scoped.delete(id)
     }
-    resetRemoteAudio(){
-        if(this.scene.isAdventureReplica) this.clear(true)
+    resetRemoteAudio(defeat = false){
+        if(!this.scene.isAdventureReplica) return
+        if(defeat) this.result("defeat","death")
+        this.clear(true)
     }
     private results = new Set<string>()
     private lastDeath?: { voice: Voice; at: number }
@@ -229,7 +232,8 @@ export class AudioDirector {
     result(id: string, key: Cue) {
         if (this.results.has(id) || this.life.disposed) return
         this.results.add(id)
-        if (key === "death" && this.lastDeath && performance.now() - this.lastDeath.at <= budget.late) {
+        if (key === "death" && this.lastDeath && (performance.now() - this.lastDeath.at <= budget.late ||
+            (this.scene.isAdventureReplica && this.lastDeath.voice.key==="death" && this.mixer?.voices.has(this.lastDeath.voice)))) {
             this.resultVoice = this.lastDeath.voice
             this.resultVoice.result = true
             this.resultVoice.priority = 1
@@ -271,6 +275,7 @@ export class AudioDirector {
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: {
         victim?: Creature; loop?: string; result?: boolean; occurrence?: number
+        summon?: Phaser.GameObjects.Sprite
         gesture?: object
         merchantOpen?: () => boolean
         trade?: (status: "muted" | "dropped", key: Cue) => void
@@ -282,14 +287,15 @@ export class AudioDirector {
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
         if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")
-        const mixer = this.mixer
-        if (!mixer || mixer.ctx.state !== "running") {
-            options.trade?.("dropped", key)
-            return this.drop()
-        }
         const best = def.pack === bestiaryPack
         const encounter = best && this.listener?.group ? this.listener.group(actor,victim,key.startsWith("step")) : this.round
         if(best) this.bestiary.request(encounter)
+        const mixer = this.mixer
+        if (!mixer || mixer.ctx.state !== "running") {
+            if(best) this.metric("best_dropped")
+            options.trade?.("dropped", key)
+            return this.drop()
+        }
         const measured=impact(key) && !!victim
         const local = actor && (this.listener ? actor === this.listener.hero : actor.team === this.scene.playerTeam)
         const camera = this.scene.cameras.main
@@ -319,7 +325,7 @@ export class AudioDirector {
         let bestFollowers=0
         if (
             loop === undefined && !options.result && !options.trade && last &&
-            last.volley === volley && last.scope===scope &&
+            last.volley === volley && (scope===undefined ? !last.join : !!last.join) &&
             !fatal(key) &&
             (id!==undefined || (priority >= last.priority && at - last.at < def.groupMs &&
                 (!point || Math.hypot(point.x - last.point.x, point.y - last.point.y) < budget.radius)))
@@ -332,6 +338,7 @@ export class AudioDirector {
                 last.pending=false
                 this.grouped++
             } else if(id===undefined || priority!==1 || last.priority===1){
+                if(scope!==undefined) last.join?.(scope,actor,options.summon)
                 this.grouped++
                 if(best) {
                     if(last.started) this.metric("best_grouped")
@@ -344,7 +351,7 @@ export class AudioDirector {
                 return
             }
         }
-        const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined,bestFollowers,best,scope}
+        const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined,bestFollowers,best}
         if(id===undefined) this.recent.set(group,batch)
         else {
             batch.flightEnd=flightTime+projectileFlightLimitMs(DEFAULT_PROJECTILE_SPEED,flightDistance(this.scene))
@@ -365,8 +372,10 @@ export class AudioDirector {
             this.loops.set(loop, voice)
             voice.onRelease = () => { if (this.loops.get(loop) === voice) this.loops.delete(loop) }
         }
-        const attached = actor && (key.startsWith("step") || key.startsWith("ready-") || key==="shadeDash" ||
-            key==="gelBloom" || key==="plateWard" || (bound && key!=="pumpkinFuse"))
+        const attached = key.startsWith("step") || key.startsWith("ready-") || key==="shadeDash" ||
+            key==="gelBloom" || key==="plateWard" || (bound && key!=="pumpkinFuse")
+        const source = options.summon ?? actor
+        const members = scope===undefined ? undefined : new Map<number, {detach:()=>void; valid:()=>boolean}>()
         let canceled=false
         const cancel=()=>{
             canceled=true
@@ -377,17 +386,44 @@ export class AudioDirector {
         const release=voice.onRelease
         const detach=()=>{
             this.attachedVoices.delete(cancel)
-            if(attached && actor) for(const e of ["frozen","destroy","died"]) actor.off?.(e,cancel)
-            if(bound && scope!==undefined) {
-                const set=this.scoped.get(scope)
-                set?.delete(cancel)
-                if(!set?.size) this.scoped.delete(scope)
+            if(members) {
+                for(const member of members.values()) member.detach()
+                members.clear()
+                batch.join=undefined
+                if(this.recent.get(group)===batch) this.recent.delete(group)
+            } else if(attached && source) {
+                for(const e of ["frozen","destroy","died"]) source.off?.(e,cancel)
             }
         }
-        voice.onRelease=()=>{
+        if(members) batch.join=(token, caster, summon)=>{
+            if(members.has(token)) return
+            const owner=summon ?? caster
+            const stops=this.scoped.get(token) ?? new Set<()=>void>()
+            const leave=()=>{
+                members.get(token)?.detach()
+                members.delete(token)
+                if(!members.size) cancel()
+            }
+            members.set(token,{
+                valid:()=> (!attached || (summon ? summon.active && summon.visible : !caster || (caster.active && !caster.frozen))) &&
+                    (!this.listener || !caster || this.listener.sees(caster)),
+                detach:()=>{
+                    if(attached && owner) for(const e of ["frozen","destroy","died"]) owner.off?.(e,leave)
+                    stops.delete(leave)
+                    if(!stops.size) this.scoped.delete(token)
+                }
+            })
+            stops.add(leave)
+            this.scoped.set(token,stops)
+            if(attached && owner) for(const e of ["frozen","destroy","died"]) owner.once?.(e,leave)
+        }
+        voice.onRelease=(evicted)=>{
             detach()
             release?.()
-            if(best && batch.started) this.bestiary.release()
+            if(best && batch.started) {
+                this.bestiary.release()
+                if(evicted) this.metric("best_dropped")
+            }
         }
         const failed = () => {
             options.trade?.(this.silent() || !audioSettings.read()[def.channel] ? "muted" : "dropped", key)
@@ -402,7 +438,8 @@ export class AudioDirector {
         const start = (buffer?: AudioBuffer) => {
             if (loop !== undefined && this.loops.get(loop) !== voice) return
             if (
-                !buffer || canceled || (attached && actor && (!actor.active || actor.frozen)) ||
+                !buffer || canceled || (members ? !Array.from(members.values()).some(m=>m.valid()) :
+                    attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
                 this.life.disposed ||
@@ -415,7 +452,7 @@ export class AudioDirector {
                     ? !options.merchantOpen() || performance.now() - at > budget.merchantLate
                     : loop === undefined && performance.now() - at > budget.late) ||
                 (!voice.result && point && this.listener && (!this.listener.sees(point) ||
-                    (actor && !this.listener.sees(actor)) || (victim && !this.listener.sees(victim))))
+                    (!members && actor && !this.listener.sees(actor)) || (victim && !this.listener.sees(victim))))
             )
                 return failed()
             try {
@@ -450,12 +487,8 @@ export class AudioDirector {
             batch.pending=false
             if(this.life.disposed || (!voice.result && epoch!==this.epoch)) return failed()
             if(attached || bound) this.attachedVoices.add(cancel)
-            if(attached && actor) for(const e of ["frozen","destroy","died"]) actor.once?.(e,cancel)
-            if(bound && scope!==undefined) {
-                const set=this.scoped.get(scope)??new Set()
-                set.add(cancel)
-                this.scoped.set(scope,set)
-            }
+            if(scope!==undefined) batch.join?.(scope,actor,options.summon)
+            else if(attached && source) for(const e of ["frozen","destroy","died"]) source.once?.(e,cancel)
             const file = voice.file = prepared ?? this.variants.next(key)
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)

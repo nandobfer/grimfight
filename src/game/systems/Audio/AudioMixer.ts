@@ -72,13 +72,13 @@ export class BufferCache {
 
 export interface Voice {
     result?: boolean
-    onRelease?: () => void
+    onRelease?: (evicted?: boolean) => void
     key: Cue
     file: string
     priority: number
     channel: Channel
     preview: boolean
-    stop: () => void
+    stop: (evicted?: boolean) => void
 }
 export class AudioMixer {
     readonly voices = new Set<Voice>()
@@ -146,7 +146,7 @@ export class AudioMixer {
             const victim = full.reduce((a, b) => (a.priority >= b.priority ? a : b))
             if (victim.priority < voice.priority) return false
             if (!victim.preview) this.metric("dropped")
-            victim.stop()
+            victim.stop(true)
         }
         const source = this.ctx.createBufferSource()
         const panner = this.ctx.createStereoPanner()
@@ -158,17 +158,17 @@ export class AudioMixer {
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])
-        const release = () => {
+        const release = (evicted = false) => {
             if (!this.voices.delete(voice)) return
-            voice.onRelease?.()
+            voice.onRelease?.(evicted)
             source.onended = null
             source.disconnect()
             panner.disconnect()
             gain.disconnect()
             this.balance()
         }
-        voice.stop = () => {
-            release()
+        voice.stop = (evicted = false) => {
+            release(evicted)
             try {
                 source.stop()
             } catch {

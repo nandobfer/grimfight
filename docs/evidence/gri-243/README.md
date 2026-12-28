@@ -60,17 +60,21 @@ Arquivos executados individualmente com `pnpm exec vitest run <caminho>`:
 |---|---:|
 | `__tests__/game-audio/BestiaryAudio.test.ts` | 20 |
 | `__tests__/game-audio/BestiaryLifecycle.test.ts` | 2 |
-| `__tests__/game-audio/AdventureBestiaryAudio.test.ts` | 5 |
+| `__tests__/game-audio/AdventureBestiaryAudio.test.ts` | 6 |
 | `__tests__/game-audio/AudioRig.test.ts` | 6 |
 | `__tests__/game-audio/PilotCombatAudio.test.ts` | 33 |
-| `__tests__/game-audio/AudioLifecycle.test.ts` | 27 |
+| `__tests__/game-audio/AudioLifecycle.test.ts` | 36 |
 | `__tests__/deployment/analytics.test.ts` | 10 |
 
 Os testes exercitam combatentes com Phaser simulado, Web Audio e rede locais. A verificação de prazo preserva a confirmação de morte quando o quadro da invocação se perde e o registro de visibilidade ainda é válido. A simulação de entidades adicionais parte dos índices de transporte. A escuta em dispositivos e sessões reais permanece pendente.
 
 Suíte completa, TypeScript do projeto, build, `pnpm audio:check` e `pnpm check:assets` ficaram para validação externa. Na base examinada, `ci-cd.yml` executa Vitest em partes e `desktop.yml` inclui build e TypeScript do desktop. Não identifiquei etapas explícitas para os dois comandos de inventário ou TypeScript geral. Nenhum resultado remoto foi presumido.
 
+Na revisão 1, foram reexecutados individualmente `AdventureBestiaryAudio`, `PilotCombatAudio` e `AudioLifecycle`. Os casos cobrem a morte na derrota com buffer pronto ou pendente, o prazo do primeiro quadro posterior ao perdido, a remoção da invocação com o mestre visível e o cancelamento independente de conjurações agrupadas.
+
 ## Operação `audio / bestiario`
+
+Com o canal habilitado e os filtros de coleta satisfeitos, pedidos sem mixer ou com contexto suspenso contam como solicitações e descartes. O encontro permanece elegível. Uma expulsão por orçamento soma um descarte à família da voz removida e mantém o início já registrado. Fim natural e parada voluntária de voz iniciada apenas liberam a vaga. Por isso, inícios e descartes podem incluir a mesma voz.
 
 Em cada janela de deploy, dividir a soma de `audio_best_signed` pela de `audio_best_eligible`. A primeira voz específica iniciada resolve a cobertura positiva uma vez. Encontros sem assinatura são resolvidos no encerramento. A Torre usa a rodada; a Aventura associa os membros ao grupo, guardas e metades à origem e integrantes do chefe ao combate dele. Passos de patrulha sem alvo contam para atividade, sem abrir encontros. Uma invocação aliada sem alvo usa o último grupo conhecido quando disponível, aproximação que pode afetar a atribuição em lutas sobrepostas.
 

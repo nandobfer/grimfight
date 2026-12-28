@@ -13,6 +13,37 @@ import { AdventureAudioGroups } from "../../src/game/systems/Audio/BestiaryMetri
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 
+it("limita o disparo pelo primeiro quadro posterior e preserva a identidade da invocação e a derrota",()=>{
+    const {scene}=createCombatArena()
+    const actor=MonsterRegistry.create("skeleton_archer",scene)
+    actor.visible=true
+    const play=vi.fn(), resetRemoteAudio=vi.fn()
+    Object.assign(scene,{audioDirector:{play,resetRemoteAudio,canHear:()=>true}})
+    const sprite=new EventEmitter() as unknown as Phaser.GameObjects.Sprite
+    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[actor],new Map(),vi.fn(),()=>1,
+        id=>id==="summon:1",()=>sprite)
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try {
+        const seen=new Set([actor])
+        replica.revealAudio(41,seen)
+        replica.revealAudio(43,seen)
+        const event={action:"action",index:0,world:42,seq:1,event:"boneBow",point:{x:1,y:2}}
+        clock.mockReturnValue(1150)
+        replica.receive(event)
+        expect(play).toHaveBeenCalledOnce()
+        clock.mockReturnValue(1201)
+        replica.revealAudio(44,seen)
+        replica.receive({...event,seq:2})
+        expect(play).toHaveBeenCalledOnce()
+        replica.receive({...event,seq:3,world:44,event:"stepBone",summon:"summon:1"})
+        expect(play.mock.calls[1][4].summon).toBe(sprite)
+        replica.receive({...event,seq:4,world:44,event:"death",victim:0})
+        replica.resetAudio(45,true)
+        expect(play.mock.calls[2][0]).toBe("death")
+        expect(resetRemoteAudio).toHaveBeenCalledWith(true)
+    } finally { clock.mockRestore(); replica.dispose() }
+})
+
 it("não revela cancelamentos ocultos nem duplica a interrupção de um aviso publicado",()=>{
     const {scene}=createCombatArena()
     const actor=MonsterRegistry.create("skeleton_cryomancer",scene)

@@ -118,6 +118,7 @@ export class AdventureCombatEvents {
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
+    private expiredThrough = 0
     private observed?: ReadonlySet<Creature>
     private resync = 0
     private get emitter() {
@@ -131,6 +132,7 @@ export class AdventureCombatEvents {
         private openDoor: (index: number) => void,
         private nextWorld: () => number = () => 1,
         private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean)=>boolean,
+        private summonSprite?: (id:string)=>Phaser.GameObjects.Sprite | undefined,
     ) {
         if (!session.host) return
         for (const o of game.children?.list ?? []) this.add(o)
@@ -211,8 +213,8 @@ export class AdventureCombatEvents {
         this.send({action:"action",index,event,point,volley,
             world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined})
     }
-    resetAudio(seq = this.world) {
-        this.game.audioDirector?.resetRemoteAudio?.()
+    resetAudio(seq = this.world, defeat = false) {
+        this.game.audioDirector?.resetRemoteAudio?.(defeat)
         this.pending.clear()
         this.recentFrames.clear()
         this.observed = undefined
@@ -223,9 +225,19 @@ export class AdventureCombatEvents {
         const now=performance.now()
         for(const [frame,expires] of this.recentFrames){
             if(expires>now) break
+            this.expiredThrough = frame
             this.recentFrames.delete(frame)
         }
         this.recentFrames.set(seq,now+200)
+    }
+    // The first state that covers a missing frame starts its deadline.
+    // Later packets must never extend it.
+    private recentAction(world: number) {
+        if (world <= this.expiredThrough) return false
+        for (const [frame, expires] of this.recentFrames) {
+            if (frame >= world) return expires > performance.now()
+        }
+        return false
     }
     /** Called after reveal(), when both the world snapshot and local sight agree. */
     revealAudio(seq: number, observed: ReadonlySet<Creature>) {
@@ -246,7 +258,8 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence})
+        const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence,summon})
     }
     private actionReady(e:CombatEvent, actor:Creature){
         const point=e.point!
@@ -290,8 +303,7 @@ export class AdventureCombatEvents {
                 (e.occurrence!==undefined && (!Number.isSafeInteger(e.occurrence)||e.occurrence<=0)) ||
                 (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0))) return
             // Removed summons also have their own, independently dated visibility record.
-            if(!(e.summon && fatal(event)) && e.world!<=this.world &&
-                (this.recentFrames.get(e.world!)??0)<=performance.now()) return
+            if(!(e.summon && fatal(event)) && e.world!<=this.world && !this.recentAction(e.world!)) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
             if (u && this.actionReady(e,u)) this.playAction(e, u)

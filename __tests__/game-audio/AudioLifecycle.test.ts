@@ -68,6 +68,81 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
+it.each([true,false])("preserva uma morte na derrota da réplica, buffer pronto=%s",async ready=>{
+    const {director,scene,actor,sources,events}=fixture()
+    scene.isAdventureReplica=true
+    if(ready) await settle()
+    director.play("death",actor,actor,false,{victim:actor})
+    expect(sources).toHaveLength(ready?1:0)
+    director.resetRemoteAudio(true)
+    director.result("defeat","death")
+    events.emit("gamestate","idle")
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect(sources[0].stop).not.toHaveBeenCalled()
+    sources[0].onended?.()
+    expect(director.mixer!.voices.size).toBe(0)
+})
+
+it.each([true,false])("remoção da invocação interrompe seu passo, iniciado=%s",async started=>{
+    const {director,scene,actor,sources}=fixture()
+    scene.isAdventureReplica=true
+    actor.visible=true
+    const sprite=Object.assign(new EventEmitter(),{active:true,visible:true})
+    director.play("stepBone",actor,actor,false,{summon:sprite as unknown as Phaser.GameObjects.Sprite})
+    if(started) await settle()
+    sprite.emit("destroy")
+    await settle()
+    expect(sources).toHaveLength(started?1:0)
+    if(started) expect(sources[0].stop).toHaveBeenCalledOnce()
+    expect(actor.active && actor.visible).toBe(true)
+    expect(sprite.listenerCount("destroy")).toBe(0)
+})
+
+it.each(["snowWarning","soulLink","pumpkinFuse"] as const)("agrupa %s até a última interrupção",async key=>{
+    const {director,actor,sources}=fixture()
+    const units=[actor,...[6,7].map(x=>Object.assign(new EventEmitter(),{x,y:3,active:true}) as unknown as Creature)]
+    units.forEach((u,i)=>director.emit(key,u,u,false,undefined,i+1))
+    director.cancelCue(1)
+    actor.active=false
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect(director.grouped).toBe(2)
+    director.cancelCue(2)
+    expect(sources[0].stop).not.toHaveBeenCalled()
+    director.cancelCue(3)
+    expect(sources[0].stop).toHaveBeenCalledOnce()
+    for(const u of units) expect(u.listenerCount("destroy")).toBe(0)
+})
+
+it("conta o encontro e os descartes sem assinatura durante suspensão",()=>{
+    const {director,context,events,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    context.state="suspended"
+    director.emit("stepBone",actor,actor)
+    director.emit("boneSlam",actor,actor)
+    events.emit("gamestate","idle")
+    const total=(key:string)=>metrics.mock.calls.filter(([k])=>k===key).reduce((n,[,v])=>n+v,0)
+    expect(total("best_eligible")).toBe(1)
+    expect(total("best_signed")).toBe(0)
+    expect(total("best_requests")).toBe(2)
+    expect(total("best_dropped")).toBe(2)
+})
+
+it("conta expulsão por orçamento sem incluir fim natural ou parada voluntária",async()=>{
+    const {director,events,sources,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    for(let i=0;i<=sounds.stepPlate.limit;i++) director.emit("stepPlate",{x:i*budget.radius,y:3},actor)
+    await settle()
+    expect(sources).toHaveLength(sounds.stepPlate.limit+1)
+    expect(sources.filter(s=>s.stop.mock.calls.length)).toHaveLength(1)
+    sources.find(s=>s.onended)?.onended?.()
+    director.mixer!.stop()
+    expect(metrics.mock.calls.filter(([k])=>k==="best_dropped")).toEqual([["best_dropped",1]])
+})
+
 it("falha em lote não confirma a assinatura e uma voz removida não volta após decodificação",async()=>{
     const {director,actor,events,sources}=fixture()
     const metrics=vi.fn()

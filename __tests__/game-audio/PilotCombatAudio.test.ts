@@ -379,9 +379,24 @@ it("AdventureReplication entrega contato do esqueleto de Zairon recrutado só co
         expect(play).toHaveBeenCalledOnce()
         expect(play.mock.calls[0][2]).toBe(recruit)
         expect(play.mock.calls[0][4].victim).toBe(enemy)
+        const step={...contact,seq:2,event:"stepBone",victim:undefined}
+        session.onPacket!("host",{kind:"combat",data:step} as never,false)
+        const sprite=play.mock.calls[1][4].summon
+        expect(sprite).toBeDefined()
+        expect(sprite).not.toBe(recruit)
+        const removed=vi.fn()
+        sprite.once("destroy",removed)
         formation.npc.clear()
-        session.onPacket!("host",{kind:"combat",data:{...contact,seq:2}} as never,false)
-        expect(play).toHaveBeenCalledOnce()
+        session.onPacket!("host",{kind:"combat",data:{...contact,seq:3}} as never,false)
+        expect(play).toHaveBeenCalledTimes(2)
+        const next={...data,seq:3,special:{...data.special,minions:[]}}
+        session.onPacket!("host",{kind:"frame",data:next} as never,true)
+        expect(removed).toHaveBeenCalledOnce()
+        expect(recruit.active && recruit.visible).toBe(true)
+        const resetRemoteAudio=vi.fn()
+        Object.assign(scene.audioDirector!,{resetRemoteAudio})
+        session.onPacket!("host",{kind:"frame",data:{...next,seq:4,full:true,end:true,halt:false}} as never,false)
+        expect(resetRemoteAudio).toHaveBeenCalledWith(true)
     }finally{replication.dispose()}
 })
 
