@@ -2,7 +2,7 @@ import {EventEmitter} from "node:events"
 import {it,expect,vi,afterEach} from "vitest"
 import {startAnalytics} from "../../src/platform/analytics"
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals()})
-it("contabiliza desfechos, máximo, exclusões e janela parcial",()=>{
+function observe(){
     vi.useFakeTimers()
     const track=vi.fn(),script={dataset:{},onload:undefined as undefined|(()=>void)}
     vi.stubGlobal("window",Object.assign(new EventTarget(),{umami:{track},setInterval,clearInterval}))
@@ -19,6 +19,26 @@ it("contabiliza desfechos, máximo, exclusões e janela parcial",()=>{
     const metric=(k:string,count=1)=>events.emit("audio-metric",`synergy_${k}`,count)
     metric("played",20)
     debug=false
+    return {nav,game,events,track,stop,metric}
+}
+it.each([true,false])("consolida uma confirmação na virada da 12ª amostra (tocou: %s)",played=>{
+    const {events,track,stop}=observe()
+    const confirmation={private:"local"}
+    vi.advanceTimersByTime(59999)
+    events.emit("audio-metric","synergy_dropped",1,confirmation)
+    vi.advanceTimersByTime(2)
+    expect(track.mock.calls[2][0].data).toMatchObject({audio_synergy_eligible:0,audio_synergy_dropped:0})
+    if(played)events.emit("audio-metric","synergy_played",1,confirmation)
+    if(played)vi.advanceTimersByTime(60000)
+    stop()
+    const summaries=track.mock.calls.slice(2).map(([event])=>event.data)
+    expect(summaries).toHaveLength(2)
+    expect(summaries.reduce((sum,data)=>sum+data.audio_synergy_eligible,0)).toBe(1)
+    expect(summaries[1]).toMatchObject({audio_synergy_played:Number(played),audio_synergy_dropped:Number(!played)})
+    expect(JSON.stringify(summaries)).not.toContain("private")
+})
+it("contabiliza desfechos, máximo, exclusões e janela parcial",()=>{
+    const {nav,game,events,track,stop,metric}=observe()
     nav.onLine=false
     metric("played",20)
     nav.onLine=true

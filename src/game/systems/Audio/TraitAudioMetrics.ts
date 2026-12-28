@@ -1,3 +1,5 @@
+import { budget } from "./AudioMixer"
+
 export const synergyMetrics=["synergy_played","synergy_dropped","synergy_grouped","synergy_recompute",
     "synergy_duplicate","synergy_combat","synergy_peak"] as const
 export type SynergyMetric=typeof synergyMetrics[number]
@@ -7,12 +9,14 @@ export class TraitAudioMetrics {
     private samples=0
     private fps=0
     private fields:Record<string,number>={}
-    private dropped=new WeakSet<object>()
+    private dropped=new Map<object,number>()
+    private published=new WeakSet<object>()
     add(key:SynergyMetric,count:number,confirmation?:object){
         if(!Number.isSafeInteger(count) || count<1)return
+        if(confirmation && (this.published.has(confirmation) || (key==="synergy_dropped" && this.dropped.has(confirmation))))return
         this.activity=true
         const name=`audio_${key}`, f=this.fields
-        // Reclassify only a rejection accepted in this aggregation window.
+        // A successful start settles a provisional rejection, even across a flush.
         if(key==="synergy_played" && confirmation && this.dropped.delete(confirmation)){
             f.audio_synergy_dropped--
             f.audio_synergy_played=(f.audio_synergy_played??0)+1
@@ -22,7 +26,7 @@ export class TraitAudioMetrics {
         const total=outcome?"audio_synergy_eligible":name
         const delta=key==="synergy_peak"?Math.max(0,count-(f[name]??0)):count
         const accepted=Math.min(delta,65535-(f[total]??0))
-        if(key==="synergy_dropped" && confirmation && accepted)this.dropped.add(confirmation)
+        if(key==="synergy_dropped" && confirmation && accepted)this.dropped.set(confirmation,performance.now()+budget.late)
         if(delta>accepted) f.audio_synergy_overflow=Math.min(65535,(f.audio_synergy_overflow??0)+delta-accepted)
         if(outcome) f[total]=(f[total]??0)+accepted
         f[name]=(f[name]??0)+accepted
@@ -32,6 +36,25 @@ export class TraitAudioMetrics {
         this.samples++
         this.fps+=value
         this.activity=false
+    }
+    flush(final:boolean){
+        // Keep only rejections whose concurrent requests can still start.
+        const now=performance.now()
+        for(const [confirmation,deadline] of this.dropped){
+            if(!final && now<=deadline)continue
+            this.published.add(confirmation)
+            this.dropped.delete(confirmation)
+        }
+        const pending=this.dropped.size
+        if(pending){
+            this.fields.audio_synergy_eligible-=pending
+            this.fields.audio_synergy_dropped-=pending
+        }
+        const result=this.summary()
+        this.fields=pending?{audio_synergy_eligible:pending,audio_synergy_dropped:pending}:{}
+        this.samples=this.fps=0
+        this.activity=false
+        return result
     }
     summary(){
         if(!Object.keys(this.fields).length)return {}

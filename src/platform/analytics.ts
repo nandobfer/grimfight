@@ -131,7 +131,7 @@ class GameAnalytics {
         let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
-        let synergy=new TraitAudioMetrics()
+        const synergy=new TraitAudioMetrics()
         let bestFps=0,bestSamples=0,bestActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
@@ -202,10 +202,9 @@ class GameAnalytics {
             else audio[name]=(audio[name]??0)+1
         }
 
-        const flush = () => {
+        const flush = (final=false) => {
             const music = this.takeMusic()
-            const synergyFields=synergy.summary()
-            synergy=new TraitAudioMetrics()
+            const synergyFields=synergy.flush(final)
             if (samples || wins || losses || Object.keys(audio).length || Object.keys(synergyFields).length || Object.keys(this.nav).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
@@ -346,7 +345,7 @@ class GameAnalytics {
         const hide = (event:PageTransitionEvent) => {
             scene?.audioDirector?.bestiary?.finish()
             if (!event.persisted) settleRound()
-            flush()
+            flush(!event.persisted)
         }
         window.addEventListener("pagehide", hide)
         lifetime.add(() => window.removeEventListener("pagehide", hide))
@@ -365,7 +364,7 @@ class GameAnalytics {
         return () => {
             scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
-            flush()
+            flush(true)
             this.active = undefined
         }
     }
