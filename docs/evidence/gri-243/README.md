@@ -76,6 +76,8 @@ Na revisão 2, os testes reproduziram as duas falhas antes da correção. `Pilot
 
 Na revisão 3, `PilotCombatAudio` reproduziu a derrota sem aviso com a fragmentação do esqueleto de Zairon ainda ativa após 150 ms e a morte do herói na fila. Após a correção, apenas a confirmação de derrota recebe prioridade de resultado. `AudioLifecycle` verificou também que uma invocação com som `death` ou `crumble` preserva a voz já iniciada do herói. Ambos os arquivos passaram individualmente.
 
+Na abertura do PR, a `main` com as entregas S19, S03 e S21 foi integrada por merge, preservando as entradas dos dois lados. A contagem acima é a da implementação. Depois do merge passaram, entre outros: `BestiaryAudio` 20, `BestiaryLifecycle` 2, `AdventureBestiaryAudio` 6, `AudioRig` 7, `PilotCombatAudio` 37, `AudioLifecycle` 50 e `analytics` 14.
+
 ## Operação `audio / bestiario`
 
 Com o canal habilitado e os filtros de coleta satisfeitos, pedidos sem mixer ou com contexto suspenso contam como solicitações e descartes. O encontro permanece elegível. Uma expulsão por orçamento soma um descarte à família da voz removida e mantém o início já registrado. Fim natural e parada voluntária de voz iniciada apenas liberam a vaga. Por isso, inícios e descartes podem incluir a mesma voz.

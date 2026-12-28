@@ -4,6 +4,8 @@ import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performa
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
 import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
+import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
+import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
@@ -49,11 +51,53 @@ function loadTracker() {
     return send
 }
 
-const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped", ...tradeMetrics,...bestMetrics] as const
+const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...bestMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
     private screen?: Screen
+    private nav: Record<string, number> = {}
+    private music: Record<string, number> = {}
+    private active?: () => boolean
+    recordMusic = (key:MusicMetric, value = 0) => {
+        if (!["attempt","start","load","cache","decode","interrupt","bytes"].includes(key) ||
+            document.hidden || navigator.doNotTrack === "1" || !navigator.onLine || (this.active && !this.active()) ||
+            !Number.isSafeInteger(value) || value < 0) return
+        const add = (field:string, n:number) => {
+            const sum = (this.music[field] ?? 0) + n
+            if (sum > 2147483647) this.music.musicOverflow = Math.min(65535,(this.music.musicOverflow ?? 0)+1)
+            else this.music[field] = sum
+        }
+        add(`music_${key}`,key === "bytes" ? value : 1)
+        if (key === "start") add("musicMs",value)
+    }
+    private takeMusic() {
+        const data = this.music
+        this.music = {}
+        return data
+    }
+    observeMenu() {
+        window.addEventListener("pagehide", this.menuSummary)
+        return () => {
+            window.removeEventListener("pagehide", this.menuSummary)
+            this.menuSummary()
+        }
+    }
+    private menuSummary = () => {
+        if (this.active || !(Object.keys(this.nav).length || Object.keys(this.music).length)) return
+        const data = { ...this.nav, ...this.takeMusic() }
+        this.nav = {}
+        if (navigator.onLine && navigator.doNotTrack !== "1")
+            this.report("menu", { name: "play_summary", data: { mode: "menu", samples: 0, averageFps: "unknown", ...data } })
+    }
+    navigation = (key: NavigationMetric) => {
+        if (!navigationFields.includes(key) || document.hidden || !navigator.onLine || navigator.doNotTrack === "1" ||
+            (this.active && !this.active())) return
+        const field = `audio_nav_${key}`
+        const counter = this.nav[field] >= 65535 ? "audio_nav_overflow" : field
+        this.nav[counter] = Math.min(65535, (this.nav[counter] ?? 0) + 1)
+    }
 
     view(screen: Screen) {
         if (this.screen === screen) return
@@ -72,10 +116,12 @@ class GameAnalytics {
         const party = launch.kind === "adventure" && launch.session ? "coop" : "solo"
         const resumed = launch.kind === "continue" || (launch.kind === "adventure" && !!launch.roster?.saved)
         let scene: Game | undefined
+        this.active = () => !scene || !(scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive())
         let sceneLifetime: Lifetime | undefined
         lifetime.add(() => sceneLifetime?.dispose())
         let wins = 0, losses = 0, samples = 0, fps = 0
         let impactSamples=0, impactFps=0, recentContact=false
+        let dungeonSamples=0,dungeonFps=0,recentWarning=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         let bestFps=0,bestSamples=0,bestActivity=false
@@ -100,6 +146,14 @@ class GameAnalytics {
                 if(next>65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+next-65535)
                 return
             }
+            if(key.startsWith("dungeon_")){
+                if(!Number.isSafeInteger(count)||count<1) return
+                if(key==="dungeon_announced") recentWarning=true
+                const accepted=Math.min(count,65535-(audio[name]??0))
+                if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
+                audio[name]=(audio[name]??0)+accepted
+                return
+            }
             if(key.startsWith("impact_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 recentContact=true
@@ -114,7 +168,8 @@ class GameAnalytics {
         }
 
         const flush = () => {
-            if (samples || wins || losses || Object.keys(audio).length) {
+            const music = this.takeMusic()
+            if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
@@ -124,17 +179,25 @@ class GameAnalytics {
                     impacts.audio_best_samples=bestSamples
                     impacts.audio_best_fps=!bestSamples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"
                 }
+                if(dungeonSamples || Object.keys(audio).some(k=>k.startsWith("audio_dungeon_"))){
+                    const avg=dungeonFps/dungeonSamples
+                    impacts.audio_dungeon_samples=dungeonSamples
+                    impacts.audio_dungeon_fps=!dungeonSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"
+                }
                 const fightingMean=impactFps/impactSamples
                 if(audio.audio_impact_eligible) Object.assign(impacts,{
                     audio_impact_played:0,audio_impact_grouped:0,audio_impact_dropped:0,
                     audio_impact_samples:impactSamples,audio_impact_fps:!impactSamples?"unknown":fightingMean<30?"<30":fightingMean<50?"30-49":fightingMean<60?"50-59":"60+"
                 })
-                if(navigator.doNotTrack!=="1") this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio } })
+                if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav,...music } })
+                this.nav = {}
                 audio={}
                 bestFps=bestSamples=0
                 bestActivity=false
                 wins = losses = samples = fps = 0
                 impactFps=impactSamples=0
+                dungeonFps=dungeonSamples=0
+                recentWarning=false
                 recentContact=false
             }
         }
@@ -145,6 +208,11 @@ class GameAnalytics {
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
             if(bestActivity){ bestSamples++; bestFps+=value; bestActivity=false }
+            if(recentWarning || scene.appearance?.theme==="dark-dungeon"){
+                dungeonSamples++
+                dungeonFps+=value
+            }
+            recentWarning=false
             if(mode==="tower"?scene.state==="fighting":recentContact){
                 impactFps+=value
                 impactSamples++
@@ -158,9 +226,6 @@ class GameAnalytics {
                 this.report(mode, { name: "play_start", data: { mode, party, entry: resumed ? "continue" : "new" } })
                 const timer = window.setInterval(sample, 5000)
                 lifetime.add(() => window.clearInterval(timer))
-                const close=()=>{scene?.audioDirector?.bestiary?.finish();flush()}
-                window.addEventListener("pagehide", close)
-                lifetime.add(() => window.removeEventListener("pagehide", close))
             }
             scene = current
             // Phaser clears scene listeners at shutdown; rebind only for the new scene lifetime.
@@ -179,6 +244,9 @@ class GameAnalytics {
                 })
             }
         }
+        const close=()=>{scene?.audioDirector?.bestiary?.finish();flush()}
+        window.addEventListener("pagehide", close)
+        lifetime.add(() => window.removeEventListener("pagehide", close))
         lifetime.on(bus, "game-ready", ready)
         if (mode === "adventure") {
             lifetime.on(bus, "adventure-view", (view: AdventureView) => {
@@ -195,6 +263,7 @@ class GameAnalytics {
             scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
             flush()
+            this.active = undefined
         }
     }
 }

@@ -1,0 +1,35 @@
+import { vi } from "vitest"
+import { readFileSync } from "node:fs"
+import { music, tracks } from "../../src/game/systems/Audio/MusicCatalog"
+
+export const settle = async () => {
+    for (let i=0;i<25;i++) await Promise.resolve()
+}
+export function fixture() {
+    const node = () => ({connect:vi.fn(),disconnect:vi.fn()})
+    const gain = () => ({value:1,setValueAtTime:vi.fn(),linearRampToValueAtTime:vi.fn(),cancelScheduledValues:vi.fn(),setTargetAtTime:vi.fn()})
+    const sources: {start:ReturnType<typeof vi.fn>,stop:ReturnType<typeof vi.fn>,onended?:()=>void}[] = []
+    const blocks = tracks.flatMap(key=>music[key].chunks)
+    vi.stubGlobal("crypto",undefined)
+    const fetch = vi.fn(async (url:string) => {
+        const bytes = readFileSync("public/"+url.split("?")[0])
+        return {ok:true,arrayBuffer:async()=>Uint8Array.from(bytes).buffer}
+    })
+    vi.stubGlobal("fetch",fetch)
+    const context = Object.assign(new EventTarget(),{
+        currentTime:0,state:"running",destination:node(),close:vi.fn(async()=>{}),resume:vi.fn(async()=>{}),
+        createGain:()=>({...node(),gain:gain()}),
+        createDynamicsCompressor:()=>({...node(),knee:gain(),ratio:gain(),threshold:gain(),release:gain(),attack:gain()}),
+        createBufferSource:()=>{
+            const source = {...node(),start:vi.fn(),stop:vi.fn()}
+            sources.push(source)
+            return source
+        },
+        decodeAudioData:vi.fn(async(bytes:ArrayBuffer)=>{
+            const block=blocks.find(b=>b.bytes===bytes.byteLength)!
+            return {duration:(block.frames+2*block.pad)/44100}
+        })
+    })
+    const ctx=context as unknown as AudioContext
+    return {sources,context,fetch,ctx}
+}

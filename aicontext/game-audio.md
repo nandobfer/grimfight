@@ -4,17 +4,30 @@
 
 `AudioDirector` acompanha vozes vinculadas ao ator e ao identificador de ocorrência. O cancelamento invalida também a decodificação pendente. A Aventura encaminha `stopCue` somente para ocorrências anunciadas, sem nova exposição de posição ou conteúdo de áudio. O convidado resolve índices após a revelação do mundo e descarta pendências na ressincronização. `BestiaryMetrics` mede inícios de voz, simultaneidade e cobertura local, consolidada no `play_summary`. [Evidência, limitações e escuta](../docs/evidence/gri-243/README.md).
 
+`NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
+
+`MainMenu` informa a intenção a `MusicDirector`. `MusicPlayer` agenda os trechos do `MusicCatalog` no relógio do contexto e `MusicLoader` não usa o cache de efeitos. A seleção e o lobby compartilham uma intenção. A prévia musical é exclusiva com a de efeitos e termina ao fechar Sons. Ver [Music Rig](../docs/music-rig.md).
+
 Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
 
 Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo de compra descarta o contato opcional. Na troca de slots, o contato é a única confirmação: um novo gesto conclui a troca já aplicada e antecipa esse contato uma única vez.
 
 `CommerceAudio` pertence ao diretor da cena. `touch` cuida da manipulação; `record` registra a decisão da regra e `settle` solicita a voz. `report` encadeia os dois para operações com recibo direto. Na bolsa da Torre, o desfecho vem dos índices dentro da categoria antes e depois da soltura, independentemente do retorno do painel usado para solicitar o contato. A posição é opcional e só acompanha acontecimentos no mundo ou tabuleiro. O início bem-sucedido no mixer confirma a reprodução. O pacote `comercio-18` está em `CommerceSounds`, incluído pelo catálogo geral. [Medição e escuta](../docs/evidence/gri-238/README.md).
 
-`game/main.ts` recebe o contexto iniciado pelo gesto de entrada e entrega-o ao Phaser. A destruição do jogo fecha o contexto. `Game` e `AdventureScene` instalam um `AudioDirector` por cena ativa após hidratação. Cada diretor possui um mixer ligado ao destino do Phaser. Ao reiniciar a cena o diretor anterior libera nós, fontes, assinaturas e requisições; o contexto pertence à instância de jogo.
 
 `AudioSettings` usa `gameStorage()` e `grimfight:audio-settings:v1`. Valores inválidos voltam ao padrão por campo. O arraste aplica o volume imediatamente; a confirmação grava. Não altera o DTO das partidas. Sem Web Audio a simulação continua. O menu inicial pode editar as preferências antes da criação do Phaser.
 
-## Acontecimentos
+## Navegação · S19
+
+`GameApp` monta `NavigationAudio`. O gesto confiável habilita Web Audio e aquece algumas variantes antes do canvas. `navigation.launch()` entrega o contexto a `main.ts`. O primeiro diretor transfere o destino do mixer para `manager.destination` e assume seu descarte, preservando a confirmação em curso. A destruição do jogo fecha o contexto transferido. Um gesto de saída pode abrir o ciclo seguinte enquanto o Phaser termina o anterior.
+
+`navigateSound` recebe só chaves de `NavigationSounds`. Elas usam o canal Interface, estéreo central, mesmo durante a pausa. O diretor bloqueia essas chaves em `emit` e `play`. Ouro e baú continuam sob as regras do mundo. Escolhas específicas substituem o clique genérico. Foco, hover, texto, progresso e hidratação são silenciosos.
+
+Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `PhaserGame` pausa a instância na desmontagem e `NavigationAudio` libera a destruição ao terminar a voz, no próximo gesto ou ao vencer o prazo de segurança. A alternância de variantes considera apenas vozes iniciadas e prefere uma alternativa já decodificada. A primeira tentativa de desbloqueio termina na resposta do navegador, no próximo gesto ou no prazo de resposta do mixer. Uma recuperação posterior preserva a falha inicial.
+
+`useAdventureLobby` compara instantâneos locais de `LobbyAudio` após cada confirmação de `AdventureSession`. Uma admissão estabelece a referência inicial; a reconexão a substitui em silêncio. A reserva de vaga sinaliza indisponibilidade. Apenas a remoção sinaliza saída. A revisão de configuração evita cancelamentos em cascata. Decisões usam o ticket vigente; a cópia de convite também verifica a sala e o pedido ainda ativo.
+
+## Acontecimentos do piloto
 
 | Chaves | Confirmação |
 |---|---|
@@ -39,6 +52,24 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 
 `Variations` alterna os arquivos por família sem sorteios de jogo. `BufferCache` compartilha carregamentos, mantém os buffers recentes e cancela a rede no descarte. O diretor descarta ações vencidas e agrupa contatos próximos. O mixer prioriza morte local e habilidades, limita vozes por família, canal e total, reduz canais secundários e comprime picos. A velocidade modifica a janela de preparação; o timbre permanece estável. Pausa, silêncio e mudança de rodada invalidam pedidos pendentes. A aba Sons isola a audição e interrompe a sequência ao desmontar.
 
+## Masmorra e golpes anunciados
+
+`DungeonAudio` acompanha a aparência da Torre e a expedição da Aventura. O vento continua na preparação da Torre. A pressão de confronto acompanha a rodada ou a atividade do grupo e a fase da expedição. Ela ocupa a vaga do fogo durante o combate. `DungeonAudioSources` localiza fontes na planta já gerada, com preferência pela fonte atual. A visão limita detalhes e presença inimiga. O diretor atualiza ganho e panorama do loop por identidade e tenta novamente se a voz faltar. A saída invalida pedidos e libera as vozes ambientais.
+
+`walk` recebe posições do grupo ou coordenadas aceitas de `applyWorld` antes da previsão. Pausa, sincronização, descontinuidades e reposicionamentos reiniciam a referência. Os passos concorrem por uma emissão com preferência local.
+
+`BossStrikeAudio` pertence à rotação da expedição ou à habilidade da Torre. A espécie determina a rotação fixa da Torre; na expedição o plano do andar identifica cada golpe, inclusive de outra espécie. `announce` continua registrando ameaçados para a esquiva. A preparação usa a janela restante no relógio de combate. Só a resolução do controlador libera ruptura e cauda. O cliente reconstrói pelo portador e pela sequência de `ExpeditionView`; sincronização integral marca a retomada e suprime anúncios passados. Nenhuma voz é salva.
+
+O protocolo `expedition-10` exige pares compatíveis. Antes de `loaded`, inclusive na reconexão, o convidado estima a diferença entre relógios monotônicos pelo ponto médio da ida e volta no canal confiável. `sentAt` permite descontar o trânsito do prazo sonoro sem alterar a geometria ou o tempo visual. Para decidir se o aviso ainda pode iniciar, inclusive após a decodificação, o cliente desconta também metade da duração da sondagem. Essa margem cobre a assimetria nos dois sentidos e pode suprimir avisos em janelas curtas. Sem referência válida, o cliente descarta o som.
+
+O diretor aquece todas as variantes de aviso do encontro e repete o aquecimento ao reativar o áudio. Um anúncio visível com som habilitado entra em `dungeon_announced` mesmo com contexto bloqueado; só o início da voz dentro da janela conta em `dungeon_timely`. Camadas pendentes usam a posição e o nível mais recentes. Cada passo exige que a referência de movimento do ator continue válida após a decodificação.
+
+### Telemetria · audio / masmorra
+
+Em `play_summary`, some `audio_dungeon_active` / `audio_dungeon_entries` (vento iniciado por entrada), `audio_dungeon_timely` / `audio_dungeon_announced` (avisos iniciados com tempo útil por anúncio elegível) e `audio_dungeon_residual` / `audio_dungeon_exits` (loops remanescentes por descarte). Entradas incluem o tema em silêncio. O denominador dos avisos inclui anúncios visíveis e elegíveis com som e canal de combate habilitados, mesmo quando o contexto de áudio está bloqueado. O numerador exige que o mixer inicie a voz dentro da janela útil. Eventos podem atravessar janelas; agregue antes de dividir e ignore denominadores vazios.
+
+Separe por implantação, `mode`, `party` e `audio_dungeon_fps`, exibindo `audio_dungeon_samples`. A amostragem cobre o tema ou intervalos com anúncio. A coleta segue os filtros da sessão web e registra saturação em `audioOverflow`. Desktop, offline, bloqueadores, DNT e debug ficam fora. Sem coordenadas, seeds, identificadores ou eventos individuais.
+
 ## Telemetria · audio / iniciar
 
 A preparação e o impacto de uma reconjuração ocupam vozes distintas. Cada um entra como pedido próprio ao disputar uma vaga e pode gerar um descarte por recusa ou expulsão.
@@ -46,6 +77,12 @@ A preparação e o impacto de uma reconjuração ocupam vozes distintas. Cada um
 `GameAnalytics.observe()` agrega em `play_summary` nas janelas de FPS e no encerramento. `audio_attempt`, `audio_activated`, `audio_played` e `audioFirstMs` registram uma vez por sessão a tentativa, disponibilidade, primeira voz iniciada e tempo desde a montagem. `audio_volume`, `audio_load`, `audio_decode`, `audio_requests`, `audio_dropped` e `audioOverflow` contam confirmações, falhas, pedidos, descartes e saturação. Ausência de contador significa zero; tempo ausente significa sem primeira voz registrada.
 
 Compare somas de ativações por tentativa e descartes por pedido entre janelas de deploy, separando `mode`, `party` e `averageFps` e conferindo `samples`. Mantenha os filtros de produção, conectividade, DNT, desktop, prévia e debug. Não há mensagem de rede por som na telemetria, gravação de áudio ou identificação do jogador. O aceite artístico exige escuta.
+
+## Telemetria · audio / navegar
+
+Em `play_summary`, o prefixo `audio_nav_` agrupa `accepted`, `muted`, `responded` (após `source.start`), `dropped`, `duplicates`, `unlock_attempt`, `unlock_failed` e `overflow`. Compare a soma de respostas com a de ações aceitas menos silenciadas. Separe janela de deploy, modo, composição, FPS e amostra; uma resposta pode chegar na janela seguinte. O menu acumula até entrar na partida ou encerrar (`mode=menu`, zero amostras, FPS desconhecido). O jogo mantém até 12 amostras de cinco segundos ativos por janela. O descarte dos contadores evita repetição entre `pagehide` e desmontagem.
+
+Mantêm-se a retenção e elegibilidade do tracker existente. Desktop, offline, DNT, prévias, debug, bloqueadores e encerramentos incompletos limitam a cobertura. Os contadores não incluem campos livres, convites ou identidades. Iniciar uma voz não comprova percepção humana.
 
 ## Telemetria · audio / impacto
 

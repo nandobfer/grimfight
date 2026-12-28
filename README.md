@@ -1,6 +1,10 @@
 # Grim Fight
 
+**Música** controla a trilha do menu, seleção e lobby. Use **Baixar músicas** para ouvir offline na PWA. [Music Rig](docs/music-rig.md) · [Licença musical](LICENSE-MUSIC).
+
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
+
+O volume **Interface** controla os sons de navegação, seleção de heróis e convites. Para comparar esses efeitos, procure `navegacao-01` em **Debug → Sons**.
 
 Adventure A13: open `/?preview=expedition`, choose **Jogar → Aventura → Expedição → Pequena** and select **Templo Celestial** (seed `1483`) or **Vazio Abissal** (`1327`). Use **Antessala → E → Enfrentar** to preview the original boss. [Routes and recordings](docs/evidence/gri-188/README.md).
 

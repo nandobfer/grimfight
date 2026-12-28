@@ -1,5 +1,7 @@
 # Grim Fight no celular
 
+O grupo `music` de `offline.json` é opcional. **Baixar músicas** grava os trechos em `grimfight-music-v1`, com verificação por SHA-256. O progresso conta bytes verificados. Interrompa e retome para aproveitar trechos completos; ao reabrir, o worker reconstrói o estado pelo cache. Para liberar espaço, escolha **Remover músicas offline**. A substituição da trilha conserva a versão anterior até verificar a nova. Se faltar espaço para atualizar o jogo base, o worker pode remover o pacote musical e repetir a gravação. Os saves ficam intactos e a música continua disponível online. Depois, use **Baixar músicas** para restaurar a cópia offline.
+
 Os efeitos de comércio entram no pacote offline por `audioPaths`, com a mesma versão de build do catálogo. Para verificar, aguarde **Disponível offline**, desconecte e compare as variantes de `comercio-18` em Debug → Sons.
 
 O checkpoint da Aventura fica no armazenamento local da origem do anfitrião. Limpar os dados do site também apaga o progresso e as credenciais de retorno. A prévia `?preview=expedition` usa um checkpoint próprio.
@@ -10,7 +12,7 @@ O menu mostra a preparação automática, o tamanho em MiB e o progresso. **Inte
 
 ## Como jogar
 
-O pacote offline inclui os MP3 do piloto e do combate universal. `audioPaths` fornece as URLs ao inventário com versão e MIME `audio/mpeg`. Se o navegador suspender o áudio, toque no jogo para reativá-lo. Em **Áudio**, confira o volume e a opção de silenciar ao perder foco.
+O pacote offline inclui os MP3 do piloto, do combate universal e de `navegacao-01`. `audioPaths` fornece as URLs ao inventário com versão e MIME `audio/mpeg`. Se o navegador suspender o áudio, toque no jogo para reativá-lo. Em **Áudio**, confira o volume e a opção de silenciar ao perder foco. Convites cooperativos exigem conexão.
 
 - Na Torre, toque no mercador e na taverna. Consulte a placa de detalhes, toque para comprar ou arraste o recruta até uma casa. Abra o baú para equipar itens. Toque no estandarte para lutar. **Continuar** usa o progresso local da Torre.
 - Na Aventura, toque em qualquer espaço livre à esquerda para mover e à direita para mirar. Arraste a partir do ponto tocado. Cada direcional desaparece ao soltar o respectivo dedo. O ataque é automático. Para interagir, dê um toque curto no objeto ou use o botão perto de onde iniciou a última mira. O botão aparece apenas com um alvo ao alcance. Você pode manter o outro dedo em movimento. Pausar ou girar o aparelho encerra os gestos.

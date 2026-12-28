@@ -7,6 +7,9 @@ import { Lifetime } from "../../tools/Lifetime"
 import { StrikePreparation } from './StrikePreparation'
 import { combatDelta } from "../CombatClock"
 import { announce, occurrenceId, resolveWarning } from "../Audio/CombatAudio"
+import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
+import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
+import { BOSS_SPECIES } from "./MonsterAttackPatterns"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
@@ -43,6 +46,8 @@ export class TowerMonsterAbility {
     private effects?: BossStrikeEffects
     private preparation?: StrikePreparation
     private sequence = 0
+    private sound?:BossStrikeAudio
+    private soundId?:string
 
     constructor(
         private readonly owner: Creature,
@@ -101,7 +106,13 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
-        if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner))
+        this.soundId=owner.name==="skeleton_king"?legacyAttacks(BOSS_SPECIES.skeleton_king.theme)[strike.kind]:undefined
+        if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner),!!this.soundId)
+        if(scene.audioDirector && this.soundId){
+            this.sound??=new BossStrikeAudio()
+            this.sound.update(owner,this.soundId,pending.view,this.sequence,left!==strike.duration)
+            life.add(()=>{if(pending.remaining>0) this.sound?.cancel()})
+        }
         if(owner.name==="skeleton_cryomancer") life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
         if (strike.preparation) {
             const preparation = this.preparation = new StrikePreparation(owner, pending.view)
@@ -139,11 +150,12 @@ export class TowerMonsterAbility {
             if (pending.remaining > 0) return this.draw(delta)
             this.pending = undefined
             pending.life.dispose()
-            if (!owner.active || owner.health <= 0 || owner.frozen) return
+            if (!owner.active || owner.health <= 0 || owner.frozen) return this.sound?.cancel()
             const strike = { ...pending.cast.strike, remaining: 0 }
             owner.idle()
             resolveWarning(owner,pending.cast.strike)
             if(owner.name==="skeleton_cryomancer") owner.scene.audioDirector?.emit("snowBlast",strike.points[0],owner)
+            this.sound?.resolve(owner,this.soundId,strike,this.sequence)
             pending.cast.impact(strike)
             this.effects?.resolve(strike, this.sequence)
             return
@@ -156,6 +168,7 @@ export class TowerMonsterAbility {
         if (!pending) return
         pending.view.remaining = Math.max(0, pending.remaining)
         const strike = pending.view
+        this.sound?.update(this.owner,this.soundId,strike,this.sequence)
         if (pending.graphics) {
             pending.graphics.clear()
             drawStrike(pending.graphics, strike)

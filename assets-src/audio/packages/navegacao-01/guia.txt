@@ -1,0 +1,22 @@
+Grim Fight · Navegação 01 · S19
+Autoria assistida por Astra, preparação offline. Efeitos individuais, sem música.
+Os botões combinam tambor de madeira, mecanismos e ressonâncias curtas.
+O pergaminho abre com ar e fecha com uma capa de livro. Couro e metal
+distinguem a seleção de herói dos sinetes de autorização. Os encaixes
+sobem ao confirmar ou entrar e descem ao cancelar ou sair. A recusa
+usa batimentos dissonantes em dois impactos.
+
+Amostras CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Kenney · RPG Sounds (RPGsounds_Kenney.zip)
+https://opengameart.org/content/50-rpg-sound-effects
+artisticdude · Battle Sound Effects (battle_sound_effects_0.zip, opção CC0)
+https://opengameart.org/content/battle-sound-effects
+Versilian Studios · VSCO 2 CE (vsco.zip)
+https://github.com/sgossner/VSCO-2-CE
+
+conferencia.json associa cada efeito ao material, autor, arquivo original e SHA-256.
+forja.py confere as amostras contra as mesmas referências do piloto V1;
+a semente local vem do SHA-256 do nome da receita e da letra da variante.
+sources.json registra os hashes finais de WAV e MP3. Matrizes PCM 24 bits,
+44,1 kHz estéreo; distribuição apenas em MP3 estéreo de 160 kb/s.
+A licença das amostras não se estende ao jogo.

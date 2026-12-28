@@ -65,6 +65,17 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 describe("desktop content update", () => {
+    it("serves packaged music offline and reuses verified blocks across versions", async () => {
+        const file = "assets/music/intro.mp3"
+        pack(join(root,"game"),"a1",{...old,[file]:"audio"})
+        const store = launch()
+        expect(served(store,`/${file}?v=a1`)).toBe("audio")
+        const files = {...next,[file]:"audio"}
+        const server = new Site(release("a2",files),files)
+        await updater(store, server).check()
+        expect(server.requests.some(url => url.includes(file))).toBe(false)
+        expect(served(launch(),`/${file}?v=a2`)).toBe("audio")
+    })
     it("runs the packaged game and serves only its inventory", () => {
         const store = launch()
         expect(store.version).toBe("a1")

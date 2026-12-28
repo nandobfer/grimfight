@@ -41,6 +41,8 @@ import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { profiles,profile } from "../../src/game/systems/Audio/CombatAudioProfiles"
 import { announce } from "../../src/game/systems/Audio/CombatAudio"
 import { applyStrikeImpact } from "../../src/game/systems/MonsterAttacks/StrikeResolver"
+import { TowerMonsterAbility } from "../../src/game/systems/MonsterAttacks/TowerMonsterAbility"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 
 afterEach(()=>{ EventBus.emit("gamestate","idle") })
 
@@ -59,6 +61,29 @@ function arena() {
     }
     return { ...world, hero, enemy, emit, play, cues: () => emit.mock.calls.map(([k]) => k) }
 }
+
+it("Rei na Torre fora da masmorra: congelar cancela; restaurar mantém só a preparação",()=>{
+    const {scene,addEnemy,hero,cues,play}=arena()
+    const player=hero("maximus")
+    const king=addEnemy(MonsterRegistry.create("skeleton_king",scene),50,20)
+    const clock=new CombatClock()
+    scene.combatClock=clock
+    Object.defineProperty(scene,"appearance",{value:{theme:"necropolis"}})
+    Object.assign(scene.audioDirector!,{audible:()=>true,dungeonMetric:vi.fn(),sees:()=>true})
+    const ability=new TowerMonsterAbility(king,undefined,{externalWarning:()=>true})
+    const strike={kind:0,origin:king,points:[player],length:0,radius:90,duration:600,remaining:600,angle:0}
+    const cast={strike,animation:"attacking1" as const,impact:vi.fn()}
+    ability.start(cast)
+    king.emit("frozen")
+    clock.advance(strike.duration)
+    ability.tick(strike.duration)
+    expect(cast.impact).not.toHaveBeenCalled()
+    ability.start(cast,strike.duration/2)
+    ability.tick(strike.duration)
+    expect(cast.impact).toHaveBeenCalledOnce()
+    expect(cues()).toEqual([])
+    expect(play.mock.calls.map(c=>c[0])).toEqual(["royal-strike-warning","royal-strike-build","royal-strike-build","royal-strike-burst"])
+})
 
 it("Maximus manifesta e absorve; Megumin separa contato de fogo e explosão", () => {
     const { hero, cues, enemy, resolveProjectiles } = arena()
@@ -513,18 +538,18 @@ it("projétil rejeitado durante proteção não antecipa contato",()=>{
     expect(cues()).toEqual(["arrow"])
 })
 
-it("só conta esquiva ao sair da área anunciada",()=>{
+it.each([false,true])("só conta esquiva ao sair da área anunciada, aviso próprio %s",(specialized)=>{
     const {hero,enemy,cues}=arena()
     const u=hero("frank")
     const strike={kind:0,shape:"circles" as const,angle:0,points:[{x:enemy.x,y:enemy.y}],origin:u,length:0,radius:20,duration:500,remaining:500}
-    announce(u,strike,[enemy])
+    announce(u,strike,[enemy],specialized)
     enemy.x+=100
     const roll=vi.fn(()=>({value:1,crit:false}))
     const policy={type:"normal" as const,roll,accepts:()=>true}
     applyStrikeImpact(u,strike,[enemy],policy)
     applyStrikeImpact(u,strike,[enemy],policy)
     expect(roll).not.toHaveBeenCalled()
-    expect(cues()).toEqual(["ready-fist","evade"])
+    expect(cues()).toEqual(specialized?["evade"]:["ready-fist","evade"])
 })
 
 it("restaura uma flecha sem um novo disparo", () => {

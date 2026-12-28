@@ -47,6 +47,98 @@ it("agrega bestiário por janela, com pico, FPS, lotes, privacidade e encerramen
     expect(JSON.stringify(track.mock.calls)).not.toContain("secret")
 })
 
+it("inclui música do menu uma vez e ignora debug e DNT", () => {
+    const { script, track, bus, scene } = browser()
+    const a = startAnalytics(true)!
+    const stopMenu = a.observeMenu()
+    script.onload!()
+    a.recordMusic("attempt")
+    a.recordMusic("start",73)
+    expect(track).not.toHaveBeenCalled()
+    const stop = a.observe({kind:"continue"},bus)
+    bus.emit("game-ready",scene)
+    scene.arenaDebug.active = true
+    a.recordMusic("cache")
+    scene.arenaDebug.active = false
+    vi.advanceTimersByTime(60000)
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({name:"play_summary",data:{music_attempt:1,music_start:1,musicMs:73,samples:12}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("music_cache")
+    a.recordMusic("bytes",100)
+    window.dispatchEvent(new Event("pagehide"))
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{music_bytes:100, mode:"menu"}})
+    const count = track.mock.calls.length
+    vi.stubGlobal("navigator",{onLine:true,doNotTrack:"1"})
+    a.recordMusic("load")
+    window.dispatchEvent(new Event("pagehide"))
+    expect(track).toHaveBeenCalledTimes(count)
+    stopMenu()
+})
+
+it("agrega masmorra em jogo ativo, limita excedentes e fecha sem revelar dados de cena",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",{...scene,appearance:{theme:"dark-dungeon"}})
+    for(const key of ["entries","active","announced","timely","private"]) scene.events.emit("audio-metric",`dungeon_${key}`)
+    vi.advanceTimersByTime(55000)
+    expect(track).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(5000)
+    expect(track.mock.calls[2][0]).toMatchObject({data:{audio_dungeon_entries:1,audio_dungeon_active:1,audio_dungeon_announced:1,
+        audio_dungeon_timely:1,audio_dungeon_samples:12,audio_dungeon_fps:"30-49"}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("private")
+    scene.events.emit("audio-metric","dungeon_exits")
+    scene.events.emit("audio-metric","dungeon_residual",65537)
+    stop()
+    expect(track.mock.calls[3][0]).toMatchObject({data:{audio_dungeon_exits:1,audio_dungeon_residual:65535,audioOverflow:2}})
+})
+
+it("resume o menu uma vez e leva apenas contadores fechados para a partida", () => {
+    const {track,script,bus} = browser()
+    const a = startAnalytics(true)!
+    const stopMenu = a.observeMenu()
+    script.onload!()
+    const events = track.mock.calls
+    a.navigation("unlock_attempt")
+    a.navigation("accepted")
+    a.navigation("codigo-secreto" as never)
+    expect(events).toHaveLength(0)
+    window.dispatchEvent(new Event("pagehide"))
+    window.dispatchEvent(new Event("pagehide"))
+    expect(events).toHaveLength(1)
+    expect(events[0][0]).toMatchObject({data:{mode:"menu", samples:0, averageFps:"unknown", audio_nav_accepted:1}})
+    expect(JSON.stringify(events)).not.toContain("codigo-secreto")
+    a.navigation("accepted")
+    const stop = a.observe({kind:"continue"},bus)
+    a.navigation("responded")
+    window.dispatchEvent(new Event("pagehide"))
+    stop()
+    expect(events).toHaveLength(2)
+    expect(events[1][0]).toMatchObject({data:{mode:"tower",audio_nav_accepted:1,audio_nav_responded:1}})
+    stopMenu()
+    expect(events).toHaveLength(2)
+})
+
+it("limita o resumo e exclui ações de debug, offline e DNT", () => {
+    const {track,script,bus,scene} = browser()
+    const a = startAnalytics(true)!
+    const stop = a.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    scene.arenaDebug.active = true
+    a.navigation("duplicates")
+    scene.arenaDebug.active = false
+    vi.stubGlobal("navigator",{onLine:false})
+    a.navigation("duplicates")
+    vi.stubGlobal("navigator",{onLine:true,doNotTrack:"1"})
+    a.navigation("duplicates")
+    vi.stubGlobal("navigator",{onLine:true})
+    for (let i=0;i<65537;i++) a.navigation("accepted")
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{audio_nav_accepted:65535,audio_nav_overflow:2}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("duplicates")
+})
+
 it("não injeta tracker no desenvolvimento, prévias, desktop, DNT ou início offline", () => {
     const { appendChild } = browser()
     expect(startAnalytics(false)).toBeUndefined()

@@ -7,6 +7,7 @@ import { pilots } from "../AdventureTypes"
 import { floorBossPlan } from "../Expedition/AdventureBossPlan"
 import { capacity } from '../Party/PartyLimits'
 import { gameStorage } from '../../../../platform/gameStorage'
+import type { NavigationCue } from "../../Audio/NavigationSounds"
 
 // Host decisions shown as game dialogs. Each answer names the request it answers (ticket) and revalidates the lobby, since it may change while the dialog is open.
 export type SessionDecision =
@@ -47,7 +48,8 @@ export class AdventureSession {
         // The saved companions come back from the checkpoint; NPCs picked for a new adventure do not.
         this.lobby.npcs = []
         this.lobby.companions = save.members.map((m) => m.name)
-        this.choose(save.seats[0].hero)
+        this.restoring = true
+        try { this.choose(save.seats[0].hero) } finally { this.restoring = false }
         if (solo) this.start()
         else this.connect()
     }
@@ -59,7 +61,8 @@ export class AdventureSession {
     active = false
     suspended = false
     net?: WebRtcTransport
-    changed = () => {}
+    private restoring = false
+    changed: (feedback?: NavigationCue | "silent") => void = () => {}
     exit = (_message: string) => {}
     onPacket = (_id: string, _msg: Packet, _fast: boolean) => {}
     private timers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -96,17 +99,17 @@ export class AdventureSession {
         if (approve && member?.online && this.roster.saved === saved && this.roster.seats.some((p) => p.hero === hero)) {
             const error = this.lobby.choose(id, hero)
             if (error) this.send("error", error, false, id)
-            this.update()
+            this.update(error ? "uiReject" : "uiConfirm")
             return
         }
         if (member?.online) this.send("error", messages.busy, false, id)
-        this.changed()
+        this.changed("uiReject")
     }
     private dismiss(ticket: number, indices: number[] | undefined) {
         const pending = this.dismissal
         if (!pending || pending.ticket !== ticket) return
         this.dismissal = undefined
-        if (!indices || !this.host || !this.lobby.canStart) return this.changed()
+        if (!indices || !this.host || !this.lobby.canStart) return this.changed(indices ? "uiReject" : "uiCancel")
         const expected = this.roster.saved
         if (!expected) return this.changed()
         // A different tab can finish the expedition while the dialog is open.
@@ -143,9 +146,9 @@ export class AdventureSession {
     get me() {
         return this.lobby.find(this.id)
     }
-    private update() {
+    private update(feedback?: NavigationCue) {
         if (this.host) this.send("lobby", this.lobby)
-        this.changed()
+        this.changed(this.restoring ? "silent" : feedback)
     }
     send(kind: string, data: unknown = null, fast = false, to?: string) {
         this.net?.send(kind, data, this.lobby.attempt, fast, to)
@@ -156,7 +159,7 @@ export class AdventureSession {
         const room = input === undefined ? nonce() : invite(input)
         if (!room) {
             this.status = messages.invalid
-            this.changed()
+            this.changed("uiReject")
             return
         }
         this.busy = true
@@ -263,8 +266,10 @@ export class AdventureSession {
             }
             if (kind === "error" && typeof data === "string" && Object.values(messages).includes(data)) {
                 if (data === messages.busy) {
+                    const repeated = this.status === data && !this.choosing
+                    this.choosing = false
                     this.status = data
-                    this.changed()
+                    this.changed(repeated ? "silent" : "uiReject")
                 } else this.stop(data)
                 return
             }
@@ -272,32 +277,49 @@ export class AdventureSession {
                 const l = readLobby(data, attempt, this.id)
                 if (!l || (kind === "lobby" && attempt !== this.lobby.attempt)) return
                 const previous = this.lobby.attempt
+                if (l.find(this.id)?.hero !== this.me?.hero) this.choosing = false
                 this.lobby = l
                 this.accepted = true
                 this.deadline = 0
                 clearInterval(this.retry)
                 this.busy = false
                 this.status = ""
-                this.changed()
+                this.changed(kind === "start" ? "silent" : undefined)
                 if (kind === "start") {
                     if (!this.active) this.enter()
                     else if (previous !== attempt) this.onPacket(id, msg, false)
-                    else this.send("loaded", this.loaded.get(this.id))
+                    else this.reportLoaded()
                 }
                 return
             }
         }
         if (attempt !== this.lobby.attempt) return
+        if(attempt && !fast && kind==="clock-probe" && this.host && this.lobby.find(id)?.online && Number.isFinite(data)){
+            this.send("clock-reply",[data,performance.now()],false,id)
+            return
+        }
+        if(attempt && !fast && kind==="clock-reply" && !this.host && Array.isArray(data) &&
+            this.probe!==undefined && data[0]===this.probe && Number.isFinite(data[1])){
+            // The host timestamp lies between probe send and reply receipt.
+            // Adding half the round trip to the midpoint covers either direction of asymmetry.
+            this.offsetUncertainty=(performance.now()-this.probe)/2
+            this.hostOffset=data[1]-this.probe-this.offsetUncertainty
+            this.probe=undefined
+            return
+        }
         if (this.host) {
             if (!this.lobby.find(id)?.online) return
             if (kind === "choose" && !attempt) {
                 const [hero, token] = Array.isArray(data) ? data : [data]
                 if (!pilots.includes(hero)) return
+                const saved = this.roster.saved
+                const seat = this.roster.seats.find((p) => p.hero === hero)
+                // Retransmission keeps the ticket and position in the host's queue.
+                if (saved && seat && seat.token !== token && !this.lobby.taken(hero, { id }) &&
+                    this.authorizations.some(r => r.id === id && r.hero === hero && r.saved === saved)) return
                 // A new choice replaces the member's pending authorization.
                 const pending = this.authorizations.length
                 this.authorizations = this.authorizations.filter((r) => r.id !== id)
-                const saved = this.roster.saved
-                const seat = this.roster.seats.find((p) => p.hero === hero)
                 if (saved && (!seat || this.lobby.members.some((m) => m.hero === hero && m.id !== id))) {
                     this.send("error", messages.busy, false, id)
                     if (pending !== this.authorizations.length) this.changed()
@@ -332,11 +354,12 @@ export class AdventureSession {
             this.update()
         }
     }
+    private choosing = false
     choose(hero: Pilot) {
         if (this.host) {
             if (this.roster.saved && this.roster.seats[0].hero !== hero) return
             this.status = this.lobby.choose(this.id, hero) ?? ""
-            this.update()
+            this.update(this.status ? "uiReject" : undefined)
         } else {
             let token: string | null = null
             try {
@@ -344,6 +367,7 @@ export class AdventureSession {
             } catch {
                 /* manual recovery */
             }
+            this.choosing = true
             this.send("choose", [hero, token])
         }
     }
@@ -354,7 +378,7 @@ export class AdventureSession {
     setNpc(slot: number, hero: Pilot) {
         if (!this.managesNpcs) return
         this.status = this.lobby.setNpc(slot, hero) ?? ""
-        this.update()
+        this.update(this.status ? "uiReject" : undefined)
     }
     removeNpc(slot: number) {
         if (this.managesNpcs && this.lobby.removeNpc(slot)) this.update()
@@ -449,7 +473,23 @@ export class AdventureSession {
     spawned(hash: string) {
         this.loaded.set(this.id, hash)
         if (this.host) this.checkLoaded()
-        else this.send("loaded", hash)
+        else this.reportLoaded()
+    }
+    private probe?:number
+    private hostOffset?:number
+    private offsetUncertainty=0
+    get clockUncertaintyMs(){return this.offsetUncertainty}
+    private reportLoaded(){
+        // Ordered channel: calibrate the two monotonic clocks before the first sync, including reconnects.
+        this.hostOffset=undefined
+        this.offsetUncertainty=0
+        this.probe=performance.now()
+        this.send("clock-probe",this.probe)
+        this.send("loaded",this.loaded.get(this.id))
+    }
+    hostAge(sentAt?:number){
+        if(this.hostOffset===undefined || sentAt===undefined || !Number.isFinite(sentAt)) return Infinity
+        return Math.max(0,performance.now()+this.hostOffset-sentAt)
     }
     private checkLoaded(returning?: string) {
         const hash = this.loaded.get("host")
@@ -489,10 +529,11 @@ export class AdventureSession {
         else {
             this.lobby = new AdventureLobby()
             this.roster = new AdventureRoster()
-            this.changed()
+            this.changed("uiReject")
         }
     }
     close() {
+        this.choosing = false
         this.authorizations = []
         this.dismissal = undefined
         clearTimeout(this.loadingTimeout)

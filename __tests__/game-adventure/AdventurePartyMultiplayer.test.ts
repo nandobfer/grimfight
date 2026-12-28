@@ -16,6 +16,47 @@ import { progression } from '../../src/game/systems/Adventure/Expedition/Adventu
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
+import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
+import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+
+it.each([
+    [20,20,40], [20,20,650],
+    [20,300,40], [20,300,650],
+    [300,20,40], [300,20,650],
+])("sondagem %i/%i ms: verifica a janela do aviso após %i ms de trânsito",(outbound,inbound,delay)=>{
+    const now=vi.spyOn(performance,"now").mockReturnValue(100)
+    try {
+        const session=new AdventureSession(vi.fn())
+        session.id="guest"
+        session.lobby.attempt="round"
+        const send=vi.spyOn(session,"send")
+        session.spawned("123")
+        expect(send.mock.calls[0]).toEqual(["clock-probe",100])
+        now.mockReturnValue(100+outbound+inbound)
+        session["receive"]("host",{kind:"clock-reply",attempt:"round",data:[100,9100+outbound],v:"",room:""},false)
+        const point={x:20,y:30}
+        const strike={kind:0,origin:point,points:[point],angle:0,radius:10,length:0,duration:680,remaining:680}
+        const audio={hero:{active:true,visible:true,health:10,...point},audible:()=>true,canHear:()=>true,
+            dungeonMetric:vi.fn(),play:vi.fn((_key,_point,_actor,_volley,options)=>options.started?.())}
+        const game={audioDirector:audio,combatClock:{nowMs:0,speed:1},isAdventureReplica:true}
+        const guest=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+            game,session,sound:new BossStrikeAudio(),pendingImpacts:new Map(),economy:{authority:false},
+            flow:new AdventureExpedition(),king:{id:"king",scene:game,visible:true,active:true,health:100},
+            config:{floor:1},resolved:-1,effects:{resolve:vi.fn()},plan:{attacks:["royal-strike"]},
+        }) as ExpeditionRuntime
+        const view={sequence:1,revision:1,carrier:"king",floor:1,phase:"battle",sentAt:10000}
+        now.mockReturnValue(1000+delay)
+        guest.apply({...view,strike})
+        guest.afterReveal()
+        expect(audio.play.mock.calls.filter(([k])=>k==="royal-strike-warning")).toHaveLength(delay===40?1:0)
+        expect(audio.dungeonMetric.mock.calls.flat()).toEqual(delay===40?["dungeon_announced","dungeon_timely"]:["dungeon_announced"])
+        if(outbound!==inbound) return
+        now.mockReturnValue(1700)
+        game.combatClock.nowMs=700-delay
+        for(let i=0;i<2;i++) guest.apply({...view,impact:strike,sentAt:10680})
+        expect(audio.play.mock.calls.filter(([k])=>k==="royal-strike-burst")).toHaveLength(1)
+    } finally {now.mockRestore()}
+})
 
 it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", () => {
     const flow = new AdventureExpedition()
@@ -23,10 +64,13 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     const origin = { x: 20, y: 30 }
     const strike = { kind: 0, origin, points: [origin], angle: 0, radius: 10, length: 0, duration: 300, remaining: 123 }
     const resolve = vi.fn()
+    const audio={hero:{active:true,visible:true,health:10,...origin},play:vi.fn(),audible:()=>true,canHear:()=>true,dungeonMetric:vi.fn()}
+    const game={audioDirector:audio,combatClock:{nowMs:0,speed:1},isAdventureReplica:true}
     const guest = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        game,sound:new BossStrikeAudio(),pendingImpacts:new Map(),
         economy: {local: {seat:'vania'}},
-        flow: new AdventureExpedition(), king: {}, boss: {tick:vi.fn()}, config:{floor:1}, resolved:-1, effects:{resolve},
-        plan: {monster: 'skeleton_king'},
+        flow: new AdventureExpedition(), king: {id:"king",scene:game,visible:true,active:true,health:100}, boss: {tick:vi.fn()}, config:{floor:1}, resolved:-1, effects:{resolve},
+        plan: {monster: 'skeleton_king',attacks:["royal-strike"]},
     }) as ExpeditionRuntime
     const send = vi.fn((_kind, view) => guest.apply(structuredClone(view)))
     const boss: {strike?: typeof strike; sequence:number} = {strike, sequence:1}
@@ -37,7 +81,9 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
         plan: {title: 'Rei Esqueleto'}, group: {rotation: {damage: 0}, vitality: () => ({health: 100, max: 100})},
     }) as ExpeditionRuntime
     host.sync()
-    host.sync("returning")
+    host.sync("returning",undefined,true)
+    guest.afterReveal()
+    expect(audio.play.mock.calls.map(c=>c[0])).toEqual(["royal-strike-build"])
     expect(send).toHaveBeenLastCalledWith("expedition", expect.objectContaining({strike}), false, "returning")
     expect(guest.view?.strike).toEqual(strike)
     boss.strike = undefined
@@ -47,11 +93,14 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     boss.sequence++
     boss.strike = strike
     host.sync()
+    guest.afterReveal()
+    guest.afterReveal()
     boss.strike = undefined
     host.sync(undefined, strike)
     host.sync(undefined, strike)
     host.sync('returning')
     expect(resolve).toHaveBeenCalledExactlyOnceWith(strike, boss.sequence)
+    expect(audio.play.mock.calls.map(c=>c[0])).toEqual(["royal-strike-build","royal-strike-warning","royal-strike-build","royal-strike-burst"])
     expect(guest.view?.strike).toBeUndefined()
     channels.set(1, {from:{seat:'maximus'},to:{seat:'laherce'},start:0})
     channels.set(2, {from:{seat:'vania'},to:{seat:'megumin'},start:1000})

@@ -6,31 +6,44 @@ import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
 import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 import { commerceSounds } from "../../src/game/systems/Audio/CommerceSounds.ts"
+import { dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog.ts"
 
 const mode = process.argv[2]
-const packs = ["piloto-01", "comercio-18", bestiaryPack]
-const combatPack = "combate-universal-01"
-const combat = Object.entries(sounds).filter(([, s]) => s.pack === combatPack)
+const combat = "combate-universal-01"
+const commerce = "comercio-18"
+const packs = new Set(Object.values(sounds).map(s => s.pack))
 const selected = process.argv[3]
-if (selected && !packs.includes(selected) && selected !== combatPack) throw Error("Unknown package")
-if (selected === combatPack) {
-    if (mode === "check") checkCombat()
-    else produceCombat()
-} else {
-    for (const pack of selected ? [selected] : mode === "check" ? packs : [packs[0]]) processPack(pack)
-    if (!selected && mode === "check") checkCombat()
+if (new Set(audioPaths).size !== audioPaths.length) throw Error("Duplicate sound path")
+if (mode === "check" && !selected) {
+    for (const folder of readdirSync("public/assets/audio")) {
+        if (!packs.has(folder)) throw Error(`Unregistered audio: ${folder}`)
+    }
+}
+for (const pack of selected ? [selected] : mode === "check" ? packs : ["piloto-01"]) {
+    if (!packs.has(pack)) throw Error(`Unknown pack: ${pack}`)
+    produce(pack)
 }
 
-function packNames(pack: string) {
-    return audioPaths.filter((p) => p.startsWith(`audio/${pack}/`)).map((p) => basename(p, ".mp3"))
-}
-
-function verify(pack: string, folder: string, raw: boolean, manifest = `assets-src/audio/packages/${pack}`) {
-    const names = packNames(pack)
+function verify(pack: string, manifest: string, names: string[], folder: string, raw: boolean) {
     const hashes = JSON.parse(readFileSync(`${manifest}/sources.json`, "utf8"))
-    if (!names.length || new Set(names).size !== names.length || (pack === "piloto-01" && names.length !== 45) || Object.keys(hashes).length !== names.length)
-        throw Error(`${pack} coverage`)
+    const refs = JSON.parse(readFileSync(`${manifest}/conferencia.json`, "utf8"))
+    if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
+    if (!names.length || Object.keys(hashes).length !== names.length || (pack !== "piloto-01" && Object.keys(refs.mp3).length !== names.length)) throw Error(pack)
+    for (const s of Object.values(sounds).filter(s => s.pack === pack)) {
+        if (s.files.length < 3) throw Error(s.title)
+        for (const file of s.files) {
+            const ref = refs.mp3[basename(file,".mp3")]
+            if (!file.startsWith(`audio/${pack}/`) || ref?.duration !== s.duration) throw Error(s.title)
+            if (pack === "navegacao-01") {
+                const sample = refs.samples[ref.material]
+                if (sample?.license !== "CC0-1.0" || !sample.author || !sample.file || !/^[a-f0-9]{64}$/.test(sample.sha256))
+                    throw Error(`Missing source: ${file}`)
+                if (!(ref.edge >= 0 && ref.edge <= .01 && Number.isFinite(ref.dBTP) && ref.dBTP <= -.95)) throw Error(file)
+            }
+        }
+    }
     for (const ext of raw ? ["wav", "mp3"] : ["mp3"]) {
+        if (new Set(names.map(n => hashes[n][ext])).size !== names.length) throw Error("Duplicate variants")
         if (readdirSync(folder).filter((f) => f.endsWith("." + ext)).length !== names.length) throw Error(`Unexpected ${ext} inventory`)
         for (const name of names) {
             const path = join(folder, `${name}.${ext}`)
@@ -38,98 +51,91 @@ function verify(pack: string, folder: string, raw: boolean, manifest = `assets-s
         }
     }
 }
-
-function processPack(pack: string) {
-    if (mode !== "check") produce(pack)
-    if (mode !== "generate") verify(pack, `public/assets/audio/${pack}`, false)
-    console.log(`${packNames(pack).length}/${packNames(pack).length} ${pack}`)
-}
-
-function checkCombat() {
-    const published = `public/assets/audio/${combatPack}`
-    const manifest = JSON.parse(readFileSync(`assets-src/audio/packages/${combatPack}/sources.json`, "utf8"))
-    const files = combat.flatMap(([, s]) => s.files)
-    if (files.length !== Object.keys(manifest).length || files.length !== readdirSync(published).length) throw Error("Combat coverage")
-    for (const file of files) {
-        const hash = createHash("sha256").update(readFileSync(`public/assets/${file}`)).digest("hex")
-        if (hash !== manifest[basename(file, ".mp3")]?.mp3) throw Error(file)
-    }
-    console.log(`${files.length}/${files.length} ${combatPack}`)
-}
-
-function sourceRoot() {
-    const root = process.env.SFX_SOURCE
-    if (!root || !process.env.SFX_VSCO) throw Error("Set SFX_SOURCE and SFX_VSCO")
-    return root
-}
-
-function run(file: string, ...args: string[]) {
-    execFileSync(
-        "uv",
-        [
-            "run",
-            "--offline",
-            "--no-project",
-            "--with",
-            "numpy==2.5.5",
-            "--with",
-            "scipy==1.18.1",
-            "--with",
-            "soundfile==0.14.0",
-            "--with",
-            "imageio-ffmpeg==0.8.2",
-            "python",
-            "-B",
-            file,
-            ...args,
-        ],
-        { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
-    )
-}
-
-function produceCombat() {
-    sourceRoot()
-    if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
-    const recipes = `assets-src/audio/packages/${combatPack}`
-    const published = `public/assets/audio/${combatPack}`
-    const output = mode === "generate" ? mkdtempSync(join(tmpdir(), "grim-combat-")) : process.env.SFX_COMBAT
-    if (!output) throw Error("Set SFX_COMBAT to the generated directory")
-    console.log(output)
-    const spec = JSON.stringify(Object.fromEntries(combat.map(([key, s]) => [key, s.duration])))
-    run(`${recipes}/forja.py`, output, spec, mode)
-    run("scripts/audio-rig/measure.py", output, output)
-    if (mode === "import") {
-        mkdirSync(published, { recursive: true })
-        for (const [, s] of combat) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
-        for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(recipes, name))
-        checkCombat()
-    }
-    verify(packs[0], `public/assets/audio/${packs[0]}`, false)
-}
-
 function produce(pack: string) {
-    const pilot = pack === "piloto-01"
     const source = `assets-src/audio/packages/${pack}`
     const dest = `public/assets/audio/${pack}`
-    const names = packNames(pack)
-    const folder = join(sourceRoot(), "masters")
-    if (mode === "generate" || (!pilot && mode === "import")) {
+    const names = audioPaths.filter((p) => p.startsWith(`audio/${pack}/`)).map((p) => basename(p, ".mp3"))
+    if (mode === "check") verify(pack, source, names, dest, false)
+    else render(pack, source, names, dest)
+    console.log(`${names.length}/${names.length} ${pack}`)
+}
+
+function render(pack: string, source: string, names: string[], dest: string) {
+    const root = process.env.SFX_SOURCE
+    if (!root || !process.env.SFX_VSCO) throw Error("Set SFX_SOURCE and SFX_VSCO")
+    const folder = process.env.SFX_MASTERS ?? join(root, "masters")
+    const run = (file: string, ...args: string[]) =>
+        execFileSync(
+            "uv",
+            [
+                "run",
+                "--offline",
+                "--no-project",
+                "--with",
+                "numpy==2.5.5",
+                "--with",
+                "scipy==1.18.1",
+                "--with",
+                "soundfile==0.14.0",
+                "--with",
+                "imageio-ffmpeg==0.8.2",
+                "python",
+                "-B",
+                file,
+                ...args,
+            ],
+            { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
+        )
+    const strict = pack === "navegacao-01" ? ["--strict"] : []
+    if (pack === combat || pack === dungeonPack) renderCombat(pack, source, dest, run)
+    else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
+    else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
+    else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
-        const catalog = pack === bestiaryPack ? bestiarySounds : commerceSounds
-        run(`${source}/forja.py`, output, ...(pilot ? [] : [JSON.stringify(catalog)]))
-        const manifest = mode === "import" ? output : source
-        verify(pack, output, true, manifest)
-        run("scripts/audio-rig/measure.py", manifest, output)
-        if (mode === "import") {
-            mkdirSync(dest, { recursive: true })
-            for (const file of ["sources.json", "conferencia.json"]) copyFileSync(join(output, file), join(source, file))
-            for (const name of names) copyFileSync(`${output}/${name}.mp3`, `${dest}/${name}.mp3`)
+        run(`${source}/forja.py`, output)
+        if (pack === "navegacao-01" && process.argv[4] === "--author") {
+            run("scripts/audio-rig/measure.py", output, output, ...strict)
+            for (const name of ["sources.json","conferencia.json"]) copyFileSync(join(output,name),join(source,name))
         }
+        verify(pack, source, names, output, true)
+        run("scripts/audio-rig/measure.py", source, output, ...strict)
     } else if (mode === "import") {
-        verify(pack, folder, true)
-        run("scripts/audio-rig/measure.py", source, folder)
+        verify(pack, source, names, folder, true)
+        run("scripts/audio-rig/measure.py", source, folder, ...strict)
         mkdirSync(dest, { recursive: true })
         for (const name of names) copyFileSync(`${folder}/${name}.mp3`, `${dest}/${name}.mp3`)
     } else throw Error("Invalid mode")
+}
+
+function renderCombat(pack: string, source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
+    if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
+    const variable = pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
+    const output = mode === "generate" ? mkdtempSync(join(tmpdir(), `grim-${pack}-`)) : process.env[variable]
+    if (!output) throw Error(`Set ${variable} to the generated directory`)
+    console.log(output)
+    const family = Object.entries(sounds).filter(([, s]) => s.pack === pack)
+    const spec = JSON.stringify(Object.fromEntries(family.map(([key, s]) => [key, s.duration])))
+    run(`${source}/forja.py`, output, spec, mode)
+    run("scripts/audio-rig/measure.py", output, output)
+    if (mode === "generate") return
+    mkdirSync(dest, { recursive: true })
+    for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
+    for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
+    const names = family.flatMap(([, s]) => s.files.map((file) => basename(file, ".mp3")))
+    verify(pack, source, names, dest, false)
+}
+
+function renderCatalog(pack: string, catalog: object, source: string, names: string[], dest: string, run: (file: string, ...args: string[]) => unknown) {
+    if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
+    const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
+    console.log(output)
+    run(`${source}/forja.py`, output, JSON.stringify(catalog))
+    const manifest = mode === "import" ? output : source
+    verify(pack, manifest, names, output, true)
+    run("scripts/audio-rig/measure.py", manifest, output)
+    if (mode === "generate") return
+    mkdirSync(dest, { recursive: true })
+    for (const file of ["sources.json", "conferencia.json"]) copyFileSync(join(output, file), join(source, file))
+    for (const name of names) copyFileSync(`${output}/${name}.mp3`, `${dest}/${name}.mp3`)
 }

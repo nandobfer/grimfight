@@ -17,6 +17,8 @@ import { analytics } from '../../platform/analytics'
 import { gameStorage } from '../../platform/gameStorage'
 import { CreditsDialog } from './Credits/CreditsDialog'
 import { AudioSettingsDialog } from "../Audio/AudioSettingsDialog"
+import { audioSession } from "../../game/systems/Audio/AudioSession"
+import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => gameStorage().getItem(key) !== null)
 
@@ -64,13 +66,22 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
 
     const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes || location.hash.startsWith('#aventura=') ? 'heroes' : 'menu')
     useEffect(() => {
-        if (!props.isLoading) analytics?.view(step)
+        if (!props.isLoading) {
+            analytics?.view(step)
+            audioSession.menu(step === "menu" ? "grimfight" : "gathering")
+        }
     }, [step, props.isLoading])
     const [size, setSize] = useState(classic.id)
     const launch = (request: Launch) => {
         if (starting.current || props.isLoading) return
         starting.current = true
+        navigateSound(request.kind === "new" ? "uiArena" : "uiConfirm")
         props.onLaunch(request)
+    }
+    const changeStep = (next: typeof step, back = false) => {
+        if (next === step || props.isLoading) return
+        navigateSound(back ? "uiBack" : next === "mode" ? "uiPress" : "uiMode")
+        setStep(next)
     }
     const choosing = (step === "arena" || step === 'heroes') && !props.isLoading
     const heroes = step === 'heroes' && !props.isLoading
@@ -166,11 +177,14 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                     >
                         {!choosing && <Logo size={{ xs: 220, sm: 360 }} />}
                         {props.isLoading ? null : step === 'heroes' ? (
-                            <AdventureHeroSelection back={() => setStep('mode')} start={launch} />
+                            <AdventureHeroSelection back={() => changeStep('mode', true)} start={launch} />
                         ) : choosing ? (
-                            <ArenaSelection size={size} onSize={setSize} back={() => setStep("mode")} onPlay={configuration => launch({kind:"new", configuration})} />
+                            <ArenaSelection size={size} onSize={value => {
+                                if (value !== size) navigateSound("uiSelect")
+                                setSize(value)
+                            }} back={() => changeStep("mode", true)} onPlay={configuration => launch({kind:"new", configuration})} />
                         ) : step === "mode" ? (
-                            <ModeSelection adventure={() => setStep('heroes')} back={() => setStep("menu")} next={() => setStep("arena")} />
+                            <ModeSelection adventure={() => changeStep('heroes')} back={() => changeStep("menu", true)} next={() => changeStep("arena")} />
                         ) : <>
                         {props.saveFailed && <Typography role="alert" color="error.light" align="center">
                             Não foi possível salvar a nova partida. Verifique o espaço disponível {desktop() ? "no disco" : "no navegador"} e tente novamente.
@@ -179,7 +193,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                             Conquiste a Torre Infinita
                         </Typography>
                         <Stack sx={{ width: 1, gap: { xs: 1, sm: 1.5 } }}>
-                            <Button size="large" variant="contained" onClick={() => { setSize(classic.id); setStep("mode") }}>
+                            <Button size="large" variant="contained" onClick={() => { setSize(classic.id); changeStep("mode") }}>
                                 Jogar
                             </Button>
                             <Button size="large" variant="outlined" disabled={!canContinue} onClick={() => launch({kind:"continue"})}>
