@@ -12,6 +12,8 @@
 
 ### Telemetria · audio / gelo-mata
 
+A carga começa na primeira tentativa com ambiente habilitado e contexto em execução. O encerramento pelo menu de pausa contabiliza a saída e as persistências que sobreviveram ao descarte do pacote, inclusive teias e raízes, sem gerar amostras de jogo ativo.
+
 Em `play_summary`, `audio_ice_` e `audio_wood_` separam os temas. Agrupe por deploy e modo, somando antes de dividir: `active / entries` mede fundos iniciados, `ms / active` mede a carga média até o início, `(announced - timely) / announced` mede avisos de chefe perdidos e `residual / exits` mede fontes persistentes residuais por saída. Os avisos pertencem ao tema de origem do golpe. Entradas e respostas podem cair em janelas diferentes. Avalie `fps` com `samples` e descarte estimativas sem denominador ou com amostragem insuficiente. `audioOverflow` indica saturação compartilhada. Até doze amostras de cinco segundos ativos, com descarga parcial no encerramento. Cobertura limitada à produção web elegível; desktop, offline, DNT, bloqueadores, debug e prévia deixam lacunas.
 
 ## Gelo e eletricidade · S05

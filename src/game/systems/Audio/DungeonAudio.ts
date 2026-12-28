@@ -19,7 +19,7 @@ export class DungeonAudio {
     private generation=0
     private layer?: keyof typeof sounds
     private profile?: ReturnType<typeof environments.get>
-    private start=0
+    private start?:number
     constructor(private game:Game, private audio:AudioDirector, private sources?:DungeonAudioSources){
         audio.life.add(()=>this.close())
         audio.life.on(game.events,"pause",()=>this.resetSteps())
@@ -76,15 +76,18 @@ export class DungeonAudio {
         this.next=now+100
         if(!this.entered){
             this.entered=true
-            this.start=performance.now()
             audio.dungeonMetric(`${p.region??"dungeon"}_entries`)
+        }
+        if(p.region && !this.active){
+            if(audio.audible("ambient"))this.start??=performance.now()
+            else this.start=undefined
         }
         this.pressure=Math.min(1,Math.max(0,this.pressure+(fight ? .25 : -.14)))
         audio.layer(p.bed,p.bed,undefined,1-this.pressure*.58,()=>{
             if(this.active || !valid())return
             this.active=true
             audio.dungeonMetric(`${p.region??"dungeon"}_active`)
-            if(p.region)audio.dungeonMetric(`${p.region}_ms`,Math.round(performance.now()-this.start))
+            if(p.region && this.start!==undefined)audio.dungeonMetric(`${p.region}_ms`,Math.round(performance.now()-this.start))
         },valid)
         const fire=sources?.nearest(center,this.fire,this.sees)
         const layer=this.pressure>0?p.fight:fire || !sources?p.near:undefined
@@ -119,16 +122,18 @@ export class DungeonAudio {
         this.generation++
         this.resetSteps()
         for(const id of [p.bed,p.near,p.fight]) this.audio.stopPersistent(id)
+        if(p.region)this.audio.leaveForestTheme()
         let residual=0
         for(const voice of this.audio.mixer?.voices??[]){
             const def=sounds[voice.key]
-            if(def.pack!==sounds[p.bed].pack || voice.preview || (def.channel!=="ambient" && voice.key!==p.step)) continue
+            if(def.pack!==sounds[p.bed].pack || voice.preview)continue
+            if(!p.region && def.channel!=="ambient" && voice.key!==p.step)continue
             if(def.mode==="persistent") residual++
             voice.stop()
         }
         this.audio.dungeonMetric(`${p.region??"dungeon"}_exits`)
         if(residual) this.audio.dungeonMetric(`${p.region??"dungeon"}_residual`,residual)
-        if(p.region)this.audio.leaveForestTheme?.()
+        this.start=undefined
         this.entered=this.active=false
         this.next=this.sparse=this.pressure=0
         this.layer=this.fire=undefined

@@ -197,9 +197,10 @@ class GameAnalytics {
             }
             const region=regions.find(r=>key.startsWith(`${r}_`))
             if(region){
-                if(paused || scene.game.isPaused || !scene.sys.isActive() || document.hasFocus?.()===false ||
+                const closing=key.endsWith("_exits") || key.endsWith("_residual")
+                if((!closing && (paused || scene.game.isPaused || !scene.sys.isActive())) || document.hasFocus?.()===false ||
                     !Number.isSafeInteger(count) || count<0)return
-                forest[region].recent=true
+                if(!closing)forest[region].recent=true
             }
             if(region || key.startsWith("dungeon_") || key.startsWith("poison_")){
                 if(!Number.isSafeInteger(count)||count<1) return

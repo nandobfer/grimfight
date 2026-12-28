@@ -2,8 +2,30 @@ import {afterEach,it,expect,vi} from "vitest"
 import {fixture,settle} from "../support/audioFixture"
 import {sustain} from "../../src/game/systems/Audio/FrostForestAudio"
 import {budget} from "../../src/game/systems/Audio/AudioMixer"
+import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import {strikes13,type Strike13} from "../../src/game/systems/Audio/FrostForestAudioCatalog"
 afterEach(()=>vi.unstubAllGlobals())
+it("mantém A fora da rotação após falha de B e recusa de C",async()=>{
+    const {actor,director,events,context}=fixture()
+    await settle()
+    const mixer=director.mixer!
+    const [a,b,c]=sounds["wood-detail"].files
+    const play=async()=>{
+        director.play("wood-detail",actor)
+        await settle()
+    }
+    await play()
+    expect([...mixer.voices].map(v=>v.file)).toEqual([a])
+    context.decodeAudioData.mockRejectedValueOnce(new Error("decode"))
+    await play()
+    expect(mixer.cache.failures.has(b)).toBe(true)
+    const start=vi.spyOn(mixer,"start").mockReturnValueOnce(false)
+    await play()
+    expect(start.mock.calls[0][0].file).toBe(c)
+    await play()
+    expect([...mixer.voices].map(v=>v.file)).toEqual([a,c])
+    events.emit("shutdown")
+})
 it("troca de tema invalida aviso pendente e uma fase confirmada não repete",async()=>{
     const {actor,director,events}=fixture()
     Object.assign(actor,{visible:true,health:5})

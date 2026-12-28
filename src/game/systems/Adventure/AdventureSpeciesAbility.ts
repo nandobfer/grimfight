@@ -9,7 +9,7 @@ import { freeLanding, isFreeLanding, landingWorld, placedBody } from '../Monster
 import type { Point } from "./AdventureTypes"
 import type { DungeonNavigation } from "./Dungeon/DungeonNavigation"
 import type { Strike } from "./Expedition/AdventureStrike"
-import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
+import { applyStrikeImpact, isStrikeVictim } from "../MonsterAttacks/StrikeResolver"
 import type { BindKind } from "../MonsterAttacks/MonsterAttackPatterns"
 
 const species = ['kobold_raider','drake','kobold_bomber',"forest_wolf", "forest_spider", "ice_elemental", "infernal_brute", "wraith", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher"] as const
@@ -42,6 +42,7 @@ export class AdventureSpeciesAbility {
     private announcedAt = 0
     private sequence = 0
     private sound?:number
+    private readonly accepts = (target:Creature) => isStrikeVictim(target) && this.clearLine(this.actor,target)
     constructor(
         private readonly actor: Creature,
         private readonly nav: DungeonNavigation,
@@ -77,7 +78,7 @@ export class AdventureSpeciesAbility {
             if (u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) return true
             if (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u)))) return true
             if (wolf) u.teleportTo(p.x, p.y)
-            speciesSound(u,s,targets,"land",occurrenceId(s))
+            speciesSound(u,s,targets,"land",occurrenceId(s),this.accepts)
             u.idle()
             if (usesAreaStrike(u.name)) {
                 if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
@@ -86,7 +87,7 @@ export class AdventureSpeciesAbility {
             }
             applyStrikeImpact(u, s, targets, {
                 type: ice ? "cold" : "normal",
-                accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
+                accepts: this.accepts,
                 roll: () => ({ value: u.attackDamage * 1.3, crit: false }),
                 afterHit: wolf ? undefined : (t) => this.bind?.(u, t, speciesBind(u.name)),
             })
@@ -122,7 +123,7 @@ export class AdventureSpeciesAbility {
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
         const id=occurrenceId(this.warning)
-        const native=speciesSound(u,this.warning,targets,"warn",id)
+        const native=speciesSound(u,this.warning,targets,"warn",id,this.accepts)
         if(native)this.sound=id
         announce(u,this.warning,targets,native)
         u.stopMoving()

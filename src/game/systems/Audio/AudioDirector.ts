@@ -656,6 +656,7 @@ export class AudioDirector {
         const step=options.step
         const skill=iceSignature.has(key) && !step
         const forestEpoch=this.forestEpoch
+        const confirmedRotation=def.pack===firePack || def.pack===forestPack
         const tracked=options.occurrence && (iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0) ||
             (def.pack===forestPack && (key.startsWith("warn-") || key.startsWith("land-"))))
         const identity=tracked?`${key}:${options.occurrence}:${step??0}`:undefined
@@ -878,7 +879,7 @@ export class AudioDirector {
                 return
             }
             // Concurrent requests can share a decode. Recheck rotation at the mixer boundary.
-            if(buffer && def.pack===firePack){
+            if(buffer && confirmedRotation){
                 const available=this.variants.candidates(key)
                 if(!available.includes(voice.file)){
                     const alternative=available.find(file=>mixer.cache.ready(file))
@@ -932,7 +933,7 @@ export class AudioDirector {
                 if(poison) this.lastPoison.set(key,voice.file)
                 if(primary) this.metric("poison_played")
                 if(hero)this.lastAbilityFile.set(key,voice.file)
-                if(def.pack===firePack) this.variants.played(key,voice.file)
+                if(confirmedRotation) this.variants.played(key,voice.file)
                 settleSkill(true)
                 if(key==="novaWave") this.variants.played(key,voice.file)
                 if(skill) this.metric("skill_played")
@@ -970,11 +971,12 @@ export class AudioDirector {
             if(hero && this.lastAbilityFile.get(key)===this.variants.peek(key))this.variants.next(key)
             // At high speed the entire wave can end before a cold variant decodes.
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
-            const candidates=def.pack===firePack?this.variants.candidates(key):undefined
+            const candidates=confirmedRotation?this.variants.candidates(key):undefined
             let file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
                 : prepared ?? (candidates
-                    ? candidates.find(f=>mixer.cache.ready(f)) ?? candidates.find(f=>!mixer.cache.failures?.has(f)) ?? candidates[0]
+                    ? (def.pack===firePack ? candidates.find(f=>mixer.cache.ready(f)) : undefined) ??
+                        candidates.find(f=>!mixer.cache.failures?.has(f)) ?? candidates[0]
                     : this.variants.next(key))
             if(poison && file===this.lastPoison.get(key)) file=this.variants.next(key)
             voice.file=file

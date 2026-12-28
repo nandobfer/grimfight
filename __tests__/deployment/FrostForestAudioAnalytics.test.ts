@@ -29,7 +29,16 @@ it("agrega gelo e mata com teto, filtros e janela parcial",()=>{
     expect(track.mock.calls.at(-1)?.[0]).toMatchObject({name:"play_summary",data:{audio_ice_entries:1,
         audio_ice_active:1,audio_ice_ms:65535,audioOverflow:5,audio_ice_samples:12,audio_ice_fps:"30-49"}})
     send("wood_announced")
+    scene.game.isPaused=true
+    scene.sys.isActive=()=>false
+    send("wood_announced")
+    send("ice_exits")
+    send("ice_residual",2)
+    Object.assign(document,{hasFocus:()=>false})
+    send("ice_exits")
+    Object.assign(document,{hasFocus:()=>true})
     stop()
-    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{audio_wood_announced:1,audio_wood_fps:"unknown"}})
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{audio_wood_announced:1,audio_wood_fps:"unknown",
+        audio_ice_exits:1,audio_ice_residual:2}})
     expect(JSON.stringify(track.mock.calls)).not.toContain("secret")
 })

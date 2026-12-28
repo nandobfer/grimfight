@@ -13,11 +13,12 @@ export const animal = (name:string)=>thematic.get(name as Beast)
 export type Binding = {id:number,kind:"root"|"web",remaining:number}
 export const bindingByTarget=new WeakMap<Creature,Binding>()
 
-export function speciesSound(actor:Creature,s:Strike,targets:readonly Creature[],phase:"warn"|"land",id:number){
+export function speciesSound(actor:Creature,s:Strike,targets:readonly Creature[],phase:"warn"|"land",id:number,
+    accepts=(u:Creature)=>u.active && u.health>0 && !u.isInvulnerable){
     const audio=actor.scene?.audioDirector
     if(!common13(actor.name) || !audio)return false
     const hero=audio.hero
-    const threatened=(u:Creature)=>u.active && u.health>0 && !u.isInvulnerable && hit(s,u)
+    const threatened=(u:Creature)=>hit(s,u) && accepts(u)
     const recipients=hero?targets.filter(threatened):undefined
     const victim=hero && recipients?.includes(hero)?hero:recipients?.[0]??targets.find(threatened)
     const point=phase==="warn" || actor.name==="forest_wolf"?actor:s.points[0]

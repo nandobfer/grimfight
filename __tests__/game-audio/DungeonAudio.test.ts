@@ -9,7 +9,8 @@ import type {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 it("descarta carga antiga, acompanha passos e muda da Catedral para a Floresta",()=>{
     const actor={active:true,visible:true,moving:true,x:0,y:0,health:1}
     const game={appearance:{theme:"frozen-cathedral"},combatClock:{nowMs:0},game:{},playerTeam:{getChildren:()=>[actor]}}
-    const audio={life:{on:vi.fn(),add:vi.fn()},dungeonMetric:vi.fn(),layer:vi.fn(),play:vi.fn(),stopPersistent:vi.fn(),canHear:()=>true}
+    const audio={life:{on:vi.fn(),add:vi.fn()},dungeonMetric:vi.fn(),layer:vi.fn(),play:vi.fn(),stopPersistent:vi.fn(),canHear:()=>true,
+        audible:()=>true,leaveForestTheme:vi.fn()}
     const d=new DungeonAudio(game as unknown as Game,audio as unknown as AudioDirector)
     d.tick(true,actor)
     actor.x=30
@@ -22,6 +23,30 @@ it("descarta carga antiga, acompanha passos e muda da Catedral para a Floresta",
     expect(audio.stopPersistent).toHaveBeenCalledWith("ice-bed")
     expect(audio.dungeonMetric).not.toHaveBeenCalledWith("ice_active")
     expect(audio.layer.mock.calls.slice(-2).map(c=>c[0])).toEqual(["wood-bed","wood-near"])
+})
+
+it("mede carga desde a habilitação e conta apenas persistências que sobrevivem à limpeza",()=>{
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    try{
+        const game={appearance:{theme:"forgotten-forest"},combatClock:{nowMs:0},game:{}}
+        const web={key:"web-hold",stop:vi.fn()}
+        const root={key:"root-hold",stop:vi.fn()}
+        const voices=new Set([web,root,{key:"wood-step",stop:vi.fn()}])
+        const audio={life:{on:vi.fn(),add:vi.fn()},dungeonMetric:vi.fn(),layer:vi.fn(),stopPersistent:vi.fn(),
+            play:vi.fn(),audible:vi.fn(()=>false),mixer:{voices},leaveForestTheme:()=>voices.delete(web)}
+        const d=new DungeonAudio(game as unknown as Game,audio as unknown as AudioDirector)
+        d.tick(false,{x:0,y:0})
+        game.combatClock.nowMs=120000
+        clock.mockReturnValue(120000)
+        audio.audible.mockReturnValue(true)
+        d.tick(false,{x:0,y:0})
+        clock.mockReturnValue(120007)
+        audio.layer.mock.calls.filter(c=>c[0]==="wood-bed").at(-1)![4]()
+        expect(audio.dungeonMetric).toHaveBeenCalledWith("wood_ms",7)
+        d.close()
+        expect(audio.dungeonMetric).toHaveBeenCalledWith("wood_residual",1)
+        expect(root.stop).toHaveBeenCalledOnce()
+    }finally{clock.mockRestore()}
 })
 
 it("seleciona fogo estável perto da entrada e rejeita pontos invisíveis",()=>{
