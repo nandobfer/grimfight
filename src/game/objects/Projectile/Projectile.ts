@@ -3,7 +3,7 @@ import { during } from "../../systems/Audio/CombatAudio"
 import { profile } from "../../systems/Audio/CombatAudioProfiles"
 import { release } from "../../systems/Audio/CombatAudioResolver"
 import Phaser from "phaser"
-import { flightPosition, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
+import { flightPosition, orbWallSound, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
 import { Game } from "../../scenes/Game"
 import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
@@ -235,14 +235,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
         if(this.contactCue==="shatter" || this.launchCue==="fireball"){
-            let source = contact
-            if (wall && this.contactCue === "orbHit") {
-                // Sight includes the endpoint. Move only the sound just off the face toward the orb.
-                const dx = wall.position.x + this.body.width / 2 - contact.x
-                const dy = wall.position.y + this.body.height / 2 - contact.y
-                const fraction = 0.01 / Math.max(0.01, Math.hypot(dx, dy))
-                source = { x: contact.x + dx * fraction, y: contact.y + dy * fraction }
-            }
+            const source = wall && this.contactCue === "orbHit" ? orbWallSound(wall, this.body) : contact
             this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",source,this.owner)
         }
 

@@ -68,7 +68,7 @@ it("mantém vários orbes em espera silenciosa com alvo válido até a soltura e
     resolveProjectiles()
     expect(cues().filter(k=>k==="orbHit")).toHaveLength(count)
 })
-it("porta fechada em voo: FX na face, som e replicação apenas no lado exposto",()=>{
+it.each([-tile,0,2,tile*0.75])("porta fechada em voo: centro a %i px da face, áudio só no lado de entrada",offset=>{
     const {hero,enemy,scene}=arena("banguela")
     const map=new DungeonLayout(6,3,0)
     map.cells.fill(1)
@@ -88,9 +88,11 @@ it("porta fechada em voo: FX na face, som e replicação apenas no lado exposto"
         expect(send).toHaveBeenCalledOnce()
         send.mockClear()
         geo.close(geo.doors[0])
-        const body={prev:{x:tile,y:tile},position:{x:3*tile,y:tile},width:8,height:6}
+        const face=geo.doors[0].bounds.x
+        const body={prev:{x:face+offset-4,y:tile},position:{x:3*tile,y:tile},width:8,height:6}
         Object.assign(shot.body,body)
         const wall=wallContact(body,geo.walls)!
+        expect(wall.impact.x).toBe(face+Math.max(0,offset))
         expect(sight.door(hero,geo.doors[0].bounds)).toBe(true)
         expect(sight.sees(hero,wall.impact)).toBe(false)
         Object.assign(director,{mixer:{ctx:{state:"running"},start,cache:{ready:()=>({})},stop:vi.fn()}})
@@ -100,6 +102,7 @@ it("porta fechada em voo: FX na face, som e replicação apenas no lado exposto"
         expect(send).toHaveBeenCalledOnce()
         const [,event,point]=send.mock.calls[0]
         expect(event).toBe("orbHit")
+        expect(point.x).toBeCloseTo(face-0.01,5)
         expect(start).toHaveBeenCalledOnce()
         expect(sight.sees(hero,point)).toBe(true)
         expect(sight.sees(enemy,point)).toBe(false)
