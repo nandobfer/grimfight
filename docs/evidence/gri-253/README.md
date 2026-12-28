@@ -53,6 +53,12 @@ GitHub Actions pendente: suíte completa, TypeScript, build, `music:check`, inve
 
 Vitest individual nesta rodada: `__tests__/game-audio/AudioLifecycle.test.ts` (59), `__tests__/game-audio/AdventureProgressionAudio.test.ts` (11), `__tests__/game-audio/AdventureMusicReplication.test.ts` (3), `__tests__/game-audio/AdventureMusic.test.ts` (2), `__tests__/game-audio/AdventureMusicLifecycle.test.ts` (5), `__tests__/deployment/analytics.test.ts` (17). Total: 97. Suíte completa, TypeScript e build ficam para o GitHub Actions.
 
+## Revisão adversarial · rodada 2
+
+**F5:** com a elegibilidade enviada na janela A e a janela B descartada por `pagehide` offline, a reprodução após o retorno online registrava zero coberturas antes da correção. Agora o total é um elegível e uma cobertura. Quando a própria elegibilidade pertence à janela descartada, ambos ficam em zero. A associação entre encontro e janela permanece local.
+
+Vitest individual: `__tests__/deployment/analytics.test.ts` — 18 testes aprovados. Suíte completa, TypeScript e build reservados ao GitHub Actions.
+
 ## Pendências humanas
 
 1. **A1:** o relatório V3 traz `approved: false`. Confirmar permissão e crédito de Passos antes de promover a gravação ao pacote público.

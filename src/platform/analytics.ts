@@ -171,7 +171,8 @@ class GameAnalytics {
         }
 
         // Local identities span reporting windows. Never serialize them.
-        let eligibleMusic=new WeakSet<object>()
+        let musicWindow={discarded:false}
+        const eligibleMusic=new WeakMap<object,typeof musicWindow>()
         const flush = () => {
             const music = this.takeMusic()
             if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
@@ -195,7 +196,8 @@ class GameAnalytics {
                     audio_impact_samples:impactSamples,audio_impact_fps:!impactSamples?"unknown":fightingMean<30?"<30":fightingMean<50?"30-49":fightingMean<60?"50-59":"60+"
                 })
                 if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav,...music } })
-                else eligibleMusic=new WeakSet()
+                else musicWindow.discarded=true
+                musicWindow={discarded:false}
                 this.nav = {}
                 audio={}
                 bestFps=bestSamples=0
@@ -248,8 +250,12 @@ class GameAnalytics {
                     if(!encounter || typeof encounter!=="object" || n!==1) return
                     if(field==="eligible"){
                         if(eligibleMusic.has(encounter)) return
-                        if(accepted) eligibleMusic.add(encounter)
-                    } else if(!eligibleMusic.delete(encounter)) return
+                        if(accepted) eligibleMusic.set(encounter,musicWindow)
+                    } else {
+                        const origin=eligibleMusic.get(encounter)
+                        if(!origin || origin.discarded) return
+                        eligibleMusic.delete(encounter)
+                    }
                 }
                 if(accepted<n) audio.music_adv_overflow=Math.min(2147483647,(audio.music_adv_overflow??0)+n-accepted)
                 audio[key]=(audio[key]??0)+accepted
