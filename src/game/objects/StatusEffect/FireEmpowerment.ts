@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import { Creature } from "../../creature/Creature"
 import { MelisandreFireAura } from "../../fx/MelisandreFireAura"
 import { StatusEffect } from "./StatusEffect"
@@ -12,7 +13,8 @@ export class FireEmpowerment extends StatusEffect {
         if (!victim?.active || !this.user.active) return
 
         const { value, crit } = this.user.calculateDamage(this.user.abilityPower * this.damageApRatio)
-        victim.takeDamage(value, this.target, "fire", crit, false, this.user.abilityName)
+        during(this.target, {victim, specific:"empowerHit"}, () =>
+            victim.takeDamage(value, this.target, "fire", crit, false, this.user.abilityName))
     }
 
     constructor(target: Creature, user: Creature, duration: number, attackSpeedPercent: number, damageApRatio: number) {

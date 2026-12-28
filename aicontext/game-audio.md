@@ -6,9 +6,12 @@
 
 `IceLightningAudio` também mantém carga e buraco negro de Robilton e o fluxo de Dranho. No convidado, o fluxo depende do feixe A10 e da visibilidade dos dois atores no quadro. A restauração usa o tempo e a fase da ação; `resumeFlight` não anuncia lançamentos anteriores. Rodolfo usa o projétil escolhido, o primeiro contato da corrente e a transição de dano de `RodolfoNukeFx`. A explosão preserva as defesas com `defensesOnly`; `silent` silencia também defesas em pulsos periódicos.
 
-No protocolo `actions-7`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
+No protocolo `actions-8`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
 
 `ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
+`HeroAbilityAudioCatalog` descreve a S09. `signature` delimita a execução para telemetria; os outros sons são fases, efeitos passivos ou contatos. `HeroAbilityAudio.healingPlot` identifica a cura exata por objeto e `confirmHealing` a confirma após ganho real de vida. `collective` escolhe um beneficiário audível por execução e comunica o grupo para que cada convidado priorize seu próprio herói. Os pulsos de `Hot` usam a fonte registrada pelo efeito. `during` especializa o contato sem suprimir a resposta de defesa universal.
+
+`AudioDirector` usa o ciclo da zona de Edno para manter a camada da barreira, independentemente da vida do dono e do escudo pessoal. Correntes, deslocamento de Dracula e anúncios de aura usam cancelamento por ocorrência. Os quadros integrais da Aventura transportam apenas as barreiras vigentes para retomada após revelação. Nenhum estado sonoro entra no save. [Cobertura e aceite S09](../docs/evidence/gri-248/README.md).
 
 ## Gelo e eletricidade · S05
 
@@ -23,6 +26,14 @@ O dono da permanência é a prisão de `Freeze`, a tempestade de `Blizzard`, a c
 `NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
 
 `MainMenu` informa a intenção a `MusicDirector`. `MusicPlayer` agenda os trechos do `MusicCatalog` no relógio do contexto e `MusicLoader` não usa o cache de efeitos. A seleção e o lobby compartilham uma intenção. A prévia musical é exclusiva com a de efeitos e termina ao fechar Sons. Ver [Music Rig](../docs/music-rig.md).
+
+## Fogo e lava · S06
+
+`FireAudioCatalog` associa cada manifestação aos heróis, ataques básicos reutilizados e fases da habilidade. `CombatAudio.confirm` resolve defesa antes da especialização passada por `during`, seguida de fogo genérico e da resposta universal. O cone e o corte compartilham uma ocorrência entre as vítimas de cada golpe. O status de Melisandre abre seu próprio contexto para o adicional do aliado.
+
+`FireAbilityAudio` acompanha a preparação de Fandral, o feixe de Yue e a lava corporal em combate. A ação determina o fim; o mixer acompanha posição e emenda. A interrupção do feixe para o áudio antes do descarte final do efeito. A descarga depende do contato. A espera em órbita, os pulsos da queimadura, a permanência da aura e o fim da recarga são silenciosos.
+
+`AdventurePendingCombat` continua dono das fases salvas. Ações restauradas antes do diretor ficam associadas à cena até a instalação ou o cancelamento. Só o corpo de um fluxo vigente pode retomar. `AdventureCombatEvents` valida os contatos instantâneos. `AdventureFireAudio` usa a mesma sequência para as transições confiáveis e os estados periódicos, resolve posição pelos participantes, desconta a idade do pacote e confere a visibilidade após a atualização do mundo. Nenhum identificador sonoro é persistido. [Medições e escuta](../docs/evidence/gri-245/README.md).
 
 ### Torre · S22
 
@@ -62,7 +73,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-5` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-8` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 

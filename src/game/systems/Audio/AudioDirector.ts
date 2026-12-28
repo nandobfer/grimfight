@@ -1,3 +1,7 @@
+import { heroCue, heroSounds, heroScopes, type HeroCue } from "./HeroAbilityAudioCatalog"
+import type { AbilityMetric } from "./HeroAbilityMetrics"
+import { fireKeys, firePack, fireSounds, signature as fireSignature } from "./FireAudioCatalog"
+import { FireAbilityAudio } from "./FireAbilityAudio"
 import { signature, scopedCues } from "./BestiaryAudio"
 import { arcaneFlights, arcaneScopes, type Resolution } from "./ArcaneAudio"
 import { arcane, arcaneSounds } from "./ArcaneAudioCatalog"
@@ -28,12 +32,13 @@ import { royal, royalNames } from "./DungeonAudioCatalog"
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature; isPartyHero?:(actor:Creature)=>boolean; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
 type Playback = {
     resolution?:Resolution
+    resumed?: boolean
     layer?: Voice["layer"]
     step?: number
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     summon?: Phaser.GameObjects.Sprite; summonId?: string
     valid?:()=>boolean; started?:()=>void; priority?:number
-    timing?:()=>{offset:number;duration:number}
+    timing?:()=>{offset:number;duration?:number}
     gesture?:object
     merchantOpen?:()=>boolean
     trade?:(status:"muted"|"dropped",key:Cue)=>void
@@ -41,12 +46,12 @@ type Playback = {
 type Batch = {
     at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
     rank: number; pending: boolean; flightEnd?:number; playing?:boolean
-    bestFollowers: number; best:boolean
+    bestFollowers: number; best:boolean; abilities:number
     skillFollowers?:number
     join?: (scope:number, actor?:Creature, summon?:Phaser.GameObjects.Sprite, point?:Point, victim?:Creature, encounter?:object)=>void
 }
 function emphasis(key:Cue){
-    if(key==="block" || key==="absorb" || key==="breach") return 2
+    if(key==="block" || key==="aegisBlock" || key==="absorb" || key==="breach") return 2
     return key.startsWith("critical-") || key==="gelCrit" ? 1 : 0
 }
 export function spatial(p: Point, center: Point, halfWidth: number, world: boolean) {
@@ -67,18 +72,59 @@ export class AudioDirector {
     private retryLoop = new Map<string,number>()
     readonly life = new Lifetime()
     private variants = new Variations()
+    private lastAbilityFile=new Map<Cue,string>()
     private recent = new Map<string, Batch>()
     private collective = new Map<number, Batch>()
     private scoped = new Map<number,Set<()=>void>>()
     private attachedVoices = new Set<()=>void>()
     private round = {}
+    private barriers=new Map<number,{point:Point;actor:Creature;id:string;hidden:boolean;retryAt:number}>()
+    private barrierVoices=new WeakMap<Voice,{actor:Creature;token:number}>()
+    private moveBarriers=()=>{
+        for(const barrier of this.barriers.values()){
+            const {id,point}=barrier
+            const voice=this.loops.get(id)
+            if(!this.sees(point)){
+                barrier.hidden=true
+                this.loops.delete(id)
+                voice?.stop()
+            }else if(barrier.hidden || (!voice && performance.now()>=barrier.retryAt && this.audible("combat"))){
+                barrier.hidden=false
+                if(!voice && this.audible("combat"))this.sustained.get(id)?.()
+            }else if(voice?.move){
+                const pos=this.layerPosition(point)
+                voice.move(pos.pan,pos.volume*sounds.aegisHum.gain)
+            }
+        }
+    }
+    private forgetBarriers(){
+        for(const {id} of this.barriers.values())this.stopPersistent(id)
+        this.barriers.clear()
+    }
+    renewal(actor:Creature,token:number){
+        if(!this.audible("combat"))return
+        this.metric("ability_renewals")
+        for(const voice of this.mixer!.voices){
+            const old=this.barrierVoices.get(voice)
+            if(old?.actor===actor && old.token===token){
+                this.metric("ability_overlap")
+                break
+            }
+        }
+    }
     cancelCue(id:number) {
+        const barrier=this.barriers.get(id)
+        if(barrier){
+            this.stopPersistent(barrier.id)
+            this.barriers.delete(id)
+        }
         if(this.listener && !this.scene.isAdventureReplica) this.scene.events.emit("adventure-audio-stop",id)
         for(const stop of this.scoped.get(id)??[]) stop()
         this.scoped.delete(id)
     }
     resetRemoteAudio(defeat = false){
         if(!this.scene.isAdventureReplica) return
+        this.forgetBarriers()
         // The final frame can beat the end of a hero's death voice; terminal() picks the result right after.
         const death = defeat ? this.lastDeath : undefined
         if(death) {
@@ -117,16 +163,20 @@ export class AudioDirector {
     dropped = 0
     mixer?: AudioMixer
     static current?: AudioDirector
+    readonly fire:FireAbilityAudio
     constructor(
         private scene: Game,
         private listener?: Listener,
     ) {
         const life = this.life
+        this.fire = new FireAbilityAudio(scene,this)
         this.ice = new IceLightningAudio(scene)
         life.on(scene.events,"postupdate",()=>this.ice.sync())
         life.add(()=>this.ice.clear())
         AudioDirector.current = this
+        life.on(scene.events,"update",this.moveBarriers)
         life.add(() => {
+            this.forgetBarriers()
             this.progression.cancel()
             this.bestiary.finish()
             for(const stop of this.attachedVoices) stop()
@@ -154,6 +204,7 @@ export class AudioDirector {
                 this.ice.clear()
                 this.seenSkills.clear()
                 this.bestiary.finish()
+                this.forgetBarriers()
                 this.sustained.clear()
                 if(!this.resultVoice && this.lastDeath && performance.now()-this.lastDeath.at<=budget.late){
                     this.resultVoice=this.lastDeath.voice
@@ -270,7 +321,7 @@ export class AudioDirector {
             voice.move(pos.pan,pos.volume*level*sounds[key].gain)
         }
     }
-    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | typeof arcaneMetrics[number] | BestMetric, count=1) => {
+    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | typeof arcaneMetrics[number] | BestMetric | AbilityMetric, count=1) => {
         if (key === "dropped") this.dropped++
         if (!this.debug && !this.life.disposed) this.scene.events.emit("audio-metric", key,count)
     }
@@ -325,8 +376,15 @@ export class AudioDirector {
             reno: ["shatter"],
             statikk: ["lightning"],
         }
-        for (const u of this.scene.playerTeam?.getChildren() ?? []) for (const k of roster[u.name] ?? []) needed.add(k)
+        const party=this.scene.playerTeam?.getChildren() ?? []
+        for (const u of party) for (const k of roster[u.name] ?? []) needed.add(k)
+        for(const k of Object.keys(heroSounds) as HeroCue[]){
+            const s=heroSounds[k]
+            if(s.signature && party.some(u=>u.name===s.hero && this.sees(u)))
+                void mixer.cache.get(this.variants.peek(k))
+        }
         for (const u of this.scene.playerTeam?.getChildren() ?? []) {
+            for(const k of fireKeys) if(fireSounds[k].owner===u.name) needed.add(k)
             for(const [k,name] of Object.entries(iceOwners)) if(name===u.name)
                 void mixer.cache.get(sounds[k as Cue].files[0])
             for(const def of Object.values(arcaneSounds)) if(def.owner===u.name)
@@ -448,6 +506,15 @@ export class AudioDirector {
         this.loops.delete(id)
         voice?.stop()
     }
+    moveFire(id:string,point:Point,key:Cue){
+        const voice=this.loops.get(id)
+        if(!voice)return false
+        if(voice.move){
+            const pos=this.layerPosition(point)
+            voice.move(pos.pan,pos.volume*sounds[key].gain)
+        }
+        return true
+    }
     movePersistent(id:string, point:Point, gain:number){
         const voice=this.loops.get(id)
         if(!voice){
@@ -480,10 +547,11 @@ export class AudioDirector {
         this.metric("skill_early_blocked")
         return true
     }
-    emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number, step?:number, result?:Resolution) {
+    emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number, step?:number, recipients?:Creature[], result?:Resolution) {
         if (key in navigationSounds) return
-        if (this.life.disposed || this.scene.isAdventureReplica) return
-        if (this.scene.state !== "fighting" && !(key.startsWith("loot") && arcane(key) && this.scene.roundFlow?.isEnding)) return
+        const placement=!this.listener && heroCue(key) && key.endsWith("Aura")
+        const loot=key.startsWith("loot") && arcane(key) && this.scene.roundFlow?.isEnding
+        if (this.life.disposed || this.scene.isAdventureReplica || (!placement && !loot && this.scene.state !== "fighting")) return
         const p = { x: point.x, y: point.y }
         if(this.premature(key,occurrence,result)) return
         if(iceSignature.has(key) || arcane(key)) occurrence??=occurrenceId(p)
@@ -492,12 +560,13 @@ export class AudioDirector {
             if(result) {
                 // Dice and loot travel with the visual result and economy receipt respectively.
                 if(key==="massCollapse" || key==="fateBlast")
-                    this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step,result)
-            } else if(step!==undefined) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step)
+                    this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step,undefined,result)
+            } else if(recipients)this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step,recipients)
+            else if(step!==undefined) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step)
             else if(occurrence) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence)
             else this.scene.events.emit("adventure-action", actor, key, p, volley, victim)
         }
-        this.play(key, p, actor, volley, { victim,occurrence,step,resolution:result })
+        return this.play(key, p, actor, volley, { victim,occurrence,step,resolution:result })
     }
     private rememberSkill(id:string) {
         if(this.seenSkills.has(id)) return false
@@ -509,11 +578,41 @@ export class AudioDirector {
         if (key in navigationSounds) return
         const def = sounds[key]
         const { loop, victim } = options
+        if(key==="aegisHum" && !loop && actor && point && options.occurrence && !this.life.disposed){
+            const token=options.occurrence
+            if(this.barriers.has(token))return
+            const id=`aegis:${token}`
+            const barrier={point,actor,id,hidden:false,retryAt:0}
+            this.barriers.set(token,barrier)
+            // The zone can outlive its caster. Retry only the local layer, never the announcement.
+            this.sustained.set(id,()=>{
+                if(!this.sees(point) || !this.mixer?.hasFreeSlot(key))return
+                barrier.retryAt=performance.now()+500
+                this.play(key,point,undefined,false,{loop:id})
+                const voice=this.loops.get(id)
+                if(voice)this.barrierVoices.set(voice,{actor,token})
+            })
+            this.resumePersistent()
+            return
+        }
+        if(key==="lavaBody"){
+            // Reserve slots during decoding too. Keep existing sources until they leave.
+            let occupied=0
+            for(const voice of this.loops.values())
+                if(voice.key===key && ++occupied>=def.limit)return
+        }
         if (def.mode === "persistent" && loop === undefined) return
         if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
         if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")
+        const measureSkill=fireSignature(key) && !options.resumed
+        let settled=false
+        const settleSkill=(played=false)=>{
+            if(!measureSkill || settled)return
+            settled=true
+            this.scene.events.emit("audio-metric",played?"skill_fire_played":"skill_fire_dropped")
+        }
         const step=options.step
         const spell=arcane(key)
         if(this.premature(key,options.occurrence,options.resolution)) return
@@ -527,10 +626,14 @@ export class AudioDirector {
             return
         }
         const best = def.pack === bestiaryPack
+        const hero=heroCue(key)
+        const ability=!!hero?.signature
         const encounter = best && this.listener?.group ? this.listener.group(actor,victim,key.startsWith("step")) : this.round
         if(best) this.bestiary.request(encounter)
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
+            if(ability)this.metric("ability_dropped")
+            settleSkill()
             if(best) this.metric("best_dropped")
             if(skill) this.metric("skill_dropped")
             if (options.result) this.metric("result_dropped")
@@ -549,7 +652,7 @@ export class AudioDirector {
         const priority = options.priority ?? (options.result || (danger && (!detail || key==="sparkJump") && !loop) || (local && fatal(key)) ? 1 : detail?def.priority:volley || local ? 2 : volume < 0.35 ? 4 : def.priority)
         const group=measured && key.startsWith("hit-") ? `contact-${key.split("-")[1]}-${priority}` : `${key}:${measured}`
         const at = performance.now()
-        const bound=scopedCues.has(key)||arcaneScopes.has(key)
+        const bound=scopedCues.has(key)||arcaneScopes.has(key)||heroScopes.has(key)
         const scope=bound?options.occurrence:undefined
         const id=measured ? options.occurrence : undefined
         const flightTime=this.scene.isAdventureReplica ? at : combatNow(this.scene,at)
@@ -579,7 +682,12 @@ export class AudioDirector {
                 last.pending=false
                 this.grouped++
             } else if(id===undefined || priority!==1 || last.priority===1){
+                settleSkill()
                 if(scope!==undefined) last.join?.(scope,actor,options.summon,point,victim,encounter)
+                if(ability){
+                    if(last.started)this.metric("ability_grouped")
+                    else last.abilities++
+                }
                 this.grouped++
                 if(skill){
                     if(last.started) this.metric("skill_grouped")
@@ -596,7 +704,7 @@ export class AudioDirector {
                 return
             }
         }
-        const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined,bestFollowers,best}
+        const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined,bestFollowers,best,abilities:Number(ability)}
         if(id===undefined) this.recent.set(group,batch)
         else {
             batch.flightEnd=flightTime+projectileFlightLimitMs(DEFAULT_PROJECTILE_SPEED,flightDistance(this.scene))
@@ -630,8 +738,12 @@ export class AudioDirector {
             voice.result = true
         }
         if (loop !== undefined) {
+            voice.loopId=loop
             this.loops.set(loop, voice)
-            voice.onRelease = () => { if (this.loops.get(loop) === voice) this.loops.delete(loop) }
+            voice.onRelease = () => {
+                settleSkill()
+                if (this.loops.get(loop) === voice) this.loops.delete(loop)
+            }
         }
         const attached = key.startsWith("step") || key.startsWith("ready-") || key==="shadeDash" ||
             key==="gelBloom" || key==="plateWard" || (bound && key!=="pumpkinFuse" && !arcaneFlights.has(key))
@@ -690,6 +802,9 @@ export class AudioDirector {
             }
         }
         const failed = () => {
+            if(batch.abilities && !canceled && epoch===this.epoch && !this.silent() && audioSettings.read().combat)
+                this.metric("ability_dropped",batch.abilities)
+            settleSkill()
             if(skill) this.metric("skill_dropped",1+(batch.skillFollowers??0))
             if (voice.result) this.metric("result_dropped")
             options.trade?.(this.silent() || !audioSettings.read()[def.channel] ? "muted" : "dropped", key)
@@ -702,11 +817,27 @@ export class AudioDirector {
             this.drop()
         }
         const start = (buffer?: AudioBuffer) => {
-            if (loop !== undefined && this.loops.get(loop) !== voice) return
+            if (loop !== undefined && this.loops.get(loop) !== voice) return settleSkill()
+            // Another barrier may have taken the last slot while this one decoded.
+            if(key==="aegisHum" && buffer && !mixer.hasFreeSlot(key)){
+                voice.onRelease?.()
+                return
+            }
+            // Concurrent requests can share a decode. Recheck rotation at the mixer boundary.
+            if(buffer && def.pack===firePack){
+                const available=this.variants.candidates(key)
+                if(!available.includes(voice.file)){
+                    const alternative=available.find(file=>mixer.cache.ready(file))
+                    if(!alternative)return failed()
+                    voice.file=alternative
+                    buffer=mixer.cache.ready(alternative)
+                }
+            }
             const representative=members && Array.from(members.values()).find(member=>member.valid())
             const heard=voice.layer ? voice.layer.point : point
             if (
-                !buffer || canceled || (options.valid && !options.valid()) || (members ? !representative :
+                !buffer || canceled || (hero && this.lastAbilityFile.get(key)===voice.file) ||
+                (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
@@ -734,7 +865,7 @@ export class AudioDirector {
                     return
                 }
                 const timing=options.timing?.()
-                const position = voice.layer ? this.layerPosition(heard) : representative?.point && def.spatial
+                const position = voice.layer || (loop && def.pack===firePack) ? this.layerPosition(heard) : representative?.point && def.spatial
                     ? spatial(representative.point, this.listener?.focus() ?? camera.midPoint, camera.worldView.width / 2, !!this.listener)
                     : {pan,volume}
                 if (
@@ -750,8 +881,10 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
-                if(key==="novaWave" || spell) this.variants.played(key,voice.file)
+                if(hero)this.lastAbilityFile.set(key,voice.file)
+                if(key==="novaWave" || spell || def.pack===firePack) this.variants.played(key,voice.file)
                 if(batch.skillFollowers) this.metric("skill_grouped",batch.skillFollowers)
+                settleSkill(true)
                 if(skill) this.metric("skill_played")
                 if(identity && !this.rememberSkill(`started:${identity}`)){
                     if(spell) this.metric("skill_duplicate")
@@ -762,6 +895,10 @@ export class AudioDirector {
                 options.started?.()
                 observeStart?.(voice.key)
                 batch.started=true
+                if(batch.abilities){
+                    this.metric("ability_signed")
+                    if(batch.abilities>1)this.metric("ability_grouped",batch.abilities-1)
+                }
                 if(best) this.bestiary.start(representative ? representative.encounter : encounter)
                 if(batch.bestFollowers) this.metric("best_grouped",batch.bestFollowers)
                 if(id!==undefined) batch.playing=true
@@ -780,12 +917,16 @@ export class AudioDirector {
             if(attached || bound) this.attachedVoices.add(cancel)
             if(scope!==undefined) batch.join?.(scope,actor,options.summon,point,victim,encounter)
             else if(attached && source) for(const e of ["frozen","destroy","died"]) source.once?.(e,cancel)
-                        // At high speed the entire wave can end before a cold variant decodes.
+            if(hero && this.lastAbilityFile.get(key)===this.variants.peek(key))this.variants.next(key)
+            // At high speed the entire wave can end before a cold variant decodes.
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
             const alternative=spell?this.variants.candidates(key).find(file=>mixer.cache.available(file)):undefined
+            const candidates=def.pack===firePack?this.variants.candidates(key):undefined
             const file = voice.file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
-                : prepared ?? alternative ?? (spell?this.variants.peek(key):this.variants.next(key))
+                : prepared ?? (candidates
+                    ? candidates.find(f=>mixer.cache.ready(f)) ?? candidates.find(f=>!mixer.cache.failures?.has(f)) ?? candidates[0]
+                    : alternative ?? (spell?this.variants.peek(key):this.variants.next(key)))
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
             else void mixer.cache.get(file).then(start).catch(failed)

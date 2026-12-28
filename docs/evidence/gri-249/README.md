@@ -34,6 +34,8 @@ Avaliar timbre, intensidade, legibilidade e duração antes de integrar. Os test
 
 ## Telemetria e validação
 
+Integração com a `main` (S06 e S09): o protocolo cooperativo passou a `actions-8`, porque a base já usava `actions-7` com outro contrato. Em `AudioDirector.emit`, os destinatários continuam no 8º argumento e a confirmação da S10 passou para o 9º. Depois do merge, os nove arquivos de teste desta tarefa passaram (125 testes); os testes próprios da S06 e da S09 ficam para o GitHub Actions.
+
 Rodada 2: a detonação confirma a ocorrência da própria estrela ao encerrar o voo. Com amostras em cache e relógio controlado, o pedido em voo incrementou `skill_early_blocked` sem voz; o contato iniciou um colapso sem `skill_early`. Na réplica, um D6 visível entregue com 230 ms de atraso apresentou um único seis, sem áudio, inclusive após reenvio e reconciliação.
 
 Rodada 1: `audio_skill_early_blocked` conta pedidos sem decisão correspondente rejeitados pelo diretor. O mixer verifica a ocorrência, o som e a hora da decisão após `source.start` e contabiliza inícios irregulares em `audio_skill_early`. Os testes exercitam o agregado com uma tentativa bloqueada seguida de confirmação e simulam separadamente um início direto pelo mixer. Na rede simulada, as sondagens de 110/110, 40/180 e 180/40 ms admitem o colapso atual e descartam o anterior à reconciliação. Para Sorita, conferir também um prêmio enfileirado: salvar, retomar e liberar espaço. A categoria deve soar uma vez na posição liberada se o drop estiver visível.

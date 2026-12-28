@@ -1,4 +1,6 @@
 import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
+import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
+import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from "node:fs"
@@ -89,11 +91,12 @@ function render(pack: string, source: string, names: string[], dest: string) {
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
-    if (pack === combat || pack === dungeonPack) renderCombat(pack, source, dest, run)
+    if (pack === combat || pack === dungeonPack || pack === firePack) renderCombat(pack, source, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
     else if (pack === arcanePack) renderCatalog(pack, arcaneSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
+    else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
@@ -114,7 +117,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
 
 function renderCombat(pack: string, source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
-    const variable = pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
+    const variable = pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
     const output = mode === "generate" ? mkdtempSync(join(tmpdir(), `grim-${pack}-`)) : process.env[variable]
     if (!output) throw Error(`Set ${variable} to the generated directory`)
     console.log(output)

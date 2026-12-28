@@ -54,6 +54,13 @@ export class EdnoSpectralShield {
     private overlap?: Phaser.Physics.Arcade.Collider
     private age = 0
     private cleaned = false
+    private announced = false
+    private sustain(){
+        const audio=this.scene.audioDirector
+        if(!audio || !audio.canHear(this.owner,this.shieldCenters[0]))return
+        this.announced=true
+        audio.emit("aegisHum",this.shieldCenters[0],this.owner,false,undefined,occurrenceId(this))
+    }
 
     private readonly onGameState = () => this.cleanup()
 
@@ -77,7 +84,7 @@ export class EdnoSpectralShield {
             try {
                 this.scene.onHitFx(projectile.damageType, contact.x, contact.y)
             } finally {
-                this.scene.audioDirector?.emit("block",point,projectile.owner,false,this.owner,
+                this.scene.audioDirector?.emit("aegisBlock",point,projectile.owner,false,this.owner,
                     projectile.audioOccurrence && occurrenceId(projectile.audioOccurrence))
                 if (this.visual) new EdnoSpectralImpactFx(this.scene, point, this.depth + 1)
             }
@@ -98,6 +105,7 @@ export class EdnoSpectralShield {
 
         this.age += combatDelta(this.scene, delta)
         if (this.age >= EDNO_AEGIS_DURATION_MS) this.cleanup()
+        else if(!this.announced)this.sustain()
     }
 
     readonly origin:{x:number;y:number;facing:Direction;roll:number}
@@ -125,6 +133,8 @@ export class EdnoSpectralShield {
         }
 
         const firstCenter = this.shieldCenters[0]
+        if(!saved)this.scene.audioDirector?.emit(count>2?"aegisHigh":"aegisRise",firstCenter,owner)
+        this.sustain()
         const lastCenter = this.shieldCenters[count - 1]
         const axialExtent = (count - 1) * EDNO_SHIELD_STACK_OFFSET + EDNO_SHIELD_BULGE
         const boxWidth = Math.abs(axial.x) * axialExtent + Math.abs(perpendicular.x) * EDNO_SHIELD_WIDTH
@@ -157,6 +167,8 @@ export class EdnoSpectralShield {
     cleanup(): void {
         if (this.cleaned) return
         this.cleaned = true
+        this.scene.audioDirector?.cancelCue?.(occurrenceId(this))
+        if(this.age>=EDNO_AEGIS_DURATION_MS)this.scene.audioDirector?.emit("aegisEnd",this.shieldCenters[0],this.owner)
 
         this.scene.events.off("update", this.update)
         EventBus.off("gamestate", this.onGameState)

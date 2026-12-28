@@ -28,6 +28,30 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("consolida execuções da S09 uma vez, com limite comum e exclusão de debug e offline",()=>{
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const metric=(k:string,n=1)=>scene.events.emit("audio-metric","ability_"+k,n)
+    metric("signed")
+    metric("grouped",2)
+    metric("renewals")
+    scene.arenaDebug.active=true
+    metric("overlap")
+    scene.arenaDebug.active=false
+    Object.assign(navigator,{onLine:false})
+    metric("signed")
+    Object.assign(navigator,{onLine:true})
+    metric("dropped",65535)
+    vi.advanceTimersByTime(60000)
+    expect(track.mock.calls[2][0]).toMatchObject({name:"play_summary",data:{
+        audio_ability_signed:1,audio_ability_grouped:2,audio_ability_renewals:1,audio_ability_overlap:0,
+        audio_ability_dropped:65532,audio_ability_eligible:65535,audioOverflow:3,audio_ability_samples:1,audio_ability_fps:"30-49"
+    }})
+    stop()
+})
+
 it("conta transições da Torre uma vez, sem debug, DNT, excedentes ou campos livres",()=>{
     const {script,track,bus,scene}=browser()
     const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
@@ -400,7 +424,7 @@ it("mede um pedido anterior ao resultado separado da reprodução confirmada",as
         director.emit("die6",actor,actor,false,actor,42)
         expect(sources).toHaveLength(0)
         const decision=resolution("die6",42)
-        director.emit("die6",actor,actor,false,actor,42,undefined,decision)
+        director.emit("die6",actor,actor,false,actor,42,undefined,undefined,decision)
         expect(sources).toHaveLength(1)
         stop()
         expect(track.mock.calls.at(-1)![0].data).toMatchObject({audio_skill_eligible:1,audio_skill_played:1,

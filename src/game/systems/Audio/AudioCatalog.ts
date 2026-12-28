@@ -1,4 +1,6 @@
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
+import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
+import { fireSounds } from "./FireAudioCatalog.ts"
 import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
 import { iceSounds } from "./IceLightningSounds.ts"
@@ -9,7 +11,7 @@ import { navigationSounds } from "./NavigationSounds.ts"
 export type Channel = "combat" | "interface" | "music" | "ambient"
 export type Point = { x: number; y: number }
 export interface SoundDefinition {
-    loopMargin?:number
+    loopMargin?: number
     pack: string
     title: string
     channel: Channel
@@ -60,6 +62,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...heroSounds as Record<HeroCue,SoundDefinition>,
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
     steel: pilot("02-aco", "Impacto no aço · Maximus", 0.83),
@@ -80,6 +83,7 @@ export const sounds = {
     ...combatSounds,
     ...dungeonSounds,
     ...commerceSounds,
+    ...fireSounds,
     ...iceSounds,
     ...arcaneSounds,
     ...bestiarySounds,

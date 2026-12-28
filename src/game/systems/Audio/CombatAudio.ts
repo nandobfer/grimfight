@@ -1,3 +1,4 @@
+import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
@@ -32,7 +33,12 @@ export function pulse<T extends object>(plot:T):T{
     return plot
 }
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
+    if(heroHeal(unit,plot))return
     if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
+    if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
+        const key=plot.source==="Rejuvenation"?"sprout":plot.source==="Regeneração Frenética"?"bearPulse":undefined
+        if(key)return unit.scene.audioDirector?.emit(key,unit,plot.healer,false,unit)
+    }
     const link=returns.get(unit)
     if(!plot && link) {
         if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
@@ -92,7 +98,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
-    const specific=hitFxType==="fire"?"fireHit":direct?ctx.specific:undefined
+    const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
     victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
 }

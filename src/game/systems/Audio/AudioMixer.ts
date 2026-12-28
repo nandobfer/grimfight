@@ -83,6 +83,7 @@ export class BufferCache {
 export interface Voice {
     occurrence?:number
     resolution?:Resolution
+    loopId?: string
     position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
     move?: (pan:number,volume:number)=>void
@@ -142,6 +143,17 @@ export class AudioMixer {
             else gain.setTargetAtTime((this.settings[name] / 100) * (lower ? 0.45 : 1), this.ctx.currentTime, lower ? 0.015 : 0.12)
         }
     }
+    /** Whether a layer can start without evicting any existing voice. */
+    hasFreeSlot(key:Cue) {
+        if(this.voices.size>=budget.total)return false
+        const {channel,limit}=sounds[key]
+        let familyCount=0, channelCount=0
+        for(const voice of this.voices){
+            if(voice.key===key && ++familyCount>=limit)return false
+            if(voice.channel===channel && ++channelCount>=budget[channel])return false
+        }
+        return true
+    }
     start(
         voice: Voice,
         buffer: AudioBuffer,
@@ -177,20 +189,19 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const def=sounds[voice.key]
-        const margin=def.pack===dungeonPack?.1:"loopMargin" in def?def.loopMargin:undefined
-        const boundedLoop=loop && !!margin
-        if(boundedLoop && margin){
+        const margin=loop && sounds[voice.key].loopMargin
+        if(margin){
             source.loopStart=margin
-            source.loopEnd=def.duration-margin
+            source.loopEnd=sounds[voice.key].duration-margin
         }
         panner.pan.value = pan
-        gain.gain.value = boundedLoop?0:volume
+        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum" || sounds[voice.key].pack===dungeonPack || !!arcane(voice.key))
+        gain.gain.value = fadeIn?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
-        if(boundedLoop) voice.move(pan,volume)
+        if(fadeIn) voice.move(pan,volume)
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])

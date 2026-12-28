@@ -463,7 +463,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
     private announceCollapse(star: object, x: number, y: number): void {
         const decision = this.detonations.get(star)
-        this.scene.audioDirector?.emit("massCollapse", { x, y }, this, false, undefined, occurrenceId(star), undefined, decision)
+        this.scene.audioDirector?.emit("massCollapse", { x, y }, this, false, undefined, occurrenceId(star), undefined, undefined, decision)
     }
 
     private detonateNeutronStar(x: number, y: number, multiplier: number, star?: object): void {

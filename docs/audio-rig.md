@@ -1,5 +1,7 @@
 # Audio Rig · efeitos do Grim Fight
 
+**S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
+
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.
 
 **Áudio** está no menu inicial e nos menus das duas partidas. O [Music Rig](music-rig.md) usa o canal de música e o mesmo mixer dos efeitos. O navegador pode exigir outro toque após uma interrupção.
@@ -7,6 +9,7 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 ## Reprodução offline
 
 Para [Magia arcana e destino · S10](evidence/gri-249/README.md), use `pnpm audio:generate arcano-10` para reproduzir e conferir o pacote ou `pnpm audio:import arcano-10` para publicar uma nova composição no diretório local. A [receita](../assets-src/audio/packages/arcano-10/forja.py) verifica as amostras contra o piloto. Os limites de repetição em segundos excluem as margens do arquivo; `seam` mede a diferença entre amostras na junção interna após decodificação. Procure `arcano-10` em **Debug → Sons** para comparar fases e variantes.
+Para [Fogo e lava](evidence/gri-245/README.md), configure `SFX_SOURCE` e `SFX_VSCO` como abaixo. Rode `pnpm audio:generate fogo-lava-01` duas vezes e compare as pastas temporárias. Aponte `SFX_FIRE` para a pasta verificada e rode `pnpm audio:import fogo-lava-01`. O importador confere os hashes de áudio, as medições e os insumos antes de copiar os MP3. Os pontos de emenda usam a margem `loopMargin` do catálogo em cada ponta.
 
 Para [Gelo e eletricidade · S05](evidence/gri-244/README.md), `pnpm audio:generate gelo-eletricidade-05` recompõe as variantes do catálogo em um diretório temporário. `pnpm audio:import gelo-eletricidade-05` grava os manifestos e copia os MP3 verificados. A [receita e os créditos](../assets-src/audio/packages/gelo-eletricidade-05/guia.txt) usam as fontes CC0 da V1. O campo `seam` mede a maior diferença absoluta entre primeira e última amostras decodificadas por canal. `lead` e `tail` contam amostras nas extremidades abaixo do limiar de atividade.
 
