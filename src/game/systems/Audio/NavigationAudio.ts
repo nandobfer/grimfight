@@ -21,6 +21,8 @@ export class NavigationAudio {
     private pending?: { at: number; priority: number }
     private resuming?: Promise<void>
     metric?: (key: NavigationMetric) => void
+    /** The music follows whichever mixer is live; this class stays its only owner. */
+    onMixer?: (mixer?: AudioMixer) => void
 
     mount() {
         const abort = new AbortController()
@@ -94,6 +96,7 @@ export class NavigationAudio {
             this.menu = new AudioMixer(ctx, ctx.destination, () => {})
             ctx.addEventListener("statechange", this.sync)
             this.menu.apply(audioSettings.read())
+            this.onMixer?.(this.menu)
             if (!this.muted()) {
                 const mixer = this.menu
                 for (const def of [navigationSounds.uiPress, navigationSounds.uiMode, navigationSounds.uiOpen,
@@ -151,7 +154,9 @@ export class NavigationAudio {
             ctx.removeEventListener("statechange", this.sync)
             return mixer
         }
-        return new AudioMixer(ctx, destination, metric)
+        const mixer = new AudioMixer(ctx, destination, metric)
+        this.onMixer?.(mixer)
+        return mixer
     }
     detach(scene: object) {
         if (scene !== this.scene) return
@@ -162,6 +167,7 @@ export class NavigationAudio {
         if (context !== this.context) return
         this.finishUnlock?.(context?.state === "running")
         this.context?.removeEventListener("statechange", this.sync)
+        this.onMixer?.(undefined)
         this.menu?.dispose()
         this.context = this.menu = undefined
         this.resuming = undefined

@@ -4,7 +4,7 @@ import { dirname, join } from "node:path"
 import type { Release } from "../../desktop/src/release"
 
 export type Files = Record<string, string>
-const types: Record<string, string> = { html: "text/html", js: "text/javascript", png: "image/png" }
+const types: Record<string, string> = { html: "text/html", js: "text/javascript", png: "image/png", mp3:"audio/mpeg" }
 const hash = (text: string) => createHash("sha256").update(text).digest("hex")
 
 export function release(version: string, files: Files, shell = 1): Release {
@@ -12,7 +12,7 @@ export function release(version: string, files: Files, shell = 1): Release {
         version,
         shell,
         files: Object.entries(files).map(([file, text]) => ({
-            url: file.endsWith(".png") ? `/${file}?v=${version}` : "/" + file,
+            url: /\.(png|mp3)$/.test(file) ? `/${file}?v=${version}` : "/" + file,
             file,
             type: types[file.split(".").pop()!],
             size: Buffer.byteLength(text),

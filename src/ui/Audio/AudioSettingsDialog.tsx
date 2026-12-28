@@ -13,6 +13,7 @@ import {
 } from "@mui/material"
 import { audioSettings, defaults } from "../../game/systems/Audio/AudioSettings"
 import { EventBus } from "../../game/tools/EventBus"
+import { audioSession } from "../../game/systems/Audio/AudioSession"
 import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 
 const labels = { master: "Geral", music: "Música", combat: "Combate", ambient: "Ambientação", interface: "Interface" }
@@ -42,18 +43,17 @@ export function AudioSettingsDialog({ adventure = false, disabled = false }: { a
                         {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
                             <Stack key={k}>
                                 <Typography>
-                                    {labels[k]} · {prefs[k]}%{k === "music" ? " · Trilha ainda indisponível" : ""}
+                                    {labels[k]} · {prefs[k]}%
                                 </Typography>
-                                {k !== "music" && (
                                     <Slider
                                         aria-label={labels[k]}
                                         value={prefs[k]}
                                         onChange={(_, v) => audioSettings.update({ [k]: Number(v) }, false)}
                                         onChangeCommitted={audioSettings.save}
                                     />
-                                )}
                             </Stack>
                         ))}
+                        {open && <MusicRetry />}
                         <FormControlLabel
                             label="Silenciar tudo"
                             control={<Switch checked={prefs.muted} onChange={(_, muted) => { audioSettings.update({ muted }); navigateSound("uiSelect") }} />}
@@ -71,4 +71,15 @@ export function AudioSettingsDialog({ adventure = false, disabled = false }: { a
             </Dialog>
         </>
     )
+}
+
+function MusicRetry() {
+    const [failed,setFailed] = useState(false)
+    useEffect(() => {
+        const refresh = () => setFailed(audioSession.music?.snapshot.state === "Falha ao carregar")
+        refresh()
+        const timer = window.setInterval(refresh,500)
+        return () => window.clearInterval(timer)
+    },[])
+    return failed ? <Button onClick={audioSession.retry}>Música indisponível · Tentar novamente</Button> : null
 }

@@ -1,0 +1,86 @@
+{
+  "andar-a": {
+    "mp3": "72745a8da5e2758481a6a9fd3d748614b9f3bcad62503c57c542c2ab31b14ee8",
+    "wav": "79a2d0ed8eae34c43a84182a1317ccbffde54924c28f0245d498d7d7df8bafd1"
+  },
+  "andar-b": {
+    "mp3": "14b38444d5980464b8165d75e899682743fd5b2a1fa88eb9b1b0a751c5fb29be",
+    "wav": "e037aa62fb930e999c2ca8a9555485ff35a416a97010a2bdb421e5eed4d2fda1"
+  },
+  "andar-c": {
+    "mp3": "d188b711fde898895271123ff6ad3a55cc3217b7b0e4e38031b91aecaf13094b",
+    "wav": "fe8e8c58632248fe23ca6a0edf6ceef9493495a38c934b11afd25895b1839e56"
+  },
+  "derrota-a": {
+    "mp3": "e183c810f52890affa2b31df5b2feb3ded904187f71b0f8a6e3bfb5f6a8e1c0b",
+    "wav": "e346fd8e841fa2cffc99baf1757f764a075b75047a78315c6241f6a6e9e5579c"
+  },
+  "derrota-b": {
+    "mp3": "314721242713992b3b490d6b49996e60617108aeaafa38118bd8e01bb10ad05b",
+    "wav": "95744341a384425711328bf92987e7234020a9c176c81762b2507eaed6eed656"
+  },
+  "derrota-c": {
+    "mp3": "a615f8447d1a421d75b3fffeb5aadff815f1e955b782a368cdfd73042c83ce35",
+    "wav": "325cf3d8d5ac7254ed8e0cbd7bc78f3effef1897ca732572eecb1437cd1d6730"
+  },
+  "fim-a": {
+    "mp3": "9c3c47cc05e8c2b3ffda4591d633f1da160d922069c634ca85c9c317996503c0",
+    "wav": "4f5b1784577d789bd00925af7bcd69061e64cd26d9604eb05a65460008c74c08"
+  },
+  "fim-b": {
+    "mp3": "8e5cee980a041fa31b5eb0dcd65c5e845a6f7e57548edf6e7f16970afb2ba23c",
+    "wav": "c6ea34b5bf5fd22c7c42d6da5fda922c6eee601b404cd5087d8b15575e9ee08c"
+  },
+  "fim-c": {
+    "mp3": "b6b3008e12b8b744d3d4fa1cf49beee66563b3d6c65dc311ca04a26101e8dc28",
+    "wav": "625e3463fb98ff6888750d49f78ec39895f89ef643566f7670570a688147fb83"
+  },
+  "inicio-a": {
+    "mp3": "28e8bbc41c071ef350f8a9b9211aef319e0a0daf97c5f544b5d308c11e4141e5",
+    "wav": "5a4be3a5247169b81f67d9c44d9819d6922f94015891e7a5e2dabca747b8ad58"
+  },
+  "inicio-b": {
+    "mp3": "538a53a02221233b33ce55d1b68e7f21db088fa1ffe203208ac7cc2403f53bf9",
+    "wav": "6127153f0ca8ae947f1084a5c68c2fcc3f9ca9c031e25a1d4f24bc2efb9f4ffd"
+  },
+  "inicio-c": {
+    "mp3": "7ba2a6b2738dbd1dc8226686ce4b270bcc16b36251658c346f5a7084b5b58c16",
+    "wav": "b36afaa24441e804e80b492d7cba541a171dc5f5b63e22812642a9922b9876e1"
+  },
+  "nivel-a": {
+    "mp3": "ad0a345f8d1e563c28130f5cafdd540fc9949ef5de9acd331180ce1542d4b0f7",
+    "wav": "3bc63ba965dafb0ca2e80d2f659cfa544801cdbbc1b77c16e4f9de6676a465fc"
+  },
+  "nivel-b": {
+    "mp3": "29c47bc3742b9892d8e178cddaf7d03c4617778692053bb65febbae2d9712479",
+    "wav": "0643b53b9ffa9a978df8bc2c50c023b6b9273944bf4c1869cc3fa99a4d3ad294"
+  },
+  "nivel-c": {
+    "mp3": "15e7d9059b354673dc38785d430893aced83f70a2e44d6bf2855de88ea116d65",
+    "wav": "bb61c6eb5d1675c440b39b9e28ce25efd0432d651638e3094340f21b70baa3ce"
+  },
+  "premio-a": {
+    "mp3": "5777cfd364cf8385e7d6c17a3a72da9469cee4cd3ab6e366866db5bcc066dc9b",
+    "wav": "24024f1d6a496df6ea2f19c1b02bd693021e4ae84a7a76a0017fc9e7f9b429f0"
+  },
+  "premio-b": {
+    "mp3": "7ceec04cb9ff4fffb22181ce829aea3db40d68782dcce30c9e05693fed5df35a",
+    "wav": "ce9e30866a2b3e2211ebd048e2517659d975e3c8b951cfc5ddc8320e37d0a748"
+  },
+  "premio-c": {
+    "mp3": "ce65c5afbb2c84d2f7aaceb02510d2b40c83f1a586c5c58997497d24d48ff51e",
+    "wav": "e4364e553ff9fc99c296a79db0eecd0e094ce04682ac1cf10bc04d298861419f"
+  },
+  "vitoria-a": {
+    "mp3": "795e50e7663e4e6adf42c74cbeaf419a902a7e98d234bb3c8761345469b613cf",
+    "wav": "8fd9931bedb16a5cb750aa1553b6b1421ac605d8f8f2c8fd18fd262c811f6b50"
+  },
+  "vitoria-b": {
+    "mp3": "feac9abca49f82c088ef0b67b080a96093021d3e707a997dc3be1ca832376156",
+    "wav": "d45fe5f4e61f7879c2a102794024b4811fa3c300b9bc1f86715aacb310012ef9"
+  },
+  "vitoria-c": {
+    "mp3": "471b68a367e8e4e28623c148e9a6972adcae5a3a57ef13d895f132484895fa6c",
+    "wav": "0e1d8cf6056423469fcf9d020e9c470dea06fcb53b44cf43ad4d7c21591ed12f"
+  }
+}

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
+import { DebugMusicPlayer } from "./DebugMusicPlayer"
+import { audioSession } from "../../game/systems/Audio/AudioSession"
 import { profiles } from "../../game/systems/Audio/CombatAudioProfiles"
 import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
 import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
@@ -32,17 +34,19 @@ export function DebugSounds() {
     const mixer = audio?.mixer
     useEffect(() => {
         if (!audio) return
-        audio.debug = true
+        audio.setAudition(true)
+        audioSession.music?.stop()
         const timer = setInterval(() => refresh((v) => v + 1), 250)
         return () => {
             clearInterval(timer)
             audio.stopPreview()
-            audio.debug = false
+            audio.setAudition(false)
         }
     }, [audio])
     const matches = cues.filter((k) => searchText.get(k)?.includes(fold(query)))
     return (
         <Stack gap={1} onKeyDown={(e) => e.stopPropagation()}>
+            <DebugMusicPlayer />
             <TextField size="small" label="Buscar som ou habilidade" value={query} onChange={(e) => set(e.target.value)} />
             <Typography variant="caption" role="status">
                 {mixer ? (mixer.ctx.state === "running" ? "Áudio ativo" : "Bloqueado · toque para ativar") : "Web Audio indisponível"}

@@ -41,7 +41,24 @@ function pilot(slug: string, title: string, duration: number, options: Partial<S
     }
 }
 const ui = { channel: "interface", spatial: false, limit: 2 } as const
+function progression(slug: string, title: string, duration: number, priority: number, gain: number): SoundDefinition {
+    const pack = "progressao-20"
+    return {
+        ...ui, pack, title, duration, priority, gain, limit: 1, groupMs: 180, impact: 0, mode: "instant",
+        files: ["a", "b", "c"].map(v => `audio/${pack}/${slug}-${v}.mp3`),
+    }
+}
+export const progressionSounds = {
+    roundStart: progression("inicio", "Início de combate", .73, 2, .79),
+    levelUp: progression("nivel", "Subida de nível", 1.05, 2, .74),
+    reward: progression("premio", "Recompensa", .64, 3, .44),
+    floorClear: progression("andar", "Andar concluído", 1.36, 3, .42),
+    roundVictory: progression("vitoria", "Vitória de rodada", 1.09, 1, .91),
+    roundDefeat: progression("derrota", "Derrota de rodada", .79, 1, .88),
+    gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
+}
 export const sounds = {
+    ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
     steel: pilot("02-aco", "Impacto no aço · Maximus", 0.83),
     block: pilot("03-escudo", "Bloqueio · Maximus · Raise Shield", 1.07, { priority: 2, groupMs: 150 }),
@@ -68,6 +85,9 @@ export const cues = Object.keys(sounds) as Cue[]
 export const audioPaths = cues.flatMap((k) => sounds[k].files)
 export class Variations {
     private cursor = new Map<Cue, number>()
+    peek(key: Cue) {
+        return sounds[key].files[this.cursor.get(key) ?? 0]
+    }
     /** Ordered alternatives excluding the last successful voice. */
     candidates(key: Cue) {
         const files = sounds[key].files

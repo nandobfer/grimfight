@@ -17,6 +17,7 @@ import { analytics } from '../../platform/analytics'
 import { gameStorage } from '../../platform/gameStorage'
 import { CreditsDialog } from './Credits/CreditsDialog'
 import { AudioSettingsDialog } from "../Audio/AudioSettingsDialog"
+import { audioSession } from "../../game/systems/Audio/AudioSession"
 import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => gameStorage().getItem(key) !== null)
@@ -65,7 +66,10 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
 
     const [step, setStep] = useState<"menu" | "mode" | "arena" | 'heroes'>(props.heroes || location.hash.startsWith('#aventura=') ? 'heroes' : 'menu')
     useEffect(() => {
-        if (!props.isLoading) analytics?.view(step)
+        if (!props.isLoading) {
+            analytics?.view(step)
+            audioSession.menu(step === "menu" ? "grimfight" : "gathering")
+        }
     }, [step, props.isLoading])
     const [size, setSize] = useState(classic.id)
     const launch = (request: Launch) => {
